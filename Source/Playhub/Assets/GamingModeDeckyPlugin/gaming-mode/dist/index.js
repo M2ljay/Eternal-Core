@@ -1522,6 +1522,33 @@ function createStarfield(count = STARFIELD_MAX_COUNT, profile = "ui") {
         },
     };
 }
+// 3.4.16 (owner's rule: the high-resolution Gemini starfield everywhere, sharp on a 4K TV): a surface's canvas is backed
+// at the window's devicePixelRatio, never upscaled from CSS pixels (3.4.15 sized Core UI's canvases and CoreStars at
+// clientWidth x clientHeight, half the TV's pixels at Big Picture's 4K scale of 2). The field is drawn in CSS pixels under
+// a transform, so sizes and drift are the same at every scale. A very tall page canvas keeps its backing under
+// STARFIELD_MAX_BACKING pixels (the scale steps down for it alone, never below 1).
+const STARFIELD_MAX_DPR = 3;
+const STARFIELD_MAX_BACKING = 4096 * 4096;
+function backingScale(cssWidth, cssHeight, dpr) {
+    let scale = Number.isFinite(dpr) && dpr > 0 ? Math.min(dpr, STARFIELD_MAX_DPR) : 1;
+    const area = Math.max(0, cssWidth) * Math.max(0, cssHeight);
+    if (area > 0 && area * scale * scale > STARFIELD_MAX_BACKING)
+        scale = Math.max(1, Math.sqrt(STARFIELD_MAX_BACKING / area));
+    return scale;
+}
+// Sizes the canvas's backing store for `dpr` and answers its context, scaled so drawing uses CSS pixels.
+function prepareSurface(canvas, cssWidth, cssHeight, dpr) {
+    const scale = backingScale(cssWidth, cssHeight, dpr);
+    const width = Math.max(0, Math.round(cssWidth * scale)), height = Math.max(0, Math.round(cssHeight * scale));
+    if (canvas.width !== width)
+        canvas.width = width;
+    if (canvas.height !== height)
+        canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (context && typeof context.setTransform === "function")
+        context.setTransform(scale, 0, 0, scale, 0, 0);
+    return context;
+}
 // One field for every Core UI surface (Core UI's canvases and Core's own black pages).
 let shared;
 function sharedStarfield() { return shared ?? (shared = createStarfield()); }
@@ -6451,6 +6478,23 @@ function focusMarkRule(selectors, options = {}) {
     const bang = options.important ? " !important" : "";
     const body = Object.entries(focusMarkDeclarations(options.bar ?? CORE_FOCUS.bar)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
     return `${list.map(sel => `${sel}::after`).join(",")}{${body}}`;
+}
+// 3.4.16 (G2, Vonn's decision 6 Dec 01:02): a primary button (Play, Install, every other primary button of Core's) is
+// gunmetal at rest, like any other button, and crimson only while it has focus, with the short white line underneath.
+// No gradient, no outer ring, no lift. `rest` is the button's resting fill; `focus` its focused fill and line.
+const CORE_PRIMARY = { rest: "#2A2F36", text: "#FFFFFF", focus: "#E0314A", line: "#FFFFFF" };
+function primaryRestDeclarations() {
+    return { "background-color": CORE_PRIMARY.rest, "background-image": "none", color: CORE_PRIMARY.text, "box-shadow": "none", outline: "none", filter: "none" };
+}
+function primaryFocusDeclarations() {
+    return focusDeclarations("under", { fill: CORE_PRIMARY.focus, bar: CORE_PRIMARY.line, text: CORE_PRIMARY.text });
+}
+// Both as one CSS text: `rest{...}focused{...}` for Core's own pages.
+function primaryCss(rest, focused, important = true) {
+    const bang = important ? " !important" : "";
+    const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+    const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean).join(",");
+    return `${list(rest)}{${text(primaryRestDeclarations())}}${list(focused)}{${text(primaryFocusDeclarations())}}`;
 }
 
 // Eternal Core: the Core palette, in one place. Every colour the plugin's own surfaces use comes
@@ -21579,13 +21623,10 @@ function CoreStars() {
                 return false;
             }
         };
+        // 3.4.16: backed at the window's devicePixelRatio (coreStarfield.ts prepareSurface), drawn in CSS pixels.
         const paint = () => {
             const width = Math.round(element.clientWidth), height = Math.round(element.clientHeight);
-            if (element.width !== width)
-                element.width = width;
-            if (element.height !== height)
-                element.height = height;
-            const context = element.getContext("2d");
+            const context = prepareSurface(element, width, height, Number(view.devicePixelRatio) || 1);
             if (context)
                 field.draw(context, width, height);
         };
@@ -21855,6 +21896,8 @@ const CORE_UI_HEADER_ATTRIBUTE = "data-core-ui-header";
 const CORE_UI_TAB_ATTRIBUTE = "data-core-tab";
 const CORE_UI_TILE_ATTRIBUTE = "data-core-collection";
 const CORE_UI_TONE_ATTRIBUTE = "data-core-tone";
+// 3.4.16: Steam's toggle in Core's colours (the "toggles" rule), and what the UI Tour's toggle probe expects.
+const CORE_TOGGLE = { onTrack: "#E0314A", onKnob: "#FFFFFF", offTrack: "#2A2F36", offKnob: "#D6DCE4" };
 const CORE_UI_ICON_ATTRIBUTE = "data-core-icon";
 const ROOT = `html[${CORE_UI_ATTRIBUTE}]`;
 // The corner rule (CORE-UI.md, "Corners"). 3.4.6 (queue 14b, the "middle ground" Vonn approved on Dec 4): one small
@@ -21895,7 +21938,10 @@ const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", steel: "#D
 // FOCUS_ROW_LIFTED: inside Steam's context menus, where Steam brightens the focused item itself (CORE_FOCUS.liftedFill).
 const FOCUS_ROW = focusDeclarations("row");
 const FOCUS_UNDER = focusDeclarations("under");
-const FOCUS_PRIMARY = focusDeclarations("under", { fill: C.crimson, bar: C.white });
+// 3.4.16 (G2): a primary button is gunmetal at rest (PRIMARY_REST) and crimson only while focused (FOCUS_PRIMARY, with the
+// short white line underneath); no gradient, no outer ring (coreFocus.ts CORE_PRIMARY).
+const FOCUS_PRIMARY = primaryFocusDeclarations();
+const PRIMARY_REST = primaryRestDeclarations();
 const FOCUS_TILE = focusDeclarations("tile");
 const FOCUS_ROW_LIFTED = focusDeclarations("row", { fill: CORE_FOCUS.liftedFill });
 // 3.4.15 (item 32): the left padding a wide row keeps for its bar (CORE_FOCUS.gutterPx, plus 1 px of air).
@@ -22466,6 +22512,13 @@ const HOME_TAB_FADE_PX = 36;
 // reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
 // scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
 const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
+// 3.4.16 (tour 3.4.15 T2: on screen two, screen one's tiles peeked in cut off at the top): set on <html> by coreUi.ts
+// while screen one's row has scrolled up past the top of the screen (only on screen two: on screen one the row is never
+// cut, coreUi.ts homeSnapTarget). The row fades out then (coreHomeScreen.tsx), so no cut tile shows above screen two.
+const CORE_HOME_ONE_OFF_ATTRIBUTE = "data-core-home-one-off";
+function homeRowOff(rowTop, rowBottom) {
+    return Number.isFinite(rowTop) && Number.isFinite(rowBottom) && rowBottom > rowTop && rowTop < -1;
+}
 // 3.4.12 (3.4.11 tour 19: a game page scrolled to its tabs ran under the hints, "MENU" over an update's icon): set on
 // <html> by coreUi.ts while the page scroller has moved down past PAGE_SCROLLED_SHARE of the window, with the top bar
 // still shown (the hidden bar already backs the footer). The footer gets the Library's black band there.
@@ -22561,8 +22614,10 @@ function rules(mark) {
                 // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
                 // row of covers and the tabs' cards never sit hard under the hints.
                 const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
-                    `${ROOT} body:is([data-core-page="game"] *):has(${s("header", "Header")}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"])`,
-                    `${ROOT} body:is([${CORE_PAGE_SCROLLED_ATTRIBUTE}][data-core-page="game"] *)`].filter(Boolean);
+                    // 3.4.16 (tour 3.4.15 T5: Activity's rows and "Scroll to top" ran under MENU with the top bar shown): a game page
+                    // (Steam's and a ROM's) always has the band behind the footer, whatever the scroll reading says; on screen one
+                    // it sits in the play bar's own dark band.
+                    `${ROOT} body:is([data-core-page="game"] *)`].filter(Boolean);
                 const onLibrary = fadeScopes.length ? "x" : "";
                 const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
                 const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
@@ -22973,6 +23028,12 @@ function rules(mark) {
                     (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
                         `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
                         `${libFocused.join(",")}{${imp({ ...FOCUS_TILE, translate: "none" })}}` +
+                        // 3.4.16 (tour 3.4.15 T3: the focused first cover drawn larger than its neighbours): Steam's own focus growth
+                        // (a scale on the capsule or on the Focusable around it) is off too; every cover keeps its size, the short line
+                        // is the only marker.
+                        // The grid may place its cells with a transform, so the cell around a cover loses only its scale.
+                        `${lib.map(item => `${item},${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`).join(",")}{${imp({ scale: "none", transform: "none" })}}` +
+                        `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:has(> ${box}):is(.gpfocus,.gpfocuswithin,:focus-within)`).join(",")}{${imp({ scale: "none" })}}` +
                         `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` + tileMarkCss(libFocused) : "") +
                     (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
             } },
@@ -23064,7 +23125,7 @@ function rules(mark) {
                 return `${bar}{${imp({ height: `${g.playbar + g.footer}px`, "min-height": `${g.playbar + g.footer}px`, "padding-bottom": `${g.footer}px`, "box-sizing": "border-box",
                     "background-color": "transparent", "background-image": "none", "backdrop-filter": "none", "box-shadow": "none", color: C.steel })}}` +
                     (s("appdetails", "AppDetailsRoot") ? `${ROOT} ${s("appdetails", "AppDetailsRoot")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` : "") +
-                    (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
+                    (play ? `${play}{${imp({ ...PRIMARY_REST, "border-radius": CONTROL })}}` +
                         `${play} *{${imp({ color: C.white })}}` +
                         `${play}:is(.gpfocus,:focus-visible,:focus){${imp(FOCUS_PRIMARY)}}` : "") +
                     (square.length ? `${square.join(",")}{${imp({ "min-width": `${g.button}px`, height: `${g.button}px`, ...PLAIN_ICON })}}` +
@@ -23135,7 +23196,12 @@ function rules(mark) {
                 // nested panels draw one bar, not one each. Any other element Core read that takes the focus (a row, a link) loses
                 // Steam's ring and border colour for the crimson bar. Steel SVG icons are painted steel through their parts.
                 const focus = ":is(.gpfocus,:focus-visible)";
+                const accentButton = `${at(CORE_PAL_ATTRIBUTE, "accent")}:is(.DialogButton,button,[role="button"])`;
                 return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
+                    // 3.4.16 (G2): an accent that is a button (Steam's blue primary buttons) is a primary button: gunmetal at rest,
+                    // crimson with the short white line only while focused.
+                    `${accentButton}{${imp({ ...PRIMARY_REST, "border-radius": CONTROL })}}${accentButton} *{${imp({ color: C.white })}}` +
+                    `${accentButton}${focus}{${imp(FOCUS_PRIMARY)}}` +
                     // 3.4.15 (item 18, option B): a panel Core read (Steam's grey boxes on game pages and plugin pages) is no box: its
                     // items sit on the Starfield. A small field inside keeps a subtle translucent fill (FIELD_FILL).
                     `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": "transparent", "background-image": "none", border: "0", "box-shadow": "none" })}}` +
@@ -23184,8 +23250,7 @@ function rules(mark) {
                     `${row} > *{${imp({ "flex-grow": "0" })}}` +
                     (holder.length ? `${holder.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", "min-width": "0", width: "auto",
                         "max-width": "none", outline: "none", filter: "none", transform: "none", "border-radius": SQUARE })}}` : "") +
-                    `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": CONTROL, "box-shadow": "none",
-                        outline: "none", filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, width: "auto", "max-width": `${CORE_PLAYBAR.playMaxPx}px`,
+                    `${[...play, ...green].join(",")}{${imp({ ...PRIMARY_REST, "border-radius": CONTROL, height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, width: "auto", "max-width": `${CORE_PLAYBAR.playMaxPx}px`,
                         "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
                         transition: "transform 120ms ease-out" })}}` +
                     `${play.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white })}}` +
@@ -23194,7 +23259,9 @@ function rules(mark) {
                     // every state; focus is Core's lift plus the white 3 px bar along its bottom edge.
                     `${play.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}` +
                     `${play.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none" })}}` +
-                    `${[...play, ...green].map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible,:focus,:active)`).join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal" })}}` +
+                    // 3.4.16 (G2): gunmetal at rest and under Big Picture's parked pointer (:hover), crimson only with focus.
+                    `${[...play, ...green].map(sel => `${sel}:is(:hover,:active)`).join(",")}{${imp({ "background-color": PRIMARY_REST["background-color"], "background-image": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal" })}}` +
+                    `${[...play, ...green].map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal" })}}` +
                     // 3.4.10: Play focused is FOCUS_PRIMARY (crimson fill, the white line underneath), no lift and no ring.
                     `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(FOCUS_PRIMARY)}}` +
                     // 3.3.14 (TV: "the text looks bad"): Steam's own typography in the stats (its sizes, weights, letter-spacing,
@@ -23524,21 +23591,30 @@ function rules(mark) {
         // Steam update card (Quick Access) is not in Settings and is never marked.
         { id: "steam-updater-hidden", needs: [], css: () => `${ROOT} [${CORE_STEAM_UPDATER_ATTRIBUTE}]{${imp({ display: "none" })}}` },
         // Toggles (gamepaddialog's copy with On, and the small toggle map): the rail gunmetal, crimson when on, a white knob.
+        // 3.4.16 (owner's rule): every toggle Core draws or restyles is Steam's own ToggleField: Steam's component, shape, size,
+        // track and knob geometry and animation. This one rule recolours it in Core's colours (CORE_TOGGLE) everywhere: on,
+        // a crimson track with a white knob; off, the raised gunmetal track with a light (platinum) knob. Only colours are
+        // written here, never a size, radius, transform or position, and no ring around the toggle itself (a focused row
+        // carries the focus). The UI Tour's toggle probe (coreUiChecks.ts checkToggles) checks the class, the size and these.
         { id: "toggles", needs: [], needsAny: [["gamepaddialog", "ToggleRail"], ["toggle", "ToggleRail"]], css: s => {
                 const out = [];
                 for (const map of ["gamepaddialog", "toggle"]) {
                     if (!s(map, "ToggleRail"))
                         continue;
                     const rail = `${ROOT} ${s(map, "ToggleRail")}`;
-                    out.push(`${rail}{${imp({ "background-color": C.raised, "background-image": "none", "box-shadow": "none" })}}`);
+                    out.push(`${rail}{${imp({ "background-color": CORE_TOGGLE.offTrack, "background-image": "none", "box-shadow": "none" })}}`);
                     if (s(map, "ToggleSwitch"))
-                        out.push(`${ROOT} ${s(map, "ToggleSwitch")}{${imp({ "background-color": C.white, "background-image": "none", "box-shadow": "none" })}}`);
+                        out.push(`${ROOT} ${s(map, "ToggleSwitch")}{${imp({ "background-color": CORE_TOGGLE.offKnob, "background-image": "none", "box-shadow": "none" })}}`);
+                    if (s(map, "Toggle"))
+                        out.push(`${ROOT} ${s(map, "Toggle")},${ROOT} ${s(map, "Toggle")}:is(.gpfocus,:focus,:focus-visible){${imp({ outline: "none", "box-shadow": "none" })}}`);
                     // 3.3.13 (TV: Quick Access's switches still Steam's blue when on): the On class of either map (the small toggle
                     // module carries its own), on the toggle or the rail, and Steam's fill in the rail's pseudo-elements too.
                     for (const on of [...new Set([s("gamepaddialog", "On"), s(map, "On")].filter(Boolean))]) {
                         const lit = [...(s(map, "Toggle") ? [`${ROOT} ${s(map, "Toggle")}${on} ${s(map, "ToggleRail")}`] : []), `${rail}${on}`];
-                        out.push(`${lit.join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", "border-color": C.crimson })}}`);
+                        out.push(`${lit.join(",")}{${imp({ "background-color": CORE_TOGGLE.onTrack, "background-image": "none", "border-color": CORE_TOGGLE.onTrack })}}`);
                         out.push(`${lit.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`);
+                        if (s(map, "Toggle") && s(map, "ToggleSwitch"))
+                            out.push(`${ROOT} ${s(map, "Toggle")}${on} ${s(map, "ToggleSwitch")}{${imp({ "background-color": CORE_TOGGLE.onKnob })}}`);
                     }
                     out.push(`${rail}::before,${rail}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}`);
                 }
@@ -24111,7 +24187,10 @@ function libraryTabCss(parts) {
         `${each(tab, "::before")},${each(tab, "::after")}{${imp({ content: "none", display: "none" })}}` +
         `${each(label)}{${imp({ position: "relative", display: "inline-flex", "align-items": "center", gap: "8px", "line-height": `${CORE_TAB_ICON_PX}px`, "vertical-align": "middle",
             "border-bottom-color": "transparent", "text-decoration": "none", "box-shadow": "none", "background-image": "none" })}}` +
-        `${each(label, "::after")}{${imp({ ...marker, "background-color": `var(--core-tone, ${C.steel})` })}}` +
+        // 3.4.16 (tour 3.4.15 T3: small dashes in the family tones under the PlayStation, Nintendo, Sega, Xbox and Retro tabs):
+        // the marker is crimson only, and only the open tab's shows. No family tone on a tab, so one marker per row.
+        `${each(label, "::after")}{${imp({ ...marker, "background-color": C.crimson })}}` +
+        (title.length ? `${each(tagged.flatMap(sel => title.map(inner => `${sel} :not(${inner})::after`)))}{${imp({ content: "none", display: "none" })}}` : "") +
         // 3.4.8 (queue 39, Vonn: the highlight on the label itself, not only the underline): the hovered or focused tab's
         // name sits on a gunmetal pill-cornered plate (the control radius); the tab's own box stays clear.
         (title.length ? `${each(label)}{${imp({ padding: "4px 10px", margin: "-4px -10px", "border-radius": CONTROL, transition: "background-color 120ms ease-out, color 120ms ease-out" })}}` +
@@ -24127,7 +24206,6 @@ function libraryTabCss(parts) {
         (title.length ? `${each(tagged.flatMap(sel => title.map(inner => `${sel}[${CORE_UI_ICON_ATTRIBUTE}] ${inner}::before`)))}` : `${each(tagged.map(sel => `${sel}[${CORE_UI_ICON_ATTRIBUTE}]::before`))}`) +
         `{${imp({ content: '""', display: "inline-block", flex: `0 0 ${CORE_TAB_ICON_PX}px`, width: `${CORE_TAB_ICON_PX}px`, height: `${CORE_TAB_ICON_PX}px`, margin: "0", position: "static",
             background: "var(--core-icon) center / contain no-repeat" })}}` +
-        toneVariables(scopes.flatMap(scope => tagged.map(sel => `${scope} ${sel}`))) +
         (parts.count ? `${each([parts.count])}{${imp({ display: "none" })}}` : "");
 }
 // 3.3.15 (Home review I2, P3, N4; Library review L3, L6/LP6, L7, nitpick): what Home's and the Library's tab rows share
@@ -24261,6 +24339,9 @@ const CORE_UI_HOSTS = [
     { id: "settings-list", map: "settings", key: "PagedSettingsDialog_PageListColumn", minArea: 0, page: true },
     { id: "settings-content", map: "settings", key: "PagedSettingDialog_ContentColumn", minArea: 0, page: true },
     { id: "downloads", map: "downloads", key: "DownloadsPage", minArea: 0, page: true, viewport: true },
+    // 3.4.16 (owner's rule: every black background has stars; the sweep found Search painted solid black with no Starfield
+    // host): the search page's results.
+    { id: "search", map: "searchresults", key: "GamepadSearch", minArea: 0, page: true, viewport: true },
     // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
     // page is behind it, and inside a page host it would otherwise go clear.
     // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
@@ -25374,6 +25455,10 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
 /* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
 .core-pages .core-page.active::after{content:"";position:absolute;left:50%;bottom:2px;width:${CORE_FOCUS.line.lengthPx}px;margin-left:-${CORE_FOCUS.line.lengthPx / 2}px;height:${CORE_FOCUS.line.heightPx}px;border-radius:999px;background:#E0314A}
 .core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:${R.liftPx + HOME_RING_PX + 4}px ${R.insetVw}vw ${HOME_RING_PX}px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
+/* 3.4.16 (tour 3.4.15 T2): on screen two, screen one's row (scrolled up past the top) fades out instead of peeking in
+   cut off above the tabs. */
+.core-row{transition:opacity 150ms ease-out}
+html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-row{opacity:0!important;pointer-events:none}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:${R.dim};outline:none;
   background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);box-shadow:0 10px 24px rgba(0,0,0,.6);transition:height .15s ease-out,translate .15s ease-out,opacity .15s ease-out}
@@ -26675,7 +26760,7 @@ function windowsUpdatesCopy(locale) {
 function fill$a(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 }
-const clean$4 = (value, max = 120) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "";
+const clean$5 = (value, max = 120) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "";
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // The agent's answer, checked field by field. Undefined when it is not one.
 function parseWindowsUpdates(value) {
@@ -26683,28 +26768,28 @@ function parseWindowsUpdates(value) {
     if (!raw || typeof raw !== "object" || !Array.isArray(raw.items) || !raw.job || typeof raw.job !== "object")
         return undefined;
     const items = raw.items.slice(0, 100).filter((item) => item && typeof item.id === "string" && GUID.test(item.id)).map((item) => ({
-        id: item.id, kind: item.kind === "graphics" || item.kind === "driver" ? item.kind : "windows", category: clean$4(item.category, 20) || "quality",
-        title: clean$4(item.title), month: /^\d{4}-\d{2}$/.test(item.month) ? item.month : undefined, kb: /^KB\d{6,8}$/.test(item.kb) ? item.kb : undefined,
+        id: item.id, kind: item.kind === "graphics" || item.kind === "driver" ? item.kind : "windows", category: clean$5(item.category, 20) || "quality",
+        title: clean$5(item.title), month: /^\d{4}-\d{2}$/.test(item.month) ? item.month : undefined, kb: /^KB\d{6,8}$/.test(item.kb) ? item.kb : undefined,
         bytes: Number.isFinite(Number(item.bytes)) && Number(item.bytes) > 0 ? Number(item.bytes) : 0, restart: item.restart === true,
-        provider: clean$4(item.provider, 60) || undefined, version: /^\d+(?:\.\d+){1,4}$/.test(item.version) ? item.version : undefined, device: clean$4(item.device, 80) || undefined,
+        provider: clean$5(item.provider, 60) || undefined, version: /^\d+(?:\.\d+){1,4}$/.test(item.version) ? item.version : undefined, device: clean$5(item.device, 80) || undefined,
         installable: item.installable === true, inAll: item.inAll === true, source: item.source === "amd" ? "amd" : "windows-update",
     }));
     const job = raw.job;
     return {
         access: raw.access === "agent" || raw.access === "helper" ? raw.access : "windows", checking: raw.checking === true,
-        checkedAt: typeof raw.checkedAt === "string" ? raw.checkedAt : undefined, checkError: clean$4(raw.checkError, 40) || undefined, items,
-        job: { stage: clean$4(job.stage, 20) || "idle", progress: Math.min(1, Math.max(0, Number(job.progress) || 0)), current: clean$4(job.current, 40) || undefined,
-            error: clean$4(job.error, 40) || undefined, step: clean$4(job.step, 30) || undefined, kind: clean$4(job.kind, 20) || undefined,
+        checkedAt: typeof raw.checkedAt === "string" ? raw.checkedAt : undefined, checkError: clean$5(raw.checkError, 40) || undefined, items,
+        job: { stage: clean$5(job.stage, 20) || "idle", progress: Math.min(1, Math.max(0, Number(job.progress) || 0)), current: clean$5(job.current, 40) || undefined,
+            error: clean$5(job.error, 40) || undefined, step: clean$5(job.step, 30) || undefined, kind: clean$5(job.kind, 20) || undefined,
             at: typeof job.at === "string" && !Number.isNaN(Date.parse(job.at)) ? job.at.slice(0, 40) : undefined,
             installed: Number.isFinite(Number(job.installed)) && Number(job.installed) > 0 ? Math.min(999, Math.floor(Number(job.installed))) : 0,
             installedItems: Array.isArray(job.installedItems) ? job.installedItems.slice(0, 8).filter((item) => item && typeof item === "object").map((item) => ({
-                kind: item.kind === "graphics" || item.kind === "driver" ? item.kind : "windows", category: clean$4(item.category, 20) || "quality", title: clean$4(item.title),
-                month: /^\d{4}-\d{2}$/.test(item.month) ? item.month : undefined, provider: clean$4(item.provider, 60) || undefined,
+                kind: item.kind === "graphics" || item.kind === "driver" ? item.kind : "windows", category: clean$5(item.category, 20) || "quality", title: clean$5(item.title),
+                month: /^\d{4}-\d{2}$/.test(item.month) ? item.month : undefined, provider: clean$5(item.provider, 60) || undefined,
                 version: /^\d+(?:\.\d+){1,4}$/.test(item.version) ? item.version : undefined, source: item.source === "amd" ? "amd" : "windows-update",
             })) : [] },
         restartNeeded: raw.restartNeeded === true, restartChoice: raw.restartChoice === "now" ? "now" : undefined, tonight: typeof raw.tonight === "string" ? raw.tonight : undefined,
         gameRunning: raw.gameRunning === true, streaming: raw.streaming === true,
-        rollback: raw.rollback && typeof raw.rollback === "object" ? { title: clean$4(raw.rollback.title), provider: clean$4(raw.rollback.provider, 60) || undefined, version: clean$4(raw.rollback.version, 30) || undefined } : undefined,
+        rollback: raw.rollback && typeof raw.rollback === "object" ? { title: clean$5(raw.rollback.title), provider: clean$5(raw.rollback.provider, 60) || undefined, version: clean$5(raw.rollback.version, 30) || undefined } : undefined,
     };
 }
 function formatSize(bytes, locale = "en") {
@@ -26930,9 +27015,8 @@ const css$8 = `
 [${RESTART_PROMPT_ATTRIBUTE}] .core-restart-error{margin:-12px 0 18px;font-size:14px;color:${CORE.crimsonText}}
 [${RESTART_PROMPT_ATTRIBUTE}] .core-restart-actions{display:flex;gap:12px;justify-content:flex-start}
 [${RESTART_PROMPT_ATTRIBUTE}] .DialogButton{flex:1 1 0;min-width:0;width:auto!important;height:48px;margin:0!important;border:0!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important;font-size:16px!important;font-weight:600!important}
-[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
+${primaryCss(`[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary`, `[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary:is(.gpfocus,:focus-visible)`)}
 [${RESTART_PROMPT_ATTRIBUTE}] .DialogButton:is(.gpfocus,:focus-visible,:hover){${coreFocus("under", { important: true })}}
-[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary:is(.gpfocus,:focus-visible,:hover){${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
 [${RESTART_PROMPT_ATTRIBUTE}] .DialogButton[disabled]{opacity:.5}
 `;
 function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, closeModal }) {
@@ -27948,14 +28032,14 @@ const isLinkSection = (value) => LINK_SECTIONS.includes(value);
 const SETTINGS_CATEGORIES = ["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"];
 const isSettingsCategory = (value) => SETTINGS_CATEGORIES.includes(value);
 // Steam's gamepad buttons (GamepadButton in @decky/ui).
-const BUMPER_LEFT = 5, BUMPER_RIGHT = 6;
+const BUMPER_LEFT$1 = 5, BUMPER_RIGHT$1 = 6;
 // L1 / R1: the section on the left / right, wrapping (the Dashboard always did). Anything else: none.
 function sectionForBumper(current, button, sections = PAGE_SECTIONS) {
-    if (button !== BUMPER_LEFT && button !== BUMPER_RIGHT)
+    if (button !== BUMPER_LEFT$1 && button !== BUMPER_RIGHT$1)
         return undefined;
     const list = (sections.length ? sections : DASHBOARD_SECTIONS).filter(id => !isLinkSection(id));
     const at = Math.max(0, list.indexOf(current));
-    return list[(at + (button === BUMPER_LEFT ? -1 : 1) + list.length) % list.length];
+    return list[(at + (button === BUMPER_LEFT$1 ? -1 : 1) + list.length) % list.length];
 }
 // The section to open next time the Dashboard mounts (set by "All settings", "Health" and the update notice).
 let requested$1;
@@ -30935,14 +31019,14 @@ function parseControllerWake(answer) {
         if (!item || typeof item !== "object")
             return [];
         const path = item;
-        const name = clean$3(path.name);
+        const name = clean$4(path.name);
         const connection = path.connection === "usb" || path.connection === "receiver" || path.connection === "bluetooth" ? path.connection : undefined;
         return name && connection ? [{ name, connection, armed: path.armed === true, programmable: path.programmable === true }] : [];
     });
     return {
-        enabled: data.enabled !== false, state, armed: Math.max(0, Math.floor(Number(data.armed) || 0)), sleep: clean$3(data.sleep, 20), running: data.running === true,
-        fix: data.fix === "controller-wake-arm", paths, bluetooth: (Array.isArray(data.bluetooth) ? data.bluetooth : []).map(name => clean$3(name)).filter(Boolean).slice(0, 6),
-        lastWake: clean$3(data.lastWake, 80) || undefined, lastWakeAt: typeof data.lastWakeAt === "string" ? data.lastWakeAt : undefined,
+        enabled: data.enabled !== false, state, armed: Math.max(0, Math.floor(Number(data.armed) || 0)), sleep: clean$4(data.sleep, 20), running: data.running === true,
+        fix: data.fix === "controller-wake-arm", paths, bluetooth: (Array.isArray(data.bluetooth) ? data.bluetooth : []).map(name => clean$4(name)).filter(Boolean).slice(0, 6),
+        lastWake: clean$4(data.lastWake, 80) || undefined, lastWakeAt: typeof data.lastWakeAt === "string" ? data.lastWakeAt : undefined,
     };
 }
 // The one-line status under the setting, and the Health row's value.
@@ -31177,7 +31261,7 @@ const actionLabels = {
     "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow", "controller-wake-arm": "aCwake", "clock-sync-now": "aClockSync",
 };
 // Short, single-line text from the PC (device and monitor names): no control characters, at most 64 characters.
-function clean$3(value, max = 64) {
+function clean$4(value, max = 64) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
 }
 const serverStates = { "not-configured": "notConfigured", unreachable: "unreachable", missing: "missing", unreadable: "unreadable" };
@@ -31325,8 +31409,8 @@ function rowValue(row, text, locale, now) {
             return { value: row.state === "ready" ? text.wpReady : text.wpNeeded, details };
         case "decky-plugins": {
             // Batch 1 (B11): the heartbeat's verdict and the plugins whose logs report errors. The agent masks the one line.
-            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, 6);
-            const line = clean$3(data.line, 120), errors = Number(data.errors) || 0;
+            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$4(item, 40)).filter(Boolean).slice(0, 6);
+            const line = clean$4(data.line, 120), errors = Number(data.errors) || 0;
             if (row.state === "errors" || row.state === "not-loaded") {
                 if (row.state === "not-loaded" && names.length)
                     details.push(fill$7(text.dkFrom, { names: names.join(", ") }));
@@ -31408,7 +31492,7 @@ function rowValue(row, text, locale, now) {
                     details.push(hints[problem]);
             if (row.state === "wifi-only")
                 details.push(text.wolCableHint);
-            const mac = clean$3(data.mac, 17);
+            const mac = clean$4(data.mac, 17);
             if (/^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(mac))
                 details.push(fill$7(text.wolMac, { mac }));
             if (data.fastStartup === true)
@@ -31418,14 +31502,14 @@ function rowValue(row, text, locale, now) {
         }
         case "home-assistant": {
             // Batch 2 (B8): the MQTT bridge. The host is the user's own setting; never a password.
-            const host = clean$3(data.host, 64) || "serverv3";
+            const host = clean$4(data.host, 64) || "serverv3";
             const states = { off: text.haOff, "not-configured": text.haNotConfigured, connecting: text.haConnecting,
                 connected: fill$7(text.haConnected, { host }), refused: fill$7(text.haRefused, { host }), unreachable: fill$7(text.haUnreachable, { host }) };
             return { value: states[row.state] ?? text.unknown, details };
         }
         case "jarvis": {
             // Jarvis: information only. How it answers rides along; the screen helper needs the Anthropic key.
-            const host = clean$3(data.host, 64) || "serverv3";
+            const host = clean$4(data.host, 64) || "serverv3";
             if (row.state !== "off")
                 details.push(data.backend === "claude" ? text.jvViaClaude : fill$7(text.jvViaHa, { host }));
             if (row.state !== "off" && data.screenHelper === false)
@@ -31456,7 +31540,7 @@ function consoleValue(row, text, locale, now) {
     const when = (key) => formatWhen(data[key], locale, now);
     switch (row.id) {
         case "display": {
-            const saved = clean$3(data.saved), current = clean$3(data.current), monitor = clean$3(data.monitor);
+            const saved = clean$4(data.saved), current = clean$4(data.current), monitor = clean$4(data.monitor);
             if (monitor)
                 details.push(monitor);
             if (row.state === "changed") {
@@ -31487,7 +31571,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "sound-output": {
-            const saved = clean$3(data.saved, 80) || "?", current = clean$3(data.current, 80) || "?";
+            const saved = clean$4(data.saved, 80) || "?", current = clean$4(data.current, 80) || "?";
             if (row.state === "normal")
                 return { value: fill$7(text.soNormal, { name: current }), details };
             if (row.state === "changed") {
@@ -31507,7 +31591,7 @@ function consoleValue(row, text, locale, now) {
         case "controllers": {
             const list = Array.isArray(data.controllers) ? data.controllers : [];
             for (const controller of list.slice(0, 12)) {
-                const name = clean$3(controller?.name), key = clean$3(controller?.key, 9);
+                const name = clean$4(controller?.name), key = clean$4(controller?.key, 9);
                 if (name)
                     details.push(key ? `${name} (${key})` : name);
             }
@@ -31521,7 +31605,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "steam-sign-in": {
-            const name = clean$3(data.persona) || "Steam";
+            const name = clean$4(data.persona) || "Steam";
             if (row.state === "signed-in")
                 return { value: fill$7(text.siSigned, { name }), details };
             if (row.state === "offline")
@@ -31539,7 +31623,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "auto-sign-in": {
-            const user = clean$3(data.user) || "?";
+            const user = clean$4(data.user) || "?";
             if (data.plainTextPassword === true)
                 details.push(text.asPlain);
             if (row.state === "on")
@@ -31554,7 +31638,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details: [] };
         }
         case "bitlocker": {
-            const url = clean$3(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
+            const url = clean$4(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
             const states = { off: text.blOff, on: text.blOn, encrypting: text.blEncrypting, unchecked: text.blUnchecked, "no-recovery-key": text.blNoKey,
                 "firmware-pending": text.blFw, "firmware-no-guard": text.blFwNoGuard, suspended: text.blSuspended, "suspended-for-update": text.blSuspendedUpd, waiting: text.blWaiting };
             if (row.state === "unchecked")
@@ -31578,7 +31662,7 @@ function consoleValue(row, text, locale, now) {
             return { value: row.state === "off" ? text.prOff : row.state === "on" ? text.prOn : text.unknown, details };
         case "update-policy": {
             if (row.state === "applied")
-                return { value: fill$7(text.upApplied, { version: clean$3(data.pinnedVersion, 8) || "?" }), details };
+                return { value: fill$7(text.upApplied, { version: clean$4(data.pinnedVersion, 8) || "?" }), details };
             if (row.state === "applied-home") {
                 details.push(text.upHomeDetail);
                 return { value: text.upHome, details };
@@ -31592,7 +31676,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "launcher-updates": {
-            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$3(item, 40)).filter(Boolean);
+            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$4(item, 40)).filter(Boolean);
             if (row.state === "pending") {
                 details.push(text.luDetail);
                 return { value: fill$7(text.luPending, { list: list.join(", ") || "?" }), details };
@@ -31600,11 +31684,11 @@ function consoleValue(row, text, locale, now) {
             return { value: row.state === "none" ? text.luNone : text.unknown, details };
         }
         case "launcher-focus": {
-            const last = clean$3(data.last, 40);
+            const last = clean$4(data.last, 40);
             if (last)
                 details.push(fill$7(text.lfLast, { name: last }));
             if (Number(data.closedToday) > 0)
-                details.push(fill$7(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$3(data.lastClosed, 40) || "?" }));
+                details.push(fill$7(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$4(data.lastClosed, 40) || "?" }));
             return { value: row.state === "watching" ? fill$7(text.lfOn, { n: Number(data.pushedToday) || 0 }) : row.state === "off" ? text.lfOff : text.unknown, details };
         }
         case "wake-check": {
@@ -31616,8 +31700,8 @@ function consoleValue(row, text, locale, now) {
                 details.push(text.wkNoBp);
             if (data.tvOnCore === false)
                 details.push(text.wkTvNo);
-            if (clean$3(data.adapter))
-                details.push(fill$7(text.wkAdapter, { name: clean$3(data.adapter) }));
+            if (clean$4(data.adapter))
+                details.push(fill$7(text.wkAdapter, { name: clean$4(data.adapter) }));
             details.push(text.wkTemps);
             const states = { ok: text.wkOk, fixed: text.wkFixed, problem: text.wkProblem };
             if (states[row.state])
@@ -31637,7 +31721,7 @@ function isEmulatorRow(id) {
 function rowTitle(row, text) {
     if (titles[row.id])
         return text[titles[row.id]];
-    const name = clean$3(row.data?.name, 40) || "?";
+    const name = clean$4(row.data?.name, 40) || "?";
     if (row.id === "game-exit")
         return text.r_gameExit;
     if (row.id === "back-paddles")
@@ -31649,9 +31733,9 @@ function rowTitle(row, text) {
     return name;
 }
 function emulatorActionLabel(id, data, text) {
-    const name = clean$3(data.name, 40) || "?";
+    const name = clean$4(data.name, 40) || "?";
     if (id === "game-exit-now")
-        return fill$7(text.aGameExit, { title: clean$3(data.untracked, 60) || clean$3(data.title, 60) || "?" });
+        return fill$7(text.aGameExit, { title: clean$4(data.untracked, 60) || clean$4(data.title, 60) || "?" });
     if (id === "paddles-setup")
         return text.aPaddles;
     if (/^emu-fix-[a-z0-9]{2,20}$/.test(id))
@@ -31665,13 +31749,13 @@ function emulatorActionLabel(id, data, text) {
 function emulatorValue(row, text, locale, now) {
     const data = row.data ?? {};
     const details = [];
-    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, max);
+    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$4(item, 40)).filter(Boolean).slice(0, max);
     const fn = (name) => text["fn_" + name] && !/^fn_/.test(text["fn_" + name]) ? text["fn_" + name] : name;
     if (row.id === "game-exit") {
-        const title = clean$3(data.title, 60) || "?";
+        const title = clean$4(data.title, 60) || "?";
         if (row.state === "untracked") {
             details.push(text.geUntrackedDetail);
-            return { value: fill$7(text.geUntracked, { title: clean$3(data.untracked, 60) || "?" }), details };
+            return { value: fill$7(text.geUntracked, { title: clean$4(data.untracked, 60) || "?" }), details };
         }
         if (row.state === "did-not-exit")
             return { value: fill$7(text.geLeft, { title, n: Number(data.left) || 0 }), details };
@@ -31693,7 +31777,7 @@ function emulatorValue(row, text, locale, now) {
         const items = Array.isArray(data.emulators) ? data.emulators : [];
         const soaking = [], needs = [];
         for (const item of items.slice(0, 16)) {
-            const name = clean$3(item?.name, 30) || "?", version = clean$3(item?.pending, 30) || "?";
+            const name = clean$4(item?.name, 30) || "?", version = clean$4(item?.pending, 30) || "?";
             if (item?.phase === "NeedsConfirmation") {
                 needs.push(name);
                 details.push(fill$7(text.euConfirm, { name, version }));
@@ -31717,7 +31801,7 @@ function emulatorValue(row, text, locale, now) {
     if (row.id.startsWith("hotkeys-")) {
         const cant = list(data.cantDo).map(fn);
         if (row.state === "unsupported") {
-            const reason = clean$3(data.unsupported, 30);
+            const reason = clean$4(data.unsupported, 30);
             return { value: fill$7(text.hkUnsupported, { reason: text["hr_" + reason] && !/^hr_/.test(text["hr_" + reason]) ? text["hr_" + reason] : reason || "?" }), details };
         }
         if (cant.length)
@@ -31732,7 +31816,7 @@ function emulatorValue(row, text, locale, now) {
         return { value: fill$7(text.hkDrift, { list: Array.from(new Set(drifted)).join(", ") || "?" }), details };
     }
     // emulator-<id>
-    const version = clean$3(data.version, 40);
+    const version = clean$4(data.version, 40);
     const settings = Array.isArray(data.settings) ? data.settings : [];
     for (const setting of settings) {
         const label = text["k_" + String(setting?.kind)];
@@ -31751,7 +31835,7 @@ function emulatorValue(row, text, locale, now) {
     if (bios.length === 0 && data.biosNote === "none-needed")
         details.push(text.emBiosNone);
     for (const entry of bios.slice(0, 8)) {
-        const system = clean$3(entry?.system, 20).toUpperCase() || "?";
+        const system = clean$4(entry?.system, 20).toUpperCase() || "?";
         if (entry?.state === "ok")
             details.push(fill$7(text.emBiosOk, { system }));
         else if (entry?.state === "missing")
@@ -31772,7 +31856,7 @@ function tidyItems(data, text, locale = "en") {
     const items = Array.isArray(data.items) ? data.items : [];
     const templates = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced, orphan: text.tdOrphan };
     return items.slice(0, 12).map(item => {
-        const kind = String(item?.kind), folder = clean$3(item?.folder, 60), kept = clean$3(item?.kept, 60), template = templates[kind];
+        const kind = String(item?.kind), folder = clean$4(item?.folder, 60), kept = clean$4(item?.kept, 60), template = templates[kind];
         if (!folder || !template || (kind !== "orphan" && !kept))
             return "";
         const bytes = Number(item?.bytes);
@@ -31784,10 +31868,10 @@ const failureStages = { scan: "st_scan", load: "st_load", start: "st_start", fro
 function failureItems(data, text) {
     const items = Array.isArray(data.items) ? data.items : [];
     return items.slice(0, 12).map(item => {
-        const name = clean$3(item?.plugin, 60), stage = failureStages[String(item?.stage)];
+        const name = clean$4(item?.plugin, 60), stage = failureStages[String(item?.stage)];
         if (!name || !stage)
             return undefined;
-        const error = clean$3(item?.error, 160), count = Number(item?.count) || 1;
+        const error = clean$4(item?.error, 160), count = Number(item?.count) || 1;
         return { name, line: [fill$7(text[stage], { name }), error, count > 1 ? `×${count}` : ""].filter(Boolean).join(" · ") };
     }).filter((item) => !!item);
 }
@@ -31796,26 +31880,26 @@ const armoryKinds = { plugin: "arPlugin", settings: "arSettings", data: "arData"
 function armoryItems(data, text) {
     const items = Array.isArray(data.items) ? data.items : [];
     return items.slice(0, 12).map(item => {
-        const folder = clean$3(item?.folder, 60), kind = armoryKinds[String(item?.kind)];
+        const folder = clean$4(item?.folder, 60), kind = armoryKinds[String(item?.kind)];
         return folder && kind ? fill$7(text[kind], { folder }) : "";
     }).filter(Boolean);
 }
 // 3.4.2: a renamed fork's old folders (agent PluginRetirement.cs): folder, the fork's name, ready once migrated.
 function renameItems(data) {
     const items = Array.isArray(data.items) ? data.items : [];
-    return items.slice(0, 12).map(item => ({ folder: clean$3(item?.folder, 60), name: clean$3(item?.name, 40), ready: item?.ready === true }))
+    return items.slice(0, 12).map(item => ({ folder: clean$4(item?.folder, 60), name: clean$4(item?.name, 40), ready: item?.ready === true }))
         .filter(item => item.folder && item.name);
 }
 function metadataItems(data, text) {
     const items = Array.isArray(data.items) ? data.items : [];
-    return items.slice(0, 8).map(item => clean$3(item?.folder, 60)).filter(Boolean).map(folder => fill$7(text.mdItem, { folder }));
+    return items.slice(0, 8).map(item => clean$4(item?.folder, 60)).filter(Boolean).map(folder => fill$7(text.mdItem, { folder }));
 }
 // Mark IV: "Witcher 3 · GOG", one line per store shortcut (at most 12 shown; the count says how many in all).
 const storeNames = { epic: "Epic Games", gog: "GOG", amazon: "Amazon Games", xbox: "Xbox" };
 function storeShortcutItems(data) {
     const items = Array.isArray(data.items) ? data.items : [];
     return items.slice(0, 12).map(item => {
-        const title = clean$3(item?.title, 60), store = storeNames[String(item?.store)] ?? "";
+        const title = clean$4(item?.title, 60), store = storeNames[String(item?.store)] ?? "";
         return title ? (store ? `${title} · ${store}` : title) : "";
     }).filter(Boolean);
 }
@@ -31831,7 +31915,7 @@ function tidySkipped(result) {
     const at = text.indexOf(":");
     if (at < 0 || !/^(skipped-loaded|partial|failed|moved)$/.test(text.slice(0, at)))
         return [];
-    return text.slice(at + 1).split("|").map(name => clean$3(name, 60)).filter(Boolean).slice(0, 12);
+    return text.slice(at + 1).split("|").map(name => clean$4(name, 60)).filter(Boolean).slice(0, 12);
 }
 // A row's buttons: its fix (from data.fix) first, then the others it offers (data.actions).
 function rowActions(row, text, locale = "en") {
@@ -32247,8 +32331,7 @@ const css$7 = `
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-.core-updates .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-updates .DialogButton.core-primary.gpfocus,.core-updates .DialogButton.core-primary:focus-visible{${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
+${primaryCss(".core-updates .DialogButton.core-primary", [".core-updates .DialogButton.core-primary.gpfocus", ".core-updates .DialogButton.core-primary:focus-visible"])}
 .core-updates .DialogButton[disabled],.core-updates .DialogButton.core-inert{opacity:.45}
 .core-updates-plugins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:2px}
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;padding:4px 10px;font-size:15px;min-width:0}
@@ -32665,8 +32748,7 @@ const css$6 = `
 .core-wu-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-wu .DialogButton{width:auto!important;min-width:180px;border:0!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important}
 .core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-.core-wu .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-wu .DialogButton.core-primary.gpfocus,.core-wu .DialogButton.core-primary:focus-visible{${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
+${primaryCss(".core-wu .DialogButton.core-primary", [".core-wu .DialogButton.core-primary.gpfocus", ".core-wu .DialogButton.core-primary:focus-visible"])}
 .core-wu .DialogButton[disabled],.core-wu .DialogButton.core-inert{opacity:.45}
 `;
 // Refusals Try again cannot change: a game or a stream must end first, and (3.4.6) an install refused because Windows
@@ -55555,7 +55637,7 @@ const css$5 = `
 .ph-plugins-actions{display:flex;gap:6px;flex:none}
 .ph-plugins .DialogButton{width:auto!important;min-width:112px!important;height:40px!important;padding:0 14px!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important}
 .ph-plugins .DialogButton.gpfocus,.ph-plugins .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-.ph-plugins .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
+${primaryCss(".ph-plugins .DialogButton.core-primary", [".ph-plugins .DialogButton.core-primary.gpfocus", ".ph-plugins .DialogButton.core-primary:focus-visible"])}
 .ph-plugins .DialogButton[disabled]{opacity:.45}
 `;
 const gameRunningNow = () => {
@@ -57187,9 +57269,11 @@ function installCoreFold(locale) {
 //   backdrop     every backdrop layer (BACKDROP_ATTRIBUTE) covers the whole viewport (item 30);
 //   barText      a focused row's crimson left bar never crosses its text (item 32: the bar sat on the "F" of AFMF);
 //   childRing    a focused row draws no outline or ring on a control inside it (item 32: the ring around the toggle);
-//   tabMarkers   a tab row shows exactly one crimson marker, and no tab more than one (items 6, 12);
+//   tabMarkers   a tab row marks exactly one tab (line or plate), and no tab shows more than one line (items 6, 12; G1);
 //   coverClip    a focused cover is fully visible, nothing clips it (item 7: the lifted cover cut flat at the top);
-//   wideFocus    no container wider than about 60% of the viewport takes focus styling (item 18).
+//   wideFocus    no container wider than about 60% of the viewport takes focus styling (item 18);
+//   toggles      every toggle is Steam's own (its class), one size, and in Core's colours: on crimson, off gunmetal (3.4.16);
+//   stars        a page's black background has a Core star canvas behind it (3.4.16, "every black background has stars").
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
 const WIDE_FOCUS_SHARE = 0.6;
 const CRIMSON$5 = /(224,\s*49,\s*74|#E0314A)/i;
@@ -57279,6 +57363,24 @@ function checkFocused(element, view) {
     }
     return out;
 }
+// 3.4.16 (tour 3.4.15 T2: "rect -1,-670 to 1349,89" on Home's screen two): how far the scrolling boxes around an element
+// have moved it (their scrollTop / scrollLeft added up). A backdrop that belongs to a page scrolls with it.
+function scrollOffset(element, depth = 40) {
+    let x = 0, y = 0;
+    try {
+        for (let node = element?.parentElement, n = 0; node && n < depth; node = node.parentElement, n++) {
+            x += Number(node.scrollLeft) || 0;
+            y += Number(node.scrollTop) || 0;
+        }
+    }
+    catch { /* What was added up so far. */ }
+    return { x, y };
+}
+// A backdrop layer is measured where it sits with its page at the top: the layer that scrolls with its page (Home's hero
+// on screen two) is the page's own backdrop, put back to scroll 0, not the scrolled rect a tour capture happens to see.
+function backdropRect(r, offset) {
+    return { left: r.left + offset.x, right: r.right + offset.x, top: r.top + offset.y, bottom: r.bottom + offset.y };
+}
 // Every backdrop layer on screen covers the viewport.
 function checkBackdrops(doc, attribute = "data-core-backdrop") {
     const view = doc?.defaultView;
@@ -57292,9 +57394,18 @@ function checkBackdrops(doc, attribute = "data-core-backdrop") {
         layers = [];
     }
     for (const layer of layers) {
-        const r = rect(layer);
-        if (!r || r.right - r.left <= 0)
+        const seen = rect(layer);
+        if (!seen || seen.right - seen.left <= 0)
             continue;
+        // A fixed layer does not scroll with anything: measured as it is.
+        let fixed = false;
+        try {
+            fixed = view?.getComputedStyle?.(layer)?.position === "fixed";
+        }
+        catch {
+            fixed = false;
+        }
+        const r = fixed ? seen : backdropRect(seen, scrollOffset(layer));
         out.push(coversViewport(r, width, height) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
             : { id: "backdrop", ok: false, why: `rect ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} is not the ${width}x${height} viewport`, where: layer.getAttribute(attribute) });
     }
@@ -57319,6 +57430,28 @@ function tabMarkerCount(tab, view, title) {
     }
     return count;
 }
+// 3.4.16 (tour 3.4.15 G1: ALL GAMES' line with INSTALLED's plate passed as "one marker"): the focus plate marks a tab
+// too. A tab drawn with Core's grey plate (#4B545D, its own box or its ::before) counts, whether or not it has a line.
+function tabHasPlate(tab, view) {
+    for (const pseudo of [undefined, "::before"]) {
+        try {
+            const style = view.getComputedStyle(tab, pseudo);
+            if (/75,\s*84,\s*93/.test(String(style?.backgroundColor ?? "")))
+                return true;
+        }
+        catch { /* Next. */ }
+    }
+    return false;
+}
+// The row's verdict from each tab's lines and plate: exactly one tab is marked (the focused tab is the open tab, G1),
+// and no tab shows more than one line. Pure: tests/core3416.test.mjs.
+function tabRowVerdict(tabs) {
+    const marked = tabs.filter(tab => tab.lines > 0 || tab.plate).length;
+    const lines = tabs.reduce((sum, tab) => sum + tab.lines, 0);
+    if (marked === 1 && tabs.every(tab => tab.lines <= 1))
+        return { ok: true };
+    return { ok: false, why: `${marked} tabs marked, ${lines} lines (per tab: ${tabs.map(tab => `${tab.lines}${tab.plate ? "p" : ""}`).join(" ")})` };
+}
 function checkTabRows(doc, rowSelector, tabSelector, title) {
     if (!rowSelector || !tabSelector)
         return [];
@@ -57332,18 +57465,47 @@ function checkTabRows(doc, rowSelector, tabSelector, title) {
         rows = [];
     }
     for (const row of rows) {
-        const counts = Array.from(row.querySelectorAll(tabSelector)).slice(0, 30).map(tab => tabMarkerCount(tab, view, title));
-        if (!counts.length)
+        const tabs = Array.from(row.querySelectorAll(tabSelector)).slice(0, 30).map(tab => ({ lines: tabMarkerCount(tab, view, title), plate: tabHasPlate(tab, view) }));
+        if (!tabs.length)
             continue;
-        const total = counts.reduce((sum, n) => sum + n, 0);
-        out.push(total === 1 && counts.every(n => n <= 1) ? { id: "tabMarkers", ok: true } : { id: "tabMarkers", ok: false, why: `${total} markers in the row (per tab: ${counts.join(" ")})`, where: label(row) });
+        const verdict = tabRowVerdict(tabs);
+        out.push(verdict.ok ? { id: "tabMarkers", ok: true } : { id: "tabMarkers", ok: false, why: verdict.why, where: label(row) });
     }
     return out;
+}
+function clipSides(box, clip, scroll) {
+    const cut = { top: Math.max(0, clip.top - box.top), bottom: Math.max(0, box.bottom - clip.bottom), left: Math.max(0, clip.left - box.left), right: Math.max(0, box.right - clip.right) };
+    if (scroll) {
+        const atTop = scroll.scrollTop <= 0.5, atBottom = scroll.scrollTop >= scroll.scrollHeight - scroll.clientHeight - 0.5;
+        const atLeft = scroll.scrollLeft <= 0.5, atRight = scroll.scrollLeft >= scroll.scrollWidth - scroll.clientWidth - 0.5;
+        if (scroll.scrollsY && !atTop)
+            cut.top = 0;
+        if (scroll.scrollsY && !atBottom)
+            cut.bottom = 0;
+        if (scroll.scrollsX && !atLeft)
+            cut.left = 0;
+        if (scroll.scrollsX && !atRight)
+            cut.right = 0;
+    }
+    return cut;
+}
+// Wholly outside its box (scrolled out of view) or not drawn (opacity 0, as screen one's row on screen two): not a cut.
+const outside = (box, clip) => box.bottom <= clip.top || box.top >= clip.bottom || box.right <= clip.left || box.left >= clip.right;
+function hidden$1(element, view, depth = 30) {
+    try {
+        for (let node = element, n = 0; node && n < depth; node = node.parentElement, n++) {
+            const style = view.getComputedStyle(node);
+            if (style && (Number(style.opacity) === 0 || style.visibility === "hidden" || style.display === "none"))
+                return true;
+        }
+    }
+    catch { /* Shown. */ }
+    return false;
 }
 // A focused cover is fully visible: no ancestor clips it.
 function checkCoverClip(cover, view) {
     const box = rect(cover);
-    if (!box)
+    if (!box || hidden$1(cover, view))
         return { id: "coverClip", ok: true };
     for (let current = cover.parentElement, depth = 0; current && depth < 30; current = current.parentElement, depth++) {
         let computed;
@@ -57353,20 +57515,151 @@ function checkCoverClip(cover, view) {
         catch {
             computed = undefined;
         }
-        if (String(computed?.overflowX ?? "visible") === "visible" && String(computed?.overflowY ?? "visible") === "visible")
+        const ox = String(computed?.overflowX ?? "visible"), oy = String(computed?.overflowY ?? "visible");
+        if (ox === "visible" && oy === "visible")
             continue;
         const clip = rect(current);
         if (!clip)
             continue;
-        if (box.top < clip.top - 0.5 || box.left < clip.left - 0.5 || box.right > clip.right + 0.5 || box.bottom > clip.bottom + 0.5)
-            return { id: "coverClip", ok: false, why: `cut by ${label(current)} (${Math.round(Math.max(0, clip.top - box.top))} px at the top)`, where: label(cover) };
+        if (outside(box, clip))
+            return { id: "coverClip", ok: true, where: "scrolled out of view" };
+        const scrolls = (overflow) => /(auto|scroll)/.test(overflow);
+        const scroll = { scrollTop: Number(current.scrollTop) || 0, scrollLeft: Number(current.scrollLeft) || 0, scrollHeight: Number(current.scrollHeight) || 0,
+            scrollWidth: Number(current.scrollWidth) || 0, clientHeight: Number(current.clientHeight) || 0, clientWidth: Number(current.clientWidth) || 0, scrollsX: scrolls(ox), scrollsY: scrolls(oy) };
+        const cut = clipSides(box, clip, scroll);
+        if (cut.top > 0.5 || cut.bottom > 0.5 || cut.left > 0.5 || cut.right > 0.5)
+            return { id: "coverClip", ok: false, why: `cut by ${label(current)} (${Math.round(cut.top)} px at the top)`, where: label(cover) };
     }
     return { id: "coverClip", ok: true };
+}
+// ---- 3.4.16: toggles (Steam's shape, Core's colours) ----
+// A colour as "r,g,b" (alpha dropped), or "" when it is not a plain rgb()/rgba() value.
+function rgbKey(value) {
+    const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(String(value ?? ""));
+    return m ? `${m[1]},${m[2]},${m[3]}` : "";
+}
+const hexKey = (hex) => { const n = parseInt(hex.replace("#", ""), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; };
+// The verdict over a page's toggles: each is Steam's (its class), on ones crimson and off ones gunmetal, and all of one
+// size (within a pixel) with Steam's proportions (wider than tall). Pure: tests/core3416.test.mjs.
+function toggleVerdict(toggles, colours) {
+    if (!toggles.length)
+        return [];
+    const on = hexKey(colours.onTrack), off = hexKey(colours.offTrack);
+    const foreign = toggles.find(item => !item.steam);
+    if (foreign)
+        return [{ id: "toggles", ok: false, why: "a toggle that is not Steam's own", where: foreign.where }];
+    const wrong = toggles.find(item => item.track && item.track !== (item.on ? on : off));
+    if (wrong)
+        return [{ id: "toggles", ok: false, why: `${wrong.on ? "on" : "off"} track rgb(${wrong.track}), not Core's ${wrong.on ? "crimson" : "gunmetal"}`, where: wrong.where }];
+    const sized = toggles.filter(item => item.width > 0 && item.height > 0);
+    const odd = sized.find(item => item.width <= item.height || Math.abs(item.width - sized[0].width) > 1 || Math.abs(item.height - sized[0].height) > 1);
+    if (odd)
+        return [{ id: "toggles", ok: false, why: `a toggle ${Math.round(odd.width)}x${Math.round(odd.height)} beside ${Math.round(sized[0].width)}x${Math.round(sized[0].height)}`, where: odd.where }];
+    return [{ id: "toggles", ok: true }];
+}
+// Reads the page's toggles: Steam's (the toggle map's Toggle class, its rail and On) and anything else that acts as a
+// switch (role="switch", Core's retired pill classes).
+function checkToggles(doc, dom, colours) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const seen = [];
+    let steam = [];
+    try {
+        steam = dom.toggle ? Array.from(doc.querySelectorAll(dom.toggle)).slice(0, 24) : [];
+    }
+    catch {
+        steam = [];
+    }
+    for (const toggle of steam) {
+        try {
+            const rail = dom.toggleRail ? toggle.querySelector(dom.toggleRail) ?? (toggle.matches(dom.toggleRail) ? toggle : null) : null;
+            const r = rect(rail ?? toggle);
+            if (!r || r.right - r.left <= 0)
+                continue;
+            const on = !!dom.toggleOn && (toggle.matches(dom.toggleOn) || !!rail?.matches?.(dom.toggleOn));
+            seen.push({ steam: true, on, track: rgbKey(view.getComputedStyle(rail ?? toggle).backgroundColor), width: r.right - r.left, height: r.bottom - r.top, where: label(toggle) });
+        }
+        catch { /* Next. */ }
+    }
+    let others = [];
+    try {
+        others = Array.from(doc.querySelectorAll('[role="switch"],.ph-switch,.ph-quick-toggle')).slice(0, 12);
+    }
+    catch {
+        others = [];
+    }
+    for (const other of others) {
+        try {
+            if (dom.toggle && (other.closest(dom.toggle) || other.querySelector(dom.toggle)))
+                continue;
+        }
+        catch { /* Counted. */ }
+        const r = rect(other);
+        if (r && r.right - r.left > 0)
+            seen.push({ steam: false, on: false, track: "", width: r.right - r.left, height: r.bottom - r.top, where: label(other) });
+    }
+    return toggleVerdict(seen, colours);
+}
+// ---- 3.4.16: every black background has stars ----
+// The probe's points: a few places across the page, away from the edges' chrome.
+const STAR_POINTS = [[0.5, 0.3], [0.12, 0.55], [0.88, 0.55], [0.5, 0.8]];
+const isStarCanvas = (element) => { try {
+    return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars"));
+}
+catch {
+    return false;
+} };
+const nearBlack = (key) => { const [r, g, b] = key.split(",").map(Number); return key !== "" && r <= 16 && g <= 16 && b <= 16; };
+// One point's stack (topmost first, as elementsFromPoint answers): a star canvas anywhere in it passes; else the first
+// thing that paints the point decides: art (an image, a video, another canvas) passes, an opaque near-black fill fails.
+function starsAt(stack) {
+    if (stack.some(item => item.star))
+        return { ok: true };
+    for (const item of stack) {
+        if (item.tag === "img" || item.tag === "video" || item.tag === "canvas" || item.tag === "svg")
+            return { ok: true };
+        if (item.fill && item.alpha >= 0.95)
+            return nearBlack(item.fill) ? { ok: false, where: item.where } : { ok: true };
+    }
+    // Nothing paints the point: a transparent window (a toast's, a menu's) over whatever is behind it.
+    return { ok: true };
+}
+function checkStars(doc) {
+    const view = doc?.defaultView;
+    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
+    if (!view || !(width > 0) || !(height > 0) || typeof doc.elementsFromPoint !== "function")
+        return [];
+    for (const [fx, fy] of STAR_POINTS) {
+        let elements = [];
+        try {
+            elements = Array.from(doc.elementsFromPoint(width * fx, height * fy)).slice(0, 40);
+        }
+        catch {
+            elements = [];
+        }
+        const stack = elements.map(element => {
+            let fill = "", alpha = 0;
+            try {
+                const background = String(view.getComputedStyle(element).backgroundColor ?? "");
+                fill = rgbKey(background);
+                const a = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(background);
+                alpha = fill ? (a ? Number(a[1]) : 1) : 0;
+            }
+            catch { /* Clear. */ }
+            return { tag: String(element?.tagName ?? "").toLowerCase(), star: isStarCanvas(element), fill, alpha, where: label(element) };
+        });
+        const verdict = starsAt(stack);
+        if (!verdict.ok)
+            return [{ id: "stars", ok: false, why: `a black background with no stars at ${Math.round(fx * 100)}%,${Math.round(fy * 100)}%`, where: verdict.where }];
+    }
+    return [{ id: "stars", ok: true }];
 }
 // One page's checks: the backdrops, the tab rows, and the element with Steam's focus now (and, if it is a cover, its clip).
 function pageChecks(doc, dom) {
     const view = doc?.defaultView;
-    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle)];
+    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc),
+        ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : [])];
     let focused;
     try {
         focused = Array.from(doc.querySelectorAll(".gpfocus")).pop();
@@ -58251,10 +58544,18 @@ function sideMenuOpen(docs) {
 }
 // 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the page's pass/fail checks (coreUiChecks.ts) on every document, and
 // a one-line verdict per check id ("ok", or the first failure) so a tour's results read at a glance.
+// The selectors of the templates that resolve on this client, as one list ("a,b"); undefined when none does.
+function anyOf(maps, templates) {
+    const found = templates.map(template => resolveTemplate(maps, template, true)).filter((value) => !!value);
+    return found.length ? [...new Set(found)].join(",") : undefined;
+}
 function safeChecks(docs, sheet) {
     const maps = sheet?.maps ?? {};
     const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
-        tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true) };
+        tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true),
+        // 3.4.16: the toggles probe (Steam's toggle in Core's colours), from either toggle map.
+        toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
+        toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE };
     const results = [];
     for (const doc of docs) {
         try {
@@ -58399,6 +58700,1348 @@ const coreUiSnapshotControl = {
     // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
     captureNow: (reason) => control?.captureNow ? control.captureNow(reason) : undefined,
 };
+
+// Eternal Core: the UI Tour (docs/eternal/CORE-UI.md, "UI Tour"). Quick Access > Core > System > Run UI Tour walks
+// Core's pages on its own, saves a Core UI snapshot (JSON) and the agent's screenshot (PNG) of each into one folder per
+// run (%APPDATA%\GamingMode\diagnostics\ui-tour-<version>-<stamp>, quick_settings/ui_tour.py), then compares every page
+// with the previous run and marks it Unchanged, Changed, New or Failed.
+//
+// Safety, by construction:
+// - The tour only navigates (Steam's Navigation calls and routes) and opens menus. It never clicks an element: tabs are
+//   switched the way Steam's own tab row switches them, through the tab model's setter (Home's setActiveTab, a tabbed
+//   page's onShowTab, Quick Access's OpenQuickAccessMenu), and Core's Look section through Core's own section state
+//   (3.3.17 TV: a synthetic click on Home's Club tab was followed by Steam's interface reloading). `guardActivation`
+//   still vets the one element the tour touches at all (the search field it focuses): never a link or anything inside
+//   one, never an element with a navigation handler, never a control whose words or classes say Play, Install,
+//   Uninstall, Buy, Delete or any other action (ACTION_WORDS, ACTION_CLASSES).
+// - Before each step the step is recorded with the backend (ui_tour_step): if Steam's interface reloads on a step, Core
+//   finds the tour in progress at its next start, marks that page Failed and offers to resume after it.
+// - Store pages only on the store allowlist's home and app pages (storeUrlAllowed): never cart, checkout, login,
+//   account, wallet or gift pages.
+// - While it runs every controller button is swallowed (no stray A on a Play button); B cancels. Cancelling still saves
+//   what was captured, and the user's starting page is restored either way.
+//
+// Pure apart from TourDeps: tests/coreUiTour.test.mjs drives the planner, the settle logic, the guard and the whole run
+// with fakes. The Steam wiring is CoreUiTour.tsx.
+const CORE_QAM_TAB = 0x50484B;
+const JARVIS_QAM_TAB = 0x4A5256;
+const DECKY_QAM_TAB = 999;
+// ---- Page keys ----
+const KEY_MAX = 48;
+// A page key: lower case ASCII letters and digits with single dashes (accents stripped first); `fallback` when nothing
+// is left (a label in another script).
+function tourKey(text, fallback = "page") {
+    let value = String(text ?? "");
+    try {
+        value = value.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+    }
+    catch { /* Older engines: as it is. */ }
+    value = value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    value = value.slice(0, KEY_MAX).replace(/-+$/, "");
+    return value || fallback;
+}
+const validKey = (key) => typeof key === "string" && key.length > 0 && key.length <= KEY_MAX && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key);
+// Keys are unique within a run: a second "home-favorites" becomes "home-favorites-2".
+function uniqueKey(key, taken) {
+    let out = key, n = 2;
+    while (taken.has(out)) {
+        const suffix = `-${n++}`;
+        out = key.slice(0, KEY_MAX - suffix.length).replace(/-+$/, "") + suffix;
+    }
+    taken.add(out);
+    return out;
+}
+function prefixed(prefix, label, index) {
+    return tourKey(`${prefix}-${tourKey(label, `tab-${index + 1}`)}`);
+}
+// ---- The fixed fallback list (the order a tour visits Core in) ----
+// 3.4.16 (tour 3.4.15 T1: steps 56-63 "timeout: page not reached" on the removed Dashboard Settings pages): Steam
+// Settings > Core's pages, in the sidebar's order: Core's own group (coreSettingsMergeModel.ts CORE_GROUP), then the
+// Steam pages Core's card sits on (MERGED_CATEGORIES). Each is opened through Core's own opener (openCoreSettings).
+const CORE_SETTINGS_TOUR = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins", "sound", "display", "controller", "notifications"];
+const coreSettingsKey = (category) => `settings-core-${category}`;
+function CORE_SETTINGS_TOUR_KEYS() { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
+// Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
+const FALLBACK_PAGES = {
+    // 3.4.3: Home and Consoles share one shape: each page's row, then its two tabs on screen two.
+    home: ["home-favorites", "home-achievements", "home-consoles", "consoles-recents", "consoles-club"],
+    // 3.4.16 (tour 3.4.15 T1): Steam Settings > Core and each of its pages (the Dashboard's Settings pages are gone).
+    settings: ["settings", ...CORE_SETTINGS_TOUR_KEYS()]};
+// Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
+const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
+    6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
+const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+// 3.4.2 (3.4.1 TV: "Quick Access: core", "Quick Access: jarvis"): a rail tab is mostly an icon without a label, so the
+// page is titled by the tab's own name, never its id. `labels` (CoreUiTour.tsx passes the user's language) wins.
+const QAM_TAB_LABELS = { notifications: "Notifications", "remote-play-together": "Remote Play Together", "voice-chat": "Voice chat",
+    friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis" };
+function qamTabLabel(name, labels = {}) {
+    if (!name)
+        return "";
+    return labels[name] || QAM_TAB_LABELS[name] || readableName(name);
+}
+// A fallback entry may carry the tab's id (Home's tabs: Core knows them); the tour looks for it again at its step.
+function planTabs(prefix, live, fallback) {
+    const taken = new Set();
+    if (live.length)
+        return live.slice(0, 24).map((tab, index) => {
+            // A title that is still a token (a model built without tabTitle) is never shown or keyed as it is.
+            const title = tabTitle(tab.title, tab.id);
+            return { key: uniqueKey(prefixed(prefix, title || tab.id, index), taken), title: title || `${prefix} ${index + 1}`, index, id: tab.id };
+        });
+    return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
+}
+const TOKEN = /^#[A-Za-z0-9_]+$/;
+// "#LibraryTab_AllGames" -> "All games"; "#LibraryTab_VR" -> "VR"; "CoreFavorites" -> "Core favorites".
+function readableName(raw) {
+    let text = String(raw ?? "").trim().replace(/^#/, "");
+    if (/_/.test(text))
+        text = text.slice(text.lastIndexOf("_") + 1) || text.replace(/_/g, " ");
+    const words = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/[-_\s]+/g, " ").trim().split(" ").filter(Boolean);
+    return words.map((word, i) => i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : /^[A-Z0-9]{2,}$/.test(word) ? word : word.toLowerCase()).join(" ");
+}
+// The text of a title Steam gave as an element (a localized-string component or a span): its string children, else a
+// token in its props. Bounded: a title is small.
+function elementText(node, depth = 0) {
+    if (node === null || node === undefined || typeof node === "boolean" || depth > 4)
+        return "";
+    if (typeof node === "string" || typeof node === "number")
+        return String(node);
+    if (Array.isArray(node))
+        return node.slice(0, 8).map(child => elementText(child, depth + 1)).join("");
+    if (typeof node !== "object")
+        return "";
+    const props = node.props;
+    if (!props || typeof props !== "object")
+        return "";
+    const children = elementText(props.children, depth + 1);
+    if (children.trim())
+        return children;
+    for (const name of ["token", "strToken", "label", "title"])
+        if (typeof props[name] === "string" && props[name].trim())
+            return props[name];
+    return "";
+}
+function tabTitle(raw, id, localize) {
+    let text = elementText(raw).replace(/\s+/g, " ").trim();
+    const fromId = !text;
+    if (fromId)
+        text = /^\d+$/.test(id) ? "" : id;
+    if (TOKEN.test(text)) {
+        let localized;
+        try {
+            localized = localize?.(text);
+        }
+        catch {
+            localized = undefined;
+        }
+        const shown = typeof localized === "string" ? localized.replace(/\s+/g, " ").trim() : "";
+        text = shown && !shown.startsWith("#") ? shown : readableName(text);
+    }
+    else if (fromId && text)
+        text = readableName(text);
+    return text.slice(0, 40);
+}
+function tabsOf(list, localize) {
+    const tabs = [];
+    for (const tab of list.slice(0, 24)) {
+        const id = tab?.id ?? tab?.key ?? tab?.tab;
+        if (id === undefined || id === null || typeof id === "object" || typeof id === "function")
+            continue;
+        tabs.push({ id: String(id), title: tabTitle(tab?.title, String(id), localize) });
+    }
+    return tabs;
+}
+// The tab list alone (Quick Access's rail: its tabs are opened through Steam's MenuStore, not a setter of the rail's).
+function tabListFromProps(chain, localize) {
+    for (const props of chain.slice(0, 60)) {
+        if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
+            continue;
+        const tabs = tabsOf(props.tabs, localize);
+        if (tabs.length)
+            return tabs;
+    }
+    return [];
+}
+// React keeps two fibers per element (the current one and its alternate) and swaps them on every commit, but a DOM
+// node's `__reactFiber$` key keeps pointing at the fiber that created it. Walking `.return` from there reads the props
+// of every other commit: after one tab switch the tab row's tabbed page still says the old tab is active, after the next
+// it is current again. That is why the 3.3.18 TV run failed every second Library tab (Installed, PlayStation, Sega,
+// Retro) on "page not reached". The current path is found from the top instead: the fiber root's `current` HostRoot,
+// then down through the children, at each level the child that is the node's ancestor or that ancestor's alternate.
+// Undefined when the fiber is not attached to a root (the caller then keeps the plain walk).
+function currentFiberPath(fiber, limit = 4000) {
+    const up = [];
+    try {
+        for (let node = fiber; node && up.length < limit; node = node.return)
+            up.push(node);
+        const top = up[up.length - 1];
+        let node = top?.stateNode?.current;
+        if (!node || (node !== top && node !== top.alternate))
+            return undefined;
+        const path = [node];
+        for (let i = up.length - 2; i >= 0; i--) {
+            const want = up[i], twin = up[i].alternate;
+            let child = node.child, found, count = 0;
+            while (child && count++ < 5000) {
+                if (child === want || (twin && child === twin)) {
+                    found = child;
+                    break;
+                }
+                child = child.sibling;
+            }
+            if (!found)
+                return undefined;
+            node = found;
+            path.push(node);
+        }
+        return path.reverse();
+    }
+    catch {
+        return undefined;
+    }
+}
+// The props of an element's React fiber and its ancestors (nearest first), from the current tree (currentFiberPath),
+// else from the plain walk up.
+function fiberPropsChain(element, limit = 40) {
+    const out = [];
+    try {
+        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+        const fiber = key ? element[key] : undefined;
+        const path = currentFiberPath(fiber);
+        if (path) {
+            for (const node of path) {
+                if (out.length >= limit)
+                    break;
+                if (node.memoizedProps && typeof node.memoizedProps === "object")
+                    out.push(node.memoizedProps);
+            }
+            return out;
+        }
+        let node = fiber;
+        for (let depth = 0; node && depth < limit; depth++, node = node.return)
+            if (node.memoizedProps && typeof node.memoizedProps === "object")
+                out.push(node.memoizedProps);
+    }
+    catch { /* Not React's. */ }
+    return out;
+}
+function tabModelFromProps(chain, localize) {
+    for (const props of chain.slice(0, 60)) {
+        if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
+            continue;
+        const setter = typeof props.onShowTab === "function" ? props.onShowTab : typeof props.setActiveTab === "function" ? props.setActiveTab : undefined;
+        if (!setter)
+            continue;
+        const tabs = tabsOf(props.tabs, localize);
+        if (!tabs.length)
+            continue;
+        const activeKey = "activeTab" in props ? "activeTab" : "strActiveTab";
+        let active = props[activeKey];
+        return { tabs, active: () => active, show: (id) => { setter(id); active = id; } };
+    }
+    return undefined;
+}
+// ---- Safety: what the tour may activate ----
+// Words of a control the tour must never press, in Steam's English UI and the eleven other languages Core speaks are not
+// needed: the guard reads classes and roles too, and a tour only ever activates tabs and section headers.
+const ACTION_WORDS = /\b(play|resume|launch|start|stream|install|uninstall|reinstall|update|download|buy|purchase|add to cart|cart|checkout|pay|wallet|gift|redeem|delete|remove|erase|uninstall|verify|move|backup|restore|reset|repair|sign ?in|log ?in|sign ?out|log ?out|account|exit|quit|close game|restart|shut ?down|turn off|sleep|suspend|switch to desktop|desktop mode|send|accept|decline|confirm|apply|save|subscribe|follow|report|block)\b/i;
+const ACTION_CLASSES = /(play|launch|install|uninstall|purchase|buy|cart|checkout|delete|remove|stream|download|update|power|suspend|shutdown|restart)/i;
+const NEVER_TAGS = new Set(["input", "textarea", "select", "option", "form", "a", "iframe", "video", "audio"]);
+// Props of an element (or its React owner) that would take the window somewhere: a link's target, a route, a URL.
+const NAVIGATION_PROPS = ["href", "to", "url", "strURL", "route", "onNavigate", "navigate", "onOpenURL"];
+function words$2(element) {
+    const parts = [];
+    for (const name of ["aria-label", "title", "data-tooltip", "value"]) {
+        try {
+            const value = element?.getAttribute?.(name);
+            if (value)
+                parts.push(String(value));
+        }
+        catch { /* Next. */ }
+    }
+    try {
+        parts.push(String(element?.textContent ?? "").slice(0, 80));
+    }
+    catch { /* No text. */ }
+    return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+function classText(element) {
+    try {
+        const c = element?.className;
+        return String(c?.baseVal ?? c ?? "");
+    }
+    catch {
+        return "";
+    }
+}
+// Answers whether the tour may click `element` (a tab or a section header the caller found). Refused: nothing, a
+// detached element, an input / link / form element, a disabled control, anything whose words or classes (its own or
+// its nearest ancestors') name an action, and anything holding a button-like descendant that does.
+function guardActivation(element) {
+    if (!element || typeof element !== "object")
+        return { ok: false, reason: "nothing to activate" };
+    try {
+        if (element.isConnected === false)
+            return { ok: false, reason: "not on screen" };
+    }
+    catch { /* Fake elements. */ }
+    const tag = String(element.tagName ?? "").toLowerCase();
+    if (NEVER_TAGS.has(tag) && tag !== "input")
+        return { ok: false, reason: `never a ${tag}` };
+    // A link, or anything inside one: activating it can load another document in Steam's own window.
+    try {
+        if (element.closest?.("a[href],area[href],[href]"))
+            return { ok: false, reason: "inside a link" };
+    }
+    catch { /* Fake elements. */ }
+    try {
+        if (element.getAttribute?.("href") || element.getAttribute?.("formaction"))
+            return { ok: false, reason: "a link" };
+    }
+    catch { /* Next. */ }
+    for (const props of reactProps(element)) {
+        const found = NAVIGATION_PROPS.find(name => props && props[name] !== undefined && props[name] !== null && props[name] !== "");
+        if (found)
+            return { ok: false, reason: `navigation handler: ${found}` };
+    }
+    try {
+        if (element.disabled === true || element.getAttribute?.("aria-disabled") === "true")
+            return { ok: false, reason: "disabled" };
+    }
+    catch { /* Next. */ }
+    const text = words$2(element);
+    if (ACTION_WORDS.test(text))
+        return { ok: false, reason: `action words: ${text.slice(0, 40)}` };
+    let node = element, depth = 0;
+    while (node && depth < 3) {
+        if (ACTION_CLASSES.test(classText(node)))
+            return { ok: false, reason: `action class: ${classText(node).slice(0, 40)}` };
+        node = node.parentElement;
+        depth++;
+    }
+    try {
+        for (const inner of Array.from(element.querySelectorAll?.("button,[role=button],.DialogButton,input,a") ?? []).slice(0, 8))
+            if (ACTION_WORDS.test(words$2(inner)) || ACTION_CLASSES.test(classText(inner)))
+                return { ok: false, reason: "holds an action control" };
+    }
+    catch { /* Fake elements. */ }
+    return { ok: true };
+}
+// The only way the tour touches an element.
+// The props React gave an element and its nearest component owners (at most four), for the guard.
+function reactProps(element) {
+    const out = [];
+    try {
+        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactProps$"));
+        if (key)
+            out.push(element[key]);
+        const fiberKey = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+        let fiber = fiberKey ? element[fiberKey] : undefined;
+        for (let depth = 0; fiber && depth < 4; depth++, fiber = fiber.return)
+            if (fiber.memoizedProps && typeof fiber.memoizedProps === "object")
+                out.push(fiber.memoizedProps);
+    }
+    catch { /* Not a React element. */ }
+    return out;
+}
+// The one way the tour touches an element: DOM focus on the search field (no click, no key, nothing typed).
+function safeFocus(element) {
+    const verdict = guardActivation(element);
+    if (!verdict.ok)
+        return verdict;
+    if (String(element?.tagName ?? "").toLowerCase() !== "input")
+        return { ok: false, reason: "not an input" };
+    try {
+        element.focus?.({ preventScroll: true });
+        return { ok: true };
+    }
+    catch (error) {
+        return { ok: false, reason: `focus failed: ${String(error?.message ?? error).slice(0, 60)}` };
+    }
+}
+// The store pages a tour may open: the front page and an app page on Steam's own store host, nothing else.
+const STORE_HOST = "store.steampowered.com";
+function storeUrlAllowed(url) {
+    let parsed;
+    try {
+        parsed = new URL(String(url ?? ""));
+    }
+    catch {
+        return false;
+    }
+    if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== STORE_HOST || parsed.port || parsed.username || parsed.password || parsed.search || parsed.hash)
+        return false;
+    const path = parsed.pathname.toLowerCase();
+    if (/\/\/|\.\.|%2f|%5c|\\/.test(path))
+        return false;
+    return path === "/" || /^\/app\/\d{1,10}\/?$/.test(path);
+}
+const STORE_FRONT_URL = "https://store.steampowered.com/";
+const storeAppUrl = (appid) => `https://store.steampowered.com/app/${Math.floor(appid)}/`;
+const SETTLE_DEFAULT = { timeoutMs: 10000, quietMs: 700, minMs: 600, pollMs: 150 };
+const SETTLE_SLOW = { timeoutMs: 15000, quietMs: 900, minMs: 1200, pollMs: 200 };
+// The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
+const SETTLE_STORE = { timeoutMs: 20000, quietMs: 1500, minMs: 5000, pollMs: 250 };
+const SETTLE_MENU = { timeoutMs: 6000, quietMs: 500, minMs: 500, pollMs: 100 };
+// A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
+const SETTLE_TOAST = { timeoutMs: 6000, quietMs: 300, minMs: 300, pollMs: 100 };
+// 3.4.9 (N5): Core's toast window fades in within about half a second and stays at least MIN_DURATION_MS (2 s,
+// coreNotify.ts): captured 1.2 s after it is sent, with the settle bounded well inside that.
+const CORE_TOAST_CAPTURE_MS = 1200;
+const SETTLE_CORE_TOAST = { timeoutMs: 1800, quietMs: 200, minMs: CORE_TOAST_CAPTURE_MS, pollMs: 100 };
+const HOME_TABS_WAIT_MS = 4000;
+// 3.4.3: how long a game page's tab row is waited for (screen two revealed) before its tabs are planned.
+const GAME_TABS_WAIT_MS = 5000;
+// The game view's tabs, by name, when no row can be read (the ROM page's are the same as a Steam game's).
+const GAME_TAB_FALLBACK = ["Activity", "Your stuff", "Community", "Game info"];
+// 3.4.3: Media and Downloads fill in after their route: a longer minimum, and their content (or empty state) required.
+const SETTLE_CONTENT = { timeoutMs: 15000, quietMs: 900, minMs: 1500, pollMs: 200 };
+const QAM_NOT_ON_RAIL = "not on the rail";
+function qamRailVerdict(id, facts) {
+    if ((facts.hidden ?? []).includes(`steam:${id}`))
+        return false;
+    if (facts.railKeys && facts.railKeys.length)
+        return facts.railKeys.includes(String(id));
+    if (facts.node === "hidden")
+        return false;
+    if (facts.node === "shown")
+        return true;
+    if (facts.node === "absent" && (facts.railNodes ?? 0) > 0)
+        return false;
+    return undefined;
+}
+const NO_COLLECTOR_ROM = "no ROM from The Collector in the library";
+// 3.4.5: the ROM the tour opens is one of The Collector's: a non-Steam shortcut whose exe is The Collector's launcher
+// (rom-launcher, under its plugin folder), or that sits in one of its collections ("RomM: ...", "... (RomM)", "Installed
+// ROMs"). Any other shortcut (an app such as Nuvio) never counts. The most recently played wins. Pure: the panel passes
+// Steam's overviews, collections (name and app ids) and, where Steam has it, a shortcut's exe.
+const COLLECTOR_COLLECTION = /^romm:\s|\(romm\)\s*$|^(?:romm:\s*)?installed roms(?:\s*\([^()]*\))?$/i;
+const COLLECTOR_LAUNCHER = /[\\/](?:eternal-collector|romm-dock|the collector)[\\/].*rom-launcher(?:\.exe)?|[\\/]rom-launcher(?:\.exe)?["']?$/i;
+function pickCollectorRom(overviews, collections, exeOf) {
+    const members = new Set();
+    for (const collection of collections.slice(0, 400))
+        if (COLLECTOR_COLLECTION.test(String(collection?.name ?? "").trim()))
+            for (const id of (collection.ids ?? []).slice(0, 20000))
+                members.add(Number(id));
+    let best;
+    for (const app of overviews.slice(0, 20000)) {
+        const appid = Number(app?.appid);
+        if (!Number.isFinite(appid) || appid <= 0 || app?.app_type !== 1073741824)
+            continue;
+        let exe = "";
+        try {
+            exe = String(exeOf?.(appid) ?? "");
+        }
+        catch {
+            exe = "";
+        }
+        if (!members.has(appid) && !COLLECTOR_LAUNCHER.test(exe))
+            continue;
+        const played = Number(app?.rt_last_time_played ?? 0) || 0;
+        if (!best || played > best.played)
+            best = { appid, played };
+    }
+    return best?.appid;
+}
+// A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
+// finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
+// names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
+// the one thing missing (3.3.18 TV: artwork that never finishes loading is a note on an arrived page, not a failure).
+function createSettle(options, startedAt) {
+    let stableSince, lastNodes = -1, last;
+    return {
+        push(sample, now) {
+            last = sample;
+            const waited = Math.max(0, now - startedAt);
+            // Quiet counts from the first sample the page was reached in: a count that held while the route was elsewhere
+            // says nothing about the page.
+            if (!sample.reached)
+                stableSince = undefined;
+            else if (stableSince === undefined || sample.nodes !== lastNodes)
+                stableSince = now;
+            lastNodes = sample.nodes;
+            const quiet = stableSince !== undefined && now - stableSince >= options.quietMs;
+            if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs)
+                return { state: "settled", waitedMs: waited };
+            if (waited >= options.timeoutMs)
+                return { state: "timeout", waitedMs: waited, reason: settleReason(last),
+                    imagesOnly: sample.reached && sample.pendingImages > 0 && sample.animations <= 0 && quiet };
+            return { state: "wait" };
+        },
+    };
+}
+function settleReason(sample) {
+    if (!sample || !sample.reached)
+        return "timeout: page not reached";
+    if (sample.pendingImages > 0)
+        return `timeout: ${sample.pendingImages} image(s) still loading`;
+    if (sample.animations > 0)
+        return `timeout: ${sample.animations} animation(s) still running`;
+    return "timeout: page still changing";
+}
+async function waitForSettle(sample, options, clock, cancelled = () => false) {
+    const started = clock.now();
+    const judge = createSettle(options, started);
+    for (;;) {
+        if (cancelled())
+            return { ok: false, reason: "cancelled", waitedMs: clock.now() - started, cancelled: true };
+        let current;
+        try {
+            current = sample();
+        }
+        catch {
+            current = { reached: false, pendingImages: 0, animations: 0, nodes: -1 };
+        }
+        const verdict = judge.push(current, clock.now());
+        if (verdict.state === "settled")
+            return { ok: true, waitedMs: verdict.waitedMs };
+        if (verdict.state === "timeout")
+            return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs, imagesOnly: verdict.imagesOnly };
+        await clock.wait(options.pollMs);
+    }
+}
+// Whether an image still loading counts: it has a box and that box is inside its window's viewport. 3.3.18 TV: Home's
+// lazy artwork below the fold (`loading="lazy"`, never started until scrolled to) stayed `complete === false` for good,
+// so every menu and Quick Access tab opened over Home timed out on "3 image(s) still loading".
+function imageInView(image) {
+    let r;
+    try {
+        r = image.getBoundingClientRect();
+    }
+    catch {
+        return true;
+    }
+    if (!r || !(r.width > 0 && r.height > 0))
+        return false;
+    let width = NaN, height = NaN;
+    try {
+        const view = image.ownerDocument?.defaultView;
+        width = Number(view?.innerWidth);
+        height = Number(view?.innerHeight);
+    }
+    catch { /* Unknown window. */ }
+    // A window of unknown size: the box alone decides (as before).
+    if (!(width > 0 && height > 0))
+        return true;
+    const top = Number(r.top ?? 0), left = Number(r.left ?? 0);
+    const bottom = Number(r.bottom ?? top + r.height), right = Number(r.right ?? left + r.width);
+    return bottom > 0 && right > 0 && top < height && left < width;
+}
+function contains$1(roots, node) {
+    for (const root of roots) {
+        try {
+            if (root === node || root.contains?.(node))
+                return true;
+        }
+        catch { /* Gone. */ }
+    }
+    return false;
+}
+// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test). With
+// `roots` (the open menu, Quick Access panel or toast, found by the step's `surface`) only what is inside them counts:
+// elements, images and animations of the page behind a menu say nothing about the menu.
+// 3.4.5 (3.4.4 tour: the toast failed "1 animation(s) still running"): a toast's card carries an animation that lasts as
+// long as the toast itself (its countdown, its slide out); waiting for it would outlast the toast. On a toast only the
+// short ones count (its entrance): an animation longer than this, or one that loops, is not waited for.
+const TOAST_ENTRANCE_MAX_MS = 1500;
+function domSample(docs, reached, roots = [], maxAnimationMs) {
+    let pendingImages = 0, animations = 0, nodes = 0;
+    const scoped = Array.isArray(roots) && roots.length > 0;
+    const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
+    const animationDocs = [];
+    for (const area of areas) {
+        try {
+            nodes += Number(area.getElementsByTagName?.("*")?.length ?? 0);
+        }
+        catch { /* Closed. */ }
+        try {
+            const images = Array.from((scoped ? undefined : area.images) ?? area.getElementsByTagName?.("img") ?? []).slice(0, 2000);
+            for (const image of images)
+                if (image.complete === false && imageInView(image))
+                    pendingImages++;
+        }
+        catch { /* No images. */ }
+        try {
+            const doc = scoped ? (area.ownerDocument ?? area) : area;
+            if (!scoped || !animationDocs.includes(doc))
+                animationDocs.push(doc);
+        }
+        catch { /* Gone. */ }
+    }
+    for (const doc of animationDocs) {
+        try {
+            for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400)) {
+                if (animation.playState !== "running")
+                    continue;
+                if (scoped && !contains$1(roots, animation.effect?.target))
+                    continue;
+                let end = Infinity;
+                try {
+                    end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity);
+                }
+                catch {
+                    end = Infinity;
+                }
+                // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
+                if (!Number.isFinite(end))
+                    continue;
+                if (maxAnimationMs !== undefined) {
+                    let iterations = 1;
+                    try {
+                        iterations = Number(animation.effect?.getComputedTiming?.().iterations ?? 1);
+                    }
+                    catch {
+                        iterations = 1;
+                    }
+                    if (!Number.isFinite(iterations) || iterations > 1 || end > maxAnimationMs)
+                        continue;
+                }
+                animations++;
+            }
+        }
+        catch { /* No animation API. */ }
+    }
+    return { reached, pendingImages, animations, nodes };
+}
+// 3.4.0: a toast is on screen when its card has a box inside its window's viewport (wholly: Steam slides it in from
+// the right), nothing hides it (its own or an ancestor's opacity, visibility, display) and its window is shown.
+const TOAST_SHOWN_MS = 8000;
+function toastOnScreen(box, view, visible, docHidden = false) {
+    if (!box || !visible || docHidden)
+        return false;
+    if (!(box.width > 0 && box.height > 0))
+        return false;
+    if (!(view.width > 0 && view.height > 0))
+        return true;
+    return box.left >= -1 && box.top >= -1 && box.right <= view.width + 1 && box.bottom <= view.height + 1;
+}
+// 3.4.15 (QUEUE-3.4.15: the UI Tour's probes): the first failed check in a page's snapshot (coreUiSnapshot.ts safeChecks:
+// `checks.verdict`, one line per check id), as the page's warning; null when every check passed or none ran.
+function checksWarning(snapshot) {
+    try {
+        const verdict = JSON.parse(snapshot)?.checks?.verdict;
+        if (!verdict || typeof verdict !== "object")
+            return null;
+        const failed = Object.entries(verdict).filter(([, value]) => typeof value === "string" && value !== "ok");
+        return failed.length ? `checks: ${failed.map(([id, value]) => `${id}: ${value}`).join("; ").slice(0, 240)}` : null;
+    }
+    catch {
+        return null;
+    }
+}
+// The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
+const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
+    searchFocused: "Search (focused)", settingsCore: "Settings: Core", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
+    dashboard: "Core Dashboard" };
+// Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
+// prune, restore) always runs.
+async function runTour(deps) {
+    const started = await deps.backend.start().catch(() => undefined);
+    if (!started?.ok || !started.run)
+        return { ok: false, error: started?.error ?? "start_failed" };
+    const run = started.run;
+    const taken = new Set(deps.resume?.keys ?? []);
+    const resumeAfter = Math.max(0, Math.floor(Number(deps.resume?.after) || 0));
+    // Steps are numbered in the order they come; a page's number is its step's, so a resumed run numbers on.
+    let stepNo = 0;
+    const startRoute = safe$1(() => deps.steam.route(), "");
+    const startHome = safe$1(() => deps.steam.homePage?.(), undefined);
+    const startPlugin = safe$1(() => deps.steam.deckyActive?.(), undefined);
+    let index = resumeAfter;
+    // The Steam game's tabs (ids and titles), the ROM page's fallback.
+    let steamGameTabs = [];
+    const log = (line) => { try {
+        deps.log?.(`[Core UI Tour] ${line}`);
+    }
+    catch { /* Quiet. */ } };
+    const t = { ...PAGE_TITLES, ...(deps.words.pages ?? {}) };
+    const reached = (expect) => {
+        try {
+            if (expect.route && !expect.route.test(deps.steam.route()))
+                return false;
+            if (expect.routeChanged !== undefined && deps.steam.route() === expect.routeChanged)
+                return false;
+            if (expect.sideMenu !== undefined && deps.steam.sideMenu() !== expect.sideMenu)
+                return false;
+            if (expect.qamTab !== undefined && deps.steam.qamTab() !== expect.qamTab)
+                return false;
+            if (expect.deckyPlugin !== undefined && deps.steam.deckyActive?.() !== expect.deckyPlugin)
+                return false;
+            if (expect.homePage !== undefined && deps.steam.homePage?.() !== expect.homePage)
+                return false;
+            if (expect.selected && !expect.selected())
+                return false;
+            if (expect.visible && !deps.dom.visible(expect.visible))
+                return false;
+            return true;
+        }
+        catch {
+            return false;
+        }
+    };
+    const record = async (wanted, title, failure, capture, warning = null) => {
+        const key = typeof wanted === "function" ? safe$1(wanted, "page") : wanted;
+        const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
+        index = stepNo;
+        let snapshot = "";
+        await deps.overlay.hide().catch(() => undefined);
+        try {
+            if (capture) {
+                try {
+                    snapshot = deps.capture(`tour: ${finalKey}`);
+                }
+                catch (error) {
+                    failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
+                }
+            }
+            // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
+            // container focused) is the page's warning, so the results page names it.
+            if (!failure && !warning)
+                warning = checksWarning(snapshot);
+            const answer = await deps.backend.page(run, index, finalKey, title, safe$1(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
+            if (!answer?.ok)
+                log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
+        }
+        finally {
+            deps.overlay.show();
+        }
+        deps.overlay.progress(index, title);
+    };
+    // Numbers the next step; false when a resumed run already has it. The step is recorded with the backend before it runs.
+    const begin = async (key, title) => {
+        stepNo++;
+        if (stepNo <= resumeAfter)
+            return false;
+        const named = typeof key === "function" ? `step-${stepNo}` : key;
+        try {
+            await deps.backend.step?.(run, stepNo, named, title);
+        }
+        catch { /* The tour goes on; only recovery is lost. */ }
+        return true;
+    };
+    const runStep = async (step) => {
+        if (deps.cancelled())
+            return;
+        if (!(await begin(step.key, step.title)))
+            return;
+        deps.overlay.progress(index, step.title);
+        let entered;
+        try {
+            entered = step.enter();
+        }
+        catch (error) {
+            entered = { ok: false, reason: `could not open: ${String(error?.message ?? error).slice(0, 60)}` };
+        }
+        if (entered && entered.ok === false) {
+            await record(step.key, step.title, entered.reason, false);
+            return;
+        }
+        const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
+        if (settled.cancelled) {
+            safe$1(() => step.after?.(), undefined);
+            return;
+        }
+        // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
+        // capture kept (the files say what was on screen). One exception: a page that arrived and held still, with images
+        // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
+        const arrived = reached(step.expect);
+        const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
+        const softly = !settled.ok && !arrived && step.soft ? safe$1(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
+        if (!settled.ok && arrived && settled.imagesOnly) {
+            notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
+            await record(step.key, step.title, null, true, notes.join("; "));
+        }
+        else if (softly) {
+            notes.unshift(softly);
+            await record(step.key, step.title, null, true, notes.join("; "));
+        }
+        else
+            await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
+        safe$1(() => step.after?.(), undefined);
+    };
+    // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
+    const retried = new WeakSet();
+    const stepSample = (step) => {
+        const started = deps.now();
+        return () => {
+            const now = reached(step.expect);
+            if (!now && step.retryMs !== undefined && !retried.has(step) && deps.now() - started >= step.retryMs) {
+                retried.add(step);
+                log(`${typeof step.key === "string" ? step.key : "step"}: not reached after ${step.retryMs} ms, entering again`);
+                try {
+                    step.enter();
+                }
+                catch { /* The settle decides. */ }
+            }
+            const roots = step.surface ? safe$1(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
+            return domSample(deps.dom.docs(), now, roots, step.surface === "toast" ? TOAST_ENTRANCE_MAX_MS : undefined);
+        };
+    };
+    const missing = async (key, title, why) => { if (!deps.cancelled() && await begin(key, title))
+        await record(key, title, why, false); };
+    // 3.4.3: a page not captured on purpose: recorded as Skipped with its reason, no snapshot, no screenshot.
+    const skip = async (key, title, why) => {
+        if (deps.cancelled() || !(await begin(key, title)))
+            return;
+        const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
+        index = stepNo;
+        const answer = await deps.backend.page(run, index, finalKey, title, safe$1(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
+        if (!answer?.ok)
+            log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
+        log(`${finalKey}: skipped (${why})`);
+        deps.overlay.progress(index, title);
+    };
+    // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
+    // a page, never recorded.
+    const move = async (enter, expect, settle = SETTLE_MENU, surface) => {
+        if (deps.cancelled())
+            return;
+        try {
+            enter();
+        }
+        catch {
+            return;
+        }
+        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe$1(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
+    };
+    const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
+    // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
+    const until = async (test, ms) => {
+        const started = deps.now();
+        while (!deps.cancelled() && !safe$1(test, false) && deps.now() - started < ms)
+            await deps.wait(150);
+    };
+    const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
+        // 3.4.3 (3.4.2 TV: the ROM page's Activity, Your stuff, Community and Game info were no longer captured): a game
+        // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
+        if (scope === "game") {
+            safe$1(() => deps.dom.revealTabs?.("game"), undefined);
+            // 3.4.6 (queue 6): revealed again on every look until a row is read (a ROM page draws screen two once in view).
+            await until(() => {
+                const found = (safe$1(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
+                if (!found)
+                    safe$1(() => deps.dom.revealTabs?.("game"), undefined);
+                return found;
+            }, GAME_TABS_WAIT_MS);
+        }
+        const plan = planTabs(prefix, safe$1(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
+        for (const tab of plan) {
+            if (deps.cancelled())
+                return;
+            // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
+            // TAB_RETRY_MS, before it is Failed.
+            const lookUp = () => (safe$1(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
+                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
+            if (tab.missing)
+                await until(() => !!lookUp(), TAB_RETRY_MS);
+            const found = tab.missing ? lookUp() : undefined;
+            const id = found ? found.id : tab.missing ? undefined : tab.id;
+            if (id === undefined) {
+                await missing(tab.key, tab.title, "tab not found on screen");
+                continue;
+            }
+            // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
+            // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
+            // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
+            // 3.4.3 (3.4.2 TV: Home's tab captures showed screen one): Home's and the Consoles page's tabs too.
+            const revealScope = scope === "game" || scope === "home" ? scope : undefined;
+            const reveal = revealScope && deps.dom.revealTabs ? () => safe$1(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
+            const inView = revealScope && deps.dom.tabsInView ? () => safe$1(() => deps.dom.tabsInView(revealScope), false) : () => true;
+            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
+                enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok)
+                    reveal?.(); return verdict; },
+                expect: { ...expectBase, selected: () => String(safe$1(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
+        }
+    };
+    try {
+        // Home: each tab of screen two, then Consoles.
+        await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
+        // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
+        // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
+        // Achievements. The model is waited for (bounded) before the tabs are planned.
+        await until(() => (safe$1(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
+        const pageFallback = (page) => (safe$1(() => deps.steam.homeTabs?.(page), undefined) ?? [])
+            .map(tab => ({ key: prefixed(page, tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
+        const homeFallback = pageFallback("home");
+        await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("home-") && key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "home" });
+        // 3.4.3: the Consoles page: its row (screen one), then Recents and Club on screen two.
+        if (deps.steam.setHomePage) {
+            await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/, homePage: "consoles" } });
+            // A resumed run may have skipped that step: the Consoles page is on screen before its tabs are planned.
+            if (!deps.cancelled())
+                safe$1(() => deps.steam.setHomePage("consoles"), undefined);
+            await until(() => (safe$1(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
+            const consolesFallback = pageFallback("consoles");
+            await tabSteps("home", "consoles", consolesFallback.length ? consolesFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("consoles-")).map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "consoles" });
+            safe$1(() => deps.steam.setHomePage("home"), undefined);
+        }
+        // The Library: every tab of its tab row (collections and console tabs included).
+        await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
+        await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
+        // 3.4.10 (queue 6, Vonn: "switching back and forth from Retro to Completed makes it happen every time"): the last two
+        // tabs switched back and forth LIBRARY_TOGGLES times, then the row and the footer captured right after the last
+        // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
+        await libraryToggleStep(deps, runStep, missing, t);
+        // A Steam game's page and a ROM's (non-Steam) page, each tab.
+        const steamGame = safe$1(() => deps.steam.steamGame?.(), undefined);
+        if (steamGame) {
+            const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
+            await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
+            await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
+            steamGameTabs = (safe$1(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
+        }
+        const romGame = safe$1(() => deps.steam.romGame?.(), undefined);
+        // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
+        // Skipped with the reason, never captured on some other non-Steam shortcut.
+        if (!romGame && deps.steam.romGame)
+            await skip("game-rom", deps.words.romGame, NO_COLLECTOR_ROM);
+        if (romGame) {
+            const route = new RegExp(`^/library/app/${romGame}(?:/|$)`);
+            await runStep({ key: "game-rom", title: deps.words.romGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${romGame}`), expect: { route } });
+            // The ROM page's tabs are the game view's own (Activity, Your stuff, Community, Game info): when its row is not
+            // read, they are looked for by the Steam game's ids, else by their names, and a tab never found is Failed.
+            const romFallback = (steamGameTabs.length ? steamGameTabs : GAME_TAB_FALLBACK.map(title => ({ title, id: undefined })))
+                .map((tab, i) => ({ key: prefixed("game-rom", tab.title || tab.id, i), title: tab.title || String(tab.id), ...(tab.id !== undefined ? { id: tab.id } : {}) }));
+            await tabSteps("game", "game-rom", romFallback, { route }, SETTLE_SLOW);
+        }
+        // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
+        const ready = (page) => () => !deps.dom.pageReady || safe$1(() => deps.dom.pageReady(page), false);
+        await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
+        // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
+        if (deps.steam.openSteamMenu)
+            await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
+                enter: () => { deps.steam.openSteamMenu(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
+        await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
+        await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
+        await coreSettingsSteps(deps, runStep, missing, t);
+        // Search, idle and with its field focused (focus only: nothing is typed or submitted).
+        await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
+        let searchField;
+        await runStep({ key: "search-focused", title: t.searchFocused, settle: SETTLE_MENU,
+            enter: () => {
+                searchField = deps.dom.searchInput();
+                if (!searchField)
+                    return { ok: false, reason: "no search field on screen" };
+                return safeFocus(searchField);
+            },
+            expect: { route: /^\/search/, selected: () => !!searchField && searchField.ownerDocument?.activeElement === searchField },
+            after: () => { try {
+                searchField?.blur?.();
+            }
+            catch { /* Gone. */ } } });
+        // The store: its front page and one app page (the Steam game's), allowlisted.
+        if (deps.steam.steamWeb) {
+            // The store is a web view of its own: Big Picture's route leaves the page it was on, and stays on the web route
+            // from one store page to the next, so both steps compare with the route before the store.
+            const before = safe$1(() => deps.steam.route(), "");
+            const storeStep = (key, title, url) => {
+                return runStep({ key, title, settle: SETTLE_STORE, enter: () => { if (!storeUrlAllowed(url))
+                        return { ok: false, reason: "store page not on the allowlist" }; deps.steam.steamWeb(url); return { ok: true }; },
+                    expect: { routeChanged: before } });
+            };
+            await storeStep("store-front", t.store, STORE_FRONT_URL);
+            if (steamGame)
+                await storeStep("store-app", t.storeApp, storeAppUrl(steamGame));
+            await move(() => deps.steam.navigate("/library/home"), { route: /^\/library\/home/ }, SETTLE_DEFAULT);
+        }
+        else
+            await missing("store-front", t.store, "store navigation unavailable");
+        // The Steam menu and the power menu.
+        if (deps.steam.openSteamMenu)
+            await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, surface: "menu", enter: () => { deps.steam.openSteamMenu(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
+        else
+            await missing("steam-menu", t.steamMenu, "unavailable");
+        if (deps.steam.openPowerMenu)
+            await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
+                after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
+        else
+            await missing("power-menu", t.powerMenu, "unavailable");
+        // Whatever the power menu left behind is gone before Quick Access.
+        if (!deps.cancelled()) {
+            deps.steam.closeMenus();
+            await deps.wait(400);
+        }
+        // Quick Access: every tab on Core's rail (others are Skipped), and each Decky plugin's panel.
+        await qamSteps(deps, runStep, missing, skip, move, t);
+        // 3.4.3: the Core Dashboard, the one system hub: each Settings category, then every other section.
+        await dashboardSteps(deps, runStep, missing, t);
+        // A toast: Core's own test toast (harmless; nothing in it can be pressed).
+        if (deps.steam.toast) {
+            // 3.4.0 (57-toast.png showed Home): reached only once this toast (by its own text) is on screen in the toast's
+            // window: a toast element existing somewhere is not enough.
+            const shown = deps.dom.toastShown;
+            // 3.4.2: a toast that cannot be observed (Steam's card hidden by a notifications plugin, or no card in any window
+            // Core reads) is a warning on a captured page, not a failure: the tour cannot tell a missing toast from one drawn
+            // where it cannot look.
+            // 3.4.9 (N5): when Core draws toasts (its own window, which the screenshot sees but no document holds), the page is
+            // captured CORE_TOAST_CAPTURE_MS after the toast is sent, inside its shortest time on screen. 3.4.8 waited the whole
+            // 6 s settle for a Steam card that never came, and Core's toast (5 s by default) was gone by then.
+            if (safe$1(() => deps.dom.toastDrawnByCore?.() === true, false)) {
+                let sentAt = 0;
+                await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_CORE_TOAST, enter: () => { deps.steam.closeMenus(); sentAt = deps.now(); deps.steam.toast(deps.words.toast); },
+                    expect: { selected: () => sentAt > 0 && deps.now() - sentAt >= CORE_TOAST_CAPTURE_MS } });
+            }
+            else
+                await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
+                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe$1(() => shown(deps.words.toast), false) } : {}) },
+                    soft: () => toastNotObservable(safe$1(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
+        }
+    }
+    catch (error) {
+        log(`stopped: ${String(error?.message ?? error).slice(0, 120)}`);
+    }
+    finally {
+        // Back where the user was.
+        safe$1(() => deps.steam.closeDeckyPlugin?.(), undefined);
+        if (startPlugin)
+            safe$1(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+        safe$1(() => deps.steam.closeMenus(), undefined);
+        if (startHome && deps.steam.setHomePage)
+            safe$1(() => deps.steam.setHomePage(startHome), undefined);
+        safe$1(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+    }
+    const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
+    return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
+}
+// 3.4.10 (queue 6): the Library's last two tabs, switched back and forth through Steam's own tab model (never a click).
+// Odd, so the loop ends on the next-to-last tab and the captured switch is a real one, onto the last.
+const LIBRARY_TOGGLES = 5;
+const LIBRARY_TOGGLE_GAP_MS = 450;
+const LIBRARY_TOGGLE_KEY = "library-tabs-toggle";
+async function libraryToggleStep(deps, runStep, missing, t) {
+    if (deps.cancelled())
+        return;
+    const tabs = safe$1(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+    const title = `${t.library}: ${tabs.length >= 2 ? `${tabTitle(tabs[tabs.length - 2].title, tabs[tabs.length - 2].id)} / ${tabTitle(tabs[tabs.length - 1].title, tabs[tabs.length - 1].id)}` : "last two tabs"}`;
+    if (tabs.length < 2) {
+        await missing(LIBRARY_TOGGLE_KEY, title, "fewer than two Library tabs");
+        return;
+    }
+    const before = tabs[tabs.length - 2].id, last = tabs[tabs.length - 1].id;
+    for (let i = 0; i < LIBRARY_TOGGLES && !deps.cancelled(); i++) {
+        safe$1(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
+        await deps.wait(LIBRARY_TOGGLE_GAP_MS);
+    }
+    await runStep({ key: LIBRARY_TOGGLE_KEY, title, settle: SETTLE_MENU, enter: () => switchTab(deps.dom.tabModel("library"), last),
+        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe$1(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
+}
+// 3.4.2: the warning a toast that was not seen leaves on its page.
+function toastNotObservable(state) {
+    if (state === "hidden")
+        return "toast not observable: Steam's pop-up is hidden (another notifications plugin shows it)";
+    if (state === "absent")
+        return "toast not observable: no pop-up window Core can read shows it";
+    return "toast not observable";
+}
+// Where to go back to: the starting route when it is one of Big Picture's own pages, else Home.
+function restoreRoute(route) {
+    const text = String(route ?? "");
+    return /^\/(?!steamweb|externalweb)[a-z0-9]/i.test(text) && !/[?#]/.test(text) ? text : "/library/home";
+}
+// 3.4.3: the Core Dashboard's sections, through Core's own opener (dashboardSections.ts openDashboardAt), never a click.
+// 3.4.16 (T1): the Settings categories moved to Steam Settings > Core (CORE_SETTINGS_TOUR); the Dashboard's Settings entry
+// is a link there (G4), so its step checks where it lands instead of a Dashboard page.
+const DASHBOARD_TOUR = [
+    ...["settings", "updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
+];
+const dashboardKey = (entry) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;
+async function dashboardSteps(deps, runStep, missing, t) {
+    if (!deps.steam.openDashboard) {
+        await missing("dashboard", t.dashboard, "unavailable");
+        return;
+    }
+    for (const entry of DASHBOARD_TOUR) {
+        if (deps.cancelled())
+            break;
+        const label = deps.words.dashboard?.[entry.category ?? entry.section] ?? readableName(entry.category ?? entry.section);
+        // 3.4.16 (G4): the Settings entry opens Steam Settings > Core; reached once a page of Core's group shows there.
+        const link = entry.section === "settings" && !entry.category;
+        await runStep({ key: dashboardKey(entry), title: `${t.dashboard}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
+            enter: () => { safe$1(() => deps.steam.closeMenus(), undefined); deps.steam.openDashboard(entry.section, entry.category); },
+            expect: link
+                ? { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$1(() => deps.dom.coreSettingsShows(), false) }
+                : { selected: () => !deps.dom.dashboardShows || safe$1(() => deps.dom.dashboardShows(entry.section, entry.category), false) } });
+        // Back into the Dashboard for the next section (the link left it).
+        if (link)
+            safe$1(() => deps.steam.closeDashboard?.(), undefined);
+    }
+    safe$1(() => deps.steam.closeDashboard?.(), undefined);
+}
+// 3.4.16 (T1): Steam Settings > Core, each page through Core's own opener (never a click on the sidebar). A page is
+// reached when Steam Settings is the route and Core's card (or link) for that category is drawn.
+async function coreSettingsSteps(deps, runStep, missing, t) {
+    if (!deps.steam.openCoreSettings) {
+        await missing(coreSettingsKey("voice"), t.settingsCore, "unavailable");
+        return;
+    }
+    for (const category of CORE_SETTINGS_TOUR) {
+        if (deps.cancelled())
+            break;
+        const label = deps.words.dashboard?.[category] ?? readableName(category);
+        await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
+            enter: () => { safe$1(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings(category); },
+            expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$1(() => deps.dom.coreSettingsShows(category), false) } });
+    }
+}
+async function qamSteps(deps, runStep, missing, skip, move, t) {
+    if (!deps.steam.openQam) {
+        await missing("qam", t.quickAccess, "unavailable");
+        return;
+    }
+    // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
+    const own = safe$1(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
+    const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
+    const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
+    const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
+    // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
+    // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
+    // never counts as reached and nothing wrong is saved.
+    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$1(() => deps.steam.qamTabShown?.(id), undefined) !== false;
+    const isPage = (id) => safe$1(() => deps.dom.qamPageIs?.(id), undefined) !== false;
+    const decky = async () => {
+        const plugins = (safe$1(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
+        if (!deps.steam.openDeckyPlugin)
+            return;
+        const taken = new Set();
+        for (const name of plugins) {
+            if (deps.cancelled())
+                return;
+            const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
+            await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+                after: () => deps.steam.closeDeckyPlugin?.() });
+        }
+    };
+    // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
+    // (a rail tab is often an icon without a label), else by its label.
+    await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
+    const rail = safe$1(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
+    if (rail.length) {
+        for (let i = 0; i < rail.length && i < 24; i++) {
+            if (deps.cancelled())
+                return;
+            const tab = rail[i];
+            const id = Number(tab.id);
+            if (!Number.isFinite(id))
+                continue;
+            const known = names[id];
+            const key = known ? `qam-${known}` : prefixed("qam", tab.title, i);
+            const title = `${t.quickAccess}: ${(tab.title && tab.title.toLowerCase() !== known ? tab.title : qamTabLabel(known, deps.words.qamTabs)) || tab.title || i + 1}`;
+            if (!onRail(id)) {
+                await skip(key, title, QAM_NOT_ON_RAIL);
+                continue;
+            }
+            await runStep({ key, title, settle: SETTLE_MENU, surface: "qam",
+                enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
+            if (id === DECKY_QAM_TAB)
+                await decky();
+        }
+    }
+    else {
+        for (const fixed of QAM_FALLBACK_TABS) {
+            if (deps.cancelled())
+                return;
+            const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
+            const name = names[id] ?? `tab-${id}`;
+            const title = `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`;
+            if (!onRail(id)) {
+                await skip(`qam-${name}`, title, QAM_NOT_ON_RAIL);
+                continue;
+            }
+            await runStep({ key: `qam-${name}`, title, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
+            if (id === DECKY_QAM_TAB)
+                await decky();
+        }
+    }
+    safe$1(() => deps.steam.closeMenus(), undefined);
+}
+// A tab switch not seen by the tab model after this long is made once more.
+const TAB_RETRY_MS = 2000;
+// Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
+// A tab already active is left as it is (no second call into Steam's setter).
+// 3.4.6 (queue 6: the ROM steps opened SoulCalibur III but said "tab not found on screen"): a ROM's page is The
+// Collector's, and its tab row is its own (`.romm-tab-bar`: one `.romm-tab` button per tab, `data-tab-id`, the open one
+// `.romm-tab-active`), not Steam's tabbed page, so no tab model could be read from React's props; and it sits on screen
+// two, below the hero. The tour scrolls the page down to it (CoreUiTourPanel.tsx revealTabs) and reads that row from
+// the page itself. `press` opens a tab the way A does (the button's own click).
+const COLLECTOR_TAB_BAR = ".romm-tab-bar";
+const COLLECTOR_TAB = ".romm-tab";
+const COLLECTOR_TAB_ACTIVE = "romm-tab-active";
+function collectorTabModel(bar, press = button => button?.click?.()) {
+    if (!bar?.querySelectorAll)
+        return undefined;
+    const buttons = () => { try {
+        return Array.from(bar.querySelectorAll(COLLECTOR_TAB));
+    }
+    catch {
+        return [];
+    } };
+    const idOf = (button) => String(button?.dataset?.tabId ?? button?.getAttribute?.("data-tab-id") ?? "");
+    const tabs = buttons().map(button => ({ id: idOf(button), title: String(button?.textContent ?? "").replace(/\s+/g, " ").trim() || idOf(button) })).filter(tab => tab.id);
+    if (!tabs.length)
+        return undefined;
+    return {
+        tabs,
+        active: () => { const open = buttons().find(button => button?.classList?.contains?.(COLLECTOR_TAB_ACTIVE)); return open ? idOf(open) : undefined; },
+        show: id => { const button = buttons().find(candidate => idOf(candidate) === id); if (!button)
+            throw new Error("tab gone"); press(button); },
+    };
+}
+function switchTab(model, id) {
+    if (!model)
+        return { ok: false, reason: "tab row not found" };
+    if (!model.tabs.some(tab => tab.id === id))
+        return { ok: false, reason: "tab no longer there" };
+    try {
+        if (String(model.active()) === id)
+            return { ok: true };
+    }
+    catch { /* Switch below. */ }
+    try {
+        model.show(id);
+        return { ok: true };
+    }
+    catch (error) {
+        return { ok: false, reason: `tab not switched: ${String(error?.message ?? error).slice(0, 60)}` };
+    }
+}
+function safe$1(run, fallback) { try {
+    const value = run();
+    return value === undefined ? fallback : value;
+}
+catch {
+    return fallback;
+} }
+
+// Eternal Core 3.4.16 (tour 3.4.15 G1, Vonn: "one marker per row, always"): moving the focus along a tab row opens the tab
+// it lands on, the way Steam's own tab rows behave. 3.4.15 showed two markers at once (the Library's ALL GAMES line with
+// the INSTALLED plate; Home's FAVORITES line with the ACHIEVEMENTS plate): the open tab and the focused tab were two tabs.
+// With the focus and the open tab always the same tab, the one short line inside the focused plate is the only marker.
+//
+// The tab is opened through the tabbed page's own setter (onShowTab / setActiveTab, read from React's props as the UI
+// Tour reads it), never by a click. Quick Access's rail and The Collector's own row are not touched (they have their own
+// models). Pure apart from installTabFollow: tests/core3416.test.mjs.
+// Waits this long after the focus lands before opening the tab, so a held D-pad crossing the row opens only where it rests.
+const TAB_FOLLOW_DELAY_MS = 90;
+const clean$3 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+// The id of the tab to open for the focused tab element: matched by its title first (a row may hide tabs the model
+// lists), else by its place when the row draws exactly the model's tabs. Undefined when it is already open or unknown.
+function tabToOpen(model, index, count, text) {
+    if (!model || !model.tabs.length || index < 0)
+        return undefined;
+    const wanted = clean$3(text);
+    let tab = wanted ? model.tabs.find(item => clean$3(tabTitle(item.title, item.id)) === wanted) : undefined;
+    if (!tab && count === model.tabs.length)
+        tab = model.tabs[index];
+    if (!tab)
+        return undefined;
+    let active;
+    try {
+        active = model.active();
+    }
+    catch {
+        active = undefined;
+    }
+    return String(active) === tab.id ? undefined : tab.id;
+}
+const BUMPER_LEFT = 5, BUMPER_RIGHT = 6;
+// After L1 / R1 Steam opens the next tab; the focus follows it after this long (the row has re-rendered by then).
+const OPEN_TAB_FOCUS_DELAY_MS = 120;
+const selectedTab = (tab, dom) => tab.getAttribute("aria-selected") === "true" || (!!dom.tabSelected && tab.matches(`${dom.tab}${dom.tabSelected}`));
+// The other half (item 10, G1): when the open tab changes while the focus is on another tab of that row (L1 / R1, or the
+// UI Tour switching through the model), the focus moves onto the open tab. Answers whether it moved.
+function focusOpenTab(doc, dom) {
+    if (!dom.tabRow || !dom.tab)
+        return false;
+    try {
+        const active = doc.activeElement;
+        const focused = active?.closest?.(dom.tab);
+        const row = focused?.closest?.(dom.tabRow);
+        if (!focused || !row || (dom.qamRail && focused.closest(dom.qamRail)) || row.closest(".romm-core-page"))
+            return false;
+        if (selectedTab(focused, dom))
+            return false;
+        const open = Array.from(row.querySelectorAll(dom.tab)).find(item => item.closest(dom.tabRow) === row && selectedTab(item, dom));
+        if (!open || typeof open.focus !== "function")
+            return false;
+        open.focus();
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+// The tab selectors the last install used, for followOpenTab (the UI Tour's tab switches go through the model).
+let knownDom = {};
+function followOpenTab(docs) {
+    let moved = false;
+    for (const doc of docs)
+        moved = focusOpenTab(doc, knownDom) || moved;
+    return moved;
+}
+function installTabFollow(doc, dom) {
+    if (!dom.tabRow || !dom.tab)
+        return () => { };
+    knownDom = dom;
+    const view = doc.defaultView;
+    let timer;
+    let bumperTimer;
+    const bumper = (event) => {
+        const button = event?.detail?.button;
+        if (button !== BUMPER_LEFT && button !== BUMPER_RIGHT)
+            return;
+        if (bumperTimer !== undefined)
+            view?.clearTimeout(bumperTimer);
+        bumperTimer = view?.setTimeout(() => { bumperTimer = undefined; focusOpenTab(doc, dom); }, OPEN_TAB_FOCUS_DELAY_MS);
+    };
+    const handler = (event) => {
+        try {
+            const target = event.target;
+            const tab = target?.closest?.(dom.tab);
+            const row = tab?.closest?.(dom.tabRow);
+            if (!tab || !row)
+                return;
+            if (dom.qamRail && tab.closest(dom.qamRail))
+                return;
+            if (row.closest(".romm-core-page"))
+                return;
+            if (timer !== undefined)
+                view?.clearTimeout(timer);
+            timer = view?.setTimeout(() => {
+                timer = undefined;
+                try {
+                    if (!tab.isConnected || !tab.contains(doc.activeElement) && doc.activeElement !== tab)
+                        return;
+                    const own = Array.from(row.querySelectorAll(dom.tab)).filter(item => item.closest(dom.tabRow) === row);
+                    const id = tabToOpen(tabModelFromProps(fiberPropsChain(row, 60)), own.indexOf(tab), own.length, tab.innerText ?? tab.textContent ?? "");
+                    if (id === undefined)
+                        return;
+                    tabModelFromProps(fiberPropsChain(row, 60))?.show(id);
+                }
+                catch { /* Steam's own behaviour stands. */ }
+            }, TAB_FOLLOW_DELAY_MS);
+        }
+        catch { /* Steam's own behaviour stands. */ }
+    };
+    try {
+        doc.addEventListener("focusin", handler, true);
+        doc.addEventListener("vgp_onbuttondown", bumper, true);
+    }
+    catch {
+        return () => { };
+    }
+    return () => {
+        try {
+            doc.removeEventListener("focusin", handler, true);
+            doc.removeEventListener("vgp_onbuttondown", bumper, true);
+        }
+        catch { /* Gone. */ }
+        if (timer !== undefined)
+            view?.clearTimeout(timer);
+        if (bumperTimer !== undefined)
+            view?.clearTimeout(bumperTimer);
+    };
+}
 
 // Eternal Core: Core UI's look at the live page (docs/eternal/CORE-UI.md). What a stylesheet cannot know from class
 // maps alone, checked once a second while Core UI is on:
@@ -59036,10 +60679,10 @@ function markHeaderDownload(header) {
     catch { /* Steam's indicator stays. */ }
     return marked;
 }
-// 3.4.15 (item 8, Vonn: "no badges on cover art"): Steam's small marks over a Library cover's bottom-right corner (the
+// 3.4.15 (item 8, Vonn: "no badges on cover art"): Steam's small marks over a Library cover's corners (the
 // controller badge, the "VR" badge, a count such as "2"). They have no class Core can name, so they are read by where they
-// sit: a descendant of a capsule that is not the art (no image in it), much smaller than the capsule and in its lower
-// right. The outermost one is marked (COVER_BADGE_ATTRIBUTE) and not drawn. Pure on the rects it is handed.
+// sit: a descendant of a capsule that is not the art (no image in it), much smaller than the capsule and in one of its
+// corners (3.4.16: any corner). The outermost one is marked (COVER_BADGE_ATTRIBUTE) and not drawn. Pure on the rects it is handed.
 const COVER_BADGE_ATTRIBUTE = "data-core-cover-badge";
 function isCoverBadgeRect(box, part) {
     if (!(box.width > 0 && box.height > 0 && part.width > 0 && part.height > 0))
@@ -59047,7 +60690,13 @@ function isCoverBadgeRect(box, part) {
     if (part.width > box.width * 0.45 || part.height > box.height * 0.3)
         return false;
     const cx = part.left + part.width / 2 - box.left, cy = part.top + part.height / 2 - box.top;
-    return cx >= box.width * 0.5 && cy >= box.height * 0.6 && cx <= box.width && cy <= box.height;
+    if (cx < 0 || cy < 0 || cx > box.width || cy > box.height)
+        return false;
+    // 3.4.16 (tour 3.4.15 T4 and 09: a "2" count at the bottom left, a mark at the top right): any corner, not only the
+    // bottom right. A part in the middle band (a title, a centred logo) is never a badge.
+    const side = cx <= box.width * 0.35 || cx >= box.width * 0.65;
+    const end = cy <= box.height * 0.25 || cy >= box.height * 0.6;
+    return side && end;
 }
 function markCoverBadges(boxes, limit = 120) {
     let marked = 0;
@@ -62365,6 +64014,15 @@ function createCoreUi(deps) {
                 root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
         }
         catch { /* The row stays as it is. */ }
+        // 3.4.16 (T2): screen one's row scrolled up past the top fades out (coreHomeScreen.tsx).
+        try {
+            const row = scrolled ? doc.querySelector("[data-core-home-one] .core-row") : null;
+            const r = row?.getBoundingClientRect();
+            const off = !!r && homeRowOff(r.top, r.bottom);
+            if (off !== doc.documentElement.hasAttribute(CORE_HOME_ONE_OFF_ATTRIBUTE))
+                doc.documentElement.toggleAttribute(CORE_HOME_ONE_OFF_ATTRIBUTE, off);
+        }
+        catch { /* The row stays shown. */ }
     }
     // Whether Home's page (screen one: data-core-home-one, either Home page) has moved down from its top.
     function homeScrolled(doc, watch) {
@@ -62533,6 +64191,8 @@ function createCoreUi(deps) {
     }
     // 3.3.14: Core's own scroll areas reach their top and bottom again (CORE_SCROLL_AREAS, scrollEdge, settleScroll).
     const edgeWatch = new Map();
+    // 3.4.16 (G1): focus moving along a tab row opens that tab (coreTabFollow.ts).
+    const tabFollowWatch = new Map();
     function watchScrollEdges(doc) {
         if (edgeWatch.has(doc))
             return;
@@ -62768,11 +64428,15 @@ function createCoreUi(deps) {
         const canvas = surface.canvas;
         const width = Math.max(0, Math.round(surface.element.clientWidth));
         const height = surface.host.page ? surface.pageHeight : Math.max(0, Math.round(surface.element.clientHeight)) + surface.top + surface.bottom;
-        if (canvas.width !== width)
-            canvas.width = width;
-        if (canvas.height !== height)
-            canvas.height = height;
-        const context = canvas.getContext("2d");
+        // 3.4.16: backed at the window's devicePixelRatio (coreStarfield.ts prepareSurface), drawn in CSS pixels.
+        let dpr = 1;
+        try {
+            dpr = Number(canvas.ownerDocument?.defaultView?.devicePixelRatio) || 1;
+        }
+        catch {
+            dpr = 1;
+        }
+        const context = prepareSurface(canvas, width, height, dpr);
         if (context && field)
             field.draw(context, width, height);
     }
@@ -63251,6 +64915,14 @@ function createCoreUi(deps) {
                 catch { }
                 edgeWatch.delete(doc);
             }
+        for (const [doc, stop] of tabFollowWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    stop();
+                }
+                catch { }
+                tabFollowWatch.delete(doc);
+            }
         const guardSeen = [];
         for (const doc of docs) {
             try {
@@ -63356,6 +65028,8 @@ function createCoreUi(deps) {
                 watchScroll(doc, dom);
                 watchHomeScreens(doc, dom);
                 watchScrollEdges(doc);
+                if (!tabFollowWatch.has(doc))
+                    tabFollowWatch.set(doc, installTabFollow(doc, dom));
                 alignHomeTabs(doc, dom);
                 markWide(doc, dom, screenWidth);
                 markLibrary(doc, dom, route);
@@ -63484,6 +65158,13 @@ function createCoreUi(deps) {
             }
             catch { }
         }
+        for (const stop of tabFollowWatch.values()) {
+            try {
+                stop();
+            }
+            catch { }
+        }
+        tabFollowWatch.clear();
         edgeWatch.clear();
         try {
             fullHeight.releaseAll();
@@ -63860,6 +65541,675 @@ function installConfiguratorReturn(host, note, every = 400) {
     return () => host.clearInterval(timer);
 }
 
+// Eternal Core 3.4.8 (QUEUE item 66, docs/eternal/SETTINGS-MERGE.md, approved by Vonn on Dec 5): Core's settings inside
+// Steam's own Settings page. The pure half: recognising Steam's settings list by its structure and composing the merged
+// list. coreSettingsMerge.tsx does the drawing and the route patch.
+//
+// Steam's Settings page is a sidebar of pages ({ title, content, route?, identifier?, icon? }, or the string
+// "separator"). It is recognised by that shape alone, never by its text (Steam runs in many languages):
+//   - an element whose props.pages is an array of at least SETTINGS_MIN_PAGES entries, every one either "separator" or
+//     an object with a title and content (or a route / link).
+// A Steam page is matched to one of Core's categories by the last part of its route or its identifier ("audio",
+// "display", "controller", "notifications"), which are route names, not words on screen.
+//
+// The merged list (Vonn's decisions):
+//   1. Core's group first: Voice, Home Assistant, Look, Power & performance, then the links Health and Updates; plus any
+//      merged category whose Steam page was not found (so nothing of Core's goes missing).
+//   2. A separator after the group, only if Steam's own list already uses separators (proof this Steam draws them).
+//   3. Steam's pages, in Steam's order; the four matching ones get Core's card above Steam's own content.
+// When no list is found the page is Steam's own (the caller leaves the tree alone).
+const SETTINGS_MIN_PAGES = 4;
+// Core's Settings categories (dashboardSections.ts SETTINGS_CATEGORIES) that join a Steam page, by the Steam page's
+// route name.
+// 3.5 (3.4.9 tour 31: "Controller" stood both in Core's group and as Steam's own row): Steam's Controller page is not
+// always routed "controller"; any route name that names a controller or gamepad joins it (`match`), so Core's
+// controller settings sit on Steam's page (the merge) and join Core's group only when Steam has no such page.
+const MERGED_CATEGORIES = [
+    { category: "sound", steam: ["audio", "sound"] },
+    { category: "display", steam: ["display"] },
+    { category: "controller", steam: ["controller", "controllers"], match: /controller|gamepad/ },
+    { category: "notifications", steam: ["notifications"] },
+];
+function matchesCategory(entry, key) {
+    return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
+}
+// 3.4.11 (3.4.10 tour 33: "Controller" still stood twice, so Steam's Controller page answered to none of 3.4.10's names:
+// the snapshot holds no route, so the real one is unknown). A page answers to a category when any of its names does:
+// every fixed part of its route and its link (not only the last, which may be a parameter such as ":section"), and its
+// identifier. Last of all, by its title: a Steam page whose title is exactly the title Core gives that category in the
+// same language (the very duplicate the user sees) is that category's page. The snapshot now records the list
+// (`settingsMerge.pages`), so the next tour shows what Steam really uses.
+function pageKeys(page) {
+    if (!isObject(page))
+        return [];
+    const keys = [];
+    const add = (value) => { const key = typeof value === "string" ? value.trim().toLowerCase() : ""; if (key && !keys.includes(key))
+        keys.push(key); };
+    add(pageKey(page));
+    for (const path of [page.route, page.link]) {
+        if (typeof path !== "string")
+            continue;
+        for (const part of path.split(/[?#]/)[0].split("/"))
+            if (part && !part.startsWith(":"))
+                add(part.replace(/\?$/, ""));
+    }
+    add(page.identifier);
+    return keys.filter(key => key !== "settings");
+}
+// A page title as plain text (Steam passes a string; a one-child element is read through), lower-case and trimmed.
+function titleText(title, depth = 0) {
+    if (typeof title === "string")
+        return title.replace(/\s+/g, " ").trim().toLowerCase();
+    if (depth < 3 && isObject(title) && isObject(title.props))
+        return titleText(title.props.children, depth + 1);
+    return "";
+}
+function matchesPage(entry, page, titles) {
+    if (pageKeys(page).some(key => matchesCategory(entry, key)))
+        return "route";
+    const title = isObject(page) ? titleText(page.title) : "";
+    const wanted = (titles?.[entry.category] ?? []).map(value => titleText(value)).filter(Boolean);
+    return title && wanted.includes(title) ? "title" : undefined;
+}
+// Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
+// monochrome sidebar style by coreSettingsMerge.tsx.
+const GROUP_ICONS = {
+    voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug",
+    sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
+};
+// Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
+// 3.4.15 (item 26, Vonn's decision: the Quick Access Plugins tab is gone): the plugin store, the plugins and their updates
+// are reached from Settings (this link) and the Dashboard's Plugins page.
+const CORE_GROUP = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins"];
+const CORE_LINKS = ["health", "updates", "plugins"];
+// Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
+const CORE_PAGE_PREFIX = "core-";
+const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+const present = (value) => value !== undefined && value !== null && value !== false && value !== "";
+function isSettingsEntry(entry) {
+    if (entry === "separator")
+        return true;
+    if (!isObject(entry))
+        return false;
+    return present(entry.title) && (present(entry.content) || typeof entry.route === "string" || typeof entry.link === "string");
+}
+function isSettingsPages(pages) {
+    if (!Array.isArray(pages))
+        return false;
+    const real = pages.filter(entry => entry !== "separator");
+    return real.length >= SETTINGS_MIN_PAGES && pages.every(isSettingsEntry);
+}
+// The route name of a page: the last part of its route, else its identifier, lower-case ("/settings/audio" -> "audio").
+function pageKey(page) {
+    if (!isObject(page))
+        return "";
+    const route = typeof page.route === "string" ? page.route.replace(/\/+$/, "").split("/").pop() ?? "" : "";
+    const value = route && !route.startsWith(":") ? route : typeof page.identifier === "string" ? page.identifier : "";
+    return value.trim().toLowerCase();
+}
+// The route prefix Steam's pages share ("/settings/"), when they have routes; Core's pages then get routes beside them.
+function routePrefix(pages) {
+    for (const page of pages) {
+        if (!isObject(page) || typeof page.route !== "string")
+            continue;
+        const match = /^(\/[^?#]*\/)[^/?#]+\/?$/.exec(page.route);
+        if (match)
+            return match[1];
+    }
+    return undefined;
+}
+const isCorePage = (page) => isObject(page) && typeof page.identifier === "string" && page.identifier.startsWith(CORE_PAGE_PREFIX);
+function planMerge(pages, titles) {
+    if (!isSettingsPages(pages) || pages.some(isCorePage))
+        return undefined;
+    const merged = {};
+    const via = {};
+    const missing = [];
+    for (const entry of MERGED_CATEGORIES) {
+        const { category } = entry;
+        // Names first over the whole list, then titles: a page found by its route always wins over one found by its words.
+        let how;
+        let index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page) === "route");
+        if (index >= 0)
+            how = "route";
+        else {
+            index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page, titles) === "title");
+            if (index >= 0)
+                how = "title";
+        }
+        if (index >= 0 && how) {
+            merged[index] = category;
+            via[category] = how;
+        }
+        else
+            missing.push(category);
+    }
+    const links = CORE_GROUP.filter(id => CORE_LINKS.includes(id));
+    const group = [...CORE_GROUP.filter(id => !CORE_LINKS.includes(id)), ...missing, ...links];
+    return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages), via };
+}
+function summarizePages(pages, plan) {
+    return pages.slice(0, 60).map((page, index) => {
+        if (!isObject(page))
+            return { title: "|", keys: [] };
+        const text = (value) => typeof value === "string" ? value.slice(0, 80) : undefined;
+        const category = plan?.merged[index];
+        return { title: titleText(page.title).slice(0, 40), route: text(page.route), identifier: text(page.identifier), link: text(page.link), keys: pageKeys(page).slice(0, 8),
+            ...(category ? { merged: category, via: plan?.via[category] } : {}) };
+    });
+}
+// The merged list. `corePage` makes Core's page for a group entry; `mergedContent` wraps a Steam page's content with
+// Core's card for a category. Steam's own page objects are kept as they are except for that content.
+function mergeSettingsPages(pages, factories) {
+    const plan = planMerge(pages, factories.titles);
+    if (plan) {
+        try {
+            factories.onPlan?.(plan);
+        }
+        catch { /* Diagnostics only. */ }
+    }
+    if (!plan)
+        return undefined;
+    const group = plan.group.map(id => ({ ...factories.corePage(id, plan.prefix ? `${plan.prefix}${CORE_PAGE_PREFIX}${id}` : undefined), identifier: `${CORE_PAGE_PREFIX}${id}` }));
+    const steam = pages.map((page, index) => index in plan.merged && isObject(page)
+        ? { ...page, content: factories.mergedContent(plan.merged[index], page.content, page) } : page);
+    return [...group, ...(plan.separator ? ["separator"] : []), ...steam];
+}
+function findSettingsPages(tree, isElement, clone, depth = 0) {
+    if (depth > 40 || tree === null || tree === undefined || typeof tree !== "object")
+        return undefined;
+    if (Array.isArray(tree)) {
+        for (let index = 0; index < tree.length; index += 1) {
+            const found = findSettingsPages(tree[index], isElement, clone, depth + 1);
+            if (found)
+                return { element: found.element, replace: next => { const copy = tree.slice(); copy[index] = found.replace(next); return copy; } };
+        }
+        return undefined;
+    }
+    if (!isElement(tree))
+        return undefined;
+    if (isSettingsPages(tree.props?.pages))
+        return { element: tree, replace: next => next };
+    const children = tree.props?.children;
+    if (children === undefined)
+        return undefined;
+    const found = findSettingsPages(children, isElement, clone, depth + 1);
+    return found ? { element: found.element, replace: next => clone(tree, found.replace(next)) } : undefined;
+}
+// 3.4.8 (one control per subject): Steam's own output-device picker on its Audio page, told by what its handler does
+// (the source of its change handler sets Steam's or Windows' output device), never by its words. Hidden only while
+// Core's own Audio output picker is shown and usable on the same page.
+const STEAM_AUDIO_OUTPUT = /SetDefault\w*Output|SetAudioOutput|Output(?:Audio)?Device|AudioOutput|SetDefaultAudioDevice|SelectAudioDevice/i;
+const isAudioOutputHandler = (source) => typeof source === "string" && source.length > 0 && STEAM_AUDIO_OUTPUT.test(source);
+// A Steam dialog field row (gamepaddialog_Field_xxxx), not its children or label parts.
+const isFieldRowClass = (className) => typeof className === "string" && className.split(/\s+/).some(token => /_Field_[A-Za-z0-9_-]+$/.test(token) && !/_Field(Children|Label|Description)/.test(token));
+function coreSettingsRoute(status, category) {
+    const first = status.route;
+    const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
+    if (!category)
+        return first ?? "/settings";
+    const merged = status.pages?.find(page => page.merged === category && (typeof page.route === "string" || typeof page.link === "string"));
+    const concrete = merged ? concreteRoute(merged) : undefined;
+    if (concrete)
+        return concrete;
+    return status.group?.includes(category) || !status.active ? `${prefix}${CORE_PAGE_PREFIX}${category}` : first ?? "/settings";
+}
+// 3.4.16 (tour 3.4.15 step 59: "/settings/controller/:type/:controllerIndex", page not reached): a Steam page's route can
+// carry parameters, which Navigate takes literally. The page's link when it is concrete, else the route up to its first
+// parameter ("/settings/controller"); undefined when nothing concrete is left.
+function concreteRoute(page) {
+    const fixed = (path) => typeof path === "string" && path.startsWith("/") && !/\/:/.test(path) ? path.replace(/\/+$/, "") || "/" : undefined;
+    const direct = fixed(page.link) ?? fixed(page.route);
+    if (direct)
+        return direct;
+    if (typeof page.route !== "string")
+        return undefined;
+    const cut = page.route.split("/:")[0].replace(/\/+$/, "");
+    return cut && cut !== "/settings" && cut.startsWith("/") ? cut : undefined;
+}
+
+// Eternal Core: Steam updates in Quick Access > Core (agent SteamUpdateHold.cs, docs/eternal/STEAM-UPDATES.md).
+// One line for where Steam stands (up to date, a new version soaking, due, postponed and why, waiting after a
+// failed try) and "Update Steam now": the same backup, smoke test and rollback as the automatic update. The
+// agent's gate may ask for confirmation first: once when it cannot tell whether the new Steam works with your plugins,
+// twice when it knows it does not. Each confirmation is another press of the same button.
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$e, ButtonItem: ButtonItem$c } = CompatUI;
+const copy$h = {
+    en: { title: "Steam updates", current: "Steam is up to date.", soaking: "A new Steam version is waiting: Core installs it in {n} days, at night, if it works with your plugins.", due: "Core updates Steam on the next update night, when you're not playing.", waiting: "The last Steam update failed its check and was undone. Core tries again when a fix arrives.", off: "Steam updates itself, as usual.", now: "Update Steam now", again: "Update anyway", started: "Updating Steam: Core saves a copy first and is back in a few minutes.", busy: "An update is already running.", confirmCantTell: "Core can't tell whether the new Steam works with your plugins. Press again to update anyway: Core saves a copy first and rolls back if something goes wrong.", confirmIncompatible: "The new Steam doesn't work with your plugins: they will stop loading. Press again if you want to update anyway.", confirmAgain: "Last confirmation: press once more to update Steam knowing that plugins won't work." },
+    it: { title: "Aggiornamenti di Steam", current: "Steam è aggiornato.", soaking: "C'è una nuova versione di Steam: Core la installa tra {n} giorni, di notte, se funziona con i tuoi plugin.", due: "Core aggiorna Steam la prossima notte degli aggiornamenti, quando non giochi.", waiting: "L'ultimo aggiornamento di Steam non ha superato il controllo ed è stato annullato. Core riprova quando arriva una correzione.", off: "Steam si aggiorna da solo, come al solito.", now: "Aggiorna Steam ora", again: "Aggiorna comunque", started: "Aggiornamento di Steam in corso: Core salva prima una copia e torna tra qualche minuto.", busy: "Un aggiornamento è già in corso.", confirmCantTell: "Core non sa se il nuovo Steam funziona con i tuoi plugin. Premi di nuovo per aggiornare comunque: Core salva prima una copia e torna indietro se qualcosa non va.", confirmIncompatible: "Il nuovo Steam non funziona con i tuoi plugin: smetteranno di caricarsi. Premi di nuovo se vuoi aggiornare lo stesso.", confirmAgain: "Ultima conferma: premi ancora una volta per aggiornare Steam sapendo che i plugin non funzioneranno." },
+    es: { title: "Actualizaciones de Steam", current: "Steam está actualizado.", soaking: "Hay una nueva versión de Steam: Core la instalará dentro de {n} días, de noche, si funciona con tus plugins.", due: "Core actualizará Steam la próxima noche de actualizaciones, cuando no estés jugando.", waiting: "La última actualización de Steam no pasó la comprobación y se deshizo. Core lo volverá a intentar cuando llegue una corrección.", off: "Steam se actualiza solo, como siempre.", now: "Actualizar Steam ahora", again: "Actualizar igualmente", started: "Actualizando Steam: Core guarda antes una copia y vuelve en unos minutos.", busy: "Ya hay una actualización en curso.", confirmCantTell: "Core no sabe si el nuevo Steam funciona con tus plugins. Pulsa de nuevo para actualizar igualmente: Core guarda antes una copia y vuelve atrás si algo falla.", confirmIncompatible: "El nuevo Steam no funciona con tus plugins: dejarán de cargarse. Pulsa de nuevo si quieres actualizar igualmente.", confirmAgain: "Última confirmación: pulsa una vez más para actualizar Steam sabiendo que los plugins no funcionarán." },
+    fr: { title: "Mises à jour de Steam", current: "Steam est à jour.", soaking: "Une nouvelle version de Steam attend : Core l'installera dans {n} jours, la nuit, si elle fonctionne avec tes plugins.", due: "Core mettra Steam à jour la prochaine nuit des mises à jour, quand tu ne joues pas.", waiting: "La dernière mise à jour de Steam n'a pas passé la vérification et a été annulée. Core réessaiera quand un correctif arrivera.", off: "Steam se met à jour tout seul, comme d'habitude.", now: "Mettre à jour Steam maintenant", again: "Mettre à jour quand même", started: "Mise à jour de Steam : Core fait d'abord une copie et revient dans quelques minutes.", busy: "Une mise à jour est déjà en cours.", confirmCantTell: "Core ne sait pas si le nouveau Steam fonctionne avec tes plugins. Appuie de nouveau pour mettre à jour quand même : Core fait d'abord une copie et revient en arrière si quelque chose ne va pas.", confirmIncompatible: "Le nouveau Steam ne fonctionne pas avec tes plugins : ils ne se chargeront plus. Appuie de nouveau si tu veux mettre à jour quand même.", confirmAgain: "Dernière confirmation : appuie encore une fois pour mettre Steam à jour en sachant que les plugins ne fonctionneront pas." },
+    de: { title: "Steam-Updates", current: "Steam ist aktuell.", soaking: "Eine neue Steam-Version wartet: Core installiert sie in {n} Tagen nachts, wenn sie mit deinen Plugins funktioniert.", due: "Core aktualisiert Steam in der nächsten Update-Nacht, wenn du nicht spielst.", waiting: "Das letzte Steam-Update hat die Prüfung nicht bestanden und wurde rückgängig gemacht. Core versucht es erneut, sobald es eine Korrektur gibt.", off: "Steam aktualisiert sich wie gewohnt selbst.", now: "Steam jetzt aktualisieren", again: "Trotzdem aktualisieren", started: "Steam wird aktualisiert: Core sichert vorher und ist in ein paar Minuten zurück.", busy: "Ein Update läuft bereits.", confirmCantTell: "Core weiß nicht, ob das neue Steam mit deinen Plugins funktioniert. Drücke erneut, um trotzdem zu aktualisieren: Core sichert vorher und setzt zurück, wenn etwas schiefgeht.", confirmIncompatible: "Das neue Steam funktioniert nicht mit deinen Plugins: Diese würden nicht mehr geladen. Drücke erneut, wenn du trotzdem aktualisieren willst.", confirmAgain: "Letzte Bestätigung: Drücke noch einmal, um Steam zu aktualisieren, obwohl die Plugins dann nicht funktionieren." },
+    pt: { title: "Atualizações do Steam", current: "O Steam está atualizado.", soaking: "Há uma nova versão do Steam esperando: o Core vai instalá-la em {n} dias, de noite, se funcionar com os seus plugins.", due: "O Core vai atualizar o Steam na próxima noite de atualizações, quando você não estiver jogando.", waiting: "A última atualização do Steam não passou na verificação e foi desfeita. O Core tenta de novo quando chegar uma correção.", off: "O Steam se atualiza sozinho, como de costume.", now: "Atualizar o Steam agora", again: "Atualizar mesmo assim", started: "Atualizando o Steam: o Core salva uma cópia antes e volta em alguns minutos.", busy: "Já há uma atualização em andamento.", confirmCantTell: "O Core não sabe se o novo Steam funciona com os seus plugins. Pressione de novo para atualizar mesmo assim: o Core salva uma cópia antes e volta atrás se algo der errado.", confirmIncompatible: "O novo Steam não funciona com os seus plugins: eles vão parar de carregar. Pressione de novo se quiser atualizar mesmo assim.", confirmAgain: "Última confirmação: pressione mais uma vez para atualizar o Steam sabendo que os plugins não vão funcionar." },
+    uk: { title: "Оновлення Steam", current: "Steam оновлено.", soaking: "Нова версія Steam чекає: Core встановить її через {n} дн., уночі, якщо вона працює з вашими плагінами.", due: "Core оновить Steam наступної ночі оновлень, коли ви не граєте.", waiting: "Останнє оновлення Steam не пройшло перевірку й було скасоване. Core спробує знову, коли з'явиться виправлення.", off: "Steam оновлюється сам, як зазвичай.", now: "Оновити Steam зараз", again: "Усе одно оновити", started: "Оновлення Steam: Core спершу зберігає копію й повернеться за кілька хвилин.", busy: "Оновлення вже триває.", confirmCantTell: "Core не знає, чи працює новий Steam з вашими плагінами. Натисніть ще раз, щоб усе одно оновити: Core спершу збереже копію й поверне попередню версію, якщо щось піде не так.", confirmIncompatible: "Новий Steam не працює з вашими плагінами: вони перестануть завантажуватися. Натисніть ще раз, якщо все одно хочете оновити.", confirmAgain: "Останнє підтвердження: натисніть ще раз, щоб оновити Steam, знаючи, що плагіни не працюватимуть." },
+    zh: { title: "Steam 更新", current: "Steam 已是最新版本。", soaking: "有新版 Steam 等待安装：如果与你的插件兼容，Core 会在 {n} 天后的夜里安装。", due: "Core 会在下一个更新之夜、你不玩游戏时更新 Steam。", waiting: "上一次 Steam 更新未通过检查，已被撤销。修复发布后 Core 会再试。", off: "Steam 会照常自行更新。", now: "立即更新 Steam", again: "仍然更新", started: "正在更新 Steam：Core 会先备份，几分钟后回来。", busy: "已有更新正在进行。", confirmCantTell: "Core 无法判断新版 Steam 是否能与你的插件配合使用。再按一次即可仍然更新：Core 会先备份，出问题时自动回退。", confirmIncompatible: "新版 Steam 无法与你的插件配合使用：插件将无法加载。如果仍要更新，请再按一次。", confirmAgain: "最后确认：再按一次即会更新 Steam，但插件将无法使用。" },
+    ja: { title: "Steam の更新", current: "Steam は最新です。", soaking: "新しい Steam が待機中です。プラグインで動くなら、Core が {n} 日後の夜にインストールします。", due: "プレイしていなければ、Core は次の更新の夜に Steam を更新します。", waiting: "前回の Steam の更新はチェックに通らず、元に戻されました。修正が届いたら Core がもう一度試します。", off: "Steam はいつも通り自動で更新されます。", now: "今すぐ Steam を更新", again: "それでも更新", started: "Steam を更新中：Core は先にコピーを保存し、数分で戻ります。", busy: "すでに更新が実行中です。", confirmCantTell: "新しい Steam が プラグインで動くかどうか Core にはわかりません。それでも更新するにはもう一度押してください。Core は先にコピーを保存し、問題があれば元に戻します。", confirmIncompatible: "新しい Steam はお使いのプラグインでは動作せず、プラグインが読み込まれなくなります。それでも更新する場合はもう一度押してください。", confirmAgain: "最終確認：プラグインが動かなくなることを承知で Steam を更新するには、もう一度押してください。" },
+    ko: { title: "Steam 업데이트", current: "Steam이 최신 상태입니다.", soaking: "새 Steam 버전이 대기 중입니다. 플러그인과 작동하면 Core가 {n}일 뒤 밤에 설치합니다.", due: "게임을 하고 있지 않으면 Core가 다음 업데이트 밤에 Steam을 업데이트합니다.", waiting: "마지막 Steam 업데이트가 확인을 통과하지 못해 취소되었습니다. 수정이 나오면 Core가 다시 시도합니다.", off: "Steam이 평소처럼 스스로 업데이트됩니다.", now: "지금 Steam 업데이트", again: "그래도 업데이트", started: "Steam 업데이트 중: Core가 먼저 사본을 저장하고 몇 분 뒤 돌아옵니다.", busy: "이미 업데이트가 진행 중입니다.", confirmCantTell: "Core는 새 Steam이 플러그인과 작동하는지 알 수 없습니다. 그래도 업데이트하려면 다시 누르세요. Core가 먼저 사본을 저장하고 문제가 생기면 되돌립니다.", confirmIncompatible: "새 Steam은 플러그인과 작동하지 않아 플러그인이 로드되지 않습니다. 그래도 업데이트하려면 다시 누르세요.", confirmAgain: "마지막 확인: 플러그인이 작동하지 않는다는 것을 알고도 Steam을 업데이트하려면 한 번 더 누르세요." },
+    hi: { title: "Steam अपडेट", current: "Steam अपडेट है।", soaking: "Steam का नया संस्करण इंतज़ार में है: अगर वह आपके प्लगइन के साथ काम करता है तो Core उसे {n} दिन बाद रात में इंस्टॉल करेगा।", due: "जब आप नहीं खेल रहे होंगे, Core अगली अपडेट वाली रात Steam को अपडेट करेगा।", waiting: "पिछला Steam अपडेट जाँच में पास नहीं हुआ और वापस ले लिया गया। सुधार आने पर Core फिर कोशिश करेगा।", off: "Steam हमेशा की तरह खुद अपडेट होता है।", now: "Steam अभी अपडेट करें", again: "फिर भी अपडेट करें", started: "Steam अपडेट हो रहा है: Core पहले एक कॉपी सहेजता है और कुछ मिनट में लौटता है।", busy: "एक अपडेट पहले से चल रहा है।", confirmCantTell: "Core नहीं बता सकता कि नया Steam आपके प्लगइन के साथ काम करता है या नहीं। फिर भी अपडेट करने के लिए दोबारा दबाएँ: Core पहले एक कॉपी सहेजता है और कुछ गलत हो तो वापस लौट जाता है।", confirmIncompatible: "नया Steam आपके प्लगइन के साथ काम नहीं करता: प्लगइन लोड होना बंद हो जाएँगे। फिर भी अपडेट करना हो तो दोबारा दबाएँ।", confirmAgain: "आख़िरी पुष्टि: यह जानते हुए कि प्लगइन काम नहीं करेंगे, Steam अपडेट करने के लिए एक बार और दबाएँ।" },
+    ru: { title: "Обновления Steam", current: "Steam обновлён.", soaking: "Новая версия Steam ждёт: Core установит её через {n} дн., ночью, если она работает с вашими плагинами.", due: "Core обновит Steam в следующую ночь обновлений, когда вы не играете.", waiting: "Последнее обновление Steam не прошло проверку и было отменено. Core попробует снова, когда выйдет исправление.", off: "Steam обновляется сам, как обычно.", now: "Обновить Steam сейчас", again: "Всё равно обновить", started: "Обновление Steam: Core сначала сохраняет копию и вернётся через несколько минут.", busy: "Обновление уже идёт.", confirmCantTell: "Core не знает, работает ли новый Steam с вашими плагинами. Нажмите ещё раз, чтобы всё равно обновить: Core сначала сохранит копию и вернёт прежнюю версию, если что-то пойдёт не так.", confirmIncompatible: "Новый Steam не работает с вашими плагинами: они перестанут загружаться. Нажмите ещё раз, если всё равно хотите обновить.", confirmAgain: "Последнее подтверждение: нажмите ещё раз, чтобы обновить Steam, зная, что плагины не будут работать." },
+};
+function steamUpdateCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return copy$h[language === "ua" ? "uk" : language] ?? copy$h.en;
+}
+// The status line for the agent's /steam/update/state answer.
+function steamUpdateLine(state, locale) {
+    const text = steamUpdateCopy(locale), health = healthCopy(locale);
+    switch (state?.holdPhase) {
+        case "Current": return text.current;
+        case "Soaking": return text.soaking.replace("{n}", String(Math.max(1, Number(state.daysLeft) || 1)));
+        case "Due": return text.due;
+        case "Postponed": {
+            const reasons = { "pending-unsupported": health.stUnsupported, "pending-unknown": health.stUnknown };
+            return health.stPostponed.replace("{reason}", reasons[String(state.postponedReason ?? "")] ?? health.stCantCheck);
+        }
+        case "WaitingForChange": return text.waiting;
+        default: return text.off;
+    }
+}
+// What the agent answered to "Update Steam now": a confirmation to ask for, or the job started (or busy).
+function steamUpdateAnswer(answer, locale) {
+    const text = steamUpdateCopy(locale);
+    const code = typeof answer?.confirm === "string" ? answer.confirm : "";
+    if (code === "confirm-incompatible")
+        return { message: text.confirmIncompatible, confirm: true };
+    if (code === "confirm-incompatible-again")
+        return { message: text.confirmAgain, confirm: true };
+    if (code)
+        return { message: text.confirmCantTell, confirm: true };
+    if (answer?.ok === true)
+        return { message: text.started, confirm: false };
+    return { message: text.busy, confirm: false };
+}
+function SteamUpdateCard({ locale }) {
+    const [state, setState] = _global_SP_REACT.useState();
+    const [message, setMessage] = _global_SP_REACT.useState();
+    const [confirmations, setConfirmations] = _global_SP_REACT.useState(0);
+    const [busy, setBusy] = _global_SP_REACT.useState(false);
+    const text = steamUpdateCopy(locale);
+    _global_SP_REACT.useEffect(() => {
+        let alive = true;
+        const load = () => { call("core_steam_update").then(value => { if (alive)
+            setState(value); }).catch(() => undefined); };
+        load();
+        const timer = window.setInterval(load, 60000);
+        return () => { alive = false; window.clearInterval(timer); };
+    }, []);
+    if (!state || !state.holdPhase)
+        return null;
+    const press = async () => {
+        setBusy(true);
+        try {
+            const answer = await call("core_steam_update_now", confirmations);
+            const result = steamUpdateAnswer(answer, locale);
+            setMessage(result.message);
+            setConfirmations(result.confirm ? Math.min(confirmations + 1, 2) : 0);
+        }
+        catch {
+            setMessage(text.busy);
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const running = state.busy === true && (state.action === "update-steam" || state.action === "verify-steam");
+    return (SP_JSX.jsxs(PanelSection$c, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
+}
+
+// Eternal Core 3.4.8 (QUEUE item 66; docs/eternal/SETTINGS-MERGE.md, approved by Vonn): Core's settings in Steam's own
+// Settings page. Core's group (Voice, Home Assistant, Look, Power & performance, and the links Health and Updates) sits
+// at the top of Steam's list; Core's Sound, Display & performance, Controller and Notifications cards sit above Steam's
+// matching pages. coreSettingsMergeModel.ts recognises Steam's list by its structure and composes the merged one.
+//
+// - Every Core card is ControlCenter in its page view (the Core Dashboard's settings pane, registered by index.tsx): the
+//   same controls and the same saved preferences, drawn in a second place, so no setting is written twice.
+// - Safe fallback: no list found, a list already merged, a draw error in the merged list (an error boundary around it)
+//   or a Core card that throws (its own boundary): Steam's page as it was.
+// - Controller: a merged page is one column (Core's card, then Steam's fields), so down moves from Core's last control
+//   into Steam's first; a link page is one button. B is Steam's own (content, then the sidebar, then out).
+// - 3.4.15 (item 20): this is Core's one settings menu. The Core Dashboard's Settings section is gone; its entry opens here.
+const { Focusable: Focusable$k, DialogButton: DialogButton$e, Navigation: Navigation$9 } = CompatUI;
+const { cloneElement, createElement, forwardRef, isValidElement, memo } = _global_SP_REACT;
+// The route forms Steam's Settings page may be registered under; a form Steam does not use is never rendered.
+const SETTINGS_ROUTES = ["/settings", "/settings/:category", "/settings/:page"];
+// How many component levels below the route the list is looked for.
+const SETTINGS_SEARCH_DEPTH = 6;
+// Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session. 3.4.11: also what
+// the merge saw in Steam's list (the Core UI snapshot's `settingsMerge`), so a tour shows Steam's real routes.
+const settingsMergeStatus = { active: false };
+// The titles Core gives its merged categories, in the user's language and in English: the last way a Steam page is
+// recognised as one of them (coreSettingsMergeModel.ts matchesPage).
+function categoryTitles(locale) {
+    const here = hubCopy(locale), english = hubCopy("en");
+    return Object.fromEntries(MERGED_CATEGORIES.map(({ category }) => [category, [here[category], english[category]].filter((value) => typeof value === "string")]));
+}
+// 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
+// crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
+// (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
+const GROUP_ICON_COMPONENTS = {
+    mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug,
+    speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
+};
+const groupIcon = (id) => {
+    const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
+    return SP_JSX.jsx(Icon, { "data-core-settings-icon": GROUP_ICONS[id] ?? "house", "aria-hidden": "true", style: { width: "1em", height: "1em" } });
+};
+const css$4 = `
+.core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
+.core-settings-card{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:12px 0 14px;min-width:0}
+.core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+/* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
+   settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
+.core-settings-core{min-width:0}
+.core-settings-core>.core-settings-card-head{padding:0 18px}
+.core-settings-link p{margin:0 0 12px;font-size:15px;line-height:1.45;color:${CORE.steel}}
+.core-settings-link ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+.core-settings-link li{font-size:15px;color:${CORE.white}}
+/* No seams: Steam's own fields sit in the same gunmetal card as Core's, on one background; the redundant output picker
+   (Core's Audio output is on the page) is hidden. */
+.core-settings-steam [class*="Field"]{background:transparent!important}
+[data-core-redundant]{display:none!important}
+.core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
+`;
+let boundaryType;
+// `pages` is not used here: it is the merged list, carried where Steam's list element had it (mergedSidebar).
+function Boundary({ fallback, pages, children }) {
+    if (!boundaryType) {
+        const Base = _global_SP_REACT.Component;
+        boundaryType = typeof Base === "function" ? class extends Base {
+            constructor() {
+                super(...arguments);
+                this.state = { failed: false };
+            }
+            static getDerivedStateFromError() { return { failed: true }; }
+            componentDidCatch(error) { console.warn("[Core] Steam Settings shown without Core's part", error); }
+            render() { return this.state.failed ? this.props.fallback ?? null : this.props.children; }
+        } : ({ children: inner }) => inner ?? null;
+    }
+    return createElement(boundaryType, pages === undefined ? { fallback } : { fallback, pages }, children);
+}
+function Pane({ category, locale }) {
+    const render = dashboardPanes().settings;
+    return render ? (render({ category: category, onCategory: () => { }, locale }) ?? null) : null;
+}
+// Core's part of a page: a plain section title (none on a page of Core's own group, whose page title says it) and the
+// category's controls, in the settings pane's own card (no second surface around it).
+function CoreCard({ category, locale, title }) {
+    return SP_JSX.jsxs("section", { className: "core-settings-core", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$4 }), title ? SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }) : null, SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(Pane, { category: category, locale: locale }) })] });
+}
+// Steam's own content on a merged page, in the same card with a plain title. On Audio, Steam's output-device picker is
+// hidden while Core's Audio output picker is on the page and usable (one control per subject); otherwise Steam's stays.
+function fiberOf$1(node) {
+    try {
+        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+        return key ? node[key] : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function setsAudioOutput(element) {
+    let fiber = fiberOf$1(element);
+    for (let step = 0; fiber && step < 6; step += 1, fiber = fiber.return) {
+        const props = fiber.memoizedProps;
+        if (!props || typeof props !== "object")
+            continue;
+        for (const name of ["onChange", "onSelected", "onValueChanged", "onClick", "onActivate"]) {
+            try {
+                if (typeof props[name] === "function" && isAudioOutputHandler(Function.prototype.toString.call(props[name])))
+                    return true;
+            }
+            catch { /* Next. */ }
+        }
+    }
+    return false;
+}
+function hideRedundantOutput(card, page) {
+    const core = page?.querySelector('[data-core-settings-merged="sound"] [data-core-audio-output]');
+    const picker = core?.querySelector(".DialogButton, button, [role='combobox']");
+    const usable = !!picker && !picker.hasAttribute("disabled") && picker.getAttribute("aria-disabled") !== "true" && !picker.closest("[disabled]");
+    let hidden = 0;
+    card.querySelectorAll("[data-core-redundant]").forEach(row => { if (!usable)
+        row.removeAttribute("data-core-redundant"); });
+    if (!usable)
+        return 0;
+    card.querySelectorAll(".DialogButton, button, [role='combobox']").forEach(control => {
+        if (!setsAudioOutput(control))
+            return;
+        for (let node = control.parentElement; node && node !== card; node = node.parentElement) {
+            if (isFieldRowClass(node.className)) {
+                node.setAttribute("data-core-redundant", "audio-output");
+                hidden += 1;
+                break;
+            }
+        }
+    });
+    return hidden;
+}
+function SteamCard({ category, title, children }) {
+    const ref = _global_SP_REACT.useRef(null);
+    _global_SP_REACT.useEffect(() => {
+        const card = ref.current;
+        if (category !== "sound" || !card)
+            return;
+        const view = card.ownerDocument?.defaultView;
+        let timer;
+        const scan = () => { timer = undefined; try {
+            hideRedundantOutput(card, card.closest(".core-settings-merged"));
+        }
+        catch { /* Steam's picker stays. */ } };
+        const later = () => { if (timer === undefined)
+            timer = view?.setTimeout(scan, 120); };
+        scan();
+        const Observer = view?.MutationObserver;
+        const observer = Observer ? new Observer(later) : null;
+        observer?.observe(card.closest(".core-settings-merged") ?? card, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
+        return () => { observer?.disconnect(); if (timer !== undefined)
+            view?.clearTimeout(timer); };
+    }, [category]);
+    return SP_JSX.jsxs("section", { ref: ref, className: "core-settings-card core-settings-steam", "data-core-settings-steam": category, children: [SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }), children] });
+}
+// A link of Core's group: one line and one button that opens the Core Dashboard there (focusing the row never opens it).
+// 3.4.15 (item 26): the Plugins link's line, in Core's 12 languages.
+const PLUGINS_LINE = {
+    en: "The plugin store, your plugins and their settings.", it: "Lo store dei plugin, i tuoi plugin e le loro impostazioni.",
+    es: "La tienda de plugins, tus plugins y sus ajustes.", fr: "La boutique de plugins, vos plugins et leurs réglages.",
+    de: "Der Plugin-Store, deine Plugins und ihre Einstellungen.", pt: "A loja de plugins, os teus plugins e as suas definições.",
+    uk: "Магазин плагінів, ваші плагіни та їхні налаштування.", ru: "Магазин плагинов, ваши плагины и их настройки.",
+    zh: "插件商店、你的插件及其设置。", ja: "プラグインストア、プラグインとその設定。", ko: "플러그인 스토어, 내 플러그인과 그 설정.", hi: "प्लगइन स्टोर, आपके प्लगइन और उनकी सेटिंग्स।",
+};
+function pluginsLinkLine(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return PLUGINS_LINE[language === "ua" ? "uk" : language] ?? PLUGINS_LINE.en;
+}
+function CoreLink({ id, locale }) {
+    const words = dash348Copy(locale);
+    const name = hubCopy(locale)[id];
+    // Updates & plugins: what the Dashboard's Updates page holds (Core, your plugins, Windows and drivers, and Steam's own
+    // updates, which live there now); the button opens it. Not an inline copy.
+    const parts = id === "updates" ? [coreUpdatesCopy(locale).core, forkUpdatesCopy(locale).title, windowsUpdatesCopy(locale).title, steamUpdateCopy(locale).title] : [];
+    return SP_JSX.jsxs(Focusable$k, { className: "core-settings-card core-settings-link", "flow-children": "column", "data-core-settings-link": id, children: [SP_JSX.jsx("style", { children: css$4 }), SP_JSX.jsx("p", { children: id === "health" ? words.linkHealth : id === "plugins" ? pluginsLinkLine(locale) : words.linkUpdates }), parts.length ? SP_JSX.jsx("ul", { "data-core-settings-updates": "", children: parts.map(part => SP_JSX.jsx("li", { children: part }, part)) }) : null, SP_JSX.jsx(DialogButton$e, { onClick: () => { openDashboardAt(id); }, children: fill348(words.open, { section: name }) })] });
+}
+function corePage(id, route, locale) {
+    const title = id === "updates" ? dash348Copy(locale).updatesTitle : hubCopy(locale)[id] ?? id;
+    const content = CORE_LINKS.includes(id) ? SP_JSX.jsx(CoreLink, { id: id, locale: locale })
+        : SP_JSX.jsx(Focusable$k, { className: "core-settings-merged", "flow-children": "column", children: SP_JSX.jsx(CoreCard, { category: id, locale: locale }) });
+    return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
+}
+// A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
+function mergedContent(category, steam, locale) {
+    const words = dash348Copy(locale);
+    return SP_JSX.jsxs(Focusable$k, { className: "core-settings-merged", "flow-children": "column", "data-core-settings-page": category, children: [SP_JSX.jsx(CoreCard, { category: category, locale: locale, title: words[`${category}Core`] }), SP_JSX.jsx(SteamCard, { category: category, title: words[`${category}Steam`], children: steam })] });
+}
+// Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
+// 3.5 (3.4.9 tour 64, TabMaster: "Couldn't find home element to patch in settings"): the merged sidebar is Steam's own
+// element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
+// of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
+// page in that list) still finds the list, with every Steam page object in it unchanged.
+// 3.4.11 (3.4.10 tour 66: TabMaster still "Couldn't find home element to patch in settings"): TabMaster
+// (src/patches/SettingsPatch.tsx) reads the list at `ret2.props.children.props.pages` and looks for the page routed
+// "/settings/home". 3.4.10 put Core's error boundary exactly there, and the boundary's props held no pages. The boundary
+// now carries the merged list as `pages` too (it ignores them; Steam's page objects in it are unchanged), so a patch
+// that reads the list where Steam had it finds Steam's Home page.
+function mergedSidebar(native, language) {
+    const steamPages = native.props.pages;
+    const merged = mergeSettingsPages(steamPages, {
+        corePage: (id, route) => corePage(id, route, language),
+        mergedContent: (category, steam) => mergedContent(category, steam, language),
+        titles: categoryTitles(language),
+        onPlan: plan => { settingsMergeStatus.pages = summarizePages(steamPages, plan); settingsMergeStatus.group = plan.group.slice(); settingsMergeStatus.at = Date.now(); },
+    });
+    if (!merged)
+        return native;
+    const first = merged.find(entry => typeof entry === "object" && typeof entry.identifier === "string" && entry.identifier.startsWith(CORE_PAGE_PREFIX));
+    settingsMergeStatus.active = true;
+    settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;
+    return SP_JSX.jsx(Boundary, { fallback: native, pages: merged, children: cloneElement(native, { pages: merged }) });
+}
+// Quick Access > Core's gear, and every "Settings" entry of Core's (3.4.15, item 20, Vonn's decision: Steam Settings with
+// the Core group is the one settings menu; the Dashboard's Settings section is gone and its entry opens here). Core's group
+// in Steam Settings, at `category` when one is named: a page of Core's group (Voice, Home Assistant, Look, Power) by its
+// own route, a merged category (Sound, Display, Controller, Notifications) by the Steam page Core's card sits on. Before
+// the merge has drawn this session the route is not known yet: Steam Settings opens, then Core's page once it has.
+function openCoreSettings(category) {
+    const wanted = typeof category === "string" && category ? category : undefined;
+    const go = (route) => { try {
+        Navigation$9?.Navigate?.(route);
+    }
+    catch { /* Stays. */ } };
+    try {
+        Navigation$9?.CloseSideMenus?.();
+    }
+    catch { /* Already closed. */ }
+    if (settingsMergeStatus.active) {
+        go(coreSettingsRoute(settingsMergeStatus, wanted));
+        return;
+    }
+    go("/settings");
+    // The merge draws with Steam's page; then Core's group (or the named page) opens.
+    let tries = 0;
+    const follow = () => {
+        if (settingsMergeStatus.active) {
+            go(coreSettingsRoute(settingsMergeStatus, wanted));
+            return;
+        }
+        if (++tries < 10)
+            setTimeout(follow, 120);
+    };
+    setTimeout(follow, 120);
+}
+function installSettingsMerge(locale) {
+    let alive = true;
+    const caches = Array.from({ length: SETTINGS_SEARCH_DEPTH }, () => new WeakMap());
+    const isElement = (node) => isValidElement(node);
+    const clone = (element, children) => cloneElement(element, {}, children);
+    // Look for the list in this output; when it is not there, wrap the components in it so their own output is looked at
+    // (at most SETTINGS_SEARCH_DEPTH levels). Steam's elements and types are never changed: wrappers are new types, made
+    // once per original type and level, so the page keeps a stable identity.
+    const transform = (tree, stage) => {
+        if (!alive)
+            return tree;
+        try {
+            const found = findSettingsPages(tree, isElement, clone);
+            if (found)
+                return found.replace(mergedSidebar(found.element, locale()));
+            return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
+        }
+        catch (error) {
+            console.warn("[Core] Steam Settings left as they are", error);
+            return tree;
+        }
+    };
+    const typeFor = (original, stage) => {
+        if (!original || (typeof original !== "function" && typeof original !== "object"))
+            return original;
+        const cache = caches[stage];
+        if (cache.has(original))
+            return cache.get(original);
+        const output = (tree) => transform(tree, stage + 1);
+        let wrapped;
+        if (typeof original === "function") {
+            wrapped = original.prototype?.isReactComponent || typeof original.prototype?.render === "function"
+                ? class extends original {
+                    render() { return output(super.render()); }
+                }
+                : function (...args) { return output(original.apply(this, args)); };
+            for (const key of ["defaultProps", "contextType", "displayName"]) {
+                try {
+                    const descriptor = Object.getOwnPropertyDescriptor(original, key);
+                    if (descriptor)
+                        Object.defineProperty(wrapped, key, descriptor);
+                }
+                catch { /* Optional. */ }
+            }
+        }
+        else if (original.$$typeof === Symbol.for("react.memo")) {
+            const inner = typeFor(original.type, stage);
+            wrapped = inner === original.type ? original : memo(inner, original.compare);
+        }
+        else if (original.$$typeof === Symbol.for("react.forward_ref") && typeof original.render === "function") {
+            wrapped = forwardRef((props, ref) => output(original.render(props, ref)));
+        }
+        else
+            return original;
+        cache.set(original, wrapped);
+        cache.set(wrapped, wrapped);
+        return wrapped;
+    };
+    const wrap = (tree, stage, depth) => {
+        if (depth > 24)
+            return tree;
+        if (Array.isArray(tree)) {
+            const result = tree.map(node => wrap(node, stage, depth + 1));
+            return result.some((node, index) => node !== tree[index]) ? result : tree;
+        }
+        if (!isValidElement(tree))
+            return tree;
+        if (typeof tree.type !== "string") {
+            const type = typeFor(tree.type, stage);
+            if (type !== tree.type) {
+                const props = { ...tree.props, key: tree.key };
+                const ref = Object.getOwnPropertyDescriptor(tree, "ref");
+                if (!("ref" in props) && ref && "value" in ref && ref.value)
+                    props.ref = ref.value;
+                return createElement(type, props);
+            }
+            return tree;
+        }
+        const children = tree.props?.children;
+        if (children === undefined)
+            return tree;
+        const result = wrap(children, stage, depth + 1);
+        return result === children ? tree : cloneElement(tree, {}, result);
+    };
+    const patches = [];
+    for (const path of SETTINGS_ROUTES) {
+        try {
+            const patch = routerHook?.addPatch?.(path, (props) => {
+                if (!alive)
+                    return props;
+                const children = transform(props.children, 0);
+                return children === props.children ? props : { ...props, children };
+            });
+            if (patch)
+                patches.push([path, patch]);
+        }
+        catch { /* That route form is not patched. */ }
+    }
+    return () => {
+        alive = false;
+        settingsMergeStatus.active = false;
+        for (const [path, patch] of patches.splice(0)) {
+            try {
+                routerHook?.removePatch?.(path, patch);
+            }
+            catch { /* Gone. */ }
+        }
+    };
+}
+
 // Eternal Core: the UI Tour's text in Core's 12 languages (Quick Access > Core > System > Run UI Tour; coreUiTour.ts).
 // "UI Tour" is the feature's name and stays in English, like "Core UI". Self-contained: tests/coreUiTour.test.mjs
 // loads it alone.
@@ -63873,76 +66223,76 @@ const en$9 = {
     toast: "Test toast from the UI Tour", steamGame: "Steam game page", romGame: "ROM game page",
     compared: "Compared with {run}", firstTour: "First tour: every page is new.", folderFailed: "The folder could not be opened here.",
     reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
-    pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast", dashboard: "Core Dashboard" },
+    pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", settingsCore: "Settings: Core", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast", dashboard: "Core Dashboard" },
 };
-const copy$h = {
+const copy$g = {
     en: en$9,
     it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
         running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
         finished: "UI Tour finito: {changed} cambiate, {failed} non riuscite", cancelled: "UI Tour annullato: {count} pagine salvate", openFolder: "Apri cartella", close: "Chiudi",
         failedStart: "Impossibile avviare l'UI Tour.", busy: "Un UI Tour è già in corso.", toast: "Notifica di prova dell'UI Tour", steamGame: "Pagina di un gioco Steam", romGame: "Pagina di una ROM",
         compared: "Confrontato con {run}", firstTour: "Primo tour: ogni pagina è nuova.", folderFailed: "Impossibile aprire la cartella da qui.", reloaded: "UI Tour interrotto: l'interfaccia di Steam si è ricaricata su {title}.", resume: "Riprendi il tour (salta quella pagina)",
-        pages: { home: "Home", consoles: "Console", library: "Libreria", media: "Contenuti multimediali", downloads: "Download", settings: "Impostazioni", search: "Ricerca", searchFocused: "Ricerca (selezionata)", store: "Negozio", storeApp: "Negozio: pagina del gioco", steamMenu: "Menu Steam", powerMenu: "Menu di spegnimento", quickAccess: "Accesso rapido", look: "Aspetto", toastPage: "Notifica", dashboard: "Dashboard di Core" } },
+        pages: { home: "Home", consoles: "Console", library: "Libreria", media: "Contenuti multimediali", downloads: "Download", settings: "Impostazioni", settingsCore: "Impostazioni: Core", search: "Ricerca", searchFocused: "Ricerca (selezionata)", store: "Negozio", storeApp: "Negozio: pagina del gioco", steamMenu: "Menu Steam", powerMenu: "Menu di spegnimento", quickAccess: "Accesso rapido", look: "Aspetto", toastPage: "Notifica", dashboard: "Dashboard di Core" } },
     es: { run: "Ejecutar UI Tour", runHint: "Core abre por sí solo cada una de sus páginas, guarda una captura y una instantánea de cada una y las compara con el último recorrido. No se inicia, instala ni compra nada. B cancela.",
         running: "UI Tour", progress: "{done} guardadas · {title}", cancelHint: "B Cancelar", title: "UI Tour", unchanged: "Sin cambios", changed: "Cambiada", added: "Nueva", failed: "Fallida",
         finished: "UI Tour terminado: {changed} cambiadas, {failed} fallidas", cancelled: "UI Tour cancelado: {count} páginas guardadas", openFolder: "Abrir carpeta", close: "Cerrar",
         failedStart: "No se pudo iniciar el UI Tour.", busy: "Ya hay un UI Tour en curso.", toast: "Notificación de prueba del UI Tour", steamGame: "Página de un juego de Steam", romGame: "Página de una ROM",
         compared: "Comparado con {run}", firstTour: "Primer recorrido: todas las páginas son nuevas.", folderFailed: "No se pudo abrir la carpeta desde aquí.", reloaded: "UI Tour detenido: la interfaz de Steam se recargó en {title}.", resume: "Reanudar el recorrido (omite esa página)",
-        pages: { home: "Inicio", consoles: "Consolas", library: "Biblioteca", media: "Multimedia", downloads: "Descargas", settings: "Ajustes", search: "Búsqueda", searchFocused: "Búsqueda (seleccionada)", store: "Tienda", storeApp: "Tienda: página del juego", steamMenu: "Menú de Steam", powerMenu: "Menú de apagado", quickAccess: "Acceso rápido", look: "Aspecto", toastPage: "Notificación", dashboard: "Dashboard de Core" } },
+        pages: { home: "Inicio", consoles: "Consolas", library: "Biblioteca", media: "Multimedia", downloads: "Descargas", settings: "Ajustes", settingsCore: "Ajustes: Core", search: "Búsqueda", searchFocused: "Búsqueda (seleccionada)", store: "Tienda", storeApp: "Tienda: página del juego", steamMenu: "Menú de Steam", powerMenu: "Menú de apagado", quickAccess: "Acceso rápido", look: "Aspecto", toastPage: "Notificación", dashboard: "Dashboard de Core" } },
     fr: { run: "Lancer l'UI Tour", runHint: "Core ouvre seul chacune de ses pages, enregistre une capture et un instantané de chacune et les compare au dernier tour. Rien n'est lancé, installé ni acheté. B annule.",
         running: "UI Tour", progress: "{done} enregistrées · {title}", cancelHint: "B Annuler", title: "UI Tour", unchanged: "Inchangée", changed: "Modifiée", added: "Nouvelle", failed: "Échec",
         finished: "UI Tour terminé : {changed} modifiées, {failed} en échec", cancelled: "UI Tour annulé : {count} pages enregistrées", openFolder: "Ouvrir le dossier", close: "Fermer",
         failedStart: "Impossible de lancer l'UI Tour.", busy: "Un UI Tour est déjà en cours.", toast: "Notification de test de l'UI Tour", steamGame: "Page d'un jeu Steam", romGame: "Page d'une ROM",
         compared: "Comparé à {run}", firstTour: "Premier tour : toutes les pages sont nouvelles.", folderFailed: "Le dossier ne peut pas être ouvert ici.", reloaded: "UI Tour interrompu : l'interface de Steam s'est rechargée sur {title}.", resume: "Reprendre le tour (ignore cette page)",
-        pages: { home: "Accueil", consoles: "Consoles", library: "Bibliothèque", media: "Médias", downloads: "Téléchargements", settings: "Paramètres", search: "Recherche", searchFocused: "Recherche (sélectionnée)", store: "Magasin", storeApp: "Magasin : page du jeu", steamMenu: "Menu Steam", powerMenu: "Menu d'alimentation", quickAccess: "Accès rapide", look: "Apparence", toastPage: "Notification", dashboard: "Dashboard de Core" } },
+        pages: { home: "Accueil", consoles: "Consoles", library: "Bibliothèque", media: "Médias", downloads: "Téléchargements", settings: "Paramètres", settingsCore: "Paramètres : Core", search: "Recherche", searchFocused: "Recherche (sélectionnée)", store: "Magasin", storeApp: "Magasin : page du jeu", steamMenu: "Menu Steam", powerMenu: "Menu d'alimentation", quickAccess: "Accès rapide", look: "Apparence", toastPage: "Notification", dashboard: "Dashboard de Core" } },
     de: { run: "UI Tour starten", runHint: "Core öffnet jede seiner Seiten von selbst, speichert von jeder einen Screenshot und eine Momentaufnahme und vergleicht sie mit der letzten Tour. Nichts wird gestartet, installiert oder gekauft. B bricht ab.",
         running: "UI Tour", progress: "{done} gespeichert · {title}", cancelHint: "B Abbrechen", title: "UI Tour", unchanged: "Unverändert", changed: "Geändert", added: "Neu", failed: "Fehlgeschlagen",
         finished: "UI Tour fertig: {changed} geändert, {failed} fehlgeschlagen", cancelled: "UI Tour abgebrochen: {count} Seiten gespeichert", openFolder: "Ordner öffnen", close: "Schließen",
         failedStart: "Die UI Tour konnte nicht starten.", busy: "Es läuft bereits eine UI Tour.", toast: "Testbenachrichtigung der UI Tour", steamGame: "Seite eines Steam-Spiels", romGame: "Seite einer ROM",
         compared: "Verglichen mit {run}", firstTour: "Erste Tour: Jede Seite ist neu.", folderFailed: "Der Ordner lässt sich hier nicht öffnen.", reloaded: "UI Tour gestoppt: Steams Oberfläche wurde bei {title} neu geladen.", resume: "Tour fortsetzen (überspringt diese Seite)",
-        pages: { home: "Startseite", consoles: "Konsolen", library: "Bibliothek", media: "Medien", downloads: "Downloads", settings: "Einstellungen", search: "Suche", searchFocused: "Suche (ausgewählt)", store: "Shop", storeApp: "Shop: Spielseite", steamMenu: "Steam-Menü", powerMenu: "Ein/Aus-Menü", quickAccess: "Schnellzugriff", look: "Aussehen", toastPage: "Benachrichtigung", dashboard: "Core Dashboard" } },
+        pages: { home: "Startseite", consoles: "Konsolen", library: "Bibliothek", media: "Medien", downloads: "Downloads", settings: "Einstellungen", settingsCore: "Einstellungen: Core", search: "Suche", searchFocused: "Suche (ausgewählt)", store: "Shop", storeApp: "Shop: Spielseite", steamMenu: "Steam-Menü", powerMenu: "Ein/Aus-Menü", quickAccess: "Schnellzugriff", look: "Aussehen", toastPage: "Benachrichtigung", dashboard: "Core Dashboard" } },
     pt: { run: "Executar UI Tour", runHint: "O Core abre sozinho cada uma de suas páginas, salva uma captura e um instantâneo de cada uma e as compara com o último tour. Nada é iniciado, instalado ou comprado. B cancela.",
         running: "UI Tour", progress: "{done} salvas · {title}", cancelHint: "B Cancelar", title: "UI Tour", unchanged: "Inalterada", changed: "Alterada", added: "Nova", failed: "Falhou",
         finished: "UI Tour concluído: {changed} alteradas, {failed} com falha", cancelled: "UI Tour cancelado: {count} páginas salvas", openFolder: "Abrir pasta", close: "Fechar",
         failedStart: "Não foi possível iniciar o UI Tour.", busy: "Já há um UI Tour em andamento.", toast: "Notificação de teste do UI Tour", steamGame: "Página de um jogo Steam", romGame: "Página de uma ROM",
         compared: "Comparado com {run}", firstTour: "Primeiro tour: todas as páginas são novas.", folderFailed: "Não foi possível abrir a pasta aqui.", reloaded: "UI Tour interrompido: a interface do Steam recarregou em {title}.", resume: "Retomar o tour (pula essa página)",
-        pages: { home: "Início", consoles: "Consoles", library: "Biblioteca", media: "Mídia", downloads: "Downloads", settings: "Configurações", search: "Pesquisa", searchFocused: "Pesquisa (selecionada)", store: "Loja", storeApp: "Loja: página do jogo", steamMenu: "Menu Steam", powerMenu: "Menu de energia", quickAccess: "Acesso rápido", look: "Aparência", toastPage: "Notificação", dashboard: "Dashboard do Core" } },
+        pages: { home: "Início", consoles: "Consoles", library: "Biblioteca", media: "Mídia", downloads: "Downloads", settings: "Configurações", settingsCore: "Configurações: Core", search: "Pesquisa", searchFocused: "Pesquisa (selecionada)", store: "Loja", storeApp: "Loja: página do jogo", steamMenu: "Menu Steam", powerMenu: "Menu de energia", quickAccess: "Acesso rápido", look: "Aparência", toastPage: "Notificação", dashboard: "Dashboard do Core" } },
     uk: { run: "Запустити UI Tour", runHint: "Core сам відкриває кожну свою сторінку, зберігає знімок екрана й знімок структури кожної та порівнює їх з останнім туром. Нічого не запускається, не встановлюється й не купується. B скасовує.",
         running: "UI Tour", progress: "Збережено: {done} · {title}", cancelHint: "B Скасувати", title: "UI Tour", unchanged: "Без змін", changed: "Змінено", added: "Нова", failed: "Помилка",
         finished: "UI Tour завершено: змінено {changed}, помилок {failed}", cancelled: "UI Tour скасовано: збережено сторінок {count}", openFolder: "Відкрити папку", close: "Закрити",
         failedStart: "Не вдалося запустити UI Tour.", busy: "UI Tour уже виконується.", toast: "Тестове сповіщення UI Tour", steamGame: "Сторінка гри Steam", romGame: "Сторінка ROM",
         compared: "Порівняно з {run}", firstTour: "Перший тур: усі сторінки нові.", folderFailed: "Тут не вдалося відкрити папку.", reloaded: "UI Tour зупинено: інтерфейс Steam перезавантажився на {title}.", resume: "Продовжити тур (пропускає цю сторінку)",
-        pages: { home: "Головна", consoles: "Консолі", library: "Бібліотека", media: "Медіа", downloads: "Завантаження", settings: "Налаштування", search: "Пошук", searchFocused: "Пошук (вибрано)", store: "Крамниця", storeApp: "Крамниця: сторінка гри", steamMenu: "Меню Steam", powerMenu: "Меню живлення", quickAccess: "Швидкий доступ", look: "Вигляд", toastPage: "Сповіщення", dashboard: "Панель Core" } },
+        pages: { home: "Головна", consoles: "Консолі", library: "Бібліотека", media: "Медіа", downloads: "Завантаження", settings: "Налаштування", settingsCore: "Налаштування: Core", search: "Пошук", searchFocused: "Пошук (вибрано)", store: "Крамниця", storeApp: "Крамниця: сторінка гри", steamMenu: "Меню Steam", powerMenu: "Меню живлення", quickAccess: "Швидкий доступ", look: "Вигляд", toastPage: "Сповіщення", dashboard: "Панель Core" } },
     ru: { run: "Запустить UI Tour", runHint: "Core сам открывает каждую свою страницу, сохраняет снимок экрана и снимок структуры каждой и сравнивает их с прошлым туром. Ничего не запускается, не устанавливается и не покупается. B отменяет.",
         running: "UI Tour", progress: "Сохранено: {done} · {title}", cancelHint: "B Отмена", title: "UI Tour", unchanged: "Без изменений", changed: "Изменена", added: "Новая", failed: "Ошибка",
         finished: "UI Tour завершён: изменено {changed}, ошибок {failed}", cancelled: "UI Tour отменён: сохранено страниц {count}", openFolder: "Открыть папку", close: "Закрыть",
         failedStart: "Не удалось запустить UI Tour.", busy: "UI Tour уже выполняется.", toast: "Тестовое уведомление UI Tour", steamGame: "Страница игры Steam", romGame: "Страница ROM",
         compared: "Сравнение с {run}", firstTour: "Первый тур: все страницы новые.", folderFailed: "Здесь не удалось открыть папку.", reloaded: "UI Tour остановлен: интерфейс Steam перезагрузился на {title}.", resume: "Продолжить тур (пропускает эту страницу)",
-        pages: { home: "Главная", consoles: "Консоли", library: "Библиотека", media: "Медиа", downloads: "Загрузки", settings: "Настройки", search: "Поиск", searchFocused: "Поиск (выбран)", store: "Магазин", storeApp: "Магазин: страница игры", steamMenu: "Меню Steam", powerMenu: "Меню питания", quickAccess: "Быстрый доступ", look: "Внешний вид", toastPage: "Уведомление", dashboard: "Панель Core" } },
+        pages: { home: "Главная", consoles: "Консоли", library: "Библиотека", media: "Медиа", downloads: "Загрузки", settings: "Настройки", settingsCore: "Настройки: Core", search: "Поиск", searchFocused: "Поиск (выбран)", store: "Магазин", storeApp: "Магазин: страница игры", steamMenu: "Меню Steam", powerMenu: "Меню питания", quickAccess: "Быстрый доступ", look: "Внешний вид", toastPage: "Уведомление", dashboard: "Панель Core" } },
     zh: { run: "运行 UI Tour", runHint: "Core 会自动打开它的每个页面，为每页保存截图和快照，并与上一次巡览比较。不会启动、安装或购买任何内容。按 B 取消。",
         running: "UI Tour", progress: "已保存 {done} · {title}", cancelHint: "B 取消", title: "UI Tour", unchanged: "未变", changed: "已变", added: "新增", failed: "失败",
         finished: "UI Tour 完成：{changed} 页已变，{failed} 页失败", cancelled: "UI Tour 已取消：已保存 {count} 页", openFolder: "打开文件夹", close: "关闭",
         failedStart: "无法启动 UI Tour。", busy: "UI Tour 正在运行。", toast: "UI Tour 测试通知", steamGame: "Steam 游戏页面", romGame: "ROM 游戏页面",
         compared: "与 {run} 比较", firstTour: "首次巡览：所有页面均为新增。", folderFailed: "无法在此打开文件夹。", reloaded: "UI Tour 已停止：Steam 界面在 {title} 重新加载。", resume: "继续巡览（跳过该页面）",
-        pages: { home: "主页", consoles: "主机", library: "库", media: "媒体", downloads: "下载", settings: "设置", search: "搜索", searchFocused: "搜索（已选中）", store: "商店", storeApp: "商店：游戏页面", steamMenu: "Steam 菜单", powerMenu: "电源菜单", quickAccess: "快速访问", look: "外观", toastPage: "通知", dashboard: "Core 控制面板" } },
+        pages: { home: "主页", consoles: "主机", library: "库", media: "媒体", downloads: "下载", settings: "设置", settingsCore: "设置：Core", search: "搜索", searchFocused: "搜索（已选中）", store: "商店", storeApp: "商店：游戏页面", steamMenu: "Steam 菜单", powerMenu: "电源菜单", quickAccess: "快速访问", look: "外观", toastPage: "通知", dashboard: "Core 控制面板" } },
     ja: { run: "UI Tour を実行", runHint: "Core が各ページを自動で開き、それぞれのスクリーンショットとスナップショットを保存して前回のツアーと比較します。起動・インストール・購入は一切しません。B で中止します。",
         running: "UI Tour", progress: "{done} 件保存 · {title}", cancelHint: "B 中止", title: "UI Tour", unchanged: "変更なし", changed: "変更あり", added: "新規", failed: "失敗",
         finished: "UI Tour 完了：変更 {changed} 件、失敗 {failed} 件", cancelled: "UI Tour を中止しました：{count} ページ保存", openFolder: "フォルダーを開く", close: "閉じる",
         failedStart: "UI Tour を開始できませんでした。", busy: "UI Tour はすでに実行中です。", toast: "UI Tour のテスト通知", steamGame: "Steam ゲームのページ", romGame: "ROM のページ",
         compared: "{run} と比較", firstTour: "初回のツアー：すべてのページが新規です。", folderFailed: "ここではフォルダーを開けません。", reloaded: "UI Tour を停止しました：{title} で Steam のインターフェースが再読み込みされました。", resume: "ツアーを再開（そのページは飛ばします）",
-        pages: { home: "ホーム", consoles: "コンソール", library: "ライブラリ", media: "メディア", downloads: "ダウンロード", settings: "設定", search: "検索", searchFocused: "検索（選択中）", store: "ストア", storeApp: "ストア：ゲームページ", steamMenu: "Steam メニュー", powerMenu: "電源メニュー", quickAccess: "クイックアクセス", look: "外観", toastPage: "通知", dashboard: "Core ダッシュボード" } },
+        pages: { home: "ホーム", consoles: "コンソール", library: "ライブラリ", media: "メディア", downloads: "ダウンロード", settings: "設定", settingsCore: "設定：Core", search: "検索", searchFocused: "検索（選択中）", store: "ストア", storeApp: "ストア：ゲームページ", steamMenu: "Steam メニュー", powerMenu: "電源メニュー", quickAccess: "クイックアクセス", look: "外観", toastPage: "通知", dashboard: "Core ダッシュボード" } },
     ko: { run: "UI Tour 실행", runHint: "Core가 모든 페이지를 스스로 열어 각 페이지의 스크린샷과 스냅샷을 저장하고 지난 투어와 비교합니다. 아무것도 실행, 설치, 구매하지 않습니다. B로 취소합니다.",
         running: "UI Tour", progress: "{done}개 저장 · {title}", cancelHint: "B 취소", title: "UI Tour", unchanged: "변경 없음", changed: "변경됨", added: "새 페이지", failed: "실패",
         finished: "UI Tour 완료: 변경 {changed}개, 실패 {failed}개", cancelled: "UI Tour 취소됨: {count}개 페이지 저장", openFolder: "폴더 열기", close: "닫기",
         failedStart: "UI Tour를 시작할 수 없습니다.", busy: "UI Tour가 이미 실행 중입니다.", toast: "UI Tour 테스트 알림", steamGame: "Steam 게임 페이지", romGame: "ROM 게임 페이지",
         compared: "{run}과(와) 비교", firstTour: "첫 투어: 모든 페이지가 새 페이지입니다.", folderFailed: "여기서는 폴더를 열 수 없습니다.", reloaded: "UI Tour 중지: {title}에서 Steam 인터페이스가 다시 로드되었습니다.", resume: "투어 계속 (해당 페이지 건너뜀)",
-        pages: { home: "홈", consoles: "콘솔", library: "라이브러리", media: "미디어", downloads: "다운로드", settings: "설정", search: "검색", searchFocused: "검색 (선택됨)", store: "상점", storeApp: "상점: 게임 페이지", steamMenu: "Steam 메뉴", powerMenu: "전원 메뉴", quickAccess: "빠른 실행", look: "모양", toastPage: "알림", dashboard: "Core 대시보드" } },
+        pages: { home: "홈", consoles: "콘솔", library: "라이브러리", media: "미디어", downloads: "다운로드", settings: "설정", settingsCore: "설정: Core", search: "검색", searchFocused: "검색 (선택됨)", store: "상점", storeApp: "상점: 게임 페이지", steamMenu: "Steam 메뉴", powerMenu: "전원 메뉴", quickAccess: "빠른 실행", look: "모양", toastPage: "알림", dashboard: "Core 대시보드" } },
     hi: { run: "UI Tour चलाएँ", runHint: "Core अपने हर पेज को खुद खोलता है, हर पेज का स्क्रीनशॉट और स्नैपशॉट सहेजता है और पिछले टूर से तुलना करता है। कुछ भी लॉन्च, इंस्टॉल या खरीदा नहीं जाता। B रद्द करता है।",
         running: "UI Tour", progress: "{done} सहेजे गए · {title}", cancelHint: "B रद्द करें", title: "UI Tour", unchanged: "अपरिवर्तित", changed: "बदला", added: "नया", failed: "विफल",
         finished: "UI Tour पूरा: {changed} बदले, {failed} विफल", cancelled: "UI Tour रद्द: {count} पेज सहेजे गए", openFolder: "फ़ोल्डर खोलें", close: "बंद करें",
         failedStart: "UI Tour शुरू नहीं हो सका।", busy: "एक UI Tour पहले से चल रहा है।", toast: "UI Tour की परीक्षण सूचना", steamGame: "Steam गेम पेज", romGame: "ROM गेम पेज",
         compared: "{run} से तुलना", firstTour: "पहला टूर: हर पेज नया है।", folderFailed: "फ़ोल्डर यहाँ नहीं खोला जा सका।", reloaded: "UI Tour रुका: {title} पर Steam का इंटरफ़ेस फिर से लोड हुआ।", resume: "टूर जारी रखें (वह पेज छोड़ देता है)",
-        pages: { home: "होम", consoles: "कंसोल", library: "लाइब्रेरी", media: "मीडिया", downloads: "डाउनलोड", settings: "सेटिंग्स", search: "खोज", searchFocused: "खोज (चुनी हुई)", store: "स्टोर", storeApp: "स्टोर: गेम पेज", steamMenu: "Steam मेनू", powerMenu: "पावर मेनू", quickAccess: "क्विक एक्सेस", look: "रूप", toastPage: "सूचना", dashboard: "Core डैशबोर्ड" } },
+        pages: { home: "होम", consoles: "कंसोल", library: "लाइब्रेरी", media: "मीडिया", downloads: "डाउनलोड", settings: "सेटिंग्स", settingsCore: "सेटिंग्स: Core", search: "खोज", searchFocused: "खोज (चुनी हुई)", store: "स्टोर", storeApp: "स्टोर: गेम पेज", steamMenu: "Steam मेनू", powerMenu: "पावर मेनू", quickAccess: "क्विक एक्सेस", look: "रूप", toastPage: "सूचना", dashboard: "Core डैशबोर्ड" } },
 };
 // 3.4.3: a page the tour did not capture on purpose (a Quick Access tab that is not on Core's rail), by language (found
 // from the copy in use: each language's "Failed" word is its own).
@@ -63953,7 +66303,7 @@ const SKIPPED_BY_FAILED = {
 function tourSkippedWord(text) { return SKIPPED_BY_FAILED[text.failed] ?? "Skipped"; }
 function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$h[language === "ua" ? "uk" : language] ?? en$9;
+    return copy$g[language === "ua" ? "uk" : language] ?? en$9;
 }
 function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -64022,7 +66372,7 @@ function filterNativeDeckyTabs(tabs) {
 //
 // Pure apart from the deps passed in: tests/coreUpdatePrompt.test.mjs.
 const UPDATE_PROMPT_DELAY_MS = 14000;
-const copy$g = {
+const copy$f = {
     en: "Core updated to {version}. Run the UI Tour?",
     it: "Core è stato aggiornato alla {version}. Avviare l'UI Tour?",
     es: "Core se actualizó a la {version}. ¿Ejecutar el UI Tour?",
@@ -64038,7 +66388,7 @@ const copy$g = {
 };
 function coreUpdatePromptBody(locale, version) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return (copy$g[language === "ua" ? "uk" : language] ?? copy$g.en).replace("{version}", version);
+    return (copy$f[language === "ua" ? "uk" : language] ?? copy$f.en).replace("{version}", version);
 }
 function installCoreUpdatePrompt(deps) {
     let alive = true;
@@ -64064,1193 +66414,13 @@ function installCoreUpdatePrompt(deps) {
     return () => { alive = false; deps.cancel(timer); };
 }
 
-// Eternal Core: the UI Tour (docs/eternal/CORE-UI.md, "UI Tour"). Quick Access > Core > System > Run UI Tour walks
-// Core's pages on its own, saves a Core UI snapshot (JSON) and the agent's screenshot (PNG) of each into one folder per
-// run (%APPDATA%\GamingMode\diagnostics\ui-tour-<version>-<stamp>, quick_settings/ui_tour.py), then compares every page
-// with the previous run and marks it Unchanged, Changed, New or Failed.
-//
-// Safety, by construction:
-// - The tour only navigates (Steam's Navigation calls and routes) and opens menus. It never clicks an element: tabs are
-//   switched the way Steam's own tab row switches them, through the tab model's setter (Home's setActiveTab, a tabbed
-//   page's onShowTab, Quick Access's OpenQuickAccessMenu), and Core's Look section through Core's own section state
-//   (3.3.17 TV: a synthetic click on Home's Club tab was followed by Steam's interface reloading). `guardActivation`
-//   still vets the one element the tour touches at all (the search field it focuses): never a link or anything inside
-//   one, never an element with a navigation handler, never a control whose words or classes say Play, Install,
-//   Uninstall, Buy, Delete or any other action (ACTION_WORDS, ACTION_CLASSES).
-// - Before each step the step is recorded with the backend (ui_tour_step): if Steam's interface reloads on a step, Core
-//   finds the tour in progress at its next start, marks that page Failed and offers to resume after it.
-// - Store pages only on the store allowlist's home and app pages (storeUrlAllowed): never cart, checkout, login,
-//   account, wallet or gift pages.
-// - While it runs every controller button is swallowed (no stray A on a Play button); B cancels. Cancelling still saves
-//   what was captured, and the user's starting page is restored either way.
-//
-// Pure apart from TourDeps: tests/coreUiTour.test.mjs drives the planner, the settle logic, the guard and the whole run
-// with fakes. The Steam wiring is CoreUiTour.tsx.
-const CORE_QAM_TAB = 0x50484B;
-const JARVIS_QAM_TAB = 0x4A5256;
-const DECKY_QAM_TAB = 999;
-// ---- Page keys ----
-const KEY_MAX = 48;
-// A page key: lower case ASCII letters and digits with single dashes (accents stripped first); `fallback` when nothing
-// is left (a label in another script).
-function tourKey(text, fallback = "page") {
-    let value = String(text ?? "");
-    try {
-        value = value.normalize("NFKD").replace(/[̀-ͯ]/g, "");
-    }
-    catch { /* Older engines: as it is. */ }
-    value = value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    value = value.slice(0, KEY_MAX).replace(/-+$/, "");
-    return value || fallback;
-}
-const validKey = (key) => typeof key === "string" && key.length > 0 && key.length <= KEY_MAX && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key);
-// Keys are unique within a run: a second "home-favorites" becomes "home-favorites-2".
-function uniqueKey(key, taken) {
-    let out = key, n = 2;
-    while (taken.has(out)) {
-        const suffix = `-${n++}`;
-        out = key.slice(0, KEY_MAX - suffix.length).replace(/-+$/, "") + suffix;
-    }
-    taken.add(out);
-    return out;
-}
-function prefixed(prefix, label, index) {
-    return tourKey(`${prefix}-${tourKey(label, `tab-${index + 1}`)}`);
-}
-// Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
-const FALLBACK_PAGES = {
-    // 3.4.3: Home and Consoles share one shape: each page's row, then its two tabs on screen two.
-    home: ["home-favorites", "home-achievements", "home-consoles", "consoles-recents", "consoles-club"]};
-// Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
-const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
-    6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
-const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
-// 3.4.2 (3.4.1 TV: "Quick Access: core", "Quick Access: jarvis"): a rail tab is mostly an icon without a label, so the
-// page is titled by the tab's own name, never its id. `labels` (CoreUiTour.tsx passes the user's language) wins.
-const QAM_TAB_LABELS = { notifications: "Notifications", "remote-play-together": "Remote Play Together", "voice-chat": "Voice chat",
-    friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis" };
-function qamTabLabel(name, labels = {}) {
-    if (!name)
-        return "";
-    return labels[name] || QAM_TAB_LABELS[name] || readableName(name);
-}
-// A fallback entry may carry the tab's id (Home's tabs: Core knows them); the tour looks for it again at its step.
-function planTabs(prefix, live, fallback) {
-    const taken = new Set();
-    if (live.length)
-        return live.slice(0, 24).map((tab, index) => {
-            // A title that is still a token (a model built without tabTitle) is never shown or keyed as it is.
-            const title = tabTitle(tab.title, tab.id);
-            return { key: uniqueKey(prefixed(prefix, title || tab.id, index), taken), title: title || `${prefix} ${index + 1}`, index, id: tab.id };
-        });
-    return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
-}
-const TOKEN = /^#[A-Za-z0-9_]+$/;
-// "#LibraryTab_AllGames" -> "All games"; "#LibraryTab_VR" -> "VR"; "CoreFavorites" -> "Core favorites".
-function readableName(raw) {
-    let text = String(raw ?? "").trim().replace(/^#/, "");
-    if (/_/.test(text))
-        text = text.slice(text.lastIndexOf("_") + 1) || text.replace(/_/g, " ");
-    const words = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/[-_\s]+/g, " ").trim().split(" ").filter(Boolean);
-    return words.map((word, i) => i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : /^[A-Z0-9]{2,}$/.test(word) ? word : word.toLowerCase()).join(" ");
-}
-// The text of a title Steam gave as an element (a localized-string component or a span): its string children, else a
-// token in its props. Bounded: a title is small.
-function elementText(node, depth = 0) {
-    if (node === null || node === undefined || typeof node === "boolean" || depth > 4)
-        return "";
-    if (typeof node === "string" || typeof node === "number")
-        return String(node);
-    if (Array.isArray(node))
-        return node.slice(0, 8).map(child => elementText(child, depth + 1)).join("");
-    if (typeof node !== "object")
-        return "";
-    const props = node.props;
-    if (!props || typeof props !== "object")
-        return "";
-    const children = elementText(props.children, depth + 1);
-    if (children.trim())
-        return children;
-    for (const name of ["token", "strToken", "label", "title"])
-        if (typeof props[name] === "string" && props[name].trim())
-            return props[name];
-    return "";
-}
-function tabTitle(raw, id, localize) {
-    let text = elementText(raw).replace(/\s+/g, " ").trim();
-    const fromId = !text;
-    if (fromId)
-        text = /^\d+$/.test(id) ? "" : id;
-    if (TOKEN.test(text)) {
-        let localized;
-        try {
-            localized = localize?.(text);
-        }
-        catch {
-            localized = undefined;
-        }
-        const shown = typeof localized === "string" ? localized.replace(/\s+/g, " ").trim() : "";
-        text = shown && !shown.startsWith("#") ? shown : readableName(text);
-    }
-    else if (fromId && text)
-        text = readableName(text);
-    return text.slice(0, 40);
-}
-function tabsOf(list, localize) {
-    const tabs = [];
-    for (const tab of list.slice(0, 24)) {
-        const id = tab?.id ?? tab?.key ?? tab?.tab;
-        if (id === undefined || id === null || typeof id === "object" || typeof id === "function")
-            continue;
-        tabs.push({ id: String(id), title: tabTitle(tab?.title, String(id), localize) });
-    }
-    return tabs;
-}
-// The tab list alone (Quick Access's rail: its tabs are opened through Steam's MenuStore, not a setter of the rail's).
-function tabListFromProps(chain, localize) {
-    for (const props of chain.slice(0, 60)) {
-        if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
-            continue;
-        const tabs = tabsOf(props.tabs, localize);
-        if (tabs.length)
-            return tabs;
-    }
-    return [];
-}
-// React keeps two fibers per element (the current one and its alternate) and swaps them on every commit, but a DOM
-// node's `__reactFiber$` key keeps pointing at the fiber that created it. Walking `.return` from there reads the props
-// of every other commit: after one tab switch the tab row's tabbed page still says the old tab is active, after the next
-// it is current again. That is why the 3.3.18 TV run failed every second Library tab (Installed, PlayStation, Sega,
-// Retro) on "page not reached". The current path is found from the top instead: the fiber root's `current` HostRoot,
-// then down through the children, at each level the child that is the node's ancestor or that ancestor's alternate.
-// Undefined when the fiber is not attached to a root (the caller then keeps the plain walk).
-function currentFiberPath(fiber, limit = 4000) {
-    const up = [];
-    try {
-        for (let node = fiber; node && up.length < limit; node = node.return)
-            up.push(node);
-        const top = up[up.length - 1];
-        let node = top?.stateNode?.current;
-        if (!node || (node !== top && node !== top.alternate))
-            return undefined;
-        const path = [node];
-        for (let i = up.length - 2; i >= 0; i--) {
-            const want = up[i], twin = up[i].alternate;
-            let child = node.child, found, count = 0;
-            while (child && count++ < 5000) {
-                if (child === want || (twin && child === twin)) {
-                    found = child;
-                    break;
-                }
-                child = child.sibling;
-            }
-            if (!found)
-                return undefined;
-            node = found;
-            path.push(node);
-        }
-        return path.reverse();
-    }
-    catch {
-        return undefined;
-    }
-}
-// The props of an element's React fiber and its ancestors (nearest first), from the current tree (currentFiberPath),
-// else from the plain walk up.
-function fiberPropsChain(element, limit = 40) {
-    const out = [];
-    try {
-        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
-        const fiber = key ? element[key] : undefined;
-        const path = currentFiberPath(fiber);
-        if (path) {
-            for (const node of path) {
-                if (out.length >= limit)
-                    break;
-                if (node.memoizedProps && typeof node.memoizedProps === "object")
-                    out.push(node.memoizedProps);
-            }
-            return out;
-        }
-        let node = fiber;
-        for (let depth = 0; node && depth < limit; depth++, node = node.return)
-            if (node.memoizedProps && typeof node.memoizedProps === "object")
-                out.push(node.memoizedProps);
-    }
-    catch { /* Not React's. */ }
-    return out;
-}
-function tabModelFromProps(chain, localize) {
-    for (const props of chain.slice(0, 60)) {
-        if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
-            continue;
-        const setter = typeof props.onShowTab === "function" ? props.onShowTab : typeof props.setActiveTab === "function" ? props.setActiveTab : undefined;
-        if (!setter)
-            continue;
-        const tabs = tabsOf(props.tabs, localize);
-        if (!tabs.length)
-            continue;
-        const activeKey = "activeTab" in props ? "activeTab" : "strActiveTab";
-        let active = props[activeKey];
-        return { tabs, active: () => active, show: (id) => { setter(id); active = id; } };
-    }
-    return undefined;
-}
-// ---- Safety: what the tour may activate ----
-// Words of a control the tour must never press, in Steam's English UI and the eleven other languages Core speaks are not
-// needed: the guard reads classes and roles too, and a tour only ever activates tabs and section headers.
-const ACTION_WORDS = /\b(play|resume|launch|start|stream|install|uninstall|reinstall|update|download|buy|purchase|add to cart|cart|checkout|pay|wallet|gift|redeem|delete|remove|erase|uninstall|verify|move|backup|restore|reset|repair|sign ?in|log ?in|sign ?out|log ?out|account|exit|quit|close game|restart|shut ?down|turn off|sleep|suspend|switch to desktop|desktop mode|send|accept|decline|confirm|apply|save|subscribe|follow|report|block)\b/i;
-const ACTION_CLASSES = /(play|launch|install|uninstall|purchase|buy|cart|checkout|delete|remove|stream|download|update|power|suspend|shutdown|restart)/i;
-const NEVER_TAGS = new Set(["input", "textarea", "select", "option", "form", "a", "iframe", "video", "audio"]);
-// Props of an element (or its React owner) that would take the window somewhere: a link's target, a route, a URL.
-const NAVIGATION_PROPS = ["href", "to", "url", "strURL", "route", "onNavigate", "navigate", "onOpenURL"];
-function words$2(element) {
-    const parts = [];
-    for (const name of ["aria-label", "title", "data-tooltip", "value"]) {
-        try {
-            const value = element?.getAttribute?.(name);
-            if (value)
-                parts.push(String(value));
-        }
-        catch { /* Next. */ }
-    }
-    try {
-        parts.push(String(element?.textContent ?? "").slice(0, 80));
-    }
-    catch { /* No text. */ }
-    return parts.join(" ").replace(/\s+/g, " ").trim();
-}
-function classText(element) {
-    try {
-        const c = element?.className;
-        return String(c?.baseVal ?? c ?? "");
-    }
-    catch {
-        return "";
-    }
-}
-// Answers whether the tour may click `element` (a tab or a section header the caller found). Refused: nothing, a
-// detached element, an input / link / form element, a disabled control, anything whose words or classes (its own or
-// its nearest ancestors') name an action, and anything holding a button-like descendant that does.
-function guardActivation(element) {
-    if (!element || typeof element !== "object")
-        return { ok: false, reason: "nothing to activate" };
-    try {
-        if (element.isConnected === false)
-            return { ok: false, reason: "not on screen" };
-    }
-    catch { /* Fake elements. */ }
-    const tag = String(element.tagName ?? "").toLowerCase();
-    if (NEVER_TAGS.has(tag) && tag !== "input")
-        return { ok: false, reason: `never a ${tag}` };
-    // A link, or anything inside one: activating it can load another document in Steam's own window.
-    try {
-        if (element.closest?.("a[href],area[href],[href]"))
-            return { ok: false, reason: "inside a link" };
-    }
-    catch { /* Fake elements. */ }
-    try {
-        if (element.getAttribute?.("href") || element.getAttribute?.("formaction"))
-            return { ok: false, reason: "a link" };
-    }
-    catch { /* Next. */ }
-    for (const props of reactProps(element)) {
-        const found = NAVIGATION_PROPS.find(name => props && props[name] !== undefined && props[name] !== null && props[name] !== "");
-        if (found)
-            return { ok: false, reason: `navigation handler: ${found}` };
-    }
-    try {
-        if (element.disabled === true || element.getAttribute?.("aria-disabled") === "true")
-            return { ok: false, reason: "disabled" };
-    }
-    catch { /* Next. */ }
-    const text = words$2(element);
-    if (ACTION_WORDS.test(text))
-        return { ok: false, reason: `action words: ${text.slice(0, 40)}` };
-    let node = element, depth = 0;
-    while (node && depth < 3) {
-        if (ACTION_CLASSES.test(classText(node)))
-            return { ok: false, reason: `action class: ${classText(node).slice(0, 40)}` };
-        node = node.parentElement;
-        depth++;
-    }
-    try {
-        for (const inner of Array.from(element.querySelectorAll?.("button,[role=button],.DialogButton,input,a") ?? []).slice(0, 8))
-            if (ACTION_WORDS.test(words$2(inner)) || ACTION_CLASSES.test(classText(inner)))
-                return { ok: false, reason: "holds an action control" };
-    }
-    catch { /* Fake elements. */ }
-    return { ok: true };
-}
-// The only way the tour touches an element.
-// The props React gave an element and its nearest component owners (at most four), for the guard.
-function reactProps(element) {
-    const out = [];
-    try {
-        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactProps$"));
-        if (key)
-            out.push(element[key]);
-        const fiberKey = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
-        let fiber = fiberKey ? element[fiberKey] : undefined;
-        for (let depth = 0; fiber && depth < 4; depth++, fiber = fiber.return)
-            if (fiber.memoizedProps && typeof fiber.memoizedProps === "object")
-                out.push(fiber.memoizedProps);
-    }
-    catch { /* Not a React element. */ }
-    return out;
-}
-// The one way the tour touches an element: DOM focus on the search field (no click, no key, nothing typed).
-function safeFocus(element) {
-    const verdict = guardActivation(element);
-    if (!verdict.ok)
-        return verdict;
-    if (String(element?.tagName ?? "").toLowerCase() !== "input")
-        return { ok: false, reason: "not an input" };
-    try {
-        element.focus?.({ preventScroll: true });
-        return { ok: true };
-    }
-    catch (error) {
-        return { ok: false, reason: `focus failed: ${String(error?.message ?? error).slice(0, 60)}` };
-    }
-}
-// The store pages a tour may open: the front page and an app page on Steam's own store host, nothing else.
-const STORE_HOST = "store.steampowered.com";
-function storeUrlAllowed(url) {
-    let parsed;
-    try {
-        parsed = new URL(String(url ?? ""));
-    }
-    catch {
-        return false;
-    }
-    if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== STORE_HOST || parsed.port || parsed.username || parsed.password || parsed.search || parsed.hash)
-        return false;
-    const path = parsed.pathname.toLowerCase();
-    if (/\/\/|\.\.|%2f|%5c|\\/.test(path))
-        return false;
-    return path === "/" || /^\/app\/\d{1,10}\/?$/.test(path);
-}
-const STORE_FRONT_URL = "https://store.steampowered.com/";
-const storeAppUrl = (appid) => `https://store.steampowered.com/app/${Math.floor(appid)}/`;
-const SETTLE_DEFAULT = { timeoutMs: 10000, quietMs: 700, minMs: 600, pollMs: 150 };
-const SETTLE_SLOW = { timeoutMs: 15000, quietMs: 900, minMs: 1200, pollMs: 200 };
-// The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
-const SETTLE_STORE = { timeoutMs: 20000, quietMs: 1500, minMs: 5000, pollMs: 250 };
-const SETTLE_MENU = { timeoutMs: 6000, quietMs: 500, minMs: 500, pollMs: 100 };
-// A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
-const SETTLE_TOAST = { timeoutMs: 6000, quietMs: 300, minMs: 300, pollMs: 100 };
-// 3.4.9 (N5): Core's toast window fades in within about half a second and stays at least MIN_DURATION_MS (2 s,
-// coreNotify.ts): captured 1.2 s after it is sent, with the settle bounded well inside that.
-const CORE_TOAST_CAPTURE_MS = 1200;
-const SETTLE_CORE_TOAST = { timeoutMs: 1800, quietMs: 200, minMs: CORE_TOAST_CAPTURE_MS, pollMs: 100 };
-const HOME_TABS_WAIT_MS = 4000;
-// 3.4.3: how long a game page's tab row is waited for (screen two revealed) before its tabs are planned.
-const GAME_TABS_WAIT_MS = 5000;
-// The game view's tabs, by name, when no row can be read (the ROM page's are the same as a Steam game's).
-const GAME_TAB_FALLBACK = ["Activity", "Your stuff", "Community", "Game info"];
-// 3.4.3: Media and Downloads fill in after their route: a longer minimum, and their content (or empty state) required.
-const SETTLE_CONTENT = { timeoutMs: 15000, quietMs: 900, minMs: 1500, pollMs: 200 };
-const QAM_NOT_ON_RAIL = "not on the rail";
-function qamRailVerdict(id, facts) {
-    if ((facts.hidden ?? []).includes(`steam:${id}`))
-        return false;
-    if (facts.railKeys && facts.railKeys.length)
-        return facts.railKeys.includes(String(id));
-    if (facts.node === "hidden")
-        return false;
-    if (facts.node === "shown")
-        return true;
-    if (facts.node === "absent" && (facts.railNodes ?? 0) > 0)
-        return false;
-    return undefined;
-}
-const NO_COLLECTOR_ROM = "no ROM from The Collector in the library";
-// 3.4.5: the ROM the tour opens is one of The Collector's: a non-Steam shortcut whose exe is The Collector's launcher
-// (rom-launcher, under its plugin folder), or that sits in one of its collections ("RomM: ...", "... (RomM)", "Installed
-// ROMs"). Any other shortcut (an app such as Nuvio) never counts. The most recently played wins. Pure: the panel passes
-// Steam's overviews, collections (name and app ids) and, where Steam has it, a shortcut's exe.
-const COLLECTOR_COLLECTION = /^romm:\s|\(romm\)\s*$|^(?:romm:\s*)?installed roms(?:\s*\([^()]*\))?$/i;
-const COLLECTOR_LAUNCHER = /[\\/](?:eternal-collector|romm-dock|the collector)[\\/].*rom-launcher(?:\.exe)?|[\\/]rom-launcher(?:\.exe)?["']?$/i;
-function pickCollectorRom(overviews, collections, exeOf) {
-    const members = new Set();
-    for (const collection of collections.slice(0, 400))
-        if (COLLECTOR_COLLECTION.test(String(collection?.name ?? "").trim()))
-            for (const id of (collection.ids ?? []).slice(0, 20000))
-                members.add(Number(id));
-    let best;
-    for (const app of overviews.slice(0, 20000)) {
-        const appid = Number(app?.appid);
-        if (!Number.isFinite(appid) || appid <= 0 || app?.app_type !== 1073741824)
-            continue;
-        let exe = "";
-        try {
-            exe = String(exeOf?.(appid) ?? "");
-        }
-        catch {
-            exe = "";
-        }
-        if (!members.has(appid) && !COLLECTOR_LAUNCHER.test(exe))
-            continue;
-        const played = Number(app?.rt_last_time_played ?? 0) || 0;
-        if (!best || played > best.played)
-            best = { appid, played };
-    }
-    return best?.appid;
-}
-// A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
-// finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
-// names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
-// the one thing missing (3.3.18 TV: artwork that never finishes loading is a note on an arrived page, not a failure).
-function createSettle(options, startedAt) {
-    let stableSince, lastNodes = -1, last;
-    return {
-        push(sample, now) {
-            last = sample;
-            const waited = Math.max(0, now - startedAt);
-            // Quiet counts from the first sample the page was reached in: a count that held while the route was elsewhere
-            // says nothing about the page.
-            if (!sample.reached)
-                stableSince = undefined;
-            else if (stableSince === undefined || sample.nodes !== lastNodes)
-                stableSince = now;
-            lastNodes = sample.nodes;
-            const quiet = stableSince !== undefined && now - stableSince >= options.quietMs;
-            if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs)
-                return { state: "settled", waitedMs: waited };
-            if (waited >= options.timeoutMs)
-                return { state: "timeout", waitedMs: waited, reason: settleReason(last),
-                    imagesOnly: sample.reached && sample.pendingImages > 0 && sample.animations <= 0 && quiet };
-            return { state: "wait" };
-        },
-    };
-}
-function settleReason(sample) {
-    if (!sample || !sample.reached)
-        return "timeout: page not reached";
-    if (sample.pendingImages > 0)
-        return `timeout: ${sample.pendingImages} image(s) still loading`;
-    if (sample.animations > 0)
-        return `timeout: ${sample.animations} animation(s) still running`;
-    return "timeout: page still changing";
-}
-async function waitForSettle(sample, options, clock, cancelled = () => false) {
-    const started = clock.now();
-    const judge = createSettle(options, started);
-    for (;;) {
-        if (cancelled())
-            return { ok: false, reason: "cancelled", waitedMs: clock.now() - started, cancelled: true };
-        let current;
-        try {
-            current = sample();
-        }
-        catch {
-            current = { reached: false, pendingImages: 0, animations: 0, nodes: -1 };
-        }
-        const verdict = judge.push(current, clock.now());
-        if (verdict.state === "settled")
-            return { ok: true, waitedMs: verdict.waitedMs };
-        if (verdict.state === "timeout")
-            return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs, imagesOnly: verdict.imagesOnly };
-        await clock.wait(options.pollMs);
-    }
-}
-// Whether an image still loading counts: it has a box and that box is inside its window's viewport. 3.3.18 TV: Home's
-// lazy artwork below the fold (`loading="lazy"`, never started until scrolled to) stayed `complete === false` for good,
-// so every menu and Quick Access tab opened over Home timed out on "3 image(s) still loading".
-function imageInView(image) {
-    let r;
-    try {
-        r = image.getBoundingClientRect();
-    }
-    catch {
-        return true;
-    }
-    if (!r || !(r.width > 0 && r.height > 0))
-        return false;
-    let width = NaN, height = NaN;
-    try {
-        const view = image.ownerDocument?.defaultView;
-        width = Number(view?.innerWidth);
-        height = Number(view?.innerHeight);
-    }
-    catch { /* Unknown window. */ }
-    // A window of unknown size: the box alone decides (as before).
-    if (!(width > 0 && height > 0))
-        return true;
-    const top = Number(r.top ?? 0), left = Number(r.left ?? 0);
-    const bottom = Number(r.bottom ?? top + r.height), right = Number(r.right ?? left + r.width);
-    return bottom > 0 && right > 0 && top < height && left < width;
-}
-function contains$1(roots, node) {
-    for (const root of roots) {
-        try {
-            if (root === node || root.contains?.(node))
-                return true;
-        }
-        catch { /* Gone. */ }
-    }
-    return false;
-}
-// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test). With
-// `roots` (the open menu, Quick Access panel or toast, found by the step's `surface`) only what is inside them counts:
-// elements, images and animations of the page behind a menu say nothing about the menu.
-// 3.4.5 (3.4.4 tour: the toast failed "1 animation(s) still running"): a toast's card carries an animation that lasts as
-// long as the toast itself (its countdown, its slide out); waiting for it would outlast the toast. On a toast only the
-// short ones count (its entrance): an animation longer than this, or one that loops, is not waited for.
-const TOAST_ENTRANCE_MAX_MS = 1500;
-function domSample(docs, reached, roots = [], maxAnimationMs) {
-    let pendingImages = 0, animations = 0, nodes = 0;
-    const scoped = Array.isArray(roots) && roots.length > 0;
-    const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
-    const animationDocs = [];
-    for (const area of areas) {
-        try {
-            nodes += Number(area.getElementsByTagName?.("*")?.length ?? 0);
-        }
-        catch { /* Closed. */ }
-        try {
-            const images = Array.from((scoped ? undefined : area.images) ?? area.getElementsByTagName?.("img") ?? []).slice(0, 2000);
-            for (const image of images)
-                if (image.complete === false && imageInView(image))
-                    pendingImages++;
-        }
-        catch { /* No images. */ }
-        try {
-            const doc = scoped ? (area.ownerDocument ?? area) : area;
-            if (!scoped || !animationDocs.includes(doc))
-                animationDocs.push(doc);
-        }
-        catch { /* Gone. */ }
-    }
-    for (const doc of animationDocs) {
-        try {
-            for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400)) {
-                if (animation.playState !== "running")
-                    continue;
-                if (scoped && !contains$1(roots, animation.effect?.target))
-                    continue;
-                let end = Infinity;
-                try {
-                    end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity);
-                }
-                catch {
-                    end = Infinity;
-                }
-                // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
-                if (!Number.isFinite(end))
-                    continue;
-                if (maxAnimationMs !== undefined) {
-                    let iterations = 1;
-                    try {
-                        iterations = Number(animation.effect?.getComputedTiming?.().iterations ?? 1);
-                    }
-                    catch {
-                        iterations = 1;
-                    }
-                    if (!Number.isFinite(iterations) || iterations > 1 || end > maxAnimationMs)
-                        continue;
-                }
-                animations++;
-            }
-        }
-        catch { /* No animation API. */ }
-    }
-    return { reached, pendingImages, animations, nodes };
-}
-// 3.4.0: a toast is on screen when its card has a box inside its window's viewport (wholly: Steam slides it in from
-// the right), nothing hides it (its own or an ancestor's opacity, visibility, display) and its window is shown.
-const TOAST_SHOWN_MS = 8000;
-function toastOnScreen(box, view, visible, docHidden = false) {
-    if (!box || !visible || docHidden)
-        return false;
-    if (!(box.width > 0 && box.height > 0))
-        return false;
-    if (!(view.width > 0 && view.height > 0))
-        return true;
-    return box.left >= -1 && box.top >= -1 && box.right <= view.width + 1 && box.bottom <= view.height + 1;
-}
-// 3.4.15 (QUEUE-3.4.15: the UI Tour's probes): the first failed check in a page's snapshot (coreUiSnapshot.ts safeChecks:
-// `checks.verdict`, one line per check id), as the page's warning; null when every check passed or none ran.
-function checksWarning(snapshot) {
-    try {
-        const verdict = JSON.parse(snapshot)?.checks?.verdict;
-        if (!verdict || typeof verdict !== "object")
-            return null;
-        const failed = Object.entries(verdict).filter(([, value]) => typeof value === "string" && value !== "ok");
-        return failed.length ? `checks: ${failed.map(([id, value]) => `${id}: ${value}`).join("; ").slice(0, 240)}` : null;
-    }
-    catch {
-        return null;
-    }
-}
-// The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
-const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
-    searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
-    dashboard: "Core Dashboard" };
-// Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
-// prune, restore) always runs.
-async function runTour(deps) {
-    const started = await deps.backend.start().catch(() => undefined);
-    if (!started?.ok || !started.run)
-        return { ok: false, error: started?.error ?? "start_failed" };
-    const run = started.run;
-    const taken = new Set(deps.resume?.keys ?? []);
-    const resumeAfter = Math.max(0, Math.floor(Number(deps.resume?.after) || 0));
-    // Steps are numbered in the order they come; a page's number is its step's, so a resumed run numbers on.
-    let stepNo = 0;
-    const startRoute = safe$1(() => deps.steam.route(), "");
-    const startHome = safe$1(() => deps.steam.homePage?.(), undefined);
-    const startPlugin = safe$1(() => deps.steam.deckyActive?.(), undefined);
-    let index = resumeAfter;
-    // The Steam game's tabs (ids and titles), the ROM page's fallback.
-    let steamGameTabs = [];
-    const log = (line) => { try {
-        deps.log?.(`[Core UI Tour] ${line}`);
-    }
-    catch { /* Quiet. */ } };
-    const t = { ...PAGE_TITLES, ...(deps.words.pages ?? {}) };
-    const reached = (expect) => {
-        try {
-            if (expect.route && !expect.route.test(deps.steam.route()))
-                return false;
-            if (expect.routeChanged !== undefined && deps.steam.route() === expect.routeChanged)
-                return false;
-            if (expect.sideMenu !== undefined && deps.steam.sideMenu() !== expect.sideMenu)
-                return false;
-            if (expect.qamTab !== undefined && deps.steam.qamTab() !== expect.qamTab)
-                return false;
-            if (expect.deckyPlugin !== undefined && deps.steam.deckyActive?.() !== expect.deckyPlugin)
-                return false;
-            if (expect.homePage !== undefined && deps.steam.homePage?.() !== expect.homePage)
-                return false;
-            if (expect.selected && !expect.selected())
-                return false;
-            if (expect.visible && !deps.dom.visible(expect.visible))
-                return false;
-            return true;
-        }
-        catch {
-            return false;
-        }
-    };
-    const record = async (wanted, title, failure, capture, warning = null) => {
-        const key = typeof wanted === "function" ? safe$1(wanted, "page") : wanted;
-        const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
-        index = stepNo;
-        let snapshot = "";
-        await deps.overlay.hide().catch(() => undefined);
-        try {
-            if (capture) {
-                try {
-                    snapshot = deps.capture(`tour: ${finalKey}`);
-                }
-                catch (error) {
-                    failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
-                }
-            }
-            // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
-            // container focused) is the page's warning, so the results page names it.
-            if (!failure && !warning)
-                warning = checksWarning(snapshot);
-            const answer = await deps.backend.page(run, index, finalKey, title, safe$1(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
-            if (!answer?.ok)
-                log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
-        }
-        finally {
-            deps.overlay.show();
-        }
-        deps.overlay.progress(index, title);
-    };
-    // Numbers the next step; false when a resumed run already has it. The step is recorded with the backend before it runs.
-    const begin = async (key, title) => {
-        stepNo++;
-        if (stepNo <= resumeAfter)
-            return false;
-        const named = typeof key === "function" ? `step-${stepNo}` : key;
-        try {
-            await deps.backend.step?.(run, stepNo, named, title);
-        }
-        catch { /* The tour goes on; only recovery is lost. */ }
-        return true;
-    };
-    const runStep = async (step) => {
-        if (deps.cancelled())
-            return;
-        if (!(await begin(step.key, step.title)))
-            return;
-        deps.overlay.progress(index, step.title);
-        let entered;
-        try {
-            entered = step.enter();
-        }
-        catch (error) {
-            entered = { ok: false, reason: `could not open: ${String(error?.message ?? error).slice(0, 60)}` };
-        }
-        if (entered && entered.ok === false) {
-            await record(step.key, step.title, entered.reason, false);
-            return;
-        }
-        const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
-        if (settled.cancelled) {
-            safe$1(() => step.after?.(), undefined);
-            return;
-        }
-        // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
-        // capture kept (the files say what was on screen). One exception: a page that arrived and held still, with images
-        // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
-        const arrived = reached(step.expect);
-        const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
-        const softly = !settled.ok && !arrived && step.soft ? safe$1(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
-        if (!settled.ok && arrived && settled.imagesOnly) {
-            notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
-            await record(step.key, step.title, null, true, notes.join("; "));
-        }
-        else if (softly) {
-            notes.unshift(softly);
-            await record(step.key, step.title, null, true, notes.join("; "));
-        }
-        else
-            await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
-        safe$1(() => step.after?.(), undefined);
-    };
-    // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
-    const retried = new WeakSet();
-    const stepSample = (step) => {
-        const started = deps.now();
-        return () => {
-            const now = reached(step.expect);
-            if (!now && step.retryMs !== undefined && !retried.has(step) && deps.now() - started >= step.retryMs) {
-                retried.add(step);
-                log(`${typeof step.key === "string" ? step.key : "step"}: not reached after ${step.retryMs} ms, entering again`);
-                try {
-                    step.enter();
-                }
-                catch { /* The settle decides. */ }
-            }
-            const roots = step.surface ? safe$1(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
-            return domSample(deps.dom.docs(), now, roots, step.surface === "toast" ? TOAST_ENTRANCE_MAX_MS : undefined);
-        };
-    };
-    const missing = async (key, title, why) => { if (!deps.cancelled() && await begin(key, title))
-        await record(key, title, why, false); };
-    // 3.4.3: a page not captured on purpose: recorded as Skipped with its reason, no snapshot, no screenshot.
-    const skip = async (key, title, why) => {
-        if (deps.cancelled() || !(await begin(key, title)))
-            return;
-        const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
-        index = stepNo;
-        const answer = await deps.backend.page(run, index, finalKey, title, safe$1(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
-        if (!answer?.ok)
-            log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
-        log(`${finalKey}: skipped (${why})`);
-        deps.overlay.progress(index, title);
-    };
-    // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
-    // a page, never recorded.
-    const move = async (enter, expect, settle = SETTLE_MENU, surface) => {
-        if (deps.cancelled())
-            return;
-        try {
-            enter();
-        }
-        catch {
-            return;
-        }
-        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe$1(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
-    };
-    const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
-    // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
-    const until = async (test, ms) => {
-        const started = deps.now();
-        while (!deps.cancelled() && !safe$1(test, false) && deps.now() - started < ms)
-            await deps.wait(150);
-    };
-    const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
-        // 3.4.3 (3.4.2 TV: the ROM page's Activity, Your stuff, Community and Game info were no longer captured): a game
-        // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
-        if (scope === "game") {
-            safe$1(() => deps.dom.revealTabs?.("game"), undefined);
-            // 3.4.6 (queue 6): revealed again on every look until a row is read (a ROM page draws screen two once in view).
-            await until(() => {
-                const found = (safe$1(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
-                if (!found)
-                    safe$1(() => deps.dom.revealTabs?.("game"), undefined);
-                return found;
-            }, GAME_TABS_WAIT_MS);
-        }
-        const plan = planTabs(prefix, safe$1(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
-        for (const tab of plan) {
-            if (deps.cancelled())
-                return;
-            // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
-            // TAB_RETRY_MS, before it is Failed.
-            const lookUp = () => (safe$1(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
-                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
-            if (tab.missing)
-                await until(() => !!lookUp(), TAB_RETRY_MS);
-            const found = tab.missing ? lookUp() : undefined;
-            const id = found ? found.id : tab.missing ? undefined : tab.id;
-            if (id === undefined) {
-                await missing(tab.key, tab.title, "tab not found on screen");
-                continue;
-            }
-            // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
-            // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
-            // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
-            // 3.4.3 (3.4.2 TV: Home's tab captures showed screen one): Home's and the Consoles page's tabs too.
-            const revealScope = scope === "game" || scope === "home" ? scope : undefined;
-            const reveal = revealScope && deps.dom.revealTabs ? () => safe$1(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
-            const inView = revealScope && deps.dom.tabsInView ? () => safe$1(() => deps.dom.tabsInView(revealScope), false) : () => true;
-            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
-                enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok)
-                    reveal?.(); return verdict; },
-                expect: { ...expectBase, selected: () => String(safe$1(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
-        }
-    };
-    try {
-        // Home: each tab of screen two, then Consoles.
-        await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
-        // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
-        // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
-        // Achievements. The model is waited for (bounded) before the tabs are planned.
-        await until(() => (safe$1(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
-        const pageFallback = (page) => (safe$1(() => deps.steam.homeTabs?.(page), undefined) ?? [])
-            .map(tab => ({ key: prefixed(page, tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
-        const homeFallback = pageFallback("home");
-        await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("home-") && key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "home" });
-        // 3.4.3: the Consoles page: its row (screen one), then Recents and Club on screen two.
-        if (deps.steam.setHomePage) {
-            await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/, homePage: "consoles" } });
-            // A resumed run may have skipped that step: the Consoles page is on screen before its tabs are planned.
-            if (!deps.cancelled())
-                safe$1(() => deps.steam.setHomePage("consoles"), undefined);
-            await until(() => (safe$1(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
-            const consolesFallback = pageFallback("consoles");
-            await tabSteps("home", "consoles", consolesFallback.length ? consolesFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("consoles-")).map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "consoles" });
-            safe$1(() => deps.steam.setHomePage("home"), undefined);
-        }
-        // The Library: every tab of its tab row (collections and console tabs included).
-        await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
-        await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
-        // 3.4.10 (queue 6, Vonn: "switching back and forth from Retro to Completed makes it happen every time"): the last two
-        // tabs switched back and forth LIBRARY_TOGGLES times, then the row and the footer captured right after the last
-        // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
-        await libraryToggleStep(deps, runStep, missing, t);
-        // A Steam game's page and a ROM's (non-Steam) page, each tab.
-        const steamGame = safe$1(() => deps.steam.steamGame?.(), undefined);
-        if (steamGame) {
-            const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
-            await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
-            await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
-            steamGameTabs = (safe$1(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
-        }
-        const romGame = safe$1(() => deps.steam.romGame?.(), undefined);
-        // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
-        // Skipped with the reason, never captured on some other non-Steam shortcut.
-        if (!romGame && deps.steam.romGame)
-            await skip("game-rom", deps.words.romGame, NO_COLLECTOR_ROM);
-        if (romGame) {
-            const route = new RegExp(`^/library/app/${romGame}(?:/|$)`);
-            await runStep({ key: "game-rom", title: deps.words.romGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${romGame}`), expect: { route } });
-            // The ROM page's tabs are the game view's own (Activity, Your stuff, Community, Game info): when its row is not
-            // read, they are looked for by the Steam game's ids, else by their names, and a tab never found is Failed.
-            const romFallback = (steamGameTabs.length ? steamGameTabs : GAME_TAB_FALLBACK.map(title => ({ title, id: undefined })))
-                .map((tab, i) => ({ key: prefixed("game-rom", tab.title || tab.id, i), title: tab.title || String(tab.id), ...(tab.id !== undefined ? { id: tab.id } : {}) }));
-            await tabSteps("game", "game-rom", romFallback, { route }, SETTLE_SLOW);
-        }
-        // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
-        const ready = (page) => () => !deps.dom.pageReady || safe$1(() => deps.dom.pageReady(page), false);
-        await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
-        // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
-        if (deps.steam.openSteamMenu)
-            await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
-                enter: () => { deps.steam.openSteamMenu(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
-        await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
-        await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
-        // Search, idle and with its field focused (focus only: nothing is typed or submitted).
-        await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
-        let searchField;
-        await runStep({ key: "search-focused", title: t.searchFocused, settle: SETTLE_MENU,
-            enter: () => {
-                searchField = deps.dom.searchInput();
-                if (!searchField)
-                    return { ok: false, reason: "no search field on screen" };
-                return safeFocus(searchField);
-            },
-            expect: { route: /^\/search/, selected: () => !!searchField && searchField.ownerDocument?.activeElement === searchField },
-            after: () => { try {
-                searchField?.blur?.();
-            }
-            catch { /* Gone. */ } } });
-        // The store: its front page and one app page (the Steam game's), allowlisted.
-        if (deps.steam.steamWeb) {
-            // The store is a web view of its own: Big Picture's route leaves the page it was on, and stays on the web route
-            // from one store page to the next, so both steps compare with the route before the store.
-            const before = safe$1(() => deps.steam.route(), "");
-            const storeStep = (key, title, url) => {
-                return runStep({ key, title, settle: SETTLE_STORE, enter: () => { if (!storeUrlAllowed(url))
-                        return { ok: false, reason: "store page not on the allowlist" }; deps.steam.steamWeb(url); return { ok: true }; },
-                    expect: { routeChanged: before } });
-            };
-            await storeStep("store-front", t.store, STORE_FRONT_URL);
-            if (steamGame)
-                await storeStep("store-app", t.storeApp, storeAppUrl(steamGame));
-            await move(() => deps.steam.navigate("/library/home"), { route: /^\/library\/home/ }, SETTLE_DEFAULT);
-        }
-        else
-            await missing("store-front", t.store, "store navigation unavailable");
-        // The Steam menu and the power menu.
-        if (deps.steam.openSteamMenu)
-            await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, surface: "menu", enter: () => { deps.steam.openSteamMenu(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
-        else
-            await missing("steam-menu", t.steamMenu, "unavailable");
-        if (deps.steam.openPowerMenu)
-            await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
-                after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
-        else
-            await missing("power-menu", t.powerMenu, "unavailable");
-        // Whatever the power menu left behind is gone before Quick Access.
-        if (!deps.cancelled()) {
-            deps.steam.closeMenus();
-            await deps.wait(400);
-        }
-        // Quick Access: every tab on Core's rail (others are Skipped), and each Decky plugin's panel.
-        await qamSteps(deps, runStep, missing, skip, move, t);
-        // 3.4.3: the Core Dashboard, the one system hub: each Settings category, then every other section.
-        await dashboardSteps(deps, runStep, missing, t);
-        // A toast: Core's own test toast (harmless; nothing in it can be pressed).
-        if (deps.steam.toast) {
-            // 3.4.0 (57-toast.png showed Home): reached only once this toast (by its own text) is on screen in the toast's
-            // window: a toast element existing somewhere is not enough.
-            const shown = deps.dom.toastShown;
-            // 3.4.2: a toast that cannot be observed (Steam's card hidden by a notifications plugin, or no card in any window
-            // Core reads) is a warning on a captured page, not a failure: the tour cannot tell a missing toast from one drawn
-            // where it cannot look.
-            // 3.4.9 (N5): when Core draws toasts (its own window, which the screenshot sees but no document holds), the page is
-            // captured CORE_TOAST_CAPTURE_MS after the toast is sent, inside its shortest time on screen. 3.4.8 waited the whole
-            // 6 s settle for a Steam card that never came, and Core's toast (5 s by default) was gone by then.
-            if (safe$1(() => deps.dom.toastDrawnByCore?.() === true, false)) {
-                let sentAt = 0;
-                await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_CORE_TOAST, enter: () => { deps.steam.closeMenus(); sentAt = deps.now(); deps.steam.toast(deps.words.toast); },
-                    expect: { selected: () => sentAt > 0 && deps.now() - sentAt >= CORE_TOAST_CAPTURE_MS } });
-            }
-            else
-                await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
-                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe$1(() => shown(deps.words.toast), false) } : {}) },
-                    soft: () => toastNotObservable(safe$1(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
-        }
-    }
-    catch (error) {
-        log(`stopped: ${String(error?.message ?? error).slice(0, 120)}`);
-    }
-    finally {
-        // Back where the user was.
-        safe$1(() => deps.steam.closeDeckyPlugin?.(), undefined);
-        if (startPlugin)
-            safe$1(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
-        safe$1(() => deps.steam.closeMenus(), undefined);
-        if (startHome && deps.steam.setHomePage)
-            safe$1(() => deps.steam.setHomePage(startHome), undefined);
-        safe$1(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
-    }
-    const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
-    return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
-}
-// 3.4.10 (queue 6): the Library's last two tabs, switched back and forth through Steam's own tab model (never a click).
-// Odd, so the loop ends on the next-to-last tab and the captured switch is a real one, onto the last.
-const LIBRARY_TOGGLES = 5;
-const LIBRARY_TOGGLE_GAP_MS = 450;
-const LIBRARY_TOGGLE_KEY = "library-tabs-toggle";
-async function libraryToggleStep(deps, runStep, missing, t) {
-    if (deps.cancelled())
-        return;
-    const tabs = safe$1(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
-    const title = `${t.library}: ${tabs.length >= 2 ? `${tabTitle(tabs[tabs.length - 2].title, tabs[tabs.length - 2].id)} / ${tabTitle(tabs[tabs.length - 1].title, tabs[tabs.length - 1].id)}` : "last two tabs"}`;
-    if (tabs.length < 2) {
-        await missing(LIBRARY_TOGGLE_KEY, title, "fewer than two Library tabs");
-        return;
-    }
-    const before = tabs[tabs.length - 2].id, last = tabs[tabs.length - 1].id;
-    for (let i = 0; i < LIBRARY_TOGGLES && !deps.cancelled(); i++) {
-        safe$1(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
-        await deps.wait(LIBRARY_TOGGLE_GAP_MS);
-    }
-    await runStep({ key: LIBRARY_TOGGLE_KEY, title, settle: SETTLE_MENU, enter: () => switchTab(deps.dom.tabModel("library"), last),
-        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe$1(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
-}
-// 3.4.2: the warning a toast that was not seen leaves on its page.
-function toastNotObservable(state) {
-    if (state === "hidden")
-        return "toast not observable: Steam's pop-up is hidden (another notifications plugin shows it)";
-    if (state === "absent")
-        return "toast not observable: no pop-up window Core can read shows it";
-    return "toast not observable";
-}
-// Where to go back to: the starting route when it is one of Big Picture's own pages, else Home.
-function restoreRoute(route) {
-    const text = String(route ?? "");
-    return /^\/(?!steamweb|externalweb)[a-z0-9]/i.test(text) && !/[?#]/.test(text) ? text : "/library/home";
-}
-// 3.4.3: the Core Dashboard's sections, through Core's own opener (dashboardSections.ts openDashboardAt), never a click.
-const DASHBOARD_TOUR = [
-    // 3.4.9 (N5, Vonn: "UI Tour: notifications page gone"): Settings > Notifications (Core's own notifications, 3.4.5) was
-    // never in this list, so no tour has shown it. Every category of dashboardSections.ts SETTINGS_CATEGORIES, in order.
-    ...["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"].map(category => ({ section: "settings", category })),
-    ...["updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
-];
-const dashboardKey = (entry) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;
-async function dashboardSteps(deps, runStep, missing, t) {
-    if (!deps.steam.openDashboard) {
-        await missing("dashboard", t.dashboard, "unavailable");
-        return;
-    }
-    for (const entry of DASHBOARD_TOUR) {
-        if (deps.cancelled())
-            break;
-        const label = deps.words.dashboard?.[entry.category ?? entry.section] ?? readableName(entry.category ?? entry.section);
-        await runStep({ key: dashboardKey(entry), title: `${t.dashboard}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
-            enter: () => { safe$1(() => deps.steam.closeMenus(), undefined); deps.steam.openDashboard(entry.section, entry.category); },
-            expect: { selected: () => !deps.dom.dashboardShows || safe$1(() => deps.dom.dashboardShows(entry.section, entry.category), false) } });
-    }
-    safe$1(() => deps.steam.closeDashboard?.(), undefined);
-}
-async function qamSteps(deps, runStep, missing, skip, move, t) {
-    if (!deps.steam.openQam) {
-        await missing("qam", t.quickAccess, "unavailable");
-        return;
-    }
-    // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
-    const own = safe$1(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
-    const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
-    const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
-    const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
-    // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
-    // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
-    // never counts as reached and nothing wrong is saved.
-    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$1(() => deps.steam.qamTabShown?.(id), undefined) !== false;
-    const isPage = (id) => safe$1(() => deps.dom.qamPageIs?.(id), undefined) !== false;
-    const decky = async () => {
-        const plugins = (safe$1(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
-        if (!deps.steam.openDeckyPlugin)
-            return;
-        const taken = new Set();
-        for (const name of plugins) {
-            if (deps.cancelled())
-                return;
-            const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-            await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
-                after: () => deps.steam.closeDeckyPlugin?.() });
-        }
-    };
-    // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
-    // (a rail tab is often an icon without a label), else by its label.
-    await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
-    const rail = safe$1(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
-    if (rail.length) {
-        for (let i = 0; i < rail.length && i < 24; i++) {
-            if (deps.cancelled())
-                return;
-            const tab = rail[i];
-            const id = Number(tab.id);
-            if (!Number.isFinite(id))
-                continue;
-            const known = names[id];
-            const key = known ? `qam-${known}` : prefixed("qam", tab.title, i);
-            const title = `${t.quickAccess}: ${(tab.title && tab.title.toLowerCase() !== known ? tab.title : qamTabLabel(known, deps.words.qamTabs)) || tab.title || i + 1}`;
-            if (!onRail(id)) {
-                await skip(key, title, QAM_NOT_ON_RAIL);
-                continue;
-            }
-            await runStep({ key, title, settle: SETTLE_MENU, surface: "qam",
-                enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
-            if (id === DECKY_QAM_TAB)
-                await decky();
-        }
-    }
-    else {
-        for (const fixed of QAM_FALLBACK_TABS) {
-            if (deps.cancelled())
-                return;
-            const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
-            const name = names[id] ?? `tab-${id}`;
-            const title = `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`;
-            if (!onRail(id)) {
-                await skip(`qam-${name}`, title, QAM_NOT_ON_RAIL);
-                continue;
-            }
-            await runStep({ key: `qam-${name}`, title, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
-            if (id === DECKY_QAM_TAB)
-                await decky();
-        }
-    }
-    safe$1(() => deps.steam.closeMenus(), undefined);
-}
-// A tab switch not seen by the tab model after this long is made once more.
-const TAB_RETRY_MS = 2000;
-// Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
-// A tab already active is left as it is (no second call into Steam's setter).
-// 3.4.6 (queue 6: the ROM steps opened SoulCalibur III but said "tab not found on screen"): a ROM's page is The
-// Collector's, and its tab row is its own (`.romm-tab-bar`: one `.romm-tab` button per tab, `data-tab-id`, the open one
-// `.romm-tab-active`), not Steam's tabbed page, so no tab model could be read from React's props; and it sits on screen
-// two, below the hero. The tour scrolls the page down to it (CoreUiTourPanel.tsx revealTabs) and reads that row from
-// the page itself. `press` opens a tab the way A does (the button's own click).
-const COLLECTOR_TAB_BAR = ".romm-tab-bar";
-const COLLECTOR_TAB = ".romm-tab";
-const COLLECTOR_TAB_ACTIVE = "romm-tab-active";
-function collectorTabModel(bar, press = button => button?.click?.()) {
-    if (!bar?.querySelectorAll)
-        return undefined;
-    const buttons = () => { try {
-        return Array.from(bar.querySelectorAll(COLLECTOR_TAB));
-    }
-    catch {
-        return [];
-    } };
-    const idOf = (button) => String(button?.dataset?.tabId ?? button?.getAttribute?.("data-tab-id") ?? "");
-    const tabs = buttons().map(button => ({ id: idOf(button), title: String(button?.textContent ?? "").replace(/\s+/g, " ").trim() || idOf(button) })).filter(tab => tab.id);
-    if (!tabs.length)
-        return undefined;
-    return {
-        tabs,
-        active: () => { const open = buttons().find(button => button?.classList?.contains?.(COLLECTOR_TAB_ACTIVE)); return open ? idOf(open) : undefined; },
-        show: id => { const button = buttons().find(candidate => idOf(candidate) === id); if (!button)
-            throw new Error("tab gone"); press(button); },
-    };
-}
-function switchTab(model, id) {
-    if (!model)
-        return { ok: false, reason: "tab row not found" };
-    if (!model.tabs.some(tab => tab.id === id))
-        return { ok: false, reason: "tab no longer there" };
-    try {
-        if (String(model.active()) === id)
-            return { ok: true };
-    }
-    catch { /* Switch below. */ }
-    try {
-        model.show(id);
-        return { ok: true };
-    }
-    catch (error) {
-        return { ok: false, reason: `tab not switched: ${String(error?.message ?? error).slice(0, 60)}` };
-    }
-}
-function safe$1(run, fallback) { try {
-    const value = run();
-    return value === undefined ? fallback : value;
-}
-catch {
-    return fallback;
-} }
-
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
 // - The progress panel: a small floating Core panel at the top right of Big Picture's window, hidden for every capture
 //   (the PNG never shows it, as the snapshot toast never shows in its PNG).
 // - Input: while a tour runs every controller button is swallowed; B (and Escape on a keyboard) cancels.
 // - The results page: counts per status and every page with its status chip, Open folder, Close; plus one toast.
-const { ButtonItem: ButtonItem$c, PanelSectionRow: PanelSectionRow$e, Navigation: Navigation$9, showModal: showModal$7, ModalRoot: ModalRoot$2, Focusable: Focusable$k, DialogButton: DialogButton$e } = CompatUI;
+const { ButtonItem: ButtonItem$b, PanelSectionRow: PanelSectionRow$d, Navigation: Navigation$8, showModal: showModal$7, ModalRoot: ModalRoot$2, Focusable: Focusable$j, DialogButton: DialogButton$d } = CompatUI;
 const BUTTON_CANCEL = 2;
 const OVERLAY_ATTRIBUTE = "data-core-ui-tour";
 let running$2 = false;
@@ -65259,7 +66429,7 @@ function UiTourRow({ locale }) {
     const pending = _global_SP_REACT.useSyncExternalStore(subscribePending, () => pendingTour, () => pendingTour);
     if (!coreUiSnapshotControl.available())
         return null;
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: fill$6(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", description: fill$6(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
 }
 // Quick Access > Core > Look through Core's own section state (ControlCenter.tsx hands it over; no import cycle).
 let lookSection;
@@ -65394,7 +66564,11 @@ function tabModel(scope) {
     if (scope === "home") {
         const model = homeTabModel();
         if (model)
-            return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+            return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active,
+                show: id => { model.show(id); window.setTimeout(() => { try {
+                    followOpenTab(docs());
+                }
+                catch { /* Focus stays. */ } }, 150); } };
         // Not recorded (yet): Steam's tabbed page itself, above the content of Home's active tab (Core Home marks it with
         // data-core-home-tab; display: contents, so it has no box of its own), read from React's current tree.
         for (const doc of docs()) {
@@ -65435,6 +66609,15 @@ function tabModel(scope) {
             break;
     }
     const steam = row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
+    // 3.4.16 (G1): the focus follows a tab the tour opened (when it sits in that row), as it follows L1 / R1, so a capture
+    // never shows the focus plate on one tab and the open tab's line on another.
+    if (steam) {
+        const show = steam.show;
+        steam.show = id => { show(id); window.setTimeout(() => { try {
+            followOpenTab(docs());
+        }
+        catch { /* Focus stays. */ } }, 150); };
+    }
     // 3.4.6 (queue 6): a ROM's page has The Collector's own tab row, read from the page.
     return steam ?? (scope === "game" ? collectorTabModel(collectorTabBar()) : undefined);
 }
@@ -65780,6 +66963,24 @@ function dashboardShows(section, category) {
     }
     return false;
 }
+// 3.4.16 (T1, G4): Steam Settings shows Core's page for `category`: its card (a page of Core's group, or Core's card on a
+// Steam page) or its link (Health, Updates, Plugins). No category: any page of Core's group.
+function coreSettingsShows(category) {
+    const wanted = category
+        ? [`[data-core-settings-merged="${category}"]`, `[data-core-settings-link="${category}"]`]
+        : ["[data-core-settings-merged]", "[data-core-settings-link]"];
+    for (const doc of lookupDocs()) {
+        try {
+            for (const selector of wanted) {
+                const found = doc.querySelector(selector);
+                if (found && visibleElement(found))
+                    return true;
+            }
+        }
+        catch { /* Next. */ }
+    }
+    return false;
+}
 function searchInput() {
     return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
 }
@@ -66001,7 +67202,7 @@ async function startUiTour(locale, resumeRun) {
     let stopCancel;
     try {
         try {
-            Navigation$9?.CloseSideMenus?.();
+            Navigation$8?.CloseSideMenus?.();
         }
         catch { /* Already closed. */ }
         await new Promise(resolve => window.setTimeout(resolve, 700));
@@ -66022,21 +67223,21 @@ async function startUiTour(locale, resumeRun) {
         stopCancel = installCancel(() => { cancelled = true; });
         const steam = {
             route: () => mainPath(window),
-            navigate: route => Navigation$9.Navigate(route),
-            steamWeb: typeof Navigation$9?.NavigateToSteamWeb === "function" ? url => Navigation$9.NavigateToSteamWeb(url) : undefined,
+            navigate: route => Navigation$8.Navigate(route),
+            steamWeb: typeof Navigation$8?.NavigateToSteamWeb === "function" ? url => Navigation$8.NavigateToSteamWeb(url) : undefined,
             sideMenu: () => Number(menuStore()?.GetOpenSideMenu?.() ?? 0),
             qamTab: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return Number.isFinite(Number(tab)) ? Number(tab) : undefined; },
             openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function")
                 store.OpenMainMenu();
             else
-                Navigation$9.OpenMainMenu(); },
-            openPowerMenu: typeof Navigation$9?.OpenPowerMenu === "function" ? () => Navigation$9.OpenPowerMenu() : undefined,
+                Navigation$8.OpenMainMenu(); },
+            openPowerMenu: typeof Navigation$8?.OpenPowerMenu === "function" ? () => Navigation$8.OpenPowerMenu() : undefined,
             openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
                 store.OpenQuickAccessMenu(tab);
             else
-                Navigation$9.OpenQuickAccessMenu(tab); },
+                Navigation$8.OpenQuickAccessMenu(tab); },
             closeMenus: () => { try {
-                Navigation$9?.CloseSideMenus?.();
+                Navigation$8?.CloseSideMenus?.();
             }
             catch { /* Closed. */ } },
             escape: escapeMenus,
@@ -66048,9 +67249,11 @@ async function startUiTour(locale, resumeRun) {
             openDashboard: (section, category) => { if (isDashboardSection(section))
                 openDashboardAt(section, isSettingsCategory(category) ? category : undefined); },
             closeDashboard: () => { try {
-                Navigation$9.Navigate("/library/home");
+                Navigation$8.Navigate("/library/home");
             }
             catch { /* Stays. */ } },
+            // 3.4.16 (T1): Steam Settings > Core at a page, through Core's own opener.
+            openCoreSettings: category => openCoreSettings(category),
             ownQamTabs,
             deckyPlugins: () => {
                 const state = deckyState()?.publicState?.();
@@ -66089,6 +67292,7 @@ async function startUiTour(locale, resumeRun) {
                 qamPageIs,
                 pageReady,
                 dashboardShows,
+                coreSettingsShows,
                 toastShown,
                 toastState,
                 toastDrawnByCore: coreDrawsToasts,
@@ -66196,7 +67400,7 @@ function TourResults({ summary, text, closeModal, close }) {
     return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    SP_JSX.jsxs(ModalRoot$2, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$k, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$k, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$k, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$e, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$e, { onClick: done, children: text.close })] })] })] }));
+    SP_JSX.jsxs(ModalRoot$2, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$j, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$j, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$j, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$d, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$d, { onClick: done, children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$7 !== "function" || !ModalRoot$2)
@@ -66548,7 +67752,7 @@ function installCoreCheckScheduler(deps) {
 // (CoreCheckRow). While it runs every button press and key stops it (and is swallowed, so a press meant for the screen
 // the user expected never lands on the one the check put up). Only a failure raises a notification; pressing it opens
 // the details.
-const { ButtonItem: ButtonItem$b, PanelSectionRow: PanelSectionRow$d, Navigation: Navigation$8, showModal: showModal$6, ModalRoot: ModalRoot$1, Focusable: Focusable$j, DialogButton: DialogButton$d } = CompatUI;
+const { ButtonItem: ButtonItem$a, PanelSectionRow: PanelSectionRow$c, Navigation: Navigation$7, showModal: showModal$6, ModalRoot: ModalRoot$1, Focusable: Focusable$i, DialogButton: DialogButton$c } = CompatUI;
 const SHORTCUT_TYPE$1 = 1073741824;
 const MANUAL_GRACE_MS = 1500;
 let running$1 = false;
@@ -66725,11 +67929,11 @@ async function startCoreCheck(locale, trigger) {
             },
             steam: {
                 route: () => mainPath(window),
-                navigate: route => Navigation$8.Navigate(route),
+                navigate: route => Navigation$7.Navigate(route),
                 homePage: () => homePage(),
                 setHomePage: page => setHomePage(page),
                 closeMenus: () => { try {
-                    Navigation$8?.CloseSideMenus?.();
+                    Navigation$7?.CloseSideMenus?.();
                 }
                 catch { /* Closed. */ } },
                 sideMenu: () => Number(uiTourSteam.menuStore()?.GetOpenSideMenu?.() ?? 0),
@@ -66737,7 +67941,7 @@ async function startCoreCheck(locale, trigger) {
                 openQam: tab => { const store = uiTourSteam.menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
                     store.OpenQuickAccessMenu(tab);
                 else
-                    Navigation$8.OpenQuickAccessMenu(tab); },
+                    Navigation$7.OpenQuickAccessMenu(tab); },
                 coreTab,
                 runningApp,
                 findShortcut,
@@ -66824,10 +68028,10 @@ function CheckDetails({ report, locale, close, closeModal }) {
         closeModal();
     else
         close?.(); };
-    return (SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: detailsCss }), SP_JSX.jsxs("div", { className: "core-check", children: [SP_JSX.jsx("h1", { children: report.ok ? text.passed : report.failed.length ? problemLine(report.failed.length, locale) : text.title }), SP_JSX.jsx(Focusable$j, { "flow-children": "column", onCancelButton: done, children: CHECK_STEPS.map(key => {
+    return (SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: detailsCss }), SP_JSX.jsxs("div", { className: "core-check", children: [SP_JSX.jsx("h1", { children: report.ok ? text.passed : report.failed.length ? problemLine(report.failed.length, locale) : text.title }), SP_JSX.jsx(Focusable$i, { "flow-children": "column", onCancelButton: done, children: CHECK_STEPS.map(key => {
                             const step = report.steps.find(item => item.key === key);
-                            return SP_JSX.jsxs(Focusable$j, { className: "core-check-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: stepName(key, locale) }), step && !step.ok && step.reason ? SP_JSX.jsx("div", { className: "core-check-why", children: step.reason }) : null] }), SP_JSX.jsx("span", { className: step && !step.ok ? "bad" : "", children: !step ? text.notRun : step.ok ? text.ok : text.failed })] }, key);
-                        }) }), lastFolder ? SP_JSX.jsx("div", { className: "core-check-sub", children: fillCheck(text.screenshots, { folder: lastFolder }) }) : null, SP_JSX.jsx(Focusable$j, { "flow-children": "column", onCancelButton: done, children: SP_JSX.jsx(DialogButton$d, { onClick: done, children: text.close }) })] })] }));
+                            return SP_JSX.jsxs(Focusable$i, { className: "core-check-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: stepName(key, locale) }), step && !step.ok && step.reason ? SP_JSX.jsx("div", { className: "core-check-why", children: step.reason }) : null] }), SP_JSX.jsx("span", { className: step && !step.ok ? "bad" : "", children: !step ? text.notRun : step.ok ? text.ok : text.failed })] }, key);
+                        }) }), lastFolder ? SP_JSX.jsx("div", { className: "core-check-sub", children: fillCheck(text.screenshots, { folder: lastFolder }) }) : null, SP_JSX.jsx(Focusable$i, { "flow-children": "column", onCancelButton: done, children: SP_JSX.jsx(DialogButton$c, { onClick: done, children: text.close }) })] })] }));
 }
 function showCheckDetails(report, locale) {
     if (typeof showModal$6 !== "function" || !ModalRoot$1)
@@ -66866,7 +68070,7 @@ function CoreCheckRow({ locale }) {
     const line = !check || check.version !== current ? text.never
         : check.ok ? fillCheck(text.lastPassed, { version: check.version ?? "" })
             : fillCheck(text.lastFailed, { version: check.version ?? "", steps: stepsLine(check.failed ?? [], locale) });
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", description: `${text.runHint} ${line}`, disabled: running$1, onClick: () => void startCoreCheck(locale, "manual"), children: running$1 ? text.running : text.run }) }), lastReport && !lastReport.interrupted ? SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", onClick: () => showCheckDetails(lastReport, locale), children: text.details }) }) : null] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", description: `${text.runHint} ${line}`, disabled: running$1, onClick: () => void startCoreCheck(locale, "manual"), children: running$1 ? text.running : text.run }) }), lastReport && !lastReport.interrupted ? SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", onClick: () => showCheckDetails(lastReport, locale), children: text.details }) }) : null] }));
 }
 
 const LOCALES = ["en", "it", "es", "fr", "de", "pt", "uk", "zh", "ja", "ko", "hi", "ru"];
@@ -66963,7 +68167,7 @@ function localizePluginCategory(category, locale) {
     return categoryRows[category]?.[index] ?? category;
 }
 
-const copy$f = {
+const copy$e = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -66978,7 +68182,7 @@ const copy$f = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$f[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$e[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -67134,7 +68338,7 @@ function PlayhubIcon() {
     return SP_JSX.jsx(CoreEmblem, { size: 24, world: CORE_MARK_CRIMSON, style: { width: "1em", height: "1em" } });
 }
 
-const css$4 = `
+const css$3 = `
 .ph-oi{width:100%;max-width:var(--ph-oi-max,320px);min-width:0;height:var(--ph-oi-height,130px);flex:none;margin:0 auto;position:relative;overflow:hidden;pointer-events:none;user-select:none;container-type:inline-size;color:rgba(255,255,255,.88)}
 .ph-oi *{box-sizing:border-box;pointer-events:none}
 .ph-oi-stage{position:absolute;width:280px;height:104px;left:50%;top:50%;margin-left:-140px;margin-top:-52px;transform:scale(calc(var(--ph-oi-scale,1) * var(--ph-oi-shrink,1)));transform-origin:center;isolation:isolate}
@@ -67274,7 +68478,7 @@ function PluginTiles({ disconnected }) {
 }
 function OnboardingIllustration({ view, scale = 1, height }) {
     const size = { "--ph-oi-scale": scale, ...(height ? { "--ph-oi-height": `${height}px`, "--ph-oi-max": "100%" } : {}) };
-    return SP_JSX.jsxs("div", { className: "ph-oi", "aria-hidden": "true", "data-onboarding-illustration": view, style: size, children: [SP_JSX.jsx("style", { children: css$4 }), SP_JSX.jsxs("div", { className: "ph-oi-stage", children: [view === 'intro' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-panel", children: SP_JSX.jsx(TbLayoutDashboard, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-panel", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-panel", children: SP_JSX.jsx(TbPlugConnected, {}) }), SP_JSX.jsx("span", { className: "ph-oi-baseline" })] }), view === 'playhub' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("span", { className: "ph-oi-window", children: [SP_JSX.jsx("span", { className: "ph-oi-window-bar" }), SP_JSX.jsx("span", { className: "ph-oi-mini", children: SP_JSX.jsx(TbLayoutDashboard, {}) }), SP_JSX.jsx("span", { className: "ph-oi-mini", children: SP_JSX.jsx(TbWindow, {}) }), SP_JSX.jsx("span", { className: "ph-oi-mini", children: SP_JSX.jsx(TbPhoto, {}) })] }), SP_JSX.jsx("span", { className: "ph-oi-gamepad", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-mode-line" })] }), (view === 'decky' || view === 'decky-off') && SP_JSX.jsx(PluginTiles, { disconnected: view === 'decky-off' }), view === 'store' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-src ph-oi-src-a", children: SP_JSX.jsx(PlayhubIcon, {}) }), SP_JSX.jsx("span", { className: "ph-oi-src ph-oi-src-b", children: SP_JSX.jsx(TbPlugConnected, {}) }), SP_JSX.jsx("span", { className: "ph-oi-src ph-oi-src-c", children: SP_JSX.jsx(TbBrandGithub, {}) }), SP_JSX.jsx("span", { className: "ph-oi-route ph-oi-route-a" }), SP_JSX.jsx("span", { className: "ph-oi-route ph-oi-route-b" }), SP_JSX.jsx("span", { className: "ph-oi-route ph-oi-route-c" }), SP_JSX.jsx("span", { className: "ph-oi-collector" }), SP_JSX.jsx("span", { className: "ph-oi-feed" }), SP_JSX.jsxs("span", { className: "ph-oi-store-frame", children: [SP_JSX.jsx("span", { className: "ph-oi-store-bar" }), SP_JSX.jsx("span", { className: "ph-oi-store-mark", children: SP_JSX.jsx(TbBuildingStore, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-item ph-oi-store-item-a", children: SP_JSX.jsx(TbPhoto, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-item ph-oi-store-item-b", children: SP_JSX.jsx(TbMusic, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-item ph-oi-store-item-c", children: SP_JSX.jsx(TbAdjustmentsHorizontal, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-sweep" })] })] }), view === 'customize' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-tabs-line" }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-tab", children: SP_JSX.jsx(TbLayoutDashboard, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-tab", children: SP_JSX.jsx(TbMusic, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-tab", children: SP_JSX.jsx(TbPhoto, {}) })] }), view === 'audio' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-monitor", children: SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsx("span", { className: "ph-oi-video-light" }), SP_JSX.jsx("span", { className: "ph-oi-slider" })] }), view === 'performance' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-speaker", children: SP_JSX.jsx(TbVolume2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-slider" }), SP_JSX.jsx("span", { className: "ph-oi-wave" }), SP_JSX.jsx("span", { className: "ph-oi-wave" }), SP_JSX.jsx("span", { className: "ph-oi-wave" })] }), view === 'graphics' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-render-plane" }), SP_JSX.jsx("span", { className: "ph-oi-render-plane" }), SP_JSX.jsxs("span", { className: "ph-oi-render-image", children: [SP_JSX.jsx(TbPhoto, {}), SP_JSX.jsx("span", { className: "ph-oi-scan" })] })] }), view === 'controller' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-pad-body", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-input-orbit", children: SP_JSX.jsx("span", { className: "ph-oi-input-stick" }) }), SP_JSX.jsx("span", { className: "ph-oi-input-key" }), SP_JSX.jsx("span", { className: "ph-oi-input-link" })] })] }, view)] });
+    return SP_JSX.jsxs("div", { className: "ph-oi", "aria-hidden": "true", "data-onboarding-illustration": view, style: size, children: [SP_JSX.jsx("style", { children: css$3 }), SP_JSX.jsxs("div", { className: "ph-oi-stage", children: [view === 'intro' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-panel", children: SP_JSX.jsx(TbLayoutDashboard, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-panel", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-panel", children: SP_JSX.jsx(TbPlugConnected, {}) }), SP_JSX.jsx("span", { className: "ph-oi-baseline" })] }), view === 'playhub' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("span", { className: "ph-oi-window", children: [SP_JSX.jsx("span", { className: "ph-oi-window-bar" }), SP_JSX.jsx("span", { className: "ph-oi-mini", children: SP_JSX.jsx(TbLayoutDashboard, {}) }), SP_JSX.jsx("span", { className: "ph-oi-mini", children: SP_JSX.jsx(TbWindow, {}) }), SP_JSX.jsx("span", { className: "ph-oi-mini", children: SP_JSX.jsx(TbPhoto, {}) })] }), SP_JSX.jsx("span", { className: "ph-oi-gamepad", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-mode-line" })] }), (view === 'decky' || view === 'decky-off') && SP_JSX.jsx(PluginTiles, { disconnected: view === 'decky-off' }), view === 'store' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-src ph-oi-src-a", children: SP_JSX.jsx(PlayhubIcon, {}) }), SP_JSX.jsx("span", { className: "ph-oi-src ph-oi-src-b", children: SP_JSX.jsx(TbPlugConnected, {}) }), SP_JSX.jsx("span", { className: "ph-oi-src ph-oi-src-c", children: SP_JSX.jsx(TbBrandGithub, {}) }), SP_JSX.jsx("span", { className: "ph-oi-route ph-oi-route-a" }), SP_JSX.jsx("span", { className: "ph-oi-route ph-oi-route-b" }), SP_JSX.jsx("span", { className: "ph-oi-route ph-oi-route-c" }), SP_JSX.jsx("span", { className: "ph-oi-collector" }), SP_JSX.jsx("span", { className: "ph-oi-feed" }), SP_JSX.jsxs("span", { className: "ph-oi-store-frame", children: [SP_JSX.jsx("span", { className: "ph-oi-store-bar" }), SP_JSX.jsx("span", { className: "ph-oi-store-mark", children: SP_JSX.jsx(TbBuildingStore, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-item ph-oi-store-item-a", children: SP_JSX.jsx(TbPhoto, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-item ph-oi-store-item-b", children: SP_JSX.jsx(TbMusic, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-item ph-oi-store-item-c", children: SP_JSX.jsx(TbAdjustmentsHorizontal, {}) }), SP_JSX.jsx("span", { className: "ph-oi-store-sweep" })] })] }), view === 'customize' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-tabs-line" }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-tab", children: SP_JSX.jsx(TbLayoutDashboard, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-tab", children: SP_JSX.jsx(TbMusic, {}) }), SP_JSX.jsx("span", { className: "ph-oi-tile ph-oi-tab", children: SP_JSX.jsx(TbPhoto, {}) })] }), view === 'audio' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-monitor", children: SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsx("span", { className: "ph-oi-video-light" }), SP_JSX.jsx("span", { className: "ph-oi-slider" })] }), view === 'performance' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-speaker", children: SP_JSX.jsx(TbVolume2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-slider" }), SP_JSX.jsx("span", { className: "ph-oi-wave" }), SP_JSX.jsx("span", { className: "ph-oi-wave" }), SP_JSX.jsx("span", { className: "ph-oi-wave" })] }), view === 'graphics' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-render-plane" }), SP_JSX.jsx("span", { className: "ph-oi-render-plane" }), SP_JSX.jsxs("span", { className: "ph-oi-render-image", children: [SP_JSX.jsx(TbPhoto, {}), SP_JSX.jsx("span", { className: "ph-oi-scan" })] })] }), view === 'controller' && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { className: "ph-oi-pad-body", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-oi-input-orbit", children: SP_JSX.jsx("span", { className: "ph-oi-input-stick" }) }), SP_JSX.jsx("span", { className: "ph-oi-input-key" }), SP_JSX.jsx("span", { className: "ph-oi-input-link" })] })] }, view)] });
 }
 
 var playhubWordmark$1 = 'http://127.0.0.1:1337/plugins/Playhub/assets/playhub-wordmark-large-ebf976af.png';
@@ -68676,13 +69880,13 @@ function sparkPoints(values, peak, width = 182, height = 38, top = 4) {
 }
 
 const { useCallback: useCallback$1, useEffect: useEffect$2, useLayoutEffect, useMemo: useMemo$2, useRef: useRef$1, useState: useState$2 } = _global_SP_REACT;
-const { Focusable: Focusable$i, GamepadButton: GamepadButton$1, Navigation: Navigation$7, TextField: TextField$4, ToggleField: ToggleField$c } = CompatUI;
+const { Focusable: Focusable$h, GamepadButton: GamepadButton$1, Navigation: Navigation$6, TextField: TextField$4, ToggleField: ToggleField$c } = CompatUI;
 const DASHBOARD_ROUTE = "/playhub-dashboard";
 const dashboardExit = createDashboardExit({
     hideOverlay: () => { closeDashboardOverlay(); clearDashboardChrome(); },
-    back: () => Navigation$7?.NavigateBack?.(),
-    library: () => Navigation$7?.NavigateToLibraryTab?.(),
-    closeMenus: () => Navigation$7?.CloseSideMenus?.(),
+    back: () => Navigation$6?.NavigateBack?.(),
+    library: () => Navigation$6?.NavigateToLibraryTab?.(),
+    closeMenus: () => Navigation$6?.CloseSideMenus?.(),
     isPresent: () => dashboardDocuments().some((doc) => Boolean(doc.querySelector(".ph-dashboard, #ph-dashboard-overlay-root"))),
     schedule: (callback, delay) => window.setTimeout(callback, delay),
 });
@@ -69261,9 +70465,6 @@ const STYLE = `
   .ph-tile-icon svg { width: 29px; height: 29px; }
   .ph-tile-title { font-size: 22px; line-height: 1.1; font-weight: 680; }
   .ph-tile-subtitle { margin-top: 5px; font-size: 15px; color: ${CORE.hint}; }
-  .ph-switch { margin-left: auto; width: 54px; height: 31px; padding: 4px; border-radius: 16px; background: ${CORE.gunmetalRaised}; transition: background 160ms ease; }
-  .ph-switch span { display: block; width: 23px; height: 23px; border-radius: 50%; background: ${CORE.white}; box-shadow: none; transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
-  .ph-switch.ph-on { background: ${CORE.crimson}; } .ph-switch.ph-on span { transform: translateX(23px); }
   .ph-slider { margin-top: 24px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; }
   .ph-slider-track { position: relative; height: 8px; border-radius: 4px; background: ${CORE.gunmetalRaised}; overflow: hidden; }
   .ph-tile.ph-focus .ph-slider-track, .ph-tile:focus .ph-slider-track { background: ${CORE.gunmetal}; }
@@ -69316,7 +70517,8 @@ const STYLE = `
   .ph-options-field { margin-top: 22px; }
   .ph-options-field input { min-height: 54px; font-size: 18px; }
   .ph-confirm-button { min-height: 58px; border-radius: 20px; display: grid; place-items: center; color: ${CORE.white}; background: ${CORE.gunmetalRaised}; font-size: 17px; font-weight: 650; }
-  .ph-confirm-button.ph-danger { background: ${CORE.crimson}; }
+  /* 3.4.16 (G2): a primary (or danger) button is gunmetal at rest, crimson only while focused (below). */
+  .ph-confirm-button.ph-danger { background: ${CORE.gunmetalRaised}; }
   @media (max-width: 1180px) {
     .ph-header { grid-template-columns: 170px minmax(560px,1fr) 150px; padding-left: 34px; padding-right: 34px; }
     .ph-main { padding-left: 34px; padding-right: 34px; }
@@ -69549,7 +70751,7 @@ function FocusItem({ className = "", children, onPress, onFocus, ...props }) {
         sound("open");
         onPress?.();
     };
-    return (SP_JSX.jsx(Focusable$i, { ...props, tabIndex: 0, "data-ph-focusable": "true", noFocusRing: true, focusClassName: "ph-focus", className: className, onActivate: activate, onClick: (event) => { if (event?.detail > 0)
+    return (SP_JSX.jsx(Focusable$h, { ...props, tabIndex: 0, "data-ph-focusable": "true", noFocusRing: true, focusClassName: "ph-focus", className: className, onActivate: activate, onClick: (event) => { if (event?.detail > 0)
             activate(event); }, onFocus: (event) => { sound("move"); onFocus?.(event); }, children: children }));
 }
 // 3.4.8 (queue 68): a row of the left column (sections, Settings categories) comes whole into view when focused, and the
@@ -69740,7 +70942,7 @@ function focusSystemMetric(position = 0) {
     return true;
 }
 function FocusGrid({ className = "", children, ...props }) {
-    return (SP_JSX.jsx(Focusable$i, { ...props, className: className, "flow-children": "grid", "data-ph-focus-grid": "true", children: children }));
+    return (SP_JSX.jsx(Focusable$h, { ...props, className: className, "flow-children": "grid", "data-ph-focus-grid": "true", children: children }));
 }
 function useClock() {
     const [now, setNow] = useState$2(() => new Date());
@@ -69766,7 +70968,7 @@ function SectionNav({ tab, setTab, locale }) {
     const words = hubCopy(locale);
     // 3.4.8 (queue 34): the A hint names the action, never the page.
     const actions = { open: (COPY[locale] ?? COPY.en).open };
-    return (SP_JSX.jsx(Focusable$i, { className: "ph-nav", "flow-children": "vertical", "data-ph-nav": "true", children: DASHBOARD_SECTIONS.map((id) => {
+    return (SP_JSX.jsx(Focusable$h, { className: "ph-nav", "flow-children": "vertical", "data-ph-nav": "true", children: DASHBOARD_SECTIONS.map((id) => {
             const Icon = SECTION_ICONS[id];
             return (SP_JSX.jsxs(FocusItem, { className: `ph-tab ${tab === id ? "ph-active" : ""}`, "data-ph-section": id, onPress: () => { if (isLinkSection(id))
                     openSettingsLink();
@@ -69965,7 +71167,7 @@ function TaskSwitcher({ copy, onReady, onSelectWindow }) {
             closingHandles.current.delete(entry.handle);
         }
     }, [windows, refresh, onReady]);
-    return (SP_JSX.jsxs("div", { className: "ph-page ph-switcher-page", children: [closeNotice ? SP_JSX.jsx("div", { className: `ph-window-notice${closeNotice.failed ? " ph-failed" : ""}`, role: "status", "aria-live": "polite", children: closeNotice.text }) : null, windows.length === 0 ? (SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { className: "ph-empty-inner", children: [SP_JSX.jsx(FiMonitor, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: copy.noWindows }), SP_JSX.jsx("div", { className: "ph-muted", children: copy.noWindowsBody })] }) })) : (SP_JSX.jsx(Focusable$i, { ref: rail, className: `ph-window-rail ${orderedWindows.length === 1 ? "ph-single" : ""}`, "flow-children": "horizontal", "data-ph-focus-grid": "true", children: orderedWindows.map((entry, index) => (SP_JSX.jsx(WindowCard, { entry: entry, artwork: artwork[entry.handle] ?? "", index: index, copy: copy, onSelect: () => onSelectWindow(entry), onAskClose: () => void closeEntry(entry, index) }, entry.handle))) }))] }));
+    return (SP_JSX.jsxs("div", { className: "ph-page ph-switcher-page", children: [closeNotice ? SP_JSX.jsx("div", { className: `ph-window-notice${closeNotice.failed ? " ph-failed" : ""}`, role: "status", "aria-live": "polite", children: closeNotice.text }) : null, windows.length === 0 ? (SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { className: "ph-empty-inner", children: [SP_JSX.jsx(FiMonitor, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: copy.noWindows }), SP_JSX.jsx("div", { className: "ph-muted", children: copy.noWindowsBody })] }) })) : (SP_JSX.jsx(Focusable$h, { ref: rail, className: `ph-window-rail ${orderedWindows.length === 1 ? "ph-single" : ""}`, "flow-children": "horizontal", "data-ph-focus-grid": "true", children: orderedWindows.map((entry, index) => (SP_JSX.jsx(WindowCard, { entry: entry, artwork: artwork[entry.handle] ?? "", index: index, copy: copy, onSelect: () => onSelectWindow(entry), onAskClose: () => void closeEntry(entry, index) }, entry.handle))) }))] }));
 }
 function focusShortcutTile(id) {
     const tile = Array.from(dashboardRoot()?.querySelectorAll("[data-shortcut-id]") ?? [])
@@ -70389,7 +71591,7 @@ function SystemTab({ copy, extra, onConfirm, part = "all", onSwitch }) {
                                                     stopDirectionalEvent(event);
                                                     focusDashboard(".ph-process-row");
                                                 }
-                                            }, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] })] }), SP_JSX.jsxs(Focusable$i, { className: "ph-process-list", "flow-children": "vertical", children: [rows.slice(0, 40).map(({ process, title, window: owner, background }, rowIndex) => (SP_JSX.jsxs(FocusItem, { className: `ph-process-row${background ? " ph-process-background" : ""}`, "data-ph-process": background ? "background" : "app", onPress: () => owner && onSwitch ? onSwitch(owner) : setSelectedProcess(process), onSecondaryButton: (event) => { stopEvent$1(event, true); setSelectedProcess(process); }, onOKActionDescription: owner && onSwitch ? words.switchTo : copy.open, onSecondaryActionDescription: words.closeApp, onButtonDown: (event) => {
+                                            }, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] })] }), SP_JSX.jsxs(Focusable$h, { className: "ph-process-list", "flow-children": "vertical", children: [rows.slice(0, 40).map(({ process, title, window: owner, background }, rowIndex) => (SP_JSX.jsxs(FocusItem, { className: `ph-process-row${background ? " ph-process-background" : ""}`, "data-ph-process": background ? "background" : "app", onPress: () => owner && onSwitch ? onSwitch(owner) : setSelectedProcess(process), onSecondaryButton: (event) => { stopEvent$1(event, true); setSelectedProcess(process); }, onOKActionDescription: owner && onSwitch ? words.switchTo : copy.open, onSecondaryActionDescription: words.closeApp, onButtonDown: (event) => {
                                                 const direction = gridDirectionFromGamepad(event?.detail?.button);
                                                 if (direction === "up" && rowIndex === 0) {
                                                     stopDirectionalEvent(event);
@@ -70432,14 +71634,14 @@ function ProcessOptionsSheet({ process, copy, onCancel, onClose, onKill }) {
         const timer = window.setTimeout(() => focusDashboard(".ph-process-options .ph-confirm-button"), 40);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsx(Focusable$i, { className: "ph-confirm-backdrop ph-process-options", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: process.name }), SP_JSX.jsxs("div", { className: "ph-confirm-name", children: ["PID ", process.id] }), SP_JSX.jsxs(Focusable$i, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onClose, children: copy.close }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onKill, children: copy.forceClose })] })] }) }));
+    return (SP_JSX.jsx(Focusable$h, { className: "ph-confirm-backdrop ph-process-options", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: process.name }), SP_JSX.jsxs("div", { className: "ph-confirm-name", children: ["PID ", process.id] }), SP_JSX.jsxs(Focusable$h, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onClose, children: copy.close }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onKill, children: copy.forceClose })] })] }) }));
 }
 function ConfirmSheet({ title, name, copy, onCancel, onConfirm }) {
     useEffect$2(() => {
         const timer = window.setTimeout(() => focusDashboard(".ph-confirm-button"), 40);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsx(Focusable$i, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: title }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: name }), SP_JSX.jsxs(Focusable$i, { className: "ph-confirm-actions", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onConfirm, children: copy.continue })] })] }) }));
+    return (SP_JSX.jsx(Focusable$h, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: title }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: name }), SP_JSX.jsxs(Focusable$h, { className: "ph-confirm-actions", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onConfirm, children: copy.continue })] })] }) }));
 }
 function AppOptionsSheet({ shortcut, copy, extra, onCancel, onRemove, onSave }) {
     const [name, setName] = useState$2(shortcut.name);
@@ -70448,7 +71650,7 @@ function AppOptionsSheet({ shortcut, copy, extra, onCancel, onRemove, onSave }) 
         const timer = window.setTimeout(() => focusDashboard(".ph-options-field input"), 50);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsx(Focusable$i, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: extra.options }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: shortcut.name }), SP_JSX.jsx("div", { className: "ph-options-field", children: SP_JSX.jsx(TextField$4, { value: name, onChange: (event) => setName(event.target.value), style: { width: "100%", minWidth: 0 } }) }), SP_JSX.jsx(ToggleField$c, { label: extra.sdl3, description: extra.sdl3Description, checked: sdl3, onChange: setSdl3 }), SP_JSX.jsxs(Focusable$i, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onRemove, children: copy.remove }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: () => { if (name.trim())
+    return (SP_JSX.jsx(Focusable$h, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: extra.options }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: shortcut.name }), SP_JSX.jsx("div", { className: "ph-options-field", children: SP_JSX.jsx(TextField$4, { value: name, onChange: (event) => setName(event.target.value), style: { width: "100%", minWidth: 0 } }) }), SP_JSX.jsx(ToggleField$c, { label: extra.sdl3, description: extra.sdl3Description, checked: sdl3, onChange: setSdl3 }), SP_JSX.jsxs(Focusable$h, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onRemove, children: copy.remove }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: () => { if (name.trim())
                                 onSave(name.trim(), sdl3); }, children: extra.save })] })] }) }));
 }
 function DashboardSurface() {
@@ -70738,7 +71940,7 @@ function DashboardSurface() {
         targets.forEach((targetWindow) => targetWindow.addEventListener("keydown", onKeyDown, true));
         return () => targets.forEach((targetWindow) => targetWindow.removeEventListener("keydown", onKeyDown, true));
     }, [cancelDashboard, tab]);
-    return (SP_JSX.jsxs(Focusable$i, { ref: root, className: "ph-dashboard", noFocusRing: true, onButtonDown: (event) => {
+    return (SP_JSX.jsxs(Focusable$h, { ref: root, className: "ph-dashboard", noFocusRing: true, onButtonDown: (event) => {
             const button = Number(event?.detail?.button);
             if (button === (GamepadButton$1?.CANCEL ?? 2)) {
                 cancelDashboard(event);
@@ -70781,7 +71983,7 @@ function DashboardSurface() {
             }
             if (button === 5 || button === 6)
                 stopEvent$1(event, true);
-        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STYLE) ?? STYLE) }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$i, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "updates" ? SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }), SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(WindowsUpdatesSection, { locale: steamLocale }) }), SP_JSX.jsx("div", { className: "ph-system-block ph-steam-updates", "data-ph-steam-updates": "true", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale: steamLocale }) ?? null) }) })] }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes", onSwitch: selectWindow })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
+        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STYLE) ?? STYLE) }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$h, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "updates" ? SP_JSX.jsxs(Focusable$h, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }), SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(WindowsUpdatesSection, { locale: steamLocale }) }), SP_JSX.jsx("div", { className: "ph-system-block ph-steam-updates", "data-ph-steam-updates": "true", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale: steamLocale }) ?? null) }) })] }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes", onSwitch: selectWindow })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
                     const current = appOptions;
                     setAppOptions(null);
                     ask(copy.confirmRemove, current.shortcut.name, () => void removeShortcut(current.shortcut.id).then(current.refresh));
@@ -70811,11 +72013,11 @@ function PaneBoundary({ children }) {
     return _global_SP_REACT.createElement(paneBoundary, null, children);
 }
 function PanePlaceholder({ render, locale }) {
-    return SP_JSX.jsx(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: SP_JSX.jsx(PaneBoundary, { children: (render?.({ locale }) ?? null) }) });
+    return SP_JSX.jsx(Focusable$h, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: SP_JSX.jsx(PaneBoundary, { children: (render?.({ locale }) ?? null) }) });
 }
 // 3.4.8 (queue 35, 69): every installed plugin (CorePluginsSection), its one sentence once.
 function PluginsPane({ locale }) {
-    return (SP_JSX.jsx(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(CorePluginsSection, { locale: locale }) }) }));
+    return (SP_JSX.jsx(Focusable$h, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(CorePluginsSection, { locale: locale }) }) }));
 }
 // System: the UI Tour, Core Repair's actions that are safe from the TV, and About.
 function SystemPane({ locale, onConfirm }) {
@@ -70833,7 +72035,7 @@ function SystemPane({ locale, onConfirm }) {
     // stores, Quick Access shortcuts, the service controls, the UI Tour and Core Repair). Nothing was removed.
     const [advancedOpen, setAdvancedOpen] = useState$2(false);
     const more = dash348Copy(locale);
-    return (SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action ph-system-advanced", "data-ph-system": "advanced", "aria-expanded": advancedOpen, onPress: () => setAdvancedOpen(open => !open), onOKActionDescription: advancedOpen ? copy.close : copy.open, children: [SP_JSX.jsx(TbAdjustments, {}), SP_JSX.jsxs("span", { className: "ph-system-advanced-copy", children: [SP_JSX.jsx("span", { children: more.advanced }), SP_JSX.jsx("small", { children: more.advancedHint })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-system-chevron${advancedOpen ? " open" : ""}` })] }), advancedOpen ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "advanced-settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system-advanced", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "tour", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(UiTourRow, { locale: locale }) }) }), SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "core-check", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) }) }), SP_JSX.jsxs("div", { className: "ph-system-block", "data-ph-system": "repair", children: [SP_JSX.jsx("h3", { children: words.repair }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action", onPress: () => onConfirm(copy.confirmAction, words.restartPlugins, () => {
+    return (SP_JSX.jsxs(Focusable$h, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action ph-system-advanced", "data-ph-system": "advanced", "aria-expanded": advancedOpen, onPress: () => setAdvancedOpen(open => !open), onOKActionDescription: advancedOpen ? copy.close : copy.open, children: [SP_JSX.jsx(TbAdjustments, {}), SP_JSX.jsxs("span", { className: "ph-system-advanced-copy", children: [SP_JSX.jsx("span", { children: more.advanced }), SP_JSX.jsx("small", { children: more.advancedHint })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-system-chevron${advancedOpen ? " open" : ""}` })] }), advancedOpen ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "advanced-settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system-advanced", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "tour", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(UiTourRow, { locale: locale }) }) }), SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "core-check", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) }) }), SP_JSX.jsxs("div", { className: "ph-system-block", "data-ph-system": "repair", children: [SP_JSX.jsx("h3", { children: words.repair }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action", onPress: () => onConfirm(copy.confirmAction, words.restartPlugins, () => {
                                     void call("core_repair_restart_plugins").then((answer) => setNote(answer?.ok === false ? "" : words.restartPluginsHint)).catch(() => { });
                                 }), children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] }), SP_JSX.jsx("p", { children: note || words.restartPluginsHint }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action", onPress: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] })] })] }) : null, SP_JSX.jsxs("div", { className: "ph-system-block", "data-ph-system": "about", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx(TbInfoCircle, {}), " ", words.about] }), version ? SP_JSX.jsx("p", { children: words.version.replace("{version}", version) }) : null, SP_JSX.jsx("p", { children: words.credit }), SP_JSX.jsx("p", { "data-core-fold-credit": "", children: foldCredit(locale) })] })] }));
 }
@@ -71815,12 +73017,12 @@ function steamWindows() {
     }
     return Array.from(roots);
 }
-function fiberOf$1(node) {
+function fiberOf(node) {
     const key = Object.keys(node).find((name) => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
     return key ? node[key] : null;
 }
 function powerMenuInstance(row) {
-    let fiber = fiberOf$1(row);
+    let fiber = fiberOf(row);
     for (let step = 0; fiber && step < 48; step += 1, fiber = fiber.return) {
         const instance = fiber.stateNode;
         if (typeof instance?.forceUpdate === "function"
@@ -74055,7 +75257,7 @@ function PlayhubQamToggle({ locale }) {
 }
 
 const { useCallback, useEffect: useEffect$1, useMemo: useMemo$1, useRef, useState: useState$1 } = _global_SP_REACT;
-const { DialogButton: DialogButton$c, ConfirmModal: ConfirmModal$5, Focusable: Focusable$h, GamepadButton, ModalRoot, Navigation: Navigation$6, SteamSpinner, Tabs, TextField: TextField$3, showModal: showModal$5, } = CompatUI;
+const { DialogButton: DialogButton$b, ConfirmModal: ConfirmModal$5, Focusable: Focusable$g, GamepadButton, ModalRoot, Navigation: Navigation$5, SteamSpinner, Tabs, TextField: TextField$3, showModal: showModal$5, } = CompatUI;
 const PLUGIN_STORE_ROUTE = "/playhub/plugin-store";
 const STORE_STYLE = `
   .ph-store-page { box-sizing:border-box; width:100%; height:100%; min-width:0; color:${CORE.text}; background:${CORE.black}; }
@@ -74342,7 +75544,7 @@ function ScrollReader({ children, copy, onBack }) {
         onBack();
     }, [reading, onBack]);
     const cancel = useGuardedCancel(cancelAction);
-    return (SP_JSX.jsx(Focusable$h, { ref: ref, className: `ph-store-reader${reading ? " ph-reading" : ""}`, noFocusRing: true, "flow-children": "none", onActivate: (event) => { stopEvent(event); setReading(true); }, onOKButton: (event) => { stopEvent(event); setReading(true); }, onCancel: cancel, onCancelButton: cancel, onOKActionDescription: reading ? undefined : copy.scroll, onCancelActionDescription: reading ? copy.stopReading : copy.back, actionDescriptionMap: reading ? {
+    return (SP_JSX.jsx(Focusable$g, { ref: ref, className: `ph-store-reader${reading ? " ph-reading" : ""}`, noFocusRing: true, "flow-children": "none", onActivate: (event) => { stopEvent(event); setReading(true); }, onOKButton: (event) => { stopEvent(event); setReading(true); }, onCancel: cancel, onCancelButton: cancel, onOKActionDescription: reading ? undefined : copy.scroll, onCancelActionDescription: reading ? copy.stopReading : copy.back, actionDescriptionMap: reading ? {
             [GamepadButton.DIR_UP]: copy.scroll,
             [GamepadButton.DIR_DOWN]: copy.scroll,
         } : undefined, onButtonDown: (event) => {
@@ -74358,7 +75560,7 @@ function ScrollReader({ children, copy, onBack }) {
 function MediaViewer({ item, copy, closeModal }) {
     const video = useRef(null);
     const close = useGuardedCancel(() => closeModal?.());
-    return (SP_JSX.jsx(ModalRoot, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$h, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$h, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
+    return (SP_JSX.jsx(ModalRoot, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$g, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$g, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
                     stopEvent(event);
                     if (video.current?.paused)
                         void video.current.play().catch(() => { });
@@ -74379,7 +75581,7 @@ function SafeMedia({ item, copy }) {
     const [visible, setVisible] = useState$1(true);
     if (!visible)
         return null;
-    return (SP_JSX.jsx(Focusable$h, { className: "ph-store-media-item", "flow-children": "none", onOKActionDescription: copy.select, onActivate: (event) => {
+    return (SP_JSX.jsx(Focusable$g, { className: "ph-store-media-item", "flow-children": "none", onOKActionDescription: copy.select, onActivate: (event) => {
             stopEvent(event);
             openStoreMedia(item, copy);
         }, children: item.kind === "video"
@@ -74424,7 +75626,7 @@ function PluginActionButton({ plugin, shared }) {
         return null;
     const running = pluginOperationActive(plugin, current, shared.progress);
     const label = preparing || running ? shared.copy.preparing : update ? shared.copy.update : shared.copy.install;
-    return (SP_JSX.jsxs(DialogButton$c, { className: "ph-store-action", "aria-label": label, title: label, onOKActionDescription: label, disabled: preparing || running, onClick: async (event) => {
+    return (SP_JSX.jsxs(DialogButton$b, { className: "ph-store-action", "aria-label": label, title: label, onOKActionDescription: label, disabled: preparing || running, onClick: async (event) => {
             stopEvent(event);
             setPreparing(true);
             try {
@@ -74448,8 +75650,8 @@ function PluginActionButton({ plugin, shared }) {
 }
 function VersionPicker({ plugin, shared, versions, closeModal }) {
     const [busy, setBusy] = useState$1(false);
-    return SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$h, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
-                    versions.map((artifact) => SP_JSX.jsx(DialogButton$c, { disabled: busy, onClick: async () => {
+    return SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$g, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
+                    versions.map((artifact) => SP_JSX.jsx(DialogButton$b, { disabled: busy, onClick: async () => {
                             if (!await confirmStoreOperation(shared.copy.installQuestion, "", shared.copy.install, shared.copy))
                                 return;
                             setBusy(true);
@@ -74469,7 +75671,7 @@ function UninstallButton({ plugin, shared }) {
     const installed = findInstalledPlugin(plugin, shared.installed);
     if (!installed)
         return null;
-    return (SP_JSX.jsx(DialogButton$c, { className: "ph-store-action", "aria-label": shared.copy.uninstall, title: shared.copy.uninstall, onOKActionDescription: shared.copy.uninstall, onClick: (event) => {
+    return (SP_JSX.jsx(DialogButton$b, { className: "ph-store-action", "aria-label": shared.copy.uninstall, title: shared.copy.uninstall, onOKActionDescription: shared.copy.uninstall, onClick: (event) => {
             stopEvent(event);
             try {
                 requestDeckyUninstall(installed.name, shared.copy.uninstallTitle, shared.copy.uninstall, shared.copy.uninstallDescription);
@@ -74484,10 +75686,10 @@ function UninstallButton({ plugin, shared }) {
 }
 function PluginRow({ plugin, shared, onOpen, manage = false }) {
     const update = pluginHasUpdate(plugin, shared.installed);
-    const body = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-store-row-media", children: SP_JSX.jsx(PluginImage, { plugin: plugin }) }), SP_JSX.jsxs("div", { className: "ph-store-row-copy", children: [SP_JSX.jsx("h3", { className: "ph-store-row-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsx("p", { className: "ph-store-row-description", children: plugin.shortDescription })] }), SP_JSX.jsxs("div", { className: "ph-store-row-trailing", children: [update ? SP_JSX.jsx("span", { className: "ph-store-update-marker", "aria-label": shared.copy.update, children: SP_JSX.jsx(TbRefresh, {}) }) : null, plugin.catalogStatus === "installed-only" ? null : SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), manage ? (SP_JSX.jsxs(Focusable$h, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: plugin, shared: shared }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })) : null] })] }));
+    const body = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-store-row-media", children: SP_JSX.jsx(PluginImage, { plugin: plugin }) }), SP_JSX.jsxs("div", { className: "ph-store-row-copy", children: [SP_JSX.jsx("h3", { className: "ph-store-row-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsx("p", { className: "ph-store-row-description", children: plugin.shortDescription })] }), SP_JSX.jsxs("div", { className: "ph-store-row-trailing", children: [update ? SP_JSX.jsx("span", { className: "ph-store-update-marker", "aria-label": shared.copy.update, children: SP_JSX.jsx(TbRefresh, {}) }) : null, plugin.catalogStatus === "installed-only" ? null : SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), manage ? (SP_JSX.jsxs(Focusable$g, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: plugin, shared: shared }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })) : null] })] }));
     if (manage || !onOpen)
         return SP_JSX.jsx("div", { className: "ph-store-row ph-store-row-manage", children: body });
-    return (SP_JSX.jsx(Focusable$h, { className: "ph-store-row ph-store-row-openable", onActivate: (event) => { stopEvent(event); onOpen(plugin); }, onOKButton: (event) => { stopEvent(event); onOpen(plugin); }, onOKActionDescription: shared.copy.select, children: body }));
+    return (SP_JSX.jsx(Focusable$g, { className: "ph-store-row ph-store-row-openable", onActivate: (event) => { stopEvent(event); onOpen(plugin); }, onOKButton: (event) => { stopEvent(event); onOpen(plugin); }, onOKActionDescription: shared.copy.select, children: body }));
 }
 function PluginRows({ plugins, shared, onOpen, manage = false }) {
     if (!plugins.length)
@@ -74501,7 +75703,7 @@ function SourceFilters({ value, onChange, copy }) {
         { id: "decky-store", label: sourceLabel("decky-store") },
         { id: "outside-store", label: "GitHub" },
     ];
-    return (SP_JSX.jsx(Focusable$h, { className: "ph-store-filter", "flow-children": "row", noFocusRing: true, children: options.map((option) => (SP_JSX.jsx(DialogButton$c, { className: value === option.id ? "ph-selected" : "", onClick: () => onChange(option.id), children: option.id === "all" ? option.label : SP_JSX.jsx(SourceBadge, { source: option.id }) }, option.id))) }));
+    return (SP_JSX.jsx(Focusable$g, { className: "ph-store-filter", "flow-children": "row", noFocusRing: true, children: options.map((option) => (SP_JSX.jsx(DialogButton$b, { className: value === option.id ? "ph-selected" : "", onClick: () => onChange(option.id), children: option.id === "all" ? option.label : SP_JSX.jsx(SourceBadge, { source: option.id }) }, option.id))) }));
 }
 function sortLabel(sort, copy) {
     if (sort === "newest")
@@ -74515,7 +75717,7 @@ function SortPickerModal({ value, copy, onChange, closeModal }) {
         onChange(next);
         closeModal();
     };
-    return (SP_JSX.jsxs(ModalRoot, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$h, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$c, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
+    return (SP_JSX.jsxs(ModalRoot, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$g, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$b, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
 }
 function openSortPicker(value, copy, onChange) {
     let modal;
@@ -74543,7 +75745,7 @@ function PluginCollection({ title, items, collectionKey, shared, onOpen, onBack,
         openSortPicker(sort, shared.copy, setSort);
     }, [sort, shared.copy]);
     const guardedBack = useGuardedCancel(onBack);
-    return (SP_JSX.jsxs(Focusable$h, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: title, sort: sort, copy: shared.copy }), SP_JSX.jsxs("div", { className: "ph-store-toolbar", children: [toolbarStart, SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy })] }), SP_JSX.jsx(PluginRows, { plugins: filtered, shared: shared, onOpen: onOpen, manage: manage })] }));
+    return (SP_JSX.jsxs(Focusable$g, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: title, sort: sort, copy: shared.copy }), SP_JSX.jsxs("div", { className: "ph-store-toolbar", children: [toolbarStart, SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy })] }), SP_JSX.jsx(PluginRows, { plugins: filtered, shared: shared, onOpen: onOpen, manage: manage })] }));
 }
 function PluginDetail({ plugin, shared, onBack }) {
     const [release, setRelease] = useState$1(null);
@@ -74595,16 +75797,16 @@ function PluginDetail({ plugin, shared, onBack }) {
     const description = readme || plugin.longDescription || plugin.shortDescription;
     const galleryMedia = media.filter((item) => item.url !== activeCover
         && !(activeCover === bundledPluginCover(plugin.repository) && item.url === plugin.coverUrl));
-    return (SP_JSX.jsxs(Focusable$h, { className: "ph-store-tab-body ph-store-detail ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsxs(Focusable$h, { className: "ph-store-detail-heading", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(Focusable$h, { className: "ph-store-detail-hero", "flow-children": "none", onOKActionDescription: shared.copy.select, onActivate: (event) => {
+    return (SP_JSX.jsxs(Focusable$g, { className: "ph-store-tab-body ph-store-detail ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsxs(Focusable$g, { className: "ph-store-detail-heading", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(Focusable$g, { className: "ph-store-detail-hero", "flow-children": "none", onOKActionDescription: shared.copy.select, onActivate: (event) => {
                             stopEvent(event);
                             if (activeCover)
                                 openStoreMedia({ kind: "image", url: activeCover, alt: plugin.name }, shared.copy);
-                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$h, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$c, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$5(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$h, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
+                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$g, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$b, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$5(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$g, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
                         ? SP_JSX.jsx(MarkdownBlocks, { markdown: releaseNotes })
                         : SP_JSX.jsx("p", { children: shared.copy.releaseNotesUnavailable })] }))] }));
 }
 function CategoryLink({ title, onOpen, copy }) {
-    return (SP_JSX.jsx(Focusable$h, { className: "ph-store-section-link", onActivate: (event) => { stopEvent(event); onOpen(); }, onOKButton: (event) => { stopEvent(event); onOpen(); }, onOKActionDescription: copy.openCategory, children: SP_JSX.jsx("h2", { children: title }) }));
+    return (SP_JSX.jsx(Focusable$g, { className: "ph-store-section-link", onActivate: (event) => { stopEvent(event); onOpen(); }, onOKButton: (event) => { stopEvent(event); onOpen(); }, onOKActionDescription: copy.openCategory, children: SP_JSX.jsx("h2", { children: title }) }));
 }
 function FeaturedSlider({ plugins, shared, onOpen }) {
     const [index, setIndex] = useState$1(0);
@@ -74616,7 +75818,7 @@ function FeaturedSlider({ plugins, shared, onOpen }) {
     const move = (delta) => {
         setIndex((value) => (value + delta + plugins.length) % plugins.length);
     };
-    return (SP_JSX.jsxs("div", { className: "ph-store-featured-shell", children: [SP_JSX.jsxs(Focusable$h, { className: "ph-store-featured-slide", "flow-children": "none", onActivate: (event) => { stopEvent(event); onOpen(active); }, onOKButton: (event) => { stopEvent(event); onOpen(active); }, onOKActionDescription: shared.copy.select, actionDescriptionMap: {
+    return (SP_JSX.jsxs("div", { className: "ph-store-featured-shell", children: [SP_JSX.jsxs(Focusable$g, { className: "ph-store-featured-slide", "flow-children": "none", onActivate: (event) => { stopEvent(event); onOpen(active); }, onOKButton: (event) => { stopEvent(event); onOpen(active); }, onOKActionDescription: shared.copy.select, actionDescriptionMap: {
                     [GamepadButton.DIR_LEFT]: shared.copy.previous,
                     [GamepadButton.DIR_RIGHT]: shared.copy.next,
                 }, onButtonDown: (event) => {
@@ -74642,7 +75844,7 @@ function DiscoverTab(shared) {
             setView({ kind: "home" });
             return;
         }
-        Navigation$6?.NavigateBack?.();
+        Navigation$5?.NavigateBack?.();
     }, [view]);
     useTabBack("discover", back);
     const guardedBack = useGuardedCancel(back);
@@ -74656,7 +75858,7 @@ function DiscoverTab(shared) {
     const featured = featuredPlugins(shared.plugins, 10);
     const featuredRepositories = new Set(featured.map((plugin) => plugin.repository.toLocaleLowerCase("en-US")));
     const categories = discoveryCategories(shared.plugins);
-    return (SP_JSX.jsxs(Focusable$h, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsx("section", { className: "ph-store-section", children: SP_JSX.jsx(FeaturedSlider, { plugins: featured, shared: shared, onOpen: (plugin) => setView({ kind: "detail", plugin }) }) }), categories.map((category) => {
+    return (SP_JSX.jsxs(Focusable$g, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsx("section", { className: "ph-store-section", children: SP_JSX.jsx(FeaturedSlider, { plugins: featured, shared: shared, onOpen: (plugin) => setView({ kind: "detail", plugin }) }) }), categories.map((category) => {
                 let items = shared.plugins.filter((plugin) => pluginInCategory(plugin, category));
                 if (category === "Playhub") {
                     items = items.filter((plugin) => !featuredRepositories.has(plugin.repository.toLocaleLowerCase("en-US")));
@@ -74705,7 +75907,7 @@ function ManageTab({ active, ...shared }) {
     const [sourceReset, setSourceReset] = useState$1(0);
     useEffect$1(() => { if (active)
         setSourceReset((value) => value + 1); }, [active]);
-    const back = useCallback(() => Navigation$6?.NavigateBack?.(), []);
+    const back = useCallback(() => Navigation$5?.NavigateBack?.(), []);
     useTabBack("manage", back);
     const items = useMemo$1(() => pluginsForManage(shared.plugins, shared.installed, shared.copy), [shared.plugins, shared.installed, shared.copy]);
     return (SP_JSX.jsx(PluginCollection, { title: shared.copy.installedPlugins, items: items, collectionKey: `manage:${sourceReset}`, shared: shared, manage: true, onBack: back }));
@@ -74724,7 +75926,7 @@ function SearchTab({ active, ...shared }) {
             setDetail(null);
             return;
         }
-        Navigation$6?.NavigateBack?.();
+        Navigation$5?.NavigateBack?.();
     }, [detail]);
     useTabBack("search", back);
     const guardedBack = useGuardedCancel(back);
@@ -74740,7 +75942,7 @@ function SearchTab({ active, ...shared }) {
         stopEvent(event);
         openSortPicker(sort, shared.copy, setSort);
     };
-    return (SP_JSX.jsxs(Focusable$h, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: shared.copy.search, sort: sort, copy: shared.copy }), SP_JSX.jsx("div", { className: "ph-store-search-shell", children: SP_JSX.jsx(TextField$3, { label: shared.copy.searchPlaceholder, value: query, onChange: (event) => setQuery(event.target.value) }) }), SP_JSX.jsx("div", { className: "ph-store-toolbar", children: SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy }) }), SP_JSX.jsx(PluginRows, { plugins: results, shared: shared, onOpen: setDetail })] }));
+    return (SP_JSX.jsxs(Focusable$g, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: shared.copy.search, sort: sort, copy: shared.copy }), SP_JSX.jsx("div", { className: "ph-store-search-shell", children: SP_JSX.jsx(TextField$3, { label: shared.copy.searchPlaceholder, value: query, onChange: (event) => setQuery(event.target.value) }) }), SP_JSX.jsx("div", { className: "ph-store-toolbar", children: SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy }) }), SP_JSX.jsx(PluginRows, { plugins: results, shared: shared, onOpen: setDetail })] }));
 }
 function PluginStorePage() {
     const locale = useStoreLocale();
@@ -74751,7 +75953,7 @@ function PluginStorePage() {
         if (handler)
             handler();
         else
-            Navigation$6?.NavigateBack?.();
+            Navigation$5?.NavigateBack?.();
     });
     const [plugins, setPlugins] = useState$1(null);
     const [installed, setInstalled] = useState$1(() => readInstalledPlugins());
@@ -74812,7 +76014,7 @@ function PluginStorePage() {
     // Eternal Core: entries that an installed fork of the user's replaces are never offered.
     const visiblePlugins = useMemo$1(() => plugins ? withoutShieldedPlugins(plugins, installed) : null, [plugins, installed]);
     if (error) {
-        return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("p", { children: copy.catalogUnavailable }), SP_JSX.jsx(DialogButton$c, { onClick: () => load(true), children: copy.retry })] }) })] }));
+        return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("p", { children: copy.catalogUnavailable }), SP_JSX.jsx(DialogButton$b, { onClick: () => load(true), children: copy.retry })] }) })] }));
     }
     if (!plugins) {
         return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsxs("div", { className: "ph-store-empty", children: [SP_JSX.jsx(SteamSpinner, {}), SP_JSX.jsx("span", { children: copy.loading })] })] }));
@@ -74907,7 +76109,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$e = {
+const copy$d = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -74926,10 +76128,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$e[k] ? k : "en";
+    return copy$d[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$d[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -74977,7 +76179,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         }
         // 3.4.8: automatic is the short weekday, month and day ("Mon, Nov 30"), as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$d[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -75400,9 +76602,9 @@ function deviceCapabilitiesLocale(locale) {
         statuses: { available: r[2], windows: r[2], readback: r[3], "manual-commands": r[4], "read-only": r[3], "manual-required": r[5], unavailable: r[6], pending: r[7], "hardware-required": r[8] } };
 }
 
-const { DialogButton: DialogButton$b, Focusable: Focusable$g } = CompatUI;
+const { DialogButton: DialogButton$a, Focusable: Focusable$f } = CompatUI;
 const ids = new Set(["windows-display", "windows-power", "windows-battery", "presets", "fans", "temperatures", "power-limits", "charge-limit", "rgb", "vibration"]);
-const css$3 = `.ph-device-capabilities{display:grid;gap:10px;min-width:0;padding:12px 0;border-top:1px solid ${CORE.gunmetalRaised}}.ph-device-capability-list{display:grid;gap:10px;margin:0}.ph-device-capability-row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}.ph-device-capability-row>svg{width:16px;height:16px;margin-top:2px;opacity:.65}.ph-device-capability-row[data-available=true]>svg{color:${CORE.ok};opacity:1}.ph-device-capability-row dt{font-size:13px;line-height:1.4}.ph-device-capability-row dd{margin:2px 0 0;font-size:11px;line-height:1.4;color:${CORE.steel};overflow-wrap:anywhere}.ph-device-capability-mismatch{display:flex;gap:8px;font-size:12px;line-height:1.45;color:${CORE.crimsonText}}.ph-device-capability-mismatch svg{width:16px;height:16px;flex:none;margin-top:2px}.ph-device-capabilities .ph-device-actions button{justify-content:flex-start;white-space:normal;min-width:0}.ph-device-capabilities>strong{font-size:13px}`;
+const css$2 = `.ph-device-capabilities{display:grid;gap:10px;min-width:0;padding:12px 0;border-top:1px solid ${CORE.gunmetalRaised}}.ph-device-capability-list{display:grid;gap:10px;margin:0}.ph-device-capability-row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}.ph-device-capability-row>svg{width:16px;height:16px;margin-top:2px;opacity:.65}.ph-device-capability-row[data-available=true]>svg{color:${CORE.ok};opacity:1}.ph-device-capability-row dt{font-size:13px;line-height:1.4}.ph-device-capability-row dd{margin:2px 0 0;font-size:11px;line-height:1.4;color:${CORE.steel};overflow-wrap:anywhere}.ph-device-capability-mismatch{display:flex;gap:8px;font-size:12px;line-height:1.45;color:${CORE.crimsonText}}.ph-device-capability-mismatch svg{width:16px;height:16px;flex:none;margin-top:2px}.ph-device-capabilities .ph-device-actions button{justify-content:flex-start;white-space:normal;min-width:0}.ph-device-capabilities>strong{font-size:13px}`;
 function DeviceCapabilities({ selection, effective, detected, locale, openVideo, openPerformance }) {
     const copy = deviceCapabilitiesLocale(locale), device = deviceInfoLocale(locale);
     const [report, setReport] = _global_SP_REACT.useState();
@@ -75444,7 +76646,7 @@ function DeviceCapabilities({ selection, effective, detected, locale, openVideo,
     const rows = current?.controls ?? [];
     const video = rows.some(row => row.available && row.destination === "video") ? openVideo : undefined;
     const performance = rows.some(row => row.available && row.destination === "performance") ? openPerformance : undefined;
-    return SP_JSX.jsxs(Focusable$g, { className: "ph-device-capabilities", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$3 }), SP_JSX.jsx("strong", { children: current?.coverage === "windows" ? copy.windows : copy.title }), effective !== detected && SP_JSX.jsxs("div", { className: "ph-device-capability-mismatch", role: "status", children: [SP_JSX.jsx(TbInfoCircle, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: copy.mismatch })] }), busy && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loading }), failed && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loadError }), current && SP_JSX.jsx("dl", { className: "ph-device-capability-list", children: rows.map(row => SP_JSX.jsxs("div", { className: "ph-device-capability-row", "data-available": row.available, children: [row.available ? SP_JSX.jsx(TbCheck, { "aria-hidden": "true" }) : SP_JSX.jsx(TbMinus, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.labels[row.id] }), SP_JSX.jsxs("dd", { children: [copy.statuses[row.status], row.id === "fans" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 ", row.values.map(v => v ?? "—").join(" / "), " RPM"] }), row.id === "temperatures" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 CPU ", row.values[0] ?? "—", " / GPU ", row.values[1] ?? "—", " \u00B0C"] })] })] })] }, row.id)) }), (video || performance) && SP_JSX.jsxs(Focusable$g, { className: "ph-device-actions", "flow-children": "column", children: [video && SP_JSX.jsxs(DialogButton$b, { onClick: video, children: [SP_JSX.jsx("span", { children: device.video }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), performance && SP_JSX.jsxs(DialogButton$b, { onClick: performance, children: [SP_JSX.jsx("span", { children: device.power }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] })] }), (failed || rows.some(row => row.status === "pending" || row.status === "unavailable")) && SP_JSX.jsx(DialogButton$b, { disabled: busy, onClick: () => setAttempt(value => value + 1), children: copy.retry })] });
+    return SP_JSX.jsxs(Focusable$f, { className: "ph-device-capabilities", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("strong", { children: current?.coverage === "windows" ? copy.windows : copy.title }), effective !== detected && SP_JSX.jsxs("div", { className: "ph-device-capability-mismatch", role: "status", children: [SP_JSX.jsx(TbInfoCircle, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: copy.mismatch })] }), busy && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loading }), failed && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loadError }), current && SP_JSX.jsx("dl", { className: "ph-device-capability-list", children: rows.map(row => SP_JSX.jsxs("div", { className: "ph-device-capability-row", "data-available": row.available, children: [row.available ? SP_JSX.jsx(TbCheck, { "aria-hidden": "true" }) : SP_JSX.jsx(TbMinus, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.labels[row.id] }), SP_JSX.jsxs("dd", { children: [copy.statuses[row.status], row.id === "fans" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 ", row.values.map(v => v ?? "—").join(" / "), " RPM"] }), row.id === "temperatures" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 CPU ", row.values[0] ?? "—", " / GPU ", row.values[1] ?? "—", " \u00B0C"] })] })] })] }, row.id)) }), (video || performance) && SP_JSX.jsxs(Focusable$f, { className: "ph-device-actions", "flow-children": "column", children: [video && SP_JSX.jsxs(DialogButton$a, { onClick: video, children: [SP_JSX.jsx("span", { children: device.video }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), performance && SP_JSX.jsxs(DialogButton$a, { onClick: performance, children: [SP_JSX.jsx("span", { children: device.power }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] })] }), (failed || rows.some(row => row.status === "pending" || row.status === "unavailable")) && SP_JSX.jsx(DialogButton$a, { disabled: busy, onClick: () => setAttempt(value => value + 1), children: copy.retry })] });
 }
 
 const words$1 = {
@@ -75897,7 +77099,7 @@ function GpdV1ControllerControls({ locale, deviceKey, profile, active = true }) 
                             model.current?.edit(data); } }), SP_JSX.jsxs("div", { className: "qsMeta", children: [copy[6], ": ", label(snapshot.state.rumble)] }), view.editing && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: disabled, onClick: () => void model.current?.run("apply"), children: copy[4] }), snapshot.restoreAvailable && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy || snapshot.recoveryRequired, onClick: () => void model.current?.run("restore"), children: copy[5] })] }) : SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: common.unavailable }), (view.error || snapshot?.recoveryRequired) && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: view.error === "changed" ? copy[7] : common.saveError }), (!snapshot || view.error || snapshot.recoveryRequired) && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy, onClick: () => void model.current?.refresh(), children: common.retry })] });
 }
 
-const { DialogButton: DialogButton$a, DropdownItem: DropdownItem$7, Focusable: Focusable$f } = CompatUI;
+const { DialogButton: DialogButton$9, DropdownItem: DropdownItem$7, Focusable: Focusable$e } = CompatUI;
 const style$9 = `
 .ph-device-settings{display:grid;gap:12px;min-width:0;padding:4px 4px 0;overflow-wrap:anywhere}
 .ph-device-identity{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px;border-radius:9px;background:${CORE.gunmetal}}
@@ -75999,7 +77201,7 @@ function DeviceSettings({ locale, openVideo, openPerformance, detailsOpen = fals
         }
     };
     if (!profile)
-        return SP_JSX.jsxs(Focusable$f, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: error === "load" ? copy.loadError : copy.loading }), error === "load" && SP_JSX.jsx(DialogButton$a, { onClick: () => { setError(undefined); setLoadAttempt(value => value + 1); }, children: copy.retry })] });
+        return SP_JSX.jsxs(Focusable$e, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: error === "load" ? copy.loadError : copy.loading }), error === "load" && SP_JSX.jsx(DialogButton$9, { onClick: () => { setError(undefined); setLoadAttempt(value => value + 1); }, children: copy.retry })] });
     const profileNames = [{ id: "pc", name: copy.pc }, { id: "handheld", name: copy.handheld }, ...profile.handhelds];
     const names = new Map(profileNames.map(({ id, name }) => [id, name]));
     const handheld = profile.effective !== "pc";
@@ -76016,7 +77218,7 @@ function DeviceSettings({ locale, openVideo, openPerformance, detailsOpen = fals
         ? `${copy.batteryRemaining} · ${new Intl.NumberFormat(copy.language, {
             style: "unit", unit: "minute", unitDisplay: "short", maximumFractionDigits: 0,
         }).format(Math.ceil(seconds / 60))}` : undefined;
-    return SP_JSX.jsxs(Focusable$f, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$7, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$a, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
+    return SP_JSX.jsxs(Focusable$e, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$7, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$9, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
 }
 
 // The panel preference store owns expansion across QAM openings and tab changes.
@@ -76115,7 +77317,7 @@ function MsiChargeLimit({ locale }) {
 // Eternal Core 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): Settings > Controller (Dashboard, Quick Access and Steam
 // Settings' Controller page draw the same body): "Wake the PC with a controller", on by default, with its one-line status
 // (how many devices can wake the PC, or the plain reason they can't). Try again appears only when Core can fix it.
-const { ToggleField: ToggleField$b, DialogButton: DialogButton$9, Focusable: Focusable$e } = CompatUI;
+const { ToggleField: ToggleField$b, DialogButton: DialogButton$8, Focusable: Focusable$d } = CompatUI;
 function ControllerWakeSetting({ locale }) {
     const words = controllerWakeWords(locale);
     const [view, setView] = _global_SP_REACT.useState(undefined);
@@ -76139,7 +77341,7 @@ function ControllerWakeSetting({ locale }) {
             setView(read); }).catch(() => { }).finally(() => setBusy(false));
     };
     const enabled = view?.enabled ?? true;
-    return SP_JSX.jsxs(Focusable$e, { "data-core-controller-wake": view?.state ?? "checking", "flow-children": "column", children: [SP_JSX.jsx(ToggleField$b, { bottomSeparator: "none", label: words.title, description: enabled ? controllerWakeLine(view, locale) : words.hint, checked: enabled, onChange: toggle }), enabled && view?.fix ? SP_JSX.jsx(DialogButton$9, { className: "ph-settings-action", disabled: busy || view.running, onClick: again, children: words.tryAgain }) : null] });
+    return SP_JSX.jsxs(Focusable$d, { "data-core-controller-wake": view?.state ?? "checking", "flow-children": "column", children: [SP_JSX.jsx(ToggleField$b, { bottomSeparator: "none", label: words.title, description: enabled ? controllerWakeLine(view, locale) : words.hint, checked: enabled, onChange: toggle }), enabled && view?.fix ? SP_JSX.jsx(DialogButton$8, { className: "ph-settings-action", disabled: busy || view.running, onClick: again, children: words.tryAgain }) : null] });
 }
 
 // Eternal Core 3.3.11: the words of Quick Access > Core as one list (ControlCenter.tsx). Other languages fall back to
@@ -76422,7 +77624,7 @@ const en$7 = {
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus the logs of Core and its plugins in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$d = {
+const copy$c = {
     en: en$7,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e dei plugin. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y de los plugins. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
@@ -76438,7 +77640,7 @@ const copy$d = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$d[language === "ua" ? "uk" : language] ?? en$7;
+    return copy$c[language === "ua" ? "uk" : language] ?? en$7;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -76480,16 +77682,16 @@ function railGlyphHtml(svg) {
 
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$a, ButtonItem: ButtonItem$a, DropdownItem: DropdownItem$6, Navigation: Navigation$5, showModal: showModal$4, ConfirmModal: ConfirmModal$4} = CompatUI;
+const { PanelSection: PanelSection$b, PanelSectionRow: PanelSectionRow$b, ToggleField: ToggleField$a, ButtonItem: ButtonItem$9, DropdownItem: DropdownItem$6, Navigation: Navigation$4, showModal: showModal$4, ConfirmModal: ConfirmModal$4} = CompatUI;
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
 function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SaverStyleRow, { locale: locale }), SP_JSX.jsx(BootPreviewRow, { locale: locale }), bare ? null : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] })] }));
+    return (SP_JSX.jsxs(PanelSection$b, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SaverStyleRow, { locale: locale }), SP_JSX.jsx(BootPreviewRow, { locale: locale }), bare ? null : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] })] }));
 }
 // 3.4.12: Save Core UI snapshot and Re-import icon pack, on System's Advanced (rarely needed, for diagnosis).
 function CoreDiagnosticsSection({ locale }) {
-    return SP_JSX.jsxs(PanelSection$c, { children: [SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] });
+    return SP_JSX.jsxs(PanelSection$b, { children: [SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] });
 }
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.
 function CoreRailIcon({ children, glyph }) {
@@ -76511,7 +77713,7 @@ function IconPackRow({ locale }) {
             : result?.reason === "zip_missing" ? text.packMissing : text.packFailed;
         setState({ busy: false, line });
     };
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
+    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
 }
 // "Save Core UI snapshot": writes the diagnostic snapshot (coreUiSnapshot.ts). 3.3.15 (every review snapshot so far was
 // taken with Quick Access open, so the footer's hints were always hidden and Quick Access covered the screen): the
@@ -76556,7 +77758,7 @@ function SnapshotRow({ locale }) {
     if (!coreUiSnapshotControl.available())
         return null;
     const press = () => void snapshotAfterClose({
-        close: () => Navigation$5?.CloseSideMenus?.(),
+        close: () => Navigation$4?.CloseSideMenus?.(),
         wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
         save: () => coreUiSnapshotControl.saveNow(),
         toast: (body, details) => toaster?.toast?.({ title: "Core", body,
@@ -76566,7 +77768,7 @@ function SnapshotRow({ locale }) {
             catch { /* The toast said it. */ } } : undefined }),
         words: { saved: text.snapshotSaved, failed: text.snapshotFailed },
     });
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", description: text.snapshotHint, onClick: press, children: text.snapshot }) }));
+    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.snapshotHint, onClick: press, children: text.snapshot }) }));
 }
 // "Use Core Starfield as screensaver": selects Core Starfield in Steam's screensaver list, or goes back to Steam's
 // slideshow. Shown only once Steam's settings store is found.
@@ -76577,7 +77779,7 @@ function ScreensaverRow({ locale }) {
     if (!coreScreensaverControl.available())
         return null;
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
+    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
 }
 // Mark IV form: the screensaver's style. Bounce (the DVD theme, default) or Orbit (coreSaverCards.ts).
 function SaverStyleRow({ locale }) {
@@ -76585,7 +77787,7 @@ function SaverStyleRow({ locale }) {
     const text = coreLookCopy(locale);
     if (!DropdownItem$6)
         return null;
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(DropdownItem$6, { bottomSeparator: "none", layout: "below", label: text.saverStyle, description: text.saverStyleHint, selectedOption: mode, rgOptions: [{ data: "bounce", label: text.bounce }, { data: "orbit", label: text.orbit }], onChange: (option) => saverModeSetting.set(option.data) }) }));
+    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(DropdownItem$6, { bottomSeparator: "none", layout: "below", label: text.saverStyle, description: text.saverStyleHint, selectedOption: mode, rgOptions: [{ data: "bounce", label: text.bounce }, { data: "orbit", label: text.orbit }], onChange: (option) => saverModeSetting.set(option.data) }) }));
 }
 // Mark IV form: plays the whole boot sequence over Big Picture (Quick Access closes first).
 const bigPictureDocument = () => {
@@ -76600,12 +77802,12 @@ function BootPreviewRow({ locale }) {
     const text = coreLookCopy(locale);
     const press = () => {
         try {
-            Navigation$5?.CloseSideMenus?.();
+            Navigation$4?.CloseSideMenus?.();
         }
         catch { /* Played over it. */ }
         window.setTimeout(() => previewBoot(bigPictureDocument(), "full"), 400);
     };
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", description: text.bootPreviewHint, onClick: press, children: text.bootPreview }) }));
+    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.bootPreviewHint, onClick: press, children: text.bootPreview }) }));
 }
 
 // Eternal Core 3.3.18: Quick Access > Core is never left scrolled sideways (snapshots 20261202-125405/125412/125447:
@@ -76888,7 +78090,7 @@ async function runTvPairing(call, words, status) {
 //   one sentence for the outcome. Close never cancels the pairing (the TV keeps its prompt; accepting it still pairs).
 // - TvPowerSettings: Settings > Power's TV line. Whether the TV is paired, Pair the TV, and the TV's power settings
 //   (the desktop app's LG webOS card, now here too: TV control, on with Core, off when Core sleeps, Core's input).
-const { ConfirmModal: ConfirmModal$3, showModal: showModal$3, DialogButton: DialogButton$8, ToggleField: ToggleField$9, DropdownItem: DropdownItem$5, Focusable: Focusable$d } = CompatUI;
+const { ConfirmModal: ConfirmModal$3, showModal: showModal$3, DialogButton: DialogButton$7, ToggleField: ToggleField$9, DropdownItem: DropdownItem$5, Focusable: Focusable$c } = CompatUI;
 function TvPairDialog({ locale, closeModal, onDone }) {
     const words = tvPairCopy(locale);
     const [line, setLine] = _global_SP_REACT.useState(words.searching);
@@ -76950,8 +78152,8 @@ function TvPowerSettings({ locale, title }) {
         }
     };
     // An agent without the TV view (older than 3.4.11): the title and the Pair button only.
-    return SP_JSX.jsxs(Focusable$d, { className: "core-tv-power", "flow-children": "column", "data-core-power-info": "tv", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsxs("div", { className: "core-tv-power-head", children: [SP_JSX.jsx("b", { children: title }), tv ? SP_JSX.jsx("span", { className: `core-tv-power-state${tv.paired ? "" : " off"}`, role: "status", children: tv.paired ? words.paired : words.notPaired }) : null] }), tv ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ToggleField$9, { bottomSeparator: "none", label: words.control, description: words.controlHint, checked: tv.enabled, disabled: busy, onChange: (on) => void save("tvEnabled", on) }), SP_JSX.jsx(ToggleField$9, { bottomSeparator: "none", label: words.turnOn, checked: tv.turnOn, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOn", on) }), SP_JSX.jsx(ToggleField$9, { bottomSeparator: "none", label: words.turnOff, description: words.turnOffHint, checked: tv.turnOff, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOff", on) }), SP_JSX.jsx(DropdownItem$5, { bottomSeparator: "none", label: words.input, disabled: busy || !tv.enabled, selectedOption: tv.input, rgOptions: TV_INPUTS.map(input => ({ data: input, label: tvInputLabel(input) })), onChange: (option) => { if (option.data !== tv.input)
-                            void save("tvInput", option.data); } })] }) : null, SP_JSX.jsx(DialogButton$8, { className: "core-tv-pair", disabled: busy, onClick: () => { openTvPairing(locale, () => load()); }, children: tv?.paired ? words.pairAgain : words.pair })] });
+    return SP_JSX.jsxs(Focusable$c, { className: "core-tv-power", "flow-children": "column", "data-core-power-info": "tv", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsxs("div", { className: "core-tv-power-head", children: [SP_JSX.jsx("b", { children: title }), tv ? SP_JSX.jsx("span", { className: `core-tv-power-state${tv.paired ? "" : " off"}`, role: "status", children: tv.paired ? words.paired : words.notPaired }) : null] }), tv ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ToggleField$9, { bottomSeparator: "none", label: words.control, description: words.controlHint, checked: tv.enabled, disabled: busy, onChange: (on) => void save("tvEnabled", on) }), SP_JSX.jsx(ToggleField$9, { bottomSeparator: "none", label: words.turnOn, checked: tv.turnOn, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOn", on) }), SP_JSX.jsx(ToggleField$9, { bottomSeparator: "none", label: words.turnOff, description: words.turnOffHint, checked: tv.turnOff, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOff", on) }), SP_JSX.jsx(DropdownItem$5, { bottomSeparator: "none", label: words.input, disabled: busy || !tv.enabled, selectedOption: tv.input, rgOptions: TV_INPUTS.map(input => ({ data: input, label: tvInputLabel(input) })), onChange: (option) => { if (option.data !== tv.input)
+                            void save("tvInput", option.data); } })] }) : null, SP_JSX.jsx(DialogButton$7, { className: "core-tv-pair", disabled: busy, onClick: () => { openTvPairing(locale, () => load()); }, children: tv?.paired ? words.pairAgain : words.pair })] });
 }
 
 // Eternal Core 3.3.18 (Vonn's decision): where pop-up notifications appear. Steam's, Decky's and Core's toasts are all
@@ -77019,7 +78221,7 @@ const toastPositionSetting = createToastPositionSetting(defaultStorage());
 
 // Eternal Core 3.3.18: the "Notifications appear" setting's text in Core's 12 languages (Quick Access > Core > Look;
 // coreToastPosition.ts). Self-contained: tests/coreToastPosition.test.mjs loads it alone.
-const copy$c = {
+const copy$b = {
     en: { label: "Notifications appear", hint: "Where pop-up notifications show: Steam's, Core's and your plugins'. Always clear of the top bar and the button hints.", options: { "bottom-right": "Bottom right", "bottom-center": "Bottom centre", "bottom-left": "Bottom left", "top-right": "Top right", "top-left": "Top left", "top-center": "Top centre" } },
     it: { label: "Posizione delle notifiche", hint: "Dove compaiono le notifiche a comparsa di Steam, di Core e dei plugin. Sempre lontano dalla barra in alto e dai suggerimenti dei tasti.", options: { "bottom-right": "In basso a destra", "bottom-center": "In basso al centro", "bottom-left": "In basso a sinistra", "top-right": "In alto a destra", "top-left": "In alto a sinistra", "top-center": "In alto al centro" } },
     es: { label: "Posición de las notificaciones", hint: "Dónde aparecen las notificaciones emergentes de Steam, de Core y de los plugins. Siempre lejos de la barra superior y de las indicaciones de botones.", options: { "bottom-right": "Abajo a la derecha", "bottom-center": "Abajo en el centro", "bottom-left": "Abajo a la izquierda", "top-right": "Arriba a la derecha", "top-left": "Arriba a la izquierda", "top-center": "Arriba en el centro" } },
@@ -77035,7 +78237,7 @@ const copy$c = {
 };
 function toastPlaceCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$c[language === "ua" ? "uk" : language] ?? copy$c.en;
+    return copy$b[language === "ua" ? "uk" : language] ?? copy$b.en;
 }
 
 // Eternal Core 3.4.15 (QUEUE-3.4.15 items 27, 28, Vonn's decisions): what Quick Access > Core adds for a TV-first PC.
@@ -77085,7 +78287,7 @@ function windowsHoldLevel(current) {
 const en$6 = { dnd: "Do not disturb", dndHint: "No pop-ups. Notifications still go to the list.", display: "Display", vrr: "Variable refresh rate",
     vrrHint: "Games pick it up when they start.", tvPicture: "TV picture", oled: "OLED brightness", tvVolume: "TV volume", back: "Back", tvBusy: "The TV isn't answering.",
     modes: { "4k120": "4K 120", "4k60": "4K 60", "1440p120": "1440p", "1080p120": "1080p 120" }, pictures: { game: "Game", cinema: "Cinema", filmMaker: "Filmmaker" } };
-const copy$b = {
+const copy$a = {
     it: { dnd: "Non disturbare", dndHint: "Nessun popup. Le notifiche restano nell'elenco.", display: "Schermo", vrr: "Frequenza variabile", vrrHint: "I giochi la usano quando partono.",
         tvPicture: "Immagine TV", oled: "Luminosità OLED", tvVolume: "Volume TV", back: "Indietro", tvBusy: "La TV non risponde.", pictures: { game: "Gioco", cinema: "Cinema", filmMaker: "Filmmaker" } },
     es: { dnd: "No molestar", dndHint: "Sin avisos emergentes. Las notificaciones siguen en la lista.", display: "Pantalla", vrr: "Frecuencia variable", vrrHint: "Los juegos la usan al iniciarse.",
@@ -77111,7 +78313,7 @@ const copy$b = {
 };
 function quickTvCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const words = copy$b[language === "ua" ? "uk" : language] ?? {};
+    const words = copy$a[language === "ua" ? "uk" : language] ?? {};
     return { ...en$6, ...words, modes: { ...en$6.modes, ...(words.modes ?? {}) }, pictures: { ...en$6.pictures, ...(words.pictures ?? {}) } };
 }
 // The Display row's value: the mode now in the row's words ("4K 120"), else its size and refresh.
@@ -77121,661 +78323,6 @@ function displayValue(display, words) {
     if (display.mode)
         return words.modes[display.mode];
     return display.width && display.height ? `${display.width} × ${display.height}${display.refreshHz ? ` · ${display.refreshHz} Hz` : ""}` : "";
-}
-
-// Eternal Core 3.4.8 (QUEUE item 66, docs/eternal/SETTINGS-MERGE.md, approved by Vonn on Dec 5): Core's settings inside
-// Steam's own Settings page. The pure half: recognising Steam's settings list by its structure and composing the merged
-// list. coreSettingsMerge.tsx does the drawing and the route patch.
-//
-// Steam's Settings page is a sidebar of pages ({ title, content, route?, identifier?, icon? }, or the string
-// "separator"). It is recognised by that shape alone, never by its text (Steam runs in many languages):
-//   - an element whose props.pages is an array of at least SETTINGS_MIN_PAGES entries, every one either "separator" or
-//     an object with a title and content (or a route / link).
-// A Steam page is matched to one of Core's categories by the last part of its route or its identifier ("audio",
-// "display", "controller", "notifications"), which are route names, not words on screen.
-//
-// The merged list (Vonn's decisions):
-//   1. Core's group first: Voice, Home Assistant, Look, Power & performance, then the links Health and Updates; plus any
-//      merged category whose Steam page was not found (so nothing of Core's goes missing).
-//   2. A separator after the group, only if Steam's own list already uses separators (proof this Steam draws them).
-//   3. Steam's pages, in Steam's order; the four matching ones get Core's card above Steam's own content.
-// When no list is found the page is Steam's own (the caller leaves the tree alone).
-const SETTINGS_MIN_PAGES = 4;
-// Core's Settings categories (dashboardSections.ts SETTINGS_CATEGORIES) that join a Steam page, by the Steam page's
-// route name.
-// 3.5 (3.4.9 tour 31: "Controller" stood both in Core's group and as Steam's own row): Steam's Controller page is not
-// always routed "controller"; any route name that names a controller or gamepad joins it (`match`), so Core's
-// controller settings sit on Steam's page (the merge) and join Core's group only when Steam has no such page.
-const MERGED_CATEGORIES = [
-    { category: "sound", steam: ["audio", "sound"] },
-    { category: "display", steam: ["display"] },
-    { category: "controller", steam: ["controller", "controllers"], match: /controller|gamepad/ },
-    { category: "notifications", steam: ["notifications"] },
-];
-function matchesCategory(entry, key) {
-    return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
-}
-// 3.4.11 (3.4.10 tour 33: "Controller" still stood twice, so Steam's Controller page answered to none of 3.4.10's names:
-// the snapshot holds no route, so the real one is unknown). A page answers to a category when any of its names does:
-// every fixed part of its route and its link (not only the last, which may be a parameter such as ":section"), and its
-// identifier. Last of all, by its title: a Steam page whose title is exactly the title Core gives that category in the
-// same language (the very duplicate the user sees) is that category's page. The snapshot now records the list
-// (`settingsMerge.pages`), so the next tour shows what Steam really uses.
-function pageKeys(page) {
-    if (!isObject(page))
-        return [];
-    const keys = [];
-    const add = (value) => { const key = typeof value === "string" ? value.trim().toLowerCase() : ""; if (key && !keys.includes(key))
-        keys.push(key); };
-    add(pageKey(page));
-    for (const path of [page.route, page.link]) {
-        if (typeof path !== "string")
-            continue;
-        for (const part of path.split(/[?#]/)[0].split("/"))
-            if (part && !part.startsWith(":"))
-                add(part.replace(/\?$/, ""));
-    }
-    add(page.identifier);
-    return keys.filter(key => key !== "settings");
-}
-// A page title as plain text (Steam passes a string; a one-child element is read through), lower-case and trimmed.
-function titleText(title, depth = 0) {
-    if (typeof title === "string")
-        return title.replace(/\s+/g, " ").trim().toLowerCase();
-    if (depth < 3 && isObject(title) && isObject(title.props))
-        return titleText(title.props.children, depth + 1);
-    return "";
-}
-function matchesPage(entry, page, titles) {
-    if (pageKeys(page).some(key => matchesCategory(entry, key)))
-        return "route";
-    const title = isObject(page) ? titleText(page.title) : "";
-    const wanted = (titles?.[entry.category] ?? []).map(value => titleText(value)).filter(Boolean);
-    return title && wanted.includes(title) ? "title" : undefined;
-}
-// Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
-// monochrome sidebar style by coreSettingsMerge.tsx.
-const GROUP_ICONS = {
-    voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug",
-    sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
-};
-// Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
-// 3.4.15 (item 26, Vonn's decision: the Quick Access Plugins tab is gone): the plugin store, the plugins and their updates
-// are reached from Settings (this link) and the Dashboard's Plugins page.
-const CORE_GROUP = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins"];
-const CORE_LINKS = ["health", "updates", "plugins"];
-// Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
-const CORE_PAGE_PREFIX = "core-";
-const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-const present = (value) => value !== undefined && value !== null && value !== false && value !== "";
-function isSettingsEntry(entry) {
-    if (entry === "separator")
-        return true;
-    if (!isObject(entry))
-        return false;
-    return present(entry.title) && (present(entry.content) || typeof entry.route === "string" || typeof entry.link === "string");
-}
-function isSettingsPages(pages) {
-    if (!Array.isArray(pages))
-        return false;
-    const real = pages.filter(entry => entry !== "separator");
-    return real.length >= SETTINGS_MIN_PAGES && pages.every(isSettingsEntry);
-}
-// The route name of a page: the last part of its route, else its identifier, lower-case ("/settings/audio" -> "audio").
-function pageKey(page) {
-    if (!isObject(page))
-        return "";
-    const route = typeof page.route === "string" ? page.route.replace(/\/+$/, "").split("/").pop() ?? "" : "";
-    const value = route && !route.startsWith(":") ? route : typeof page.identifier === "string" ? page.identifier : "";
-    return value.trim().toLowerCase();
-}
-// The route prefix Steam's pages share ("/settings/"), when they have routes; Core's pages then get routes beside them.
-function routePrefix(pages) {
-    for (const page of pages) {
-        if (!isObject(page) || typeof page.route !== "string")
-            continue;
-        const match = /^(\/[^?#]*\/)[^/?#]+\/?$/.exec(page.route);
-        if (match)
-            return match[1];
-    }
-    return undefined;
-}
-const isCorePage = (page) => isObject(page) && typeof page.identifier === "string" && page.identifier.startsWith(CORE_PAGE_PREFIX);
-function planMerge(pages, titles) {
-    if (!isSettingsPages(pages) || pages.some(isCorePage))
-        return undefined;
-    const merged = {};
-    const via = {};
-    const missing = [];
-    for (const entry of MERGED_CATEGORIES) {
-        const { category } = entry;
-        // Names first over the whole list, then titles: a page found by its route always wins over one found by its words.
-        let how;
-        let index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page) === "route");
-        if (index >= 0)
-            how = "route";
-        else {
-            index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page, titles) === "title");
-            if (index >= 0)
-                how = "title";
-        }
-        if (index >= 0 && how) {
-            merged[index] = category;
-            via[category] = how;
-        }
-        else
-            missing.push(category);
-    }
-    const links = CORE_GROUP.filter(id => CORE_LINKS.includes(id));
-    const group = [...CORE_GROUP.filter(id => !CORE_LINKS.includes(id)), ...missing, ...links];
-    return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages), via };
-}
-function summarizePages(pages, plan) {
-    return pages.slice(0, 60).map((page, index) => {
-        if (!isObject(page))
-            return { title: "|", keys: [] };
-        const text = (value) => typeof value === "string" ? value.slice(0, 80) : undefined;
-        const category = plan?.merged[index];
-        return { title: titleText(page.title).slice(0, 40), route: text(page.route), identifier: text(page.identifier), link: text(page.link), keys: pageKeys(page).slice(0, 8),
-            ...(category ? { merged: category, via: plan?.via[category] } : {}) };
-    });
-}
-// The merged list. `corePage` makes Core's page for a group entry; `mergedContent` wraps a Steam page's content with
-// Core's card for a category. Steam's own page objects are kept as they are except for that content.
-function mergeSettingsPages(pages, factories) {
-    const plan = planMerge(pages, factories.titles);
-    if (plan) {
-        try {
-            factories.onPlan?.(plan);
-        }
-        catch { /* Diagnostics only. */ }
-    }
-    if (!plan)
-        return undefined;
-    const group = plan.group.map(id => ({ ...factories.corePage(id, plan.prefix ? `${plan.prefix}${CORE_PAGE_PREFIX}${id}` : undefined), identifier: `${CORE_PAGE_PREFIX}${id}` }));
-    const steam = pages.map((page, index) => index in plan.merged && isObject(page)
-        ? { ...page, content: factories.mergedContent(plan.merged[index], page.content, page) } : page);
-    return [...group, ...(plan.separator ? ["separator"] : []), ...steam];
-}
-function findSettingsPages(tree, isElement, clone, depth = 0) {
-    if (depth > 40 || tree === null || tree === undefined || typeof tree !== "object")
-        return undefined;
-    if (Array.isArray(tree)) {
-        for (let index = 0; index < tree.length; index += 1) {
-            const found = findSettingsPages(tree[index], isElement, clone, depth + 1);
-            if (found)
-                return { element: found.element, replace: next => { const copy = tree.slice(); copy[index] = found.replace(next); return copy; } };
-        }
-        return undefined;
-    }
-    if (!isElement(tree))
-        return undefined;
-    if (isSettingsPages(tree.props?.pages))
-        return { element: tree, replace: next => next };
-    const children = tree.props?.children;
-    if (children === undefined)
-        return undefined;
-    const found = findSettingsPages(children, isElement, clone, depth + 1);
-    return found ? { element: found.element, replace: next => clone(tree, found.replace(next)) } : undefined;
-}
-// 3.4.8 (one control per subject): Steam's own output-device picker on its Audio page, told by what its handler does
-// (the source of its change handler sets Steam's or Windows' output device), never by its words. Hidden only while
-// Core's own Audio output picker is shown and usable on the same page.
-const STEAM_AUDIO_OUTPUT = /SetDefault\w*Output|SetAudioOutput|Output(?:Audio)?Device|AudioOutput|SetDefaultAudioDevice|SelectAudioDevice/i;
-const isAudioOutputHandler = (source) => typeof source === "string" && source.length > 0 && STEAM_AUDIO_OUTPUT.test(source);
-// A Steam dialog field row (gamepaddialog_Field_xxxx), not its children or label parts.
-const isFieldRowClass = (className) => typeof className === "string" && className.split(/\s+/).some(token => /_Field_[A-Za-z0-9_-]+$/.test(token) && !/_Field(Children|Label|Description)/.test(token));
-function coreSettingsRoute(status, category) {
-    const first = status.route;
-    const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
-    if (!category)
-        return first ?? "/settings";
-    const merged = status.pages?.find(page => page.merged === category && typeof page.route === "string");
-    if (merged?.route)
-        return merged.route;
-    return status.group?.includes(category) || !status.active ? `${prefix}${CORE_PAGE_PREFIX}${category}` : first ?? "/settings";
-}
-
-// Eternal Core: Steam updates in Quick Access > Core (agent SteamUpdateHold.cs, docs/eternal/STEAM-UPDATES.md).
-// One line for where Steam stands (up to date, a new version soaking, due, postponed and why, waiting after a
-// failed try) and "Update Steam now": the same backup, smoke test and rollback as the automatic update. The
-// agent's gate may ask for confirmation first: once when it cannot tell whether the new Steam works with your plugins,
-// twice when it knows it does not. Each confirmation is another press of the same button.
-const { PanelSection: PanelSection$b, PanelSectionRow: PanelSectionRow$b, ButtonItem: ButtonItem$9 } = CompatUI;
-const copy$a = {
-    en: { title: "Steam updates", current: "Steam is up to date.", soaking: "A new Steam version is waiting: Core installs it in {n} days, at night, if it works with your plugins.", due: "Core updates Steam on the next update night, when you're not playing.", waiting: "The last Steam update failed its check and was undone. Core tries again when a fix arrives.", off: "Steam updates itself, as usual.", now: "Update Steam now", again: "Update anyway", started: "Updating Steam: Core saves a copy first and is back in a few minutes.", busy: "An update is already running.", confirmCantTell: "Core can't tell whether the new Steam works with your plugins. Press again to update anyway: Core saves a copy first and rolls back if something goes wrong.", confirmIncompatible: "The new Steam doesn't work with your plugins: they will stop loading. Press again if you want to update anyway.", confirmAgain: "Last confirmation: press once more to update Steam knowing that plugins won't work." },
-    it: { title: "Aggiornamenti di Steam", current: "Steam è aggiornato.", soaking: "C'è una nuova versione di Steam: Core la installa tra {n} giorni, di notte, se funziona con i tuoi plugin.", due: "Core aggiorna Steam la prossima notte degli aggiornamenti, quando non giochi.", waiting: "L'ultimo aggiornamento di Steam non ha superato il controllo ed è stato annullato. Core riprova quando arriva una correzione.", off: "Steam si aggiorna da solo, come al solito.", now: "Aggiorna Steam ora", again: "Aggiorna comunque", started: "Aggiornamento di Steam in corso: Core salva prima una copia e torna tra qualche minuto.", busy: "Un aggiornamento è già in corso.", confirmCantTell: "Core non sa se il nuovo Steam funziona con i tuoi plugin. Premi di nuovo per aggiornare comunque: Core salva prima una copia e torna indietro se qualcosa non va.", confirmIncompatible: "Il nuovo Steam non funziona con i tuoi plugin: smetteranno di caricarsi. Premi di nuovo se vuoi aggiornare lo stesso.", confirmAgain: "Ultima conferma: premi ancora una volta per aggiornare Steam sapendo che i plugin non funzioneranno." },
-    es: { title: "Actualizaciones de Steam", current: "Steam está actualizado.", soaking: "Hay una nueva versión de Steam: Core la instalará dentro de {n} días, de noche, si funciona con tus plugins.", due: "Core actualizará Steam la próxima noche de actualizaciones, cuando no estés jugando.", waiting: "La última actualización de Steam no pasó la comprobación y se deshizo. Core lo volverá a intentar cuando llegue una corrección.", off: "Steam se actualiza solo, como siempre.", now: "Actualizar Steam ahora", again: "Actualizar igualmente", started: "Actualizando Steam: Core guarda antes una copia y vuelve en unos minutos.", busy: "Ya hay una actualización en curso.", confirmCantTell: "Core no sabe si el nuevo Steam funciona con tus plugins. Pulsa de nuevo para actualizar igualmente: Core guarda antes una copia y vuelve atrás si algo falla.", confirmIncompatible: "El nuevo Steam no funciona con tus plugins: dejarán de cargarse. Pulsa de nuevo si quieres actualizar igualmente.", confirmAgain: "Última confirmación: pulsa una vez más para actualizar Steam sabiendo que los plugins no funcionarán." },
-    fr: { title: "Mises à jour de Steam", current: "Steam est à jour.", soaking: "Une nouvelle version de Steam attend : Core l'installera dans {n} jours, la nuit, si elle fonctionne avec tes plugins.", due: "Core mettra Steam à jour la prochaine nuit des mises à jour, quand tu ne joues pas.", waiting: "La dernière mise à jour de Steam n'a pas passé la vérification et a été annulée. Core réessaiera quand un correctif arrivera.", off: "Steam se met à jour tout seul, comme d'habitude.", now: "Mettre à jour Steam maintenant", again: "Mettre à jour quand même", started: "Mise à jour de Steam : Core fait d'abord une copie et revient dans quelques minutes.", busy: "Une mise à jour est déjà en cours.", confirmCantTell: "Core ne sait pas si le nouveau Steam fonctionne avec tes plugins. Appuie de nouveau pour mettre à jour quand même : Core fait d'abord une copie et revient en arrière si quelque chose ne va pas.", confirmIncompatible: "Le nouveau Steam ne fonctionne pas avec tes plugins : ils ne se chargeront plus. Appuie de nouveau si tu veux mettre à jour quand même.", confirmAgain: "Dernière confirmation : appuie encore une fois pour mettre Steam à jour en sachant que les plugins ne fonctionneront pas." },
-    de: { title: "Steam-Updates", current: "Steam ist aktuell.", soaking: "Eine neue Steam-Version wartet: Core installiert sie in {n} Tagen nachts, wenn sie mit deinen Plugins funktioniert.", due: "Core aktualisiert Steam in der nächsten Update-Nacht, wenn du nicht spielst.", waiting: "Das letzte Steam-Update hat die Prüfung nicht bestanden und wurde rückgängig gemacht. Core versucht es erneut, sobald es eine Korrektur gibt.", off: "Steam aktualisiert sich wie gewohnt selbst.", now: "Steam jetzt aktualisieren", again: "Trotzdem aktualisieren", started: "Steam wird aktualisiert: Core sichert vorher und ist in ein paar Minuten zurück.", busy: "Ein Update läuft bereits.", confirmCantTell: "Core weiß nicht, ob das neue Steam mit deinen Plugins funktioniert. Drücke erneut, um trotzdem zu aktualisieren: Core sichert vorher und setzt zurück, wenn etwas schiefgeht.", confirmIncompatible: "Das neue Steam funktioniert nicht mit deinen Plugins: Diese würden nicht mehr geladen. Drücke erneut, wenn du trotzdem aktualisieren willst.", confirmAgain: "Letzte Bestätigung: Drücke noch einmal, um Steam zu aktualisieren, obwohl die Plugins dann nicht funktionieren." },
-    pt: { title: "Atualizações do Steam", current: "O Steam está atualizado.", soaking: "Há uma nova versão do Steam esperando: o Core vai instalá-la em {n} dias, de noite, se funcionar com os seus plugins.", due: "O Core vai atualizar o Steam na próxima noite de atualizações, quando você não estiver jogando.", waiting: "A última atualização do Steam não passou na verificação e foi desfeita. O Core tenta de novo quando chegar uma correção.", off: "O Steam se atualiza sozinho, como de costume.", now: "Atualizar o Steam agora", again: "Atualizar mesmo assim", started: "Atualizando o Steam: o Core salva uma cópia antes e volta em alguns minutos.", busy: "Já há uma atualização em andamento.", confirmCantTell: "O Core não sabe se o novo Steam funciona com os seus plugins. Pressione de novo para atualizar mesmo assim: o Core salva uma cópia antes e volta atrás se algo der errado.", confirmIncompatible: "O novo Steam não funciona com os seus plugins: eles vão parar de carregar. Pressione de novo se quiser atualizar mesmo assim.", confirmAgain: "Última confirmação: pressione mais uma vez para atualizar o Steam sabendo que os plugins não vão funcionar." },
-    uk: { title: "Оновлення Steam", current: "Steam оновлено.", soaking: "Нова версія Steam чекає: Core встановить її через {n} дн., уночі, якщо вона працює з вашими плагінами.", due: "Core оновить Steam наступної ночі оновлень, коли ви не граєте.", waiting: "Останнє оновлення Steam не пройшло перевірку й було скасоване. Core спробує знову, коли з'явиться виправлення.", off: "Steam оновлюється сам, як зазвичай.", now: "Оновити Steam зараз", again: "Усе одно оновити", started: "Оновлення Steam: Core спершу зберігає копію й повернеться за кілька хвилин.", busy: "Оновлення вже триває.", confirmCantTell: "Core не знає, чи працює новий Steam з вашими плагінами. Натисніть ще раз, щоб усе одно оновити: Core спершу збереже копію й поверне попередню версію, якщо щось піде не так.", confirmIncompatible: "Новий Steam не працює з вашими плагінами: вони перестануть завантажуватися. Натисніть ще раз, якщо все одно хочете оновити.", confirmAgain: "Останнє підтвердження: натисніть ще раз, щоб оновити Steam, знаючи, що плагіни не працюватимуть." },
-    zh: { title: "Steam 更新", current: "Steam 已是最新版本。", soaking: "有新版 Steam 等待安装：如果与你的插件兼容，Core 会在 {n} 天后的夜里安装。", due: "Core 会在下一个更新之夜、你不玩游戏时更新 Steam。", waiting: "上一次 Steam 更新未通过检查，已被撤销。修复发布后 Core 会再试。", off: "Steam 会照常自行更新。", now: "立即更新 Steam", again: "仍然更新", started: "正在更新 Steam：Core 会先备份，几分钟后回来。", busy: "已有更新正在进行。", confirmCantTell: "Core 无法判断新版 Steam 是否能与你的插件配合使用。再按一次即可仍然更新：Core 会先备份，出问题时自动回退。", confirmIncompatible: "新版 Steam 无法与你的插件配合使用：插件将无法加载。如果仍要更新，请再按一次。", confirmAgain: "最后确认：再按一次即会更新 Steam，但插件将无法使用。" },
-    ja: { title: "Steam の更新", current: "Steam は最新です。", soaking: "新しい Steam が待機中です。プラグインで動くなら、Core が {n} 日後の夜にインストールします。", due: "プレイしていなければ、Core は次の更新の夜に Steam を更新します。", waiting: "前回の Steam の更新はチェックに通らず、元に戻されました。修正が届いたら Core がもう一度試します。", off: "Steam はいつも通り自動で更新されます。", now: "今すぐ Steam を更新", again: "それでも更新", started: "Steam を更新中：Core は先にコピーを保存し、数分で戻ります。", busy: "すでに更新が実行中です。", confirmCantTell: "新しい Steam が プラグインで動くかどうか Core にはわかりません。それでも更新するにはもう一度押してください。Core は先にコピーを保存し、問題があれば元に戻します。", confirmIncompatible: "新しい Steam はお使いのプラグインでは動作せず、プラグインが読み込まれなくなります。それでも更新する場合はもう一度押してください。", confirmAgain: "最終確認：プラグインが動かなくなることを承知で Steam を更新するには、もう一度押してください。" },
-    ko: { title: "Steam 업데이트", current: "Steam이 최신 상태입니다.", soaking: "새 Steam 버전이 대기 중입니다. 플러그인과 작동하면 Core가 {n}일 뒤 밤에 설치합니다.", due: "게임을 하고 있지 않으면 Core가 다음 업데이트 밤에 Steam을 업데이트합니다.", waiting: "마지막 Steam 업데이트가 확인을 통과하지 못해 취소되었습니다. 수정이 나오면 Core가 다시 시도합니다.", off: "Steam이 평소처럼 스스로 업데이트됩니다.", now: "지금 Steam 업데이트", again: "그래도 업데이트", started: "Steam 업데이트 중: Core가 먼저 사본을 저장하고 몇 분 뒤 돌아옵니다.", busy: "이미 업데이트가 진행 중입니다.", confirmCantTell: "Core는 새 Steam이 플러그인과 작동하는지 알 수 없습니다. 그래도 업데이트하려면 다시 누르세요. Core가 먼저 사본을 저장하고 문제가 생기면 되돌립니다.", confirmIncompatible: "새 Steam은 플러그인과 작동하지 않아 플러그인이 로드되지 않습니다. 그래도 업데이트하려면 다시 누르세요.", confirmAgain: "마지막 확인: 플러그인이 작동하지 않는다는 것을 알고도 Steam을 업데이트하려면 한 번 더 누르세요." },
-    hi: { title: "Steam अपडेट", current: "Steam अपडेट है।", soaking: "Steam का नया संस्करण इंतज़ार में है: अगर वह आपके प्लगइन के साथ काम करता है तो Core उसे {n} दिन बाद रात में इंस्टॉल करेगा।", due: "जब आप नहीं खेल रहे होंगे, Core अगली अपडेट वाली रात Steam को अपडेट करेगा।", waiting: "पिछला Steam अपडेट जाँच में पास नहीं हुआ और वापस ले लिया गया। सुधार आने पर Core फिर कोशिश करेगा।", off: "Steam हमेशा की तरह खुद अपडेट होता है।", now: "Steam अभी अपडेट करें", again: "फिर भी अपडेट करें", started: "Steam अपडेट हो रहा है: Core पहले एक कॉपी सहेजता है और कुछ मिनट में लौटता है।", busy: "एक अपडेट पहले से चल रहा है।", confirmCantTell: "Core नहीं बता सकता कि नया Steam आपके प्लगइन के साथ काम करता है या नहीं। फिर भी अपडेट करने के लिए दोबारा दबाएँ: Core पहले एक कॉपी सहेजता है और कुछ गलत हो तो वापस लौट जाता है।", confirmIncompatible: "नया Steam आपके प्लगइन के साथ काम नहीं करता: प्लगइन लोड होना बंद हो जाएँगे। फिर भी अपडेट करना हो तो दोबारा दबाएँ।", confirmAgain: "आख़िरी पुष्टि: यह जानते हुए कि प्लगइन काम नहीं करेंगे, Steam अपडेट करने के लिए एक बार और दबाएँ।" },
-    ru: { title: "Обновления Steam", current: "Steam обновлён.", soaking: "Новая версия Steam ждёт: Core установит её через {n} дн., ночью, если она работает с вашими плагинами.", due: "Core обновит Steam в следующую ночь обновлений, когда вы не играете.", waiting: "Последнее обновление Steam не прошло проверку и было отменено. Core попробует снова, когда выйдет исправление.", off: "Steam обновляется сам, как обычно.", now: "Обновить Steam сейчас", again: "Всё равно обновить", started: "Обновление Steam: Core сначала сохраняет копию и вернётся через несколько минут.", busy: "Обновление уже идёт.", confirmCantTell: "Core не знает, работает ли новый Steam с вашими плагинами. Нажмите ещё раз, чтобы всё равно обновить: Core сначала сохранит копию и вернёт прежнюю версию, если что-то пойдёт не так.", confirmIncompatible: "Новый Steam не работает с вашими плагинами: они перестанут загружаться. Нажмите ещё раз, если всё равно хотите обновить.", confirmAgain: "Последнее подтверждение: нажмите ещё раз, чтобы обновить Steam, зная, что плагины не будут работать." },
-};
-function steamUpdateCopy(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$a[language === "ua" ? "uk" : language] ?? copy$a.en;
-}
-// The status line for the agent's /steam/update/state answer.
-function steamUpdateLine(state, locale) {
-    const text = steamUpdateCopy(locale), health = healthCopy(locale);
-    switch (state?.holdPhase) {
-        case "Current": return text.current;
-        case "Soaking": return text.soaking.replace("{n}", String(Math.max(1, Number(state.daysLeft) || 1)));
-        case "Due": return text.due;
-        case "Postponed": {
-            const reasons = { "pending-unsupported": health.stUnsupported, "pending-unknown": health.stUnknown };
-            return health.stPostponed.replace("{reason}", reasons[String(state.postponedReason ?? "")] ?? health.stCantCheck);
-        }
-        case "WaitingForChange": return text.waiting;
-        default: return text.off;
-    }
-}
-// What the agent answered to "Update Steam now": a confirmation to ask for, or the job started (or busy).
-function steamUpdateAnswer(answer, locale) {
-    const text = steamUpdateCopy(locale);
-    const code = typeof answer?.confirm === "string" ? answer.confirm : "";
-    if (code === "confirm-incompatible")
-        return { message: text.confirmIncompatible, confirm: true };
-    if (code === "confirm-incompatible-again")
-        return { message: text.confirmAgain, confirm: true };
-    if (code)
-        return { message: text.confirmCantTell, confirm: true };
-    if (answer?.ok === true)
-        return { message: text.started, confirm: false };
-    return { message: text.busy, confirm: false };
-}
-function SteamUpdateCard({ locale }) {
-    const [state, setState] = _global_SP_REACT.useState();
-    const [message, setMessage] = _global_SP_REACT.useState();
-    const [confirmations, setConfirmations] = _global_SP_REACT.useState(0);
-    const [busy, setBusy] = _global_SP_REACT.useState(false);
-    const text = steamUpdateCopy(locale);
-    _global_SP_REACT.useEffect(() => {
-        let alive = true;
-        const load = () => { call("core_steam_update").then(value => { if (alive)
-            setState(value); }).catch(() => undefined); };
-        load();
-        const timer = window.setInterval(load, 60000);
-        return () => { alive = false; window.clearInterval(timer); };
-    }, []);
-    if (!state || !state.holdPhase)
-        return null;
-    const press = async () => {
-        setBusy(true);
-        try {
-            const answer = await call("core_steam_update_now", confirmations);
-            const result = steamUpdateAnswer(answer, locale);
-            setMessage(result.message);
-            setConfirmations(result.confirm ? Math.min(confirmations + 1, 2) : 0);
-        }
-        catch {
-            setMessage(text.busy);
-        }
-        finally {
-            setBusy(false);
-        }
-    };
-    const running = state.busy === true && (state.action === "update-steam" || state.action === "verify-steam");
-    return (SP_JSX.jsxs(PanelSection$b, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$9, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
-}
-
-// Eternal Core 3.4.8 (QUEUE item 66; docs/eternal/SETTINGS-MERGE.md, approved by Vonn): Core's settings in Steam's own
-// Settings page. Core's group (Voice, Home Assistant, Look, Power & performance, and the links Health and Updates) sits
-// at the top of Steam's list; Core's Sound, Display & performance, Controller and Notifications cards sit above Steam's
-// matching pages. coreSettingsMergeModel.ts recognises Steam's list by its structure and composes the merged one.
-//
-// - Every Core card is ControlCenter in its page view (the Core Dashboard's settings pane, registered by index.tsx): the
-//   same controls and the same saved preferences, drawn in a second place, so no setting is written twice.
-// - Safe fallback: no list found, a list already merged, a draw error in the merged list (an error boundary around it)
-//   or a Core card that throws (its own boundary): Steam's page as it was.
-// - Controller: a merged page is one column (Core's card, then Steam's fields), so down moves from Core's last control
-//   into Steam's first; a link page is one button. B is Steam's own (content, then the sidebar, then out).
-// - 3.4.15 (item 20): this is Core's one settings menu. The Core Dashboard's Settings section is gone; its entry opens here.
-const { Focusable: Focusable$c, DialogButton: DialogButton$7, Navigation: Navigation$4 } = CompatUI;
-const { cloneElement, createElement, forwardRef, isValidElement, memo } = _global_SP_REACT;
-// The route forms Steam's Settings page may be registered under; a form Steam does not use is never rendered.
-const SETTINGS_ROUTES = ["/settings", "/settings/:category", "/settings/:page"];
-// How many component levels below the route the list is looked for.
-const SETTINGS_SEARCH_DEPTH = 6;
-// Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session. 3.4.11: also what
-// the merge saw in Steam's list (the Core UI snapshot's `settingsMerge`), so a tour shows Steam's real routes.
-const settingsMergeStatus = { active: false };
-// The titles Core gives its merged categories, in the user's language and in English: the last way a Steam page is
-// recognised as one of them (coreSettingsMergeModel.ts matchesPage).
-function categoryTitles(locale) {
-    const here = hubCopy(locale), english = hubCopy("en");
-    return Object.fromEntries(MERGED_CATEGORIES.map(({ category }) => [category, [here[category], english[category]].filter((value) => typeof value === "string")]));
-}
-// 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
-// crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
-// (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
-const GROUP_ICON_COMPONENTS = {
-    mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug,
-    speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
-};
-const groupIcon = (id) => {
-    const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
-    return SP_JSX.jsx(Icon, { "data-core-settings-icon": GROUP_ICONS[id] ?? "house", "aria-hidden": "true", style: { width: "1em", height: "1em" } });
-};
-const css$2 = `
-.core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
-/* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
-.core-settings-card{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:12px 0 14px;min-width:0}
-.core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
-/* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
-   settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
-.core-settings-core{min-width:0}
-.core-settings-core>.core-settings-card-head{padding:0 18px}
-.core-settings-link p{margin:0 0 12px;font-size:15px;line-height:1.45;color:${CORE.steel}}
-.core-settings-link ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
-.core-settings-link li{font-size:15px;color:${CORE.white}}
-/* No seams: Steam's own fields sit in the same gunmetal card as Core's, on one background; the redundant output picker
-   (Core's Audio output is on the page) is hidden. */
-.core-settings-steam [class*="Field"]{background:transparent!important}
-[data-core-redundant]{display:none!important}
-.core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
-.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-`;
-let boundaryType;
-// `pages` is not used here: it is the merged list, carried where Steam's list element had it (mergedSidebar).
-function Boundary({ fallback, pages, children }) {
-    if (!boundaryType) {
-        const Base = _global_SP_REACT.Component;
-        boundaryType = typeof Base === "function" ? class extends Base {
-            constructor() {
-                super(...arguments);
-                this.state = { failed: false };
-            }
-            static getDerivedStateFromError() { return { failed: true }; }
-            componentDidCatch(error) { console.warn("[Core] Steam Settings shown without Core's part", error); }
-            render() { return this.state.failed ? this.props.fallback ?? null : this.props.children; }
-        } : ({ children: inner }) => inner ?? null;
-    }
-    return createElement(boundaryType, pages === undefined ? { fallback } : { fallback, pages }, children);
-}
-function Pane({ category, locale }) {
-    const render = dashboardPanes().settings;
-    return render ? (render({ category: category, onCategory: () => { }, locale }) ?? null) : null;
-}
-// Core's part of a page: a plain section title (none on a page of Core's own group, whose page title says it) and the
-// category's controls, in the settings pane's own card (no second surface around it).
-function CoreCard({ category, locale, title }) {
-    return SP_JSX.jsxs("section", { className: "core-settings-core", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$2 }), title ? SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }) : null, SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(Pane, { category: category, locale: locale }) })] });
-}
-// Steam's own content on a merged page, in the same card with a plain title. On Audio, Steam's output-device picker is
-// hidden while Core's Audio output picker is on the page and usable (one control per subject); otherwise Steam's stays.
-function fiberOf(node) {
-    try {
-        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
-        return key ? node[key] : undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function setsAudioOutput(element) {
-    let fiber = fiberOf(element);
-    for (let step = 0; fiber && step < 6; step += 1, fiber = fiber.return) {
-        const props = fiber.memoizedProps;
-        if (!props || typeof props !== "object")
-            continue;
-        for (const name of ["onChange", "onSelected", "onValueChanged", "onClick", "onActivate"]) {
-            try {
-                if (typeof props[name] === "function" && isAudioOutputHandler(Function.prototype.toString.call(props[name])))
-                    return true;
-            }
-            catch { /* Next. */ }
-        }
-    }
-    return false;
-}
-function hideRedundantOutput(card, page) {
-    const core = page?.querySelector('[data-core-settings-merged="sound"] [data-core-audio-output]');
-    const picker = core?.querySelector(".DialogButton, button, [role='combobox']");
-    const usable = !!picker && !picker.hasAttribute("disabled") && picker.getAttribute("aria-disabled") !== "true" && !picker.closest("[disabled]");
-    let hidden = 0;
-    card.querySelectorAll("[data-core-redundant]").forEach(row => { if (!usable)
-        row.removeAttribute("data-core-redundant"); });
-    if (!usable)
-        return 0;
-    card.querySelectorAll(".DialogButton, button, [role='combobox']").forEach(control => {
-        if (!setsAudioOutput(control))
-            return;
-        for (let node = control.parentElement; node && node !== card; node = node.parentElement) {
-            if (isFieldRowClass(node.className)) {
-                node.setAttribute("data-core-redundant", "audio-output");
-                hidden += 1;
-                break;
-            }
-        }
-    });
-    return hidden;
-}
-function SteamCard({ category, title, children }) {
-    const ref = _global_SP_REACT.useRef(null);
-    _global_SP_REACT.useEffect(() => {
-        const card = ref.current;
-        if (category !== "sound" || !card)
-            return;
-        const view = card.ownerDocument?.defaultView;
-        let timer;
-        const scan = () => { timer = undefined; try {
-            hideRedundantOutput(card, card.closest(".core-settings-merged"));
-        }
-        catch { /* Steam's picker stays. */ } };
-        const later = () => { if (timer === undefined)
-            timer = view?.setTimeout(scan, 120); };
-        scan();
-        const Observer = view?.MutationObserver;
-        const observer = Observer ? new Observer(later) : null;
-        observer?.observe(card.closest(".core-settings-merged") ?? card, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
-        return () => { observer?.disconnect(); if (timer !== undefined)
-            view?.clearTimeout(timer); };
-    }, [category]);
-    return SP_JSX.jsxs("section", { ref: ref, className: "core-settings-card core-settings-steam", "data-core-settings-steam": category, children: [SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }), children] });
-}
-// A link of Core's group: one line and one button that opens the Core Dashboard there (focusing the row never opens it).
-// 3.4.15 (item 26): the Plugins link's line, in Core's 12 languages.
-const PLUGINS_LINE = {
-    en: "The plugin store, your plugins and their settings.", it: "Lo store dei plugin, i tuoi plugin e le loro impostazioni.",
-    es: "La tienda de plugins, tus plugins y sus ajustes.", fr: "La boutique de plugins, vos plugins et leurs réglages.",
-    de: "Der Plugin-Store, deine Plugins und ihre Einstellungen.", pt: "A loja de plugins, os teus plugins e as suas definições.",
-    uk: "Магазин плагінів, ваші плагіни та їхні налаштування.", ru: "Магазин плагинов, ваши плагины и их настройки.",
-    zh: "插件商店、你的插件及其设置。", ja: "プラグインストア、プラグインとその設定。", ko: "플러그인 스토어, 내 플러그인과 그 설정.", hi: "प्लगइन स्टोर, आपके प्लगइन और उनकी सेटिंग्स।",
-};
-function pluginsLinkLine(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return PLUGINS_LINE[language === "ua" ? "uk" : language] ?? PLUGINS_LINE.en;
-}
-function CoreLink({ id, locale }) {
-    const words = dash348Copy(locale);
-    const name = hubCopy(locale)[id];
-    // Updates & plugins: what the Dashboard's Updates page holds (Core, your plugins, Windows and drivers, and Steam's own
-    // updates, which live there now); the button opens it. Not an inline copy.
-    const parts = id === "updates" ? [coreUpdatesCopy(locale).core, forkUpdatesCopy(locale).title, windowsUpdatesCopy(locale).title, steamUpdateCopy(locale).title] : [];
-    return SP_JSX.jsxs(Focusable$c, { className: "core-settings-card core-settings-link", "flow-children": "column", "data-core-settings-link": id, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("p", { children: id === "health" ? words.linkHealth : id === "plugins" ? pluginsLinkLine(locale) : words.linkUpdates }), parts.length ? SP_JSX.jsx("ul", { "data-core-settings-updates": "", children: parts.map(part => SP_JSX.jsx("li", { children: part }, part)) }) : null, SP_JSX.jsx(DialogButton$7, { onClick: () => { openDashboardAt(id); }, children: fill348(words.open, { section: name }) })] });
-}
-function corePage(id, route, locale) {
-    const title = id === "updates" ? dash348Copy(locale).updatesTitle : hubCopy(locale)[id] ?? id;
-    const content = CORE_LINKS.includes(id) ? SP_JSX.jsx(CoreLink, { id: id, locale: locale })
-        : SP_JSX.jsx(Focusable$c, { className: "core-settings-merged", "flow-children": "column", children: SP_JSX.jsx(CoreCard, { category: id, locale: locale }) });
-    return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
-}
-// A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
-function mergedContent(category, steam, locale) {
-    const words = dash348Copy(locale);
-    return SP_JSX.jsxs(Focusable$c, { className: "core-settings-merged", "flow-children": "column", "data-core-settings-page": category, children: [SP_JSX.jsx(CoreCard, { category: category, locale: locale, title: words[`${category}Core`] }), SP_JSX.jsx(SteamCard, { category: category, title: words[`${category}Steam`], children: steam })] });
-}
-// Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
-// 3.5 (3.4.9 tour 64, TabMaster: "Couldn't find home element to patch in settings"): the merged sidebar is Steam's own
-// element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
-// of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
-// page in that list) still finds the list, with every Steam page object in it unchanged.
-// 3.4.11 (3.4.10 tour 66: TabMaster still "Couldn't find home element to patch in settings"): TabMaster
-// (src/patches/SettingsPatch.tsx) reads the list at `ret2.props.children.props.pages` and looks for the page routed
-// "/settings/home". 3.4.10 put Core's error boundary exactly there, and the boundary's props held no pages. The boundary
-// now carries the merged list as `pages` too (it ignores them; Steam's page objects in it are unchanged), so a patch
-// that reads the list where Steam had it finds Steam's Home page.
-function mergedSidebar(native, language) {
-    const steamPages = native.props.pages;
-    const merged = mergeSettingsPages(steamPages, {
-        corePage: (id, route) => corePage(id, route, language),
-        mergedContent: (category, steam) => mergedContent(category, steam, language),
-        titles: categoryTitles(language),
-        onPlan: plan => { settingsMergeStatus.pages = summarizePages(steamPages, plan); settingsMergeStatus.group = plan.group.slice(); settingsMergeStatus.at = Date.now(); },
-    });
-    if (!merged)
-        return native;
-    const first = merged.find(entry => typeof entry === "object" && typeof entry.identifier === "string" && entry.identifier.startsWith(CORE_PAGE_PREFIX));
-    settingsMergeStatus.active = true;
-    settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;
-    return SP_JSX.jsx(Boundary, { fallback: native, pages: merged, children: cloneElement(native, { pages: merged }) });
-}
-// Quick Access > Core's gear, and every "Settings" entry of Core's (3.4.15, item 20, Vonn's decision: Steam Settings with
-// the Core group is the one settings menu; the Dashboard's Settings section is gone and its entry opens here). Core's group
-// in Steam Settings, at `category` when one is named: a page of Core's group (Voice, Home Assistant, Look, Power) by its
-// own route, a merged category (Sound, Display, Controller, Notifications) by the Steam page Core's card sits on. Before
-// the merge has drawn this session the route is not known yet: Steam Settings opens, then Core's page once it has.
-function openCoreSettings(category) {
-    const wanted = typeof category === "string" && category ? category : undefined;
-    const go = (route) => { try {
-        Navigation$4?.Navigate?.(route);
-    }
-    catch { /* Stays. */ } };
-    try {
-        Navigation$4?.CloseSideMenus?.();
-    }
-    catch { /* Already closed. */ }
-    if (settingsMergeStatus.active) {
-        go(coreSettingsRoute(settingsMergeStatus, wanted));
-        return;
-    }
-    go("/settings");
-    // The merge draws with Steam's page; then Core's group (or the named page) opens.
-    let tries = 0;
-    const follow = () => {
-        if (settingsMergeStatus.active) {
-            go(coreSettingsRoute(settingsMergeStatus, wanted));
-            return;
-        }
-        if (++tries < 10)
-            setTimeout(follow, 120);
-    };
-    setTimeout(follow, 120);
-}
-function installSettingsMerge(locale) {
-    let alive = true;
-    const caches = Array.from({ length: SETTINGS_SEARCH_DEPTH }, () => new WeakMap());
-    const isElement = (node) => isValidElement(node);
-    const clone = (element, children) => cloneElement(element, {}, children);
-    // Look for the list in this output; when it is not there, wrap the components in it so their own output is looked at
-    // (at most SETTINGS_SEARCH_DEPTH levels). Steam's elements and types are never changed: wrappers are new types, made
-    // once per original type and level, so the page keeps a stable identity.
-    const transform = (tree, stage) => {
-        if (!alive)
-            return tree;
-        try {
-            const found = findSettingsPages(tree, isElement, clone);
-            if (found)
-                return found.replace(mergedSidebar(found.element, locale()));
-            return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
-        }
-        catch (error) {
-            console.warn("[Core] Steam Settings left as they are", error);
-            return tree;
-        }
-    };
-    const typeFor = (original, stage) => {
-        if (!original || (typeof original !== "function" && typeof original !== "object"))
-            return original;
-        const cache = caches[stage];
-        if (cache.has(original))
-            return cache.get(original);
-        const output = (tree) => transform(tree, stage + 1);
-        let wrapped;
-        if (typeof original === "function") {
-            wrapped = original.prototype?.isReactComponent || typeof original.prototype?.render === "function"
-                ? class extends original {
-                    render() { return output(super.render()); }
-                }
-                : function (...args) { return output(original.apply(this, args)); };
-            for (const key of ["defaultProps", "contextType", "displayName"]) {
-                try {
-                    const descriptor = Object.getOwnPropertyDescriptor(original, key);
-                    if (descriptor)
-                        Object.defineProperty(wrapped, key, descriptor);
-                }
-                catch { /* Optional. */ }
-            }
-        }
-        else if (original.$$typeof === Symbol.for("react.memo")) {
-            const inner = typeFor(original.type, stage);
-            wrapped = inner === original.type ? original : memo(inner, original.compare);
-        }
-        else if (original.$$typeof === Symbol.for("react.forward_ref") && typeof original.render === "function") {
-            wrapped = forwardRef((props, ref) => output(original.render(props, ref)));
-        }
-        else
-            return original;
-        cache.set(original, wrapped);
-        cache.set(wrapped, wrapped);
-        return wrapped;
-    };
-    const wrap = (tree, stage, depth) => {
-        if (depth > 24)
-            return tree;
-        if (Array.isArray(tree)) {
-            const result = tree.map(node => wrap(node, stage, depth + 1));
-            return result.some((node, index) => node !== tree[index]) ? result : tree;
-        }
-        if (!isValidElement(tree))
-            return tree;
-        if (typeof tree.type !== "string") {
-            const type = typeFor(tree.type, stage);
-            if (type !== tree.type) {
-                const props = { ...tree.props, key: tree.key };
-                const ref = Object.getOwnPropertyDescriptor(tree, "ref");
-                if (!("ref" in props) && ref && "value" in ref && ref.value)
-                    props.ref = ref.value;
-                return createElement(type, props);
-            }
-            return tree;
-        }
-        const children = tree.props?.children;
-        if (children === undefined)
-            return tree;
-        const result = wrap(children, stage, depth + 1);
-        return result === children ? tree : cloneElement(tree, {}, result);
-    };
-    const patches = [];
-    for (const path of SETTINGS_ROUTES) {
-        try {
-            const patch = routerHook?.addPatch?.(path, (props) => {
-                if (!alive)
-                    return props;
-                const children = transform(props.children, 0);
-                return children === props.children ? props : { ...props, children };
-            });
-            if (patch)
-                patches.push([path, patch]);
-        }
-        catch { /* That route form is not patched. */ }
-    }
-    return () => {
-        alive = false;
-        settingsMergeStatus.active = false;
-        for (const [path, patch] of patches.splice(0)) {
-            try {
-                routerHook?.removePatch?.(path, patch);
-            }
-            catch { /* Gone. */ }
-        }
-    };
 }
 
 // Eternal Core: the Voice section of Quick Access > Core. Turns the agent's GET /voice/state and
@@ -78880,6 +79427,8 @@ function lookDiagnosticsWord(locale) {
     return DIAGNOSTICS_WORD[language === "ua" ? "uk" : language] ?? DIAGNOSTICS_WORD.en;
 }
 // 3.4.12: the selected mark of the Startup tiles: a crimson tick (an image, so it never reads as the focus line).
+// 3.4.16 (G3): the one row height on Quick Access > Core's main panel, so the whole tab fits one 1080p screen.
+const QUICK_ROW_PX = 44;
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css$1 = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
@@ -78988,23 +79537,31 @@ const css$1 = `
 .ph-quick-card[data-core-quick="audio"] [class*="Field"] [class*="FieldChildren"]{flex:0 0 auto!important;margin-top:6px!important}
 .ph-quick-card[data-core-quick="audio"] [class*="FieldDescription"]{display:none!important}
 .ph-quick-card[data-core-quick="audio"] [class*="Field"]::after,.ph-quick-card[data-core-quick="audio"] [class*="Field"]::before{display:none!important}
-.ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
-  background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII$1.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
-.ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{${coreFocus("row", { important: true })}}
-.ph-controls .ph-quick-toggle[aria-disabled="true"]{opacity:.45}
-.ph-quick-toggle-label{display:flex;flex-direction:column;min-width:0}
-.ph-quick-toggle-label small{font-size:12px;color:${CORE.hint};white-space:normal}
-/* 3.4.12 (3.4.11 tour 54): a toggle with a second line ("Keep TV out" / Stream mode) is a taller row with the same space
-   above and below as its neighbours, not a 44 px row its two lines crowd to the top. */
-.ph-controls .ph-quick-toggle:has(.ph-quick-toggle-label small){min-height:56px!important;padding-block:6px!important}
-.ph-quick-toggle-label small{margin-top:2px;line-height:16px}
+/* 3.4.16: the 3.4.8 Core pill toggle (.ph-quick-toggle) is gone; every Quick toggle is Steam's ToggleField (QuickToggle). */
 /* 3.4.12 (3.4.11 tour 54: the audio output picker drew no box, only "3 - LG TV" and its arrow floating in the card): the
    picker inside the Quick panel's audio card is Core's raised control (Core's Quick Access row rule painted it the
    card's own gunmetal). Focus stays the standard's line underneath. */
 html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] .DialogButton.DialogButton:not(#ph-audio-picker):not([class~="gpfocus"]){background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;background-image:none!important;border-radius:${CORE_RADII$1.control}px!important}
 /* 3.4.15 (item 27): Quick toggles are Steam's ToggleField; the row keeps the card's rhythm. */
 .ph-quick-toggle-row{min-width:0}
+.ph-sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+[data-core-quick-panel]:not([data-core-quick-panel="true"]) .ph-sr-only{display:none}
 .ph-quick-toggle-row [class*="FieldDescription"]{font-size:12px;color:${CORE.hint}}
+/* 3.4.16 (G3, tour 3.4.15 54: Performance overlay below the fold after 3.4.15's new rows): the whole Core tab fits one
+   1080p screen. Every row of the main panel is ${QUICK_ROW_PX} px: Steam's toggle fields lose their tall padding and their
+   second line (the hint stays as the row's accessible description), the audio picker is a ${QUICK_ROW_PX} px control,
+   the slider field drops its spare padding, Display / TV picture are plain rows (no box), and the gaps are 2 px. */
+html .ph-controls [data-core-quick-panel="true"]{gap:2px!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-card,html .ph-controls [data-core-quick-panel="true"] .ph-quick-controls{padding:0 8px!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="Field"]{min-height:${QUICK_ROW_PX}px!important;padding-top:4px!important;padding-bottom:4px!important;margin:0!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="FieldDescription"]{display:none!important}
+html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="Field"]{padding-top:2px!important;padding-bottom:2px!important;margin:0!important}
+html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] .DialogButton,html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="DropDown"]{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;padding-top:0!important;padding-bottom:0!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-slider [class*="Field"]{padding-top:0!important;padding-bottom:2px!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-row{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;background:transparent!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-row:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })}}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-overlay{gap:4px;padding:0}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-header{min-height:${QUICK_ROW_PX}px}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
 /* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
@@ -79145,8 +79702,8 @@ function PowerActions({ text }) {
 // A Quick toggle is Steam's own ToggleField (the native switch, coloured only where Core colours every Steam switch: its
 // rail when on), in a wrapper that carries the toggle's id for the tour and the tests.
 function QuickToggle({ id, label, hint, on, disabled, onChange }) {
-    return SP_JSX.jsx("div", { className: "ph-quick-toggle-row", "data-core-quick-toggle": id, "data-core-native-toggle": "true", children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: label, description: hint, checked: on, disabled: disabled, onChange: (value) => { if (!disabled)
-                onChange(value); } }) });
+    return SP_JSX.jsxs("div", { className: "ph-quick-toggle-row", "data-core-quick-toggle": id, "data-core-native-toggle": "true", children: [SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: label, description: hint, checked: on, disabled: disabled, onChange: (value) => { if (!disabled)
+                    onChange(value); } }), hint ? SP_JSX.jsx("span", { className: "ph-sr-only", children: hint }) : null] });
 }
 function QuickPanel({ locale, parts, text, gameAppId }) {
     const words = quickCopy(locale);

@@ -85,7 +85,9 @@ test("items 7, 8: no lift on covers; Steam's badges on cover art are read by pla
   const dom = loadTs("coreUiDom.ts", {}, cache);
   const box = { left: 0, top: 0, width: 200, height: 300 };
   assert.equal(dom.isCoverBadgeRect(box, { left: 150, top: 250, width: 40, height: 30 }), true, "the controller badge, bottom right");
-  assert.equal(dom.isCoverBadgeRect(box, { left: 10, top: 250, width: 40, height: 30 }), false, "bottom left is not a badge");
+  // 3.4.16 (T4): any corner is a badge's place (the "2" sat at the bottom left); the middle of the bottom edge is not.
+  assert.equal(dom.isCoverBadgeRect(box, { left: 10, top: 250, width: 40, height: 30 }), true, "bottom left is a badge too (3.4.16)");
+  assert.equal(dom.isCoverBadgeRect(box, { left: 80, top: 250, width: 40, height: 30 }), false, "the middle of the bottom edge is not a badge");
   assert.equal(dom.isCoverBadgeRect(box, { left: 0, top: 0, width: 200, height: 300 }), false, "the art itself");
   assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\[data-core-cover-badge\]\{display:none/);
   assert.doesNotMatch(source("coreUiStyles.ts"), /translate: `0 -\$\{CORE_TILE_FOCUS\.liftPx\}px`/);

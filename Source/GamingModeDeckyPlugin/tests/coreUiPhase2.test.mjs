@@ -229,7 +229,9 @@ test("Library tabs: matched by title, family tones, steel for the rest", () => {
   // 3.3.4: icons and tones are part of the one tab rule (libraryTabCss; its own test is in coreUiSnapshot.test.mjs).
   const css = rule("library-tabs");
   assert.match(css, /\[data-core-tab\]\[data-core-icon\] \._TpTitle\._TpTitle::before\{[^}]*var\(--core-icon\)/, "the icon before the label");
-  for (const [family, tone] of Object.entries(icons.CORE_FAMILY_TONES)) assert.ok(css.includes(`[data-core-tone="${family}"]{--core-tone:${tone} !important}`), family);
+  // 3.4.16 (tour 3.4.15 T3: the tone dashes under the family tabs): a tab carries no family tone; its one marker is crimson.
+  for (const family of Object.keys(icons.CORE_FAMILY_TONES)) assert.ok(!css.includes(`[data-core-tone="${family}"]{--core-tone:`), family);
+  assert.doesNotMatch(css, /var\(--core-tone/, "no tone-coloured marker on a tab");
   assert.match(css, /_TpTab\._TpTab\._TpSel\._TpSel \._TpTitle\._TpTitle::after[^{]*\{opacity:1 !important;background-color:#E0314A/, "the active tab: one crimson underline under the label");
 });
 

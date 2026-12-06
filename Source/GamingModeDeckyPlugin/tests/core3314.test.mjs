@@ -160,7 +160,8 @@ test("3. Play: the holder is clear and unpadded, the button is the crimson part 
   const css = part(fullSheet(gameMaps).css, "game-actions");
   assert.match(css, /_PBC\._PBC:not\(#core-ui-boost\)\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;padding:0 !important/);
   assert.doesNotMatch(css, /_PBC\._PBC:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/, "the holder is never crimson");
-  assert.match(css, /_PB\._PB:not\(#core-ui-boost\),[^{]*\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)\{background-color:#E0314A/);
+  // 3.4.16 (G2): gunmetal at rest; crimson only with focus (below).
+  assert.match(css, /_PB\._PB:not\(#core-ui-boost\),[^{]*\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)\{background-color:#2A2F36/);
   assert.match(css, /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\):is\(\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #FFFFFF 1\.5px/,
     "3.4.10: the same focus on both pages: crimson with the white line underneath, no lift, no ring");
 });

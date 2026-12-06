@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreEdgeBarCss, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, coreEdgeBarCss, coreFocus, corePrimaryCss } from "./corePalette";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { forkStatusLine, installForkUpdate, installResultLine, parseForkRows, fill, type ForkRow } from "./forkUpdates";
 import { readInstalledPlugins, requestDeckyInstall, requestDeckyUninstall, subscribeInstalledPlugins, subscribePluginProgress } from "./pluginStoreDecky";
@@ -61,7 +61,7 @@ const css = `
 .ph-plugins-actions{display:flex;gap:6px;flex:none}
 .ph-plugins .DialogButton{width:auto!important;min-width:112px!important;height:40px!important;padding:0 14px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important}
 .ph-plugins .DialogButton.gpfocus,.ph-plugins .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-.ph-plugins .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
+${corePrimaryCss(".ph-plugins .DialogButton.core-primary", [".ph-plugins .DialogButton.core-primary.gpfocus", ".ph-plugins .DialogButton.core-primary:focus-visible"])}
 .ph-plugins .DialogButton[disabled]{opacity:.45}
 `;
 

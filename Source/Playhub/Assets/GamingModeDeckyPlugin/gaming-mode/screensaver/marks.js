@@ -24,13 +24,15 @@ var exports = {};
 //
 // Self-contained (no imports, no DOM types at run time): tests load it alone and the screensaver runs it as a script.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isNearStar = exports.twinkleAt = exports.STARFIELD_MAX_STEP = exports.STARFIELD_FPS = exports.STARFIELD_MAX_ALPHA = exports.STARFIELD_NEAR_EVERY = exports.STARFIELD_MAX_COUNT = exports.STARFIELD_MIN_COUNT = exports.STARFIELD_AREA_PER_STAR = exports.STARFIELD_COUNT = exports.STARFIELD_SPEED = exports.STARFIELD_SHOW = exports.STARFIELD_TWINKLE_SHARE = exports.STARFIELD_SOFT_SHARE = exports.STARFIELD_WHITE_SHARE = exports.STARFIELD_CRIMSON_SHARE = exports.STARFIELD_COLOURS = exports.STARFIELD_SEED = void 0;
+exports.STARFIELD_MAX_BACKING = exports.STARFIELD_MAX_DPR = exports.isNearStar = exports.twinkleAt = exports.STARFIELD_MAX_STEP = exports.STARFIELD_FPS = exports.STARFIELD_MAX_ALPHA = exports.STARFIELD_NEAR_EVERY = exports.STARFIELD_MAX_COUNT = exports.STARFIELD_MIN_COUNT = exports.STARFIELD_AREA_PER_STAR = exports.STARFIELD_COUNT = exports.STARFIELD_SPEED = exports.STARFIELD_SHOW = exports.STARFIELD_TWINKLE_SHARE = exports.STARFIELD_SOFT_SHARE = exports.STARFIELD_WHITE_SHARE = exports.STARFIELD_CRIMSON_SHARE = exports.STARFIELD_COLOURS = exports.STARFIELD_SEED = void 0;
 exports.makeStars = makeStars;
 exports.project = project;
 exports.showRadius = showRadius;
 exports.showAlpha = showAlpha;
 exports.starsForArea = starsForArea;
 exports.createStarfield = createStarfield;
+exports.backingScale = backingScale;
+exports.prepareSurface = prepareSurface;
 exports.sharedStarfield = sharedStarfield;
 exports.starAlpha = starAlpha;
 exports.worstStarContrast = worstStarContrast;
@@ -170,6 +172,33 @@ function createStarfield(count = exports.STARFIELD_MAX_COUNT, profile = "ui") {
             return drawn;
         },
     };
+}
+// 3.4.16 (owner's rule: the high-resolution Gemini starfield everywhere, sharp on a 4K TV): a surface's canvas is backed
+// at the window's devicePixelRatio, never upscaled from CSS pixels (3.4.15 sized Core UI's canvases and CoreStars at
+// clientWidth x clientHeight, half the TV's pixels at Big Picture's 4K scale of 2). The field is drawn in CSS pixels under
+// a transform, so sizes and drift are the same at every scale. A very tall page canvas keeps its backing under
+// STARFIELD_MAX_BACKING pixels (the scale steps down for it alone, never below 1).
+exports.STARFIELD_MAX_DPR = 3;
+exports.STARFIELD_MAX_BACKING = 4096 * 4096;
+function backingScale(cssWidth, cssHeight, dpr) {
+    let scale = Number.isFinite(dpr) && dpr > 0 ? Math.min(dpr, exports.STARFIELD_MAX_DPR) : 1;
+    const area = Math.max(0, cssWidth) * Math.max(0, cssHeight);
+    if (area > 0 && area * scale * scale > exports.STARFIELD_MAX_BACKING)
+        scale = Math.max(1, Math.sqrt(exports.STARFIELD_MAX_BACKING / area));
+    return scale;
+}
+// Sizes the canvas's backing store for `dpr` and answers its context, scaled so drawing uses CSS pixels.
+function prepareSurface(canvas, cssWidth, cssHeight, dpr) {
+    const scale = backingScale(cssWidth, cssHeight, dpr);
+    const width = Math.max(0, Math.round(cssWidth * scale)), height = Math.max(0, Math.round(cssHeight * scale));
+    if (canvas.width !== width)
+        canvas.width = width;
+    if (canvas.height !== height)
+        canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (context && typeof context.setTransform === "function")
+        context.setTransform(scale, 0, 0, scale, 0, 0);
+    return context;
 }
 // One field for every Core UI surface (Core UI's canvases and Core's own black pages).
 let shared;

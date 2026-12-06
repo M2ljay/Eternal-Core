@@ -11,8 +11,9 @@
 //
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
+import { installTabFollow } from "./coreTabFollow";
 import {
-  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, CORE_LIBRARY_TOP_VAR, LIBRARY_TOP_CLEAR_PX, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
+  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_HOME_ONE_OFF_ATTRIBUTE, homeRowOff, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, CORE_LIBRARY_TOP_VAR, LIBRARY_TOP_CLEAR_PX, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
@@ -27,7 +28,7 @@ import { clippedTabs, tabsOverflow, heroBoxArt, heroFallback, heroHasArt, reveal
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
 import { core345Copy } from "./core345Locale";
-import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
+import { prepareSurface, sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
@@ -782,6 +783,13 @@ export function createCoreUi(deps: CoreUiDeps) {
       if (want) { if (root.getAttribute(CORE_HOME_TABS_ATTRIBUTE) !== "hidden") root.setAttribute(CORE_HOME_TABS_ATTRIBUTE, "hidden"); }
       else if (root.hasAttribute(CORE_HOME_TABS_ATTRIBUTE)) root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
     } catch { /* The row stays as it is. */ }
+    // 3.4.16 (T2): screen one's row scrolled up past the top fades out (coreHomeScreen.tsx).
+    try {
+      const row = scrolled ? doc.querySelector("[data-core-home-one] .core-row") : null;
+      const r = row?.getBoundingClientRect();
+      const off = !!r && homeRowOff(r.top, r.bottom);
+      if (off !== doc.documentElement.hasAttribute(CORE_HOME_ONE_OFF_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_HOME_ONE_OFF_ATTRIBUTE, off);
+    } catch { /* The row stays shown. */ }
   }
   // Whether Home's page (screen one: data-core-home-one, either Home page) has moved down from its top.
   function homeScrolled(doc: Document, watch: { home?: Element }): boolean {
@@ -904,6 +912,8 @@ export function createCoreUi(deps: CoreUiDeps) {
   }
   // 3.3.14: Core's own scroll areas reach their top and bottom again (CORE_SCROLL_AREAS, scrollEdge, settleScroll).
   const edgeWatch = new Map<Document, () => void>();
+  // 3.4.16 (G1): focus moving along a tab row opens that tab (coreTabFollow.ts).
+  const tabFollowWatch = new Map<Document, () => void>();
   function watchScrollEdges(doc: Document) {
     if (edgeWatch.has(doc)) return;
     // 3.4.15 (item 33): with the D-pad held, Steam moves the focus every few frames; only the move a frame ends on is
@@ -1071,9 +1081,10 @@ export function createCoreUi(deps: CoreUiDeps) {
     const canvas = surface.canvas;
     const width = Math.max(0, Math.round(surface.element.clientWidth));
     const height = surface.host.page ? surface.pageHeight : Math.max(0, Math.round(surface.element.clientHeight)) + surface.top + surface.bottom;
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
-    const context = canvas.getContext("2d");
+    // 3.4.16: backed at the window's devicePixelRatio (coreStarfield.ts prepareSurface), drawn in CSS pixels.
+    let dpr = 1;
+    try { dpr = Number((canvas as any).ownerDocument?.defaultView?.devicePixelRatio) || 1; } catch { dpr = 1; }
+    const context = prepareSurface(canvas as any, width, height, dpr);
     if (context && field) field.draw(context as any, width, height);
   }
 
@@ -1344,6 +1355,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of wrapWatch) if (!docs.includes(doc)) { stop(); wrapWatch.delete(doc); }
     for (const [doc, stop] of homeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} homeWatch.delete(doc); }
     for (const [doc, stop] of edgeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} edgeWatch.delete(doc); }
+    for (const [doc, stop] of tabFollowWatch) if (!docs.includes(doc)) { try { stop(); } catch {} tabFollowWatch.delete(doc); }
     const guardSeen: string[] = [];
     for (const doc of docs) {
       try {
@@ -1418,6 +1430,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         watchScroll(doc, dom);
         watchHomeScreens(doc, dom);
         watchScrollEdges(doc);
+        try { if (!tabFollowWatch.has(doc)) tabFollowWatch.set(doc, installTabFollow(doc, dom)); } catch { /* Steam's own tab rows stand. */ }
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
         markLibrary(doc, dom, route);
@@ -1477,6 +1490,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const stop of homeWatch.values()) { try { stop(); } catch {} }
     homeWatch.clear();
     for (const stop of edgeWatch.values()) { try { stop(); } catch {} }
+    for (const stop of tabFollowWatch.values()) { try { stop(); } catch {} }
+    tabFollowWatch.clear();
     edgeWatch.clear();
     try { fullHeight.releaseAll(); } catch {}
     for (const element of [...qamSized]) unsizeQam(element);

@@ -142,6 +142,8 @@ export function lookDiagnosticsWord(locale: string): string {
   return DIAGNOSTICS_WORD[language === "ua" ? "uk" : language] ?? DIAGNOSTICS_WORD.en;
 }
 // 3.4.12: the selected mark of the Startup tiles: a crimson tick (an image, so it never reads as the focus line).
+// 3.4.16 (G3): the one row height on Quick Access > Core's main panel, so the whole tab fits one 1080p screen.
+export const QUICK_ROW_PX = 44;
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
@@ -250,23 +252,31 @@ const css = `
 .ph-quick-card[data-core-quick="audio"] [class*="Field"] [class*="FieldChildren"]{flex:0 0 auto!important;margin-top:6px!important}
 .ph-quick-card[data-core-quick="audio"] [class*="FieldDescription"]{display:none!important}
 .ph-quick-card[data-core-quick="audio"] [class*="Field"]::after,.ph-quick-card[data-core-quick="audio"] [class*="Field"]::before{display:none!important}
-.ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
-  background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
-.ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{${coreFocus("row", { important: true })}}
-.ph-controls .ph-quick-toggle[aria-disabled="true"]{opacity:.45}
-.ph-quick-toggle-label{display:flex;flex-direction:column;min-width:0}
-.ph-quick-toggle-label small{font-size:12px;color:${CORE.hint};white-space:normal}
-/* 3.4.12 (3.4.11 tour 54): a toggle with a second line ("Keep TV out" / Stream mode) is a taller row with the same space
-   above and below as its neighbours, not a 44 px row its two lines crowd to the top. */
-.ph-controls .ph-quick-toggle:has(.ph-quick-toggle-label small){min-height:56px!important;padding-block:6px!important}
-.ph-quick-toggle-label small{margin-top:2px;line-height:16px}
+/* 3.4.16: the 3.4.8 Core pill toggle (.ph-quick-toggle) is gone; every Quick toggle is Steam's ToggleField (QuickToggle). */
 /* 3.4.12 (3.4.11 tour 54: the audio output picker drew no box, only "3 - LG TV" and its arrow floating in the card): the
    picker inside the Quick panel's audio card is Core's raised control (Core's Quick Access row rule painted it the
    card's own gunmetal). Focus stays the standard's line underneath. */
 html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] .DialogButton.DialogButton:not(#ph-audio-picker):not([class~="gpfocus"]){background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;background-image:none!important;border-radius:${CORE_RADII.control}px!important}
 /* 3.4.15 (item 27): Quick toggles are Steam's ToggleField; the row keeps the card's rhythm. */
 .ph-quick-toggle-row{min-width:0}
+.ph-sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+[data-core-quick-panel]:not([data-core-quick-panel="true"]) .ph-sr-only{display:none}
 .ph-quick-toggle-row [class*="FieldDescription"]{font-size:12px;color:${CORE.hint}}
+/* 3.4.16 (G3, tour 3.4.15 54: Performance overlay below the fold after 3.4.15's new rows): the whole Core tab fits one
+   1080p screen. Every row of the main panel is ${QUICK_ROW_PX} px: Steam's toggle fields lose their tall padding and their
+   second line (the hint stays as the row's accessible description), the audio picker is a ${QUICK_ROW_PX} px control,
+   the slider field drops its spare padding, Display / TV picture are plain rows (no box), and the gaps are 2 px. */
+html .ph-controls [data-core-quick-panel="true"]{gap:2px!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-card,html .ph-controls [data-core-quick-panel="true"] .ph-quick-controls{padding:0 8px!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="Field"]{min-height:${QUICK_ROW_PX}px!important;padding-top:4px!important;padding-bottom:4px!important;margin:0!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="FieldDescription"]{display:none!important}
+html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="Field"]{padding-top:2px!important;padding-bottom:2px!important;margin:0!important}
+html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] .DialogButton,html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="DropDown"]{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;padding-top:0!important;padding-bottom:0!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-slider [class*="Field"]{padding-top:0!important;padding-bottom:2px!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-row{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;background:transparent!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-row:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })}}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-overlay{gap:4px;padding:0}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-header{min-height:${QUICK_ROW_PX}px}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
 /* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
@@ -407,6 +417,8 @@ type StreamState = { active: boolean; forced: boolean } | null;
 function QuickToggle({ id, label, hint, on, disabled, onChange }: { id: string; label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
   return <div className="ph-quick-toggle-row" data-core-quick-toggle={id} data-core-native-toggle="true">
     <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} disabled={disabled} onChange={(value: boolean) => { if (!disabled) onChange(value); }} />
+    {/* 3.4.16 (G3): on the main panel the hint is not drawn (one line per row); it stays readable to a screen reader. */}
+    {hint ? <span className="ph-sr-only">{hint}</span> : null}
   </div>;
 }
 

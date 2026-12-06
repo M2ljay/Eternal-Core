@@ -215,6 +215,37 @@
   return cornerCount(c) === 4;
  }
  function resetCorners(c) { c.tl = false; c.tr = false; c.br = false; c.bl = false; return c; }
+ // 3.4.16 (owner: "corner hits are saved for the whole day"): the corners hit today survive the screensaver closing, a
+ // wake and a restart, until the Eternal Unlock plays (all four hit) or the local date changes. The stored state is
+ // { day: "YYYY-MM-DD" (local), corners: { tl, tr, br, bl } }; main.js keeps it in localStorage under CORNER_STORE_KEY.
+ // Pure: recordCorner takes the stored state, today's date and a hit and answers the new state and whether to unlock.
+ const CORNER_STORE_KEY = 'core-saver-corners';
+ // How long the corners already hit today show when the screensaver starts again, before they fade as usual (ms).
+ const BEACON_START_MS = 4000;
+ const pad2 = (n) => (n < 10 ? '0' : '') + n;
+ function localDay(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  return Number.isFinite(d.getTime()) ? d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) : '';
+ }
+ // Today's corners from what was stored: a copy (only the four known keys, true or false), empty for another day.
+ function cornersFor(stored, day) {
+  const out = createCorners();
+  if (!stored || typeof stored !== 'object' || !day || stored.day !== day || !stored.corners || typeof stored.corners !== 'object') return out;
+  for (let i = 0; i < CORNER_KEYS.length; i++) out[CORNER_KEYS[i]] = stored.corners[CORNER_KEYS[i]] === true;
+  return out;
+ }
+ // One corner hit on `day`. A repeat changes nothing; the fourth unique corner unlocks and the stored set starts over.
+ function recordCorner(stored, day, key) {
+  const corners = cornersFor(stored, day);
+  if (!CORNER_KEYS.includes(key) || corners[key]) return { state: { day, corners }, unlock: false, added: false };
+  corners[key] = true;
+  if (cornerCount(corners) === 4) return { state: { day, corners: createCorners() }, unlock: true, added: true };
+  return { state: { day, corners }, unlock: false, added: true };
+ }
+ // What localStorage held, read safely (anything unreadable is nothing stored).
+ function parseCornerStore(text) {
+  try { const value = JSON.parse(String(text || '')); return value && typeof value === 'object' && typeof value.day === 'string' ? { day: value.day, corners: cornersFor(value, value.day) } : null; } catch (_) { return null; }
+ }
  // Where a corner's beacon sits: BEACON_INSET px in from that corner.
  function beaconAt(key, width, height, out) {
   const o = out || {};
@@ -318,6 +349,7 @@
  globalThis.CoreSaverLogic = { FAMILY, FAMILY_LIGHT, FAMILY_DARK, MODES, EMBLEM_HALF, CORNER_SLOP, BURN, CARD, CLOCK, CLOCK_SPAN, BAR_OFFSETS, RIPPLE, GLINT_MS, WARP_MS, RECOIL,
   CORNER_RINGS, SPARK, HALO, CAPS, CORNER_KEYS, BEACON_INSET, UNLOCK, SHARD, BLAST_SPARKS, BLAST_RINGS, REBIRTH_SPIN,
   mode, fps, createBounce, stepBounce, cornerOf, previewCorner, rippleAt, recoilScale, orbitWorlds, worldsAt, brightness, drift, cardAt, clockAt, cardOnBeat, musicCards, musicTime,
+  CORNER_STORE_KEY, BEACON_START_MS, localDay, cornersFor, recordCorner, parseCornerStore,
   clamp01, smooth, easeInOutCubic, easeOutBack, createCorners, cornerCount, markCorner, resetCorners, beaconAt, beaconFade, BEACON_SHOW_MS, BEACON_FADE_MS, pushCapped, spray, cornerSpray, blastSparks,
   shardBurst, stepParticles, particleAlpha, unlockAt, tremorAt, rebirthRot };
 })();

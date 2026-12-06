@@ -113,7 +113,8 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
     assert.doesNotMatch(body, /transform:(?!none)|scale:(?!none)/, `no lift or growth: ${where}`);
     assert.doesNotMatch(body, /filter:(?!none)/, `no brightening: ${where}`);
     const fill = body.match(/background-color:(#[0-9A-F]{6}|transparent)/)?.[1];
-    if (fill === "#2A2F36") assert.match(selector, /_con/, `#2A2F36 only inside Steam's context menus (lifted by Steam): ${where}`);
+    // 3.4.16 (G2): a primary button keeps its gunmetal rest (#2A2F36) under the parked pointer and while pressed.
+    if (fill === "#2A2F36") assert.ok(/_con/.test(selector) || /:is\(:hover,:active\)/.test(selector), `#2A2F36 only inside Steam's context menus (lifted by Steam), or a primary's rest under :hover: ${where}`);
     else if (fill) assert.ok(FILLS.has(fill), `fill ${fill} is the standard's: ${where}`);
     const ring = body.match(/box-shadow:([^;]*)/)?.[1];
     // 3.4.15 (items 3, 32): no ring on art and none on a control inside a focused row. What is left: the black hairline

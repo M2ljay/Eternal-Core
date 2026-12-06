@@ -134,7 +134,8 @@ test("the game view: one set of rules for Steam's page and The Collector's (Stea
   assert.match(rule("game-view-clear"), /_AvGlass[^{]*\{[^}]*background-color:transparent/, "Steam's tinted panel is clear");
   assert.match(rule("game-view-clear"), /_AdC\._AdC:not\(#core-ui-boost\) \._TpPage/, "screen two's tabbed page inside the game page only");
   assert.match(rule("game-view-clear"), /_AvIn\._AvIn:not\(#core-ui-boost\):not\(:has\(\.romm-game-view\)\)\{background-color:#000000/, "Steam's page black, The Collector's left to it");
-  assert.match(rule("game-actions"), /_AbPlay[^{]*_AbGreen[^{]*\{background-color:#E0314A[^}]*color:#FFFFFF[^}]*border-radius:var\(--core-r-control, 9px\)/, "Play crimson, white, the control radius (3.4.6), the green state too");
+  // 3.4.16 (G2): Play is gunmetal at rest (crimson only with focus), white, the control radius, the green state too.
+  assert.match(rule("game-actions"), /_AbPlay[^{]*_AbGreen[^{]*\{background-color:#2A2F36[^}]*color:#FFFFFF[^}]*border-radius:var\(--core-r-control, 9px\)/, "Play gunmetal at rest, white, the control radius (3.4.6), the green state too");
   assert.match(rule("game-actions"), /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)/, "The Collector's Play / Install");
   assert.match(rule("game-actions"), /_AdRow\._AdRow:not\(#core-ui-boost\)\{display:flex[^}]*justify-content:flex-start/, "icon buttons follow the stats");
   // 3.3.12 (second pass): the icon buttons are plain glyphs (no black box); square, 48px.

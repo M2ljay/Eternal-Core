@@ -24,7 +24,7 @@ import { collectionIcon, matchCollection } from "./coreLibraryIcons";
 import { CoreStars } from "./CoreStars";
 import { CORE_FOCUS, coreFocusMark } from "./corePalette";
 import { FULL_BLEED_CSS, watchFullBleed } from "./coreBackdrop";
-import { CORE_FOCUS_RING, CORE_HOME_TABS_ATTRIBUTE, CORE_RADII, CORE_RING_MARK, focusRingShadow } from "./coreUiStyles";
+import { CORE_FOCUS_RING, CORE_HOME_ONE_OFF_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_RADII, CORE_RING_MARK, focusRingShadow } from "./coreUiStyles";
 import { ART_SOFT, ART_SOFT_FILTER, NAME_TILE_CLASS, artNeedsSoftening, nameTileCss, tileShowsName } from "./coreEmptyStates";
 import { gameMenuProps } from "./coreGameMenu";
 import { clubState, loadClub, subscribeClub } from "./club/clubStore";
@@ -114,6 +114,10 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
 /* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
 .core-pages .core-page.active::after{content:"";position:absolute;left:50%;bottom:2px;width:${CORE_FOCUS.line.lengthPx}px;margin-left:-${CORE_FOCUS.line.lengthPx / 2}px;height:${CORE_FOCUS.line.heightPx}px;border-radius:999px;background:#E0314A}
 .core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:${R.liftPx + HOME_RING_PX + 4}px ${R.insetVw}vw ${HOME_RING_PX}px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
+/* 3.4.16 (tour 3.4.15 T2): on screen two, screen one's row (scrolled up past the top) fades out instead of peeking in
+   cut off above the tabs. */
+.core-row{transition:opacity 150ms ease-out}
+html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-row{opacity:0!important;pointer-events:none}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:${R.dim};outline:none;
   background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);box-shadow:0 10px 24px rgba(0,0,0,.6);transition:height .15s ease-out,translate .15s ease-out,opacity .15s ease-out}

@@ -1,5 +1,5 @@
 import { SP_REACT as React } from "./decky";
-import { sharedStarfield, STARFIELD_FPS } from "./coreStarfield";
+import { prepareSurface, sharedStarfield, STARFIELD_FPS } from "./coreStarfield";
 import { coreUiSetting } from "./coreUiSetting";
 
 // Eternal Core: the Core Starfield behind one of Core's own black pages (the Jarvis page), per "black means
@@ -21,11 +21,10 @@ export function CoreStars() {
         return running || view.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
       } catch { return false; }
     };
+    // 3.4.16: backed at the window's devicePixelRatio (coreStarfield.ts prepareSurface), drawn in CSS pixels.
     const paint = () => {
       const width = Math.round(element.clientWidth), height = Math.round(element.clientHeight);
-      if (element.width !== width) element.width = width;
-      if (element.height !== height) element.height = height;
-      const context = element.getContext("2d");
+      const context = prepareSurface(element, width, height, Number(view.devicePixelRatio) || 1);
       if (context) field.draw(context, width, height);
     };
     const tick = (time: number) => {

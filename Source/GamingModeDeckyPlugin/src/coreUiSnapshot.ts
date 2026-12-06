@@ -17,7 +17,7 @@
 //
 // Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
 
-import { targetSelectors, resolvedTargetTable, resolveTemplate, CORE_FOCUS_RING, type CoreUiMaps } from "./coreUiStyles";
+import { targetSelectors, resolvedTargetTable, resolveTemplate, CORE_FOCUS_RING, CORE_TOGGLE, type CoreUiMaps } from "./coreUiStyles";
 import { checkCoverClip, checkFocused, pageChecks, type CheckResult } from "./coreUiChecks";
 
 // 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
@@ -685,10 +685,18 @@ export function sideMenuOpen(docs: any[]): boolean {
 }
 // 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the page's pass/fail checks (coreUiChecks.ts) on every document, and
 // a one-line verdict per check id ("ok", or the first failure) so a tour's results read at a glance.
+// The selectors of the templates that resolve on this client, as one list ("a,b"); undefined when none does.
+function anyOf(maps: any, templates: string[]): string | undefined {
+  const found = templates.map(template => resolveTemplate(maps, template, true)).filter((value): value is string => !!value);
+  return found.length ? [...new Set(found)].join(",") : undefined;
+}
 export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { results: CheckResult[]; verdict: Record<string, string> } {
   const maps = sheet?.maps ?? {};
   const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
-    tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true) };
+    tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true),
+    // 3.4.16: the toggles probe (Steam's toggle in Core's colours), from either toggle map.
+    toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
+    toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE };
   const results: CheckResult[] = [];
   for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }
   const verdict: Record<string, string> = {};

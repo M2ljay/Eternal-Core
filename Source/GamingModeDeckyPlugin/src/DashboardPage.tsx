@@ -679,9 +679,6 @@ const STYLE = `
   .ph-tile-icon svg { width: 29px; height: 29px; }
   .ph-tile-title { font-size: 22px; line-height: 1.1; font-weight: 680; }
   .ph-tile-subtitle { margin-top: 5px; font-size: 15px; color: ${CORE.hint}; }
-  .ph-switch { margin-left: auto; width: 54px; height: 31px; padding: 4px; border-radius: 16px; background: ${CORE.gunmetalRaised}; transition: background 160ms ease; }
-  .ph-switch span { display: block; width: 23px; height: 23px; border-radius: 50%; background: ${CORE.white}; box-shadow: none; transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
-  .ph-switch.ph-on { background: ${CORE.crimson}; } .ph-switch.ph-on span { transform: translateX(23px); }
   .ph-slider { margin-top: 24px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; }
   .ph-slider-track { position: relative; height: 8px; border-radius: 4px; background: ${CORE.gunmetalRaised}; overflow: hidden; }
   .ph-tile.ph-focus .ph-slider-track, .ph-tile:focus .ph-slider-track { background: ${CORE.gunmetal}; }
@@ -734,7 +731,8 @@ const STYLE = `
   .ph-options-field { margin-top: 22px; }
   .ph-options-field input { min-height: 54px; font-size: 18px; }
   .ph-confirm-button { min-height: 58px; border-radius: 20px; display: grid; place-items: center; color: ${CORE.white}; background: ${CORE.gunmetalRaised}; font-size: 17px; font-weight: 650; }
-  .ph-confirm-button.ph-danger { background: ${CORE.crimson}; }
+  /* 3.4.16 (G2): a primary (or danger) button is gunmetal at rest, crimson only while focused (below). */
+  .ph-confirm-button.ph-danger { background: ${CORE.gunmetalRaised}; }
   @media (max-width: 1180px) {
     .ph-header { grid-template-columns: 170px minmax(560px,1fr) 150px; padding-left: 34px; padding-right: 34px; }
     .ph-main { padding-left: 34px; padding-right: 34px; }

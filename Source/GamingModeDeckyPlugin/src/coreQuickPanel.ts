@@ -29,10 +29,14 @@ export function quickRows(state: QuickState): QuickRow[] {
 // at 3840 x 2160 it scales by 2). Core's own CSS (ControlCenter.tsx): a row 48 px, a toggle row 44 px, gaps 6 px; the
 // audio card holds the output picker and the volume slider (64 px each, estimated with room to spare); the toggles card
 // holds at most three toggles; the overlay is its label and the segmented control. The TV check confirms them.
+// 3.4.16 (G3, tour 3.4.15 54: Performance overlay fell below the fold): the model said the panel fitted, but Steam's
+// ToggleField rows drew about 85 px each (a 44 px estimate) with their hint lines, the audio picker 72 px and the volume
+// slider 90 px. Core's CSS now holds every main-panel row to QUICK_ROW_PX (44 px, ControlCenter.tsx) with no hint line,
+// gaps of 2 px; the audio card is its caption (24), the picker (44) and the slider (60).
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  header: 44, updates: 48, audio: 144, toggles: 12 + 4 * 44 + 3 * 4, display: 48, tv: 48, overlay: 74, "per-game": 48, controller: 48, jarvis: 48,
+  header: 44, updates: 44, audio: 24 + 44 + 60, toggles: 4 * 44, display: 44, tv: 44, overlay: 20 + 4 + 40, "per-game": 44, controller: 44, jarvis: 44,
 };
-export const ROW_GAP = 6;
+export const ROW_GAP = 2;
 // The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.
 export const GAME_PANE_HEIGHT = 44 + 52 + 72 + 3 * 44 + 4 * ROW_GAP;
 // The panel's own padding and the space Steam keeps for Quick Access's title and its footer hints.

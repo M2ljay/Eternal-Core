@@ -126,3 +126,21 @@ export function focusMarkRule(selectors: string | string[], options: { bar?: str
   const body = Object.entries(focusMarkDeclarations(options.bar ?? CORE_FOCUS.bar)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
   return `${list.map(sel => `${sel}::after`).join(",")}{${body}}`;
 }
+
+// 3.4.16 (G2, Vonn's decision 6 Dec 01:02): a primary button (Play, Install, every other primary button of Core's) is
+// gunmetal at rest, like any other button, and crimson only while it has focus, with the short white line underneath.
+// No gradient, no outer ring, no lift. `rest` is the button's resting fill; `focus` its focused fill and line.
+export const CORE_PRIMARY = { rest: "#2A2F36", text: "#FFFFFF", focus: "#E0314A", line: "#FFFFFF" } as const;
+export function primaryRestDeclarations(): Record<string, string> {
+  return { "background-color": CORE_PRIMARY.rest, "background-image": "none", color: CORE_PRIMARY.text, "box-shadow": "none", outline: "none", filter: "none" };
+}
+export function primaryFocusDeclarations(): Record<string, string> {
+  return focusDeclarations("under", { fill: CORE_PRIMARY.focus, bar: CORE_PRIMARY.line, text: CORE_PRIMARY.text });
+}
+// Both as one CSS text: `rest{...}focused{...}` for Core's own pages.
+export function primaryCss(rest: string | string[], focused: string | string[], important = true): string {
+  const bang = important ? " !important" : "";
+  const text = (declarations: Record<string, string>) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+  const list = (value: string | string[]) => (Array.isArray(value) ? value : [value]).filter(Boolean).join(",");
+  return `${list(rest)}{${text(primaryRestDeclarations())}}${list(focused)}{${text(primaryFocusDeclarations())}}`;
+}

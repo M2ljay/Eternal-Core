@@ -207,7 +207,19 @@ export function coreSettingsRoute(status: MergeStatus, category?: string): strin
   const first = status.route;
   const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
   if (!category) return first ?? "/settings";
-  const merged = status.pages?.find(page => page.merged === category && typeof page.route === "string");
-  if (merged?.route) return merged.route;
+  const merged = status.pages?.find(page => page.merged === category && (typeof page.route === "string" || typeof page.link === "string"));
+  const concrete = merged ? concreteRoute(merged) : undefined;
+  if (concrete) return concrete;
   return status.group?.includes(category) || !status.active ? `${prefix}${CORE_PAGE_PREFIX}${category}` : first ?? "/settings";
+}
+// 3.4.16 (tour 3.4.15 step 59: "/settings/controller/:type/:controllerIndex", page not reached): a Steam page's route can
+// carry parameters, which Navigate takes literally. The page's link when it is concrete, else the route up to its first
+// parameter ("/settings/controller"); undefined when nothing concrete is left.
+export function concreteRoute(page: { route?: string; link?: string }): string | undefined {
+  const fixed = (path: unknown) => typeof path === "string" && path.startsWith("/") && !/\/:/.test(path) ? path.replace(/\/+$/, "") || "/" : undefined;
+  const direct = fixed(page.link) ?? fixed(page.route);
+  if (direct) return direct;
+  if (typeof page.route !== "string") return undefined;
+  const cut = page.route.split("/:")[0].replace(/\/+$/, "");
+  return cut && cut !== "/settings" && cut.startsWith("/") ? cut : undefined;
 }

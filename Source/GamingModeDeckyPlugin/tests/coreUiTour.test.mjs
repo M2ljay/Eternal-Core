@@ -407,7 +407,7 @@ function surfaceRoot(images = []) {
 // toastAt / toastFor: the toast shows that long after it is sent, for that long.
 // 3.4.3: offRail: Quick Access tab ids not on Core's trimmed rail (Skipped); the Consoles page's tabs are Recents and Club;
 // the Core Dashboard opens at a section through Core's opener.
-function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [], homeModelAt = 0, qamKnown, qamRail, toastAt = 0, toastFor = Infinity, offRail = [], noDashboard = false } = {}) {
+function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [], homeModelAt = 0, qamKnown, qamRail, toastAt = 0, toastFor = Infinity, offRail = [], noDashboard = false, noCoreSettings = false } = {}) {
   let now = 0;
   const state = { route: "/library/app/440", side: 0, qam: undefined, home: "home", decky: "Awesome Mix", power: false, toast: false, look: false, cancelled: false };
   const events = [];
@@ -457,8 +457,16 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       homeTabs: page => page === "consoles" ? [{ key: "recents", title: "Recents", id: "Recents" }, { key: "club", title: "Club", id: "Club" }] : [{ key: "favorites", title: "Favorites" }],
       qamTabShown: id => !offRail.includes(id),
       ...(noDashboard ? {} : {
-        openDashboard: (section, category) => { state.dash = { section, category }; state.route = "/playhub-dashboard"; events.push(`dashboard ${section}${category ? `:${category}` : ""}`); },
+        openDashboard: (section, category) => {
+          events.push(`dashboard ${section}${category ? `:${category}` : ""}`);
+          // 3.4.16 (G4): the Settings entry is a link into Steam Settings > Core.
+          if (section === "settings") { state.dash = undefined; state.coreSettings = "voice"; state.route = "/settings/core-voice"; return; }
+          state.dash = { section, category }; state.route = "/playhub-dashboard";
+        },
         closeDashboard: () => { state.dash = undefined; events.push("dashboard close"); },
+      }),
+      ...(noCoreSettings ? {} : {
+        openCoreSettings: category => { state.coreSettings = category ?? "voice"; state.route = `/settings/core-${state.coreSettings}`; events.push(`core settings ${category ?? "-"}`); },
       }),
       deckyPlugins: () => ["Awesome Mix", "The Collector"],
       deckyActive: () => state.decky,
@@ -482,6 +490,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       visible: targets => (targets.includes("context") && state.power) || (targets.includes("toast") && state.toast),
       look: () => (state.side === 2 && state.qam === 0x50484B ? look : undefined),
       dashboardShows: (section, category) => state.dash?.section === section && state.dash?.category === category,
+      coreSettingsShows: category => /^\/settings/.test(state.route) && (!category || state.coreSettings === category),
       searchInput: () => (state.route === "/search" ? searchField : undefined),
     },
     capture: reason => JSON.stringify({ kind: "core-ui-snapshot", reason }),
@@ -502,7 +511,7 @@ test("a whole run: every group in order, tabs switched through their models, the
     "library", "library-all-games", "library-installed", "library-collections", "library-playstation-2", "library-play-next", "library-tabs-toggle",
     "game-steam", "game-steam-activity", "game-steam-your-stuff", "game-steam-game-info",
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
-    "media", "media-steam-menu", "downloads", "settings", "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
+    "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
     "qam-notifications", "qam-friends", "qam-core", "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector",
     ...tour.DASHBOARD_TOUR.map(tour.dashboardKey), "toast"]);
   assert.deepEqual(tour.DASHBOARD_TOUR.map(tour.dashboardKey), tour.FALLBACK_PAGES.dashboard, "every Dashboard section and Settings category");
@@ -522,7 +531,8 @@ test("a whole run: every group in order, tabs switched through their models, the
   assert.ok(events.indexOf("step 6 consoles-club") < events.indexOf("show home:Club"), "the Club step is on disk before the tab switches");
   // 3.4.3: the Consoles page's tabs are visited on the Consoles page; the Dashboard through Core's opener, then closed.
   assert.ok(events.indexOf("home consoles") < events.indexOf("show home:Club"));
-  assert.ok(events.includes("dashboard settings:sound") && events.includes("dashboard system") && events.includes("dashboard close"));
+  assert.ok(events.includes("dashboard settings") && events.includes("dashboard system") && events.includes("dashboard close"));
+  assert.ok(events.includes("core settings voice") && events.includes("core settings controller"), "Steam Settings > Core's pages through Core's opener");
   // Every capture happened with the progress panel hidden and shown again after.
   for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) { assert.equal(events[i - 1], "hide", events[i]); assert.equal(events[i + 1], "show", events[i]); }
   // The store: allowlisted pages only.
@@ -698,6 +708,25 @@ test("3.4.3: every Core Dashboard section and Settings category is captured thro
   assert.equal(none.pages.find(item => item.key === "dashboard").failure, "unavailable");
 });
 
+// 3.4.16 (tour 3.4.15 T1: steps 56-63 "timeout: page not reached"): the Dashboard's Settings pages are gone; the tour
+// visits Steam Settings > Core and each of its pages, and the Dashboard's Settings entry is checked to land there (G4).
+test("3.4.16: Steam Settings > Core's pages replace the removed Dashboard Settings steps", async () => {
+  const { deps, pages, events } = fakeSteam();
+  await tour.runTour(deps);
+  assert.ok(!pages.some(item => /^dashboard-settings-/.test(item.key)), "no removed Dashboard Settings page is visited");
+  for (const key of tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey)) assert.equal(pages.find(item => item.key === key)?.failure, null, key);
+  assert.equal(pages.find(item => item.key === "dashboard-settings")?.failure, null, "the Dashboard's Settings entry lands in Steam Settings > Core");
+  assert.deepEqual([...tour.FALLBACK_PAGES.settings], ["settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey)]);
+  // Every page of Core's group and every merged category (coreSettingsMergeModel.ts) is in the list.
+  const model = readFileSync(new URL("../src/coreSettingsMergeModel.ts", import.meta.url), "utf8");
+  const group = JSON.parse(model.match(/export const CORE_GROUP: readonly string\[\] = (\[[^\]]*\])/)[1]);
+  for (const id of [...group, "sound", "display", "controller", "notifications"]) assert.ok(tour.CORE_SETTINGS_TOUR.includes(id), id);
+  assert.ok(events.indexOf("core settings voice") > events.indexOf("navigate /settings"));
+  const none = fakeSteam({ noCoreSettings: true });
+  await tour.runTour(none.deps);
+  assert.equal(none.pages.find(item => item.key === "settings-core-voice").failure, "unavailable");
+});
+
 test("the toast: found once its window is scanned, captured within the few seconds it shows", async () => {
   // Seen a second after it is sent (the tour rescans Steam's BrowserViews every second), on screen for three.
   const { deps, pages } = fakeSteam({ surfaces: true, toastAt: 1000, toastFor: 3000 });
@@ -725,12 +754,11 @@ test("3.4.9: a toast Core draws itself is captured by time, inside its time on s
   assert.deepEqual([page.key, page.failure, page.warning], ["toast", null, null]);
   const after = capturedAt - state.toastSent;
   assert.ok(after >= tour.CORE_TOAST_CAPTURE_MS && after < 2000, `captured ${after} ms after the toast was sent`);
-  // The dashboard's Notifications category is a page too (Settings > Notifications, 3.4.5).
-  assert.ok(pages.some(item => item.key === "dashboard-settings-notifications"));
-  assert.ok(tour.DASHBOARD_TOUR.some(entry => entry.category === "notifications"));
+  // Settings > Notifications is a page too (3.4.16: in Steam Settings > Core, where every Settings category now lives).
+  assert.ok(pages.some(item => item.key === "settings-core-notifications"));
   const sections = readFileSync(new URL("../src/dashboardSections.ts", import.meta.url), "utf8");
   const categories = JSON.parse(sections.match(/export const SETTINGS_CATEGORIES = (\[[^\]]*\])/)[1]);
-  assert.deepEqual([...tour.DASHBOARD_TOUR.filter(entry => entry.section === "settings").map(entry => String(entry.category))], categories, "every Settings category, in the Dashboard's order");
+  for (const category of categories) assert.ok(tour.CORE_SETTINGS_TOUR.includes(category), `every Settings category is visited (${category})`);
   assert.match(readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8"), /toastDrawnByCore: coreDrawsToasts,/);
 });
 
@@ -859,7 +887,7 @@ test("page titles come in the user's language", async () => {
   await tour.runTour(deps);
   assert.equal(pages.find(page => page.key === "library").title, "Libreria");
   assert.equal(pages.find(page => page.key === "qam-core").title, "Accesso rapido: Core");
-  assert.equal(pages.find(page => page.key === "dashboard-settings-sound").title, "Dashboard di Core: Audio");
+  assert.equal(pages.find(page => page.key === "settings-core-sound").title, "Settings: Core: Audio");
   assert.equal(pages.find(page => page.key === "dashboard-updates").title, "Dashboard di Core: Aggiornamenti");
   assert.equal(pages.find(page => page.key === "media").title, "Media");
 });

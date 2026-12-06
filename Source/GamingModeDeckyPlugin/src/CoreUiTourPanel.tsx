@@ -11,6 +11,8 @@ import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { openDashboardAt, hubCopy, isDashboardSection, isSettingsCategory } from "./dashboardSections";
+import { openCoreSettings } from "./coreSettingsMerge";
+import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
@@ -141,7 +143,8 @@ const steamLocalize = (token: string): string | undefined => {
 function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | undefined {
   if (scope === "home") {
     const model = homeTabModel();
-    if (model) return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+    if (model) return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active,
+      show: id => { model.show(id); window.setTimeout(() => { try { followOpenTab(docs()); } catch { /* Focus stays. */ } }, 150); } };
     // Not recorded (yet): Steam's tabbed page itself, above the content of Home's active tab (Core Home marks it with
     // data-core-home-tab; display: contents, so it has no box of its own), read from React's current tree.
     for (const doc of docs()) {
@@ -164,6 +167,9 @@ function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | un
   let row: any;
   for (const selector of selectors("libraryTabRow")) { try { row = Array.from(page.querySelectorAll(selector)).find(visibleElement); } catch { row = undefined; } if (row) break; }
   const steam = row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
+  // 3.4.16 (G1): the focus follows a tab the tour opened (when it sits in that row), as it follows L1 / R1, so a capture
+  // never shows the focus plate on one tab and the open tab's line on another.
+  if (steam) { const show = steam.show; steam.show = id => { show(id); window.setTimeout(() => { try { followOpenTab(docs()); } catch { /* Focus stays. */ } }, 150); }; }
   // 3.4.6 (queue 6): a ROM's page has The Collector's own tab row, read from the page.
   return steam ?? (scope === "game" ? collectorTabModel(collectorTabBar()) : undefined);
 }
@@ -369,6 +375,18 @@ function dashboardShows(section: string, category?: string): boolean {
   return false;
 }
 
+// 3.4.16 (T1, G4): Steam Settings shows Core's page for `category`: its card (a page of Core's group, or Core's card on a
+// Steam page) or its link (Health, Updates, Plugins). No category: any page of Core's group.
+function coreSettingsShows(category?: string): boolean {
+  const wanted = category
+    ? [`[data-core-settings-merged="${category}"]`, `[data-core-settings-link="${category}"]`]
+    : ["[data-core-settings-merged]", "[data-core-settings-link]"];
+  for (const doc of lookupDocs()) {
+    try { for (const selector of wanted) { const found = doc.querySelector(selector); if (found && visibleElement(found)) return true; } } catch { /* Next. */ }
+  }
+  return false;
+}
+
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
 }
@@ -544,6 +562,8 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       // 3.4.3: the Core Dashboard through Core's own opener (never a click); left with Steam's Back to Home.
       openDashboard: (section, category) => { if (isDashboardSection(section)) openDashboardAt(section, isSettingsCategory(category) ? category : undefined); },
       closeDashboard: () => { try { Navigation.Navigate("/library/home"); } catch { /* Stays. */ } },
+      // 3.4.16 (T1): Steam Settings > Core at a page, through Core's own opener.
+      openCoreSettings: category => openCoreSettings(category),
       ownQamTabs,
       deckyPlugins: () => {
         const state = deckyState()?.publicState?.();
@@ -582,6 +602,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         qamPageIs,
         pageReady,
         dashboardShows,
+        coreSettingsShows,
         toastShown,
         toastState,
         toastDrawnByCore: coreDrawsToasts,

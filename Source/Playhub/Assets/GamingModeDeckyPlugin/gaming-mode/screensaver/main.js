@@ -33,6 +33,16 @@
  // reused every frame: only particles and rings are made, when something happens.
  const cornersHit = L.createCorners();
  let unlockAnim = null, sparks = [], shards = [], pendingCorner = null, awake = true, beaconsDrawn = 0, lastCornerAt = 0;
+ // 3.4.16: the corners hit today are kept for the whole day (logic.js recordCorner), in localStorage, across closes,
+ // wakes and restarts; only the unlock or a new day starts them over.
+ const store = (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; } })();
+ const readStore = () => { try { return store ? L.parseCornerStore(store.getItem(L.CORNER_STORE_KEY)) : null; } catch (_) { return null; } };
+ const writeStore = (value) => { try { if (store) store.setItem(L.CORNER_STORE_KEY, JSON.stringify(value)); } catch (_) { /* Kept for this session only. */ } };
+ let cornerDay = L.localDay(new Date()), dayCheckedAt = 0;
+ function loadCorners() { const today = L.cornersFor(readStore(), cornerDay); for (let i = 0; i < L.CORNER_KEYS.length; i++) cornersHit[L.CORNER_KEYS[i]] = today[L.CORNER_KEYS[i]]; }
+ loadCorners();
+ // Corners already hit today show for BEACON_START_MS when the screensaver starts, then fade as usual.
+ if (L.cornerCount(cornersHit)) lastCornerAt = start - (L.BEACON_SHOW_MS - L.BEACON_START_MS);
  const phase = {}, worldsOut = [], shake = { x: 0, y: 0 }, spot = { x: 0, y: 0 }, ring = {}, pt = { x: 0, y: 0 };
 
  // The marks as images, redrawn from the brand's SVG at the size they are shown (sharp at 4K).
@@ -207,7 +217,14 @@
   for (let i = 0; i < rings.length; i++) L.pushCapped(ripples, { x: event.at.x, y: event.at.y, color: rings[i].color || event.colour, born: now + rings[i].delay, spec: rings[i] }, L.CAPS.RIPPLES);
   L.cornerSpray(sparks, event.at.x, event.at.y, bounce.vx, bounce.vy, event.colour, now, Math.random);
   lastCornerAt = now;
-  return awake && L.markCorner(cornersHit, event.key);
+  if (!awake) return false;
+  cornerDay = L.localDay(new Date());
+  const result = L.recordCorner(readStore() || { day: cornerDay, corners: { ...cornersHit } }, cornerDay, event.key);
+  writeStore(result.state);
+  // The fourth corner: all four beacons stay lit for the unlock's beams (the stored set has already started over).
+  if (result.unlock) { for (let i = 0; i < L.CORNER_KEYS.length; i++) cornersHit[L.CORNER_KEYS[i]] = true; return true; }
+  for (let i = 0; i < L.CORNER_KEYS.length; i++) cornersHit[L.CORNER_KEYS[i]] = result.state.corners[L.CORNER_KEYS[i]];
+  return false;
  }
  function drawTrail(now, size) {
   while (trail.length && now - trail[0].at > 3600) trail.shift();
@@ -301,7 +318,8 @@
  }
 
  // ---------- 3.4.8: the Eternal Unlock ----------
- function cancelUnlock() { unlockAnim = null; pendingCorner = null; L.resetCorners(cornersHit); shards.length = 0; beaconsDrawn = 0; }
+ // 3.4.16: the beacons follow what is stored for today (empty after an unlock, which already started the set over).
+ function cancelUnlock() { unlockAnim = null; pendingCorner = null; L.resetCorners(cornersHit); loadCorners(); shards.length = 0; beaconsDrawn = 0; }
  // A point on the worlds' orbit (around the origin, tilted -15 degrees as in Orbit), written into `pt`.
  const TILT = (-15 * Math.PI) / 180, TILT_C = Math.cos(TILT), TILT_S = Math.sin(TILT);
  function orbitPoint(a, rx, ry) { const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry; pt.x = ex * TILT_C - ey * TILT_S; pt.y = ex * TILT_S + ey * TILT_C; return pt; }
@@ -470,9 +488,11 @@
   const dim = $('dim');
   if (dim) dim.style.opacity = String(1 - light);
   ctx.clearRect(0, 0, width, height);
-  // Dimming ends the unlock and forgets the corners (the beacons go with them).
+  // Dimming ends the unlock (3.4.16: the corners hit today are kept; their beacons fade as usual).
   awake = light >= 1;
-  if (!awake && (unlockAnim || L.cornerCount(cornersHit))) cancelUnlock();
+  if (!awake && unlockAnim) cancelUnlock();
+  // A new local day starts the corners over.
+  if (now - dayCheckedAt > 30000) { dayCheckedAt = now; const today = L.localDay(new Date()); if (today !== cornerDay) { cornerDay = today; if (!unlockAnim) loadCorners(); } }
   if (light <= 0) { text(now, 0); return; } // Black: nothing is drawn at all.
   const warp = boostUntil > now ? Math.min(1, (boostUntil - now) / L.WARP_MS) : 0;
   if (field) { field.advance(dt, 1 + warp * 6.5); field.draw(ctx, width, height, { warp: reduced ? 0 : warp, clear: false }); }

@@ -51,6 +51,13 @@ export function prefixed(prefix: string, label: unknown, index: number): string 
 
 // ---- The fixed fallback list (the order a tour visits Core in) ----
 
+// 3.4.16 (tour 3.4.15 T1: steps 56-63 "timeout: page not reached" on the removed Dashboard Settings pages): Steam
+// Settings > Core's pages, in the sidebar's order: Core's own group (coreSettingsMergeModel.ts CORE_GROUP), then the
+// Steam pages Core's card sits on (MERGED_CATEGORIES). Each is opened through Core's own opener (openCoreSettings).
+export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins", "sound", "display", "controller", "notifications"];
+export const coreSettingsKey = (category: string) => `settings-core-${category}`;
+function CORE_SETTINGS_TOUR_KEYS(): string[] { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
+
 export type PageGroup = "home" | "library" | "game-steam" | "game-rom" | "media" | "downloads" | "settings" | "search" | "store" | "steam-menu" | "power-menu" | "qam" | "dashboard" | "toast";
 export const TOUR_GROUPS: PageGroup[] = ["home", "library", "game-steam", "game-rom", "media", "downloads", "settings", "search", "store", "steam-menu", "power-menu", "qam", "dashboard", "toast"];
 // Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
@@ -62,7 +69,8 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   "game-rom": ["game-rom"],
   media: ["media"],
   downloads: ["downloads"],
-  settings: ["settings"],
+  // 3.4.16 (tour 3.4.15 T1): Steam Settings > Core and each of its pages (the Dashboard's Settings pages are gone).
+  settings: ["settings", ...CORE_SETTINGS_TOUR_KEYS()],
   search: ["search", "search-focused"],
   store: ["store-front", "store-app"],
   "steam-menu": ["steam-menu"],
@@ -70,9 +78,8 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   // 3.4.3: Quick Access > Core is the Quick panel (no Look section there any more); tabs not on Core's rail are skipped.
   qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", "qam-jarvis"],
   // 3.4.3: the Core Dashboard, the one system hub: each section, and each Settings category.
-  dashboard: ["dashboard-settings-sound", "dashboard-settings-display", "dashboard-settings-power", "dashboard-settings-controller", "dashboard-settings-voice",
-    "dashboard-settings-home-assistant", "dashboard-settings-notifications", "dashboard-settings-look", "dashboard-updates", "dashboard-plugins", "dashboard-health", "dashboard-apps",
-    "dashboard-switcher", "dashboard-usage", "dashboard-system"],
+  // 3.4.16 (T1, G4): the Settings entry is a link into Steam Settings > Core ("dashboard-settings" checks it lands there).
+  dashboard: ["dashboard-settings", "dashboard-updates", "dashboard-plugins", "dashboard-health", "dashboard-apps", "dashboard-switcher", "dashboard-usage", "dashboard-system"],
   toast: ["toast"],
 };
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
@@ -525,6 +532,8 @@ export type TourDeps = Clock & {
     qamTabShown?: (id: number) => boolean | undefined;
     // 3.4.3: the Core Dashboard at a section (and, for Settings, a category), and closing it.
     openDashboard?: (section: string, category?: string) => void;
+    // 3.4.16 (T1): Steam Settings > Core at one of its pages (coreSettingsMerge.tsx openCoreSettings); none: Core's group.
+    openCoreSettings?: (category?: string) => void;
     closeDashboard?: () => void;
     // The ids Core's and Jarvis's Quick Access tabs carry now (through the Shortcuts bridge they are not Core's own).
     ownQamTabs?: () => { core?: number; jarvis?: number };
@@ -560,6 +569,9 @@ export type TourDeps = Clock & {
     pageReady?: (page: "media" | "downloads") => boolean;
     // 3.4.3: the Core Dashboard shows this section (and Settings category).
     dashboardShows?: (section: string, category?: string) => boolean;
+    // 3.4.16 (T1, G4): Steam Settings shows Core's page for `category` (its card or link); no category: any page of
+    // Core's group.
+    coreSettingsShows?: (category?: string) => boolean;
     // 3.4.0 (UI Tour 57-toast.png showed Home): whether the toast carrying `text` is on screen in its own window.
     toastShown?: (text: string) => boolean;
     // 3.4.2 (3.4.1 TV: still "page not reached"): why a toast was not seen. "hidden": Steam's toast card carries it but
@@ -590,7 +602,7 @@ export function checksWarning(snapshot: string): string | null {
 
 // The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
 export const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
-  searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
+  searchFocused: "Search (focused)", settingsCore: "Settings: Core", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
   dashboard: "Core Dashboard" };
 
 export type SurfaceKind = "menu" | "context" | "qam" | "toast";
@@ -818,6 +830,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       enter: () => { deps.steam.openSteamMenu!(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
     await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
     await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
+    await coreSettingsSteps(deps, runStep, missing, t);
 
     // Search, idle and with its field focused (focus only: nothing is typed or submitted).
     await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
@@ -926,11 +939,10 @@ export function restoreRoute(route: string): string {
 }
 
 // 3.4.3: the Core Dashboard's sections, through Core's own opener (dashboardSections.ts openDashboardAt), never a click.
+// 3.4.16 (T1): the Settings categories moved to Steam Settings > Core (CORE_SETTINGS_TOUR); the Dashboard's Settings entry
+// is a link there (G4), so its step checks where it lands instead of a Dashboard page.
 export const DASHBOARD_TOUR: Array<{ section: string; category?: string }> = [
-  // 3.4.9 (N5, Vonn: "UI Tour: notifications page gone"): Settings > Notifications (Core's own notifications, 3.4.5) was
-  // never in this list, so no tour has shown it. Every category of dashboardSections.ts SETTINGS_CATEGORIES, in order.
-  ...["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"].map(category => ({ section: "settings", category })),
-  ...["updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
+  ...["settings", "updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
 ];
 export const dashboardKey = (entry: { section: string; category?: string }) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;
 async function dashboardSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>, t: typeof PAGE_TITLES) {
@@ -938,11 +950,30 @@ async function dashboardSteps(deps: TourDeps, runStep: (step: Step) => Promise<v
   for (const entry of DASHBOARD_TOUR) {
     if (deps.cancelled()) break;
     const label = deps.words.dashboard?.[entry.category ?? entry.section] ?? readableName(entry.category ?? entry.section);
+    // 3.4.16 (G4): the Settings entry opens Steam Settings > Core; reached once a page of Core's group shows there.
+    const link = entry.section === "settings" && !entry.category;
     await runStep({ key: dashboardKey(entry), title: `${t.dashboard}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
       enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.openDashboard!(entry.section, entry.category); },
-      expect: { selected: () => !deps.dom.dashboardShows || safe(() => deps.dom.dashboardShows!(entry.section, entry.category), false) } });
+      expect: link
+        ? { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe(() => deps.dom.coreSettingsShows!(), false) }
+        : { selected: () => !deps.dom.dashboardShows || safe(() => deps.dom.dashboardShows!(entry.section, entry.category), false) } });
+    // Back into the Dashboard for the next section (the link left it).
+    if (link) safe(() => deps.steam.closeDashboard?.(), undefined);
   }
   safe(() => deps.steam.closeDashboard?.(), undefined);
+}
+
+// 3.4.16 (T1): Steam Settings > Core, each page through Core's own opener (never a click on the sidebar). A page is
+// reached when Steam Settings is the route and Core's card (or link) for that category is drawn.
+async function coreSettingsSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>, t: typeof PAGE_TITLES) {
+  if (!deps.steam.openCoreSettings) { await missing(coreSettingsKey("voice"), t.settingsCore, "unavailable"); return; }
+  for (const category of CORE_SETTINGS_TOUR) {
+    if (deps.cancelled()) break;
+    const label = deps.words.dashboard?.[category] ?? readableName(category);
+    await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
+      enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings!(category); },
+      expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe(() => deps.dom.coreSettingsShows!(category), false) } });
+  }
 }
 
 async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>,

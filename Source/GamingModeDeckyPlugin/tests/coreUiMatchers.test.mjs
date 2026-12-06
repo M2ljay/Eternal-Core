@@ -186,7 +186,8 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   assert.match(hero, /@media \(prefers-reduced-motion: reduce\)/);
   const bar = part("game-playbar");
   assert.match(bar, /height:120px !important;min-height:120px !important;padding-bottom:40px/);
-  assert.match(bar, /background-color:#E0314A !important;background-image:none !important;color:#FFFFFF/, "crimson Play");
+  // 3.4.16 (G2): Play is gunmetal at rest, crimson only with focus (below).
+  assert.match(bar, /background-color:#2A2F36 !important;background-image:none !important;color:#FFFFFF/, "gunmetal Play at rest");
   // 3.3.12 (second pass): focus is a lift with no ring; the icon buttons are plain glyphs (no black box).
   assert.match(bar, /:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #FFFFFF 1\.5px/, "3.4.10: Play focused keeps its crimson, the white line underneath, no ring");
   assert.doesNotMatch(bar, /solid #FFFFFF/, "no white ring");

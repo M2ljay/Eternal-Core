@@ -96,7 +96,8 @@ test("the dialog: Core's look, the focus standard, Later focused, B is Later, To
   assert.match(dialog, /background:\$\{CORE\.black\};border:1px solid \$\{CORE\.gunmetal\};border-radius:\$\{CORE_RADII\.panel\}px/, "black panel, gunmetal edge");
   assert.match(dialog, /<CoreStars \/>/, "the Starfield behind it");
   assert.match(dialog, /\.DialogButton:is\(\.gpfocus,:focus-visible,:hover\)\{\$\{coreFocus\("under", \{ important: true \}\)\}\}/, "buttons in a row: the line underneath");
-  assert.match(dialog, /\.DialogButton\.core-primary:is\(\.gpfocus,:focus-visible,:hover\)\{\$\{coreFocus\("under", \{ important: true, fill: CORE\.crimson, bar: CORE\.white \}\)\}\}/);
+  // 3.4.16 (G2): gunmetal at rest, crimson with the white line only with focus (corePrimaryCss).
+  assert.match(dialog, /corePrimaryCss\(`\[\$\{RESTART_PROMPT_ATTRIBUTE\}\] \.DialogButton\.core-primary`, `\[\$\{RESTART_PROMPT_ATTRIBUTE\}\] \.DialogButton\.core-primary:is\(\.gpfocus,:focus-visible\)`\)/);
   assert.match(dialog, /<DialogButton ref=\{later\} autoFocus=\{true\}[^>]*onClick=\{\(\) => \{ void answer\("later"\); \}\}>\{text\.later\}/, "Later has the focus");
   assert.doesNotMatch(dialog, /className="core-primary" [^>]*autoFocus/, "never Restart now");
   assert.match(dialog, /onCancel=\{\(\) => \{ void answer\("later"\); \}\}/, "B is Later");

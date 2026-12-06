@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreEdgeBarCss, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, coreEdgeBarCss, coreFocus, corePrimaryCss } from "./corePalette";
 import { OrbitProgress } from "./coreMarks";
 import { coreBusy, coreStatus, installPlan, notesScrollTarget, notesStalled, parseCoreUpdate, type NotesPress, settleForks, upToDateFolded, type CoreUpdateView } from "./coreUpdates";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
@@ -55,8 +55,7 @@ const css = `
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-.core-updates .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-updates .DialogButton.core-primary.gpfocus,.core-updates .DialogButton.core-primary:focus-visible{${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
+${corePrimaryCss(".core-updates .DialogButton.core-primary", [".core-updates .DialogButton.core-primary.gpfocus", ".core-updates .DialogButton.core-primary:focus-visible"])}
 .core-updates .DialogButton[disabled],.core-updates .DialogButton.core-inert{opacity:.45}
 .core-updates-plugins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:2px}
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;padding:4px 10px;font-size:15px;min-width:0}

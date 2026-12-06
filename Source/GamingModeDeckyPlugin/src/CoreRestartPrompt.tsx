@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, coreFocus, corePrimaryCss } from "./corePalette";
 import { CoreStars } from "./CoreStars";
 import { CORE_OWN_DIALOG_ATTRIBUTE } from "./coreUiStyles";
 import { parseWindowsUpdates, type WuInstalledItem, type WuState } from "./windowsUpdates";
@@ -25,9 +25,8 @@ const css = `
 [${RESTART_PROMPT_ATTRIBUTE}] .core-restart-error{margin:-12px 0 18px;font-size:14px;color:${CORE.crimsonText}}
 [${RESTART_PROMPT_ATTRIBUTE}] .core-restart-actions{display:flex;gap:12px;justify-content:flex-start}
 [${RESTART_PROMPT_ATTRIBUTE}] .DialogButton{flex:1 1 0;min-width:0;width:auto!important;height:48px;margin:0!important;border:0!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important;font-size:16px!important;font-weight:600!important}
-[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
+${corePrimaryCss(`[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary`, `[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary:is(.gpfocus,:focus-visible)`)}
 [${RESTART_PROMPT_ATTRIBUTE}] .DialogButton:is(.gpfocus,:focus-visible,:hover){${coreFocus("under", { important: true })}}
-[${RESTART_PROMPT_ATTRIBUTE}] .DialogButton.core-primary:is(.gpfocus,:focus-visible,:hover){${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
 [${RESTART_PROMPT_ATTRIBUTE}] .DialogButton[disabled]{opacity:.5}
 `;
 

@@ -448,17 +448,22 @@ export function markHeaderDownload(header: any): number {
   return marked;
 }
 
-// 3.4.15 (item 8, Vonn: "no badges on cover art"): Steam's small marks over a Library cover's bottom-right corner (the
+// 3.4.15 (item 8, Vonn: "no badges on cover art"): Steam's small marks over a Library cover's corners (the
 // controller badge, the "VR" badge, a count such as "2"). They have no class Core can name, so they are read by where they
-// sit: a descendant of a capsule that is not the art (no image in it), much smaller than the capsule and in its lower
-// right. The outermost one is marked (COVER_BADGE_ATTRIBUTE) and not drawn. Pure on the rects it is handed.
+// sit: a descendant of a capsule that is not the art (no image in it), much smaller than the capsule and in one of its
+// corners (3.4.16: any corner). The outermost one is marked (COVER_BADGE_ATTRIBUTE) and not drawn. Pure on the rects it is handed.
 export const COVER_BADGE_ATTRIBUTE = "data-core-cover-badge";
 export type Rect = { left: number; top: number; width: number; height: number };
 export function isCoverBadgeRect(box: Rect, part: Rect): boolean {
   if (!(box.width > 0 && box.height > 0 && part.width > 0 && part.height > 0)) return false;
   if (part.width > box.width * 0.45 || part.height > box.height * 0.3) return false;
   const cx = part.left + part.width / 2 - box.left, cy = part.top + part.height / 2 - box.top;
-  return cx >= box.width * 0.5 && cy >= box.height * 0.6 && cx <= box.width && cy <= box.height;
+  if (cx < 0 || cy < 0 || cx > box.width || cy > box.height) return false;
+  // 3.4.16 (tour 3.4.15 T4 and 09: a "2" count at the bottom left, a mark at the top right): any corner, not only the
+  // bottom right. A part in the middle band (a title, a centred logo) is never a badge.
+  const side = cx <= box.width * 0.35 || cx >= box.width * 0.65;
+  const end = cy <= box.height * 0.25 || cy >= box.height * 0.6;
+  return side && end;
 }
 export function markCoverBadges(boxes: any[], limit = 120): number {
   let marked = 0;

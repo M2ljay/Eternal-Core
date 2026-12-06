@@ -269,10 +269,11 @@ test("14. Windows and drivers: gunmetal panel, crimson primary, Core's focus; no
   const page = source("WindowsUpdatesSection.tsx");
   assert.match(page, /\.core-wu-card\{background:\$\{CORE\.gunmetal\}!important;background-image:none!important;border:1px solid \$\{CORE\.gunmetalRaised\};border-radius:\$\{CORE_RADII\.panel\}px;/);
   assert.match(page, /\.core-wu \.DialogButton\{[^}]*border-radius:\$\{CORE_RADII\.control\}px!important;background:\$\{CORE\.gunmetalRaised\}!important;background-image:none!important;color:\$\{CORE\.steel\}!important/);
-  assert.match(page, /\.core-wu \.DialogButton\.core-primary\{background:\$\{CORE\.crimson\}!important;color:\$\{CORE\.white\}!important\}/);
+  // 3.4.16 (G2): the primary is gunmetal at rest, crimson with the white line only with focus (corePrimaryCss).
+  assert.match(page, /\$\{corePrimaryCss\("\.core-wu \.DialogButton\.core-primary", \[/);
   // 3.4.10: the focus standard: buttons the line underneath, the crimson primary a white one.
   assert.match(page, /\.core-wu \.DialogButton\.gpfocus,\.core-wu \.DialogButton:focus-visible\{\$\{coreFocus\("under", \{ important: true \}\)\}\}/);
-  assert.match(page, /\.core-wu \.DialogButton\.core-primary\.gpfocus,[^{]*\{\$\{coreFocus\("under", \{ important: true, fill: CORE\.crimson, bar: CORE\.white \}\)\}\}/);
+  assert.match(page, /"\.core-wu \.DialogButton\.core-primary\.gpfocus", "\.core-wu \.DialogButton\.core-primary:focus-visible"\]\)\}/);
   assert.doesNotMatch(page.slice(page.indexOf("const css"), page.indexOf("`;", page.indexOf("const css"))), /#[0-9a-f]{6}/i, "colours only from Core's palette");
 });
 

@@ -80,7 +80,8 @@ test("tour 19: a game page scrolled to its tabs backs the footer like the Librar
   assert.equal(styles.pageScrolledPast(200, 758), false);
   assert.equal(styles.pageScrolledPast(640, 758), true);
   const css = part(styles.buildCoreUiCss({ header: { Header: "_HH" }, footer: { BasicFooter: "_BF" } }, {}).css, "chrome-backing");
-  assert.match(css, /body:is\(\[data-core-page-scrolled\]\[data-core-page="game"\] \*\) \._BF[^{,]*::before\{content:""/);
+  // 3.4.16 (T5): a game page backs the footer always (the scroll reading still backs the top bar).
+  assert.match(css, /body:is\(\[data-core-page="game"\] \*\) \._BF[^{,]*::before\{content:""/);
   assert.match(source("coreUi.ts"), /toggleAttribute\(CORE_PAGE_SCROLLED_ATTRIBUTE, past\)/);
 });
 
@@ -133,7 +134,9 @@ test("Settings list on the title's line; diagnostics on Advanced; no HEALTH unde
 test("Quick Access > Core: the audio picker is a raised box; a two-line toggle is a taller row; Jarvis Setup in sentence case", () => {
   const control = source("ControlCenter.tsx");
   assert.match(control, /\[data-core-quick="audio"\] \.DialogButton\.DialogButton:not\(#ph-audio-picker\):not\(\[class~="gpfocus"\]\)\{background:\$\{CORE\.gunmetalRaised\}!important/);
-  assert.match(control, /\.ph-quick-toggle:has\(\.ph-quick-toggle-label small\)\{min-height:56px!important/);
+  // 3.4.16: Core's pill toggle is gone (every Quick toggle is Steam's ToggleField); a toggle row is one 44 px line (G3).
+  assert.doesNotMatch(control, /\.ph-quick-toggle\{/);
+  assert.match(control, /\.ph-quick-toggle-row \[class\*="Field"\]\{min-height:\$\{QUICK_ROW_PX\}px!important/);
   assert.match(source("JarvisSection.tsx"), /\.core-jarvis-setup-row\{[^}]*letter-spacing:0;text-transform:none/);
 });
 

@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, coreFocus, corePrimaryCss } from "./corePalette";
 import { inertButtonProps } from "./coreButtons";
 import { OrbitProgress } from "./coreMarks";
 import { errorLine, fill, formatSize, groups, headline, isBusy, parseWindowsUpdates, rowRefusal, statusLine, subline, windowsUpdatesCopy, type WuItemView, type WuState } from "./windowsUpdates";
@@ -32,8 +32,7 @@ const css = `
 .core-wu-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-wu .DialogButton{width:auto!important;min-width:180px;border:0!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important}
 .core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-.core-wu .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-wu .DialogButton.core-primary.gpfocus,.core-wu .DialogButton.core-primary:focus-visible{${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
+${corePrimaryCss(".core-wu .DialogButton.core-primary", [".core-wu .DialogButton.core-primary.gpfocus", ".core-wu .DialogButton.core-primary:focus-visible"])}
 .core-wu .DialogButton[disabled],.core-wu .DialogButton.core-inert{opacity:.45}
 `;
 

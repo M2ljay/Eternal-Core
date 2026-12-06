@@ -16,6 +16,7 @@ import { CORE_FOCUS, focusCssText, focusLineLayers, focusMarkRule, focusRule, fo
 // `coreFocus("tile")` for art: 3.4.15 (item 3) no ring; with it, `coreFocusMark(selectors)` draws the short crimson line
 // inside the art's bottom edge (the tile's ::after; the tile must be positioned).
 export { CORE_FOCUS, focusRule as coreFocusRule, focusRingValue };
+export { CORE_PRIMARY, primaryCss as corePrimaryCss } from "./coreFocus";
 // 3.4.15: the short line alone (no fill), for the open tab or the chosen segment: the same line the focus draws, in the
 // same place, so open and focused never show two lines.
 export function coreFocusLine(important = true): string {

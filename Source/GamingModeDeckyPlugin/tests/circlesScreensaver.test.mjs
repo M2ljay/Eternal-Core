@@ -9,7 +9,7 @@ const read=name=>fs.readFileSync(new URL('../screensaver/'+name,import.meta.url)
 
 // Core Starfield (Mark IV form, 3.4.6: Gemini's page): the page's three scripts (logic.js, marks.js, main.js) in a vm with a fake canvas,
 // fake DOM nodes for the text, and a clock the test drives.
-function load({mode='bounce',reduced=false,seed=0}={}){
+function load({mode='bounce',reduced=false,seed=0,store:shared}={}){
  const events={},docEvents={},log={fills:0,images:[],arcs:0,made:[],decoded:0,formatters:0,clears:0,rotations:[],strokes:[],gradients:0,composites:new Set()};let off=[0,0,0];const stack=[];let frame,cancelled=false,clock=0;
  // The fake canvas: every call the page makes must exist here (a missing one throws), and values a real canvas refuses
  // (a negative radius, a NaN alpha) fail the test.
@@ -25,7 +25,7 @@ function load({mode='bounce',reduced=false,seed=0}={}){
  class Image{constructor(){this.complete=true;this.naturalWidth=10;log.made.push(this);}decode(){log.decoded++;return Promise.resolve();}}
  const doc={getElementById:id=>id==='circles'?canvas:node(id),addEventListener:(name,fn)=>docEvents[name]=fn,hidden:false};
  const IntlCounted={...Intl,DateTimeFormat:function(...args){log.formatters++;return new Intl.DateTimeFormat(...args);}};
- const store=new Map();
+ const store=shared??new Map();
  const context={document:doc,window,navigator:{language:'en-US'},innerWidth:1280,innerHeight:720,devicePixelRatio:2,
   performance:{now:()=>clock},matchMedia:()=>({matches:reduced}),requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame:()=>{cancelled=true;frame=undefined},Intl:IntlCounted,Date,Math:seed?seededMath(seed):Math,Image,
   localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))},encodeURIComponent,Number,String,Array,Map,Object,JSON};
@@ -282,7 +282,8 @@ test('3.4.8 page: mode change, hiding, dimming and leaving cancel the unlock and
  s=load({seed:11});arm(s);s.doc.hidden=true;s.docEvents.visibilitychange();assert.equal(s.api.snapshot().unlock,null);assert.equal(s.api.snapshot().corners,0);
  s.doc.hidden=false;s.docEvents.visibilitychange();s.step(16);assert.ok(emblemOf(s),'back to Bounce');
  s=load({seed:11});s.step(16);s.api.cornerHit('tl');s.step(16);s.api.cornerHit('tr');s.step(16);assert.equal(s.api.snapshot().corners,2);
- s.step(10*60e3+5000);assert.equal(s.api.snapshot().corners,0,'dimming forgets the corners');assert.equal(s.api.snapshot().beacons,0);
+ // 3.4.16: dimming keeps the corners hit today (kept for the whole day); their beacons have faded by then.
+ s.step(10*60e3+5000);assert.equal(s.api.snapshot().corners,2,'dimming keeps today\'s corners');assert.equal(s.api.snapshot().beacons,0);
  assert.equal(s.api.cornerHit('tl'),false,'and counts none while dimmed');
  s=load({seed:11});arm(s);s.step(10*60e3);assert.equal(s.api.snapshot().unlock,null,'dimming ends the unlock');
  s=load({seed:11});arm(s);s.events.pagehide();assert.equal(s.api.snapshot().unlock,null);assert.equal(s.api.snapshot().corners,0);
@@ -318,4 +319,31 @@ test('3.4.8: corner beacons fade a minute after the last corner hit and come bac
  assert.equal(s.api.snapshot().corners,1,'the corner still counts');
  s.api.cornerHit('tr');s.step(16);s.step(16);
  assert.equal(s.api.snapshot().beacons,2,'both beacons back with the next corner');
+});
+
+// 3.4.16 (owner: corner hits are saved for the whole day): recordCorner is pure; the page keeps the set in localStorage.
+test('3.4.16 corners: the same day keeps them, a repeat changes nothing, the unlock and a new day start over',()=>{
+ const day='2026-12-06';
+ let r=L.recordCorner(null,day,'tl');assert.deepEqual([r.unlock,r.added],[false,true]);
+ r=L.recordCorner(r.state,day,'tr');assert.equal(L.cornerCount(r.state.corners),2,'same-day persistence');
+ const saved=L.parseCornerStore(JSON.stringify(r.state));assert.equal(L.cornerCount(L.cornersFor(saved,day)),2,'survives a restart (stored and read back)');
+ const again=L.recordCorner(saved,day,'tr');assert.deepEqual([again.unlock,again.added,L.cornerCount(again.state.corners)],[false,false,2],'a duplicate hit');
+ r=L.recordCorner(again.state,day,'br');r=L.recordCorner(r.state,day,'bl');
+ assert.equal(r.unlock,true,'the fourth unique corner unlocks');assert.equal(L.cornerCount(r.state.corners),0,'and the set starts over');
+ const kept=L.recordCorner(null,day,'tl').state;
+ const tomorrow=L.recordCorner(kept,'2026-12-07','tr');assert.deepEqual({...tomorrow.state.corners},{tl:false,tr:true,br:false,bl:false},'a new day starts over');
+ assert.equal(L.cornerCount(L.cornersFor(kept,'2026-12-07')),0);
+ assert.equal(L.localDay(new Date(2026,11,6,23,59)),'2026-12-06');assert.equal(L.parseCornerStore('nonsense'),null);
+ assert.equal(L.recordCorner(kept,day,'nonsense').added,false);
+});
+test('3.4.16 page: corners hit today are known when the screensaver starts again, shown briefly, then fade',()=>{
+ const store=new Map();
+ let s=load({seed:11,store});s.step(16);s.api.cornerHit('tl');s.step(16);s.api.cornerHit('br');s.step(16);assert.equal(s.api.snapshot().corners,2);
+ s.events.pagehide();
+ s=load({seed:11,store});s.step(16);
+ assert.deepEqual({...s.api.snapshot().cornersHit},{tl:true,tr:false,br:true,bl:false},'known at the next start');
+ assert.equal(s.api.snapshot().beacons,2,'shown at start');
+ s.step(L.BEACON_START_MS+L.BEACON_FADE_MS+500);assert.equal(s.api.snapshot().beacons,0,'then faded');assert.equal(s.api.snapshot().corners,2,'still counted');
+ s.api.cornerHit('tr');s.step(16);s.api.cornerHit('bl');s.step(16);for(let i=0;i<20;i++)s.step(16);assert.ok(s.api.snapshot().unlock,'the fourth corner across sessions unlocks');
+ assert.equal(L.cornerCount(L.parseCornerStore(store.get(L.CORNER_STORE_KEY)).corners),0,'the stored set starts over at the unlock');
 });

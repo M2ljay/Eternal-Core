@@ -368,7 +368,9 @@ test("18, 19, 20, 24. sliders, checkboxes, Play and toasts in Core's look", () =
   assert.match(css, /input\[type="checkbox"\]:checked\{background-color:#E0314A/);
   const boxes = css.slice(css.indexOf("/* checkboxes */"), css.indexOf("/*", css.indexOf("/* checkboxes */") + 5));
   assert.ok(boxes.includes("rotate(45deg)") && !boxes.includes("url("), "the tick is drawn without an image");
-  assert.match(css, /_PB\._PB[^{]*:is\(:hover,\.gpfocus,:focus-visible,:focus,:active\)[^{]*\{background-color:#E0314A !important;background-image:none/);
+  // 3.4.16 (G2): crimson only with focus; under the pointer and pressed it keeps its gunmetal rest.
+  assert.match(css, /_PB\._PB[^{]*:is\(\.gpfocus,:focus-visible,:focus\)[^{]*\{background-color:#E0314A !important;background-image:none/);
+  assert.match(css, /_PB\._PB[^{]*:is\(:hover,:active\)[^{]*\{background-color:#2A2F36 !important/);
   assert.match(css, /_ST\._ST[^{]*\{background-color:rgba\(26, 29, 33, 0\.92\)[^}]*backdrop-filter:blur\(14px\)[^}]*background-image:linear-gradient\(#E0314A, #E0314A\)/);
 });
 
