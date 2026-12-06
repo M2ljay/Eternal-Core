@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GamingMode.Models;
@@ -31,7 +32,8 @@ public sealed class SplashScreenService : IDisposable
 		internal WinEventCallback? Callback;
 		// Mark III boot sequence on this surface, if one plays (created on the splash thread).
 		internal BootSequencePlayer? Player;
-		// Mode-switch transitions hand off by fading their scene to black (ModeTransitionVisual).
+		// Mode-switch transitions hand off by fading their scene to black (ModeTransitionVisual); HideAsync tells the
+		// scene when the switch is ready, so its sequence is done by the hand-off (ModeTransitionTimeline).
 		internal bool FadeToBlack;
 	}
 	private Surface? _surface;
@@ -117,7 +119,7 @@ public sealed class SplashScreenService : IDisposable
 		ShowCore(surface =>
 		{
 			surface.FadeToBlack = true;
-			Window window = CreateSplashWindow(null);
+			Window window = CreateSplashWindow(null, glows: false);
 			window.Left = 0; window.Top = 0;
 			window.Width = SystemParameters.PrimaryScreenWidth; window.Height = SystemParameters.PrimaryScreenHeight;
 			window.Content = ModeTransitionVisual.Create(mode, language, settings);
@@ -223,6 +225,7 @@ public sealed class SplashScreenService : IDisposable
 		try
 		{
 			long remaining = minVisibleMs - (Environment.TickCount64 - surface.Started);
+			if (surface.FadeToBlack) NotifyTransitionReady(surface, dispatcher, TimeSpan.FromMilliseconds(Math.Max(0, remaining)));
 			if (remaining > 0) await Task.Delay((int)Math.Min(remaining,120000), surface.Cancellation.Token).ConfigureAwait(false);
 			if (surface.Cancellation.IsCancellationRequested || dispatcher.HasShutdownStarted) return;
 			var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -243,6 +246,19 @@ public sealed class SplashScreenService : IDisposable
 		}
 		catch (OperationCanceledException) { }
 		catch (Exception error) { _logger.Error("Gaming splash close failed.", error); CancelSurface(surface); }
+	}
+	// The switch is ready; the hand-off fade starts after `fadeStartsIn` (the rest of the minimum). On the scene's thread.
+	private void NotifyTransitionReady(Surface surface, Dispatcher dispatcher, TimeSpan fadeStartsIn)
+	{
+		try
+		{
+			dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() =>
+			{
+				try { ModeTransitionVisual.Ready(surface.Window?.Content, fadeStartsIn); }
+				catch (Exception error) { _logger.Error("Mode transition could not be told the switch is ready.", error); }
+			}));
+		}
+		catch (Exception error) { _logger.Error("Mode transition could not be told the switch is ready.", error); }
 	}
 	public void Dispose()
 	{
@@ -276,21 +292,23 @@ public sealed class SplashScreenService : IDisposable
 		new Application { ShutdownMode = ShutdownMode.OnMainWindowClose }.Run(window);
 	}
 
-	private static Window CreateSplashWindow(string? logoPath, GamingSplashSettings? settings = null, bool interactive = false)
+	// glows: the plain splash's animated circles (the user's animation colour). A mode switch's window has none: its
+	// scene replaces the content and is Core's look only.
+	private static Window CreateSplashWindow(string? logoPath, GamingSplashSettings? settings = null, bool interactive = false, bool glows = true)
 	{
 		Grid grid = new Grid
 		{
 			Background = Brushes.Black,
 			ClipToBounds = true
 		};
-		ModeTransitionVisual.AddGlows(grid, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight, settings);
+		if (glows) AddGlows(grid, settings);
 		ImageSource imageSource = LoadImage(logoPath);
 		if (imageSource != null)
 		{
 			grid.Children.Add(new Image
 			{
 				Source = imageSource,
-				Effect = ModeTransitionVisual.TextShadow(),
+				Effect = TextShadow(),
 				Stretch = Stretch.Uniform,
 				Width = Math.Min(460.0, SystemParameters.VirtualScreenWidth * 0.28) * Playhub.Shared.SplashLogoScale.ForPath(logoPath),
 				Height = 180.0 * Playhub.Shared.SplashLogoScale.ForPath(logoPath),
@@ -303,7 +321,7 @@ public sealed class SplashScreenService : IDisposable
 			grid.Children.Add(new TextBlock
 			{
 				Text = "CORE",
-				Effect = ModeTransitionVisual.TextShadow(),
+				Effect = TextShadow(),
 				Foreground = Brushes.White,
 				FontSize = 56.0,
 				FontWeight = FontWeights.Bold,
@@ -343,6 +361,22 @@ public sealed class SplashScreenService : IDisposable
 			}
 		};
 		return window;
+	}
+
+	// The plain splash (no boot sequence): Playhub's animated circles in the user's animation colour.
+	private static DropShadowEffect TextShadow() => new() { Color = Colors.Black, ShadowDepth = 0, BlurRadius = 12, Opacity = 1 };
+
+	private static void AddGlows(Grid root, GamingSplashSettings? settings)
+	{
+		if (settings?.AnimationEnabled == false) return;
+		Color color = Color.FromRgb(0xE0, 0x31, 0x4A);
+		string? configured = settings?.AnimationColor;
+		try { if (!string.IsNullOrWhiteSpace(configured)) color = (Color)ColorConverter.ConvertFromString(configured); }
+		catch (FormatException) { }
+		catch (ArgumentException) { }
+		double opacity = settings?.AnimationOpacity ?? 100;
+		if (!double.IsFinite(opacity)) opacity = 100;
+		root.Children.Add(new ReactiveCircleBackground(color) { IsHitTestVisible = false, Opacity = Math.Clamp(opacity, 0, 100) / 100 });
 	}
 
 	[DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]

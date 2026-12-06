@@ -104,8 +104,7 @@ namespace GamingMode.Services
     internal static class ModeTransitionVisual
     {
         internal static System.Windows.UIElement Create(GamingMode.Models.ModeKind mode,string? language,GamingMode.Models.GamingSplashSettings? settings)=>new System.Windows.Controls.Grid();
-        internal static void AddGlows(System.Windows.Controls.Grid grid,double width,double height,GamingMode.Models.GamingSplashSettings? settings){}
-        internal static System.Windows.Media.Effects.Effect? TextShadow()=>null;
+        internal static void Ready(object? content,TimeSpan fadeStartsIn){}
     }
 }
 namespace Playhub.Shared { internal static class DeckyStartupGuard { internal static int? ListenerOwner(int port)=>throw new InvalidOperationException("This fixture must never access Steam"); } }

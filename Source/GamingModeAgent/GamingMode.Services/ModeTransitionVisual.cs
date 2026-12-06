@@ -1,14 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
-using System.Windows.Automation;
-using System.Windows.Shapes;
-using System.Windows.Media.Effects;
 using GamingMode.Models;
 
 namespace GamingMode.Services;
@@ -63,241 +62,427 @@ internal static class ModeTransitionVisual
         };
     }
 
-    // The line under "CORE": "Gaming Mode" or "Desktop", in the agent's 12 languages.
+    // The label under the emblem: "GAMING MODE" or "DESKTOP" (Core's words in the agent's 12 languages, in capitals).
     internal static string Subtitle(ModeKind mode, string? language) =>
         CoreText.Get(language, mode == ModeKind.Gaming ? "transition.gaming" : "transition.desktop");
 
-    // Eternal Core: Core's look (ModeTransitionTimeline.cs has the timing). The full sentence
-    // ("Switching to Gaming Mode") stays as the screen-reader name of the surface.
+    internal static string Label(ModeKind mode, string? language) => Subtitle(mode, language).ToUpper(CultureInfo.InvariantCulture);
+
+    // Eternal Core 3.4.18 (queue V29): the boot's 2.5D Core mark over Core's starfield (ModeTransitionTimeline.cs has the
+    // timing and the reasons). The full sentence ("Switching to Gaming Mode") stays as the screen-reader name. Reduced
+    // motion: Windows' animation effects off, or Core's "Gaming Mode animation" off.
     internal static FrameworkElement Create(ModeKind mode, string? language, GamingSplashSettings? settings = null)
     {
         string resolved = ResolveLanguage(language);
         var direction = mode == ModeKind.Gaming ? TransitionDirection.ToGaming : TransitionDirection.ToDesktop;
         var motion = ModeTransitionTimeline.MotionFor(settings?.AnimationEnabled != false, SystemParameters.ClientAreaAnimation);
-        return new ModeTransitionScene(direction, motion, Subtitle(mode, resolved), Title(mode, resolved)).Root;
+        double rate = ModeTransitionTimeline.PlannedRate(direction, ModeTransitionPace.Last(direction));
+        return new ModeTransitionScene(direction, motion, rate, Label(mode, resolved), Title(mode, resolved)).Root;
     }
 
-    internal static DropShadowEffect TextShadow() => new() { Color = Colors.Black, ShadowDepth = 0, BlurRadius = 12, Opacity = 1 };
-
-    internal static void AddGlows(Grid root, double width, double height, GamingSplashSettings? settings = null)
+    // The switch is ready: the hand-off fade starts `fadeStartsIn` from now (SplashScreenService.HideAsync). The rest of
+    // the sequence catches up by then, and the switch's length plans the next one's pace.
+    internal static void Ready(object? content, TimeSpan fadeStartsIn)
     {
-        if (settings?.AnimationEnabled == false) return;
-        Color color = Color.FromRgb(215, 38, 61);
-        try { color = (Color)ColorConverter.ConvertFromString(settings?.AnimationColor ?? "#D7263D"); }
-        catch (FormatException) { }
-        catch (ArgumentException) { }
-        double opacity = settings?.AnimationOpacity ?? 100;
-        if (!double.IsFinite(opacity)) opacity = 100;
-        root.Children.Add(new ReactiveCircleBackground(color) { IsHitTestVisible = false, Opacity = Math.Clamp(opacity, 0, 100) / 100 });
+        if (content is FrameworkElement { Tag: ModeTransitionScene scene }) scene.Ready(fadeStartsIn);
     }
 }
 
-// The scene: the boot's star field filling the screen, and the Core mark with "CORE" and the
-// steel line on the boot's 1280x720 canvas (centre and scale of the boot's Core frame).
+// The scene: Core's starfield filling the screen (the boot's 1600 x 900 stage, like the boot prelude) and, on a 1920 x
+// 1080 canvas scaled to fit, the 2.5D mark and its label. Drawn every frame from TransitionClock while it shows.
 internal sealed class ModeTransitionScene
 {
-    private const double CX = 640, CY = 320, S = 1.7;
-    private readonly Storyboard _storyboard = new();
-    private readonly TransitionDirection _direction;
+    private readonly TransitionClock _clock;
+    private readonly Stopwatch _watch = new();
+    private readonly TransitionStarsVisual _stars = new();
+    private readonly TransitionEmblemVisual _emblem;
+    private double _last;
+    private bool _running;
 
     internal Grid Root { get; }
-    internal TransitionMotion Motion { get; }
+    internal TransitionDirection Direction { get; }
+    internal TransitionMotion Motion => _clock.Motion;
 
-    internal ModeTransitionScene(TransitionDirection direction, TransitionMotion motion, string subtitle, string title)
+    internal ModeTransitionScene(TransitionDirection direction, TransitionMotion motion, double rate, string label, string title)
     {
-        _direction = direction;
-        Motion = motion;
-        bool gaming = direction == TransitionDirection.ToGaming;
-        bool full = motion == TransitionMotion.Full;
-
-        var stars = CoreMarkDrawing.StarField();
-        var canvas = new Canvas { Width = 1280, Height = 720, ClipToBounds = false };
+        Direction = direction;
+        _clock = new TransitionClock(direction, motion, rate);
+        _emblem = new TransitionEmblemVisual(direction, label);
         Root = new Grid
         {
-            Background = Brushes.Black, ClipToBounds = true, IsHitTestVisible = false,
+            Background = Brushes.Black, ClipToBounds = true, IsHitTestVisible = false, Tag = this,
             Children =
             {
                 // Stars cover the whole screen whatever its shape; the mark keeps its proportions.
-                new Viewbox { Stretch = Stretch.UniformToFill, Child = stars },
-                new Viewbox { Stretch = Stretch.Uniform, Child = canvas },
+                new Viewbox { Stretch = Stretch.UniformToFill, Child = _stars },
+                new Viewbox { Stretch = Stretch.Uniform, Child = _emblem },
             }
         };
         AutomationProperties.SetName(Root, title);
-
-        var unlitBrush = CoreMarkDrawing.Solid(CoreMarkDrawing.RingUnlit);
-        var crimson = CoreMarkDrawing.Solid(CoreMarkDrawing.Crimson);
-        var steel = CoreMarkDrawing.Solid(CoreMarkDrawing.Steel);
-
-        var mark = new Canvas { Width = 1280, Height = 720 };
-        canvas.Children.Add(mark);
-
-        double radius = CoreMarkDrawing.RingRadius * S, ring = CoreMarkDrawing.RingWidth * S, size = radius * 2 + ring;
-        Ellipse Ring(Brush brush)
-        {
-            var ellipse = new Ellipse { Width = size, Height = size, Stroke = brush, StrokeThickness = ring };
-            Canvas.SetLeft(ellipse, CX - size / 2);
-            Canvas.SetTop(ellipse, CY - size / 2);
-            return ellipse;
-        }
-        mark.Children.Add(Ring(unlitBrush));
-        // The charge, from nine o'clock, as in the boot (dash lengths are in stroke widths).
-        double dash = 2 * Math.PI * radius / ring;
-        var lit = Ring(crimson);
-        lit.StrokeDashArray = new DoubleCollection { dash, dash };
-        lit.StrokeDashCap = PenLineCap.Round;
-        lit.RenderTransformOrigin = new Point(0.5, 0.5);
-        lit.RenderTransform = new RotateTransform(180);
-        mark.Children.Add(lit);
-
-        var chrome = CoreMarkDrawing.Chrome(absolute: true, top: CY - CoreMarkDrawing.TickOuter * S, bottom: CY + CoreMarkDrawing.TickOuter * S);
-        var ticks = new Line[ModeTransitionTimeline.TickCount];
-        for (int i = 0; i < ticks.Length; i++)
-        {
-            var (x1, y1, x2, y2) = CoreMarkDrawing.Tick(i);
-            ticks[i] = CoreMarkDrawing.Stroke(CX + x1 * S, CY + y1 * S, CX + x2 * S, CY + y2 * S, chrome, CoreMarkDrawing.TickWidth * S);
-            mark.Children.Add(ticks[i]);
-        }
-
-        var core = new Canvas { Width = 1280, Height = 720, RenderTransform = new ScaleTransform(1, 1, CX, CY) };
-        var outer = new Ellipse { Width = 2 * CoreMarkDrawing.CoreRadius * S, Height = 2 * CoreMarkDrawing.CoreRadius * S, Fill = CoreMarkDrawing.Chrome() };
-        Canvas.SetLeft(outer, CX - CoreMarkDrawing.CoreRadius * S); Canvas.SetTop(outer, CY - CoreMarkDrawing.CoreRadius * S);
-        var centre = new Ellipse { Width = 2 * CoreMarkDrawing.CentreRadius * S, Height = 2 * CoreMarkDrawing.CentreRadius * S, Fill = crimson };
-        Canvas.SetLeft(centre, CX - CoreMarkDrawing.CentreRadius * S); Canvas.SetTop(centre, CY - CoreMarkDrawing.CentreRadius * S);
-        core.Children.Add(outer);
-        core.Children.Add(centre);
-        mark.Children.Add(core);
-
-        // "CORE" exactly as the boot draws it, and the steel line under it.
-        var word = CoreMarkDrawing.Spaced("CORE", 40, 26, 646, 540);
-        canvas.Children.Add(word);
-        var line = new TextBlock
-        {
-            Text = subtitle, Foreground = steel, FontFamily = new FontFamily("Segoe UI Semilight"), FontSize = 22,
-            TextAlignment = TextAlignment.Center, Width = 1280
-        };
-        Canvas.SetLeft(line, 0);
-        Canvas.SetTop(line, 566);
-        canvas.Children.Add(line);
-
-        // Final frames first: these are what reduced motion shows, and what each animation ends on.
-        stars.Opacity = gaming ? 1 : ModeTransitionTimeline.StarsRest;
-        lit.StrokeDashOffset = gaming ? 0 : full ? dash : dash / 2; // still Desktop: the half-lit brand mark
-        foreach (var tick in ticks) tick.Opacity = gaming || !full ? ModeTransitionTimeline.TickLit : ModeTransitionTimeline.TickUnlit;
-        centre.Opacity = gaming || !full ? 1 : ModeTransitionTimeline.CentreDimmed;
-
-        if (!full)
-        {
-            Root.Opacity = 0;
-            Animate(Root, UIElement.OpacityProperty, 0, 1, new TransitionSpan(0, ModeTransitionTimeline.StaticFade.TotalSeconds), null);
-        }
-        else if (gaming) BuildPowerUp(stars, mark, lit, dash, ticks, core, word, line);
-        else BuildPowerDown(stars, mark, lit, dash, ticks, centre);
-
-        Root.Loaded += (_, _) => _storyboard.Begin(Root, true);
-        Root.Unloaded += (_, _) => { try { _storyboard.Stop(Root); } catch (InvalidOperationException) { } };
+        // The first frame, before anything runs: what a frozen dispatcher would show.
+        Apply(0, 0);
+        Root.Loaded += (_, _) => Begin();
+        Root.Unloaded += (_, _) => End();
     }
 
-    private void BuildPowerUp(Canvas stars, Canvas mark, Ellipse lit, double dash, Line[] ticks, Canvas core, FrameworkElement word, TextBlock line)
+    internal void Ready(TimeSpan fadeStartsIn)
     {
-        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-        var reveal = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-        stars.Opacity = 0; mark.Opacity = 0; word.Opacity = 0; line.Opacity = 0;
-        Animate(stars, UIElement.OpacityProperty, 0, 1, ModeTransitionTimeline.StarsIn, null);
-        Animate(mark, UIElement.OpacityProperty, 0, 1, ModeTransitionTimeline.MarkIn, null);
-        // An empty dash with round caps still draws a dot: the arc stays hidden until it moves (as in the boot).
-        lit.StrokeDashOffset = dash;
-        lit.Opacity = 0;
-        Animate(lit, UIElement.OpacityProperty, 0, 1, new TransitionSpan(ModeTransitionTimeline.Charge.Begin, 0.01), null);
-        Animate(lit, Shape.StrokeDashOffsetProperty, dash, 0, ModeTransitionTimeline.Charge, ease);
-        for (int i = 0; i < ticks.Length; i++)
-        {
-            ticks[i].Opacity = ModeTransitionTimeline.TickUnlit;
-            Animate(ticks[i], UIElement.OpacityProperty, ModeTransitionTimeline.TickUnlit, ModeTransitionTimeline.TickLit,
-                new TransitionSpan(ModeTransitionTimeline.TickChange(TransitionDirection.ToGaming, i), ModeTransitionTimeline.TickLight), reveal);
-        }
-        // The lock: the core pulses (the boot's 1.15) with the screensaver's corner-flash glow.
-        foreach (string axis in new[] { "ScaleX", "ScaleY" })
-            KeyFrames(core, new PropertyPath($"(UIElement.RenderTransform).(ScaleTransform.{axis})"), ModeTransitionTimeline.Pulse.Begin,
-                (0, 1), (ModeTransitionTimeline.Pulse.Length / 2, 1.15), (ModeTransitionTimeline.Pulse.Length, 1));
-        var glow = new DropShadowEffect { Color = Colors.White, ShadowDepth = 0, BlurRadius = 0, Opacity = 0 };
-        mark.Effect = glow;
-        KeyFrames(mark, new PropertyPath("(UIElement.Effect).(DropShadowEffect.BlurRadius)"), ModeTransitionTimeline.Lock,
-            (0, ModeTransitionTimeline.FlashBlur), (ModeTransitionTimeline.FlashLength, 0));
-        var flash = KeyFrames(mark, new PropertyPath("(UIElement.Effect).(DropShadowEffect.Opacity)"), ModeTransitionTimeline.Lock,
-            (0, ModeTransitionTimeline.FlashOpacity), (ModeTransitionTimeline.FlashLength, 0));
-        // A spent glow still costs a shader pass every frame at 4K: drop it.
-        flash.Completed += (_, _) => mark.Effect = null;
-        Animate(word, UIElement.OpacityProperty, 0, 1, ModeTransitionTimeline.Wordmark, reveal);
-        Animate(line, UIElement.OpacityProperty, 0, 1, ModeTransitionTimeline.Line, reveal);
-        AddTickPulse(ticks, ModeTransitionTimeline.TickLit);
+        double now = _watch.Elapsed.TotalSeconds;
+        _clock.Ready(now, now + Math.Max(0, fadeStartsIn.TotalSeconds));
+        if (_clock.Motion == TransitionMotion.Full) ModeTransitionPace.Remember(Direction, now + Math.Max(0, fadeStartsIn.TotalSeconds));
     }
 
-    private void BuildPowerDown(Canvas stars, Canvas mark, Ellipse lit, double dash, Line[] ticks, Ellipse centre)
+    private void Begin()
     {
-        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-        var fade = new QuadraticEase { EasingMode = EasingMode.EaseIn };
-        // Everything appears lit, then drains.
-        Root.Opacity = 0;
-        Animate(Root, UIElement.OpacityProperty, 0, 1, ModeTransitionTimeline.Appear, null);
-        stars.Opacity = 1;
-        Animate(stars, UIElement.OpacityProperty, 1, ModeTransitionTimeline.StarsRest, ModeTransitionTimeline.StarsOut, fade);
-        lit.StrokeDashOffset = 0;
-        Animate(lit, Shape.StrokeDashOffsetProperty, 0, dash, ModeTransitionTimeline.Drain, ease);
-        // Drained, the round caps would leave a dot at nine o'clock: hide the arc.
-        Animate(lit, UIElement.OpacityProperty, 1, 0, new TransitionSpan(ModeTransitionTimeline.Drain.End - 0.01, 0.01), null);
-        for (int i = 0; i < ticks.Length; i++)
-        {
-            ticks[i].Opacity = ModeTransitionTimeline.TickLit;
-            Animate(ticks[i], UIElement.OpacityProperty, ModeTransitionTimeline.TickLit, ModeTransitionTimeline.TickUnlit,
-                new TransitionSpan(ModeTransitionTimeline.TickChange(TransitionDirection.ToDesktop, i), ModeTransitionTimeline.TickLight), fade);
-        }
-        centre.Opacity = 1;
-        Animate(centre, UIElement.OpacityProperty, 1, ModeTransitionTimeline.CentreDimmed, ModeTransitionTimeline.CentreDim, fade);
-        AddTickPulse(ticks, ModeTransitionTimeline.TickUnlit);
+        if (_running) return;
+        _running = true;
+        _watch.Start();
+        CompositionTarget.Rendering += OnRendering;
     }
 
-    // The hold for a slow switch: each tick dips (or, unlit, glows a little) and returns in
-    // turn, round the dial. It starts after the intro, so a quick switch never shows it.
-    private void AddTickPulse(Line[] ticks, double rest)
+    private void End()
     {
-        double peak = rest >= ModeTransitionTimeline.TickLit ? rest * ModeTransitionTimeline.PulseDepth : rest * (1 + ModeTransitionTimeline.PulseDepth * 2);
-        for (int i = 0; i < ticks.Length; i++)
+        if (!_running) return;
+        _running = false;
+        CompositionTarget.Rendering -= OnRendering;
+        _watch.Stop();
+    }
+
+    private void OnRendering(object? sender, EventArgs e)
+    {
+        double t = _watch.Elapsed.TotalSeconds, dt = Math.Clamp(t - _last, 0, 0.25);
+        _last = t;
+        Apply(t, dt);
+        // Reduced motion: once the crossfade is done nothing moves; stop asking for frames.
+        if (_clock.Motion == TransitionMotion.Static && t > ModeTransitionTimeline.StaticFade.TotalSeconds + 0.1) End();
+    }
+
+    private void Apply(double t, double dt)
+    {
+        var frame = _clock.FrameAt(t);
+        _stars.Step(dt, frame.StarSpeed, t, _clock.Motion == TransitionMotion.Full);
+        _emblem.Frame = frame;
+        _stars.InvalidateVisual();
+        _emblem.InvalidateVisual();
+    }
+}
+
+// Core's starfield (src/coreStarfield.ts, show profile; BootPreludeArt carries the stars), flown at the transition's
+// own speed (depth a second) on the boot's stage.
+internal sealed class TransitionStarsVisual : FrameworkElement
+{
+    private static readonly SolidColorBrush[] Palette = Array.ConvertAll(BootPreludeArt.StarColours, rgb =>
+    {
+        var parts = rgb.Split(',');
+        var brush = new SolidColorBrush(Color.FromRgb(byte.Parse(parts[0], CultureInfo.InvariantCulture), byte.Parse(parts[1], CultureInfo.InvariantCulture), byte.Parse(parts[2], CultureInfo.InvariantCulture)));
+        brush.Freeze();
+        return brush;
+    });
+    private double _depth, _seconds;
+
+    internal TransitionStarsVisual()
+    {
+        Width = ModeTransitionTimeline.StageWidth; Height = ModeTransitionTimeline.StageHeight; IsHitTestVisible = false;
+    }
+
+    internal void Step(double dt, double speed, double seconds, bool moving)
+    {
+        if (moving) _depth = ((_depth + dt * speed) % 1 + 1) % 1;
+        _seconds = moving ? seconds : 0;
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        foreach (var star in ModeTransitionTimeline.Stars(_depth, _seconds))
         {
-            var animation = new DoubleAnimationUsingKeyFrames
+            dc.PushOpacity(Math.Clamp(star.Alpha, 0, 1));
+            dc.DrawEllipse(Palette[star.Kind], null, new Point(star.X, star.Y), star.Radius, star.Radius);
+            dc.Pop();
+        }
+    }
+}
+
+// The 2.5D mark (ModeTransitionArt: the boot's layers, 200 units) at the approved mock-up's place and size on a 1920 x
+// 1080 canvas, and the label under it in Core's display face. Everything is vector, drawn per frame.
+internal sealed class TransitionEmblemVisual : FrameworkElement
+{
+    private const double CanvasWidth = 1920, CanvasHeight = 1080;
+    // The mock-up: the mark's centre (102, 107 in layer units) at (960, 450), 2 px a unit; the label's top at 618.
+    private const double MarkX = 102, MarkY = 107, Unit = 2, CentreX = 960, CentreY = 450, LabelTop = 618, LabelSize = 36, LabelTracking = 0.2;
+    // The lock's head (the keyhole's round top), what the shockwave's radius is measured in.
+    private const double HeadRadius = 40.5;
+
+    private static readonly Color Crimson = Color.FromRgb(0xE0, 0x31, 0x4A);
+    private static readonly Color Gunmetal = Color.FromRgb(0x3A, 0x3F, 0x46);
+    private static readonly Color Pupil = Color.FromRgb(0xFF, 0xF7, 0xF6);
+    private static readonly Geometry BackShape = Minus(Path(ModeTransitionArt.Back), Path(ModeTransitionArt.BackHole));
+    private static readonly Geometry LockShape = Minus(Path(ModeTransitionArt.Lock), Union(Path(ModeTransitionArt.LockGap),
+        new EllipseGeometry(new Point(ModeTransitionArt.ChamberX, ModeTransitionArt.ChamberY), ModeTransitionArt.ChamberHole, ModeTransitionArt.ChamberHole)));
+    private static readonly Geometry FrontShape = Path(ModeTransitionArt.Front);
+    private static readonly Geometry[] BladeShapes = Array.ConvertAll(ModeTransitionArt.Blades, Path);
+    private static readonly (int[] Outer, int[] Inner) Order = ModeTransitionTimeline.BladeOrder(ModeTransitionArt.Blades, ModeTransitionArt.ChamberX, ModeTransitionArt.ChamberY);
+
+    // The family mark's platinum and the orbit's finishes (marks/2.5d/core-family.svg, as the mock-up draws them), and
+    // the same finishes in crimson for the charged orbit.
+    private static readonly Brush Head = Linear(0.20, 0.05, 0.82, 0.95, ("#FFFFFF", 0), ("#E5ECF5", 0.32), ("#BFCAD9", 0.68), ("#8795AA", 1));
+    private static readonly Brush FrontFinish = Linear(0, 0, 1, 0.15, ("#A6B3C5", 0), ("#FFFFFF", 0.42), ("#D7E0EC", 0.72), ("#8D9BB0", 1));
+    private static readonly Brush BackFinish = Linear(0, 0, 1, 0, ("#5D687A", 0), ("#9BA8BB", 0.5), ("#6E7A8E", 1));
+    private static readonly Brush FrontCharged = Linear(0, 0, 1, 0.15, ("#9E1A2C", 0), ("#FF8B9B", 0.42), ("#E0314A", 0.72), ("#8E1426", 1));
+    private static readonly Brush BackCharged = Linear(0, 0, 1, 0, ("#5E0E19", 0), ("#A8243A", 0.5), ("#6E1220", 1));
+    private static readonly Brush World = Radial(("#FFFFFF", 0), ("#FF8B9B", 0.22), ("#E0314A", 0.62), ("#7F1222", 1));
+    private static readonly Brush Chamber = Solid(Color.FromRgb(0x14, 0x07, 0x0B));
+    private static readonly Brush Shadow = Solid(Color.FromArgb(0xB3, 0x02, 0x03, 0x07));
+    private static readonly Brush RedGlow = Glow(Crimson), WhiteGlow = Glow(Colors.White);
+
+    private readonly Brush _labelBrush;
+    private readonly string _label;
+    private FormattedText[]? _glyphs;
+    private double _glyphsDpi;
+
+    internal TransitionFrame Frame { get; set; }
+    internal string Label => _label;
+
+    internal TransitionEmblemVisual(TransitionDirection direction, string label)
+    {
+        Width = CanvasWidth; Height = CanvasHeight; IsHitTestVisible = false;
+        _label = label ?? "";
+        // Gaming Mode in platinum, Desktop in steel.
+        _labelBrush = Solid(direction == TransitionDirection.ToGaming ? Color.FromRgb(0xD6, 0xDC, 0xE4) : Color.FromRgb(0x9A, 0xA4, 0xAE));
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var f = Frame;
+        if (f.EmblemAlpha > 0.001) DrawMark(dc, f);
+        if (f.LabelAlpha > 0.001) DrawLabel(dc, f);
+    }
+
+    private void DrawMark(DrawingContext dc, TransitionFrame f)
+    {
+        dc.PushTransform(new MatrixTransform(Unit, 0, 0, Unit, CentreX - MarkX * Unit, CentreY - MarkY * Unit));
+        dc.PushOpacity(Math.Clamp(f.EmblemAlpha, 0, 1));
+
+        // Where the world is on the orbit, and the gap it cuts in the orbit wherever it goes.
+        double t = ModeTransitionArt.WorldT + 2 * Math.PI * f.Turn;
+        Point world = OrbitPoint(t, 1);
+        bool far = Math.Sin(t) < 0;
+        var outsideGap = Minus(new RectangleGeometry(new Rect(-60, -60, 320, 320)), new EllipseGeometry(world, ModeTransitionArt.WorldGap, ModeTransitionArt.WorldGap));
+        Geometry? charged = f.Fill >= 0.999 ? null : f.Fill <= 0.001 ? Geometry.Empty : Wedge(ModeTransitionArt.WorldT, f.Fill);
+
+        // The orbit's far half, platinum, and its crimson charge.
+        dc.PushClip(outsideGap);
+        dc.DrawGeometry(BackFinish, null, BackShape);
+        DrawCharged(dc, BackCharged, BackShape, charged);
+        dc.Pop();
+        if (far) DrawWorld(dc, world);
+
+        // The platinum lock with its drop shadow.
+        DrawShadowed(dc, Head, LockShape);
+
+        // The reactor: the chamber, its crimson glow, the blades, the pupil and its white glow.
+        var chamber = new Point(ModeTransitionArt.ChamberX, ModeTransitionArt.ChamberY);
+        dc.DrawEllipse(Chamber, null, chamber, ModeTransitionArt.ChamberRadius, ModeTransitionArt.ChamberRadius);
+        double glow = Math.Clamp(f.Glow, 0, 1);
+        if (glow > 0.01) { dc.PushOpacity(0.55 * glow); dc.DrawEllipse(RedGlow, null, chamber, 9.7, 9.7); dc.Pop(); }
+        for (int i = 0; i < Order.Outer.Length; i++) dc.DrawGeometry(Solid(Mix(Gunmetal, Crimson, f.Outer(i))), null, BladeShapes[Order.Outer[i]]);
+        var inner = Solid(Mix(Gunmetal, Crimson, f.Inner));
+        foreach (int index in Order.Inner) dc.DrawGeometry(inner, null, BladeShapes[index]);
+        dc.DrawEllipse(Solid(Mix(Gunmetal, Pupil, f.Core)), null, chamber, ModeTransitionArt.CoreRadius, ModeTransitionArt.CoreRadius);
+        if (glow > 0.01) { dc.PushOpacity(0.55 * glow); dc.DrawEllipse(WhiteGlow, null, chamber, 5.2, 5.2); dc.Pop(); }
+
+        // The orbit's near half over the lock, and its charge.
+        dc.PushClip(outsideGap);
+        DrawShadowed(dc, FrontFinish, FrontShape);
+        DrawCharged(dc, FrontCharged, FrontShape, charged);
+        dc.Pop();
+        if (!far) DrawWorld(dc, world);
+
+        // One crimson shockwave from the reactor.
+        if (f.ShockAlpha > 0.001)
+        {
+            var pen = new Pen(Solid(Crimson), 1.6);
+            pen.Freeze();
+            double radius = f.ShockRadius * HeadRadius;
+            dc.PushOpacity(Math.Clamp(f.ShockAlpha, 0, 1));
+            dc.DrawEllipse(null, pen, chamber, radius, radius);
+            dc.Pop();
+        }
+        dc.Pop();
+        dc.Pop();
+    }
+
+    private static void DrawCharged(DrawingContext dc, Brush brush, Geometry shape, Geometry? charged)
+    {
+        if (charged is null) { dc.DrawGeometry(brush, null, shape); return; }
+        if (charged.IsEmpty()) return;
+        dc.PushClip(charged);
+        dc.DrawGeometry(brush, null, shape);
+        dc.Pop();
+    }
+
+    private static void DrawShadowed(DrawingContext dc, Brush brush, Geometry shape)
+    {
+        dc.PushTransform(new TranslateTransform(0, 1.6));
+        dc.PushOpacity(0.55);
+        dc.DrawGeometry(Shadow, null, shape);
+        dc.Pop();
+        dc.Pop();
+        dc.DrawGeometry(brush, null, shape);
+    }
+
+    private static void DrawWorld(DrawingContext dc, Point at) => dc.DrawEllipse(World, null, at, ModeTransitionArt.WorldRadius, ModeTransitionArt.WorldRadius);
+
+    // Capitals in Core's display face, tracked 0.2 em, centred under the mark.
+    private void DrawLabel(DrawingContext dc, TransitionFrame f)
+    {
+        double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        if (_glyphs is null || _glyphsDpi != dpi)
+        {
+            var typeface = new Typeface(CoreDisplayFont.Family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+            var glyphs = new List<FormattedText>();
+            foreach (var element in EnumerateGraphemes(_label))
+                glyphs.Add(new FormattedText(element, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, LabelSize, _labelBrush, dpi));
+            _glyphs = glyphs.ToArray();
+            _glyphsDpi = dpi;
+        }
+        double tracking = LabelSize * LabelTracking, width = 0;
+        foreach (var glyph in _glyphs) width += glyph.WidthIncludingTrailingWhitespace + tracking;
+        width -= _glyphs.Length > 0 ? tracking : 0;
+        double x = CentreX - width / 2, y = LabelTop + f.LabelRise;
+        dc.PushOpacity(Math.Clamp(f.LabelAlpha, 0, 1));
+        foreach (var glyph in _glyphs)
+        {
+            dc.DrawText(glyph, new Point(x, y));
+            x += glyph.WidthIncludingTrailingWhitespace + tracking;
+        }
+        dc.Pop();
+    }
+
+    private static IEnumerable<string> EnumerateGraphemes(string text)
+    {
+        var elements = StringInfo.GetTextElementEnumerator(text);
+        while (elements.MoveNext()) yield return elements.GetTextElement();
+    }
+
+    // A point on the orbit's centre line (scale 1) or on a larger copy of it (the charge's wedge reaches past the band).
+    private static Point OrbitPoint(double t, double scale)
+    {
+        double rot = ModeTransitionArt.OrbitRotation * Math.PI / 180, x = scale * ModeTransitionArt.OrbitRx * Math.Cos(t), y = scale * ModeTransitionArt.OrbitRy * Math.Sin(t);
+        return new Point(ModeTransitionArt.OrbitX + x * Math.Cos(rot) - y * Math.Sin(rot), ModeTransitionArt.OrbitY + x * Math.Sin(rot) + y * Math.Cos(rot));
+    }
+
+    // The charged part of the orbit: a wedge from the orbit's centre, clockwise from `from` for `turns` turns.
+    private static Geometry Wedge(double from, double turns)
+    {
+        int steps = Math.Max(2, (int)Math.Ceiling(96 * turns));
+        var points = new List<Point>(steps + 1);
+        for (int i = 0; i <= steps; i++) points.Add(OrbitPoint(from + 2 * Math.PI * turns * i / steps, 1.9));
+        var geometry = new StreamGeometry { FillRule = FillRule.Nonzero };
+        using (var context = geometry.Open())
+        {
+            context.BeginFigure(new Point(ModeTransitionArt.OrbitX, ModeTransitionArt.OrbitY), true, true);
+            context.PolyLineTo(points, false, false);
+        }
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private static Geometry Path(string data)
+    {
+        var geometry = Geometry.Parse("F1 " + data);
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private static Geometry Minus(Geometry a, Geometry b)
+    {
+        var geometry = new CombinedGeometry(GeometryCombineMode.Exclude, a, b);
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private static Geometry Union(Geometry a, Geometry b)
+    {
+        var geometry = new GeometryGroup { FillRule = FillRule.Nonzero };
+        geometry.Children.Add(a);
+        geometry.Children.Add(b);
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private static Color Hex(string value) => (Color)ColorConverter.ConvertFromString(value);
+
+    private static Color Mix(Color a, Color b, double k)
+    {
+        k = Math.Clamp(k, 0, 1);
+        byte Lerp(byte x, byte y) => (byte)Math.Round(x + (y - x) * k);
+        return Color.FromRgb(Lerp(a.R, b.R), Lerp(a.G, b.G), Lerp(a.B, b.B));
+    }
+
+    private static SolidColorBrush Solid(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static Brush Linear(double x1, double y1, double x2, double y2, params (string Colour, double At)[] stops)
+    {
+        var gradient = new GradientStopCollection();
+        foreach (var (colour, at) in stops) gradient.Add(new GradientStop(Hex(colour), at));
+        var brush = new LinearGradientBrush(gradient, new Point(x1, y1), new Point(x2, y2));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static Brush Radial(params (string Colour, double At)[] stops)
+    {
+        var gradient = new GradientStopCollection();
+        foreach (var (colour, at) in stops) gradient.Add(new GradientStop(Hex(colour), at));
+        var brush = new RadialGradientBrush(gradient) { GradientOrigin = new Point(0.34, 0.30), Center = new Point(0.34, 0.30), RadiusX = 0.68, RadiusY = 0.68 };
+        brush.Freeze();
+        return brush;
+    }
+
+    // A soft round glow (the mock-up's blurred circles): opaque at the centre, gone at the edge.
+    private static Brush Glow(Color colour)
+    {
+        var brush = new RadialGradientBrush(new GradientStopCollection
+        {
+            new GradientStop(colour, 0), new GradientStop(Color.FromArgb(0x99, colour.R, colour.G, colour.B), 0.45), new GradientStop(Color.FromArgb(0, colour.R, colour.G, colour.B), 1),
+        });
+        brush.Freeze();
+        return brush;
+    }
+}
+
+// Core's display face (Rajdhani SemiBold, SIL OFL 1.1; the plugin's subset as TrueType, Assets/core-display.ttf, written
+// by tools/gen-core-marks.mjs) for the label. WPF reads fonts from files: the embedded copy is written once to the
+// temporary folder. Anything missing falls back to Segoe UI Semibold (also for the scripts the subset lacks).
+internal static class CoreDisplayFont
+{
+    private const string Fallback = "Segoe UI Semibold";
+    private static FontFamily? _family;
+
+    internal static FontFamily Family => _family ??= Load();
+
+    private static FontFamily Load()
+    {
+        try
+        {
+            using var stream = typeof(CoreDisplayFont).Assembly.GetManifestResourceStream("GamingMode.CoreDisplay.ttf");
+            if (stream is null) return new FontFamily(Fallback);
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Core");
+            Directory.CreateDirectory(folder);
+            string name = $"core-display-{stream.Length}.ttf", path = System.IO.Path.Combine(folder, name);
+            if (!File.Exists(path) || new FileInfo(path).Length != stream.Length)
             {
-                BeginTime = TimeSpan.FromSeconds(ModeTransitionTimeline.PulseBegins(_direction, i)),
-                Duration = TimeSpan.FromSeconds(ModeTransitionTimeline.PulsePeriod),
-                RepeatBehavior = RepeatBehavior.Forever, FillBehavior = FillBehavior.HoldEnd
-            };
-            var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
-            animation.KeyFrames.Add(new LinearDoubleKeyFrame(rest, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-            animation.KeyFrames.Add(new EasingDoubleKeyFrame(peak, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(ModeTransitionTimeline.PulseLength / 2)), ease));
-            animation.KeyFrames.Add(new EasingDoubleKeyFrame(rest, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(ModeTransitionTimeline.PulseLength)), ease));
-            Storyboard.SetTarget(animation, ticks[i]);
-            Storyboard.SetTargetProperty(animation, new PropertyPath(UIElement.OpacityProperty));
-            _storyboard.Children.Add(animation);
+                string part = path + "." + Environment.ProcessId + ".tmp";
+                using (var file = File.Create(part)) stream.CopyTo(file);
+                File.Move(part, path, overwrite: true);
+            }
+            return new FontFamily(new Uri(folder + System.IO.Path.DirectorySeparatorChar), $"./{name}#Rajdhani, ./{name}#Rajdhani SemiBold, {Fallback}");
         }
-    }
-
-    private void Animate(DependencyObject target, DependencyProperty property, double from, double to, TransitionSpan span, IEasingFunction? ease)
-    {
-        var animation = new DoubleAnimation
-        {
-            From = from, To = to, BeginTime = TimeSpan.FromSeconds(span.Begin), Duration = TimeSpan.FromSeconds(span.Length),
-            EasingFunction = ease, FillBehavior = FillBehavior.HoldEnd
-        };
-        Storyboard.SetTarget(animation, target);
-        Storyboard.SetTargetProperty(animation, new PropertyPath(property));
-        _storyboard.Children.Add(animation);
-    }
-
-    private DoubleAnimationUsingKeyFrames KeyFrames(DependencyObject target, PropertyPath path, double begin, params (double At, double Value)[] frames)
-    {
-        var animation = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromSeconds(begin), FillBehavior = FillBehavior.HoldEnd };
-        foreach (var (at, value) in frames) animation.KeyFrames.Add(new LinearDoubleKeyFrame(value, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(at))));
-        Storyboard.SetTarget(animation, target);
-        Storyboard.SetTargetProperty(animation, path);
-        _storyboard.Children.Add(animation);
-        return animation;
+        catch (Exception) { return new FontFamily(Fallback); }
     }
 }

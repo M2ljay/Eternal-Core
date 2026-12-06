@@ -85,6 +85,8 @@
   <ItemGroup><Compile Include="../Shared/EpicLaunchPayload.cs" Link="EpicLaunchPayload.cs" /></ItemGroup>
   <!-- 3.4.6: the boot's spark cue (docs/eternal/brand/tools/render_boot_spark.py, 16-bit PCM WAV), played by BootSequenceSound. -->
   <ItemGroup><EmbeddedResource Include="Assets/eternal-core-boot.wav" LogicalName="GamingMode.BootSound.wav" /></ItemGroup>
+  <!-- 3.4.18: Core's display face (Rajdhani SemiBold subset, SIL OFL 1.1; tools/gen-core-marks.mjs) for the mode-switch label. -->
+  <ItemGroup><EmbeddedResource Include="Assets/core-display.ttf" LogicalName="GamingMode.CoreDisplay.ttf" /></ItemGroup>
   <!-- Eternal Core: 0.3 s of black that replaces Steam's startup movie (Shared/SteamStartupMovie.cs). -->
   <ItemGroup><EmbeddedResource Include="Assets/core-skip-startup.webm" LogicalName="GamingMode.SkipStartupMovie.webm" /></ItemGroup>
   <!-- Eternal Core: the Steam update gate's known-good file (docs/eternal/STEAM-UPDATES.md). -->

@@ -13,6 +13,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/BootPreludeTimeline.cs" Link="BootPreludeTimeline.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/BootPreludeArt.cs" Link="BootPreludeArt.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/ModeTransitionTimeline.cs" Link="ModeTransitionTimeline.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/ModeTransitionArt.cs" Link="ModeTransitionArt.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Models/TvSettings.cs" Link="TvSettings.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsProtocol.cs" Link="LgWebOsProtocol.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsClient.cs" Link="LgWebOsClient.cs" />
@@ -37,6 +38,9 @@
     <None Include="../Playhub/Assets/DeckyRuntime/gauntlet.json" Link="gauntlet.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The WPF splash is not compiled here; BootTests reads its source for the crimson and the last key frame. -->
     <None Include="../GamingModeAgent/GamingMode.Services/BootSequenceVisual.cs" Link="BootSequenceVisual.cs.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 3.4.18: TransitionTests reads the mode switch's drawing and its window for Core's look. -->
+    <None Include="../GamingModeAgent/GamingMode.Services/ModeTransitionVisual.cs" Link="ModeTransitionVisual.cs.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../GamingModeAgent/GamingMode.Services/SplashScreenService.cs" Link="SplashScreenService.cs.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Shared/SteamClientKindProbe.cs" Link="SteamClientKindProbe.cs" />
   </ItemGroup>
 </Project>

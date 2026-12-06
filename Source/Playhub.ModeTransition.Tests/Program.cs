@@ -40,7 +40,7 @@ internal static class Program
         }
         if (ModeTransitionVisual.Title(ModeKind.Gaming, "it-IT") != "Passaggio a Gaming Mode")
             throw new Exception("Regional language mismatch");
-        // Eternal Core: Core's scene (stars, the Core mark, "CORE" and a steel line), no circles.
+        // Eternal Core 3.4.18: Core's scene (the starfield, the boot's 2.5D mark and the label), no circles, no CORE.
         var root = (Grid)ModeTransitionVisual.Create(ModeKind.Gaming, "it");
         var size = new Size(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
         root.Measure(size);
@@ -50,14 +50,13 @@ internal static class Program
             throw new Exception("Transition must be the starfield and the Core mark on black");
         if (System.Windows.Automation.AutomationProperties.GetName(root) != "Passaggio a Gaming Mode")
             throw new Exception("Transition must keep its sentence as the screen-reader name");
-        string[] texts = Descendants(root).OfType<TextBlock>().Select(text => text.Text).ToArray();
-        if (string.Concat(texts.Where(text => text.Length == 1)) != "CORE" || !texts.Contains("Gaming Mode"))
-            throw new Exception("Transition must show CORE and the Gaming Mode line");
-        if (texts.Any(text => text.Contains("Playhub", StringComparison.OrdinalIgnoreCase)) || Descendants(root).OfType<ReactiveCircleBackground>().Any())
-            throw new Exception("Transition must not show Playhub's look");
+        if (Descendants(root).OfType<TransitionStarsVisual>().Count() != 1 || Descendants(root).OfType<TransitionEmblemVisual>().SingleOrDefault()?.Label != "GAMING MODE")
+            throw new Exception("Transition must show Core's stars, the mark and GAMING MODE");
+        if (Descendants(root).OfType<TextBlock>().Any() || Descendants(root).OfType<ReactiveCircleBackground>().Any())
+            throw new Exception("Transition must not show a CORE wordmark or Playhub's look");
         var desktop = (Grid)ModeTransitionVisual.Create(ModeKind.Desktop, "fr");
-        if (!Descendants(desktop).OfType<TextBlock>().Any(text => text.Text == "Bureau"))
-            throw new Exception("Desktop line must follow the language");
+        if (Descendants(desktop).OfType<TransitionEmblemVisual>().SingleOrDefault()?.Label != "BUREAU")
+            throw new Exception("Desktop label must follow the language");
         var appSettings = new Playhub.Models.SplashOptions
         {
             AnimationColor = "#107C10", AnimationUseCustomColor = false,
@@ -71,8 +70,8 @@ internal static class Program
             appRestored.AnimationCustomBlackness != 27 || appRestored.AnimationOpacity != 53)
             throw new Exception("App/agent must preserve custom settings while a preset is selected");
         var disabled = (Grid)ModeTransitionVisual.Create(ModeKind.Desktop, "en", new GamingSplashSettings { AnimationEnabled = false });
-        if (!Descendants(disabled).OfType<TextBlock>().Any(text => text.Text == "Desktop"))
-            throw new Exception("Animation toggle off must still show the still logo and its line");
+        if (disabled.Tag is not ModeTransitionScene { Motion: TransitionMotion.Static } || Descendants(disabled).OfType<TransitionEmblemVisual>().SingleOrDefault()?.Label != "DESKTOP")
+            throw new Exception("Animation toggle off must crossfade to the steady emblem and DESKTOP");
         var config = new GamingSplashSettings { AnimationEnabled = false, AnimationColor = "#73BCEB" };
         var restored = System.Text.Json.JsonSerializer.Deserialize<GamingSplashSettings>(System.Text.Json.JsonSerializer.Serialize(config))!;
         if (restored.AnimationEnabled || restored.AnimationColor != config.AnimationColor)
