@@ -46,6 +46,7 @@ var tests = new (string Name, Func<Task> Run)[]
     ,("external descriptions preserve original publisher language", OriginalDescriptionTests.RunAsync)
     ,("stable Store snapshots and actual deferred presenter updates", StoreRefreshTests.RunAsync)
     ,("production remote refresh keeps unchanged models and views", Playhub.MainWindow.RunStoreNoOpRefreshTests)
+    ,("fork-served catalog, owner rule and once-logged upstream fallback", ContentSourceTests.RunAsync)
 };
 foreach (var test in tests)
 {

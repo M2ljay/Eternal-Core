@@ -17,16 +17,17 @@ MANIFEST = os.path.join(ROOT, 'quick_settings', 'history_images.json')
 OUTPUT = os.path.join(ROOT, 'src', 'historyImages.ts')
 ASSETS = os.path.join(ROOT, 'src', 'assets', 'history')
 PHOTO_MANIFEST = os.path.abspath(os.path.join(ROOT, '..', '..', 'assets', 'on-this-day', 'v1', 'manifest.json'))
-CONFIG = os.path.join(ROOT, 'quick_settings', 'history_streaming.json')
+# One source for where the photos are served from (the app, this plugin and its backend read it too).
+CONFIG = os.path.abspath(os.path.join(ROOT, '..', 'Shared', 'CoreContentSources.json'))
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--commit', help='Immutable published Git commit for the photo set')
+    parser.add_argument('--commit', help='Immutable published Git commit for the photo set (default: onThisDayImages.commit)')
     args = parser.parse_args()
     with open(CONFIG, encoding='utf-8') as handle:
         config = json.load(handle)
-    commit = args.commit or config['commit']
+    commit = args.commit or config['onThisDayImages']['commit']
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise SystemExit('A full immutable Git commit is required')
     with open(PHOTO_MANIFEST, encoding='utf-8-sig') as handle:
@@ -56,7 +57,7 @@ def main():
             data = handle.read()
         if len(data) != photos[name]['bytes'] or hashlib.sha256(data).hexdigest() != photos[name]['sha256']:
             raise SystemExit('Photo differs from the published manifest: ' + name)
-    base = f'https://raw.githubusercontent.com/LoZazaMastro/Playhub/{commit}/assets/on-this-day/v1/'
+    base = config['host'] + config['fork']['repository'] + '/' + commit + '/' + config['onThisDayImages']['path']
     lines = [f"import img{position} from './assets/history/{name}';"
              for position, name in enumerate(order) if name in covers]
     for position, name in enumerate(order):

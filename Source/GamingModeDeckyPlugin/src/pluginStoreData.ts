@@ -4,13 +4,13 @@ import {
   GithubRelease,
   InstallArtifact,
   resolveInstallArtifact,
-  PLAYHUB_CATALOG_URL,
   isSafeHttpsUrl,
   isSafeRepository,
   parseCatalog,
   parseGithubRelease,
 } from "./pluginStoreCatalog";
 import bundledCatalogData from "../../../catalog/plugins.json";
+import { CONTENT_URLS } from "./coreContentSources";
 import { descriptionToMarkdown } from "./pluginStoreDescription";
 import { pluginCoverSources } from "./pluginStoreAssets";
 
@@ -76,9 +76,25 @@ async function fetchJson(url: string, timeoutMs = 8_000): Promise<unknown> {
   return JSON.parse(await fetchText(url, timeoutMs));
 }
 
+let upstreamCatalogNoted = false;
+
+/** The fork's catalog; upstream's only while the fork's copy is missing (HTTP 404), noted once per session. */
+export async function fetchCatalogText(fetcher: (url: string) => Promise<string> = (url) => fetchText(url, 10_000)): Promise<string> {
+  try {
+    return await fetcher(CONTENT_URLS.pluginCatalog);
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== "HTTP 404") throw error;
+    if (!upstreamCatalogNoted) {
+      upstreamCatalogNoted = true;
+      console.warn(`Core plugin catalog: ${CONTENT_URLS.pluginCatalog} is missing, using ${CONTENT_URLS.upstreamPluginCatalog}`);
+    }
+    return await fetcher(CONTENT_URLS.upstreamPluginCatalog);
+  }
+}
+
 async function requestCatalog(): Promise<CatalogDocument> {
   try {
-    const raw = await fetchText(PLAYHUB_CATALOG_URL, 10_000);
+    const raw = await fetchCatalogText();
     const catalog = parseCatalog(raw);
     if (catalog.catalogRevision <= bundledCatalog.catalogRevision) return bundledCatalog;
     writeTimed(CATALOG_CACHE_KEY, raw);

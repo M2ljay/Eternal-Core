@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "host": "https://raw.githubusercontent.com/",
+  "fork": { "repository": "M2ljay/Eternal-Core", "ref": "content" },
+  "upstream": { "repository": "LoZazaMastro/Playhub", "ref": "main" },
+  "pluginCatalog": "catalog/plugins.json",
+  "onThisDay": "catalog/on-this-day.json",
+  "onThisDayImages": {
+    "path": "assets/on-this-day/v1/",
+    "commit": "025cf97e92b31bfa83a7ddf9f012397270f62be2"
+  }
+}
