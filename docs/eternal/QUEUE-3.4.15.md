@@ -86,3 +86,4 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - G3. QAM Core: Performance overlay falls below the fold after the new rows. Tighten row padding / compact the toggles so the whole tab fits on one screen at 1080p.
 - G4. Dashboard rail still lists Settings: make it open Steam Settings > Core directly (or remove it). Verify.
 - G5. Footer glyphs: NOT a regression — Vonn chose the four-dot diamond glyphs and likes them (6 Dec 01:06). Keep them; do not bring back A/B/X/Y.
+- G6. STANDING RULE (Vonn, 6 Dec 01:08): every black background has a starfield, and it is Gemini's high-res starfield (src/coreStarfield.ts per docs/eternal/brand/gemini-screensaver-2026-12-04.html, at devicePixelRatio). Sweep Core and every plugin; The Collector swaps its tiled star layer for Core's generator; tour probe for black backgrounds without stars.
