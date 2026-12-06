@@ -117,3 +117,13 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 ## Carried to 3.4.17
 - G8 remainder: Apps → Home tab; Usage → Quick Access Core row; Task manager → Steam Settings > Core page; /playhub-dashboard redirect; remove the Dashboard's Steam-menu entry and rail (then the Dashboard is gone).
 - Check on the TV: Activity pane shows no stars despite a star layer (new probe should explain); screensaver corner storage survives a Windows restart; QAM Core fits one screen; focused covers no longer grow.
+
+## Tour 3.4.16 (6 Dec 02:46) — findings for 3.4.17 (checked against the Core guide's rules)
+- U1. Starfield: Steam Settings and every Core page under it are flat black with no stars (rule: every black background). The new stars probe fires on ~50 pages; on Home/Library the stars are faintly visible, so the probe also misreads an opaque black layer above the canvas: make the star layer sit behind the content on every page and fix the probe to sample the real stack.
+- U2. Steam Settings sidebar: two "System" entries (Core's and Steam's) and both "Updates & plugins" and "Plugins". Rename Core's System (e.g. "Startup & streaming") and fold Plugins into one entry.
+- U3. Updates & plugins page still uses three large gunmetal boxes (Core / Your plugins / Windows and drivers): rule says no large boxes.
+- U4. Tab rows still show two markers on Library (ALL GAMES line + INSTALLED plate): G1 didn't take; moving focus along the row must open the tab.
+- U5. Install on Steam's game page renders as a crimson gradient (rule: no gradient; gunmetal at rest, flat crimson only when focused, white line).
+- U6. The Updates page reports The Collector 0.34.3 "Up to date" while 0.34.4 is published: the fork check caches too long or misreads the latest release.
+- U7. Tour step settings-core-controller times out (page not reached).
+- Good: What's new trap gone from 3.4.16? (fix lands in 3.4.17); Health reads All good; QAM Core shows Performance overlay on screen; Steam menu lockup; Search has stars.
