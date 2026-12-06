@@ -197,7 +197,8 @@ test("L1/R1 beside the tab names: hidden until the focus is in the tabs, faded i
   const game = part(fullSheet(maps).css, "game-screen-two");
   // 3.4.19 (W19, the owner's decision superseding W10 for game pages): a game page's row has no keys at all.
   assert.ok(!game.includes('content:"L1"'), "no keys on a game page");
-  // 3.4.18 (V7): Home's keys show only on screen two with the focus in Home's tabbed page (homeKeysReveal).
-  assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(scopes, t, homeKeysReveal\(/, "Home's row: its own tabbed page");
-  assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(\[box\], t, undefined, false\) \+/, "3.4.19 (W19): a game page's row without keys");
+  // 3.4.19 (W23): one shared rule for every row: no keys (V7's reveal on Home is gone).
+  assert.match(source("coreUiStyles.ts"), /export const TAB_ROW_KEYS = false;/);
+  assert.doesNotMatch(source("coreUiStyles.ts"), /tabRowExtrasCss\(scopes, t, homeKeysReveal\(/);
+  assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(\[box\], t\) \+/, "3.4.19 (W19, W23): a game page's row without keys");
 });

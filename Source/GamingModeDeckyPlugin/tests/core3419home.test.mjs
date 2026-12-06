@@ -48,12 +48,12 @@ test("W20 2: the top bar stays on Home's screen two; no L1 / R1 on Home's rows, 
   assert.match(source("coreUi.ts"), /if \(!page && doc\.querySelector\("\[data-core-home-one\]"\)\) page = "home";/);
   const maps = { header: { Header: "_H" }, gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_TP", TabRow: "_TR", Tab: "_T", TabTitle: "_TT", Selected: "_S", TabHeaderRowWrapper: "_W" } };
   const css = part(styles.buildCoreUiCss(maps, {}).css, "home-tabs");
-  assert.match(css, /body:is\(\[data-core-home-page="home"\] \*\) [^{]*::before,[^{]*::after\{visibility:hidden !important;opacity:0 !important;transition:none !important\}/,
-    "hidden, never display:none: the keys keep their place");
-  assert.doesNotMatch(css, /data-core-home-page="home"[^{]*\{[^}]*display:none/);
-  assert.match(css, /content:"L1"/, "the Consoles page's row keeps its keys");
+  // 3.4.19 (W23): one shared rule, no row draws keys (Home's and the Consoles page's alike), so nothing moves between them.
+  assert.equal(styles.TAB_ROW_KEYS, false);
+  assert.doesNotMatch(css, /content:"L1"|content:"R1"/);
+  assert.match(css, /::before,[^{]*::after\{content:none !important;display:none !important\}/);
   assert.match(source("coreUi.ts"), /root\.setAttribute\(CORE_HOME_PAGE_ATTRIBUTE, one\)/);
-  assert.match(source("coreHomeScreen.tsx"), /\[data-core-home-one="home"\] \.core-pages \.core-key\{visibility:hidden\}/);
+  assert.match(source("coreHomeScreen.tsx"), /\r?\n\.core-pages \.core-key\{display:none\}\r?\n/, "nor on the Home / Consoles switcher (W23)");
 });
 
 test("W20 2: Closest to 100% cards without slabs; Add app as a dashed 4:3 slot", () => {
@@ -89,4 +89,38 @@ test("W20 tour: hero title, the top bar on screen two, and Home's tab row holdin
   assert.match(engine, /if \(homeShots\.length > 1 && !deps\.cancelled\(\) && await begin\("home-tab-row", HOME_ROW_TITLE\)\) \{/);
   assert.match(source("coreUiChecks.ts"), /\.\.\.checkHeroTitle\(doc\), \.\.\.checkHomeTopBar\(doc, dom\.header\),/);
   assert.match(source("coreUiSnapshot.ts"), /homeRow = homeRowGeometry\(doc, dom\);/);
+});
+
+// ---- W23: Consoles and Club (Gemini's spec work/feedback-3418/W23-consoles-club-spec.txt, locked by the owner) ----
+
+test("W23: the top bar on Recents and Club; no tab row draws L1 / R1, one shared rule; the switcher's keys hidden", () => {
+  assert.equal(styles.headerHiddenOnPage("home", 1500, 758, 56, true), false, "the Consoles page is Home's screen one too");
+  assert.equal(styles.TAB_ROW_KEYS, false);
+  const src = source("coreUiStyles.ts");
+  assert.equal((src.match(/tabRowExtrasCss\([^)]*\)/g) ?? []).filter(call => !call.startsWith("tabRowExtrasCss(scopes: string[]")).every(call => /^tabRowExtrasCss\((scopes|\[box\]|\[scope\]), t\)$/.test(call)), true, "every row calls the one rule");
+  assert.doesNotMatch(src, /homeKeysHiddenCss|homeKeysReveal\(t\(/);
+  assert.match(source("coreHomeScreen.tsx"), /\r?\n\.core-pages \.core-key\{display:none\}\r?\n/);
+});
+
+test("W23: Recents shows the focused game's title above its shelf (Home's title, title only, 24 px) on the shared Kinetic Dock", () => {
+  const home = source("coreHomeScreen.tsx");
+  assert.match(home, /export const HOME_RECENTS_TITLE_PX = 24;/);
+  assert.match(home, /\{games\.length \? <HeroTitle title=\{title\} \/> : null\}/);
+  assert.match(home, /onFocus=\{\(\) => setFocusedGame\(game\.appid\)\}/);
+  assert.match(home, /\.core-two \.core-hero-title\{position:relative;left:auto;right:auto;bottom:auto;/);
+  assert.match(home, /\$\{coverFocusCss\("\.core-two \.core-two-row \.core-tile"/, "the shared rule on the shelf");
+});
+
+test("W23: Club's picks on the Starfield (no slab, no chip), lift, dim and bar; the columns unboxed under a hairline", () => {
+  const club = source("club/ClubTab.tsx");
+  assert.match(club, /export const CLUB_PICK = \{ artRatio: "16\/10", radiusPx: 6, shadow: "0 12px 24px rgba\(0,0,0,\.65\)", liftPx: 6, ms: 200, ease: "cubic-bezier\(\.2,1\.15,\.35,1\)",/);
+  assert.match(club, /\.ph-club-card,\.ph-club-card\.gpfocus,\.ph-club-card:focus-visible\{min-height:0;height:auto;background:transparent!important;background-image:none!important;box-shadow:none!important/);
+  assert.match(club, /\.ph-club-card\.gpfocus \.ph-club-art,\.ph-club-card:focus-visible \.ph-club-art\{transform:translateY\(-\$\{CLUB_PICK\.liftPx\}px\)\}/);
+  assert.match(club, /\.ph-club-picks:is\(\.gpfocuswithin,:focus-within\) \.ph-club-card:not\(\.gpfocus\):not\(:focus-visible\) \.ph-club-art\{filter:\$\{CLUB_PICK\.dim\}\}/);
+  assert.match(club, /\.ph-club-card \.ph-club-chip,[^{]*\{display:block;height:auto;padding:0;margin-top:4px;border-radius:0;background:transparent;/, "a plain status line, no bordered pill");
+  assert.match(club, /<div className="ph-club-meta">\{meta\}\{meta \? " · " : ""\}<span className=\{left\.soon \? "soon" : undefined\}>\{left\.text\}<\/span>\{beaten \? ` · \$\{beaten\}` : ""\}<\/div>/, "one meta line");
+  assert.match(club, /\.ph-club-boxes\{border-top:1px solid \$\{CLUB_COLUMNS\.hairline\};padding-top:\$\{CLUB_COLUMNS\.padTopPx\}px;gap:\$\{CLUB_COLUMNS\.gapPx\}px\}/);
+  assert.match(club, /\.ph-club-box h3\{font-size:\$\{CLUB_COLUMNS\.headingPx\}px;letter-spacing:\$\{CLUB_COLUMNS\.headingTracking\};text-transform:uppercase/);
+  assert.match(club, /\.ph-club-name input\{background:\$\{CLUB_COLUMNS\.fieldFill\}!important;border:1px solid \$\{CLUB_COLUMNS\.fieldEdge\}!important\}/, "only the name field keeps a fill");
+  assert.match(club, /\$\{corePrimaryCss\("\.ph-club-name \.DialogButton", \[/, "Save is a primary button");
 });

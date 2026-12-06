@@ -165,10 +165,9 @@ test("I2/P3/N4, L3/L6: both tab rows: the open name white, Core's L1 / R1 keys b
     const rule = part(css, id);
     assert.match(rule, /_S[^{]*_TT[^{]*\{color:#FFFFFF !important\}/, `${id}: the open tab's name white`);
     assert.match(rule, /> :has\(> img:only-child\)\{display:none/, `${id}: Steam's L1 / R1 pictures hidden`);
-    // 3.4.19 (W14b, Vonn): the Library's row draws no L1 / R1 keys (all nine tabs fit on one line); Home's keeps them.
-    if (id === "library-tabs") { assert.doesNotMatch(rule, /content:"L1"/, "library-tabs: no L1 key"); continue; }
-    assert.match(rule, /::before\{content:"L1" !important;[^}]*border:1\.5px solid #9AA4AE/, `${id}: Core's L1 key`);
-    assert.match(rule, /::after\{content:"R1"/, `${id}: Core's R1 key`);
+    // 3.4.19 (W14b, W20b, W23): no row draws L1 / R1 keys (the bumpers still switch tabs).
+    assert.doesNotMatch(rule, /content:"L1"|content:"R1"/, `${id}: no keys`);
+    if (id === "library-tabs") continue;
     assert.match(rule, /margin-left:0 !important;margin-right:0/, `${id}: tabs edge to edge`);
   }
   const screen = source("coreHomeScreen.tsx");

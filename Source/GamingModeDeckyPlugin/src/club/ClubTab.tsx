@@ -1,5 +1,5 @@
 import { SP_REACT as React, DFL } from "../decky";
-import { CORE, CORE_RADII, coreAlpha, coreFocus } from "../corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreFocus, corePrimaryCss } from "../corePalette";
 import { CoreStars } from "../CoreStars";
 import { clubCopy, clubCopy343, daysLeftText, fill, type ClubCopy, type ClubCopy343 } from "./clubLocale";
 import { formatClubDate, nominationTitle, timeLeft } from "./clubTime";
@@ -52,6 +52,17 @@ export function clubArtUrl(pick: { image?: string; cover?: string }): string {
 // (askCardVh), the field and its button share one row, the page keeps the footer's height free below the boxes
 // (bottomPx) and whatever takes the focus is scrolled into view.
 export const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6, bottomPx: 96, detailsBottomPx: 14 } as const;
+// 3.4.19 (W23, Gemini's Consoles & Club polish, locked by the owner): the picks are art on the Starfield: no gunmetal card,
+// no bordered status chip. 16:10 art with 6 px corners and a soft drop shadow; the focused card's art lifts 6 px and
+// carries the 28 x 3 crimson bar 4 px up inside it, the other cards dim. Below the art, with no fill: the category with
+// its crimson dot, the title, one meta line, a plain library line. The bottom three sit under one hairline, unboxed, with
+// grey-caps headings; only the club-name field keeps a subtle fill, and Save is a primary button.
+export const CLUB_PICK = { artRatio: "16/10", radiusPx: 6, shadow: "0 12px 24px rgba(0,0,0,.65)", liftPx: 6, ms: 200, ease: "cubic-bezier(.2,1.15,.35,1)",
+  // Colours from Core's palette (this file holds no literals): the spec's greys are Core's hint grey (the status line at
+  // 70%), its near-white is Core's white.
+  dim: "brightness(.82) saturate(.9)", bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) } as const;
+export const CLUB_COLUMNS = { hairline: "rgba(255,255,255,.08)", padTopPx: 16, gapPx: 24, headingPx: 10, headingTracking: ".11em", heading: CORE.hint,
+  fieldFill: "rgba(24,28,34,.85)", fieldEdge: "rgba(255,255,255,.1)" } as const;
 // Every category draws the same accent (the board: one accent for all; was a colour per category).
 export const pickTone = (_pick: { kind?: string; event?: string }) => CORE.crimson;
 // Days left in crimson only at one day or less (was two).
@@ -125,6 +136,29 @@ const css = `
 .ph-club-name .DialogButton{border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
 .ph-club-name .DialogButton.gpfocus{${coreFocus("under", { important: true })}}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
+/* 3.4.19 (W23): the picks on the Starfield (CLUB_PICK). */
+.ph-club-card,.ph-club-card.gpfocus,.ph-club-card:focus-visible{min-height:0;height:auto;background:transparent!important;background-image:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
+.ph-club-card::after{content:none;display:none}
+.ph-club-card .ph-club-art,.ph-club-asks .ph-club-card .ph-club-art{height:auto;aspect-ratio:${CLUB_PICK.artRatio};border-radius:${CLUB_PICK.radiusPx}px;box-shadow:${CLUB_PICK.shadow};
+  transition:transform ${CLUB_PICK.ms}ms ${CLUB_PICK.ease},filter ${CLUB_PICK.ms}ms ease-out}
+.ph-club-card .ph-club-art::after{content:"";position:absolute;left:50%;bottom:${CLUB_PICK.bar.bottomPx}px;width:${CLUB_PICK.bar.widthPx}px;height:${CLUB_PICK.bar.heightPx}px;margin-left:-${CLUB_PICK.bar.widthPx / 2}px;
+  border-radius:999px;background:${CORE.crimson};box-shadow:0 0 0 1px ${coreAlpha(CORE.black, 0.55)};opacity:0;pointer-events:none;z-index:2}
+.ph-club-card.gpfocus .ph-club-art,.ph-club-card:focus-visible .ph-club-art{transform:translateY(-${CLUB_PICK.liftPx}px)}
+.ph-club-card.gpfocus .ph-club-art::after,.ph-club-card:focus-visible .ph-club-art::after{opacity:1}
+.ph-club-picks:is(.gpfocuswithin,:focus-within) .ph-club-card:not(.gpfocus):not(:focus-visible) .ph-club-art{filter:${CLUB_PICK.dim}}
+.ph-club-card .ph-club-details{padding:10px 2px 0}
+.ph-club-card .ph-club-tag{font-size:${CLUB_PICK.kickerPx}px;color:${CLUB_PICK.kicker};letter-spacing:.12em}
+.ph-club-card .ph-club-tag::before{border-radius:50%}
+.ph-club-card .ph-club-title{font-size:${CLUB_PICK.titlePx}px;font-weight:700;color:${CLUB_PICK.title};height:auto;margin-top:5px}
+.ph-club-card .ph-club-meta{font-size:12px;color:${CORE.hint};margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-club-card .ph-club-meta .soon{color:${CORE.crimsonText}}
+.ph-club-card .ph-club-chip,.ph-club-card.gpfocus .ph-club-chip,.ph-club-card:focus-visible .ph-club-chip{display:block;height:auto;padding:0;margin-top:4px;border-radius:0;background:transparent;font-size:${CLUB_PICK.statusPx}px;color:${CLUB_PICK.status}}
+/* 3.4.19 (W23): the three columns under one hairline, unboxed (CLUB_COLUMNS). */
+.ph-club-boxes{border-top:1px solid ${CLUB_COLUMNS.hairline};padding-top:${CLUB_COLUMNS.padTopPx}px;gap:${CLUB_COLUMNS.gapPx}px}
+.ph-club-box,.ph-club-box.ph-club-box-name{height:auto;min-height:0;padding:0 2px;background:transparent;border:0;box-shadow:none}
+.ph-club-box h3{font-size:${CLUB_COLUMNS.headingPx}px;letter-spacing:${CLUB_COLUMNS.headingTracking};text-transform:uppercase;color:${CLUB_COLUMNS.heading}}
+.ph-club-name input{background:${CLUB_COLUMNS.fieldFill}!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important}
+${corePrimaryCss(".ph-club-name .DialogButton", [".ph-club-name .DialogButton.gpfocus", ".ph-club-name .DialogButton:focus-visible"])}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 
@@ -177,8 +211,8 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
     <div className="ph-club-details">
       <div className="ph-club-tag">{pick.label}</div>
       <div className="ph-club-title">{pick.title}</div>
-      {meta && <div className="ph-club-meta">{meta}</div>}
-      <div className={`ph-club-left${left.soon ? " soon" : ""}`}>{[left.text, beaten].filter(Boolean).join(" · ")}</div>
+      {/* 3.4.19 (W23): one meta line: platform · hours · time left · beaten (time left crimson at one day or less). */}
+      <div className="ph-club-meta">{meta}{meta ? " · " : ""}<span className={left.soon ? "soon" : undefined}>{left.text}</span>{beaten ? ` · ${beaten}` : ""}</div>
       <span className={`ph-club-chip${action === "play" ? " owned" : ""}`}>{chip}</span>
     </div>
   </Focusable>;

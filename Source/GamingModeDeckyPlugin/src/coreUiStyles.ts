@@ -732,7 +732,7 @@ export const HOME_TOP_MASK_VH = 100;
 // reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
 // scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
 // 3.4.19 (W20b): which Home page is on screen ("home" or "consoles"), from Home's screen one (data-core-home-one); written
-// by coreUi.ts on the root element, so Home's tab row can hide its L1 / R1 keys while the Consoles page keeps them.
+// by coreUi.ts on the root element. W20b hid Home's keys by it; since W23 no row draws keys, and it names the page only.
 export const CORE_HOME_PAGE_ATTRIBUTE = "data-core-home-page";
 export const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
 // 3.4.16 (tour 3.4.15 T2: on screen two, screen one's tiles peeked in cut off at the top): set on <html> by coreUi.ts
@@ -784,18 +784,6 @@ export function libraryTabRowCss(scopes: string[], t: (id: string) => string[]):
     (titles.length ? `${each(tabs.flatMap(tab => titles.map(title => `${tab} ${title}`)))}{${imp({ "font-size": `${R.fontPx}px`, "letter-spacing": R.letterSpacing, "white-space": "nowrap" })}}` : "");
 }
 
-// 3.4.19 (W20b, the owner's decision, replacing V7's reveal-on-focus for Home): no L1 / R1 keys on Home's tab row, on its
-// bottom bar or on screen two (L1 / R1 still switch tabs). The Consoles page's row keeps them (it shares the row's
-// classes, so the keys go by the page CORE_HOME_PAGE_ATTRIBUTE names). Hidden, never removed: the keys keep their
-// place, so the row's width and the names' positions never change between Home and Consoles or as the focus moves
-// (Gemini's "jump").
-export function homeKeysHiddenCss(scopes: string[], t: (id: string) => string[]): string {
-  const holders = t("libraryTab").map(tab => `:has(> * > ${tab})`);
-  if (!scopes.length || !holders.length) return "";
-  const at = scopes.map(scope => scope.replace(`${ROOT} `, `${ROOT} body:is([${CORE_HOME_PAGE_ATTRIBUTE}="home"] *) `));
-  const keys = at.flatMap(scope => holders.flatMap(holder => [`${scope} ${holder}::before`, `${scope} ${holder}::after`]));
-  return `${keys.join(",")}{${imp({ visibility: "hidden", opacity: "0", transition: "none" })}}`;
-}
 function homeTabFadeCss(scopes: string[], row: string | undefined): string {
   if (!row || !scopes.length) return "";
   const rows = scopes.map(scope => `${scope} ${row}`);
@@ -1371,7 +1359,7 @@ function rules(mark: string | undefined): Rule[] {
       const page = s("tabbedpage", "GamepadTabbedPage");
       const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
       return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
-        row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t, undefined, false) + libraryTabSwitchCss(scopes, s) +
+        row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t) + libraryTabSwitchCss(scopes, s) +
         libraryTabRowCss(scopes, t);
     } },
     // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
@@ -1388,8 +1376,7 @@ function rules(mark: string | undefined): Rule[] {
         // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
         homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
         homeTabsHiddenCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
-        tabRowExtrasCss(scopes, t, homeKeysReveal(t("homeTabPage").filter(sel => !(s("gamepadui", "BasicHome") && sel.startsWith(s("gamepadui", "BasicHome")))))) +
-        homeKeysHiddenCss(scopes, t);
+        tabRowExtrasCss(scopes, t);
     } },
     // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
     // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
@@ -1483,7 +1470,7 @@ function rules(mark: string | undefined): Rule[] {
         // reached from the hero, had none).
         // 3.4.19 (W19, the owner's decision, superseding W10 for game pages): no L1 / R1 keys on a game page's tab row,
         // Steam's or a ROM's (L1 / R1 still switch tabs).
-        tabRowExtrasCss([box], t, undefined, false) +
+        tabRowExtrasCss([box], t) +
         // 3.4.19 (W19, superseding W8's scroll-away row): the row is sticky under the top bar (which a game page always
         // shows) at the place it rests on screen two (GAME_VIEW_TOP_INSET), on an opaque black backing that also covers
         // the band above it, so scrolled Activity and Community content never shows behind the tab names or the clock.
@@ -2236,7 +2223,7 @@ function rules(mark: string | undefined): Rule[] {
       const scope = `${ROOT} body:is([data-core-page="media"] *)`;
       const wrappers = [1, 2, 3].map(depth => `${ROOT} [data-react-nav-root]:is(html[data-core-page="media"] *)${" > :is(div,section)".repeat(depth)}:not(.Focusable):not(:has(> img)):not(.core-media-empty)`);
       return libraryTabCss({ scopes: [scope], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
-        tabRowExtrasCss([scope], t, undefined, false) +
+        tabRowExtrasCss([scope], t) +
         `${wrappers.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}`;
     } },
     // The Steam menu while a game runs: its three columns black, the rows gunmetal on focus with the crimson bar.
@@ -2840,7 +2827,13 @@ export const KEYS_FADE_MS = 120;
 export type KeysReveal = { at: string[]; fadeMs: number };
 // 3.4.19 (W14b, Vonn: the Library's L1 / R1 glyphs may go so all nine tabs fit on one line): `keys` false draws none
 // (L1 / R1 still switch tabs).
-function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?: string | KeysReveal, keys = true): string {
+// 3.4.19 (W23, the owner's decision): no tab row shows L1 / R1 glyphs any more (game pages W19, Home W20b, the Library
+// W14b, Media W22, the Consoles page W23): one shared rule, here, for every row. L1 / R1 still switch tabs. The keys'
+// pseudo-elements are never drawn, so a row's width never depends on them.
+export const TAB_ROW_KEYS = false;
+function tabRowExtrasCss(scopes: string[], t: (id: string) => string[]): string {
+  const keys = TAB_ROW_KEYS;
+  const reveal: string | KeysReveal | undefined = undefined;
   const each = (list: string[], tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
   const tabs = t("libraryTab"), titles = t("libraryTabTitle"), selected = t("libraryTabSelected"), rows = t("libraryTabRow");
   if (!scopes.length || !tabs.length) return "";

@@ -101,6 +101,8 @@ export const HOME_HERO_TITLE = { gapPx: 18, fadeMs: 200, font: "clamp(24px,3vw,3
 export const HOME_HERO_SCRIMS = ["linear-gradient(180deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.06) 24%, rgba(0,0,0,.04) 46%, rgba(0,0,0,.84) 76%, rgba(0,0,0,.98) 100%)",
   "linear-gradient(90deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,0) 48%)"] as const;
 const T = HOME_HERO_TITLE;
+// 3.4.19 (W23): the Recents title's size (the rest is Home's hero title).
+export const HOME_RECENTS_TITLE_PX = 24;
 export const homeScreenCss = `
 .core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
 /* 3.4.15 (item 30, TV photo: a dark band across the top above Home's art): the hero is full-bleed, the viewport's size
@@ -124,6 +126,10 @@ export const homeScreenCss = `
 @keyframes core-title-in{from{opacity:0}to{opacity:1}}
 @keyframes core-title-out{from{opacity:1}to{opacity:0}}
 html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-hero-title{opacity:0!important}
+/* 3.4.19 (W23, Gemini's Consoles & Club polish): on the Consoles page's Recents the same title sits in the flow above the
+   shelf, at ${HOME_RECENTS_TITLE_PX} px. */
+.core-two .core-hero-title{position:relative;left:auto;right:auto;bottom:auto;height:calc(${HOME_RECENTS_TITLE_PX}px * ${T.lineHeight});margin:0 0 6px}
+.core-two .core-hero-title-text{font-size:${HOME_RECENTS_TITLE_PX}px}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII.small}px}
 /* 3.4.9 (Vonn, again: "L1/R1 don't need to show until Home is scrolled down"; 3.4.8 tour 68: L1 HOME CONSOLES R1 at the
@@ -132,8 +138,9 @@ html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-hero-title{opaci
    CORE_HOME_TABS_ATTRIBUTE="hidden" while Home's screen one sits at its top); the page names stay, the bumpers still
    switch pages, and once Home scrolls the row below carries its own L1 / R1. */
 html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidden}
-/* 3.4.19 (W20b, the owner's decision): no L1 / R1 keys on Home's rows; hidden in place, so the names never move. */
-[data-core-home-one="home"] .core-pages .core-key{visibility:hidden}
+/* 3.4.19 (W20b, W23, the owner's decisions): no L1 / R1 keys anywhere, the Home / Consoles switcher included (the
+   bumpers still switch pages); never drawn, on either page, so the names never move between them. */
+.core-pages .core-key{display:none}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 /* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
@@ -427,11 +434,15 @@ export function ConsoleScreenTwo({ getLocale, asTab = false }: { getLocale: () =
   const text = coreHomeCopy(getLocale());
   const card = cards.find(item => item.id === focusedConsoleId()) ?? cards[0];
   const games = (card?.games ?? []).slice(0, 16);
+  // 3.4.19 (W23): the focused game's title above the shelf (Home's hero title, title only); none before a game is focused.
+  const [focusedGame, setFocusedGame] = React.useState(0);
+  const title = focusedGame ? heroTitleOf(steamWindow().appStore?.GetAppOverviewByAppID?.(focusedGame)) : "";
   return <div className={`core-two${asTab ? " core-two-tab" : ""}`} data-core-home-two={asTab ? undefined : "consoles"} data-core-console-recents={asTab ? "true" : undefined}>
     <style>{homeScreenCss}</style>
     {asTab ? null : <p className="core-two-label">{text.recentlyPlayed}</p>}
+    {games.length ? <HeroTitle title={title} /> : null}
     {games.length ? <Focusable className="core-two-row" flow-children="row">
-      {games.map(game => <GameTile key={game.appid} appid={game.appid} onFocus={() => {}} />)}
+      {games.map(game => <GameTile key={game.appid} appid={game.appid} onFocus={() => setFocusedGame(game.appid)} />)}
       {card ? <Focusable className="core-tile core-plain core-all" focusable={true} noFocusRing={true} aria-label={text.all}
         onActivate={() => openCollection(card.id)} onClick={() => openCollection(card.id)}><span className="core-tile-name">{text.all}</span></Focusable> : null}
     </Focusable> : <p className="core-two-empty">{text.empty}</p>}

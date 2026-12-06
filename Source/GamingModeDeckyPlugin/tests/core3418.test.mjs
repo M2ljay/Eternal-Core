@@ -142,10 +142,10 @@ test("V6: a merged Steam page is opened by its sidebar row, found by its words o
 test("V7: Home's names always show; its L1 / R1 fade in only on screen two with the focus in Home's tabbed page", () => {
   const maps = { gamepadui: { BasicHome: "_BH" }, tabbedpage: TABS.tabbedpage };
   const home = part(sheet(maps), "home-tabs");
-  assert.match(home, /::before[^{]*\{opacity:0 !important;visibility:visible !important;transition:opacity 180ms ease-in-out !important\}/, "hidden by opacity, never display: the names never move");
-  assert.match(home, /html\[data-core-ui\] body:not\(:is\(\[data-core-home-tabs="hidden"\] \*\)\) \._GTP\._GTP:has\(\[data-core-home-tab\]\):is\(\.gpfocuswithin,:focus-within\) [^{]*::before[^{]*\{opacity:1 !important\}/);
-  assert.doesNotMatch(home, /_BH\._BH:has\(\[data-core-home-tab\]\):is\(\.gpfocuswithin,:focus-within\) :has/, "never BasicHome's focus (it holds the shelf: 3.4.17's bug)");
-  assert.match(home, /@media \(prefers-reduced-motion: reduce\)/);
+  // 3.4.19 (W20b, W23, the owner's decisions replacing V7): no keys on Home's rows at all; never drawn, so the names
+  // never move.
+  assert.match(home, /::before,[^{]*::after\{content:none !important;display:none !important\}/);
+  assert.doesNotMatch(home, /content:"L1"|content:"R1"/);
   // 3.4.19 (W14b, Vonn): the Library's row draws no L1 / R1 glyphs (the bumpers still switch tabs).
   assert.doesNotMatch(part(sheet(TABS), "library-tabs"), /::before\{content:"L1"/);
 });

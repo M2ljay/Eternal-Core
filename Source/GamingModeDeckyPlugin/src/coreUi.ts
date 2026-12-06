@@ -813,7 +813,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       if (want) { if (root.getAttribute(CORE_HOME_TABS_ATTRIBUTE) !== "hidden") root.setAttribute(CORE_HOME_TABS_ATTRIBUTE, "hidden"); }
       else if (root.hasAttribute(CORE_HOME_TABS_ATTRIBUTE)) root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
     } catch { /* The row stays as it is. */ }
-    // 3.4.19 (W20b): which Home page shows ("home" / "consoles"), for Home's tab row keys (coreUiStyles.ts home-tabs).
+    // 3.4.19 (W20b): which Home page shows ("home" / "consoles"), on the root element (CORE_HOME_PAGE_ATTRIBUTE).
     try {
       const one = doc.querySelector("[data-core-home-one]")?.getAttribute("data-core-home-one") ?? "";
       const root = doc.documentElement;

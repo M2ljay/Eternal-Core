@@ -67,10 +67,8 @@ test("2: tab rows: L1 / R1 on the box around the scroller, the scroller shrinks 
   for (const id of ["library-tabs", "home-tabs"]) {
     const rule = part(css, id);
     // 3.4.19 (W14b, Vonn): the Library's row draws no L1 / R1 keys.
-    if (id === "home-tabs") {
-      assert.match(rule, /:has\(> \* > \._T\)::before\{content:"L1"/, `${id}: L1 outside the scroller`);
-      assert.match(rule, /:has\(> \* > \._T\)::after\{content:"R1"/, `${id}: R1 outside the scroller`);
-    } else assert.match(rule, /:has\(> \* > \._T\)::before,[^{]*::after\{content:none !important;display:none/, `${id}: no keys`);
+    // 3.4.19 (W23): Home's neither (one shared rule).
+    assert.match(rule, /:has\(> \* > \._T\)::before,[^{]*::after\{content:none !important;display:none/, `${id}: no keys`);
     assert.doesNotMatch(rule, /:has\(> \._T\)::before\{content:"L1"/, `${id}: never inside the scroller (it scrolled away)`);
     assert.match(rule, /:has\(> \._T\)\{display:flex !important;align-items:center !important;gap:0 !important;flex:0 1 auto !important;min-width:0 !important;max-width:100% !important;overflow-x:auto/);
     assert.match(rule, /:has\(> \._T\) > :not\(\._T\)\{flex:0 0 0px !important;width:0/, `${id}: Steam's 24 px spacers gone`);
@@ -80,8 +78,8 @@ test("2: tab rows: L1 / R1 on the box around the scroller, the scroller shrinks 
       // 3.4.8 (queue 43): the step the runtime wrote from the distinct tab names (core348ui).
       assert.match(rule, new RegExp(`:has\\(> \\._T\\)\\[data-core-tab-density="${step.from}"\\] > \\._T\\{padding-left:${step.padPx}px !important;padding-right:${step.padPx}px`), `${id}: ${step.from}+ tabs at ${step.padPx} px`);
   }
-  // Home's and a game page's keys still wait for the focus in the tabs; the Library's always show.
-  assert.match(part(css, "home-tabs"), /:is\(\.gpfocuswithin,:focus-within\) :has\(> \* > \._T\)::before/);
+  // 3.4.19 (W23): no keys anywhere, so nothing waits for the focus to reveal them.
+  assert.doesNotMatch(part(css, "home-tabs"), /:is\(\.gpfocuswithin,:focus-within\) :has\(> \* > \._T\)::before/);
   assert.doesNotMatch(part(css, "library-tabs"), /transition:opacity 120ms/);
 });
 

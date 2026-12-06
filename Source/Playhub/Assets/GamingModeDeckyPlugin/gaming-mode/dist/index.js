@@ -8770,7 +8770,7 @@ const HOME_TAB_FADE_PX = 36;
 // reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
 // scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
 // 3.4.19 (W20b): which Home page is on screen ("home" or "consoles"), from Home's screen one (data-core-home-one); written
-// by coreUi.ts on the root element, so Home's tab row can hide its L1 / R1 keys while the Consoles page keeps them.
+// by coreUi.ts on the root element. W20b hid Home's keys by it; since W23 no row draws keys, and it names the page only.
 const CORE_HOME_PAGE_ATTRIBUTE = "data-core-home-page";
 const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
 // 3.4.16 (tour 3.4.15 T2: on screen two, screen one's tiles peeked in cut off at the top): set on <html> by coreUi.ts
@@ -8799,14 +8799,6 @@ function homeTabsHiddenCss(scopes, row) {
     return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out`, opacity: "1", visibility: "visible" })}}` +
         `@media (prefers-reduced-motion: reduce){${rows.join(",")}{${imp({ transition: "none" })}}}`;
 }
-// V7: Home's L1 / R1 keys show while the focus is in Home's tabbed page (its tab row or the tab's content), and never on
-// screen one (CORE_HOME_TABS_ATTRIBUTE="hidden": Home at its top, the focus on the shelf), whatever DOM focus says.
-const HOME_KEYS_FADE_MS = 180;
-function homeKeysReveal(tabbedPages) {
-    const gate = `${ROOT} body:not(:is([${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *))`;
-    // Without Steam's tabbed page class the screen alone decides (screen two: the focus is at the tabs or under them).
-    return { at: tabbedPages.length ? tabbedPages.map(sel => `${gate} ${sel}`) : [gate], fadeMs: HOME_KEYS_FADE_MS };
-}
 // 3.4.19 (W21, Gemini's Library polish, locked by the owner): the Library's tab row spacing: the row padded 4 / 28 / 8 px,
 // the tabs centred one gap apart (clamp(6px, 1.35vw, 16px)), their names one line with 0.06em tracking. The names are
 // 12 px, not the spec's 10.5: 12 px is Core's smallest text size (CORE_GAME_VIEW_STYLE.text.small, Steam's own tab size),
@@ -8822,19 +8814,6 @@ function libraryTabRowCss(scopes, t) {
         `${each(tabs.map(tab => `:has(> * > ${tab})`))}{${imp({ "justify-content": "center" })}}` +
         `${each(tabs.map(tab => `:has(> ${tab})`))}{${imp({ gap: R.gap, "justify-content": "center" })}}` +
         (titles.length ? `${each(tabs.flatMap(tab => titles.map(title => `${tab} ${title}`)))}{${imp({ "font-size": `${R.fontPx}px`, "letter-spacing": R.letterSpacing, "white-space": "nowrap" })}}` : "");
-}
-// 3.4.19 (W20b, the owner's decision, replacing V7's reveal-on-focus for Home): no L1 / R1 keys on Home's tab row, on its
-// bottom bar or on screen two (L1 / R1 still switch tabs). The Consoles page's row keeps them (it shares the row's
-// classes, so the keys go by the page CORE_HOME_PAGE_ATTRIBUTE names). Hidden, never removed: the keys keep their
-// place, so the row's width and the names' positions never change between Home and Consoles or as the focus moves
-// (Gemini's "jump").
-function homeKeysHiddenCss(scopes, t) {
-    const holders = t("libraryTab").map(tab => `:has(> * > ${tab})`);
-    if (!scopes.length || !holders.length)
-        return "";
-    const at = scopes.map(scope => scope.replace(`${ROOT} `, `${ROOT} body:is([${CORE_HOME_PAGE_ATTRIBUTE}="home"] *) `));
-    const keys = at.flatMap(scope => holders.flatMap(holder => [`${scope} ${holder}::before`, `${scope} ${holder}::after`]));
-    return `${keys.join(",")}{${imp({ visibility: "hidden", opacity: "0", transition: "none" })}}`;
 }
 function homeTabFadeCss(scopes, row) {
     if (!row || !scopes.length)
@@ -9391,7 +9370,7 @@ function rules(mark) {
                 const page = s("tabbedpage", "GamepadTabbedPage");
                 const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
                 return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
-                    row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t, undefined, false) + libraryTabSwitchCss(scopes, s) +
+                    row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t) + libraryTabSwitchCss(scopes, s) +
                     libraryTabRowCss(scopes, t);
             } },
         // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
@@ -9408,8 +9387,7 @@ function rules(mark) {
                     // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
                     homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
                     homeTabsHiddenCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
-                    tabRowExtrasCss(scopes, t, homeKeysReveal(t("homeTabPage").filter(sel => !(s("gamepadui", "BasicHome") && sel.startsWith(s("gamepadui", "BasicHome")))))) +
-                    homeKeysHiddenCss(scopes, t);
+                    tabRowExtrasCss(scopes, t);
             } },
         // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
         // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
@@ -9503,7 +9481,7 @@ function rules(mark) {
                     // reached from the hero, had none).
                     // 3.4.19 (W19, the owner's decision, superseding W10 for game pages): no L1 / R1 keys on a game page's tab row,
                     // Steam's or a ROM's (L1 / R1 still switch tabs).
-                    tabRowExtrasCss([box], t, undefined, false) +
+                    tabRowExtrasCss([box], t) +
                     // 3.4.19 (W19, superseding W8's scroll-away row): the row is sticky under the top bar (which a game page always
                     // shows) at the place it rests on screen two (GAME_VIEW_TOP_INSET), on an opaque black backing that also covers
                     // the band above it, so scrolled Activity and Community content never shows behind the tab names or the clock.
@@ -10259,7 +10237,7 @@ function rules(mark) {
                 const scope = `${ROOT} body:is([data-core-page="media"] *)`;
                 const wrappers = [1, 2, 3].map(depth => `${ROOT} [data-react-nav-root]:is(html[data-core-page="media"] *)${" > :is(div,section)".repeat(depth)}:not(.Focusable):not(:has(> img)):not(.core-media-empty)`);
                 return libraryTabCss({ scopes: [scope], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
-                    tabRowExtrasCss([scope], t, undefined, false) +
+                    tabRowExtrasCss([scope], t) +
                     `${wrappers.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}`;
             } },
         // The Steam menu while a game runs: its three columns black, the rows gunmetal on focus with the crimson bar.
@@ -10614,13 +10592,6 @@ function topBarLayoutCss(header, field) {
         `${focused.map(sel => `${sel} > input`).join(",")}{${imp({ opacity: "1", "caret-color": C.crimson })}}` +
         `@media (prefers-reduced-motion: reduce){${field}{${imp({ transition: "none" })}}}`;
 }
-const CORE_PAGE_KEY = { heightPx: 17, padPx: 5, gapPx: 12, borderPx: 1.5, fontPx: 9 };
-// One L1 / R1 key's declarations (a ::before / ::after body): the outlined key Core draws beside a tab row's names.
-function pageKeyCss(label) {
-    return imp({ content: `"${label}"`, display: "inline-flex", "align-items": "center", "justify-content": "center", "align-self": "center", flex: "none",
-        height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SMALL,
-        "font-size": `${CORE_PAGE_KEY.fontPx}px`, "font-weight": "700", color: C.hint, "line-height": "1", "letter-spacing": "0", "text-transform": "none", "background-color": "transparent", position: "static", opacity: "1" });
-}
 // 3.3.15 (B1): never past 15% of the screen, whatever was measured (coreUi.ts LIBRARY_EDGE_MAX_SHARE).
 const EDGE = `min(var(${"--core-edge"}, ${CORE_HOME_INSET_VW}vw), 15vw)`;
 // 3.3.10: whether the top bar is hidden for a page scrolled this far. Hidden once the page's first screen has scrolled
@@ -10832,20 +10803,7 @@ function libraryTabSwitchCss(scopes, s) {
     return (track.length ? `${each(track)},${each(track, " > *")}{${imp({ transition: "none", animation: "none", translate: "none" })}}` : "") +
         `${each(placeholders)}{${imp({ "background-color": LIBRARY_PLACEHOLDER_FILL, "background-image": "none", animation: "none", "box-shadow": "none" })}}`;
 }
-// 3.3.15 (Home review I2, P3, N4; Library review L3, L6/LP6, L7, nitpick): what Home's and the Library's tab rows share
-// (their designs otherwise stay separate: Home's names centred on the footer's line, the Library's with icons and the
-// console tones). The open tab's name is white over its crimson bar; Steam's own L1 / R1 pictures (white pills, the L1
-// cut off at the left edge of the Library) are hidden and Core's L1 / R1 keys sit beside the tab names, the same outlined
-// keys as Home's page names (CORE_PAGE_KEY); the tabs sit edge to edge (Steam left 1 to 3 px between them); the row
-// starts at the page's left edge (EDGE).
-// 3.3.15 (Vonn: the L1 / R1 keys only once you are at the tabs): `reveal` hides the keys beside the tab names until the
-// focus is in the tabbed page (Home's Favorites / Achievements / Club, a game page's tabs): at the top of the page, in
-// the hero or Home's row, they are not drawn; they fade in over KEYS_FADE_MS. "" is the scope itself; a selector is an
-// element inside it (a game page's tabbed page, inside the page that also holds the hero and the play bar).
-const KEYS_FADE_MS = 120;
-// 3.4.19 (W14b, Vonn: the Library's L1 / R1 glyphs may go so all nine tabs fit on one line): `keys` false draws none
-// (L1 / R1 still switch tabs).
-function tabRowExtrasCss(scopes, t, reveal, keys = true) {
+function tabRowExtrasCss(scopes, t) {
     const each = (list, tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
     const tabs = t("libraryTab"), titles = t("libraryTabTitle"), selected = t("libraryTabSelected"), rows = t("libraryTabRow");
     if (!scopes.length || !tabs.length)
@@ -10854,7 +10812,6 @@ function tabRowExtrasCss(scopes, t, reveal, keys = true) {
     // The tabs' scroller (Steam's: overflow-x auto, it holds the tabs and two 24 px spacers) and the box around it.
     const groups = tabs.map(tab => `:has(> ${tab})`);
     const holders = tabs.map(tab => `:has(> * > ${tab})`);
-    const key = pageKeyCss;
     // 3.4.0 (UI Tour 06-library.png: a wide gap after L1, no R1, COMPLETED cut mid-word): the keys sit on the box around
     // the scroller, outside it, so they never scroll away; the scroller may shrink (min-width 0) and scrolls its tabs
     // between them (coreUi.ts keeps the selected tab in view and hides a tab the edges would cut, TAB_CLIPPED_ATTRIBUTE);
@@ -10880,23 +10837,8 @@ function tabRowExtrasCss(scopes, t, reveal, keys = true) {
         `${each(groups.map((group, i) => `${group} > :not(${tabs[i]})`))}{${imp({ flex: "0 0 0px", width: "0", "min-width": "0", margin: "0", padding: "0" })}}` +
         `${each(tabs.map(tab => `${tab}[${TAB_CLIPPED_ATTRIBUTE$1}]`))}{${imp({ visibility: "hidden" })}}` +
         density +
-        (keys ? `${each(holders, "::before")}{${key("L1")}}${each(holders, "::after")}{${key("R1")}}` : `${each(holders, "::before")},${each(holders, "::after")}{${imp({ content: "none", display: "none" })}}`) +
-        (reveal === undefined || !keys ? "" : typeof reveal === "object" ? keysRevealCss(scopes, holders, reveal) :
-            `${each(holders, "::before")},${each(holders, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
-                `${scopes.flatMap(scope => holders.flatMap(holder => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
-                    const at = reveal ? `${scope} ${reveal}${state}` : `${scope}${state}`;
-                    return [`${at} ${holder}::before`, `${at} ${holder}::after`];
-                }))).join(",")}{${imp({ opacity: "1" })}}`);
-}
-// The keys hidden by opacity (they keep their place: the names never move), shown while `at` holds the focus. With no
-// `at` they stay hidden.
-function keysRevealCss(scopes, holders, reveal) {
-    const each = (list, tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
-    const fade = imp({ opacity: "0", visibility: "visible", transition: `opacity ${reveal.fadeMs}ms ease-in-out` });
-    const shown = reveal.at.flatMap(at => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => holders.flatMap(holder => [`${at}${state} ${holder}::before`, `${at}${state} ${holder}::after`])));
-    return `${each(holders, "::before")},${each(holders, "::after")}{${fade}}` +
-        (shown.length ? `${shown.join(",")}{${imp({ opacity: "1" })}}` : "") +
-        `@media (prefers-reduced-motion: reduce){${each(holders, "::before")},${each(holders, "::after")}{${imp({ transition: "none" })}}}`;
+        (`${each(holders, "::before")},${each(holders, "::after")}{${imp({ content: "none", display: "none" })}}`) +
+        ("" );
 }
 // 3.4.0 (UI Tour 22-game-rom.png: "Nuvio", a shortcut with no art, was a black page with its title): a game page whose
 // header shows no art (coreUi.ts marks it, HERO_FALLBACK_ATTRIBUTE) shows the game's cover blurred and dimmed in its
@@ -15946,7 +15888,7 @@ function createCoreUi(deps) {
                 root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
         }
         catch { /* The row stays as it is. */ }
-        // 3.4.19 (W20b): which Home page shows ("home" / "consoles"), for Home's tab row keys (coreUiStyles.ts home-tabs).
+        // 3.4.19 (W20b): which Home page shows ("home" / "consoles"), on the root element (CORE_HOME_PAGE_ATTRIBUTE).
         try {
             const one = doc.querySelector("[data-core-home-one]")?.getAttribute("data-core-home-one") ?? "";
             const root = doc.documentElement;
@@ -34719,6 +34661,8 @@ const HOME_HERO_TITLE = { gapPx: 18, fadeMs: 200, font: "clamp(24px,3vw,38px)", 
 const HOME_HERO_SCRIMS = ["linear-gradient(180deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.06) 24%, rgba(0,0,0,.04) 46%, rgba(0,0,0,.84) 76%, rgba(0,0,0,.98) 100%)",
     "linear-gradient(90deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,0) 48%)"];
 const T = HOME_HERO_TITLE;
+// 3.4.19 (W23): the Recents title's size (the rest is Home's hero title).
+const HOME_RECENTS_TITLE_PX = 24;
 const homeScreenCss = `
 .core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
 /* 3.4.15 (item 30, TV photo: a dark band across the top above Home's art): the hero is full-bleed, the viewport's size
@@ -34742,6 +34686,10 @@ const homeScreenCss = `
 @keyframes core-title-in{from{opacity:0}to{opacity:1}}
 @keyframes core-title-out{from{opacity:1}to{opacity:0}}
 html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-hero-title{opacity:0!important}
+/* 3.4.19 (W23, Gemini's Consoles & Club polish): on the Consoles page's Recents the same title sits in the flow above the
+   shelf, at ${HOME_RECENTS_TITLE_PX} px. */
+.core-two .core-hero-title{position:relative;left:auto;right:auto;bottom:auto;height:calc(${HOME_RECENTS_TITLE_PX}px * ${T.lineHeight});margin:0 0 6px}
+.core-two .core-hero-title-text{font-size:${HOME_RECENTS_TITLE_PX}px}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII$1.small}px}
 /* 3.4.9 (Vonn, again: "L1/R1 don't need to show until Home is scrolled down"; 3.4.8 tour 68: L1 HOME CONSOLES R1 at the
@@ -34750,8 +34698,9 @@ html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-hero-title{opaci
    CORE_HOME_TABS_ATTRIBUTE="hidden" while Home's screen one sits at its top); the page names stay, the bumpers still
    switch pages, and once Home scrolls the row below carries its own L1 / R1. */
 html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidden}
-/* 3.4.19 (W20b, the owner's decision): no L1 / R1 keys on Home's rows; hidden in place, so the names never move. */
-[data-core-home-one="home"] .core-pages .core-key{visibility:hidden}
+/* 3.4.19 (W20b, W23, the owner's decisions): no L1 / R1 keys anywhere, the Home / Consoles switcher included (the
+   bumpers still switch pages); never drawn, on either page, so the names never move between them. */
+.core-pages .core-key{display:none}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 /* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
@@ -35026,7 +34975,10 @@ function ConsoleScreenTwo({ getLocale, asTab = false }) {
     const text = coreHomeCopy(getLocale());
     const card = cards.find(item => item.id === focusedConsoleId()) ?? cards[0];
     const games = (card?.games ?? []).slice(0, 16);
-    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs(Focusable$v, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => { } }, game.appid)), card ? SP_JSX.jsx(Focusable$v, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
+    // 3.4.19 (W23): the focused game's title above the shelf (Home's hero title, title only); none before a game is focused.
+    const [focusedGame, setFocusedGame] = _global_SP_REACT.useState(0);
+    const title = focusedGame ? heroTitleOf(steamWindow$2().appStore?.GetAppOverviewByAppID?.(focusedGame)) : "";
+    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsx(HeroTitle, { title: title }) : null, games.length ? SP_JSX.jsxs(Focusable$v, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => setFocusedGame(game.appid) }, game.appid)), card ? SP_JSX.jsx(Focusable$v, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
 }
 class HomeScreenBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -35298,6 +35250,17 @@ function clubArtUrl(pick) {
 // (askCardVh), the field and its button share one row, the page keeps the footer's height free below the boxes
 // (bottomPx) and whatever takes the focus is scrolled into view.
 const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, barPx: 4, maxPicks: 6, bottomPx: 96, detailsBottomPx: 14 };
+// 3.4.19 (W23, Gemini's Consoles & Club polish, locked by the owner): the picks are art on the Starfield: no gunmetal card,
+// no bordered status chip. 16:10 art with 6 px corners and a soft drop shadow; the focused card's art lifts 6 px and
+// carries the 28 x 3 crimson bar 4 px up inside it, the other cards dim. Below the art, with no fill: the category with
+// its crimson dot, the title, one meta line, a plain library line. The bottom three sit under one hairline, unboxed, with
+// grey-caps headings; only the club-name field keeps a subtle fill, and Save is a primary button.
+const CLUB_PICK = { artRatio: "16/10", radiusPx: 6, shadow: "0 12px 24px rgba(0,0,0,.65)", liftPx: 6, ms: 200, ease: "cubic-bezier(.2,1.15,.35,1)",
+    // Colours from Core's palette (this file holds no literals): the spec's greys are Core's hint grey (the status line at
+    // 70%), its near-white is Core's white.
+    dim: "brightness(.82) saturate(.9)", bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) };
+const CLUB_COLUMNS = { hairline: "rgba(255,255,255,.08)", padTopPx: 16, gapPx: 24, headingPx: 10, headingTracking: ".11em", heading: CORE.hint,
+    fieldFill: "rgba(24,28,34,.85)", fieldEdge: "rgba(255,255,255,.1)" };
 // Days left in crimson only at one day or less (was two).
 const CLUB_SOON_DAYS = 1;
 const css$e = `
@@ -35368,6 +35331,29 @@ const css$e = `
 .ph-club-name .DialogButton{border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
 .ph-club-name .DialogButton.gpfocus{${coreFocus("under", { important: true })}}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
+/* 3.4.19 (W23): the picks on the Starfield (CLUB_PICK). */
+.ph-club-card,.ph-club-card.gpfocus,.ph-club-card:focus-visible{min-height:0;height:auto;background:transparent!important;background-image:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
+.ph-club-card::after{content:none;display:none}
+.ph-club-card .ph-club-art,.ph-club-asks .ph-club-card .ph-club-art{height:auto;aspect-ratio:${CLUB_PICK.artRatio};border-radius:${CLUB_PICK.radiusPx}px;box-shadow:${CLUB_PICK.shadow};
+  transition:transform ${CLUB_PICK.ms}ms ${CLUB_PICK.ease},filter ${CLUB_PICK.ms}ms ease-out}
+.ph-club-card .ph-club-art::after{content:"";position:absolute;left:50%;bottom:${CLUB_PICK.bar.bottomPx}px;width:${CLUB_PICK.bar.widthPx}px;height:${CLUB_PICK.bar.heightPx}px;margin-left:-${CLUB_PICK.bar.widthPx / 2}px;
+  border-radius:999px;background:${CORE.crimson};box-shadow:0 0 0 1px ${coreAlpha(CORE.black, 0.55)};opacity:0;pointer-events:none;z-index:2}
+.ph-club-card.gpfocus .ph-club-art,.ph-club-card:focus-visible .ph-club-art{transform:translateY(-${CLUB_PICK.liftPx}px)}
+.ph-club-card.gpfocus .ph-club-art::after,.ph-club-card:focus-visible .ph-club-art::after{opacity:1}
+.ph-club-picks:is(.gpfocuswithin,:focus-within) .ph-club-card:not(.gpfocus):not(:focus-visible) .ph-club-art{filter:${CLUB_PICK.dim}}
+.ph-club-card .ph-club-details{padding:10px 2px 0}
+.ph-club-card .ph-club-tag{font-size:${CLUB_PICK.kickerPx}px;color:${CLUB_PICK.kicker};letter-spacing:.12em}
+.ph-club-card .ph-club-tag::before{border-radius:50%}
+.ph-club-card .ph-club-title{font-size:${CLUB_PICK.titlePx}px;font-weight:700;color:${CLUB_PICK.title};height:auto;margin-top:5px}
+.ph-club-card .ph-club-meta{font-size:12px;color:${CORE.hint};margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-club-card .ph-club-meta .soon{color:${CORE.crimsonText}}
+.ph-club-card .ph-club-chip,.ph-club-card.gpfocus .ph-club-chip,.ph-club-card:focus-visible .ph-club-chip{display:block;height:auto;padding:0;margin-top:4px;border-radius:0;background:transparent;font-size:${CLUB_PICK.statusPx}px;color:${CLUB_PICK.status}}
+/* 3.4.19 (W23): the three columns under one hairline, unboxed (CLUB_COLUMNS). */
+.ph-club-boxes{border-top:1px solid ${CLUB_COLUMNS.hairline};padding-top:${CLUB_COLUMNS.padTopPx}px;gap:${CLUB_COLUMNS.gapPx}px}
+.ph-club-box,.ph-club-box.ph-club-box-name{height:auto;min-height:0;padding:0 2px;background:transparent;border:0;box-shadow:none}
+.ph-club-box h3{font-size:${CLUB_COLUMNS.headingPx}px;letter-spacing:${CLUB_COLUMNS.headingTracking};text-transform:uppercase;color:${CLUB_COLUMNS.heading}}
+.ph-club-name input{background:${CLUB_COLUMNS.fieldFill}!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important}
+${primaryCss(".ph-club-name .DialogButton", [".ph-club-name .DialogButton.gpfocus", ".ph-club-name .DialogButton:focus-visible"])}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 const browserLocale = () => { try {
@@ -35412,7 +35398,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
     };
     const chip = !match ? copy.notInLibrary : action === "play" ? `✓ ${copy.inLibrary}` : more.notInstalled;
     return SP_JSX.jsxs(Focusable$u, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
-                    : SP_JSX.jsx("span", { className: "ph-club-badge", children: pick.platform || "?" }) }), SP_JSX.jsxs("div", { className: "ph-club-details", children: [SP_JSX.jsx("div", { className: "ph-club-tag", children: pick.label }), SP_JSX.jsx("div", { className: "ph-club-title", children: pick.title }), meta && SP_JSX.jsx("div", { className: "ph-club-meta", children: meta }), SP_JSX.jsx("div", { className: `ph-club-left${left.soon ? " soon" : ""}`, children: [left.text, beaten].filter(Boolean).join(" · ") }), SP_JSX.jsx("span", { className: `ph-club-chip${action === "play" ? " owned" : ""}`, children: chip })] })] });
+                    : SP_JSX.jsx("span", { className: "ph-club-badge", children: pick.platform || "?" }) }), SP_JSX.jsxs("div", { className: "ph-club-details", children: [SP_JSX.jsx("div", { className: "ph-club-tag", children: pick.label }), SP_JSX.jsx("div", { className: "ph-club-title", children: pick.title }), SP_JSX.jsxs("div", { className: "ph-club-meta", children: [meta, meta ? " · " : "", SP_JSX.jsx("span", { className: left.soon ? "soon" : undefined, children: left.text }), beaten ? ` · ${beaten}` : ""] }), SP_JSX.jsx("span", { className: `ph-club-chip${action === "play" ? " owned" : ""}`, children: chip })] })] });
 }
 // 3.4.3: with no club name yet, the Standing card asks for it: A on the field opens Steam's on-screen keyboard.
 function NameEntry({ copy, more }) {
