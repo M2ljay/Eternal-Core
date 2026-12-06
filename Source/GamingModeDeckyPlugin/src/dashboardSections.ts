@@ -18,7 +18,10 @@ export const isDashboardSection = (value: unknown): value is DashboardSection =>
 // 3.4.15 (item 20, Vonn's decision): one settings menu, Steam Settings with Core's group. "settings" stays in the column as
 // an entry, but it is a link: it opens Steam Settings > Core (the registered settings link) and the Dashboard never draws
 // a Settings page. L1 / R1 step over it (PAGE_SECTIONS).
-export const LINK_SECTIONS: readonly DashboardSection[] = ["settings"];
+// 3.4.16 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Updates, Plugins, Health and System moved to Steam Settings >
+// Core as pages of their own; their entries (and every deep link: notices, Health fixes, "Open updates", the restart
+// prompt, plugin links) open those pages. What is left on the Dashboard: Apps, Task manager and Usage.
+export const LINK_SECTIONS: readonly DashboardSection[] = ["settings", "updates", "plugins", "health", "system"];
 export const PAGE_SECTIONS: readonly DashboardSection[] = DASHBOARD_SECTIONS.filter(id => !LINK_SECTIONS.includes(id));
 export const isLinkSection = (value: unknown) => (LINK_SECTIONS as readonly unknown[]).includes(value);
 
@@ -83,7 +86,7 @@ export const dashboardPanes = () => panes;
 export function registerDashboardOpener(open: (section: DashboardSection) => void) { opener = open; return () => { if (opener === open) opener = undefined; }; }
 // Opens the Core Dashboard at `section` (and, for Settings, `category`). False when no opener is registered.
 export function openDashboardAt(section: DashboardSection, category?: SettingsCategory): boolean {
-  if (isLinkSection(section)) return openSettingsLink(category);
+  if (isLinkSection(section)) return openSettingsLink(section === "settings" ? category : section);
   requestDashboardSection(section, category);
   if (!opener) return false;
   try { opener(section); return true; } catch { return false; }
@@ -92,9 +95,12 @@ export function openDashboardAt(section: DashboardSection, category?: SettingsCa
 // The settings link (index.tsx registers coreSettingsMerge.ts openCoreSettings): Steam Settings > Core, at `category`.
 let settingsLink: ((category?: string) => void) | undefined;
 export function registerSettingsLink(open: (category?: string) => void) { settingsLink = open; return () => { if (settingsLink === open) settingsLink = undefined; }; }
+// 3.4.16 (G8): the pages of Steam Settings > Core a link may name: a Settings category or a moved section.
+export const SETTINGS_PAGES = ["updates", "plugins", "health", "system"] as const;
+export const isSettingsPage = (value: unknown) => isSettingsCategory(value) || (SETTINGS_PAGES as readonly unknown[]).includes(value);
 export function openSettingsLink(category?: unknown): boolean {
   if (!settingsLink) return false;
-  try { settingsLink(isSettingsCategory(category) ? category : undefined); return true; } catch { return false; }
+  try { settingsLink(isSettingsPage(category) ? String(category) : undefined); return true; } catch { return false; }
 }
 
 // ---- Words (Core's 12 languages) ----
@@ -159,19 +165,20 @@ const copy: Record<string, Partial<HubCopy>> = {
 export const hubLanguages = Object.keys(copy);
 
 // 3.4.3 (E5): Settings > System's Updates line as one sentence: where Steam stands, then where Core keeps it.
+// 3.4.16 (G8): Updates is a page of Steam Settings > Core now.
 const steamWhere: Record<string, string> = {
-  en: "Core looks after Steam's updates: Core Dashboard › Updates.",
-  it: "Core gestisce gli aggiornamenti di Steam: Dashboard di Core › Aggiornamenti.",
-  es: "Core se encarga de las actualizaciones de Steam: Dashboard de Core › Actualizaciones.",
-  fr: "Core s'occupe des mises à jour de Steam : Dashboard de Core › Mises à jour.",
-  de: "Core kümmert sich um die Steam-Updates: Core Dashboard › Updates.",
-  pt: "O Core trata das atualizações do Steam: Dashboard do Core › Atualizações.",
-  uk: "Core стежить за оновленнями Steam: панель Core › Оновлення.",
-  ru: "Core следит за обновлениями Steam: панель Core › Обновления.",
-  zh: "Core 负责 Steam 的更新：Core 控制面板 › 更新。",
-  ja: "Steam のアップデートは Core が管理します：Core ダッシュボード › アップデート。",
-  ko: "Steam 업데이트는 Core가 관리합니다: Core 대시보드 › 업데이트.",
-  hi: "Steam के अपडेट Core सँभालता है: Core डैशबोर्ड › अपडेट।",
+  en: "Core looks after Steam's updates: Settings › Core › Updates.",
+  it: "Core gestisce gli aggiornamenti di Steam: Impostazioni › Core › Aggiornamenti.",
+  es: "Core se encarga de las actualizaciones de Steam: Ajustes › Core › Actualizaciones.",
+  fr: "Core s'occupe des mises à jour de Steam : Paramètres › Core › Mises à jour.",
+  de: "Core kümmert sich um die Steam-Updates: Einstellungen › Core › Updates.",
+  pt: "O Core trata das atualizações do Steam: Definições › Core › Atualizações.",
+  uk: "Core стежить за оновленнями Steam: Налаштування › Core › Оновлення.",
+  ru: "Core следит за обновлениями Steam: Настройки › Core › Обновления.",
+  zh: "Core 负责 Steam 的更新：设置 › Core › 更新。",
+  ja: "Steam のアップデートは Core が管理します：設定 › Core › アップデート。",
+  ko: "Steam 업데이트는 Core가 관리합니다: 설정 › Core › 업데이트.",
+  hi: "Steam के अपडेट Core सँभालता है: सेटिंग्स › Core › अपडेट।",
 };
 export function settingsUpdateSentence(locale: string, line: string): string {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];

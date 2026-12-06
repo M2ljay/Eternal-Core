@@ -54,7 +54,8 @@ export function prefixed(prefix: string, label: unknown, index: number): string 
 // 3.4.16 (tour 3.4.15 T1: steps 56-63 "timeout: page not reached" on the removed Dashboard Settings pages): Steam
 // Settings > Core's pages, in the sidebar's order: Core's own group (coreSettingsMergeModel.ts CORE_GROUP), then the
 // Steam pages Core's card sits on (MERGED_CATEGORIES). Each is opened through Core's own opener (openCoreSettings).
-export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins", "sound", "display", "controller", "notifications"];
+// 3.4.16 (G8): Updates, Plugins, Health and System moved here from the retired Dashboard sections.
+export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "plugins", "health", "system", "sound", "display", "controller", "notifications"];
 export const coreSettingsKey = (category: string) => `settings-core-${category}`;
 function CORE_SETTINGS_TOUR_KEYS(): string[] { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
 
@@ -79,7 +80,9 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", "qam-jarvis"],
   // 3.4.3: the Core Dashboard, the one system hub: each section, and each Settings category.
   // 3.4.16 (T1, G4): the Settings entry is a link into Steam Settings > Core ("dashboard-settings" checks it lands there).
-  dashboard: ["dashboard-settings", "dashboard-updates", "dashboard-plugins", "dashboard-health", "dashboard-apps", "dashboard-switcher", "dashboard-usage", "dashboard-system"],
+  // 3.4.16 (G8): what is left on the Dashboard (Apps, Task manager, Usage); Updates, Plugins, Health and System are pages
+  // of Steam Settings > Core (CORE_SETTINGS_TOUR).
+  dashboard: ["dashboard-settings", "dashboard-apps", "dashboard-switcher", "dashboard-usage"],
   toast: ["toast"],
 };
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
@@ -942,7 +945,7 @@ export function restoreRoute(route: string): string {
 // 3.4.16 (T1): the Settings categories moved to Steam Settings > Core (CORE_SETTINGS_TOUR); the Dashboard's Settings entry
 // is a link there (G4), so its step checks where it lands instead of a Dashboard page.
 export const DASHBOARD_TOUR: Array<{ section: string; category?: string }> = [
-  ...["settings", "updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
+  ...["settings", "apps", "switcher", "usage"].map(section => ({ section })),
 ];
 export const dashboardKey = (entry: { section: string; category?: string }) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;
 async function dashboardSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>, t: typeof PAGE_TITLES) {

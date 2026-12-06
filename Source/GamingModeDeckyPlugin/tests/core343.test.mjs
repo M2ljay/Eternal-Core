@@ -181,11 +181,12 @@ const hub = load("dashboardSections.ts");
 test("G. the Dashboard's sections in order; L1/R1 move between them; B goes back one level", () => {
   assert.deepEqual([...hub.DASHBOARD_SECTIONS], ["settings", "updates", "plugins", "health", "apps", "switcher", "usage", "system"]);
   assert.deepEqual([...hub.SETTINGS_CATEGORIES], ["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"]);
-  // 3.4.15 (item 20): "settings" is a link to Steam Settings > Core: L1 / R1 step over it.
-  assert.deepEqual([...hub.PAGE_SECTIONS], ["updates", "plugins", "health", "apps", "switcher", "usage", "system"]);
-  assert.equal(hub.sectionForBumper("updates", hub.BUMPER_RIGHT), "plugins");
-  assert.equal(hub.sectionForBumper("updates", hub.BUMPER_LEFT), "system", "wraps, past the Settings link");
-  assert.equal(hub.sectionForBumper("system", hub.BUMPER_RIGHT), "updates");
+  // 3.4.15 (item 20): "settings" is a link to Steam Settings > Core: L1 / R1 step over it. 3.4.16 (G8): so are Updates,
+  // Plugins, Health and System (pages of Steam Settings > Core now).
+  assert.deepEqual([...hub.PAGE_SECTIONS], ["apps", "switcher", "usage"]);
+  assert.equal(hub.sectionForBumper("apps", hub.BUMPER_RIGHT), "switcher");
+  assert.equal(hub.sectionForBumper("apps", hub.BUMPER_LEFT), "usage", "wraps, past the links");
+  assert.equal(hub.sectionForBumper("usage", hub.BUMPER_RIGHT), "apps");
   assert.equal(hub.sectionForBumper("apps", 9), undefined);
   assert.equal(hub.backStep({ sheet: true, library: true, inPane: true, inCategoryBody: true }), "close-sheet");
   assert.equal(hub.backStep({ sheet: false, library: false, inPane: true, inCategoryBody: true }), "to-categories");
@@ -202,10 +203,14 @@ test("G. the Dashboard's sections in order; L1/R1 move between them; B goes back
   assert.equal(hub.openDashboardAt("settings", "voice"), true);
   assert.deepEqual(links, ["voice"]);
   assert.equal(hub.takeRequestedSection(), undefined, "the Dashboard is never asked for Settings");
+  // 3.4.16 (G8): Health opens its page in Steam Settings > Core, never the Dashboard.
   hub.openDashboardAt("health");
-  assert.deepEqual(opened, ["health"]);
+  assert.deepEqual(links, ["voice", "health"]);
+  assert.deepEqual(opened, []);
+  hub.openDashboardAt("usage");
+  assert.deepEqual(opened, ["usage"]);
   hub.requestDashboardSection("nowhere");
-  assert.deepEqual(plain(hub.takeRequestedSection()), { section: "health" });
+  assert.deepEqual(plain(hub.takeRequestedSection()), { section: "usage" });
   for (const language of hub.hubLanguages) for (const key of Object.keys(hub.hubCopy("en"))) assert.ok(hub.hubCopy(language)[key], `${language}.${key}`);
 });
 
@@ -216,10 +221,14 @@ test("G. the Dashboard page: a left column of sections, every old Dashboard func
   assert.match(page, /const next = sectionForBumper\(tab, button, tabs\);/, "L1/R1 between sections");
   assert.match(page, /if \(active\?\.closest\?\.\("\.ph-settings-body"\)\) \{ focusDashboard\("\.ph-settings-cat\.ph-active"\)/, "B: a setting back to its category");
   assert.match(page, /if \(active\?\.closest\?\.\("\.ph-main"\)\) \{ focusDashboard\("\.ph-nav \.ph-tab\.ph-active"\)/, "B: a page back to the section column");
-  for (const piece of ["<TaskSwitcher copy={copy}", "<AppsTab copy={copy}", 'part="processes"', 'part="usage"', "<CoreUpdatesPanel", "<CorePluginsSection", "<UiTourRow", "core_repair_restart_plugins",
-    "replayPlayhubOnboarding", "createPortal(<DashboardSurface />, portalTarget)", "restoreDashboardSourceFocus", "releaseDashboardFocus", "switchOverlayWindow", "launchOverlayShortcut"])
+  for (const piece of ["<TaskSwitcher copy={copy}", "<AppsTab copy={copy}", 'part="processes"', 'part="usage"',
+    "createPortal(<DashboardSurface />, portalTarget)", "restoreDashboardSourceFocus", "releaseDashboardFocus", "switchOverlayWindow", "launchOverlayShortcut"])
     assert.ok(page.includes(piece), piece);
-  assert.match(page, /useState<TabId>\(initial\?\.section \?\? DEFAULT_SECTION\)/);
+  // 3.4.16 (G8): Updates, Plugins, Health and System moved to Steam Settings > Core, every function with them.
+  const merge = source("coreSettingsMerge.tsx"), system = source("CoreSystemPage.tsx");
+  for (const piece of ["<CoreUpdatesPanel", "<CorePluginsSection", "<WindowsUpdatesSection", "dashboardPanes().health"]) assert.ok(merge.includes(piece), piece);
+  for (const piece of ["<UiTourRow", "<CoreCheckRow", "core_repair_restart_plugins", "replayPlayhubOnboarding", "foldCredit(locale)", '"system-advanced"']) assert.ok(system.includes(piece), piece);
+  assert.match(page, /useState<TabId>\(initial\?\.section && !isLinkSection\(initial\.section\) \? initial\.section : DEFAULT_SECTION\)/);
   const index = source("index.tsx");
   assert.match(index, /registerDashboardOpener\(section => \{ void openDashboard\("hub", section\); \}\)/);
   assert.match(index, /settings: \(\{ category \}\) => <Content origin="decky" view="page" category=\{category\} \/>/);

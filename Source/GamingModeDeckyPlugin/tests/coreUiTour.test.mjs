@@ -531,7 +531,7 @@ test("a whole run: every group in order, tabs switched through their models, the
   assert.ok(events.indexOf("step 6 consoles-club") < events.indexOf("show home:Club"), "the Club step is on disk before the tab switches");
   // 3.4.3: the Consoles page's tabs are visited on the Consoles page; the Dashboard through Core's opener, then closed.
   assert.ok(events.indexOf("home consoles") < events.indexOf("show home:Club"));
-  assert.ok(events.includes("dashboard settings") && events.includes("dashboard system") && events.includes("dashboard close"));
+  assert.ok(events.includes("dashboard settings") && events.includes("dashboard usage") && events.includes("dashboard close"));
   assert.ok(events.includes("core settings voice") && events.includes("core settings controller"), "Steam Settings > Core's pages through Core's opener");
   // Every capture happened with the progress panel hidden and shown again after.
   for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) { assert.equal(events[i - 1], "hide", events[i]); assert.equal(events[i + 1], "show", events[i]); }
@@ -888,7 +888,7 @@ test("page titles come in the user's language", async () => {
   assert.equal(pages.find(page => page.key === "library").title, "Libreria");
   assert.equal(pages.find(page => page.key === "qam-core").title, "Accesso rapido: Core");
   assert.equal(pages.find(page => page.key === "settings-core-sound").title, "Settings: Core: Audio");
-  assert.equal(pages.find(page => page.key === "dashboard-updates").title, "Dashboard di Core: Aggiornamenti");
+  assert.equal(pages.find(page => page.key === "settings-core-updates").title, "Settings: Core: Aggiornamenti");
   assert.equal(pages.find(page => page.key === "media").title, "Media");
 });
 
@@ -973,9 +973,9 @@ test("snapshot probe: captureNow records only what is on screen now and writes n
 
 test("wiring: the System row, the backend methods and the progress panel's hiding", () => {
   const center = readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8");
-  // 3.4.3: the UI Tour row is on the Core Dashboard's System page.
-  const dashboard = readFileSync(new URL("../src/DashboardPage.tsx", import.meta.url), "utf8");
-  assert.ok(dashboard.includes("<UiTourRow locale={locale} />"));
+  // 3.4.3: the UI Tour row is on the System page (3.4.16, G8: System is a page of Steam Settings > Core, CoreSystemPage.tsx).
+  const system = readFileSync(new URL("../src/CoreSystemPage.tsx", import.meta.url), "utf8");
+  assert.ok(system.includes("<UiTourRow locale={locale} />"));
   void center;
   const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
   const methods = ["ui_tour_start", "ui_tour_step", "ui_tour_page", "ui_tour_finish", "ui_tour_open_folder", "ui_tour_recover", "ui_tour_resume"];

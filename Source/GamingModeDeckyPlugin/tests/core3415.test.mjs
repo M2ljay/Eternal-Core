@@ -149,7 +149,8 @@ test("item 19: the downloading game's icon takes the avatar's circle; Steam's in
 
 test("item 20: one settings menu: Steam Settings > Core; the Dashboard's Settings entry is a link", () => {
   const hub = loadTs("dashboardSections.ts", {}, new Map());
-  assert.deepEqual([...hub.LINK_SECTIONS], ["settings"]);
+  // 3.4.16 (G8): Updates, Plugins, Health and System are links into Steam Settings > Core too.
+  assert.deepEqual([...hub.LINK_SECTIONS], ["settings", "updates", "plugins", "health", "system"]);
   const opened = [];
   hub.registerDashboardOpener(section => opened.push(section));
   const links = [];
@@ -158,7 +159,7 @@ test("item 20: one settings menu: Steam Settings > Core; the Dashboard's Setting
   assert.deepEqual(links, ["home-assistant"]);
   assert.deepEqual(opened, [], "the Dashboard is not opened for Settings");
   const page = source("DashboardPage.tsx");
-  assert.match(page, /onPress=\{\(\) => \{ if \(isLinkSection\(id\)\) openSettingsLink\(\); else setTab\(id\); \}\}/);
+  assert.match(page, /onPress=\{\(\) => \{ if \(isLinkSection\(id\)\) openSettingsLink\(id === "settings" \? undefined : id\); else setTab\(id\); \}\}/);
   assert.doesNotMatch(page, /\{tab === "settings" \? <SettingsPane/);
   const merge = loadTs("coreSettingsMergeModel.ts", {}, new Map());
   assert.match(source("coreSettingsMerge.tsx"), /export function openCoreSettings\(category\?: unknown\): void \{/);
@@ -174,7 +175,8 @@ test("item 26: no Plugins tab in Quick Access; every plugin's way in is the Dash
   const pref = loadTs("deckyNativeTabPreference.ts", {}, new Map());
   assert.equal(pref.PLUGINS_TAB_REMOVED, true);
   const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
-  assert.ok(model.CORE_LINKS.includes("plugins") && model.CORE_GROUP.includes("plugins"));
+  // 3.4.16 (G8): Plugins is a page of Steam Settings > Core of its own (no longer a link into the Dashboard).
+  assert.ok(model.CORE_SECTION_PAGES.includes("plugins") && model.CORE_GROUP.includes("plugins"));
   const plugins = source("CorePluginsSection.tsx");
   assert.match(plugins, /data-core-plugins-store="true" onClick=\{\(\) => go\(PLUGIN_STORE_PATH\)\}/);
   assert.match(plugins, /data-core-plugins-loader="true" onClick=\{\(\) => go\(PLUGIN_LOADER_SETTINGS_PATH\)\}/);
@@ -276,9 +278,9 @@ test("Awesome Mix's finding: a plugin's own parts are never read in Quick Access
   assert.match(css, /:is\(:not\(:only-child\),:has\(> svg:only-child\),\[data-core-pal-shape="compact"\]\):is\(\.gpfocus,:focus-visible,:focus\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/);
 });
 
-test("3.4.15: the version and the release notes", () => {
+test("3.4.15: the release notes (the version moved on to 3.4.16)", () => {
   const release = readFileSync(join(here, "..", "..", "Shared", "EternalRelease.cs"), "utf8");
-  assert.match(release, /internal const string Version = "3\.4\.15";\r?\n/);
+  assert.match(release, /internal const string Version = "3\.4\.\d+";\r?\n/);
   const notes = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "releases", "3.4.15.md"), "utf8");
   assert.match(notes, /^# Core 3\.4\.15/m);
 });

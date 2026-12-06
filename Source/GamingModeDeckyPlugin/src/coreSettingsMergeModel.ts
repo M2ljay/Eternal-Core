@@ -68,14 +68,18 @@ export function matchesPage(entry: { category: string; steam: readonly string[];
 // Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
 // monochrome sidebar style by coreSettingsMerge.tsx.
 export const GROUP_ICONS: Readonly<Record<string, string>> = {
-  voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug",
+  voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip",
   sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
 };
 // Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
 // 3.4.15 (item 26, Vonn's decision: the Quick Access Plugins tab is gone): the plugin store, the plugins and their updates
 // are reached from Settings (this link) and the Dashboard's Plugins page.
-export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins"];
-export const CORE_LINKS: readonly string[] = ["health", "updates", "plugins"];
+// 3.4.16 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Updates, Plugins, Health and System are Core's own pages
+// here (no longer links into the Dashboard), each drawn by coreSettingsMerge.tsx corePage.
+export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "plugins", "health", "system"];
+export const CORE_LINKS: readonly string[] = [];
+// The pages that draw a whole section (not a settings card): coreSettingsMerge.tsx corePage.
+export const CORE_SECTION_PAGES: readonly string[] = ["updates", "plugins", "health", "system"];
 // Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
 export const CORE_PAGE_PREFIX = "core-";
 
@@ -135,8 +139,9 @@ export function planMerge(pages: readonly SettingsEntry[], titles?: CategoryTitl
     }
     if (index >= 0 && how) { merged[index] = category; via[category] = how; } else missing.push(category);
   }
-  const links = CORE_GROUP.filter(id => CORE_LINKS.includes(id));
-  const group = [...CORE_GROUP.filter(id => !CORE_LINKS.includes(id)), ...missing, ...links];
+  // The settings pages first (a category with no Steam page joins them), then the section pages (3.4.16) and any link.
+  const tail = (id: string) => CORE_LINKS.includes(id) || CORE_SECTION_PAGES.includes(id);
+  const group = [...CORE_GROUP.filter(id => !tail(id)), ...missing, ...CORE_GROUP.filter(tail)];
   return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages), via };
 }
 

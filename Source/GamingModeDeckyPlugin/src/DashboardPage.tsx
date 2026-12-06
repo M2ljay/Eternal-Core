@@ -56,25 +56,16 @@ import {
   FiTrash2,
 } from "react-icons/fi";
 import { SiSteam } from "react-icons/si";
-import { TbSettings, TbDownload, TbPuzzle, TbHeartbeat, TbInfoCircle, TbRestore, TbChartLine, TbAdjustments, TbChevronRight } from "react-icons/tb";
-import { foldCredit } from "./coreFoldLocale";
+import { TbSettings, TbDownload, TbPuzzle, TbHeartbeat, TbChartLine } from "react-icons/tb";
 import {
-  DASHBOARD_SECTIONS, DEFAULT_SECTION, PAGE_SECTIONS, SETTINGS_CATEGORIES, dashboardPanes, hubCopy, isLinkSection, openSettingsLink, sectionForBumper, subscribeSectionRequests, takeRequestedSection,
+  DASHBOARD_SECTIONS, DEFAULT_SECTION, PAGE_SECTIONS, SETTINGS_CATEGORIES, hubCopy, isLinkSection, openSettingsLink, sectionForBumper, subscribeSectionRequests, takeRequestedSection,
   type DashboardSection, type SettingsCategory,
 } from "./dashboardSections";
-import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
 import { CoreEmblem, FamilyWordmark } from "./coreMarks";
 import { CoreStars } from "./CoreStars";
 import { coreDateText, coreTimeText } from "./coreClock";
 import { dash348Copy } from "./core348DashLocale";
-import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
 import { DASHBOARD_Z, dashboardYieldCss, steamLayerSelector, watchSteamLayers } from "./dashboardLayers";
-import { CorePluginsSection } from "./CorePluginsSection";
-import { UiTourRow } from "./CoreUiTourPanel";
-import { CoreCheckRow } from "./CoreCheckPanel";
-import { call as backendCall } from "./controlBackend";
-import { getOnboardingExtraCopy } from "./onboardingLocale";
-import { replayPlayhubOnboarding } from "./onboardingIntegration";
 import { core345Copy, type Core345Copy } from "./core345Locale";
 import { isCoreProcess, moreBelow, pushSamples, railOverflowsRight, readPcInfo, sparkPoints, splitProcesses, temperature, usageDetails, type PcInfo } from "./dashboardTasks";
 
@@ -1199,7 +1190,7 @@ function SectionNav({ tab, setTab, locale }: { tab: TabId; setTab: (tab: TabId) 
         const Icon = SECTION_ICONS[id];
         return (
           <FocusItem key={id} className={`ph-tab ${tab === id ? "ph-active" : ""}`} data-ph-section={id}
-            onPress={() => { if (isLinkSection(id)) openSettingsLink(); else setTab(id); }} onOKActionDescription={actions.open} onFocus={revealInList}>
+            onPress={() => { if (isLinkSection(id)) openSettingsLink(id === "settings" ? undefined : id); else setTab(id); }} onOKActionDescription={actions.open} onFocus={revealInList}>
             <Icon /><span>{words[id]}</span>
           </FocusItem>
         );
@@ -2137,7 +2128,8 @@ function DashboardSurface() {
   const [logo, setLogo] = useState("");
   // 3.4.3: the section "All settings", "Health" or the update notice asked for; the shortcut opens Task manager.
   const [initial] = useState(() => takeRequestedSection());
-  const [tab, setTab] = useState<TabId>(initial?.section ?? DEFAULT_SECTION);
+  // 3.4.16 (G8): a section that moved to Steam Settings > Core is never the Dashboard's page.
+  const [tab, setTab] = useState<TabId>(initial?.section && !isLinkSection(initial.section) ? initial.section : DEFAULT_SECTION);
   const [category, setCategory] = useState<SettingsCategory>(initial?.category ?? SETTINGS_CATEGORIES[0]);
   const [appsLibrary, setAppsLibrary] = useState(false);
   const [confirm, setConfirm] = useState<{ title: string; name: string; action: () => void } | null>(null);
@@ -2212,6 +2204,7 @@ function DashboardSurface() {
     const next = takeRequestedSection();
     if (!next) return;
     if (next.category) setCategory(next.category);
+    if (isLinkSection(next.section)) { openSettingsLink(next.section === "settings" ? next.category : next.section); return; }
     changeTab(next.section);
   }), []);
   // Steam's footer overlays the page: reserve exactly its height, never a guessed one.
@@ -2445,17 +2438,14 @@ function DashboardSurface() {
         <main className="ph-main" key={tab} ref={mainRef} data-ph-section-page={tab}>
           {/* 3.4.15 (item 20): no Settings page here; the column's Settings entry opens Steam Settings > Core. */}
           {/* 3.4.8 (queue 16, 67): Core and the plugins (a compact list), Windows and drivers, then Steam's own updates. */}
-          {tab === "updates" ? <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical"><CoreUpdatesPanel locale={steamLocale} /><PaneBoundary><WindowsUpdatesSection locale={steamLocale} /></PaneBoundary>
-            <div className="ph-system-block ph-steam-updates" data-ph-steam-updates="true"><PaneBoundary>{(dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => {}, locale: steamLocale }) ?? null) as any}</PaneBoundary></div></Focusable> : null}
-          {tab === "plugins" ? <PluginsPane locale={steamLocale} /> : null}
-          {tab === "health" ? <PanePlaceholder render={dashboardPanes().health} locale={steamLocale} /> : null}
+          {/* 3.4.16 (G8): Updates, Plugins, Health and System are pages of Steam Settings > Core now (coreSettingsMerge.tsx
+              SectionPage, CoreSystemPage.tsx); their entries in the column open them there. */}
           {tab === "apps" ? <AppsTab copy={copy} extra={extra} onOptions={(shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }} onLaunch={launchShortcut} library={appsLibrary} setLibrary={setAppsLibrary} /> : null}
           {tab === "switcher" ? <div className="ph-taskman">
             <TaskSwitcher copy={copy} onReady={focusInitialSwitcher} onSelectWindow={selectWindow} />
             <SystemTab copy={copy} extra={extra} onConfirm={ask} part="processes" onSwitch={selectWindow} />
           </div> : null}
           {tab === "usage" ? <SystemTab copy={copy} extra={extra} onConfirm={ask} part="usage" /> : null}
-          {tab === "system" ? <SystemPane locale={steamLocale} onConfirm={ask} /> : null}
         </main>
       </Focusable>
       {confirm ? (
@@ -2485,106 +2475,6 @@ function DashboardSurface() {
           }}
         />
       ) : null}
-    </Focusable>
-  );
-}
-
-// ---- 3.4.3: the hub's own sections (dashboardSections.ts) ----
-
-// A section that throws draws nothing instead of taking the Dashboard down. Made on first use (React's Component is
-// only there inside Steam).
-let paneBoundary: any;
-function PaneBoundary({ children }: { children?: any }) {
-  if (!paneBoundary) {
-    const Base = (React as any).Component;
-    paneBoundary = typeof Base === "function" ? class extends Base {
-      state = { failed: false };
-      static getDerivedStateFromError() { return { failed: true }; }
-      componentDidCatch(error: unknown) { console.warn("[Core Dashboard] a section failed to draw", error); }
-      render() { return (this as any).state.failed ? null : (this as any).props.children; }
-    } : ({ children: inner }: { children?: any }) => inner ?? null;
-  }
-  return React.createElement(paneBoundary, null, children);
-}
-
-function PanePlaceholder({ render, locale }: { render?: (props: { locale: string }) => unknown; locale: string }) {
-  return <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical"><PaneBoundary>{(render?.({ locale }) ?? null) as any}</PaneBoundary></Focusable>;
-}
-
-// Settings: the categories on the left of the page, the chosen category's controls on the right. Every control is the
-// one Quick Access held, unchanged (ControlCenter in its page view, registered by index.tsx).
-function SettingsPane({ locale, category, setCategory }: { locale: string; category: SettingsCategory; setCategory: (category: SettingsCategory) => void }) {
-  const words = hubCopy(locale);
-  const render = dashboardPanes().settings;
-  return (
-    <div className="ph-settings" data-ph-settings-category={category}>
-      <Focusable className="ph-settings-cats" flow-children="vertical" aria-label={words.categories}>
-        {SETTINGS_CATEGORIES.map((id) => (
-          <FocusItem key={id} className={`ph-settings-cat ${category === id ? "ph-active" : ""}`} data-ph-category={id}
-            onPress={() => { setCategory(id); window.requestAnimationFrame(() => focusDashboard(".ph-settings-body [data-ph-focusable='true']")); }}
-            onFocus={(event: any) => { revealInList(event); setCategory(id); }} onOKActionDescription={dash348Copy(locale).select}>{words[id]}</FocusItem>
-        ))}
-      </Focusable>
-      <Focusable className="ph-settings-body" flow-children="vertical" key={category}>
-        <PaneBoundary>{(render?.({ category, onCategory: setCategory, locale }) ?? null) as any}</PaneBoundary>
-      </Focusable>
-    </div>
-  );
-}
-
-// 3.4.8 (queue 35, 69): every installed plugin (CorePluginsSection), its one sentence once.
-function PluginsPane({ locale }: { locale: string }) {
-  return (
-    <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical">
-      <PaneBoundary><CorePluginsSection locale={locale} /></PaneBoundary>
-    </Focusable>
-  );
-}
-
-// System: the UI Tour, Core Repair's actions that are safe from the TV, and About.
-function SystemPane({ locale, onConfirm }: { locale: string; onConfirm: (title: string, name: string, action: () => void) => void }) {
-  const words = hubCopy(locale);
-  const copy = COPY[locale] ?? COPY.en;
-  const [version, setVersion] = useState("");
-  const [note, setNote] = useState("");
-  useEffect(() => {
-    let alive = true;
-    void backendCall<[], any>("core_update_state").then((state) => { if (alive && typeof state?.current === "string" && /^\d+\.\d+\.\d+$/.test(state.current)) setVersion(state.current); }).catch(() => {});
-    return () => { alive = false; };
-  }, []);
-  // 3.4.8 (queue 71): the everyday settings, then one Advanced row that opens the rest (typing, the controller reference,
-  // stores, Quick Access shortcuts, the service controls, the UI Tour and Core Repair). Nothing was removed.
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-  const more = dash348Copy(locale);
-  return (
-    <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical">
-      <div className="ph-system-block" data-ph-system="settings"><PaneBoundary>{(dashboardPanes().settings?.({ category: "system", onCategory: () => {}, locale }) ?? null) as any}</PaneBoundary></div>
-      <FocusItem className="ph-system-action ph-system-advanced" data-ph-system="advanced" aria-expanded={advancedOpen}
-        onPress={() => setAdvancedOpen(open => !open)} onOKActionDescription={advancedOpen ? copy.close : copy.open}>
-        <TbAdjustments /><span className="ph-system-advanced-copy"><span>{more.advanced}</span><small>{more.advancedHint}</small></span>
-        <TbChevronRight className={`ph-system-chevron${advancedOpen ? " open" : ""}`} />
-      </FocusItem>
-      {advancedOpen ? <>
-        <div className="ph-system-block" data-ph-system="advanced-settings"><PaneBoundary>{(dashboardPanes().settings?.({ category: "system-advanced", onCategory: () => {}, locale }) ?? null) as any}</PaneBoundary></div>
-        <div className="ph-system-block" data-ph-system="tour"><PaneBoundary><UiTourRow locale={locale} /></PaneBoundary></div>
-        {/* Mark IV safety net: the Core check on demand (CoreCheckPanel.tsx, docs/eternal/SAFETY-NET.md). */}
-        <div className="ph-system-block" data-ph-system="core-check"><PaneBoundary><CoreCheckRow locale={locale} /></PaneBoundary></div>
-        <div className="ph-system-block" data-ph-system="repair">
-          <h3>{words.repair}</h3>
-          <FocusItem className="ph-system-action" onPress={() => onConfirm(copy.confirmAction, words.restartPlugins, () => {
-            void backendCall<[], any>("core_repair_restart_plugins").then((answer) => setNote(answer?.ok === false ? "" : words.restartPluginsHint)).catch(() => {});
-          })}><FiRefreshCw /><span>{words.restartPlugins}</span></FocusItem>
-          <p>{note || words.restartPluginsHint}</p>
-          <FocusItem className="ph-system-action" onPress={() => replayPlayhubOnboarding()}><TbRestore /><span>{getOnboardingExtraCopy(locale).replay}</span></FocusItem>
-        </div>
-      </> : null}
-      <div className="ph-system-block" data-ph-system="about">
-        <h3><TbInfoCircle /> {words.about}</h3>
-        {version ? <p>{words.version.replace("{version}", version)}</p> : null}
-        <p>{words.credit}</p>
-        {/* 3.4.5: the credit for Core's notifications and launch screen (folded-in plugins). */}
-        <p data-core-fold-credit="">{foldCredit(locale)}</p>
-      </div>
     </Focusable>
   );
 }

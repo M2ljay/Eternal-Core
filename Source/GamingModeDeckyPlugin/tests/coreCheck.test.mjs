@@ -262,7 +262,8 @@ test("words: the notification, the Health row and going back with the settings, 
 test("wiring: installed at Core's start, a row in Dashboard > System > Advanced, the Updates page offers going back with the settings", () => {
   const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
   assert.match(source("index.tsx"), /installOptionalHook\("Core check", \(\) => installCoreCheck\(/);
-  assert.match(source("DashboardPage.tsx"), /<CoreCheckRow locale=\{locale\} \/>/);
+  // 3.4.16 (G8): System > Advanced is a page of Steam Settings > Core (CoreSystemPage.tsx).
+  assert.match(source("CoreSystemPage.tsx"), /<CoreCheckRow locale=\{locale\} \/>/);
   assert.match(source("CoreUpdatesPanel.tsx"), /call<\[number, boolean\], unknown>\("core_update_rollback", 1, true\)/);
   const panel = source("CoreCheckPanel.tsx");
   assert.match(panel, /event\.preventDefault\(\); event\.stopPropagation\(\);\s*onInput\(\);/, "the press that stops the check is swallowed");

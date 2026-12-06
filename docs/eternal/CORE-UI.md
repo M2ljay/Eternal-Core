@@ -4351,3 +4351,46 @@ TV checks: a focused settings row's text starts right of the bar, and its switch
 short line inside the focused/open tab. Covers show the short line, never a ring, and the first Library row is never cut
 at the top. The Activity tab's feed never lights up as a whole. Home's art reaches the top edge. The power menu has
 stars across the whole screen. The Quick Access rail's focused icon shows the line underneath.
+
+## 3.4.16: the 3.4.15 tour's findings and the owner's rules of 6 Dec (QUEUE-3.4.15.md T1-T5, G1-G9)
+
+- **One marker per tab row (G1)**: focus moving along a tab row opens that tab through the tabbed page's own setter
+  (`src/coreTabFollow.ts`, `tabToOpen`, 90 ms after the focus rests; never a click), and after L1 / R1 (or a UI Tour
+  switch) the focus moves onto the open tab (`focusOpenTab`). The plate and the line are therefore always the same tab.
+  The `tabMarkers` check counts the plate as a marker (`tabRowVerdict`: exactly one tab marked, no tab with two lines).
+- **Primary buttons (G2)**: gunmetal at rest (`#2A2F36`), crimson only while focused with the short white line
+  (`coreFocus.ts` `CORE_PRIMARY`, `primaryRestDeclarations`, `primaryFocusDeclarations`, `corePrimaryCss` for Core's own
+  pages). Play / Install on Steam's and The Collector's pages, `.core-primary` on Core's pages and Steam's accent buttons
+  (`data-core-pal="accent"` on a button). Under Big Picture's parked pointer (`:hover`) a primary keeps its rest fill.
+- **Toggles (G7)**: every toggle is Steam's own ToggleField; one rule (`toggles`) recolours it with `CORE_TOGGLE`
+  (on: crimson track, white knob; off: `#2A2F36` track, platinum knob) and writes colours only (no size, radius,
+  transform), with no ring on the toggle itself. Core's retired pills (`.ph-switch`, `.ph-quick-toggle`) are gone. The
+  `toggles` check reads every toggle on a page: Steam's class, Core's on / off colours, one size (wider than tall).
+- **Starfield (G6)**: every star canvas is backed at `devicePixelRatio` (`coreStarfield.ts` `prepareSurface`,
+  `backingScale`; capped at `STARFIELD_MAX_BACKING` pixels for very tall page canvases) and drawn in CSS pixels under a
+  transform, re-measured on every paint. Core UI's host canvases and `CoreStars` both use it. Search's results
+  (`searchresults.GamepadSearch`) are a Starfield host. The `stars` check samples four points per page
+  (`elementsFromPoint`): a star canvas in the stack passes, art passes, an opaque near-black fill fails.
+- **Home screen two (T2)**: screen one's row fades out while it is scrolled up past the top
+  (`CORE_HOME_ONE_OFF_ATTRIBUTE` on `<html>`). The `backdrop` check measures a layer at its page's scroll 0
+  (`scrollOffset`, `backdropRect`; fixed layers as they are); `coverClip` ignores a cover that is scrolled out of view or
+  faded, and a part hidden by a scrolling box only counts where the box cannot scroll further (`clipSides`).
+- **Library (T3, T4)**: the tab marker is crimson only (the family-tone dashes were Core's own `--core-tone` markers);
+  a focused cover loses Steam's focus scale; cover badges are read in any corner (`isCoverBadgeRect`).
+- **Game pages (T5)**: the footer's black band is always on (`data-core-page="game"`).
+- **Quick Access > Core (G3)**: every main-panel row is `QUICK_ROW_PX` (44 px), toggle hints are not drawn (kept for
+  screen readers), gaps 2 px; `coreQuickPanel.ts` models the real heights.
+- **Steam Settings > Core (T1, G4, G8 in part)**: Core's group is Voice, Home Assistant, Look, Power, then the section
+  pages Updates, Plugins, Health and System (`CORE_SECTION_PAGES`, `coreSettingsMerge.tsx` `SectionPage`,
+  `CoreSystemPage.tsx`), moved from the Dashboard. Every link to those sections (`openDashboardAt`, `LINK_SECTIONS`)
+  opens the page in Settings. A Steam page route with parameters is never navigated to (`concreteRoute`). The UI Tour
+  visits `settings-core-*` for every page and checks the Dashboard's Settings entry lands there.
+- **Still on the Dashboard**: Apps, Task manager and Usage (G8's Home tab, Quick Access row and the route redirect are
+  open).
+- **Screensaver (G9)**: corner hits are kept per local day in `localStorage` (`logic.js` `recordCorner`,
+  `CORNER_STORE_KEY`) until the unlock or a new day; already-hit corners show for `BEACON_START_MS` at start.
+
+TV checks: moving along the Library's and a game page's tab rows opens each tab, one marker only; Play is gunmetal until
+focused; switches in Steam Settings > Core look like Steam's, crimson when on; stars are crisp at 4K on Home, Library,
+Settings, Search and the Dashboard; Quick Access > Core shows the Performance overlay without scrolling; the update notice
+opens Settings > Core > Updates; the screensaver's beacons survive a restart the same day.

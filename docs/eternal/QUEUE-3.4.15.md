@@ -94,3 +94,22 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
   - Usage → a compact "Usage" row in the Quick Access Core tab that opens a pane (CPU, GPU, memory, disk, network).
   - Every deep link (notices, toasts, Health fixes, "Open updates", restart prompt, plugin links) opens the new home directly. The old /playhub-dashboard route redirects to Steam Settings > Core for one release, then is removed. Tour steps retargeted.
 - G9. Screensaver Eternal Unlock (Vonn, 6 Dec 01:24): corner hits are saved for the day — they survive screensaver sessions and restarts, and reset only when the unlock animation plays or the local date changes. Beacons still fade 60 s after a hit; already-hit corners show briefly when the screensaver starts.
+
+## Status (3.4.16, Core repo)
+
+| Item | Status |
+| --- | --- |
+| T1 Tour Dashboard Settings steps | Done: the tour visits Steam Settings > Core and each page (settings-core-*); the Dashboard's Settings entry is checked to land there |
+| T2 Home screen two | Done: screen one's row fades on screen two; backdrop and coverClip probes measure the right thing (scroll 0, scrolled-away covers) |
+| T3 Library first cover / dashes | Done: the dashes were Core's own family-tone markers (removed); the focused cover loses Steam's focus scale. TV check |
+| T4 Ring badge (Cyberpunk) | Part of the cover art (same on Core's own Favorites tile, which draws only the image); badges are now read in any corner |
+| T5 Activity under the footer | Done: game pages always have the footer band |
+| G1 One marker | Done: focus along a tab row opens the tab; L1/R1 and tour switches move the focus to the open tab; probe counts the plate |
+| G2 Primary buttons | Done in Core (Play/Install, .core-primary, Steam accent buttons, The Collector's Play/Install via Core's CSS). Armory and Awesome Mix style their own buttons: their repos |
+| G3 QAM fits 1080p | Done: 44 px rows, no hint lines, 2 px gaps; model updated. TV check |
+| G4 Dashboard Settings | Done: opens Steam Settings > Core; parameterised routes never navigated to |
+| G5 Footer glyphs | Kept (Vonn's choice); nothing changed |
+| G6 Starfield | Done: canvases at devicePixelRatio; Search host; stars probe. Game page tabs have a host already; the probe will say if Activity still shows none |
+| G7 Toggles | Done: one colour rule on Steam's toggle, Core pills removed, toggles probe |
+| G8 Retire the Dashboard | Partial: Updates, Plugins, Health, System moved to Steam Settings > Core and every link goes there. Open: Apps (Home tab), Usage (Quick Access row), Task manager page, route redirect, Steam-menu entry |
+| G9 Screensaver corners | Done: kept for the day in localStorage; shown briefly at start |

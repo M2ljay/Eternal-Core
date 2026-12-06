@@ -144,7 +144,8 @@ test("locale: every language has every line with the same placeholders, and no o
 
 test("wiring: Quick Access > Core > System shows Your plugins; the backend relays and the agent's routes exist", () => {
   // 3.4.3: Your plugins is the Core Dashboard's Plugins section (and the Updates page lists them too).
-  const dashboard = readFileSync(new URL("../src/DashboardPage.tsx", import.meta.url), "utf8");
+  // 3.4.16 (G8): the Plugins page is in Steam Settings > Core (coreSettingsMerge.tsx SectionPage).
+  const dashboard = readFileSync(new URL("../src/coreSettingsMerge.tsx", import.meta.url), "utf8");
   // 3.4.8 (queue 69): the Plugins page lists every installed plugin; the forks still update from their releases there.
   assert.ok(dashboard.includes("<CorePluginsSection locale={locale} />"));
   const plugins = readFileSync(new URL("../src/CorePluginsSection.tsx", import.meta.url), "utf8");

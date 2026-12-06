@@ -10,8 +10,7 @@ import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
-import { openDashboardAt, hubCopy, isDashboardSection, isSettingsCategory } from "./dashboardSections";
-import { openCoreSettings } from "./coreSettingsMerge";
+import { openDashboardAt, hubCopy, isDashboardSection, isSettingsCategory, openSettingsLink } from "./dashboardSections";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
@@ -563,7 +562,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       openDashboard: (section, category) => { if (isDashboardSection(section)) openDashboardAt(section, isSettingsCategory(category) ? category : undefined); },
       closeDashboard: () => { try { Navigation.Navigate("/library/home"); } catch { /* Stays. */ } },
       // 3.4.16 (T1): Steam Settings > Core at a page, through Core's own opener.
-      openCoreSettings: category => openCoreSettings(category),
+      openCoreSettings: category => { openSettingsLink(category); },
       ownQamTabs,
       deckyPlugins: () => {
         const state = deckyState()?.publicState?.();

@@ -2,8 +2,12 @@ import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
-import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp } from "react-icons/fa";
-import { CORE_LINKS, CORE_PAGE_PREFIX, GROUP_ICONS, coreSettingsRoute, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
+import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrochip, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp } from "react-icons/fa";
+import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
+import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
+import { CorePluginsSection } from "./CorePluginsSection";
+import { CoreSystemPage } from "./CoreSystemPage";
+import { CORE_LINKS, CORE_PAGE_PREFIX, CORE_SECTION_PAGES, GROUP_ICONS, coreSettingsRoute, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
 import { coreUpdatesCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { windowsUpdatesCopy } from "./windowsUpdates";
@@ -44,7 +48,7 @@ export function categoryTitles(locale: string): CategoryTitles {
 // crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
 // (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
 const GROUP_ICON_COMPONENTS: Record<string, any> = {
-  mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug,
+  mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug, chip: FaMicrochip,
   speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
 };
 const groupIcon = (id: string) => {
@@ -181,9 +185,25 @@ function CoreLink({ id, locale }: { id: "health" | "updates" | "plugins"; locale
   </Focusable>;
 }
 
+// 3.4.16 (G8): a section of the retired Core Dashboard as its own page here: Updates (Core and the plugins, Windows and
+// drivers, Steam's own updates), Plugins (every plugin, the store, their settings), Health, System. The same components
+// the Dashboard drew, moved, each in its own error boundary.
+function SectionPage({ id, locale }: { id: string; locale: string }) {
+  const body = id === "updates" ? <><CoreUpdatesPanel locale={locale} /><Boundary fallback={null}><WindowsUpdatesSection locale={locale} /></Boundary>
+      <div data-core-steam-updates=""><Boundary fallback={null}>{(dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => {}, locale }) ?? null) as any}</Boundary></div></>
+    : id === "plugins" ? <CorePluginsSection locale={locale} />
+    : id === "health" ? (dashboardPanes().health?.({ locale }) ?? null) as any
+    : id === "system" ? <CoreSystemPage locale={locale} /> : null;
+  return <Focusable className="core-settings-merged core-settings-section" flow-children="column" data-core-settings-merged={id} data-core-settings-section={id}>
+    <style>{css}</style>
+    <Boundary fallback={null}>{body}</Boundary>
+  </Focusable>;
+}
+
 function corePage(id: string, route: string | undefined, locale: string) {
   const title = id === "updates" ? dash348Copy(locale).updatesTitle : (hubCopy(locale) as any)[id] ?? id;
-  const content = CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates" | "plugins"} locale={locale} />
+  const content = CORE_SECTION_PAGES.includes(id) ? <SectionPage id={id} locale={locale} />
+    : CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates" | "plugins"} locale={locale} />
     : <Focusable className="core-settings-merged" flow-children="column"><CoreCard category={id} locale={locale} /></Focusable>;
   return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
 }

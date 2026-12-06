@@ -181,15 +181,16 @@ test("B16/67. Updates: a compact two-column plugin list; Steam's updates move fr
   const panel = source("CoreUpdatesPanel.tsx");
   assert.match(panel, /\.core-updates-plugins-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(panel, /className="core-updates-plugins-grid" flow-children="grid"/);
-  const page = source("DashboardPage.tsx");
-  const updates = page.slice(page.indexOf('{tab === "updates" ?'), page.indexOf('{tab === "plugins" ?'));
+  // 3.4.16 (G8): the Updates page is in Steam Settings > Core (coreSettingsMerge.tsx SectionPage).
+  const merge = source("coreSettingsMerge.tsx");
+  const updates = merge.slice(merge.indexOf("function SectionPage("), merge.indexOf("function corePage("));
   const at = piece => { const index = updates.indexOf(piece); assert.ok(index > 0, piece); return index; };
   assert.ok(at("<CoreUpdatesPanel") < at("<WindowsUpdatesSection") && at("<WindowsUpdatesSection") < at('category: "steam-updates"'), "Core and plugins, Windows, then Steam");
   const center = source("ControlCenter.tsx");
   assert.match(center, /"steam-updates": steamUpdates \?\? null,/);
   assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/, "Power on the Dashboard no longer shows them");
   const hub = load("dashboardSections.ts");
-  assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Core Dashboard › Updates.");
+  assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Settings › Core › Updates.");
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Power|Alimentazione|Energ|Питание|Живлення|电源|電源|전원|पावर/, language);
 });
 
@@ -198,9 +199,8 @@ test("B34/68/72. the A hint names the action; the left column scrolls back to it
   const nav = page.slice(page.indexOf("function SectionNav("), page.indexOf("function AppIcon("));
   assert.match(nav, /onOKActionDescription=\{actions\.open\}/);
   assert.doesNotMatch(nav, /onOKActionDescription=\{words\[id\]\}/);
-  const settings = page.slice(page.indexOf("function SettingsPane("), page.indexOf("function PluginsPane("));
-  assert.match(settings, /onOKActionDescription=\{dash348Copy\(locale\)\.select\}/);
-  assert.doesNotMatch(settings, /onOKActionDescription=\{words\[id\]\}/);
+  // 3.4.16 (G8): the Dashboard has no Settings pane (Steam Settings > Core holds every category).
+  assert.doesNotMatch(page, /function SettingsPane\(/);
   assert.match(page, /if \(rows\[0\] === item\) \{ list\.scrollTo\?\.\(\{ top: 0 \}\);/);
   assert.match(nav, /onFocus=\{revealInList\}/);
   // 3.4.10: one selection marker still the left bar; focus is the focus standard's row (grey, the crimson bar).
@@ -260,11 +260,11 @@ test("B36. plain words: no Home Assistant event slugs, no Vibepollo, \"Swipe typ
 });
 
 test("B71. System: the everyday settings, then one Advanced row with the rest; nothing removed", () => {
-  const page = source("DashboardPage.tsx");
-  const system = page.slice(page.indexOf("function SystemPane("), page.indexOf("export function DashboardPage("));
+  // 3.4.16 (G8): System is a page of Steam Settings > Core (CoreSystemPage.tsx), moved whole.
+  const system = source("CoreSystemPage.tsx");
   const at = piece => { const index = system.indexOf(piece); assert.ok(index > 0, piece); return index; };
-  assert.ok(at('category: "system"') < at('data-ph-system="advanced"') && at('data-ph-system="advanced"') < at('category: "system-advanced"'));
-  for (const piece of ["<UiTourRow", "core_repair_restart_plugins", "replayPlayhubOnboarding", 'data-ph-system="about"']) at(piece);
+  assert.ok(at('settings("system")') < at('data-core-system="advanced"') && at('data-core-system="advanced"') < at('settings("system-advanced")'));
+  for (const piece of ["<UiTourRow", "core_repair_restart_plugins", "replayPlayhubOnboarding", 'data-core-system="about"']) at(piece);
   assert.ok(at("{advancedOpen ? <>") < at("<UiTourRow"), "the tour and repair under Advanced");
   const center = source("ControlCenter.tsx");
   const advanced = center.slice(center.indexOf('"system-advanced": <>'), center.indexOf('"steam-updates":'));
@@ -330,9 +330,10 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   }));
   const ids = merged.map(entry => entry === "separator" ? "|" : entry.identifier ?? entry.route);
   // 3.4.15 (item 26): Plugins joins the links (the plugin store and the plugins' settings, no Quick Access tab any more).
-  assert.deepEqual(ids.slice(0, 8), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-health", "core-updates", "core-plugins", "|"], "Core's group at the top");
+  // 3.4.16 (G8): Updates, Plugins, Health and System are pages of their own (the Dashboard is retiring).
+  assert.deepEqual(ids.slice(0, 9), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-updates", "core-plugins", "core-health", "core-system", "|"], "Core's group at the top");
   assert.equal(merged[0].route, "/settings/core-voice", "Core's pages get routes beside Steam's");
-  assert.deepEqual(merged.slice(8).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
+  assert.deepEqual(merged.slice(9).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
   assert.equal(merged.find(entry => entry.title === "Audio").content, "sound card + audio");
   assert.equal(merged.find(entry => entry.title === "Display").content, "display card + display");
   assert.equal(merged.find(entry => entry.title === "Controller").content, "controller card + controller");
@@ -343,7 +344,7 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   const noAudio = plain(model.mergeSettingsPages(steamPages(false).filter(page => page.title !== "Audio"), {
     corePage: id => ({ title: id, content: id }), mergedContent: (category, steam) => `${category}+${steam}` }));
   assert.deepEqual(noAudio.filter(entry => entry.identifier).map(entry => entry.identifier),
-    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-health", "core-updates", "core-plugins"], "a missing Steam page: Core's card joins the group");
+    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-updates", "core-plugins", "core-health", "core-system"], "a missing Steam page: Core's card joins the group");
   assert.ok(!noAudio.includes("separator"), "no separator unless Steam's own list uses them");
   // Already merged, or not Settings: no plan, Steam's page as it is.
   assert.equal(model.mergeSettingsPages(merged, { corePage: () => ({}), mergedContent: () => "" }), undefined);
@@ -422,7 +423,7 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   // 3.5 (tour 31): each page of Core's group has its own monochrome icon, not the Core emblem on every row.
   assert.doesNotMatch(merge, /CoreEmblem/);
   assert.match(merge, /icon: groupIcon\(id\)/);
-  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug",
+  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip",
     sound: "speaker", display: "display", controller: "gamepad", notifications: "bell" });
   for (const id of model.CORE_GROUP) assert.ok(model.GROUP_ICONS[id], `${id} has an icon`);
   for (const { category } of model.MERGED_CATEGORIES) assert.ok(model.GROUP_ICONS[category], `${category} has an icon (when it joins the group)`);

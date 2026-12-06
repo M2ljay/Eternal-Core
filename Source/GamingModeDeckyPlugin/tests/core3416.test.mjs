@@ -72,7 +72,7 @@ test("G4 and T1: the Dashboard's Settings opens Steam Settings > Core; a paramet
   assert.equal(model.coreSettingsRoute(status, "controller"), "/settings/controller");
   assert.equal(model.coreSettingsRoute(status), "/settings/core-voice", "no category: Core's group");
   const sections = source("dashboardSections.ts");
-  assert.match(sections, /if \(isLinkSection\(section\)\) return openSettingsLink\(category\);/);
+  assert.match(sections, /if \(isLinkSection\(section\)\) return openSettingsLink\(section === "settings" \? category : section\);/);
 });
 
 test("T2: screen one's row fades on screen two; backdrops are measured at their page's scroll 0; a scrolled-away cover is no cut", () => {
@@ -148,4 +148,34 @@ test("toggles: Steam's own toggle, recoloured by one rule in Core's colours; the
   assert.equal(checks.toggleVerdict([{ steam: true, on: false, track: "42,47,54", width: 48, height: 24 }, { steam: true, on: false, track: "42,47,54", width: 60, height: 30 }], colours)[0].ok, false, "two sizes");
   assert.doesNotMatch(source("DashboardPage.tsx"), /\.ph-switch \{/, "the Dashboard's pill switch is gone");
   assert.doesNotMatch(source("ControlCenter.tsx"), /\.ph-quick-toggle\{/, "and Quick Access's");
+});
+
+test("G8 (partial): Updates, Plugins, Health and System are pages of Steam Settings > Core; every link opens them there", () => {
+  const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
+  assert.deepEqual([...model.CORE_GROUP], ["voice", "home-assistant", "look", "power", "updates", "plugins", "health", "system"]);
+  assert.deepEqual([...model.CORE_LINKS], [], "no page of Core's group links into the Dashboard any more");
+  const hub = loadTs("dashboardSections.ts", {}, new Map());
+  const opened = [], links = [];
+  hub.registerDashboardOpener(section => opened.push(section));
+  hub.registerSettingsLink(category => links.push(category ?? "core"));
+  for (const section of ["updates", "plugins", "health", "system"]) assert.equal(hub.openDashboardAt(section), true, section);
+  hub.openDashboardAt("settings", "home-assistant");
+  assert.deepEqual(links, ["updates", "plugins", "health", "system", "home-assistant"], "notices, Health fixes and Open updates land on the page itself");
+  assert.deepEqual(opened, [], "never the Dashboard");
+  hub.openDashboardAt("switcher");
+  assert.deepEqual(opened, ["switcher"], "what is left on the Dashboard still opens there");
+  const page = source("DashboardPage.tsx");
+  assert.doesNotMatch(page, /function SystemPane\(|function PluginsPane\(|\{tab === "updates" \?|\{tab === "system" \?/, "moved, not copied");
+  assert.match(source("coreSettingsMerge.tsx"), /id === "system" \? <CoreSystemPage locale=\{locale\} \/>/);
+  // Its words point at the new place.
+  assert.match(hub.settingsUpdateSentence("en", "Steam is up to date."), /Settings › Core › Updates\.$/);
+  for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Dashboard|панель Core ›|控制面板|ダッシュボード|대시보드|डैशबोर्ड/, language);
+});
+
+test("3.4.16: the version and the release notes", () => {
+  const release = readFileSync(join(here, "..", "..", "Shared", "EternalRelease.cs"), "utf8");
+  assert.match(release, /internal const string Version = "3\.4\.16";\r?\n/);
+  const notes = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "releases", "3.4.16.md"), "utf8");
+  assert.match(notes, /^# Core 3\.4\.16/m);
+  assert.doesNotMatch(notes, /Playhub|Decky/, "no plumbing in the notes");
 });
