@@ -7409,6 +7409,16 @@ function steamAppId(value) {
     const id = Number(value);
     return Number.isInteger(id) && id >= -2147483648 && id <= 4294967295 ? id >>> 0 : 0;
 }
+// How long a close waits for the menu item's navigation before it restores the game. Steam closes the menu and
+// navigates in the same press; the main menu's close animation is the longest gap between the two.
+const CLOSE_SETTLE_MS = 250;
+// The pure decision at the end of a main-window handoff: restore the game only when the user stayed where the menu was
+// opened (B, Resume, the Guide button again). A route that cannot be read restores, as before 3.4.18.
+function restoresGameAfterClose(openedRoute, closedRoute) {
+    if (typeof openedRoute !== "string" || !openedRoute || typeof closedRoute !== "string" || !closedRoute)
+        return true;
+    return openedRoute === closedRoute;
+}
 // Explicit main-window QAM handoff. The game's native overlay stays owned by Steam.
 function createControlledQamFocus(deps) {
     let pending;
@@ -7418,6 +7428,17 @@ function createControlledQamFocus(deps) {
     const systemKeys = new Map();
     const now = deps.now ?? (() => Date.now());
     const report = (promise) => { void promise.catch(deps.warn); };
+    const trace = (stage) => { try {
+        deps.trace?.(stage);
+    }
+    catch { /* Diagnostics only. */ } };
+    const route = () => { try {
+        const value = deps.route?.();
+        return typeof value === "string" && value ? value : undefined;
+    }
+    catch {
+        return undefined;
+    } };
     const invalidate = (restore) => {
         const request = pending;
         pending = undefined;
@@ -7428,14 +7449,16 @@ function createControlledQamFocus(deps) {
         opened(tab, side = 2) {
             if (disposed || openingMain)
                 return;
+            // Opened again while a close waits for its navigation: the same handoff goes on.
             if (pending) {
                 pending.side = side;
+                pending.closing = false;
                 return;
             }
             const app = deps.runningApp();
             if (!(app > 0) || !deps.mainMenu())
                 return;
-            const request = { id: deps.requestId(), app, side, acquired: false };
+            const request = { id: deps.requestId(), app, side, acquired: false, route: route() };
             pending = request;
             void (async () => {
                 try {
@@ -7468,9 +7491,11 @@ function createControlledQamFocus(deps) {
                     }
                     if (!acquired.ok) {
                         pending = undefined;
+                        trace("acquire refused");
                         return;
                     }
                     request.acquired = true;
+                    trace(`acquired side=${request.side} route=${request.route ?? "unknown"}`);
                     if (deps.mainMenu() !== main) {
                         invalidate(true);
                         return;
@@ -7523,9 +7548,36 @@ function createControlledQamFocus(deps) {
             this.opened(undefined, event.eKey === 1 ? 2 : 1);
         },
         closed() {
-            if (!openingMain) {
-                closedAt = now();
-                closedApp = deps.runningApp();
+            if (openingMain)
+                return;
+            closedAt = now();
+            closedApp = deps.runningApp();
+            const request = pending;
+            if (!request)
+                return;
+            // Only an acquired handoff with a readable route and a timer waits; anything else ends now, as before.
+            if (!request.acquired || !request.route || typeof deps.defer !== "function") {
+                invalidate(true);
+                return;
+            }
+            if (!restoresGameAfterClose(request.route, route())) {
+                trace(`kept Steam: left ${request.route} for ${route()}`);
+                invalidate(false);
+                return;
+            }
+            request.closing = true;
+            try {
+                deps.defer(() => {
+                    if (disposed || pending !== request || !request.closing)
+                        return;
+                    const after = route();
+                    const restore = restoresGameAfterClose(request.route, after);
+                    trace(restore ? `restored the game (stayed on ${after ?? "unknown"})` : `kept Steam: left ${request.route} for ${after}`);
+                    invalidate(restore);
+                }, CLOSE_SETTLE_MS);
+            }
+            catch {
+                request.closing = false;
                 invalidate(true);
             }
         },
@@ -82050,6 +82102,14 @@ function installControlledQamFocus(onMirrorAdmitted, onNativeAdmitted) {
         acquire: (id, appId) => send("acquire", id, appId), close: id => send("close", id), release: id => send("release", id),
         requestId: () => `${prefix}-${++serial}`,
         warn: error => console.warn("[Playhub QAM] Controlled focus unavailable", error),
+        // 3.4.18 (V30/V31): a menu left for a page keeps Steam in front (controlledQamFocus.ts restoresGameAfterClose).
+        route: () => {
+            const instance = mainWindow();
+            const path = instance?.m_history?.location?.pathname ?? instance?.m_locationPathname;
+            return typeof path === "string" ? path : undefined;
+        },
+        defer: (run, ms) => { window.setTimeout(run, ms); },
+        trace: stage => logToAgent(`Controlled QAM focus: ${stage}`),
     });
     let mirrorApp = 0;
     const mirror = createSteamMirrorOverlay({

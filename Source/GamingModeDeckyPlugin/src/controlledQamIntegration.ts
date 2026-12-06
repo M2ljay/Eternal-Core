@@ -106,6 +106,14 @@ export function installControlledQamFocus(onMirrorAdmitted?: (app: number, mirro
     acquire: (id, appId) => send("acquire", id, appId), close: id => send("close", id), release: id => send("release", id),
     requestId: () => `${prefix}-${++serial}`,
     warn: error => console.warn("[Playhub QAM] Controlled focus unavailable", error),
+    // 3.4.18 (V30/V31): a menu left for a page keeps Steam in front (controlledQamFocus.ts restoresGameAfterClose).
+    route: () => {
+      const instance = mainWindow();
+      const path = instance?.m_history?.location?.pathname ?? instance?.m_locationPathname;
+      return typeof path === "string" ? path : undefined;
+    },
+    defer: (run, ms) => { window.setTimeout(run, ms); },
+    trace: stage => logToAgent(`Controlled QAM focus: ${stage}`),
   });
   let mirrorApp = 0;
   const mirror = createSteamMirrorOverlay({

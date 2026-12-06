@@ -13,17 +13,39 @@ export interface QamFocusDependencies {
   requestId(): string;
   warn(error: unknown): void;
   now?(): number;
+  // Eternal Core 3.4.18 (QUEUE-3.4.15 V30/V31: Settings from the Steam menu over a game "flashes for a second, then
+  // closes"): Big Picture's main-window route, and a timer. With both, a menu that closes is told apart from a menu the
+  // user left for a page: Steam's menu items (Settings, Media, Downloads, Store, Core's own links) navigate Big Picture's
+  // main window and close the side menu, and that close used to hand the foreground back to the game, so the page
+  // flashed and the game covered it. A close that ends on another route keeps Steam in front (released, as a Library
+  // navigation always was); a close on the same route restores the game, as before. Without them: the old behaviour.
+  route?(): string | undefined;
+  defer?(run: () => void, ms: number): void;
+  trace?(stage: string): void;
+}
+
+// How long a close waits for the menu item's navigation before it restores the game. Steam closes the menu and
+// navigates in the same press; the main menu's close animation is the longest gap between the two.
+export const CLOSE_SETTLE_MS = 250;
+
+// The pure decision at the end of a main-window handoff: restore the game only when the user stayed where the menu was
+// opened (B, Resume, the Guide button again). A route that cannot be read restores, as before 3.4.18.
+export function restoresGameAfterClose(openedRoute: string | undefined, closedRoute: string | undefined): boolean {
+  if (typeof openedRoute !== "string" || !openedRoute || typeof closedRoute !== "string" || !closedRoute) return true;
+  return openedRoute === closedRoute;
 }
 
 // Explicit main-window QAM handoff. The game's native overlay stays owned by Steam.
 export function createControlledQamFocus(deps: QamFocusDependencies) {
-  let pending: { id: string; app: number; side: number; acquired: boolean } | undefined;
+  let pending: { id: string; app: number; side: number; acquired: boolean; route?: string; closing?: boolean } | undefined;
   let disposed = false;
   let openingMain = false;
   let closedAt = -Infinity, closedApp = 0;
   const systemKeys = new Map<string, number>();
   const now = deps.now ?? (() => Date.now());
   const report = (promise: Promise<unknown>) => { void promise.catch(deps.warn); };
+  const trace = (stage: string) => { try { deps.trace?.(stage); } catch { /* Diagnostics only. */ } };
+  const route = () => { try { const value = deps.route?.(); return typeof value === "string" && value ? value : undefined; } catch { return undefined; } };
   const invalidate = (restore: boolean) => {
     const request = pending;
     pending = undefined;
@@ -32,10 +54,11 @@ export function createControlledQamFocus(deps: QamFocusDependencies) {
   return {
     opened(tab?: number, side = 2) {
       if (disposed || openingMain) return;
-      if (pending) { pending.side = side; return; }
+      // Opened again while a close waits for its navigation: the same handoff goes on.
+      if (pending) { pending.side = side; pending.closing = false; return; }
       const app = deps.runningApp();
       if (!(app > 0) || !deps.mainMenu()) return;
-      const request = { id: deps.requestId(), app, side, acquired: false };
+      const request: { id: string; app: number; side: number; acquired: boolean; route?: string; closing?: boolean } = { id: deps.requestId(), app, side, acquired: false, route: route() };
       pending = request;
       void (async () => {
         try {
@@ -57,8 +80,9 @@ export function createControlledQamFocus(deps: QamFocusDependencies) {
             report(deps.release(request.id));
             return;
           }
-          if (!acquired.ok) { pending = undefined; return; }
+          if (!acquired.ok) { pending = undefined; trace("acquire refused"); return; }
           request.acquired = true;
+          trace(`acquired side=${request.side} route=${request.route ?? "unknown"}`);
           if (deps.mainMenu() !== main) { invalidate(true); return; }
           if (main.GetOpenSideMenu() !== request.side) {
             openingMain = true;
@@ -90,7 +114,23 @@ export function createControlledQamFocus(deps: QamFocusDependencies) {
       this.opened(undefined, event.eKey === 1 ? 2 : 1);
     },
     closed() {
-      if (!openingMain) { closedAt = now(); closedApp = deps.runningApp(); invalidate(true); }
+      if (openingMain) return;
+      closedAt = now(); closedApp = deps.runningApp();
+      const request = pending;
+      if (!request) return;
+      // Only an acquired handoff with a readable route and a timer waits; anything else ends now, as before.
+      if (!request.acquired || !request.route || typeof deps.defer !== "function") { invalidate(true); return; }
+      if (!restoresGameAfterClose(request.route, route())) { trace(`kept Steam: left ${request.route} for ${route()}`); invalidate(false); return; }
+      request.closing = true;
+      try {
+        deps.defer(() => {
+          if (disposed || pending !== request || !request.closing) return;
+          const after = route();
+          const restore = restoresGameAfterClose(request.route, after);
+          trace(restore ? `restored the game (stayed on ${after ?? "unknown"})` : `kept Steam: left ${request.route} for ${after}`);
+          invalidate(restore);
+        }, CLOSE_SETTLE_MS);
+      } catch { request.closing = false; invalidate(true); }
     },
     applicationSelected() { invalidate(false); },
     dispose() { disposed = true; invalidate(false); },
