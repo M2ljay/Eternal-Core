@@ -1,5 +1,11 @@
 import type { Capability } from "./deckyHostRuntime";
 
+// 3.4.18 (V3): with Quick Access's Plugins tab retired (deckyNativeTabPreference.ts PLUGINS_TAB_REMOVED), Core turns on
+// the standing removal of Decky's tab in this render path (index.tsx, before Quick Access is installed). Off by default:
+// this module loads on its own, with no imports, and a host without Core's say keeps Decky's tab.
+let pluginsTabRetired = false;
+export function setPluginsTabRetired(retired: boolean) { pluginsTabRetired = retired === true; }
+export const isPluginsTabRetired = () => pluginsTabRetired;
 export const STANDALONE_HOST = Symbol.for("playhub.decky-host-standalone.v1");
 type Tab = { id?: number | string; key?: number | string; panel?: any; [key: string]: any };
 type Hook = { tabs: Tab[]; render(tabs: Tab[], visible: boolean): unknown };
@@ -130,8 +136,15 @@ export function createStandaloneDeckyHost(hook: Hook, nativeRender: Hook["render
   };
   let suppressNative = false;
   /** Hiding the native Decky tab must not wait for Playhub's own tab to mount. */
+  // 3.4.18 (tour 3.4.17 V3: the plug icon still on the rail): with the Plugins tab retired (setPluginsTabRetired) the tab
+  // leaves here, in Decky's TabsHook render, the path that puts Core's, Jarvis's and the layout's tabs on the rail and
+  // takes Steam's hidden tabs off it. The React-level filter (deckyHostProjection.tsx) did not take: its reconcile reuses
+  // the DeckyTabProjection component retained in Steam's tree from the previous plugin load (`retained.type`), so after
+  // Core updated in place the rail kept rendering the old build's filter (3.4.15's, which compared keys alone and failed
+  // open), and 3.4.17's fix in this load's filterNativeDeckyTabs never ran. This wrapper is installed fresh on every load.
+  // Still fail open: only while Core's own tab is in the array.
   const suppressTabs = (tabs: Tab[]) => {
-    if (!suppressNative || stopped || Object.isFrozen(tabs) || Object.isSealed(tabs)) return;
+    if ((!suppressNative && !pluginsTabRetired) || stopped || Object.isFrozen(tabs) || Object.isSealed(tabs)) return;
     try { if (!ownsHook()) return; } catch { return; }
     const currentTabId = typeof tabId === "function" ? tabId() : tabId;
     // Keep native Decky reachable: only hide it while Playhub's own tab is in this array.
@@ -245,7 +258,7 @@ export function createStandaloneDeckyHost(hook: Hook, nativeRender: Hook["render
     afterRender(tabs: Tab[], visible: boolean) {
       if ((projectionRegistry?.owners.get(tabs) ?? 0) > projectionGeneration) return;
       projectionRegistry?.owners.set(tabs, projectionGeneration);
-      if (!(current?.project(tabs, visible) ?? false)) suppressTabs(tabs);
+      if (!(current?.project(tabs, visible) ?? false) || pluginsTabRetired) suppressTabs(tabs);
       publishTabProjection(tabs);
     },
     stop() { stopped = true; current?.release("owner_changed"); restore(undefined, true); },

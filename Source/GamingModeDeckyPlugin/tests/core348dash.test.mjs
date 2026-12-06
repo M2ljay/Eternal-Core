@@ -81,7 +81,7 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /data-core-quick-icon="power"[^\n]*openPowerMenu\(\)/);
   // 3.4.9 (N8, tour 52): one title, Steam's own (plain "Core", no logo); the header row has no second "Core".
   assert.doesNotMatch(panel, /<span className="ph-quick-title">Core<\/span>/);
-  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, color: "#FFFFFF" \}\}>Core<\/span>/);
+  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{CORE_QAM_TITLE_STYLE\}>Core<\/span>/);
   assert.doesNotMatch(source("index.tsx").slice(source("index.tsx").indexOf("function CoreTitle("), source("index.tsx").indexOf("const playhubTitle")), /PlayhubIcon/);
   // The overlay control: segments outrank Core's row rule (html + five classes against four and an element) and size
   // to their words, so "Compact" is never cut and the active one is crimson.
@@ -100,13 +100,14 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /setCoreQuick\(\{ overlay: level \}\)/);
   assert.match(center, /setCoreQuickGame\(\{ appId: game\.appId, \.\.\.patch \}\)/);
   // Order on screen: header (with Jarvis and the update notice, 3.4.17), audio, toggles, overlay, per-game, Usage, controller.
-  const order = ['className="ph-quick-header"', 'data-core-quick-icon="jarvis"', 'data-core-quick-icon="updates"', 'data-core-quick="audio"', 'data-core-quick="toggles"', 'data-core-quick="overlay"', 'row("per-game"', 'row("usage"', 'row("controller"']
+  const order = ['className="ph-quick-header"', 'data-core-quick-icon="jarvis"', 'data-core-quick-icon="updates"', 'data-core-quick="audio"', '<QuickTiles words=', 'data-core-quick="overlay"', 'row("per-game"', 'row("usage"', 'row("controller"']
     .map(piece => { const at = panel.indexOf(piece); assert.ok(at > 0, piece); return at; });
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   // Each toggle only when its feature answers.
-  assert.match(panel, /\{voice \? <QuickToggle id="mic"/);
-  assert.match(panel, /\{hdr \? <QuickToggle id="hdr"/);
-  assert.match(panel, /\{stream \? <QuickToggle id="stream"/);
+  // 3.4.18 (V19): as icon tiles.
+  assert.match(panel, /\.\.\.\(voice \? \[\{ id: "mic"/);
+  assert.match(panel, /\.\.\.\(hdr \? \[\{ id: "hdr"/);
+  assert.match(panel, /\.\.\.\(stream \? \[\{ id: "stream"/);
   // The per-game pane: Back, the profile switch, the frame limit, Anti-Lag, Lossless Scaling and HDR, each when supported.
   const pane = center.slice(center.indexOf("function PerGamePane("), center.indexOf("function openPowerMenu("));
   for (const piece of ['data-core-quick-icon="back"', 'id="game-profile"', "game.supported.frameLimit ?", "game.supported.antiLag ?", "game.supported.lossless ?", "game.supported.hdr ?"])
@@ -137,7 +138,8 @@ test("A. words: the 3.4.8 panel and Dashboard words in Core's 12 languages; no p
     assert.match(words.dash348Copy(language).removeBody, /\{name\}/);
     assert.match(words.dash348Copy(language).tryThis, /\{step\}/);
   }
-  assert.equal(words.qam348Copy("en").keepTvOut, "Keep TV out");
+  // 3.4.18 (V20): "Keep TV out" is called Stream mode now.
+  assert.equal(words.qam348Copy("en").keepTvOut, "Stream mode");
   assert.equal(words.fill348("Try this: {step}", { step: "Restart" }), "Try this: Restart");
 });
 

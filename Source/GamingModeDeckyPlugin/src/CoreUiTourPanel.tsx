@@ -111,6 +111,26 @@ const docs = () => { try { return steamUiDocuments(window, (DFL as any).Router);
 // without them the rail was never read (the fixed tab list ran instead) and the toast was never seen ("page not
 // reached").
 const tourPopups = popupDocuments(undefined, undefined, undefined, 1000);
+// 3.4.18 (V13: the steam-menu capture showed no focused entry): once the Steam menu is open, the focus goes onto its open
+// page's entry (else its first), the way the controller puts it there, so the capture shows the focused row's look.
+export const MENU_FOCUS_DELAY_MS = 350;
+function focusMenuEntrySoon() {
+  window.setTimeout(() => {
+    try {
+      const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
+      const cls = (key: string) => { const value = maps?.mainmenu?.[key]; return typeof value === "string" && value ? "." + value.split("|")[0].trim().split(/\s+/).join(".") : undefined; };
+      const item = cls("Item");
+      if (!item) return;
+      for (const doc of lookupDocs()) {
+        const menu = cls("Menu") ? doc.querySelector(cls("Menu")!) : doc;
+        if (!menu || menu.querySelector(`${item}.gpfocus, ${item} .gpfocus`)) continue;
+        const active = cls("Active") ? menu.querySelector(`${item}${cls("Active")}`) : null;
+        const target = (active ?? menu.querySelector(item)) as HTMLElement | null;
+        if (target && typeof target.focus === "function") { target.focus(); return; }
+      }
+    } catch { /* The menu as it opened. */ }
+  }, MENU_FOCUS_DELAY_MS);
+}
 const lookupDocs = () => { try { return steamUiDocuments(window, (DFL as any).Router, tourPopups); } catch { return docs(); } };
 const deckyState = () => (window as any).DeckyPluginLoader?.deckyState;
 // The class maps Core UI resolved on this client (coreUi.ts publishes them for cooperating plugins).
@@ -546,7 +566,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       steamWeb: typeof Navigation?.NavigateToSteamWeb === "function" ? url => Navigation.NavigateToSteamWeb(url) : undefined,
       sideMenu: () => Number(menuStore()?.GetOpenSideMenu?.() ?? 0),
       qamTab: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return Number.isFinite(Number(tab)) ? Number(tab) : undefined; },
-      openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function") store.OpenMainMenu(); else Navigation.OpenMainMenu(); },
+      openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function") store.OpenMainMenu(); else Navigation.OpenMainMenu(); focusMenuEntrySoon(); },
       openPowerMenu: typeof Navigation?.OpenPowerMenu === "function" ? () => Navigation.OpenPowerMenu() : undefined,
       openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(tab); else Navigation.OpenQuickAccessMenu(tab); },
       closeMenus: () => { try { Navigation?.CloseSideMenus?.(); } catch { /* Closed. */ } },

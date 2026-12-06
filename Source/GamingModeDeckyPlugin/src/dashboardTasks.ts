@@ -105,12 +105,23 @@ export type UsageWords = { peak: string; cores: string; vram: string };
 const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (m, k) => values[k] === undefined ? m : String(values[k]));
 // The tiles' second lines: never the tile's own title again. CPU: its name (or its core count) and temperature; GPU: its
 // name and VRAM and temperature; a rate (network, a disk): the highest reading of the history; nothing when nothing is known.
+// 3.4.18 (tour 3.4.17 V9: "AMD Radeon RX 9070 XT · 16 GB VRAM · 59…", the temperature cut off): the GPU's name without
+// its maker's prefix and trademark marks ("RX 9070 XT", "RTX 4090", "Arc A770"); the memory without "VRAM" (USAGE words).
+export function shortGpuName(name: string | undefined): string | undefined {
+  if (!name) return name;
+  const short = String(name).replace(/\((?:R|TM|C)\)|®|™/gi, " ")
+    .replace(/^\s*(?:AMD|ATI|NVIDIA|Intel|Advanced Micro Devices,?\s*Inc\.?)\s+/i, "")
+    .replace(/^\s*(?:Radeon|GeForce)\s+(?=\S)/i, "")
+    .replace(/\s+Graphics\s*$/i, "")
+    .replace(/\s+/g, " ").trim();
+  return short || String(name).trim();
+}
 export function usageDetails(info: PcInfo, words: UsageWords, history: Record<string, number[]>, temps: { cpu?: number; gpu?: number }, rate: (value: number) => string): Record<string, string> {
   const join = (...parts: Array<string | undefined>) => parts.filter(Boolean).join(" · ");
   const peak = (key: string) => { const values = history[key] ?? []; const top = values.length >= 2 ? Math.max(...values) : 0; return top > 0 ? fill(words.peak, { value: rate(top) }) : ""; };
   const out: Record<string, string> = {
     cpu: join(info.cpuName ?? (info.cores ? fill(words.cores, { n: info.cores }) : undefined), temps.cpu !== undefined ? `${temps.cpu} °C` : undefined),
-    gpu: join(info.gpuName, info.vramMb ? fill(words.vram, { n: Math.round(info.vramMb / 1024) || 1 }) : undefined, temps.gpu !== undefined ? `${temps.gpu} °C` : undefined),
+    gpu: join(shortGpuName(info.gpuName), info.vramMb ? fill(words.vram, { n: Math.round(info.vramMb / 1024) || 1 }) : undefined, temps.gpu !== undefined ? `${temps.gpu} °C` : undefined),
     network: peak("network"),
   };
   for (const key of Object.keys(history)) if (key.startsWith("disk:")) out[key] = peak(key);

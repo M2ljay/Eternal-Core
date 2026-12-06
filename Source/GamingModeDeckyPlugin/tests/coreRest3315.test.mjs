@@ -130,7 +130,7 @@ test("Q3, Q6: one title style, left; the title's buttons shrink and wrap; Q5: De
   const rows = styles.qamRowCss(["._Q .DialogButton"]);
   assert.match(rows, /:is\(:disabled,\[disabled\],\.Disabled\)\{background-color:#1A1D21 !important;background-image:none !important;color:#9AA4AE !important;opacity:1/);
   assert.match(rows, /\[style\*="space-between"\]\{justify-content:flex-start !important;gap:12px/);
-  assert.match(source("index.tsx"), /title: <div style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 \}\}><JarvisMark size=\{28\} \/>Jarvis<\/div>/, "3.4.8: with Jarvis's mark");
+  assert.match(source("index.tsx"), /title: <div className="core-qam-title" style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 \}\}><JarvisMark size=\{28\} \/>Jarvis<\/div>/, "3.4.8: with Jarvis's mark");
 });
 
 test("Q5: Decky's list names the suite's plugins as Core does (labels only); the store keeps upstream's names", () => {

@@ -23,7 +23,8 @@ import { DASHBOARD_ROUTE, DashboardRedirect } from "./coreDashboardRedirect";
 import { requestQuickPane } from "./coreQuickPanel";
 import { APPS_ID, homeTabModel, rememberPageTab } from "./coreHomeTabs";
 import { setHomePage } from "./coreHomePages";
-import { currentCoreQamTabId, deckyTabFilterState } from "./deckyNativeTabPreference";
+import { currentCoreQamTabId, deckyTabFilterState, PLUGINS_TAB_REMOVED } from "./deckyNativeTabPreference";
+import { setPluginsTabRetired } from "./deckyHostStandalone";
 import { isDeckyTabProjectionDisabled } from "./deckyHostProjection";
 import { configureNavigationHaptics, installNavigationHaptics, getNavigationHapticsConfig, getNavigationHapticsRevision, subscribeNavigationHaptics } from "./navigationHaptics";
 import { installPowerMenuPatch } from "./powerMenuPatch";
@@ -124,7 +125,9 @@ const playhubWordmarkImage = <img src={playhubWordmark} alt="Core" style={{ disp
 const noSubscribe = () => () => {};
 const alwaysOff = () => false;
 // Steam's Quick Access title: 22 px, bold, left (quickaccess Title; coreUiStyles.ts qam-title gives Decky's tabs the same).
-const CORE_QAM_TITLE_STYLE = { fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1.2 } as const;
+// 3.4.18 (V22: Jarvis's title grey beside Core's white): one header style for Core's panels (Core, Jarvis), white and
+// fully opaque, the same as Steam's titles under Core (coreUiStyles.ts qam-title).
+const CORE_QAM_TITLE_STYLE = { fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1.2, color: "#FFFFFF", opacity: 1 } as const;
 function CoreTitle() {
   const on = React.useSyncExternalStore(coreUiSetting?.subscribe ?? noSubscribe, coreUiSetting?.get ?? alwaysOff, coreUiSetting?.get ?? alwaysOff);
   // 3.3.11 (the QAMCore board): the Core ring, then "Core".
@@ -133,7 +136,7 @@ function CoreTitle() {
   // its own); the header row below holds only the Settings and Power icons and the alert count.
   // 3.5 (3.4.9 tour 52 vs 53/47: "Core" smaller than Jarvis's and the plugins' titles): Core's own tab draws its title
   // outside Steam's Title element, so it takes Steam's title size and weight itself (CORE_QAM_TITLE_STYLE, Jarvis's too).
-  return on ? <span className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, color: "#FFFFFF" }}>Core</span> : playhubWordmarkImage;
+  return on ? <span className="core-qam-title" style={CORE_QAM_TITLE_STYLE}>Core</span> : playhubWordmarkImage;
 }
 const playhubTitle = <CoreTitle />;
 function ModeButtonLabel({ mode }: { mode: "gaming" | "desktop" }) {
@@ -1631,12 +1634,14 @@ export default definePlugin(() => {
   const stopOpenRequestWatcher = startOpenRequestWatcher(configuratorReturn);
   const uninstallNavigationHaptics = installOptionalHook("Navigation haptics", installNavigationHaptics);
   const uninstallVirtualControllerName = installOptionalHook("Virtual controller name", installVirtualControllerName);
+  // 3.4.18 (V3): Decky's Plugins tab leaves Quick Access in Decky's own tab render, the path that also places Core's tabs.
+  try { setPluginsTabRetired(PLUGINS_TAB_REMOVED); } catch { /* Decky's tab stays: never a reason not to start. */ }
   const uninstallPlayhubQam = initPlayhubQam({ content: <Content origin="qam" />, icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box" }}>{playhubTitle}</div>,
     // Core UI phase 1: Jarvis's own tab, right after Core's.
     extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: <JarvisTab locale={() => currentLocale} />, icon: <CoreRailIcon><JarvisOrbIcon /></CoreRailIcon>,
       // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
       // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
-      title: <div style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }}><JarvisMark size={28} />Jarvis</div> }] });
+      title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }}><JarvisMark size={28} />Jarvis</div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
     (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),

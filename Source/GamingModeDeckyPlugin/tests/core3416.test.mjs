@@ -58,7 +58,8 @@ test("G3: Quick Access > Core fits one 1080p screen with every row shown", () =>
   const all = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
   // 3.4.17 (U10): measured at Big Picture's layout on the 1080p TV (TV_SCALE); the toggles are a 2 x 2 grid.
   assert.ok(quick.fitsOnScreen(all, 1080, quick.TV_SCALE), `${quick.quickPanelHeight(all)} <= ${quick.quickAccessContentHeight(1080, quick.TV_SCALE)}`);
-  assert.equal(quick.ROW_HEIGHT.toggles, 2 * quick.QUICK_TOGGLE_CELL_PX + 2); assert.equal(quick.ROW_GAP, 2);
+  // 3.4.18 (V19): the toggles are one row of icon tiles with a caption line under it.
+  assert.equal(quick.ROW_HEIGHT.toggles, quick.QUICK_TILE_ROW_PX); assert.equal(quick.QUICK_TILE_ROW_PX, quick.QUICK_TILE_PX + 2 + quick.QUICK_TILE_CAPTION_PX); assert.equal(quick.ROW_GAP, 2);
   const control = source("ControlCenter.tsx");
   assert.match(control, /export const QUICK_ROW_PX = 44;/);
   assert.match(control, /\[data-core-quick-panel="true"\] \.ph-quick-toggle-row \[class\*="FieldDescription"\]\{display:none!important\}/, "one line per toggle row");
@@ -99,14 +100,16 @@ test("T3, T4, T5: no family-tone dashes and no focus growth in the Library; badg
   assert.doesNotMatch(tabs, /--core-tone/, "no tone on a tab");
   assert.match(tabs, /_TT\._TT::after\{[^}]*background-color:#E0314A/, "the one marker is crimson");
   const capsule = part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_C" } }), "capsule-focus");
-  assert.match(capsule, /_C\._C:is\(\.gpfocus[^{]*\{scale:none !important;transform:none !important\}/, "the focused cover keeps its size");
+  // 3.4.18 (V17): the focused cover grows again, by the shared cover-focus amount, from its top edge (never over the tabs).
+  assert.match(capsule, new RegExp(`_C\\._C:is\\(\\.gpfocus[^{]*\\{scale:${String(styles.LIBRARY_FOCUS_SCALE).replace(".", "\\.")} !important;transform-origin:50% 0% !important`), "the focused cover grows from its top edge");
   const dom = loadTs("coreUiDom.ts", {}, cache);
   const cover = { left: 0, top: 0, width: 200, height: 300 };
   assert.equal(dom.isCoverBadgeRect(cover, { left: 160, top: 10, width: 30, height: 30 }), true, "top right");
   assert.equal(dom.isCoverBadgeRect(cover, { left: 10, top: 250, width: 30, height: 30 }), true, "bottom left (the \"2\")");
   assert.equal(dom.isCoverBadgeRect(cover, { left: 85, top: 135, width: 30, height: 30 }), false, "the middle");
   const backing = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" } }), "chrome-backing");
-  assert.match(backing, /body:is\(\[data-core-page="game"\] \*\) \._F\._F::before/);
+  // 3.4.18 (V11): no band on game pages any more.
+  assert.doesNotMatch(backing, /body:is\(\[data-core-page="game"\] \*\) \._F\._F::before/);
 });
 
 test("the starfield is backed at devicePixelRatio (sharp on a 4K TV), never upscaled", () => {

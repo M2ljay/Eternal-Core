@@ -92,7 +92,10 @@ const gameRunningNow = () => {
   try { return Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0) > 0; } catch { return false; }
 };
 
-export function CoreUpdatesPanel({ locale }: { locale: string }) {
+// 3.4.18 (tour 3.4.17 V4: Updates & plugins listed every plugin twice, "Your plugins" here and "Installed plugins" under
+// it): on that page the one plugin list is CorePluginsSection's (name, version and status, Open, Update, Remove), so this
+// panel draws no plugin list there (`pluginList` false); a waiting plugin update's notes still show.
+export function CoreUpdatesPanel({ locale, pluginList = true }: { locale: string; pluginList?: boolean }) {
   const text = coreUpdatesCopy(locale);
   const forkText = forkUpdatesCopy(locale);
   const [core, setCore] = React.useState<CoreUpdateView | undefined>(undefined);
@@ -259,7 +262,7 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       {confirmBackData && core?.previous && core.previousData ? <div className="core-updates-line" role="status">{fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) })}</div> : null}
       {restoreLine ? <div className={`core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`} role="status">{restoreLine}</div> : null}
     </section>
-    <section className="core-updates-card" data-core-updates-plugins="true">
+    {pluginList ? <section className="core-updates-card" data-core-updates-plugins="true">
       <h3><span>{text.plugins}</span></h3>
       <div className="core-updates-line">{text.pluginsLine}</div>
       {forks.length === 0 ? <div className="core-updates-line">{forkText.none}</div> : null}
@@ -272,12 +275,14 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
               <b>{row.name}</b><span className="core-updates-plugin-state">{fill(forkText.available, { version: row.latestVersion })}</span></DialogButton>
           : <div key={row.id} className="core-updates-plugin" data-core-updates-plugin={row.id}><b>{row.name}</b><span className="core-updates-plugin-state">{forkStatusLine(row, forkText)}</span></div>)}
       </Focusable>
+    </section> : null}
+    {forks.some(row => row.state === "update" && row.latestVersion && row.notes) ? <section className="core-updates-card" data-core-updates-plugin-notes="true">
       {/* 3.4.5: "What's new" for a waiting plugin update, only when its release notes reached Core. */}
       {forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => <div key={`notes-${row.id}`} className="core-updates-plugin-notes" data-core-updates-notes={row.id}>
         <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })}</b></div>
         <NotesBox text={row.notes!} title={fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })} readAll={text.readAll} />
       </div>)}
-    </section>
+    </section> : null}
     {line ? <div className={`core-updates-line${line.problem ? " problem" : ""}`} role="status">{line.text}
       {line.retry && !working ? <> <DialogButton onClick={() => { const retry = line.retry; setLine(undefined); retry?.(); }}>{text.retry}</DialogButton></> : null}</div> : null}
     {pending.length > 1 ? <Focusable className="core-updates-actions" flow-children="row">

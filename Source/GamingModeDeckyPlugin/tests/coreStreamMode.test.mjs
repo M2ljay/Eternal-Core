@@ -79,7 +79,7 @@ test("Quick Access lines: off, on with the device, forced, sound, Apollo", () =>
   assert.equal(apollo.apollo, "Apollo: virtual display active");
   assert.equal(apollo.audio, "Sound: already on the stream");
   const forced = streamView({ active: true, forced: true, detected: false, audio: { enabled: false } }, "en");
-  assert.equal(forced.line, "On · kept on by you");
+  assert.equal(forced.line, "On · held on by you", "3.4.18 (V20)");
   assert.equal(forced.forced, true);
   assert.equal(forced.audio, "Sound: left as it is (turned off in settings)");
   assert.equal(streamView(null, "en").line, "Core's service is not answering.");
@@ -100,7 +100,7 @@ test("every language has every line, with the same placeholders", () => {
       assert.ok(!/Playhub/.test(value), `${language}/${key} says Core, not Playhub`);
     }
   }
-  assert.equal(streamCopy("it-IT").keep, "Lascia stare la TV");
+  assert.equal(streamCopy("it-IT").keep, "Modalità streaming", "3.4.18 (V20): the toggle is Stream mode");
   assert.equal(streamCopy("xx").title, "Stream mode");
 });
 
@@ -115,7 +115,7 @@ test("Health: the Streaming row and a TV left alone", () => {
   const apollo = line({ id: "streaming", level: "info", state: "streaming", data: { source: "apollo", device: null, virtualDisplay: true } });
   assert.equal(apollo.value, "Streaming · Apollo");
   assert.deepEqual([...apollo.details], ["Through Apollo", "Apollo's virtual display is active"]);
-  assert.equal(line({ id: "streaming", level: "info", state: "kept-out", data: { forced: true } }).value, "TV kept out by you");
+  assert.equal(line({ id: "streaming", level: "info", state: "kept-out", data: { forced: true } }).value, "Stream mode · held on by you");
   assert.equal(line({ id: "tv", level: "info", state: "stream-mode", data: {} }).value, "Left alone (Stream mode)");
   assert.equal(healthLines({ rows: [{ id: "streaming", level: "ok", state: "idle", data: {} }] }, "it", now)[0].value, "Inattivo");
   for (const language of healthLanguages) for (const key of ["r_stream", "sIdle", "sTo", "sVia", "sKept", "tHeld", "sThrough", "sVd"]) {

@@ -36,7 +36,9 @@ export const CORE_FOCUS = {
   // open-tab marker's length, never the box's full width).
   line: { heightPx: 3, bottomPx: 4, lengthPx: 28 },
   // 3.4.15: art's mark is the same short line (28 x 3, centred, 4 px up inside the art), with a hairline of black so it reads on bright art.
-  mark: { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "#000000" },
+  // 3.4.18 (V16, TV photo: the line seemed to sit behind a purple cover and blend in): drawn above every layer of the
+  // tile (MARK_LAYER), solid, never blended or filtered, with a thin dark backing (keyline) so it reads on any art.
+  mark: { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "rgba(0, 0, 0, 0.55)" },
   // The ring is retired on art (3.4.15, item 3). Kept for the few non-art callers that still name it (a checkbox).
   ring: { offsetPx: 2, widthPx: 3 },
   // The text gutter a row reserves for its bar (inset + width + a 6 px gap): a row's own left padding never goes below it.
@@ -76,14 +78,16 @@ export function focusLineLayers(color: string = CORE_FOCUS.bar, line: Line = COR
   };
 }
 
+// The tile mark's stacking layer: above the cover's image, its overlays and Steam's badges inside the tile.
+export const MARK_LAYER = 50;
 // 3.4.15: art's short line as the declarations of a pseudo-element (the tile's ::after): art covers its own background, so
 // the line is a small box of its own over the bottom of the art, centred. The tile must be positioned (relative or absolute).
 export function focusMarkDeclarations(color: string = CORE_FOCUS.bar, mark: typeof CORE_FOCUS.mark = CORE_FOCUS.mark): Record<string, string> {
   return {
     content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${mark.bottomPx}px`,
     width: `${mark.lengthPx}px`, height: `${mark.heightPx}px`, "margin-left": `-${mark.lengthPx / 2}px`, "border-radius": "999px",
-    "background-color": color, "background-image": "none", "box-shadow": `0 0 0 1px ${mark.keyline}`, opacity: "1", "pointer-events": "none", "z-index": "3",
-    outline: "none", transform: "none",
+    "background-color": color, "background-image": "none", "box-shadow": `0 0 0 1px ${mark.keyline}`, opacity: "1", "pointer-events": "none", "z-index": String(MARK_LAYER),
+    outline: "none", transform: "none", "mix-blend-mode": "normal", filter: "none",
   };
 }
 
@@ -143,4 +147,31 @@ export function primaryCss(rest: string | string[], focused: string | string[], 
   const text = (declarations: Record<string, string>) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
   const list = (value: string | string[]) => (Array.isArray(value) ? value : [value]).filter(Boolean).join(",");
   return `${list(rest)}{${text(primaryRestDeclarations())}}${list(focused)}{${text(primaryFocusDeclarations())}}`;
+}
+
+// 3.4.18 (V16, V17, V18, Vonn: the focused game grows a little everywhere, as on Home's shelf, and its line is drawn on top
+// of the art): one cover-focus rule for every cover grid (the Library, Home's Favorites / Achievements / Apps, the
+// Consoles page's Recents). The focused cover grows by COVER_FOCUS_SCALE (Home's shelf grows its tiles by the same amount
+// through their height, coreHomePages.ts HOME_ROW; a test keeps the two equal) from its top edge, so it grows down and
+// to the sides and never above its own top: never over a tab row, never cut by a scroller's top edge. Its line is the
+// tile mark (focusMarkDeclarations), above every layer of the art.
+export const COVER_FOCUS_SCALE = 1.15;
+export const COVER_FOCUS_MS = 150;
+export function coverFocusDeclarations(): { rest: Record<string, string>; focused: Record<string, string> } {
+  return {
+    rest: { "transform-origin": "50% 0%", transition: `scale ${COVER_FOCUS_MS}ms ease-out` },
+    focused: { scale: String(COVER_FOCUS_SCALE), "transform-origin": "50% 0%", translate: "none", transform: "none", "z-index": "2" },
+  };
+}
+// The room a scroller of covers keeps under and beside them so a grown cover is never cut: the growth below a cover of
+// `heightCss` and beside one of `widthCss` (CSS lengths).
+export const coverGrowthBelow = (heightCss: string) => `calc(${heightCss} * ${(COVER_FOCUS_SCALE - 1).toFixed(3)})`;
+export const coverGrowthBeside = (widthCss: string) => `calc(${widthCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
+export function coverFocusCss(rest: string | string[], focused: string | string[], important = true): string {
+  const bang = important ? " !important" : "";
+  const text = (declarations: Record<string, string>) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+  const list = (value: string | string[]) => (Array.isArray(value) ? value : [value]).filter(Boolean);
+  const { rest: at, focused: on } = coverFocusDeclarations();
+  return `${list(rest).join(",")}{${text(at)}}${list(focused).join(",")}{${text(on)}}` + focusMarkRule(list(focused), { important }) +
+    `@media (prefers-reduced-motion: reduce){${list(rest).join(",")}{transition:none${bang}}}`;
 }

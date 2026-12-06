@@ -252,10 +252,11 @@ test("6, 11. Usage: 60 readings kept, sublabels that never repeat the title, tem
   assert.equal(history.cpu.length, 60); assert.equal(history.cpu[0], 15);
   const info = tasks.readPcInfo({ sCPUName: "AMD Ryzen 7 7800X3D 8-Core Processor", nCPULogicalCores: 16, sVideoCardName: "AMD Radeon RX 9070 XT", nVideoRAMSizeMB: 16384 });
   assert.deepEqual(plain(info), { cpuName: "AMD Ryzen 7 7800X3D 8-Core", gpuName: "AMD Radeon RX 9070 XT", cores: 16, vramMb: 16384 });
-  const words = { peak: "Peak {value}", cores: "{n} cores", vram: "{n} GB VRAM" };
+  const words = { peak: "Peak {value}", cores: "{n} cores", vram: "{n} GB" };
   const details = tasks.usageDetails(info, words, history, { cpu: 61, gpu: undefined }, v => `${Math.round(v / 1000)} KB/s`);
   assert.equal(details.cpu, "AMD Ryzen 7 7800X3D 8-Core · 61 °C");
-  assert.equal(details.gpu, "AMD Radeon RX 9070 XT · 16 GB VRAM", "no GPU temperature read: none shown");
+  // 3.4.18 (V9): the GPU's name without its maker's prefix, the memory without "VRAM".
+  assert.equal(details.gpu, "RX 9070 XT · 16 GB", "no GPU temperature read: none shown");
   assert.equal(details.network, "Peak 74 KB/s");
   assert.notEqual(details.gpu, "GPU"); assert.notEqual(details.network, "Network");
   assert.deepEqual(plain(tasks.usageDetails({}, words, {}, {}, String)), { cpu: "", gpu: "", network: "" }, "nothing known: no second line");
@@ -264,7 +265,7 @@ test("6, 11. Usage: 60 readings kept, sublabels that never repeat the title, tem
   // 3.4.17 (G8): Usage is Quick Access > Core's pane (CoreUsage.tsx).
   const page = source("CoreUsage.tsx");
   assert.match(page, /setHistory\(current => \(usageHistory = pushSamples\(current, samples\)\)\);/);
-  assert.match(page, /\{line\.detail \? <span className="core-usage-detail">\{line\.detail\}<\/span> : null\}/);
+  assert.match(source("CoreUsage.tsx"), /\{line\.detail \? <span className="core-usage-detail">\{usageDetailParts\(line\.detail\)/, "3.4.18 (V9): the name gives way, the values never");
   assert.doesNotMatch(page, /detail: usage\?\.gpuAvailable \? "GPU"/);
 });
 

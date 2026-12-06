@@ -198,6 +198,7 @@ test("L1/R1 beside the tab names: hidden until the focus is in the tabs, faded i
   assert.ok(game.includes('content:"L1"'), "the keys are drawn");
   assert.match(game, /::before,[^{]*::after\{opacity:0 !important;transition:opacity 120ms ease-out !important\}/);
   assert.match(game, /_ADC\._ADC:not\(#core-ui-boost\) \._GTP\._GTP:not\(#core-ui-boost\):is\(\.gpfocuswithin,:focus-within\) [^{]*::before[^{]*\{opacity:1 !important\}/, "a game page: the tabbed page's focus, not the hero's");
-  assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(scopes, t, ""\);/, "Home's row: its own tabbed page");
+  // 3.4.18 (V7): Home's keys show only on screen two with the focus in Home's tabbed page (homeKeysReveal).
+  assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(scopes, t, homeKeysReveal\(/, "Home's row: its own tabbed page");
   assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(\[box\], t, s\("tabbedpage", "GamepadTabbedPage"\) \|\| undefined\);/);
 });

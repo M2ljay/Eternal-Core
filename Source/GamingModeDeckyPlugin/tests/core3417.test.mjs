@@ -115,8 +115,8 @@ test("U10: Quick Access > Core fits one 1080p screen, measured at Big Picture's 
   const old = 44 + 44 + 140 + 4 * 72 + 44 + 44 + 64 + 44 + 44 + 44 + 9 * 2 + quick.PANEL_CHROME.padding;
   assert.ok(old > quick.quickAccessContentHeight(1080, quick.TV_SCALE), "3.4.16's panel overflowed");
   const center = source("ControlCenter.tsx");
-  assert.match(center, /className="ph-quick-card ph-quick-toggles ph-quick-grid" flow-children="grid"/);
-  assert.match(center, /\.ph-quick-grid\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  // 3.4.18 (V19): the 2 x 2 grid became one row of icon tiles (core3418.test.mjs).
+  assert.match(center, /className="ph-quick-card ph-quick-tiles" flow-children="row"/);
   assert.match(center, /data-core-quick-icon="jarvis"/); assert.match(center, /data-core-quick-icon="updates"/);
 });
 
@@ -212,7 +212,8 @@ test("the tour: Apps on Home, Task manager in Settings, Usage in Quick Access, t
 
 test("3.4.17: the version and the release notes", () => {
   const release = readFileSync(join(here, "..", "..", "Shared", "EternalRelease.cs"), "utf8");
-  assert.match(release, /internal const string Version = "3\.4\.17";\r?\n/);
+  // 3.4.18 moved the version on (core3418.test.mjs); the line keeps its form.
+  assert.match(release, /internal const string Version = "3\.4\.\d+";\r?\n/);
   const notes = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "releases", "3.4.17.md"), "utf8");
   assert.match(notes, /^# Core 3\.4\.17/m);
   assert.match(notes, /Read all/, "the What's new fix");

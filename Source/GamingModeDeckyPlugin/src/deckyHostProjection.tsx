@@ -2,6 +2,13 @@ import { DFL, SP_REACT as React } from "./decky";
 import { canShareDeckyTabProjection, getDeckyTabProjection } from "./deckyHostStandalone";
 import { filterNativeDeckyTabs, isNativeDeckyHidden, subscribeNativeDeckyHidden } from "./deckyNativeTabPreference";
 const PROJECTION_COMPONENT = Symbol.for("playhub.decky-tab-projection-component.v1");
+// 3.4.18 (V3): reconcile reuses a DeckyTabProjection retained from an earlier plugin load, whose closure holds that load's
+// filter. The component now asks for the filter of the load that is running, published here on every load.
+const CURRENT_FILTER = Symbol.for("playhub.decky-tab-projection-filter.v1");
+try { (globalThis as any)[CURRENT_FILTER] = filterNativeDeckyTabs; } catch { /* This load's own filter is used. */ }
+export const currentDeckyTabFilter = (): typeof filterNativeDeckyTabs => {
+  try { const filter = (globalThis as any)[CURRENT_FILTER]; return typeof filter === "function" ? filter : filterNativeDeckyTabs; } catch { return filterNativeDeckyTabs; }
+};
 const LEGACY_PROJECTION = `function DeckyTabProjection({ element }) {
     const store = _global_SP_REACT.useMemo(() => getDeckyTabProjection(element.props.tabs), [element.props.tabs]);
     const tabs = _global_SP_REACT.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
@@ -41,7 +48,7 @@ export function DeckyTabProjection({ element }: { element: React.ReactElement<{ 
   const hidden = React.useSyncExternalStore(subscribeNativeDeckyHidden, isNativeDeckyHidden, isNativeDeckyHidden);
   const source = store ? published : element.props.tabs;
   const tabs = React.useMemo(() => {
-    try { return live ? filterNativeDeckyTabs(source) : source; } catch { return source; }
+    try { return live ? currentDeckyTabFilter()(source) : source; } catch { return source; }
   }, [source, hidden, live]);
   if (tabs === element.props.tabs) return element;
   return React.cloneElement(element, { tabs });

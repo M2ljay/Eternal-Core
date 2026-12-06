@@ -25,7 +25,8 @@ test("the standard's values: the power menu's grey (as the TV shows it), Core cr
   assert.deepEqual(F.edge, { widthPx: 3, insetPx: 6, endPx: 8 });
   // 3.4.15 (items 3, 12, 22, 23): the line is short (28 px, centred), the same line marks art inside its bottom edge.
   assert.deepEqual(F.line, { heightPx: 3, bottomPx: 4, lengthPx: 28 });
-  assert.deepEqual(F.mark, { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "#000000" });
+  // 3.4.18 (V16): the mark sits above every layer of the art with a thin dark backing.
+  assert.deepEqual(F.mark, { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "rgba(0, 0, 0, 0.55)" });
   assert.deepEqual(F.ring, { offsetPx: 2, widthPx: 3 });
   assert.equal(F.gutterPx, 15, "a row's text starts clear of the bar (6 + 3 + 6)");
   // The older tokens are the standard's.
@@ -110,7 +111,9 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
     const where = selector.slice(0, 160);
     assert.doesNotMatch(body, /box-shadow:inset/, `no inset-shadow edge or underline: ${where}`);
     assert.doesNotMatch(body, /outline:(?!none)/, `no outline ring: ${where}`);
-    assert.doesNotMatch(body, /transform:(?!none)|scale:(?!none)/, `no lift or growth: ${where}`);
+    assert.doesNotMatch(body, /transform:(?!none)/, `no lift: ${where}`);
+    // 3.4.18 (V17, V18): the one growth allowed is the shared cover-focus amount, on a cover.
+    for (const [, value] of body.matchAll(/scale:([^;!]*)/g)) if (value.trim() !== "none") { assert.equal(Number(value), focus.COVER_FOCUS_SCALE, `growth is the shared amount: ${where}`); assert.match(selector, /LibraryItemBox/, `growth only on a cover: ${where}`); }
     assert.doesNotMatch(body, /filter:(?!none)/, `no brightening: ${where}`);
     const fill = body.match(/background-color:(#[0-9A-F]{6}|transparent)/)?.[1];
     // 3.4.16 (G2): a primary button keeps its gunmetal rest (#2A2F36) under the parked pointer and while pressed.
@@ -120,7 +123,7 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
     // 3.4.15 (items 3, 32): no ring on art and none on a control inside a focused row. What is left: the black hairline
     // that keeps art's short line readable (a ::after mark), and a checkbox that has the focus itself, alone.
     if (ring && !/^none/.test(ring)) {
-      if (/::after/.test(selector)) assert.match(ring, /^0 0 0 1px #000000 !important$/, `a mark's keyline only: ${where}`);
+      if (/::after/.test(selector)) assert.match(ring, /^0 0 0 1px rgba\(0, 0, 0, 0\.55\) !important$/, `a mark's keyline only: ${where}`);
       else { assert.match(ring, /^0 0 0 2px #000000, 0 0 0 5px #E0314A !important$/, `a ring is the standard's: ${where}`); assert.match(selector, /checkbox|Checkbox/i, `a ring only on a checkbox with the focus itself: ${where}`); }
     }
     // 3.4.15 (item 7): nothing lifts on focus, art included (a lifted cover was cut flat by its scroller).

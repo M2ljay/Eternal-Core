@@ -2,7 +2,7 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine, TbMicrophoneOff, TbHdr, TbCast, TbMoon } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -32,7 +32,7 @@ import { powerWords, sleepSequenceSetting, updateNightTime } from "./corePowerSe
 import { TvPowerSettings } from "./CoreTvPair";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
-import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, QUICK_TOGGLE_CELL_PX, subscribeQuickPane, takeQuickPane, type CoreQuickGame, type CoreQuickState, type OverlayLevel, type QuickPane } from "./coreQuickPanel";
+import { quickCopy, quickTileWords, quickTileCaption, QUICK_TILE_PX, QUICK_TILE_CAPTION_PX, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, QUICK_TOGGLE_CELL_PX, subscribeQuickPane, takeQuickPane, type CoreQuickGame, type CoreQuickState, type OverlayLevel, type QuickPane } from "./coreQuickPanel";
 import { PICTURE_MODES, TV_AUDIO_POLL_MS, displayValue, isPairedTvOutput, parseQuickDisplay, parseTvAudio, parseTvPicture, quickTvCopy, windowsHoldLevel,
   type DisplayModeId, type PictureModeId, type QuickDisplay, type TvAudio, type TvPicture } from "./coreQuickTv";
 import { doNotDisturb } from "./coreDoNotDisturb";
@@ -59,6 +59,8 @@ import { CoreWeatherSettings } from "./CoreWeatherSettings";
 import { weatherCopy } from "./coreWeatherLocale";
 import { core345Copy } from "./core345Locale";
 
+// 3.4.18 (V19): an on tile's faint crimson tint.
+const CORE_QUICK_TILE_TINT = coreAlpha(CORE.crimson, 0.14);
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton, SliderField } = DFL as any;
 let prefs = normalizeControlPreferences({});
 let loaded = false;
@@ -271,16 +273,17 @@ html .ph-controls [data-core-quick-panel="true"]{gap:2px!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-card,html .ph-controls [data-core-quick-panel="true"] .ph-quick-controls{padding:0 8px!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="Field"]{min-height:${QUICK_ROW_PX}px!important;padding-top:4px!important;padding-bottom:4px!important;margin:0!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="FieldDescription"]{display:none!important}
-/* 3.4.17 (tour 3.4.16 U10: each toggle row drew 72 px, the panel ran off the screen): the four quick toggles are a 2 x 2
-   grid; each cell is its name over Steam's own switch, ${QUICK_TOGGLE_CELL_PX} px tall. */
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px!important;padding:0 4px!important}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row{height:${QUICK_TOGGLE_CELL_PX}px;max-height:${QUICK_TOGGLE_CELL_PX}px;overflow:hidden;display:flex;align-items:stretch}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row > *{flex:1 1 auto;min-width:0;min-height:0!important;height:${QUICK_TOGGLE_CELL_PX}px!important;padding:4px 8px!important;margin:0!important;box-sizing:border-box}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="Field"]{min-height:0!important;height:auto!important;padding:0!important;margin:0!important}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldLabelRow"],html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row > * > :first-child{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;height:100%}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldLabel"]{font-size:14px!important;line-height:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldChildren"]{flex:0 0 auto!important;width:auto!important;margin:0!important}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row:is(:has(.gpfocus),:has(:focus-visible)) > *{${coreFocus("under", { important: true })}}
+/* 3.4.18 (V19, Vonn: symbols, like a console's quick settings; replaces 3.4.17's 2 x 2 grid of switches): one row of four
+   square icon tiles. Off: the icon grey, no plate. On: the icon crimson on a faint crimson tint. Focused: the grey plate
+   and the short crimson line underneath, inside the tile. The caption under the row names the focused tile and its state. */
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tiles{display:flex!important;flex-direction:row!important;justify-content:space-between;gap:8px!important;padding:0 8px!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile{flex:1 1 0;min-width:0!important;width:auto!important;height:${QUICK_TILE_PX}px!important;min-height:${QUICK_TILE_PX}px!important;padding:0!important;margin:0!important;
+  display:flex!important;align-items:center;justify-content:center;border-radius:${CORE_RADII.control}px!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:${CORE.hint}!important;outline:none!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile svg{width:24px;height:24px;flex:none;color:inherit}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile.on{color:${CORE.crimson}!important;background-color:${CORE_QUICK_TILE_TINT}!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile.on:is(.gpfocus,:focus-visible){color:${CORE.crimson}!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tile-caption{height:${QUICK_TILE_CAPTION_PX}px;line-height:${QUICK_TILE_CAPTION_PX}px;margin-top:2px;padding:0 8px;font-size:12px;color:${CORE.hint};text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html .ph-controls .ph-quick-icon.on{color:${CORE.crimsonText}!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="Field"]{padding-top:2px!important;padding-bottom:2px!important;margin:0!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] .DialogButton,html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="DropDown"]{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;padding-top:0!important;padding-bottom:0!important}
@@ -423,15 +426,31 @@ function PowerActions({ text }: { text: ReturnType<typeof coreQamCopy> }) {
 // (a feature it reports unsupported, or an agent without /core/quick) hides itself.
 type VoiceState = { state: string; muted: boolean } | null;
 type StreamState = { active: boolean; forced: boolean } | null;
-// 3.4.15 (item 27, Vonn: "the toggles must match Steam's own toggles"): Core's crimson pill toggles appeared nowhere else.
-// A Quick toggle is Steam's own ToggleField (the native switch, coloured only where Core colours every Steam switch: its
-// rail when on), in a wrapper that carries the toggle's id for the tour and the tests.
+// 3.4.15 (item 27, Vonn: "the toggles must match Steam's own toggles"): a Quick toggle in a pane (Display, the per-game
+// profile) is Steam's own ToggleField, in a wrapper that carries the toggle's id for the tour and the tests.
 function QuickToggle({ id, label, hint, on, disabled, onChange }: { id: string; label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
   return <div className="ph-quick-toggle-row" data-core-quick-toggle={id} data-core-native-toggle="true">
     <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} disabled={disabled} onChange={(value: boolean) => { if (!disabled) onChange(value); }} />
     {/* 3.4.16 (G3): on the main panel the hint is not drawn (one line per row); it stays readable to a screen reader. */}
     {hint ? <span className="ph-sr-only">{hint}</span> : null}
   </div>;
+}
+// 3.4.15 (item 27) made the Quick toggles Steam's ToggleField; 3.4.18 (V19) made them icon tiles. A tile is a switch:
+// A toggles it, its accessible name is the full name, and its state is aria-checked.
+type QuickTileSpec = { id: string; name: string; on: boolean; icon: any; onChange: (on: boolean) => void; disabled?: boolean };
+function QuickTiles({ tiles, words }: { tiles: QuickTileSpec[]; words: { on: string; off: string } }) {
+  const [focused, setFocused] = React.useState<string | undefined>(undefined);
+  const current = tiles.find(tile => tile.id === focused);
+  return <>
+    <Focusable className="ph-quick-card ph-quick-tiles" flow-children="row" data-core-quick="toggles">
+      {tiles.map(tile => <DialogButton key={tile.id} className={`ph-quick-tile${tile.on ? " on" : ""}`} data-core-quick-toggle={tile.id} data-core-quick-tile="true"
+        role="switch" aria-checked={tile.on} aria-label={tile.name} disabled={tile.disabled}
+        onGamepadFocus={() => setFocused(tile.id)} onGamepadBlur={() => setFocused(value => value === tile.id ? undefined : value)}
+        onFocus={() => setFocused(tile.id)} onBlur={() => setFocused(value => value === tile.id ? undefined : value)}
+        onClick={() => { if (!tile.disabled) tile.onChange(!tile.on); }}>{tile.icon}</DialogButton>)}
+    </Focusable>
+    <div className="ph-quick-tile-caption" data-core-quick-caption="true" aria-hidden="true">{quickTileCaption(current ? { name: current.name, on: current.on } : undefined, words)}</div>
+  </>;
 }
 
 function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts: any; text: ReturnType<typeof coreQamCopy>; gameAppId: number }) {
@@ -448,6 +467,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   React.useEffect(() => subscribeQuickPane(() => { const next = takeQuickPane(); if (next) setPane(next); }), []);
   // 3.4.15 (items 27, 28; coreQuickTv.ts): Do not disturb, the display mode, the paired TV's picture and its own volume.
   const tvWords = quickTvCopy(locale);
+  const tileWords = quickTileWords(locale);
   const dnd = React.useSyncExternalStore(doNotDisturb.subscribe, doNotDisturb.get, doNotDisturb.get);
   const [display, setDisplay] = React.useState<QuickDisplay | null>(null);
   const [tvPaired, setTvPaired] = React.useState(false);
@@ -559,12 +579,12 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
         <SliderField bottomSeparator="none" label={tvWords.tvVolume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!tvAudio?.ok}
           value={tvAudio?.volume ?? 0} description={tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined} onChange={(value: number) => setTvVolume(value)} />
       </div> : parts.quick.volume}</div>
-    {rows.includes("toggles") && <Focusable className="ph-quick-card ph-quick-toggles ph-quick-grid" flow-children="grid" data-core-quick="toggles">
-      {voice ? <QuickToggle id="mic" label={more.muteMic} on={voice.muted} onChange={toggleMic} /> : null}
-      {hdr ? <QuickToggle id="hdr" label={more.hdr} on={hdr.on} onChange={hdr.set} /> : null}
-      {stream ? <QuickToggle id="stream" label={more.keepTvOut} hint={more.streamMode} on={stream.forced} onChange={keepTvOut} /> : null}
-      <QuickToggle id="dnd" label={tvWords.dnd} hint={tvWords.dndHint} on={dnd} onChange={on => doNotDisturb.set(on)} />
-    </Focusable>}
+    {rows.includes("toggles") && <QuickTiles words={tileWords} tiles={[
+      ...(voice ? [{ id: "mic", name: more.muteMic, on: voice.muted, icon: <TbMicrophoneOff />, onChange: toggleMic }] : []),
+      ...(hdr ? [{ id: "hdr", name: more.hdr, on: hdr.on, icon: <TbHdr />, onChange: hdr.set }] : []),
+      ...(stream ? [{ id: "stream", name: more.streamMode, on: stream.forced, icon: <TbCast />, onChange: keepTvOut }] : []),
+      { id: "dnd", name: tvWords.dnd, on: dnd, icon: <TbMoon />, onChange: (on: boolean) => doNotDisturb.set(on) },
+    ]} />}
     {rows.includes("display") && display && row("display", <TbDeviceDesktop />, tvWords.display, () => setPane("display"), displayValue(display, tvWords))}
     {rows.includes("tv") && row("tv", <TbDeviceTv />, tvWords.tvPicture, () => setPane("tv"))}
     {rows.includes("overlay") && quick?.overlay && <div className="ph-quick-overlay" data-core-quick="overlay">

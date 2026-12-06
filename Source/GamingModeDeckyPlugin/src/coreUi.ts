@@ -20,7 +20,7 @@ import {
 } from "./coreUiStyles";
 import { hubCopy } from "./dashboardSections";
 import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, markBlueFills, DIALOG_ROOTS, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, markCoverBadges, markHeaderDownload, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords, hideNonSteamNotice,
-  SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
+  SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, markControllerStats, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords } from "./coreDownloads";
@@ -566,6 +566,22 @@ export function createCoreUi(deps: CoreUiDeps) {
   // 3.4.5 (the 3.4.4 tour): a non-Steam game's page drops Steam's "is unavailable because it is a non-Steam game"
   // notice (coreUiDom.ts hideNonSteamNotice). The patterns come from Steam's own words in its language, read once.
   let nonSteamPatterns: RegExp[] | undefined;
+  // 3.4.18 (V12): the play bar's controller-type stat, told by Steam's own words for it (coreUiDom.ts markControllerStats).
+  let controllerWords: Set<string> | undefined;
+  function markStatsRow(doc: Document, dom: CoreUiSheet["dom"]) {
+    if (!dom.stats) return;
+    if (!controllerWords) {
+      controllerWords = new Set();
+      try {
+        const tokens = (globalThis as any).LocalizationManager?.m_mapTokens;
+        if (tokens instanceof Map) for (const [key, value] of tokens.entries()) {
+          if (/controller/i.test(String(key)) && typeof value === "string" && value.length <= 24 && !/[{%]/.test(value)) controllerWords.add(value.replace(/\s+/g, " ").trim().toLowerCase());
+          if (controllerWords.size > 64) break;
+        }
+      } catch { /* Core's own words only. */ }
+    }
+    try { for (const row of Array.from(doc.querySelectorAll(dom.stats)).slice(0, 4)) markControllerStats(row, controllerWords); } catch { /* The row as Steam draws it. */ }
+  }
   function markNonSteamPage(doc: Document, path: string) {
     const appid = appIdFromPath(path);
     if (!appid) return;
@@ -1438,6 +1454,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         markTabRows(doc, dom);
         if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
         if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
+        if (route === "library") markStatsRow(doc, dom);
         markMediaPage(doc, dom);
         markQuickAccess(doc, dom);
         markDialogFills(doc);

@@ -8,7 +8,7 @@ import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
 import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
 import { CorePluginsSection } from "./CorePluginsSection";
 import { CoreSystemPage } from "./CoreSystemPage";
-import { CORE_LINKS, CORE_PAGE_PREFIX, CORE_SECTION_PAGES, GROUP_ICONS, coreSettingsRoute, corePageFor, sidebarTitleFor, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
+import { CORE_LINKS, CORE_PAGE_PREFIX, CORE_SECTION_PAGES, GROUP_ICONS, coreSettingsRoute, corePageFor, sidebarTitleFor, sidebarRowIndexFor, sidebarRowMatches, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
 import { coreUpdatesCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { windowsUpdatesCopy } from "./windowsUpdates";
@@ -63,6 +63,9 @@ export const SETTINGS_FOOTER_CLEAR_PX = 96;
 const css = `
 .core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
 .core-settings-merged{padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px;scroll-padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px}
+/* 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer): a flex column inside a
+   scroller may drop its bottom padding from the scroll area, so the room is also a real box at the page's end. */
+.core-settings-merged::after{content:"";display:block;flex:0 0 ${SETTINGS_FOOTER_CLEAR_PX}px;height:${SETTINGS_FOOTER_CLEAR_PX}px;margin-top:-14px;pointer-events:none}
 /* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
 .core-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:12px 0 14px;min-width:0}
 .core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -194,7 +197,7 @@ function CoreLink({ id, locale }: { id: "health" | "updates" | "plugins"; locale
 // drivers, Steam's own updates), Plugins (every plugin, the store, their settings), Health, System. The same components
 // the Dashboard drew, moved, each in its own error boundary.
 function SectionPage({ id, locale }: { id: string; locale: string }) {
-  const body = id === "updates" ? <><CoreUpdatesPanel locale={locale} /><Boundary fallback={null}><CorePluginsSection locale={locale} /></Boundary><Boundary fallback={null}><WindowsUpdatesSection locale={locale} /></Boundary>
+  const body = id === "updates" ? <><CoreUpdatesPanel locale={locale} pluginList={false} /><Boundary fallback={null}><CorePluginsSection locale={locale} /></Boundary><Boundary fallback={null}><WindowsUpdatesSection locale={locale} /></Boundary>
       <div data-core-steam-updates=""><Boundary fallback={null}>{(dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => {}, locale }) ?? null) as any}</Boundary></div></>
     // 3.4.17 (tour 3.4.16 U2): Plugins is part of this page (every plugin, the store, their settings), not a page of its own.
     : id === "plugins" ? <CorePluginsSection locale={locale} />
@@ -267,8 +270,10 @@ export function openCoreSettings(category?: unknown, options: { replace?: boolea
       if (replace && typeof history?.replace === "function") history.replace(route); else Navigation?.Navigate?.(route);
     } catch { /* Stays. */ }
     replace = false;
-    const title = sidebarTitleFor(settingsMergeStatus, wanted);
-    if (title) pickSidebarRow(title);
+    // 3.4.18 (V6): a merged Steam page is checked once the route has drawn: when Core's card for it is not on screen
+    // (Steam fell back to the first page), its sidebar row is picked, by its title or by its place.
+    const index = sidebarRowIndexFor(settingsMergeStatus, wanted);
+    if (wanted && index !== undefined) pickSidebarRow(sidebarTitleFor(settingsMergeStatus, wanted) ?? settingsMergeStatus.pages?.find(page => page.merged === wanted)?.title, index, wanted);
   };
   try { Navigation?.CloseSideMenus?.(); } catch { /* Already closed. */ }
   if (settingsMergeStatus.active) { go(coreSettingsRoute(settingsMergeStatus, wanted)); return; }
@@ -286,22 +291,37 @@ export function openCoreSettings(category?: unknown, options: { replace?: boolea
 // by its own sidebar row (the row's click: Steam's handler), found by its title in Big Picture's document once Settings
 // is drawn. Tried for a second and a half; nothing found leaves Settings where it is.
 export const SIDEBAR_PICK_TRIES = 12;
-function pickSidebarRow(title: string) {
-  const wanted = title.replace(/\s+/g, " ").trim().toLowerCase();
+const settingsDocument = () => ((DFL as any)?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document) as Document;
+// Activates a sidebar row the way Steam's own handler does: its React onClick / onActivate when they can be read, else a
+// DOM click.
+function activateRow(row: HTMLElement) {
+  try {
+    for (let node: any = row, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
+      const key = Object.keys(node).find(name => name.startsWith("__reactProps$"));
+      const props = key ? node[key] : undefined;
+      const handler = props?.onActivate ?? props?.onClick;
+      if (typeof handler === "function") { handler({ currentTarget: node, target: node, preventDefault() {}, stopPropagation() {} }); return; }
+    }
+  } catch { /* A DOM click below. */ }
+  row.click();
+}
+function pickSidebarRow(title: string | undefined, index: number, category: string) {
   let tries = 0;
   const attempt = () => {
     try {
-      const doc = ((DFL as any)?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document) as Document;
+      const doc = settingsDocument();
+      // Already there: Core's card for the category is drawn.
+      if (doc.querySelector(`[data-core-settings-merged="${category}"]`)) return;
       const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
       const item = maps?.settings?.PagedSettingsDialog_PageListItem ?? maps?.settings?.PageListItem;
       const selector = typeof item === "string" && item ? "." + item.trim().split(/\s+/).join(".") : '[class*="PageListItem"]';
-      const row = (Array.from(doc.querySelectorAll(selector)) as HTMLElement[])
-        .find(element => String(element.textContent ?? "").replace(/\s+/g, " ").trim().toLowerCase() === wanted);
-      if (row) { row.click(); return; }
+      const rows = Array.from(doc.querySelectorAll(selector)) as HTMLElement[];
+      const row = (title ? rows.find(element => sidebarRowMatches(String(element.textContent ?? ""), title)) : undefined) ?? (rows.length > index ? rows[index] : undefined);
+      if (row) { activateRow(row); return; }
     } catch { /* Next try. */ }
     if (++tries < SIDEBAR_PICK_TRIES) setTimeout(attempt, 120);
   };
-  setTimeout(attempt, 120);
+  setTimeout(attempt, 240);
 }
 
 export function installSettingsMerge(locale: () => string): () => void {

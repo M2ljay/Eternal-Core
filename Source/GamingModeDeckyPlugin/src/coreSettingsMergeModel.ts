@@ -227,6 +227,28 @@ export function sidebarTitleFor(status: MergeStatus, category?: string): string 
   if (fixed(merged.link) || fixed(merged.route)) return undefined;
   return merged.title || undefined;
 }
+// 3.4.18 (tour 3.4.17 V6: settings-core-controller still "page not reached", Steam on Core's first page, Voice): the
+// sidebar row was looked for by the plan's title alone, and a title that is not the words Steam draws (a token, a title
+// element) found no row, so nothing was clicked. The row is also known by its place: Core's group rows first, then
+// Steam's own pages in their order, separators drawn as no row (summarizePages records one as "|"). This answers that
+// place among the rows, or undefined when the category is not a merged Steam page.
+export function sidebarRowIndexFor(status: MergeStatus, category?: string): number | undefined {
+  if (!category || !status.pages) return undefined;
+  let row = status.group?.length ?? 0;
+  for (const page of status.pages) {
+    if (page.title === "|" && !page.route && !page.link) continue;
+    if (page.merged === category) return row;
+    row++;
+  }
+  return undefined;
+}
+// Whether a sidebar row's words name the page: the same words, or the title the row starts with (a row may carry a badge
+// or a count after its name). Lower case, spaces folded.
+export function sidebarRowMatches(rowText: string, title: string): boolean {
+  const fold = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
+  const row = fold(rowText), wanted = fold(title);
+  return !!wanted && (row === wanted || row.startsWith(`${wanted} `));
+}
 export function coreSettingsRoute(status: MergeStatus, category?: string): string {
   const first = status.route;
   const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";

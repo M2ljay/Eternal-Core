@@ -2591,10 +2591,14 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M15 8h.01"},"child":[]},{"tag":"path","attr":{"d":"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12"},"child":[]},{"tag":"path","attr":{"d":"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"},"child":[]},{"tag":"path","attr":{"d":"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"},"child":[]}]})(props);
 }function TbMusic (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"},"child":[]},{"tag":"path","attr":{"d":"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"},"child":[]},{"tag":"path","attr":{"d":"M9 17v-13h10v13"},"child":[]},{"tag":"path","attr":{"d":"M9 8h10"},"child":[]}]})(props);
+}function TbMoon (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"},"child":[]}]})(props);
 }function TbMinus (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 12l14 0"},"child":[]}]})(props);
 }function TbMicrophone (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5"},"child":[]},{"tag":"path","attr":{"d":"M5 10a7 7 0 0 0 14 0"},"child":[]},{"tag":"path","attr":{"d":"M8 21l8 0"},"child":[]},{"tag":"path","attr":{"d":"M12 17l0 4"},"child":[]}]})(props);
+}function TbMicrophoneOff (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 3l18 18"},"child":[]},{"tag":"path","attr":{"d":"M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -.13 .874m-2 2a3 3 0 0 1 -3.87 -2.872v-1"},"child":[]},{"tag":"path","attr":{"d":"M5 10a7 7 0 0 0 10.846 5.85m2 -2a6.967 6.967 0 0 0 1.152 -3.85"},"child":[]},{"tag":"path","attr":{"d":"M8 21l8 0"},"child":[]},{"tag":"path","attr":{"d":"M12 17l0 4"},"child":[]}]})(props);
 }function TbLayoutDashboard (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"},"child":[]}]})(props);
 }function TbInfoCircle (props) {
@@ -2603,6 +2607,8 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 12l-2 0l9 -9l9 9l-2 0"},"child":[]},{"tag":"path","attr":{"d":"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"},"child":[]},{"tag":"path","attr":{"d":"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"},"child":[]}]})(props);
 }function TbHistory (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M12 8l0 4l2 2"},"child":[]},{"tag":"path","attr":{"d":"M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"},"child":[]}]})(props);
+}function TbHdr (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 16v-8"},"child":[]},{"tag":"path","attr":{"d":"M7 8v8"},"child":[]},{"tag":"path","attr":{"d":"M3 12h4"},"child":[]},{"tag":"path","attr":{"d":"M10 8v8h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-2"},"child":[]},{"tag":"path","attr":{"d":"M17 12h2a2 2 0 1 0 0 -4h-2v8m4 0l-3 -4"},"child":[]}]})(props);
 }function TbGauge (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"},"child":[]},{"tag":"path","attr":{"d":"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"},"child":[]},{"tag":"path","attr":{"d":"M13.41 10.59l2.59 -2.59"},"child":[]},{"tag":"path","attr":{"d":"M7 12a5 5 0 0 1 5 -5"},"child":[]}]})(props);
 }function TbEye (props) {
@@ -2623,6 +2629,8 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 12l5 5l10 -10"},"child":[]}]})(props);
 }function TbChartLine (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M4 19l16 0"},"child":[]},{"tag":"path","attr":{"d":"M4 15l4 -6l4 2l4 -5l4 4"},"child":[]}]})(props);
+}function TbCast (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 19l.01 0"},"child":[]},{"tag":"path","attr":{"d":"M7 19a4 4 0 0 0 -4 -4"},"child":[]},{"tag":"path","attr":{"d":"M11 19a8 8 0 0 0 -8 -8"},"child":[]},{"tag":"path","attr":{"d":"M15 19h3a3 3 0 0 0 3 -3v-8a3 3 0 0 0 -3 -3h-12a3 3 0 0 0 -2.8 2"},"child":[]}]})(props);
 }function TbBuildingStore (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 21l18 0"},"child":[]},{"tag":"path","attr":{"d":"M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"},"child":[]},{"tag":"path","attr":{"d":"M5 21l0 -10.15"},"child":[]},{"tag":"path","attr":{"d":"M19 21l0 -10.15"},"child":[]},{"tag":"path","attr":{"d":"M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"},"child":[]}]})(props);
 }function TbBrandYoutube (props) {
@@ -4039,54 +4047,54 @@ const en$l = {
     downloadsEmptyBody: "Games you install or update show up here.",
     running: "Running now", background: "Background", showBackground: "Show background apps", hideBackground: "Hide background apps", switchTo: "Switch to", closeApp: "Close app",
     restartPlugins: "Restart plugins", game: "Game", app: "App",
-    peak: "Peak {value}", cores: "{n} cores", vram: "{n} GB VRAM",
+    peak: "Peak {value}", cores: "{n} cores", vram: "{n} GB",
     activity: "Your activity", lastPlayed: "Last played {when}", playTime: "{hours} played", notPlayed: "Not played yet", added: "Added {when}",
     output: "Output", input: "Input", apps: "Apps",
 };
 const copies$2 = {
     it: { appsEmptyTitle: "Ancora nessuna app", appsEmptyBody: "Aggiungi le app che usi sulla TV e aprile da qui.", downloadsEmptyBody: "I giochi che installi o aggiorni compaiono qui.",
         running: "In esecuzione", background: "In background", showBackground: "Mostra le app in background", hideBackground: "Nascondi le app in background", switchTo: "Passa a", closeApp: "Chiudi app",
-        restartPlugins: "Riavvia i plugin", game: "Gioco", app: "App", peak: "Picco {value}", cores: "{n} core", vram: "{n} GB di VRAM",
+        restartPlugins: "Riavvia i plugin", game: "Gioco", app: "App", peak: "Picco {value}", cores: "{n} core", vram: "{n} GB",
         activity: "La tua attività", lastPlayed: "Ultima partita {when}", playTime: "{hours} di gioco", notPlayed: "Non ancora giocato", added: "Aggiunto {when}", output: "Uscita", input: "Ingresso", apps: "App" },
     es: { appsEmptyTitle: "Aún no hay apps", appsEmptyBody: "Añade las apps que usas en la tele y ábrelas desde aquí.", downloadsEmptyBody: "Los juegos que instales o actualices aparecen aquí.",
         running: "En ejecución", background: "En segundo plano", showBackground: "Mostrar apps en segundo plano", hideBackground: "Ocultar apps en segundo plano", switchTo: "Cambiar a", closeApp: "Cerrar app",
-        restartPlugins: "Reiniciar plugins", game: "Juego", app: "App", peak: "Pico {value}", cores: "{n} núcleos", vram: "{n} GB de VRAM",
+        restartPlugins: "Reiniciar plugins", game: "Juego", app: "App", peak: "Pico {value}", cores: "{n} núcleos", vram: "{n} GB",
         activity: "Tu actividad", lastPlayed: "Jugado por última vez {when}", playTime: "{hours} jugadas", notPlayed: "Aún sin jugar", added: "Añadido {when}", output: "Salida", input: "Entrada", apps: "Apps" },
     fr: { appsEmptyTitle: "Aucune app pour l'instant", appsEmptyBody: "Ajoute les apps que tu utilises sur la télé et ouvre-les d'ici.", downloadsEmptyBody: "Les jeux que tu installes ou mets à jour apparaissent ici.",
         running: "En cours", background: "Arrière-plan", showBackground: "Afficher les apps en arrière-plan", hideBackground: "Masquer les apps en arrière-plan", switchTo: "Passer à", closeApp: "Fermer l'app",
-        restartPlugins: "Redémarrer les plugins", game: "Jeu", app: "App", peak: "Pic {value}", cores: "{n} cœurs", vram: "{n} Go de VRAM",
+        restartPlugins: "Redémarrer les plugins", game: "Jeu", app: "App", peak: "Pic {value}", cores: "{n} cœurs", vram: "{n} Go",
         activity: "Ton activité", lastPlayed: "Dernière partie {when}", playTime: "{hours} de jeu", notPlayed: "Pas encore joué", added: "Ajouté {when}", output: "Sortie", input: "Entrée", apps: "Apps" },
     de: { appsEmptyTitle: "Noch keine Apps", appsEmptyBody: "Füge die Apps hinzu, die du am Fernseher nutzt, und öffne sie von hier.", downloadsEmptyBody: "Spiele, die du installierst oder aktualisierst, erscheinen hier.",
         running: "Läuft gerade", background: "Hintergrund", showBackground: "Hintergrund-Apps zeigen", hideBackground: "Hintergrund-Apps ausblenden", switchTo: "Wechseln zu", closeApp: "App schließen",
-        restartPlugins: "Plugins neu starten", game: "Spiel", app: "App", peak: "Spitze {value}", cores: "{n} Kerne", vram: "{n} GB VRAM",
+        restartPlugins: "Plugins neu starten", game: "Spiel", app: "App", peak: "Spitze {value}", cores: "{n} Kerne", vram: "{n} GB",
         activity: "Deine Aktivität", lastPlayed: "Zuletzt gespielt {when}", playTime: "{hours} gespielt", notPlayed: "Noch nicht gespielt", added: "Hinzugefügt {when}", output: "Ausgabe", input: "Eingabe", apps: "Apps" },
     pt: { appsEmptyTitle: "Ainda sem apps", appsEmptyBody: "Adicione os apps que você usa na TV e abra-os daqui.", downloadsEmptyBody: "Os jogos que você instalar ou atualizar aparecem aqui.",
         running: "Em execução", background: "Em segundo plano", showBackground: "Mostrar apps em segundo plano", hideBackground: "Ocultar apps em segundo plano", switchTo: "Mudar para", closeApp: "Fechar app",
-        restartPlugins: "Reiniciar plugins", game: "Jogo", app: "App", peak: "Pico {value}", cores: "{n} núcleos", vram: "{n} GB de VRAM",
+        restartPlugins: "Reiniciar plugins", game: "Jogo", app: "App", peak: "Pico {value}", cores: "{n} núcleos", vram: "{n} GB",
         activity: "Sua atividade", lastPlayed: "Jogado por último {when}", playTime: "{hours} jogadas", notPlayed: "Ainda não jogado", added: "Adicionado {when}", output: "Saída", input: "Entrada", apps: "Apps" },
     uk: { appsEmptyTitle: "Програм ще немає", appsEmptyBody: "Додайте програми, якими користуєтеся на телевізорі, і відкривайте їх звідси.", downloadsEmptyBody: "Ігри, які ви встановлюєте чи оновлюєте, з'являються тут.",
         running: "Запущено", background: "У фоні", showBackground: "Показати фонові програми", hideBackground: "Сховати фонові програми", switchTo: "Перейти", closeApp: "Закрити програму",
-        restartPlugins: "Перезапустити плагіни", game: "Гра", app: "Програма", peak: "Пік {value}", cores: "{n} ядер", vram: "{n} ГБ VRAM",
+        restartPlugins: "Перезапустити плагіни", game: "Гра", app: "Програма", peak: "Пік {value}", cores: "{n} ядер", vram: "{n} ГБ",
         activity: "Ваша активність", lastPlayed: "Остання гра {when}", playTime: "Зіграно {hours}", notPlayed: "Ще не грали", added: "Додано {when}", output: "Вихід", input: "Вхід", apps: "Програми" },
     ru: { appsEmptyTitle: "Приложений пока нет", appsEmptyBody: "Добавьте приложения, которыми пользуетесь на телевизоре, и открывайте их отсюда.", downloadsEmptyBody: "Игры, которые вы устанавливаете или обновляете, появляются здесь.",
         running: "Запущено", background: "В фоне", showBackground: "Показать фоновые приложения", hideBackground: "Скрыть фоновые приложения", switchTo: "Перейти", closeApp: "Закрыть приложение",
-        restartPlugins: "Перезапустить плагины", game: "Игра", app: "Приложение", peak: "Пик {value}", cores: "{n} ядер", vram: "{n} ГБ VRAM",
+        restartPlugins: "Перезапустить плагины", game: "Игра", app: "Приложение", peak: "Пик {value}", cores: "{n} ядер", vram: "{n} ГБ",
         activity: "Ваша активность", lastPlayed: "Последний запуск {when}", playTime: "Сыграно {hours}", notPlayed: "Ещё не запускалась", added: "Добавлено {when}", output: "Выход", input: "Вход", apps: "Приложения" },
     zh: { appsEmptyTitle: "还没有应用", appsEmptyBody: "添加你在电视上使用的应用，从这里打开它们。", downloadsEmptyBody: "你安装或更新的游戏会显示在这里。",
         running: "正在运行", background: "后台", showBackground: "显示后台应用", hideBackground: "隐藏后台应用", switchTo: "切换到", closeApp: "关闭应用",
-        restartPlugins: "重新启动插件", game: "游戏", app: "应用", peak: "峰值 {value}", cores: "{n} 核", vram: "{n} GB 显存",
+        restartPlugins: "重新启动插件", game: "游戏", app: "应用", peak: "峰值 {value}", cores: "{n} 核", vram: "{n} GB",
         activity: "你的动态", lastPlayed: "上次游玩：{when}", playTime: "已玩 {hours}", notPlayed: "尚未游玩", added: "添加于 {when}", output: "输出", input: "输入", apps: "应用" },
     ja: { appsEmptyTitle: "アプリはまだありません", appsEmptyBody: "テレビで使うアプリを追加すると、ここから開けます。", downloadsEmptyBody: "インストールやアップデートをしたゲームがここに表示されます。",
         running: "実行中", background: "バックグラウンド", showBackground: "バックグラウンドのアプリを表示", hideBackground: "バックグラウンドのアプリを隠す", switchTo: "切り替え", closeApp: "アプリを閉じる",
-        restartPlugins: "プラグインを再起動", game: "ゲーム", app: "アプリ", peak: "最大 {value}", cores: "{n} コア", vram: "VRAM {n} GB",
+        restartPlugins: "プラグインを再起動", game: "ゲーム", app: "アプリ", peak: "最大 {value}", cores: "{n} コア", vram: "{n} GB",
         activity: "アクティビティ", lastPlayed: "最終プレイ：{when}", playTime: "プレイ時間 {hours}", notPlayed: "まだプレイしていません", added: "{when} に追加", output: "出力", input: "入力", apps: "アプリ" },
     ko: { appsEmptyTitle: "아직 앱이 없습니다", appsEmptyBody: "TV에서 쓰는 앱을 추가하고 여기서 여세요.", downloadsEmptyBody: "설치하거나 업데이트하는 게임이 여기에 표시됩니다.",
         running: "실행 중", background: "백그라운드", showBackground: "백그라운드 앱 보기", hideBackground: "백그라운드 앱 숨기기", switchTo: "전환", closeApp: "앱 닫기",
-        restartPlugins: "플러그인 다시 시작", game: "게임", app: "앱", peak: "최고 {value}", cores: "{n}코어", vram: "VRAM {n}GB",
+        restartPlugins: "플러그인 다시 시작", game: "게임", app: "앱", peak: "최고 {value}", cores: "{n}코어", vram: "{n}GB",
         activity: "내 활동", lastPlayed: "마지막 플레이: {when}", playTime: "{hours} 플레이", notPlayed: "아직 플레이하지 않음", added: "{when} 추가됨", output: "출력", input: "입력", apps: "앱" },
     hi: { appsEmptyTitle: "अभी कोई ऐप नहीं", appsEmptyBody: "टीवी पर इस्तेमाल होने वाले ऐप जोड़ें और उन्हें यहाँ से खोलें।", downloadsEmptyBody: "आप जो गेम इंस्टॉल या अपडेट करते हैं, वे यहाँ दिखते हैं।",
         running: "अभी चल रहे", background: "पृष्ठभूमि", showBackground: "पृष्ठभूमि ऐप दिखाएँ", hideBackground: "पृष्ठभूमि ऐप छिपाएँ", switchTo: "इस पर जाएँ", closeApp: "ऐप बंद करें",
-        restartPlugins: "प्लगइन फिर से शुरू करें", game: "गेम", app: "ऐप", peak: "अधिकतम {value}", cores: "{n} कोर", vram: "{n} GB VRAM",
+        restartPlugins: "प्लगइन फिर से शुरू करें", game: "गेम", app: "ऐप", peak: "अधिकतम {value}", cores: "{n} कोर", vram: "{n} GB",
         activity: "आपकी गतिविधि", lastPlayed: "पिछली बार खेला {when}", playTime: "{hours} खेला", notPlayed: "अभी नहीं खेला", added: "{when} जोड़ा गया", output: "आउटपुट", input: "इनपुट", apps: "ऐप" },
 };
 function core345Copy(locale) {
@@ -4864,10 +4872,26 @@ function quickRows(state) {
     return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame
         : row === "display" ? state.display === true : row === "tv" ? state.tv === true : true);
 }
-// Heights in Big Picture's logical pixels, as the 3.4.16 tour's capture of Quick Access > Core shows them (66-qam-core:
-// 1920 x 1080 pixels for 1348 x 758 logical): the header 44 (40 px icon buttons), the audio card 140 (caption, picker,
-// TV volume slider), a row 44, the overlay 64 (caption and segments), a toggle cell 52 (two rows of two).
-const QUICK_TOGGLE_CELL_PX = 52;
+// 3.4.18 (V19, replacing the 3.4.17 2 x 2 grid of switches whose names were cut: "Mute mic", "HDR outp", ...; Vonn: symbols,
+// like a console's quick settings): Mute microphone, HDR output, Stream mode and Do not disturb are one row of four square
+// icon tiles. Off: a grey icon on no plate; on: the icon crimson on a faint crimson tint; focused: the grey plate with the
+// short line underneath. One caption line under the row names the focused tile and its state ("Do not disturb · Off"),
+// and is empty while no tile has the focus. Each tile's accessible name is the full name.
+const QUICK_TILE_PX = 44;
+const QUICK_TILE_CAPTION_PX = 18;
+const TILE_WORDS = {
+    en: { on: "On", off: "Off" }, it: { on: "Attivo", off: "Disattivato" }, es: { on: "Activado", off: "Desactivado" }, fr: { on: "Activé", off: "Désactivé" },
+    de: { on: "An", off: "Aus" }, pt: { on: "Ligado", off: "Desligado" }, uk: { on: "Увімкнено", off: "Вимкнено" }, ru: { on: "Вкл.", off: "Выкл." },
+    zh: { on: "开", off: "关" }, ja: { on: "オン", off: "オフ" }, ko: { on: "켬", off: "끔" }, hi: { on: "चालू", off: "बंद" },
+};
+function quickTileWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return TILE_WORDS[language === "ua" ? "uk" : language] ?? TILE_WORDS.en;
+}
+// The caption under the row: the focused tile's name and state, or "" when no tile has the focus.
+function quickTileCaption(focused, words) {
+    return focused ? `${focused.name} · ${focused.on ? words.on : words.off}` : "";
+}
 // ---- 3.4.8: the agent's quick features (GET/POST /core/quick, POST /core/quick/game; the agent answers the same shape) ----
 // Every part is optional: a feature that reports supported: false, or an agent without the endpoint, hides its control.
 const OVERLAY_LEVELS$1 = ["off", "fps", "compact", "full"];
@@ -6425,7 +6449,9 @@ const CORE_FOCUS = {
     // open-tab marker's length, never the box's full width).
     line: { heightPx: 3, bottomPx: 4, lengthPx: 28 },
     // 3.4.15: art's mark is the same short line (28 x 3, centred, 4 px up inside the art), with a hairline of black so it reads on bright art.
-    mark: { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "#000000" },
+    // 3.4.18 (V16, TV photo: the line seemed to sit behind a purple cover and blend in): drawn above every layer of the
+    // tile (MARK_LAYER), solid, never blended or filtered, with a thin dark backing (keyline) so it reads on any art.
+    mark: { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "rgba(0, 0, 0, 0.55)" },
     // The ring is retired on art (3.4.15, item 3). Kept for the few non-art callers that still name it (a checkbox).
     ring: { offsetPx: 2, widthPx: 3 },
     // The text gutter a row reserves for its bar (inset + width + a 6 px gap): a row's own left padding never goes below it.
@@ -6456,14 +6482,16 @@ function focusLineLayers(color = CORE_FOCUS.bar, line = CORE_FOCUS.line) {
         "box-shadow": "none",
     };
 }
+// The tile mark's stacking layer: above the cover's image, its overlays and Steam's badges inside the tile.
+const MARK_LAYER = 50;
 // 3.4.15: art's short line as the declarations of a pseudo-element (the tile's ::after): art covers its own background, so
 // the line is a small box of its own over the bottom of the art, centred. The tile must be positioned (relative or absolute).
 function focusMarkDeclarations(color = CORE_FOCUS.bar, mark = CORE_FOCUS.mark) {
     return {
         content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${mark.bottomPx}px`,
         width: `${mark.lengthPx}px`, height: `${mark.heightPx}px`, "margin-left": `-${mark.lengthPx / 2}px`, "border-radius": "999px",
-        "background-color": color, "background-image": "none", "box-shadow": `0 0 0 1px ${mark.keyline}`, opacity: "1", "pointer-events": "none", "z-index": "3",
-        outline: "none", transform: "none",
+        "background-color": color, "background-image": "none", "box-shadow": `0 0 0 1px ${mark.keyline}`, opacity: "1", "pointer-events": "none", "z-index": String(MARK_LAYER),
+        outline: "none", transform: "none", "mix-blend-mode": "normal", filter: "none",
     };
 }
 // The ring as a box-shadow value.
@@ -6511,6 +6539,32 @@ function primaryCss(rest, focused, important = true) {
     const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
     const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean).join(",");
     return `${list(rest)}{${text(primaryRestDeclarations())}}${list(focused)}{${text(primaryFocusDeclarations())}}`;
+}
+// 3.4.18 (V16, V17, V18, Vonn: the focused game grows a little everywhere, as on Home's shelf, and its line is drawn on top
+// of the art): one cover-focus rule for every cover grid (the Library, Home's Favorites / Achievements / Apps, the
+// Consoles page's Recents). The focused cover grows by COVER_FOCUS_SCALE (Home's shelf grows its tiles by the same amount
+// through their height, coreHomePages.ts HOME_ROW; a test keeps the two equal) from its top edge, so it grows down and
+// to the sides and never above its own top: never over a tab row, never cut by a scroller's top edge. Its line is the
+// tile mark (focusMarkDeclarations), above every layer of the art.
+const COVER_FOCUS_SCALE = 1.15;
+const COVER_FOCUS_MS = 150;
+function coverFocusDeclarations() {
+    return {
+        rest: { "transform-origin": "50% 0%", transition: `scale ${COVER_FOCUS_MS}ms ease-out` },
+        focused: { scale: String(COVER_FOCUS_SCALE), "transform-origin": "50% 0%", translate: "none", transform: "none", "z-index": "2" },
+    };
+}
+// The room a scroller of covers keeps under and beside them so a grown cover is never cut: the growth below a cover of
+// `heightCss` and beside one of `widthCss` (CSS lengths).
+const coverGrowthBelow = (heightCss) => `calc(${heightCss} * ${(COVER_FOCUS_SCALE - 1).toFixed(3)})`;
+const coverGrowthBeside = (widthCss) => `calc(${widthCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
+function coverFocusCss(rest, focused, important = true) {
+    const bang = important ? " !important" : "";
+    const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+    const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean);
+    const { rest: at, focused: on } = coverFocusDeclarations();
+    return `${list(rest).join(",")}{${text(at)}}${list(focused).join(",")}{${text(on)}}` + focusMarkRule(list(focused), { important }) +
+        `@media (prefers-reduced-motion: reduce){${list(rest).join(",")}{transition:none${bang}}}`;
 }
 
 // Eternal Core: the Core palette, in one place. Every colour the plugin's own surfaces use comes
@@ -23009,6 +23063,14 @@ function homeTabsHiddenCss(scopes, row) {
     return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out`, opacity: "1", visibility: "visible" })}}` +
         `@media (prefers-reduced-motion: reduce){${rows.join(",")}{${imp({ transition: "none" })}}}`;
 }
+// V7: Home's L1 / R1 keys show while the focus is in Home's tabbed page (its tab row or the tab's content), and never on
+// screen one (CORE_HOME_TABS_ATTRIBUTE="hidden": Home at its top, the focus on the shelf), whatever DOM focus says.
+const HOME_KEYS_FADE_MS = 180;
+function homeKeysReveal(tabbedPages) {
+    const gate = `${ROOT} body:not(:is([${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *))`;
+    // Without Steam's tabbed page class the screen alone decides (screen two: the focus is at the tabs or under them).
+    return { at: tabbedPages.length ? tabbedPages.map(sel => `${gate} ${sel}`) : [gate], fadeMs: HOME_KEYS_FADE_MS };
+}
 function homeTabFadeCss(scopes, row) {
     if (!row || !scopes.length)
         return "";
@@ -23085,10 +23147,11 @@ function rules(mark) {
                 // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
                 // row of covers and the tabs' cards never sit hard under the hints.
                 const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
-                    // 3.4.16 (tour 3.4.15 T5: Activity's rows and "Scroll to top" ran under MENU with the top bar shown): a game page
-                    // (Steam's and a ROM's) always has the band behind the footer, whatever the scroll reading says; on screen one
-                    // it sits in the play bar's own dark band.
-                    `${ROOT} body:is([data-core-page="game"] *)`].filter(Boolean);
+                    // 3.4.16 (tour 3.4.15 T5) gave a game page the band behind the footer. 3.4.18 (tour 3.4.17 V8, V11: a shadow over
+                    // the very bottom of every game view, and Install read as a vertical crimson gradient because that band's fade
+                    // ran up over its lower half): no band on a game page. Its content clears the footer by the scroller's own
+                    // bottom padding and scroll padding instead (game-footer-clear).
+                ].filter(Boolean);
                 const onLibrary = fadeScopes.length ? "x" : "";
                 const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
                 const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
@@ -23105,6 +23168,11 @@ function rules(mark) {
                     // not drawn over the hero's fade; on screen two the footer is black with its stars again.
                     (footer ? `${ROOT} body:has([data-core-home-one]):not(:has([${CORE_UI_HEADER_ATTRIBUTE}="backed"])) ${footer}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ visibility: "hidden" })}}` : "");
             } },
+        // 3.4.18 (V11): a game page's content (Steam's and a ROM's, the main view and every tab pane) never runs under the
+        // footer: the page's scroller ends GAME_FOOTER_CLEAR_PX above the screen's bottom edge and keeps a focused item that
+        // far up, with no overlay drawn over the page.
+        { id: "game-footer-clear", needs: [["appview", "ScrollContainer"]], css: s => `${ROOT} body:is([data-core-page="game"] *) ${s("appview", "ScrollContainer")}{${imp({ "padding-bottom": `${GAME_FOOTER_CLEAR_PX}px`, "scroll-padding-bottom": `${GAME_FOOTER_CLEAR_PX}px`, "box-sizing": "border-box" })}}` +
+                `${ROOT} body:is([data-core-page="game"] *) .romm-core-page{${imp({ "scroll-padding-bottom": `${GAME_FOOTER_CLEAR_PX}px` })}}` },
         // The top bar's universal search (3.3.8, TV: "the search bar is ugly"). Found through the header's class map plus
         // structure only (the field is the header's element that holds the <input>), never a hashed class: a square
         // gunmetal field with steel text, a #9AA4AE placeholder and a steel magnifier; focused, a 2px crimson underline and
@@ -23149,6 +23217,10 @@ function rules(mark) {
                     `${focus} :is(.DialogCheckbox,[class*="Toggle"],input,.DialogButton,.DialogDropDown,[role="switch"],[role="checkbox"]){${imp({ outline: "none", "outline-offset": "0", "box-shadow": "none" })}}` +
                     `${focus}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
                     `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                    // 3.4.18 (V14, TV photo: a focused slider row's plate far lighter than #4B545D): Steam draws its own focus fill on
+                    // the field's inner boxes (its label row and its children's box, a slider's control panel) over Core's plate; those
+                    // layers are clear, so the row shows Core's fill only.
+                    `${focus} :is([class*="FieldLabelRow"],[class*="FieldChildren"],[class*="SliderControlPanelGroup"],[class*="SliderControlAndNotches"]){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none" })}}` +
                     `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
             } },
         // Steam menu: AMOLED black panel (stars drawn behind the rows by coreUi.ts). Core's ring mark sits top left in a
@@ -23214,8 +23286,12 @@ function rules(mark) {
                 // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
                 // 3.4.15 (item 1: the menu did not follow the highlight rules): on some clients Steam puts the focus on the row's
                 // outer wrapper (ItemOuter), not the row: the row inside a focused wrapper is the focused row too.
-                const outer = s("mainmenu", "ItemOuter") ? `,${menu} ${s("mainmenu", "ItemOuter")}:is(.gpfocus,:focus,:focus-visible) ${item}` : "";
-                return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within)${outer}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
+                s("mainmenu", "ItemOuter") ? `,${menu} ${s("mainmenu", "ItemOuter")}:is(.gpfocus,:focus,:focus-visible) ${item}` : "";
+                // 3.4.18 (V13): the shared navigation-list rule (navListFocusCss), the Power menu's look.
+                // The open submenu's entries (where Steam's map names them) follow the same rule.
+                const subItems = ["SubItem", "SubMenuItem", "SubItems"].map(key => s("mainmenu", key)).filter(Boolean).map(sel => `${menu} ${sel}`);
+                return navListFocusCss({ items: [`${menu} ${item}`, ...subItems], wrappers: s("mainmenu", "ItemOuter") ? [`${menu} ${s("mainmenu", "ItemOuter")}`] : [],
+                    extraFocused: [`${menu} ${item}:is(:focus,:focus-within)`] }) +
                     // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
                     // side-menu watch (up to 150 ms later).
                     `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE$1}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
@@ -23268,6 +23344,8 @@ function rules(mark) {
                     // (position sticky, z-index 5 in the snapshot) and was clear, so the page scrolled under it and its text sat over
                     // the plugin's name. It is black (the panel's own black), so content passes behind it.
                     (title ? `${title}{${imp({ "background-color": C.black, "background-image": "none" })}}` : "") +
+                    // 3.4.18 (V22): every panel title white and opaque (Steam dims an inactive tab's title; Jarvis's read grey).
+                    (title ? `${title},${title} .core-qam-title,${ROOT} .core-qam-title{${imp({ color: C.white, opacity: "1", filter: "none" })}}` : "") +
                     (title ? `${title}{${imp({ "justify-content": "flex-start", "text-align": "left", "font-size": "22px", "font-weight": "700", "min-width": "0", "max-width": "100%", "box-sizing": "border-box", "flex-wrap": "wrap", "row-gap": "4px" })}}` +
                         `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
                         `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
@@ -23409,7 +23487,8 @@ function rules(mark) {
                         "min-height": `${CORE_POWER_MENU_SPACING.rowPx}px`, padding: `0 ${CORE_POWER_MENU_SPACING.insetPx}px`, margin: "0" })}}` +
                     (separator ? `${panel} ${separator}{${imp({ margin: "2px 0" })}}` : "") +
                     // 3.4.10: the reference look of the focus standard (CORE_FOCUS; Steam lifts the written fill to CORE_FOCUS.fill).
-                    `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ ...FOCUS_ROW_LIFTED, "border-radius": CONTROL })}}` +
+                    // 3.4.18 (V13, V15): through the shared navigation-list rule, with the lifted fill Steam brightens to the standard.
+                    navListFocusCss({ items: [item], extraFocused: focused ? [focused.slice(1)] : [], fill: CORE_FOCUS.liftedFill }) +
                     `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
                     `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
                     (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
@@ -23503,7 +23582,12 @@ function rules(mark) {
                         // (a scale on the capsule or on the Focusable around it) is off too; every cover keeps its size, the short line
                         // is the only marker.
                         // The grid may place its cells with a transform, so the cell around a cover loses only its scale.
-                        `${lib.map(item => `${item},${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`).join(",")}{${imp({ scale: "none", transform: "none" })}}` +
+                        // 3.4.18 (V17, Vonn: the focused game should grow a little, as on Home): the focused cover grows by
+                        // LIBRARY_FOCUS_SCALE, from its top edge (transform-origin top centre), so it grows down and to the sides and
+                        // never above its own top: it can never reach over the tab row or be cut by the scroller's top edge (item 7).
+                        `${lib.join(",")}{${imp({ scale: "none", transform: "none", ...coverFocusDeclarations().rest })}}` +
+                        `${libFocused.join(",")}{${imp(coverFocusDeclarations().focused)}}` +
+                        `@media (prefers-reduced-motion: reduce){${lib.join(",")}{${imp({ transition: "none" })}}}` +
                         `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:has(> ${box}):is(.gpfocus,.gpfocuswithin,:focus-within)`).join(",")}{${imp({ scale: "none" })}}` +
                         `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` + tileMarkCss(libFocused) : "") +
                     (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
@@ -23531,7 +23615,7 @@ function rules(mark) {
                     // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
                     homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
                     homeTabsHiddenCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
-                    tabRowExtrasCss(scopes, t, "");
+                    tabRowExtrasCss(scopes, t, homeKeysReveal(t("homeTabPage").filter(sel => !(s("gamepadui", "BasicHome") && sel.startsWith(s("gamepadui", "BasicHome"))))));
             } },
         // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
         // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
@@ -23659,7 +23743,10 @@ function rules(mark) {
         // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
         // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
         // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
-        { id: "game-palette", needs: [], css: () => {
+        { id: "game-palette", needs: [], css: s => {
+                // 3.4.18 (V14): a toggle's parts never take the palette's marks (a square radius, a fill), even ones marked before.
+                const toggleParts = ["gamepaddialog", "toggle"].flatMap(map => ["Toggle", "ToggleRail", "ToggleSwitch"].map(key => s(map, key))).filter(Boolean);
+                const notToggle = toggleParts.length ? `:not(:is(${toggleParts.join(",")}))` : "";
                 const at = (attribute, value) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
                 // 3.3.15 (items 2 to 4 of the game pages photos): Steam's buttons (Game Info's row, Manage my media, View all my
                 // reviews) and the floating "Scroll to top" pill raised and square with steel text; focused, the brighter raised
@@ -23686,7 +23773,7 @@ function rules(mark) {
                     `${at(CORE_PAL_ATTRIBUTE, "panel")}[${CORE_SHAPE_ATTR}="compact"]${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
-                    `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
+                    `${at(CORE_FLAT_ATTR)}${notToggle}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
                     `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
                     `${ROOT} [${PALETTE_SEEN_ATTR}][${CORE_SHAPE_ATTR}="compact"]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
                     `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
@@ -23694,6 +23781,9 @@ function rules(mark) {
                     `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
                     // 3.3.15 (QAM review Q1, Q9): Steam's blue or light rules gunmetal; Decky's "Unsupported Installation!" row not shown.
                     `${ROOT} [data-core-rule]{${imp({ "border-color": C.gunmetal })}}` +
+                    // 3.4.18 (V5): a box outline (a border on all four sides of a wide element) is not drawn; its width stays, so
+                    // nothing moves.
+                    `${ROOT} [data-core-rule="box"]{${imp({ "border-color": "transparent" })}}` +
                     `${ROOT} [data-core-hidden]{${imp({ display: "none" })}}`;
             } },
         // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
@@ -23817,6 +23907,9 @@ function rules(mark) {
                     // Steam clips (its line height, overflow hidden); a value that is an icon gets a box its glyph fits in whole.
                     (stats.length ? `${stats.map(sel => `${sel} :has(> svg)`).join(",")}{${imp({ overflow: "visible", height: "auto", "min-height": `${CORE_STAT_ICON_PX + 2}px`, "line-height": "normal", display: "flex", "align-items": "center" })}}` +
                         `${stats.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", height: `${CORE_STAT_ICON_PX}px`, width: "auto", "max-height": "none", overflow: "visible" })}}` : "") +
+                    // 3.4.18 (V12): the controller-type stat (coreUiDom.ts markControllerStats) is not drawn; the row's flex gap keeps
+                    // the other stats evenly spaced.
+                    `${ROOT} [data-core-stat-controller]{${imp({ display: "none" })}}` +
                     // 46: each icon is a centred box its glyph fits in whole.
                     `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
                     `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
@@ -23905,6 +23998,7 @@ function rules(mark) {
                 const black = pick(...SETTINGS_HOST_KEYS);
                 const clear = pick("PagedSettingsDialog_PageContent", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList", "PageListColumn");
                 const title = pick("PagedSettingsDialog_Title");
+                const contentPanes = pick("PagedSettingsDialog_PageContent", "ResponsiveActivePage");
                 const separators = pick("PageListSeparator");
                 const disabled = pick("DisabledItem");
                 const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
@@ -23921,9 +24015,17 @@ function rules(mark) {
                     // 3.4.15 (the crimson left bar only ever means focus): the page you are on is white text, no fill, no bar.
                     (active.length ? `${active.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.white })}}` +
                         `${active.flatMap(sel => [`${sel}::before`, `${sel}::after`, `${sel} > *`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` : "") +
-                    (focus.length ? `${focus.join(",")}{${imp(FOCUS_ROW)}}` : "") +
+                    // 3.4.18 (V15): the shared navigation-list rule; the open page keeps the plate without the bar while the focus is
+                    // in the page.
+                    (focus.length ? navListFocusCss({ items, active, list: column }) : "") +
                     (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
-                    (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
+                    // 3.4.18 (V10): every pane of Steam Settings (Steam's own pages and Core's) ends with room for the footer: a spacer
+                    // after the page's content inside its scroller, and the scroller keeps a focused row that far up.
+                    (contentPanes.length ? `${contentPanes.join(",")}{${imp({ "scroll-padding-bottom": `${SETTINGS_PANE_FOOTER_PX}px` })}}` +
+                        `${contentPanes.map(sel => `${sel}::after`).join(",")}{${imp({ content: '""', display: "block", flex: `0 0 ${SETTINGS_PANE_FOOTER_PX}px`, height: `${SETTINGS_PANE_FOOTER_PX}px`, "pointer-events": "none", "background-color": "transparent" })}}` : "") +
+                    // 3.4.18 (V15: the sidebar's dividers were Steam's blue): a subtle white at 11%, whichever layer Steam draws it on.
+                    (separators.length ? `${separators.join(",")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` +
+                        `${separators.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
                     (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "") +
                     // 3.4.12 (3.4.11 tour 33: the list's first row sat right under the top bar, the page's title 17 px lower): the
                     // list starts on the title's line (the 3.4.11 capture: the list's scroller starts its first row at 40 px, the
@@ -24517,6 +24619,8 @@ const CORE_HEADER_HIDE_MS = 200;
 // 3.3.15 (Home review P1, Library review): the black bands behind the top bar (Home scrolled) and the footer (Library),
 // and the fade under the Library's tab row (chrome-backing).
 const CORE_BACKING = { barPx: 40, fadePx: 32, footerPx: 41, footerFadePx: 48, tabFadePx: 16, gridClearPx: 72 };
+// 3.4.18 (V11): how far a game page's scroller ends above the screen's bottom edge: the footer and a 16 px gap.
+const GAME_FOOTER_CLEAR_PX = CORE_BACKING.footerPx + 16;
 // 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).
 const CORE_LIBRARY_SCROLLER_ATTRIBUTE = "data-core-library-scroller";
 // 3.3.15 (Library review: one left edge): the left edge of the Library's first tile, measured by coreUi.ts while the
@@ -24613,10 +24717,38 @@ const SEARCH_ROW_LIFT_ROOM_PX = 12;
 const CORE_LIBRARY_TOP_VAR = "--core-library-top";
 // 3.4.12: how much lower Steam Settings' page list starts (its first row on the page title's line).
 const SETTINGS_LIST_TOP_PX = 17;
+// 3.4.18 (V10): the room at the end of every Settings pane: Steam's footer and a gap.
+const SETTINGS_PANE_FOOTER_PX = 72;
 const LIBRARY_TOP_CLEAR_PX = 16;
 // Home's capsules (3.3.8): smaller at the TV's 1348 x 758 viewport, so Steam's focus growth stays inside the row.
 const CORE_HOME_CAPSULE_SCALE = 0.8;
 const CORE_TAB_ICON_PX = 24;
+// 3.4.18 (V13, V15, Vonn: the Steam menu and the Settings sidebar still showed Steam's highlight, the focused entry only
+// turning white; the Power menu is the reference): one rule for every navigation list, so the three cannot drift apart.
+// The focused entry is the grey plate (CORE_FOCUS.fill, or `fill` where Steam lifts what is written: its context menus)
+// with the crimson left bar in its own gutter and white text. Steam's own highlight is drawn on layers Core did not
+// clear (the entry's ::before / ::after, a filter, a child's fill), which sat over Core's plate and read as a white
+// fill; every one is cleared here. Steam may also put its focus class on a child of the entry or on a wrapper around it:
+// both count. `active` (the open page's entry) keeps one quiet marker, the plate without the bar, only while the list
+// does not hold the focus (`list`); with the focus in the list only the focused entry is marked.
+const NAV_DIVIDER = "rgba(255, 255, 255, 0.11)";
+const NAV_LIST_FOCUS = ":is(.gpfocus,:focus-visible)";
+function navListFocusCss(parts) {
+    const { items } = parts;
+    if (!items.length)
+        return "";
+    const focused = [...items.flatMap(item => [`${item}${NAV_LIST_FOCUS}`, `${item}:has(.gpfocus)`]),
+        ...(parts.wrappers ?? []).flatMap(wrapper => items.map(item => `${wrapper}${NAV_LIST_FOCUS} ${item}`)), ...(parts.extraFocused ?? [])];
+    const plate = parts.fill ? focusDeclarations("row", { fill: parts.fill }) : FOCUS_ROW;
+    const quiet = { "background-color": parts.fill ?? CORE_FOCUS.fill, "background-image": "none", "box-shadow": "none", color: C.white };
+    return `${items.flatMap(item => [`${item}::before`, `${item}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", filter: "none" })}}` +
+        `${focused.join(",")}{${imp({ ...plate, "border-radius": CONTROL })}}` +
+        `${focused.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}` +
+        `${focused.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white, "text-shadow": "none", "background-color": "transparent", "background-image": "none", filter: "none" })}}` +
+        `${focused.map(sel => `${sel} svg *`).join(",")}{${imp({ "background-color": "transparent" })}}` +
+        ((parts.active ?? []).length && (parts.list ?? []).length
+            ? `${parts.list.flatMap(list => parts.active.map(active => `${list}:not(:focus-within):not(:has(.gpfocus)) ${active}:not(${NAV_LIST_FOCUS})`)).join(",")}{${imp({ ...quiet, "border-radius": CONTROL })}}` : "");
+}
 // Quick Access rows (Decky's plugin list, every ButtonItem, dropdowns) and their dialog fields.
 function qamRowCss(buttons, fields = []) {
     if (!buttons.length)
@@ -24679,7 +24811,14 @@ function libraryTabCss(parts) {
         (title.length ? `${each(tagged.flatMap(sel => title.map(inner => `${sel} :not(${inner})::after`)))}{${imp({ content: "none", display: "none" })}}` : "") +
         // 3.4.8 (queue 39, Vonn: the highlight on the label itself, not only the underline): the hovered or focused tab's
         // name sits on a gunmetal pill-cornered plate (the control radius); the tab's own box stays clear.
-        (title.length ? `${each(label)}{${imp({ padding: "4px 10px", margin: "-4px -10px", "border-radius": CONTROL, transition: "background-color 120ms ease-out, color 120ms ease-out" })}}` +
+        // 3.4.18 (tour 3.4.17 V1: a plate, without its line, on tab 0, or tab 1 when tab 0 was open, on every tab row): the
+        // label's 120 ms fill and colour transition is gone. The plate's line is a background image, which never transitions,
+        // so leaving focus took the line away at once and faded the fill and the white name out over 120 ms: for that long
+        // the tab wore a plate without a line, a second marker beside the open tab's line. The UI Tour's focus probe draws the
+        // first tab that is not open focused for one read (coreUiSnapshot.ts captureProbes picks it), and on Steam's client the
+        // fade it then started stayed in the tab's style for the page's checks and its screenshot. Fill, name and line now
+        // change in one step, so a tab is plated exactly while it holds Steam's focus.
+        (title.length ? `${each(label)}{${imp({ padding: "4px 10px", margin: "-4px -10px", "border-radius": CONTROL, transition: "none" })}}` +
             `${each(hover)}{${imp({ "background-color": "transparent", color: C.white })}}` +
             // 3.4.10: the plate is FOCUS_UNDER (the grey fill, the crimson line underneath inside it); the tone underline is
             // not drawn on a hovered or focused tab (one marker), only the open tab's crimson one when it is not focused.
@@ -24743,12 +24882,22 @@ function tabRowExtrasCss(scopes, t, reveal) {
         `${each(tabs.map(tab => `${tab}[${TAB_CLIPPED_ATTRIBUTE$1}]`))}{${imp({ visibility: "hidden" })}}` +
         density +
         `${each(holders, "::before")}{${key("L1")}}${each(holders, "::after")}{${key("R1")}}` +
-        (reveal === undefined ? "" :
+        (reveal === undefined ? "" : typeof reveal === "object" ? keysRevealCss(scopes, holders, reveal) :
             `${each(holders, "::before")},${each(holders, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
                 `${scopes.flatMap(scope => holders.flatMap(holder => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
                     const at = reveal ? `${scope} ${reveal}${state}` : `${scope}${state}`;
                     return [`${at} ${holder}::before`, `${at} ${holder}::after`];
                 }))).join(",")}{${imp({ opacity: "1" })}}`);
+}
+// The keys hidden by opacity (they keep their place: the names never move), shown while `at` holds the focus. With no
+// `at` they stay hidden.
+function keysRevealCss(scopes, holders, reveal) {
+    const each = (list, tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
+    const fade = imp({ opacity: "0", visibility: "visible", transition: `opacity ${reveal.fadeMs}ms ease-in-out` });
+    const shown = reveal.at.flatMap(at => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => holders.flatMap(holder => [`${at}${state} ${holder}::before`, `${at}${state} ${holder}::after`])));
+    return `${each(holders, "::before")},${each(holders, "::after")}{${fade}}` +
+        (shown.length ? `${shown.join(",")}{${imp({ opacity: "1" })}}` : "") +
+        `@media (prefers-reduced-motion: reduce){${each(holders, "::before")},${each(holders, "::after")}{${imp({ transition: "none" })}}}`;
 }
 // 3.4.0 (UI Tour 22-game-rom.png: "Nuvio", a shortcut with no art, was a black page with its title): a game page whose
 // header shows no art (coreUi.ts marks it, HERO_FALLBACK_ATTRIBUTE) shows the game's cover blurred and dimmed in its
@@ -24817,7 +24966,11 @@ const CORE_UI_HOSTS = [
     // never a ROM page (The Collector's page is its own host).
     // 3.4.0: a game page whose header has no art and no cover (coreUi.ts, HERO_FALLBACK_ATTRIBUTE "stars").
     { id: "game-hero-stars", map: "appheader", key: "TopCapsule", minArea: 0, page: true, alone: true, when: '[data-core-hero="stars"]' },
-    { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
+    // 3.4.18 (tour 3.4.17 V5: "a black background with no stars" on every Steam game tab pane, at the page's black Panel):
+    // the game page sits inside the Library's page host, so it was marked nested and went clear, and the black Steam's app
+    // view is painted (game-view-clear, InnerContainer) covered the outer host's stars. Never nested now (as The
+    // Collector's page since 3.4.15): its own drifting Starfield, inside that black, under the play bar.
+    { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, alone: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
     // Hosts from other plugins (3.3.7). The Collector's ROM game page (Eternal-Collector, corePageStyles.ts): the
     // wrapper in place of Steam's overview panel, below the hero art.
     // 3.3.12: black means starfield. Settings (the dialog, else its list and content columns) and Downloads.
@@ -25001,6 +25154,7 @@ function buildCoreUiCss(maps, options = {}) {
         menu: plainSelector(maps.mainmenu, "Menu"), menuItem: plainSelector(maps.mainmenu, "Item"), qamTab: plainSelector(maps.quickaccess, "Tab"),
         tab: plainSelector(maps.tabbedpage, "Tab"), tabTitle: plainSelector(maps.tabbedpage, "TabTitle"), tabSelected: plainSelector(maps.tabbedpage, "Selected"),
         library: plainSelector(maps.library, "GamepadLibrary"), tabbedPage: plainSelector(maps.tabbedpage, "GamepadTabbedPage"),
+        stats: [plainSelector(maps.playsection, "GameStatsSection"), plainSelector(maps.playsection, "StatusAndStats")].filter(Boolean).join(",") || undefined,
         playSection: plainSelector(maps.appdetails, "PlaySection"), appContainer: plainSelector(maps.appdetails, "AppDetailsContainer"), tabRow: plainSelector(maps.tabbedpage, "TabRow"),
         contextMenu: plainSelector(maps.contextmenu, "contextMenuContents"),
         qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
@@ -25055,7 +25209,8 @@ function ruleTargetsFromCss(css) {
             if (ch === "{") {
                 if (depth === 0 && !selector.trim().startsWith("@")) {
                     for (const one of splitTopLevel(selector)) {
-                        const clean = one.replace(/::?(before|after|placeholder|-webkit-[\w-]+)/g, "")
+                        // 3.4.18: a focus test written as :has(.gpfocus) (the nav-list rule) is a state too.
+                        const clean = one.replace(/::?(before|after|placeholder|-webkit-[\w-]+)/g, "").replace(/:not\(:has\(\.gpfocus\)\)|:has\(\.gpfocus\)/g, "")
                             .replace(/:is\(([^()]*)\)/g, (all, inner) => inner.split(",").every(part => STATE.test(part.trim())) ? "" : all)
                             .replace(/:(hover|focus|focus-visible|focus-within)(?![\w-])/g, "").trim();
                         if (clean && !clean.startsWith("@"))
@@ -25972,6 +26127,10 @@ ${coreFocusMark([".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-vis
 .core-two .core-two-row::-webkit-scrollbar{display:none}
 .core-two .core-tile{flex:0 0 auto;height:${R.twoTileVh}vh;width:auto;aspect-ratio:2/3;opacity:1}
 .core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:none}
+/* 3.4.18 (V18): Recents follows the shared cover-focus rule (grows from its top edge, never over the tab row); the row
+   keeps room below and beside its covers for the growth. */
+${coverFocusCss(".core-two .core-two-row .core-tile", [".core-two .core-two-row .core-tile.gpfocus", ".core-two .core-two-row .core-tile:focus-visible", ".core-two .core-two-row .core-tile:focus"])}
+.core-two .core-two-row{padding-bottom:calc(14px + ${coverGrowthBelow(`${R.twoTileVh}vh`)});padding-left:calc(${HOME_RING_PX + 1}px + ${coverGrowthBeside(`${R.twoTileVh}vh * 2 / 3`)})}
 .core-two .core-tile img{object-fit:cover;object-position:center}
 .core-two .core-two-empty{font-size:16px;color:#9AA4AE}
 /* 3.4.3: as the Consoles page's Recents tab, it sits under the tab row like Favorites' grid (Steam's tab content
@@ -26755,7 +26914,8 @@ const css$d = `
 .core-home .core-home-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .core-home .core-home-tile span{position:absolute;inset:auto 0 0 0;padding:8px;font-size:13px;color:#E6EAEE;background:#000000}
 .core-home .core-home-tile.gpfocus,.core-home .core-home-tile:focus-visible{${coreFocus("tile", { important: true })}}
-${coreFocusMark([".core-home .core-home-tile.gpfocus", ".core-home .core-home-tile:focus-visible"])}
+${coverFocusCss(".core-home .core-home-tile", [".core-home .core-home-tile.gpfocus", ".core-home .core-home-tile:focus-visible"])}
+.core-home .core-home-row{padding-bottom:calc(10px + ${coverGrowthBelow("180px")});padding-left:calc(2px + ${coverGrowthBeside("120px")});padding-right:calc(2px + ${coverGrowthBeside("120px")})}
 .core-home .core-home-actions{display:flex;gap:12px;flex-wrap:wrap}
 .core-home .core-home-actions .DialogButton{width:auto;min-width:200px;border-radius:9px}
 .core-home .core-home-note{font-size:14px;color:#9AA4AE}
@@ -26766,7 +26926,9 @@ ${coreFocusMark([".core-home .core-home-tile.gpfocus", ".core-home .core-home-ti
 .core-home .core-favorite .core-favorite-logo{inset:auto 10% 0 10%;top:0;bottom:0;margin:auto;width:80%;height:40%;object-fit:contain}
 .core-home .core-favorite span{position:relative;padding:12px;font-size:17px;font-weight:700;line-height:1.25;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .core-home .core-favorite.gpfocus,.core-home .core-favorite:focus-visible{${coreFocus("tile", { important: true })}}
-${coreFocusMark([".core-home .core-favorite.gpfocus", ".core-home .core-favorite:focus-visible"])}
+/* 3.4.18 (V18): the shared cover-focus rule: the focused cover grows from its top edge, its line drawn over the art. */
+${coverFocusCss(".core-home .core-favorite", [".core-home .core-favorite.gpfocus", ".core-home .core-favorite:focus-visible"])}
+.core-home .core-favorites{padding-bottom:calc(12px + ${coverGrowthBelow("17vw")})}
 .core-home .core-home-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 .core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #D6DCE4;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}
@@ -28178,6 +28340,12 @@ function currentJarvisTabId() {
     catch { /* Core's own id. */ }
     return undefined;
 }
+// Eternal Core 3.4.15 (QUEUE-3.4.15 item 26, Vonn's decision): Quick Access has no Plugins tab. Each plugin it listed has
+// another way in: Core, Awesome Mix and Assemble their own rail icons; Armory the game's Options menu (its artwork page);
+// Forge its Mods tab on the game page; The Collector, the plugin store, updates and every plugin's settings Steam
+// Settings > Core > Plugins and the Dashboard's Plugins page. Still fail open: without Core's own tab in the rail, Decky's
+// tab stays (it would be the only way to the plugins).
+const PLUGINS_TAB_REMOVED = true;
 // 3.4.17 (tour 3.4.16 U11: the plug icon was back on the rail): a tab is told by its key OR its id. Through the Shortcuts
 // bridge Core's tab carries the bridge's key while its id is Core's (and Decky's own tab may carry its id only), so 3.4.15,
 // which compared keys alone, found no Core tab and failed open on every render: Decky's tab stayed. Why the filter last
@@ -28205,6 +28373,11 @@ function filterNativeDeckyTabs(tabs) {
     return tabs.filter(tab => !isNativeDeckyTab(tab));
 }
 
+// 3.4.18 (V3): with Quick Access's Plugins tab retired (deckyNativeTabPreference.ts PLUGINS_TAB_REMOVED), Core turns on
+// the standing removal of Decky's tab in this render path (index.tsx, before Quick Access is installed). Off by default:
+// this module loads on its own, with no imports, and a host without Core's say keeps Decky's tab.
+let pluginsTabRetired = false;
+function setPluginsTabRetired(retired) { pluginsTabRetired = retired === true; }
 const STANDALONE_HOST = Symbol.for("playhub.decky-host-standalone.v1");
 const PROJECTIONS = Symbol.for("playhub.decky-tab-projections.v1");
 const projectionHost = (typeof window === "undefined" ? globalThis : window);
@@ -28352,8 +28525,15 @@ function createStandaloneDeckyHost(hook, nativeRender, tabId, ownsHook, refresh)
     };
     let suppressNative = false;
     /** Hiding the native Decky tab must not wait for Playhub's own tab to mount. */
+    // 3.4.18 (tour 3.4.17 V3: the plug icon still on the rail): with the Plugins tab retired (setPluginsTabRetired) the tab
+    // leaves here, in Decky's TabsHook render, the path that puts Core's, Jarvis's and the layout's tabs on the rail and
+    // takes Steam's hidden tabs off it. The React-level filter (deckyHostProjection.tsx) did not take: its reconcile reuses
+    // the DeckyTabProjection component retained in Steam's tree from the previous plugin load (`retained.type`), so after
+    // Core updated in place the rail kept rendering the old build's filter (3.4.15's, which compared keys alone and failed
+    // open), and 3.4.17's fix in this load's filterNativeDeckyTabs never ran. This wrapper is installed fresh on every load.
+    // Still fail open: only while Core's own tab is in the array.
     const suppressTabs = (tabs) => {
-        if (!suppressNative || stopped || Object.isFrozen(tabs) || Object.isSealed(tabs))
+        if ((!suppressNative && !pluginsTabRetired) || stopped || Object.isFrozen(tabs) || Object.isSealed(tabs))
             return;
         try {
             if (!ownsHook())
@@ -28533,7 +28713,7 @@ function createStandaloneDeckyHost(hook, nativeRender, tabId, ownsHook, refresh)
             if ((projectionRegistry?.owners.get(tabs) ?? 0) > projectionGeneration)
                 return;
             projectionRegistry?.owners.set(tabs, projectionGeneration);
-            if (!(current?.project(tabs, visible) ?? false))
+            if (!(current?.project(tabs, visible) ?? false) || pluginsTabRetired)
                 suppressTabs(tabs);
             publishTabProjection(tabs);
         },
@@ -28663,6 +28843,22 @@ function createLegacyShortcutsDeckyHost(hook, bridge) {
 }
 
 const PROJECTION_COMPONENT = Symbol.for("playhub.decky-tab-projection-component.v1");
+// 3.4.18 (V3): reconcile reuses a DeckyTabProjection retained from an earlier plugin load, whose closure holds that load's
+// filter. The component now asks for the filter of the load that is running, published here on every load.
+const CURRENT_FILTER = Symbol.for("playhub.decky-tab-projection-filter.v1");
+try {
+    globalThis[CURRENT_FILTER] = filterNativeDeckyTabs;
+}
+catch { /* This load's own filter is used. */ }
+const currentDeckyTabFilter = () => {
+    try {
+        const filter = globalThis[CURRENT_FILTER];
+        return typeof filter === "function" ? filter : filterNativeDeckyTabs;
+    }
+    catch {
+        return filterNativeDeckyTabs;
+    }
+};
 const LEGACY_PROJECTION = `function DeckyTabProjection({ element }) {
     const store = _global_SP_REACT.useMemo(() => getDeckyTabProjection(element.props.tabs), [element.props.tabs]);
     const tabs = _global_SP_REACT.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
@@ -28712,7 +28908,7 @@ function DeckyTabProjection({ element }) {
     const source = store ? published : element.props.tabs;
     const tabs = _global_SP_REACT.useMemo(() => {
         try {
-            return live ? filterNativeDeckyTabs(source) : source;
+            return live ? currentDeckyTabFilter()(source) : source;
         }
         catch {
             return source;
@@ -56780,18 +56976,18 @@ const nativeDeckyCopy = {
     ru: "Управляйте вкладкой Decky в Core через редактор вкладок. Отдельная настройка только скрывает или восстанавливает вкладку Decky в быстром доступе Steam.",
 };
 const welcome = {
-    en: ["Welcome to Core", "Open your Dashboard, adjust controls and discover plugins from one place."],
-    it: ["Benvenuto in Core", "Apri la Dashboard, regola i controlli e scopri i plugin da un unico posto."],
-    es: ["Te damos la bienvenida a Core", "Abre tu Dashboard, ajusta los controles y descubre plugins en un solo lugar."],
-    fr: ["Bienvenue dans Core", "Ouvrez le Dashboard, réglez les commandes et découvrez des plugins au même endroit."],
-    de: ["Willkommen bei Core", "Öffne dein Dashboard, passe die Steuerung an und entdecke Plugins an einem Ort."],
-    pt: ["Boas-vindas ao Core", "Abra o Dashboard, ajuste os controles e descubra plugins em um só lugar."],
-    uk: ["Ласкаво просимо до Core", "Відкривайте Dashboard, налаштовуйте керування та знаходьте плагіни в одному місці."],
-    zh: ["欢迎使用 Core", "在同一处打开 Dashboard、调整控制设置并发现插件。"],
-    ja: ["Core へようこそ", "Dashboard を開き、操作を調整し、プラグインを探す。すべてここから。"],
-    ko: ["Core에 오신 것을 환영합니다", "한곳에서 Dashboard를 열고, 조작을 설정하고, 플러그인을 찾아보세요."],
-    hi: ["Core में आपका स्वागत है", "एक ही जगह से Dashboard खोलें, नियंत्रण बदलें और प्लगइन खोजें।"],
-    ru: ["Добро пожаловать в Core", "Открывайте Dashboard, настраивайте управление и находите плагины в одном месте."],
+    en: ["Welcome to Core", "Settings live in Steam Settings > Core, your apps in Home's Apps tab, and what's running in Task manager."],
+    it: ["Benvenuto in Core", "Le impostazioni sono in Impostazioni di Steam > Core, le tue app nella tab App della Home e ciò che è in esecuzione in Gestione attività."],
+    es: ["Te damos la bienvenida a Core", "Los ajustes están en Ajustes de Steam > Core, tus apps en la pestaña Apps de Inicio y lo que está abierto en el Administrador de tareas."],
+    fr: ["Bienvenue dans Core", "Les réglages sont dans Paramètres Steam > Core, vos apps dans l’onglet Apps de l’accueil, et ce qui tourne dans le Gestionnaire des tâches."],
+    de: ["Willkommen bei Core", "Einstellungen findest du unter Steam-Einstellungen > Core, deine Apps im Tab Apps auf der Startseite und alles Laufende im Task-Manager."],
+    pt: ["Boas-vindas ao Core", "As configurações ficam em Configurações do Steam > Core, seus apps na aba Apps do Início e o que está aberto no Gerenciador de tarefas."],
+    uk: ["Ласкаво просимо до Core", "Налаштування — у Налаштуваннях Steam > Core, ваші програми — на вкладці «Програми» головного екрана, а все запущене — у Диспетчері завдань."],
+    zh: ["欢迎使用 Core", "设置位于 Steam 设置 > Core，你的应用在主页的“应用”标签中，正在运行的内容在任务管理器中。"],
+    ja: ["Core へようこそ", "設定は Steam の設定 > Core、アプリはホームの「アプリ」タブ、実行中のものはタスクマネージャーにあります。"],
+    ko: ["Core에 오신 것을 환영합니다", "설정은 Steam 설정 > Core에, 앱은 홈의 앱 탭에, 실행 중인 항목은 작업 관리자에 있습니다."],
+    hi: ["Core में आपका स्वागत है", "सेटिंग Steam सेटिंग > Core में हैं, आपके ऐप होम के ऐप टैब में, और जो चल रहा है वह टास्क मैनेजर में।"],
+    ru: ["Добро пожаловать в Core", "Настройки — в Настройках Steam > Core, ваши приложения — на вкладке «Приложения» на главном экране, а всё запущенное — в Диспетчере задач."],
 };
 const extras = {
     en: ["Explore the Plugin Store to find plugins for Steam and Core.", "Choose which tabs appear and arrange them in the order you prefer.", "Resume Core guide"],
@@ -56813,74 +57009,74 @@ function getOnboardingExtraCopy(locale) {
     return { store: text[7], customize: text[9], resume, replay: replayLabels[normalizeStoreLocale(locale)] };
 }
 const presentation = {
-    it: ["Il controllo, a portata di gioco", "Dashboard, plugin e impostazioni: scopri cosa trovi nell'accesso rapido di Core.",
-        "Il tuo viaggio inizia qui", "Apri la Core Dashboard per tenere tutto sotto controllo, e da questo pannello scegli se avviare in Gaming Mode o Desktop Mode.",
+    it: ["Il controllo, a portata di gioco", "Le impostazioni rapide sono qui; tutto il resto è in Impostazioni di Steam > Core.",
+        "Il tuo viaggio inizia qui", "Apri Impostazioni di Steam > Core per tenere tutto sotto controllo, trova le tue app nella tab App della Home e passa da ciò che è in esecuzione a Gestione attività. Da questo pannello scegli se avviare in Gaming Mode o Desktop Mode.",
         "I tuoi plugin, tutti qui", "Ora il menu di Decky è parte di Core e puoi accedervi in qualsiasi momento per vedere la lista dei tuoi plugin installati. Puoi anche ripristinare la tab Decky in qualsiasi momento dalle impostazioni di Core.",
         "Più plugin, un solo Store", "Scopri plugin Playhub, Decky Store e progetti indipendenti su GitHub, riuniti in un solo catalogo.",
         "Le tab, nel tuo ordine", "Riordina le tab e nascondi quelle che non usi. Puoi mostrarle di nuovo quando vuoi.",
         "È il momento di giocare come mai prima d'ora", "Scopri, prova, personalizza, gioca e divertiti.\nQuesto è lo spirito di Core."],
-    en: ["Control within reach", "Dashboard, plugins and settings: see what Core brings to Quick Access.",
-        "Your journey starts here", "Open the Core Dashboard to keep everything under control, and choose from this panel whether to start in Gaming Mode or Desktop Mode.",
+    en: ["Control within reach", "Quick settings live here; everything else is in Steam Settings > Core.",
+        "Your journey starts here", "Open Steam Settings > Core to keep everything under control, find your apps in Home's Apps tab and switch between what's running in Task manager. From this panel, choose whether to start in Gaming Mode or Desktop Mode.",
         "Your plugins, together", "The Decky menu is now part of Core, always available to browse your installed plugins. You can restore the Decky tab at any time from Core settings.",
         "More plugins, one Store", "Discover Playhub plugins, Decky Store and independent GitHub projects in one catalog.",
         "Your tabs, your order", "Reorder tabs and hide the ones you don't use. Bring them back whenever you like.",
         "It's time to enjoy gaming like never before", "Discover, try, customize, play and have fun.\nThis is the spirit of Core."],
-    es: ["El control, a tu alcance", "Dashboard, plugins y ajustes: descubre lo que ofrece Core en el acceso rápido.",
-        "Tu viaje empieza aquí", "Abre Core Dashboard para tenerlo todo bajo control y elige en este panel si quieres iniciar en Gaming Mode o Desktop Mode.",
+    es: ["El control, a tu alcance", "Los ajustes rápidos están aquí; todo lo demás, en Ajustes de Steam > Core.",
+        "Tu viaje empieza aquí", "Abre Ajustes de Steam > Core para tenerlo todo bajo control, encuentra tus apps en la pestaña Apps de Inicio y cambia entre lo que está abierto en el Administrador de tareas. En este panel elige si iniciar en Gaming Mode o Desktop Mode.",
         "Tus plugins, juntos", "El menú de Decky ahora forma parte de Core y está siempre disponible para ver tus plugins instalados. También puedes restaurar la tab Decky en cualquier momento desde los ajustes de Core.",
         "Más plugins, una sola tienda", "Descubre plugins de Playhub, Decky Store y proyectos independientes de GitHub en un catálogo.",
         "Tus pestañas, a tu manera", "Reordena las pestañas y oculta las que no uses. Puedes volver a mostrarlas cuando quieras.",
         "Ha llegado el momento de disfrutar de los videojuegos como nunca", "Descubre, prueba, personaliza, juega y diviértete.\nEse es el espíritu de Core."],
-    fr: ["Le contrôle à portée de main", "Dashboard, plugins et réglages : découvrez Core dans l’accès rapide.",
-        "Votre voyage commence ici", "Ouvrez le Core Dashboard pour garder le contrôle, et choisissez dans ce panneau de démarrer en Gaming Mode ou en Desktop Mode.",
+    fr: ["Le contrôle à portée de main", "Les réglages rapides sont ici ; tout le reste est dans Paramètres Steam > Core.",
+        "Votre voyage commence ici", "Ouvrez Paramètres Steam > Core pour garder le contrôle, retrouvez vos apps dans l’onglet Apps de l’accueil et passez de l’un à l’autre de ce qui tourne dans le Gestionnaire des tâches. Dans ce panneau, choisissez de démarrer en Gaming Mode ou en Desktop Mode.",
         "Vos plugins, réunis", "Le menu Decky fait désormais partie de Core et reste accessible à tout moment pour consulter vos plugins installés. Vous pouvez aussi rétablir l’onglet Decky à tout moment dans les paramètres de Core.",
         "Plus de plugins, un seul Store", "Découvrez les plugins Playhub, Decky Store et les projets indépendants GitHub dans un même catalogue.",
         "Vos onglets, dans votre ordre", "Réorganisez les onglets et masquez ceux que vous n’utilisez pas. Vous pourrez les réafficher à tout moment.",
         "Il est temps de jouer comme jamais auparavant", "Découvre, essaie, personnalise, joue et amuse-toi.\nC'est l'esprit de Core."],
-    de: ["Alles schnell im Griff", "Dashboard, Plugins und Einstellungen: entdecke Core im Schnellzugriff.",
-        "Deine Reise beginnt hier", "Öffne das Core Dashboard, um alles im Griff zu behalten, und wähle in diesem Bereich, ob du im Gaming Mode oder im Desktop Mode starten willst.",
+    de: ["Alles schnell im Griff", "Schnelleinstellungen findest du hier, alles andere unter Steam-Einstellungen > Core.",
+        "Deine Reise beginnt hier", "Öffne Steam-Einstellungen > Core, um alles im Griff zu behalten, finde deine Apps im Tab Apps auf der Startseite und wechsle im Task-Manager zwischen allem, was läuft. In diesem Bereich wählst du, ob du im Gaming Mode oder im Desktop Mode startest.",
         "Deine Plugins an einem Ort", "Das Decky-Menü ist jetzt Teil von Core und jederzeit verfügbar, um deine installierten Plugins anzusehen. Du kannst den Decky-Tab jederzeit in den Core-Einstellungen wiederherstellen.",
         "Mehr Plugins, ein Store", "Entdecke Playhub-Plugins, Decky Store und unabhängige GitHub-Projekte in einem Katalog.",
         "Deine Tabs in deiner Reihenfolge", "Ordne Tabs neu an und blende ungenutzte aus. Du kannst sie jederzeit wieder einblenden.",
         "Zeit, Gaming wie nie zuvor zu genießen", "Entdecke, probiere aus, passe Core an, spiele und hab Spaß.\nGenau das macht Core aus."],
-    pt: ["O controle ao seu alcance", "Dashboard, plugins e configurações: conheça o Core no acesso rápido.",
-        "Sua jornada começa aqui", "Abra o Core Dashboard para manter tudo sob controle e escolha neste painel se quer iniciar em Gaming Mode ou Desktop Mode.",
+    pt: ["O controle ao seu alcance", "As configurações rápidas ficam aqui; todo o resto, em Configurações do Steam > Core.",
+        "Sua jornada começa aqui", "Abra Configurações do Steam > Core para manter tudo sob controle, encontre seus apps na aba Apps do Início e alterne entre o que está aberto no Gerenciador de tarefas. Neste painel, escolha se quer iniciar em Gaming Mode ou Desktop Mode.",
         "Seus plugins, reunidos", "O menu do Decky agora faz parte do Core e está sempre disponível para ver seus plugins instalados. Você também pode restaurar a aba Decky a qualquer momento nas configurações do Core.",
         "Mais plugins, uma só loja", "Descubra plugins do Playhub, Decky Store e projetos independentes do GitHub em um catálogo.",
         "Suas abas, na sua ordem", "Reorganize as abas e oculte as que não usa. Você pode exibi-las novamente quando quiser.",
         "É hora de curtir os games como nunca antes", "Descubra, experimente, personalize, jogue e divirta-se.\nEsse é o espírito do Core."],
-    uk: ["Керування завжди поруч", "Dashboard, плагіни й налаштування: відкрийте Core у швидкому доступі.",
-        "Ваша подорож починається тут", "Відкрийте Core Dashboard, щоб тримати все під контролем, і виберіть на цій панелі, запускатися в Gaming Mode чи Desktop Mode.",
+    uk: ["Керування завжди поруч", "Швидкі налаштування — тут, усе інше — у Налаштуваннях Steam > Core.",
+        "Ваша подорож починається тут", "Відкрийте Налаштування Steam > Core, щоб тримати все під контролем, знаходьте програми на вкладці «Програми» головного екрана й перемикайтеся між запущеним у Диспетчері завдань. На цій панелі виберіть, запускатися в Gaming Mode чи Desktop Mode.",
         "Ваші плагіни разом", "Меню Decky тепер є частиною Core і завжди доступне для перегляду встановлених плагінів. Ви також можете будь-коли відновити вкладку Decky в налаштуваннях Core.",
         "Більше плагінів, один магазин", "Знаходьте плагіни Playhub, Decky Store та незалежні проєкти GitHub в одному каталозі.",
         "Вкладки у вашому порядку", "Змінюйте порядок вкладок і приховуйте непотрібні. Їх можна знову показати будь-коли.",
         "Час насолоджуватися іграми як ніколи", "Відкривай, пробуй, налаштовуй, грай і розважайся.\nЦе і є дух Core."],
-    zh: ["控制，触手可及", "在快捷访问中探索 Core 的 Dashboard、插件和设置。",
-        "你的旅程从这里开始", "打开 Core Dashboard，让一切尽在掌握，并在此面板中选择以 Gaming Mode 还是 Desktop Mode 启动。",
+    zh: ["控制，触手可及", "快捷设置在这里；其他一切都在 Steam 设置 > Core 中。",
+        "你的旅程从这里开始", "打开 Steam 设置 > Core，让一切尽在掌握；在主页的“应用”标签中找到你的应用，并在任务管理器中切换正在运行的内容。在此面板中选择以 Gaming Mode 还是 Desktop Mode 启动。",
         "你的插件，汇聚一处", "Decky 菜单现已成为 Core 的一部分，你可以随时打开它，查看已安装的插件列表。你也可以随时在 Core 设置中恢复 Decky 标签页。",
         "更多插件，一个商店", "在一个目录中探索 Playhub 插件、Decky Store 和 GitHub 独立项目。",
         "标签顺序，由你安排", "重新排列标签页，隐藏不用的标签页。随时都能重新显示。",
         "是时候以前所未有的方式享受游戏了", "探索、尝试、自定义、畅玩并享受乐趣。\n这就是 Core 的精神。"],
-    ja: ["操作を、すぐ手元に", "Dashboard、プラグイン、設定。クイックアクセスで Core を見てみましょう。",
-        "あなたの旅はここから", "Core Dashboard を開いてすべてを管理し、このパネルで Gaming Mode と Desktop Mode のどちらで起動するかを選べます。",
+    ja: ["操作を、すぐ手元に", "クイック設定はここに、それ以外はすべて Steam の設定 > Core にあります。",
+        "あなたの旅はここから", "Steam の設定 > Core を開いてすべてを管理し、アプリはホームの「アプリ」タブから、実行中のものはタスクマネージャーで切り替えられます。このパネルで Gaming Mode と Desktop Mode のどちらで起動するかを選べます。",
         "いつものプラグインを一か所に", "Decky メニューが Core の一部になり、インストール済みプラグインの一覧をいつでも確認できます。Core の設定から Decky タブをいつでも元に戻せます。",
         "プラグイン探しは、このストアで", "Playhub のプラグイン、Decky Store、GitHub の独立プロジェクトを、ひとつのカタログで探せます。",
         "タブを、自分の順番に", "タブを並べ替え、使わないものは非表示に。いつでも表示に戻せます。",
         "これまでにないゲーム体験を", "見つけて、試して、カスタマイズして、遊んで、楽しもう。\nこれが Core の精神です。"],
-    ko: ["필요한 조작을 가까이", "Dashboard, 플러그인, 설정까지. 빠른 액세스에서 Core를 살펴보세요.",
-        "여기서 시작하는 나의 여정", "Core Dashboard를 열어 모든 것을 관리하고, 이 패널에서 Gaming Mode와 Desktop Mode 중 무엇으로 시작할지 선택하세요.",
+    ko: ["필요한 조작을 가까이", "빠른 설정은 여기에, 나머지는 모두 Steam 설정 > Core에 있습니다.",
+        "여기서 시작하는 나의 여정", "Steam 설정 > Core를 열어 모든 것을 관리하고, 홈의 앱 탭에서 앱을 찾고, 작업 관리자에서 실행 중인 항목을 전환하세요. 이 패널에서 Gaming Mode와 Desktop Mode 중 무엇으로 시작할지 선택하세요.",
         "내 플러그인을 한곳에", "이제 Decky 메뉴가 Core의 일부가 되어 언제든 설치된 플러그인 목록을 확인할 수 있습니다. Core 설정에서 Decky 탭을 언제든 복원할 수도 있습니다.",
         "더 많은 플러그인, 하나의 스토어", "Playhub 플러그인, Decky Store, GitHub 독립 프로젝트를 하나의 카탈로그에서 살펴보세요.",
         "탭 순서는 내 방식대로", "탭 순서를 바꾸고 쓰지 않는 탭은 숨기세요. 언제든 다시 표시할 수 있습니다.",
         "이제 전에 없던 방식으로 게임을 즐길 시간입니다", "발견하고, 체험하고, 맞춤 설정하고, 플레이하며 즐기세요.\n이것이 Core의 정신입니다."],
-    hi: ["नियंत्रण, आपके पास", "Dashboard, प्लगइन और सेटिंग: त्वरित ऐक्सेस में Core को जानें।",
-        "आपकी यात्रा यहाँ से शुरू होती है", "सब कुछ नियंत्रण में रखने के लिए Core Dashboard खोलें, और इस पैनल से चुनें कि Gaming Mode में शुरू करना है या Desktop Mode में।",
+    hi: ["नियंत्रण, आपके पास", "त्वरित सेटिंग यहाँ हैं; बाकी सब Steam सेटिंग > Core में।",
+        "आपकी यात्रा यहाँ से शुरू होती है", "सब कुछ नियंत्रण में रखने के लिए Steam सेटिंग > Core खोलें, अपने ऐप होम के ऐप टैब में पाएँ और टास्क मैनेजर में चल रही चीज़ों के बीच स्विच करें। इस पैनल से चुनें कि Gaming Mode में शुरू करना है या Desktop Mode में।",
         "आपके प्लगइन, एक साथ", "Decky मेनू अब Core का हिस्सा है और आप अपने इंस्टॉल किए गए प्लगइन की सूची देखने के लिए इसे कभी भी खोल सकते हैं। Core की सेटिंग से Decky टैब को भी कभी भी वापस ला सकते हैं।",
         "ज़्यादा प्लगइन, एक स्टोर", "Playhub प्लगइन, Decky Store और GitHub के स्वतंत्र प्रोजेक्ट एक ही कैटलॉग में खोजें।",
         "आपके टैब, आपके क्रम में", "टैब का क्रम बदलें और जिनका उपयोग नहीं करते उन्हें छिपाएँ। उन्हें कभी भी वापस दिखा सकते हैं।",
         "अब गेमिंग का ऐसा आनंद लें जैसा पहले कभी नहीं", "खोजें, आज़माएँ, कस्टमाइज़ करें, खेलें और आनंद लें।\nयही Core की भावना है।"],
-    ru: ["Управление под рукой", "Dashboard, плагины и настройки: познакомьтесь с Core в быстром доступе.",
-        "Ваше путешествие начинается здесь", "Откройте Core Dashboard, чтобы держать всё под контролем, и выберите на этой панели, запускаться в Gaming Mode или Desktop Mode.",
+    ru: ["Управление под рукой", "Быстрые настройки — здесь, всё остальное — в Настройках Steam > Core.",
+        "Ваше путешествие начинается здесь", "Откройте Настройки Steam > Core, чтобы держать всё под контролем, находите приложения на вкладке «Приложения» на главном экране и переключайтесь между запущенным в Диспетчере задач. На этой панели выберите, запускаться в Gaming Mode или Desktop Mode.",
         "Ваши плагины вместе", "Меню Decky теперь является частью Core и всегда доступно для просмотра установленных плагинов. Вы также можете в любой момент восстановить вкладку Decky в настройках Core.",
         "Больше плагинов, один магазин", "Находите плагины Playhub, Decky Store и независимые проекты GitHub в одном каталоге.",
         "Вкладки в вашем порядке", "Меняйте порядок вкладок и скрывайте ненужные. Их можно снова показать в любой момент.",
@@ -59083,7 +59279,7 @@ const en$d = {
     pcOk: "{free} free", pcLow: "Only {free} free", cAvail: "Core {latest} available", cCurrent: "Up to date · {current}",
     r_mic: "Microphone", micMuted: "Muted", micLive: "Live", micNone: "No microphone", micPartial: "Partly muted",
     micCalls: "Calls mic: {name}", micAway: "calls mic not connected", micAwayDetail: "Not connected. Calls use Windows' default microphone.", micActiveDetail: "Connected and used for calls.", micChangedDetail: "Connected; Windows uses another microphone for calls.", micFailedDetail: "Windows did not let Core make it the default.",
-    r_stream: "Streaming", sIdle: "Idle", sTo: "Streaming to {device}", sVia: "Streaming · {source}", sKept: "TV kept out by you", tHeld: "Left alone (Stream mode)", sThrough: "Through {source}", sVd: "Apollo's virtual display is active",
+    r_stream: "Streaming", sIdle: "Idle", sTo: "Streaming to {device}", sVia: "Streaming · {source}", sKept: "Stream mode · held on by you", tHeld: "Left alone (Stream mode)", sThrough: "Through {source}", sVd: "Apollo's virtual display is active",
     r_steam: "Steam update", stPostponed: "Postponed: {reason}", stUnsupported: "the new Steam doesn't work with the installed Decky", stUnknown: "Core can't tell yet if the new Steam works with Decky", stCantCheck: "Core can't check compatibility with Decky", stFailed: "the last try failed its check and was undone", stPending: "Waiting version: {version}",
 };
 const copy$j = {
@@ -59101,7 +59297,7 @@ const copy$j = {
         pcOk: "{free} liberi", pcLow: "Solo {free} liberi", cAvail: "Core {latest} disponibile", cCurrent: "Aggiornato · {current}",
         r_mic: "Microfono", micMuted: "Silenziato", micLive: "Attivo", micNone: "Nessun microfono", micPartial: "Silenziato in parte",
         micCalls: "Microfono per le chiamate: {name}", micAway: "microfono per le chiamate non collegato", micAwayDetail: "Non collegato. Le chiamate usano il microfono predefinito di Windows.", micActiveDetail: "Collegato e usato per le chiamate.", micChangedDetail: "Collegato; Windows usa un altro microfono per le chiamate.", micFailedDetail: "Windows non ha permesso a Core di impostarlo come predefinito.",
-        r_stream: "Streaming", sIdle: "Inattivo", sTo: "Streaming verso {device}", sVia: "Streaming · {source}", sKept: "TV lasciata stare da te", tHeld: "Lasciata stare (modalità streaming)", sThrough: "Tramite {source}", sVd: "Lo schermo virtuale di Apollo è attivo",
+        r_stream: "Streaming", sIdle: "Inattivo", sTo: "Streaming verso {device}", sVia: "Streaming · {source}", sKept: "Modalità streaming · tenuta accesa da te", tHeld: "Lasciata stare (modalità streaming)", sThrough: "Tramite {source}", sVd: "Lo schermo virtuale di Apollo è attivo",
         r_steam: "Aggiornamento di Steam", stPostponed: "Rimandato: {reason}", stUnsupported: "il nuovo Steam non funziona con il Decky installato", stUnknown: "Core non sa ancora se il nuovo Steam funziona con Decky", stCantCheck: "Core non riesce a verificare la compatibilità con Decky", stFailed: "l'ultimo tentativo non ha superato il controllo ed è stato annullato", stPending: "Versione in attesa: {version}",
     },
     es: {
@@ -59117,7 +59313,7 @@ const copy$j = {
         pcOk: "{free} libres", pcLow: "Solo {free} libres", cAvail: "Core {latest} disponible", cCurrent: "Actualizado · {current}",
         r_mic: "Micrófono", micMuted: "Silenciado", micLive: "Activo", micNone: "No hay micrófono", micPartial: "Silenciado en parte",
         micCalls: "Micrófono de llamadas: {name}", micAway: "micrófono de llamadas no conectado", micAwayDetail: "No conectado. Las llamadas usan el micrófono predeterminado de Windows.", micActiveDetail: "Conectado y usado para llamadas.", micChangedDetail: "Conectado; Windows usa otro micrófono para llamadas.", micFailedDetail: "Windows no dejó que Core lo pusiera como predeterminado.",
-        r_stream: "Streaming", sIdle: "Inactivo", sTo: "Transmitiendo a {device}", sVia: "Transmitiendo · {source}", sKept: "TV apartada por ti", tHeld: "Sin tocar (modo streaming)", sThrough: "Mediante {source}", sVd: "La pantalla virtual de Apollo está activa",
+        r_stream: "Streaming", sIdle: "Inactivo", sTo: "Transmitiendo a {device}", sVia: "Transmitiendo · {source}", sKept: "Modo streaming · lo mantienes tú", tHeld: "Sin tocar (modo streaming)", sThrough: "Mediante {source}", sVd: "La pantalla virtual de Apollo está activa",
         r_steam: "Actualización de Steam", stPostponed: "Aplazada: {reason}", stUnsupported: "el nuevo Steam no funciona con el Decky instalado", stUnknown: "Core aún no sabe si el nuevo Steam funciona con Decky", stCantCheck: "Core no puede comprobar la compatibilidad con Decky", stFailed: "el último intento no pasó la comprobación y se deshizo", stPending: "Versión en espera: {version}",
     },
     fr: {
@@ -59133,7 +59329,7 @@ const copy$j = {
         pcOk: "{free} libres", pcLow: "Seulement {free} libres", cAvail: "Core {latest} disponible", cCurrent: "À jour · {current}",
         r_mic: "Micro", micMuted: "Coupé", micLive: "Actif", micNone: "Aucun micro", micPartial: "Coupé en partie",
         micCalls: "Micro des appels : {name}", micAway: "micro des appels non connecté", micAwayDetail: "Non connecté. Les appels utilisent le micro par défaut de Windows.", micActiveDetail: "Connecté et utilisé pour les appels.", micChangedDetail: "Connecté ; Windows utilise un autre micro pour les appels.", micFailedDetail: "Windows n'a pas laissé Core le définir par défaut.",
-        r_stream: "Streaming", sIdle: "Inactif", sTo: "Streaming vers {device}", sVia: "Streaming · {source}", sKept: "TV tenue à l'écart par vous", tHeld: "Laissée tranquille (mode streaming)", sThrough: "Via {source}", sVd: "L'écran virtuel d'Apollo est actif",
+        r_stream: "Streaming", sIdle: "Inactif", sTo: "Streaming vers {device}", sVia: "Streaming · {source}", sKept: "Mode streaming · maintenu par vous", tHeld: "Laissée tranquille (mode streaming)", sThrough: "Via {source}", sVd: "L'écran virtuel d'Apollo est actif",
         r_steam: "Mise à jour de Steam", stPostponed: "Reportée : {reason}", stUnsupported: "le nouveau Steam ne fonctionne pas avec le Decky installé", stUnknown: "Core ne sait pas encore si le nouveau Steam fonctionne avec Decky", stCantCheck: "Core ne parvient pas à vérifier la compatibilité avec Decky", stFailed: "la dernière tentative n'a pas passé la vérification et a été annulée", stPending: "Version en attente : {version}",
     },
     de: {
@@ -59149,7 +59345,7 @@ const copy$j = {
         pcOk: "{free} frei", pcLow: "Nur {free} frei", cAvail: "Core {latest} verfügbar", cCurrent: "Aktuell · {current}",
         r_mic: "Mikrofon", micMuted: "Stumm", micLive: "An", micNone: "Kein Mikrofon", micPartial: "Teilweise stumm",
         micCalls: "Anruf-Mikrofon: {name}", micAway: "Anruf-Mikrofon nicht verbunden", micAwayDetail: "Nicht verbunden. Anrufe nutzen das Standardmikrofon von Windows.", micActiveDetail: "Verbunden und für Anrufe genutzt.", micChangedDetail: "Verbunden; Windows nutzt ein anderes Mikrofon für Anrufe.", micFailedDetail: "Windows hat Core nicht erlaubt, es als Standard festzulegen.",
-        r_stream: "Streaming", sIdle: "Inaktiv", sTo: "Streamt an {device}", sVia: "Streamt · {source}", sKept: "Fernseher von dir ausgenommen", tHeld: "In Ruhe gelassen (Streaming-Modus)", sThrough: "Über {source}", sVd: "Der virtuelle Bildschirm von Apollo ist aktiv",
+        r_stream: "Streaming", sIdle: "Inaktiv", sTo: "Streamt an {device}", sVia: "Streamt · {source}", sKept: "Streaming-Modus · von dir eingeschaltet", tHeld: "In Ruhe gelassen (Streaming-Modus)", sThrough: "Über {source}", sVd: "Der virtuelle Bildschirm von Apollo ist aktiv",
         r_steam: "Steam-Update", stPostponed: "Verschoben: {reason}", stUnsupported: "das neue Steam funktioniert nicht mit dem installierten Decky", stUnknown: "Core weiß noch nicht, ob das neue Steam mit Decky funktioniert", stCantCheck: "Core kann die Kompatibilität mit Decky nicht prüfen", stFailed: "der letzte Versuch hat die Prüfung nicht bestanden und wurde rückgängig gemacht", stPending: "Wartende Version: {version}",
     },
     pt: {
@@ -59165,7 +59361,7 @@ const copy$j = {
         pcOk: "{free} livres", pcLow: "Só {free} livres", cAvail: "Core {latest} disponível", cCurrent: "Atualizado · {current}",
         r_mic: "Microfone", micMuted: "Silenciado", micLive: "Ativo", micNone: "Sem microfone", micPartial: "Silenciado em parte",
         micCalls: "Microfone das chamadas: {name}", micAway: "microfone das chamadas não conectado", micAwayDetail: "Não conectado. As chamadas usam o microfone padrão do Windows.", micActiveDetail: "Conectado e usado nas chamadas.", micChangedDetail: "Conectado; o Windows usa outro microfone nas chamadas.", micFailedDetail: "O Windows não deixou o Core defini-lo como padrão.",
-        r_stream: "Streaming", sIdle: "Inativo", sTo: "Transmitindo para {device}", sVia: "Transmitindo · {source}", sKept: "TV deixada de fora por você", tHeld: "Deixada em paz (modo streaming)", sThrough: "Via {source}", sVd: "A tela virtual do Apollo está ativa",
+        r_stream: "Streaming", sIdle: "Inativo", sTo: "Transmitindo para {device}", sVia: "Transmitindo · {source}", sKept: "Modo streaming · mantido por você", tHeld: "Deixada em paz (modo streaming)", sThrough: "Via {source}", sVd: "A tela virtual do Apollo está ativa",
         r_steam: "Atualização do Steam", stPostponed: "Adiada: {reason}", stUnsupported: "o novo Steam não funciona com o Decky instalado", stUnknown: "o Core ainda não sabe se o novo Steam funciona com o Decky", stCantCheck: "o Core não consegue verificar a compatibilidade com o Decky", stFailed: "a última tentativa não passou na verificação e foi desfeita", stPending: "Versão em espera: {version}",
     },
     uk: {
@@ -59181,7 +59377,7 @@ const copy$j = {
         pcOk: "Вільно {free}", pcLow: "Вільно лише {free}", cAvail: "Доступний Core {latest}", cCurrent: "Актуальний · {current}",
         r_mic: "Мікрофон", micMuted: "Вимкнено", micLive: "Увімкнено", micNone: "Немає мікрофона", micPartial: "Вимкнено частково",
         micCalls: "Мікрофон для дзвінків: {name}", micAway: "мікрофон для дзвінків не підключено", micAwayDetail: "Не підключено. Дзвінки використовують мікрофон Windows за замовчуванням.", micActiveDetail: "Підключено й використовується для дзвінків.", micChangedDetail: "Підключено; Windows використовує інший мікрофон для дзвінків.", micFailedDetail: "Windows не дозволила Core зробити його мікрофоном за замовчуванням.",
-        r_stream: "Трансляція", sIdle: "Немає", sTo: "Трансляція на {device}", sVia: "Трансляція · {source}", sKept: "Телевізор не чіпати (вами)", tHeld: "Не чіпаємо (режим трансляції)", sThrough: "Через {source}", sVd: "Віртуальний екран Apollo активний",
+        r_stream: "Трансляція", sIdle: "Немає", sTo: "Трансляція на {device}", sVia: "Трансляція · {source}", sKept: "Режим трансляції · увімкнено вами", tHeld: "Не чіпаємо (режим трансляції)", sThrough: "Через {source}", sVd: "Віртуальний екран Apollo активний",
         r_steam: "Оновлення Steam", stPostponed: "Відкладено: {reason}", stUnsupported: "новий Steam не працює з установленим Decky", stUnknown: "Core ще не знає, чи працює новий Steam з Decky", stCantCheck: "Core не може перевірити сумісність із Decky", stFailed: "остання спроба не пройшла перевірку й була скасована", stPending: "Версія в очікуванні: {version}",
     },
     ru: {
@@ -59197,7 +59393,7 @@ const copy$j = {
         pcOk: "Свободно {free}", pcLow: "Свободно всего {free}", cAvail: "Доступен Core {latest}", cCurrent: "Актуален · {current}",
         r_mic: "Микрофон", micMuted: "Выключен", micLive: "Включён", micNone: "Нет микрофона", micPartial: "Выключен частично",
         micCalls: "Микрофон для звонков: {name}", micAway: "микрофон для звонков не подключён", micAwayDetail: "Не подключён. Звонки используют микрофон Windows по умолчанию.", micActiveDetail: "Подключён и используется для звонков.", micChangedDetail: "Подключён; Windows использует другой микрофон для звонков.", micFailedDetail: "Windows не позволила Core сделать его микрофоном по умолчанию.",
-        r_stream: "Трансляция", sIdle: "Нет", sTo: "Трансляция на {device}", sVia: "Трансляция · {source}", sKept: "Телевизор не трогать (вами)", tHeld: "Не трогаем (режим трансляции)", sThrough: "Через {source}", sVd: "Виртуальный экран Apollo активен",
+        r_stream: "Трансляция", sIdle: "Нет", sTo: "Трансляция на {device}", sVia: "Трансляция · {source}", sKept: "Режим трансляции · включён вами", tHeld: "Не трогаем (режим трансляции)", sThrough: "Через {source}", sVd: "Виртуальный экран Apollo активен",
         r_steam: "Обновление Steam", stPostponed: "Отложено: {reason}", stUnsupported: "новый Steam не работает с установленным Decky", stUnknown: "Core пока не знает, работает ли новый Steam с Decky", stCantCheck: "Core не может проверить совместимость с Decky", stFailed: "последняя попытка не прошла проверку и была отменена", stPending: "Ожидающая версия: {version}",
     },
     zh: {
@@ -59213,7 +59409,7 @@ const copy$j = {
         pcOk: "剩余 {free}", pcLow: "仅剩 {free}", cAvail: "Core {latest} 可用", cCurrent: "已是最新 · {current}",
         r_mic: "麦克风", micMuted: "已静音", micLive: "已开启", micNone: "没有麦克风", micPartial: "部分静音",
         micCalls: "通话麦克风：{name}", micAway: "通话麦克风未连接", micAwayDetail: "未连接。通话使用 Windows 的默认麦克风。", micActiveDetail: "已连接，用于通话。", micChangedDetail: "已连接；Windows 正在用另一个麦克风通话。", micFailedDetail: "Windows 不允许 Core 将其设为默认。",
-        r_stream: "串流", sIdle: "空闲", sTo: "正在串流到 {device}", sVia: "正在串流 · {source}", sKept: "你已设置不动电视", tHeld: "不动电视（串流模式）", sThrough: "通过 {source}", sVd: "Apollo 虚拟显示器已启用",
+        r_stream: "串流", sIdle: "空闲", sTo: "正在串流到 {device}", sVia: "正在串流 · {source}", sKept: "串流模式 · 由你保持开启", tHeld: "不动电视（串流模式）", sThrough: "通过 {source}", sVd: "Apollo 虚拟显示器已启用",
         r_steam: "Steam 更新", stPostponed: "已推迟：{reason}", stUnsupported: "新版 Steam 无法与已安装的 Decky 配合使用", stUnknown: "Core 还无法判断新版 Steam 是否能与 Decky 配合使用", stCantCheck: "Core 无法检查与 Decky 的兼容性", stFailed: "上次尝试未通过检查，已被撤销", stPending: "等待中的版本：{version}",
     },
     ja: {
@@ -59229,7 +59425,7 @@ const copy$j = {
         pcOk: "空き {free}", pcLow: "空きは {free} のみ", cAvail: "Core {latest} を利用可能", cCurrent: "最新 · {current}",
         r_mic: "マイク", micMuted: "ミュート中", micLive: "オン", micNone: "マイクなし", micPartial: "一部ミュート中",
         micCalls: "通話用マイク：{name}", micAway: "通話用マイク未接続", micAwayDetail: "未接続です。通話には Windows の既定のマイクが使われます。", micActiveDetail: "接続済みで、通話に使われています。", micChangedDetail: "接続済み。Windows は通話に別のマイクを使っています。", micFailedDetail: "Windows が Core による既定の設定を許可しませんでした。",
-        r_stream: "ストリーミング", sIdle: "待機中", sTo: "{device} にストリーミング中", sVia: "ストリーミング中 · {source}", sKept: "手動でテレビに触れない設定", tHeld: "触れていません（ストリーミングモード）", sThrough: "{source} 経由", sVd: "Apollo の仮想ディスプレイが有効です",
+        r_stream: "ストリーミング", sIdle: "待機中", sTo: "{device} にストリーミング中", sVia: "ストリーミング中 · {source}", sKept: "ストリーミングモード · 手動でオン", tHeld: "触れていません（ストリーミングモード）", sThrough: "{source} 経由", sVd: "Apollo の仮想ディスプレイが有効です",
         r_steam: "Steam の更新", stPostponed: "延期：{reason}", stUnsupported: "新しい Steam はインストール済みの Decky では動作しません", stUnknown: "新しい Steam が Decky で動くか Core にはまだわかりません", stCantCheck: "Core は Decky との互換性を確認できません", stFailed: "前回の試行はチェックに通らず、元に戻されました", stPending: "待機中のバージョン：{version}",
     },
     ko: {
@@ -59245,7 +59441,7 @@ const copy$j = {
         pcOk: "{free} 남음", pcLow: "{free}만 남음", cAvail: "Core {latest} 사용 가능", cCurrent: "최신 · {current}",
         r_mic: "마이크", micMuted: "음소거됨", micLive: "켜짐", micNone: "마이크 없음", micPartial: "일부 음소거됨",
         micCalls: "통화용 마이크: {name}", micAway: "통화용 마이크 연결 안 됨", micAwayDetail: "연결되지 않았습니다. 통화에는 Windows 기본 마이크가 쓰입니다.", micActiveDetail: "연결되어 통화에 쓰이고 있습니다.", micChangedDetail: "연결됨. Windows가 통화에 다른 마이크를 쓰고 있습니다.", micFailedDetail: "Windows가 Core의 기본값 설정을 허용하지 않았습니다.",
-        r_stream: "스트리밍", sIdle: "대기 중", sTo: "{device}(으)로 스트리밍 중", sVia: "스트리밍 중 · {source}", sKept: "직접 TV 건드리지 않기 켬", tHeld: "건드리지 않음 (스트리밍 모드)", sThrough: "{source} 통해", sVd: "Apollo 가상 디스플레이 사용 중",
+        r_stream: "스트리밍", sIdle: "대기 중", sTo: "{device}(으)로 스트리밍 중", sVia: "스트리밍 중 · {source}", sKept: "스트리밍 모드 · 직접 켬", tHeld: "건드리지 않음 (스트리밍 모드)", sThrough: "{source} 통해", sVd: "Apollo 가상 디스플레이 사용 중",
         r_steam: "Steam 업데이트", stPostponed: "연기됨: {reason}", stUnsupported: "새 Steam은 설치된 Decky와 작동하지 않습니다", stUnknown: "Core는 새 Steam이 Decky와 작동하는지 아직 알 수 없습니다", stCantCheck: "Core가 Decky와의 호환성을 확인할 수 없습니다", stFailed: "마지막 시도가 확인을 통과하지 못해 취소되었습니다", stPending: "대기 중인 버전: {version}",
     },
     hi: {
@@ -59261,7 +59457,7 @@ const copy$j = {
         pcOk: "{free} खाली", pcLow: "सिर्फ़ {free} खाली", cAvail: "Core {latest} उपलब्ध", cCurrent: "अप टू डेट · {current}",
         r_mic: "माइक्रोफ़ोन", micMuted: "म्यूट", micLive: "चालू", micNone: "कोई माइक्रोफ़ोन नहीं", micPartial: "आंशिक रूप से म्यूट",
         micCalls: "कॉल माइक: {name}", micAway: "कॉल माइक कनेक्ट नहीं", micAwayDetail: "कनेक्ट नहीं है। कॉल Windows का डिफ़ॉल्ट माइक्रोफ़ोन इस्तेमाल करती हैं।", micActiveDetail: "कनेक्ट है और कॉल के लिए इस्तेमाल हो रहा है।", micChangedDetail: "कनेक्ट है; Windows कॉल के लिए दूसरा माइक्रोफ़ोन इस्तेमाल कर रहा है।", micFailedDetail: "Windows ने Core को इसे डिफ़ॉल्ट बनाने नहीं दिया।",
-        r_stream: "स्ट्रीमिंग", sIdle: "निष्क्रिय", sTo: "{device} पर स्ट्रीमिंग", sVia: "स्ट्रीमिंग · {source}", sKept: "आपने टीवी को अलग रखा", tHeld: "नहीं छुआ गया (स्ट्रीम मोड)", sThrough: "{source} के ज़रिए", sVd: "Apollo का वर्चुअल डिस्प्ले चालू है",
+        r_stream: "स्ट्रीमिंग", sIdle: "निष्क्रिय", sTo: "{device} पर स्ट्रीमिंग", sVia: "स्ट्रीमिंग · {source}", sKept: "स्ट्रीम मोड · आपने चालू रखा", tHeld: "नहीं छुआ गया (स्ट्रीम मोड)", sThrough: "{source} के ज़रिए", sVd: "Apollo का वर्चुअल डिस्प्ले चालू है",
         r_steam: "Steam अपडेट", stPostponed: "टाला गया: {reason}", stUnsupported: "नया Steam इंस्टॉल किए गए Decky के साथ काम नहीं करता", stUnknown: "Core अभी नहीं बता सकता कि नया Steam Decky के साथ काम करता है या नहीं", stCantCheck: "Core Decky के साथ संगतता नहीं जाँच पा रहा", stFailed: "पिछली कोशिश जाँच में पास नहीं हुई और वापस ले ली गई", stPending: "इंतज़ार में संस्करण: {version}",
     },
 };
@@ -61845,6 +62041,53 @@ function hidden(element, view, depth = 30) {
     catch { /* Shown. */ }
     return false;
 }
+const NAV_FILLS = ["75,84,93", "42,47,54"];
+function navRowVerdict(seen) {
+    if (!NAV_FILLS.includes(seen.fill))
+        return { id: "navFocus", ok: false, why: `focused entry fill rgb(${seen.fill || "none"}), not Core's plate` };
+    if (!seen.leftBar)
+        return { id: "navFocus", ok: false, why: "focused entry has no crimson left bar" };
+    if (seen.lightLayer)
+        return { id: "navFocus", ok: false, why: "a light layer covers the plate", where: seen.lightLayer };
+    const [r, g, b] = seen.text.split(",").map(Number);
+    if (!(r >= 235 && g >= 235 && b >= 235))
+        return { id: "navFocus", ok: false, why: `focused entry text rgb(${seen.text}), not white` };
+    return { id: "navFocus", ok: true };
+}
+function checkNavRow(element, view) {
+    try {
+        const style = view.getComputedStyle(element);
+        let lightLayer;
+        const layers = [[element, "::before"], [element, "::after"], ...Array.from(element.querySelectorAll("*")).slice(0, 30).map(child => [child, undefined])];
+        for (const [node, pseudo] of layers) {
+            const layer = view.getComputedStyle(node, pseudo);
+            const key = rgbKey(String(layer?.backgroundColor ?? ""));
+            const alpha = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(String(layer?.backgroundColor ?? ""));
+            const [r, g, b] = key.split(",").map(Number);
+            if (key && (alpha ? Number(alpha[1]) : 1) > 0.3 && r >= 150 && g >= 150 && b >= 150) {
+                lightLayer = `${label(node)}${pseudo ?? ""}`;
+                break;
+            }
+        }
+        return navRowVerdict({ fill: rgbKey(String(style.backgroundColor ?? "")), leftBar: drawsLeftBar(style.backgroundImage), text: rgbKey(String(style.color ?? "")), lightLayer });
+    }
+    catch {
+        return { id: "navFocus", ok: true };
+    }
+}
+// 3.4.18 (V17: the focused Library cover grows again): a grown cover never reaches over the tab row above it. Pure.
+function coverUnderTabs(cover, tabRow, slack = 0.5) {
+    if (!tabRow || tabRow.bottom <= tabRow.top)
+        return { id: "coverClip", ok: true };
+    const overlapsX = cover.left < tabRow.right && tabRow.left < cover.right;
+    if (overlapsX && cover.top < tabRow.bottom - slack && cover.bottom > tabRow.top)
+        return { id: "coverClip", ok: false, why: `the focused cover reaches ${Math.round(tabRow.bottom - cover.top)} px over the tab row` };
+    return { id: "coverClip", ok: true, where: "below the tab row" };
+}
+function checkCoverUnderTabs(cover, tabRow) {
+    const a = rect(cover), b = tabRow ? rect(tabRow) : undefined;
+    return a ? coverUnderTabs(a, b) : { id: "coverClip", ok: true };
+}
 // A focused cover is fully visible: no ancestor clips it.
 function checkCoverClip(cover, view) {
     const box = rect(cover);
@@ -61898,10 +62141,24 @@ function toggleVerdict(toggles, colours) {
     const odd = sized.find(item => item.width <= item.height || Math.abs(item.width - sized[0].width) > 1 || Math.abs(item.height - sized[0].height) > 1);
     if (odd)
         return [{ id: "toggles", ok: false, why: `a toggle ${Math.round(odd.width)}x${Math.round(odd.height)} beside ${Math.round(sized[0].width)}x${Math.round(sized[0].height)}`, where: odd.where }];
+    // 3.4.18 (V14): the on and off tracks are one shape: the same size and the same corner radius.
+    const shaped = sized.filter(item => typeof item.radius === "number" && Number.isFinite(item.radius));
+    const onTrack = shaped.find(item => item.on), offTrack = shaped.find(item => !item.on);
+    if (onTrack && offTrack && (Math.abs(onTrack.radius - offTrack.radius) > 0.5 || Math.abs(onTrack.width - offTrack.width) > 1 || Math.abs(onTrack.height - offTrack.height) > 1))
+        return [{ id: "toggles", ok: false, why: `on track ${Math.round(onTrack.width)}x${Math.round(onTrack.height)} r${Math.round(onTrack.radius)} beside off ${Math.round(offTrack.width)}x${Math.round(offTrack.height)} r${Math.round(offTrack.radius)}`, where: onTrack.where }];
     return [{ id: "toggles", ok: true }];
 }
 // Reads the page's toggles: Steam's (the toggle map's Toggle class, its rail and On) and anything else that acts as a
 // switch (role="switch", Core's retired pill classes).
+// A corner radius in px: "12px", or a share of the height ("50%"), capped at half the height (what is drawn).
+function trackRadius(value, height) {
+    const text = String(value ?? "").trim().split(/\s+/)[0];
+    const n = parseFloat(text);
+    if (!Number.isFinite(n))
+        return undefined;
+    const px = text.endsWith("%") ? (n / 100) * height : n;
+    return height > 0 ? Math.min(px, height / 2) : px;
+}
 function checkToggles(doc, dom, colours) {
     const view = doc?.defaultView;
     if (!view)
@@ -61921,7 +62178,9 @@ function checkToggles(doc, dom, colours) {
             if (!r || r.right - r.left <= 0)
                 continue;
             const on = !!dom.toggleOn && (toggle.matches(dom.toggleOn) || !!rail?.matches?.(dom.toggleOn));
-            seen.push({ steam: true, on, track: rgbKey(view.getComputedStyle(rail ?? toggle).backgroundColor), width: r.right - r.left, height: r.bottom - r.top, where: label(toggle) });
+            const computed = view.getComputedStyle(rail ?? toggle);
+            const radius = trackRadius(computed?.borderTopLeftRadius, r.bottom - r.top);
+            seen.push({ steam: true, on, track: rgbKey(computed.backgroundColor), width: r.right - r.left, height: r.bottom - r.top, ...(radius !== undefined ? { radius } : {}), where: label(toggle) });
         }
         catch { /* Next. */ }
     }
@@ -62056,6 +62315,28 @@ function scrollerOf(element, view) {
     }
     return undefined;
 }
+// The lowest line of visible text inside `root` (its text nodes' line boxes), or undefined when it holds none.
+function lastTextLine(root, limit = 4000) {
+    let best;
+    try {
+        const doc = root.ownerDocument;
+        const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
+        for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
+            if (!String(node.textContent ?? "").trim())
+                continue;
+            const range = doc.createRange();
+            range.selectNodeContents(node);
+            for (const r of Array.from(range.getClientRects())) {
+                if (r.bottom - r.top <= 0 || r.right - r.left <= 0)
+                    continue;
+                if (!best || r.bottom > best.bottom)
+                    best = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+            }
+        }
+    }
+    catch { /* What was read. */ }
+    return best;
+}
 function checkFooterClear(doc) {
     const view = doc?.defaultView;
     if (!view)
@@ -62080,20 +62361,15 @@ function checkFooterClear(doc) {
     const footerBox = footer ? rect(footer) : undefined;
     if (!footerBox)
         return [];
-    let rows = [];
-    try {
-        rows = Array.from(page.querySelectorAll(".DialogButton, .Focusable, [class*=\"Field\"]"));
-    }
-    catch {
-        rows = [];
-    }
-    const last = rows.map(row => rect(row)).filter((r) => !!r && r.bottom - r.top > 0).sort((a, b) => b.bottom - a.bottom)[0];
+    // 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer while the probe passed):
+    // the last line of text on the page, not the last row's box (a credit or a hint is text outside every row).
+    const last = lastTextLine(page);
     if (!last)
         return [];
     const scroller = scrollerOf(page, view);
     const room = scroller ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop : 0;
     return [clearsFooter(last.bottom, room, footerBox.top) ? { id: "footerClear", ok: true }
-            : { id: "footerClear", ok: false, why: `the last row ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
+            : { id: "footerClear", ok: false, why: `the last line of text ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
 }
 function pageChecks(doc, dom) {
     const view = doc?.defaultView;
@@ -62693,7 +62969,12 @@ const FOCUS_PROBES = [
     // 3.4.15 (items 3, 7, 32): a settings row (the bar's gutter, no ring on its toggle) and a Library cover (its line, no clip).
     { id: "settings-row", templates: ["{gamepaddialog.Field}"] },
     { id: "library-cover", templates: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"] },
+    // 3.4.18 (V13, V15): a Steam menu entry and a Settings sidebar entry drawn focused (the shared nav rule: plate, bar,
+    // white text, no light layer of Steam's over it). The menu's probe also runs while the menu is open (sideMenu).
+    { id: "menu-row", templates: ["{mainmenu.Menu} {mainmenu.Item}"], sideMenu: true },
+    { id: "settings-sidebar-row", templates: ["{settings.PagedSettingsDialog_PageListItem}", "{settings.PageListItem}"] },
 ];
+const NAV_PROBES = new Set(["menu-row", "settings-sidebar-row"]);
 function clipOf(element, view, pad = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx) {
     const [x, y, w, h] = rectOf$2(element);
     const box = { top: y - pad, left: x - pad, right: x + w + pad, bottom: y + h + pad };
@@ -62762,15 +63043,35 @@ function probeFocus(element, view, rules, labels = false) {
         // plate at its first frame (the line, a background image, does not transition and was gone). The rest look is now
         // computed while transitions are still off, so taking the sheet away changes no value and starts no transition.
         settleProbe(element, view);
+        // 3.4.18 (tour 3.4.17 V1: the plate stayed on the probed tab in the page's checks and screenshot on every tab row):
+        // reading the rest look did not, on Steam's client, become the style a transition starts from, so taking the
+        // transitions-off sheet away here still faded the probed element from its focused look. The sheet and the attribute
+        // now stay until a later task (PROBE_RELEASE_MS), after the browser's own style pass has made the rest look the
+        // element's style; taking them away then changes no value and starts nothing.
+        releaseProbeLater(element, sheet, view);
+    }
+}
+const PROBE_RELEASE_MS = 250;
+function releaseProbeLater(element, sheet, view) {
+    const release = () => {
         try {
             element.removeAttribute?.(PROBE_ATTRIBUTE);
         }
-        catch { /* Same. */ }
+        catch { /* Gone. */ }
         try {
             sheet?.remove?.();
         }
-        catch { /* Same. */ }
+        catch { /* Gone. */ }
+    };
+    const timer = view?.setTimeout ?? globalThis.setTimeout;
+    try {
+        if (typeof timer === "function") {
+            timer.call(view ?? globalThis, release, PROBE_RELEASE_MS);
+            return;
+        }
     }
+    catch { /* Released now. */ }
+    release();
 }
 // Reads the element's and its subtree's computed fill and colour (and the label pseudo-elements'), which makes the
 // browser compute their current style now. Bounded: the probed tree is small (a tab, a button, a card).
@@ -62827,11 +63128,56 @@ function captureProbes(docs, maps, rules, probes = FOCUS_PROBES) {
                     return false;
                 } })) ?? list[0];
                 const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
-                if (record && probe.id === "library-cover") {
+                if (record && NAV_PROBES.has(probe.id)) {
+                    const view = docs[index]?.defaultView ?? {};
+                    const had = (() => { try {
+                        return !!pick.classList?.contains?.("gpfocus");
+                    }
+                    catch {
+                        return false;
+                    } })();
                     try {
-                        record.checks = [...(record.checks ?? []), checkCoverClip(pick, docs[index]?.defaultView ?? {})];
+                        if (!had)
+                            pick.classList?.add?.("gpfocus");
+                        record.checks = [...(record.checks ?? []), checkNavRow(pick, view)];
                     }
                     catch { /* Recorded without. */ }
+                    finally {
+                        try {
+                            if (!had)
+                                pick.classList?.remove?.("gpfocus");
+                        }
+                        catch { /* Same. */ }
+                    }
+                }
+                if (record && probe.id === "library-cover") {
+                    // 3.4.18 (V17): read while the cover is drawn focused (grown): the probe's focus class goes on again for the read.
+                    const view = docs[index]?.defaultView ?? {};
+                    const row = (() => { const sel = resolveTemplate(maps, "{tabbedpage.TabRow}", true); try {
+                        return sel ? docs[index].querySelector(sel) : null;
+                    }
+                    catch {
+                        return null;
+                    } })();
+                    const had = (() => { try {
+                        return !!pick.classList?.contains?.("gpfocus");
+                    }
+                    catch {
+                        return false;
+                    } })();
+                    try {
+                        if (!had)
+                            pick.classList?.add?.("gpfocus");
+                        record.checks = [...(record.checks ?? []), checkCoverClip(pick, view), checkCoverUnderTabs(pick, row)];
+                    }
+                    catch { /* Recorded without. */ }
+                    finally {
+                        try {
+                            if (!had)
+                                pick.classList?.remove?.("gpfocus");
+                        }
+                        catch { /* Same. */ }
+                    }
                 }
                 if (record) {
                     out.push({ id: probe.id, doc: index, via: selector, ...record });
@@ -63009,8 +63355,9 @@ function safeChecks(docs, sheet) {
     return { results: results.slice(0, 60), verdict };
 }
 function safeProbes(docs, sheet) {
+    // With the Steam menu or Quick Access open only the probes of those menus run (the page under them is not this page).
     try {
-        return sideMenuOpen(docs) ? [] : captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {});
+        return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}, sideMenuOpen(docs) ? FOCUS_PROBES.filter(probe => probe.sideMenu) : FOCUS_PROBES);
     }
     catch {
         return [];
@@ -66679,6 +67026,11 @@ function paletteMarks(computed, hint, options = {}) {
         if (widthPx > 0 && edge && edge.a > 0.05 && (steamBlue(edge) || (edge.b > edge.r + 20 && edge.b >= 140) || whiteish(edge)))
             out.rule = true;
     }
+    // 3.4.18 (tour 3.4.17 V5: the Activity feed's news rows kept faint box outlines): a wide element drawn with a border on
+    // all four sides, whatever its colour, is a box outline, not a rule between items: option B has no boxes, so it goes.
+    const sides = ["Top", "Right", "Bottom", "Left"].map(side => ({ width: parseFloat(String(computed[`border${side}Width`] ?? "0")) || 0, edge: parseColor(computed[`border${side}Color`]) }));
+    if (!floating && width > COMPACT_MAX_WIDTH_PX && sides.every(side => side.width > 0 && !!side.edge && side.edge.a > 0.02))
+        out.outline = true;
     const ink = parseColor(computed.color);
     if (ink && ink.a > 0.2) {
         if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180))
@@ -66690,6 +67042,9 @@ function paletteMarks(computed, hint, options = {}) {
     }
     return out;
 }
+// A part of Steam's toggle (its box, rail or knob), by Steam's readable class names ("gamepaddialog_ToggleRail_…",
+// "toggle_ToggleSwitch_…"), whatever the hash after them.
+const isTogglePartClass = (classes) => /(^|[\s_])Toggle(Rail|Switch|Row)?_/.test(String(classes ?? ""));
 // Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
 // anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
 // many were marked.
@@ -66715,6 +67070,11 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
             classes = "";
         }
         if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes))
+            continue;
+        // 3.4.18 (V14, TV photo: every switch that is on drew a square crimson track beside the round off ones): a toggle's
+        // parts are Steam's own, coloured only by the toggles rule. The reader marked a switch's rail when its classes changed
+        // to On (data-core-flat, which squares any rounded box to the panel radius); a toggle is never read now.
+        if (isTogglePartClass(classes))
             continue;
         if (skip) {
             let skipped = false;
@@ -66782,11 +67142,13 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
                     element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
                 if (marks.ink)
                     element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
-                if (marks.rule)
+                if (marks.outline)
+                    element.setAttribute(CORE_RULE_ATTRIBUTE, "box");
+                else if (marks.rule)
                     element.setAttribute(CORE_RULE_ATTRIBUTE, "");
                 if (marks.compact)
                     element.setAttribute(CORE_SHAPE_ATTRIBUTE, "compact");
-                if (marks.pal || marks.flat || marks.ink || marks.rule)
+                if (marks.pal || marks.flat || marks.ink || marks.rule || marks.outline)
                     marked++;
             }
             catch { /* Left as it is. */ }
@@ -67215,6 +67577,50 @@ function hideNonSteamNotice(root, patterns, limit = 3000) {
             }
         }
         catch { /* Next. */ }
+    }
+    return marked;
+}
+// 3.4.18 (V12, Vonn: remove the small controller-type symbols in the play bar's stats row; the controller settings
+// icon in the icon row stays): Steam's stat whose value is only a glyph (the controller support it shows for a game) and
+// whose label names the controller. The label is told by Steam's own words for it where its localization has them
+// (token values naming a controller, `words`), else by the word in Core's 12 languages. Marked with
+// STAT_CONTROLLER_ATTRIBUTE; coreUiStyles.ts takes it out of the row, so the remaining stats keep the row's even gap.
+const STAT_CONTROLLER_ATTRIBUTE = "data-core-stat-controller";
+const CONTROLLER_WORDS = /\b(controllers?|gamepad|manette|mando|controle|steuerung)\b|контролер|контроллер|геймпад|コントローラー|手柄|控制器|컨트롤러|कंट्रोलर/i;
+function isControllerStatLabel(label, words = new Set()) {
+    const text = String(label ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!text || text.length > 40)
+        return false;
+    return words.has(text) || CONTROLLER_WORDS.test(text);
+}
+// A stat's value is a glyph: it holds an svg (or an img) and no words of its own beyond its label.
+function markControllerStats(root, words = new Set(), limit = 24) {
+    let marked = 0;
+    if (!root?.querySelectorAll)
+        return 0;
+    let stats = [];
+    try {
+        stats = Array.from(root.querySelectorAll(":scope > *, :scope > * > *")).slice(0, limit);
+    }
+    catch {
+        stats = [];
+    }
+    for (const stat of stats) {
+        try {
+            if (!stat.querySelector?.("svg, img"))
+                continue;
+            const children = Array.from(stat.children ?? []);
+            if (children.length < 2)
+                continue;
+            const label = String(children[0].textContent ?? "");
+            const rest = children.slice(1).map(child => String(child.textContent ?? "").trim()).join("");
+            if (rest || !isControllerStatLabel(label, words))
+                continue;
+            if (!stat.hasAttribute(STAT_CONTROLLER_ATTRIBUTE))
+                stat.setAttribute(STAT_CONTROLLER_ATTRIBUTE, "");
+            marked++;
+        }
+        catch { /* Next stat. */ }
     }
     return marked;
 }
@@ -69422,6 +69828,31 @@ function createCoreUi(deps) {
     // 3.4.5 (the 3.4.4 tour): a non-Steam game's page drops Steam's "is unavailable because it is a non-Steam game"
     // notice (coreUiDom.ts hideNonSteamNotice). The patterns come from Steam's own words in its language, read once.
     let nonSteamPatterns;
+    // 3.4.18 (V12): the play bar's controller-type stat, told by Steam's own words for it (coreUiDom.ts markControllerStats).
+    let controllerWords;
+    function markStatsRow(doc, dom) {
+        if (!dom.stats)
+            return;
+        if (!controllerWords) {
+            controllerWords = new Set();
+            try {
+                const tokens = globalThis.LocalizationManager?.m_mapTokens;
+                if (tokens instanceof Map)
+                    for (const [key, value] of tokens.entries()) {
+                        if (/controller/i.test(String(key)) && typeof value === "string" && value.length <= 24 && !/[{%]/.test(value))
+                            controllerWords.add(value.replace(/\s+/g, " ").trim().toLowerCase());
+                        if (controllerWords.size > 64)
+                            break;
+                    }
+            }
+            catch { /* Core's own words only. */ }
+        }
+        try {
+            for (const row of Array.from(doc.querySelectorAll(dom.stats)).slice(0, 4))
+                markControllerStats(row, controllerWords);
+        }
+        catch { /* The row as Steam draws it. */ }
+    }
     function markNonSteamPage(doc, path) {
         const appid = appIdFromPath(path);
         if (!appid)
@@ -70776,6 +71207,8 @@ function createCoreUi(deps) {
                     markGameHero(doc, dom, String(read$2(() => deps.route?.()) ?? ""));
                 if (route === "library")
                     markNonSteamPage(doc, String(read$2(() => deps.route?.()) ?? ""));
+                if (route === "library")
+                    markStatsRow(doc, dom);
                 markMediaPage(doc, dom);
                 markQuickAccess(doc, dom);
                 markDialogFills(doc);
@@ -71516,6 +71949,38 @@ catch {
 // without them the rail was never read (the fixed tab list ran instead) and the toast was never seen ("page not
 // reached").
 const tourPopups = popupDocuments(undefined, undefined, undefined, 1000);
+// 3.4.18 (V13: the steam-menu capture showed no focused entry): once the Steam menu is open, the focus goes onto its open
+// page's entry (else its first), the way the controller puts it there, so the capture shows the focused row's look.
+const MENU_FOCUS_DELAY_MS = 350;
+function focusMenuEntrySoon() {
+    window.setTimeout(() => {
+        try {
+            const maps = (() => { try {
+                const value = window[Symbol.for("core.ui.classMaps")];
+                return typeof value === "function" ? value() : value;
+            }
+            catch {
+                return undefined;
+            } })();
+            const cls = (key) => { const value = maps?.mainmenu?.[key]; return typeof value === "string" && value ? "." + value.split("|")[0].trim().split(/\s+/).join(".") : undefined; };
+            const item = cls("Item");
+            if (!item)
+                return;
+            for (const doc of lookupDocs()) {
+                const menu = cls("Menu") ? doc.querySelector(cls("Menu")) : doc;
+                if (!menu || menu.querySelector(`${item}.gpfocus, ${item} .gpfocus`))
+                    continue;
+                const active = cls("Active") ? menu.querySelector(`${item}${cls("Active")}`) : null;
+                const target = (active ?? menu.querySelector(item));
+                if (target && typeof target.focus === "function") {
+                    target.focus();
+                    return;
+                }
+            }
+        }
+        catch { /* The menu as it opened. */ }
+    }, MENU_FOCUS_DELAY_MS);
+}
 const lookupDocs = () => { try {
     return steamUiDocuments(window, CompatUI.Router, tourPopups);
 }
@@ -72239,7 +72704,7 @@ async function startUiTour(locale, resumeRun) {
             openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function")
                 store.OpenMainMenu();
             else
-                Navigation$8.OpenMainMenu(); },
+                Navigation$8.OpenMainMenu(); focusMenuEntrySoon(); },
             openPowerMenu: typeof Navigation$8?.OpenPowerMenu === "function" ? () => Navigation$8.OpenPowerMenu() : undefined,
             openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
                 store.OpenQuickAccessMenu(tab);
@@ -73019,51 +73484,51 @@ const dash = {
         soundCore: "ध्वनि", soundSteam: "इंटरफ़ेस ध्वनियाँ", displayCore: "TV और HDR", displaySteam: "स्केलिंग", controllerCore: "मेनू और ट्रैकपैड", controllerSteam: "कंट्रोलर", notificationsCore: "पॉप-अप", notificationsSteam: "सूचनाएँ", updatesTitle: "अपडेट और प्लगइन" },
 };
 const qam = {
-    en: { settings: "Settings", power: "Power", alerts: "{n} need attention", muteMic: "Mute microphone", hdr: "HDR output", keepTvOut: "Keep TV out", streamMode: "Stream mode",
+    en: { settings: "Settings", power: "Power", alerts: "{n} need attention", muteMic: "Mute microphone", hdr: "HDR output", keepTvOut: "Stream mode", streamMode: "Stream mode",
         overlay: "Performance overlay", off: "Off", fps: "FPS", compact: "Compact", full: "Full",
         perGame: "Per-game settings", noGame: "No game running", back: "Back", profile: "Profile for this game", profileHint: "These settings apply whenever this game runs.",
         frameLimit: "Frame limit", unlimited: "Unlimited", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR for this game" },
-    it: { settings: "Impostazioni", power: "Alimentazione", alerts: "{n} da controllare", muteMic: "Silenzia microfono", hdr: "Uscita HDR", keepTvOut: "Lascia stare la TV", streamMode: "Modalità streaming",
+    it: { settings: "Impostazioni", power: "Alimentazione", alerts: "{n} da controllare", muteMic: "Silenzia microfono", hdr: "Uscita HDR", keepTvOut: "Modalità streaming", streamMode: "Modalità streaming",
         overlay: "Overlay prestazioni", off: "Spento", fps: "FPS", compact: "Compatto", full: "Completo",
         perGame: "Impostazioni per gioco", noGame: "Nessun gioco in corso", back: "Indietro", profile: "Profilo per questo gioco", profileHint: "Queste impostazioni valgono ogni volta che parte questo gioco.",
         frameLimit: "Limite fotogrammi", unlimited: "Nessun limite", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR per questo gioco" },
-    es: { settings: "Ajustes", power: "Energía", alerts: "{n} requieren atención", muteMic: "Silenciar micrófono", hdr: "Salida HDR", keepTvOut: "Deja la TV tranquila", streamMode: "Modo streaming",
+    es: { settings: "Ajustes", power: "Energía", alerts: "{n} requieren atención", muteMic: "Silenciar micrófono", hdr: "Salida HDR", keepTvOut: "Modo streaming", streamMode: "Modo streaming",
         overlay: "Indicador de rendimiento", off: "No", fps: "FPS", compact: "Compacto", full: "Completo",
         perGame: "Ajustes por juego", noGame: "Ningún juego en marcha", back: "Atrás", profile: "Perfil para este juego", profileHint: "Estos ajustes se aplican cada vez que se ejecuta este juego.",
         frameLimit: "Límite de fotogramas", unlimited: "Sin límite", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR para este juego" },
-    fr: { settings: "Paramètres", power: "Alimentation", alerts: "{n} à vérifier", muteMic: "Couper le micro", hdr: "Sortie HDR", keepTvOut: "Laisser la TV tranquille", streamMode: "Mode streaming",
+    fr: { settings: "Paramètres", power: "Alimentation", alerts: "{n} à vérifier", muteMic: "Couper le micro", hdr: "Sortie HDR", keepTvOut: "Mode streaming", streamMode: "Mode streaming",
         overlay: "Affichage des performances", off: "Non", fps: "FPS", compact: "Compact", full: "Complet",
         perGame: "Réglages par jeu", noGame: "Aucun jeu en cours", back: "Retour", profile: "Profil pour ce jeu", profileHint: "Ces réglages s'appliquent chaque fois que ce jeu tourne.",
         frameLimit: "Limite d'images", unlimited: "Illimité", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR pour ce jeu" },
-    de: { settings: "Einstellungen", power: "Energie", alerts: "{n} brauchen Aufmerksamkeit", muteMic: "Mikrofon stumm", hdr: "HDR-Ausgabe", keepTvOut: "TV in Ruhe lassen", streamMode: "Streaming-Modus",
+    de: { settings: "Einstellungen", power: "Energie", alerts: "{n} brauchen Aufmerksamkeit", muteMic: "Mikrofon stumm", hdr: "HDR-Ausgabe", keepTvOut: "Streaming-Modus", streamMode: "Streaming-Modus",
         overlay: "Leistungsanzeige", off: "Aus", fps: "FPS", compact: "Kompakt", full: "Voll",
         perGame: "Spieleinstellungen", noGame: "Kein Spiel läuft", back: "Zurück", profile: "Profil für dieses Spiel", profileHint: "Diese Einstellungen gelten, wann immer dieses Spiel läuft.",
         frameLimit: "Bildratenlimit", unlimited: "Unbegrenzt", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR für dieses Spiel" },
-    pt: { settings: "Definições", power: "Energia", alerts: "{n} precisam de atenção", muteMic: "Silenciar microfone", hdr: "Saída HDR", keepTvOut: "Deixar a TV em paz", streamMode: "Modo streaming",
+    pt: { settings: "Definições", power: "Energia", alerts: "{n} precisam de atenção", muteMic: "Silenciar microfone", hdr: "Saída HDR", keepTvOut: "Modo streaming", streamMode: "Modo streaming",
         overlay: "Indicador de desempenho", off: "Não", fps: "FPS", compact: "Compacto", full: "Completo",
         perGame: "Definições por jogo", noGame: "Nenhum jogo a correr", back: "Voltar", profile: "Perfil para este jogo", profileHint: "Estas definições aplicam-se sempre que este jogo corre.",
         frameLimit: "Limite de fotogramas", unlimited: "Sem limite", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR para este jogo" },
-    uk: { settings: "Налаштування", power: "Живлення", alerts: "Потребують уваги: {n}", muteMic: "Вимкнути мікрофон", hdr: "Вихід HDR", keepTvOut: "Не чіпати телевізор", streamMode: "Режим трансляції",
+    uk: { settings: "Налаштування", power: "Живлення", alerts: "Потребують уваги: {n}", muteMic: "Вимкнути мікрофон", hdr: "Вихід HDR", keepTvOut: "Режим трансляції", streamMode: "Режим трансляції",
         overlay: "Показник продуктивності", off: "Вимк.", fps: "FPS", compact: "Стисло", full: "Повністю",
         perGame: "Налаштування гри", noGame: "Гра не запущена", back: "Назад", profile: "Профіль для цієї гри", profileHint: "Ці налаштування діють щоразу, коли запущено цю гру.",
         frameLimit: "Ліміт кадрів", unlimited: "Без обмежень", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR для цієї гри" },
-    ru: { settings: "Настройки", power: "Питание", alerts: "Требуют внимания: {n}", muteMic: "Выключить микрофон", hdr: "Вывод HDR", keepTvOut: "Не трогать телевизор", streamMode: "Режим трансляции",
+    ru: { settings: "Настройки", power: "Питание", alerts: "Требуют внимания: {n}", muteMic: "Выключить микрофон", hdr: "Вывод HDR", keepTvOut: "Режим трансляции", streamMode: "Режим трансляции",
         overlay: "Индикатор производительности", off: "Выкл.", fps: "FPS", compact: "Кратко", full: "Полностью",
         perGame: "Настройки игры", noGame: "Игра не запущена", back: "Назад", profile: "Профиль для этой игры", profileHint: "Эти настройки действуют всякий раз, когда запущена эта игра.",
         frameLimit: "Ограничение кадров", unlimited: "Без ограничений", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "HDR для этой игры" },
-    zh: { settings: "设置", power: "电源", alerts: "{n} 项需要注意", muteMic: "麦克风静音", hdr: "HDR 输出", keepTvOut: "不打扰电视", streamMode: "串流模式",
+    zh: { settings: "设置", power: "电源", alerts: "{n} 项需要注意", muteMic: "麦克风静音", hdr: "HDR 输出", keepTvOut: "串流模式", streamMode: "串流模式",
         overlay: "性能浮层", off: "关", fps: "FPS", compact: "简洁", full: "完整",
         perGame: "单个游戏设置", noGame: "没有正在运行的游戏", back: "返回", profile: "此游戏的配置", profileHint: "每次运行此游戏时都会使用这些设置。",
         frameLimit: "帧率限制", unlimited: "不限制", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "此游戏使用 HDR" },
-    ja: { settings: "設定", power: "電源", alerts: "{n} 件の確認事項", muteMic: "マイクをミュート", hdr: "HDR 出力", keepTvOut: "テレビに触れない", streamMode: "ストリームモード",
+    ja: { settings: "設定", power: "電源", alerts: "{n} 件の確認事項", muteMic: "マイクをミュート", hdr: "HDR 出力", keepTvOut: "ストリームモード", streamMode: "ストリームモード",
         overlay: "パフォーマンス表示", off: "オフ", fps: "FPS", compact: "コンパクト", full: "フル",
         perGame: "ゲームごとの設定", noGame: "実行中のゲームはありません", back: "戻る", profile: "このゲームのプロファイル", profileHint: "このゲームを起動するたびにこの設定が使われます。",
         frameLimit: "フレームレート上限", unlimited: "上限なし", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "このゲームで HDR" },
-    ko: { settings: "설정", power: "전원", alerts: "확인 필요 {n}개", muteMic: "마이크 음소거", hdr: "HDR 출력", keepTvOut: "TV 건드리지 않기", streamMode: "스트리밍 모드",
+    ko: { settings: "설정", power: "전원", alerts: "확인 필요 {n}개", muteMic: "마이크 음소거", hdr: "HDR 출력", keepTvOut: "스트리밍 모드", streamMode: "스트리밍 모드",
         overlay: "성능 오버레이", off: "끔", fps: "FPS", compact: "간단히", full: "전체",
         perGame: "게임별 설정", noGame: "실행 중인 게임 없음", back: "뒤로", profile: "이 게임의 프로필", profileHint: "이 게임을 실행할 때마다 이 설정이 적용됩니다.",
         frameLimit: "프레임 제한", unlimited: "제한 없음", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "이 게임에서 HDR" },
-    hi: { settings: "सेटिंग्स", power: "पावर", alerts: "{n} पर ध्यान दें", muteMic: "माइक्रोफ़ोन म्यूट", hdr: "HDR आउटपुट", keepTvOut: "TV को न छेड़ें", streamMode: "स्ट्रीम मोड",
+    hi: { settings: "सेटिंग्स", power: "पावर", alerts: "{n} पर ध्यान दें", muteMic: "माइक्रोफ़ोन म्यूट", hdr: "HDR आउटपुट", keepTvOut: "स्ट्रीम मोड", streamMode: "स्ट्रीम मोड",
         overlay: "परफ़ॉर्मेंस ओवरले", off: "बंद", fps: "FPS", compact: "छोटा", full: "पूरा",
         perGame: "हर गेम की सेटिंग्स", noGame: "कोई गेम नहीं चल रहा", back: "वापस", profile: "इस गेम की प्रोफ़ाइल", profileHint: "यह गेम जब भी चले, ये सेटिंग्स लागू होती हैं।",
         frameLimit: "फ़्रेम सीमा", unlimited: "कोई सीमा नहीं", antiLag: "AMD Anti-Lag", lossless: "Lossless Scaling", gameHdr: "इस गेम के लिए HDR" },
@@ -73171,12 +73636,24 @@ function temperature(value) {
 const fill$6 = (template, values) => template.replace(/\{(\w+)\}/g, (m, k) => values[k] === undefined ? m : String(values[k]));
 // The tiles' second lines: never the tile's own title again. CPU: its name (or its core count) and temperature; GPU: its
 // name and VRAM and temperature; a rate (network, a disk): the highest reading of the history; nothing when nothing is known.
+// 3.4.18 (tour 3.4.17 V9: "AMD Radeon RX 9070 XT · 16 GB VRAM · 59…", the temperature cut off): the GPU's name without
+// its maker's prefix and trademark marks ("RX 9070 XT", "RTX 4090", "Arc A770"); the memory without "VRAM" (USAGE words).
+function shortGpuName(name) {
+    if (!name)
+        return name;
+    const short = String(name).replace(/\((?:R|TM|C)\)|®|™/gi, " ")
+        .replace(/^\s*(?:AMD|ATI|NVIDIA|Intel|Advanced Micro Devices,?\s*Inc\.?)\s+/i, "")
+        .replace(/^\s*(?:Radeon|GeForce)\s+(?=\S)/i, "")
+        .replace(/\s+Graphics\s*$/i, "")
+        .replace(/\s+/g, " ").trim();
+    return short || String(name).trim();
+}
 function usageDetails(info, words, history, temps, rate) {
     const join = (...parts) => parts.filter(Boolean).join(" · ");
     const peak = (key) => { const values = history[key] ?? []; const top = values.length >= 2 ? Math.max(...values) : 0; return top > 0 ? fill$6(words.peak, { value: rate(top) }) : ""; };
     const out = {
         cpu: join(info.cpuName ?? (info.cores ? fill$6(words.cores, { n: info.cores }) : undefined), temps.cpu !== undefined ? `${temps.cpu} °C` : undefined),
-        gpu: join(info.gpuName, info.vramMb ? fill$6(words.vram, { n: Math.round(info.vramMb / 1024) || 1 }) : undefined, temps.gpu !== undefined ? `${temps.gpu} °C` : undefined),
+        gpu: join(shortGpuName(info.gpuName), info.vramMb ? fill$6(words.vram, { n: Math.round(info.vramMb / 1024) || 1 }) : undefined, temps.gpu !== undefined ? `${temps.gpu} °C` : undefined),
         network: peak("network"),
     };
     for (const key of Object.keys(history))
@@ -74483,7 +74960,10 @@ const gameRunningNow$1 = () => {
         return false;
     }
 };
-function CoreUpdatesPanel({ locale }) {
+// 3.4.18 (tour 3.4.17 V4: Updates & plugins listed every plugin twice, "Your plugins" here and "Installed plugins" under
+// it): on that page the one plugin list is CorePluginsSection's (name, version and status, Open, Update, Remove), so this
+// panel draws no plugin list there (`pluginList` false); a waiting plugin update's notes still show.
+function CoreUpdatesPanel({ locale, pluginList = true }) {
     const text = coreUpdatesCopy(locale);
     const forkText = forkUpdatesCopy(locale);
     const [core, setCore] = _global_SP_REACT.useState(undefined);
@@ -74684,9 +75164,9 @@ function CoreUpdatesPanel({ locale }) {
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
     return SP_JSX.jsxs(Focusable$i, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), upToDateFolded(core, checking, status) ? null : SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
-                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { text: core.notes || text.noNotes, title: fillCopy(text.whatsNew, { version: core.version }), readAll: text.readAll })] }) : null, SP_JSX.jsxs(Focusable$i, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$d, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null, core?.previous && core.previousData ? SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame, () => void goBackWithData()), onBlur: () => setConfirmBackData(false), "data-core-updates-back-data": "true", children: fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null, confirmBackData && core?.previous && core.previousData ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null, restoreLine ? SP_JSX.jsx("div", { className: `core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`, role: "status", children: restoreLine }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$i, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
+                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { text: core.notes || text.noNotes, title: fillCopy(text.whatsNew, { version: core.version }), readAll: text.readAll })] }) : null, SP_JSX.jsxs(Focusable$i, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$d, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null, core?.previous && core.previousData ? SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame, () => void goBackWithData()), onBlur: () => setConfirmBackData(false), "data-core-updates-back-data": "true", children: fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null, confirmBackData && core?.previous && core.previousData ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null, restoreLine ? SP_JSX.jsx("div", { className: `core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`, role: "status", children: restoreLine }) : null] }), pluginList ? SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$i, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
                             ? SP_JSX.jsxs(DialogButton$d, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update"), "data-core-updates-plugin": row.id, "aria-label": fill$5(forkText.update, { name: row.name, version: row.latestVersion }), children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: fill$5(forkText.available, { version: row.latestVersion }) })] }, row.id)
-                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) }), forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { text: row.notes, title: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }), readAll: text.readAll })] }, `notes-${row.id}`))] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$d, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$i, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
+                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) })] }) : null, forks.some(row => row.state === "update" && row.latestVersion && row.notes) ? SP_JSX.jsx("section", { className: "core-updates-card", "data-core-updates-plugin-notes": "true", children: forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { text: row.notes, title: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }), readAll: text.readAll })] }, `notes-${row.id}`)) }) : null, line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$d, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$i, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
 }
 
 // Eternal Core 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): Windows updates and drivers on the Core Dashboard's Updates page,
@@ -76009,6 +76489,31 @@ function sidebarTitleFor(status, category) {
         return undefined;
     return merged.title || undefined;
 }
+// 3.4.18 (tour 3.4.17 V6: settings-core-controller still "page not reached", Steam on Core's first page, Voice): the
+// sidebar row was looked for by the plan's title alone, and a title that is not the words Steam draws (a token, a title
+// element) found no row, so nothing was clicked. The row is also known by its place: Core's group rows first, then
+// Steam's own pages in their order, separators drawn as no row (summarizePages records one as "|"). This answers that
+// place among the rows, or undefined when the category is not a merged Steam page.
+function sidebarRowIndexFor(status, category) {
+    if (!category || !status.pages)
+        return undefined;
+    let row = status.group?.length ?? 0;
+    for (const page of status.pages) {
+        if (page.title === "|" && !page.route && !page.link)
+            continue;
+        if (page.merged === category)
+            return row;
+        row++;
+    }
+    return undefined;
+}
+// Whether a sidebar row's words name the page: the same words, or the title the row starts with (a row may carry a badge
+// or a count after its name). Lower case, spaces folded.
+function sidebarRowMatches(rowText, title) {
+    const fold = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
+    const row = fold(rowText), wanted = fold(title);
+    return !!wanted && (row === wanted || row.startsWith(`${wanted} `));
+}
 function coreSettingsRoute(status, category) {
     const first = status.route;
     const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
@@ -76166,6 +76671,9 @@ const SETTINGS_FOOTER_CLEAR_PX = 96;
 const css$3 = `
 .core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
 .core-settings-merged{padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px;scroll-padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px}
+/* 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer): a flex column inside a
+   scroller may drop its bottom padding from the scroll area, so the room is also a real box at the page's end. */
+.core-settings-merged::after{content:"";display:block;flex:0 0 ${SETTINGS_FOOTER_CLEAR_PX}px;height:${SETTINGS_FOOTER_CLEAR_PX}px;margin-top:-14px;pointer-events:none}
 /* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
 .core-settings-card{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:12px 0 14px;min-width:0}
 .core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -76306,7 +76814,7 @@ function CoreLink({ id, locale }) {
 // drivers, Steam's own updates), Plugins (every plugin, the store, their settings), Health, System. The same components
 // the Dashboard drew, moved, each in its own error boundary.
 function SectionPage({ id, locale }) {
-    const body = id === "updates" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: locale }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(CorePluginsSection, { locale: locale }) }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(WindowsUpdatesSection, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-steam-updates": "", children: SP_JSX.jsx(Boundary, { fallback: null, children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale }) ?? null) }) })] })
+    const body = id === "updates" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: locale, pluginList: false }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(CorePluginsSection, { locale: locale }) }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(WindowsUpdatesSection, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-steam-updates": "", children: SP_JSX.jsx(Boundary, { fallback: null, children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale }) ?? null) }) })] })
         // 3.4.17 (tour 3.4.16 U2): Plugins is part of this page (every plugin, the store, their settings), not a page of its own.
         : id === "plugins" ? SP_JSX.jsx(CorePluginsSection, { locale: locale })
             // 3.4.17 (G8): Task manager, the last page of the retired Dashboard.
@@ -76373,9 +76881,11 @@ function openCoreSettings(category, options = {}) {
         }
         catch { /* Stays. */ }
         replace = false;
-        const title = sidebarTitleFor(settingsMergeStatus, wanted);
-        if (title)
-            pickSidebarRow(title);
+        // 3.4.18 (V6): a merged Steam page is checked once the route has drawn: when Core's card for it is not on screen
+        // (Steam fell back to the first page), its sidebar row is picked, by its title or by its place.
+        const index = sidebarRowIndexFor(settingsMergeStatus, wanted);
+        if (wanted && index !== undefined)
+            pickSidebarRow(sidebarTitleFor(settingsMergeStatus, wanted) ?? settingsMergeStatus.pages?.find(page => page.merged === wanted)?.title, index, wanted);
     };
     try {
         Navigation$4?.CloseSideMenus?.();
@@ -76402,12 +76912,32 @@ function openCoreSettings(category, options = {}) {
 // by its own sidebar row (the row's click: Steam's handler), found by its title in Big Picture's document once Settings
 // is drawn. Tried for a second and a half; nothing found leaves Settings where it is.
 const SIDEBAR_PICK_TRIES = 12;
-function pickSidebarRow(title) {
-    const wanted = title.replace(/\s+/g, " ").trim().toLowerCase();
+const settingsDocument = () => (CompatUI?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document);
+// Activates a sidebar row the way Steam's own handler does: its React onClick / onActivate when they can be read, else a
+// DOM click.
+function activateRow(row) {
+    try {
+        for (let node = row, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
+            const key = Object.keys(node).find(name => name.startsWith("__reactProps$"));
+            const props = key ? node[key] : undefined;
+            const handler = props?.onActivate ?? props?.onClick;
+            if (typeof handler === "function") {
+                handler({ currentTarget: node, target: node, preventDefault() { }, stopPropagation() { } });
+                return;
+            }
+        }
+    }
+    catch { /* A DOM click below. */ }
+    row.click();
+}
+function pickSidebarRow(title, index, category) {
     let tries = 0;
     const attempt = () => {
         try {
-            const doc = (CompatUI?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document);
+            const doc = settingsDocument();
+            // Already there: Core's card for the category is drawn.
+            if (doc.querySelector(`[data-core-settings-merged="${category}"]`))
+                return;
             const maps = (() => { try {
                 const value = window[Symbol.for("core.ui.classMaps")];
                 return typeof value === "function" ? value() : value;
@@ -76417,10 +76947,10 @@ function pickSidebarRow(title) {
             } })();
             const item = maps?.settings?.PagedSettingsDialog_PageListItem ?? maps?.settings?.PageListItem;
             const selector = typeof item === "string" && item ? "." + item.trim().split(/\s+/).join(".") : '[class*="PageListItem"]';
-            const row = Array.from(doc.querySelectorAll(selector))
-                .find(element => String(element.textContent ?? "").replace(/\s+/g, " ").trim().toLowerCase() === wanted);
+            const rows = Array.from(doc.querySelectorAll(selector));
+            const row = (title ? rows.find(element => sidebarRowMatches(String(element.textContent ?? ""), title)) : undefined) ?? (rows.length > index ? rows[index] : undefined);
             if (row) {
-                row.click();
+                activateRow(row);
                 return;
             }
         }
@@ -76428,7 +76958,7 @@ function pickSidebarRow(title) {
         if (++tries < SIDEBAR_PICK_TRIES)
             setTimeout(attempt, 120);
     };
-    setTimeout(attempt, 120);
+    setTimeout(attempt, 240);
 }
 function installSettingsMerge(locale) {
     let alive = true;
@@ -76761,6 +77291,11 @@ function readPc() {
     pcInfoRequest ?? (pcInfoRequest = Promise.resolve().then(() => window.SteamClient?.System?.GetSystemInfo?.()).then(answer => (pcInfo = readPcInfo(answer))).catch(() => (pcInfo = {})));
     return pcInfoRequest;
 }
+// A detail line as its name and the values after it ("RX 9070 XT", "16 GB", "59 °C").
+function usageDetailParts(detail) {
+    const parts = String(detail ?? "").split(" · ");
+    return parts.length > 1 ? [parts[0], parts.slice(1).join(" · ")] : parts;
+}
 // The pane's lines from one answer: CPU, GPU, memory, then each disk, then the network.
 function usageLines(usage, history, details, words) {
     const disks = Array.isArray(usage?.disks) ? usage.disks : [];
@@ -76782,7 +77317,10 @@ const css$2 = `
 .core-usage-value.high{color:${CORE.warning}}
 .core-usage-chart{grid-column:1 / -1;display:block;width:100%;height:18px;margin-top:2px;overflow:visible}
 .core-usage-chart polyline{fill:none;stroke:${CORE.steel};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.core-usage-detail{grid-column:1 / -1;font-size:12px;color:${CORE.hint};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-usage-detail{grid-column:1 / -1;font-size:12px;color:${CORE.hint};display:flex;min-width:0;white-space:nowrap}
+/* 3.4.18 (V9): only the name gives way; the values after it (memory, temperature) are never cut. */
+.core-usage-detail-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.core-usage-detail-value{flex:0 0 auto}
 `;
 function UsagePane({ locale, onBack, backLabel, title }) {
     const copy = tasksCopy(locale);
@@ -76814,7 +77352,7 @@ function UsagePane({ locale, onBack, backLabel, title }) {
     const cores = pc.cores || (typeof navigator !== "undefined" ? navigator.hardwareConcurrency : 0);
     const details = usageDetails(cores ? { ...pc, cores } : pc, words, history, temps, formatRate);
     const lines = usageLines(usage, history, details, { cpu: copy.cpu, gpu: copy.gpu, memory: copy.memory, disk: copy.disk, network: copy.network });
-    return SP_JSX.jsxs(Focusable$c, { className: "ph-quick ph-quick-usage", "flow-children": "column", "data-core-quick-panel": "usage", children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsxs(Focusable$c, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$7, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": backLabel, onOKActionDescription: backLabel, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: title })] }), SP_JSX.jsx("div", { className: "core-usage", role: "status", "aria-live": "off", children: lines.map(line => SP_JSX.jsxs("div", { className: "core-usage-line", "data-core-usage": line.key, children: [SP_JSX.jsx("span", { className: "core-usage-title", children: line.title }), SP_JSX.jsx("span", { className: `core-usage-value${line.high ? " high" : ""}`, children: line.value }), SP_JSX.jsx("svg", { className: "core-usage-chart", viewBox: "0 0 184 40", preserveAspectRatio: "none", "aria-hidden": "true", children: SP_JSX.jsx("polyline", { points: sparkPoints(line.series, line.peak) }) }), line.detail ? SP_JSX.jsx("span", { className: "core-usage-detail", children: line.detail }) : null] }, line.key)) })] });
+    return SP_JSX.jsxs(Focusable$c, { className: "ph-quick ph-quick-usage", "flow-children": "column", "data-core-quick-panel": "usage", children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsxs(Focusable$c, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$7, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": backLabel, onOKActionDescription: backLabel, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: title })] }), SP_JSX.jsx("div", { className: "core-usage", role: "status", "aria-live": "off", children: lines.map(line => SP_JSX.jsxs("div", { className: "core-usage-line", "data-core-usage": line.key, children: [SP_JSX.jsx("span", { className: "core-usage-title", children: line.title }), SP_JSX.jsx("span", { className: `core-usage-value${line.high ? " high" : ""}`, children: line.value }), SP_JSX.jsx("svg", { className: "core-usage-chart", viewBox: "0 0 184 40", preserveAspectRatio: "none", "aria-hidden": "true", children: SP_JSX.jsx("polyline", { points: sparkPoints(line.series, line.peak) }) }), line.detail ? SP_JSX.jsx("span", { className: "core-usage-detail", children: usageDetailParts(line.detail).map((part, i) => SP_JSX.jsx("span", { className: i ? "core-usage-detail-value" : "core-usage-detail-name", children: i ? ` · ${part}` : part }, i)) }) : null] }, line.key)) })] });
 }
 
 // Eternal Core: Jarvis in Quick Access (docs/eternal/JARVIS.md). The text in Core's 12 languages and the pure functions
@@ -77640,6 +78178,8 @@ function CoreWeatherSettings({ locale }) {
                     void search(); } }), SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: !state || busy || draft.trim().length < 2, onClick: () => void search(), children: text.search }), busy && SP_JSX.jsx(Line, { text: text.searching }), problem === "offline" && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Line, { text: text.offline, problem: true }), SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", onClick: () => void search(), children: text.tryAgain })] }), places && places.length === 0 && SP_JSX.jsx(Line, { text: text.none }), places && places.map(place => SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", onClick: () => void choose(place), children: placeLabel(place) }, `${place.latitude},${place.longitude}`)), note && SP_JSX.jsx(Line, { text: note })] });
 }
 
+// 3.4.18 (V19): an on tile's faint crimson tint.
+const CORE_QUICK_TILE_TINT = coreAlpha(CORE.crimson, 0.14);
 const { Focusable: Focusable$8, DialogButton: DialogButton$4, ToggleField: ToggleField$6, DropdownItem: DropdownItem$2, ScrollPanel, SliderField: SliderField$1 } = CompatUI;
 let prefs = normalizeControlPreferences({});
 let loaded = false;
@@ -77844,16 +78384,17 @@ html .ph-controls [data-core-quick-panel="true"]{gap:2px!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-card,html .ph-controls [data-core-quick-panel="true"] .ph-quick-controls{padding:0 8px!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="Field"]{min-height:${QUICK_ROW_PX}px!important;padding-top:4px!important;padding-bottom:4px!important;margin:0!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="FieldDescription"]{display:none!important}
-/* 3.4.17 (tour 3.4.16 U10: each toggle row drew 72 px, the panel ran off the screen): the four quick toggles are a 2 x 2
-   grid; each cell is its name over Steam's own switch, ${QUICK_TOGGLE_CELL_PX} px tall. */
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px!important;padding:0 4px!important}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row{height:${QUICK_TOGGLE_CELL_PX}px;max-height:${QUICK_TOGGLE_CELL_PX}px;overflow:hidden;display:flex;align-items:stretch}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row > *{flex:1 1 auto;min-width:0;min-height:0!important;height:${QUICK_TOGGLE_CELL_PX}px!important;padding:4px 8px!important;margin:0!important;box-sizing:border-box}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="Field"]{min-height:0!important;height:auto!important;padding:0!important;margin:0!important}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldLabelRow"],html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row > * > :first-child{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;height:100%}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldLabel"]{font-size:14px!important;line-height:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldChildren"]{flex:0 0 auto!important;width:auto!important;margin:0!important}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row:is(:has(.gpfocus),:has(:focus-visible)) > *{${coreFocus("under", { important: true })}}
+/* 3.4.18 (V19, Vonn: symbols, like a console's quick settings; replaces 3.4.17's 2 x 2 grid of switches): one row of four
+   square icon tiles. Off: the icon grey, no plate. On: the icon crimson on a faint crimson tint. Focused: the grey plate
+   and the short crimson line underneath, inside the tile. The caption under the row names the focused tile and its state. */
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tiles{display:flex!important;flex-direction:row!important;justify-content:space-between;gap:8px!important;padding:0 8px!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile{flex:1 1 0;min-width:0!important;width:auto!important;height:${QUICK_TILE_PX}px!important;min-height:${QUICK_TILE_PX}px!important;padding:0!important;margin:0!important;
+  display:flex!important;align-items:center;justify-content:center;border-radius:${CORE_RADII$1.control}px!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:${CORE.hint}!important;outline:none!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile svg{width:24px;height:24px;flex:none;color:inherit}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile.on{color:${CORE.crimson}!important;background-color:${CORE_QUICK_TILE_TINT}!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile.on:is(.gpfocus,:focus-visible){color:${CORE.crimson}!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tile-caption{height:${QUICK_TILE_CAPTION_PX}px;line-height:${QUICK_TILE_CAPTION_PX}px;margin-top:2px;padding:0 8px;font-size:12px;color:${CORE.hint};text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html .ph-controls .ph-quick-icon.on{color:${CORE.crimsonText}!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="Field"]{padding-top:2px!important;padding-bottom:2px!important;margin:0!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] .DialogButton,html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="DropDown"]{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;padding-top:0!important;padding-bottom:0!important}
@@ -77998,12 +78539,17 @@ const sleepAction = (event) => {
 function PowerActions({ text }) {
     return SP_JSX.jsxs(Focusable$8, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { onClick: sleepAction, children: text.sleep }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] });
 }
-// 3.4.15 (item 27, Vonn: "the toggles must match Steam's own toggles"): Core's crimson pill toggles appeared nowhere else.
-// A Quick toggle is Steam's own ToggleField (the native switch, coloured only where Core colours every Steam switch: its
-// rail when on), in a wrapper that carries the toggle's id for the tour and the tests.
+// 3.4.15 (item 27, Vonn: "the toggles must match Steam's own toggles"): a Quick toggle in a pane (Display, the per-game
+// profile) is Steam's own ToggleField, in a wrapper that carries the toggle's id for the tour and the tests.
 function QuickToggle({ id, label, hint, on, disabled, onChange }) {
     return SP_JSX.jsxs("div", { className: "ph-quick-toggle-row", "data-core-quick-toggle": id, "data-core-native-toggle": "true", children: [SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: label, description: hint, checked: on, disabled: disabled, onChange: (value) => { if (!disabled)
                     onChange(value); } }), hint ? SP_JSX.jsx("span", { className: "ph-sr-only", children: hint }) : null] });
+}
+function QuickTiles({ tiles, words }) {
+    const [focused, setFocused] = _global_SP_REACT.useState(undefined);
+    const current = tiles.find(tile => tile.id === focused);
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$8, { className: "ph-quick-card ph-quick-tiles", "flow-children": "row", "data-core-quick": "toggles", children: tiles.map(tile => SP_JSX.jsx(DialogButton$4, { className: `ph-quick-tile${tile.on ? " on" : ""}`, "data-core-quick-toggle": tile.id, "data-core-quick-tile": "true", role: "switch", "aria-checked": tile.on, "aria-label": tile.name, disabled: tile.disabled, onGamepadFocus: () => setFocused(tile.id), onGamepadBlur: () => setFocused(value => value === tile.id ? undefined : value), onFocus: () => setFocused(tile.id), onBlur: () => setFocused(value => value === tile.id ? undefined : value), onClick: () => { if (!tile.disabled)
+                        tile.onChange(!tile.on); }, children: tile.icon }, tile.id)) }), SP_JSX.jsx("div", { className: "ph-quick-tile-caption", "data-core-quick-caption": "true", "aria-hidden": "true", children: quickTileCaption(current ? { name: current.name, on: current.on } : undefined, words) })] });
 }
 function QuickPanel({ locale, parts, text, gameAppId }) {
     const words = quickCopy(locale);
@@ -78020,6 +78566,7 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
         setPane(next); }), []);
     // 3.4.15 (items 27, 28; coreQuickTv.ts): Do not disturb, the display mode, the paired TV's picture and its own volume.
     const tvWords = quickTvCopy(locale);
+    const tileWords = quickTileWords(locale);
     const dnd = _global_SP_REACT.useSyncExternalStore(doNotDisturb.subscribe, doNotDisturb.get, doNotDisturb.get);
     const [display, setDisplay] = _global_SP_REACT.useState(null);
     const [tvPaired, setTvPaired] = _global_SP_REACT.useState(false);
@@ -78145,7 +78692,12 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
     if (pane === "usage")
         return SP_JSX.jsx(UsagePane, { locale: locale, title: hubCopy(locale).usage, backLabel: more.back, onBack: () => setPane("main") });
     return SP_JSX.jsxs("div", { className: "ph-quick", "data-core-quick-panel": "true", "data-core-quick-rows": rows.join(" "), children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", "data-core-quick": "header", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "settings", "aria-label": more.settings, onOKActionDescription: more.settings, onClick: openCoreSettings, children: SP_JSX.jsx(TbSettings, {}) }), SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "power", "aria-label": more.power, onOKActionDescription: more.power, onClick: () => { if (!openPowerMenu())
-                            setPowerRow(shown => !shown); }, children: SP_JSX.jsx(TbPower, {}) }), jarvis ? SP_JSX.jsx(DialogButton$4, { className: `ph-quick-icon${listening ? " on" : ""}`, "data-core-quick-icon": "jarvis", "aria-label": listening ? words.jarvisListening : words.jarvisTalk, onOKActionDescription: listening ? words.jarvisListening : words.jarvisTalk, onClick: () => { void (listening ? jarvis.stop() : jarvis.start("talk")); }, children: SP_JSX.jsx(TbMicrophone, {}) }) : null, waiting.length ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts ph-quick-updates", "data-core-quick-icon": "updates", "aria-label": fillCopy(updateWords.notice, { list: itemList(waiting) }), onOKActionDescription: fillCopy(updateWords.notice, { list: itemList(waiting) }), onClick: () => openDashboardAt("updates"), children: [SP_JSX.jsx(TbDownload, {}), SP_JSX.jsx("span", { children: waiting.length })] }) : null, attention ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": fill348(more.alerts, { n: attention.count }), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }), powerRow ? SP_JSX.jsx(PowerActions, { text: text }) : null, SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", "data-core-volume-source": tvOutput ? "tv" : "windows", children: [parts.quick.sound, tvOutput ? SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "tv-volume", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: tvWords.tvVolume, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", disabled: !tvAudio?.ok, value: tvAudio?.volume ?? 0, description: tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined, onChange: (value) => setTvVolume(value) }) }) : parts.quick.volume] }), rows.includes("toggles") && SP_JSX.jsxs(Focusable$8, { className: "ph-quick-card ph-quick-toggles ph-quick-grid", "flow-children": "grid", "data-core-quick": "toggles", children: [voice ? SP_JSX.jsx(QuickToggle, { id: "mic", label: more.muteMic, on: voice.muted, onChange: toggleMic }) : null, hdr ? SP_JSX.jsx(QuickToggle, { id: "hdr", label: more.hdr, on: hdr.on, onChange: hdr.set }) : null, stream ? SP_JSX.jsx(QuickToggle, { id: "stream", label: more.keepTvOut, hint: more.streamMode, on: stream.forced, onChange: keepTvOut }) : null, SP_JSX.jsx(QuickToggle, { id: "dnd", label: tvWords.dnd, hint: tvWords.dndHint, on: dnd, onChange: on => doNotDisturb.set(on) })] }), rows.includes("display") && display && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayValue(display, tvWords)), rows.includes("tv") && row("tv", SP_JSX.jsx(TbDeviceTv, {}), tvWords.tvPicture, () => setPane("tv")), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), more.perGame, () => setPane("game"), game.name ?? ""), row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage")), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId))] });
+                            setPowerRow(shown => !shown); }, children: SP_JSX.jsx(TbPower, {}) }), jarvis ? SP_JSX.jsx(DialogButton$4, { className: `ph-quick-icon${listening ? " on" : ""}`, "data-core-quick-icon": "jarvis", "aria-label": listening ? words.jarvisListening : words.jarvisTalk, onOKActionDescription: listening ? words.jarvisListening : words.jarvisTalk, onClick: () => { void (listening ? jarvis.stop() : jarvis.start("talk")); }, children: SP_JSX.jsx(TbMicrophone, {}) }) : null, waiting.length ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts ph-quick-updates", "data-core-quick-icon": "updates", "aria-label": fillCopy(updateWords.notice, { list: itemList(waiting) }), onOKActionDescription: fillCopy(updateWords.notice, { list: itemList(waiting) }), onClick: () => openDashboardAt("updates"), children: [SP_JSX.jsx(TbDownload, {}), SP_JSX.jsx("span", { children: waiting.length })] }) : null, attention ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": fill348(more.alerts, { n: attention.count }), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }), powerRow ? SP_JSX.jsx(PowerActions, { text: text }) : null, SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", "data-core-volume-source": tvOutput ? "tv" : "windows", children: [parts.quick.sound, tvOutput ? SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "tv-volume", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: tvWords.tvVolume, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", disabled: !tvAudio?.ok, value: tvAudio?.volume ?? 0, description: tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined, onChange: (value) => setTvVolume(value) }) }) : parts.quick.volume] }), rows.includes("toggles") && SP_JSX.jsx(QuickTiles, { words: tileWords, tiles: [
+                    ...(voice ? [{ id: "mic", name: more.muteMic, on: voice.muted, icon: SP_JSX.jsx(TbMicrophoneOff, {}), onChange: toggleMic }] : []),
+                    ...(hdr ? [{ id: "hdr", name: more.hdr, on: hdr.on, icon: SP_JSX.jsx(TbHdr, {}), onChange: hdr.set }] : []),
+                    ...(stream ? [{ id: "stream", name: more.streamMode, on: stream.forced, icon: SP_JSX.jsx(TbCast, {}), onChange: keepTvOut }] : []),
+                    { id: "dnd", name: tvWords.dnd, on: dnd, icon: SP_JSX.jsx(TbMoon, {}), onChange: (on) => doNotDisturb.set(on) },
+                ] }), rows.includes("display") && display && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayValue(display, tvWords)), rows.includes("tv") && row("tv", SP_JSX.jsx(TbDeviceTv, {}), tvWords.tvPicture, () => setPane("tv")), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), more.perGame, () => setPane("game"), game.name ?? ""), row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage")), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId))] });
 }
 // 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.
 function DisplayPane({ locale, display, onBack, onChange }) {
@@ -82865,42 +83417,42 @@ function VoiceSection({ locale }) {
 // Product names: the same in every language.
 const STREAM_SOURCES = { steam: "Steam Remote Play", steamvr: "SteamVR", sunshine: "Sunshine", apollo: "Apollo" };
 const en$2 = {
-    title: "Stream mode", agentDown: "Core's service is not answering.", off: "Off", onDevice: "On · {device}", onSource: "On · {source}", forcedOn: "On · kept on by you", keep: "Keep TV out of it", keepHint: "Stream mode stays on even when Core sees no stream.", heldDetail: "Core does not wake the TV, switch its input or send it anything, and holds its notices.", offDetail: "Turns on by itself when this PC streams to another device.", audioVirtual: "Sound: on the stream ({device})", audioAlready: "Sound: already on the stream", audioMuted: "Sound: TV speaker muted", audioNone: "Sound: no TV speaker to mute", audioOff: "Sound: left as it is (turned off in settings)", apolloMissing: "Apollo: not installed (optional, see Core's guide)", apolloIdle: "Apollo: installed, not streaming", apolloDisplay: "Apollo: virtual display active", apolloNoDisplay: "Apollo: streaming without a virtual display",
+    title: "Stream mode", agentDown: "Core's service is not answering.", off: "Off", onDevice: "On · {device}", onSource: "On · {source}", forcedOn: "On · held on by you", keep: "Stream mode", keepHint: "Stream mode stays on even when Core sees no stream.", heldDetail: "Core does not wake the TV, switch its input or send it anything, and holds its notices.", offDetail: "Turns on by itself when this PC streams to another device.", audioVirtual: "Sound: on the stream ({device})", audioAlready: "Sound: already on the stream", audioMuted: "Sound: TV speaker muted", audioNone: "Sound: no TV speaker to mute", audioOff: "Sound: left as it is (turned off in settings)", apolloMissing: "Apollo: not installed (optional, see Core's guide)", apolloIdle: "Apollo: installed, not streaming", apolloDisplay: "Apollo: virtual display active", apolloNoDisplay: "Apollo: streaming without a virtual display",
 };
 const copy$2 = {
     en: en$2,
     it: {
-        title: "Modalità streaming", agentDown: "Il servizio di Core non risponde.", off: "Spenta", onDevice: "Attiva · {device}", onSource: "Attiva · {source}", forcedOn: "Attiva · tenuta accesa da te", keep: "Lascia stare la TV", keepHint: "La modalità streaming resta attiva anche quando Core non vede uno streaming.", heldDetail: "Core non accende la TV, non cambia ingresso, non le invia nulla e trattiene i suoi avvisi.", offDetail: "Si attiva da sola quando questo PC trasmette a un altro dispositivo.", audioVirtual: "Audio: sullo streaming ({device})", audioAlready: "Audio: già sullo streaming", audioMuted: "Audio: altoparlante della TV silenziato", audioNone: "Audio: nessun altoparlante della TV da silenziare", audioOff: "Audio: lasciato com'è (disattivato nelle impostazioni)", apolloMissing: "Apollo: non installato (facoltativo, vedi la guida di Core)", apolloIdle: "Apollo: installato, nessuno streaming", apolloDisplay: "Apollo: schermo virtuale attivo", apolloNoDisplay: "Apollo: streaming senza schermo virtuale",
+        title: "Modalità streaming", agentDown: "Il servizio di Core non risponde.", off: "Spenta", onDevice: "Attiva · {device}", onSource: "Attiva · {source}", forcedOn: "Attiva · tenuta accesa da te", keep: "Modalità streaming", keepHint: "La modalità streaming resta attiva anche quando Core non vede uno streaming.", heldDetail: "Core non accende la TV, non cambia ingresso, non le invia nulla e trattiene i suoi avvisi.", offDetail: "Si attiva da sola quando questo PC trasmette a un altro dispositivo.", audioVirtual: "Audio: sullo streaming ({device})", audioAlready: "Audio: già sullo streaming", audioMuted: "Audio: altoparlante della TV silenziato", audioNone: "Audio: nessun altoparlante della TV da silenziare", audioOff: "Audio: lasciato com'è (disattivato nelle impostazioni)", apolloMissing: "Apollo: non installato (facoltativo, vedi la guida di Core)", apolloIdle: "Apollo: installato, nessuno streaming", apolloDisplay: "Apollo: schermo virtuale attivo", apolloNoDisplay: "Apollo: streaming senza schermo virtuale",
     },
     es: {
-        title: "Modo streaming", agentDown: "El servicio de Core no responde.", off: "Desactivado", onDevice: "Activado · {device}", onSource: "Activado · {source}", forcedOn: "Activado · lo mantienes tú", keep: "Deja la TV tranquila", keepHint: "El modo streaming sigue activado aunque Core no vea ninguna transmisión.", heldDetail: "Core no enciende la TV, no cambia su entrada ni le envía nada, y retiene sus avisos.", offDetail: "Se activa solo cuando este PC transmite a otro dispositivo.", audioVirtual: "Sonido: en la transmisión ({device})", audioAlready: "Sonido: ya en la transmisión", audioMuted: "Sonido: altavoz de la TV silenciado", audioNone: "Sonido: no hay altavoz de la TV que silenciar", audioOff: "Sonido: sin cambios (desactivado en los ajustes)", apolloMissing: "Apollo: no instalado (opcional, ver la guía de Core)", apolloIdle: "Apollo: instalado, sin transmitir", apolloDisplay: "Apollo: pantalla virtual activa", apolloNoDisplay: "Apollo: transmitiendo sin pantalla virtual",
+        title: "Modo streaming", agentDown: "El servicio de Core no responde.", off: "Desactivado", onDevice: "Activado · {device}", onSource: "Activado · {source}", forcedOn: "Activado · lo mantienes tú", keep: "Modo streaming", keepHint: "El modo streaming sigue activado aunque Core no vea ninguna transmisión.", heldDetail: "Core no enciende la TV, no cambia su entrada ni le envía nada, y retiene sus avisos.", offDetail: "Se activa solo cuando este PC transmite a otro dispositivo.", audioVirtual: "Sonido: en la transmisión ({device})", audioAlready: "Sonido: ya en la transmisión", audioMuted: "Sonido: altavoz de la TV silenciado", audioNone: "Sonido: no hay altavoz de la TV que silenciar", audioOff: "Sonido: sin cambios (desactivado en los ajustes)", apolloMissing: "Apollo: no instalado (opcional, ver la guía de Core)", apolloIdle: "Apollo: instalado, sin transmitir", apolloDisplay: "Apollo: pantalla virtual activa", apolloNoDisplay: "Apollo: transmitiendo sin pantalla virtual",
     },
     fr: {
-        title: "Mode streaming", agentDown: "Le service de Core ne répond pas.", off: "Désactivé", onDevice: "Activé · {device}", onSource: "Activé · {source}", forcedOn: "Activé · maintenu par vous", keep: "Laisser la TV tranquille", keepHint: "Le mode streaming reste actif même si Core ne voit aucun streaming.", heldDetail: "Core n'allume pas la TV, ne change pas son entrée, ne lui envoie rien et retient ses avis.", offDetail: "S'active tout seul quand ce PC diffuse vers un autre appareil.", audioVirtual: "Son : sur le streaming ({device})", audioAlready: "Son : déjà sur le streaming", audioMuted: "Son : haut-parleur de la TV coupé", audioNone: "Son : aucun haut-parleur de TV à couper", audioOff: "Son : inchangé (désactivé dans les réglages)", apolloMissing: "Apollo : non installé (facultatif, voir le guide de Core)", apolloIdle: "Apollo : installé, pas de streaming", apolloDisplay: "Apollo : écran virtuel actif", apolloNoDisplay: "Apollo : streaming sans écran virtuel",
+        title: "Mode streaming", agentDown: "Le service de Core ne répond pas.", off: "Désactivé", onDevice: "Activé · {device}", onSource: "Activé · {source}", forcedOn: "Activé · maintenu par vous", keep: "Mode streaming", keepHint: "Le mode streaming reste actif même si Core ne voit aucun streaming.", heldDetail: "Core n'allume pas la TV, ne change pas son entrée, ne lui envoie rien et retient ses avis.", offDetail: "S'active tout seul quand ce PC diffuse vers un autre appareil.", audioVirtual: "Son : sur le streaming ({device})", audioAlready: "Son : déjà sur le streaming", audioMuted: "Son : haut-parleur de la TV coupé", audioNone: "Son : aucun haut-parleur de TV à couper", audioOff: "Son : inchangé (désactivé dans les réglages)", apolloMissing: "Apollo : non installé (facultatif, voir le guide de Core)", apolloIdle: "Apollo : installé, pas de streaming", apolloDisplay: "Apollo : écran virtuel actif", apolloNoDisplay: "Apollo : streaming sans écran virtuel",
     },
     de: {
-        title: "Streaming-Modus", agentDown: "Der Dienst von Core antwortet nicht.", off: "Aus", onDevice: "An · {device}", onSource: "An · {source}", forcedOn: "An · von dir eingeschaltet", keep: "Fernseher in Ruhe lassen", keepHint: "Der Streaming-Modus bleibt an, auch wenn Core kein Streaming sieht.", heldDetail: "Core schaltet den Fernseher nicht ein, wechselt nicht den Eingang, sendet ihm nichts und hält seine Hinweise zurück.", offDetail: "Schaltet sich selbst ein, wenn dieser PC an ein anderes Gerät streamt.", audioVirtual: "Ton: im Stream ({device})", audioAlready: "Ton: schon im Stream", audioMuted: "Ton: Fernseherlautsprecher stumm", audioNone: "Ton: kein Fernseherlautsprecher zum Stummschalten", audioOff: "Ton: unverändert (in den Einstellungen aus)", apolloMissing: "Apollo: nicht installiert (optional, siehe Core-Anleitung)", apolloIdle: "Apollo: installiert, kein Streaming", apolloDisplay: "Apollo: virtueller Bildschirm aktiv", apolloNoDisplay: "Apollo: Streaming ohne virtuellen Bildschirm",
+        title: "Streaming-Modus", agentDown: "Der Dienst von Core antwortet nicht.", off: "Aus", onDevice: "An · {device}", onSource: "An · {source}", forcedOn: "An · von dir eingeschaltet", keep: "Streaming-Modus", keepHint: "Der Streaming-Modus bleibt an, auch wenn Core kein Streaming sieht.", heldDetail: "Core schaltet den Fernseher nicht ein, wechselt nicht den Eingang, sendet ihm nichts und hält seine Hinweise zurück.", offDetail: "Schaltet sich selbst ein, wenn dieser PC an ein anderes Gerät streamt.", audioVirtual: "Ton: im Stream ({device})", audioAlready: "Ton: schon im Stream", audioMuted: "Ton: Fernseherlautsprecher stumm", audioNone: "Ton: kein Fernseherlautsprecher zum Stummschalten", audioOff: "Ton: unverändert (in den Einstellungen aus)", apolloMissing: "Apollo: nicht installiert (optional, siehe Core-Anleitung)", apolloIdle: "Apollo: installiert, kein Streaming", apolloDisplay: "Apollo: virtueller Bildschirm aktiv", apolloNoDisplay: "Apollo: Streaming ohne virtuellen Bildschirm",
     },
     pt: {
-        title: "Modo streaming", agentDown: "O serviço do Core não responde.", off: "Desligado", onDevice: "Ligado · {device}", onSource: "Ligado · {source}", forcedOn: "Ligado · mantido por você", keep: "Deixe a TV em paz", keepHint: "O modo streaming continua ligado mesmo quando o Core não vê nenhuma transmissão.", heldDetail: "O Core não liga a TV, não troca a entrada, não envia nada a ela e segura os avisos.", offDetail: "Liga sozinho quando este PC transmite para outro dispositivo.", audioVirtual: "Som: na transmissão ({device})", audioAlready: "Som: já na transmissão", audioMuted: "Som: alto-falante da TV silenciado", audioNone: "Som: nenhum alto-falante da TV para silenciar", audioOff: "Som: sem mudanças (desligado nas configurações)", apolloMissing: "Apollo: não instalado (opcional, veja o guia do Core)", apolloIdle: "Apollo: instalado, sem transmitir", apolloDisplay: "Apollo: tela virtual ativa", apolloNoDisplay: "Apollo: transmitindo sem tela virtual",
+        title: "Modo streaming", agentDown: "O serviço do Core não responde.", off: "Desligado", onDevice: "Ligado · {device}", onSource: "Ligado · {source}", forcedOn: "Ligado · mantido por você", keep: "Modo streaming", keepHint: "O modo streaming continua ligado mesmo quando o Core não vê nenhuma transmissão.", heldDetail: "O Core não liga a TV, não troca a entrada, não envia nada a ela e segura os avisos.", offDetail: "Liga sozinho quando este PC transmite para outro dispositivo.", audioVirtual: "Som: na transmissão ({device})", audioAlready: "Som: já na transmissão", audioMuted: "Som: alto-falante da TV silenciado", audioNone: "Som: nenhum alto-falante da TV para silenciar", audioOff: "Som: sem mudanças (desligado nas configurações)", apolloMissing: "Apollo: não instalado (opcional, veja o guia do Core)", apolloIdle: "Apollo: instalado, sem transmitir", apolloDisplay: "Apollo: tela virtual ativa", apolloNoDisplay: "Apollo: transmitindo sem tela virtual",
     },
     uk: {
-        title: "Режим трансляції", agentDown: "Служба Core не відповідає.", off: "Вимкнено", onDevice: "Увімкнено · {device}", onSource: "Увімкнено · {source}", forcedOn: "Увімкнено · вами", keep: "Не чіпати телевізор", keepHint: "Режим трансляції лишається ввімкненим, навіть коли Core не бачить трансляції.", heldDetail: "Core не вмикає телевізор, не перемикає вхід, нічого йому не надсилає і притримує свої сповіщення.", offDetail: "Вмикається сам, коли цей ПК транслює на інший пристрій.", audioVirtual: "Звук: у трансляції ({device})", audioAlready: "Звук: уже в трансляції", audioMuted: "Звук: динамік телевізора вимкнено", audioNone: "Звук: немає динаміка телевізора, щоб вимкнути", audioOff: "Звук: без змін (вимкнено в налаштуваннях)", apolloMissing: "Apollo: не встановлено (необов'язково, див. посібник Core)", apolloIdle: "Apollo: встановлено, трансляції немає", apolloDisplay: "Apollo: віртуальний екран активний", apolloNoDisplay: "Apollo: трансляція без віртуального екрана",
+        title: "Режим трансляції", agentDown: "Служба Core не відповідає.", off: "Вимкнено", onDevice: "Увімкнено · {device}", onSource: "Увімкнено · {source}", forcedOn: "Увімкнено · вами", keep: "Режим трансляції", keepHint: "Режим трансляції лишається ввімкненим, навіть коли Core не бачить трансляції.", heldDetail: "Core не вмикає телевізор, не перемикає вхід, нічого йому не надсилає і притримує свої сповіщення.", offDetail: "Вмикається сам, коли цей ПК транслює на інший пристрій.", audioVirtual: "Звук: у трансляції ({device})", audioAlready: "Звук: уже в трансляції", audioMuted: "Звук: динамік телевізора вимкнено", audioNone: "Звук: немає динаміка телевізора, щоб вимкнути", audioOff: "Звук: без змін (вимкнено в налаштуваннях)", apolloMissing: "Apollo: не встановлено (необов'язково, див. посібник Core)", apolloIdle: "Apollo: встановлено, трансляції немає", apolloDisplay: "Apollo: віртуальний екран активний", apolloNoDisplay: "Apollo: трансляція без віртуального екрана",
     },
     ru: {
-        title: "Режим трансляции", agentDown: "Служба Core не отвечает.", off: "Выключен", onDevice: "Включён · {device}", onSource: "Включён · {source}", forcedOn: "Включён · вами", keep: "Не трогать телевизор", keepHint: "Режим трансляции остаётся включённым, даже когда Core не видит трансляции.", heldDetail: "Core не включает телевизор, не переключает вход, ничего ему не отправляет и придерживает свои уведомления.", offDetail: "Включается сам, когда этот ПК транслирует на другое устройство.", audioVirtual: "Звук: в трансляции ({device})", audioAlready: "Звук: уже в трансляции", audioMuted: "Звук: динамик телевизора выключен", audioNone: "Звук: нет динамика телевизора, чтобы выключить", audioOff: "Звук: без изменений (выключено в настройках)", apolloMissing: "Apollo: не установлен (необязательно, см. руководство Core)", apolloIdle: "Apollo: установлен, трансляции нет", apolloDisplay: "Apollo: виртуальный экран активен", apolloNoDisplay: "Apollo: трансляция без виртуального экрана",
+        title: "Режим трансляции", agentDown: "Служба Core не отвечает.", off: "Выключен", onDevice: "Включён · {device}", onSource: "Включён · {source}", forcedOn: "Включён · вами", keep: "Режим трансляции", keepHint: "Режим трансляции остаётся включённым, даже когда Core не видит трансляции.", heldDetail: "Core не включает телевизор, не переключает вход, ничего ему не отправляет и придерживает свои уведомления.", offDetail: "Включается сам, когда этот ПК транслирует на другое устройство.", audioVirtual: "Звук: в трансляции ({device})", audioAlready: "Звук: уже в трансляции", audioMuted: "Звук: динамик телевизора выключен", audioNone: "Звук: нет динамика телевизора, чтобы выключить", audioOff: "Звук: без изменений (выключено в настройках)", apolloMissing: "Apollo: не установлен (необязательно, см. руководство Core)", apolloIdle: "Apollo: установлен, трансляции нет", apolloDisplay: "Apollo: виртуальный экран активен", apolloNoDisplay: "Apollo: трансляция без виртуального экрана",
     },
     zh: {
-        title: "串流模式", agentDown: "Core 的服务没有响应。", off: "关", onDevice: "开 · {device}", onSource: "开 · {source}", forcedOn: "开 · 由你保持开启", keep: "不要动电视", keepHint: "即使 Core 没有检测到串流，串流模式也保持开启。", heldDetail: "Core 不会开启电视、切换输入或向电视发送任何内容，并暂缓它的通知。", offDetail: "当这台电脑向其他设备串流时自动开启。", audioVirtual: "声音：在串流中（{device}）", audioAlready: "声音：已在串流中", audioMuted: "声音：电视扬声器已静音", audioNone: "声音：没有可静音的电视扬声器", audioOff: "声音：保持不变（已在设置中关闭）", apolloMissing: "Apollo：未安装（可选，见 Core 指南）", apolloIdle: "Apollo：已安装，未在串流", apolloDisplay: "Apollo：虚拟显示器已启用", apolloNoDisplay: "Apollo：串流中，没有虚拟显示器",
+        title: "串流模式", agentDown: "Core 的服务没有响应。", off: "关", onDevice: "开 · {device}", onSource: "开 · {source}", forcedOn: "开 · 由你保持开启", keep: "串流模式", keepHint: "即使 Core 没有检测到串流，串流模式也保持开启。", heldDetail: "Core 不会开启电视、切换输入或向电视发送任何内容，并暂缓它的通知。", offDetail: "当这台电脑向其他设备串流时自动开启。", audioVirtual: "声音：在串流中（{device}）", audioAlready: "声音：已在串流中", audioMuted: "声音：电视扬声器已静音", audioNone: "声音：没有可静音的电视扬声器", audioOff: "声音：保持不变（已在设置中关闭）", apolloMissing: "Apollo：未安装（可选，见 Core 指南）", apolloIdle: "Apollo：已安装，未在串流", apolloDisplay: "Apollo：虚拟显示器已启用", apolloNoDisplay: "Apollo：串流中，没有虚拟显示器",
     },
     ja: {
-        title: "ストリーミングモード", agentDown: "Core のサービスが応答しません。", off: "オフ", onDevice: "オン · {device}", onSource: "オン · {source}", forcedOn: "オン · 手動でオン", keep: "テレビに触れない", keepHint: "Core がストリーミングを検出しなくても、ストリーミングモードをオンのままにします。", heldDetail: "Core はテレビの電源を入れず、入力を切り替えず、何も送らず、通知も控えます。", offDetail: "この PC が別のデバイスへストリーミングすると自動でオンになります。", audioVirtual: "音声：ストリーム側（{device}）", audioAlready: "音声：すでにストリーム側", audioMuted: "音声：テレビのスピーカーをミュート", audioNone: "音声：ミュートするテレビのスピーカーがありません", audioOff: "音声：変更なし（設定でオフ）", apolloMissing: "Apollo：未インストール（任意、Core のガイドを参照）", apolloIdle: "Apollo：インストール済み、ストリーミングなし", apolloDisplay: "Apollo：仮想ディスプレイ有効", apolloNoDisplay: "Apollo：仮想ディスプレイなしでストリーミング中",
+        title: "ストリーミングモード", agentDown: "Core のサービスが応答しません。", off: "オフ", onDevice: "オン · {device}", onSource: "オン · {source}", forcedOn: "オン · 手動でオン", keep: "ストリーミングモード", keepHint: "Core がストリーミングを検出しなくても、ストリーミングモードをオンのままにします。", heldDetail: "Core はテレビの電源を入れず、入力を切り替えず、何も送らず、通知も控えます。", offDetail: "この PC が別のデバイスへストリーミングすると自動でオンになります。", audioVirtual: "音声：ストリーム側（{device}）", audioAlready: "音声：すでにストリーム側", audioMuted: "音声：テレビのスピーカーをミュート", audioNone: "音声：ミュートするテレビのスピーカーがありません", audioOff: "音声：変更なし（設定でオフ）", apolloMissing: "Apollo：未インストール（任意、Core のガイドを参照）", apolloIdle: "Apollo：インストール済み、ストリーミングなし", apolloDisplay: "Apollo：仮想ディスプレイ有効", apolloNoDisplay: "Apollo：仮想ディスプレイなしでストリーミング中",
     },
     ko: {
-        title: "스트리밍 모드", agentDown: "Core 서비스가 응답하지 않습니다.", off: "꺼짐", onDevice: "켜짐 · {device}", onSource: "켜짐 · {source}", forcedOn: "켜짐 · 직접 켬", keep: "TV 건드리지 않기", keepHint: "Core가 스트리밍을 감지하지 않아도 스트리밍 모드를 켜 둡니다.", heldDetail: "Core는 TV를 켜거나 입력을 바꾸거나 아무것도 보내지 않으며 알림도 보류합니다.", offDetail: "이 PC가 다른 기기로 스트리밍하면 자동으로 켜집니다.", audioVirtual: "소리: 스트림으로 ({device})", audioAlready: "소리: 이미 스트림으로", audioMuted: "소리: TV 스피커 음소거", audioNone: "소리: 음소거할 TV 스피커 없음", audioOff: "소리: 그대로 (설정에서 꺼짐)", apolloMissing: "Apollo: 설치되지 않음 (선택 사항, Core 가이드 참고)", apolloIdle: "Apollo: 설치됨, 스트리밍 안 함", apolloDisplay: "Apollo: 가상 디스플레이 사용 중", apolloNoDisplay: "Apollo: 가상 디스플레이 없이 스트리밍 중",
+        title: "스트리밍 모드", agentDown: "Core 서비스가 응답하지 않습니다.", off: "꺼짐", onDevice: "켜짐 · {device}", onSource: "켜짐 · {source}", forcedOn: "켜짐 · 직접 켬", keep: "스트리밍 모드", keepHint: "Core가 스트리밍을 감지하지 않아도 스트리밍 모드를 켜 둡니다.", heldDetail: "Core는 TV를 켜거나 입력을 바꾸거나 아무것도 보내지 않으며 알림도 보류합니다.", offDetail: "이 PC가 다른 기기로 스트리밍하면 자동으로 켜집니다.", audioVirtual: "소리: 스트림으로 ({device})", audioAlready: "소리: 이미 스트림으로", audioMuted: "소리: TV 스피커 음소거", audioNone: "소리: 음소거할 TV 스피커 없음", audioOff: "소리: 그대로 (설정에서 꺼짐)", apolloMissing: "Apollo: 설치되지 않음 (선택 사항, Core 가이드 참고)", apolloIdle: "Apollo: 설치됨, 스트리밍 안 함", apolloDisplay: "Apollo: 가상 디스플레이 사용 중", apolloNoDisplay: "Apollo: 가상 디스플레이 없이 스트리밍 중",
     },
     hi: {
-        title: "स्ट्रीम मोड", agentDown: "Core की सेवा जवाब नहीं दे रही है।", off: "बंद", onDevice: "चालू · {device}", onSource: "चालू · {source}", forcedOn: "चालू · आपने चालू रखा", keep: "टीवी को न छुएँ", keepHint: "Core को कोई स्ट्रीम न दिखे तब भी स्ट्रीम मोड चालू रहता है।", heldDetail: "Core टीवी को चालू नहीं करता, इनपुट नहीं बदलता, उसे कुछ नहीं भेजता और अपनी सूचनाएँ रोक कर रखता है।", offDetail: "जब यह पीसी किसी दूसरे डिवाइस पर स्ट्रीम करता है तो अपने आप चालू होता है।", audioVirtual: "आवाज़: स्ट्रीम पर ({device})", audioAlready: "आवाज़: पहले से स्ट्रीम पर", audioMuted: "आवाज़: टीवी स्पीकर म्यूट", audioNone: "आवाज़: म्यूट करने के लिए कोई टीवी स्पीकर नहीं", audioOff: "आवाज़: जैसी थी वैसी (सेटिंग में बंद)", apolloMissing: "Apollo: इंस्टॉल नहीं (वैकल्पिक, Core गाइड देखें)", apolloIdle: "Apollo: इंस्टॉल है, स्ट्रीम नहीं", apolloDisplay: "Apollo: वर्चुअल डिस्प्ले चालू", apolloNoDisplay: "Apollo: वर्चुअल डिस्प्ले के बिना स्ट्रीम",
+        title: "स्ट्रीम मोड", agentDown: "Core की सेवा जवाब नहीं दे रही है।", off: "बंद", onDevice: "चालू · {device}", onSource: "चालू · {source}", forcedOn: "चालू · आपने चालू रखा", keep: "स्ट्रीम मोड", keepHint: "Core को कोई स्ट्रीम न दिखे तब भी स्ट्रीम मोड चालू रहता है।", heldDetail: "Core टीवी को चालू नहीं करता, इनपुट नहीं बदलता, उसे कुछ नहीं भेजता और अपनी सूचनाएँ रोक कर रखता है।", offDetail: "जब यह पीसी किसी दूसरे डिवाइस पर स्ट्रीम करता है तो अपने आप चालू होता है।", audioVirtual: "आवाज़: स्ट्रीम पर ({device})", audioAlready: "आवाज़: पहले से स्ट्रीम पर", audioMuted: "आवाज़: टीवी स्पीकर म्यूट", audioNone: "आवाज़: म्यूट करने के लिए कोई टीवी स्पीकर नहीं", audioOff: "आवाज़: जैसी थी वैसी (सेटिंग में बंद)", apolloMissing: "Apollo: इंस्टॉल नहीं (वैकल्पिक, Core गाइड देखें)", apolloIdle: "Apollo: इंस्टॉल है, स्ट्रीम नहीं", apolloDisplay: "Apollo: वर्चुअल डिस्प्ले चालू", apolloNoDisplay: "Apollo: वर्चुअल डिस्प्ले के बिना स्ट्रीम",
     },
 };
 function streamCopy(locale) {
@@ -82953,7 +83505,7 @@ function apolloLine(answer, text) {
 }
 
 // Eternal Core: the Stream mode section of Quick Access > Core. One row says whether Stream mode is on
-// (and to which device the PC streams, when known), a toggle forces it on ("Keep TV out of it"), and
+// (and to which device the PC streams, when known), a toggle forces it on ("Stream mode", held on by you), and
 // short lines say what happens to the PC's sound and whether Apollo's virtual display is active. While
 // Stream mode is on, Core sends nothing to the TV (GamingMode.Services/MarkIIIHost.Stream.cs).
 const { PanelSection: PanelSection$4, PanelSectionRow: PanelSectionRow$4, Focusable: Focusable$5, ToggleField: ToggleField$4 } = CompatUI;
@@ -83669,7 +84221,7 @@ const en = {
     autos: "Automations", none: "No automations are on", edit: "Changes apply right away.",
     bridgeOn: "Home Assistant bridge", broker: "Server", port: "Port", user: "User name", password: "Password", pwSaved: "Saved", notSet: "Not set", change: "Change", save: "Save", cancel: "Cancel", bad: "That value can't be used.", saved: "Saved", failedSave: "Couldn't save. Try again.", minutes: "{n} min", shorter: "Shorter", longer: "Longer",
     t_controller: "When a controller connects", t_wake: "When Core wakes", t_gameStart: "When a game starts", t_gameStop: "When a game ends", t_streamOn: "When a stream starts", t_streamOff: "When a stream ends",
-    a_tv: "wake the TV and switch to Core", a_display: "restore the display", a_sound: "restore the sound output", a_streamStart: "keep the TV out (Stream mode)", a_streamStop: "give the TV back", a_ha: "tell Home Assistant",
+    a_tv: "wake the TV and switch to Core", a_display: "restore the display", a_sound: "restore the sound output", a_streamStart: "turn on Stream mode", a_streamStop: "give the TV back", a_ha: "tell Home Assistant",
     ha: "Home Assistant", haOff: "Off", haNotConfigured: "Not set up", haConnected: "Connected to {host}", haConnecting: "Connecting to {host}…", haRefused: "Login refused by {host}", haUnreachable: "Can't reach {host}",
     sleep: "Sleep after streaming", sleepOff: "Off", sleepOn: "After {n} min with nobody here", sleepAt: "Sleeping at {time} unless someone plays here",
 };
@@ -83688,7 +84240,7 @@ const copy = {
         autos: "Automazioni", none: "Nessuna automazione attiva", edit: "Le modifiche valgono subito.",
         bridgeOn: "Collegamento a Home Assistant", broker: "Server", port: "Porta", user: "Nome utente", password: "Password", pwSaved: "Salvata", notSet: "Non impostato", change: "Cambia", save: "Salva", cancel: "Annulla", bad: "Questo valore non si può usare.", saved: "Salvato", failedSave: "Non salvato. Riprova.", minutes: "{n} min", shorter: "Meno", longer: "Di più",
         t_controller: "Quando si collega un controller", t_wake: "Quando Core si risveglia", t_gameStart: "Quando parte un gioco", t_gameStop: "Quando finisce un gioco", t_streamOn: "Quando inizia uno streaming", t_streamOff: "Quando finisce uno streaming",
-        a_tv: "accendi la TV e passa a Core", a_display: "ripristina lo schermo", a_sound: "ripristina l'uscita audio", a_streamStart: "lascia stare la TV (modalità streaming)", a_streamStop: "restituisci la TV", a_ha: "avvisa Home Assistant",
+        a_tv: "accendi la TV e passa a Core", a_display: "ripristina lo schermo", a_sound: "ripristina l'uscita audio", a_streamStart: "attiva la modalità streaming", a_streamStop: "restituisci la TV", a_ha: "avvisa Home Assistant",
         ha: "Home Assistant", haOff: "Spento", haNotConfigured: "Non configurato", haConnected: "Collegato a {host}", haConnecting: "Collegamento a {host}…", haRefused: "Accesso rifiutato da {host}", haUnreachable: "{host} non raggiungibile",
         sleep: "Sospensione dopo lo streaming", sleepOff: "Spenta", sleepOn: "Dopo {n} min senza nessuno qui", sleepAt: "Sospensione alle {time}, a meno che qualcuno giochi qui",
     },
@@ -83705,7 +84257,7 @@ const copy = {
         autos: "Automatizaciones", none: "No hay automatizaciones activas", edit: "Los cambios se aplican al momento.",
         bridgeOn: "Conexión con Home Assistant", broker: "Servidor", port: "Puerto", user: "Usuario", password: "Contraseña", pwSaved: "Guardada", notSet: "Sin definir", change: "Cambiar", save: "Guardar", cancel: "Cancelar", bad: "Ese valor no se puede usar.", saved: "Guardado", failedSave: "No se guardó. Vuelve a intentarlo.", minutes: "{n} min", shorter: "Menos", longer: "Más",
         t_controller: "Cuando se conecta un mando", t_wake: "Cuando Core se activa", t_gameStart: "Cuando empieza un juego", t_gameStop: "Cuando termina un juego", t_streamOn: "Cuando empieza una transmisión", t_streamOff: "Cuando termina una transmisión",
-        a_tv: "encender la TV y cambiar a Core", a_display: "restaurar la pantalla", a_sound: "restaurar la salida de sonido", a_streamStart: "dejar la TV en paz (modo transmisión)", a_streamStop: "devolver la TV", a_ha: "avisar a Home Assistant",
+        a_tv: "encender la TV y cambiar a Core", a_display: "restaurar la pantalla", a_sound: "restaurar la salida de sonido", a_streamStart: "activar el modo streaming", a_streamStop: "devolver la TV", a_ha: "avisar a Home Assistant",
         ha: "Home Assistant", haOff: "Desactivado", haNotConfigured: "Sin configurar", haConnected: "Conectado a {host}", haConnecting: "Conectando a {host}…", haRefused: "{host} rechazó el inicio de sesión", haUnreachable: "No se puede contactar con {host}",
         sleep: "Suspensión tras la transmisión", sleepOff: "Desactivada", sleepOn: "Tras {n} min sin nadie aquí", sleepAt: "Suspensión a las {time} salvo que alguien juegue aquí",
     },
@@ -83722,7 +84274,7 @@ const copy = {
         autos: "Automatisations", none: "Aucune automatisation active", edit: "Les changements s'appliquent tout de suite.",
         bridgeOn: "Liaison avec Home Assistant", broker: "Serveur", port: "Port", user: "Nom d'utilisateur", password: "Mot de passe", pwSaved: "Enregistré", notSet: "Non défini", change: "Modifier", save: "Enregistrer", cancel: "Annuler", bad: "Cette valeur ne peut pas servir.", saved: "Enregistré", failedSave: "Pas enregistré. Réessaie.", minutes: "{n} min", shorter: "Moins", longer: "Plus",
         t_controller: "Quand une manette se connecte", t_wake: "Quand Core sort de veille", t_gameStart: "Quand un jeu démarre", t_gameStop: "Quand un jeu se termine", t_streamOn: "Quand un streaming commence", t_streamOff: "Quand un streaming se termine",
-        a_tv: "allumer la TV et passer sur Core", a_display: "rétablir l'affichage", a_sound: "rétablir la sortie audio", a_streamStart: "laisser la TV tranquille (mode streaming)", a_streamStop: "rendre la TV", a_ha: "prévenir Home Assistant",
+        a_tv: "allumer la TV et passer sur Core", a_display: "rétablir l'affichage", a_sound: "rétablir la sortie audio", a_streamStart: "activer le mode streaming", a_streamStop: "rendre la TV", a_ha: "prévenir Home Assistant",
         ha: "Home Assistant", haOff: "Désactivé", haNotConfigured: "Non configuré", haConnected: "Connecté à {host}", haConnecting: "Connexion à {host}…", haRefused: "Connexion refusée par {host}", haUnreachable: "{host} injoignable",
         sleep: "Veille après le streaming", sleepOff: "Désactivée", sleepOn: "Après {n} min sans personne ici", sleepAt: "Veille à {time} sauf si quelqu'un joue ici",
     },
@@ -83739,7 +84291,7 @@ const copy = {
         autos: "Automationen", none: "Keine Automation aktiv", edit: "Änderungen gelten sofort.",
         bridgeOn: "Verbindung zu Home Assistant", broker: "Server", port: "Port", user: "Benutzername", password: "Passwort", pwSaved: "Gespeichert", notSet: "Nicht festgelegt", change: "Ändern", save: "Speichern", cancel: "Abbrechen", bad: "Dieser Wert geht nicht.", saved: "Gespeichert", failedSave: "Nicht gespeichert. Versuche es erneut.", minutes: "{n} Min.", shorter: "Kürzer", longer: "Länger",
         t_controller: "Wenn ein Controller verbunden wird", t_wake: "Wenn Core aufwacht", t_gameStart: "Wenn ein Spiel startet", t_gameStop: "Wenn ein Spiel endet", t_streamOn: "Wenn ein Stream beginnt", t_streamOff: "Wenn ein Stream endet",
-        a_tv: "TV einschalten und zu Core wechseln", a_display: "Anzeige wiederherstellen", a_sound: "Tonausgabe wiederherstellen", a_streamStart: "TV in Ruhe lassen (Stream-Modus)", a_streamStop: "TV zurückgeben", a_ha: "Home Assistant melden",
+        a_tv: "TV einschalten und zu Core wechseln", a_display: "Anzeige wiederherstellen", a_sound: "Tonausgabe wiederherstellen", a_streamStart: "Streaming-Modus einschalten", a_streamStop: "TV zurückgeben", a_ha: "Home Assistant melden",
         ha: "Home Assistant", haOff: "Aus", haNotConfigured: "Nicht eingerichtet", haConnected: "Verbunden mit {host}", haConnecting: "Verbinde mit {host}…", haRefused: "Anmeldung von {host} abgelehnt", haUnreachable: "{host} nicht erreichbar",
         sleep: "Standby nach dem Streamen", sleepOff: "Aus", sleepOn: "Nach {n} Min. ohne jemanden hier", sleepAt: "Standby um {time}, außer jemand spielt hier",
     },
@@ -83756,7 +84308,7 @@ const copy = {
         autos: "Automações", none: "Nenhuma automação ativa", edit: "As alterações aplicam-se de imediato.",
         bridgeOn: "Ligação ao Home Assistant", broker: "Servidor", port: "Porta", user: "Nome de utilizador", password: "Palavra-passe", pwSaved: "Guardada", notSet: "Não definido", change: "Alterar", save: "Guardar", cancel: "Cancelar", bad: "Esse valor não pode ser usado.", saved: "Guardado", failedSave: "Não foi guardado. Tente de novo.", minutes: "{n} min", shorter: "Menos", longer: "Mais",
         t_controller: "Quando um controle se conecta", t_wake: "Quando o Core desperta", t_gameStart: "Quando um jogo começa", t_gameStop: "Quando um jogo termina", t_streamOn: "Quando uma transmissão começa", t_streamOff: "Quando uma transmissão termina",
-        a_tv: "ligar a TV e mudar para o Core", a_display: "restaurar a tela", a_sound: "restaurar a saída de som", a_streamStart: "deixar a TV em paz (modo transmissão)", a_streamStop: "devolver a TV", a_ha: "avisar o Home Assistant",
+        a_tv: "ligar a TV e mudar para o Core", a_display: "restaurar a tela", a_sound: "restaurar a saída de som", a_streamStart: "ligar o modo streaming", a_streamStop: "devolver a TV", a_ha: "avisar o Home Assistant",
         ha: "Home Assistant", haOff: "Desligado", haNotConfigured: "Não configurado", haConnected: "Conectado a {host}", haConnecting: "Conectando a {host}…", haRefused: "Login recusado por {host}", haUnreachable: "Não foi possível alcançar {host}",
         sleep: "Suspensão após a transmissão", sleepOff: "Desligada", sleepOn: "Após {n} min sem ninguém aqui", sleepAt: "Suspensão às {time}, a menos que alguém jogue aqui",
     },
@@ -83773,7 +84325,7 @@ const copy = {
         autos: "Автоматизації", none: "Немає увімкнених автоматизацій", edit: "Зміни діють одразу.",
         bridgeOn: "Зв'язок із Home Assistant", broker: "Сервер", port: "Порт", user: "Ім'я користувача", password: "Пароль", pwSaved: "Збережено", notSet: "Не вказано", change: "Змінити", save: "Зберегти", cancel: "Скасувати", bad: "Це значення не підходить.", saved: "Збережено", failedSave: "Не збережено. Спробуйте ще раз.", minutes: "{n} хв", shorter: "Менше", longer: "Більше",
         t_controller: "Коли підключається контролер", t_wake: "Коли Core прокидається", t_gameStart: "Коли запускається гра", t_gameStop: "Коли гра завершується", t_streamOn: "Коли починається трансляція", t_streamOff: "Коли трансляція завершується",
-        a_tv: "увімкнути телевізор і перейти на Core", a_display: "відновити екран", a_sound: "відновити аудіовихід", a_streamStart: "не чіпати телевізор (режим трансляції)", a_streamStop: "повернути телевізор", a_ha: "повідомити Home Assistant",
+        a_tv: "увімкнути телевізор і перейти на Core", a_display: "відновити екран", a_sound: "відновити аудіовихід", a_streamStart: "увімкнути режим трансляції", a_streamStop: "повернути телевізор", a_ha: "повідомити Home Assistant",
         ha: "Home Assistant", haOff: "Вимкнено", haNotConfigured: "Не налаштовано", haConnected: "Підключено до {host}", haConnecting: "Підключення до {host}…", haRefused: "{host} відхилив вхід", haUnreachable: "{host} недоступний",
         sleep: "Сон після трансляції", sleepOff: "Вимкнено", sleepOn: "Через {n} хв, якщо тут нікого", sleepAt: "Сон о {time}, якщо тут ніхто не грає",
     },
@@ -83790,7 +84342,7 @@ const copy = {
         autos: "自动化", none: "没有启用的自动化", edit: "更改立即生效。",
         bridgeOn: "Home Assistant 连接", broker: "服务器", port: "端口", user: "用户名", password: "密码", pwSaved: "已保存", notSet: "未设置", change: "更改", save: "保存", cancel: "取消", bad: "无法使用此值。", saved: "已保存", failedSave: "未能保存。请重试。", minutes: "{n} 分钟", shorter: "更短", longer: "更长",
         t_controller: "控制器连接时", t_wake: "Core 唤醒时", t_gameStart: "游戏开始时", t_gameStop: "游戏结束时", t_streamOn: "串流开始时", t_streamOff: "串流结束时",
-        a_tv: "打开电视并切换到 Core", a_display: "恢复显示设置", a_sound: "恢复声音输出", a_streamStart: "不打扰电视（串流模式）", a_streamStop: "交还电视", a_ha: "通知 Home Assistant",
+        a_tv: "打开电视并切换到 Core", a_display: "恢复显示设置", a_sound: "恢复声音输出", a_streamStart: "开启串流模式", a_streamStop: "交还电视", a_ha: "通知 Home Assistant",
         ha: "Home Assistant", haOff: "已关闭", haNotConfigured: "未设置", haConnected: "已连接到 {host}", haConnecting: "正在连接 {host}…", haRefused: "{host} 拒绝登录", haUnreachable: "无法连接 {host}",
         sleep: "串流后睡眠", sleepOff: "已关闭", sleepOn: "无人使用 {n} 分钟后", sleepAt: "将在 {time} 睡眠，除非有人在这里玩",
     },
@@ -83807,7 +84359,7 @@ const copy = {
         autos: "オートメーション", none: "有効なオートメーションはありません", edit: "変更はすぐに反映されます。",
         bridgeOn: "Home Assistant 連携", broker: "サーバー", port: "ポート", user: "ユーザー名", password: "パスワード", pwSaved: "保存済み", notSet: "未設定", change: "変更", save: "保存", cancel: "キャンセル", bad: "この値は使えません。", saved: "保存しました", failedSave: "保存できませんでした。もう一度お試しください。", minutes: "{n} 分", shorter: "短く", longer: "長く",
         t_controller: "コントローラーが接続されたとき", t_wake: "Core がスリープから復帰したとき", t_gameStart: "ゲームが始まったとき", t_gameStop: "ゲームが終わったとき", t_streamOn: "ストリーミングが始まったとき", t_streamOff: "ストリーミングが終わったとき",
-        a_tv: "テレビをつけて Core に切り替える", a_display: "ディスプレイを元に戻す", a_sound: "サウンド出力を元に戻す", a_streamStart: "テレビに触れない（ストリームモード）", a_streamStop: "テレビを戻す", a_ha: "Home Assistant に通知",
+        a_tv: "テレビをつけて Core に切り替える", a_display: "ディスプレイを元に戻す", a_sound: "サウンド出力を元に戻す", a_streamStart: "ストリームモードをオンにする", a_streamStop: "テレビを戻す", a_ha: "Home Assistant に通知",
         ha: "Home Assistant", haOff: "オフ", haNotConfigured: "未設定", haConnected: "{host} に接続中", haConnecting: "{host} に接続しています…", haRefused: "{host} にログインを拒否されました", haUnreachable: "{host} に接続できません",
         sleep: "ストリーミング後にスリープ", sleepOff: "オフ", sleepOn: "誰もいない状態が {n} 分続いたら", sleepAt: "{time} にスリープ（ここで誰かが遊ばない限り）",
     },
@@ -83824,7 +84376,7 @@ const copy = {
         autos: "자동화", none: "켜진 자동화가 없습니다", edit: "변경 사항은 바로 적용됩니다.",
         bridgeOn: "Home Assistant 연결", broker: "서버", port: "포트", user: "사용자 이름", password: "비밀번호", pwSaved: "저장됨", notSet: "설정 안 됨", change: "변경", save: "저장", cancel: "취소", bad: "이 값은 사용할 수 없습니다.", saved: "저장됨", failedSave: "저장하지 못했습니다. 다시 시도하세요.", minutes: "{n}분", shorter: "짧게", longer: "길게",
         t_controller: "컨트롤러가 연결되면", t_wake: "Core가 깨어나면", t_gameStart: "게임이 시작되면", t_gameStop: "게임이 끝나면", t_streamOn: "스트리밍이 시작되면", t_streamOff: "스트리밍이 끝나면",
-        a_tv: "TV를 켜고 Core로 전환", a_display: "디스플레이 복원", a_sound: "사운드 출력 복원", a_streamStart: "TV 건드리지 않기(스트리밍 모드)", a_streamStop: "TV 돌려주기", a_ha: "Home Assistant에 알림",
+        a_tv: "TV를 켜고 Core로 전환", a_display: "디스플레이 복원", a_sound: "사운드 출력 복원", a_streamStart: "스트리밍 모드 켜기", a_streamStop: "TV 돌려주기", a_ha: "Home Assistant에 알림",
         ha: "Home Assistant", haOff: "꺼짐", haNotConfigured: "설정 안 됨", haConnected: "{host}에 연결됨", haConnecting: "{host}에 연결하는 중…", haRefused: "{host}에서 로그인 거부", haUnreachable: "{host}에 연결할 수 없음",
         sleep: "스트리밍 후 절전", sleepOff: "꺼짐", sleepOn: "아무도 없이 {n}분 지나면", sleepAt: "여기서 누가 플레이하지 않으면 {time}에 절전",
     },
@@ -83841,7 +84393,7 @@ const copy = {
         autos: "ऑटोमेशन", none: "कोई ऑटोमेशन चालू नहीं", edit: "बदलाव तुरंत लागू होते हैं।",
         bridgeOn: "Home Assistant कनेक्शन", broker: "सर्वर", port: "पोर्ट", user: "यूज़र नाम", password: "पासवर्ड", pwSaved: "सहेजा गया", notSet: "सेट नहीं", change: "बदलें", save: "सहेजें", cancel: "रद्द करें", bad: "यह मान इस्तेमाल नहीं हो सकता।", saved: "सहेजा गया", failedSave: "सहेजा नहीं गया। फिर कोशिश करें।", minutes: "{n} मिनट", shorter: "कम", longer: "ज़्यादा",
         t_controller: "जब कोई कंट्रोलर जुड़े", t_wake: "जब Core जागे", t_gameStart: "जब कोई गेम शुरू हो", t_gameStop: "जब कोई गेम खत्म हो", t_streamOn: "जब स्ट्रीम शुरू हो", t_streamOff: "जब स्ट्रीम खत्म हो",
-        a_tv: "TV चालू करें और Core पर जाएँ", a_display: "डिस्प्ले वापस करें", a_sound: "साउंड आउटपुट वापस करें", a_streamStart: "TV को न छेड़ें (स्ट्रीम मोड)", a_streamStop: "TV वापस दें", a_ha: "Home Assistant को बताएँ",
+        a_tv: "TV चालू करें और Core पर जाएँ", a_display: "डिस्प्ले वापस करें", a_sound: "साउंड आउटपुट वापस करें", a_streamStart: "स्ट्रीम मोड चालू करें", a_streamStop: "TV वापस दें", a_ha: "Home Assistant को बताएँ",
         ha: "Home Assistant", haOff: "बंद", haNotConfigured: "सेट नहीं है", haConnected: "{host} से जुड़ा", haConnecting: "{host} से जुड़ रहा है…", haRefused: "{host} ने लॉगिन ठुकराया", haUnreachable: "{host} तक नहीं पहुँच पा रहे",
         sleep: "स्ट्रीमिंग के बाद स्लीप", sleepOff: "बंद", sleepOn: "यहाँ किसी के न होने पर {n} मिनट बाद", sleepAt: "{time} पर स्लीप, जब तक कोई यहाँ न खेले",
     },
@@ -83858,7 +84410,7 @@ const copy = {
         autos: "Автоматизации", none: "Нет включённых автоматизаций", edit: "Изменения применяются сразу.",
         bridgeOn: "Связь с Home Assistant", broker: "Сервер", port: "Порт", user: "Имя пользователя", password: "Пароль", pwSaved: "Сохранён", notSet: "Не указано", change: "Изменить", save: "Сохранить", cancel: "Отмена", bad: "Это значение не подходит.", saved: "Сохранено", failedSave: "Не сохранено. Попробуйте ещё раз.", minutes: "{n} мин", shorter: "Меньше", longer: "Больше",
         t_controller: "Когда подключается контроллер", t_wake: "Когда Core просыпается", t_gameStart: "Когда запускается игра", t_gameStop: "Когда игра заканчивается", t_streamOn: "Когда начинается трансляция", t_streamOff: "Когда трансляция заканчивается",
-        a_tv: "включить телевизор и переключить на Core", a_display: "восстановить экран", a_sound: "восстановить аудиовыход", a_streamStart: "не трогать телевизор (режим трансляции)", a_streamStop: "вернуть телевизор", a_ha: "сообщить Home Assistant",
+        a_tv: "включить телевизор и переключить на Core", a_display: "восстановить экран", a_sound: "восстановить аудиовыход", a_streamStart: "включить режим трансляции", a_streamStop: "вернуть телевизор", a_ha: "сообщить Home Assistant",
         ha: "Home Assistant", haOff: "Выключено", haNotConfigured: "Не настроено", haConnected: "Подключено к {host}", haConnecting: "Подключение к {host}…", haRefused: "{host} отклонил вход", haUnreachable: "{host} недоступен",
         sleep: "Сон после трансляции", sleepOff: "Выключено", sleepOn: "Через {n} мин, если здесь никого", sleepAt: "Сон в {time}, если здесь никто не играет",
     },
@@ -84859,7 +85411,9 @@ const playhubWordmarkImage = SP_JSX.jsx("img", { src: playhubWordmark$1, alt: "C
 const noSubscribe = () => () => { };
 const alwaysOff = () => false;
 // Steam's Quick Access title: 22 px, bold, left (quickaccess Title; coreUiStyles.ts qam-title gives Decky's tabs the same).
-const CORE_QAM_TITLE_STYLE = { fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1.2 };
+// 3.4.18 (V22: Jarvis's title grey beside Core's white): one header style for Core's panels (Core, Jarvis), white and
+// fully opaque, the same as Steam's titles under Core (coreUiStyles.ts qam-title).
+const CORE_QAM_TITLE_STYLE = { fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1.2, color: "#FFFFFF", opacity: 1 };
 function CoreTitle() {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting?.subscribe ?? noSubscribe, coreUiSetting?.get ?? alwaysOff, coreUiSetting?.get ?? alwaysOff);
     // 3.3.11 (the QAMCore board): the Core ring, then "Core".
@@ -84868,7 +85422,7 @@ function CoreTitle() {
     // its own); the header row below holds only the Settings and Power icons and the alert count.
     // 3.5 (3.4.9 tour 52 vs 53/47: "Core" smaller than Jarvis's and the plugins' titles): Core's own tab draws its title
     // outside Steam's Title element, so it takes Steam's title size and weight itself (CORE_QAM_TITLE_STYLE, Jarvis's too).
-    return on ? SP_JSX.jsx("span", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, color: "#FFFFFF" }, children: "Core" }) : playhubWordmarkImage;
+    return on ? SP_JSX.jsx("span", { className: "core-qam-title", style: CORE_QAM_TITLE_STYLE, children: "Core" }) : playhubWordmarkImage;
 }
 const playhubTitle = SP_JSX.jsx(CoreTitle, {});
 function ModeButtonLabel({ mode }) {
@@ -86323,12 +86877,17 @@ var index = definePlugin(() => {
     const stopOpenRequestWatcher = startOpenRequestWatcher(configuratorReturn);
     const uninstallNavigationHaptics = installOptionalHook("Navigation haptics", installNavigationHaptics);
     const uninstallVirtualControllerName = installOptionalHook("Virtual controller name", installVirtualControllerName);
+    // 3.4.18 (V3): Decky's Plugins tab leaves Quick Access in Decky's own tab render, the path that also places Core's tabs.
+    try {
+        setPluginsTabRetired(PLUGINS_TAB_REMOVED);
+    }
+    catch { /* Decky's tab stays: never a reason not to start. */ }
     const uninstallPlayhubQam = initPlayhubQam({ content: SP_JSX.jsx(Content, { origin: "qam" }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(PlayhubIcon, {}) }), title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box" }, children: playhubTitle }),
         // Core UI phase 1: Jarvis's own tab, right after Core's.
         extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: SP_JSX.jsx(JarvisTab, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(JarvisOrbIcon, {}) }),
                 // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
                 // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
-                title: SP_JSX.jsxs("div", { style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }, children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis"] }) }] });
+                title: SP_JSX.jsxs("div", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }, children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis"] }) }] });
     const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(() => ({ gaming: t().switchGaming, desktop: t().switchDesktop }), (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }), 
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
     // 3.3.15 (K6): Restart and Turn off, Core's approved words.

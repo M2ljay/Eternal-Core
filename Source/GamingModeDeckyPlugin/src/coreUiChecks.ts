@@ -185,6 +185,46 @@ function hidden(element: any, view: any, depth = 30): boolean {
   } catch { /* Shown. */ }
   return false;
 }
+// 3.4.18 (V13, V15): a focused navigation-list entry (the Steam menu, the Settings sidebar, the Power menu) is the shared
+// nav rule's look: Core's grey plate (or the lifted fill Steam brightens to it), the crimson left bar, white text, and
+// nothing inside it painted a light fill over the plate (Steam's own highlight). Pure on the read values.
+export type NavRowSeen = { fill: string; leftBar: boolean; text: string; lightLayer?: string };
+const NAV_FILLS = ["75,84,93", "42,47,54"];
+export function navRowVerdict(seen: NavRowSeen): CheckResult {
+  if (!NAV_FILLS.includes(seen.fill)) return { id: "navFocus", ok: false, why: `focused entry fill rgb(${seen.fill || "none"}), not Core's plate` };
+  if (!seen.leftBar) return { id: "navFocus", ok: false, why: "focused entry has no crimson left bar" };
+  if (seen.lightLayer) return { id: "navFocus", ok: false, why: "a light layer covers the plate", where: seen.lightLayer };
+  const [r, g, b] = seen.text.split(",").map(Number);
+  if (!(r >= 235 && g >= 235 && b >= 235)) return { id: "navFocus", ok: false, why: `focused entry text rgb(${seen.text}), not white` };
+  return { id: "navFocus", ok: true };
+}
+export function checkNavRow(element: any, view: any): CheckResult {
+  try {
+    const style = view.getComputedStyle(element);
+    let lightLayer: string | undefined;
+    const layers: Array<[any, string | undefined]> = [[element, "::before"], [element, "::after"], ...(Array.from(element.querySelectorAll("*")) as any[]).slice(0, 30).map(child => [child, undefined] as [any, undefined])];
+    for (const [node, pseudo] of layers) {
+      const layer = view.getComputedStyle(node, pseudo);
+      const key = rgbKey(String(layer?.backgroundColor ?? ""));
+      const alpha = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(String(layer?.backgroundColor ?? ""));
+      const [r, g, b] = key.split(",").map(Number);
+      if (key && (alpha ? Number(alpha[1]) : 1) > 0.3 && r >= 150 && g >= 150 && b >= 150) { lightLayer = `${label(node)}${pseudo ?? ""}`; break; }
+    }
+    return navRowVerdict({ fill: rgbKey(String(style.backgroundColor ?? "")), leftBar: drawsLeftBar(style.backgroundImage), text: rgbKey(String(style.color ?? "")), lightLayer });
+  } catch { return { id: "navFocus", ok: true }; }
+}
+// 3.4.18 (V17: the focused Library cover grows again): a grown cover never reaches over the tab row above it. Pure.
+export function coverUnderTabs(cover: Rect, tabRow: Rect | undefined, slack = 0.5): CheckResult {
+  if (!tabRow || tabRow.bottom <= tabRow.top) return { id: "coverClip", ok: true };
+  const overlapsX = cover.left < tabRow.right && tabRow.left < cover.right;
+  if (overlapsX && cover.top < tabRow.bottom - slack && cover.bottom > tabRow.top)
+    return { id: "coverClip", ok: false, why: `the focused cover reaches ${Math.round(tabRow.bottom - cover.top)} px over the tab row` };
+  return { id: "coverClip", ok: true, where: "below the tab row" };
+}
+export function checkCoverUnderTabs(cover: any, tabRow: any): CheckResult {
+  const a = rect(cover), b = tabRow ? rect(tabRow) : undefined;
+  return a ? coverUnderTabs(a, b) : { id: "coverClip", ok: true };
+}
 // A focused cover is fully visible: no ancestor clips it.
 export function checkCoverClip(cover: any, view: any): CheckResult {
   const box = rect(cover);
@@ -216,7 +256,8 @@ export function rgbKey(value: unknown): string {
 }
 const hexKey = (hex: string) => { const n = parseInt(hex.replace("#", ""), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; };
 export type ToggleColours = { onTrack: string; offTrack: string };
-export type ToggleSeen = { steam: boolean; on: boolean; track: string; width: number; height: number; where?: string };
+// 3.4.18 (V14): `radius`, the track's corner radius in px (its top-left), so an on track squared beside round off ones fails.
+export type ToggleSeen = { steam: boolean; on: boolean; track: string; width: number; height: number; radius?: number; where?: string };
 // The verdict over a page's toggles: each is Steam's (its class), on ones crimson and off ones gunmetal, and all of one
 // size (within a pixel) with Steam's proportions (wider than tall). Pure: tests/core3416.test.mjs.
 export function toggleVerdict(toggles: ToggleSeen[], colours: ToggleColours): CheckResult[] {
@@ -229,10 +270,23 @@ export function toggleVerdict(toggles: ToggleSeen[], colours: ToggleColours): Ch
   const sized = toggles.filter(item => item.width > 0 && item.height > 0);
   const odd = sized.find(item => item.width <= item.height || Math.abs(item.width - sized[0].width) > 1 || Math.abs(item.height - sized[0].height) > 1);
   if (odd) return [{ id: "toggles", ok: false, why: `a toggle ${Math.round(odd.width)}x${Math.round(odd.height)} beside ${Math.round(sized[0].width)}x${Math.round(sized[0].height)}`, where: odd.where }];
+  // 3.4.18 (V14): the on and off tracks are one shape: the same size and the same corner radius.
+  const shaped = sized.filter(item => typeof item.radius === "number" && Number.isFinite(item.radius));
+  const onTrack = shaped.find(item => item.on), offTrack = shaped.find(item => !item.on);
+  if (onTrack && offTrack && (Math.abs(onTrack.radius! - offTrack.radius!) > 0.5 || Math.abs(onTrack.width - offTrack.width) > 1 || Math.abs(onTrack.height - offTrack.height) > 1))
+    return [{ id: "toggles", ok: false, why: `on track ${Math.round(onTrack.width)}x${Math.round(onTrack.height)} r${Math.round(onTrack.radius!)} beside off ${Math.round(offTrack.width)}x${Math.round(offTrack.height)} r${Math.round(offTrack.radius!)}`, where: onTrack.where }];
   return [{ id: "toggles", ok: true }];
 }
 // Reads the page's toggles: Steam's (the toggle map's Toggle class, its rail and On) and anything else that acts as a
 // switch (role="switch", Core's retired pill classes).
+// A corner radius in px: "12px", or a share of the height ("50%"), capped at half the height (what is drawn).
+export function trackRadius(value: unknown, height: number): number | undefined {
+  const text = String(value ?? "").trim().split(/\s+/)[0];
+  const n = parseFloat(text);
+  if (!Number.isFinite(n)) return undefined;
+  const px = text.endsWith("%") ? (n / 100) * height : n;
+  return height > 0 ? Math.min(px, height / 2) : px;
+}
 export function checkToggles(doc: any, dom: { toggle?: string; toggleRail?: string; toggleOn?: string }, colours: ToggleColours): CheckResult[] {
   const view = doc?.defaultView;
   if (!view) return [];
@@ -245,7 +299,9 @@ export function checkToggles(doc: any, dom: { toggle?: string; toggleRail?: stri
       const r = rect(rail ?? toggle);
       if (!r || r.right - r.left <= 0) continue;
       const on = !!dom.toggleOn && (toggle.matches(dom.toggleOn) || !!rail?.matches?.(dom.toggleOn));
-      seen.push({ steam: true, on, track: rgbKey(view.getComputedStyle(rail ?? toggle).backgroundColor), width: r.right - r.left, height: r.bottom - r.top, where: label(toggle) });
+      const computed = view.getComputedStyle(rail ?? toggle);
+      const radius = trackRadius(computed?.borderTopLeftRadius, r.bottom - r.top);
+      seen.push({ steam: true, on, track: rgbKey(computed.backgroundColor), width: r.right - r.left, height: r.bottom - r.top, ...(radius !== undefined ? { radius } : {}), where: label(toggle) });
     } catch { /* Next. */ }
   }
   let others: any[] = [];
@@ -336,6 +392,23 @@ function scrollerOf(element: any, view: any): any {
   }
   return undefined;
 }
+// The lowest line of visible text inside `root` (its text nodes' line boxes), or undefined when it holds none.
+export function lastTextLine(root: any, limit = 4000): Rect | undefined {
+  let best: Rect | undefined;
+  try {
+    const doc = root.ownerDocument;
+    const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
+    for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
+      if (!String(node.textContent ?? "").trim()) continue;
+      const range = doc.createRange(); range.selectNodeContents(node);
+      for (const r of Array.from(range.getClientRects() as ArrayLike<any>)) {
+        if (r.bottom - r.top <= 0 || r.right - r.left <= 0) continue;
+        if (!best || r.bottom > best.bottom) best = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      }
+    }
+  } catch { /* What was read. */ }
+  return best;
+}
 export function checkFooterClear(doc: any): CheckResult[] {
   const view = doc?.defaultView;
   if (!view) return [];
@@ -347,14 +420,14 @@ export function checkFooterClear(doc: any): CheckResult[] {
   try { footer = (Array.from(doc.querySelectorAll(FOOTER_SELECTOR)) as any[]).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; }); } catch { footer = undefined; }
   const footerBox = footer ? rect(footer) : undefined;
   if (!footerBox) return [];
-  let rows: any[] = [];
-  try { rows = Array.from(page.querySelectorAll(".DialogButton, .Focusable, [class*=\"Field\"]")) as any[]; } catch { rows = []; }
-  const last = rows.map(row => rect(row)).filter((r): r is Rect => !!r && r.bottom - r.top > 0).sort((a, b) => b.bottom - a.bottom)[0];
+  // 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer while the probe passed):
+  // the last line of text on the page, not the last row's box (a credit or a hint is text outside every row).
+  const last = lastTextLine(page);
   if (!last) return [];
   const scroller = scrollerOf(page, view);
   const room = scroller ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop : 0;
   return [clearsFooter(last.bottom, room, footerBox.top) ? { id: "footerClear", ok: true }
-    : { id: "footerClear", ok: false, why: `the last row ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
+    : { id: "footerClear", ok: false, why: `the last line of text ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
 }
 
 export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours }): CheckResult[] {

@@ -295,7 +295,8 @@ test("24, 27. Search and a game page's scrolled tabs fade out under the footer",
   const css = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" } }).css, "chrome-backing");
   assert.match(css, /body:is\(\[data-core-page="search"\] \*\) \._F\._F::before/);
   // 3.4.16 (T5): a game page backs the footer always, scrolled or not.
-  assert.match(css, /body:is\(\[data-core-page="game"\] \*\) \._F\._F::before/);
+  // 3.4.18 (V11): a game page has no footer band any more (its scroller keeps clear of the footer).
+  assert.doesNotMatch(css, /body:is\(\[data-core-page="game"\] \*\) \._F\._F::before/);
 });
 
 // Item 29: Steam Settings' active row.

@@ -191,7 +191,8 @@ test("item 27: Steam's own toggles in Quick Access; Display mode and VRR, TV pic
   const center = source("ControlCenter.tsx");
   assert.doesNotMatch(center, /className=\{`ph-pill/, "no crimson pill toggles of Core's own");
   assert.match(center, /<ToggleField bottomSeparator="none" label=\{label\} description=\{hint\} checked=\{on\} disabled=\{disabled\}/);
-  assert.match(center, /<QuickToggle id="dnd" label=\{tvWords\.dnd\}/);
+  // 3.4.18 (V19): Do not disturb is one of the Quick icon tiles (its full name its accessible name).
+  assert.match(center, /\{ id: "dnd", name: tvWords\.dnd, on: dnd, icon: <TbMoon \/>/);
   assert.match(center, /row\("display", <TbDeviceDesktop \/>, tvWords\.display, \(\) => setPane\("display"\), displayValue\(display, tvWords\)\)/);
   assert.match(center, /\{rows\.includes\("tv"\) && row\("tv", <TbDeviceTv \/>, tvWords\.tvPicture, \(\) => setPane\("tv"\)\)\}/);
   const quick = loadTs("coreQuickPanel.ts", {}, new Map());

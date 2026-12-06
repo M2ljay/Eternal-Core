@@ -77,7 +77,8 @@ test("power menu: with Steam's localizer, Restart and Turn off are Core rows (ic
 
 test("Steam menu: the focused row raised with the crimson bar; the page behind the open menu under the scrim", () => {
   const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
-  assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  // 3.4.18 (V13): the shared navigation-list rule (the Power menu's look).
+  assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(css, /_MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\):is\(html\[data-core-side-open="menu"\] \*\)\{outline:100vmax solid rgba\(0,0,0,0\.72\) !important;outline-offset:0/);
   assert.equal(styles.CORE_PAGE_SCRIM, load("coreGameView.ts").CORE_GAME_VIEW_STYLE.backdrop.scrim);
 });

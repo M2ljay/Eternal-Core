@@ -18,7 +18,7 @@
 // Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
 
 import { targetSelectors, resolvedTargetTable, resolveTemplate, CORE_FOCUS_RING, CORE_TOGGLE, type CoreUiMaps } from "./coreUiStyles";
-import { checkCoverClip, checkFocused, pageChecks, type CheckResult } from "./coreUiChecks";
+import { checkNavRow, checkCoverUnderTabs, checkCoverClip, checkFocused, pageChecks, type CheckResult } from "./coreUiChecks";
 
 // 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
 export const SNAPSHOT_DEPTH = 10;
@@ -427,7 +427,7 @@ const PROBE_BOOST = ":not(#core-probe-a):not(#core-probe-b):not(#core-probe-c):n
 export const PROBE_CSS = ["", " *"].flatMap(tail => ["", "::before", "::after"].map(pseudo => `html [${PROBE_ATTRIBUTE}]${PROBE_BOOST}${tail}${tail ? PROBE_BOOST : ""}${pseudo}`)).join(",") +
   "{transition:none !important;animation:none !important}";
 const NOT_SELECTED = ["{tabbedpage.Selected}", '[aria-selected="true"]'];
-export const FOCUS_PROBES: Array<{ id: string; templates: string[]; avoid?: string[]; labels?: boolean }> = [
+export const FOCUS_PROBES: Array<{ id: string; templates: string[]; avoid?: string[]; labels?: boolean; sideMenu?: boolean }> = [
   // Queue 2: a Home tab's name on its plate.
   { id: "home-tab", templates: ["{tabbedpage.GamepadTabbedPage}:has([data-core-home-tab]) {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
   { id: "library-tab", templates: ["{library.GamepadLibrary} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
@@ -444,7 +444,12 @@ export const FOCUS_PROBES: Array<{ id: string; templates: string[]; avoid?: stri
   // 3.4.15 (items 3, 7, 32): a settings row (the bar's gutter, no ring on its toggle) and a Library cover (its line, no clip).
   { id: "settings-row", templates: ["{gamepaddialog.Field}"] },
   { id: "library-cover", templates: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"] },
+  // 3.4.18 (V13, V15): a Steam menu entry and a Settings sidebar entry drawn focused (the shared nav rule: plate, bar,
+  // white text, no light layer of Steam's over it). The menu's probe also runs while the menu is open (sideMenu).
+  { id: "menu-row", templates: ["{mainmenu.Menu} {mainmenu.Item}"], sideMenu: true },
+  { id: "settings-sidebar-row", templates: ["{settings.PagedSettingsDialog_PageListItem}", "{settings.PageListItem}"] },
 ];
+export const NAV_PROBES = new Set(["menu-row", "settings-sidebar-row"]);
 export type ProbeRecord = { id: string; doc: number; via: string; already: boolean; tree: SnapshotNode; ancestors: SnapshotNode[];
   // 3.4.15: the pass/fail checks on the element while it is drawn focused (coreUiChecks.ts checkFocused).
   checks?: CheckResult[];
@@ -491,9 +496,23 @@ export function probeFocus(element: any, view: SnapshotView, rules: Record<strin
     // plate at its first frame (the line, a background image, does not transition and was gone). The rest look is now
     // computed while transitions are still off, so taking the sheet away changes no value and starts no transition.
     settleProbe(element, view);
-    try { element.removeAttribute?.(PROBE_ATTRIBUTE); } catch { /* Same. */ }
-    try { sheet?.remove?.(); } catch { /* Same. */ }
+    // 3.4.18 (tour 3.4.17 V1: the plate stayed on the probed tab in the page's checks and screenshot on every tab row):
+    // reading the rest look did not, on Steam's client, become the style a transition starts from, so taking the
+    // transitions-off sheet away here still faded the probed element from its focused look. The sheet and the attribute
+    // now stay until a later task (PROBE_RELEASE_MS), after the browser's own style pass has made the rest look the
+    // element's style; taking them away then changes no value and starts nothing.
+    releaseProbeLater(element, sheet, view);
   }
+}
+export const PROBE_RELEASE_MS = 250;
+export function releaseProbeLater(element: any, sheet: any, view: SnapshotView): void {
+  const release = () => {
+    try { element.removeAttribute?.(PROBE_ATTRIBUTE); } catch { /* Gone. */ }
+    try { sheet?.remove?.(); } catch { /* Gone. */ }
+  };
+  const timer = (view as any)?.setTimeout ?? (globalThis as any).setTimeout;
+  try { if (typeof timer === "function") { timer.call(view ?? globalThis, release, PROBE_RELEASE_MS); return; } } catch { /* Released now. */ }
+  release();
 }
 // Reads the element's and its subtree's computed fill and colour (and the label pseudo-elements'), which makes the
 // browser compute their current style now. Bounded: the probed tree is small (a tab, a button, a card).
@@ -528,7 +547,23 @@ export function captureProbes(docs: any[], maps: CoreUiMaps, rules: Record<strin
         if (!list.length) continue;
         const pick = list.find(element => !avoid.some(sel => { try { return element.matches?.(sel) === true; } catch { return false; } })) ?? list[0];
         const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
-        if (record && probe.id === "library-cover") { try { record.checks = [...(record.checks ?? []), checkCoverClip(pick, docs[index]?.defaultView ?? {})]; } catch { /* Recorded without. */ } }
+        if (record && NAV_PROBES.has(probe.id)) {
+          const view = docs[index]?.defaultView ?? {};
+          const had = (() => { try { return !!pick.classList?.contains?.("gpfocus"); } catch { return false; } })();
+          try { if (!had) pick.classList?.add?.("gpfocus"); record.checks = [...(record.checks ?? []), checkNavRow(pick, view)]; } catch { /* Recorded without. */ }
+          finally { try { if (!had) pick.classList?.remove?.("gpfocus"); } catch { /* Same. */ } }
+        }
+        if (record && probe.id === "library-cover") {
+          // 3.4.18 (V17): read while the cover is drawn focused (grown): the probe's focus class goes on again for the read.
+          const view = docs[index]?.defaultView ?? {};
+          const row = (() => { const sel = resolveTemplate(maps, "{tabbedpage.TabRow}", true); try { return sel ? docs[index].querySelector(sel) : null; } catch { return null; } })();
+          const had = (() => { try { return !!pick.classList?.contains?.("gpfocus"); } catch { return false; } })();
+          try {
+            if (!had) pick.classList?.add?.("gpfocus");
+            record.checks = [...(record.checks ?? []), checkCoverClip(pick, view), checkCoverUnderTabs(pick, row)];
+          } catch { /* Recorded without. */ }
+          finally { try { if (!had) pick.classList?.remove?.("gpfocus"); } catch { /* Same. */ } }
+        }
         if (record) { out.push({ id: probe.id, doc: index, via: selector, ...record }); done = true; }
       }
       if (done) break;
@@ -704,7 +739,8 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
   return { results: results.slice(0, 60), verdict };
 }
 function safeProbes(docs: any[], sheet: SnapshotInput["sheet"]): ProbeRecord[] {
-  try { return sideMenuOpen(docs) ? [] : captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}); } catch { return []; }
+  // With the Steam menu or Quick Access open only the probes of those menus run (the page under them is not this page).
+  try { return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}, sideMenuOpen(docs) ? FOCUS_PROBES.filter(probe => probe.sideMenu) : FOCUS_PROBES); } catch { return []; }
 }
 
 export function createSnapshotProbe(deps: ProbeDeps) {

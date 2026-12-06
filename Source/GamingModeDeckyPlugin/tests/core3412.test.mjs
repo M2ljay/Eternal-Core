@@ -75,8 +75,9 @@ test("tour 19: a game page scrolled to its tabs backs the footer like the Librar
   assert.equal(styles.pageScrolledPast(200, 758), false);
   assert.equal(styles.pageScrolledPast(640, 758), true);
   const css = part(styles.buildCoreUiCss({ header: { Header: "_HH" }, footer: { BasicFooter: "_BF" } }, {}).css, "chrome-backing");
-  // 3.4.16 (T5): a game page backs the footer always (the scroll reading still backs the top bar).
-  assert.match(css, /body:is\(\[data-core-page="game"\] \*\) \._BF[^{,]*::before\{content:""/);
+  // 3.4.16 (T5) backed the footer on a game page; 3.4.18 (V8, V11): no band there (it shaded the page's bottom and Install),
+  // the page's scroller keeps its content above the footer instead (game-footer-clear).
+  assert.doesNotMatch(css, /body:is\(\[data-core-page="game"\] \*\) \._BF[^{,]*::before\{content:""/);
   assert.match(source("coreUi.ts"), /toggleAttribute\(CORE_PAGE_SCROLLED_ATTRIBUTE, past\)/);
 });
 

@@ -26,6 +26,11 @@ function readPc(): Promise<PcInfo> {
   return pcInfoRequest;
 }
 
+// A detail line as its name and the values after it ("RX 9070 XT", "16 GB", "59 °C").
+export function usageDetailParts(detail: string): string[] {
+  const parts = String(detail ?? "").split(" · ");
+  return parts.length > 1 ? [parts[0], parts.slice(1).join(" · ")] : parts;
+}
 export type UsageLine = { key: string; title: string; value: string; detail: string; series: number[]; peak?: number; high?: boolean };
 // The pane's lines from one answer: CPU, GPU, memory, then each disk, then the network.
 export function usageLines(usage: UsageReport | null, history: Record<string, number[]>, details: Record<string, string>,
@@ -50,7 +55,10 @@ const css = `
 .core-usage-value.high{color:${CORE.warning}}
 .core-usage-chart{grid-column:1 / -1;display:block;width:100%;height:18px;margin-top:2px;overflow:visible}
 .core-usage-chart polyline{fill:none;stroke:${CORE.steel};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.core-usage-detail{grid-column:1 / -1;font-size:12px;color:${CORE.hint};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-usage-detail{grid-column:1 / -1;font-size:12px;color:${CORE.hint};display:flex;min-width:0;white-space:nowrap}
+/* 3.4.18 (V9): only the name gives way; the values after it (memory, temperature) are never cut. */
+.core-usage-detail-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.core-usage-detail-value{flex:0 0 auto}
 `;
 
 export function UsagePane({ locale, onBack, backLabel, title }: { locale: string; onBack: () => void; backLabel: string; title: string }) {
@@ -91,7 +99,7 @@ export function UsagePane({ locale, onBack, backLabel, title }: { locale: string
         <span className="core-usage-title">{line.title}</span>
         <span className={`core-usage-value${line.high ? " high" : ""}`}>{line.value}</span>
         <svg className="core-usage-chart" viewBox="0 0 184 40" preserveAspectRatio="none" aria-hidden="true"><polyline points={sparkPoints(line.series, line.peak)} /></svg>
-        {line.detail ? <span className="core-usage-detail">{line.detail}</span> : null}
+        {line.detail ? <span className="core-usage-detail">{usageDetailParts(line.detail).map((part, i) => <span key={i} className={i ? "core-usage-detail-value" : "core-usage-detail-name"}>{i ? ` · ${part}` : part}</span>)}</span> : null}
       </div>)}
     </div>
   </Focusable>;

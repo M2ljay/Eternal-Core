@@ -8,7 +8,7 @@
 
 // 3.4.8 (queue 11, 19, 61; design spec §2): the desktop-first redesign. No logo; a header row with Settings (gear) and
 // Power as icon buttons beside "Core" and the alert count on the right; the update line only while something waits;
-// Audio output with the device volume inside one card; the quick toggles (Mute microphone, HDR output, Keep TV out);
+// Audio output with the device volume inside one card; the quick toggles (Mute microphone, HDR output, Stream mode);
 // the performance overlay (Off | FPS | Compact | Full); the per-game settings row (it opens an inline subpane); the
 // controller layout and Talk to Jarvis at the bottom. Windows power mode, the Sleep/Restart/Shut down row, "All
 // settings" and the Health row are gone from the panel (Power, the gear and the alert count do their work).
@@ -38,8 +38,33 @@ export function quickRows(state: QuickState): QuickRow[] {
 // 1920 x 1080 pixels for 1348 x 758 logical): the header 44 (40 px icon buttons), the audio card 140 (caption, picker,
 // TV volume slider), a row 44, the overlay 64 (caption and segments), a toggle cell 52 (two rows of two).
 export const QUICK_TOGGLE_CELL_PX = 52;
+// 3.4.18 (V19): the icon tile row: the tiles, a 2 px gap and the caption line.
+export const QUICK_TILE_ROW_PX = 44 + 2 + 18;
+// 3.4.18 (V19, replacing the 3.4.17 2 x 2 grid of switches whose names were cut: "Mute mic", "HDR outp", ...; Vonn: symbols,
+// like a console's quick settings): Mute microphone, HDR output, Stream mode and Do not disturb are one row of four square
+// icon tiles. Off: a grey icon on no plate; on: the icon crimson on a faint crimson tint; focused: the grey plate with the
+// short line underneath. One caption line under the row names the focused tile and its state ("Do not disturb · Off"),
+// and is empty while no tile has the focus. Each tile's accessible name is the full name.
+export const QUICK_TILE_PX = 44;
+export const QUICK_TILE_CAPTION_PX = 18;
+export const QUICK_TILE_IDS = ["mic", "hdr", "stream", "dnd"] as const;
+export type QuickTileId = typeof QUICK_TILE_IDS[number];
+export type QuickTileWords = { on: string; off: string };
+const TILE_WORDS: Record<string, QuickTileWords> = {
+  en: { on: "On", off: "Off" }, it: { on: "Attivo", off: "Disattivato" }, es: { on: "Activado", off: "Desactivado" }, fr: { on: "Activé", off: "Désactivé" },
+  de: { on: "An", off: "Aus" }, pt: { on: "Ligado", off: "Desligado" }, uk: { on: "Увімкнено", off: "Вимкнено" }, ru: { on: "Вкл.", off: "Выкл." },
+  zh: { on: "开", off: "关" }, ja: { on: "オン", off: "オフ" }, ko: { on: "켬", off: "끔" }, hi: { on: "चालू", off: "बंद" },
+};
+export function quickTileWords(locale: string): QuickTileWords {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return TILE_WORDS[language === "ua" ? "uk" : language] ?? TILE_WORDS.en;
+}
+// The caption under the row: the focused tile's name and state, or "" when no tile has the focus.
+export function quickTileCaption(focused: { name: string; on: boolean } | undefined, words: QuickTileWords): string {
+  return focused ? `${focused.name} · ${focused.on ? words.on : words.off}` : "";
+}
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  header: 44, updates: 0, audio: 140, toggles: 2 * QUICK_TOGGLE_CELL_PX + 2, display: 44, tv: 44, overlay: 64, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
+  header: 44, updates: 0, audio: 140, toggles: QUICK_TILE_ROW_PX, display: 44, tv: 44, overlay: 64, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
 };
 export const ROW_GAP = 2;
 // The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.

@@ -23,6 +23,7 @@ import { coreNote } from "./coreNotes";
 import { collectionIcon, matchCollection } from "./coreLibraryIcons";
 import { CoreStars } from "./CoreStars";
 import { CORE_FOCUS, coreFocusMark } from "./corePalette";
+import { coverFocusCss, coverGrowthBelow, coverGrowthBeside } from "./coreFocus";
 import { FULL_BLEED_CSS, watchFullBleed } from "./coreBackdrop";
 import { CORE_FOCUS_RING, CORE_HOME_ONE_OFF_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_RADII, CORE_RING_MARK, focusRingShadow } from "./coreUiStyles";
 import { ART_SOFT, ART_SOFT_FILTER, NAME_TILE_CLASS, artNeedsSoftening, nameTileCss, tileShowsName } from "./coreEmptyStates";
@@ -145,6 +146,10 @@ ${coreFocusMark([".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-vis
 .core-two .core-two-row::-webkit-scrollbar{display:none}
 .core-two .core-tile{flex:0 0 auto;height:${R.twoTileVh}vh;width:auto;aspect-ratio:2/3;opacity:1}
 .core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:none}
+/* 3.4.18 (V18): Recents follows the shared cover-focus rule (grows from its top edge, never over the tab row); the row
+   keeps room below and beside its covers for the growth. */
+${coverFocusCss(".core-two .core-two-row .core-tile", [".core-two .core-two-row .core-tile.gpfocus", ".core-two .core-two-row .core-tile:focus-visible", ".core-two .core-two-row .core-tile:focus"])}
+.core-two .core-two-row{padding-bottom:calc(14px + ${coverGrowthBelow(`${R.twoTileVh}vh`)});padding-left:calc(${HOME_RING_PX + 1}px + ${coverGrowthBeside(`${R.twoTileVh}vh * 2 / 3`)})}
 .core-two .core-tile img{object-fit:cover;object-position:center}
 .core-two .core-two-empty{font-size:16px;color:#9AA4AE}
 /* 3.4.3: as the Consoles page's Recents tab, it sits under the tab row like Favorites' grid (Steam's tab content

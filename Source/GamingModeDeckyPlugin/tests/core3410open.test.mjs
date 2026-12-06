@@ -110,7 +110,9 @@ test("snapshot: a focus probe draws the element focused for one read and puts ev
   const row = el("div", { cls: ["row"], rect: [0, 654, 1348, 120], style: { overflowX: "hidden", overflowY: "hidden" }, children: [play] });
   el("div", { rect: [0, 0, 1348, 758], children: [row] });
   let seen, settled;
-  const view = { getComputedStyle: element => {
+  // 3.4.18 (V1): the transitions-off sheet and the probe attribute are released by a timer, after a real style pass.
+  const timers = [];
+  const view = { setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, getComputedStyle: element => {
     const state = { focused: play.classList.contains("gpfocus"), probe: play.getAttribute(snap.PROBE_ATTRIBUTE) !== null, sheets: appended.length };
     if (element === play) { if (!seen) seen = state; else if (!state.focused) settled = state; }
     return element.style;
@@ -121,6 +123,10 @@ test("snapshot: a focus probe draws the element focused for one read and puts ev
   // off, before the sheet goes, so no transition runs from the focused look back to rest.
   assert.deepEqual(settled, { focused: false, probe: true, sheets: 1 }, "settled at rest before the transitions-off sheet is removed");
   assert.equal(play.classList.contains("gpfocus"), false, "Steam's focus class taken off again");
+  assert.notEqual(play.getAttribute(snap.PROBE_ATTRIBUTE), null, "3.4.18: still marked until the release");
+  assert.equal(appended.length, 1, "3.4.18: the transitions-off sheet stays past the read");
+  assert.equal(timers.length, 1); assert.equal(timers[0].ms, snap.PROBE_RELEASE_MS);
+  timers.shift().fn();
   assert.equal(play.getAttribute(snap.PROBE_ATTRIBUTE), null);
   assert.equal(appended.length, 0, "the transitions-off sheet removed");
   assert.equal(record.already, false);
@@ -131,7 +137,7 @@ test("snapshot: a focus probe draws the element focused for one read and puts ev
   assert.equal(snap.probeFocus(play, view, {}).already, true);
   assert.equal(play.classList.contains("gpfocus"), true);
   // What the next tour probes.
-  assert.deepEqual([...snap.FOCUS_PROBES.map(probe => probe.id)], ["home-tab", "library-tab", "game-tab", "rom-tab-active", "game-play", "game-icon", "game-card", "settings-row", "library-cover"]);
+  assert.deepEqual([...snap.FOCUS_PROBES.map(probe => probe.id)], ["home-tab", "library-tab", "game-tab", "rom-tab-active", "game-play", "game-icon", "game-card", "settings-row", "library-cover", "menu-row", "settings-sidebar-row"]);
 });
 
 test("snapshot: Core's own pages by plain selector, and surfaces matched with no size named", () => {

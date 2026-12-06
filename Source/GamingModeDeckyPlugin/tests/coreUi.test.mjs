@@ -125,9 +125,9 @@ function checkSheet(sheet) {
   const lineBar = /background-image:radial-gradient\(circle at calc\(50% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(50% \+ [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g;
   assert.doesNotMatch(css.replace(edgeBar, "").replace(lineBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
   // No glow: an inset edge, or a focus ring drawn with spread only (no blur).
-  for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*) !important$/, `no glow: ${value}`);
+  for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*|0 0 0 1px rgba\(0, 0, 0, 0\.55\)) !important$/, `no glow (3.4.18: the tile mark's dark keyline, spread only): ${value}`);
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) for (const part of value.replace(" !important", "").split(",")) assert.doesNotMatch(part.trim(), /^inset \S+ \S+ [1-9]/, `no blur: ${value}`);
-  assert.match(css, /_2w9TpItem\._2w9TpItem:is\(\.gpfocus,:focus,:focus-visible,:focus-within\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused Steam menu row: the focus standard (grey, crimson left bar)");
+  assert.match(css, /_2w9TpItem\._2w9TpItem:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused Steam menu row: the focus standard (grey, crimson left bar)");
   assert.match(css, /_23IDiIFxX\._23IDiIFxX \._2w9TpItem\._2w9TpItem:is\(\.gpfocus/, "focus targets the menu's rows");
   // 3.3.13: Steam's ActiveDot is not drawn (it stretched into a long crimson line); the focused row's bar marks a row.
   assert.match(css, /_1uLVHdot\._1uLVHdot\{[^}]*display:none/, "Steam's active dot is not drawn");
@@ -168,7 +168,7 @@ function checkSheet(sheet) {
   const later = new Set(["game-hero", "game-playbar", "game-cloud", "game-screen-two", "game-sections", "settings-pages", "toggles", "downloads-page",
     "download-bar", "ingame-menu", "overlay-configurator", "search-pages", "settings-text",
     // 3.3.11's game view (built in tests/coreUiMatchers.test.mjs from the live key lists).
-    "game-view-clear", "game-info-cards", "game-actions", "game-still-art", "game-page-348", "rom-screen-two", "panels-full-height",
+    "game-view-clear", "game-info-cards", "game-actions", "game-still-art", "game-page-348", "rom-screen-two", "panels-full-height", "game-footer-clear",
     // 3.3.12 (second pass): the header's badges and Steam's notification templates are not in these fake maps either.
     "game-no-badges", "notifications", "toasts",
     // 3.3.15 (in-game review I8): the on-screen keyboard is not in these fake maps.

@@ -167,9 +167,9 @@ test("tour 67: Usage's crimson ring is controller focus only; a high reading tin
 
 test("tour 52: Core's Quick Access title is Steam's title style (22 px bold), the same as Jarvis's", () => {
   const index = source("index.tsx");
-  assert.match(index, /const CORE_QAM_TITLE_STYLE = \{ fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1\.2 \} as const;/);
-  assert.match(index, /<span className="core-qam-title" style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, color: "#FFFFFF" \}\}>Core<\/span>/);
-  assert.match(index, /title: <div style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, paddingInline: 16/);
+  assert.match(index, /const CORE_QAM_TITLE_STYLE = \{ fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1\.2, color: "#FFFFFF", opacity: 1 \} as const;/);
+  assert.match(index, /<span className="core-qam-title" style=\{CORE_QAM_TITLE_STYLE\}>Core<\/span>/);
+  assert.match(index, /title: <div className="core-qam-title" style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, paddingInline: 16/);
   // Jarvis's header mark is its locked family mark, not an orb (3.4.14: the voice core's glyph below 32 px).
   assert.match(source("JarvisSection.tsx"), /export function JarvisMark\(\{ size = 28 \}: \{ size\?: number \}\) \{\n  return <SmallFamilyMark branch="jarvis" size=\{size\} \/>;/);
 });

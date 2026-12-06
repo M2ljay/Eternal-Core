@@ -8,6 +8,7 @@
 
 import { SP_REACT as React, DFL } from "./decky";
 import { coreFocus, coreFocusMark } from "./corePalette";
+import { coverFocusCss, coverGrowthBelow, coverGrowthBeside } from "./coreFocus";
 import { coreUiSetting } from "./coreUiSetting";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import {
@@ -61,7 +62,8 @@ const css = `
 .core-home .core-home-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .core-home .core-home-tile span{position:absolute;inset:auto 0 0 0;padding:8px;font-size:13px;color:#E6EAEE;background:#000000}
 .core-home .core-home-tile.gpfocus,.core-home .core-home-tile:focus-visible{${coreFocus("tile", { important: true })}}
-${coreFocusMark([".core-home .core-home-tile.gpfocus", ".core-home .core-home-tile:focus-visible"])}
+${coverFocusCss(".core-home .core-home-tile", [".core-home .core-home-tile.gpfocus", ".core-home .core-home-tile:focus-visible"])}
+.core-home .core-home-row{padding-bottom:calc(10px + ${coverGrowthBelow("180px")});padding-left:calc(2px + ${coverGrowthBeside("120px")});padding-right:calc(2px + ${coverGrowthBeside("120px")})}
 .core-home .core-home-actions{display:flex;gap:12px;flex-wrap:wrap}
 .core-home .core-home-actions .DialogButton{width:auto;min-width:200px;border-radius:9px}
 .core-home .core-home-note{font-size:14px;color:#9AA4AE}
@@ -72,7 +74,9 @@ ${coreFocusMark([".core-home .core-home-tile.gpfocus", ".core-home .core-home-ti
 .core-home .core-favorite .core-favorite-logo{inset:auto 10% 0 10%;top:0;bottom:0;margin:auto;width:80%;height:40%;object-fit:contain}
 .core-home .core-favorite span{position:relative;padding:12px;font-size:17px;font-weight:700;line-height:1.25;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .core-home .core-favorite.gpfocus,.core-home .core-favorite:focus-visible{${coreFocus("tile", { important: true })}}
-${coreFocusMark([".core-home .core-favorite.gpfocus", ".core-home .core-favorite:focus-visible"])}
+/* 3.4.18 (V18): the shared cover-focus rule: the focused cover grows from its top edge, its line drawn over the art. */
+${coverFocusCss(".core-home .core-favorite", [".core-home .core-favorite.gpfocus", ".core-home .core-favorite:focus-visible"])}
+.core-home .core-favorites{padding-bottom:calc(12px + ${coverGrowthBelow("17vw")})}
 .core-home .core-home-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 .core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #D6DCE4;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}

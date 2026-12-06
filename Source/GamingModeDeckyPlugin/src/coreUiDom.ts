@@ -220,7 +220,7 @@ const SEEN_PALETTE = "data-core-pal-seen";
 // Community Hub, ... row, Manage my media, View all my reviews) and for the floating "Scroll to top" pill (a Steam-blue
 // box positioned over the page: raised, never crimson); white text steel (Steam's headings and names; the open tab's
 // white is Core's and the tab row is never read); an SVG icon drawn white or blue (Game Info's feature list) steel.
-export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button" | "sliver"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean; compact?: boolean };
+export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button" | "sliver"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean; compact?: boolean; outline?: boolean };
 export type PaletteHint = { tag?: string; classes?: string; role?: string | null; textOnly?: boolean };
 const steamBlue = (c: { r: number; g: number; b: number }) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
@@ -285,6 +285,10 @@ export function paletteMarks(computed: any, hint?: PaletteHint, options: Palette
     const edge = parseColor(computed[`border${side}Color`]);
     if (widthPx > 0 && edge && edge.a > 0.05 && (steamBlue(edge) || (edge.b > edge.r + 20 && edge.b >= 140) || whiteish(edge))) out.rule = true;
   }
+  // 3.4.18 (tour 3.4.17 V5: the Activity feed's news rows kept faint box outlines): a wide element drawn with a border on
+  // all four sides, whatever its colour, is a box outline, not a rule between items: option B has no boxes, so it goes.
+  const sides = ["Top", "Right", "Bottom", "Left"].map(side => ({ width: parseFloat(String(computed[`border${side}Width`] ?? "0")) || 0, edge: parseColor(computed[`border${side}Color`]) }));
+  if (!floating && width > COMPACT_MAX_WIDTH_PX && sides.every(side => side.width > 0 && !!side.edge && side.edge.a > 0.02)) out.outline = true;
   const ink = parseColor(computed.color);
   if (ink && ink.a > 0.2) {
     if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180)) out.ink = "steel";
@@ -293,6 +297,9 @@ export function paletteMarks(computed: any, hint?: PaletteHint, options: Palette
   }
   return out;
 }
+// A part of Steam's toggle (its box, rail or knob), by Steam's readable class names ("gamepaddialog_ToggleRail_…",
+// "toggle_ToggleSwitch_…"), whatever the hash after them.
+export const isTogglePartClass = (classes: string) => /(^|[\s_])Toggle(Rail|Switch|Row)?_/.test(String(classes ?? ""));
 // Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
 // anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
 // many were marked.
@@ -307,6 +314,10 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
     let classes = "";
     try { classes = String(element.className?.baseVal ?? element.className ?? ""); } catch { classes = ""; }
     if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes)) continue;
+    // 3.4.18 (V14, TV photo: every switch that is on drew a square crimson track beside the round off ones): a toggle's
+    // parts are Steam's own, coloured only by the toggles rule. The reader marked a switch's rail when its classes changed
+    // to On (data-core-flat, which squares any rounded box to the panel radius); a toggle is never read now.
+    if (isTogglePartClass(classes)) continue;
     if (skip) { let skipped = false; try { skipped = element.matches?.(skip) === true; } catch { skipped = false; } if (skipped) continue; }
     if (options.skipPluginOwned && isPluginOwnedClass(classes)) continue;
     let seen = false;
@@ -335,9 +346,10 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
         if (marks.pal) element.setAttribute(CORE_PALETTE_ATTRIBUTE, marks.pal);
         if (marks.flat) element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
         if (marks.ink) element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
-        if (marks.rule) element.setAttribute(CORE_RULE_ATTRIBUTE, "");
+        if (marks.outline) element.setAttribute(CORE_RULE_ATTRIBUTE, "box");
+        else if (marks.rule) element.setAttribute(CORE_RULE_ATTRIBUTE, "");
         if (marks.compact) element.setAttribute(CORE_SHAPE_ATTRIBUTE, "compact");
-        if (marks.pal || marks.flat || marks.ink || marks.rule) marked++;
+        if (marks.pal || marks.flat || marks.ink || marks.rule || marks.outline) marked++;
       } catch { /* Left as it is. */ }
     }
     // An SVG's inside is the icon's own drawing: its paint follows the mark on the SVG.
@@ -632,6 +644,39 @@ export function hideNonSteamNotice(root: any, patterns: RegExp[], limit = 3000):
       const block = parent && parent !== root && (parent.children?.length ?? 0) <= 2 && String(parent.textContent ?? "").trim().length <= text.length + 40 ? parent : node;
       if (!block.hasAttribute(NONSTEAM_NOTICE_ATTRIBUTE)) { block.setAttribute(NONSTEAM_NOTICE_ATTRIBUTE, ""); marked++; }
     } catch { /* Next. */ }
+  }
+  return marked;
+}
+
+// 3.4.18 (V12, Vonn: remove the small controller-type symbols in the play bar's stats row; the controller settings
+// icon in the icon row stays): Steam's stat whose value is only a glyph (the controller support it shows for a game) and
+// whose label names the controller. The label is told by Steam's own words for it where its localization has them
+// (token values naming a controller, `words`), else by the word in Core's 12 languages. Marked with
+// STAT_CONTROLLER_ATTRIBUTE; coreUiStyles.ts takes it out of the row, so the remaining stats keep the row's even gap.
+export const STAT_CONTROLLER_ATTRIBUTE = "data-core-stat-controller";
+export const CONTROLLER_WORDS = /\b(controllers?|gamepad|manette|mando|controle|steuerung)\b|контролер|контроллер|геймпад|コントローラー|手柄|控制器|컨트롤러|कंट्रोलर/i;
+export function isControllerStatLabel(label: string, words: ReadonlySet<string> = new Set()): boolean {
+  const text = String(label ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+  if (!text || text.length > 40) return false;
+  return words.has(text) || CONTROLLER_WORDS.test(text);
+}
+// A stat's value is a glyph: it holds an svg (or an img) and no words of its own beyond its label.
+export function markControllerStats(root: any, words: ReadonlySet<string> = new Set(), limit = 24): number {
+  let marked = 0;
+  if (!root?.querySelectorAll) return 0;
+  let stats: any[] = [];
+  try { stats = (Array.from(root.querySelectorAll(":scope > *, :scope > * > *")) as any[]).slice(0, limit); } catch { stats = []; }
+  for (const stat of stats) {
+    try {
+      if (!stat.querySelector?.("svg, img")) continue;
+      const children = Array.from(stat.children ?? []) as any[];
+      if (children.length < 2) continue;
+      const label = String(children[0].textContent ?? "");
+      const rest = children.slice(1).map(child => String(child.textContent ?? "").trim()).join("");
+      if (rest || !isControllerStatLabel(label, words)) continue;
+      if (!stat.hasAttribute(STAT_CONTROLLER_ATTRIBUTE)) stat.setAttribute(STAT_CONTROLLER_ATTRIBUTE, "");
+      marked++;
+    } catch { /* Next stat. */ }
   }
   return marked;
 }

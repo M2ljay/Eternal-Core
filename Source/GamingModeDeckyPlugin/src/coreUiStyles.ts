@@ -23,7 +23,7 @@ import { findClassModule } from "./steamModules";
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
-import { CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue, primaryFocusDeclarations, primaryRestDeclarations } from "./coreFocus";
+import { COVER_FOCUS_SCALE, coverFocusDeclarations, CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue, primaryFocusDeclarations, primaryRestDeclarations } from "./coreFocus";
 // 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
 const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.alone;
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
@@ -756,6 +756,14 @@ function homeTabsHiddenCss(scopes: string[], row: string | undefined): string {
   return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out`, opacity: "1", visibility: "visible" })}}` +
     `@media (prefers-reduced-motion: reduce){${rows.join(",")}{${imp({ transition: "none" })}}}`;
 }
+// V7: Home's L1 / R1 keys show while the focus is in Home's tabbed page (its tab row or the tab's content), and never on
+// screen one (CORE_HOME_TABS_ATTRIBUTE="hidden": Home at its top, the focus on the shelf), whatever DOM focus says.
+export const HOME_KEYS_FADE_MS = 180;
+export function homeKeysReveal(tabbedPages: string[]): KeysReveal {
+  const gate = `${ROOT} body:not(:is([${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *))`;
+  // Without Steam's tabbed page class the screen alone decides (screen two: the focus is at the tabs or under them).
+  return { at: tabbedPages.length ? tabbedPages.map(sel => `${gate} ${sel}`) : [gate], fadeMs: HOME_KEYS_FADE_MS };
+}
 function homeTabFadeCss(scopes: string[], row: string | undefined): string {
   if (!row || !scopes.length) return "";
   const rows = scopes.map(scope => `${scope} ${row}`);
@@ -834,10 +842,11 @@ function rules(mark: string | undefined): Rule[] {
       // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
       // row of covers and the tabs' cards never sit hard under the hints.
       const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
-        // 3.4.16 (tour 3.4.15 T5: Activity's rows and "Scroll to top" ran under MENU with the top bar shown): a game page
-        // (Steam's and a ROM's) always has the band behind the footer, whatever the scroll reading says; on screen one
-        // it sits in the play bar's own dark band.
-        `${ROOT} body:is([data-core-page="game"] *)`].filter(Boolean);
+        // 3.4.16 (tour 3.4.15 T5) gave a game page the band behind the footer. 3.4.18 (tour 3.4.17 V8, V11: a shadow over
+        // the very bottom of every game view, and Install read as a vertical crimson gradient because that band's fade
+        // ran up over its lower half): no band on a game page. Its content clears the footer by the scroller's own
+        // bottom padding and scroll padding instead (game-footer-clear).
+        ].filter(Boolean);
       const onLibrary = fadeScopes.length ? "x" : "";
       const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
       const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
@@ -854,6 +863,12 @@ function rules(mark: string | undefined): Rule[] {
         // not drawn over the hero's fade; on screen two the footer is black with its stars again.
         (footer ? `${ROOT} body:has([data-core-home-one]):not(:has([${CORE_UI_HEADER_ATTRIBUTE}="backed"])) ${footer}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ visibility: "hidden" })}}` : "");
     } },
+    // 3.4.18 (V11): a game page's content (Steam's and a ROM's, the main view and every tab pane) never runs under the
+    // footer: the page's scroller ends GAME_FOOTER_CLEAR_PX above the screen's bottom edge and keeps a focused item that
+    // far up, with no overlay drawn over the page.
+    { id: "game-footer-clear", needs: [["appview", "ScrollContainer"]], css: s =>
+      `${ROOT} body:is([data-core-page="game"] *) ${s("appview", "ScrollContainer")}{${imp({ "padding-bottom": `${GAME_FOOTER_CLEAR_PX}px`, "scroll-padding-bottom": `${GAME_FOOTER_CLEAR_PX}px`, "box-sizing": "border-box" })}}` +
+      `${ROOT} body:is([data-core-page="game"] *) .romm-core-page{${imp({ "scroll-padding-bottom": `${GAME_FOOTER_CLEAR_PX}px` })}}` },
     // The top bar's universal search (3.3.8, TV: "the search bar is ugly"). Found through the header's class map plus
     // structure only (the field is the header's element that holds the <input>), never a hashed class: a square
     // gunmetal field with steel text, a #9AA4AE placeholder and a steel magnifier; focused, a 2px crimson underline and
@@ -898,6 +913,10 @@ function rules(mark: string | undefined): Rule[] {
         `${focus} :is(.DialogCheckbox,[class*="Toggle"],input,.DialogButton,.DialogDropDown,[role="switch"],[role="checkbox"]){${imp({ outline: "none", "outline-offset": "0", "box-shadow": "none" })}}` +
         `${focus}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
         `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+        // 3.4.18 (V14, TV photo: a focused slider row's plate far lighter than #4B545D): Steam draws its own focus fill on
+        // the field's inner boxes (its label row and its children's box, a slider's control panel) over Core's plate; those
+        // layers are clear, so the row shows Core's fill only.
+        `${focus} :is([class*="FieldLabelRow"],[class*="FieldChildren"],[class*="SliderControlPanelGroup"],[class*="SliderControlAndNotches"]){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none" })}}` +
         `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
     } },
 
@@ -965,7 +984,11 @@ function rules(mark: string | undefined): Rule[] {
       // 3.4.15 (item 1: the menu did not follow the highlight rules): on some clients Steam puts the focus on the row's
       // outer wrapper (ItemOuter), not the row: the row inside a focused wrapper is the focused row too.
       const outer = s("mainmenu", "ItemOuter") ? `,${menu} ${s("mainmenu", "ItemOuter")}:is(.gpfocus,:focus,:focus-visible) ${item}` : "";
-      return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within)${outer}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
+      // 3.4.18 (V13): the shared navigation-list rule (navListFocusCss), the Power menu's look.
+      // The open submenu's entries (where Steam's map names them) follow the same rule.
+      const subItems = ["SubItem", "SubMenuItem", "SubItems"].map(key => s("mainmenu", key)).filter(Boolean).map(sel => `${menu} ${sel}`);
+      return navListFocusCss({ items: [`${menu} ${item}`, ...subItems], wrappers: s("mainmenu", "ItemOuter") ? [`${menu} ${s("mainmenu", "ItemOuter")}`] : [],
+          extraFocused: [`${menu} ${item}:is(:focus,:focus-within)`] }) +
         // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
         // side-menu watch (up to 150 ms later).
         `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
@@ -1021,6 +1044,8 @@ function rules(mark: string | undefined): Rule[] {
         // (position sticky, z-index 5 in the snapshot) and was clear, so the page scrolled under it and its text sat over
         // the plugin's name. It is black (the panel's own black), so content passes behind it.
         (title ? `${title}{${imp({ "background-color": C.black, "background-image": "none" })}}` : "") +
+        // 3.4.18 (V22): every panel title white and opaque (Steam dims an inactive tab's title; Jarvis's read grey).
+        (title ? `${title},${title} .core-qam-title,${ROOT} .core-qam-title{${imp({ color: C.white, opacity: "1", filter: "none" })}}` : "") +
         (title ? `${title}{${imp({ "justify-content": "flex-start", "text-align": "left", "font-size": "22px", "font-weight": "700", "min-width": "0", "max-width": "100%", "box-sizing": "border-box", "flex-wrap": "wrap", "row-gap": "4px" })}}` +
           `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
           `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
@@ -1172,7 +1197,8 @@ function rules(mark: string | undefined): Rule[] {
           "min-height": `${CORE_POWER_MENU_SPACING.rowPx}px`, padding: `0 ${CORE_POWER_MENU_SPACING.insetPx}px`, margin: "0" })}}` +
         (separator ? `${panel} ${separator}{${imp({ margin: "2px 0" })}}` : "") +
         // 3.4.10: the reference look of the focus standard (CORE_FOCUS; Steam lifts the written fill to CORE_FOCUS.fill).
-        `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ ...FOCUS_ROW_LIFTED, "border-radius": CONTROL })}}` +
+        // 3.4.18 (V13, V15): through the shared navigation-list rule, with the lifted fill Steam brightens to the standard.
+        navListFocusCss({ items: [item], extraFocused: focused ? [focused.slice(1)] : [], fill: CORE_FOCUS.liftedFill }) +
         `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
         `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
         (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
@@ -1269,7 +1295,12 @@ function rules(mark: string | undefined): Rule[] {
           // (a scale on the capsule or on the Focusable around it) is off too; every cover keeps its size, the short line
           // is the only marker.
           // The grid may place its cells with a transform, so the cell around a cover loses only its scale.
-          `${lib.map(item => `${item},${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`).join(",")}{${imp({ scale: "none", transform: "none" })}}` +
+          // 3.4.18 (V17, Vonn: the focused game should grow a little, as on Home): the focused cover grows by
+          // LIBRARY_FOCUS_SCALE, from its top edge (transform-origin top centre), so it grows down and to the sides and
+          // never above its own top: it can never reach over the tab row or be cut by the scroller's top edge (item 7).
+          `${lib.join(",")}{${imp({ scale: "none", transform: "none", ...coverFocusDeclarations().rest })}}` +
+          `${libFocused.join(",")}{${imp(coverFocusDeclarations().focused)}}` +
+          `@media (prefers-reduced-motion: reduce){${lib.join(",")}{${imp({ transition: "none" })}}}` +
           `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:has(> ${box}):is(.gpfocus,.gpfocuswithin,:focus-within)`).join(",")}{${imp({ scale: "none" })}}` +
           `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` + tileMarkCss(libFocused) : "") +
         (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
@@ -1297,7 +1328,7 @@ function rules(mark: string | undefined): Rule[] {
         // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
         homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
         homeTabsHiddenCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
-        tabRowExtrasCss(scopes, t, "");
+        tabRowExtrasCss(scopes, t, homeKeysReveal(t("homeTabPage").filter(sel => !(s("gamepadui", "BasicHome") && sel.startsWith(s("gamepadui", "BasicHome"))))));
     } },
     // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
     // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
@@ -1426,7 +1457,10 @@ function rules(mark: string | undefined): Rule[] {
     // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
     // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
     // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
-    { id: "game-palette", needs: [], css: () => {
+    { id: "game-palette", needs: [], css: s => {
+      // 3.4.18 (V14): a toggle's parts never take the palette's marks (a square radius, a fill), even ones marked before.
+      const toggleParts = (["gamepaddialog", "toggle"] as CoreUiMapName[]).flatMap(map => ["Toggle", "ToggleRail", "ToggleSwitch"].map(key => s(map, key))).filter(Boolean);
+      const notToggle = toggleParts.length ? `:not(:is(${toggleParts.join(",")}))` : "";
       const at = (attribute: string, value?: string) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
       // 3.3.15 (items 2 to 4 of the game pages photos): Steam's buttons (Game Info's row, Manage my media, View all my
       // reviews) and the floating "Scroll to top" pill raised and square with steel text; focused, the brighter raised
@@ -1453,7 +1487,7 @@ function rules(mark: string | undefined): Rule[] {
         `${at(CORE_PAL_ATTRIBUTE, "panel")}[${CORE_SHAPE_ATTR}="compact"]${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
-        `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
+        `${at(CORE_FLAT_ATTR)}${notToggle}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
         `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
         `${ROOT} [${PALETTE_SEEN_ATTR}][${CORE_SHAPE_ATTR}="compact"]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
         `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
@@ -1461,6 +1495,9 @@ function rules(mark: string | undefined): Rule[] {
         `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
         // 3.3.15 (QAM review Q1, Q9): Steam's blue or light rules gunmetal; Decky's "Unsupported Installation!" row not shown.
         `${ROOT} [data-core-rule]{${imp({ "border-color": C.gunmetal })}}` +
+        // 3.4.18 (V5): a box outline (a border on all four sides of a wide element) is not drawn; its width stays, so
+        // nothing moves.
+        `${ROOT} [data-core-rule="box"]{${imp({ "border-color": "transparent" })}}` +
         `${ROOT} [data-core-hidden]{${imp({ display: "none" })}}`;
     } },
     // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
@@ -1584,6 +1621,9 @@ function rules(mark: string | undefined): Rule[] {
         // Steam clips (its line height, overflow hidden); a value that is an icon gets a box its glyph fits in whole.
         (stats.length ? `${stats.map(sel => `${sel} :has(> svg)`).join(",")}{${imp({ overflow: "visible", height: "auto", "min-height": `${CORE_STAT_ICON_PX + 2}px`, "line-height": "normal", display: "flex", "align-items": "center" })}}` +
           `${stats.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", height: `${CORE_STAT_ICON_PX}px`, width: "auto", "max-height": "none", overflow: "visible" })}}` : "") +
+        // 3.4.18 (V12): the controller-type stat (coreUiDom.ts markControllerStats) is not drawn; the row's flex gap keeps
+        // the other stats evenly spaced.
+        `${ROOT} [data-core-stat-controller]{${imp({ display: "none" })}}` +
         // 46: each icon is a centred box its glyph fits in whole.
         `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
         `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
@@ -1674,6 +1714,7 @@ function rules(mark: string | undefined): Rule[] {
       const black = pick(...SETTINGS_HOST_KEYS);
       const clear = pick("PagedSettingsDialog_PageContent", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList", "PageListColumn");
       const title = pick("PagedSettingsDialog_Title");
+      const contentPanes = pick("PagedSettingsDialog_PageContent", "ResponsiveActivePage");
       const separators = pick("PageListSeparator");
       const disabled = pick("DisabledItem");
       const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
@@ -1690,9 +1731,17 @@ function rules(mark: string | undefined): Rule[] {
         // 3.4.15 (the crimson left bar only ever means focus): the page you are on is white text, no fill, no bar.
         (active.length ? `${active.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.white })}}` +
           `${active.flatMap(sel => [`${sel}::before`, `${sel}::after`, `${sel} > *`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` : "") +
-        (focus.length ? `${focus.join(",")}{${imp(FOCUS_ROW)}}` : "") +
+        // 3.4.18 (V15): the shared navigation-list rule; the open page keeps the plate without the bar while the focus is
+        // in the page.
+        (focus.length ? navListFocusCss({ items, active, list: column }) : "") +
         (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
-        (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
+        // 3.4.18 (V10): every pane of Steam Settings (Steam's own pages and Core's) ends with room for the footer: a spacer
+        // after the page's content inside its scroller, and the scroller keeps a focused row that far up.
+        (contentPanes.length ? `${contentPanes.join(",")}{${imp({ "scroll-padding-bottom": `${SETTINGS_PANE_FOOTER_PX}px` })}}` +
+          `${contentPanes.map(sel => `${sel}::after`).join(",")}{${imp({ content: '""', display: "block", flex: `0 0 ${SETTINGS_PANE_FOOTER_PX}px`, height: `${SETTINGS_PANE_FOOTER_PX}px`, "pointer-events": "none", "background-color": "transparent" })}}` : "") +
+        // 3.4.18 (V15: the sidebar's dividers were Steam's blue): a subtle white at 11%, whichever layer Steam draws it on.
+        (separators.length ? `${separators.join(",")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` +
+          `${separators.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
         (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "") +
         // 3.4.12 (3.4.11 tour 33: the list's first row sat right under the top bar, the page's title 17 px lower): the
         // list starts on the title's line (the 3.4.11 capture: the list's scroller starts its first row at 40 px, the
@@ -2287,6 +2336,8 @@ export const CORE_HEADER_HIDE_MS = 200;
 // 3.3.15 (Home review P1, Library review): the black bands behind the top bar (Home scrolled) and the footer (Library),
 // and the fade under the Library's tab row (chrome-backing).
 export const CORE_BACKING = { barPx: 40, fadePx: 32, footerPx: 41, footerFadePx: 48, tabFadePx: 16, gridClearPx: 72 } as const;
+// 3.4.18 (V11): how far a game page's scroller ends above the screen's bottom edge: the footer and a 16 px gap.
+export const GAME_FOOTER_CLEAR_PX = CORE_BACKING.footerPx + 16;
 // 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).
 export const CORE_LIBRARY_SCROLLER_ATTRIBUTE = "data-core-library-scroller";
 // 3.3.15 (Library review: one left edge): the left edge of the Library's first tile, measured by coreUi.ts while the
@@ -2385,10 +2436,40 @@ export const SEARCH_ROW_LIFT_ROOM_PX = 12;
 export const CORE_LIBRARY_TOP_VAR = "--core-library-top";
 // 3.4.12: how much lower Steam Settings' page list starts (its first row on the page title's line).
 export const SETTINGS_LIST_TOP_PX = 17;
+// 3.4.18 (V10): the room at the end of every Settings pane: Steam's footer and a gap.
+export const SETTINGS_PANE_FOOTER_PX = 72;
 export const LIBRARY_TOP_CLEAR_PX = 16;
 // Home's capsules (3.3.8): smaller at the TV's 1348 x 758 viewport, so Steam's focus growth stays inside the row.
 export const CORE_HOME_CAPSULE_SCALE = 0.8;
+// 3.4.18 (V17): how much a focused Library cover grows: the shared cover-focus amount (coreFocus.ts).
+export const LIBRARY_FOCUS_SCALE = COVER_FOCUS_SCALE;
 export const CORE_TAB_ICON_PX = 24;
+
+// 3.4.18 (V13, V15, Vonn: the Steam menu and the Settings sidebar still showed Steam's highlight, the focused entry only
+// turning white; the Power menu is the reference): one rule for every navigation list, so the three cannot drift apart.
+// The focused entry is the grey plate (CORE_FOCUS.fill, or `fill` where Steam lifts what is written: its context menus)
+// with the crimson left bar in its own gutter and white text. Steam's own highlight is drawn on layers Core did not
+// clear (the entry's ::before / ::after, a filter, a child's fill), which sat over Core's plate and read as a white
+// fill; every one is cleared here. Steam may also put its focus class on a child of the entry or on a wrapper around it:
+// both count. `active` (the open page's entry) keeps one quiet marker, the plate without the bar, only while the list
+// does not hold the focus (`list`); with the focus in the list only the focused entry is marked.
+export const NAV_DIVIDER = "rgba(255, 255, 255, 0.11)";
+export const NAV_LIST_FOCUS = ":is(.gpfocus,:focus-visible)";
+export function navListFocusCss(parts: { items: string[]; wrappers?: string[]; extraFocused?: string[]; active?: string[]; list?: string[]; fill?: string }): string {
+  const { items } = parts;
+  if (!items.length) return "";
+  const focused = [...items.flatMap(item => [`${item}${NAV_LIST_FOCUS}`, `${item}:has(.gpfocus)`]),
+    ...(parts.wrappers ?? []).flatMap(wrapper => items.map(item => `${wrapper}${NAV_LIST_FOCUS} ${item}`)), ...(parts.extraFocused ?? [])];
+  const plate = parts.fill ? focusDeclarations("row", { fill: parts.fill }) : FOCUS_ROW;
+  const quiet = { "background-color": parts.fill ?? CORE_FOCUS.fill, "background-image": "none", "box-shadow": "none", color: C.white };
+  return `${items.flatMap(item => [`${item}::before`, `${item}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", filter: "none" })}}` +
+    `${focused.join(",")}{${imp({ ...plate, "border-radius": CONTROL })}}` +
+    `${focused.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}` +
+    `${focused.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white, "text-shadow": "none", "background-color": "transparent", "background-image": "none", filter: "none" })}}` +
+    `${focused.map(sel => `${sel} svg *`).join(",")}{${imp({ "background-color": "transparent" })}}` +
+    ((parts.active ?? []).length && (parts.list ?? []).length
+      ? `${parts.list!.flatMap(list => parts.active!.map(active => `${list}:not(:focus-within):not(:has(.gpfocus)) ${active}:not(${NAV_LIST_FOCUS})`)).join(",")}{${imp({ ...quiet, "border-radius": CONTROL })}}` : "");
+}
 
 // Quick Access rows (Decky's plugin list, every ButtonItem, dropdowns) and their dialog fields.
 export function qamRowCss(buttons: string[], fields: string[] = []): string {
@@ -2451,7 +2532,14 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
     (title.length ? `${each(tagged.flatMap(sel => title.map(inner => `${sel} :not(${inner})::after`)))}{${imp({ content: "none", display: "none" })}}` : "") +
     // 3.4.8 (queue 39, Vonn: the highlight on the label itself, not only the underline): the hovered or focused tab's
     // name sits on a gunmetal pill-cornered plate (the control radius); the tab's own box stays clear.
-    (title.length ? `${each(label)}{${imp({ padding: "4px 10px", margin: "-4px -10px", "border-radius": CONTROL, transition: "background-color 120ms ease-out, color 120ms ease-out" })}}` +
+    // 3.4.18 (tour 3.4.17 V1: a plate, without its line, on tab 0, or tab 1 when tab 0 was open, on every tab row): the
+    // label's 120 ms fill and colour transition is gone. The plate's line is a background image, which never transitions,
+    // so leaving focus took the line away at once and faded the fill and the white name out over 120 ms: for that long
+    // the tab wore a plate without a line, a second marker beside the open tab's line. The UI Tour's focus probe draws the
+    // first tab that is not open focused for one read (coreUiSnapshot.ts captureProbes picks it), and on Steam's client the
+    // fade it then started stayed in the tab's style for the page's checks and its screenshot. Fill, name and line now
+    // change in one step, so a tab is plated exactly while it holds Steam's focus.
+    (title.length ? `${each(label)}{${imp({ padding: "4px 10px", margin: "-4px -10px", "border-radius": CONTROL, transition: "none" })}}` +
       `${each(hover)}{${imp({ "background-color": "transparent", color: C.white })}}` +
       // 3.4.10: the plate is FOCUS_UNDER (the grey fill, the crimson line underneath inside it); the tone underline is
       // not drawn on a hovered or focused tab (one marker), only the open tab's crimson one when it is not focused.
@@ -2478,7 +2566,13 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
 // the hero or Home's row, they are not drawn; they fade in over KEYS_FADE_MS. "" is the scope itself; a selector is an
 // element inside it (a game page's tabbed page, inside the page that also holds the hero and the play bar).
 export const KEYS_FADE_MS = 120;
-function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?: string): string {
+// 3.4.18 (V7, Vonn: Home's bottom bar keeps its names; L1 / R1 only while the bar or the content under it has the
+// controller's focus, faded in and out, never moving the names): `reveal` may also be the full selectors of the element
+// whose focus reveals the keys ({ at }), with its own fade. Home passes its tabbed page only, gated on screen two:
+// 3.4.17 revealed on Home's scopes, and one of them is BasicHome, which also holds the shelf, so the keys showed while
+// the focus sat on the shelf (tour 3.4.17, 01-home).
+export type KeysReveal = { at: string[]; fadeMs: number };
+function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?: string | KeysReveal): string {
   const each = (list: string[], tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
   const tabs = t("libraryTab"), titles = t("libraryTabTitle"), selected = t("libraryTabSelected"), rows = t("libraryTabRow");
   if (!scopes.length || !tabs.length) return "";
@@ -2515,12 +2609,24 @@ function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?:
     `${each(tabs.map(tab => `${tab}[${TAB_CLIPPED_ATTRIBUTE}]`))}{${imp({ visibility: "hidden" })}}` +
     density +
     `${each(holders, "::before")}{${key("L1")}}${each(holders, "::after")}{${key("R1")}}` +
-    (reveal === undefined ? "" :
+    (reveal === undefined ? "" : typeof reveal === "object" ? keysRevealCss(scopes, holders, reveal) :
       `${each(holders, "::before")},${each(holders, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
       `${scopes.flatMap(scope => holders.flatMap(holder => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
         const at = reveal ? `${scope} ${reveal}${state}` : `${scope}${state}`;
         return [`${at} ${holder}::before`, `${at} ${holder}::after`];
       }))).join(",")}{${imp({ opacity: "1" })}}`);
+}
+
+// The keys hidden by opacity (they keep their place: the names never move), shown while `at` holds the focus. With no
+// `at` they stay hidden.
+function keysRevealCss(scopes: string[], holders: string[], reveal: KeysReveal): string {
+  const each = (list: string[], tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
+  const fade = imp({ opacity: "0", visibility: "visible", transition: `opacity ${reveal.fadeMs}ms ease-in-out` });
+  const shown = reveal.at.flatMap(at => [":is(.gpfocuswithin,:focus-within)"].flatMap(state =>
+    holders.flatMap(holder => [`${at}${state} ${holder}::before`, `${at}${state} ${holder}::after`])));
+  return `${each(holders, "::before")},${each(holders, "::after")}{${fade}}` +
+    (shown.length ? `${shown.join(",")}{${imp({ opacity: "1" })}}` : "") +
+    `@media (prefers-reduced-motion: reduce){${each(holders, "::before")},${each(holders, "::after")}{${imp({ transition: "none" })}}}`;
 }
 
 // 3.4.0 (UI Tour 22-game-rom.png: "Nuvio", a shortcut with no art, was a black page with its title): a game page whose
@@ -2614,7 +2720,11 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   // never a ROM page (The Collector's page is its own host).
   // 3.4.0: a game page whose header has no art and no cover (coreUi.ts, HERO_FALLBACK_ATTRIBUTE "stars").
   { id: "game-hero-stars", map: "appheader", key: "TopCapsule", minArea: 0, page: true, alone: true, when: '[data-core-hero="stars"]' },
-  { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
+  // 3.4.18 (tour 3.4.17 V5: "a black background with no stars" on every Steam game tab pane, at the page's black Panel):
+  // the game page sits inside the Library's page host, so it was marked nested and went clear, and the black Steam's app
+  // view is painted (game-view-clear, InnerContainer) covered the outer host's stars. Never nested now (as The
+  // Collector's page since 3.4.15): its own drifting Starfield, inside that black, under the play bar.
+  { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, alone: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
   // Hosts from other plugins (3.3.7). The Collector's ROM game page (Eternal-Collector, corePageStyles.ts): the
   // wrapper in place of Steam's overview panel, below the hero art.
   // 3.3.12: black means starfield. Settings (the dialog, else its list and content columns) and Downloads.
@@ -2698,6 +2808,8 @@ export type CoreUiSheet = {
   dom: { header?: string; footer?: string; contextMenu?: string; qamPlaceholder?: string; menu?: string; menuItem?: string; qamTab?: string; tab?: string; tabTitle?: string; tabSelected?: string; library?: string; tabbedPage?: string;
     // 3.3.9: the game view's two screens (coreUi.ts, gameViewScroll).
     playSection?: string; appContainer?: string; tabRow?: string;
+    // 3.4.18 (V12): the play bar's stats row (coreUi.ts marks its controller-type stat).
+    stats?: string;
     // 3.3.10: Quick Access's row (rail on the right, coreQamRail.ts).
     qamMenu?: string; qamRail?: string; qamTabSelected?: string; qamTitle?: string;
     // 3.3.17: Steam's pop-up toast card (Decky's toasts use it too).
@@ -2806,6 +2918,7 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     menu: plainSelector(maps.mainmenu, "Menu"), menuItem: plainSelector(maps.mainmenu, "Item"), qamTab: plainSelector(maps.quickaccess, "Tab"),
     tab: plainSelector(maps.tabbedpage, "Tab"), tabTitle: plainSelector(maps.tabbedpage, "TabTitle"), tabSelected: plainSelector(maps.tabbedpage, "Selected"),
     library: plainSelector(maps.library, "GamepadLibrary"), tabbedPage: plainSelector(maps.tabbedpage, "GamepadTabbedPage"),
+    stats: [plainSelector(maps.playsection, "GameStatsSection"), plainSelector(maps.playsection, "StatusAndStats")].filter(Boolean).join(",") || undefined,
     playSection: plainSelector(maps.appdetails, "PlaySection"), appContainer: plainSelector(maps.appdetails, "AppDetailsContainer"), tabRow: plainSelector(maps.tabbedpage, "TabRow"),
     contextMenu: plainSelector(maps.contextmenu, "contextMenuContents"),
     qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
@@ -2854,7 +2967,8 @@ export function ruleTargetsFromCss(css: string): Record<string, string> {
       if (ch === "{") {
         if (depth === 0 && !selector.trim().startsWith("@")) {
           for (const one of splitTopLevel(selector)) {
-            const clean = one.replace(/::?(before|after|placeholder|-webkit-[\w-]+)/g, "")
+            // 3.4.18: a focus test written as :has(.gpfocus) (the nav-list rule) is a state too.
+            const clean = one.replace(/::?(before|after|placeholder|-webkit-[\w-]+)/g, "").replace(/:not\(:has\(\.gpfocus\)\)|:has\(\.gpfocus\)/g, "")
               .replace(/:is\(([^()]*)\)/g, (all, inner: string) => inner.split(",").every(part => STATE.test(part.trim())) ? "" : all)
               .replace(/:(hover|focus|focus-visible|focus-within)(?![\w-])/g, "").trim();
             if (clean && !clean.startsWith("@")) found.add(clean);

@@ -4,7 +4,7 @@ import { CORE, coreFocus } from "./corePalette";
 import { streamCopy, streamView, type StreamAnswer } from "./streamReport";
 
 // Eternal Core: the Stream mode section of Quick Access > Core. One row says whether Stream mode is on
-// (and to which device the PC streams, when known), a toggle forces it on ("Keep TV out of it"), and
+// (and to which device the PC streams, when known), a toggle forces it on ("Stream mode", held on by you), and
 // short lines say what happens to the PC's sound and whether Apollo's virtual display is active. While
 // Stream mode is on, Core sends nothing to the TV (GamingMode.Services/MarkIIIHost.Stream.cs).
 const { PanelSection, PanelSectionRow, Focusable, ToggleField } = DFL as any;
