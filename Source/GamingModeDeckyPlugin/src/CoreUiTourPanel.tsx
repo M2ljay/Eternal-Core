@@ -1,11 +1,11 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { coreDrawsToasts } from "./coreFoldRuntime";
 import { call } from "./controlBackend";
-import { CORE, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreFocus } from "./corePalette";
 import { CoreStars } from "./CoreStars";
 import { coreUiSnapshotControl } from "./coreUiSnapshot";
-import { steamUiDocuments, popupDocuments, CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
-import { targetSelectors, type CoreUiMaps } from "./coreUiStyles";
+import { steamUiDocuments, popupDocuments, CORE_UI_CLASS_MAPS_KEY, scrollParent, screenTwoGoal } from "./coreUi";
+import { targetSelectors, CORE_OWN_DIALOG_ATTRIBUTE, type CoreUiMaps } from "./coreUiStyles";
 import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
@@ -219,6 +219,20 @@ function homeTabRow(): any {
 function revealTabs(scope: "game" | "home" = "game"): void {
   const row = scope === "home" ? homeTabRow() : gameTabRow();
   if (!row && scope === "game") { scrollPageDown(); return; }
+  // 3.4.13 polish (tour 04: screen one's tiles cut off under the top bar above Recents): Home's screen two is given the
+  // room to reach the top first (coreUi.ts screenTwoGoal), so the scroll is never stopped short with screen one half on.
+  if (scope === "home" && row) {
+    try {
+      const doc = row.ownerDocument;
+      const one = doc?.querySelector?.("[data-core-home-one]");
+      const scroller = one ? scrollParent(one, doc) : undefined;
+      let two: any = scroller?.querySelector?.("[data-core-home-two]");
+      // The tabbed page around the row (never Home as a whole, which holds screen one too).
+      for (const selector of two ? [] : selectors("homeTabPage")) { try { const page = row.closest(selector); if (page && !page.contains(one)) { two = page; break; } } catch { /* Next. */ } }
+      two = two ?? row;
+      if (scroller && scroller.contains(two)) { scroller.scrollTop = screenTwoGoal(scroller, two); return; }
+    } catch { /* The row's own scroll below. */ }
+  }
   try { row?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" }); } catch { /* Left where it is. */ }
 }
 function tabsInView(scope: "game" | "home" = "game"): boolean {
@@ -606,31 +620,43 @@ function announce(summary: TourSummary, text: TourCopy) {
 
 // ---- The results page ----
 
-const STATUS_STYLE: Record<PageStatus, { background: string; color: string }> = {
-  unchanged: { background: CORE.ok, color: CORE.onStatus },
-  changed: { background: CORE.gunmetalRaised, color: CORE.white },
-  new: { background: CORE.gunmetalRaised, color: CORE.steel },
-  failed: { background: CORE.crimson, color: CORE.white },
-  skipped: { background: CORE.gunmetal, color: CORE.hint },
+// 3.4.13 polish (Vonn's photo of the results on the TV: Steam's blue-grey frame, blue rows, blue chips and buttons, the
+// one Core screen not in Core's look): the results are a Core dialog of their own. Steam's frame around the box is
+// cleared (coreUiStyles.ts steam-dialogs, CORE_OWN_DIALOG_ATTRIBUTE); the box is black with the Starfield and a gunmetal
+// edge, Core's type; status chips in Core's status colours (green unchanged, amber changed, steel new, crimson failed,
+// hint skipped), tinted and outlined, a zero count dimmed so "Failed 0" never reads as an alarm; rows are list rows at
+// rest (gunmetal, 9 px corners) and take the focus standard's row form; the buttons are Core's (raised, the line
+// underneath on focus). The box never runs past the window: the list takes what is left and scrolls.
+const STATUS_TONE: Record<PageStatus, string> = {
+  unchanged: CORE.ok,
+  changed: CORE.warning,
+  new: CORE.steel,
+  failed: CORE.crimsonText,
+  skipped: CORE.hint,
 };
+export function chipStyle(status: PageStatus, count?: number): { background: string; color: string; boxShadow: string } {
+  const tone = count === 0 ? CORE.hint : STATUS_TONE[status];
+  return { background: coreAlpha(tone, count === 0 ? 0.08 : 0.16), color: tone, boxShadow: `inset 0 0 0 1px ${coreAlpha(tone, count === 0 ? 0.3 : 0.55)}` };
+}
 export const resultsCss = `
-.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;font-size:13.6px}
-.core-tour>canvas{position:absolute;inset:0;z-index:-1}
-.core-tour h1{margin:0 0 4px;font-family:var(--core-font-display, inherit);font-size:16px;font-weight:600;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
-.core-tour .core-tour-sub{font-size:12px;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
+.core-tour{position:relative;isolation:isolate;display:flex;flex-direction:column;background:${CORE.black};color:${CORE.steel};padding:28px 36px 26px;width:100%;max-width:100%;min-width:0;max-height:calc(100vh - 96px);box-sizing:border-box;overflow:hidden;border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII.panel}px;font-family:"Motiva Sans","Segoe UI",sans-serif;font-size:15px}
+.core-tour>canvas{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.core-tour h1{margin:0 0 6px;font-family:var(--core-font-display, inherit);font-size:22px;font-weight:600;line-height:1.2;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
+.core-tour .core-tour-sub{font-size:13px;line-height:1.45;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
 .core-tour .core-tour-counts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
-.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;max-height:52vh;overflow-y:auto;overflow-x:hidden;margin-bottom:16px}
-.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
+.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:24px;padding:0 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:${CORE_RADII.small}px;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-chip{height:22px;min-width:96px;justify-content:center;box-sizing:border-box}
+.core-tour .core-tour-list{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;width:100%;max-width:100%;min-width:0;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;margin-bottom:18px;padding:2px 0}
+.core-tour .core-tour-row{display:flex;align-items:center;gap:14px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:44px;padding:0 16px 0 18px;background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.control}px;color:${CORE.steel}}
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{${coreFocus("row", { important: true })}}
-.core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
-.core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
+.core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:13px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:13px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:13px;font-variant-numeric:tabular-nums;color:${CORE.hint};min-width:52px;text-align:right}
 /* 3.4.2 (3.4.1 TV: the two buttons stood one above the other while focus moved sideways, so Down never reached Close):
    one column, laid out and navigated the same way. */
-.core-tour .core-tour-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:360px}
-.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
+.core-tour .core-tour-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:360px;flex-shrink:0}
+.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:46px!important;margin:0!important;border:0!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;filter:none!important;font-size:16px!important;font-weight:600!important;transform:none}
 .core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{${coreFocus("under", { important: true })}}
 `;
 
@@ -638,8 +664,8 @@ function statusWord(status: PageStatus, text: TourCopy) {
   return status === "unchanged" ? text.unchanged : status === "changed" ? text.changed : status === "new" ? text.added : status === "skipped" ? tourSkippedWord(text) : text.failed;
 }
 export function Chip({ status, text, count }: { status: PageStatus; text: TourCopy; count?: number }) {
-  const style = STATUS_STYLE[status];
-  return <span className="core-tour-chip" style={{ background: style.background, color: style.color }}>{count !== undefined ? `${statusWord(status, text)} ${count}` : statusWord(status, text)}</span>;
+  const style = chipStyle(status, count);
+  return <span className="core-tour-chip" style={style}>{count !== undefined ? `${statusWord(status, text)} ${count}` : statusWord(status, text)}</span>;
 }
 
 function TourResults({ summary, text, closeModal, close }: { summary: TourSummary; text: TourCopy; closeModal?: () => void; close?: () => void }) {
@@ -657,9 +683,9 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
   return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    <ModalRoot closeModal={done} onCancel={done} style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }}>
+    <ModalRoot closeModal={done} onCancel={done} style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }}>
       <style>{resultsCss}</style>
-      <div className="core-tour">
+      <div className="core-tour" {...{ [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour" }}>
         <CoreStars />
         <h1>{text.title}{summary.cancelled ? ` · ${fill(text.cancelled, { count: pages.length })}` : ""}</h1>
         <div className="core-tour-sub">{sub}</div>

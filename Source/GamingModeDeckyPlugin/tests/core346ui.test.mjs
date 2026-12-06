@@ -137,9 +137,11 @@ test("1. the toast never sits over Quick Access or the Steam menu, and is placed
   assert.match(ps, /\$window\.Show\(\)\n[\s\S]*Place-Toast\n/);
   assert.match(ps, /\$x = if \(\$position -like "\*left"\) \{ \$work\.Left \+ \$gap \+ \$step \}[^\n]*else \{ \$work\.Right - \$w - \$gap - \$step \}/, "inside the work area's right edge");
   assert.match(ps, /\$W = 520; \$H = 104; \$margin = 24/, "3.5: tighter to the corner");
-  // 14b: 12 px corners and the inset rounded bar.
+  // 14b: 12 px corners. 3.4.13 polish (tour 71): the crimson accent is a thin top edge, never a left bar (focus only).
   assert.match(ps, /\$card\.CornerRadius = \[System\.Windows\.CornerRadius\]::new\(12\)/);
-  assert.match(ps, /\$accent\.Width = 3; \$accent\.CornerRadius = \[System\.Windows\.CornerRadius\]::new\(1\.5\)/);
+  assert.match(ps, /\$accent\.Height = 2; \$accent\.CornerRadius = \[System\.Windows\.CornerRadius\]::new\(1\)/);
+  assert.match(ps, /\$accent\.VerticalAlignment = "Top"/);
+  assert.doesNotMatch(ps, /\$accent\.Width = /, "no left bar");
   const shipped = readFileSync(new URL("../../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/quick_settings/helper/core_toast.ps1", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.equal(shipped, ps, "the shipped copy matches");
   assert.equal(readFileSync(new URL("../../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/quick_settings/core_notifications.py", import.meta.url), "utf8").replace(/\r\n/g, "\n"), py);

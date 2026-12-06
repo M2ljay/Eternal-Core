@@ -82,7 +82,7 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
 ];
 
-export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePixelRatio?: number; getComputedStyle?: (element: any) => any; screen?: any };
+export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePixelRatio?: number; getComputedStyle?: (element: any, pseudo?: any) => any; screen?: any };
 
 // One node of a pruned tree. Short keys keep 400 nodes per surface well inside the size cap; a style that is the
 // browser default is left out.
@@ -476,9 +476,32 @@ export function probeFocus(element: any, view: SnapshotView, rules: Record<strin
   } catch { return undefined; }
   finally {
     try { if (!had) element.classList?.remove?.("gpfocus"); } catch { /* Put back below or not at all. */ }
+    // 3.4.13 polish (tour 04, 06, 07: a grey plate, without its line, on the one tab the probe had drawn focused, in the
+    // screenshot the agent takes right after the snapshot): the read above left the focused look as the element's last
+    // computed style. Dropping the focus class and the transitions-off sheet in the same breath made the next style pass
+    // run Core's 120 ms fill and colour transitions from the focused look back to rest, so the screenshot caught the
+    // plate at its first frame (the line, a background image, does not transition and was gone). The rest look is now
+    // computed while transitions are still off, so taking the sheet away changes no value and starts no transition.
+    settleProbe(element, view);
     try { element.removeAttribute?.(PROBE_ATTRIBUTE); } catch { /* Same. */ }
     try { sheet?.remove?.(); } catch { /* Same. */ }
   }
+}
+// Reads the element's and its subtree's computed fill and colour (and the label pseudo-elements'), which makes the
+// browser compute their current style now. Bounded: the probed tree is small (a tab, a button, a card).
+export function settleProbe(element: any, view: SnapshotView, limit = 60): number {
+  let read = 0;
+  const visit = (node: any) => {
+    if (!node || read >= limit) return;
+    read++;
+    for (const pseudo of [null, "::before", "::after"]) {
+      try { const style = view.getComputedStyle?.(node, pseudo); void style?.backgroundColor; void style?.color; void style?.opacity; } catch { /* Gone. */ }
+    }
+    const children = node.children ? Array.from(node.children as ArrayLike<any>) : [];
+    for (const child of children) visit(child);
+  };
+  visit(element);
+  return read;
 }
 export function captureProbes(docs: any[], maps: CoreUiMaps, rules: Record<string, string>, probes = FOCUS_PROBES): ProbeRecord[] {
   const out: ProbeRecord[] = [];

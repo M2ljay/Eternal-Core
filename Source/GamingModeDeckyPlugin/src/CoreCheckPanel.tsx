@@ -1,5 +1,6 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { call } from "./controlBackend";
+import { logToAgent } from "./api";
 import { CORE } from "./corePalette";
 import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
@@ -94,6 +95,12 @@ function watchInput(onInput: () => void, graceMs: number): () => void {
   return () => { window.clearInterval(timer); for (const remove of removers) { try { remove(); } catch { /* Closed. */ } } };
 }
 
+// 3.4.13 polish: the check's lines go to the agent's log (agent.log) as well as Steam's console, which nobody reads.
+function checkLog(line: string) {
+  try { console.info(line); } catch { /* Quiet. */ }
+  logToAgent(line);
+}
+
 // How long nobody has touched the controller or a key in Big Picture (counted all the time, never swallowed).
 let lastInputAt = Date.now();
 function installIdleWatch(): () => void {
@@ -164,7 +171,7 @@ export async function startCoreCheck(locale: string, trigger: CheckTrigger): Pro
         coreTabDrawn: () => uiTourSteam.qamPageIs(coreTab()) === true,
       },
       interrupted: () => interrupted,
-      log: line => console.info(line),
+      log: checkLog,
     };
     const report = await runCoreCheck(deps);
     lastReport = report;
@@ -206,6 +213,7 @@ export function installCoreCheck(getLocale: () => string): () => void {
     now: () => Date.now(),
     schedule: (callback, ms) => window.setTimeout(callback, ms),
     cancel: timer => window.clearTimeout(timer as number),
+    log: checkLog,
   });
   return () => { stopScheduler(); stopIdle(); };
 }

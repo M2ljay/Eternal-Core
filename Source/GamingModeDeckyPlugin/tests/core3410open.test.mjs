@@ -127,10 +127,17 @@ test("snapshot: a focus probe draws the element focused for one read and puts ev
   // The row clips (overflow hidden) and starts 3 px under the ring's top edge.
   const row = el("div", { cls: ["row"], rect: [0, 654, 1348, 120], style: { overflowX: "hidden", overflowY: "hidden" }, children: [play] });
   el("div", { rect: [0, 0, 1348, 758], children: [row] });
-  let seen;
-  const view = { getComputedStyle: element => { if (element === play) seen = { focused: play.classList.contains("gpfocus"), probe: play.getAttribute(snap.PROBE_ATTRIBUTE) !== null, sheets: appended.length }; return element.style; } };
+  let seen, settled;
+  const view = { getComputedStyle: element => {
+    const state = { focused: play.classList.contains("gpfocus"), probe: play.getAttribute(snap.PROBE_ATTRIBUTE) !== null, sheets: appended.length };
+    if (element === play) { if (!seen) seen = state; else if (!state.focused) settled = state; }
+    return element.style;
+  } };
   const record = snap.probeFocus(play, view, {});
   assert.deepEqual(seen, { focused: true, probe: true, sheets: 1 }, "read while drawn focused, transitions off");
+  // 3.4.13 polish (tour 04/06/07: a plate left on the probed tab): the rest look is computed with transitions still
+  // off, before the sheet goes, so no transition runs from the focused look back to rest.
+  assert.deepEqual(settled, { focused: false, probe: true, sheets: 1 }, "settled at rest before the transitions-off sheet is removed");
   assert.equal(play.classList.contains("gpfocus"), false, "Steam's focus class taken off again");
   assert.equal(play.getAttribute(snap.PROBE_ATTRIBUTE), null);
   assert.equal(appended.length, 0, "the transitions-off sheet removed");

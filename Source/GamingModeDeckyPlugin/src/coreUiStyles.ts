@@ -30,6 +30,10 @@ export const CORE_UI_ATTRIBUTE = "data-core-ui";
 export const CORE_UI_STYLE_ID = "core-ui-style";
 export const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
 export const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
+// 3.4.13 polish: set on the box of a dialog Core draws itself inside Steam's ModalRoot (the UI Tour's results, the restart
+// prompt). Steam's dialog frame around such a box is cleared (no gunmetal plate, no padding, no Steam gradient): the box
+// is the dialog, black with the Starfield and a gunmetal edge, never a Core page inside Steam's blue-grey frame.
+export const CORE_OWN_DIALOG_ATTRIBUTE = "data-core-own-dialog";
 // 3.4.8: equal to coreLabels.ts CORE_MANAGED_PLUGIN_ATTRIBUTE (a test keeps them equal; this module has two imports).
 export const CORE_MANAGED_PLUGIN_ATTRIBUTE = "data-core-managed-plugin";
 // 3.4.8: equal to coreDownloads.ts DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE (a test keeps them equal).
@@ -646,10 +650,17 @@ function notificationsCss(s: (map: CoreUiMapName, key: string) => string): strin
     (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "");
 }
 
-// 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it, the crimson accent's width.
-export const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3, accentInsetPx: 7, textGapPx: 13, padYPx: 12, padRightPx: 16 } as const;
-// 3.4.8 (queue 12, 69-toast: the bar nearly touched the text, about 2 px): the text starts textGapPx after the bar ends.
-export const CORE_TOAST_TEXT_LEFT_PX = CORE_TOAST.accentInsetPx + CORE_TOAST.accentPx + CORE_TOAST.textGapPx;
+// 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it.
+// 3.4.13 polish (tour 71, Vonn: a crimson left bar means focus only, and a toast is never focused): the toast's crimson
+// accent is a thin line along its top edge (accentPx tall, accentEndPx clear of each rounded corner), no longer a bar at
+// its left; the text starts textLeftPx in from the card's left edge.
+export const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 2, accentEndPx: 16, textLeftPx: 18, padYPx: 12, padRightPx: 16 } as const;
+export const CORE_TOAST_TEXT_LEFT_PX = CORE_TOAST.textLeftPx;
+// The top edge as background layers: a crimson strip at the very top, inset from both corners so the radius never bends it.
+export function toastTopEdgeLayers(color: string = C.crimson): Record<string, string> {
+  const { accentPx: h, accentEndPx: end } = CORE_TOAST;
+  return { "background-image": `linear-gradient(${color}, ${color})`, "background-size": `calc(100% - ${end * 2}px) ${h}px`, "background-position": `${end}px 0`, "background-repeat": "no-repeat" };
+}
 // The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
 // the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
 function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
@@ -657,11 +668,10 @@ function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
   const toast = `${ROOT} ${t("ShortTemplate")}`;
   const inside = (key: string) => t(key) ? `${toast} ${t(key)}` : "";
   const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
-  // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art,
-  // with Core's 3 px crimson accent on its left edge.
-  return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
-      // 3.4.6 (14b): 12 px corners and the inset rounded bar instead of the edge shadow.
-      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: CORE_TOAST.accentInsetPx, endPx: 12 }),
+  // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art.
+  // 3.4.13 polish: Core's crimson accent is the thin line along the top edge (toastTopEdgeLayers), never a left bar.
+  return `${toast}{${imp({ "background-color": CORE_TOAST.background, "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
+      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...toastTopEdgeLayers(C.crimson),
       border: "0", outline: "none", color: C.steel, overflow: "hidden", "box-sizing": "border-box",
       "padding-left": `${CORE_TOAST_TEXT_LEFT_PX}px`, "padding-right": `${CORE_TOAST.padRightPx}px`, "padding-top": `${CORE_TOAST.padYPx}px`, "padding-bottom": `${CORE_TOAST.padYPx}px` })}}` +
     // The toast's own first box (Steam's content wrapper) starts at the toast's padding, never with a margin of its own.
@@ -1692,11 +1702,17 @@ function rules(mark: string | undefined): Rule[] {
     // 3.3.10: Steam's global dialogs (unhashed classes: confirm dialogs, the modal box around them) gunmetal with the float
     // radius, never the grey-blue gradient; their DialogButtons follow the Quick Access row look.
     { id: "steam-dialogs", needs: [], css: () => {
-      const box = [".GenericConfirmDialog", ".ModalPosition_Content .DialogContent"].map(sel => `${ROOT} ${sel}${CORE_UI_BOOST}`);
+      // 3.4.13 polish (the UI Tour's results in a blue-grey frame on the TV): a dialog Core draws itself is not one of
+      // Steam's, so its frame is cleared instead of painted, and its buttons are its own.
+      const own = `:has([${CORE_OWN_DIALOG_ATTRIBUTE}])`;
+      const box = [`.GenericConfirmDialog${CORE_UI_BOOST}:not(${own})`, `.ModalPosition_Content:not(${own}) .DialogContent${CORE_UI_BOOST}`].map(sel => `${ROOT} ${sel}`);
       const buttons = box.map(sel => `${sel} .DialogButton:not([style*="background"])`);
+      const frame = [".ModalPosition_Content", ".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".GenericConfirmDialog"]
+        .map(sel => `${ROOT} .ModalPosition_Content${own}${CORE_UI_BOOST}${sel === ".ModalPosition_Content" ? "" : ` ${sel}${CORE_UI_BOOST}`}`);
       return `${box.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 0 0 0 1px ${C.raised}`, "border-radius": FLOAT, color: C.steel })}}` +
         `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
-        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_UNDER)}}`;
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_UNDER)}}` +
+        `${frame.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", padding: "0" })}}`;
     } },
     // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
     // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
@@ -1940,6 +1956,13 @@ function rules(mark: string | undefined): Rule[] {
           (tileText.length ? `${[s("searchresults", "Title"), s("searchresults", "Description")].filter(Boolean).map(sel => `${tile} ${sel}`).join(",")}{${imp({ opacity: "1", visibility: "visible", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "text-align": "left", "text-shadow": "none" })}}` +
             (s("searchresults", "Title") ? `${tile} ${s("searchresults", "Title")}{${imp({ color: C.steel, "font-size": "15px", "font-weight": "600", "line-height": "20px", "padding-top": "6px" })}}${tileFocus} ${s("searchresults", "Title")}{${imp({ color: C.white })}}` : "") +
             (s("searchresults", "Description") ? `${tile} ${s("searchresults", "Description")}{${imp({ color: C.hint, "font-size": "13px", "line-height": "18px" })}}` : "") : "") : "") +
+        // 3.4.13 polish (tour 35: about 60 px of black between rows of 81 px capsules, against the Library's ~41 px): a
+        // result card and its row are only as tall as what they show (Steam sized them for the "In library" line Core
+        // hides and the text under the capsule), and the rows stand SEARCH_ROW_GAP_PX apart, the Library's spacing. Room
+        // for the focused tile's lift and ring is in the gap.
+        (tile ? `${tile}{${imp({ height: "auto", "min-height": "0", "margin-bottom": "0", "padding-bottom": "0" })}}` : "") +
+        (k("searchresults", "ResultsRow") ? `${k("searchresults", "ResultsRow")}{${imp({ height: "auto", "min-height": "0", "margin-top": "0", "margin-bottom": "0", "padding-top": `${SEARCH_ROW_LIFT_ROOM_PX}px`, "padding-bottom": `${SEARCH_ROW_GAP_PX - SEARCH_ROW_LIFT_ROOM_PX}px`, "align-items": "flex-start" })}}` +
+          `${ROOT} :has(> ${s("searchresults", "ResultsRow")}){${imp({ "row-gap": "0" })}}` : "") +
         // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
         // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
         // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
@@ -2211,6 +2234,12 @@ export const CORE_LIBRARY_CAPSULE_SCALE = 1;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
 export const CORE_TILE_FOCUS = { liftPx: 7, barPx: 4 } as const;
+// 3.4.13 polish: the space between two rows of Search results, the Library's row spacing on the TV (tour 07: about 59
+// screenshot px at 1920 wide, 41 CSS px on the 1348 px wide TV).
+export const SEARCH_ROW_GAP_PX = 40;
+// Of that gap, the part above each row: the focused tile's lift and its ring (7 + 2 + 3 px) never reach the row above
+// or the tab row's fade.
+export const SEARCH_ROW_LIFT_ROOM_PX = 12;
 // 3.4.12: set by coreUi.ts on the Library's scroller (its own top padding plus LIBRARY_TOP_CLEAR_PX: the lift, the ring's
 // 5 px and the tab row's fade), applied by chrome-backing only while it is set.
 export const CORE_LIBRARY_TOP_VAR = "--core-library-top";
@@ -2247,7 +2276,13 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
   const title = parts.title ?? [], selected = parts.selected ?? [], row = parts.row ?? [];
   const tagged = tab.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}]`);
   const label = title.length ? tab.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : tab;
-  const hover = tab.map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible)`);
+  // 3.4.13 polish (tour 04, 07: a plate on a tab that was neither focused nor open, beside the open tab's line): the
+  // plate is focus only (Steam's gpfocus, a keyboard's focus-visible), never :hover. Big Picture keeps a hidden mouse
+  // pointer where it was last left, and :hover follows it, so a parked pointer put a plate on whatever tab sat under it.
+  // The rule for every tab row (Home, Consoles, Library, Search, game pages): the open tab = white name + the crimson
+  // line under it; the focused tab = the grey plate + the crimson line inside it; focused and open = the plate and its
+  // one line (the short open-tab line gives way); neither = no plate, no line.
+  const hover = tab.map(sel => `${sel}:is(.gpfocus,:focus-visible)`);
   const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
   const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
   const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": PILL,

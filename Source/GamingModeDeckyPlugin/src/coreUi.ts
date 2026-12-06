@@ -106,6 +106,39 @@ export function scrollParent(element: Element, doc: Document): any {
   return undefined;
 }
 
+// 3.4.13 polish (tour 04, 06: on the Consoles page with Recents or Club shown, screen one's tiles were cut off under the
+// top bar): the page could not scroll far enough for screen two to start at the top. The shortfall matched the tab
+// content's height (Recents, one row, short by about 190 px; Club, taller, by about 35 px), so screen two's
+// `min-height: 100vh` (home-layers) was not reaching the scroller. Screen two is now given the room at run time, on the
+// element that starts it: at least the scroller's own height, so the page can always scroll until screen two starts at
+// the top and screen one has left the screen entirely.
+export const SCREEN_TWO_ROOM_ATTRIBUTE = "data-core-screen-two-room";
+// Where screen two starts in the scroller's coordinates, after making sure the page can scroll that far.
+export function screenTwoGoal(scroller: any, two: any): number {
+  const top = () => Number(scroller.scrollTop) + Math.round(two.getBoundingClientRect().top - scroller.getBoundingClientRect().top);
+  try {
+    const goal = top();
+    const room = Number(scroller.scrollHeight) - Number(scroller.clientHeight);
+    const height = Math.round(Number(scroller.clientHeight) || 0);
+    if (room < goal - 1 && height > 0) {
+      two.style?.setProperty?.("min-height", `${height}px`, "important");
+      two.setAttribute?.(SCREEN_TWO_ROOM_ATTRIBUTE, String(height));
+    }
+  } catch { /* The page scrolls as far as it can. */ }
+  return Math.max(0, top());
+}
+// Whether a resting Home page needs moving, and where to: screen one's row may never be cut by the top bar's band.
+// At the top (screen one) or with screen two at the top: nothing. Screen one's row wholly below the band: nothing (it
+// sits whole below the bar). Otherwise screen two goes to the top when the page can scroll that far, else the page
+// comes back until the row is whole below the band.
+export function homeSnapTarget(at: { scrollTop: number; twoTop: number; maxTop: number; rowTop: number; band: number }): number | undefined {
+  const { scrollTop, twoTop, maxTop, rowTop, band } = at;
+  if (!(scrollTop > 2) || scrollTop >= twoTop - 2) return undefined;
+  if (rowTop - scrollTop >= band) return undefined;
+  if (maxTop >= twoTop - 2) return Math.round(twoTop);
+  return Math.max(0, Math.round(rowTop - band));
+}
+
 // 3.3.15: one line for every document's Settings guard finding ("roots/controls/hidden/how"): the one with the most
 // rows hidden (then the most controls), as "<roots> page(s), <controls> control(s), <hidden> updater row(s) hidden; page by
 // class map|route". Stable while nothing changes, so the note is written once per change.
@@ -143,6 +176,11 @@ export const READER_PAGES = new Set(["media", "guides", "achievements", "account
 
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 export const HOME_BACKED_AFTER_PX = 4;
+// 3.4.13 polish: how long Home's page rests before a cut screen one is moved (after Core's own smooth scrolls and their
+// settle, SETTLE_MS, so a scroll in flight is never fought).
+export const HOME_SNAP_IDLE_MS = 1000;
+// The top bar's band: its height plus the start of the black fade under it (home's backing).
+export const HOME_SNAP_BAND_PAD_PX = 12;
 // 3.4.8 (queue 38): Home's L1/R1 row is hidden while Home's page is on screen and still at its top (screen one).
 export function homeTabsHidden(homeOnScreen: boolean, scrolled: boolean): boolean { return homeOnScreen && !scrolled; }
 export function headerState(hidden: boolean, backed: boolean): "hidden" | "backed" | "" {
@@ -779,16 +817,51 @@ export function createCoreUi(deps: CoreUiDeps) {
         const two = screenTwoOf(target, dom).two;
         if (!two || !scroller.contains(two)) { inOne = nowInOne; return; }
         inOne = false;
-        const offset = two.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-        const goal = scroller.scrollTop + offset;
+        const goal = screenTwoGoal(scroller, two);
         smoothScroll(scroller, goal);
         settleScroll(scroller, goal, () => !inOne && two.isConnected && two.contains((doc as any).activeElement), timer);
       } catch { /* Steam's own scrolling stands. */ }
     };
+    // 3.4.13 polish: a page left resting with screen one's row cut by the top bar (a scroll Core did not make, one cut
+    // short, a tab switch that changed screen two's height) is moved once the scrolling stops (homeSnapTarget).
+    let snapTimer: any;
+    const snap = () => {
+      try {
+        const one = doc.querySelector("[data-core-home-one]");
+        const scroller = one ? scrollParent(one, doc) : undefined;
+        if (!one || !scroller) return;
+        const d = sheet?.dom ?? dom;
+        const content = doc.querySelector("[data-core-home-tab]");
+        const two = scroller.querySelector("[data-core-home-two]") ?? (content && d.tabbedPage ? content.closest(d.tabbedPage) : null);
+        if (!two || !scroller.contains(two)) return;
+        const row = one.querySelector(".core-row") ?? one;
+        const origin = scroller.getBoundingClientRect().top;
+        const twoTop = screenTwoGoal(scroller, two);
+        const rowTop = Number(scroller.scrollTop) + Math.round(row.getBoundingClientRect().top - origin);
+        const band = Math.max(headerHeight(doc, d), 0) + HOME_SNAP_BAND_PAD_PX;
+        const goal = homeSnapTarget({ scrollTop: Number(scroller.scrollTop) || 0, twoTop, maxTop: Number(scroller.scrollHeight) - Number(scroller.clientHeight), rowTop, band });
+        if (goal === undefined) return;
+        smoothScroll(scroller, goal);
+        settleScroll(scroller, goal, () => one.isConnected, (run, ms) => (doc.defaultView as any)?.setTimeout?.(run, ms));
+      } catch { /* Left where it is. */ }
+    };
+    const onScroll = (event: any) => {
+      try {
+        const one = doc.querySelector("[data-core-home-one]");
+        if (!one || !event?.target?.contains?.(one)) return;
+        const view: any = doc.defaultView;
+        view?.clearTimeout?.(snapTimer);
+        snapTimer = view?.setTimeout?.(snap, HOME_SNAP_IDLE_MS);
+      } catch { /* Left where it is. */ }
+    };
     try {
       doc.addEventListener("focusin", handler, true);
       doc.addEventListener("vgp_onbuttondown", back, true);
-      homeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", back, true); });
+      doc.addEventListener("scroll", onScroll, true);
+      homeWatch.set(doc, () => {
+        doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", back, true); doc.removeEventListener("scroll", onScroll, true);
+        try { (doc.defaultView as any)?.clearTimeout?.(snapTimer); } catch { /* Gone. */ }
+      });
     } catch { /* Steam's own scrolling stands. */ }
   }
   // 3.3.14: Core's own scroll areas reach their top and bottom again (CORE_SCROLL_AREAS, scrollEdge, settleScroll).

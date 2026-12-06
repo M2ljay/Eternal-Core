@@ -4049,6 +4049,59 @@ Watch for a flash of Steam's UI between the sequence and the screen going dark: 
 (`SLEEP_HOLD_MS`) needs to be longer. The QAM and Steam buttons are Steam's own and are not swallowed: pressing one
 during the 3.85 s may open its menu over the sequence. Sleep still happens.
 
+## 3.4.13 polish: what the 3.4.13 tour and the results photo showed (no version bump)
+
+Judged from the 3.4.13 tour images (`tour3413`) and Vonn's photo of the results dialog on the TV. Pinned by
+`tests/core3413polish.test.mjs`.
+
+- **UI Tour results (photo).** The results sat inside Steam's dialog frame (the `steam-dialogs` rule painted
+  `.ModalPosition_Content .DialogContent` gunmetal with a raised edge around Core's black box), the list was a fixed
+  52vh so the buttons ran out of the frame, and the chips were solid fills. A dialog Core draws itself now carries
+  `data-core-own-dialog` (`CORE_OWN_DIALOG_ATTRIBUTE`; the results and the restart prompt): Steam's frame around it is
+  cleared (no plate, no padding) and `steam-dialogs` skips it. The box is black with the Starfield, a gunmetal edge and
+  the panel radius, Core's type (display face for the title, 15 px rows), never taller than the window (the list takes
+  what is left and scrolls). Chips use Core's status colours tinted and outlined (unchanged green, changed amber, new
+  steel, failed crimson text, skipped hint); a zero count is dimmed, so "Failed 0" is not an alarm. Rows are gunmetal
+  at rest with the control radius and take the row form; buttons are raised with the line underneath on focus.
+- **Tabs (04, 06, 07).** The grey plate on a tab that was neither focused nor open (All Games beside Installed's line,
+  Club beside Recents', Recents beside Club's) was the UI Tour's own focus probe: it adds `gpfocus` to the first
+  non-open tab for one synchronous read, and removing the class and the transitions-off sheet together made the next
+  style pass run the label's 120 ms fill transition from the focused look, which the agent's screenshot (taken right
+  after the snapshot) caught at its first frame: the grey without the line (a background image does not transition).
+  The probe now computes the rest look while transitions are still off (`settleProbe`), then removes the sheet. Also,
+  the plate is focus only (`.gpfocus`, `:focus-visible`), never `:hover`: Big Picture keeps a hidden pointer where it
+  was left and `:hover` follows it. The rule on every tab row that uses `libraryTabCss` (Home, Consoles, Library, Search,
+  game pages; ROM tabs were already focus only): open = white name + crimson line; focused = plate + its line; both =
+  the plate and its one line; neither = nothing.
+- **Consoles, screen one cut (04, 06).** The page could not scroll until screen two started at the top: the shortfall
+  equalled the tab content's height difference (Recents about 190 px short, Club about 35), so `home-layers`'
+  `min-height: 100vh` was not reaching the scroller. `screenTwoGoal` (coreUi.ts) gives screen two the scroller's height
+  at run time when the page is too short, before Core scrolls to it (focus moving down, and the tour's `revealTabs`).
+  A page left resting with screen one's row under the top bar's band is moved after 1 s of quiet (`homeSnapTarget`):
+  screen two to the top, or, where it cannot get there, back until the row is whole below the band.
+- **Search (35).** Rows of 81 CSS px capsules stood about 60 px apart (Library: about 41). The result card and its row
+  are now only as tall as what they show; rows are `SEARCH_ROW_GAP_PX` (40) apart, 12 px of it above each row for the
+  focused tile's lift and ring. Built from the class map alone (no capture held a result node): if Steam positions rows
+  in JavaScript (a virtualised grid), this does not move them, and capture 35's `search-result` entries must say so.
+- **Task manager (68).** The window rail grew to fill what the shorter list left and centred its cards in it. Now the
+  cards sit at the top, as tall as they are (the focused one 44% of the rail), and Running now follows under them and
+  takes the rest. Core's own window (process `Playhub`) draws Core's emblem instead of its exe icon (a small mark in a
+  dark box), at the same size and scale as the other apps' icons (`isCoreProcess`).
+- **Toast (71).** A crimson left bar means focus only. The toast's accent is a 2 px crimson line along its top edge, 16
+  px clear of each corner, in Core's toast window (`core_toast.ps1`) and on Steam's toast (`toastTopEdgeLayers`).
+- **Core check.** It runs only once the PC has been idle for 5 minutes (no controller, keyboard or mouse input, no game,
+  Big Picture on screen, no UI Tour), first looked at 90 s after the plugin starts; Vonn ran the tour at once, and the
+  check logged only to Steam's console, never to agent.log. The scheduler now writes `[PLUGIN] [Core check] ...` lines to
+  agent.log: scheduled, owed (or not owed), deferred (once per reason: "controller used 20 s ago", "a UI Tour or a
+  check is running"), starting, and the outcome. The run's step lines go there too. Also fixed: the agent's
+  `inputIdleSeconds: null` (Windows gave no last-input time) read as 0 s and kept the check waiting for ever.
+
+TV checks: the results dialog black with the Starfield, no blue-grey frame, both buttons inside it. Library, Consoles,
+Search tabs: only the open tab's line, no plate without focus. Consoles with Recents or Club: no screen-one tiles under
+the top bar. Search rows closer. Task manager: no band above the cards, Core's card shows the emblem. Toast: a thin
+crimson top edge, no left bar. agent.log: a `[Core check] scheduled` line about 0 s and an `owed`/`deferred` line about
+90 s after Core starts.
+
 ## One focus standard (3.4.10)
 
 Vonn: "Hover inconsistencies, they are different across the entire UI. The way the power menu looks should be the

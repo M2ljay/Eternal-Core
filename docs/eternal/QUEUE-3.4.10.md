@@ -86,3 +86,19 @@ Details: CORE-UI.md "3.4.12 polish". Pinned by `tests/core3412.test.mjs`.
 | Toast bottom centre over Home's row (71) | Fixed: a carried-over standalone default yields to bottom right; a place picked in Core is kept |
 | Jarvis header/rail "old orb" (55) | Checked: already the locked emblem (alone); pixels match the reference |
 | Health attention cards and Usage's strip carry a crimson left bar at rest, the focus standard's mark (66, 69) | Open: design decision for Vonn |
+
+## 3.4.13 polish (3.4.13 tour, 05 Dec 21:41, and the results photo)
+
+Details: CORE-UI.md "3.4.13 polish". Pinned by `tests/core3413polish.test.mjs`.
+
+| What | Status |
+| --- | --- |
+| UI Tour results in Steam's blue-grey frame, blue rows, chips, buttons (photo) | Fixed: Core's own dialog (frame cleared), Core chips, rows, buttons. TV check |
+| Tab plate on a tab neither focused nor open (04, 06, 07) | Fixed: the tour's focus probe left a transition running; plate is focus only (no `:hover`). TV check |
+| Consoles: screen-one tiles under the top bar with Recents/Club (04, 06) | Fixed: screen two given room at run time; a cut resting page is moved. TV check |
+| Search: large gaps between rows (35) | Fixed in CSS from the class map; needs capture 35 (`search-result`) to confirm Steam's rows are in the flow |
+| Task manager: band above cards, gap above Running now, Core's small boxed icon (68) | Fixed. TV check |
+| Toast: crimson left bar at rest (71) | Fixed: thin crimson top edge |
+| Core check: no agent.log line after the update | Explained (5 idle minutes; console only) and fixed (agent.log lines; null input idle) |
+| Awesome Mix (50, plugin repo) | Open: "Speed ..." tab label truncated, "YouT..." subtitle truncated, Music volume slider without crimson fill |
+

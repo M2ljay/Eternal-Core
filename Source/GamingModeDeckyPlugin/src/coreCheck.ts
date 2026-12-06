@@ -265,10 +265,26 @@ export function checkOwed(state: SafetyState | undefined): boolean {
 // Idle enough to borrow the screen for a minute: no game, Big Picture on screen, no Core UI Tour, and nobody at the
 // controller (Core's own count) or the keyboard and mouse (the agent's) for IDLE_SECONDS.
 export function idleNow(conditions: CheckConditions | undefined, facts: { runningApp: number; controllerIdleSeconds: number; visible: boolean; busy: boolean }): boolean {
-  if (!conditions?.ok || conditions.gameRunning === true || facts.runningApp !== 0 || !facts.visible || facts.busy) return false;
-  const input = Number(conditions.inputIdleSeconds);
-  return facts.controllerIdleSeconds >= IDLE_SECONDS && (!Number.isFinite(input) || input >= IDLE_SECONDS);
+  return idleReason(conditions, facts) === undefined;
 }
+// 3.4.13 polish (Vonn: no Core check line in agent.log after the 3.4.13 update; he ran the UI Tour at once, so the PC
+// was never idle for IDLE_SECONDS): why the check is waiting, in a few words for the log, or undefined when it may run.
+export function idleReason(conditions: CheckConditions | undefined, facts: { runningApp: number; controllerIdleSeconds: number; visible: boolean; busy: boolean }): string | undefined {
+  if (!conditions?.ok) return "the agent did not answer";
+  if (conditions.gameRunning === true || facts.runningApp !== 0) return "a game is running";
+  if (!facts.visible) return "Big Picture is not on screen";
+  if (facts.busy) return "a UI Tour or a check is running";
+  if (!(facts.controllerIdleSeconds >= IDLE_SECONDS)) return `controller used ${Math.max(0, Math.round(facts.controllerIdleSeconds))} s ago`;
+  // The agent sends null when Windows gave it no last-input time: unknown, not "just now" (Number(null) is 0, which
+  // read as someone at the keyboard and kept the check waiting for ever).
+  const raw = conditions.inputIdleSeconds;
+  const input = raw === null || raw === undefined ? Number.NaN : Number(raw);
+  if (Number.isFinite(input) && input < IDLE_SECONDS) return `keyboard or mouse used ${Math.max(0, Math.round(input))} s ago`;
+  return undefined;
+}
+// The kind of a reason, so a deferral is logged once per kind and not once a minute ("controller used 12 s ago" and
+// "... 75 s ago" are one kind).
+export const reasonKind = (reason: string) => reason.replace(/\d+ s ago$/, "").trim();
 
 export type SchedulerDeps = {
   state: () => Promise<SafetyState | undefined>;
@@ -279,33 +295,53 @@ export type SchedulerDeps = {
   now: () => number;
   schedule: (callback: () => void, ms: number) => unknown;
   cancel: (timer: unknown) => void;
+  // 3.4.13 polish: one line in the agent's log (agent.log) when the check is scheduled, owed, deferred (once per reason),
+  // started and finished, so its absence after an update can be read instead of guessed.
+  log?: (line: string) => void;
 };
 
 // Looks once FIRST_LOOK_MS after Core's plugin starts, then every LOOK_EVERY_MS, until this Core's check has run. An
 // interrupted check waits AFTER_INTERRUPT_MS before the next try, and gives up for this session after MAX_INTERRUPTS.
 export function installCoreCheckScheduler(deps: SchedulerDeps): () => void {
-  let alive = true, timer: unknown, interrupts = 0, notBefore = 0, running = false;
+  let alive = true, timer: unknown, interrupts = 0, notBefore = 0, running = false, owedLogged = false, lastKind = "";
+  const log = (line: string) => { try { deps.log?.(`[Core check] ${line}`); } catch { /* Quiet. */ } };
   const next = (ms: number) => { if (alive) timer = deps.schedule(look, ms); };
   async function look() {
     if (!alive || running) return;
     try {
       if (deps.now() < notBefore) return next(LOOK_EVERY_MS);
-      if (!checkOwed(await deps.state().catch(() => undefined))) return;
-      if (!idleNow(await deps.conditions().catch(() => undefined), deps.facts())) return next(LOOK_EVERY_MS);
+      const state = await deps.state().catch(() => undefined);
+      if (!checkOwed(state)) {
+        if (!owedLogged) log(state?.current ? `not owed: Core ${state.current} already has its check (${state?.check?.ok === false ? "failed" : "passed"})` : "not owed: no version from the agent");
+        owedLogged = true;
+        return;
+      }
+      if (!owedLogged) { log(`owed for Core ${state?.current}: runs after ${IDLE_SECONDS / 60} idle minutes (no game, Big Picture on screen, no controller, keyboard or mouse input)`); owedLogged = true; }
+      const reason = idleReason(await deps.conditions().catch(() => undefined), deps.facts());
+      if (reason !== undefined) {
+        const kind = reasonKind(reason);
+        if (kind !== lastKind) { log(`deferred: ${reason}; looking again every ${LOOK_EVERY_MS / 1000} s`); lastKind = kind; }
+        return next(LOOK_EVERY_MS);
+      }
+      lastKind = "";
+      log("starting (idle)");
       running = true;
       const report = await deps.run().catch(() => undefined);
       running = false;
-      if (!report) return next(LOOK_EVERY_MS);
+      if (!report) { log("did not start; trying again later"); return next(LOOK_EVERY_MS); }
       if (report.interrupted) {
-        if (++interrupts >= MAX_INTERRUPTS) return;
+        log(`interrupted${report.interruptedBy ? ` by ${report.interruptedBy}` : ""}`);
+        if (++interrupts >= MAX_INTERRUPTS) { log(`given up for this session after ${MAX_INTERRUPTS} interruptions`); return; }
         notBefore = deps.now() + AFTER_INTERRUPT_MS;
         return next(LOOK_EVERY_MS);
       }
+      log(report.ok ? "passed" : report.error ? `could not run: ${String(report.error).slice(0, 80)}` : `failed: ${(report.failed ?? []).join(", ")}`);
       if (!report.ok && !report.error) deps.notify(report);
       // A check that could not even start (no folder, no agent) is tried again later.
       if (report.error) return next(AFTER_INTERRUPT_MS);
     } catch { running = false; next(LOOK_EVERY_MS); }
   }
+  log(`scheduled: first look in ${FIRST_LOOK_MS / 1000} s`);
   next(FIRST_LOOK_MS);
   return () => { alive = false; deps.cancel(timer); };
 }

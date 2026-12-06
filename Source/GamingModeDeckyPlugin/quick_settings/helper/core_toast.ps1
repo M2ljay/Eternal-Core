@@ -1,5 +1,5 @@
 # Eternal Core 3.4.5: one of Steam's notifications in Core's look (quick_settings/core_notifications.py).
-# A rounded (12 px) translucent gunmetal card with Core's 3 px crimson bar inset at its left edge, the art (achievement icon, avatar, game icon) or a
+# A rounded (12 px) translucent gunmetal card with Core's thin crimson line along its top edge, the art (achievement icon, avatar, game icon) or a
 # platinum glyph, the title in platinum and the line under it in steel. It slides in from its edge, holds for the time
 # the user chose for its category, and fades out. Hidden, never activated, click-through: it can never take focus from
 # a game or from Big Picture.
@@ -123,12 +123,14 @@ $shadow = [System.Windows.Media.Effects.DropShadowEffect]::new(); $shadow.BlurRa
 $window.Content = $card
 
 $grid = [System.Windows.Controls.Grid]::new()
-foreach ($w in @(17, 84, -1)) { $c = [System.Windows.Controls.ColumnDefinition]::new(); $c.Width = if ($w -lt 0) { [System.Windows.GridLength]::new(1, "Star") } else { [System.Windows.GridLength]::new($w) }; $grid.ColumnDefinitions.Add($c) }
+foreach ($w in @(16, 84, -1)) { $c = [System.Windows.Controls.ColumnDefinition]::new(); $c.Width = if ($w -lt 0) { [System.Windows.GridLength]::new(1, "Star") } else { [System.Windows.GridLength]::new($w) }; $grid.ColumnDefinitions.Add($c) }
 $card.Child = $grid
 
-# 3.4.6 (corners, queue 14b): Core's crimson edge is a 3 px bar with rounded ends set just inside the card's left edge.
-$accent = [System.Windows.Controls.Border]::new(); $accent.Background = Brush "#FFE0314A"; $accent.Width = 3; $accent.CornerRadius = [System.Windows.CornerRadius]::new(1.5)
-$accent.Margin = [System.Windows.Thickness]::new(7, 14, 7, 14); $accent.HorizontalAlignment = "Left"; $grid.Children.Add($accent) | Out-Null
+# 3.4.13 polish (tour 71): a crimson left bar means focus only, and a toast is never focused, so Core's accent is a
+# 2 px line along the card's top edge, 16 px clear of each rounded corner (it was a 3 px bar inside the left edge).
+$accent = [System.Windows.Controls.Border]::new(); $accent.Background = Brush "#FFE0314A"; $accent.Height = 2; $accent.CornerRadius = [System.Windows.CornerRadius]::new(1)
+$accent.Margin = [System.Windows.Thickness]::new(16, 0, 16, 0); $accent.VerticalAlignment = "Top"; $accent.HorizontalAlignment = "Stretch"
+[System.Windows.Controls.Grid]::SetColumnSpan($accent, 3); $grid.Children.Add($accent) | Out-Null
 
 $tile = [System.Windows.Controls.Border]::new(); $tile.Width = 64; $tile.Height = 64; $tile.Background = Brush "#FF2A2F36"; $tile.CornerRadius = [System.Windows.CornerRadius]::new(10); $tile.ClipToBounds = $true
 [System.Windows.Controls.Grid]::SetColumn($tile, 1); $grid.Children.Add($tile) | Out-Null

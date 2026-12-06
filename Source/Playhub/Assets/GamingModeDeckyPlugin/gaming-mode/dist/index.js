@@ -21711,6 +21711,10 @@ const CORE_UI_ATTRIBUTE = "data-core-ui";
 const CORE_UI_STYLE_ID = "core-ui-style";
 const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
 const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
+// 3.4.13 polish: set on the box of a dialog Core draws itself inside Steam's ModalRoot (the UI Tour's results, the restart
+// prompt). Steam's dialog frame around such a box is cleared (no gunmetal plate, no padding, no Steam gradient): the box
+// is the dialog, black with the Starfield and a gunmetal edge, never a Core page inside Steam's blue-grey frame.
+const CORE_OWN_DIALOG_ATTRIBUTE = "data-core-own-dialog";
 // 3.4.8: equal to coreLabels.ts CORE_MANAGED_PLUGIN_ATTRIBUTE (a test keeps them equal; this module has two imports).
 const CORE_MANAGED_PLUGIN_ATTRIBUTE$1 = "data-core-managed-plugin";
 // 3.4.8: equal to coreDownloads.ts DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE (a test keeps them equal).
@@ -22276,10 +22280,17 @@ function notificationsCss(s) {
     return (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "") +
         (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "");
 }
-// 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it, the crimson accent's width.
-const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3, accentInsetPx: 7, textGapPx: 13, padYPx: 12, padRightPx: 16 };
-// 3.4.8 (queue 12, 69-toast: the bar nearly touched the text, about 2 px): the text starts textGapPx after the bar ends.
-const CORE_TOAST_TEXT_LEFT_PX = CORE_TOAST.accentInsetPx + CORE_TOAST.accentPx + CORE_TOAST.textGapPx;
+// 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it.
+// 3.4.13 polish (tour 71, Vonn: a crimson left bar means focus only, and a toast is never focused): the toast's crimson
+// accent is a thin line along its top edge (accentPx tall, accentEndPx clear of each rounded corner), no longer a bar at
+// its left; the text starts textLeftPx in from the card's left edge.
+const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 2, accentEndPx: 16, textLeftPx: 18, padYPx: 12, padRightPx: 16 };
+const CORE_TOAST_TEXT_LEFT_PX = CORE_TOAST.textLeftPx;
+// The top edge as background layers: a crimson strip at the very top, inset from both corners so the radius never bends it.
+function toastTopEdgeLayers(color = C.crimson) {
+    const { accentPx: h, accentEndPx: end } = CORE_TOAST;
+    return { "background-image": `linear-gradient(${color}, ${color})`, "background-size": `calc(100% - ${end * 2}px) ${h}px`, "background-position": `${end}px 0`, "background-repeat": "no-repeat" };
+}
 // The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
 // the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
 function toastCss(s) {
@@ -22287,11 +22298,10 @@ function toastCss(s) {
     const toast = `${ROOT} ${t("ShortTemplate")}`;
     const inside = (key) => t(key) ? `${toast} ${t(key)}` : "";
     const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
-    // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art,
-    // with Core's 3 px crimson accent on its left edge.
-    return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
-        // 3.4.6 (14b): 12 px corners and the inset rounded bar instead of the edge shadow.
-        "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: CORE_TOAST.accentInsetPx, endPx: 12 }),
+    // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art.
+    // 3.4.13 polish: Core's crimson accent is the thin line along the top edge (toastTopEdgeLayers), never a left bar.
+    return `${toast}{${imp({ "background-color": CORE_TOAST.background, "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
+        "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...toastTopEdgeLayers(C.crimson),
         border: "0", outline: "none", color: C.steel, overflow: "hidden", "box-sizing": "border-box",
         "padding-left": `${CORE_TOAST_TEXT_LEFT_PX}px`, "padding-right": `${CORE_TOAST.padRightPx}px`, "padding-top": `${CORE_TOAST.padYPx}px`, "padding-bottom": `${CORE_TOAST.padYPx}px` })}}` +
         // The toast's own first box (Steam's content wrapper) starts at the toast's padding, never with a margin of its own.
@@ -23295,11 +23305,17 @@ function rules(mark) {
         // 3.3.10: Steam's global dialogs (unhashed classes: confirm dialogs, the modal box around them) gunmetal with the float
         // radius, never the grey-blue gradient; their DialogButtons follow the Quick Access row look.
         { id: "steam-dialogs", needs: [], css: () => {
-                const box = [".GenericConfirmDialog", ".ModalPosition_Content .DialogContent"].map(sel => `${ROOT} ${sel}${CORE_UI_BOOST}`);
+                // 3.4.13 polish (the UI Tour's results in a blue-grey frame on the TV): a dialog Core draws itself is not one of
+                // Steam's, so its frame is cleared instead of painted, and its buttons are its own.
+                const own = `:has([${CORE_OWN_DIALOG_ATTRIBUTE}])`;
+                const box = [`.GenericConfirmDialog${CORE_UI_BOOST}:not(${own})`, `.ModalPosition_Content:not(${own}) .DialogContent${CORE_UI_BOOST}`].map(sel => `${ROOT} ${sel}`);
                 const buttons = box.map(sel => `${sel} .DialogButton:not([style*="background"])`);
+                const frame = [".ModalPosition_Content", ".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".GenericConfirmDialog"]
+                    .map(sel => `${ROOT} .ModalPosition_Content${own}${CORE_UI_BOOST}${sel === ".ModalPosition_Content" ? "" : ` ${sel}${CORE_UI_BOOST}`}`);
                 return `${box.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 0 0 0 1px ${C.raised}`, "border-radius": FLOAT, color: C.steel })}}` +
                     `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
-                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_UNDER)}}`;
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_UNDER)}}` +
+                    `${frame.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", padding: "0" })}}`;
             } },
         // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
         // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
@@ -23548,6 +23564,13 @@ function rules(mark) {
                         (tileText.length ? `${[s("searchresults", "Title"), s("searchresults", "Description")].filter(Boolean).map(sel => `${tile} ${sel}`).join(",")}{${imp({ opacity: "1", visibility: "visible", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "text-align": "left", "text-shadow": "none" })}}` +
                             (s("searchresults", "Title") ? `${tile} ${s("searchresults", "Title")}{${imp({ color: C.steel, "font-size": "15px", "font-weight": "600", "line-height": "20px", "padding-top": "6px" })}}${tileFocus} ${s("searchresults", "Title")}{${imp({ color: C.white })}}` : "") +
                             (s("searchresults", "Description") ? `${tile} ${s("searchresults", "Description")}{${imp({ color: C.hint, "font-size": "13px", "line-height": "18px" })}}` : "") : "") : "") +
+                    // 3.4.13 polish (tour 35: about 60 px of black between rows of 81 px capsules, against the Library's ~41 px): a
+                    // result card and its row are only as tall as what they show (Steam sized them for the "In library" line Core
+                    // hides and the text under the capsule), and the rows stand SEARCH_ROW_GAP_PX apart, the Library's spacing. Room
+                    // for the focused tile's lift and ring is in the gap.
+                    (tile ? `${tile}{${imp({ height: "auto", "min-height": "0", "margin-bottom": "0", "padding-bottom": "0" })}}` : "") +
+                    (k("searchresults", "ResultsRow") ? `${k("searchresults", "ResultsRow")}{${imp({ height: "auto", "min-height": "0", "margin-top": "0", "margin-bottom": "0", "padding-top": `${SEARCH_ROW_LIFT_ROOM_PX}px`, "padding-bottom": `${SEARCH_ROW_GAP_PX - SEARCH_ROW_LIFT_ROOM_PX}px`, "align-items": "flex-start" })}}` +
+                        `${ROOT} :has(> ${s("searchresults", "ResultsRow")}){${imp({ "row-gap": "0" })}}` : "") +
                     // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
                     // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
                     // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
@@ -23813,6 +23836,12 @@ const CORE_LIBRARY_CAPSULE_SCALE = 1;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
 const CORE_TILE_FOCUS = { liftPx: 7};
+// 3.4.13 polish: the space between two rows of Search results, the Library's row spacing on the TV (tour 07: about 59
+// screenshot px at 1920 wide, 41 CSS px on the 1348 px wide TV).
+const SEARCH_ROW_GAP_PX = 40;
+// Of that gap, the part above each row: the focused tile's lift and its ring (7 + 2 + 3 px) never reach the row above
+// or the tab row's fade.
+const SEARCH_ROW_LIFT_ROOM_PX = 12;
 // 3.4.12: set by coreUi.ts on the Library's scroller (its own top padding plus LIBRARY_TOP_CLEAR_PX: the lift, the ring's
 // 5 px and the tab row's fade), applied by chrome-backing only while it is set.
 const CORE_LIBRARY_TOP_VAR = "--core-library-top";
@@ -23849,7 +23878,13 @@ function libraryTabCss(parts) {
     const title = parts.title ?? [], selected = parts.selected ?? [], row = parts.row ?? [];
     const tagged = tab.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}]`);
     const label = title.length ? tab.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : tab;
-    const hover = tab.map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible)`);
+    // 3.4.13 polish (tour 04, 07: a plate on a tab that was neither focused nor open, beside the open tab's line): the
+    // plate is focus only (Steam's gpfocus, a keyboard's focus-visible), never :hover. Big Picture keeps a hidden mouse
+    // pointer where it was last left, and :hover follows it, so a parked pointer put a plate on whatever tab sat under it.
+    // The rule for every tab row (Home, Consoles, Library, Search, game pages): the open tab = white name + the crimson
+    // line under it; the focused tab = the grey plate + the crimson line inside it; focused and open = the plate and its
+    // one line (the short open-tab line gives way); neither = no plate, no line.
+    const hover = tab.map(sel => `${sel}:is(.gpfocus,:focus-visible)`);
     const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
     const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
     const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": PILL,
@@ -26689,7 +26724,7 @@ function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, closeMod
         catch { /* Steam keeps its own focus. */ } }, 60);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsxs(ModalRoot$3, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$o, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$i, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$i, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$i, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot$3, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$o, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$i, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$i, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$i, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
 }
 function readAnswered() {
     try {
@@ -57394,6 +57429,13 @@ function probeFocus(element, view, rules, labels = false) {
                 element.classList?.remove?.("gpfocus");
         }
         catch { /* Put back below or not at all. */ }
+        // 3.4.13 polish (tour 04, 06, 07: a grey plate, without its line, on the one tab the probe had drawn focused, in the
+        // screenshot the agent takes right after the snapshot): the read above left the focused look as the element's last
+        // computed style. Dropping the focus class and the transitions-off sheet in the same breath made the next style pass
+        // run Core's 120 ms fill and colour transitions from the focused look back to rest, so the screenshot caught the
+        // plate at its first frame (the line, a background image, does not transition and was gone). The rest look is now
+        // computed while transitions are still off, so taking the sheet away changes no value and starts no transition.
+        settleProbe(element, view);
         try {
             element.removeAttribute?.(PROBE_ATTRIBUTE);
         }
@@ -57403,6 +57445,27 @@ function probeFocus(element, view, rules, labels = false) {
         }
         catch { /* Same. */ }
     }
+}
+// Reads the element's and its subtree's computed fill and colour (and the label pseudo-elements'), which makes the
+// browser compute their current style now. Bounded: the probed tree is small (a tab, a button, a card).
+function settleProbe(element, view, limit = 60) {
+    let read = 0;
+    const visit = (node) => {
+        if (!node || read >= limit)
+            return;
+        read++;
+        for (const pseudo of [null, "::before", "::after"]) {
+            try {
+                view.getComputedStyle?.(node, pseudo);
+            }
+            catch { /* Gone. */ }
+        }
+        const children = node.children ? Array.from(node.children) : [];
+        for (const child of children)
+            visit(child);
+    };
+    visit(element);
+    return read;
 }
 function captureProbes(docs, maps, rules, probes = FOCUS_PROBES) {
     const out = [];
@@ -60606,6 +60669,42 @@ function scrollParent(element, doc) {
     }
     return undefined;
 }
+// 3.4.13 polish (tour 04, 06: on the Consoles page with Recents or Club shown, screen one's tiles were cut off under the
+// top bar): the page could not scroll far enough for screen two to start at the top. The shortfall matched the tab
+// content's height (Recents, one row, short by about 190 px; Club, taller, by about 35 px), so screen two's
+// `min-height: 100vh` (home-layers) was not reaching the scroller. Screen two is now given the room at run time, on the
+// element that starts it: at least the scroller's own height, so the page can always scroll until screen two starts at
+// the top and screen one has left the screen entirely.
+const SCREEN_TWO_ROOM_ATTRIBUTE = "data-core-screen-two-room";
+// Where screen two starts in the scroller's coordinates, after making sure the page can scroll that far.
+function screenTwoGoal(scroller, two) {
+    const top = () => Number(scroller.scrollTop) + Math.round(two.getBoundingClientRect().top - scroller.getBoundingClientRect().top);
+    try {
+        const goal = top();
+        const room = Number(scroller.scrollHeight) - Number(scroller.clientHeight);
+        const height = Math.round(Number(scroller.clientHeight) || 0);
+        if (room < goal - 1 && height > 0) {
+            two.style?.setProperty?.("min-height", `${height}px`, "important");
+            two.setAttribute?.(SCREEN_TWO_ROOM_ATTRIBUTE, String(height));
+        }
+    }
+    catch { /* The page scrolls as far as it can. */ }
+    return Math.max(0, top());
+}
+// Whether a resting Home page needs moving, and where to: screen one's row may never be cut by the top bar's band.
+// At the top (screen one) or with screen two at the top: nothing. Screen one's row wholly below the band: nothing (it
+// sits whole below the bar). Otherwise screen two goes to the top when the page can scroll that far, else the page
+// comes back until the row is whole below the band.
+function homeSnapTarget(at) {
+    const { scrollTop, twoTop, maxTop, rowTop, band } = at;
+    if (!(scrollTop > 2) || scrollTop >= twoTop - 2)
+        return undefined;
+    if (rowTop - scrollTop >= band)
+        return undefined;
+    if (maxTop >= twoTop - 2)
+        return Math.round(twoTop);
+    return Math.max(0, Math.round(rowTop - band));
+}
 // 3.3.15: one line for every document's Settings guard finding ("roots/controls/hidden/how"): the one with the most
 // rows hidden (then the most controls), as "<roots> page(s), <controls> control(s), <hidden> updater row(s) hidden; page by
 // class map|route". Stable while nothing changes, so the note is written once per change.
@@ -60642,6 +60741,11 @@ const MEDIA_TILE_SELECTOR = '.Focusable:has(img):not(:has(.Focusable img)):not([
 const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game"]);
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 const HOME_BACKED_AFTER_PX = 4;
+// 3.4.13 polish: how long Home's page rests before a cut screen one is moved (after Core's own smooth scrolls and their
+// settle, SETTLE_MS, so a scroll in flight is never fought).
+const HOME_SNAP_IDLE_MS = 1000;
+// The top bar's band: its height plus the start of the black fade under it (home's backing).
+const HOME_SNAP_BAND_PAD_PX = 12;
 // 3.4.8 (queue 38): Home's L1/R1 row is hidden while Home's page is on screen and still at its top (screen one).
 function homeTabsHidden(homeOnScreen, scrolled) { return homeOnScreen && !scrolled; }
 function headerState(hidden, backed) {
@@ -61575,17 +61679,63 @@ function createCoreUi(deps) {
                     return;
                 }
                 inOne = false;
-                const offset = two.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-                const goal = scroller.scrollTop + offset;
+                const goal = screenTwoGoal(scroller, two);
                 smoothScroll(scroller, goal);
                 settleScroll(scroller, goal, () => !inOne && two.isConnected && two.contains(doc.activeElement), timer);
             }
             catch { /* Steam's own scrolling stands. */ }
         };
+        // 3.4.13 polish: a page left resting with screen one's row cut by the top bar (a scroll Core did not make, one cut
+        // short, a tab switch that changed screen two's height) is moved once the scrolling stops (homeSnapTarget).
+        let snapTimer;
+        const snap = () => {
+            try {
+                const one = doc.querySelector("[data-core-home-one]");
+                const scroller = one ? scrollParent(one, doc) : undefined;
+                if (!one || !scroller)
+                    return;
+                const d = sheet?.dom ?? dom;
+                const content = doc.querySelector("[data-core-home-tab]");
+                const two = scroller.querySelector("[data-core-home-two]") ?? (content && d.tabbedPage ? content.closest(d.tabbedPage) : null);
+                if (!two || !scroller.contains(two))
+                    return;
+                const row = one.querySelector(".core-row") ?? one;
+                const origin = scroller.getBoundingClientRect().top;
+                const twoTop = screenTwoGoal(scroller, two);
+                const rowTop = Number(scroller.scrollTop) + Math.round(row.getBoundingClientRect().top - origin);
+                const band = Math.max(headerHeight(doc, d), 0) + HOME_SNAP_BAND_PAD_PX;
+                const goal = homeSnapTarget({ scrollTop: Number(scroller.scrollTop) || 0, twoTop, maxTop: Number(scroller.scrollHeight) - Number(scroller.clientHeight), rowTop, band });
+                if (goal === undefined)
+                    return;
+                smoothScroll(scroller, goal);
+                settleScroll(scroller, goal, () => one.isConnected, (run, ms) => doc.defaultView?.setTimeout?.(run, ms));
+            }
+            catch { /* Left where it is. */ }
+        };
+        const onScroll = (event) => {
+            try {
+                const one = doc.querySelector("[data-core-home-one]");
+                if (!one || !event?.target?.contains?.(one))
+                    return;
+                const view = doc.defaultView;
+                view?.clearTimeout?.(snapTimer);
+                snapTimer = view?.setTimeout?.(snap, HOME_SNAP_IDLE_MS);
+            }
+            catch { /* Left where it is. */ }
+        };
         try {
             doc.addEventListener("focusin", handler, true);
             doc.addEventListener("vgp_onbuttondown", back, true);
-            homeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", back, true); });
+            doc.addEventListener("scroll", onScroll, true);
+            homeWatch.set(doc, () => {
+                doc.removeEventListener("focusin", handler, true);
+                doc.removeEventListener("vgp_onbuttondown", back, true);
+                doc.removeEventListener("scroll", onScroll, true);
+                try {
+                    doc.defaultView?.clearTimeout?.(snapTimer);
+                }
+                catch { /* Gone. */ }
+            });
         }
         catch { /* Steam's own scrolling stands. */ }
     }
@@ -64566,6 +64716,33 @@ function revealTabs(scope = "game") {
         scrollPageDown();
         return;
     }
+    // 3.4.13 polish (tour 04: screen one's tiles cut off under the top bar above Recents): Home's screen two is given the
+    // room to reach the top first (coreUi.ts screenTwoGoal), so the scroll is never stopped short with screen one half on.
+    if (scope === "home" && row) {
+        try {
+            const doc = row.ownerDocument;
+            const one = doc?.querySelector?.("[data-core-home-one]");
+            const scroller = one ? scrollParent(one, doc) : undefined;
+            let two = scroller?.querySelector?.("[data-core-home-two]");
+            // The tabbed page around the row (never Home as a whole, which holds screen one too).
+            for (const selector of two ? [] : selectors("homeTabPage")) {
+                try {
+                    const page = row.closest(selector);
+                    if (page && !page.contains(one)) {
+                        two = page;
+                        break;
+                    }
+                }
+                catch { /* Next. */ }
+            }
+            two = two ?? row;
+            if (scroller && scroller.contains(two)) {
+                scroller.scrollTop = screenTwoGoal(scroller, two);
+                return;
+            }
+        }
+        catch { /* The row's own scroll below. */ }
+    }
     try {
         row?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" });
     }
@@ -65128,39 +65305,51 @@ function announce(summary, text) {
     toaster?.toast?.({ title: `Core · ${new Date().toTimeString().slice(0, 5)}`, body });
 }
 // ---- The results page ----
-const STATUS_STYLE = {
-    unchanged: { background: CORE.ok, color: CORE.onStatus },
-    changed: { background: CORE.gunmetalRaised, color: CORE.white },
-    new: { background: CORE.gunmetalRaised, color: CORE.steel },
-    failed: { background: CORE.crimson, color: CORE.white },
-    skipped: { background: CORE.gunmetal, color: CORE.hint },
+// 3.4.13 polish (Vonn's photo of the results on the TV: Steam's blue-grey frame, blue rows, blue chips and buttons, the
+// one Core screen not in Core's look): the results are a Core dialog of their own. Steam's frame around the box is
+// cleared (coreUiStyles.ts steam-dialogs, CORE_OWN_DIALOG_ATTRIBUTE); the box is black with the Starfield and a gunmetal
+// edge, Core's type; status chips in Core's status colours (green unchanged, amber changed, steel new, crimson failed,
+// hint skipped), tinted and outlined, a zero count dimmed so "Failed 0" never reads as an alarm; rows are list rows at
+// rest (gunmetal, 9 px corners) and take the focus standard's row form; the buttons are Core's (raised, the line
+// underneath on focus). The box never runs past the window: the list takes what is left and scrolls.
+const STATUS_TONE = {
+    unchanged: CORE.ok,
+    changed: CORE.warning,
+    new: CORE.steel,
+    failed: CORE.crimsonText,
+    skipped: CORE.hint,
 };
+function chipStyle(status, count) {
+    const tone = count === 0 ? CORE.hint : STATUS_TONE[status];
+    return { background: coreAlpha(tone, count === 0 ? 0.08 : 0.16), color: tone, boxShadow: `inset 0 0 0 1px ${coreAlpha(tone, count === 0 ? 0.3 : 0.55)}` };
+}
 const resultsCss = `
-.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;font-size:13.6px}
-.core-tour>canvas{position:absolute;inset:0;z-index:-1}
-.core-tour h1{margin:0 0 4px;font-family:var(--core-font-display, inherit);font-size:16px;font-weight:600;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
-.core-tour .core-tour-sub{font-size:12px;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
+.core-tour{position:relative;isolation:isolate;display:flex;flex-direction:column;background:${CORE.black};color:${CORE.steel};padding:28px 36px 26px;width:100%;max-width:100%;min-width:0;max-height:calc(100vh - 96px);box-sizing:border-box;overflow:hidden;border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII$1.panel}px;font-family:"Motiva Sans","Segoe UI",sans-serif;font-size:15px}
+.core-tour>canvas{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.core-tour h1{margin:0 0 6px;font-family:var(--core-font-display, inherit);font-size:22px;font-weight:600;line-height:1.2;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
+.core-tour .core-tour-sub{font-size:13px;line-height:1.45;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
 .core-tour .core-tour-counts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
-.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;max-height:52vh;overflow-y:auto;overflow-x:hidden;margin-bottom:16px}
-.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
+.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:24px;padding:0 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:${CORE_RADII$1.small}px;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-chip{height:22px;min-width:96px;justify-content:center;box-sizing:border-box}
+.core-tour .core-tour-list{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;width:100%;max-width:100%;min-width:0;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;margin-bottom:18px;padding:2px 0}
+.core-tour .core-tour-row{display:flex;align-items:center;gap:14px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:44px;padding:0 16px 0 18px;background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII$1.control}px;color:${CORE.steel}}
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{${coreFocus("row", { important: true })}}
-.core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
-.core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
+.core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:13px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:13px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:13px;font-variant-numeric:tabular-nums;color:${CORE.hint};min-width:52px;text-align:right}
 /* 3.4.2 (3.4.1 TV: the two buttons stood one above the other while focus moved sideways, so Down never reached Close):
    one column, laid out and navigated the same way. */
-.core-tour .core-tour-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:360px}
-.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
+.core-tour .core-tour-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:360px;flex-shrink:0}
+.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:46px!important;margin:0!important;border:0!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;filter:none!important;font-size:16px!important;font-weight:600!important;transform:none}
 .core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{${coreFocus("under", { important: true })}}
 `;
 function statusWord(status, text) {
     return status === "unchanged" ? text.unchanged : status === "changed" ? text.changed : status === "new" ? text.added : status === "skipped" ? tourSkippedWord(text) : text.failed;
 }
 function Chip({ status, text, count }) {
-    const style = STATUS_STYLE[status];
-    return SP_JSX.jsx("span", { className: "core-tour-chip", style: { background: style.background, color: style.color }, children: count !== undefined ? `${statusWord(status, text)} ${count}` : statusWord(status, text) });
+    const style = chipStyle(status, count);
+    return SP_JSX.jsx("span", { className: "core-tour-chip", style: style, children: count !== undefined ? `${statusWord(status, text)} ${count}` : statusWord(status, text) });
 }
 function TourResults({ summary, text, closeModal, close }) {
     const [folderLine, setFolderLine] = _global_SP_REACT.useState();
@@ -65181,7 +65370,7 @@ function TourResults({ summary, text, closeModal, close }) {
     return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    SP_JSX.jsxs(ModalRoot$2, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$k, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$k, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$k, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$e, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$e, { onClick: done, children: text.close })] })] })] }));
+    SP_JSX.jsxs(ModalRoot$2, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$k, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$k, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$k, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$e, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$e, { onClick: done, children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$7 !== "function" || !ModalRoot$2)
@@ -65433,18 +65622,38 @@ function checkOwed(state) {
         return false;
     return state?.check?.version !== current;
 }
-// Idle enough to borrow the screen for a minute: no game, Big Picture on screen, no Core UI Tour, and nobody at the
-// controller (Core's own count) or the keyboard and mouse (the agent's) for IDLE_SECONDS.
-function idleNow(conditions, facts) {
-    if (!conditions?.ok || conditions.gameRunning === true || facts.runningApp !== 0 || !facts.visible || facts.busy)
-        return false;
-    const input = Number(conditions.inputIdleSeconds);
-    return facts.controllerIdleSeconds >= IDLE_SECONDS && (!Number.isFinite(input) || input >= IDLE_SECONDS);
+// 3.4.13 polish (Vonn: no Core check line in agent.log after the 3.4.13 update; he ran the UI Tour at once, so the PC
+// was never idle for IDLE_SECONDS): why the check is waiting, in a few words for the log, or undefined when it may run.
+function idleReason(conditions, facts) {
+    if (!conditions?.ok)
+        return "the agent did not answer";
+    if (conditions.gameRunning === true || facts.runningApp !== 0)
+        return "a game is running";
+    if (!facts.visible)
+        return "Big Picture is not on screen";
+    if (facts.busy)
+        return "a UI Tour or a check is running";
+    if (!(facts.controllerIdleSeconds >= IDLE_SECONDS))
+        return `controller used ${Math.max(0, Math.round(facts.controllerIdleSeconds))} s ago`;
+    // The agent sends null when Windows gave it no last-input time: unknown, not "just now" (Number(null) is 0, which
+    // read as someone at the keyboard and kept the check waiting for ever).
+    const raw = conditions.inputIdleSeconds;
+    const input = raw === null || raw === undefined ? Number.NaN : Number(raw);
+    if (Number.isFinite(input) && input < IDLE_SECONDS)
+        return `keyboard or mouse used ${Math.max(0, Math.round(input))} s ago`;
+    return undefined;
 }
+// The kind of a reason, so a deferral is logged once per kind and not once a minute ("controller used 12 s ago" and
+// "... 75 s ago" are one kind).
+const reasonKind = (reason) => reason.replace(/\d+ s ago$/, "").trim();
 // Looks once FIRST_LOOK_MS after Core's plugin starts, then every LOOK_EVERY_MS, until this Core's check has run. An
 // interrupted check waits AFTER_INTERRUPT_MS before the next try, and gives up for this session after MAX_INTERRUPTS.
 function installCoreCheckScheduler(deps) {
-    let alive = true, timer, interrupts = 0, notBefore = 0, running = false;
+    let alive = true, timer, interrupts = 0, notBefore = 0, running = false, owedLogged = false, lastKind = "";
+    const log = (line) => { try {
+        deps.log?.(`[Core check] ${line}`);
+    }
+    catch { /* Quiet. */ } };
     const next = (ms) => { if (alive)
         timer = deps.schedule(look, ms); };
     async function look() {
@@ -65453,21 +65662,45 @@ function installCoreCheckScheduler(deps) {
         try {
             if (deps.now() < notBefore)
                 return next(LOOK_EVERY_MS);
-            if (!checkOwed(await deps.state().catch(() => undefined)))
+            const state = await deps.state().catch(() => undefined);
+            if (!checkOwed(state)) {
+                if (!owedLogged)
+                    log(state?.current ? `not owed: Core ${state.current} already has its check (${state?.check?.ok === false ? "failed" : "passed"})` : "not owed: no version from the agent");
+                owedLogged = true;
                 return;
-            if (!idleNow(await deps.conditions().catch(() => undefined), deps.facts()))
+            }
+            if (!owedLogged) {
+                log(`owed for Core ${state?.current}: runs after ${IDLE_SECONDS / 60} idle minutes (no game, Big Picture on screen, no controller, keyboard or mouse input)`);
+                owedLogged = true;
+            }
+            const reason = idleReason(await deps.conditions().catch(() => undefined), deps.facts());
+            if (reason !== undefined) {
+                const kind = reasonKind(reason);
+                if (kind !== lastKind) {
+                    log(`deferred: ${reason}; looking again every ${LOOK_EVERY_MS / 1000} s`);
+                    lastKind = kind;
+                }
                 return next(LOOK_EVERY_MS);
+            }
+            lastKind = "";
+            log("starting (idle)");
             running = true;
             const report = await deps.run().catch(() => undefined);
             running = false;
-            if (!report)
+            if (!report) {
+                log("did not start; trying again later");
                 return next(LOOK_EVERY_MS);
+            }
             if (report.interrupted) {
-                if (++interrupts >= MAX_INTERRUPTS)
+                log(`interrupted${report.interruptedBy ? ` by ${report.interruptedBy}` : ""}`);
+                if (++interrupts >= MAX_INTERRUPTS) {
+                    log(`given up for this session after ${MAX_INTERRUPTS} interruptions`);
                     return;
+                }
                 notBefore = deps.now() + AFTER_INTERRUPT_MS;
                 return next(LOOK_EVERY_MS);
             }
+            log(report.ok ? "passed" : report.error ? `could not run: ${String(report.error).slice(0, 80)}` : `failed: ${(report.failed ?? []).join(", ")}`);
             if (!report.ok && !report.error)
                 deps.notify(report);
             // A check that could not even start (no folder, no agent) is tried again later.
@@ -65479,6 +65712,7 @@ function installCoreCheckScheduler(deps) {
             next(LOOK_EVERY_MS);
         }
     }
+    log(`scheduled: first look in ${FIRST_LOOK_MS / 1000} s`);
     next(FIRST_LOOK_MS);
     return () => { alive = false; deps.cancel(timer); };
 }
@@ -65600,6 +65834,14 @@ function watchInput(onInput, graceMs) {
         catch { /* Closed. */ }
     } };
 }
+// 3.4.13 polish: the check's lines go to the agent's log (agent.log) as well as Steam's console, which nobody reads.
+function checkLog(line) {
+    try {
+        console.info(line);
+    }
+    catch { /* Quiet. */ }
+    logToAgent(line);
+}
 // How long nobody has touched the controller or a key in Big Picture (counted all the time, never swallowed).
 let lastInputAt = Date.now();
 function installIdleWatch() {
@@ -65685,7 +65927,7 @@ async function startCoreCheck(locale, trigger) {
                 coreTabDrawn: () => uiTourSteam.qamPageIs(coreTab()) === true,
             },
             interrupted: () => interrupted,
-            log: line => console.info(line),
+            log: checkLog,
         };
         const report = await runCoreCheck(deps);
         lastReport = report;
@@ -65736,6 +65978,7 @@ function installCoreCheck(getLocale) {
         now: () => Date.now(),
         schedule: (callback, ms) => window.setTimeout(callback, ms),
         cancel: timer => window.clearTimeout(timer),
+        log: checkLog,
     });
     return () => { stopScheduler(); stopIdle(); };
 }
@@ -67527,6 +67770,11 @@ function splitProcesses(processes, windows) {
     apps.sort((a, b) => b.process.cpuPercent - a.process.cpuPercent || a.title.localeCompare(b.title));
     return { apps, background };
 }
+// 3.4.13 polish (tour 68: Core's card showed its exe icon, a small mark inside a dark box, beside the other apps' full
+// icons): Core's own window (the app keeps its Playhub process name until the Phase 2 migration) draws Core's emblem.
+function isCoreProcess(processName) {
+    return /^(playhub|core)(\.exe)?$/i.test(String(processName ?? "").trim());
+}
 // A window title as a name: the app's own part ("Document - Notepad" stays whole; trailing build tags and paths go),
 // else the process name without ".exe".
 function friendlyTitle(title, processName) {
@@ -68295,6 +68543,19 @@ const STYLE = `
      the page, then it scrolls); the windows above take the rest. */
   .ph-taskman > .ph-system-page { flex: 0 1 auto; max-height: 44%; }
   .ph-taskman > .ph-system-page .ph-process-panel { height: auto; max-height: 100%; }
+  /* 3.4.13 polish (3.4.13 tour 68: about 200 px of empty band above the cards and a wide gap above "Running now"): the
+     windows' rail grew to fill what the shorter list left and centred its cards in it. Now, as a console's app switcher,
+     the cards sit at the top, as tall as they are (the focused one larger: 44% of the rail), and "Running now" follows
+     right under them and takes the rest of the page (it scrolls when it runs past). */
+  .ph-taskman { gap: 6px; }
+  .ph-taskman > .ph-switcher-page { flex: 0 0 auto; height: auto; }
+  .ph-taskman .ph-window-rail { height: auto; align-items: flex-start; padding-block: 12px 18px; }
+  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(360px, 44%, 760px); }
+  .ph-taskman > .ph-system-page { flex: 0 1 auto; max-height: none; min-height: 0; }
+  .ph-core-icon { display: inline-flex; align-items: center; justify-content: center; }
+  .ph-window-placeholder .ph-core-emblem { display: inline-flex; width: 104px; height: 104px; transform: scale(.5); transition: transform 260ms cubic-bezier(.2,.82,.2,1); }
+  .ph-window-placeholder .ph-core-emblem svg { width: 100%; height: 100%; opacity: 1; transform: none; }
+  .ph-window-card.ph-focus .ph-window-placeholder .ph-core-emblem, .ph-window-card:focus .ph-window-placeholder .ph-core-emblem { transform: scale(1); }
   /* 3.4.6 (queue 2: the disk tile cut off at the right edge): on Usage, the page is the tiles alone, so they fit: a
      grid of equal columns that wraps to a second row when more disks than fit share the width. Task manager keeps its
      one scrolling row. */
@@ -68679,13 +68940,14 @@ function WindowCard({ entry, artwork, index, copy, onSelect, onAskClose }) {
     const words = core345Copy(detectSteamLocale$1());
     const icon = iconSource$1(entry.iconBase64);
     const isSteam = /^(steam|steamwebhelper)$/i.test(entry.processName);
+    const isCore = isCoreProcess(entry.processName);
     return (SP_JSX.jsxs(FocusItem, { className: "ph-window-card", "data-ph-grid-index": index, "data-window-card-handle": entry.handle, "data-window-primary": entry.primary ? "true" : "false", style: { animationDelay: `${Math.min(index, 6) * 36}ms` }, onPress: onSelect, onButtonDown: (event) => moveGridFocus(event, gridDirectionFromGamepad(event?.detail?.button)), onSecondaryButton: (event) => { stopEvent$1(event, true); onAskClose(); }, onOKActionDescription: words.switchTo, onSecondaryActionDescription: words.closeApp, onFocus: (event) => {
             const item = event?.currentTarget;
             const container = item?.closest?.(".ph-window-rail");
             if (!item || !container)
                 return;
             alignExpandingWindow(item, container);
-        }, children: [SP_JSX.jsxs("div", { className: "ph-window-title", children: [icon ? SP_JSX.jsx("img", { className: "ph-app-icon", src: icon, alt: "" }) : isSteam ? SP_JSX.jsx(SiSteam, {}) : SP_JSX.jsx(FiMonitor, {}), SP_JSX.jsx("span", { children: entry.title })] }), SP_JSX.jsxs("div", { className: "ph-window-frame", "data-window-handle": entry.handle, children: [artwork ? SP_JSX.jsx("img", { src: artwork, alt: "" }) : (SP_JSX.jsx("div", { className: "ph-window-placeholder", children: icon ? SP_JSX.jsx("img", { src: icon, alt: "" }) : SP_JSX.jsx(FiMonitor, {}) })), entry.minimized ? SP_JSX.jsx("div", { className: "ph-window-meta", children: copy.minimized }) : null] })] }));
+        }, children: [SP_JSX.jsxs("div", { className: "ph-window-title", children: [isCore ? SP_JSX.jsx("span", { className: "ph-app-icon ph-core-icon", children: SP_JSX.jsx(CoreEmblem, { size: 34, variant: "alone" }) }) : icon ? SP_JSX.jsx("img", { className: "ph-app-icon", src: icon, alt: "" }) : isSteam ? SP_JSX.jsx(SiSteam, {}) : SP_JSX.jsx(FiMonitor, {}), SP_JSX.jsx("span", { children: entry.title })] }), SP_JSX.jsxs("div", { className: "ph-window-frame", "data-window-handle": entry.handle, children: [artwork ? SP_JSX.jsx("img", { src: artwork, alt: "" }) : (SP_JSX.jsx("div", { className: "ph-window-placeholder", children: isCore ? SP_JSX.jsx("span", { className: "ph-core-emblem", children: SP_JSX.jsx(CoreEmblem, { size: 104 }) }) : icon ? SP_JSX.jsx("img", { src: icon, alt: "" }) : SP_JSX.jsx(FiMonitor, {}) })), entry.minimized ? SP_JSX.jsx("div", { className: "ph-window-meta", children: copy.minimized }) : null] })] }));
 }
 async function loadFallback(entry) {
     // Steam library banners use the native 920x430 card format. Keep the hero

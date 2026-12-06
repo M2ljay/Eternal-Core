@@ -63,7 +63,7 @@ import {
   type DashboardSection, type SettingsCategory,
 } from "./dashboardSections";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
-import { FamilyWordmark } from "./coreMarks";
+import { CoreEmblem, FamilyWordmark } from "./coreMarks";
 import { CoreStars } from "./CoreStars";
 import { coreDateText, coreTimeText } from "./coreClock";
 import { dash348Copy } from "./core348DashLocale";
@@ -76,7 +76,7 @@ import { call as backendCall } from "./controlBackend";
 import { getOnboardingExtraCopy } from "./onboardingLocale";
 import { replayPlayhubOnboarding } from "./onboardingIntegration";
 import { core345Copy, type Core345Copy } from "./core345Locale";
-import { moreBelow, pushSamples, railOverflowsRight, readPcInfo, sparkPoints, splitProcesses, temperature, usageDetails, type PcInfo } from "./dashboardTasks";
+import { isCoreProcess, moreBelow, pushSamples, railOverflowsRight, readPcInfo, sparkPoints, splitProcesses, temperature, usageDetails, type PcInfo } from "./dashboardTasks";
 
 const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React;
 const { Focusable, GamepadButton, Navigation, TextField, ToggleField } = DFL as any;
@@ -787,6 +787,19 @@ const STYLE = `
      the page, then it scrolls); the windows above take the rest. */
   .ph-taskman > .ph-system-page { flex: 0 1 auto; max-height: 44%; }
   .ph-taskman > .ph-system-page .ph-process-panel { height: auto; max-height: 100%; }
+  /* 3.4.13 polish (3.4.13 tour 68: about 200 px of empty band above the cards and a wide gap above "Running now"): the
+     windows' rail grew to fill what the shorter list left and centred its cards in it. Now, as a console's app switcher,
+     the cards sit at the top, as tall as they are (the focused one larger: 44% of the rail), and "Running now" follows
+     right under them and takes the rest of the page (it scrolls when it runs past). */
+  .ph-taskman { gap: 6px; }
+  .ph-taskman > .ph-switcher-page { flex: 0 0 auto; height: auto; }
+  .ph-taskman .ph-window-rail { height: auto; align-items: flex-start; padding-block: 12px 18px; }
+  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(360px, 44%, 760px); }
+  .ph-taskman > .ph-system-page { flex: 0 1 auto; max-height: none; min-height: 0; }
+  .ph-core-icon { display: inline-flex; align-items: center; justify-content: center; }
+  .ph-window-placeholder .ph-core-emblem { display: inline-flex; width: 104px; height: 104px; transform: scale(.5); transition: transform 260ms cubic-bezier(.2,.82,.2,1); }
+  .ph-window-placeholder .ph-core-emblem svg { width: 100%; height: 100%; opacity: 1; transform: none; }
+  .ph-window-card.ph-focus .ph-window-placeholder .ph-core-emblem, .ph-window-card:focus .ph-window-placeholder .ph-core-emblem { transform: scale(1); }
   /* 3.4.6 (queue 2: the disk tile cut off at the right edge): on Usage, the page is the tiles alone, so they fit: a
      grid of equal columns that wraps to a second row when more disks than fit share the width. Task manager keeps its
      one scrolling row. */
@@ -1196,6 +1209,7 @@ function WindowCard({ entry, artwork, index, copy, onSelect, onAskClose }: {
   const words = core345Copy(detectSteamLocale());
   const icon = iconSource(entry.iconBase64);
   const isSteam = /^(steam|steamwebhelper)$/i.test(entry.processName);
+  const isCore = isCoreProcess(entry.processName);
   return (
     <FocusItem
       className="ph-window-card"
@@ -1216,13 +1230,13 @@ function WindowCard({ entry, artwork, index, copy, onSelect, onAskClose }: {
       }}
     >
       <div className="ph-window-title">
-        {icon ? <img className="ph-app-icon" src={icon} alt="" /> : isSteam ? <SiSteam /> : <FiMonitor />}
+        {isCore ? <span className="ph-app-icon ph-core-icon"><CoreEmblem size={34} variant="alone" /></span> : icon ? <img className="ph-app-icon" src={icon} alt="" /> : isSteam ? <SiSteam /> : <FiMonitor />}
         <span>{entry.title}</span>
       </div>
       <div className="ph-window-frame" data-window-handle={entry.handle}>
         {artwork ? <img src={artwork} alt="" /> : (
           <div className="ph-window-placeholder">
-            {icon ? <img src={icon} alt="" /> : <FiMonitor />}
+            {isCore ? <span className="ph-core-emblem"><CoreEmblem size={104} /></span> : icon ? <img src={icon} alt="" /> : <FiMonitor />}
           </div>
         )}
         {entry.minimized ? <div className="ph-window-meta">{copy.minimized}</div> : null}

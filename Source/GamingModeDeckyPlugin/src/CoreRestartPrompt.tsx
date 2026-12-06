@@ -2,6 +2,7 @@ import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE, CORE_RADII, coreFocus } from "./corePalette";
 import { CoreStars } from "./CoreStars";
+import { CORE_OWN_DIALOG_ATTRIBUTE } from "./coreUiStyles";
 import { parseWindowsUpdates, type WuInstalledItem, type WuState } from "./windowsUpdates";
 import { RESTART_PROMPT_STORAGE_KEY, rememberJobItem, restartPromptDecision, restartPromptDelay, restartPromptText } from "./coreRestartPolicy";
 
@@ -56,7 +57,7 @@ export function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, c
     <ModalRoot closeModal={() => { void answer("later"); }} onCancel={() => { void answer("later"); }} bAllowFullSize={false}
       style={{ width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }}>
       <style>{css}</style>
-      <div {...{ [RESTART_PROMPT_ATTRIBUTE]: "true" }} role="alertdialog" aria-label={text.title}>
+      <div {...{ [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart" }} role="alertdialog" aria-label={text.title}>
         <CoreStars />
         <h2>{text.title}</h2>
         <p>{text.body}</p>

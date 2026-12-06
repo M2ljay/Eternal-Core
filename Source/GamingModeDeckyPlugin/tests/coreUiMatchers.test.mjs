@@ -308,7 +308,9 @@ test("3.3.10: Settings, from the live key lists: black pages and their responsiv
 test("3.3.10: Steam's global confirm dialogs are gunmetal floats; alone they never make a stylesheet", () => {
   assert.equal(styles.buildCoreUiCss({}).css, "", "nothing of Steam found: no stylesheet at all");
   const css = styles.buildCoreUiCss({ settings: live.settings }).css;
-  assert.match(css, /\/\* steam-dialogs \*\/[^\n]*\.GenericConfirmDialog:not\(#core-ui-boost\),[^{]*\{[^}]*background-color:#1A1D21 !important[^}]*border-radius:var\(--core-radius-float, 8px\)/);
+  assert.match(css, /\/\* steam-dialogs \*\/[^\n]*\.GenericConfirmDialog:not\(#core-ui-boost\):not\(:has\(\[data-core-own-dialog\]\)\),[^{]*\{[^}]*background-color:#1A1D21 !important[^}]*border-radius:var\(--core-radius-float, 8px\)/);
+  // 3.4.13 polish: a dialog Core draws itself (the UI Tour's results, the restart prompt) sits in a cleared frame.
+  assert.match(css, /\.ModalPosition_Content:has\(\[data-core-own-dialog\]\):not\(#core-ui-boost\) \.DialogContent:not\(#core-ui-boost\)[^{]*\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;border:0 !important;padding:0 !important\}/);
 });
 
 test("3.3.10 Home: the tabbed page is its own row after screen one; the tab row is in the flow", () => {

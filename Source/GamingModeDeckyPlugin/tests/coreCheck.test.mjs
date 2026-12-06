@@ -198,6 +198,45 @@ test("the scheduler: only when this Core's check is owed and the PC is idle; a f
   stop2();
 });
 
+test("3.4.13 polish: the scheduler logs when it is scheduled, owed, deferred (once per reason) and started", async () => {
+  const idleFacts = { runningApp: 0, controllerIdleSeconds: 600, visible: true, busy: false };
+  const conditions = { ok: true, gameRunning: false, inputIdleSeconds: 600 };
+  assert.equal(check.idleReason(conditions, idleFacts), undefined);
+  assert.equal(check.idleReason(conditions, { ...idleFacts, controllerIdleSeconds: 12.4 }), "controller used 12 s ago");
+  assert.equal(check.idleReason({ ...conditions, inputIdleSeconds: 3 }, idleFacts), "keyboard or mouse used 3 s ago");
+  assert.equal(check.idleReason({ ...conditions, inputIdleSeconds: null }, idleFacts), undefined, "null is unknown, never 'just now'");
+  assert.equal(check.idleNow({ ...conditions, inputIdleSeconds: null }, idleFacts), true);
+  assert.equal(check.idleReason(conditions, { ...idleFacts, busy: true }), "a UI Tour or a check is running");
+  assert.equal(check.reasonKind("controller used 12 s ago"), check.reasonKind("controller used 75 s ago"));
+  const lines = [], timers = [];
+  let facts = { ...idleFacts, busy: true }, runs = 0;
+  const stop = check.installCoreCheckScheduler({
+    state: async () => ({ current: "3.4.13", check: runs ? { version: "3.4.13", ok: true } : null }),
+    conditions: async () => conditions, facts: () => facts,
+    run: async () => { runs++; return { ok: true, failed: [], interrupted: false, steps: [] }; }, notify: () => {},
+    now: () => 0, schedule: (callback, ms) => { timers.push({ callback, ms }); return timers.length; }, cancel: () => {},
+    log: line => lines.push(line),
+  });
+  assert.match(lines[0], /^\[Core check\] scheduled: first look in 90 s$/);
+  await timers.shift().callback();
+  assert.match(lines[1], /owed for Core 3\.4\.13: runs after 5 idle minutes/);
+  assert.match(lines[2], /deferred: a UI Tour or a check is running/);
+  await timers.shift().callback();
+  assert.equal(lines.length, 3, "the same reason is not logged again");
+  facts = { ...idleFacts, controllerIdleSeconds: 20 };
+  await timers.shift().callback();
+  assert.match(lines[3], /deferred: controller used 20 s ago/);
+  facts = idleFacts;
+  await timers.shift().callback();
+  assert.match(lines[4], /starting \(idle\)/);
+  assert.match(lines[5], /passed/);
+  assert.equal(runs, 1);
+  stop();
+  const wiring = readFileSync(new URL("../src/CoreCheckPanel.tsx", import.meta.url), "utf8");
+  assert.match(wiring, /log: checkLog,\n  \}\);/, "the scheduler's lines reach agent.log");
+  assert.match(wiring, /function checkLog\(line: string\) \{[\s\S]*?logToAgent\(line\);/);
+});
+
 test("words: the notification, the Health row and going back with the settings, in 12 languages", () => {
   assert.equal(words.problemLine(1, "en"), "Core checked itself after the update: 1 problem");
   assert.equal(words.problemLine(3, "en"), "Core checked itself after the update: 3 problems");

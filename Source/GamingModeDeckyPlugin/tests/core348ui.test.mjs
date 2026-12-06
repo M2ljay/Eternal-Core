@@ -76,14 +76,17 @@ test("60, 32. Jarvis: the family logo in the rail and the panel header; Full pag
   for (const locale of ["it", "es", "fr", "de", "pt", "uk", "zh", "ja", "ko", "hi", "ru"]) assert.ok(jarvisCopy(locale).page.length <= jarvisCopy("en").page.length + 8, locale);
 });
 
-// Item 12: 12-14 px between the toast's crimson bar and its text, a little more vertical padding.
-test("12. toasts: the text starts 12-14 px after the crimson bar", () => {
+// Item 12: a little more vertical padding. 3.4.13 polish (tour 71): the crimson accent is a thin top edge, not a left bar
+// (a crimson left bar means focus only), so the text starts at the card's own left padding.
+test("12. toasts: the crimson accent is a thin top edge, the text at the card's left padding", () => {
   const T = styles.CORE_TOAST;
-  assert.ok(T.textGapPx >= 12 && T.textGapPx <= 14 && T.padYPx >= 10);
-  assert.equal(styles.CORE_TOAST_TEXT_LEFT_PX, T.accentInsetPx + T.accentPx + T.textGapPx);
+  assert.ok(T.padYPx >= 10 && T.accentPx <= 2 && T.textLeftPx >= 16 && T.textLeftPx <= 20);
+  assert.equal(styles.CORE_TOAST_TEXT_LEFT_PX, T.textLeftPx);
   const css = part(sheet({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI", Body: "_BO", Header: "_HD" } }).css, "toasts");
   assert.match(css, new RegExp(`_ST\\._ST\\{[^}]*padding-left:${styles.CORE_TOAST_TEXT_LEFT_PX}px !important;padding-right:16px !important;padding-top:${T.padYPx}px !important;padding-bottom:${T.padYPx}px`));
   assert.match(css, /_ST\._ST > \*\{margin-left:0 !important;padding-left:0/);
+  assert.match(css, new RegExp(`_ST\\._ST\\{[^}]*background-image:linear-gradient\\(#E0314A, #E0314A\\) !important;background-size:calc\\(100% - ${T.accentEndPx * 2}px\\) ${T.accentPx}px !important;background-position:${T.accentEndPx}px 0 !important`), "a top edge");
+  assert.doesNotMatch(css.match(/_ST\._ST\{[^}]*\}/)?.[0] ?? "", /radial-gradient/, "no left bar's round caps");
 });
 
 // Items 62 and 30: Steam's own look for every notification entry; Core's (Decky-drawn) entries lose their extra time.
@@ -229,8 +232,10 @@ test("38. Home's L1/R1 row: hidden while Home's page sits at its top, by its scr
 test("39. tab rows: the hovered or focused tab's name sits on the focus standard's plate (grey, the crimson line underneath; control radius); the tab's box stays clear", () => {
   const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabTitle: "_TT", TabRow: "_TR" } }).css, "home-tabs");
   assert.match(css, /_T\._T \._TT\._TT[^{]*\{padding:4px 10px !important;margin:-4px -10px !important;border-radius:var\(--core-r-control, 9px\)/);
-  assert.match(css, /_T\._T:is\(:hover,\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
-  assert.match(css, /_T\._T:is\(:hover,\.gpfocus,:focus-visible\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
+  // 3.4.13 polish (tour 04, 07): focus only; a parked mouse pointer's :hover never plates a tab.
+  assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
+  assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
+  assert.doesNotMatch(css, /_T\._T:[^{]*:hover/, "no hover plate");
 });
 
 // Item 41: one shape for the L1/R1 key glyphs.

@@ -42,6 +42,12 @@ export function splitProcesses<P extends TaskProcess, W extends TaskWindow>(proc
   return { apps, background };
 }
 
+// 3.4.13 polish (tour 68: Core's card showed its exe icon, a small mark inside a dark box, beside the other apps' full
+// icons): Core's own window (the app keeps its Playhub process name until the Phase 2 migration) draws Core's emblem.
+export function isCoreProcess(processName: string): boolean {
+  return /^(playhub|core)(\.exe)?$/i.test(String(processName ?? "").trim());
+}
+
 // A window title as a name: the app's own part ("Document - Notepad" stays whole; trailing build tags and paths go),
 // else the process name without ".exe".
 export function friendlyTitle(title: string, processName: string): string {
