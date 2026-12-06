@@ -17,29 +17,46 @@ import { coreCheckCopy, fillCheck, backupDate } from "./coreCheckLocale";
 // plain words with Try again. Never during a game: the install buttons say why they wait instead.
 const { Focusable, DialogButton, GamepadButton } = DFL as any;
 
-// 3.4.6 (queue 7): release notes the controller scrolls (coreUpdates.ts notesScrollTarget): up and down move the text
-// while there is more of it that way, then the focus moves on as usual. The whole text is always there to read.
-function NotesBox({ children }: { children: React.ReactNode }) {
+// 3.4.16 (N1, reported three times: "it still gets stuck on what's new and can't scroll past it"): the notes are no
+// longer a focusable scroller inside the page. A focusable box with nothing focusable below it (plugin notes sit last)
+// left the focus nowhere to go. The page shows a short, non-focusable preview and a "Read all" button; the reader is a
+// modal, where up and down scroll the text and Back closes it, so the page's own focus order never meets a scroller.
+const { showModal, ModalRoot } = DFL as any;
+
+function NotesReader({ text, title, closeModal }: { text: string; title: string; closeModal?: () => void }) {
   const box = React.useRef<HTMLElement | null>(null);
   const last = React.useRef<NotesPress | undefined>(undefined);
   const up = GamepadButton?.DIR_UP ?? 9, down = GamepadButton?.DIR_DOWN ?? 10;
-  return <Focusable className="core-updates-notes" focusable={true} noFocusRing={true} data-core-notes="true"
-    ref={(element: any) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }}
-    onGamepadDirection={(event: any) => {
-      const button = Number(event?.detail?.button);
-      if (button !== up && button !== down) return;
-      const element = (box.current ?? event?.currentTarget) as HTMLElement | null;
-      if (!element) return;
-      const direction = button === up ? "up" : "down";
-      // 3.4.9 (N1): a scroll that did not move last time lets the focus go (coreUpdates.ts notesStalled).
-      if (notesStalled(last.current, direction, element.scrollTop)) { last.current = undefined; return; }
-      const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, direction);
-      if (next === undefined) { last.current = undefined; return; }
-      try { event.preventDefault?.(); event.stopPropagation?.(); } catch { /* Steam moves the focus. */ }
-      last.current = { direction, top: element.scrollTop };
-      // Instant, so the next press reads where this one really ended.
-      try { element.scrollTo({ top: next, behavior: "auto" }); } catch { element.scrollTop = next; }
-    }}>{children}</Focusable>;
+  const done = () => closeModal?.();
+  return <ModalRoot closeModal={done} onCancel={done}>
+    <div className="core-updates-reader-title">{title}</div>
+    <Focusable className="core-updates-notes core-updates-reader" focusable={true} noFocusRing={true} data-core-notes-reader="true"
+      ref={(element: any) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }}
+      onCancelButton={done}
+      onGamepadDirection={(event: any) => {
+        const button = Number(event?.detail?.button);
+        if (button !== up && button !== down) return;
+        const element = (box.current ?? event?.currentTarget) as HTMLElement | null;
+        if (!element) return;
+        const direction = button === up ? "up" : "down";
+        try { event.preventDefault?.(); event.stopPropagation?.(); } catch { /* the modal has nowhere else to go */ }
+        if (notesStalled(last.current, direction, element.scrollTop)) { last.current = undefined; return; }
+        const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, direction);
+        if (next === undefined) { last.current = undefined; return; }
+        last.current = { direction, top: element.scrollTop };
+        try { element.scrollTo({ top: next, behavior: "auto" }); } catch { element.scrollTop = next; }
+      }}>{text}</Focusable>
+  </ModalRoot>;
+}
+
+function NotesBox({ text, title, readAll }: { text: string; title: string; readAll: string }) {
+  const open = () => { if (typeof showModal === "function" && ModalRoot) showModal(<NotesReader text={text} title={title} />); };
+  return <>
+    <div className="core-updates-notes core-updates-notes-preview" data-core-notes="true">{text}</div>
+    {typeof showModal === "function" && ModalRoot ? <Focusable className="core-updates-actions" flow-children="row">
+      <DialogButton onClick={open} data-core-notes-read-all="true">{readAll}</DialogButton>
+    </Focusable> : null}
+  </>;
 }
 
 const css = `
@@ -51,7 +68,9 @@ const css = `
 .core-updates-line.problem{color:${CORE.crimsonText}}
 .core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
 .core-updates-notes{max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};border-radius:${CORE_RADII.panel}px;padding:14px 16px 14px 20px;outline:none;scrollbar-width:thin;scrollbar-color:${CORE.gunmetalRaised} transparent}
-.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{${coreFocus("row", { important: true })}}
+.core-updates-notes-preview{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.core-updates-reader{max-height:70vh}
+.core-updates-reader-title{font-size:16px;font-weight:600;color:#fff;margin:0 0 12px}
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
@@ -64,7 +83,7 @@ ${corePrimaryCss(".core-updates .DialogButton.core-primary", [".core-updates .Di
 .core-updates .DialogButton.core-updates-plugin{min-width:0!important;width:100%!important;height:auto!important;display:flex!important;justify-content:space-between!important;padding:4px 10px!important;background:${CORE.gunmetalRaised}!important}
 .core-updates .DialogButton.core-updates-plugin .core-updates-plugin-state{color:${CORE.crimsonText}}
 .core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
-.core-updates-plugin-notes .core-updates-notes{max-height:26vh}
+.core-updates-plugin-notes .core-updates-notes-preview{max-height:6em}
 `;
 
 const gameRunningNow = () => {
@@ -219,7 +238,7 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       {inGame && core?.available ? <div className="core-updates-line problem">{text.gameRunning}</div> : null}
       {core?.available && core.version ? <>
         <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: core.version })}</b></div>
-        <NotesBox>{core.notes || text.noNotes}</NotesBox>
+        <NotesBox text={core.notes || text.noNotes} title={fillCopy(text.whatsNew, { version: core.version })} readAll={text.readAll} />
       </> : null}
       <Focusable className="core-updates-actions" flow-children="row">
         {core?.available && core.version ? <DialogButton {...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary")}>
@@ -251,7 +270,7 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       {/* 3.4.5: "What's new" for a waiting plugin update, only when its release notes reached Core. */}
       {forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => <div key={`notes-${row.id}`} className="core-updates-plugin-notes" data-core-updates-notes={row.id}>
         <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })}</b></div>
-        <NotesBox>{row.notes}</NotesBox>
+        <NotesBox text={row.notes!} title={fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })} readAll={text.readAll} />
       </div>)}
     </section>
     {line ? <div className={`core-updates-line${line.problem ? " problem" : ""}`} role="status">{line.text}

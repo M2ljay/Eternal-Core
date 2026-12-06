@@ -248,9 +248,17 @@ test("7. What's new scrolls with the D-pad and lets the focus go only at its end
   assert.equal(updates.notesStalled(undefined, "down", 0), false);
   assert.match(source("CoreUpdatesPanel.tsx"), /if \(notesStalled\(last\.current, direction, element\.scrollTop\)\) \{ last\.current = undefined; return; \}/);
   const panel = source("CoreUpdatesPanel.tsx");
-  assert.match(panel, /<NotesBox>\{core\.notes \|\| text\.noNotes\}<\/NotesBox>/);
-  assert.match(panel, /<NotesBox>\{row\.notes\}<\/NotesBox>/);
+  // 3.4.16 (N1, third report): the page shows a non-focusable preview and a "Read all" button; the scroller lives only
+  // in the reader modal, so the page's focus order never meets a scroller with nothing below it.
+  assert.match(panel, /<NotesBox text=\{core\.notes \|\| text\.noNotes\}/);
+  assert.match(panel, /<NotesBox text=\{row\.notes!\}/);
+  assert.match(panel, /<div className="core-updates-notes core-updates-notes-preview" data-core-notes="true">\{text\}<\/div>/, "the preview is not focusable");
+  assert.match(panel, /data-core-notes-read-all="true">\{readAll\}<\/DialogButton>/);
+  assert.match(panel, /<ModalRoot closeModal=\{done\} onCancel=\{done\}>/, "the reader is a modal Back closes");
   assert.match(panel, /onGamepadDirection=\{\(event: any\) => \{/);
+  assert.doesNotMatch(panel, /<Focusable className="core-updates-notes" focusable=\{true\}/, "no focusable scroller in the page");
+  const locale = source("coreUpdatesLocale.ts");
+  assert.equal((locale.match(/readAll: "/g) ?? []).length, 12, "Read all in every language");
 });
 
 // ---- 9: Check again always asks ----

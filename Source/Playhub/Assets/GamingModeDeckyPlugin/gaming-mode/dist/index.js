@@ -27005,7 +27005,7 @@ function restartPromptText(state, locale, remembered = []) {
 // the page underneath must never restart the PC (a game's unsaved progress, a download, a stream would go with it);
 // B is Later too. Restart now is one press to the left. Watched from plugin load (startRestartPrompt), so it appears
 // wherever the user is, once per job, never during a game (it waits for the game to end).
-const { ModalRoot: ModalRoot$4, DialogButton: DialogButton$j, Focusable: Focusable$p, showModal: showModal$a } = CompatUI;
+const { ModalRoot: ModalRoot$5, DialogButton: DialogButton$j, Focusable: Focusable$p, showModal: showModal$b } = CompatUI;
 const RESTART_PROMPT_ATTRIBUTE = "data-core-restart-prompt";
 const css$9 = `
 [${RESTART_PROMPT_ATTRIBUTE}]{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:min(640px,86vw);padding:30px 32px 26px;background:${CORE.black};border:1px solid ${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;color:${CORE.steel};font-family:"Motiva Sans","Segoe UI",sans-serif}
@@ -27044,7 +27044,7 @@ function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, closeMod
         catch { /* Steam keeps its own focus. */ } }, 60);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsxs(ModalRoot$4, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$9 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$p, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$j, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$j, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$j, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot$5, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$9 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$p, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$j, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$j, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$j, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
 }
 function readAnswered() {
     try {
@@ -27096,7 +27096,7 @@ function startRestartPrompt(locale) {
         const decision = restartPromptDecision(state, readAnswered(), steamGameRunning());
         if (!decision.show && decision.reason === "chosen" && decision.key)
             writeAnswered(decision.key);
-        if (decision.show && state && !open && typeof showModal$a === "function" && ModalRoot$4) {
+        if (decision.show && state && !open && typeof showModal$b === "function" && ModalRoot$5) {
             open = true;
             const key = decision.key, shown = state, items = remembered;
             const onAnswer = async (choice) => {
@@ -27110,7 +27110,7 @@ function startRestartPrompt(locale) {
                 return true;
             };
             try {
-                showModal$a(SP_JSX.jsx(CoreRestartPromptDialog, { state: shown, locale: locale(), remembered: items, onAnswer: onAnswer }));
+                showModal$b(SP_JSX.jsx(CoreRestartPromptDialog, { state: shown, locale: locale(), remembered: items, onAnswer: onAnswer }));
             }
             catch {
                 open = false;
@@ -57741,7 +57741,7 @@ function subscribePluginProgress(listener) {
 }
 
 const { useCallback, useEffect: useEffect$2, useMemo: useMemo$1, useRef, useState: useState$2 } = _global_SP_REACT;
-const { DialogButton: DialogButton$i, ConfirmModal: ConfirmModal$6, Focusable: Focusable$n, GamepadButton: GamepadButton$1, ModalRoot: ModalRoot$3, Navigation: Navigation$9, SteamSpinner, Tabs, TextField: TextField$3, showModal: showModal$9, } = CompatUI;
+const { DialogButton: DialogButton$i, ConfirmModal: ConfirmModal$6, Focusable: Focusable$n, GamepadButton: GamepadButton$1, ModalRoot: ModalRoot$4, Navigation: Navigation$9, SteamSpinner, Tabs, TextField: TextField$3, showModal: showModal$a, } = CompatUI;
 const PLUGIN_STORE_ROUTE = "/playhub/plugin-store";
 const STORE_STYLE = `
   .ph-store-page { box-sizing:border-box; width:100%; height:100%; min-width:0; color:${CORE.text}; background:${CORE.black}; }
@@ -58044,7 +58044,7 @@ function ScrollReader({ children, copy, onBack }) {
 function MediaViewer({ item, copy, closeModal }) {
     const video = useRef(null);
     const close = useGuardedCancel(() => closeModal?.());
-    return (SP_JSX.jsx(ModalRoot$3, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$n, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$n, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
+    return (SP_JSX.jsx(ModalRoot$4, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$n, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$n, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
                     stopEvent(event);
                     if (video.current?.paused)
                         void video.current.play().catch(() => { });
@@ -58059,7 +58059,7 @@ function openStoreMedia(item, copy) {
         openHistoryImage(item.url, item.alt || copy.media, document.documentElement.lang || navigator.language, window);
         return;
     }
-    showModal$9(SP_JSX.jsx(MediaViewer, { item: item, copy: copy }), window, { bNeverPopOut: true });
+    showModal$a(SP_JSX.jsx(MediaViewer, { item: item, copy: copy }), window, { bNeverPopOut: true });
 }
 function SafeMedia({ item, copy }) {
     const [visible, setVisible] = useState$2(true);
@@ -58084,7 +58084,7 @@ function PluginImage({ plugin, className = "ph-store-image", fallbackSources, on
 }
 function confirmStoreOperation(title, description, action, copy) {
     return new Promise((resolve) => {
-        showModal$9(SP_JSX.jsx(ConfirmModal$6, { strTitle: title, strDescription: description, strOKButtonText: action, strCancelButtonText: copy.back, onOK: () => resolve(true), onCancel: () => resolve(false), onEscKeypress: () => resolve(false) }), window, { bNeverPopOut: true });
+        showModal$a(SP_JSX.jsx(ConfirmModal$6, { strTitle: title, strDescription: description, strOKButtonText: action, strCancelButtonText: copy.back, onOK: () => resolve(true), onCancel: () => resolve(false), onEscKeypress: () => resolve(false) }), window, { bNeverPopOut: true });
     });
 }
 async function installOrUpdatePlugin(plugin, shared) {
@@ -58134,7 +58134,7 @@ function PluginActionButton({ plugin, shared }) {
 }
 function VersionPicker({ plugin, shared, versions, closeModal }) {
     const [busy, setBusy] = useState$2(false);
-    return SP_JSX.jsxs(ModalRoot$3, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$n, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
+    return SP_JSX.jsxs(ModalRoot$4, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$n, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
                     versions.map((artifact) => SP_JSX.jsx(DialogButton$i, { disabled: busy, onClick: async () => {
                             if (!await confirmStoreOperation(shared.copy.installQuestion, "", shared.copy.install, shared.copy))
                                 return;
@@ -58201,12 +58201,12 @@ function SortPickerModal({ value, copy, onChange, closeModal }) {
         onChange(next);
         closeModal();
     };
-    return (SP_JSX.jsxs(ModalRoot$3, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$n, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$i, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
+    return (SP_JSX.jsxs(ModalRoot$4, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$n, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$i, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
 }
 function openSortPicker(value, copy, onChange) {
     let modal;
     const close = () => modal?.Close?.();
-    modal = showModal$9(SP_JSX.jsx(SortPickerModal, { value: value, copy: copy, onChange: onChange, closeModal: close }), window, { bNeverPopOut: true });
+    modal = showModal$a(SP_JSX.jsx(SortPickerModal, { value: value, copy: copy, onChange: onChange, closeModal: close }), window, { bNeverPopOut: true });
 }
 function ListHeader({ title, sort, copy }) {
     return (SP_JSX.jsxs("div", { className: "ph-store-page-header", "data-layout": "title-left-sort-right", children: [SP_JSX.jsx("h1", { className: "ph-store-page-title", children: title }), SP_JSX.jsxs("div", { className: "ph-store-sort-label", children: [SP_JSX.jsx(TbArrowsSort, {}), SP_JSX.jsx("span", { children: sortLabel(sort, copy) })] })] }));
@@ -58285,7 +58285,7 @@ function PluginDetail({ plugin, shared, onBack }) {
                             stopEvent(event);
                             if (activeCover)
                                 openStoreMedia({ kind: "image", url: activeCover, alt: plugin.name }, shared.copy);
-                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$n, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$i, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$9(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$n, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
+                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$n, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$i, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$a(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$n, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
                         ? SP_JSX.jsx(MarkdownBlocks, { markdown: releaseNotes })
                         : SP_JSX.jsx("p", { children: shared.copy.releaseNotesUnavailable })] }))] }));
 }
@@ -65422,7 +65422,7 @@ const coreUiSnapshotControl = {
 
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$e, ToggleField: ToggleField$a, ButtonItem: ButtonItem$c, DropdownItem: DropdownItem$6, Navigation: Navigation$8, showModal: showModal$8, ConfirmModal: ConfirmModal$5} = CompatUI;
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$e, ToggleField: ToggleField$a, ButtonItem: ButtonItem$c, DropdownItem: DropdownItem$6, Navigation: Navigation$8, showModal: showModal$9, ConfirmModal: ConfirmModal$5} = CompatUI;
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
 function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
@@ -65502,8 +65502,8 @@ function SnapshotRow({ locale }) {
         wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
         save: () => coreUiSnapshotControl.saveNow(),
         toast: (body, details) => toaster?.toast?.({ title: "Core", body,
-            onClick: details && typeof showModal$8 === "function" && ConfirmModal$5 ? () => { try {
-                showModal$8(SP_JSX.jsx(ConfirmModal$5, { strTitle: body, strDescription: details, bAlertDialog: true }));
+            onClick: details && typeof showModal$9 === "function" && ConfirmModal$5 ? () => { try {
+                showModal$9(SP_JSX.jsx(ConfirmModal$5, { strTitle: body, strDescription: details, bAlertDialog: true }));
             }
             catch { /* The toast said it. */ } } : undefined }),
         words: { saved: text.snapshotSaved, failed: text.snapshotFailed },
@@ -73680,7 +73680,7 @@ function installCoreUpdatePrompt(deps) {
 //   (the PNG never shows it, as the snapshot toast never shows in its PNG).
 // - Input: while a tour runs every controller button is swallowed; B (and Escape on a keyboard) cancels.
 // - The results page: counts per status and every page with its status chip, Open folder, Close; plus one toast.
-const { ButtonItem: ButtonItem$b, PanelSectionRow: PanelSectionRow$d, Navigation: Navigation$7, showModal: showModal$7, ModalRoot: ModalRoot$2, Focusable: Focusable$j, DialogButton: DialogButton$e } = CompatUI;
+const { ButtonItem: ButtonItem$b, PanelSectionRow: PanelSectionRow$d, Navigation: Navigation$7, showModal: showModal$8, ModalRoot: ModalRoot$3, Focusable: Focusable$j, DialogButton: DialogButton$e } = CompatUI;
 const BUTTON_CANCEL = 2;
 const OVERLAY_ATTRIBUTE = "data-core-ui-tour";
 let running$1 = false;
@@ -74660,10 +74660,10 @@ function TourResults({ summary, text, closeModal, close }) {
     return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    SP_JSX.jsxs(ModalRoot$2, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$j, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$j, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$j, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$e, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$e, { onClick: done, children: text.close })] })] })] }));
+    SP_JSX.jsxs(ModalRoot$3, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$j, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$j, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$j, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$e, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$e, { onClick: done, children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
-    if (!summary.ok || typeof showModal$7 !== "function" || !ModalRoot$2)
+    if (!summary.ok || typeof showModal$8 !== "function" || !ModalRoot$3)
         return;
     try {
         let handle;
@@ -74671,7 +74671,7 @@ function showResults(summary, text) {
             handle?.Close?.();
         }
         catch { /* Already closed. */ } };
-        handle = showModal$7(SP_JSX.jsx(TourResults, { summary: summary, text: text, close: close }));
+        handle = showModal$8(SP_JSX.jsx(TourResults, { summary: summary, text: text, close: close }));
     }
     catch (error) {
         console.warn("[Core UI Tour] results not shown", error);
@@ -74960,7 +74960,7 @@ async function runTvPairing(call, words, status) {
 //   one sentence for the outcome. Close never cancels the pairing (the TV keeps its prompt; accepting it still pairs).
 // - TvPowerSettings: Settings > Power's TV line. Whether the TV is paired, Pair the TV, and the TV's power settings
 //   (the desktop app's LG webOS card, now here too: TV control, on with Core, off when Core sleeps, Core's input).
-const { ConfirmModal: ConfirmModal$4, showModal: showModal$6, DialogButton: DialogButton$d, ToggleField: ToggleField$9, DropdownItem: DropdownItem$5, Focusable: Focusable$i } = CompatUI;
+const { ConfirmModal: ConfirmModal$4, showModal: showModal$7, DialogButton: DialogButton$d, ToggleField: ToggleField$9, DropdownItem: DropdownItem$5, Focusable: Focusable$i } = CompatUI;
 function TvPairDialog({ locale, closeModal, onDone }) {
     const words = tvPairCopy(locale);
     const [line, setLine] = _global_SP_REACT.useState(words.searching);
@@ -74981,9 +74981,9 @@ function TvPairDialog({ locale, closeModal, onDone }) {
     return SP_JSX.jsx(ConfirmModal$4, { strTitle: words.pair, bAlertDialog: true, strOKButtonText: words.close, closeModal: closeModal, onOK: closeModal, onCancel: closeModal, children: SP_JSX.jsx("div", { role: "status", "data-core-tv-pair": result ? (result.ok ? "done" : "failed") : "working", style: { fontSize: 16, lineHeight: 1.45, minHeight: 46 }, children: line }) });
 }
 function openTvPairing(locale, onDone) {
-    if (typeof showModal$6 !== "function" || !ConfirmModal$4)
+    if (typeof showModal$7 !== "function" || !ConfirmModal$4)
         return false;
-    showModal$6(SP_JSX.jsx(TvPairDialog, { locale: locale, onDone: onDone }));
+    showModal$7(SP_JSX.jsx(TvPairDialog, { locale: locale, onDone: onDone }));
     return true;
 }
 const readTv = (answer) => {
@@ -75627,7 +75627,7 @@ function notesStalled(last, direction, scrollTop) {
 const en$8 = {
     notice: "Updates available: {list}", title: "Updates", core: "Core", current: "Installed: {version}", available: "{version} is ready to install",
     upToDate: "Core is up to date.", checking: "Checking for updates…", notChecked: "Not checked yet.",
-    checkAgain: "Check again", installAll: "Install all", installCore: "Install Core {version}", whatsNew: "What's new in {version}", noNotes: "No release notes for this version.",
+    checkAgain: "Check again", installAll: "Install all", installCore: "Install Core {version}", whatsNew: "What's new in {version}", noNotes: "No release notes for this version.", readAll: "Read all",
     size: "{size} MB download",
     downloading: "Downloading Core {version}… {percent}", verifying: "Checking the download…",
     starting: "Installing Core {version}. Core restarts by itself and comes back to Home in about a minute.",
@@ -75660,7 +75660,7 @@ const copy$d = {
     en: en$8,
     it: { notice: "Aggiornamenti disponibili: {list}", title: "Aggiornamenti", current: "Installata: {version}", available: "La {version} è pronta da installare",
         upToDate: "Core è aggiornato.", checking: "Cerco aggiornamenti…", notChecked: "Non ancora controllato.", checkAgain: "Controlla di nuovo", installAll: "Installa tutto",
-        installCore: "Installa Core {version}", whatsNew: "Novità della {version}", noNotes: "Nessuna nota per questa versione.", size: "Download di {size} MB",
+        installCore: "Installa Core {version}", whatsNew: "Novità della {version}", noNotes: "Nessuna nota per questa versione.", readAll: "Leggi tutto", size: "Download di {size} MB",
         downloading: "Scarico Core {version}… {percent}", verifying: "Controllo il download…", starting: "Installo Core {version}. Core si riavvia da solo e torna alla Home in circa un minuto.",
         updated: "Core aggiornato alla {version}.", rolledBack: "Di nuovo su Core {version}.", gameRunning: "Core non si aggiorna mai durante un gioco. Chiudi il gioco, poi installa.", retry: "Riprova",
         previous: "Torna a Core {version}", previousConfirm: "Premi di nuovo per tornare a Core {version}. Impostazioni e giochi restano come sono; Core si riavvia da solo.",
@@ -75679,7 +75679,7 @@ const copy$d = {
         error_unexpected: "L'aggiornamento non è terminato. Riprova o torna al Core precedente." },
     es: { notice: "Actualizaciones disponibles: {list}", title: "Actualizaciones", current: "Instalada: {version}", available: "La {version} está lista para instalar",
         upToDate: "Core está al día.", checking: "Buscando actualizaciones…", notChecked: "Aún sin comprobar.", checkAgain: "Volver a comprobar", installAll: "Instalar todo",
-        installCore: "Instalar Core {version}", whatsNew: "Novedades de la {version}", noNotes: "Esta versión no tiene notas.", size: "Descarga de {size} MB",
+        installCore: "Instalar Core {version}", whatsNew: "Novedades de la {version}", noNotes: "Esta versión no tiene notas.", readAll: "Leer todo", size: "Descarga de {size} MB",
         downloading: "Descargando Core {version}… {percent}", verifying: "Comprobando la descarga…", starting: "Instalando Core {version}. Core se reinicia solo y vuelve al Inicio en un minuto.",
         updated: "Core se actualizó a la {version}.", rolledBack: "De nuevo en Core {version}.", gameRunning: "Core nunca se actualiza durante una partida. Cierra el juego y luego instala.", retry: "Reintentar",
         previous: "Volver a Core {version}", previousConfirm: "Pulsa otra vez para volver a Core {version}. Tus ajustes y juegos no cambian; Core se reinicia solo.",
@@ -75698,7 +75698,7 @@ const copy$d = {
         error_unexpected: "La actualización no terminó. Inténtalo de nuevo o vuelve al Core anterior." },
     fr: { notice: "Mises à jour disponibles : {list}", title: "Mises à jour", current: "Installée : {version}", available: "La {version} est prête à installer",
         upToDate: "Core est à jour.", checking: "Recherche de mises à jour…", notChecked: "Pas encore vérifié.", checkAgain: "Vérifier à nouveau", installAll: "Tout installer",
-        installCore: "Installer Core {version}", whatsNew: "Nouveautés de la {version}", noNotes: "Pas de notes pour cette version.", size: "Téléchargement de {size} Mo",
+        installCore: "Installer Core {version}", whatsNew: "Nouveautés de la {version}", noNotes: "Pas de notes pour cette version.", readAll: "Tout lire", size: "Téléchargement de {size} Mo",
         downloading: "Téléchargement de Core {version}… {percent}", verifying: "Vérification du téléchargement…", starting: "Installation de Core {version}. Core redémarre tout seul et revient à l'accueil en une minute environ.",
         updated: "Core est passé à la {version}.", rolledBack: "De retour sur Core {version}.", gameRunning: "Core ne se met jamais à jour pendant une partie. Ferme le jeu, puis installe.", retry: "Réessayer",
         previous: "Revenir à Core {version}", previousConfirm: "Appuie à nouveau pour revenir à Core {version}. Tes paramètres et tes jeux restent tels quels ; Core redémarre tout seul.",
@@ -75717,7 +75717,7 @@ const copy$d = {
         error_unexpected: "La mise à jour ne s'est pas terminée. Réessaie, ou reviens au Core précédent." },
     de: { notice: "Updates verfügbar: {list}", title: "Updates", current: "Installiert: {version}", available: "{version} ist bereit zur Installation",
         upToDate: "Core ist aktuell.", checking: "Suche nach Updates…", notChecked: "Noch nicht geprüft.", checkAgain: "Erneut prüfen", installAll: "Alle installieren",
-        installCore: "Core {version} installieren", whatsNew: "Neu in {version}", noNotes: "Keine Versionshinweise für diese Version.", size: "{size} MB Download",
+        installCore: "Core {version} installieren", whatsNew: "Neu in {version}", noNotes: "Keine Versionshinweise für diese Version.", readAll: "Alles lesen", size: "{size} MB Download",
         downloading: "Core {version} wird geladen… {percent}", verifying: "Download wird geprüft…", starting: "Core {version} wird installiert. Core startet von selbst neu und ist in etwa einer Minute zurück auf Home.",
         updated: "Core wurde auf {version} aktualisiert.", rolledBack: "Wieder auf Core {version}.", gameRunning: "Core aktualisiert sich nie während eines Spiels. Beende das Spiel und installiere dann.", retry: "Erneut versuchen",
         previous: "Zurück zu Core {version}", previousConfirm: "Drücke noch einmal, um zu Core {version} zurückzukehren. Einstellungen und Spiele bleiben, wie sie sind; Core startet von selbst neu.",
@@ -75736,7 +75736,7 @@ const copy$d = {
         error_unexpected: "Das Update wurde nicht abgeschlossen. Versuche es erneut oder kehre zum vorherigen Core zurück." },
     pt: { notice: "Atualizações disponíveis: {list}", title: "Atualizações", current: "Instalada: {version}", available: "A {version} está pronta a instalar",
         upToDate: "O Core está atualizado.", checking: "A procurar atualizações…", notChecked: "Ainda não verificado.", checkAgain: "Verificar de novo", installAll: "Instalar tudo",
-        installCore: "Instalar o Core {version}", whatsNew: "Novidades da {version}", noNotes: "Sem notas para esta versão.", size: "Transferência de {size} MB",
+        installCore: "Instalar o Core {version}", whatsNew: "Novidades da {version}", noNotes: "Sem notas para esta versão.", readAll: "Ler tudo", size: "Transferência de {size} MB",
         downloading: "A transferir o Core {version}… {percent}", verifying: "A verificar a transferência…", starting: "A instalar o Core {version}. O Core reinicia sozinho e volta ao Início em cerca de um minuto.",
         updated: "O Core foi atualizado para a {version}.", rolledBack: "De volta ao Core {version}.", gameRunning: "O Core nunca se atualiza durante um jogo. Fecha o jogo e depois instala.", retry: "Tentar de novo",
         previous: "Voltar ao Core {version}", previousConfirm: "Prime de novo para voltar ao Core {version}. As definições e os jogos ficam como estão; o Core reinicia sozinho.",
@@ -75755,7 +75755,7 @@ const copy$d = {
         error_unexpected: "A atualização não terminou. Tenta de novo, ou volta ao Core anterior." },
     uk: { notice: "Доступні оновлення: {list}", title: "Оновлення", current: "Встановлено: {version}", available: "Версія {version} готова до встановлення",
         upToDate: "Core оновлено.", checking: "Пошук оновлень…", notChecked: "Ще не перевірено.", checkAgain: "Перевірити знову", installAll: "Встановити все",
-        installCore: "Встановити Core {version}", whatsNew: "Що нового у {version}", noNotes: "Для цієї версії немає приміток.", size: "Завантаження {size} МБ",
+        installCore: "Встановити Core {version}", whatsNew: "Що нового у {version}", noNotes: "Для цієї версії немає приміток.", readAll: "Читати все", size: "Завантаження {size} МБ",
         downloading: "Завантаження Core {version}… {percent}", verifying: "Перевірка завантаження…", starting: "Встановлюється Core {version}. Core перезапуститься сам і приблизно за хвилину повернеться на головну.",
         updated: "Core оновлено до {version}.", rolledBack: "Знову на Core {version}.", gameRunning: "Core ніколи не оновлюється під час гри. Закрийте гру, потім встановіть.", retry: "Спробувати ще раз",
         previous: "Повернутися до Core {version}", previousConfirm: "Натисніть ще раз, щоб повернутися до Core {version}. Налаштування й ігри залишаться як є; Core перезапуститься сам.",
@@ -75774,7 +75774,7 @@ const copy$d = {
         error_unexpected: "Оновлення не завершилося. Спробуйте ще раз або поверніться до попереднього Core." },
     ru: { notice: "Доступны обновления: {list}", title: "Обновления", current: "Установлена: {version}", available: "Версия {version} готова к установке",
         upToDate: "Core обновлён.", checking: "Поиск обновлений…", notChecked: "Ещё не проверено.", checkAgain: "Проверить снова", installAll: "Установить всё",
-        installCore: "Установить Core {version}", whatsNew: "Что нового в {version}", noNotes: "Для этой версии нет примечаний.", size: "Загрузка {size} МБ",
+        installCore: "Установить Core {version}", whatsNew: "Что нового в {version}", noNotes: "Для этой версии нет примечаний.", readAll: "Читать всё", size: "Загрузка {size} МБ",
         downloading: "Загрузка Core {version}… {percent}", verifying: "Проверка загрузки…", starting: "Устанавливается Core {version}. Core перезапустится сам и примерно через минуту вернётся на главную.",
         updated: "Core обновлён до {version}.", rolledBack: "Снова на Core {version}.", gameRunning: "Core никогда не обновляется во время игры. Закройте игру, затем установите.", retry: "Повторить",
         previous: "Вернуться к Core {version}", previousConfirm: "Нажмите ещё раз, чтобы вернуться к Core {version}. Настройки и игры останутся как есть; Core перезапустится сам.",
@@ -75793,7 +75793,7 @@ const copy$d = {
         error_unexpected: "Обновление не завершилось. Повторите или вернитесь к предыдущему Core." },
     zh: { notice: "有可用更新：{list}", title: "更新", current: "已安装：{version}", available: "{version} 已可安装",
         upToDate: "Core 已是最新版本。", checking: "正在检查更新…", notChecked: "尚未检查。", checkAgain: "再次检查", installAll: "全部安装",
-        installCore: "安装 Core {version}", whatsNew: "{version} 的新内容", noNotes: "此版本没有发行说明。", size: "下载 {size} MB",
+        installCore: "安装 Core {version}", whatsNew: "{version} 的新内容", noNotes: "此版本没有发行说明。", readAll: "阅读全部", size: "下载 {size} MB",
         downloading: "正在下载 Core {version}… {percent}", verifying: "正在检查下载…", starting: "正在安装 Core {version}。Core 会自行重启，约一分钟后回到主页。",
         updated: "Core 已更新到 {version}。", rolledBack: "已回到 Core {version}。", gameRunning: "游戏运行时 Core 从不更新。请先关闭游戏，再安装。", retry: "重试",
         previous: "返回 Core {version}", previousConfirm: "再按一次返回 Core {version}。设置和游戏保持不变；Core 会自行重启。",
@@ -75811,7 +75811,7 @@ const copy$d = {
         error_unexpected: "更新没有完成。请重试，或返回上一个 Core。" },
     ja: { notice: "アップデートがあります：{list}", title: "アップデート", current: "インストール済み：{version}", available: "{version} をインストールできます",
         upToDate: "Core は最新です。", checking: "アップデートを確認しています…", notChecked: "まだ確認していません。", checkAgain: "もう一度確認", installAll: "すべてインストール",
-        installCore: "Core {version} をインストール", whatsNew: "{version} の新機能", noNotes: "このバージョンのリリースノートはありません。", size: "{size} MB のダウンロード",
+        installCore: "Core {version} をインストール", whatsNew: "{version} の新機能", noNotes: "このバージョンのリリースノートはありません。", readAll: "すべて読む", size: "{size} MB のダウンロード",
         downloading: "Core {version} をダウンロードしています… {percent}", verifying: "ダウンロードを確認しています…", starting: "Core {version} をインストールしています。Core は自動で再起動し、約 1 分でホームに戻ります。",
         updated: "Core を {version} に更新しました。", rolledBack: "Core {version} に戻りました。", gameRunning: "ゲーム中に Core が更新されることはありません。ゲームを終了してからインストールしてください。", retry: "再試行",
         previous: "Core {version} に戻す", previousConfirm: "もう一度押すと Core {version} に戻ります。設定とゲームはそのままです。Core は自動で再起動します。",
@@ -75830,7 +75830,7 @@ const copy$d = {
         error_unexpected: "アップデートが完了しませんでした。再試行するか、以前の Core に戻してください。" },
     ko: { notice: "업데이트 가능: {list}", title: "업데이트", current: "설치됨: {version}", available: "{version}을(를) 설치할 수 있습니다",
         upToDate: "Core가 최신 상태입니다.", checking: "업데이트 확인 중…", notChecked: "아직 확인하지 않았습니다.", checkAgain: "다시 확인", installAll: "모두 설치",
-        installCore: "Core {version} 설치", whatsNew: "{version}의 새로운 기능", noNotes: "이 버전의 릴리스 노트가 없습니다.", size: "{size}MB 다운로드",
+        installCore: "Core {version} 설치", whatsNew: "{version}의 새로운 기능", noNotes: "이 버전의 릴리스 노트가 없습니다.", readAll: "모두 읽기", size: "{size}MB 다운로드",
         downloading: "Core {version} 다운로드 중… {percent}", verifying: "다운로드 확인 중…", starting: "Core {version} 설치 중입니다. Core가 스스로 다시 시작해 약 1분 뒤 홈으로 돌아옵니다.",
         updated: "Core가 {version}(으)로 업데이트되었습니다.", rolledBack: "Core {version}(으)로 돌아왔습니다.", gameRunning: "게임 중에는 Core가 업데이트되지 않습니다. 게임을 닫은 뒤 설치하세요.", retry: "다시 시도",
         previous: "Core {version}(으)로 돌아가기", previousConfirm: "한 번 더 누르면 Core {version}(으)로 돌아갑니다. 설정과 게임은 그대로이며 Core가 스스로 다시 시작합니다.",
@@ -75849,7 +75849,7 @@ const copy$d = {
         error_unexpected: "업데이트가 완료되지 않았습니다. 다시 시도하거나 이전 Core로 돌아가세요." },
     hi: { notice: "अपडेट उपलब्ध हैं: {list}", title: "अपडेट", current: "इंस्टॉल है: {version}", available: "{version} इंस्टॉल के लिए तैयार है",
         upToDate: "Core अप टू डेट है।", checking: "अपडेट देखे जा रहे हैं…", notChecked: "अभी जाँचा नहीं गया।", checkAgain: "फिर से जाँचें", installAll: "सब इंस्टॉल करें",
-        installCore: "Core {version} इंस्टॉल करें", whatsNew: "{version} में नया क्या है", noNotes: "इस संस्करण के लिए कोई नोट्स नहीं हैं।", size: "{size} MB डाउनलोड",
+        installCore: "Core {version} इंस्टॉल करें", whatsNew: "{version} में नया क्या है", noNotes: "इस संस्करण के लिए कोई नोट्स नहीं हैं।", readAll: "पूरा पढ़ें", size: "{size} MB डाउनलोड",
         downloading: "Core {version} डाउनलोड हो रहा है… {percent}", verifying: "डाउनलोड जाँचा जा रहा है…", starting: "Core {version} इंस्टॉल हो रहा है। Core अपने आप फिर से शुरू होगा और लगभग एक मिनट में होम पर लौटेगा।",
         updated: "Core {version} पर अपडेट हो गया।", rolledBack: "फिर से Core {version} पर।", gameRunning: "गेम चलते समय Core कभी अपडेट नहीं होता। गेम बंद करें, फिर इंस्टॉल करें।", retry: "फिर कोशिश करें",
         previous: "Core {version} पर वापस जाएँ", previousConfirm: "Core {version} पर लौटने के लिए फिर दबाएँ। आपकी सेटिंग्स और गेम वैसे ही रहेंगे; Core अपने आप फिर से शुरू होगा।",
@@ -76311,44 +76311,51 @@ function backupDate(value, locale) {
 // route and its confirmation, then Core), Check again, Go back to the previous Core (two presses), and every failure in
 // plain words with Try again. Never during a game: the install buttons say why they wait instead.
 const { Focusable: Focusable$h, DialogButton: DialogButton$c, GamepadButton } = CompatUI;
-// 3.4.6 (queue 7): release notes the controller scrolls (coreUpdates.ts notesScrollTarget): up and down move the text
-// while there is more of it that way, then the focus moves on as usual. The whole text is always there to read.
-function NotesBox({ children }) {
+// 3.4.16 (N1, reported three times: "it still gets stuck on what's new and can't scroll past it"): the notes are no
+// longer a focusable scroller inside the page. A focusable box with nothing focusable below it (plugin notes sit last)
+// left the focus nowhere to go. The page shows a short, non-focusable preview and a "Read all" button; the reader is a
+// modal, where up and down scroll the text and Back closes it, so the page's own focus order never meets a scroller.
+const { showModal: showModal$6, ModalRoot: ModalRoot$2 } = CompatUI;
+function NotesReader({ text, title, closeModal }) {
     const box = _global_SP_REACT.useRef(null);
     const last = _global_SP_REACT.useRef(undefined);
     const up = GamepadButton?.DIR_UP ?? 9, down = GamepadButton?.DIR_DOWN ?? 10;
-    return SP_JSX.jsx(Focusable$h, { className: "core-updates-notes", focusable: true, noFocusRing: true, "data-core-notes": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onGamepadDirection: (event) => {
-            const button = Number(event?.detail?.button);
-            if (button !== up && button !== down)
-                return;
-            const element = (box.current ?? event?.currentTarget);
-            if (!element)
-                return;
-            const direction = button === up ? "up" : "down";
-            // 3.4.9 (N1): a scroll that did not move last time lets the focus go (coreUpdates.ts notesStalled).
-            if (notesStalled(last.current, direction, element.scrollTop)) {
-                last.current = undefined;
-                return;
-            }
-            const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, direction);
-            if (next === undefined) {
-                last.current = undefined;
-                return;
-            }
-            try {
-                event.preventDefault?.();
-                event.stopPropagation?.();
-            }
-            catch { /* Steam moves the focus. */ }
-            last.current = { direction, top: element.scrollTop };
-            // Instant, so the next press reads where this one really ended.
-            try {
-                element.scrollTo({ top: next, behavior: "auto" });
-            }
-            catch {
-                element.scrollTop = next;
-            }
-        }, children: children });
+    const done = () => closeModal?.();
+    return SP_JSX.jsxs(ModalRoot$2, { closeModal: done, onCancel: done, children: [SP_JSX.jsx("div", { className: "core-updates-reader-title", children: title }), SP_JSX.jsx(Focusable$h, { className: "core-updates-notes core-updates-reader", focusable: true, noFocusRing: true, "data-core-notes-reader": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onCancelButton: done, onGamepadDirection: (event) => {
+                    const button = Number(event?.detail?.button);
+                    if (button !== up && button !== down)
+                        return;
+                    const element = (box.current ?? event?.currentTarget);
+                    if (!element)
+                        return;
+                    const direction = button === up ? "up" : "down";
+                    try {
+                        event.preventDefault?.();
+                        event.stopPropagation?.();
+                    }
+                    catch { /* the modal has nowhere else to go */ }
+                    if (notesStalled(last.current, direction, element.scrollTop)) {
+                        last.current = undefined;
+                        return;
+                    }
+                    const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, direction);
+                    if (next === undefined) {
+                        last.current = undefined;
+                        return;
+                    }
+                    last.current = { direction, top: element.scrollTop };
+                    try {
+                        element.scrollTo({ top: next, behavior: "auto" });
+                    }
+                    catch {
+                        element.scrollTop = next;
+                    }
+                }, children: text })] });
+}
+function NotesBox({ text, title, readAll }) {
+    const open = () => { if (typeof showModal$6 === "function" && ModalRoot$2)
+        showModal$6(SP_JSX.jsx(NotesReader, { text: text, title: title })); };
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-notes core-updates-notes-preview", "data-core-notes": "true", children: text }), typeof showModal$6 === "function" && ModalRoot$2 ? SP_JSX.jsx(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$c, { onClick: open, "data-core-notes-read-all": "true", children: readAll }) }) : null] });
 }
 const css$6 = `
 .core-updates{display:flex;flex-direction:column;gap:18px;max-width:1100px;color:${CORE.steel}}
@@ -76359,7 +76366,9 @@ const css$6 = `
 .core-updates-line.problem{color:${CORE.crimsonText}}
 .core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
 .core-updates-notes{max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};border-radius:${CORE_RADII$1.panel}px;padding:14px 16px 14px 20px;outline:none;scrollbar-width:thin;scrollbar-color:${CORE.gunmetalRaised} transparent}
-.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{${coreFocus("row", { important: true })}}
+.core-updates-notes-preview{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.core-updates-reader{max-height:70vh}
+.core-updates-reader-title{font-size:16px;font-weight:600;color:#fff;margin:0 0 12px}
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
@@ -76372,7 +76381,7 @@ ${primaryCss(".core-updates .DialogButton.core-primary", [".core-updates .Dialog
 .core-updates .DialogButton.core-updates-plugin{min-width:0!important;width:100%!important;height:auto!important;display:flex!important;justify-content:space-between!important;padding:4px 10px!important;background:${CORE.gunmetalRaised}!important}
 .core-updates .DialogButton.core-updates-plugin .core-updates-plugin-state{color:${CORE.crimsonText}}
 .core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
-.core-updates-plugin-notes .core-updates-notes{max-height:26vh}
+.core-updates-plugin-notes .core-updates-notes-preview{max-height:6em}
 `;
 const gameRunningNow$1 = () => {
     try {
@@ -76579,9 +76588,9 @@ function CoreUpdatesPanel({ locale }) {
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
     return SP_JSX.jsxs(Focusable$h, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$6 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), upToDateFolded(core, checking, status) ? null : SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
-                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$c, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null, core?.previous && core.previousData ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void goBackWithData()), onBlur: () => setConfirmBackData(false), "data-core-updates-back-data": "true", children: fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null, confirmBackData && core?.previous && core.previousData ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null, restoreLine ? SP_JSX.jsx("div", { className: `core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`, role: "status", children: restoreLine }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$h, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
+                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { text: core.notes || text.noNotes, title: fillCopy(text.whatsNew, { version: core.version }), readAll: text.readAll })] }) : null, SP_JSX.jsxs(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$c, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null, core?.previous && core.previousData ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void goBackWithData()), onBlur: () => setConfirmBackData(false), "data-core-updates-back-data": "true", children: fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null, confirmBackData && core?.previous && core.previousData ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null, restoreLine ? SP_JSX.jsx("div", { className: `core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`, role: "status", children: restoreLine }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$h, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
                             ? SP_JSX.jsxs(DialogButton$c, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update"), "data-core-updates-plugin": row.id, "aria-label": fill$5(forkText.update, { name: row.name, version: row.latestVersion }), children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: fill$5(forkText.available, { version: row.latestVersion }) })] }, row.id)
-                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) }), forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { children: row.notes })] }, `notes-${row.id}`))] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$c, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
+                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) }), forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { text: row.notes, title: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }), readAll: text.readAll })] }, `notes-${row.id}`))] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$c, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
 }
 
 // Eternal Core 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): Windows updates and drivers on the Core Dashboard's Updates page,
