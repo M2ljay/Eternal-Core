@@ -208,6 +208,8 @@ FoldRetireTests.Run(Check);
 Core348Tests.Run(Check);
 // 3.4.8: Quick Access > Core's HDR, overlay level and per-game profiles (QuickSettingsTests.cs).
 QuickSettingsTests.Run(Check);
+// 3.4.15: Quick Access > Core's display mode and VRR (QuickDisplayTests.cs).
+QuickDisplayTests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;

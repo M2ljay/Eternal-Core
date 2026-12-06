@@ -1186,6 +1186,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapBatchTwo(app);
 		MapTvSettings(app);
 		MapTvPairing(app);
+		MapQuickDisplay(app);
 		MapWindowsUpdates(app);
 		MapControllerWake(app);
 		MapQuick(app);

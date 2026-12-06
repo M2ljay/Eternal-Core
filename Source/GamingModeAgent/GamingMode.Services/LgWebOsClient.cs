@@ -158,6 +158,21 @@ internal static class LgWebOsClient
 			catch (WebSocketException error) { return new(RegisterOutcome.Failed, null, error.Message); }
 		}
 
+		// 3.4.15: the matching reply as the TV sent it (getVolume and getSystemSettings carry more than SsapReply reads).
+		internal async Task<string> RequestJsonAsync(Func<string, string> message, TimeSpan timeout, CancellationToken cancellation)
+		{
+			string id = "core_" + Interlocked.Increment(ref _next).ToString(System.Globalization.CultureInfo.InvariantCulture);
+			using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+			deadline.CancelAfter(timeout);
+			await SendAsync(message(id), deadline.Token).ConfigureAwait(false);
+			while (true)
+			{
+				string json = await ReceiveAsync(deadline.Token).ConfigureAwait(false);
+				LgWebOsProtocol.SsapReply reply = LgWebOsProtocol.ParseReply(json);
+				if (reply.Id == id && reply.Type is "response" or "error") return json;
+			}
+		}
+
 		internal async Task<LgWebOsProtocol.SsapReply> RequestAsync(Func<string, string> message, TimeSpan timeout, CancellationToken cancellation)
 		{
 			string id = "core_" + Interlocked.Increment(ref _next).ToString(System.Globalization.CultureInfo.InvariantCulture);

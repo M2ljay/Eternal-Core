@@ -31,6 +31,14 @@ internal static class LgWebOsProtocol
 	internal const string ForegroundAppUri = "ssap://com.webos.applicationManager/getForegroundAppInfo";
 	internal const string TurnOffUri = "ssap://system/turnOff";
 	internal const string PowerStateUri = "ssap://com.webos.service.tvpower/power/getPowerState";
+	// Eternal Core 3.4.15 (QUEUE-3.4.15 items 27, 28): the TV's own volume, picture mode and OLED light from Quick Access.
+	internal const string GetVolumeUri = "ssap://audio/getVolume";
+	internal const string SetVolumeUri = "ssap://audio/setVolume";
+	internal const string GetSystemSettingsUri = "ssap://settings/getSystemSettings";
+	internal const string SetSystemSettingsUri = "ssap://settings/setSystemSettings";
+	// The picture modes Quick Access offers (webOS names; the C9's Game, Cinema and Filmmaker modes). Anything else the TV
+	// reports is shown as it is but never sent.
+	internal static readonly string[] PictureModes = ["game", "cinema", "filmMaker", "standard", "vivid"];
 	internal const string SsdpAddress = "239.255.255.250";
 	internal const int SsdpPort = 1900;
 	internal const string SsdpSearchTarget = "urn:lge-com:service:webos-second-screen:1";
@@ -135,6 +143,70 @@ internal static class LgWebOsProtocol
 	internal static string TurnOffMessage(string id) => RequestMessage(id, TurnOffUri);
 
 	internal static string PowerStateMessage(string id) => RequestMessage(id, PowerStateUri);
+
+	internal static string GetVolumeMessage(string id) => RequestMessage(id, GetVolumeUri);
+
+	internal static string SetVolumeMessage(string id, int volume) => RequestMessage(id, SetVolumeUri, new JsonObject { ["volume"] = ClampPercent(volume) });
+
+	internal static string GetPictureMessage(string id) =>
+		RequestMessage(id, GetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["keys"] = new JsonArray("pictureMode", "oledLight", "backlight") });
+
+	// Picture mode: only one of PictureModes. Null for anything else (the caller answers "invalid" and sends nothing).
+	internal static string? SetPictureModeMessage(string id, string? mode) =>
+		NormalizePictureMode(mode) is { } known ? RequestMessage(id, SetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["settings"] = new JsonObject { ["pictureMode"] = known } }) : null;
+
+	// OLED light (an OLED's brightness; "backlight" on an LCD): 0 to 100.
+	internal static string SetOledLightMessage(string id, int level, bool oled = true) =>
+		RequestMessage(id, SetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["settings"] = new JsonObject { [oled ? "oledLight" : "backlight"] = ClampPercent(level).ToString(CultureInfo.InvariantCulture) } });
+
+	internal static string? NormalizePictureMode(string? mode)
+	{
+		if (string.IsNullOrWhiteSpace(mode)) return null;
+		foreach (string known in PictureModes) if (string.Equals(known, mode.Trim(), StringComparison.OrdinalIgnoreCase)) return known;
+		return null;
+	}
+
+	internal static int ClampPercent(int value) => Math.Clamp(value, 0, 100);
+
+	// The TV's audio state from a getVolume reply: { volume, muted } at the top of the payload (webOS 4.x) or inside
+	// "volumeStatus" (webOS 5 and later). Null volume when the reply holds none (a TV on an external sound system).
+	internal readonly record struct TvVolume(int? Volume, bool? Muted);
+	internal static TvVolume ParseVolume(string json)
+	{
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(json);
+			if (!document.RootElement.TryGetProperty("payload", out JsonElement payload) || payload.ValueKind != JsonValueKind.Object) return new(null, null);
+			JsonElement source = payload.TryGetProperty("volumeStatus", out JsonElement status) && status.ValueKind == JsonValueKind.Object ? status : payload;
+			int? volume = source.TryGetProperty("volume", out JsonElement v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int level) ? ClampPercent(level) : null;
+			bool? muted = source.TryGetProperty("muted", out JsonElement m) && m.ValueKind is JsonValueKind.True or JsonValueKind.False ? m.GetBoolean()
+				: source.TryGetProperty("muteStatus", out JsonElement ms) && ms.ValueKind is JsonValueKind.True or JsonValueKind.False ? ms.GetBoolean() : null;
+			return new(volume, muted);
+		}
+		catch (JsonException) { return new(null, null); }
+	}
+
+	// The picture settings from a getSystemSettings reply: { settings: { pictureMode, oledLight, backlight } }.
+	internal readonly record struct TvPicture(string? Mode, int? OledLight, int? Backlight);
+	internal static TvPicture ParsePicture(string json)
+	{
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(json);
+			if (!document.RootElement.TryGetProperty("payload", out JsonElement payload) || payload.ValueKind != JsonValueKind.Object
+				|| !payload.TryGetProperty("settings", out JsonElement settings) || settings.ValueKind != JsonValueKind.Object) return new(null, null, null);
+			static int? Level(JsonElement owner, string name)
+			{
+				if (!owner.TryGetProperty(name, out JsonElement value)) return null;
+				if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int n)) return ClampPercent(n);
+				if (value.ValueKind == JsonValueKind.String && int.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int s)) return ClampPercent(s);
+				return null;
+			}
+			string? mode = settings.TryGetProperty("pictureMode", out JsonElement pm) && pm.ValueKind == JsonValueKind.String ? pm.GetString() : null;
+			return new(mode is { Length: > 0 and <= 40 } ? mode : null, Level(settings, "oledLight"), Level(settings, "backlight"));
+		}
+		catch (JsonException) { return new(null, null, null); }
+	}
 
 	// getPowerState "state": is someone using the TV? "Screen Off" (picture off, sound on)
 	// and "Screen Saver" count as in use. "Active Standby" is the Quick Start+ standby,

@@ -382,6 +382,69 @@ internal static class WindowsDisplays
 		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return false; }
 	}
 
+	// 3.4.15 (QuickDisplay.cs): the primary display's current mode and every mode it lists (EnumDisplaySettingsEx by
+	// index), for Quick Access's display mode choice.
+	internal static (int Width, int Height, int RefreshHz)? PrimaryMode()
+	{
+		try
+		{
+			if (PrimaryTarget() is not { } target) return null;
+			var mode = new DevMode { dmSize = (ushort)Marshal.SizeOf<DevMode>() };
+			return EnumDisplaySettingsExW(target.Gdi, EnumCurrentSettings, ref mode, 0) ? ((int)mode.dmPelsWidth, (int)mode.dmPelsHeight, (int)mode.dmDisplayFrequency) : null;
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return null; }
+	}
+
+	internal static IReadOnlyList<(int Width, int Height, int RefreshHz)> PrimaryModes()
+	{
+		var modes = new List<(int Width, int Height, int RefreshHz)>();
+		try
+		{
+			if (PrimaryTarget() is not { } target) return modes;
+			for (int index = 0; index < 4096; index++)
+			{
+				var mode = new DevMode { dmSize = (ushort)Marshal.SizeOf<DevMode>() };
+				if (!EnumDisplaySettingsExW(target.Gdi, index, ref mode, 0)) break;
+				modes.Add(((int)mode.dmPelsWidth, (int)mode.dmPelsHeight, (int)mode.dmDisplayFrequency));
+			}
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { }
+		return modes;
+	}
+
+	// Tested first (CDS_TEST), then applied and kept (CDS_UPDATEREGISTRY): a mode the display refuses is never set.
+	internal static bool SetPrimaryMode(int width, int height, int refreshHz)
+	{
+		try
+		{
+			if (PrimaryTarget() is not { } target) return false;
+			var wanted = new DevMode { dmSize = (ushort)Marshal.SizeOf<DevMode>() };
+			if (!EnumDisplaySettingsExW(target.Gdi, EnumCurrentSettings, ref wanted, 0)) return false;
+			wanted.dmPelsWidth = (uint)width; wanted.dmPelsHeight = (uint)height; wanted.dmDisplayFrequency = (uint)refreshHz;
+			wanted.dmFields = DmPelsWidth | DmPelsHeight | DmDisplayFrequency;
+			if (ChangeDisplaySettingsExW(target.Gdi, ref wanted, 0, CdsTest, 0) != DispChangeSuccessful) return false;
+			return ChangeDisplaySettingsExW(target.Gdi, ref wanted, 0, CdsUpdateRegistry, 0) == DispChangeSuccessful;
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return false; }
+	}
+
+	// Windows' "Variable refresh rate" switch, read and written by the user's own choice in Quick Access (QuickDisplayPolicy
+	// keeps every other entry of the value). Games pick it up when they next start.
+	private const string GpuPreferencesKey = @"Software\Microsoft\DirectX\UserGpuPreferences";
+	internal static bool? Vrr() => WindowsVrr();
+
+	internal static bool SetVrr(bool on)
+	{
+		try
+		{
+			using RegistryKey key = Registry.CurrentUser.CreateSubKey(GpuPreferencesKey, true);
+			string? existing = key.GetValue("DirectXUserGlobalSettings") as string;
+			key.SetValue("DirectXUserGlobalSettings", QuickDisplayPolicy.VrrSetting(existing, on), RegistryValueKind.String);
+			return true;
+		}
+		catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException or IOException) { return false; }
+	}
+
 	// Windows 11 24H2 and later; null where Windows does not know the request (older builds answer an error).
 	private static (bool Supported, bool On)? ReadHdr2(Target target)
 	{
@@ -441,7 +504,7 @@ internal static class WindowsDisplays
 	private const uint DeviceInfoGetAdvancedColorInfo2 = 15, DeviceInfoSetHdrState = 16;
 	private const int EnumCurrentSettings = -1;
 	private const uint DmPosition = 0x20, DmPelsWidth = 0x80000, DmPelsHeight = 0x100000, DmDisplayFrequency = 0x400000;
-	private const uint CdsUpdateRegistry = 0x1, CdsSetPrimary = 0x10, CdsNoReset = 0x10000000;
+	private const uint CdsUpdateRegistry = 0x1, CdsTest = 0x2, CdsSetPrimary = 0x10, CdsNoReset = 0x10000000;
 	private const int DispChangeSuccessful = 0;
 
 	[StructLayout(LayoutKind.Sequential)] private struct Luid { public uint LowPart; public int HighPart; }

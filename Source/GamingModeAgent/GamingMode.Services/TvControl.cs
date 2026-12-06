@@ -238,6 +238,93 @@ internal sealed class TvController
 		catch (OperationCanceledException) when (!cancellation.IsCancellationRequested) { return null; }
 	}
 
+	// ---------- 3.4.15: Quick Access (QUEUE-3.4.15 items 27, 28) ----------
+	// The TV's own volume (Quick Access's slider while the output is the paired TV), its picture mode and OLED light. Each
+	// call is one short session with the saved key (DPAPI-protected by the pairing store; never read here beyond handing
+	// it to the TV). Stream mode holds the TV: nothing is sent, reads included. Unknown values stay null.
+
+	internal readonly record struct TvAudio(TvOutcome Outcome, int? Volume = null, bool? Muted = null);
+	internal readonly record struct TvPictureState(TvOutcome Outcome, string? Mode = null, int? OledLight = null, int? Backlight = null);
+
+	private (TvSettings Settings, string? Key, TvOutcome? Stop) Ready(string what)
+	{
+		TvSettings settings = _settings();
+		if (string.IsNullOrWhiteSpace(settings.Address)) return (settings, null, TvOutcome.NotConfigured);
+		if (_pairing.ClientKey is not { } key) return (settings, null, TvOutcome.NotPaired);
+		if (Held(what)) return (settings, null, TvOutcome.StreamMode);
+		return (settings, key, null);
+	}
+
+	internal async Task<TvAudio> GetAudioAsync(TimeSpan budget, CancellationToken cancellation)
+	{
+		var (settings, key, stop) = Ready("volume read");
+		if (stop is { } outcome) return new(outcome);
+		LgWebOsProtocol.TvVolume volume = default;
+		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
+		{
+			volume = LgWebOsProtocol.ParseVolume(await session.RequestJsonAsync(LgWebOsProtocol.GetVolumeMessage, budget, cancellation).ConfigureAwait(false));
+			return new TvResult(volume.Volume is null ? TvOutcome.Failed : TvOutcome.Done);
+		}).ConfigureAwait(false);
+		return new(result.Outcome, volume.Volume, volume.Muted);
+	}
+
+	internal async Task<TvAudio> SetVolumeAsync(int level, TimeSpan budget, CancellationToken cancellation)
+	{
+		var (settings, key, stop) = Ready("volume change");
+		if (stop is { } outcome) return new(outcome);
+		int wanted = LgWebOsProtocol.ClampPercent(level);
+		LgWebOsProtocol.TvVolume after = default;
+		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
+		{
+			var set = await session.RequestAsync(id => LgWebOsProtocol.SetVolumeMessage(id, wanted), budget, cancellation).ConfigureAwait(false);
+			if (set.ReturnValue != true) { _log($"TV: volume change answered {Safe(set.Error)}."); return new TvResult(TvOutcome.Failed, set.Error); }
+			after = LgWebOsProtocol.ParseVolume(await session.RequestJsonAsync(LgWebOsProtocol.GetVolumeMessage, budget, cancellation).ConfigureAwait(false));
+			return new TvResult(TvOutcome.Done);
+		}).ConfigureAwait(false);
+		return new(result.Outcome, after.Volume ?? (result.Outcome == TvOutcome.Done ? wanted : null), after.Muted);
+	}
+
+	internal async Task<TvPictureState> GetPictureAsync(TimeSpan budget, CancellationToken cancellation)
+	{
+		var (settings, key, stop) = Ready("picture read");
+		if (stop is { } outcome) return new(outcome);
+		LgWebOsProtocol.TvPicture picture = default;
+		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
+		{
+			picture = LgWebOsProtocol.ParsePicture(await session.RequestJsonAsync(LgWebOsProtocol.GetPictureMessage, budget, cancellation).ConfigureAwait(false));
+			return new TvResult(picture.Mode is null && picture.OledLight is null && picture.Backlight is null ? TvOutcome.Failed : TvOutcome.Done);
+		}).ConfigureAwait(false);
+		return new(result.Outcome, picture.Mode, picture.OledLight, picture.Backlight);
+	}
+
+	// mode: one of LgWebOsProtocol.PictureModes; anything else is refused before the TV is asked.
+	internal async Task<TvPictureState> SetPictureModeAsync(string? mode, TimeSpan budget, CancellationToken cancellation)
+	{
+		if (LgWebOsProtocol.NormalizePictureMode(mode) is not { } known) return new(TvOutcome.Failed);
+		var (settings, key, stop) = Ready("picture mode change");
+		if (stop is { } outcome) return new(outcome);
+		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
+		{
+			var set = await session.RequestAsync(id => LgWebOsProtocol.SetPictureModeMessage(id, known)!, budget, cancellation).ConfigureAwait(false);
+			_log(set.ReturnValue == true ? $"TV: picture mode set to {known}." : $"TV: picture mode change answered {Safe(set.Error)}.");
+			return new TvResult(set.ReturnValue == true ? TvOutcome.Done : TvOutcome.Failed, set.Error);
+		}).ConfigureAwait(false);
+		return new(result.Outcome, result.Outcome == TvOutcome.Done ? known : null);
+	}
+
+	internal async Task<TvPictureState> SetOledLightAsync(int level, TimeSpan budget, CancellationToken cancellation)
+	{
+		var (settings, key, stop) = Ready("OLED light change");
+		if (stop is { } outcome) return new(outcome);
+		int wanted = LgWebOsProtocol.ClampPercent(level);
+		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
+		{
+			var set = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted), budget, cancellation).ConfigureAwait(false);
+			return new TvResult(set.ReturnValue == true ? TvOutcome.Done : TvOutcome.Failed, set.Error);
+		}).ConfigureAwait(false);
+		return new(result.Outcome, null, result.Outcome == TvOutcome.Done ? wanted : null);
+	}
+
 	internal Task<IReadOnlyList<LgWebOsProtocol.DiscoveredTv>> DiscoverAsync(CancellationToken cancellation) =>
 		LgWebOsClient.DiscoverAsync(TimeSpan.FromSeconds(3), cancellation);
 

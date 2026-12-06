@@ -70,6 +70,14 @@ static class TvTests
 				Check(off.RootElement.GetProperty("uri").GetString() == "ssap://system/turnOff" && off.RootElement.GetProperty("type").GetString() == "request", "turn off request");
 			using (var fg = JsonDocument.Parse(LgWebOsProtocol.ForegroundAppMessage("core_3")))
 				Check(fg.RootElement.GetProperty("uri").GetString() == "ssap://com.webos.applicationManager/getForegroundAppInfo", "foreground app request");
+			// 3.4.15: the volume and picture messages.
+			using var setVolume = JsonDocument.Parse(LgWebOsProtocol.SetVolumeMessage("v1", 250));
+			Check(setVolume.RootElement.GetProperty("uri").GetString() == "ssap://audio/setVolume" && setVolume.RootElement.GetProperty("payload").GetProperty("volume").GetInt32() == 100, "set volume request, clamped");
+			Check(LgWebOsProtocol.SetPictureModeMessage("p1", "cinema\"x") is null && LgWebOsProtocol.SetPictureModeMessage("p1", "FilmMaker") is { } film
+				&& JsonDocument.Parse(film).RootElement.GetProperty("payload").GetProperty("settings").GetProperty("pictureMode").GetString() == "filmMaker", "picture mode: only the known modes, in webOS's spelling");
+			Check(LgWebOsProtocol.ParseVolume("{\"type\":\"response\",\"id\":\"a\",\"payload\":{\"returnValue\":true,\"volume\":-3}}").Volume == 0
+				&& LgWebOsProtocol.ParseVolume("{\"payload\":{\"returnValue\":true,\"scenario\":\"external\"}}").Volume is null && LgWebOsProtocol.ParseVolume("nope").Volume is null, "volume replies: clamped, missing and unreadable");
+			Check(LgWebOsProtocol.ParsePicture("{\"payload\":{\"settings\":{\"pictureMode\":\"game\",\"backlight\":\"60\"}}}") is { Mode: "game", Backlight: 60, OledLight: null }, "picture replies: an LCD's backlight");
 
 			var registered = LgWebOsProtocol.ParseReply("""{"type":"registered","id":"register_0","payload":{"client-key":"abc123"}}""");
 			var prompt = LgWebOsProtocol.ParseReply("""{"type":"response","id":"register_0","payload":{"pairingType":"PROMPT","returnValue":true}}""");
@@ -148,7 +156,28 @@ static class TvTests
 			Check(stale.Outcome == TvOutcome.NotPaired && !fake.TurnedOff, "a key the TV no longer accepts is reported as not paired");
 			fake.AcceptKey = true;
 
+			// 3.4.15 (QUEUE-3.4.15 items 27, 28): the TV's own volume, picture mode and OLED light from Quick Access.
+			var audio = await controller.GetAudioAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(audio is { Outcome: TvOutcome.Done, Volume: 12, Muted: false }, "quick access: the TV's own volume is read (webOS 5 volumeStatus)");
+			fake.VolumeStatusShape = false; fake.Muted = true;
+			audio = await controller.GetAudioAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(audio is { Volume: 12, Muted: true }, "quick access: the older top-level volume and muted are read too");
+			audio = await controller.SetVolumeAsync(140, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(audio is { Outcome: TvOutcome.Done, Volume: 100 } && fake.Volume == 100, "quick access: volume is set (clamped to 100) and read back from the TV");
+			audio = await controller.SetVolumeAsync(23, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(audio.Volume == 23 && fake.Volume == 23, "quick access: the slider drives the TV's volume");
+			var picture = await controller.GetPictureAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Mode: "cinema", OledLight: 80 }, "quick access: picture mode and OLED light are read");
+			picture = await controller.SetPictureModeAsync("GAME", TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Mode: "game" } && fake.PictureMode == "game", "quick access: Game Optimizer's picture mode is set");
+			string before = fake.PictureMode;
+			picture = await controller.SetPictureModeAsync("hacked\"}", TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture.Outcome == TvOutcome.Failed && fake.PictureMode == before, "quick access: an unknown picture mode is refused before the TV is asked");
+			picture = await controller.SetOledLightAsync(45, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, OledLight: 45 } && fake.OledLight == "45", "quick access: OLED light is set");
+
 			pairing.Clear();
+			Check((await controller.GetAudioAsync(TimeSpan.FromSeconds(5), CancellationToken.None)).Outcome == TvOutcome.NotPaired, "quick access: unpaired, the TV's volume is not asked");
 			Check((await controller.TurnOffIfShowingCoreAsync(TimeSpan.FromSeconds(10), CancellationToken.None)).Outcome == TvOutcome.NotPaired, "unpaired: nothing is sent");
 			settings.Address = "127.0.0.2";
 			pairing.Save(FakeTv.Key, null);
@@ -179,6 +208,12 @@ internal sealed class FakeTv : IAsyncDisposable
 	internal volatile string? SwitchedTo;
 	internal volatile bool AcceptKey = true;
 	internal volatile string? PowerState = "Active Standby";
+	// 3.4.15: the TV's own volume and picture settings (webOS 5+ answers getVolume inside "volumeStatus").
+	internal volatile int Volume = 12;
+	internal volatile bool Muted;
+	internal volatile bool VolumeStatusShape = true;
+	internal volatile string PictureMode = "cinema";
+	internal volatile string OledLight = "80";
 
 	internal FakeTv()
 	{
@@ -240,6 +275,19 @@ internal sealed class FakeTv : IAsyncDisposable
 				}
 				else if (uri == "ssap://system/turnOff") TurnedOff = true;
 				else if (uri == "ssap://tv/switchInput") { SwitchedTo = message["payload"]!["inputId"]!.GetValue<string>(); Foreground = "com.webos.app.hdmi" + SwitchedTo[^1]; }
+				else if (uri == "ssap://audio/getVolume")
+				{
+					if (VolumeStatusShape) payload["volumeStatus"] = new JsonObject { ["volume"] = Volume, ["muteStatus"] = Muted };
+					else { payload["volume"] = Volume; payload["muted"] = Muted; }
+				}
+				else if (uri == "ssap://audio/setVolume") Volume = message["payload"]!["volume"]!.GetValue<int>();
+				else if (uri == "ssap://settings/getSystemSettings") payload["settings"] = new JsonObject { ["pictureMode"] = PictureMode, ["oledLight"] = OledLight };
+				else if (uri == "ssap://settings/setSystemSettings")
+				{
+					JsonObject wanted = message["payload"]!["settings"]!.AsObject();
+					if (wanted["pictureMode"] is JsonNode mode) PictureMode = mode.GetValue<string>();
+					if (wanted["oledLight"] is JsonNode light) OledLight = light.GetValue<string>();
+				}
 				await Send(socket, new JsonObject { ["type"] = "response", ["id"] = id, ["payload"] = payload });
 			}
 		}
