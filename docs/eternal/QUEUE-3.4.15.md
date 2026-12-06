@@ -162,3 +162,5 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - V8. (Gemini) Install is still a vertical crimson gradient on the Steam and ROM game pages (19, 25) — U5/U9 didn't take.
 - V9. (Gemini) QAM Usage: the GPU line clips its temperature; shorten the name (RX 9070 XT · 16 GB · 59°C), never truncate the value.
 - V10. (Gemini) Settings: the About line on Startup & streaming and Voice's bottom sub-label are still cut by the footer; the probe should measure the last text line.
+- V11. (Vonn 12:52) Every game view page: a shadow covers the very bottom — remove it (likely the 3.4.16 footer band); keep content clear of the footer with padding, not an overlay.
+- V12. (Vonn 12:52) Game view: the controller icons are tiny — remove the controller icon from the right-hand icon row (Steam and ROM pages); controller settings stay under the gear / Options.
