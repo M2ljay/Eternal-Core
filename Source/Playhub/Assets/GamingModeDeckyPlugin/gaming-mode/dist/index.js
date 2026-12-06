@@ -4587,10 +4587,11 @@ function watchWalkthroughHistory(view, open, defer = run => setTimeout(run, 0)) 
 const { Focusable: Focusable$z, DialogButton: DialogButton$p } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
+// 3.4.18 (V25, Vonn): one word, "Walkthrough", in every language (the menu row and the Guides page's button).
 const WORDS$4 = {
-    en: "Walkthrough on YouTube", it: "Guida su YouTube", es: "Guía en YouTube", fr: "Soluce sur YouTube", de: "Komplettlösung auf YouTube",
-    pt: "Detonado no YouTube", ru: "Прохождение на YouTube", uk: "Проходження на YouTube", zh: "YouTube 攻略", ja: "YouTube で攻略",
-    ko: "YouTube 공략", hi: "YouTube पर वॉकथ्रू",
+    en: "Walkthrough", it: "Soluzione", es: "Solución", fr: "Soluce", de: "Komplettlösung",
+    pt: "Detonado", ru: "Прохождение", uk: "Проходження", zh: "攻略", ja: "攻略",
+    ko: "공략", hi: "वॉकथ्रू",
 };
 function walkthroughLabel(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -10336,7 +10337,7 @@ function preloadAudioControls() {
 const clampPercent = (v) => Math.max(0, Math.min(100, Math.round(v)));
 const dimmerToBrightness = (d) => clampPercent(100 - d);
 const brightnessToDimmer = (b) => clampPercent(100 - b);
-const sleep$1 = (ms) => new Promise((r) => window.setTimeout(r, ms));
+const sleep$2 = (ms) => new Promise((r) => window.setTimeout(r, ms));
 // MMDevice endpoint ids are case-insensitive; the picker takes them from the
 // registry and the readback from IMMDevice::GetId, and the GUID casing of the
 // two does not always match.
@@ -10695,7 +10696,7 @@ function QuickSettingsContent({ page, expanded = [], onToggle, locale, gameAppId
                 setAgentRunning(running);
                 if (!running)
                     return;
-                await sleep$1(120);
+                await sleep$2(120);
                 try {
                     const qs = await getQuickSettings();
                     audioStartupSnapshot = {
@@ -23274,7 +23275,9 @@ function rules(mark) {
                     `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div){${imp({ width: "24px", height: "24px", "min-width": "24px", "min-height": "24px", "max-width": "24px", "max-height": "24px",
                         display: "flex", "align-items": "center", "justify-content": "center", "font-size": "24px", "line-height": "1", margin: "0", padding: "0" })}}` +
                     `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div) :is(svg,img){${imp({ width: "100%", height: "100%", "object-fit": "contain" })}}` +
-                    `${menu} ${s("mainmenu", "ItemLabel")}${x}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}`;
+                    `${menu} ${s("mainmenu", "ItemLabel")}${x}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}` +
+                    // 3.4.18 (V25: "Walkthrough on YouTube" clipped and scrolling as a marquee): a label never scrolls.
+                    `${menu} ${s("mainmenu", "ItemLabel")}${x} *{${imp({ animation: "none", transform: "none", "text-overflow": "clip" })}}`;
             } },
         // Focused row: gunmetal with a 3px crimson bar on its left edge. No glow, no underline.
         { id: "menu-focus", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"]], css: s => {
@@ -24121,7 +24124,8 @@ function rules(mark) {
                     `${ROOT} ${avatar}::after{${imp({ content: '""', position: "absolute", inset: "0", "border-radius": "50%", "background-color": C.black, "background-image": `var(${"--core-dl-icon"}, none)`,
                         "background-size": "cover", "background-position": "center", display: "none", "pointer-events": "none", "z-index": "0" })}}` +
                     `${when("data-core-dl-icon", "::after")}{${imp({ display: "block" })}}` +
-                    `${ROOT} [data-core-header-download]:is(html[data-core-dl] *){${imp({ display: "none" })}}` +
+                    // 3.4.18 (V27b): never drawn (the avatar's circle is the download's place).
+                    `${ROOT} [data-core-header-download]{${imp({ display: "none" })}}` +
                     // Jarvis listening: the ring turns crimson (Core's sheet draws no blurred glow; Jarvis's orb in the top bar is
                     // hidden while Jarvis is idle, so the ring is the listening sign).
                     `${when("data-core-listening")}{${imp({ "border-color": C.crimson })}}` +
@@ -24264,7 +24268,8 @@ function rules(mark) {
                 const clear = ["TopSection", "ItemLists", "SectionList", "ItemListWrapper", "Section", "SectionItemWrapper", "SectionItemContent", "SectionItemCenter",
                     "SectionItemColumn", "SectionItemButtons", "Empty", "EmptyQueue"].map(d).filter(Boolean);
                 const anims = ["ItemFocusAnim-darkerGrey", "ItemFocusAnim-darkGrey"].map(d).filter(Boolean);
-                const buttons = [`${page} .DialogButton:not([style*="background"])`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
+                // 3.4.18 (V27c: Clear All and the scheduled item's download button still Steam's blue): every button on the page.
+                const buttons = [`${page} .DialogButton`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
                 return `${page}{${imp(SOLID_BLACK)}}` +
                     // 3.4.0 (UI Tour 29-downloads.png: an empty black screen): with nothing downloading and nothing queued, Core's
                     // one message in the page's middle, over its stars (coreDownloads.ts syncDownloadsEmpty).
@@ -24279,7 +24284,22 @@ function rules(mark) {
                     (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
                     (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
                     `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
-                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_UNDER)}}` +
+                    // 3.4.18 (V27c): gunmetal at rest, crimson only with focus, the short white line underneath (the primary form).
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_PRIMARY)}}` +
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible) *`).join(",")}{${imp({ color: C.white })}}` +
+                    // 3.4.18 (V27c): the "Update on launch" pills and other small labels drawn as pills: gunmetal, steel text.
+                    `${page} :is([class*="UpdateOnLaunch"],[class*="Pill"],[class*="Badge"],[class*="Tag"]):not(.DialogButton){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": "transparent", color: C.steel, "box-shadow": "none" })}}` +
+                    // The section rules beside UP NEXT, SCHEDULED and COMPLETED, whatever draws them: the subtle grey divider.
+                    `${page} :is([class*="Rule"],[class*="Divider"],[class*="Separator"],hr){${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` +
+                    // The speed graph: a crimson line on a faint crimson fill; disk usage in platinum.
+                    `${page} :is([class*="Graph"],[class*="Chart"]) svg :is(path,polyline,line)[stroke]:not([stroke="none"]){${imp({ stroke: C.crimson })}}` +
+                    `${page} :is([class*="Graph"],[class*="Chart"]) svg path[fill]:not([fill="none"]){${imp({ fill: DOWNLOADS_GRAPH_FILL })}}` +
+                    `${page} [class*="Disk"]:not(:is([class*="Graph"],[class*="Chart"]) *),${page} [class*="Disk"]:not(:is([class*="Graph"],[class*="Chart"]) *) *{${imp({ color: C.steel })}}` +
+                    `${page} [class*="Disk"] [data-core-pal="accent"],${page} :is([class*="Graph"],[class*="Chart"]) svg [class*="Disk"][stroke]{${imp({ "background-color": C.steel, stroke: C.steel })}}` +
+                    // 3.4.18 (V27a: "Download" and "Patching f…" cut at the screen's right edge): the top area keeps the top bar's right
+                    // inset, and its right column may shrink instead of running past the edge.
+                    (d("TopSection") ? `${d("TopSection")}{${imp({ "padding-right": EDGE, "box-sizing": "border-box", "max-width": "100%" })}}${d("TopSection")} *{${imp({ "min-width": "0" })}}` +
+                        `${d("TopSection")} > :last-child{${imp({ "flex-shrink": "1" })}}` : "") +
                     (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
                     [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
                     [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
@@ -24366,7 +24386,7 @@ function rules(mark) {
                 const nav = [m("NavigationColumn"), m("NavigationBox")].filter(Boolean);
                 // The game's column by its own keys only (FocusedColumn marks whichever column has focus, the icon column too).
                 const app = [m("AppColumn"), m("AppColumnContent")].filter(Boolean);
-                s("mainmenu", "Item"); s("mainmenu", "ItemIcon"); const menu = s("mainmenu", "Menu");
+                const item = s("mainmenu", "Item"); s("mainmenu", "ItemIcon"); const menu = s("mainmenu", "Menu");
                 const inNav = (tail) => nav.map(column => `${column} ${tail}`).join(",");
                 return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal, "outline-color": C.gunmetal })}}` : "") +
                     // 3.3.15 (in-game I2): the icon column's rows keep Steam's own geometry (menu-rows stops at this column; the
@@ -24381,9 +24401,16 @@ function rules(mark) {
                     (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app), overflow: "hidden", "box-sizing": "border-box" })}}` +
                         (rows.length ? `${app.flatMap(column => rows.map(row => `${column} ${row}`)).join(",")}{${imp({ "box-sizing": "border-box", "max-width": "100%" })}}` : "") : "") +
                     (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
-                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
-                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp(FOCUS_ROW)}}` : "") +
-                    (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` : "");
+                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` : "") +
+                    // 3.4.18 (V24, TV photo in Persona 3 Reload: the game's column and the game entry still Steam's highlight and blue
+                    // lines): both columns' entries (the game entry, Resume game ... Exit game) take the shared navigation-list rule,
+                    // and every line between or under them is the subtle grey divider.
+                    (rows.length ? navListFocusCss({ items: rows, extraFocused: rows.map(row => `${row}:focus-within`) }) : "") +
+                    (app.length && item ? navListFocusCss({ items: app.map(column => `${column} ${item}`) }) : "") +
+                    (black.length ? `${black.join(",")}{${imp({ "border-color": NAV_DIVIDER, "outline-color": NAV_DIVIDER })}}` +
+                        `${black.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
+                    (m("AppRunningControls") ? `${m("AppRunningControls")} :is([class*="Separator"],[class*="Divider"],[class*="Underline"],hr){${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
+                    (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER })}}` : "");
             } },
         { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
                 const k = (map, key) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
@@ -24732,6 +24759,8 @@ const CORE_TAB_ICON_PX = 24;
 // both count. `active` (the open page's entry) keeps one quiet marker, the plate without the bar, only while the list
 // does not hold the focus (`list`); with the focus in the list only the focused entry is marked.
 const NAV_DIVIDER = "rgba(255, 255, 255, 0.11)";
+// 3.4.18 (V27c): the Downloads speed graph's faint crimson fill.
+const DOWNLOADS_GRAPH_FILL = "rgba(224, 49, 74, 0.12)";
 const NAV_LIST_FOCUS = ":is(.gpfocus,:focus-visible)";
 function navListFocusCss(parts) {
     const { items } = parts;
@@ -65924,6 +65953,45 @@ function checksWarning(snapshot) {
 const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
     searchFocused: "Search (focused)", settingsCore: "Settings: Core", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
     dashboard: "Core Dashboard" };
+// ---- 3.4.18 (V23, Vonn: "the tour must scroll"): a scrollable page walked down with the controller ----
+// After a page's first capture the tour presses Down (Steam's own gamepad event, through the page's focus) one item at a
+// time, and captures again each time the page has moved on by about a screenful (SCROLL_SCREEN_SHARE of the viewport), at
+// most SCROLL_MAX_CAPTURES captures in all with the last one always taken. Every capture runs every probe (the page's
+// checks are part of each snapshot). Each step is timed: a step slower than WALK_SLOW_MS (the item 33 lag check), one
+// whose focus ends outside the viewport, and one whose scroll jumps by more than SCROLL_JUMP_SHARE of the viewport are
+// counted. A focusable item the walk never reached (a trap or a dead end) is named. The walk's numbers go into each
+// capture's snapshot (`scroll`) and from there into index.json; a problem is also the capture's warning.
+const SCROLL_MAX_CAPTURES = 6;
+const SCROLL_MAX_STEPS = 80;
+const SCROLL_SCREEN_SHARE = 0.8;
+const SCROLL_JUMP_SHARE = 0.95;
+const WALK_SLOW_MS = 250;
+function shouldCaptureScreen(top, lastCaptured, viewport) {
+    return viewport > 0 && top - lastCaptured >= viewport * SCROLL_SCREEN_SHARE;
+}
+function walkSummary(steps, viewport, unreached, captures) {
+    const moved = steps.filter(step => step.moved);
+    const times = moved.map(step => step.ms).filter(Number.isFinite);
+    return { steps: moved.length, avgMs: times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0, maxMs: times.length ? Math.round(Math.max(...times)) : 0,
+        slow: times.filter(ms => ms > WALK_SLOW_MS).length, outOfView: moved.filter(step => !step.inView).length,
+        jumps: moved.filter(step => viewport > 0 && Math.abs(step.delta) > viewport * SCROLL_JUMP_SHARE).length,
+        unreached: unreached.length, unreachedLabels: unreached.slice(0, 8).map(label => String(label).slice(0, 40)), captures, reachedEnd: steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved) };
+}
+// The walk's problems as one warning line, or null when the walk was clean.
+function walkWarning(summary) {
+    const parts = [];
+    if (summary.slow)
+        parts.push(`${summary.slow} slow steps (max ${summary.maxMs} ms)`);
+    if (summary.outOfView)
+        parts.push(`focus left the screen ${summary.outOfView}x`);
+    if (summary.jumps)
+        parts.push(`${summary.jumps} scroll jumps`);
+    if (summary.unreached)
+        parts.push(`${summary.unreached} unreachable: ${summary.unreachedLabels.join(", ")}`);
+    if (!summary.reachedEnd)
+        parts.push("end not reached");
+    return parts.length ? `scroll: ${parts.join("; ")}`.slice(0, 200) : null;
+}
 // Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
 // prune, restore) always runs.
 async function runTour(deps) {
@@ -65970,7 +66038,7 @@ async function runTour(deps) {
             return false;
         }
     };
-    const record = async (wanted, title, failure, capture, warning = null) => {
+    const record = async (wanted, title, failure, capture, warning = null, scroll) => {
         const key = typeof wanted === "function" ? safe$2(wanted, "page") : wanted;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
@@ -65985,6 +66053,14 @@ async function runTour(deps) {
                     failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
                 }
             }
+            if (scroll && snapshot) {
+                try {
+                    const parsed = JSON.parse(snapshot);
+                    parsed.scroll = scroll;
+                    snapshot = JSON.stringify(parsed);
+                }
+                catch { /* The snapshot as captured. */ }
+            }
             // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
             // container focused) is the page's warning, so the results page names it.
             if (!failure && !warning)
@@ -65997,6 +66073,7 @@ async function runTour(deps) {
             deps.overlay.show();
         }
         deps.overlay.progress(index, title);
+        return finalKey;
     };
     // Numbers the next step; false when a resumed run already has it. The step is recorded with the backend before it runs.
     const begin = async (key, title) => {
@@ -66046,9 +66123,52 @@ async function runTour(deps) {
             notes.unshift(softly);
             await record(step.key, step.title, null, true, notes.join("; "));
         }
-        else
-            await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
+        else {
+            const saved = await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
+            if (settled.ok && arrived && step.scroll)
+                await scrollWalk(saved, step.title);
+        }
         safe$2(() => step.after?.(), undefined);
+    };
+    // 3.4.18 (V23): walks the page down (see SCROLL_MAX_CAPTURES) and captures it screenful by screenful.
+    const scrollWalk = async (key, title) => {
+        const walker = safe$2(() => deps.dom.focusWalker?.(), undefined);
+        if (!walker)
+            return;
+        const steps = [];
+        let last = safe$2(() => walker.top(), 0), captures = 1, n = 1;
+        for (let i = 0; i < SCROLL_MAX_STEPS && !deps.cancelled(); i++) {
+            let step;
+            try {
+                step = await walker.step();
+            }
+            catch {
+                break;
+            }
+            steps.push(step);
+            if (!step.moved || step.atEnd)
+                break;
+            if (captures < SCROLL_MAX_CAPTURES - 1 && shouldCaptureScreen(step.top, last, walker.viewport)) {
+                n++;
+                captures++;
+                last = step.top;
+                const summary = walkSummary(steps, walker.viewport, [], captures);
+                await record(`${key}-${n}`, `${title} (${n})`, null, true, null, summary);
+            }
+        }
+        if (deps.cancelled())
+            return;
+        // The last screenful is always captured, with the whole walk's numbers and what it never reached.
+        // What the walk never reached is read only when it reached the page's end (a walk cut at SCROLL_MAX_STEPS names nothing).
+        const ended = steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved);
+        const unreached = ended ? safe$2(() => walker.unreached(), []) : [];
+        const moved = steps.some(step => step.moved);
+        if (!moved && !unreached.length)
+            return;
+        n++;
+        captures++;
+        const summary = walkSummary(steps, walker.viewport, unreached, captures);
+        await record(`${key}-${n}`, `${title} (${n})`, null, true, walkWarning(summary), summary);
     };
     // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
     const retried = new WeakSet();
@@ -66138,7 +66258,7 @@ async function runTour(deps) {
             const revealScope = scope === "game" || scope === "home" ? scope : undefined;
             const reveal = revealScope && deps.dom.revealTabs ? () => safe$2(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
             const inView = revealScope && deps.dom.tabsInView ? () => safe$2(() => deps.dom.tabsInView(revealScope), false) : () => true;
-            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
+            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, scroll: scope !== "qam",
                 enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok)
                     reveal?.(); return verdict; },
                 expect: { ...expectBase, selected: () => String(safe$2(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
@@ -66202,8 +66322,8 @@ async function runTour(deps) {
         if (deps.steam.openSteamMenu)
             await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
                 enter: () => { deps.steam.openSteamMenu(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
-        await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
-        await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
+        await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") }, scroll: true });
+        await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: true });
         await coreSettingsSteps(deps, runStep, missing, t);
         // Search, idle and with its field focused (focus only: nothing is typed or submitted).
         await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
@@ -66349,7 +66469,7 @@ async function coreSettingsSteps(deps, runStep, missing, t) {
         if (deps.cancelled())
             break;
         const label = deps.words.dashboard?.[category] ?? readableName(category);
-        await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
+        await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000, scroll: true,
             enter: () => { safe$2(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings(category); },
             expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$2(() => deps.dom.coreSettingsShows(category), false) } });
     }
@@ -67297,6 +67417,9 @@ function markHeaderDownload(header) {
     try {
         for (const image of Array.from(header?.querySelectorAll?.("img") ?? []).slice(0, 12)) {
             if (image.closest?.(".avatarHolder"))
+                continue;
+            // Core's own parts in the bar (Jarvis's orb, the weather) are never Steam's indicator.
+            if (image.closest?.('[id^="core-"], [class*="core-"], [data-core-orb]'))
                 continue;
             const item = image.closest?.(".Focusable, button, [role='button']") ?? image.parentElement;
             if (!item || item.querySelector?.(".avatarHolder") || item.hasAttribute?.(HEADER_DOWNLOAD_ATTRIBUTE))
@@ -68329,11 +68452,11 @@ function widenQamPlaceholder(holder, edits, extra = CORE_QAM_EXTRA_PX) {
 // navigation stands. A move is a DOM focus() on Steam's own Focusable after preventDefault / stopPropagation, the same
 // as the rail's left and right above (Steam follows DOM focus), so nothing is remounted and focus never leaves the list.
 const DIR_UP = 9;
-const DIR_DOWN = 10;
+const DIR_DOWN$1 = 10;
 function wrapIndex(index, count, button) {
     if (count < 2 || index < 0 || index >= count)
         return undefined;
-    if (button === DIR_DOWN && index === count - 1)
+    if (button === DIR_DOWN$1 && index === count - 1)
         return 0;
     if (button === DIR_UP && index === 0)
         return count - 1;
@@ -68343,7 +68466,7 @@ function installWrapNav(doc, lists) {
     const handler = (event) => {
         try {
             const button = event?.detail?.button;
-            if (button !== DIR_UP && button !== DIR_DOWN)
+            if (button !== DIR_UP && button !== DIR_DOWN$1)
                 return;
             const focused = doc.activeElement ?? event.target;
             for (const { list, item } of lists()) {
@@ -68911,16 +69034,40 @@ function appIconUrl(appStore, appid) {
 const BATTERY_LOW_PERCENT = 20;
 const num = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
 // The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
+// 3.4.18 (tour 3.4.17 V27b, TV photo of Downloads: "Patching f…", Steam's square indicator in the bar and the avatar
+// unchanged): once every byte was downloaded, Steam still patches, stages and commits, and 3.4.15 read that as "nothing
+// downloads" (done = total). The work counts all of it: Steam's overall percent where it gives one, else the bytes
+// downloaded and processed (patched) and staged against what there is to download, process and stage. Still working at
+// 100 % reads as 99 until Steam's state says it stopped.
+const IDLE_STATES = /^(none|stopped|stopping|complete|completed|done)$/i;
 function downloadProgress(overview) {
     if (!overview || overview.paused === true || overview.update_is_paused === true)
         return undefined;
-    const done = num(overview.update_bytes_downloaded ?? overview.bytes_downloaded);
-    const total = num(overview.update_bytes_to_download ?? overview.bytes_to_download);
     const app = num(overview.update_appid ?? overview.appid);
-    if (!app || !total || total <= 0 || done === undefined)
+    if (!app)
         return undefined;
-    const percent = Math.max(0, Math.min(100, Math.floor((done / total) * 100)));
-    return percent >= 100 ? undefined : percent;
+    const state = typeof overview.update_state === "string" ? overview.update_state.trim() : "";
+    if (state && IDLE_STATES.test(state))
+        return undefined;
+    const parts = [[overview.update_bytes_downloaded ?? overview.bytes_downloaded, overview.update_bytes_to_download ?? overview.bytes_to_download],
+        [overview.update_bytes_processed, overview.update_bytes_to_process], [overview.update_bytes_staged, overview.update_bytes_to_stage]];
+    let done = 0, total = 0;
+    for (const [a, b] of parts) {
+        const d = num(a), t = num(b);
+        if (t !== undefined && t > 0 && d !== undefined) {
+            done += Math.min(d, t);
+            total += t;
+        }
+    }
+    const overall = num(overview.overall_percent_complete);
+    let percent = overall !== undefined && overall >= 0 && overall <= 100 ? overall : total > 0 ? (done / total) * 100 : undefined;
+    if (percent === undefined)
+        return undefined;
+    percent = Math.max(0, Math.min(100, Math.floor(percent)));
+    if (percent < 100)
+        return percent;
+    // Every byte through: still working only while Steam says so.
+    return state ? 99 : undefined;
 }
 // A controller's battery level as a percentage, or undefined when Steam does not say.
 function batteryPercent(controller) {
@@ -70130,8 +70277,9 @@ function createCoreUi(deps) {
                 else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null)
                     element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
                 chromes.add(element);
-                if (doc.documentElement.hasAttribute("data-core-dl"))
-                    markHeaderDownload(element);
+                // 3.4.18 (V27b): Steam's indicator is marked and hidden whatever Core's reading of the download says (3.4.15 hid
+                // it only while Core showed a ring, so a patching download showed Steam's square icon and no ring).
+                markHeaderDownload(element);
             }
             catch { /* The bar stays as it is. */ }
         }
@@ -72455,6 +72603,110 @@ function coreSettingsShows(category) {
     }
     return false;
 }
+// 3.4.18 (V23): the controller walk down a page (coreUiTour.ts scrollWalk). The focus moves the way a controller moves it:
+// Steam's own gamepad event (vgp_onbuttondown, DIR_DOWN, then its button-up) on the element that has the focus, never a
+// scrollTop. The page's scroller is the nearest scrolling box around the focused element. Each step waits for the focus
+// to move (up to WALK_STEP_WAIT_MS) and reports how long it took, whether the new focus is on screen, and how far the page
+// scrolled. unreached(): the focusable items in that scroller the walk never focused (a trap or a dead end).
+const DIR_DOWN = 10;
+const WALK_STEP_WAIT_MS = 700;
+const sleep$1 = (ms) => new Promise(resolve => window.setTimeout(resolve, ms));
+function scrollingBox(element) {
+    for (let node = element?.parentElement; node; node = node.parentElement) {
+        try {
+            const style = node.ownerDocument.defaultView.getComputedStyle(node);
+            if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 4)
+                return node;
+        }
+        catch {
+            return undefined;
+        }
+    }
+    return undefined;
+}
+function focusedElement() {
+    for (const doc of lookupDocs()) {
+        try {
+            const found = doc.querySelector(".gpfocus");
+            if (found && visibleElement(found))
+                return found;
+        }
+        catch { /* Next. */ }
+    }
+    return undefined;
+}
+function pressDown(target) {
+    const doc = target?.ownerDocument;
+    const view = doc?.defaultView;
+    if (!view)
+        return;
+    for (const type of ["vgp_onbuttondown", "vgp_onbuttonup"]) {
+        try {
+            target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button: DIR_DOWN, source: 1, is_repeat: false } }));
+        }
+        catch { /* Next. */ }
+    }
+}
+function itemLabel(element) {
+    try {
+        return String(element.getAttribute?.("aria-label") || element.textContent || element.className || "item").replace(/\s+/g, " ").trim().slice(0, 40);
+    }
+    catch {
+        return "item";
+    }
+}
+function focusWalker() {
+    const start = focusedElement();
+    const scroller = start ? scrollingBox(start) : undefined;
+    if (!start || !scroller)
+        return undefined;
+    const view = scroller.ownerDocument.defaultView;
+    const viewport = Number(view?.innerHeight) || 0;
+    const visited = new Set([start]);
+    let current = start;
+    return {
+        viewport,
+        top: () => Number(scroller.scrollTop) || 0,
+        step: async () => {
+            const before = Number(scroller.scrollTop) || 0, began = performance.now();
+            pressDown(current);
+            let next = current;
+            while (performance.now() - began < WALK_STEP_WAIT_MS) {
+                await sleep$1(16);
+                const now = focusedElement();
+                if (now && now !== current) {
+                    next = now;
+                    break;
+                }
+            }
+            const ms = performance.now() - began;
+            // A few more frames for the scroll that follows the focus.
+            await sleep$1(48);
+            const moved = next !== current;
+            if (moved) {
+                visited.add(next);
+                current = next;
+            }
+            const r = current.getBoundingClientRect?.();
+            const top = Number(scroller.scrollTop) || 0;
+            return { moved, ms: moved ? ms : 0, inView: !!r && r.top >= -1 && r.bottom <= viewport + 1, delta: top - before, top,
+                atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
+        },
+        unreached: () => {
+            let all = [];
+            try {
+                all = Array.from(scroller.querySelectorAll(".Focusable, .DialogButton, button, [tabindex]")).slice(0, 400);
+            }
+            catch {
+                all = [];
+            }
+            // Only innermost focusables count (a row holding a button is the button's container), and only drawn ones.
+            // Items above where the walk began are not counted (the walk only goes down).
+            return all.filter(element => visibleElement(element) && !visited.has(element) && !!(start.compareDocumentPosition?.(element) & 4) && !element.querySelector?.(".Focusable, .DialogButton, button")
+                && !Array.from(visited).some((seen) => seen?.contains?.(element) || element.contains?.(seen))).map(itemLabel).slice(0, 12);
+        },
+    };
+}
 function searchInput() {
     return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
 }
@@ -72766,6 +73018,7 @@ async function startUiTour(locale, resumeRun) {
                 toastShown,
                 toastState,
                 toastDrawnByCore: coreDrawsToasts,
+                focusWalker,
             },
             capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
             overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },

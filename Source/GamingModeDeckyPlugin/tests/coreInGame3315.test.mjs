@@ -90,10 +90,10 @@ test("I2. the in-game icon column's icons sit at the strip's left inset, the gam
 
 test("I4. Guides: the walkthrough button's label, app id and routes", () => {
   const guides = load("coreGuides.tsx");
-  assert.equal(guides.walkthroughLabel("en-US"), "Walkthrough on YouTube");
-  assert.equal(guides.walkthroughLabel("it"), "Guida su YouTube");
-  assert.equal(guides.walkthroughLabel("ua"), "Проходження на YouTube");
-  assert.equal(guides.walkthroughLabel("xx"), "Walkthrough on YouTube", "unknown language: English");
+  assert.equal(guides.walkthroughLabel("en-US"), "Walkthrough", "3.4.18 (V25): one word");
+  assert.equal(guides.walkthroughLabel("it"), "Soluzione");
+  assert.equal(guides.walkthroughLabel("ua"), "Проходження");
+  assert.equal(guides.walkthroughLabel("xx"), "Walkthrough", "unknown language: English");
   assert.equal(guides.guidesAppId({ appid: "2161700" }, 0), 2161700);
   assert.equal(guides.guidesAppId({}, 440), 440, "Guides from the in-game menu: the running game");
   assert.equal(guides.guidesAppId({ appid: "x" }, 0), undefined);

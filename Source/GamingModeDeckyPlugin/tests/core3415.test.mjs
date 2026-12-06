@@ -141,7 +141,8 @@ test("item 19: the downloading game's icon takes the avatar's circle; Steam's in
   assert.equal(ring.downloadAppId({ update_appid: 730 }), 730);
   const css = part(sheet({ header: { Header: "_H" }, mainmenu: { Menu: "_MM" } }).css, "avatar-ring");
   assert.match(css, /:where\(\[data-core-dl-icon\] \._H\._H \.avatarHolder\)::after\{display:block/);
-  assert.match(css, /\[data-core-header-download\]:is\(html\[data-core-dl\] \*\)\{display:none/);
+  // 3.4.18 (V27b): always hidden, not only while Core shows a ring.
+  assert.match(css, /\[data-core-header-download\]\{display:none/);
   const dom = loadTs("coreUiDom.ts", {}, cache);
   assert.deepEqual(plain(dom.paletteMarks({ backgroundColor: "rgb(91, 218, 155)", height: "6px", width: "300px" }, undefined, { greenAccent: true })), { pal: "accent" });
   assert.deepEqual(plain(dom.paletteMarks({ backgroundColor: "rgb(91, 218, 155)", height: "6px", width: "300px" })), { pal: "track" }, "elsewhere never crimson");

@@ -180,3 +180,31 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - V26. (Vonn 13:19) ROM games (The Collector shortcuts) must get Achievements, Guides and Walkthrough in that game submenu too (Steam hides Achievements/Guides for non-Steam shortcuts): Achievements → The Collector's RetroAchievements view for that ROM; Guides → a guides page for the ROM (Core-styled search of the game + platform); Walkthrough → the same YouTube walkthrough as Steam games.
 - V27. (Vonn 13:24, photo work/feedback-3418/V27-downloads.jpg) Downloads page is off: (a) the right-hand progress labels/bars ("Download", "Patching f…") are cut off at the screen edge; (b) the top-bar download indicator is NOT what item 19 asked — it is a separate square icon next to the bell; it must be the downloading game's icon filling the AVATAR circle with a crimson progress ring around it, and nothing else in the bar; (c) still Steam-blue everywhere: section rules, "Update on launch" pills, Clear All, the schedule download button → Core palette (grey rules, gunmetal buttons/pills, crimson accents); the green speed graph → Core crimson/platinum.
 - V28. (Vonn 13:47) Game launch screen → concept B "Warp" (work/anim-mockups/launch-B-warp.mp4, build/ in that folder): black starfield, centred game logo, thin crimson progress line (2 px, 420 px, gunmetal track), step names in grey caps beneath; at hand-off the stars warp-streak toward the centre and cut to black. Replaces the current launch screen in coreLaunchScreen.ts. Mode-switch concepts awaiting Vonn's answer.
+
+### Status (3.4.18, branch m4/3418)
+
+| Item | Status |
+| --- | --- |
+| V1 Two tab markers | Done. Cause: the UI Tour's own focus probe draws the first tab that is not open (`captureProbes` picks it: tab 0, or tab 1 when tab 0 is open) focused for one read; the tab label's 120 ms fill and colour transition then faded from that look, and on Steam's client the fade stayed in the tab's style for the page's checks and screenshot (a plate with no line: the line is a background image, which never transitions). The label has no transition now, and the probe keeps its transitions-off sheet until a later task (`PROBE_RELEASE_MS`). Not seen in normal use; a fill fading without its line could have shown the same lineless plate there too |
+| V2 | Replaced by V19 |
+| V3 Plug icon | Done. Cause: the React projection's reconcile reuses the `DeckyTabProjection` retained in Steam's tree from the previous plugin load, so after an in-place update the old build's filter (3.4.15's key-only test, which failed open) kept running and 3.4.17's fix never ran. Decky's tab now leaves in Decky's TabsHook render path (`setPluginsTabRetired`, reinstalled on every load); the projection asks for the running load's filter |
+| V4 One plugin list | Done |
+| V5 Stars, outlines | Done: the game page host is never nested; wide four-sided outlines cleared (`data-core-rule="box"`) |
+| V6 Controller step | Done in code: the sidebar row is picked by its words or its place when Core's card is not on screen. TV check |
+| V7 Home L1/R1 | Done |
+| V8, V11 Install gradient, bottom shadow | Done: the footer band on game pages was both; content clears the footer by padding |
+| V9 GPU line | Done |
+| V10 Footer | Done: a spacer at the end of every Settings pane; footerClear measures the last line of text |
+| V12 Controller symbol | Done: the stats row's controller-type stat hidden (told by Steam's words); the icon row's controller button kept. The ROM page's stats row has no such symbol |
+| V13, V15 Nav highlight | Done: one `navListFocusCss` for the Steam menu, Settings sidebar and Power menu; grey dividers; probe `navFocus`; the tour focuses a Steam menu entry |
+| V14 Toggles | Done: the palette reader never touches a toggle (it squared the on track); probe compares on/off radius and size; a focused field's inner fills cleared |
+| V16-V18 Covers | Done: one cover-focus rule (1.15 from the top edge, Home's shelf amount) and the mark over the art |
+| V19, V20 | Done |
+| V21 Awesome Mix header | Not in this batch (Awesome Mix's repository) |
+| V22 Titles | Done |
+| V23 Tour scroll | Done in code: controller walk with Steam's gamepad event, up to 6 captures per page, `scroll` numbers in index.json, zip cap 400 |
+| V24 In-game menu | Partial: both columns take the nav rule and grey lines by the keys Core knows (NavigationMenuItem, SelectableAppWindow, AppColumn items); no in-game tour capture (needs a running game) |
+| V25 Walkthrough | Partial: one word, no marquee. Not moved into the game submenu: Core has no hook into that column yet (needs a snapshot of its React tree) |
+| V26 ROM submenu entries | Not done: same missing hook as V25 |
+| V27 Downloads | Done: Steam's indicator always hidden; progress counts patching/staging; palette, graph, right inset |
+| V28 Launch screen | Not in this batch |

@@ -13,10 +13,11 @@ const { Focusable, DialogButton } = DFL as any;
 export const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 export const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
 
+// 3.4.18 (V25, Vonn): one word, "Walkthrough", in every language (the menu row and the Guides page's button).
 const WORDS: Record<string, string> = {
-  en: "Walkthrough on YouTube", it: "Guida su YouTube", es: "Guía en YouTube", fr: "Soluce sur YouTube", de: "Komplettlösung auf YouTube",
-  pt: "Detonado no YouTube", ru: "Прохождение на YouTube", uk: "Проходження на YouTube", zh: "YouTube 攻略", ja: "YouTube で攻略",
-  ko: "YouTube 공략", hi: "YouTube पर वॉकथ्रू",
+  en: "Walkthrough", it: "Soluzione", es: "Solución", fr: "Soluce", de: "Komplettlösung",
+  pt: "Detonado", ru: "Прохождение", uk: "Проходження", zh: "攻略", ja: "攻略",
+  ko: "공략", hi: "वॉकथ्रू",
 };
 export function walkthroughLabel(locale: string): string {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];

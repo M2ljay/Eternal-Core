@@ -19,6 +19,8 @@ internal static class UiTourCompact
 {
 	internal const int MaxSide = 1920, Quality = 85;
 	internal const string Suffix = "-compact.zip";
+	// 3.4.18 (V23): a scrolled page adds up to five captures; the zip holds every page of a tour (ui_tour.py PAGES_MAX).
+	internal const int MaxPages = 400;
 	private static readonly Regex Folder = new(@"^ui-tour-\d{1,3}\.\d{1,3}\.\d{1,4}-\d{8}-\d{6}(?:-\d{1,3})?$", RegexOptions.CultureInvariant);
 	private static readonly Regex Page = new(@"^(\d{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*)\.png$", RegexOptions.CultureInvariant);
 	private static readonly Regex Zip = new(@"^(ui-tour-\d{1,3}\.\d{1,3}\.\d{1,4}-\d{8}-\d{6}(?:-\d{1,3})?)-compact\.zip$", RegexOptions.CultureInvariant);
@@ -40,7 +42,7 @@ internal static class UiTourCompact
 	// The page screenshots of a tour folder (by name only), as (png name, jpg name), in page order.
 	internal static IReadOnlyList<(string Png, string Jpg)> Pages(IEnumerable<string> fileNames) =>
 		fileNames.Select(name => Page.Match(name)).Where(match => match.Success)
-			.Select(match => (match.Value, match.Groups[1].Value + ".jpg")).OrderBy(pair => pair.Value, StringComparer.Ordinal).Take(200).ToList();
+			.Select(match => (match.Value, match.Groups[1].Value + ".jpg")).OrderBy(pair => pair.Value, StringComparer.Ordinal).Take(MaxPages).ToList();
 
 	// A finished tour: index.json of the tour's own kind. Its zip is (re)built when missing or older than index.json (a
 	// resumed tour writes index.json again).

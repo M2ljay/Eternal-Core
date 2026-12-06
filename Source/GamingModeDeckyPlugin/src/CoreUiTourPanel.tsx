@@ -12,6 +12,7 @@ import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { hubCopy, openSettingsLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
+import type { FocusWalker } from "./coreUiTour";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
@@ -403,6 +404,78 @@ function coreSettingsShows(category?: string): boolean {
   return false;
 }
 
+// 3.4.18 (V23): the controller walk down a page (coreUiTour.ts scrollWalk). The focus moves the way a controller moves it:
+// Steam's own gamepad event (vgp_onbuttondown, DIR_DOWN, then its button-up) on the element that has the focus, never a
+// scrollTop. The page's scroller is the nearest scrolling box around the focused element. Each step waits for the focus
+// to move (up to WALK_STEP_WAIT_MS) and reports how long it took, whether the new focus is on screen, and how far the page
+// scrolled. unreached(): the focusable items in that scroller the walk never focused (a trap or a dead end).
+export const DIR_DOWN = 10;
+export const WALK_STEP_WAIT_MS = 700;
+const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
+function scrollingBox(element: any): any {
+  for (let node = element?.parentElement; node; node = node.parentElement) {
+    try {
+      const style = node.ownerDocument.defaultView.getComputedStyle(node);
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 4) return node;
+    } catch { return undefined; }
+  }
+  return undefined;
+}
+function focusedElement(): any {
+  for (const doc of lookupDocs()) { try { const found = doc.querySelector(".gpfocus"); if (found && visibleElement(found)) return found; } catch { /* Next. */ } }
+  return undefined;
+}
+function pressDown(target: any) {
+  const doc = target?.ownerDocument; const view = doc?.defaultView;
+  if (!view) return;
+  for (const type of ["vgp_onbuttondown", "vgp_onbuttonup"]) {
+    try { target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button: DIR_DOWN, source: 1, is_repeat: false } })); } catch { /* Next. */ }
+  }
+}
+function itemLabel(element: any): string {
+  try { return String(element.getAttribute?.("aria-label") || element.textContent || element.className || "item").replace(/\s+/g, " ").trim().slice(0, 40); } catch { return "item"; }
+}
+function focusWalker(): FocusWalker | undefined {
+  const start = focusedElement();
+  const scroller = start ? scrollingBox(start) : undefined;
+  if (!start || !scroller) return undefined;
+  const view = scroller.ownerDocument.defaultView;
+  const viewport = Number(view?.innerHeight) || 0;
+  const visited = new Set<any>([start]);
+  let current = start;
+  return {
+    viewport,
+    top: () => Number(scroller.scrollTop) || 0,
+    step: async () => {
+      const before = Number(scroller.scrollTop) || 0, began = performance.now();
+      pressDown(current);
+      let next = current;
+      while (performance.now() - began < WALK_STEP_WAIT_MS) {
+        await sleep(16);
+        const now = focusedElement();
+        if (now && now !== current) { next = now; break; }
+      }
+      const ms = performance.now() - began;
+      // A few more frames for the scroll that follows the focus.
+      await sleep(48);
+      const moved = next !== current;
+      if (moved) { visited.add(next); current = next; }
+      const r = current.getBoundingClientRect?.();
+      const top = Number(scroller.scrollTop) || 0;
+      return { moved, ms: moved ? ms : 0, inView: !!r && r.top >= -1 && r.bottom <= viewport + 1, delta: top - before, top,
+        atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
+    },
+    unreached: () => {
+      let all: any[] = [];
+      try { all = Array.from(scroller.querySelectorAll(".Focusable, .DialogButton, button, [tabindex]")).slice(0, 400); } catch { all = []; }
+      // Only innermost focusables count (a row holding a button is the button's container), and only drawn ones.
+      // Items above where the walk began are not counted (the walk only goes down).
+      return all.filter(element => visibleElement(element) && !visited.has(element) && !!(start.compareDocumentPosition?.(element) & 4) && !element.querySelector?.(".Focusable, .DialogButton, button")
+        && !Array.from(visited).some((seen: any) => seen?.contains?.(element) || element.contains?.(seen))).map(itemLabel).slice(0, 12);
+    },
+  };
+}
+
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
 }
@@ -621,6 +694,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         toastShown,
         toastState,
         toastDrawnByCore: coreDrawsToasts,
+        focusWalker,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },

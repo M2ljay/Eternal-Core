@@ -771,7 +771,9 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (state) { if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state) element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state); }
         else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null) element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
         chromes.add(element);
-        if (doc.documentElement.hasAttribute("data-core-dl")) markHeaderDownload(element);
+        // 3.4.18 (V27b): Steam's indicator is marked and hidden whatever Core's reading of the download says (3.4.15 hid
+        // it only while Core showed a ring, so a patching download showed Steam's square icon and no ring).
+        markHeaderDownload(element);
       } catch { /* The bar stays as it is. */ }
     }
   }

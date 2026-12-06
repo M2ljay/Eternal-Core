@@ -26,7 +26,7 @@ PAGE_KEY = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PAGE_KEY_MAX = 48
 VERSION = re.compile(r"^\d{1,3}\.\d{1,3}\.\d{1,4}$")
 PAGE_JSON_MAX = 2 * 1024 * 1024 + 64 * 1024
-PAGES_MAX = 160
+PAGES_MAX = 400  # 3.4.18 (V23): a scrolled page adds up to SCROLL_MAX_CAPTURES - 1 captures
 
 # The grey picture the agent folds each screenshot into (DiagnosticScreenshotName.Thumbnail): 64 x 36 bytes.
 THUMB_WIDTH = 64
@@ -67,6 +67,9 @@ def valid_key(key):
 def folder_name(version, now=None):
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now if now is not None else time.time()))
     return "%s%s-%s" % (TOUR_PREFIX, safe_version(version), stamp)
+
+
+SCROLL_KEYS = ("steps", "avgMs", "maxMs", "slow", "outOfView", "jumps", "unreached", "unreachedLabels", "captures", "reachedEnd")
 
 
 def page_stem(index, key):
@@ -370,6 +373,10 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
                             "warning": entry["warning"]}
         write_json(os.path.join(folder, stem + ".json"), snapshot)
         entry.update({"json": stem + ".json", "shape": shape, "domHash": dom_hash(shape)})
+        # 3.4.18 (V23): a scrolled capture carries the controller walk's numbers (coreUiTour.ts walkSummary) into index.json.
+        scroll = snapshot.get("scroll")
+        if isinstance(scroll, dict):
+            entry["scroll"] = {key: scroll[key] for key in SCROLL_KEYS if key in scroll and isinstance(scroll[key], (int, float, bool, list))}
     return entry
 
 
@@ -386,6 +393,8 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
         if not isinstance(page, dict) or not valid_key(page.get("key")):
             continue
         item = {key: page.get(key) for key in ("index", "key", "title", "route", "json", "png", "failure", "warning", "skipped", "shape", "domHash", "thumb")}
+        if isinstance(page.get("scroll"), dict):
+            item["scroll"] = page["scroll"]
         item["status"] = "failed" if item.get("failure") else "skipped" if item.get("skipped") else "captured"
         item["captured"] = not item.get("failure") and not item.get("skipped")
         clean.append(item)

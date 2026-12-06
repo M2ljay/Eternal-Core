@@ -44,14 +44,29 @@ export const BATTERY_LOW_PERCENT = 20;
 const num = (value: unknown) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
 
 // The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
+// 3.4.18 (tour 3.4.17 V27b, TV photo of Downloads: "Patching f…", Steam's square indicator in the bar and the avatar
+// unchanged): once every byte was downloaded, Steam still patches, stages and commits, and 3.4.15 read that as "nothing
+// downloads" (done = total). The work counts all of it: Steam's overall percent where it gives one, else the bytes
+// downloaded and processed (patched) and staged against what there is to download, process and stage. Still working at
+// 100 % reads as 99 until Steam's state says it stopped.
+const IDLE_STATES = /^(none|stopped|stopping|complete|completed|done)$/i;
 export function downloadProgress(overview: any): number | undefined {
   if (!overview || overview.paused === true || overview.update_is_paused === true) return undefined;
-  const done = num(overview.update_bytes_downloaded ?? overview.bytes_downloaded);
-  const total = num(overview.update_bytes_to_download ?? overview.bytes_to_download);
   const app = num(overview.update_appid ?? overview.appid);
-  if (!app || !total || total <= 0 || done === undefined) return undefined;
-  const percent = Math.max(0, Math.min(100, Math.floor((done / total) * 100)));
-  return percent >= 100 ? undefined : percent;
+  if (!app) return undefined;
+  const state = typeof overview.update_state === "string" ? overview.update_state.trim() : "";
+  if (state && IDLE_STATES.test(state)) return undefined;
+  const parts: Array<[unknown, unknown]> = [[overview.update_bytes_downloaded ?? overview.bytes_downloaded, overview.update_bytes_to_download ?? overview.bytes_to_download],
+    [overview.update_bytes_processed, overview.update_bytes_to_process], [overview.update_bytes_staged, overview.update_bytes_to_stage]];
+  let done = 0, total = 0;
+  for (const [a, b] of parts) { const d = num(a), t = num(b); if (t !== undefined && t > 0 && d !== undefined) { done += Math.min(d, t); total += t; } }
+  const overall = num(overview.overall_percent_complete);
+  let percent: number | undefined = overall !== undefined && overall >= 0 && overall <= 100 ? overall : total > 0 ? (done / total) * 100 : undefined;
+  if (percent === undefined) return undefined;
+  percent = Math.max(0, Math.min(100, Math.floor(percent)));
+  if (percent < 100) return percent;
+  // Every byte through: still working only while Steam says so.
+  return state ? 99 : undefined;
 }
 
 // A controller's battery level as a percentage, or undefined when Steam does not say.

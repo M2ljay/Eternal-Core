@@ -588,6 +588,8 @@ export type TourDeps = Clock & {
     // 3.4.9 (N5, 3.4.8 tour 68: Home and "not observable"): Core's own notifications (3.4.5) take Steam's toasts and draw
     // them in Core's toast window, outside every document the tour reads; the screenshot (the whole screen) shows it.
     toastDrawnByCore?: () => boolean;
+    // 3.4.18 (V23): the page's controller walk (CoreUiTourPanel.tsx focusWalker); undefined when nothing scrolls.
+    focusWalker?: () => FocusWalker | undefined;
   };
   capture: (reason: string) => string;
   overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
@@ -617,7 +619,47 @@ export type SurfaceKind = "menu" | "context" | "qam" | "toast";
 // been reached after that long, `enter` runs once more (a tab switch Steam dropped).
 // `soft`: a page that may not be observable at all (3.4.2: the toast, when another plugin replaces Steam's pop-ups): on a
 // timeout it answers the warning to record instead of a failure (null: a failure as usual); the screen is captured.
-type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void; surface?: SurfaceKind; retryMs?: number; soft?: (reason: string) => string | null };
+type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void; surface?: SurfaceKind; retryMs?: number; soft?: (reason: string) => string | null;
+  // 3.4.18 (V23): a page that scrolls is walked down with the controller after its first capture (scrollWalk).
+  scroll?: boolean };
+
+// ---- 3.4.18 (V23, Vonn: "the tour must scroll"): a scrollable page walked down with the controller ----
+// After a page's first capture the tour presses Down (Steam's own gamepad event, through the page's focus) one item at a
+// time, and captures again each time the page has moved on by about a screenful (SCROLL_SCREEN_SHARE of the viewport), at
+// most SCROLL_MAX_CAPTURES captures in all with the last one always taken. Every capture runs every probe (the page's
+// checks are part of each snapshot). Each step is timed: a step slower than WALK_SLOW_MS (the item 33 lag check), one
+// whose focus ends outside the viewport, and one whose scroll jumps by more than SCROLL_JUMP_SHARE of the viewport are
+// counted. A focusable item the walk never reached (a trap or a dead end) is named. The walk's numbers go into each
+// capture's snapshot (`scroll`) and from there into index.json; a problem is also the capture's warning.
+export const SCROLL_MAX_CAPTURES = 6;
+export const SCROLL_MAX_STEPS = 80;
+export const SCROLL_SCREEN_SHARE = 0.8;
+export const SCROLL_JUMP_SHARE = 0.95;
+export const WALK_SLOW_MS = 250;
+export type WalkStep = { moved: boolean; ms: number; inView: boolean; delta: number; top: number; atEnd: boolean };
+export type FocusWalker = { viewport: number; top: () => number; step: () => Promise<WalkStep>; unreached: () => string[] };
+export type WalkSummary = { steps: number; avgMs: number; maxMs: number; slow: number; outOfView: number; jumps: number; unreached: number; unreachedLabels: string[]; captures: number; reachedEnd: boolean };
+export function shouldCaptureScreen(top: number, lastCaptured: number, viewport: number): boolean {
+  return viewport > 0 && top - lastCaptured >= viewport * SCROLL_SCREEN_SHARE;
+}
+export function walkSummary(steps: WalkStep[], viewport: number, unreached: string[], captures: number): WalkSummary {
+  const moved = steps.filter(step => step.moved);
+  const times = moved.map(step => step.ms).filter(Number.isFinite);
+  return { steps: moved.length, avgMs: times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0, maxMs: times.length ? Math.round(Math.max(...times)) : 0,
+    slow: times.filter(ms => ms > WALK_SLOW_MS).length, outOfView: moved.filter(step => !step.inView).length,
+    jumps: moved.filter(step => viewport > 0 && Math.abs(step.delta) > viewport * SCROLL_JUMP_SHARE).length,
+    unreached: unreached.length, unreachedLabels: unreached.slice(0, 8).map(label => String(label).slice(0, 40)), captures, reachedEnd: steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved) };
+}
+// The walk's problems as one warning line, or null when the walk was clean.
+export function walkWarning(summary: WalkSummary): string | null {
+  const parts: string[] = [];
+  if (summary.slow) parts.push(`${summary.slow} slow steps (max ${summary.maxMs} ms)`);
+  if (summary.outOfView) parts.push(`focus left the screen ${summary.outOfView}x`);
+  if (summary.jumps) parts.push(`${summary.jumps} scroll jumps`);
+  if (summary.unreached) parts.push(`${summary.unreached} unreachable: ${summary.unreachedLabels.join(", ")}`);
+  if (!summary.reachedEnd) parts.push("end not reached");
+  return parts.length ? `scroll: ${parts.join("; ")}`.slice(0, 200) : null;
+}
 
 // Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
 // prune, restore) always runs.
@@ -652,7 +694,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     } catch { return false; }
   };
 
-  const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean, warning: string | null = null) => {
+  const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean, warning: string | null = null, scroll?: WalkSummary): Promise<string> => {
     const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
     const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
     index = stepNo;
@@ -660,6 +702,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     await deps.overlay.hide().catch(() => undefined);
     try {
       if (capture) { try { snapshot = deps.capture(`tour: ${finalKey}`); } catch (error) { failure = failure ?? `snapshot: ${String((error as any)?.message ?? error).slice(0, 80)}`; } }
+      if (scroll && snapshot) { try { const parsed = JSON.parse(snapshot); parsed.scroll = scroll; snapshot = JSON.stringify(parsed); } catch { /* The snapshot as captured. */ } }
       // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
       // container focused) is the page's warning, so the results page names it.
       if (!failure && !warning) warning = checksWarning(snapshot);
@@ -667,6 +710,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       if (!answer?.ok) log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
     } finally { deps.overlay.show(); }
     deps.overlay.progress(index, title);
+    return finalKey;
   };
 
   // Numbers the next step; false when a resumed run already has it. The step is recorded with the backend before it runs.
@@ -698,8 +742,39 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     } else if (softly) {
       notes.unshift(softly);
       await record(step.key, step.title, null, true, notes.join("; "));
-    } else await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
+    } else {
+      const saved = await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
+      if (settled.ok && arrived && step.scroll) await scrollWalk(saved, step.title);
+    }
     safe(() => step.after?.(), undefined);
+  };
+  // 3.4.18 (V23): walks the page down (see SCROLL_MAX_CAPTURES) and captures it screenful by screenful.
+  const scrollWalk = async (key: string, title: string) => {
+    const walker = safe(() => deps.dom.focusWalker?.(), undefined);
+    if (!walker) return;
+    const steps: WalkStep[] = [];
+    let last = safe(() => walker.top(), 0), captures = 1, n = 1;
+    for (let i = 0; i < SCROLL_MAX_STEPS && !deps.cancelled(); i++) {
+      let step: WalkStep;
+      try { step = await walker.step(); } catch { break; }
+      steps.push(step);
+      if (!step.moved || step.atEnd) break;
+      if (captures < SCROLL_MAX_CAPTURES - 1 && shouldCaptureScreen(step.top, last, walker.viewport)) {
+        n++; captures++; last = step.top;
+        const summary = walkSummary(steps, walker.viewport, [], captures);
+        await record(`${key}-${n}`, `${title} (${n})`, null, true, null, summary);
+      }
+    }
+    if (deps.cancelled()) return;
+    // The last screenful is always captured, with the whole walk's numbers and what it never reached.
+    // What the walk never reached is read only when it reached the page's end (a walk cut at SCROLL_MAX_STEPS names nothing).
+    const ended = steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved);
+    const unreached = ended ? safe(() => walker.unreached(), [] as string[]) : [];
+    const moved = steps.some(step => step.moved);
+    if (!moved && !unreached.length) return;
+    n++; captures++;
+    const summary = walkSummary(steps, walker.viewport, unreached, captures);
+    await record(`${key}-${n}`, `${title} (${n})`, null, true, walkWarning(summary), summary);
   };
   // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
   const retried = new WeakSet<Step>();
@@ -771,7 +846,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       const revealScope = scope === "game" || scope === "home" ? scope : undefined;
       const reveal = revealScope && deps.dom.revealTabs ? () => safe(() => deps.dom.revealTabs!(revealScope), undefined) : undefined;
       const inView = revealScope && deps.dom.tabsInView ? () => safe(() => deps.dom.tabsInView!(revealScope), false) : () => true;
-      await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
+      await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, scroll: scope !== "qam",
         enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok) reveal?.(); return verdict; },
         expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
     }
@@ -835,8 +910,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
     if (deps.steam.openSteamMenu) await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
       enter: () => { deps.steam.openSteamMenu!(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
-    await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
-    await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
+    await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") }, scroll: true });
+    await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: true });
     await coreSettingsSteps(deps, runStep, missing, t);
 
     // Search, idle and with its field focused (focus only: nothing is typed or submitted).
@@ -961,7 +1036,7 @@ async function coreSettingsSteps(deps: TourDeps, runStep: (step: Step) => Promis
   for (const category of CORE_SETTINGS_TOUR) {
     if (deps.cancelled()) break;
     const label = deps.words.dashboard?.[category] ?? readableName(category);
-    await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
+    await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000, scroll: true,
       enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings!(category); },
       expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe(() => deps.dom.coreSettingsShows!(category), false) } });
   }

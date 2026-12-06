@@ -449,6 +449,8 @@ export function markHeaderDownload(header: any): number {
   try {
     for (const image of Array.from(header?.querySelectorAll?.("img") ?? []).slice(0, 12) as any[]) {
       if (image.closest?.(".avatarHolder")) continue;
+      // Core's own parts in the bar (Jarvis's orb, the weather) are never Steam's indicator.
+      if (image.closest?.('[id^="core-"], [class*="core-"], [data-core-orb]')) continue;
       const item = image.closest?.(".Focusable, button, [role='button']") ?? image.parentElement;
       if (!item || item.querySelector?.(".avatarHolder") || item.hasAttribute?.(HEADER_DOWNLOAD_ATTRIBUTE)) continue;
       const rect = item.getBoundingClientRect?.();

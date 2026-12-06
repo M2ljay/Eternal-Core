@@ -971,7 +971,9 @@ function rules(mark: string | undefined): Rule[] {
         `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div){${imp({ width: "24px", height: "24px", "min-width": "24px", "min-height": "24px", "max-width": "24px", "max-height": "24px",
           display: "flex", "align-items": "center", "justify-content": "center", "font-size": "24px", "line-height": "1", margin: "0", padding: "0" })}}` +
         `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div) :is(svg,img){${imp({ width: "100%", height: "100%", "object-fit": "contain" })}}` +
-        `${menu} ${s("mainmenu", "ItemLabel")}${x}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}`;
+        `${menu} ${s("mainmenu", "ItemLabel")}${x}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}` +
+        // 3.4.18 (V25: "Walkthrough on YouTube" clipped and scrolling as a marquee): a label never scrolls.
+        `${menu} ${s("mainmenu", "ItemLabel")}${x} *{${imp({ animation: "none", transform: "none", "text-overflow": "clip" })}}`;
     } },
     // Focused row: gunmetal with a 3px crimson bar on its left edge. No glow, no underline.
     { id: "menu-focus", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"]], css: s => {
@@ -1838,7 +1840,8 @@ function rules(mark: string | undefined): Rule[] {
         `${ROOT} ${avatar}::after{${imp({ content: '""', position: "absolute", inset: "0", "border-radius": "50%", "background-color": C.black, "background-image": `var(${"--core-dl-icon"}, none)`,
           "background-size": "cover", "background-position": "center", display: "none", "pointer-events": "none", "z-index": "0" })}}` +
         `${when("data-core-dl-icon", "::after")}{${imp({ display: "block" })}}` +
-        `${ROOT} [data-core-header-download]:is(html[data-core-dl] *){${imp({ display: "none" })}}` +
+        // 3.4.18 (V27b): never drawn (the avatar's circle is the download's place).
+        `${ROOT} [data-core-header-download]{${imp({ display: "none" })}}` +
         // Jarvis listening: the ring turns crimson (Core's sheet draws no blurred glow; Jarvis's orb in the top bar is
         // hidden while Jarvis is idle, so the ring is the listening sign).
         `${when("data-core-listening")}{${imp({ "border-color": C.crimson })}}` +
@@ -1974,7 +1977,8 @@ function rules(mark: string | undefined): Rule[] {
       const clear = ["TopSection", "ItemLists", "SectionList", "ItemListWrapper", "Section", "SectionItemWrapper", "SectionItemContent", "SectionItemCenter",
         "SectionItemColumn", "SectionItemButtons", "Empty", "EmptyQueue"].map(d).filter(Boolean);
       const anims = ["ItemFocusAnim-darkerGrey", "ItemFocusAnim-darkGrey"].map(d).filter(Boolean);
-      const buttons = [`${page} .DialogButton:not([style*="background"])`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
+      // 3.4.18 (V27c: Clear All and the scheduled item's download button still Steam's blue): every button on the page.
+      const buttons = [`${page} .DialogButton`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
       return `${page}{${imp(SOLID_BLACK)}}` +
         // 3.4.0 (UI Tour 29-downloads.png: an empty black screen): with nothing downloading and nothing queued, Core's
         // one message in the page's middle, over its stars (coreDownloads.ts syncDownloadsEmpty).
@@ -1989,7 +1993,22 @@ function rules(mark: string | undefined): Rule[] {
         (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
         (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
         `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
-        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_UNDER)}}` +
+        // 3.4.18 (V27c): gunmetal at rest, crimson only with focus, the short white line underneath (the primary form).
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_PRIMARY)}}` +
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible) *`).join(",")}{${imp({ color: C.white })}}` +
+        // 3.4.18 (V27c): the "Update on launch" pills and other small labels drawn as pills: gunmetal, steel text.
+        `${page} :is([class*="UpdateOnLaunch"],[class*="Pill"],[class*="Badge"],[class*="Tag"]):not(.DialogButton){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": "transparent", color: C.steel, "box-shadow": "none" })}}` +
+        // The section rules beside UP NEXT, SCHEDULED and COMPLETED, whatever draws them: the subtle grey divider.
+        `${page} :is([class*="Rule"],[class*="Divider"],[class*="Separator"],hr){${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` +
+        // The speed graph: a crimson line on a faint crimson fill; disk usage in platinum.
+        `${page} :is([class*="Graph"],[class*="Chart"]) svg :is(path,polyline,line)[stroke]:not([stroke="none"]){${imp({ stroke: C.crimson })}}` +
+        `${page} :is([class*="Graph"],[class*="Chart"]) svg path[fill]:not([fill="none"]){${imp({ fill: DOWNLOADS_GRAPH_FILL })}}` +
+        `${page} [class*="Disk"]:not(:is([class*="Graph"],[class*="Chart"]) *),${page} [class*="Disk"]:not(:is([class*="Graph"],[class*="Chart"]) *) *{${imp({ color: C.steel })}}` +
+        `${page} [class*="Disk"] [data-core-pal="accent"],${page} :is([class*="Graph"],[class*="Chart"]) svg [class*="Disk"][stroke]{${imp({ "background-color": C.steel, stroke: C.steel })}}` +
+        // 3.4.18 (V27a: "Download" and "Patching f…" cut at the screen's right edge): the top area keeps the top bar's right
+        // inset, and its right column may shrink instead of running past the edge.
+        (d("TopSection") ? `${d("TopSection")}{${imp({ "padding-right": EDGE, "box-sizing": "border-box", "max-width": "100%" })}}${d("TopSection")} *{${imp({ "min-width": "0" })}}` +
+          `${d("TopSection")} > :last-child{${imp({ "flex-shrink": "1" })}}` : "") +
         (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
         [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
         [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
@@ -2091,9 +2110,16 @@ function rules(mark: string | undefined): Rule[] {
         (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app), overflow: "hidden", "box-sizing": "border-box" })}}` +
           (rows.length ? `${app.flatMap(column => rows.map(row => `${column} ${row}`)).join(",")}{${imp({ "box-sizing": "border-box", "max-width": "100%" })}}` : "") : "") +
         (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
-        (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
-          `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp(FOCUS_ROW)}}` : "") +
-        (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` : "");
+        (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` : "") +
+        // 3.4.18 (V24, TV photo in Persona 3 Reload: the game's column and the game entry still Steam's highlight and blue
+        // lines): both columns' entries (the game entry, Resume game ... Exit game) take the shared navigation-list rule,
+        // and every line between or under them is the subtle grey divider.
+        (rows.length ? navListFocusCss({ items: rows, extraFocused: rows.map(row => `${row}:focus-within`) }) : "") +
+        (app.length && item ? navListFocusCss({ items: app.map(column => `${column} ${item}`) }) : "") +
+        (black.length ? `${black.join(",")}{${imp({ "border-color": NAV_DIVIDER, "outline-color": NAV_DIVIDER })}}` +
+          `${black.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
+        (m("AppRunningControls") ? `${m("AppRunningControls")} :is([class*="Separator"],[class*="Divider"],[class*="Underline"],hr){${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
+        (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER })}}` : "");
     } },
     { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
       const k = (map: CoreUiMapName, key: string) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
@@ -2454,6 +2480,8 @@ export const CORE_TAB_ICON_PX = 24;
 // both count. `active` (the open page's entry) keeps one quiet marker, the plate without the bar, only while the list
 // does not hold the focus (`list`); with the focus in the list only the focused entry is marked.
 export const NAV_DIVIDER = "rgba(255, 255, 255, 0.11)";
+// 3.4.18 (V27c): the Downloads speed graph's faint crimson fill.
+export const DOWNLOADS_GRAPH_FILL = "rgba(224, 49, 74, 0.12)";
 export const NAV_LIST_FOCUS = ":is(.gpfocus,:focus-visible)";
 export function navListFocusCss(parts: { items: string[]; wrappers?: string[]; extraFocused?: string[]; active?: string[]; list?: string[]; fill?: string }): string {
   const { items } = parts;
