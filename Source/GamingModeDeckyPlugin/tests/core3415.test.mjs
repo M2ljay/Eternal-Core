@@ -217,7 +217,7 @@ test("item 27: Steam's own toggles in Quick Access; Display mode and VRR, TV pic
   quiet = false;
   host.DeckyPluginLoader.toaster.toast({ title: "Forge", body: "4 new releases" });
   assert.equal(shown.length, 1);
-  assert.match(source("coreNotify.ts"), /try \{ quiet = deps\.quiet\?\.\(\) === true; \} catch \{ quiet = false; \}\n\s+if \(quiet\) return false;/, "Steam's own toasts too");
+  assert.match(source("coreNotify.ts"), /try \{ quiet = deps\.quiet\?\.\(\) === true; \} catch \{ quiet = false; \}\r?\n\s+if \(quiet\) return false;/, "Steam's own toasts too");
   const main = readFileSync(join(here, "..", "main.py"), "utf8");
   for (const name of ["core_quick_display", "core_quick_display_set", "core_tv_audio", "core_tv_volume", "core_tv_picture", "core_tv_picture_set"]) assert.match(main, new RegExp(`async def ${name}\\(`));
 });
