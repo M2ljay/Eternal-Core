@@ -306,9 +306,14 @@ export function setFavoriteApp(store: any, collection: any, overview: any, favor
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 export const CORE_PLAYBAR_LAYOUT = Object.freeze({
   version: 1,
-  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "3.4.15: the crimson fill stays, a short white 3 px line centred inside the bottom; icon and label centred as one group; no lift, outline or ring" }),
-  stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
-  icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.15: the grey #4B545D fill and a short crimson 3 px line centred inside the bottom; no lift, no outline" }),
+  // 3.4.19 (W19, game view parity): Play / Install locked to 126 x 42 with 4 px corners, gunmetal #23282E at rest, flat
+  // crimson on focus with a 28 x 2.5 white line 4 px up inside; the stats are the same three, in this order, each with
+  // its icon; the icons are the same three (no cloud: cloud sync lives in Your Stuff and Properties).
+  play: Object.freeze({ minWidthPx: 126, maxWidthPx: 126, paddingXPx: 12, heightPx: 42, background: "#23282E", focusBackground: "#E0314A", color: "#FFFFFF", radiusPx: 4, fontPx: 18, fontWeight: 600,
+    focusLine: Object.freeze({ widthPx: 28, heightPx: 2.5, bottomPx: 4, color: "#FFFFFF" }), focus: "3.4.19: gunmetal #23282E at rest, flat #E0314A focused with a short white 28 x 2.5 line 4 px up inside; no gradient, lift, outline or ring" }),
+  stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["lastPlayed", "playtime", "achievements"]),
+    icons: Object.freeze({ lastPlayed: "calendar", playtime: "clock", achievements: "trophy" }), achievementsFormat: "{unlocked} / {total}", separator: "\u00B7", boxes: false }),
+  icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.15: the grey #4B545D fill and a short crimson 3 px line centred inside the bottom; no lift, no outline" }),
   gapPx: 28,
 });
 
@@ -393,6 +398,29 @@ export const CORE_GAME_VIEW_STYLE = Object.freeze({
   // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; 3.4.10: focused the
   // standard's line underneath (the grey fill, a 3 px crimson line along its bottom), never a ring or a lift.
   button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 9, shadow: "none", focus: Object.freeze({ background: "#4B545D", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
+});
+
+// 3.4.19 (W19, game view parity: Gemini's spec with the owner's decisions in QUEUE-3.4.15 W19): what makes a Steam game
+// page and a ROM page look identical, for The Collector and Forge to follow (window[Symbol.for("core.gameView")].parity).
+// Core applies the shell itself on both pages (top bar, tab row, footer, Play); the rest is each plugin's content.
+// - topBar: shown on every tab of a game page, never hidden by scrolling.
+// - tabs: no L1 / R1 keys on the row; the one marker is the open tab's 28 x 3 crimson line 4 px up inside its box (no
+//   plate, no second line); the row is sticky at topInsetPx under the top bar on an opaque black backing.
+// - heading: a section's heading is Title Case on the Starfield, Steam's 18 px / 500 white ("Post-Game Summary"); a
+//   kicker (a small label over a group: ENHANCEMENTS, LIBRARY) stays grey caps.
+// - rows: no outlines or boxes at rest; focused, the grey plate and the 3 px crimson bar in a gutter of their own.
+// - footer: the dark fade behind the footer row only (the owner's approved exception to the no-gradient rule).
+// - plumbing: words no main game tab may show (emulator, server and plugin names, file types, Windows paths); they
+//   belong in Properties. The UI Tour's plumbing probe fails on them (coreUiChecks.ts PLUMBING_PATTERN).
+export const CORE_GAME_PARITY = Object.freeze({
+  version: 1,
+  topBar: "always",
+  tabs: Object.freeze({ keys: false, sticky: true, topInsetPx: 40, backing: "#000000", marker: Object.freeze({ widthPx: 28, heightPx: 3, bottomPx: 4, inside: true, color: "#E0314A" }), plate: false }),
+  heading: Object.freeze({ textTransform: "none", case: "title", fontPx: 18, fontWeight: 500, color: "#FFFFFF" }),
+  kicker: Object.freeze({ textTransform: "uppercase", fontPx: 12, fontWeight: 700, letterSpacingPx: 0.5, color: "#9AA4AE" }),
+  rows: Object.freeze({ outline: "none", box: "none", focus: "row", gutterPx: 15 }),
+  footer: Object.freeze({ fade: "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 45%, #000 100%)", only: "behind the footer row" }),
+  plumbing: Object.freeze(["PCSX2", "RomM", "Forge", ".chd", ".pnach", "C:\\"]),
 });
 
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.

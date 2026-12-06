@@ -3925,9 +3925,14 @@ function setFavoriteApp(store, collection, overview, favorite) {
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 const CORE_PLAYBAR_LAYOUT = Object.freeze({
     version: 1,
-    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "3.4.15: the crimson fill stays, a short white 3 px line centred inside the bottom; icon and label centred as one group; no lift, outline or ring" }),
-    stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
-    icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.15: the grey #4B545D fill and a short crimson 3 px line centred inside the bottom; no lift, no outline" }),
+    // 3.4.19 (W19, game view parity): Play / Install locked to 126 x 42 with 4 px corners, gunmetal #23282E at rest, flat
+    // crimson on focus with a 28 x 2.5 white line 4 px up inside; the stats are the same three, in this order, each with
+    // its icon; the icons are the same three (no cloud: cloud sync lives in Your Stuff and Properties).
+    play: Object.freeze({ minWidthPx: 126, maxWidthPx: 126, paddingXPx: 12, heightPx: 42, background: "#23282E", focusBackground: "#E0314A", color: "#FFFFFF", radiusPx: 4, fontPx: 18, fontWeight: 600,
+        focusLine: Object.freeze({ widthPx: 28, heightPx: 2.5, bottomPx: 4, color: "#FFFFFF" }), focus: "3.4.19: gunmetal #23282E at rest, flat #E0314A focused with a short white 28 x 2.5 line 4 px up inside; no gradient, lift, outline or ring" }),
+    stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["lastPlayed", "playtime", "achievements"]),
+        icons: Object.freeze({ lastPlayed: "calendar", playtime: "clock", achievements: "trophy" }), achievementsFormat: "{unlocked} / {total}", separator: "\u00B7", boxes: false }),
+    icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.15: the grey #4B545D fill and a short crimson 3 px line centred inside the bottom; no lift, no outline" }),
     gapPx: 28,
 });
 // 3.3.13 (item 20, from Forge .79): a component another plugin wrapped first. Core's marker and Forge's
@@ -4019,6 +4024,28 @@ const CORE_GAME_VIEW_STYLE = Object.freeze({
     // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; 3.4.10: focused the
     // standard's line underneath (the grey fill, a 3 px crimson line along its bottom), never a ring or a lift.
     button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 9, shadow: "none", focus: Object.freeze({ background: "#4B545D", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
+});
+// 3.4.19 (W19, game view parity: Gemini's spec with the owner's decisions in QUEUE-3.4.15 W19): what makes a Steam game
+// page and a ROM page look identical, for The Collector and Forge to follow (window[Symbol.for("core.gameView")].parity).
+// Core applies the shell itself on both pages (top bar, tab row, footer, Play); the rest is each plugin's content.
+// - topBar: shown on every tab of a game page, never hidden by scrolling.
+// - tabs: no L1 / R1 keys on the row; the one marker is the open tab's 28 x 3 crimson line 4 px up inside its box (no
+//   plate, no second line); the row is sticky at topInsetPx under the top bar on an opaque black backing.
+// - heading: a section's heading is Title Case on the Starfield, Steam's 18 px / 500 white ("Post-Game Summary"); a
+//   kicker (a small label over a group: ENHANCEMENTS, LIBRARY) stays grey caps.
+// - rows: no outlines or boxes at rest; focused, the grey plate and the 3 px crimson bar in a gutter of their own.
+// - footer: the dark fade behind the footer row only (the owner's approved exception to the no-gradient rule).
+// - plumbing: words no main game tab may show (emulator, server and plugin names, file types, Windows paths); they
+//   belong in Properties. The UI Tour's plumbing probe fails on them (coreUiChecks.ts PLUMBING_PATTERN).
+const CORE_GAME_PARITY = Object.freeze({
+    version: 1,
+    topBar: "always",
+    tabs: Object.freeze({ keys: false, sticky: true, topInsetPx: 40, backing: "#000000", marker: Object.freeze({ widthPx: 28, heightPx: 3, bottomPx: 4, inside: true, color: "#E0314A" }), plate: false }),
+    heading: Object.freeze({ textTransform: "none", case: "title", fontPx: 18, fontWeight: 500, color: "#FFFFFF" }),
+    kicker: Object.freeze({ textTransform: "uppercase", fontPx: 12, fontWeight: 700, letterSpacingPx: 0.5, color: "#9AA4AE" }),
+    rows: Object.freeze({ outline: "none", box: "none", focus: "row", gutterPx: 15 }),
+    footer: Object.freeze({ fade: "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 45%, #000 100%)", only: "behind the footer row" }),
+    plumbing: Object.freeze(["PCSX2", "RomM", "Forge", ".chd", ".pnach", "C:\\"]),
 });
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
 const CORE_PLAY_BAR = Object.freeze({
@@ -4498,6 +4525,8 @@ function publishGameView() {
             lookup: (game) => hltbClient().lookup(game),
             // 3.3.13 (item 24): a YouTube walkthrough search in Steam's browser; The Collector passes the ROM's platform.
             openWalkthrough,
+            // 3.4.19 (W19): the game view parity rules (CORE_GAME_PARITY) The Collector and Forge follow.
+            parity: CORE_GAME_PARITY,
         });
     }
     catch { /* Optional. */ }
@@ -4619,14 +4648,14 @@ const { Focusable: Focusable$z, DialogButton: DialogButton$p } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
 // 3.4.18 (V25, Vonn): one word, "Walkthrough", in every language (the menu row and the Guides page's button).
-const WORDS$4 = {
+const WORDS$5 = {
     en: "Walkthrough", it: "Soluzione", es: "Solución", fr: "Soluce", de: "Komplettlösung",
     pt: "Detonado", ru: "Прохождение", uk: "Проходження", zh: "攻略", ja: "攻略",
     ko: "공략", hi: "वॉकथ्रू",
 };
 function walkthroughLabel(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$4[language === "ua" ? "uk" : language] ?? WORDS$4.en;
+    return WORDS$5[language === "ua" ? "uk" : language] ?? WORDS$5.en;
 }
 // The game a Guides page is for: the route's app id, else the running game.
 function guidesAppId(params, running) {
@@ -5923,28 +5952,6 @@ function createGameColumnPatcher(createElement, hook) {
     };
 }
 
-// Eternal Core: the UI Tour (docs/eternal/CORE-UI.md, "UI Tour"). Quick Access > Core > System > Run UI Tour walks
-// Core's pages on its own, saves a Core UI snapshot (JSON) and the agent's screenshot (PNG) of each into one folder per
-// run (%APPDATA%\GamingMode\diagnostics\ui-tour-<version>-<stamp>, quick_settings/ui_tour.py), then compares every page
-// with the previous run and marks it Unchanged, Changed, New or Failed.
-//
-// Safety, by construction:
-// - The tour only navigates (Steam's Navigation calls and routes) and opens menus. It never clicks an element: tabs are
-//   switched the way Steam's own tab row switches them, through the tab model's setter (Home's setActiveTab, a tabbed
-//   page's onShowTab, Quick Access's OpenQuickAccessMenu), and Core's Look section through Core's own section state
-//   (3.3.17 TV: a synthetic click on Home's Club tab was followed by Steam's interface reloading). `guardActivation`
-//   still vets the one element the tour touches at all (the search field it focuses): never a link or anything inside
-//   one, never an element with a navigation handler, never a control whose words or classes say Play, Install,
-//   Uninstall, Buy, Delete or any other action (ACTION_WORDS, ACTION_CLASSES).
-// - Before each step the step is recorded with the backend (ui_tour_step): if Steam's interface reloads on a step, Core
-//   finds the tour in progress at its next start, marks that page Failed and offers to resume after it.
-// - Store pages only on the store allowlist's home and app pages (storeUrlAllowed): never cart, checkout, login,
-//   account, wallet or gift pages.
-// - While it runs every controller button is swallowed (no stray A on a Play button); B cancels. Cancelling still saves
-//   what was captured, and the user's starting page is restored either way.
-//
-// Pure apart from TourDeps: tests/coreUiTour.test.mjs drives the planner, the settle logic, the guard and the whole run
-// with fakes. The Steam wiring is CoreUiTour.tsx.
 const CORE_QAM_TAB = 0x50484B;
 const JARVIS_QAM_TAB = 0x4A5256;
 const DECKY_QAM_TAB = 999;
@@ -6340,6 +6347,10 @@ function qamRailVerdict(id, facts) {
     return undefined;
 }
 const NO_COLLECTOR_ROM = "no ROM from The Collector in the library";
+// 3.4.19 (W19): the parity step's title on the results page.
+const GAME_PARITY_TITLE = "Game pages: Steam and ROM alike";
+// 3.4.19 (W20): the Home tab row step's title.
+const HOME_ROW_TITLE = "Home: the tab row holds still";
 // 3.4.5: the ROM the tour opens is one of The Collector's: a non-Steam shortcut whose exe is The Collector's launcher
 // (rom-launcher, under its plugin folder), or that sits in one of its collections ("RomM: ...", "... (RomM)", "Installed
 // ROMs"). Any other shortcut (an app such as Nuvio) never counts. The most recently played wins. Pure: the panel passes
@@ -6544,6 +6555,104 @@ function toastOnScreen(box, view, visible, docHidden = false) {
         return true;
     return box.left >= -1 && box.top >= -1 && box.right <= view.width + 1 && box.bottom <= view.height + 1;
 }
+// The parity verdict between the Steam game's captures and the ROM's (pure: tests/core3419parity.test.mjs; here, not in coreUiChecks.ts, so the tour stays free of imports). Every tab
+// capture (one whose tab row is on screen) shows the top bar; the tab row starts at the same offset on both pages
+// (medians within PARITY_SLACK_PX); Play is the same box on both, the locked 126 x 42. `missing` names what could not be
+// measured (no failure on its own).
+const PARITY_SLACK_PX = 2;
+const PARITY_PLAY = { widthPx: 126, heightPx: 42, slackPx: 1.5 };
+const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; };
+function gameParity(steam, rom) {
+    const failures = [], missing = [];
+    for (const [side, shots] of [["Steam", steam], ["ROM", rom]]) {
+        const hidden = shots.filter(shot => shot.tabRowTop !== undefined && !shot.topBar).map(shot => shot.key ?? "?");
+        if (hidden.length)
+            failures.push(`top bar missing on ${side} ${hidden.slice(0, 5).join(", ")}`);
+    }
+    const rows = (shots) => shots.map(shot => shot.tabRowTop).filter((top) => typeof top === "number");
+    const steamRows = rows(steam), romRows = rows(rom);
+    if (steamRows.length && romRows.length) {
+        const a = median(steamRows), b = median(romRows);
+        if (Math.abs(a - b) > PARITY_SLACK_PX)
+            failures.push(`tab row at ${a} px on Steam, ${b} px on the ROM page`);
+    }
+    else
+        missing.push("tab row");
+    const steamPlay = steam.find(shot => shot.play)?.play, romPlay = rom.find(shot => shot.play)?.play;
+    if (steamPlay && romPlay) {
+        const P = PARITY_PLAY;
+        if (Math.abs(steamPlay.width - romPlay.width) > P.slackPx || Math.abs(steamPlay.height - romPlay.height) > P.slackPx || Math.abs(steamPlay.top - romPlay.top) > PARITY_SLACK_PX || Math.abs(steamPlay.left - romPlay.left) > PARITY_SLACK_PX)
+            failures.push(`Play ${steamPlay.width}x${steamPlay.height} at ${steamPlay.left},${steamPlay.top} on Steam, ${romPlay.width}x${romPlay.height} at ${romPlay.left},${romPlay.top} on the ROM page`);
+        for (const [side, box] of [["Steam", steamPlay], ["ROM", romPlay]])
+            if (Math.abs(box.width - P.widthPx) > P.slackPx || Math.abs(box.height - P.heightPx) > P.slackPx)
+                failures.push(`${side} Play is ${box.width}x${box.height}, not ${P.widthPx}x${P.heightPx}`);
+    }
+    else
+        missing.push("Play");
+    return { ok: failures.length === 0, failures, missing };
+}
+// 3.4.19 (W20, Gemini on Home: the tab row "jumped" between tabs): every capture of a Home page's tabs shows its tab row
+// in one place: the same top (within PARITY_SLACK_PX) and each tab at the same left edge (within 1 px), per Home page
+// (Home and Consoles have different tabs). Pure: tests/core3419home.test.mjs.
+function homeRowStability(shots) {
+    const failures = [];
+    for (const page of [...new Set(shots.map(shot => shot.page))]) {
+        const same = shots.filter(shot => shot.page === page);
+        const first = same[0];
+        for (const shot of same.slice(1)) {
+            const moved = Math.abs(shot.top - first.top) > PARITY_SLACK_PX;
+            const shifted = shot.tabs.length === first.tabs.length ? shot.tabs.some((left, i) => Math.abs(left - first.tabs[i]) > 1) : true;
+            if (moved || shifted)
+                failures.push(`${page}: the tab row on ${shot.key ?? "?"} sits at ${shot.top} px, tabs at ${shot.tabs.join("/")}; on ${first.key ?? "?"} ${first.top} px, ${first.tabs.join("/")}`);
+        }
+    }
+    return { ok: failures.length === 0, failures, measured: shots.length };
+}
+// A Home capture's tab row, and whether a capture key is one of Home's tab captures (not screen one, not a walk's later
+// screenful, which scrolls the row away on purpose).
+function homeRowOf(snapshot, key) {
+    try {
+        const row = JSON.parse(snapshot)?.checks?.homeRow;
+        return row && typeof row === "object" ? { ...row, key } : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+const isHomeTabCapture = (key) => /^(home|consoles)-/.test(key) && key !== "home-consoles" && !/-\d+$/.test(key);
+// 3.4.19 (W19): checks that fail a page instead of warning: a game page showing plumbing (an emulator, server or plugin
+// name, a file type, a Windows path).
+// 3.4.19 (W20): Home's hero title and the top bar on Home's screen two too.
+const FAILING_CHECKS = ["plumbing", "heroTitle", "homeTopBar"];
+function checksFailure(snapshot) {
+    try {
+        const verdict = JSON.parse(snapshot)?.checks?.verdict;
+        if (!verdict || typeof verdict !== "object")
+            return null;
+        const failed = FAILING_CHECKS.filter(id => typeof verdict[id] === "string" && verdict[id] !== "ok");
+        return failed.length ? `checks: ${failed.map(id => `${id}: ${verdict[id]}`).join("; ").slice(0, 240)}` : null;
+    }
+    catch {
+        return null;
+    }
+}
+// 3.4.19 (W19): a game capture's shell geometry (coreUiSnapshot.ts safeChecks `checks.game`), for the parity step.
+function gameGeometryOf(snapshot, key) {
+    try {
+        const game = JSON.parse(snapshot)?.checks?.game;
+        return game && typeof game === "object" ? { ...game, key } : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+// The parity step's outcome: a failure line, or null (with a warning naming what could not be measured).
+function parityOutcome(steam, rom) {
+    const verdict = gameParity(steam, rom);
+    if (!verdict.ok)
+        return { failure: `parity: ${verdict.failures.join("; ")}`.slice(0, 240), warning: null };
+    return { failure: null, warning: verdict.missing.length ? `parity: not measured: ${verdict.missing.join(", ")}` : null };
+}
 // 3.4.15 (QUEUE-3.4.15: the UI Tour's probes): the first failed check in a page's snapshot (coreUiSnapshot.ts safeChecks:
 // `checks.verdict`, one line per check id), as the page's warning; null when every check passed or none ran.
 function checksWarning(snapshot) {
@@ -6660,6 +6769,10 @@ async function runTour(deps) {
             return false;
         }
     };
+    // 3.4.19 (W19): the Steam game's and the ROM's captures' shell geometry, compared by the parity step.
+    const gameShots = { steam: [], rom: [] };
+    // 3.4.19 (W20): Home's tab captures' tab row, compared by the home-tab-row step.
+    const homeShots = [];
     const record = async (wanted, title, failure, capture, warning = null, scroll) => {
         const key = typeof wanted === "function" ? safe$2(wanted, "page") : wanted;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
@@ -6685,8 +6798,17 @@ async function runTour(deps) {
             }
             // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
             // container focused) is the page's warning, so the results page names it.
+            // 3.4.19 (W19): plumbing on a game page fails it; the game captures' shell geometry is kept for the parity step.
+            if (!failure)
+                failure = checksFailure(snapshot);
             if (!failure && !warning)
                 warning = checksWarning(snapshot);
+            const geometry = snapshot ? gameGeometryOf(snapshot, finalKey) : undefined;
+            if (geometry)
+                (finalKey.startsWith("game-rom") ? gameShots.rom : finalKey.startsWith("game-steam") ? gameShots.steam : []).push(geometry);
+            const homeRow = snapshot && isHomeTabCapture(finalKey) ? homeRowOf(snapshot, finalKey) : undefined;
+            if (homeRow)
+                homeShots.push(homeRow);
             const answer = await deps.backend.page(run, index, finalKey, title, safe$2(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
             if (!answer?.ok)
                 log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
@@ -6922,6 +7044,11 @@ async function runTour(deps) {
             await tabSteps("home", "consoles", consolesFallback.length ? consolesFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("consoles-")).map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "consoles" });
             safe$2(() => deps.steam.setHomePage("home"), undefined);
         }
+        // 3.4.19 (W20): Home's tab row in one place on every tab (recorded, never captured), once Home's tabs were captured.
+        if (homeShots.length > 1 && !deps.cancelled() && await begin("home-tab-row", HOME_ROW_TITLE)) {
+            const rowVerdict = homeRowStability(homeShots);
+            await record("home-tab-row", HOME_ROW_TITLE, rowVerdict.ok ? null : `tab row: ${rowVerdict.failures.join("; ")}`.slice(0, 240), false);
+        }
         // The Library: every tab of its tab row (collections and console tabs included).
         await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
         await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
@@ -6950,6 +7077,12 @@ async function runTour(deps) {
             const romFallback = (steamGameTabs.length ? steamGameTabs : GAME_TAB_FALLBACK.map(title => ({ title, id: undefined })))
                 .map((tab, i) => ({ key: prefixed("game-rom", tab.title || tab.id, i), title: tab.title || String(tab.id), ...(tab.id !== undefined ? { id: tab.id } : {}) }));
             await tabSteps("game", "game-rom", romFallback, { route }, SETTLE_SLOW);
+        }
+        // 3.4.19 (W19): the two game pages side by side: the top bar on every tab, the tab row at one offset, one Play box.
+        // Recorded as its own page (no capture) once both pages were captured.
+        if (steamGame && romGame && !deps.cancelled() && await begin("game-parity", GAME_PARITY_TITLE)) {
+            const outcome = parityOutcome(gameShots.steam, gameShots.rom);
+            await record("game-parity", GAME_PARITY_TITLE, outcome.failure, false, outcome.warning);
         }
         // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
         const ready = (page) => () => !deps.dom.pageReady || safe$2(() => deps.dom.pageReady(page), false);
@@ -7440,6 +7573,216 @@ function installTabFollow(doc, dom) {
     };
 }
 
+// Eternal Core 3.4.19 (W21, Gemini's Library polish, locked by the owner): a one-line strip between the Library's tab
+// row and its grid. Left: the focused game's title (updated on every focus move, from the cover-focus edge guard,
+// coreCoverEdge.ts). Right: the open tab's count and sort ("35 GAMES · SORTED A–Z"), read from Steam's own state: the
+// open tab's collection (its visible apps) and the sort it carries. Nothing is made up: a count or sort Core cannot read
+// is left out, and with neither the right side is empty.
+//
+// The strip is Core's own element in the document's body (never inside Steam's React tree), fixed just under the tab
+// row and as wide as the grid, on the Library route only; the grid starts LIBRARY_STRIP.heightPx lower to make room
+// (coreUi.ts). Pure parts first; the DOM glue at the end.
+const LIBRARY_STRIP = {
+    id: "core-library-strip", heightPx: 30, padding: "2px 36px 8px",
+    title: { fontPx: 15, weight: 800, letterSpacing: "-0.01em", color: "#F5F7FA" },
+    meta: { fontPx: 11, weight: 600, letterSpacing: ".06em", color: "#9AA3AE" },
+};
+const EN = { games: n => `${n} ${n === 1 ? "game" : "games"}`, sorted: { alpha: "sorted A–Z", recent: "sorted by last played", playtime: "sorted by play time", added: "sorted by date added", size: "sorted by size", release: "sorted by release date" } };
+const WORDS$4 = {
+    en: EN,
+    it: { games: n => `${n} ${n === 1 ? "gioco" : "giochi"}`, sorted: { alpha: "ordine A–Z", recent: "per ultima partita", playtime: "per tempo di gioco", added: "per data di aggiunta", size: "per dimensione", release: "per data di uscita" } },
+    de: { games: n => `${n} ${n === 1 ? "Spiel" : "Spiele"}`, sorted: { alpha: "A–Z sortiert", recent: "nach zuletzt gespielt", playtime: "nach Spielzeit", added: "nach Hinzufügedatum", size: "nach Größe", release: "nach Erscheinungsdatum" } },
+    fr: { games: n => `${n} ${n === 1 ? "jeu" : "jeux"}`, sorted: { alpha: "tri A–Z", recent: "par dernière partie", playtime: "par temps de jeu", added: "par date d'ajout", size: "par taille", release: "par date de sortie" } },
+    es: { games: n => `${n} ${n === 1 ? "juego" : "juegos"}`, sorted: { alpha: "orden A–Z", recent: "por última partida", playtime: "por tiempo de juego", added: "por fecha de adición", size: "por tamaño", release: "por fecha de lanzamiento" } },
+};
+function stripWords(locale) { return WORDS$4[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? EN; }
+// Steam's sort, from whatever it carries: a word ("alphabetical", "LastPlayed", ...) or ELibrarySort-like numbers are
+// NOT guessed (an unknown value is no sort at all).
+function sortKeyOf(value) {
+    if (typeof value !== "string")
+        return undefined;
+    const text = value.toLowerCase().replace(/[^a-z]/g, "");
+    if (/alpha|name|title/.test(text))
+        return "alpha";
+    if (/lastplayed|recent|played(?!time)/.test(text))
+        return "recent";
+    if (/playtime|hoursplayed|minutesplayed/.test(text))
+        return "playtime";
+    if (/added|purchase|acquired/.test(text))
+        return "added";
+    if (/size|disk/.test(text))
+        return "size";
+    if (/release/.test(text))
+        return "release";
+    return undefined;
+}
+// The right side: "35 GAMES · SORTED A–Z", either half alone, or "" (shown in capitals by the sheet's text-transform).
+function stripMeta(count, sort, words = EN) {
+    const parts = [];
+    if (typeof count === "number" && Number.isFinite(count) && count >= 0)
+        parts.push(words.games(Math.floor(count)));
+    if (sort)
+        parts.push(words.sorted[sort]);
+    return parts.join(" · ");
+}
+// What a list of apps holds: an array, a Set or a Map of overviews or app ids.
+function sizeOf(value) {
+    if (Array.isArray(value))
+        return value.length;
+    if (value instanceof Set || value instanceof Map)
+        return value.size;
+    return undefined;
+}
+// The open tab's collection and sort, from the tab row's props (Steam's tabbed page: `tabs`, `activeTab`): the active
+// tab's object and its content's props are searched a few levels deep for a collection (visibleApps, else allApps) and a
+// sort field (a key named like "sort" holding a word). Bounded; never throws.
+function tabState(chain) {
+    const out = {};
+    try {
+        const props = chain.find(item => item && Array.isArray(item.tabs) && ("activeTab" in item || "strActiveTab" in item));
+        if (!props)
+            return out;
+        const active = props.activeTab ?? props.strActiveTab;
+        const tab = props.tabs.find((item) => item?.id === active || item?.key === active);
+        if (!tab)
+            return out;
+        const seen = new Set();
+        const budget = { left: 300 };
+        const visit = (node, depth) => {
+            if (!node || typeof node !== "object" || seen.has(node) || depth > 5 || budget.left-- <= 0)
+                return;
+            seen.add(node);
+            if (out.count === undefined) {
+                const count = sizeOf(node.visibleApps) ?? sizeOf(node.allApps);
+                if (count !== undefined && ("visibleApps" in node || "allApps" in node))
+                    out.count = count;
+            }
+            for (const key of Object.keys(node).slice(0, 60)) {
+                if (out.sort === undefined && /sort/i.test(key)) {
+                    const sort = sortKeyOf(node[key]);
+                    if (sort)
+                        out.sort = sort;
+                }
+            }
+            for (const key of ["props", "content", "collection", "children", "overview"]) {
+                const child = node[key];
+                if (Array.isArray(child))
+                    child.slice(0, 10).forEach(item => visit(item, depth + 1));
+                else
+                    visit(child, depth + 1);
+            }
+        };
+        visit(tab, 0);
+    }
+    catch { /* What was read. */ }
+    return out;
+}
+// The focused capsule's game name: Steam's overview for the app its props carry, else the cover's alt text.
+function titleOf(chain, overviewOf, alt) {
+    for (const props of chain.slice(0, 12)) {
+        try {
+            const direct = props?.app ?? props?.overview;
+            const name = direct?.display_name;
+            if (typeof name === "string" && name.trim())
+                return name.trim().slice(0, 120);
+            const appid = Number(direct?.appid ?? props?.appid ?? props?.appId);
+            if (appid > 0) {
+                const found = overviewOf(appid)?.display_name;
+                if (typeof found === "string" && found.trim())
+                    return found.trim().slice(0, 120);
+            }
+        }
+        catch { /* Next. */ }
+    }
+    return typeof alt === "string" ? alt.trim().slice(0, 120) : "";
+}
+// ---- DOM ----
+function propsChain(element, limit = 24) {
+    const out = [];
+    try {
+        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+        let node = key ? element[key] : undefined;
+        for (let depth = 0; node && depth < limit; depth++, node = node.return)
+            if (node.memoizedProps && typeof node.memoizedProps === "object")
+                out.push(node.memoizedProps);
+    }
+    catch { /* Not React's. */ }
+    return out;
+}
+const S = LIBRARY_STRIP;
+const LIBRARY_STRIP_CSS = `#${S.id}{position:fixed;z-index:3;display:flex;justify-content:space-between;align-items:baseline;gap:24px;box-sizing:border-box;height:${S.heightPx}px;padding:${S.padding};` +
+    `background:#000000;pointer-events:none}` +
+    `#${S.id}[hidden]{display:none}` +
+    `#${S.id} .core-lib-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${S.title.fontPx}px;font-weight:${S.title.weight};letter-spacing:${S.title.letterSpacing};color:${S.title.color}}` +
+    `#${S.id} .core-lib-meta{flex:none;white-space:nowrap;font-size:${S.meta.fontPx}px;font-weight:${S.meta.weight};letter-spacing:${S.meta.letterSpacing};text-transform:uppercase;color:${S.meta.color}}` +
+    `html[data-core-side-open] #${S.id}{visibility:hidden}`;
+function stripIn(doc, create) {
+    let strip = doc.getElementById(S.id);
+    if (!strip && create && doc.body) {
+        strip = doc.createElement("div");
+        strip.id = S.id;
+        strip.setAttribute("aria-hidden", "true");
+        const style = doc.createElement("style");
+        style.textContent = LIBRARY_STRIP_CSS;
+        const title = doc.createElement("span");
+        title.className = "core-lib-title";
+        const meta = doc.createElement("span");
+        meta.className = "core-lib-meta";
+        strip.append(style, title, meta);
+        doc.body.appendChild(strip);
+    }
+    return strip ?? undefined;
+}
+function setText(element, text) { if (element && element.textContent !== text)
+    element.textContent = text; }
+// Every sync: on the Library, the strip sits under the tab row (its bottom edge), as wide as the grid, with the open tab's
+// count and sort; elsewhere it is hidden. Answers whether the strip is shown.
+function syncLibraryStrip(doc, options) {
+    const strip = stripIn(doc, options.library && !!options.tabRow);
+    if (!strip)
+        return false;
+    if (!options.library || !options.tabRow) {
+        if (!strip.hidden)
+            strip.hidden = true;
+        return false;
+    }
+    try {
+        const row = options.tabRow.getBoundingClientRect();
+        const grid = options.grid?.getBoundingClientRect?.();
+        const left = grid ? grid.left : row.left, width = grid ? grid.width : row.width;
+        const place = `top:${Math.round(row.bottom)}px;left:${Math.round(left)}px;width:${Math.round(width)}px`;
+        if (strip.getAttribute("style") !== place)
+            strip.setAttribute("style", place);
+        const state = tabState(propsChain(options.tabRow, 40));
+        setText(strip.querySelector(".core-lib-meta"), stripMeta(state.count, state.sort, stripWords(options.locale)));
+        if (strip.hidden)
+            strip.hidden = false;
+    }
+    catch {
+        strip.hidden = true;
+        return false;
+    }
+    return true;
+}
+// On a focus move (coreCoverEdge.ts): the focused cover's title, or nothing when the focus is not on a cover.
+function setLibraryStripTitle(doc, tile, overviewOf) {
+    const strip = stripIn(doc, false);
+    if (!strip)
+        return;
+    let alt = "";
+    try {
+        alt = tile?.querySelector("img[alt]")?.alt ?? "";
+    }
+    catch {
+        alt = "";
+    }
+    setText(strip.querySelector(".core-lib-title"), tile ? titleOf(propsChain(tile), overviewOf, alt) : "");
+}
+function removeLibraryStrip(doc) { try {
+    doc.getElementById(S.id)?.remove();
+}
+catch { /* Gone. */ } }
+
 const WORDMARK_CAP = 100;
 const WORDMARK_TRACKING = 24;
 const WORDMARK_PADDING = 6;
@@ -7688,11 +8031,20 @@ const CORE_COVER_FOCUS = {
     barScrim: "0 2px 10px 4px rgba(0, 0, 0, 0.65)",
 };
 const COVER_FOCUS_SCALE = CORE_COVER_FOCUS.scale;
+const CORE_MEDIA_COVER_FOCUS = { liftPx: 6, scale: 1.026, neighborFilter: "brightness(0.8) saturate(0.9)" };
 // The edge guard's marks: on a cover, the edges of the screen it sits at ("bottom", "left", "right", space separated); on
 // the grid or row holding the focused cover, COVER_GRID_ATTRIBUTE (the neighbour dim's scope).
 const COVER_EDGE_ATTRIBUTE = "data-core-edge";
 const COVER_GRID_ATTRIBUTE = "data-core-cover-grid";
 const COVER_EDGE_ORIGINS = { "": "50% 50%", bottom: "50% 88%", left: "24% 50%", right: "76% 50%", "bottom left": "24% 88%", "bottom right": "76% 88%" };
+// 3.4.19 (W20): Home's Recent shelf grows from 86% of its height (the shelf sits on the footer, so every cover is a
+// bottom-edge cover); the edge guard's left and right x origins stay. Written after coverFocusCss, at its specificity.
+const SHELF_ORIGIN_Y_PCT = 86;
+function shelfOriginCss(tiles) {
+    const x = (edges) => (COVER_EDGE_ORIGINS[edges] ?? "50% 50%").split(" ")[0];
+    const at = (edges) => edges ? `${tiles}${edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join("")}` : tiles;
+    return Object.keys(COVER_EDGE_ORIGINS).map(edges => `${at(edges)}{transform-origin:${x(edges)} ${SHELF_ORIGIN_Y_PCT}% !important}`).join("");
+}
 // How near an edge counts: a cover within EDGE_SIDE_PX of the left or right side, or whose bottom is within EDGE_BOTTOM_PX
 // of the footer's top (or the window's bottom when there is no footer).
 const COVER_EDGE_SIDE_PX = 64;
@@ -7712,8 +8064,8 @@ function coverEdges(rect, view, footerTop) {
     return edges;
 }
 const COVER_FOCUSED = ":is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)";
-function coverFocusDeclarations() {
-    const k = CORE_COVER_FOCUS;
+function coverFocusDeclarations(tokens) {
+    const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
     return {
         rest: { position: "relative", overflow: "hidden", "transform-origin": COVER_EDGE_ORIGINS[""], "will-change": "transform, filter, box-shadow", outline: "none", "box-shadow": "none",
             scale: "none", translate: "none", transform: "none", filter: "none",
@@ -7728,15 +8080,15 @@ const COVER_SHEEN_KEYFRAMES = "coreCoverSheen";
 const coverGrowthBelow = (heightCss) => `calc(${heightCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
 const coverGrowthBeside = (widthCss) => `calc(${widthCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
 // The whole rule for the covers `rest` (and `focused`: the same covers with the focus): see CORE_COVER_FOCUS.
-function coverFocusCss(rest, focused, important = true) {
+function coverFocusCss(rest, focused, important = true, tokens) {
     const bang = important ? " !important" : "";
-    const k = CORE_COVER_FOCUS;
+    const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
     const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
     const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean);
     const tiles = list(rest), on = list(focused);
     if (!tiles.length)
         return "";
-    const { rest: at, focused: lifted } = coverFocusDeclarations();
+    const { rest: at, focused: lifted } = coverFocusDeclarations(tokens);
     const join = (tail, from = tiles) => from.map(sel => `${sel}${tail}`).join(",");
     const origins = Object.entries(COVER_EDGE_ORIGINS).filter(([edges]) => edges).map(([edges, origin]) => `${join(edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join(""))}{transform-origin:${origin}${bang}}`).join("");
     const dim = `${join(`:is([${COVER_GRID_ATTRIBUTE}] *):not(${COVER_FOCUSED})`)}{filter:${k.neighborFilter}${bang}}`;
@@ -8360,7 +8712,8 @@ const CORE_PLAY_PAD_PX = 28;
 const SCRIM_BLEED_PX = 40;
 const CORE_PLAY_FOOTER_GAP_PX = 10;
 const CORE_STAT_ICON_PX = 22;
-const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, statsGapPx: 24, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
+// 3.4.19 (W19): Play is one locked size on both pages (CORE_PLAY_BUTTON: 126 x 42, 12 px each side), no longer 140 to 170 x 48.
+const CORE_PLAYBAR = { playMinPx: 126, playMaxPx: 126, playPadPx: 12, statsGapPx: 24, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
 const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
 // Quick Access > Notifications. 3.4.8 (queue 62, Vonn: half the entries were Core-styled, half Steam's default, and
 // Steam's looks better): every entry keeps Steam's own look, Core's included (Decky draws them with Steam's own
@@ -8416,6 +8769,9 @@ const HOME_TAB_FADE_PX = 36;
 // CORE_HOME_TABS_ATTRIBUTE="hidden" on the document while Home's page (screen one) sits at its top (the same scroll
 // reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
 // scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
+// 3.4.19 (W20b): which Home page is on screen ("home" or "consoles"), from Home's screen one (data-core-home-one); written
+// by coreUi.ts on the root element, so Home's tab row can hide its L1 / R1 keys while the Consoles page keeps them.
+const CORE_HOME_PAGE_ATTRIBUTE = "data-core-home-page";
 const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
 // 3.4.16 (tour 3.4.15 T2: on screen two, screen one's tiles peeked in cut off at the top): set on <html> by coreUi.ts
 // while screen one's row has scrolled up past the top of the screen (only on screen two: on screen one the row is never
@@ -8450,6 +8806,35 @@ function homeKeysReveal(tabbedPages) {
     const gate = `${ROOT} body:not(:is([${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *))`;
     // Without Steam's tabbed page class the screen alone decides (screen two: the focus is at the tabs or under them).
     return { at: tabbedPages.length ? tabbedPages.map(sel => `${gate} ${sel}`) : [gate], fadeMs: HOME_KEYS_FADE_MS };
+}
+// 3.4.19 (W21, Gemini's Library polish, locked by the owner): the Library's tab row spacing: the row padded 4 / 28 / 8 px,
+// the tabs centred one gap apart (clamp(6px, 1.35vw, 16px)), their names one line with 0.06em tracking. The names are
+// 12 px, not the spec's 10.5: 12 px is Core's smallest text size (CORE_GAME_VIEW_STYLE.text.small, Steam's own tab size),
+// and the nine tabs still fit on one line at 1348 px (about 1040 px of names, icons, gaps and padding in 1292).
+const LIBRARY_TAB_ROW = { padding: "4px 28px 8px", gap: "clamp(6px,1.35vw,16px)", fontPx: 12, letterSpacing: "0.06em" };
+function libraryTabRowCss(scopes, t) {
+    const each = (list) => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}`)).join(",");
+    const tabs = t("libraryTab"), titles = t("libraryTabTitle"), rows = t("libraryTabRow");
+    if (!scopes.length || !tabs.length)
+        return "";
+    const R = LIBRARY_TAB_ROW;
+    return (rows.length ? `${each(rows)}{${imp({ padding: R.padding, "box-sizing": "border-box" })}}` : "") +
+        `${each(tabs.map(tab => `:has(> * > ${tab})`))}{${imp({ "justify-content": "center" })}}` +
+        `${each(tabs.map(tab => `:has(> ${tab})`))}{${imp({ gap: R.gap, "justify-content": "center" })}}` +
+        (titles.length ? `${each(tabs.flatMap(tab => titles.map(title => `${tab} ${title}`)))}{${imp({ "font-size": `${R.fontPx}px`, "letter-spacing": R.letterSpacing, "white-space": "nowrap" })}}` : "");
+}
+// 3.4.19 (W20b, the owner's decision, replacing V7's reveal-on-focus for Home): no L1 / R1 keys on Home's tab row, on its
+// bottom bar or on screen two (L1 / R1 still switch tabs). The Consoles page's row keeps them (it shares the row's
+// classes, so the keys go by the page CORE_HOME_PAGE_ATTRIBUTE names). Hidden, never removed: the keys keep their
+// place, so the row's width and the names' positions never change between Home and Consoles or as the focus moves
+// (Gemini's "jump").
+function homeKeysHiddenCss(scopes, t) {
+    const holders = t("libraryTab").map(tab => `:has(> * > ${tab})`);
+    if (!scopes.length || !holders.length)
+        return "";
+    const at = scopes.map(scope => scope.replace(`${ROOT} `, `${ROOT} body:is([${CORE_HOME_PAGE_ATTRIBUTE}="home"] *) `));
+    const keys = at.flatMap(scope => holders.flatMap(holder => [`${scope} ${holder}::before`, `${scope} ${holder}::after`]));
+    return `${keys.join(",")}{${imp({ visibility: "hidden", opacity: "0", transition: "none" })}}`;
 }
 function homeTabFadeCss(scopes, row) {
     if (!row || !scopes.length)
@@ -8526,7 +8911,9 @@ function rules(mark) {
                 // 3.3.15 (M5): the Media page gets the same band behind the footer (its last row ran under the hints).
                 // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
                 // row of covers and the tabs' cards never sit hard under the hints.
-                const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
+                // 3.4.19 (W21): the Library takes the game pages' footer fade instead (game-footer-fade), not this band.
+                // 3.4.19 (W22): Media too (game-footer-fade).
+                const fadeScopes = [`${ROOT} body:is([data-core-page="search"] *)`,
                     // 3.4.16 (tour 3.4.15 T5) gave a game page the band behind the footer. 3.4.18 (tour 3.4.17 V8, V11: a shadow over
                     // the very bottom of every game view, and Install read as a vertical crimson gradient because that band's fade
                     // ran up over its lower half): no band on a game page. Its content clears the footer by the scroller's own
@@ -8543,6 +8930,9 @@ function rules(mark) {
                         `${atFooter("::before")}{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
                     (rows ? `${rows}{${imp({ position: "relative" })}}${rows}::after{${imp({ ...band, top: "100%", height: `${b.tabFadePx}px`, "z-index": "0", ...mask(0) })}}` : "") +
                     `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box" })}}` +
+                    // 3.4.19 (W21, W14d: the first column cut at the left edge on All Games and PlayStation): the grid is padded the
+                    // same on both sides (LIBRARY_GRID_SIDE_PX), so column one is never cropped; its top clears the strip (coreUi.ts).
+                    `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-left": `${LIBRARY_GRID_SIDE_PX}px`, "padding-right": `${LIBRARY_GRID_SIDE_PX}px`, "scroll-padding-inline": `${LIBRARY_GRID_SIDE_PX}px` })}}` +
                     `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}][style*="${CORE_LIBRARY_TOP_VAR}"]{${imp({ "padding-top": `var(${CORE_LIBRARY_TOP_VAR})`, "scroll-padding-top": `var(${CORE_LIBRARY_TOP_VAR})` })}}` +
                     // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
                     // not drawn over the hero's fade; on screen two the footer is black with its stars again.
@@ -8557,6 +8947,19 @@ function rules(mark) {
                 // BACK): once the page is scrolled past screen one, its scroller is clipped at the footer's top edge, so content
                 // stops there (a clip, no band: 3.4.18 V8 took the band away because it shaded Install on screen one).
                 `${ROOT} body:is([data-core-page-scrolled][data-core-page="game"] *) ${s("appview", "ScrollContainer")}{${imp({ "clip-path": `inset(0 0 ${CORE_BACKING.footerPx}px 0)` })}}` },
+        // 3.4.19 (W19, the owner's approved exception to the no-gradient rule): on a game page (Steam's and a ROM's) a dark
+        // fade sits behind the footer's row, inside the footer's own box only (never above it, so it never shades Install or
+        // the page's bottom as 3.4.18 V8 / V11's band did), so a scrolled card never washes out the hints. The footer is
+        // already positioned (the Library's band uses the same layer).
+        // 3.4.19 (W21): the Library's footer takes the same fade (it had the masked band, chrome-backing).
+        { id: "game-footer-fade", needs: [["footer", "BasicFooter"]], css: s => {
+                const library = s("library", "GamepadLibrary");
+                const scopes = [`${ROOT} body:is([data-core-page="game"] *) ${s("footer", "BasicFooter")}`, `${ROOT} body:is([data-core-page="media"] *) ${s("footer", "BasicFooter")}`, ...(library ? [`${ROOT} body:has(${library}) ${s("footer", "BasicFooter")}`] : [])];
+                const footer = scopes.join(",");
+                return `${footer}{${imp({ isolation: "isolate" })}}` +
+                    `${scopes.map(sel => `${sel}::before`).join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", top: "0", bottom: "0", height: "auto", "z-index": "-1", "pointer-events": "none",
+                        opacity: "1", "background-color": "transparent", "background-image": GAME_FOOTER_FADE, transform: "none", "-webkit-mask-image": "none", "mask-image": "none" })}}`;
+            } },
         // The top bar's universal search (3.3.8, TV: "the search bar is ugly"). Found through the header's class map plus
         // structure only (the field is the header's element that holds the <input>), never a hashed class: a square
         // gunmetal field with steel text, a #9AA4AE placeholder and a steel magnifier; focused, a 2px crimson underline and
@@ -8988,7 +9391,8 @@ function rules(mark) {
                 const page = s("tabbedpage", "GamepadTabbedPage");
                 const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
                 return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
-                    row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t, undefined, false) + libraryTabSwitchCss(scopes, s);
+                    row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t, undefined, false) + libraryTabSwitchCss(scopes, s) +
+                    libraryTabRowCss(scopes, t);
             } },
         // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
         // single marker as the Library, over a clear row so Home's stars show through it.
@@ -9004,7 +9408,8 @@ function rules(mark) {
                     // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
                     homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
                     homeTabsHiddenCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
-                    tabRowExtrasCss(scopes, t, homeKeysReveal(t("homeTabPage").filter(sel => !(s("gamepadui", "BasicHome") && sel.startsWith(s("gamepadui", "BasicHome"))))));
+                    tabRowExtrasCss(scopes, t, homeKeysReveal(t("homeTabPage").filter(sel => !(s("gamepadui", "BasicHome") && sel.startsWith(s("gamepadui", "BasicHome")))))) +
+                    homeKeysHiddenCss(scopes, t);
             } },
         // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
         // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
@@ -9096,10 +9501,13 @@ function rules(mark) {
                     // 3.4.19 (W10, the rule: L1 / R1 on every tab row, except Home's bottom bar, which shows them only while the focus
                     // is on it): a game page's keys always show (3.4.18 showed them only with the focus in the tabs, so Activity,
                     // reached from the hero, had none).
-                    tabRowExtrasCss([box], t) +
-                    // 3.4.19 (W8, Gemini on capture 20-2: the sticky tab row floated, see-through, over the news text): the row
-                    // scrolls away with the page (no sticky row over the content; a black band would be a black without stars).
-                    `${t("libraryTabRow").map(row => `${box} ${row}`).join(",")}{${imp({ position: "relative", top: "auto" })}}`;
+                    // 3.4.19 (W19, the owner's decision, superseding W10 for game pages): no L1 / R1 keys on a game page's tab row,
+                    // Steam's or a ROM's (L1 / R1 still switch tabs).
+                    tabRowExtrasCss([box], t, undefined, false) +
+                    // 3.4.19 (W19, superseding W8's scroll-away row): the row is sticky under the top bar (which a game page always
+                    // shows) at the place it rests on screen two (GAME_VIEW_TOP_INSET), on an opaque black backing that also covers
+                    // the band above it, so scrolled Activity and Community content never shows behind the tab names or the clock.
+                    `${t("libraryTabRow").map(row => `${box} ${row}`).join(",")}{${imp(GAME_TAB_ROW_BACKING)}}`;
             } },
         { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
                 const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
@@ -9326,7 +9734,10 @@ function rules(mark) {
                         // 3.4.19 (W8, Gemini: news and patch rows kept faint outlines; a focused one was a plain grey block): no outline
                         // at rest, and the focused row is the standard's row (the grey plate with the crimson bar in its gutter).
                         `${sections.map(sel => `${sel} .Panel.Focusable`).join(",")}{${imp({ "border-color": "transparent", outline: "none", "box-shadow": "none" })}}` +
-                        `${sections.map(sel => `${sel} .Panel.Focusable:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` : "") +
+                        `${sections.map(sel => `${sel} .Panel.Focusable:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+                        // 3.4.19 (W19): the bar has its own gutter: a row that holds nothing focusable (a news or patch-notes row) keeps
+                        // its content ROW_GUTTER_PX in from its left edge, so the 3 px bar never touches the row's picture or text.
+                        `${sections.map(sel => `${sel} .Panel.Focusable:not(:has(.Focusable)):not([class*="forge-"]):not([class*="core-"]):not([class*="romm-"])`).join(",")}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, "box-sizing": "border-box" })}}` : "") +
                     // 26: Steam's Game info cover inset from the card's edge on the tile radius, as on a ROM page's Game info card.
                     (infoCards.length ? `${infoCards.map(sel => `${sel} img:is([src*="600x900"],[src*="library_capsule"],[src*="/customimages/"][src*="p."])`).join(",")}{${imp({ "border-radius": TILE, margin: "4px", "box-sizing": "border-box", "max-width": "calc(100% - 8px)" })}}` : "") +
                     // 50: The Collector's Mods card drew a square box on top of its rounded card: nothing inside a card has a corner
@@ -9361,9 +9772,12 @@ function rules(mark) {
                     // 3.4.15 (items 10, 12; Vonn: one bar, short, INSIDE the box): The Collector's bar under the label sat below the
                     // plate. Core draws the one marker now, inside the tab's own box: the open tab = white name and the short crimson
                     // line (no fill); the focused tab = the grey plate and the same line in the same place. The label's bar is not drawn.
-                    // 3.4.19 (W10): The Collector's tab row carries Core's L1 / R1 keys too, beside its tabs, always shown.
+                    // The tab row centres its tabs (3.4.19 W10's L1 / R1 keys beside them were taken away again by W19, below).
                     `${ROOT} .romm-game-view .romm-tab-bar{${imp({ display: "flex", "align-items": "center", "justify-content": "center" })}}` +
-                    `${ROOT} .romm-game-view .romm-tab-bar::before{${pageKeyCss("L1")}}${ROOT} .romm-game-view .romm-tab-bar::after{${pageKeyCss("R1")}}` +
+                    // 3.4.19 (W19): no L1 / R1 keys on the ROM page's tab row either (supersedes W10 for game pages); the row rests on
+                    // the same opaque black backing as Steam's, at the same offset under the top bar.
+                    `${ROOT} .romm-game-view .romm-tab-bar::before,${ROOT} .romm-game-view .romm-tab-bar::after{${imp({ content: "none", display: "none" })}}` +
+                    `${ROOT} .romm-game-view .romm-tab-bar{${imp({ "background-color": GAME_TAB_ROW_BACKING["background-color"], "box-shadow": GAME_TAB_ROW_BACKING["box-shadow"], position: "relative", "z-index": GAME_TAB_ROW_BACKING["z-index"] })}}` +
                     `${tab} .romm-tab-label::after{${imp({ content: "none", display: "none", opacity: "0" })}}` +
                     `${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, ...focusLineLayers() })}}` +
                     // 3.4.19 (W14a): the marker is drawn from the open tab alone, never from the focus: a focused tab takes no plate.
@@ -9374,6 +9788,34 @@ function rules(mark) {
                     `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", border: "0" })}}` +
                     `${view} .romm-core-card:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within){${imp(NO_BOX)}}` +
                     `${view} .romm-core-card:is(.gpfocus,:focus-visible):not(:has(.Focusable)){${imp(FOCUS_ROW)}}`;
+            } },
+        // ---- 3.4.19 (W19, game view parity): Play / Install one size and one look on both pages (CORE_PLAY_BUTTON). Comes
+        // after every earlier game rule, so it decides at equal specificity. Steam's Play read pinker than the ROM page's
+        // (255, 86, 125 against 224, 49, 74 in tour 3.4.18's 19 and 25): a brightening filter, opacity or blend somewhere
+        // from the button up to the play section let the bright art through. Nothing between the button and the page may
+        // tint it.
+        { id: "game-play-parity", needs: [["appdetails", "ActionRow"]], css: s => {
+                const B = CORE_PLAY_BUTTON;
+                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+                const a = (key) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+                const panel = d("ActionButtonAndStatusPanel");
+                const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+                    ...(a("PlayButtonContainer") ? [`${a("PlayButtonContainer")} > .DialogButton`, `${a("PlayButtonContainer")} > * > .DialogButton`] : []),
+                    `${ROOT} .romm-game-view :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)`].filter(Boolean);
+                const green = s("actionbutton", "Green") ? play.map(sel => `${sel}${s("actionbutton", "Green")}`) : [];
+                const all = [...play, ...green];
+                const holders = [d("ActionRow"), panel, a("PlayButtonContainer"), d("PlaySection")].filter(Boolean);
+                const line = focusLineLayers(B.line.color, { heightPx: B.line.heightPx, bottomPx: B.line.bottomPx, lengthPx: B.line.lengthPx });
+                const focused = all.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`);
+                return `${all.join(",")}{${imp({ width: `${B.widthPx}px`, "min-width": `${B.widthPx}px`, "max-width": `${B.widthPx}px`, height: `${B.heightPx}px`, "min-height": `${B.heightPx}px`,
+                    "max-height": `${B.heightPx}px`, "padding-left": `${B.padXPx}px`, "padding-right": `${B.padXPx}px`, "padding-top": "0", "padding-bottom": "0", "box-sizing": "border-box",
+                    "border-radius": `${B.radiusPx}px`, "background-color": B.rest, "background-image": "none", color: B.text, "box-shadow": "none", outline: "none", border: "0",
+                    filter: "none", opacity: "1", "mix-blend-mode": "normal", "backdrop-filter": "none", transform: "none", translate: "none", scale: "none",
+                    overflow: "hidden", "white-space": "nowrap", "text-overflow": "ellipsis", flex: "0 0 auto" })}}` +
+                    `${all.map(sel => `${sel}:is(:hover,:active)`).join(",")}{${imp({ "background-color": B.rest, "background-image": "none", filter: "none", opacity: "1" })}}` +
+                    `${focused.join(",")}{${imp({ "background-color": B.focus, ...line, color: B.text, outline: "none", "box-shadow": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal", transform: "none" })}}` +
+                    `${all.map(sel => `${sel} svg`).join(",")}{${imp({ width: `${B.glyphPx}px`, height: `${B.glyphPx}px` })}}` +
+                    (holders.length ? `${holders.join(",")}{${imp({ filter: "none", opacity: "1", "mix-blend-mode": "normal", "backdrop-filter": "none" })}}` : "");
             } },
         // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
         // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
@@ -9775,13 +10217,20 @@ function rules(mark) {
                 const media = `${ROOT} :is([data-core-page="media"] *)`;
                 const tile = `${ROOT} .Focusable:is([data-core-page="media"] *):has(img)`;
                 const focused = `${tile}:is(.gpfocus,:focus-visible)`;
-                // 3.4.10: a Media tile is art. 3.4.15 (item 3): no ring and no lift; the short crimson line inside its bottom edge.
-                return `${focused}{${imp({ ...FOCUS_TILE, translate: "none", position: "relative" })}}` +
-                    `${focused}::before{${imp({ content: "none", display: "none" })}}` +
+                // 3.4.10: a Media tile is art. 3.4.19 (W22, Gemini's Media polish, locked by the owner): the shared cover-focus rule
+                // (Kinetic Dock) with Media's values (coreFocus.ts CORE_MEDIA_COVER_FOCUS: a 6 px lift, 1.026, the neighbours at
+                // .8 / .9) and its inner bar, on a capture tile alone (one image, no tile inside it), with 6 px corners.
+                const capture = `${tile}:not(:has(.Focusable img)):not([data-core-ui-chrome] *)`;
+                return `${capture}{${imp({ "border-radius": `${MEDIA_TILE.radiusPx}px` })}}` +
+                    coverFocusCss(capture, [`${capture}:is(.gpfocus,:focus-visible)`], true, CORE_MEDIA_COVER_FOCUS) +
                     // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
                     `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
-                    tileMarkCss([focused]) +
-                    `${tile}{${imp({ "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
+                    // 3.4.19 (W22): a clip's badge (the accent Steam marks on a recording tile): top left, a translucent black chip with a
+                    // 6 px crimson dot before Steam's own duration.
+                    `${capture} [data-core-pal="accent"]{${imp({ position: "absolute", top: "8px", left: "8px", "z-index": "6", "background-color": MEDIA_TILE.badge, "background-image": "none", color: C.steel,
+                        "border-radius": SMALL, padding: "3px 8px 3px 20px", "font-size": "11px", "font-weight": "600", "letter-spacing": "0.06em" })}}` +
+                    `${capture} [data-core-pal="accent"]::before{${imp({ content: '""', position: "absolute", left: "8px", top: "50%", width: "6px", height: "6px", "margin-top": "-3px", "border-radius": "50%",
+                        "background-color": C.crimson, "background-image": "none", display: "block" })}}` +
                     `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
                     // 3.4.5 (the stray crimson line at Media's left edge): a Steam hairline is clear (coreUiDom.ts "sliver"), and on
                     // Media a panel Core read (the page's own wide containers) never draws the crimson focus edge: tiles show focus.
@@ -9802,6 +10251,16 @@ function rules(mark) {
                     // rows Core read clip what they hold, players are at most their row's width.
                     `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
                     `${ROOT} :is([data-core-page="guides"] *):is(iframe,video){${imp({ "max-width": "100%", "max-height": "100%" })}}`;
+            } },
+        // 3.4.19 (W22, Gemini's Media polish, locked by the owner): the filter tabs one line, one crimson underline under the
+        // open one (libraryTabCss: never a plate), no L1 / R1; Steam's own page wrappers clear so the Starfield fills Media,
+        // with captures as without (W6 did the empty page).
+        { id: "media-polish", needs: [], targets: ["libraryTab"], css: (_s, t) => {
+                const scope = `${ROOT} body:is([data-core-page="media"] *)`;
+                const wrappers = [1, 2, 3].map(depth => `${ROOT} [data-react-nav-root]:is(html[data-core-page="media"] *)${" > :is(div,section)".repeat(depth)}:not(.Focusable):not(:has(> img)):not(.core-media-empty)`);
+                return libraryTabCss({ scopes: [scope], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
+                    tabRowExtrasCss([scope], t, undefined, false) +
+                    `${wrappers.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}`;
             } },
         // The Steam menu while a game runs: its three columns black, the rows gunmetal on focus with the crimson bar.
         // The Steam menu's own module (3.3.11: the in-game keys are part of it; 3.3.10's separate map never matched).
@@ -9980,9 +10439,19 @@ function rules(mark) {
                 // 3.4.19 (W6, Gemini, tour 3.4.18 capture 31: the empty Media page was one flat slate-grey slab, Steam's empty grid
                 // drawn as a focused box): with nothing on the page, nothing on it is filled, focused or not; the Starfield shows.
                 out.push(`${ROOT} [data-react-nav-root]:is(html[data-core-page="media"]:has(.core-media-empty) *) :is(div,section,span):not([data-core-ui-chrome]):not([data-core-ui-chrome] *):not(.core-media-empty):not(.core-media-empty *)${CORE_UI_BOOST}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}`);
-                out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "1", "pointer-events": "none" })}}` +
-                    `${ROOT} .core-media-empty-title{${imp({ "font-size": "22px", "font-weight": "600", color: C.white, "margin-bottom": "8px" })}}` +
-                    `${ROOT} .core-media-empty-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.steel })}}`);
+                // 3.4.19 (W22, Gemini's Media polish): the empty state on the Starfield, centred and borderless (MEDIA_EMPTY).
+                const E = MEDIA_EMPTY;
+                out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", display: "flex", "flex-direction": "column", "align-items": "center",
+                    gap: "10px", "text-align": "center", color: C.steel, "z-index": "1", "pointer-events": "none", "background-color": "transparent", border: "0" })}}` +
+                    `${ROOT} .core-media-empty-icon{${imp({ width: `${E.iconPx}px`, height: `${E.iconPx}px`, "box-sizing": "border-box", "border-radius": "50%", border: `1.5px solid ${E.iconEdge}`, "background-color": E.iconFill,
+                        display: "flex", "align-items": "center", "justify-content": "center", color: C.steel, "margin-bottom": "4px" })}}` +
+                    `${ROOT} .core-media-empty-icon svg{${imp({ width: "22px", height: "22px" })}}` +
+                    `${ROOT} .core-media-empty-title{${imp({ "font-size": `${E.titlePx}px`, "font-weight": String(E.titleWeight), color: E.titleColor })}}` +
+                    `${ROOT} .core-media-empty-body{${imp({ "font-size": `${E.bodyPx}px`, "line-height": "1.45", color: E.bodyColor, "max-width": "440px" })}}` +
+                    `${ROOT} .core-media-pills{${imp({ display: "flex", "flex-wrap": "wrap", "justify-content": "center", gap: "8px", "margin-top": "6px" })}}` +
+                    `${ROOT} .core-media-pill{${imp({ display: "inline-flex", "align-items": "center", gap: "4px", padding: "6px 12px", "border-radius": "999px", "background-color": E.pillFill,
+                        border: `1px solid ${E.pillEdge}`, "font-size": "12px", color: C.steel, "white-space": "nowrap" })}}` +
+                    `${ROOT} .core-media-pill-key{${imp({ color: C.crimson, "font-weight": "700" })}}`);
                 return out.join("");
             } },
         { id: "focus-no-ring", needs: [], css: s => {
@@ -10081,6 +10550,27 @@ const CORE_HEADER_HIDE_MS = 200;
 const CORE_BACKING = { barPx: 40, fadePx: 32, footerPx: 41, footerFadePx: 48, tabFadePx: 16, gridClearPx: 72 };
 // 3.4.18 (V11): how far a game page's scroller ends above the screen's bottom edge: the footer and a 16 px gap.
 const GAME_FOOTER_CLEAR_PX = CORE_BACKING.footerPx + 16;
+// 3.4.19 (W21): the Library grid's padding on each side (Gemini's 6px 36px 12px; the top clears the strip, the bottom
+// keeps CORE_BACKING.gridClearPx for the footer).
+const LIBRARY_GRID_SIDE_PX = 36;
+// 3.4.19 (W22): Media's capture tiles and its clip badge.
+const MEDIA_TILE = { radiusPx: 6, badge: "rgba(0,0,0,0.58)" };
+const MEDIA_EMPTY = { iconPx: 46, iconEdge: "rgba(255,255,255,0.14)", iconFill: "rgba(255,255,255,0.03)", titlePx: 18, titleWeight: 800, titleColor: "#F5F7FA",
+    bodyPx: 13, bodyColor: "#9AA3AE", pillFill: "rgba(35,40,46,0.72)", pillEdge: "rgba(255,255,255,0.08)" };
+// 3.4.19 (W19): the game page's tab row (Steam's and the ROM page's): sticky under the top bar at its resting offset
+// (coreUi.ts GAME_VIEW_TOP_INSET, kept equal by a test), opaque black, and a solid black copy of itself drawn that far
+// up (a plain offset box shadow, no blur), so the band between the screen's top and the row is black too.
+const GAME_TAB_ROW_TOP_PX = 40;
+const GAME_TAB_ROW_BACKING = { position: "sticky", top: `${GAME_TAB_ROW_TOP_PX}px`, "z-index": "6", "background-color": "#000000", "background-image": "none",
+    "box-shadow": `0 -${GAME_TAB_ROW_TOP_PX}px 0 0 #000000` };
+// 3.4.19 (W19, the owner's approved exception to the no-gradient rule): the dark fade behind a game page's footer row
+// only (the footer's own box, never above it: 3.4.18 V11's band ran up over Install), so scrolled cards never wash out
+// MENU / OPTIONS / SELECT / BACK.
+const GAME_FOOTER_FADE = "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 45%, #000 100%)";
+// 3.4.19 (W19): the Play / Install button, one size on both game pages: 126 x 42, 4 px corners, gunmetal #23282E at rest,
+// flat crimson #E0314A on focus with a 28 x 2.5 white line 4 px up inside; no gradient, no ring, no lift.
+const CORE_PLAY_BUTTON = { widthPx: 126, heightPx: 42, radiusPx: 4, rest: "#23282E", focus: "#E0314A", text: "#FFFFFF", glyphPx: 20, padXPx: 12,
+    line: { lengthPx: 28, heightPx: 2.5, bottomPx: 4, color: "#FFFFFF" } };
 // 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).
 const CORE_LIBRARY_SCROLLER_ATTRIBUTE = "data-core-library-scroller";
 // 3.3.15 (Library review: one left edge): the left edge of the Library's first tile, measured by coreUi.ts while the
@@ -10146,6 +10636,20 @@ function headerHidden(scrollTop, viewportHeight, headerHeight, wasHidden) {
     if (scrollTop < line - CORE_HEADER_HYSTERESIS)
         return false;
     return wasHidden;
+}
+// 3.4.19 (W19, game view parity: the top bar was missing on every ROM tab, 26-30, and on Steam's Activity once scrolled):
+// a game page (Steam's or a ROM's, html[data-core-page="game"]) keeps the top bar on every tab, however far it is
+// scrolled. The ROM page's hero is a whole screen tall, so its screen two always lay past the line where the bar hides;
+// Steam's hero is shorter, so its tabs kept the bar until the page scrolled further. The sticky tab row's black backing
+// (game-screen-two) keeps scrolled content from showing under the bar.
+// 3.4.19 (W20, Home polish): Home's screen two (Favorites, Achievements, Apps, and the Consoles page's tabs) keeps the top
+// bar too; coreUi.ts passes "home" while Home's screen one is in the document. The bar's backing band ("backed") keeps
+// the scrolled tiles from showing under the clock.
+function headerHiddenOnPage(page, scrollTop, viewportHeight, headerHeight, wasHidden) {
+    // 3.4.19 (W22): Media too.
+    if (page === "game" || page === "home" || page === "media")
+        return false;
+    return headerHidden(scrollTop, viewportHeight, headerHeight, wasHidden);
 }
 // 3.3.9: the top bar's only shadow, for text over bright art (soft, dark, no glow colour).
 const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
@@ -10316,7 +10820,11 @@ const AVATAR_DL_PAUSED_STROKE = "#9AA3AE";
 const NOT_CONTROL = ":not(:is(button,.DialogButton,[role=\"button\"],.Focusable))";
 const STAT_ICON_ONLY = `:is(div,span)${NOT_CONTROL}:not(:has(:is(button,.DialogButton,[role="button"],.Focusable))):has(> :first-child:not(:has(svg,img)):not(:empty)):has(> :nth-child(2):last-child${NOT_CONTROL} > svg:only-child)`;
 // 3.4.19 (W7): Forge's boxes (its card and panel classes, on a Steam game's Mods tab and a ROM page's summary).
-const FORGE_BOXES = ':is(.forge-card,[class*="forge-"][class*="card"],[class*="forge-"][class*="panel"],[class*="forge-"][class*="section"])';
+// 3.4.19 (W19, capture 24: Steam's Mods tab still one big box): the tab's root is .forge-mods.forge-tabpane, and Forge up to
+// 1.22.3 drew its pane as .forge-pane, which no pattern above matched. From Forge 1.22.4 the tab is .forge-title, then
+// .forge-section groups (a .forge-kicker over .forge-navrow rows) with no pane; Forge draws the rows' plate, bar and line
+// itself, so Core only takes every box away (the root, a pane, a section) and styles nothing inside.
+const FORGE_BOXES = ':is(.forge-card,.forge-pane,.forge-tabpane,.forge-mods,[class*="forge-"][class*="card"],[class*="forge-"][class*="panel"],[class*="forge-"][class*="section"])';
 function libraryTabSwitchCss(scopes, s) {
     const track = ["ContentTransition", "TabContents", "TabContentsScroll"].map(key => s("tabbedpage", key)).filter(Boolean);
     const each = (list, tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
@@ -11616,8 +12124,37 @@ function markCoverBadges(boxes, limit = 120) {
 // page has held no tile for two passes (never over a page still loading), gone as soon as a tile appears.
 const MEDIA_EMPTY_ATTRIBUTE = "data-core-media-empty";
 const MEDIA_EMPTY_PASSES = "data-core-media-empty-passes";
-// 3.4.5 (3.4.4 tour: Media captured as a blank black page): `rendered`, the page has drawn its own frame (its tab row)
-// with no tile and nothing loading: the empty state shows on that very pass instead of waiting for a second one.
+const SVG_NS = "http://www.w3.org/2000/svg";
+function cameraIcon(doc) {
+    if (typeof doc.createElementNS !== "function")
+        return doc.createElement("span");
+    const svg = doc.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.6");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    const body = doc.createElementNS(SVG_NS, "path");
+    body.setAttribute("d", "M4 8h3l1.6-2.2h6.8L17 8h3v11H4z");
+    const lens = doc.createElementNS(SVG_NS, "circle");
+    lens.setAttribute("cx", "12");
+    lens.setAttribute("cy", "13.2");
+    lens.setAttribute("r", "3.4");
+    svg.append(body, lens);
+    return svg;
+}
+function pill(doc, words) {
+    const box = doc.createElement("span");
+    box.className = "core-media-pill";
+    const key = doc.createElement("b");
+    key.className = "core-media-pill-key";
+    key.textContent = words.key;
+    const label = typeof doc.createTextNode === "function" ? doc.createTextNode(` \u00B7 ${words.label}`) : Object.assign(doc.createElement("span"), { textContent: ` \u00B7 ${words.label}` });
+    box.append(key, label);
+    return box;
+}
 function syncMediaEmpty(doc, hasTiles, loading, words, rendered = false) {
     try {
         const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
@@ -11641,13 +12178,19 @@ function syncMediaEmpty(doc, hasTiles, loading, words, rendered = false) {
         box.setAttribute(MEDIA_EMPTY_ATTRIBUTE, "");
         box.className = "core-media-empty";
         box.setAttribute("role", "status");
+        const icon = doc.createElement("div");
+        icon.className = "core-media-empty-icon";
+        icon.append(cameraIcon(doc));
         const title = doc.createElement("div");
         title.className = "core-media-empty-title";
         title.textContent = words.title;
         const body = doc.createElement("div");
         body.className = "core-media-empty-body";
         body.textContent = words.body;
-        box.append(title, body);
+        const pills = doc.createElement("div");
+        pills.className = "core-media-pills";
+        pills.append(pill(doc, words.shot), pill(doc, words.clips));
+        box.append(icon, title, body, pills);
         root.appendChild(box);
         return "shown";
     }
@@ -11668,19 +12211,33 @@ function clearMediaEmpty(doc) {
         return false;
     }
 }
+// Core's 12 languages. "Steam + R1" is the same keys everywhere.
+const R1 = "Steam + R1";
 const MEDIA_EMPTY_WORDS = {
-    en: { title: "No screenshots yet", body: "During a game, press the Steam button and R1 together to take one. It shows up here." },
-    it: { title: "Ancora nessuno screenshot", body: "Durante un gioco premi insieme il tasto Steam e R1 per scattarne uno. Comparirà qui." },
-    es: { title: "Aún no hay capturas", body: "Durante una partida, pulsa a la vez el botón Steam y R1 para hacer una. Aparecerá aquí." },
-    fr: { title: "Pas encore de captures d'écran", body: "En jeu, appuie en même temps sur le bouton Steam et R1 pour en prendre une. Elle apparaîtra ici." },
-    de: { title: "Noch keine Screenshots", body: "Drücke im Spiel die Steam-Taste und R1 gleichzeitig, um einen aufzunehmen. Er erscheint dann hier." },
-    pt: { title: "Ainda sem capturas de tela", body: "Durante um jogo, aperte o botão Steam e R1 juntos para tirar uma. Ela aparece aqui." },
-    uk: { title: "Ще немає знімків екрана", body: "Під час гри натисніть разом кнопку Steam і R1, щоб зробити знімок. Він з'явиться тут." },
-    ru: { title: "Скриншотов пока нет", body: "Во время игры нажмите одновременно кнопку Steam и R1, чтобы сделать снимок. Он появится здесь." },
-    zh: { title: "还没有截图", body: "游戏中同时按下 Steam 键和 R1 即可截图，截图会显示在这里。" },
-    ja: { title: "スクリーンショットはまだありません", body: "ゲーム中に Steam ボタンと R1 を同時に押すと撮影できます。ここに表示されます。" },
-    ko: { title: "아직 스크린샷이 없습니다", body: "게임 중에 Steam 버튼과 R1을 함께 누르면 찍을 수 있습니다. 여기에 표시됩니다." },
-    hi: { title: "अभी कोई स्क्रीनशॉट नहीं", body: "गेम खेलते समय Steam बटन और R1 एक साथ दबाकर स्क्रीनशॉट लें। वह यहाँ दिखेगा।" },
+    en: { title: "No captures yet", body: "During a game, press the Steam button and R1 together to take a screenshot. Your captures and clips show up here.",
+        shot: { key: R1, label: "Screenshot" }, clips: { key: "Recording", label: "Clips saved automatically" } },
+    it: { title: "Ancora nessuna acquisizione", body: "Durante un gioco premi insieme il tasto Steam e R1 per fare uno screenshot. Le tue acquisizioni e le clip compaiono qui.",
+        shot: { key: R1, label: "Screenshot" }, clips: { key: "Registrazione", label: "Clip salvate in automatico" } },
+    es: { title: "Aún no hay capturas", body: "Durante una partida, pulsa a la vez el botón Steam y R1 para hacer una captura de pantalla. Tus capturas y clips aparecen aquí.",
+        shot: { key: R1, label: "Captura de pantalla" }, clips: { key: "Grabación", label: "Clips guardados automáticamente" } },
+    fr: { title: "Pas encore de captures", body: "En jeu, appuie en même temps sur le bouton Steam et R1 pour prendre une capture d'écran. Tes captures et tes clips apparaissent ici.",
+        shot: { key: R1, label: "Capture d'écran" }, clips: { key: "Enregistrement", label: "Clips enregistrés automatiquement" } },
+    de: { title: "Noch keine Aufnahmen", body: "Drücke im Spiel die Steam-Taste und R1 gleichzeitig, um einen Screenshot aufzunehmen. Deine Aufnahmen und Clips erscheinen hier.",
+        shot: { key: R1, label: "Screenshot" }, clips: { key: "Aufnahme", label: "Clips werden automatisch gespeichert" } },
+    pt: { title: "Ainda sem capturas", body: "Durante um jogo, aperte o botão Steam e R1 juntos para tirar uma captura de tela. Suas capturas e clipes aparecem aqui.",
+        shot: { key: R1, label: "Captura de tela" }, clips: { key: "Gravação", label: "Clipes salvos automaticamente" } },
+    uk: { title: "Ще немає знімків", body: "Під час гри натисніть разом кнопку Steam і R1, щоб зробити знімок екрана. Ваші знімки та кліпи з'являться тут.",
+        shot: { key: R1, label: "Знімок екрана" }, clips: { key: "Запис", label: "Кліпи зберігаються автоматично" } },
+    ru: { title: "Снимков пока нет", body: "Во время игры нажмите одновременно кнопку Steam и R1, чтобы сделать скриншот. Ваши снимки и клипы появятся здесь.",
+        shot: { key: R1, label: "Скриншот" }, clips: { key: "Запись", label: "Клипы сохраняются автоматически" } },
+    zh: { title: "还没有截图或剪辑", body: "游戏中同时按下 Steam 键和 R1 即可截图。你的截图和剪辑会显示在这里。",
+        shot: { key: R1, label: "截图" }, clips: { key: "录制", label: "剪辑自动保存" } },
+    ja: { title: "キャプチャはまだありません", body: "ゲーム中に Steam ボタンと R1 を同時に押すとスクリーンショットを撮影できます。キャプチャとクリップはここに表示されます。",
+        shot: { key: R1, label: "スクリーンショット" }, clips: { key: "録画", label: "クリップは自動で保存されます" } },
+    ko: { title: "아직 캡처가 없습니다", body: "게임 중에 Steam 버튼과 R1을 함께 누르면 스크린샷을 찍을 수 있습니다. 캡처와 클립이 여기에 표시됩니다.",
+        shot: { key: R1, label: "스크린샷" }, clips: { key: "녹화", label: "클립이 자동으로 저장됩니다" } },
+    hi: { title: "अभी कोई कैप्चर नहीं", body: "गेम खेलते समय Steam बटन और R1 एक साथ दबाकर स्क्रीनशॉट लें। आपके कैप्चर और क्लिप यहाँ दिखेंगे।",
+        shot: { key: R1, label: "स्क्रीनशॉट" }, clips: { key: "रिकॉर्डिंग", label: "क्लिप अपने-आप सेव होती हैं" } },
 };
 function mediaEmptyWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -14781,10 +15338,17 @@ function createCoreUi(deps) {
             const el = scroller;
             if (el?.style && !el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR)) {
                 const own = parseFloat(String(doc.defaultView?.getComputedStyle?.(el)?.paddingTop ?? "0")) || 0;
-                el.style.setProperty(CORE_LIBRARY_TOP_VAR, `${Math.round(own + LIBRARY_TOP_CLEAR_PX)}px`);
+                // 3.4.19 (W21): plus the strip under the tab row (the focused title, the tab's count and sort).
+                el.style.setProperty(CORE_LIBRARY_TOP_VAR, `${Math.round(own + LIBRARY_TOP_CLEAR_PX + LIBRARY_STRIP.heightPx)}px`);
             }
         }
         catch { /* Steam's padding stays. */ }
+        // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
+        try {
+            const row = route === "library" && dom.library && dom.tabRow ? doc.querySelector(`${dom.library} ${dom.tabRow}`) : null;
+            syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null });
+        }
+        catch { /* No strip. */ }
     }
     // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
     // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
@@ -15343,7 +15907,21 @@ function createCoreUi(deps) {
         let hidden = false, past = false;
         const current = watch.scroller;
         if (current && current.isConnected !== false && pageScroller(current, doc)) {
-            hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
+            // 3.4.19 (W19): never on a game page (Steam's or a ROM's): the top bar shows on every tab.
+            let page = null;
+            try {
+                page = doc.documentElement.getAttribute("data-core-page");
+            }
+            catch {
+                page = null;
+            }
+            // 3.4.19 (W20): Home's screen two keeps the bar as well (its screen one is in the document while Home shows).
+            try {
+                if (!page && doc.querySelector("[data-core-home-one]"))
+                    page = "home";
+            }
+            catch { /* As read. */ }
+            hidden = headerHiddenOnPage(page, Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
             past = pageScrolledPast(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0);
         }
         else
@@ -15368,6 +15946,18 @@ function createCoreUi(deps) {
                 root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
         }
         catch { /* The row stays as it is. */ }
+        // 3.4.19 (W20b): which Home page shows ("home" / "consoles"), for Home's tab row keys (coreUiStyles.ts home-tabs).
+        try {
+            const one = doc.querySelector("[data-core-home-one]")?.getAttribute("data-core-home-one") ?? "";
+            const root = doc.documentElement;
+            if (one) {
+                if (root.getAttribute(CORE_HOME_PAGE_ATTRIBUTE) !== one)
+                    root.setAttribute(CORE_HOME_PAGE_ATTRIBUTE, one);
+            }
+            else if (root.hasAttribute(CORE_HOME_PAGE_ATTRIBUTE))
+                root.removeAttribute(CORE_HOME_PAGE_ATTRIBUTE);
+        }
+        catch { /* The keys stay as they are. */ }
         // 3.4.16 (T2): screen one's row scrolled up past the top fades out (coreHomeScreen.tsx).
         try {
             const row = scrolled ? doc.querySelector("[data-core-home-one] .core-row") : null;
@@ -16551,6 +17141,13 @@ function createCoreUi(deps) {
             catch { }
         }
         libraryScrollers.clear();
+        // 3.4.19 (W21): the Library strip goes with Core UI.
+        for (const [doc] of styles) {
+            try {
+                removeLibraryStrip(doc);
+            }
+            catch { /* Gone. */ }
+        }
         chromes.clear();
         for (const [doc, style] of styles) {
             try {
@@ -18023,6 +18620,8 @@ const CORE_STATUS = {
     neutral: CORE.steel,
 };
 // "#RRGGBB" plus an opacity, as rgba() for CSS.
+// 3.4.19 (W20): an empty slot's fill (Home > Apps' Add app), a shade between black and gunmetal.
+const CORE_SLOT_FILL = "#181D24";
 function coreAlpha(hex, opacity) {
     const value = Number.parseInt(hex.slice(1, 7), 16);
     return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${opacity})`;
@@ -32213,7 +32812,12 @@ const REFRESH_MS = 10 * 60000;
 const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achievements
 // 3.3.15: the board's 1920 x 1080 measures in viewport units (CORE_ACH_LAYOUT), its 26 / 18 / 14 px text on Core's
 // three sizes (16 / 13.6 / 12 px).
+// 3.4.19 (W20, Gemini's Home polish, locked by the owner): "Closest to 100%" loses its grey card slabs: a square cover with
+// 6 px corners, the title, a 3 px crimson progress hairline over a faint track, and "X left · Y%", on the Starfield. The
+// focused card shows Core's short crimson line inside the cover (no plate: a plate would be the slab again).
 const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, barPx: 4, trackPx: 8 };
+const CORE_ACH_CLOSEST = { coverRadiusPx: 6, hairlinePx: 3, hairline: "#E0314A", track: "rgba(255,255,255,.14)", gapPx: 10 };
+const K = CORE_ACH_CLOSEST;
 const L$1 = CORE_ACH_LAYOUT;
 const css$g = `
 .core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#D6DCE4}
@@ -32234,10 +32838,23 @@ const css$g = `
 /* 3.4.8 (queue 22, 40): a taller bar (8 px, was 6) on a track that reads (raised gunmetal on the card, lighter with the
    focus), both pills; a started game shows at least a pill's worth of crimson. */
 .core-ach-track{margin-top:12px;height:${L$1.trackPx}px;background:#3A4048 !important;background-image:none !important;border-radius:999px;overflow:hidden}
-.core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#1A1D21 !important}
 .core-ach-track i{display:block;height:${L$1.trackPx}px;background:#E0314A !important;border-radius:999px}
 .core-ach-track i:not([style*="width: 0%"]):not([style*="width:0%"]){min-width:${L$1.trackPx}px}
 .core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
+/* 3.4.19 (W20): no slab. The card is clear (focused too); the cover is square with ${K.coverRadiusPx} px corners; the track a
+   ${K.hairlinePx} px hairline; the focus is the short crimson line inside the cover's bottom edge. */
+.core-ach-card,.core-ach-card.gpfocus,.core-ach-card:focus-visible{height:auto;background:transparent !important;background-image:none !important;box-shadow:none !important;border-radius:0;overflow:visible}
+.core-ach-card::after{content:none;display:none}
+.core-ach-card .core-ach-art{height:auto;aspect-ratio:1/1;border-radius:${K.coverRadiusPx}px;background:#14171B}
+.core-ach-card .core-ach-art img{object-position:center}
+.core-ach-card .core-ach-art::after{content:"";position:absolute;left:50%;bottom:4px;width:28px;height:3px;margin-left:-14px;border-radius:999px;background:#E0314A;box-shadow:0 0 0 1px rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:2}
+.core-ach-card.gpfocus .core-ach-art::after,.core-ach-card:focus-visible .core-ach-art::after{opacity:1}
+.core-ach-card .core-ach-body{padding:${K.gapPx}px 0 0}
+.core-ach-card.gpfocus .core-ach-name,.core-ach-card:focus-visible .core-ach-name{color:#FFFFFF}
+.core-ach-card .core-ach-track{margin-top:8px;height:${K.hairlinePx}px;background:${K.track} !important}
+.core-ach-card .core-ach-track i{height:${K.hairlinePx}px;background:${K.hairline} !important}
+.core-ach-card .core-ach-track i:not([style*="width: 0%"]):not([style*="width:0%"]){min-width:${K.hairlinePx}px}
+.core-ach-card .core-ach-left{margin-top:7px}
 .core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L$1.stripGapVw}vw}
 .core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L$1.stripVh}vh;box-sizing:border-box;padding:0 ${L$1.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:8px;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .core-ach-row.gpfocus,.core-ach-row:focus-visible{${coreFocus("under", { important: true })}}
@@ -32561,6 +33178,8 @@ const { Focusable: Focusable$w, GamepadButton: GamepadButton$2, TextField: TextF
 const { useCallback: useCallback$2, useEffect: useEffect$5, useRef: useRef$2, useState: useState$5 } = _global_SP_REACT;
 const APPS_PROGRAMS_MAX = 180;
 const APPS_PROGRAMS_WAIT_MS = 22000;
+// 3.4.19 (W20): the Add app slot's look.
+const APPS_ADD_SLOT = { aspect: "4/3", fill: CORE_SLOT_FILL, edge: coreAlpha(CORE.white, 0.16), radiusPx: 8, liftPx: 4 };
 const css$f = `
 .core-apps{padding:12px 0 32px;min-width:0;color:${CORE.steel}}
 .core-apps-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -32573,6 +33192,14 @@ const css$f = `
 .core-app-name{width:100%;text-align:center;font-size:15px;line-height:1.25;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-app-tile:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 .core-app-tile[data-core-app-moving]{box-shadow:inset 0 0 0 2px ${CORE.crimson}!important}
+/* 3.4.19 (W20, Gemini's Home polish, locked by the owner): Add app is an empty slot, not a tile: 4:3, a dark fill with a
+   1 px dashed edge and 8 px corners; focused, the grey plate, a 4 px lift and the short crimson line inside. */
+.core-app-tile[data-core-app-id="add"]{height:auto;aspect-ratio:${APPS_ADD_SLOT.aspect};align-self:start;padding:12px;gap:8px;background:${APPS_ADD_SLOT.fill};border:1px dashed ${APPS_ADD_SLOT.edge};
+  border-radius:${APPS_ADD_SLOT.radiusPx}px;box-sizing:border-box;transition:background-color 120ms ease-out,transform 120ms ease-out}
+.core-app-tile[data-core-app-id="add"] svg{width:32px;height:32px;color:${CORE.hint}}
+.core-app-tile[data-core-app-id="add"] .core-app-name{color:${CORE.steel};font-size:13.6px}
+.core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};transform:translateY(-${APPS_ADD_SLOT.liftPx}px)!important;border-color:transparent!important}
+.core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible) svg{color:${CORE.white}}
 .core-apps-empty{display:flex;flex-direction:column;gap:6px;max-width:640px;padding:4px 2px 14px}
 .core-apps-empty b{font-size:20px;font-weight:650;color:${CORE.white}}
 .core-apps-empty span{font-size:15px;color:${CORE.hint}}
@@ -34082,6 +34709,16 @@ const openGame$1 = (appid) => { try {
 catch { /* Stay on Home. */ } };
 const R = HOME_ROW;
 const HOME_RING_PX = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx;
+// 3.4.19 (W20, Gemini's Home polish, locked by the owner): the focused Recent game's title above the shelf, title only.
+// Left-aligned at the page's inset, 18 px above the shelf's tallest cover; Gemini's type; a 200 ms crossfade as the
+// focus moves.
+const HOME_HERO_TITLE = { gapPx: 18, fadeMs: 200, font: "clamp(24px,3vw,38px)", weight: 900, letterSpacing: "-0.02em", lineHeight: 1.02, color: "#F5F7FA",
+    shadow: "0 4px 20px rgba(0,0,0,.8)" };
+// 3.4.19 (W20): the hero art's scrims (the owner's approved gradients, on hero art only): dark at the top for the top bar,
+// clear through the middle, dark again into the shelf; and from the left edge for the title.
+const HOME_HERO_SCRIMS = ["linear-gradient(180deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.06) 24%, rgba(0,0,0,.04) 46%, rgba(0,0,0,.84) 76%, rgba(0,0,0,.98) 100%)",
+    "linear-gradient(90deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,0) 48%)"];
+const T = HOME_HERO_TITLE;
 const homeScreenCss = `
 .core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
 /* 3.4.15 (item 30, TV photo: a dark band across the top above Home's art): the hero is full-bleed, the viewport's size
@@ -34093,7 +34730,18 @@ const homeScreenCss = `
 .core-screen-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .core-screen-hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
-.core-screen-fade{position:absolute;${FULL_BLEED_CSS};z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
+.core-screen-fade{position:absolute;${FULL_BLEED_CSS};z-index:1;pointer-events:none;background:${HOME_HERO_SCRIMS.join(",")}}
+/* 3.4.19 (W20): the focused Recent game's title, left at the page's inset, ${T.gapPx} px above the shelf's covers (the row's
+   top padding, a cover's height, its bottom padding), crossfading over ${T.fadeMs} ms; gone with the shelf on screen two. */
+.core-hero-title{position:absolute;left:${R.insetVw}vw;right:${R.insetVw}vw;bottom:calc(${HOME_ROW_BOTTOM_CSS} + ${R.liftPx + 2 * HOME_RING_PX + 4}px + ${R.gameFocusedVh}vh + ${T.gapPx}px);z-index:2;
+  height:calc(${T.font} * ${T.lineHeight});pointer-events:none;transition:opacity 150ms ease-out}
+.core-hero-title-text{position:absolute;left:0;bottom:0;max-width:100%;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${T.font};font-weight:${T.weight};
+  letter-spacing:${T.letterSpacing};line-height:${T.lineHeight};color:${T.color};text-shadow:${T.shadow};text-align:left}
+.core-hero-title-text.core-title-in{animation:core-title-in ${T.fadeMs}ms ease-out both}
+.core-hero-title-text.core-title-out{animation:core-title-out ${T.fadeMs}ms ease-out both}
+@keyframes core-title-in{from{opacity:0}to{opacity:1}}
+@keyframes core-title-out{from{opacity:1}to{opacity:0}}
+html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-hero-title{opacity:0!important}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII$1.small}px}
 /* 3.4.9 (Vonn, again: "L1/R1 don't need to show until Home is scrolled down"; 3.4.8 tour 68: L1 HOME CONSOLES R1 at the
@@ -34102,6 +34750,8 @@ const homeScreenCss = `
    CORE_HOME_TABS_ATTRIBUTE="hidden" while Home's screen one sits at its top); the page names stay, the bumpers still
    switch pages, and once Home scrolls the row below carries its own L1 / R1. */
 html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidden}
+/* 3.4.19 (W20b, the owner's decision): no L1 / R1 keys on Home's rows; hidden in place, so the names never move. */
+[data-core-home-one="home"] .core-pages .core-key{visibility:hidden}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 /* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
@@ -34126,6 +34776,8 @@ html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-row{opacity:0!im
 .core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;outline:none}
 .core-tile::before{content:none;display:none}
 ${coverFocusCss(".core-row .core-tile", [".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-visible", ".core-row .core-tile:focus"])}
+/* 3.4.19 (W20): the shelf's covers grow from 86% of their height (Kinetic Dock, the locked shelf origin). */
+${shelfOriginCss(".core-row .core-tile")}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
@@ -34152,7 +34804,7 @@ ${coverFocusCss(".core-two .core-two-row .core-tile", [".core-two .core-two-row 
    screen's edge): the row reaches past the tab content's right padding to the edge, and scrolls back inside it. */
 .core-two.core-two-tab .core-two-row{margin-right:calc(-1 * min(var(--core-edge, ${R.insetVw}vw), 15vw));padding-right:min(var(--core-edge, ${R.insetVw}vw), 15vw);scroll-padding-inline-end:min(var(--core-edge, ${R.insetVw}vw), 15vw)}
 ${nameTileCss(".core-tile", CORE_RING_MARK)}
-@media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}}
+@media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}.core-hero-title-text.core-title-in{animation:none}.core-hero-title-text.core-title-out{display:none}}
 `;
 // L1 HOME CONSOLES R1, top left. Not focusable: the bumpers switch pages.
 function PageTabs({ page, locale }) {
@@ -34244,6 +34896,23 @@ function Hero({ sources }) {
     const top = layers[layers.length - 1];
     return SP_JSX.jsxs("div", { className: "core-screen-hero", "data-core-backdrop": "home", children: [!top?.sources.length ? SP_JSX.jsx(CoreStars, {}) : null, layers.filter(layer => layer.sources.length).map((layer, i, all) => SP_JSX.jsx("div", { className: `core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`, children: SP_JSX.jsx(Art, { sources: layer.sources, soften: true }) }, layer.id))] });
 }
+// 3.4.19 (W20): the focused game's title above the shelf. A new title fades in over HOME_HERO_TITLE.fadeMs while the
+// previous one fades out; an empty title (no game focused, a game without a name) draws nothing.
+function HeroTitle({ title }) {
+    const [layers, setLayers] = _global_SP_REACT.useState([]);
+    const next = _global_SP_REACT.useRef(0);
+    _global_SP_REACT.useEffect(() => {
+        setLayers(prior => [...prior.slice(-1), { id: ++next.current, title }]);
+        const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1)), T.fadeMs + 50);
+        return () => window.clearTimeout(timer);
+    }, [title]);
+    return SP_JSX.jsx("div", { className: "core-hero-title", "data-core-hero-title": title, "aria-hidden": "true", children: layers.filter(layer => layer.title).map(layer => SP_JSX.jsx("p", { className: `core-hero-title-text ${layer.id === next.current ? "core-title-in" : "core-title-out"}`, children: layer.title }, layer.id)) });
+}
+// The name a Recent game's title shows: Steam's display name for the app.
+function heroTitleOf(overview) {
+    const name = overview?.display_name ?? overview?.strDisplayName ?? "";
+    return typeof name === "string" ? name.trim().slice(0, 120) : "";
+}
 // Loads images ahead (the art of the neighbouring tiles); the browser keeps them for the crossfade.
 function preload(urls) {
     for (const url of urls.slice(0, 8)) {
@@ -34334,7 +35003,7 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
         setHomePage(next);
     };
     const locale = getLocale();
-    return SP_JSX.jsxs(Focusable$v, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade", "data-core-backdrop": "home-tint" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), !items.length
+    return SP_JSX.jsxs(Focusable$v, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade", "data-core-backdrop": "home-tint" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), page === "home" ? SP_JSX.jsx(HeroTitle, { title: items[index]?.kind === "game" ? heroTitleOf(steamWindow$2().appStore?.GetAppOverviewByAppID?.(items[index].appid)) : "" }) : null, !items.length
                 ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$v, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
                 : SP_JSX.jsx(Focusable$v, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
                         const first = autoFocus && i === 0, onFocus = () => setFocused(i);
@@ -69291,6 +69960,13 @@ function railGlyphHtml(svg) {
 //   toggles      every toggle is Steam's own (its class), one size, and in Core's colours: on crimson, off gunmetal (3.4.16);
 //   stars        a page's black background has a Core star canvas behind it (3.4.16, "every black background has stars").
 //   footerClear  a Core page in Steam Settings ends above Steam's footer when scrolled to its end (3.4.17, U12).
+//   plumbing     a game page (Steam's or a ROM's) shows no emulator, server or plugin name, file type or Windows path
+//                on its main view or tabs (3.4.19, W19); the tour fails the page on it.
+// And per game capture, the geometry the tour's "parity" step compares between the Steam and the ROM page (gameGeometry).
+//   heroTitle    Home's screen one names the focused Recent game above the shelf, clear of its covers (3.4.19, W20);
+//   homeTopBar   Home's screen two (Favorites, Achievements, Apps) still shows the top bar (W20);
+// and per Home capture the tab row's place (homeRowGeometry), which the tour's "home-tab-row" step compares (W20).
+//   mediaEmpty   Media shows its captures, or the whole empty state: icon, title, body and both shortcut pills (W22).
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
 const WIDE_FOCUS_SHARE = 0.6;
 const CRIMSON$4 = /(224,\s*49,\s*74|#E0314A)/i;
@@ -69884,7 +70560,7 @@ function checkFooterClear(doc) {
 }
 function pageChecks(doc, dom) {
     const view = doc?.defaultView;
-    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc),
+    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
         ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : [])];
     let focused;
     try {
@@ -69900,6 +70576,285 @@ function pageChecks(doc, dom) {
             out.push(checkCoverClip(cover ?? focused, view), checkCoverOnScreen(cover ?? focused, doc));
     }
     return out;
+}
+// ---- 3.4.19 (W19, game view parity): the plumbing probe and the game page's geometry ----
+// What no main game tab may show (equal to coreGameView.ts CORE_GAME_PARITY.plumbing; a test keeps them equal): the
+// emulator, the ROM server, the mods plugin, ROM and patch file types, a Windows path. They belong in Properties.
+const PLUMBING_WORDS = ["PCSX2", "RomM", "Forge", ".chd", ".pnach", "C:\\"];
+const PLUMBING_PATTERN = /\bPCSX2\b|\bRomM\b|\bForge\b|\.chd\b|\.pnach\b|C:\\/g;
+// The plumbing words found in a text, once each, in the order of PLUMBING_WORDS.
+function plumbingIn(text) {
+    const found = new Set();
+    for (const match of String(text ?? "").matchAll(PLUMBING_PATTERN))
+        found.add(match[0]);
+    return PLUMBING_WORDS.filter(word => found.has(word));
+}
+const isGamePage = (doc) => { try {
+    return doc?.documentElement?.getAttribute?.("data-core-page") === "game";
+}
+catch {
+    return false;
+} };
+const ROM_VIEW = ".romm-game-view";
+// The game view's root on this document: The Collector's ROM view, else Steam's app details container.
+function gameRoot(doc, steamContainer) {
+    try {
+        const rom = doc.querySelector(ROM_VIEW);
+        if (rom)
+            return rom;
+    }
+    catch { /* Steam's below. */ }
+    try {
+        return steamContainer ? doc.querySelector(steamContainer) : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+// The text on screen inside `root`: text nodes with a line box inside the viewport (a tab's hidden panes and scrolled-away
+// parts are not shown, so they do not count). Properties is a dialog outside the game view and never read.
+function visibleText(root, viewport, limit = 4000) {
+    const parts = [];
+    try {
+        const doc = root.ownerDocument;
+        const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
+        for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
+            const text = String(node.textContent ?? "").trim();
+            if (!text)
+                continue;
+            const range = doc.createRange();
+            range.selectNodeContents(node);
+            const shown = Array.from(range.getClientRects()).some(r => r.right > r.left && r.bottom > r.top && r.right > 0 && r.bottom > 0 && r.left < viewport.width && r.top < viewport.height);
+            if (shown)
+                parts.push(text);
+        }
+    }
+    catch { /* What was read. */ }
+    return parts.join("\n");
+}
+function checkPlumbing(doc, steamContainer) {
+    if (!isGamePage(doc))
+        return [];
+    const view = doc.defaultView;
+    const root = gameRoot(doc, steamContainer);
+    if (!root || !view)
+        return [];
+    const words = plumbingIn(visibleText(root, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }));
+    return [words.length ? { id: "plumbing", ok: false, why: `shows ${words.join(", ")}`, where: label(root) } : { id: "plumbing", ok: true }];
+}
+const ROM_TAB_ROW = ".romm-game-view .romm-tab-bar";
+const ROM_PLAY = ".romm-game-view :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
+function onScreen$1(element, viewport) {
+    const r = element ? rect(element) : undefined;
+    return r && r.right > r.left && r.bottom > r.top && r.bottom > 0 && r.top < viewport.height && r.right > 0 && r.left < viewport.width ? r : undefined;
+}
+function gameGeometry(doc, dom) {
+    if (!isGamePage(doc))
+        return undefined;
+    const view = doc.defaultView;
+    if (!view)
+        return undefined;
+    const viewport = { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 };
+    let rom = false;
+    try {
+        rom = !!doc.querySelector(ROM_VIEW);
+    }
+    catch {
+        rom = false;
+    }
+    const all = (selector) => { try {
+        return selector ? Array.from(doc.querySelectorAll(selector)).slice(0, 8) : [];
+    }
+    catch {
+        return [];
+    } };
+    const header = all(dom.header).find(element => {
+        const r = onScreen$1(element, viewport);
+        if (!r)
+            return false;
+        try {
+            if (element.getAttribute("data-core-ui-header") === "hidden")
+                return false;
+            const style = view.getComputedStyle(element);
+            return Number(style.opacity) > 0.1 && style.visibility !== "hidden" && style.display !== "none";
+        }
+        catch {
+            return true;
+        }
+    });
+    const rowSelector = rom ? ROM_TAB_ROW : dom.tabRow && dom.steamContainer ? `${dom.steamContainer} ${dom.tabRow}` : undefined;
+    const row = all(rowSelector).map(element => onScreen$1(element, viewport)).find(r => !!r && r.top >= 0 && r.top < viewport.height / 2);
+    const playSelector = rom ? ROM_PLAY : dom.play;
+    const play = all(playSelector).map(element => onScreen$1(element, viewport)).find(Boolean);
+    const out = { rom, topBar: !!header };
+    if (row)
+        out.tabRowTop = Math.round(row.top * 10) / 10;
+    if (play)
+        out.play = { left: Math.round(play.left), top: Math.round(play.top), width: Math.round((play.right - play.left) * 10) / 10, height: Math.round((play.bottom - play.top) * 10) / 10 };
+    return out;
+}
+// The parity verdict between the two pages is coreUiTour.ts gameParity (the tour compares the captures).
+// ---- 3.4.19 (W20, Home polish): the hero title, the top bar on screen two, the tab row's place ----
+const HOME_ONE = "[data-core-home-one]";
+const homeOneOff = (doc) => { try {
+    return doc.documentElement.hasAttribute("data-core-home-one-off");
+}
+catch {
+    return false;
+} };
+// Pure: the title is shown (words in it) and ends above the shelf's covers.
+function heroTitleVerdict(title, rowTop) {
+    if (!title || !title.text.trim())
+        return { id: "heroTitle", ok: false, why: "no title above the shelf for the focused game" };
+    if (rowTop !== undefined && title.bottom > rowTop + 0.5)
+        return { id: "heroTitle", ok: false, why: `the title runs ${Math.round(title.bottom - rowTop)} px into the shelf` };
+    return { id: "heroTitle", ok: true };
+}
+// Home's page (never Consoles), its screen one on screen, a Recent game focused: the newest title layer and the covers' top.
+function checkHeroTitle(doc) {
+    let one;
+    try {
+        one = doc.querySelector('[data-core-home-one="home"]');
+    }
+    catch {
+        one = undefined;
+    }
+    if (!one || homeOneOff(doc))
+        return [];
+    let focused;
+    try {
+        focused = one.querySelector(".core-row .core-tile.gpfocus, .core-row .core-tile:focus");
+    }
+    catch {
+        focused = undefined;
+    }
+    if (!focused || String(focused.className).includes("core-plain"))
+        return [];
+    let layer;
+    try {
+        layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in")).pop();
+    }
+    catch {
+        layer = undefined;
+    }
+    const box = layer ? rect(layer) : undefined;
+    let rowTop;
+    try {
+        const tops = (Array.from(one.querySelectorAll(".core-row .core-tile")).map(tile => rect(tile)?.top).filter((top) => typeof top === "number"));
+        rowTop = tops.length ? Math.min(...tops) : undefined;
+    }
+    catch {
+        rowTop = undefined;
+    }
+    return [heroTitleVerdict(layer && box ? { text: String(layer.textContent ?? ""), bottom: box.bottom } : undefined, rowTop)];
+}
+// Home's screen two (its screen one scrolled away): the top bar is on screen, not hidden.
+function checkHomeTopBar(doc, header) {
+    if (!header || !homeOneOff(doc))
+        return [];
+    let present = false;
+    try {
+        present = !!doc.querySelector(HOME_ONE);
+    }
+    catch {
+        present = false;
+    }
+    if (!present)
+        return [];
+    const view = doc.defaultView;
+    let bars = [];
+    try {
+        bars = Array.from(doc.querySelectorAll(header)).slice(0, 4);
+    }
+    catch {
+        bars = [];
+    }
+    const shown = bars.some(bar => {
+        const r = rect(bar);
+        if (!r || r.bottom <= 0 || r.bottom - r.top <= 0)
+            return false;
+        try {
+            if (bar.getAttribute("data-core-ui-header") === "hidden")
+                return false;
+            return Number(view?.getComputedStyle?.(bar)?.opacity ?? 1) > 0.1;
+        }
+        catch {
+            return true;
+        }
+    });
+    return [shown ? { id: "homeTopBar", ok: true } : { id: "homeTopBar", ok: false, why: "the top bar is hidden on Home's screen two" }];
+}
+function homeRowGeometry(doc, dom) {
+    if (!dom.tabRow || !dom.tab)
+        return undefined;
+    let page = "";
+    try {
+        page = doc.querySelector(HOME_ONE)?.getAttribute("data-core-home-one") ?? "";
+    }
+    catch {
+        page = "";
+    }
+    if (!page)
+        return undefined;
+    const view = doc.defaultView;
+    const height = Number(view?.innerHeight) || 0;
+    let rows = [];
+    try {
+        rows = Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 4);
+    }
+    catch {
+        rows = [];
+    }
+    const row = rows.find(item => { const r = rect(item); return !!r && r.bottom > 0 && r.top < height && r.right > r.left; });
+    const box = row ? rect(row) : undefined;
+    if (!row || !box)
+        return undefined;
+    const tabs = Array.from(row.querySelectorAll(dom.tab)).slice(0, 12).map(tab => rect(tab)?.left).filter((left) => typeof left === "number").map(left => Math.round(left * 10) / 10);
+    return { page, top: Math.round(box.top * 10) / 10, tabs };
+}
+// ---- 3.4.19 (W22, Media polish): the empty state the tour can always see ----
+// Pure: what an empty Media page must hold. `parts` counts what was found on screen.
+function mediaEmptyVerdict(parts) {
+    if (parts.captures > 0)
+        return undefined;
+    if (!parts.box)
+        return { id: "mediaEmpty", ok: false, why: "no captures and no empty state" };
+    const missing = [!parts.icon && "icon", !parts.title && "title", !parts.body && "body", parts.pills < 2 && `pills (${parts.pills} of 2)`].filter(Boolean);
+    return missing.length ? { id: "mediaEmpty", ok: false, why: `the empty state lacks ${missing.join(", ")}` } : { id: "mediaEmpty", ok: true };
+}
+function checkMediaEmpty(doc) {
+    let page = "";
+    try {
+        page = doc.documentElement.getAttribute("data-core-page") ?? "";
+    }
+    catch {
+        page = "";
+    }
+    if (page !== "media")
+        return [];
+    const shown = (element) => { const r = element ? rect(element) : undefined; return !!r && r.right > r.left && r.bottom > r.top; };
+    const one = (selector) => { try {
+        return shown(doc.querySelector(selector));
+    }
+    catch {
+        return false;
+    } };
+    let captures = 0, pills = 0;
+    try {
+        captures = Array.from(doc.querySelectorAll("[data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img))")).filter(shown).length;
+    }
+    catch {
+        captures = 0;
+    }
+    try {
+        pills = Array.from(doc.querySelectorAll(".core-media-empty .core-media-pill")).filter(shown).length;
+    }
+    catch {
+        pills = 0;
+    }
+    const verdict = mediaEmptyVerdict({ captures, box: one(".core-media-empty"), icon: one(".core-media-empty .core-media-empty-icon"), title: one(".core-media-empty .core-media-empty-title"),
+        body: one(".core-media-empty .core-media-empty-body"), pills });
+    return verdict ? [verdict] : [];
 }
 
 // Eternal Core: the Core UI snapshot (docs/eternal/CORE-UI.md, "The snapshot", 3.3.4). Ground truth for Core UI's
@@ -70845,13 +71800,17 @@ function anyOf(maps, templates) {
     const found = templates.map(template => resolveTemplate(maps, template, true)).filter((value) => !!value);
     return found.length ? [...new Set(found)].join(",") : undefined;
 }
+// 3.4.19 (W19): on a game page also the shell's geometry (`game`: top bar, tab row, Play), which the UI Tour's parity
+// step compares between the Steam game's captures and the ROM's.
 function safeChecks(docs, sheet) {
     const maps = sheet?.maps ?? {};
     const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
         tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true),
         // 3.4.16: the toggles probe (Steam's toggle in Core's colours), from either toggle map.
         toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
-        toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE };
+        toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE,
+        steamContainer: resolveTemplate(maps, "{appdetails.AppDetailsContainer}", true), header: resolveTemplate(maps, "{header.Header}", true) };
+    const shell = { header: resolveTemplate(maps, "{header.Header}", true), tabRow: dom.tabRow, steamContainer: dom.steamContainer, play: resolveTemplate(maps, "{actionbutton.PlayButton}", true) };
     const results = [];
     for (const doc of docs) {
         try {
@@ -70863,7 +71822,26 @@ function safeChecks(docs, sheet) {
     for (const result of results)
         if (!(result.id in verdict) || (verdict[result.id] === "ok" && !result.ok))
             verdict[result.id] = result.ok ? "ok" : `${result.why ?? "failed"}${result.where ? ` (${result.where})` : ""}`;
-    return { results: results.slice(0, 60), verdict };
+    let game;
+    for (const doc of docs) {
+        if (game)
+            break;
+        try {
+            game = gameGeometry(doc, shell);
+        }
+        catch { /* Next document. */ }
+    }
+    // 3.4.19 (W20): on Home, its tab row's place, which the tour's "home-tab-row" step compares across Home's tabs.
+    let homeRow;
+    for (const doc of docs) {
+        if (homeRow)
+            break;
+        try {
+            homeRow = homeRowGeometry(doc, dom);
+        }
+        catch { /* Next document. */ }
+    }
+    return { results: results.slice(0, 60), verdict, ...(game ? { game } : {}), ...(homeRow ? { homeRow } : {}) };
 }
 function safeProbes(docs, sheet) {
     // With the Steam menu or Quick Access open only the probes of those menus run (the page under them is not this page).
@@ -86892,7 +87870,9 @@ function CoreCollectionPage(props) {
 // One listener per Big Picture document (focusin, plus Steam's gamepad button-up, since Steam may move its focus class
 // without a DOM focus); the work is one querySelector and two rects per focus move, in the next frame.
 // Core's own covers; Steam's (the Library's and Search's portrait boxes) come from its class map at run time.
-const CORE_COVER_SELECTORS = [".core-row .core-tile", ".core-two-row .core-tile", ".core-home .core-home-tile", ".core-home .core-favorite", ".core-collection .core-ctile"];
+// 3.4.19 (W22): Media's capture tiles (no class map: by the page and their shape) take the rule too.
+const MEDIA_CAPTURE_SELECTOR = 'html[data-core-page="media"] [data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img))';
+const CORE_COVER_SELECTORS = [".core-row .core-tile", ".core-two-row .core-tile", ".core-home .core-home-tile", ".core-home .core-favorite", ".core-collection .core-ctile", MEDIA_CAPTURE_SELECTOR];
 const COVER_GRID_DEPTH = 6;
 // The grid a cover belongs to: the nearest ancestor (within COVER_GRID_DEPTH) that holds another cover.
 function coverGrid(tile, selector) {
@@ -86933,6 +87913,10 @@ function installCoverEdgeGuard(deps) {
         if (grid && grid.getAttribute(COVER_GRID_ATTRIBUTE) === null)
             grid.setAttribute(COVER_GRID_ATTRIBUTE, "");
         grids.set(doc, grid);
+        try {
+            deps.onFocus?.(doc, tile ?? undefined);
+        }
+        catch { /* The strip keeps its title. */ }
         if (!tile)
             return;
         try {
@@ -88579,6 +89563,13 @@ var index = definePlugin(() => {
                 catch {
                     return [];
                 } },
+                // 3.4.19 (W21): the Library strip's title follows the focused cover.
+                onFocus: (doc, tile) => setLibraryStripTitle(doc, tile, appid => { try {
+                    return window.appStore?.GetAppOverviewByAppID?.(appid);
+                }
+                catch {
+                    return undefined;
+                } }),
             });
         }
         catch (error) {

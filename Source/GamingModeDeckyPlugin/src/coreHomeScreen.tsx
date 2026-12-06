@@ -4,8 +4,9 @@
 // Screen one is one screen tall: the focused item's art fills it with a dark fade toward the bottom, and a row sits on
 // the footer. Home: the recent games Steam lists (portrait, Steam's own list and order), A opens the game. Consoles: one
 // card per console, most recently played first (the console's ColorGrade hero with its logo centred), A opens that
-// console's collection. No game or console name, no count and no status line anywhere on the screen (a console's name
-// is drawn only when it has no art, no logo and no icon: never an empty box). The focused tile is
+// console's collection. No count and no status line anywhere on the screen (a console's name is drawn only when it has
+// no art, no logo and no icon: never an empty box). 3.4.19 (W20, locked by the owner: "hero title only, no metadata
+// line"): Home's page shows the focused Recent game's title just above the shelf, nothing else. The focused tile is
 // larger and lifts; the others are dimmed. No outline. Home and Consoles sit at the top left, switched with L1 and R1.
 //
 // Everything renders inside HomeScreenBoundary: on any error, Steam's own row (`native`) is shown instead.
@@ -23,7 +24,7 @@ import { coreNote } from "./coreNotes";
 import { collectionIcon, matchCollection } from "./coreLibraryIcons";
 import { CoreStars } from "./CoreStars";
 import { CORE_FOCUS } from "./corePalette";
-import { coverFocusCss, coverGrowthBelow, coverGrowthBeside } from "./coreFocus";
+import { coverFocusCss, coverGrowthBelow, coverGrowthBeside, shelfOriginCss } from "./coreFocus";
 import { FULL_BLEED_CSS, watchFullBleed } from "./coreBackdrop";
 import { CORE_FOCUS_RING, CORE_HOME_ONE_OFF_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_RADII, CORE_RING_MARK, focusRingShadow } from "./coreUiStyles";
 import { ART_SOFT, ART_SOFT_FILTER, NAME_TILE_CLASS, artNeedsSoftening, nameTileCss, tileShowsName } from "./coreEmptyStates";
@@ -90,6 +91,16 @@ const R = HOME_ROW;
 // keep around a tile so their scrollers never clip it.
 export const HOME_TILE_RING = focusRingShadow();
 export const HOME_RING_PX = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx;
+// 3.4.19 (W20, Gemini's Home polish, locked by the owner): the focused Recent game's title above the shelf, title only.
+// Left-aligned at the page's inset, 18 px above the shelf's tallest cover; Gemini's type; a 200 ms crossfade as the
+// focus moves.
+export const HOME_HERO_TITLE = { gapPx: 18, fadeMs: 200, font: "clamp(24px,3vw,38px)", weight: 900, letterSpacing: "-0.02em", lineHeight: 1.02, color: "#F5F7FA",
+  shadow: "0 4px 20px rgba(0,0,0,.8)" } as const;
+// 3.4.19 (W20): the hero art's scrims (the owner's approved gradients, on hero art only): dark at the top for the top bar,
+// clear through the middle, dark again into the shelf; and from the left edge for the title.
+export const HOME_HERO_SCRIMS = ["linear-gradient(180deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.06) 24%, rgba(0,0,0,.04) 46%, rgba(0,0,0,.84) 76%, rgba(0,0,0,.98) 100%)",
+  "linear-gradient(90deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,0) 48%)"] as const;
+const T = HOME_HERO_TITLE;
 export const homeScreenCss = `
 .core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
 /* 3.4.15 (item 30, TV photo: a dark band across the top above Home's art): the hero is full-bleed, the viewport's size
@@ -101,7 +112,18 @@ export const homeScreenCss = `
 .core-screen-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .core-screen-hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
-.core-screen-fade{position:absolute;${FULL_BLEED_CSS};z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
+.core-screen-fade{position:absolute;${FULL_BLEED_CSS};z-index:1;pointer-events:none;background:${HOME_HERO_SCRIMS.join(",")}}
+/* 3.4.19 (W20): the focused Recent game's title, left at the page's inset, ${T.gapPx} px above the shelf's covers (the row's
+   top padding, a cover's height, its bottom padding), crossfading over ${T.fadeMs} ms; gone with the shelf on screen two. */
+.core-hero-title{position:absolute;left:${R.insetVw}vw;right:${R.insetVw}vw;bottom:calc(${HOME_ROW_BOTTOM_CSS} + ${R.liftPx + 2 * HOME_RING_PX + 4}px + ${R.gameFocusedVh}vh + ${T.gapPx}px);z-index:2;
+  height:calc(${T.font} * ${T.lineHeight});pointer-events:none;transition:opacity 150ms ease-out}
+.core-hero-title-text{position:absolute;left:0;bottom:0;max-width:100%;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${T.font};font-weight:${T.weight};
+  letter-spacing:${T.letterSpacing};line-height:${T.lineHeight};color:${T.color};text-shadow:${T.shadow};text-align:left}
+.core-hero-title-text.core-title-in{animation:core-title-in ${T.fadeMs}ms ease-out both}
+.core-hero-title-text.core-title-out{animation:core-title-out ${T.fadeMs}ms ease-out both}
+@keyframes core-title-in{from{opacity:0}to{opacity:1}}
+@keyframes core-title-out{from{opacity:1}to{opacity:0}}
+html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-hero-title{opacity:0!important}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII.small}px}
 /* 3.4.9 (Vonn, again: "L1/R1 don't need to show until Home is scrolled down"; 3.4.8 tour 68: L1 HOME CONSOLES R1 at the
@@ -110,6 +132,8 @@ export const homeScreenCss = `
    CORE_HOME_TABS_ATTRIBUTE="hidden" while Home's screen one sits at its top); the page names stay, the bumpers still
    switch pages, and once Home scrolls the row below carries its own L1 / R1. */
 html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidden}
+/* 3.4.19 (W20b, the owner's decision): no L1 / R1 keys on Home's rows; hidden in place, so the names never move. */
+[data-core-home-one="home"] .core-pages .core-key{visibility:hidden}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 /* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
@@ -134,6 +158,8 @@ html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-row{opacity:0!im
 .core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;outline:none}
 .core-tile::before{content:none;display:none}
 ${coverFocusCss(".core-row .core-tile", [".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-visible", ".core-row .core-tile:focus"])}
+/* 3.4.19 (W20): the shelf's covers grow from 86% of their height (Kinetic Dock, the locked shelf origin). */
+${shelfOriginCss(".core-row .core-tile")}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
@@ -160,7 +186,7 @@ ${coverFocusCss(".core-two .core-two-row .core-tile", [".core-two .core-two-row 
    screen's edge): the row reaches past the tab content's right padding to the edge, and scrolls back inside it. */
 .core-two.core-two-tab .core-two-row{margin-right:calc(-1 * min(var(--core-edge, ${R.insetVw}vw), 15vw));padding-right:min(var(--core-edge, ${R.insetVw}vw), 15vw);scroll-padding-inline-end:min(var(--core-edge, ${R.insetVw}vw), 15vw)}
 ${nameTileCss(".core-tile", CORE_RING_MARK)}
-@media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}}
+@media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}.core-hero-title-text.core-title-in{animation:none}.core-hero-title-text.core-title-out{display:none}}
 `;
 
 // L1 HOME CONSOLES R1, top left. Not focusable: the bumpers switch pages.
@@ -274,6 +300,26 @@ function Hero({ sources }: { sources: string[] }) {
   </div>;
 }
 
+// 3.4.19 (W20): the focused game's title above the shelf. A new title fades in over HOME_HERO_TITLE.fadeMs while the
+// previous one fades out; an empty title (no game focused, a game without a name) draws nothing.
+export function HeroTitle({ title }: { title: string }) {
+  const [layers, setLayers] = React.useState<Array<{ id: number; title: string }>>([]);
+  const next = React.useRef(0);
+  React.useEffect(() => {
+    setLayers(prior => [...prior.slice(-1), { id: ++next.current, title }]);
+    const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1)), T.fadeMs + 50);
+    return () => window.clearTimeout(timer);
+  }, [title]);
+  return <div className="core-hero-title" data-core-hero-title={title} aria-hidden="true">
+    {layers.filter(layer => layer.title).map(layer => <p key={layer.id} className={`core-hero-title-text ${layer.id === next.current ? "core-title-in" : "core-title-out"}`}>{layer.title}</p>)}
+  </div>;
+}
+// The name a Recent game's title shows: Steam's display name for the app.
+export function heroTitleOf(overview: any): string {
+  const name = overview?.display_name ?? overview?.strDisplayName ?? "";
+  return typeof name === "string" ? name.trim().slice(0, 120) : "";
+}
+
 // Loads images ahead (the art of the neighbouring tiles); the browser keeps them for the crossfade.
 function preload(urls: string[]) {
   for (const url of urls.slice(0, 8)) { try { const image = new Image(); image.decoding = "async"; image.src = url; } catch { /* Loaded when shown. */ } }
@@ -352,6 +398,7 @@ export function HomeScreenOne({ games, autoFocus, getLocale }: { games: number[]
     <Hero sources={heroOf(items[heroAt])} />
     <div className="core-screen-fade" data-core-backdrop="home-tint" />
     <PageTabs page={page} locale={locale} />
+    {page === "home" ? <HeroTitle title={items[index]?.kind === "game" ? heroTitleOf(steamWindow().appStore?.GetAppOverviewByAppID?.((items[index] as { appid: number }).appid)) : ""} /> : null}
     {!items.length
       ? <div className="core-row"><Focusable className={`core-tile${page === "consoles" ? " core-console" : ""} core-plain`} focusable={true} noFocusRing={true} autoFocus={autoFocus}
         aria-label={page === "consoles" ? coreHomeCopy(locale).consolesEmpty : ""} /></div>

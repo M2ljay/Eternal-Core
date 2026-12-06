@@ -503,7 +503,28 @@ export const MEDIA_EMPTY_ATTRIBUTE = "data-core-media-empty";
 const MEDIA_EMPTY_PASSES = "data-core-media-empty-passes";
 // 3.4.5 (3.4.4 tour: Media captured as a blank black page): `rendered`, the page has drawn its own frame (its tab row)
 // with no tile and nothing loading: the empty state shows on that very pass instead of waiting for a second one.
-export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, words: { title: string; body: string }, rendered = false): "shown" | "removed" | "waiting" | "none" {
+// 3.4.19 (W22, Gemini's Media polish, locked by the owner): the empty state on the Starfield, centred, borderless: a
+// round camera icon, "No captures yet", how to take one, and two pills naming the shortcuts (the keys in crimson).
+export type MediaEmptyWords = { title: string; body: string; shot: { key: string; label: string }; clips: { key: string; label: string } };
+const SVG_NS = "http://www.w3.org/2000/svg";
+function cameraIcon(doc: any): any {
+  if (typeof doc.createElementNS !== "function") return doc.createElement("span");
+  const svg = doc.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.6"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+  const body = doc.createElementNS(SVG_NS, "path"); body.setAttribute("d", "M4 8h3l1.6-2.2h6.8L17 8h3v11H4z");
+  const lens = doc.createElementNS(SVG_NS, "circle"); lens.setAttribute("cx", "12"); lens.setAttribute("cy", "13.2"); lens.setAttribute("r", "3.4");
+  svg.append(body, lens);
+  return svg;
+}
+function pill(doc: any, words: { key: string; label: string }): any {
+  const box = doc.createElement("span"); box.className = "core-media-pill";
+  const key = doc.createElement("b"); key.className = "core-media-pill-key"; key.textContent = words.key;
+  const label = typeof doc.createTextNode === "function" ? doc.createTextNode(` \u00B7 ${words.label}`) : Object.assign(doc.createElement("span"), { textContent: ` \u00B7 ${words.label}` });
+  box.append(key, label);
+  return box;
+}
+export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, words: MediaEmptyWords, rendered = false): "shown" | "removed" | "waiting" | "none" {
   try {
     const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
     const existing = doc.querySelector(`[${MEDIA_EMPTY_ATTRIBUTE}]`);
@@ -521,9 +542,11 @@ export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, wo
     box.setAttribute(MEDIA_EMPTY_ATTRIBUTE, "");
     box.className = "core-media-empty";
     box.setAttribute("role", "status");
+    const icon = doc.createElement("div"); icon.className = "core-media-empty-icon"; icon.append(cameraIcon(doc));
     const title = doc.createElement("div"); title.className = "core-media-empty-title"; title.textContent = words.title;
     const body = doc.createElement("div"); body.className = "core-media-empty-body"; body.textContent = words.body;
-    box.append(title, body);
+    const pills = doc.createElement("div"); pills.className = "core-media-pills"; pills.append(pill(doc, words.shot), pill(doc, words.clips));
+    box.append(icon, title, body, pills);
     root.appendChild(box);
     return "shown";
   } catch { return "none"; }
@@ -537,21 +560,35 @@ export function clearMediaEmpty(doc: any): boolean {
     return boxes.length > 0;
   } catch { return false; }
 }
-export const MEDIA_EMPTY_WORDS: Record<string, { title: string; body: string }> = {
-  en: { title: "No screenshots yet", body: "During a game, press the Steam button and R1 together to take one. It shows up here." },
-  it: { title: "Ancora nessuno screenshot", body: "Durante un gioco premi insieme il tasto Steam e R1 per scattarne uno. Comparirà qui." },
-  es: { title: "Aún no hay capturas", body: "Durante una partida, pulsa a la vez el botón Steam y R1 para hacer una. Aparecerá aquí." },
-  fr: { title: "Pas encore de captures d'écran", body: "En jeu, appuie en même temps sur le bouton Steam et R1 pour en prendre une. Elle apparaîtra ici." },
-  de: { title: "Noch keine Screenshots", body: "Drücke im Spiel die Steam-Taste und R1 gleichzeitig, um einen aufzunehmen. Er erscheint dann hier." },
-  pt: { title: "Ainda sem capturas de tela", body: "Durante um jogo, aperte o botão Steam e R1 juntos para tirar uma. Ela aparece aqui." },
-  uk: { title: "Ще немає знімків екрана", body: "Під час гри натисніть разом кнопку Steam і R1, щоб зробити знімок. Він з'явиться тут." },
-  ru: { title: "Скриншотов пока нет", body: "Во время игры нажмите одновременно кнопку Steam и R1, чтобы сделать снимок. Он появится здесь." },
-  zh: { title: "还没有截图", body: "游戏中同时按下 Steam 键和 R1 即可截图，截图会显示在这里。" },
-  ja: { title: "スクリーンショットはまだありません", body: "ゲーム中に Steam ボタンと R1 を同時に押すと撮影できます。ここに表示されます。" },
-  ko: { title: "아직 스크린샷이 없습니다", body: "게임 중에 Steam 버튼과 R1을 함께 누르면 찍을 수 있습니다. 여기에 표시됩니다." },
-  hi: { title: "अभी कोई स्क्रीनशॉट नहीं", body: "गेम खेलते समय Steam बटन और R1 एक साथ दबाकर स्क्रीनशॉट लें। वह यहाँ दिखेगा।" },
+// Core's 12 languages. "Steam + R1" is the same keys everywhere.
+const R1 = "Steam + R1";
+export const MEDIA_EMPTY_WORDS: Record<string, MediaEmptyWords> = {
+  en: { title: "No captures yet", body: "During a game, press the Steam button and R1 together to take a screenshot. Your captures and clips show up here.",
+    shot: { key: R1, label: "Screenshot" }, clips: { key: "Recording", label: "Clips saved automatically" } },
+  it: { title: "Ancora nessuna acquisizione", body: "Durante un gioco premi insieme il tasto Steam e R1 per fare uno screenshot. Le tue acquisizioni e le clip compaiono qui.",
+    shot: { key: R1, label: "Screenshot" }, clips: { key: "Registrazione", label: "Clip salvate in automatico" } },
+  es: { title: "Aún no hay capturas", body: "Durante una partida, pulsa a la vez el botón Steam y R1 para hacer una captura de pantalla. Tus capturas y clips aparecen aquí.",
+    shot: { key: R1, label: "Captura de pantalla" }, clips: { key: "Grabación", label: "Clips guardados automáticamente" } },
+  fr: { title: "Pas encore de captures", body: "En jeu, appuie en même temps sur le bouton Steam et R1 pour prendre une capture d'écran. Tes captures et tes clips apparaissent ici.",
+    shot: { key: R1, label: "Capture d'écran" }, clips: { key: "Enregistrement", label: "Clips enregistrés automatiquement" } },
+  de: { title: "Noch keine Aufnahmen", body: "Drücke im Spiel die Steam-Taste und R1 gleichzeitig, um einen Screenshot aufzunehmen. Deine Aufnahmen und Clips erscheinen hier.",
+    shot: { key: R1, label: "Screenshot" }, clips: { key: "Aufnahme", label: "Clips werden automatisch gespeichert" } },
+  pt: { title: "Ainda sem capturas", body: "Durante um jogo, aperte o botão Steam e R1 juntos para tirar uma captura de tela. Suas capturas e clipes aparecem aqui.",
+    shot: { key: R1, label: "Captura de tela" }, clips: { key: "Gravação", label: "Clipes salvos automaticamente" } },
+  uk: { title: "Ще немає знімків", body: "Під час гри натисніть разом кнопку Steam і R1, щоб зробити знімок екрана. Ваші знімки та кліпи з'являться тут.",
+    shot: { key: R1, label: "Знімок екрана" }, clips: { key: "Запис", label: "Кліпи зберігаються автоматично" } },
+  ru: { title: "Снимков пока нет", body: "Во время игры нажмите одновременно кнопку Steam и R1, чтобы сделать скриншот. Ваши снимки и клипы появятся здесь.",
+    shot: { key: R1, label: "Скриншот" }, clips: { key: "Запись", label: "Клипы сохраняются автоматически" } },
+  zh: { title: "还没有截图或剪辑", body: "游戏中同时按下 Steam 键和 R1 即可截图。你的截图和剪辑会显示在这里。",
+    shot: { key: R1, label: "截图" }, clips: { key: "录制", label: "剪辑自动保存" } },
+  ja: { title: "キャプチャはまだありません", body: "ゲーム中に Steam ボタンと R1 を同時に押すとスクリーンショットを撮影できます。キャプチャとクリップはここに表示されます。",
+    shot: { key: R1, label: "スクリーンショット" }, clips: { key: "録画", label: "クリップは自動で保存されます" } },
+  ko: { title: "아직 캡처가 없습니다", body: "게임 중에 Steam 버튼과 R1을 함께 누르면 스크린샷을 찍을 수 있습니다. 캡처와 클립이 여기에 표시됩니다.",
+    shot: { key: R1, label: "스크린샷" }, clips: { key: "녹화", label: "클립이 자동으로 저장됩니다" } },
+  hi: { title: "अभी कोई कैप्चर नहीं", body: "गेम खेलते समय Steam बटन और R1 एक साथ दबाकर स्क्रीनशॉट लें। आपके कैप्चर और क्लिप यहाँ दिखेंगे।",
+    shot: { key: R1, label: "स्क्रीनशॉट" }, clips: { key: "रिकॉर्डिंग", label: "क्लिप अपने-आप सेव होती हैं" } },
 };
-export function mediaEmptyWords(locale: string) {
+export function mediaEmptyWords(locale: string): MediaEmptyWords {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
   return MEDIA_EMPTY_WORDS[language === "ua" ? "uk" : language] ?? MEDIA_EMPTY_WORDS.en;
 }

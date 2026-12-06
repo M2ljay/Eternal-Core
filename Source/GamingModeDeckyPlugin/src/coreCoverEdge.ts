@@ -10,10 +10,13 @@
 import { coverEdges, COVER_EDGE_ATTRIBUTE, COVER_GRID_ATTRIBUTE } from "./coreFocus";
 
 // Core's own covers; Steam's (the Library's and Search's portrait boxes) come from its class map at run time.
-export const CORE_COVER_SELECTORS = [".core-row .core-tile", ".core-two-row .core-tile", ".core-home .core-home-tile", ".core-home .core-favorite", ".core-collection .core-ctile"];
+// 3.4.19 (W22): Media's capture tiles (no class map: by the page and their shape) take the rule too.
+export const MEDIA_CAPTURE_SELECTOR = 'html[data-core-page="media"] [data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img))';
+export const CORE_COVER_SELECTORS = [".core-row .core-tile", ".core-two-row .core-tile", ".core-home .core-home-tile", ".core-home .core-favorite", ".core-collection .core-ctile", MEDIA_CAPTURE_SELECTOR];
 export const COVER_GRID_DEPTH = 6;
 
-export type CoverEdgeDeps = { docs: () => Document[]; steamCovers: () => string[]; footer: () => string[]; interval?: number };
+// 3.4.19 (W21): `onFocus`, told the focused cover (or none) after every focus move: the Library strip's title.
+export type CoverEdgeDeps = { docs: () => Document[]; steamCovers: () => string[]; footer: () => string[]; interval?: number; onFocus?: (doc: Document, tile: Element | undefined) => void };
 
 // The grid a cover belongs to: the nearest ancestor (within COVER_GRID_DEPTH) that holds another cover.
 export function coverGrid(tile: any, selector: string): any {
@@ -38,6 +41,7 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
     if (previous && previous !== grid) { try { previous.removeAttribute(COVER_GRID_ATTRIBUTE); } catch { /* Gone. */ } }
     if (grid && grid.getAttribute(COVER_GRID_ATTRIBUTE) === null) grid.setAttribute(COVER_GRID_ATTRIBUTE, "");
     grids.set(doc, grid);
+    try { deps.onFocus?.(doc, tile ?? undefined); } catch { /* The strip keeps its title. */ }
     if (!tile) return;
     try {
       const rect = tile.getBoundingClientRect();

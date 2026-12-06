@@ -93,8 +93,9 @@ test("item 5: the game page's tab row gets Core's L1 / R1 keys beside the names;
   const maps = { header, mainmenu: { Menu: "_MM" }, appdetails: { AppDetailsContainer: "_AC" }, tabbedpage: { GamepadTabbedPage: "_GTP", TabRow: "_TR", Tab: "_T", TabTitle: "_TT", Selected: "_S" }, library: { GamepadLibrary: "_L" } };
   const rule = part(sheet(maps).css, "game-screen-two");
   assert.match(rule, /\._AC[^{]*> :has\(> img:only-child\)\{display:none/, "Steam's white pills");
-  assert.match(rule, /::before\{content:"L1" !important;[^}]*border:1\.5px solid #9AA4AE/);
-  assert.match(rule, /::after\{content:"R1"/);
+  // 3.4.19 (W19, the owner's decision): no L1 / R1 keys on a game page's tab row any more.
+  assert.doesNotMatch(rule, /content:"L1"|content:"R1"/);
+  assert.match(rule, /::before,[^{]*::after\{content:none !important;display:none !important\}/);
 });
 
 // ---- item 6: the trackpads as a mouse, then the D-pad --------------------------------------------------------------

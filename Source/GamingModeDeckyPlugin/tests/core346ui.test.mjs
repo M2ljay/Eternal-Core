@@ -264,7 +264,8 @@ test("14b. the Dashboard, Quick Access and Home take the tokens: panels 8, rows 
   assert.match(source("coreHomeScreen.tsx"), /\$\{coverFocusCss\("\.core-row \.core-tile"/);
   assert.match(source("coreLaunchScreen.ts"), /\.core-ls-line\{[^}]*border-radius:999px;/);
   const gameView = plain(load("coreGameView.ts").CORE_GAME_VIEW_STYLE);
-  assert.equal(plain(load("coreGameView.ts").CORE_PLAYBAR_LAYOUT).play.radiusPx, 9);
+  // 3.4.19 (W19): Play has its own locked 4 px corners on both pages (CORE_PLAY_BUTTON).
+  assert.equal(plain(load("coreGameView.ts").CORE_PLAYBAR_LAYOUT).play.radiusPx, 4);
   assert.deepEqual([9, gameView.button.radiusPx, gameView.panel.radiusPx, gameView.card.radiusPx, gameView.chip.radiusPx], [9, 9, 8, 8, 4], "The Collector's ROM page follows");
 });
 

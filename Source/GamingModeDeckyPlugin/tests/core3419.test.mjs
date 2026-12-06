@@ -206,9 +206,9 @@ test("W14b, W14c, W10: the Library's nine tabs on one line without glyphs; no ta
   assert.match(lib, /\[class\*="Placeholder"\][^{]*\{background-color:#0E1116/);
   assert.deepEqual(plain(styles.TAB_DENSITY.find(step => step.from === 9)), { from: 9, padPx: 7, gapPx: 5 });
   const game = part(sheet({ appdetails: { AppDetailsContainer: "_ADC" }, tabbedpage: { GamepadTabbedPage: "_GTP", TabRow: "_TR", Tab: "_T", TabTitle: "_TT", Selected: "_S" } }), "game-screen-two");
-  assert.match(game, /::before\{content:"L1"/);
-  assert.doesNotMatch(game, /opacity:0 !important;transition:opacity 120ms/, "always shown");
-  assert.match(source("coreUiStyles.ts"), /\.romm-game-view \.romm-tab-bar::before\{\$\{pageKeyCss\("L1"\)\}\}/);
+  // 3.4.19 (W19, the owner's decision superseding W10 for game pages): no L1 / R1 on Steam's or the ROM page's tab row.
+  assert.doesNotMatch(game, /content:"L1"|content:"R1"/);
+  assert.match(source("coreUiStyles.ts"), /\.romm-game-view \.romm-tab-bar::before,\$\{ROOT\} \.romm-game-view \.romm-tab-bar::after\{\$\{imp\(\{ content: "none", display: "none" \}\)\}\}/);
 });
 
 test("W6, W7, W8, W9, W11, W16, W17: Media, boxes, game pages, the power menu, Voice, the controller stat, downloads", () => {

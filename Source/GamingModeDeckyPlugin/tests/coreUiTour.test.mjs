@@ -507,6 +507,8 @@ test("a whole run: every group in order, tabs switched through their models, the
     "library", "library-all-games", "library-installed", "library-collections", "library-playstation-2", "library-play-next", "library-tabs-toggle",
     "game-steam", "game-steam-activity", "game-steam-your-stuff", "game-steam-game-info",
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
+    // 3.4.19 (W19): the parity step after both game pages (recorded, never captured).
+    "game-parity",
     "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
     "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, "qam-decky-awesome-mix", "qam-decky-the-collector",
     tour.DASHBOARD_REDIRECT_KEY, "toast"]);
@@ -583,7 +585,10 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   // Below the fold (lazy artwork never started): nothing to wait for at all.
   const lazy = fakeSteam({ behind: [stuckImage(2400)] });
   await tour.runTour(lazy.deps);
-  assert.ok(lazy.pages.every(page => page.failure === null && page.warning === null), JSON.stringify(lazy.pages.filter(page => page.failure || page.warning).map(page => page.key)));
+  // 3.4.19 (W19): the fake pages carry no game geometry, so the parity step says what it could not measure.
+  const quiet = lazy.pages.filter(page => page.key !== "game-parity");
+  assert.ok(quiet.every(page => page.failure === null && page.warning === null), JSON.stringify(quiet.filter(page => page.failure || page.warning).map(page => page.key)));
+  assert.match(lazy.pages.find(page => page.key === "game-parity").warning, /^parity: not measured: tab row, Play$/);
 });
 
 test("3.3.18 TV: Home's tab model recorded after the route; Club and the other Home tabs are found, not failed", async () => {

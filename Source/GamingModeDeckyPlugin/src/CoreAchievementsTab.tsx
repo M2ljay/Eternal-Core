@@ -30,7 +30,12 @@ const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achieveme
 
 // 3.3.15: the board's 1920 x 1080 measures in viewport units (CORE_ACH_LAYOUT), its 26 / 18 / 14 px text on Core's
 // three sizes (16 / 13.6 / 12 px).
+// 3.4.19 (W20, Gemini's Home polish, locked by the owner): "Closest to 100%" loses its grey card slabs: a square cover with
+// 6 px corners, the title, a 3 px crimson progress hairline over a faint track, and "X left · Y%", on the Starfield. The
+// focused card shows Core's short crimson line inside the cover (no plate: a plate would be the slab again).
 export const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, liftPx: 7, barPx: 4, trackPx: 8 } as const;
+export const CORE_ACH_CLOSEST = { coverRadiusPx: 6, hairlinePx: 3, hairline: "#E0314A", track: "rgba(255,255,255,.14)", gapPx: 10 } as const;
+const K = CORE_ACH_CLOSEST;
 const L = CORE_ACH_LAYOUT;
 const css = `
 .core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#D6DCE4}
@@ -51,10 +56,23 @@ const css = `
 /* 3.4.8 (queue 22, 40): a taller bar (8 px, was 6) on a track that reads (raised gunmetal on the card, lighter with the
    focus), both pills; a started game shows at least a pill's worth of crimson. */
 .core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#3A4048 !important;background-image:none !important;border-radius:999px;overflow:hidden}
-.core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#1A1D21 !important}
 .core-ach-track i{display:block;height:${L.trackPx}px;background:#E0314A !important;border-radius:999px}
 .core-ach-track i:not([style*="width: 0%"]):not([style*="width:0%"]){min-width:${L.trackPx}px}
 .core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
+/* 3.4.19 (W20): no slab. The card is clear (focused too); the cover is square with ${K.coverRadiusPx} px corners; the track a
+   ${K.hairlinePx} px hairline; the focus is the short crimson line inside the cover's bottom edge. */
+.core-ach-card,.core-ach-card.gpfocus,.core-ach-card:focus-visible{height:auto;background:transparent !important;background-image:none !important;box-shadow:none !important;border-radius:0;overflow:visible}
+.core-ach-card::after{content:none;display:none}
+.core-ach-card .core-ach-art{height:auto;aspect-ratio:1/1;border-radius:${K.coverRadiusPx}px;background:#14171B}
+.core-ach-card .core-ach-art img{object-position:center}
+.core-ach-card .core-ach-art::after{content:"";position:absolute;left:50%;bottom:4px;width:28px;height:3px;margin-left:-14px;border-radius:999px;background:#E0314A;box-shadow:0 0 0 1px rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:2}
+.core-ach-card.gpfocus .core-ach-art::after,.core-ach-card:focus-visible .core-ach-art::after{opacity:1}
+.core-ach-card .core-ach-body{padding:${K.gapPx}px 0 0}
+.core-ach-card.gpfocus .core-ach-name,.core-ach-card:focus-visible .core-ach-name{color:#FFFFFF}
+.core-ach-card .core-ach-track{margin-top:8px;height:${K.hairlinePx}px;background:${K.track} !important}
+.core-ach-card .core-ach-track i{height:${K.hairlinePx}px;background:${K.hairline} !important}
+.core-ach-card .core-ach-track i:not([style*="width: 0%"]):not([style*="width:0%"]){min-width:${K.hairlinePx}px}
+.core-ach-card .core-ach-left{margin-top:7px}
 .core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L.stripGapVw}vw}
 .core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:8px;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .core-ach-row.gpfocus,.core-ach-row:focus-visible{${coreFocus("under", { important: true })}}

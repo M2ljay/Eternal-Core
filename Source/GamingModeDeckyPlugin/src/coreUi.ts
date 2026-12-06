@@ -12,9 +12,10 @@
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
 import { installTabFollow } from "./coreTabFollow";
+import { LIBRARY_STRIP, removeLibraryStrip, syncLibraryStrip } from "./coreLibraryStrip";
 import {
   CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_HOME_ONE_OFF_ATTRIBUTE, homeRowOff, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, CORE_LIBRARY_TOP_VAR, LIBRARY_TOP_CLEAR_PX, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
-  CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
+  CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHiddenOnPage, CORE_HOME_PAGE_ATTRIBUTE, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
@@ -390,9 +391,15 @@ export function createCoreUi(deps: CoreUiDeps) {
       const el = scroller as any;
       if (el?.style && !el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR)) {
         const own = parseFloat(String(doc.defaultView?.getComputedStyle?.(el)?.paddingTop ?? "0")) || 0;
-        el.style.setProperty(CORE_LIBRARY_TOP_VAR, `${Math.round(own + LIBRARY_TOP_CLEAR_PX)}px`);
+        // 3.4.19 (W21): plus the strip under the tab row (the focused title, the tab's count and sort).
+        el.style.setProperty(CORE_LIBRARY_TOP_VAR, `${Math.round(own + LIBRARY_TOP_CLEAR_PX + LIBRARY_STRIP.heightPx)}px`);
       }
     } catch { /* Steam's padding stays. */ }
+    // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
+    try {
+      const row = route === "library" && dom.library && dom.tabRow ? doc.querySelector(`${dom.library} ${dom.tabRow}`) : null;
+      syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null });
+    } catch { /* No strip. */ }
   }
 
   // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
@@ -787,7 +794,12 @@ export function createCoreUi(deps: CoreUiDeps) {
     let hidden = false, past = false;
     const current: any = watch.scroller;
     if (current && current.isConnected !== false && pageScroller(current, doc)) {
-      hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
+      // 3.4.19 (W19): never on a game page (Steam's or a ROM's): the top bar shows on every tab.
+      let page: string | null = null;
+      try { page = doc.documentElement.getAttribute("data-core-page"); } catch { page = null; }
+      // 3.4.19 (W20): Home's screen two keeps the bar as well (its screen one is in the document while Home shows).
+      try { if (!page && doc.querySelector("[data-core-home-one]")) page = "home"; } catch { /* As read. */ }
+      hidden = headerHiddenOnPage(page, Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
       past = pageScrolledPast(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0);
     } else watch.scroller = undefined;
     try { if (past !== doc.documentElement.hasAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE, past); } catch { /* The footer stays as it is. */ }
@@ -801,6 +813,13 @@ export function createCoreUi(deps: CoreUiDeps) {
       if (want) { if (root.getAttribute(CORE_HOME_TABS_ATTRIBUTE) !== "hidden") root.setAttribute(CORE_HOME_TABS_ATTRIBUTE, "hidden"); }
       else if (root.hasAttribute(CORE_HOME_TABS_ATTRIBUTE)) root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
     } catch { /* The row stays as it is. */ }
+    // 3.4.19 (W20b): which Home page shows ("home" / "consoles"), for Home's tab row keys (coreUiStyles.ts home-tabs).
+    try {
+      const one = doc.querySelector("[data-core-home-one]")?.getAttribute("data-core-home-one") ?? "";
+      const root = doc.documentElement;
+      if (one) { if (root.getAttribute(CORE_HOME_PAGE_ATTRIBUTE) !== one) root.setAttribute(CORE_HOME_PAGE_ATTRIBUTE, one); }
+      else if (root.hasAttribute(CORE_HOME_PAGE_ATTRIBUTE)) root.removeAttribute(CORE_HOME_PAGE_ATTRIBUTE);
+    } catch { /* The keys stay as they are. */ }
     // 3.4.16 (T2): screen one's row scrolled up past the top fades out (coreHomeScreen.tsx).
     try {
       const row = scrolled ? doc.querySelector("[data-core-home-one] .core-row") : null;
@@ -1522,6 +1541,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const element of chromes) { try { element.removeAttribute(CORE_UI_CHROME_ATTRIBUTE); element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE); } catch {} }
     for (const element of libraryScrollers) { try { element.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); (element as any).style?.removeProperty?.(CORE_LIBRARY_TOP_VAR); } catch {} }
     libraryScrollers.clear();
+    // 3.4.19 (W21): the Library strip goes with Core UI.
+    for (const [doc] of styles) { try { removeLibraryStrip(doc as any); } catch { /* Gone. */ } }
     chromes.clear();
     for (const [doc, style] of styles) {
       try { style.remove(); } catch {}

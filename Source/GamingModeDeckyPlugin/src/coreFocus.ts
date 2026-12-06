@@ -178,12 +178,23 @@ export const CORE_COVER_FOCUS = {
   barScrim: "0 2px 10px 4px rgba(0, 0, 0, 0.65)",
 } as const;
 export const COVER_FOCUS_SCALE = CORE_COVER_FOCUS.scale;
+// 3.4.19 (W22, Gemini's Media polish, locked by the owner): the same rule with Media's values for its 16:9 capture tiles.
+export type CoverFocusTokens = { liftPx: number; scale: number; neighborFilter: string };
+export const CORE_MEDIA_COVER_FOCUS: CoverFocusTokens = { liftPx: 6, scale: 1.026, neighborFilter: "brightness(0.8) saturate(0.9)" };
 export const COVER_FOCUS_MS = CORE_COVER_FOCUS.durInMs;
 // The edge guard's marks: on a cover, the edges of the screen it sits at ("bottom", "left", "right", space separated); on
 // the grid or row holding the focused cover, COVER_GRID_ATTRIBUTE (the neighbour dim's scope).
 export const COVER_EDGE_ATTRIBUTE = "data-core-edge";
 export const COVER_GRID_ATTRIBUTE = "data-core-cover-grid";
 export const COVER_EDGE_ORIGINS: Record<string, string> = { "": "50% 50%", bottom: "50% 88%", left: "24% 50%", right: "76% 50%", "bottom left": "24% 88%", "bottom right": "76% 88%" };
+// 3.4.19 (W20): Home's Recent shelf grows from 86% of its height (the shelf sits on the footer, so every cover is a
+// bottom-edge cover); the edge guard's left and right x origins stay. Written after coverFocusCss, at its specificity.
+export const SHELF_ORIGIN_Y_PCT = 86;
+export function shelfOriginCss(tiles: string): string {
+  const x = (edges: string) => (COVER_EDGE_ORIGINS[edges] ?? "50% 50%").split(" ")[0];
+  const at = (edges: string) => edges ? `${tiles}${edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join("")}` : tiles;
+  return Object.keys(COVER_EDGE_ORIGINS).map(edges => `${at(edges)}{transform-origin:${x(edges)} ${SHELF_ORIGIN_Y_PCT}% !important}`).join("");
+}
 // How near an edge counts: a cover within EDGE_SIDE_PX of the left or right side, or whose bottom is within EDGE_BOTTOM_PX
 // of the footer's top (or the window's bottom when there is no footer).
 export const COVER_EDGE_SIDE_PX = 64;
@@ -201,8 +212,8 @@ export function coverEdges(rect: EdgeRect, view: { width: number; height: number
   return edges;
 }
 const COVER_FOCUSED = ":is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)";
-export function coverFocusDeclarations(): { rest: Record<string, string>; focused: Record<string, string> } {
-  const k = CORE_COVER_FOCUS;
+export function coverFocusDeclarations(tokens?: Partial<CoverFocusTokens>): { rest: Record<string, string>; focused: Record<string, string> } {
+  const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
   return {
     rest: { position: "relative", overflow: "hidden", "transform-origin": COVER_EDGE_ORIGINS[""], "will-change": "transform, filter, box-shadow", outline: "none", "box-shadow": "none",
       scale: "none", translate: "none", transform: "none", filter: "none",
@@ -217,14 +228,14 @@ export const COVER_SHEEN_KEYFRAMES = "coreCoverSheen";
 export const coverGrowthBelow = (heightCss: string) => `calc(${heightCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
 export const coverGrowthBeside = (widthCss: string) => `calc(${widthCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
 // The whole rule for the covers `rest` (and `focused`: the same covers with the focus): see CORE_COVER_FOCUS.
-export function coverFocusCss(rest: string | string[], focused: string | string[], important = true): string {
+export function coverFocusCss(rest: string | string[], focused: string | string[], important = true, tokens?: Partial<CoverFocusTokens>): string {
   const bang = important ? " !important" : "";
-  const k = CORE_COVER_FOCUS;
+  const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
   const text = (declarations: Record<string, string>) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
   const list = (value: string | string[]) => (Array.isArray(value) ? value : [value]).filter(Boolean);
   const tiles = list(rest), on = list(focused);
   if (!tiles.length) return "";
-  const { rest: at, focused: lifted } = coverFocusDeclarations();
+  const { rest: at, focused: lifted } = coverFocusDeclarations(tokens);
   const join = (tail: string, from: string[] = tiles) => from.map(sel => `${sel}${tail}`).join(",");
   const origins = Object.entries(COVER_EDGE_ORIGINS).filter(([edges]) => edges).map(([edges, origin]) =>
     `${join(edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join(""))}{transform-origin:${origin}${bang}}`).join("");

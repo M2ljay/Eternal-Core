@@ -67,7 +67,8 @@ test("corner rule: edge-anchored panels square; one small set of radius tokens f
     for (const [, value] of css.matchAll(/border-radius:([^;}]*)/g)) assert.match(value, /^var\(--core-r-control, 9px\) !important$/, `${id} on the control radius: ${value}`);
   }
   for (const [, value] of sheet.css.matchAll(/border-radius:([^;}]*)/g)) {
-    assert.match(value, /^(0|var\(--core-radius-float, 8px\)|var\(--core-r-(control|tile|toast|small), \d+px\)|999px|inherit|50%|2px) !important$/, `only a token or square: ${value}`);
+    // 3.4.19 (W19, W22, the owner's locked specs): Play's 4 px, Media's capture tiles' 6 px and their Kinetic Dock bar's round ends (1.5 px).
+    assert.match(value, /^(0|var\(--core-radius-float, 8px\)|var\(--core-r-(control|tile|toast|small), \d+px\)|999px|inherit|50%|2px|4px|6px|1\.5px) !important$/, `only a token or square: ${value}`);
   }
 });
 

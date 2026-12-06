@@ -117,7 +117,9 @@ test("P1/L8: black bands that fade, drawn with the one allowed mask: behind the 
   const css = part(sheet(maps).css, "chrome-backing");
   const B = styles.CORE_BACKING;
   assert.match(css, /\[data-core-ui-header="backed"\]::before[^{]*\{[^}]*background-color:#000000 !important;[^}]*height:72px !important;-webkit-mask-image:linear-gradient\(180deg, #000000 56%, transparent 100%\)/);
-  assert.match(css, /body:has\(\._L\._L:not\(#core-ui-boost\)\) \._F\._F:not\(#core-ui-boost\)::before[,{][^}]*bottom:0 !important;height:calc\(100% \+ 48px\) !important;transform:rotate\(180deg\)/, "the Library's footer band fades upward");
+  // 3.4.19 (W21): the Library's footer takes the game pages' fade (game-footer-fade) instead of this band.
+  assert.doesNotMatch(css, /body:has\(\._L\._L:not\(#core-ui-boost\)\) \._F\._F:not\(#core-ui-boost\)::before/, "no band on the Library's footer");
+  assert.match(part(sheet(maps).css, "game-footer-fade"), /body:has\(\._L\._L:not\(#core-ui-boost\)\) \._F\._F:not\(#core-ui-boost\)::before\{content:""[^}]*background-image:linear-gradient\(180deg, transparent 0%, rgba\(0,0,0,0\.92\) 45%, #000 100%\)/, "the Library's footer fade");
   assert.match(css, /\._TR\._TR:not\(#core-ui-boost\)::after\{[^}]*top:100% !important;height:16px/, "a soft edge under the Library's tab row");
   assert.match(css, /\[data-core-library-scroller\]\{padding-bottom:72px !important;scroll-padding-bottom:72px/, "the last row clears the hints");
   assert.deepEqual([B.barPx, B.fadePx, B.footerFadePx, B.tabFadePx, B.gridClearPx], [40, 32, 48, 16, 72]);

@@ -110,9 +110,13 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
   // 3.4.19 (W12, Vonn's locked decision): the one exception is the shared cover-focus rule (Kinetic Dock) on a cover:
   // its lift, scale, brightening, drop shadow, sheen and bar come only from coreFocus.ts CORE_COVER_FOCUS.
   const K = focus.CORE_COVER_FOCUS;
-  const kinetic = ({ selector, body }) => /LibraryItemBox/.test(selector) && (
+  // 3.4.19 (W22): Media's capture tiles take the same rule with Media's values (CORE_MEDIA_COVER_FOCUS).
+  const M = focus.CORE_MEDIA_COVER_FOCUS;
+  const kinetic = ({ selector, body }) => (/LibraryItemBox/.test(selector) && (
     body.includes(`transform:translate3d(0, -${K.liftPx}px, 0) scale(${K.scale})`) || body.includes(`filter:${K.neighborFilter}`) ||
-    body.includes("translateX(-50%) scaleX(1)") || body.includes("animation:coreCoverSheen"));
+    body.includes("translateX(-50%) scaleX(1)") || body.includes("animation:coreCoverSheen"))) ||
+    (/data-core-page="media"/.test(selector) && (body.includes(`transform:translate3d(0, -${M.liftPx}px, 0) scale(${M.scale})`) || body.includes(`filter:${M.neighborFilter}`) ||
+    body.includes("translateX(-50%) scaleX(1)") || body.includes("animation:coreCoverSheen")));
   for (const { selector, body } of focused) {
     const where = selector.slice(0, 160);
     if (kinetic({ selector, body })) {
@@ -128,6 +132,8 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
     const fill = body.match(/background-color:(#[0-9A-F]{6}|transparent)/)?.[1];
     // 3.4.16 (G2): a primary button keeps its gunmetal rest (#2A2F36) under the parked pointer and while pressed.
     if (fill === "#2A2F36") assert.ok(/_con/.test(selector) || /:is\(:hover,:active\)/.test(selector), `#2A2F36 only inside Steam's context menus (lifted by Steam), or a primary's rest under :hover: ${where}`);
+    // 3.4.19 (W19): Play / Install keeps its own locked gunmetal rest (#23282E) under the parked pointer and while pressed.
+    else if (fill === styles.CORE_PLAY_BUTTON.rest) assert.ok(/:is\(:hover,:active\)/.test(selector), `${fill} only as Play's rest under :hover: ${where}`);
     else if (fill) assert.ok(FILLS.has(fill), `fill ${fill} is the standard's: ${where}`);
     const ring = body.match(/box-shadow:([^;]*)/)?.[1];
     // 3.4.15 (items 3, 32): no ring on art and none on a control inside a focused row. What is left: the black hairline

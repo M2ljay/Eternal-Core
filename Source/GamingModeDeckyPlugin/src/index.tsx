@@ -90,6 +90,7 @@ import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
 import { installCoverEdgeGuard } from "./coreCoverEdge";
+import { setLibraryStripTitle } from "./coreLibraryStrip";
 import { STEAM_MENU_ITEMS_KEY } from "./steamMenuRegistry";
 import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID, targetSelectors } from "./coreUiStyles";
@@ -1299,6 +1300,8 @@ export default definePlugin(() => {
         docs: () => steamUiDocuments(window, (DFL as any).Router),
         steamCovers: () => { const maps = (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; const box = maps?.portrait?.LibraryItemBox; return typeof box === "string" && box ? ["." + box.trim().split(/\s+/)[0]] : []; },
         footer: () => { try { return targetSelectors((window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}, "footer", true); } catch { return []; } },
+        // 3.4.19 (W21): the Library strip's title follows the focused cover.
+        onFocus: (doc, tile) => setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }),
       });
     } catch (error) { console.warn("[Core] cover edge guard not installed", error); }
     return () => { stopCoverEdge(); stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };

@@ -284,7 +284,8 @@ test("styles: plain transparent icon buttons, Play without a ring (3.4.10: the c
   assert.doesNotMatch(actions, /solid #FFFFFF/, "no white ring on Play");
   assert.match(actions, /\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #FFFFFF 1\.5px/);
   // 3.3.13: Play is compact (140 to 180 px), no longer a quarter of the screen (core3313.test.mjs).
-  assert.match(actions, /min-width:140px !important;width:auto !important;max-width:170px !important/);
+  // 3.4.19 (W19): Play is locked to 126 x 42 on both pages (game-play-parity decides, after this rule).
+  assert.match(actions, /min-width:126px !important;width:auto !important;max-width:126px !important/);
   assert.match(actions, /\.core-favorite-btn\.core-favorite-btn/, "Core's star is one of the icons");
   assert.doesNotMatch(part(sheet.css, "game-playbar"), /#000000|solid #FFFFFF/);
   assert.doesNotMatch(part(sheet.css, "game-cloud"), /#000000/);

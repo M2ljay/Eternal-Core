@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { FiGrid, FiPlus, FiSearch } from "react-icons/fi";
-import { CORE, CORE_RADII, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, CORE_SLOT_FILL, coreAlpha, coreFocus } from "./corePalette";
 import { addShortcut, iconSource, launchOverlayShortcut, listPrograms, listShortcuts, removeShortcut, renameShortcut, setShortcutSdl3,
   type ProgramEntry, type ShortcutEntry } from "./api";
 import { applyShortcutOrder, moveShortcutTo, readShortcutOrder, writeShortcutOrder } from "./shortcutOrder";
@@ -23,6 +23,8 @@ const { useCallback, useEffect, useRef, useState } = React;
 export const APPS_PROGRAMS_MAX = 180;
 export const APPS_PROGRAMS_WAIT_MS = 22000;
 
+// 3.4.19 (W20): the Add app slot's look.
+export const APPS_ADD_SLOT = { aspect: "4/3", fill: CORE_SLOT_FILL, edge: coreAlpha(CORE.white, 0.16), radiusPx: 8, liftPx: 4 } as const;
 const css = `
 .core-apps{padding:12px 0 32px;min-width:0;color:${CORE.steel}}
 .core-apps-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -35,6 +37,14 @@ const css = `
 .core-app-name{width:100%;text-align:center;font-size:15px;line-height:1.25;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-app-tile:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 .core-app-tile[data-core-app-moving]{box-shadow:inset 0 0 0 2px ${CORE.crimson}!important}
+/* 3.4.19 (W20, Gemini's Home polish, locked by the owner): Add app is an empty slot, not a tile: 4:3, a dark fill with a
+   1 px dashed edge and 8 px corners; focused, the grey plate, a 4 px lift and the short crimson line inside. */
+.core-app-tile[data-core-app-id="add"]{height:auto;aspect-ratio:${APPS_ADD_SLOT.aspect};align-self:start;padding:12px;gap:8px;background:${APPS_ADD_SLOT.fill};border:1px dashed ${APPS_ADD_SLOT.edge};
+  border-radius:${APPS_ADD_SLOT.radiusPx}px;box-sizing:border-box;transition:background-color 120ms ease-out,transform 120ms ease-out}
+.core-app-tile[data-core-app-id="add"] svg{width:32px;height:32px;color:${CORE.hint}}
+.core-app-tile[data-core-app-id="add"] .core-app-name{color:${CORE.steel};font-size:13.6px}
+.core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};transform:translateY(-${APPS_ADD_SLOT.liftPx}px)!important;border-color:transparent!important}
+.core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible) svg{color:${CORE.white}}
 .core-apps-empty{display:flex;flex-direction:column;gap:6px;max-width:640px;padding:4px 2px 14px}
 .core-apps-empty b{font-size:20px;font-weight:650;color:${CORE.white}}
 .core-apps-empty span{font-size:15px;color:${CORE.hint}}

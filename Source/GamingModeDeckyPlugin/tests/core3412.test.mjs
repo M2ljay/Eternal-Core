@@ -96,7 +96,8 @@ test("Library: the grid starts below the tab row's fade (Steam's own top padding
   assert.equal(styles.LIBRARY_TOP_CLEAR_PX, 16);
   const css = part(styles.buildCoreUiCss({ header: { Header: "_HH" }, footer: { BasicFooter: "_BF" } }, {}).css, "chrome-backing");
   assert.match(css, /\[data-core-library-scroller\]\[style\*="--core-library-top"\]\{padding-top:var\(--core-library-top\) !important;scroll-padding-top:var\(--core-library-top\) !important\}/);
-  assert.match(source("coreUi.ts"), /el\.style\.setProperty\(CORE_LIBRARY_TOP_VAR, `\$\{Math\.round\(own \+ LIBRARY_TOP_CLEAR_PX\)\}px`\)/);
+  // 3.4.19 (W21): plus the strip between the tab row and the grid.
+  assert.match(source("coreUi.ts"), /el\.style\.setProperty\(CORE_LIBRARY_TOP_VAR, `\$\{Math\.round\(own \+ LIBRARY_TOP_CLEAR_PX \+ LIBRARY_STRIP\.heightPx\)\}px`\)/);
 });
 
 test("top bar: the closed search field shows its magnifier at its end on every page; a scrolled game page backs the bar", () => {

@@ -367,7 +367,9 @@ test("F. Media's empty state teaches the screenshot button, in 12 languages, nev
   assert.equal(dom.syncMediaEmpty(doc, false, true, words), "none", "loading: nothing");
   assert.equal(dom.syncMediaEmpty(doc, false, false, words), "waiting", "one empty pass is not enough");
   assert.equal(dom.syncMediaEmpty(doc, false, false, words), "shown");
-  assert.match(appended[0].children[1].textContent, /Steam button and R1/);
+  // 3.4.19 (W22): the icon, the title, then the body and the two pills.
+  assert.match(appended[0].children[2].textContent, /Steam button and R1/);
+  assert.equal(appended[0].children[3].children.length, 2, "two shortcut pills");
   assert.equal(dom.syncMediaEmpty(doc, true, false, words), "removed");
   assert.equal(Object.keys(dom.MEDIA_EMPTY_WORDS).length, 12);
   for (const [language, copy] of Object.entries(dom.MEDIA_EMPTY_WORDS)) assert.ok(copy.title && copy.body.includes("R1"), language);

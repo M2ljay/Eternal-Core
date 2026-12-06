@@ -125,9 +125,11 @@ function checkSheet(sheet) {
   const lineBar = /background-image:radial-gradient\(circle at calc\(50% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(50% \+ [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g;
   // 3.4.19 (W12, Vonn's locked decision): the cover sheen (coreFocus.ts coverFocusCss) is a white glint, not a colour ramp.
   const sheen = /background:linear-gradient\(115deg, rgba\(255, 255, 255, 0\) 35%, rgba\(255, 255, 255, 0\.22\) 48%, rgba\(255, 255, 255, 0\.06\) 54%, rgba\(255, 255, 255, 0\) 64%\) !important/g;
-  assert.doesNotMatch(css.replace(sheen, "").replace(edgeBar, "").replace(lineBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
+  assert.doesNotMatch(css.replace(sheen, "").replace(edgeBar, "").replace(lineBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, "")
+    // 3.4.19 (W19): the owner's one approved exception, the dark fade behind a game page's footer row.
+    .replaceAll(`background-image:${styles.GAME_FOOTER_FADE} !important`, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
   // No glow: an inset edge, or a focus ring drawn with spread only (no blur).
-  for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*|0 0 0 1px rgba\(0, 0, 0, 0\.55\)|0 16px 26px -6px rgba\(0, 0, 0, 0\.9\)|0 2px 10px 4px rgba\(0, 0, 0, 0\.65\)) !important$/, `no glow (3.4.18: the tile mark's dark keyline, spread only; 3.4.19 W12: the focused cover's black drop shadow and its bar's dark scrim): ${value}`);
+  for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*|0 0 0 1px rgba\(0, 0, 0, 0\.55\)|0 16px 26px -6px rgba\(0, 0, 0, 0\.9\)|0 2px 10px 4px rgba\(0, 0, 0, 0\.65\)|0 -\d+px 0 0 #000000) !important$/, `no glow (3.4.18: the tile mark's dark keyline, spread only; 3.4.19 W12: the focused cover's black drop shadow and its bar's dark scrim; W19: the game tab row's solid black copy above it, no blur): ${value}`);
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) for (const part of value.replace(" !important", "").split(",")) assert.doesNotMatch(part.trim(), /^inset \S+ \S+ [1-9]/, `no blur: ${value}`);
   assert.match(css, /_2w9TpItem\._2w9TpItem:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused Steam menu row: the focus standard (grey, crimson left bar)");
   assert.match(css, /_23IDiIFxX\._23IDiIFxX \._2w9TpItem\._2w9TpItem:is\(\.gpfocus/, "focus targets the menu's rows");
@@ -171,6 +173,8 @@ function checkSheet(sheet) {
     "download-bar", "ingame-menu", "overlay-configurator", "search-pages", "settings-text",
     // 3.3.11's game view (built in tests/coreUiMatchers.test.mjs from the live key lists).
     "game-view-clear", "game-info-cards", "game-actions", "game-still-art", "game-page-348", "rom-screen-two", "panels-full-height", "game-footer-clear",
+    // 3.4.19 (W19): the locked Play button.
+    "game-play-parity",
     // 3.3.12 (second pass): the header's badges and Steam's notification templates are not in these fake maps either.
     "game-no-badges", "notifications", "toasts",
     // 3.3.15 (in-game review I8): the on-screen keyboard is not in these fake maps.

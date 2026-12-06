@@ -68,6 +68,8 @@ export const CORE_STATUS: Record<CoreStatus, string> = {
 };
 
 // "#RRGGBB" plus an opacity, as rgba() for CSS.
+// 3.4.19 (W20): an empty slot's fill (Home > Apps' Add app), a shade between black and gunmetal.
+export const CORE_SLOT_FILL = "#181D24";
 export function coreAlpha(hex: string, opacity: number): string {
   const value = Number.parseInt(hex.slice(1, 7), 16);
   return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${opacity})`;

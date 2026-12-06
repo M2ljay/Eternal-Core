@@ -97,11 +97,13 @@ test("M3 to M5: Media tiles read like a game page, Core's focus (3.4.10: the lif
   assert.equal(chrome.routePage("/media/screenshots"), "media");
   assert.equal(chrome.routePage("/routes/library/home"), "");
   const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "media-page");
-  // 3.4.15 (items 3, 7): no ring, no lift; the short crimson line inside the tile's bottom edge (its ::after).
-  assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none/);
-  assert.match(css, /:is\(\.gpfocus,:focus-visible\)::after\{content:"" !important;display:block !important;position:absolute/, "the short line inside the art");
+  // 3.4.19 (W22): a capture tile takes the shared Kinetic Dock rule with Media's values and its inner bar.
+  assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):not\(:has\(\.Focusable img\)\):not\(\[data-core-ui-chrome\] \*\):is\(\.gpfocus,:focus-visible\)\{z-index:20 !important;scale:none !important;translate:none !important;transform:translate3d\(0, -6px, 0\) scale\(1\.026\) !important/);
+  assert.match(css, /:is\(\.gpfocus,:focus-visible\)::after\{transform:translateX\(-50%\) scaleX\(1\) !important;opacity:1 !important\}/, "the inner bar");
+  // 3.4.19 (W22): the footer takes the game pages' fade, not the band.
   const band = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" }, mainmenu: { Menu: "_MM" } }).css, "chrome-backing");
-  assert.match(band, /body:is\(\[data-core-page="media"\] \*\) \._F\._F:not\(#core-ui-boost\)::before(,[^{]*)?\{[^}]*transform:rotate\(180deg\)/);
+  assert.doesNotMatch(band, /data-core-page="media"/);
+  assert.match(part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" } }).css, "game-footer-fade"), /body:is\(\[data-core-page="media"\] \*\) \._F\._F:not\(#core-ui-boost\)::before/);
   const dom = load("coreUiDom.ts");
   assert.deepEqual(plain(dom.paletteMarks({ backgroundColor: "rgb(0, 200, 255)", height: "20px", position: "absolute", color: "rgb(0, 200, 255)" })), { pal: "button", ink: "steel" }, "the REC badge (floating, cyan): raised, steel duration");
 });

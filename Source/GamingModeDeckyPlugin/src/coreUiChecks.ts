@@ -9,6 +9,13 @@
 //   toggles      every toggle is Steam's own (its class), one size, and in Core's colours: on crimson, off gunmetal (3.4.16);
 //   stars        a page's black background has a Core star canvas behind it (3.4.16, "every black background has stars").
 //   footerClear  a Core page in Steam Settings ends above Steam's footer when scrolled to its end (3.4.17, U12).
+//   plumbing     a game page (Steam's or a ROM's) shows no emulator, server or plugin name, file type or Windows path
+//                on its main view or tabs (3.4.19, W19); the tour fails the page on it.
+// And per game capture, the geometry the tour's "parity" step compares between the Steam and the ROM page (gameGeometry).
+//   heroTitle    Home's screen one names the focused Recent game above the shelf, clear of its covers (3.4.19, W20);
+//   homeTopBar   Home's screen two (Favorites, Achievements, Apps) still shows the top bar (W20);
+// and per Home capture the tab row's place (homeRowGeometry), which the tour's "home-tab-row" step compares (W20).
+//   mediaEmpty   Media shows its captures, or the whole empty state: icon, title, body and both shortcut pills (W22).
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
 
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -448,9 +455,9 @@ export function checkFooterClear(doc: any): CheckResult[] {
     : { id: "footerClear", ok: false, why: `the last line of text ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
 }
 
-export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours }): CheckResult[] {
+export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string }): CheckResult[] {
   const view = doc?.defaultView;
-  const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc),
+  const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : [])];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -460,4 +467,164 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile,.core-home-tile")) out.push(checkCoverClip(cover ?? focused, view), checkCoverOnScreen(cover ?? focused, doc));
   }
   return out;
+}
+
+// ---- 3.4.19 (W19, game view parity): the plumbing probe and the game page's geometry ----
+
+// What no main game tab may show (equal to coreGameView.ts CORE_GAME_PARITY.plumbing; a test keeps them equal): the
+// emulator, the ROM server, the mods plugin, ROM and patch file types, a Windows path. They belong in Properties.
+export const PLUMBING_WORDS = ["PCSX2", "RomM", "Forge", ".chd", ".pnach", "C:\\"] as const;
+export const PLUMBING_PATTERN = /\bPCSX2\b|\bRomM\b|\bForge\b|\.chd\b|\.pnach\b|C:\\/g;
+// The plumbing words found in a text, once each, in the order of PLUMBING_WORDS.
+export function plumbingIn(text: unknown): string[] {
+  const found = new Set<string>();
+  for (const match of String(text ?? "").matchAll(PLUMBING_PATTERN)) found.add(match[0]);
+  return PLUMBING_WORDS.filter(word => found.has(word));
+}
+const isGamePage = (doc: any) => { try { return doc?.documentElement?.getAttribute?.("data-core-page") === "game"; } catch { return false; } };
+const ROM_VIEW = ".romm-game-view";
+// The game view's root on this document: The Collector's ROM view, else Steam's app details container.
+function gameRoot(doc: any, steamContainer?: string): any {
+  try { const rom = doc.querySelector(ROM_VIEW); if (rom) return rom; } catch { /* Steam's below. */ }
+  try { return steamContainer ? doc.querySelector(steamContainer) : undefined; } catch { return undefined; }
+}
+// The text on screen inside `root`: text nodes with a line box inside the viewport (a tab's hidden panes and scrolled-away
+// parts are not shown, so they do not count). Properties is a dialog outside the game view and never read.
+export function visibleText(root: any, viewport: { width: number; height: number }, limit = 4000): string {
+  const parts: string[] = [];
+  try {
+    const doc = root.ownerDocument;
+    const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
+    for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
+      const text = String(node.textContent ?? "").trim();
+      if (!text) continue;
+      const range = doc.createRange(); range.selectNodeContents(node);
+      const shown = Array.from(range.getClientRects() as ArrayLike<any>).some(r => r.right > r.left && r.bottom > r.top && r.right > 0 && r.bottom > 0 && r.left < viewport.width && r.top < viewport.height);
+      if (shown) parts.push(text);
+    }
+  } catch { /* What was read. */ }
+  return parts.join("\n");
+}
+export function checkPlumbing(doc: any, steamContainer?: string): CheckResult[] {
+  if (!isGamePage(doc)) return [];
+  const view = doc.defaultView;
+  const root = gameRoot(doc, steamContainer);
+  if (!root || !view) return [];
+  const words = plumbingIn(visibleText(root, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }));
+  return [words.length ? { id: "plumbing", ok: false, why: `shows ${words.join(", ")}`, where: label(root) } : { id: "plumbing", ok: true }];
+}
+
+// One game capture's shell, as the parity step compares it (CSS px): whether the top bar is on screen, where the tab
+// row starts (when it is on screen, in the top half), and Play's box (when it is on screen).
+export type GameGeometry = { rom: boolean; topBar: boolean; tabRowTop?: number; play?: { left: number; top: number; width: number; height: number }; key?: string };
+export const ROM_TAB_ROW = ".romm-game-view .romm-tab-bar";
+export const ROM_PLAY = ".romm-game-view :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
+function onScreen(element: any, viewport: { width: number; height: number }): Rect | undefined {
+  const r = element ? rect(element) : undefined;
+  return r && r.right > r.left && r.bottom > r.top && r.bottom > 0 && r.top < viewport.height && r.right > 0 && r.left < viewport.width ? r : undefined;
+}
+export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; steamContainer?: string; play?: string }): GameGeometry | undefined {
+  if (!isGamePage(doc)) return undefined;
+  const view = doc.defaultView;
+  if (!view) return undefined;
+  const viewport = { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 };
+  let rom = false;
+  try { rom = !!doc.querySelector(ROM_VIEW); } catch { rom = false; }
+  const all = (selector?: string): any[] => { try { return selector ? (Array.from(doc.querySelectorAll(selector)) as any[]).slice(0, 8) : []; } catch { return []; } };
+  const header = all(dom.header).find(element => {
+    const r = onScreen(element, viewport);
+    if (!r) return false;
+    try { if (element.getAttribute("data-core-ui-header") === "hidden") return false; const style = view.getComputedStyle(element); return Number(style.opacity) > 0.1 && style.visibility !== "hidden" && style.display !== "none"; } catch { return true; }
+  });
+  const rowSelector = rom ? ROM_TAB_ROW : dom.tabRow && dom.steamContainer ? `${dom.steamContainer} ${dom.tabRow}` : undefined;
+  const row = all(rowSelector).map(element => onScreen(element, viewport)).find(r => !!r && r.top >= 0 && r.top < viewport.height / 2);
+  const playSelector = rom ? ROM_PLAY : dom.play;
+  const play = all(playSelector).map(element => onScreen(element, viewport)).find(Boolean);
+  const out: GameGeometry = { rom, topBar: !!header };
+  if (row) out.tabRowTop = Math.round(row.top * 10) / 10;
+  if (play) out.play = { left: Math.round(play.left), top: Math.round(play.top), width: Math.round((play.right - play.left) * 10) / 10, height: Math.round((play.bottom - play.top) * 10) / 10 };
+  return out;
+}
+// The parity verdict between the two pages is coreUiTour.ts gameParity (the tour compares the captures).
+
+// ---- 3.4.19 (W20, Home polish): the hero title, the top bar on screen two, the tab row's place ----
+
+const HOME_ONE = "[data-core-home-one]";
+const homeOneOff = (doc: any) => { try { return doc.documentElement.hasAttribute("data-core-home-one-off"); } catch { return false; } };
+// Pure: the title is shown (words in it) and ends above the shelf's covers.
+export function heroTitleVerdict(title: { text: string; bottom: number } | undefined, rowTop: number | undefined): CheckResult {
+  if (!title || !title.text.trim()) return { id: "heroTitle", ok: false, why: "no title above the shelf for the focused game" };
+  if (rowTop !== undefined && title.bottom > rowTop + 0.5) return { id: "heroTitle", ok: false, why: `the title runs ${Math.round(title.bottom - rowTop)} px into the shelf` };
+  return { id: "heroTitle", ok: true };
+}
+// Home's page (never Consoles), its screen one on screen, a Recent game focused: the newest title layer and the covers' top.
+export function checkHeroTitle(doc: any): CheckResult[] {
+  let one: any;
+  try { one = doc.querySelector('[data-core-home-one="home"]'); } catch { one = undefined; }
+  if (!one || homeOneOff(doc)) return [];
+  let focused: any;
+  try { focused = one.querySelector(".core-row .core-tile.gpfocus, .core-row .core-tile:focus"); } catch { focused = undefined; }
+  if (!focused || String(focused.className).includes("core-plain")) return [];
+  let layer: any;
+  try { layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in") as ArrayLike<any>).pop(); } catch { layer = undefined; }
+  const box = layer ? rect(layer) : undefined;
+  let rowTop: number | undefined;
+  try { const tops = (Array.from(one.querySelectorAll(".core-row .core-tile") as ArrayLike<any>).map(tile => rect(tile)?.top).filter((top): top is number => typeof top === "number")); rowTop = tops.length ? Math.min(...tops) : undefined; } catch { rowTop = undefined; }
+  return [heroTitleVerdict(layer && box ? { text: String(layer.textContent ?? ""), bottom: box.bottom } : undefined, rowTop)];
+}
+// Home's screen two (its screen one scrolled away): the top bar is on screen, not hidden.
+export function checkHomeTopBar(doc: any, header?: string): CheckResult[] {
+  if (!header || !homeOneOff(doc)) return [];
+  let present = false;
+  try { present = !!doc.querySelector(HOME_ONE); } catch { present = false; }
+  if (!present) return [];
+  const view = doc.defaultView;
+  let bars: any[] = [];
+  try { bars = (Array.from(doc.querySelectorAll(header)) as any[]).slice(0, 4); } catch { bars = []; }
+  const shown = bars.some(bar => {
+    const r = rect(bar);
+    if (!r || r.bottom <= 0 || r.bottom - r.top <= 0) return false;
+    try { if (bar.getAttribute("data-core-ui-header") === "hidden") return false; return Number(view?.getComputedStyle?.(bar)?.opacity ?? 1) > 0.1; } catch { return true; }
+  });
+  return [shown ? { id: "homeTopBar", ok: true } : { id: "homeTopBar", ok: false, why: "the top bar is hidden on Home's screen two" }];
+}
+// One Home capture's tab row: which Home page, the row's top and each tab's left edge (CSS px).
+export type HomeRowGeometry = { page: string; top: number; tabs: number[]; key?: string };
+export function homeRowGeometry(doc: any, dom: { tabRow?: string; tab?: string }): HomeRowGeometry | undefined {
+  if (!dom.tabRow || !dom.tab) return undefined;
+  let page = "";
+  try { page = doc.querySelector(HOME_ONE)?.getAttribute("data-core-home-one") ?? ""; } catch { page = ""; }
+  if (!page) return undefined;
+  const view = doc.defaultView;
+  const height = Number(view?.innerHeight) || 0;
+  let rows: any[] = [];
+  try { rows = (Array.from(doc.querySelectorAll(dom.tabRow)) as any[]).slice(0, 4); } catch { rows = []; }
+  const row = rows.find(item => { const r = rect(item); return !!r && r.bottom > 0 && r.top < height && r.right > r.left; });
+  const box = row ? rect(row) : undefined;
+  if (!row || !box) return undefined;
+  const tabs = (Array.from(row.querySelectorAll(dom.tab)) as any[]).slice(0, 12).map(tab => rect(tab)?.left).filter((left): left is number => typeof left === "number").map(left => Math.round(left * 10) / 10);
+  return { page, top: Math.round(box.top * 10) / 10, tabs };
+}
+
+// ---- 3.4.19 (W22, Media polish): the empty state the tour can always see ----
+
+// Pure: what an empty Media page must hold. `parts` counts what was found on screen.
+export function mediaEmptyVerdict(parts: { captures: number; box: boolean; icon: boolean; title: boolean; body: boolean; pills: number }): CheckResult | undefined {
+  if (parts.captures > 0) return undefined;
+  if (!parts.box) return { id: "mediaEmpty", ok: false, why: "no captures and no empty state" };
+  const missing = [!parts.icon && "icon", !parts.title && "title", !parts.body && "body", parts.pills < 2 && `pills (${parts.pills} of 2)`].filter(Boolean);
+  return missing.length ? { id: "mediaEmpty", ok: false, why: `the empty state lacks ${missing.join(", ")}` } : { id: "mediaEmpty", ok: true };
+}
+export function checkMediaEmpty(doc: any): CheckResult[] {
+  let page = "";
+  try { page = doc.documentElement.getAttribute("data-core-page") ?? ""; } catch { page = ""; }
+  if (page !== "media") return [];
+  const shown = (element: any) => { const r = element ? rect(element) : undefined; return !!r && r.right > r.left && r.bottom > r.top; };
+  const one = (selector: string) => { try { return shown(doc.querySelector(selector)); } catch { return false; } };
+  let captures = 0, pills = 0;
+  try { captures = (Array.from(doc.querySelectorAll("[data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img))")) as any[]).filter(shown).length; } catch { captures = 0; }
+  try { pills = (Array.from(doc.querySelectorAll(".core-media-empty .core-media-pill")) as any[]).filter(shown).length; } catch { pills = 0; }
+  const verdict = mediaEmptyVerdict({ captures, box: one(".core-media-empty"), icon: one(".core-media-empty .core-media-empty-icon"), title: one(".core-media-empty .core-media-empty-title"),
+    body: one(".core-media-empty .core-media-empty-body"), pills });
+  return verdict ? [verdict] : [];
 }

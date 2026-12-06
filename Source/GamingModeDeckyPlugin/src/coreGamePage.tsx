@@ -19,7 +19,7 @@ import { createHltbClient, formatHours, hltbProgress, type HltbClient, type Hltb
 import {
   appIdFromPath, placeInRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp, drawFunction, isForwardRef, wrapForwardRef, unwrapForwardRef,
   innermost, sourceOf, unwrapMemo, walkthroughUrl, wrapMemo, CORE_PLAY_BAR, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN, CORE_GAME_VIEW_STYLE,
-  isShortcutApp, planShortcutTabs, shortcutActivityLines,
+  isShortcutApp, planShortcutTabs, shortcutActivityLines, CORE_GAME_PARITY,
 } from "./coreGameView";
 import { core345Copy } from "./core345Locale";
 
@@ -326,6 +326,8 @@ function publishGameView() {
       lookup: (game: { name: string; appId?: number; rom?: boolean }) => hltbClient().lookup(game),
       // 3.3.13 (item 24): a YouTube walkthrough search in Steam's browser; The Collector passes the ROM's platform.
       openWalkthrough,
+      // 3.4.19 (W19): the game view parity rules (CORE_GAME_PARITY) The Collector and Forge follow.
+      parity: CORE_GAME_PARITY,
     });
   } catch { /* Optional. */ }
 }

@@ -341,7 +341,8 @@ test("14. Steam's game menu opens for a Steam game, a shortcut and a Call of Dut
 test("16. the play bar: compact Play, a quiet stats line, the icons at the far right; the rule is published for The Collector", () => {
   const css = part(styles.buildCoreUiCss({ appdetails: { AppDetailsContainer: "_AC", PlaySection: "_PS", ActionRow: "_AR", AppButtons: "_AB", ActionButtonAndStatusPanel: "_P" },
     playsection: { StatusAndStats: "_SS", CloudStatusLabel: "_CL" }, actionbutton: { PlayButtonContainer: "_PBC", PlayButton: "_PB" } }, {}).css, "game-actions");
-  assert.match(css, /min-width:140px !important;width:auto !important;max-width:170px !important;padding-left:24px !important;padding-right:24px !important;flex:0 0 auto/);
+  // 3.4.19 (W19): one locked Play (126 x 42, 12 px each side), see core3419parity.test.mjs.
+  assert.match(css, /min-width:126px !important;width:auto !important;max-width:126px !important;padding-left:12px !important;padding-right:12px !important;flex:0 0 auto/);
   // 3.3.14: Steam's own typography in the stats, Core's colours only (core3314.test.mjs).
   assert.match(css, /_SS\._SS:not\(#core-ui-boost\)\{display:flex !important;align-items:center !important;gap:24px !important;[^}]*color:#D6DCE4 !important\}/);
   assert.match(css, /_AB\._AB:not\(#core-ui-boost\)[^{]*\{margin-left:auto !important;flex:0 0 auto !important;display:flex !important;gap:8px !important;justify-content:flex-end/);
@@ -352,9 +353,10 @@ test("16. the play bar: compact Play, a quiet stats line, the icons at the far r
   const L = view.CORE_PLAYBAR_LAYOUT, P = styles.CORE_PLAYBAR;
   assert.deepEqual([L.play.minWidthPx, L.play.maxWidthPx, L.play.paddingXPx, L.play.heightPx, L.stats.gapPx, L.stats.fontPx, L.icons.sizePx, L.icons.glyphPx, L.icons.gapPx, L.gapPx],
     [P.playMinPx, P.playMaxPx, P.playPadPx, P.heightPx, P.statsGapPx, P.statsFontPx, P.iconPx, P.glyphPx, P.iconGapPx, P.barGapPx], "Steam's bar and The Collector's follow one rule");
-  assert.equal(L.icons.order.join(","), "favorite,cloud,controller,settings");
+  // 3.4.19 (W19): the same three icons on both pages; no cloud (cloud sync lives in Your Stuff and Properties).
+  assert.equal(L.icons.order.join(","), "favorite,controller,settings");
   assert.match(source("coreGamePage.tsx"), /playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/);
-  assert.equal(JSON.stringify(view.CORE_PLAY_BAR), JSON.stringify({ playMinWidth: 140, playMaxWidth: 170, playHeight: 48, statSeparator: "\u00B7", iconsAtEnd: true }), "the names The Collector win.38 reads");
+  assert.equal(JSON.stringify(view.CORE_PLAY_BAR), JSON.stringify({ playMinWidth: 126, playMaxWidth: 126, playHeight: 42, statSeparator: "\u00B7", iconsAtEnd: true }), "the names The Collector win.38 reads");
   // 3.3.14: no "·" inside Steam's stat blocks (Steam's label over value); The Collector's own one-line stats keep the
   // separator it reads from CORE_PLAY_BAR.
   assert.doesNotMatch(css, /_SS\._SS:not\(#core-ui-boost\) > \* \+ \*::before/, "Steam's stat blocks as Steam draws them");
@@ -496,7 +498,7 @@ test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and
   assert.match(css, /:where\(\[data-core-dl\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\) \[data-core-avatar-arc\]\{display:block/);
   // 3.4.10: the top bar's focus is the standard's line underneath (background layers), the only gradient here.
   // 3.4.15: the line is short and centred (caps at 50% minus and plus half its length).
-  assert.doesNotMatch(css.replace(/background-image:radial-gradient\(circle at calc\(50% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(50% \+ [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g, ""), /gradient/, "no gradients in Core's sheet");
+  assert.doesNotMatch(css.replace(/background-image:radial-gradient\(circle at calc\(50% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(50% \+ [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g, "").replaceAll(`background-image:${styles.GAME_FOOTER_FADE} !important`, ""), /gradient/, "no gradients in Core's sheet (3.4.19 W19: but the approved footer fade)");
   assert.equal(ring.arcDash(37.4), "37 100"); assert.equal(ring.arcDash(undefined), undefined);
   assert.match(css, /:where\(\[data-core-listening\] \._H/);
   assert.match(css, /:where\(\[data-core-battery-low\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\)::before\{display:block/);

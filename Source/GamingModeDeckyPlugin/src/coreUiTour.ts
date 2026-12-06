@@ -20,6 +20,7 @@
 //
 // Pure apart from TourDeps: tests/coreUiTour.test.mjs drives the planner, the settle logic, the guard and the whole run
 // with fakes. The Steam wiring is CoreUiTour.tsx.
+import type { GameGeometry, HomeRowGeometry } from "./coreUiChecks";
 
 export const CORE_QAM_TAB = 0x50484B;
 export const JARVIS_QAM_TAB = 0x4A5256;
@@ -358,6 +359,10 @@ export function qamRailVerdict(id: number, facts: QamRailFacts): boolean | undef
   return undefined;
 }
 export const NO_COLLECTOR_ROM = "no ROM from The Collector in the library";
+// 3.4.19 (W19): the parity step's title on the results page.
+export const GAME_PARITY_TITLE = "Game pages: Steam and ROM alike";
+// 3.4.19 (W20): the Home tab row step's title.
+export const HOME_ROW_TITLE = "Home: the tab row holds still";
 
 // 3.4.5: the ROM the tour opens is one of The Collector's: a non-Steam shortcut whose exe is The Collector's launcher
 // (rom-launcher, under its plugin folder), or that sits in one of its collections ("RomM: ...", "... (RomM)", "Installed
@@ -599,6 +604,88 @@ export type TourDeps = Clock & {
   log?: (line: string) => void;
 };
 
+// The parity verdict between the Steam game's captures and the ROM's (pure: tests/core3419parity.test.mjs; here, not in coreUiChecks.ts, so the tour stays free of imports). Every tab
+// capture (one whose tab row is on screen) shows the top bar; the tab row starts at the same offset on both pages
+// (medians within PARITY_SLACK_PX); Play is the same box on both, the locked 126 x 42. `missing` names what could not be
+// measured (no failure on its own).
+export const PARITY_SLACK_PX = 2;
+export const PARITY_PLAY = { widthPx: 126, heightPx: 42, slackPx: 1.5 } as const;
+const median = (values: number[]) => { const sorted = [...values].sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; };
+export function gameParity(steam: GameGeometry[], rom: GameGeometry[]): { ok: boolean; failures: string[]; missing: string[] } {
+  const failures: string[] = [], missing: string[] = [];
+  for (const [side, shots] of [["Steam", steam], ["ROM", rom]] as const) {
+    const hidden = shots.filter(shot => shot.tabRowTop !== undefined && !shot.topBar).map(shot => shot.key ?? "?");
+    if (hidden.length) failures.push(`top bar missing on ${side} ${hidden.slice(0, 5).join(", ")}`);
+  }
+  const rows = (shots: GameGeometry[]) => shots.map(shot => shot.tabRowTop).filter((top): top is number => typeof top === "number");
+  const steamRows = rows(steam), romRows = rows(rom);
+  if (steamRows.length && romRows.length) {
+    const a = median(steamRows), b = median(romRows);
+    if (Math.abs(a - b) > PARITY_SLACK_PX) failures.push(`tab row at ${a} px on Steam, ${b} px on the ROM page`);
+  } else missing.push("tab row");
+  const steamPlay = steam.find(shot => shot.play)?.play, romPlay = rom.find(shot => shot.play)?.play;
+  if (steamPlay && romPlay) {
+    const P = PARITY_PLAY;
+    if (Math.abs(steamPlay.width - romPlay.width) > P.slackPx || Math.abs(steamPlay.height - romPlay.height) > P.slackPx || Math.abs(steamPlay.top - romPlay.top) > PARITY_SLACK_PX || Math.abs(steamPlay.left - romPlay.left) > PARITY_SLACK_PX)
+      failures.push(`Play ${steamPlay.width}x${steamPlay.height} at ${steamPlay.left},${steamPlay.top} on Steam, ${romPlay.width}x${romPlay.height} at ${romPlay.left},${romPlay.top} on the ROM page`);
+    for (const [side, box] of [["Steam", steamPlay], ["ROM", romPlay]] as const)
+      if (Math.abs(box.width - P.widthPx) > P.slackPx || Math.abs(box.height - P.heightPx) > P.slackPx) failures.push(`${side} Play is ${box.width}x${box.height}, not ${P.widthPx}x${P.heightPx}`);
+  } else missing.push("Play");
+  return { ok: failures.length === 0, failures, missing };
+}
+
+// 3.4.19 (W20, Gemini on Home: the tab row "jumped" between tabs): every capture of a Home page's tabs shows its tab row
+// in one place: the same top (within PARITY_SLACK_PX) and each tab at the same left edge (within 1 px), per Home page
+// (Home and Consoles have different tabs). Pure: tests/core3419home.test.mjs.
+export function homeRowStability(shots: HomeRowGeometry[]): { ok: boolean; failures: string[]; measured: number } {
+  const failures: string[] = [];
+  for (const page of [...new Set(shots.map(shot => shot.page))]) {
+    const same = shots.filter(shot => shot.page === page);
+    const first = same[0];
+    for (const shot of same.slice(1)) {
+      const moved = Math.abs(shot.top - first.top) > PARITY_SLACK_PX;
+      const shifted = shot.tabs.length === first.tabs.length ? shot.tabs.some((left, i) => Math.abs(left - first.tabs[i]) > 1) : true;
+      if (moved || shifted) failures.push(`${page}: the tab row on ${shot.key ?? "?"} sits at ${shot.top} px, tabs at ${shot.tabs.join("/")}; on ${first.key ?? "?"} ${first.top} px, ${first.tabs.join("/")}`);
+    }
+  }
+  return { ok: failures.length === 0, failures, measured: shots.length };
+}
+// A Home capture's tab row, and whether a capture key is one of Home's tab captures (not screen one, not a walk's later
+// screenful, which scrolls the row away on purpose).
+export function homeRowOf(snapshot: string, key: string): HomeRowGeometry | undefined {
+  try {
+    const row = JSON.parse(snapshot)?.checks?.homeRow;
+    return row && typeof row === "object" ? { ...row, key } : undefined;
+  } catch { return undefined; }
+}
+export const isHomeTabCapture = (key: string) => /^(home|consoles)-/.test(key) && key !== "home-consoles" && !/-\d+$/.test(key);
+
+// 3.4.19 (W19): checks that fail a page instead of warning: a game page showing plumbing (an emulator, server or plugin
+// name, a file type, a Windows path).
+// 3.4.19 (W20): Home's hero title and the top bar on Home's screen two too.
+export const FAILING_CHECKS = ["plumbing", "heroTitle", "homeTopBar"] as const;
+export function checksFailure(snapshot: string): string | null {
+  try {
+    const verdict = JSON.parse(snapshot)?.checks?.verdict;
+    if (!verdict || typeof verdict !== "object") return null;
+    const failed = FAILING_CHECKS.filter(id => typeof verdict[id] === "string" && verdict[id] !== "ok");
+    return failed.length ? `checks: ${failed.map(id => `${id}: ${verdict[id]}`).join("; ").slice(0, 240)}` : null;
+  } catch { return null; }
+}
+// 3.4.19 (W19): a game capture's shell geometry (coreUiSnapshot.ts safeChecks `checks.game`), for the parity step.
+export function gameGeometryOf(snapshot: string, key: string): GameGeometry | undefined {
+  try {
+    const game = JSON.parse(snapshot)?.checks?.game;
+    return game && typeof game === "object" ? { ...game, key } : undefined;
+  } catch { return undefined; }
+}
+// The parity step's outcome: a failure line, or null (with a warning naming what could not be measured).
+export function parityOutcome(steam: GameGeometry[], rom: GameGeometry[]): { failure: string | null; warning: string | null } {
+  const verdict = gameParity(steam, rom);
+  if (!verdict.ok) return { failure: `parity: ${verdict.failures.join("; ")}`.slice(0, 240), warning: null };
+  return { failure: null, warning: verdict.missing.length ? `parity: not measured: ${verdict.missing.join(", ")}` : null };
+}
+
 // 3.4.15 (QUEUE-3.4.15: the UI Tour's probes): the first failed check in a page's snapshot (coreUiSnapshot.ts safeChecks:
 // `checks.verdict`, one line per check id), as the page's warning; null when every check passed or none ran.
 export function checksWarning(snapshot: string): string | null {
@@ -713,6 +800,10 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     } catch { return false; }
   };
 
+  // 3.4.19 (W19): the Steam game's and the ROM's captures' shell geometry, compared by the parity step.
+  const gameShots: { steam: GameGeometry[]; rom: GameGeometry[] } = { steam: [], rom: [] };
+  // 3.4.19 (W20): Home's tab captures' tab row, compared by the home-tab-row step.
+  const homeShots: HomeRowGeometry[] = [];
   const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean, warning: string | null = null, scroll?: WalkSummary): Promise<string> => {
     const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
     const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
@@ -724,7 +815,13 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       if (scroll && snapshot) { try { const parsed = JSON.parse(snapshot); parsed.scroll = scroll; snapshot = JSON.stringify(parsed); } catch { /* The snapshot as captured. */ } }
       // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
       // container focused) is the page's warning, so the results page names it.
+      // 3.4.19 (W19): plumbing on a game page fails it; the game captures' shell geometry is kept for the parity step.
+      if (!failure) failure = checksFailure(snapshot);
       if (!failure && !warning) warning = checksWarning(snapshot);
+      const geometry = snapshot ? gameGeometryOf(snapshot, finalKey) : undefined;
+      if (geometry) (finalKey.startsWith("game-rom") ? gameShots.rom : finalKey.startsWith("game-steam") ? gameShots.steam : [] as GameGeometry[]).push(geometry);
+      const homeRow = snapshot && isHomeTabCapture(finalKey) ? homeRowOf(snapshot, finalKey) : undefined;
+      if (homeRow) homeShots.push(homeRow);
       const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
       if (!answer?.ok) log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
     } finally { deps.overlay.show(); }
@@ -899,6 +996,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       safe(() => deps.steam.setHomePage!("home"), undefined);
     }
 
+    // 3.4.19 (W20): Home's tab row in one place on every tab (recorded, never captured), once Home's tabs were captured.
+    if (homeShots.length > 1 && !deps.cancelled() && await begin("home-tab-row", HOME_ROW_TITLE)) {
+      const rowVerdict = homeRowStability(homeShots);
+      await record("home-tab-row", HOME_ROW_TITLE, rowVerdict.ok ? null : `tab row: ${rowVerdict.failures.join("; ")}`.slice(0, 240), false);
+    }
+
     // The Library: every tab of its tab row (collections and console tabs included).
     await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
     await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
@@ -927,6 +1030,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       const romFallback = (steamGameTabs.length ? steamGameTabs : GAME_TAB_FALLBACK.map(title => ({ title, id: undefined as string | undefined })))
         .map((tab, i) => ({ key: prefixed("game-rom", tab.title || tab.id, i), title: tab.title || String(tab.id), ...(tab.id !== undefined ? { id: tab.id } : {}) }));
       await tabSteps("game", "game-rom", romFallback, { route }, SETTLE_SLOW);
+    }
+    // 3.4.19 (W19): the two game pages side by side: the top bar on every tab, the tab row at one offset, one Play box.
+    // Recorded as its own page (no capture) once both pages were captured.
+    if (steamGame && romGame && !deps.cancelled() && await begin("game-parity", GAME_PARITY_TITLE)) {
+      const outcome = parityOutcome(gameShots.steam, gameShots.rom);
+      await record("game-parity", GAME_PARITY_TITLE, outcome.failure, false, outcome.warning);
     }
 
     // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
