@@ -87,6 +87,8 @@ before and the setup logs why (`Install move: not now (…)`):
 - Core's folder does not exist or is empty, and is on the same drive;
 - the rollback store holds a copy Core Repair will offer afterwards (not newer than the installed version). The setup
   keeps the installed version's setup just before, on every update.
+- the safety net's gate passes (SAFETY-NET.md section 4, `CoreSafetyGate`): the data backup this setup made just before
+  verifies, and the last Core check (the automated smoke test) passed on the installed version.
 
 ### What the setup does
 
