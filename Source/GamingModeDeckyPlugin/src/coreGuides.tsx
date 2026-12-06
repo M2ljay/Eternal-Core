@@ -87,3 +87,11 @@ export function installWalkthroughMenu(documents: () => any[], host: any = globa
   const timer = setInterval(watch, WALKTHROUGH_WATCH_MS);
   return () => { clearInterval(timer); for (const stop of undo.splice(0)) { try { stop(); } catch { /* Gone. */ } } };
 }
+
+// 3.4.19: the ROM game column's Achievements row (Steam's own word for it in each of Core's languages).
+const ACHIEVEMENTS: Record<string, string> = { en: "Achievements", it: "Obiettivi", es: "Logros", fr: "Succès", de: "Errungenschaften", pt: "Conquistas",
+  uk: "Досягнення", ru: "Достижения", zh: "成就", ja: "実績", ko: "도전 과제", hi: "उपलब्धियाँ" };
+export function romAchievementsLabel(locale: string): string {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return ACHIEVEMENTS[language === "ua" ? "uk" : language] ?? ACHIEVEMENTS.en;
+}

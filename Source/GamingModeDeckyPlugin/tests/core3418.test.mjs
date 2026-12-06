@@ -364,7 +364,7 @@ test("onboarding: no Dashboard; Steam Settings > Core, the Apps tab and Task man
 
 test("3.4.18: the version and the release notes", () => {
   const release = readFileSync(join(here, "..", "..", "Shared", "EternalRelease.cs"), "utf8");
-  assert.match(release, /internal const string Version = "3\.4\.18";\r?\n/);
+  assert.match(release, /internal const string Version = "3\.4\.(1[89]|[2-9][0-9])";\r?\n/); // 3.4.18 or later
   const notes = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "releases", "3.4.18.md"), "utf8");
   assert.match(notes, /^# Core 3\.4\.18/m);
   assert.doesNotMatch(notes, /Playhub|Decky/, "no plumbing in the notes");

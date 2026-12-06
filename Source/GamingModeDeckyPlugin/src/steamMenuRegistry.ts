@@ -13,13 +13,20 @@ import { coreNote } from "./coreNotes";
 // position 3, right after Library) and left Friends & Chat in. Older implementations only ever read `entries`.
 // `after` (Eternal Core 3.3.17): the entry goes right after the native item it matches (the running game's row) instead
 // of at the shared position; with no match it is left out. Copies that do not know `after` draw it at the position.
-type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void; hide?: (item: any, items?: any[]) => boolean; after?: (item: any) => boolean };
+// `when` (Eternal Core, in-game): an entry drawn only while it answers true (the navigation-column Walkthrough, the fallback
+// for the game column's own entry, coreGameColumn.ts). Copies that do not know `when` always draw it.
+type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void; hide?: (item: any, items?: any[]) => boolean; after?: (item: any) => boolean; when?: () => boolean };
 type State = { entries: Map<string, Entry>; dispose?: () => void; timer?: any; revision?: number;
   implementation?: number | string; current?: () => boolean; sequence?: number; listeners?: Set<() => void>; unobserveEntries?: () => void;
   hiders?: Map<string, Entry> };
 const REVISION = 3; // Registry/cleanup ABI remains compatible with installed Discord v3.
 const IMPLEMENTATION = 6; // 5: entries that hide native items. 6: hiders kept apart; Core takes the menu back to apply them.
 const KEY = "__necroSteamMenuV1";
+// Eternal Core, in-game: Core's patch for the running game's own column (coreGameColumn.ts), run on the main menu's
+// output. Only Core's implementation of this registry knows it.
+let gameColumn: ((output: any) => any) | undefined;
+export function setSteamMenuGameColumn(patch: ((output: any) => any) | undefined) { gameColumn = patch; }
+const drawnNow = (entry: Entry) => { if (typeof entry.when !== "function") return true; try { return entry.when() !== false; } catch { return true; } };
 const state = (): State => ((window as any)[KEY] ||= { entries: new Map() });
 const ownedItem = (item: any) => String(item?.key || "").startsWith("necro-menu:")
   || (item?.key === "steamcord" && item?.props?.route === "/discord");
@@ -130,7 +137,7 @@ function install(s: State): boolean {
         const clean = items.filter((item: any) => !ownedItem(item) && !hidden(item));
         const template = clean.find(isItem);
         if (!template) return items;
-        const entries = all.filter(entry => typeof entry.hide !== "function").sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+        const entries = all.filter(entry => typeof entry.hide !== "function").filter(drawnNow).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
         const anchored = entries.filter(entry => typeof entry.after === "function"), placed = entries.filter(entry => typeof entry.after !== "function");
         let position = 3;
         try { position = Number(localStorage.getItem("STEAMCORD_MENU_POSITION") || 3); } catch {}
@@ -161,7 +168,10 @@ function install(s: State): boolean {
       const output = renderNative.apply(this, args);
       const element = output?.props?.children?.props?.children?.[0];
       if (typeof element?.type !== "function") return output;
-      return replace(output, item => item === element, item => ({ ...item, type: menuWrapper(element.type) }));
+      const menu = replace(output, item => item === element, item => ({ ...item, type: menuWrapper(element.type) }));
+      // Eternal Core, in-game: the game's own column (its sibling) carries Core's game entries.
+      if (!gameColumn) return menu;
+      try { return gameColumn(menu); } catch { return menu; }
     };
     wrapper = function(this: any, ...args: any[]) {
       const output = original.apply(this, args);
@@ -259,4 +269,11 @@ export function reclaimSteamMenu(): boolean {
   if (!foreign) return false;
   claim(s);
   return true;
+}
+
+// Eternal Core, in-game: draws the menu again (an entry's `when` changed: the game column took the Walkthrough).
+export function refreshSteamMenu(): void {
+  const s = state();
+  if (!s.listeners) return;
+  try { changed(s); } catch { /* The next render picks it up. */ }
 }
