@@ -240,3 +240,4 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - W20b. (Vonn 16:49) L1/R1 glyphs hidden on all Home tab rows for now (supersedes V7's reveal-on-focus). L1/R1 still switch tabs.
 - W19b. (Vonn 17:06) Confirmed: The Collector's Updates & DLC list lives in Properties; first-time save setup stays in Your stuff.
 - W21. (Vonn 17:08, Gemini's Library polish, work/feedback-3418/W21-library-polish-spec.txt) W14 plus: a focused-title + count/sort strip between the tab row and the grid, symmetric grid padding (fixes the cropped first column), the footer dark fade on Library too, tab row spacing values.
+- W22. (Vonn 17:30, Gemini's Media polish, work/feedback-3418/W22-media-polish-spec.txt) Starfield across Media, a starfield-native empty state with shortcut pills, single-marker filter tabs, 16:9 capture tiles with Kinetic Dock, clip badges, lightbox scrim and button rule, footer fade.
