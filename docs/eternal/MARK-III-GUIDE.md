@@ -16,16 +16,28 @@ button skips it.** It plays while Steam is starting underneath, so it costs no t
 
 ## Switching modes
 
-Switching to Gaming Mode or back to the desktop plays a short cut of the same animation on
-black with the boot's stars. **Into Gaming Mode:** the stars fade in, Core's ring charges
-and its ticks light one by one, the core pulses with a white flash, then *CORE* and a steel
-*Gaming Mode* line; it fades to black as Big Picture appears. **To Desktop:** the same in
-reverse, the ring drains, the ticks go dark and the stars fade, with the line *Desktop*.
-It never makes the switch slower: it is over in about 1.3 seconds and the switch closes it
-whenever it is done. If the switch takes longer, the ticks pulse softly in turn until it is.
+Switching to Gaming Mode or back to the desktop shows Core's 2.5D emblem (the boot's own)
+over Core's starfield. **Into Gaming Mode:** the emblem appears dark, its crimson world
+sweeps once round the orbit and charges it crimson, the reactor's blades light one after
+another, the core ignites white-hot with a single crimson shockwave, and *GAMING MODE*
+appears under it while the stars speed up; it fades to black as Big Picture appears.
+**To Desktop:** the reverse: it starts lit, the world sweeps back and drains the orbit to
+platinum, the blades go dark, *DESKTOP* appears in steel and the stars slow down.
+It never makes the switch slower: when the switch is quick the animation plays faster
+(it is lit or dark within 1.2 seconds into Gaming Mode and 0.7 seconds to Desktop); the
+whole sequence plays only when the switch takes that long anyway (Core goes by the last
+switch). If the switch takes longer, the core breathes softly until it is ready.
 With Windows' animation effects off, or Core > Gaming Mode > *Attiva animazione* off, the
-logo appears still, with a fade. The animation colour setting no longer changes these
-screens (it still tints the plain startup splash).
+emblem and its label simply fade in (a quarter of a second). The animation colour setting
+does not change these screens (it still tints the plain startup splash).
+
+## Game launch screen
+
+When a game starts, Core shows **Warp**: the game's logo among the stars, a thin crimson
+line under it that moves on with each of Steam's steps, and the step itself in small grey
+capitals. When the game's window is ready the stars streak toward the centre and the screen
+cuts to black into the game. **B** (the lit dot of the diamond in the corner) closes it at
+any time. With reduced motion on, it simply fades. Settings: Core > Look > *Launch screen*.
 
 ## Steam's startup animation
 

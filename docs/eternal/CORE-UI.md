@@ -17,6 +17,79 @@ plugin on the next start. **3.3.3** adds the fixes from the first TV pass (numbe
 Core themes off while Core UI is on, and answers the second TV pass (Quick Access rows and icons, the Library's tabs,
 tiles and grid, the stars, the Jarvis brief hero).
 
+## Transitions (3.4.18): Warp and the 2.5D mode switches
+
+Queue items V28 and V29 (`docs/eternal/QUEUE-3.4.15.md`), approved by Vonn on Dec 6 from the mock-ups in
+`work/anim-mockups/` (`launch-B-warp.mp4`, `switch-to-gaming.mp4`, `switch-to-gaming-slow.mp4`, `switch-to-desktop.mp4`;
+their build is `work/anim-mockups/build/`) and Gemini's spec (`gemini-transition-spec.txt`), with the owner's changes
+taking precedence.
+
+### Game launch screen: Warp (`src/coreLaunchScreen.ts`)
+
+- **Look:** black; Core's live starfield (`coreStarfield.ts`, show profile, the canvas backed at `devicePixelRatio`
+  through `prepareSurface`); the game's logo in the middle (its name as text when no logo loads), settling from
+  `LOGO_SETTLE` (0.985) to 1 as it fades in; under it a thin line (`.core-ls-line`): a 2 px `rgba(255,255,255,.12)`
+  track with a 3 px `#E0314A` fill that advances with Steam's steps (`STEP_PROGRESS`, never backwards, full at the
+  hand-off) and a lighter sweep (34% wide) running along it; under that the step in grey capitals (`#9AA4AE`, Core's
+  display face, tracked .24em) crossfading over `STEP_FADE_MS` (180 ms: the old words fade out while the new fade in,
+  then the old span is removed). Close is Core's four-dot diamond (`CLOSE_GLYPH_SVG`: the right dot lit `#E8EEF5`,
+  the others `rgba(154,164,174,.38)`) with the word Close. No hero art and no Core emblem (the screen is the game and
+  the stars); the runtime no longer passes an emblem or hero art.
+- **Hand-off:** when Big Picture loses the foreground (the game's window is up) the exit delay runs as before; its last
+  `WARP_MS` (900 ms, all of a shorter delay; `warpPlan`) is the warp: the field speeds up (`warpFrame`: 1 + 46
+  ease-in-cubic, the mock-up's curve) and streaks toward the centre with the starfield's own `warp` option, the line,
+  steps and Close fade, the logo grows to 1.06 and fades (CSS, `core-ls-warp`, `--core-ls-warp`), then the screen cuts
+  to black (`core-ls-cutting`) and goes 60 ms later. With an exit delay of 0 it cuts at once.
+- **Reduced motion** (`prefers-reduced-motion`, or the `reduced` dependency): no warp, no settle, no sweep, still stars
+  drawn once; every close fades (450 ms) as before.
+- **Unchanged:** B (and Escape/Backspace) close it after `CLOSE_IGNORE_MS`, the fail-open timer, the optional timeout,
+  stepping aside when Steam asks something (`hand-back`), the exit delay, standing down for Launch Curtain, and the
+  settings (Look > Launch screen). Any close other than the hand-off fades.
+- `state()` also reports `phase` (`showing`, `ready`, `warp`) and `progress`.
+- Tests: `tests/core345fold.test.mjs` B3-B11 (Warp's parts, no emblem or hero, the diamond, the 180 ms crossfade, the
+  line's progress, the warp at the hand-off and the cut, reduced motion, the starfield at the device pixel ratio with
+  a fake canvas).
+
+### Mode switches (agent: `ModeTransitionTimeline.cs`, `ModeTransitionVisual.cs`, `SplashScreenService.cs`)
+
+- **Art:** the boot's own 2.5D Core mark from `docs/eternal/brand/boot/layers` (lock, the orbit's far and near halves,
+  chamber, six blades, core, world and its gap), written by `tools/gen-core-marks.mjs` into the agent's generated
+  `ModeTransitionArt.cs` (with the orbit's centre line, checked against the layers: centre 100,64, radii 86 x 20, -16
+  degrees, the world at t = 0.4889), drawn in WPF with the mock-up's finishes at the mock-up's place and size (the mark's
+  centre at 960, 450 of a 1920 x 1080 canvas, 2 px a unit, scaled to fit). The stars are Core's starfield
+  (`BootPreludeArt.Stars`, the plugin's 420 seeded stars, show profile) on the boot's 1600 x 900 stage, flown at the
+  transition's own speed (`ModeTransitionTimeline.Stars`, tested equal to the boot prelude's). The label is
+  "GAMING MODE" (platinum `#D6DCE4`) or "DESKTOP" (steel `#9AA4AE`), Core's words in the agent's 12 languages in
+  capitals, in Core's display face: the plugin's Rajdhani SemiBold subset as TrueType (`Assets/core-display.ttf`,
+  written by the generator from the same WOFF; embedded, written once to `%TEMP%\Core`; Segoe UI Semibold for anything
+  the subset lacks). No CORE wordmark, no ring-and-ticks dial (`CoreMarkDrawing.cs` is gone), no `#D7263D` and no
+  animation-colour tint: the transition's window is built without the plain splash's glows.
+- **Sequence** (Gemini's, in sequence seconds). Into Gaming Mode (2.38 s): the emblem comes in dark (0-0.25); the
+  crimson world sweeps once round the orbit clockwise, filling it crimson behind it (0.25-1.60, ease-in-out cubic); the
+  three outer blades light in turn clockwise from twelve o'clock (0.55-1.70, ease-out cubic), then the inner ring and
+  the pupil ignite to `#FFF7F6` (1.30-1.70); one crimson shockwave from the reactor (1.58-2.38, 1.05 to 2.30 times the
+  lock's head); GAMING MODE glides in (1.25-1.67); the stars speed up from 0.020 to 0.075 depth a second. To Desktop
+  (1.60 s): it appears lit; the world sweeps back counter-clockwise, draining the crimson (0.25-1.60), the blades dim in
+  reverse (0.35-1.45), the pupil goes dark to a faint ember (1.10-1.60); DESKTOP fades in (0.65-1.10); the stars slow
+  from 0.045 to 0.002. Gemini's final glide out is the callers' 300 ms hand-off fade (`HandoffFade`, unchanged).
+- **Never slows the switch** (owner's change 1): the pace is planned from the last switch in the same direction
+  (`ModeTransitionPace`, this agent process; `PlannedRate`). After a switch that took at least the whole sequence, it
+  plays at full pace; otherwise (and the first time) it is compressed to the floor (`GamingFloor` 1.2 s, `DesktopFloor`
+  0.7 s), so it is lit (or dark) by the earliest hand-off. `SplashScreenService.HideAsync` tells the scene when the
+  switch is ready and when its fade starts (`ModeTransitionVisual.Ready`); a full-pace sequence then catches up by that
+  moment (`TransitionClock.Ready`: never slower than its own pace, never in less than `CatchUpMin`, 0.35 s). Past the
+  sequence, while the switch waits, the core breathes (glow 0.82 to 1.0, 1.8 s cycle). A switch never waits for the
+  animation; the hand-off fades from whatever frame is showing.
+- **Reduced motion** (owner's change 2; Windows' animation effects off or Core's Gaming Mode animation off): a 250 ms
+  crossfade (`StaticFade`) to the steady emblem and label; still stars, no sweep, shockwave or breathing.
+- Tests: `MarkIII.Tests/TransitionTests.cs` (Linux: the times, lit and dark states, one shockwave, blade order from the
+  layers, compression to the floors, the catch-up, the breath, reduced motion, the stars against the boot's, and that
+  the drawing carries no old crimson, ticks, CORE or AnimationColor); `Playhub.ModeTransition.Tests` (Windows: the
+  scene's parts, labels and the offscreen render). `node tools/gen-core-marks.mjs --check` covers the art and the TTF.
+- TV checks: a quick switch each way (lit or dark by the hand-off, no stall); a slow Gaming Mode start (the core
+  breathes, then the hand-off); the next switch after a slow one plays the full sequence; reduced motion; a game launch
+  with and without a logo, steps changing, B, and the warp into the game.
+
 ## Brand and motion redesign (3.4.6): the 2.5D family, the 6.6 s boot, Gemini's screensaver, one starfield
 
 Supersedes the marks, boot and screensaver details of "Mark IV form (3.4.3)" below where they differ. Masters (Vonn,

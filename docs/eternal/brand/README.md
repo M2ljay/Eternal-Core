@@ -90,6 +90,7 @@ fails when a master changes and the copies do not. After editing a master: run `
 - `boot/layers/` were the reference for the split (the lock, the orbit's halves, the world and its gap, the chamber,
   blades and core); the code takes the same shapes from `marks/family/*-clear.svg`, which carry every branch.
 - Colours in the interface: crimson `#E0314A` replaces the old `#D7263D`, platinum `#D6DCE4` the old steel `#C9D1D9`.
-  The old ring-and-ticks Core logo files stay in this folder (`core-logo*.svg`); the agent's mode-switch transitions
-  still draw it (`CoreMarkDrawing.cs`).
+  The old ring-and-ticks Core logo files stay in this folder (`core-logo*.svg`); nothing in Core draws it any more
+  (3.4.18: the mode-switch transitions draw the 2.5D mark from `boot/layers/`, through the agent's generated
+  `ModeTransitionArt.cs`).
 

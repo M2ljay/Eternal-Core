@@ -172,10 +172,11 @@ Gaming Mode boot sequence (agent `BootSequenceVisual.cs`) draws `eternal-wake.sv
 in WPF, following `brand/preview/index.html`, with `brand/sound/eternal-core-boot.ogg` (embedded as WAV). Other places
 where a maker logo could appear:
 
-- Mode-switch transitions: Core only, no Eternal, by design (branch `core-transitions`): `ModeTransitionVisual.cs` draws the boot's stars and Core's
-  mark natively, powering up into Gaming Mode and down to Desktop, with "CORE" and a steel line; timing and the
-  reduced-motion rule in `ModeTransitionTimeline.cs` (tested in `MarkIII.Tests/TransitionTests.cs`), the shared
-  drawing in `CoreMarkDrawing.cs`. Playhub's "Switching to …" title and crimson circles are gone from them.
+- Mode-switch transitions: Core only, no Eternal, by design: `ModeTransitionVisual.cs` draws Core's starfield and,
+  since 3.4.18, the boot's 2.5D Core mark (`ModeTransitionArt.cs`), powering up into Gaming Mode and down to Desktop,
+  with only "GAMING MODE" or "DESKTOP" under it; timing and the reduced-motion rule in `ModeTransitionTimeline.cs`
+  (tested in `MarkIII.Tests/TransitionTests.cs`; CORE-UI.md, "Transitions (3.4.18)"). Playhub's "Switching to …"
+  title and crimson circles are gone from them, and so is the old ring-and-ticks mark.
 - Gaming Mode plain startup splash (agent `SplashScreenService.cs`, shown when the boot sequence is off): Eternal,
   then the Core logo, before Big Picture.
 - Desktop app start (`MainWindow` first frame) and the onboarding's first and last slides.
