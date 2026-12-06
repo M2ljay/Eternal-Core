@@ -88,3 +88,8 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - G5. Footer glyphs: NOT a regression — Vonn chose the four-dot diamond glyphs and likes them (6 Dec 01:06). Keep them; do not bring back A/B/X/Y.
 - G6. STANDING RULE (Vonn, 6 Dec 01:08): every black background has a starfield, and it is Gemini's high-res starfield (src/coreStarfield.ts per docs/eternal/brand/gemini-screensaver-2026-12-04.html, at devicePixelRatio). Sweep Core and every plugin; The Collector swaps its tiled star layer for Core's generator; tour probe for black backgrounds without stars.
 - G7. Toggles (Vonn, 6 Dec 01:09): every toggle Core renders or restyles uses Steam's default toggle SHAPE (geometry, size, animation) in CORE's COLOURS (on: crimson #E0314A track, white knob; off: gunmetal/grey track). One shared rule; no custom pill or ring; tour probe.
+- G8. RETIRE THE CORE DASHBOARD (Vonn, 6 Dec 01:14–01:17). "Open updates" (and every other link) still lands on the Dashboard. Everything moves, then the Dashboard route and its Steam-menu entry go:
+  - Settings, Updates, Plugins, Health, System (stream mode, startup mode, Advanced, About) and Task manager → Steam Settings > Core, each its own page.
+  - Apps → a Home tab "Apps" (beside Favorites / Achievements), with the Add app tile.
+  - Usage → a compact "Usage" row in the Quick Access Core tab that opens a pane (CPU, GPU, memory, disk, network).
+  - Every deep link (notices, toasts, Health fixes, "Open updates", restart prompt, plugin links) opens the new home directly. The old /playhub-dashboard route redirects to Steam Settings > Core for one release, then is removed. Tour steps retargeted.
