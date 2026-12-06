@@ -99,6 +99,7 @@ import { setGameMenuDocuments, setGameMenuWords } from "./coreGameMenu";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { CoreRailIcon, CoreUiSection } from "./CoreUiSection";
 import { installUiTourRecovery } from "./CoreUiTourPanel";
+import { installCoreCheck } from "./CoreCheckPanel";
 import { installToastPosition, toastPositionSetting, TOAST_POSITION_READY, DEFAULT_TOAST_POSITION } from "./coreToastPosition";
 import { onboardingBrowserViewOwners, setOnboardingSelectorRewriter } from "./onboardingAnchors";
 import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
@@ -1317,6 +1318,8 @@ export default definePlugin(() => {
   // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx); 3.4.2: the same
   // hook offers the tour once after Core updated itself (coreUpdatePrompt.ts).
   const stopUiTourRecovery = installOptionalHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
+  // Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check after every update, at an idle moment.
+  const stopCoreCheck = installOptionalHook("Core check", () => installCoreCheck(() => currentLocale));
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -1708,7 +1711,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery,
+        stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,

@@ -686,3 +686,6 @@ function showResults(summary: TourSummary, text: TourCopy) {
     handle = showModal(<TourResults summary={summary} text={text} close={close} />);
   } catch (error) { console.warn("[Core UI Tour] results not shown", error); }
 }
+
+// Mark IV safety net: the Core check (CoreCheckPanel.tsx) reads Big Picture the same way the tour does.
+export const uiTourSteam = { docs, lookupDocs, menuStore, homeTabRow, qamPageIs, ownQamTabs, overviews };

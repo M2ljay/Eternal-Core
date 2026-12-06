@@ -1056,10 +1056,91 @@ class Plugin(QuickSettingsPlugin):
     async def core_update_install(self):
         return await asyncio.to_thread(self._agent_local, "POST", "/core/update/install", timeout=40, maximum=4096)
 
-    async def core_update_rollback(self, confirm=0):
+    # Mark IV safety net: restore=True goes back together with the settings saved before the update (the agent verifies the
+    # kept setup and the data backup, then runs Core's own setup with --restore-data; docs/eternal/SAFETY-NET.md).
+    async def core_update_rollback(self, confirm=0, restore=False):
         if isinstance(confirm, bool) or not isinstance(confirm, int) or confirm not in (0, 1):
             return {}
-        return await asyncio.to_thread(self._agent_local, "POST", "/core/update/rollback?confirm=" + str(confirm), timeout=20, maximum=4096)
+        path = "/core/update/rollback?confirm=" + str(confirm) + ("&restore=1" if restore is True else "")
+        return await asyncio.to_thread(self._agent_local, "POST", path, timeout=30, maximum=4096)
+
+    # Mark IV safety net (docs/eternal/SAFETY-NET.md, src/coreCheck.ts, quick_settings/core_check.py): the Core check.
+    async def core_safety_state(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/safety/state", timeout=6, maximum=65536)
+
+    async def core_smoke_conditions(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/smoke/conditions", timeout=4, maximum=4096)
+
+    async def core_smoke_shortcut(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/smoke/shortcut", timeout=4, maximum=4096)
+
+    def _core_check_module(self):
+        module = getattr(self, "_core_check", None)
+        if module is None:
+            spec = importlib.util.spec_from_file_location("playhub_core_check", os.path.join(os.path.dirname(__file__), "quick_settings", "core_check.py"))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            self._core_check = module
+        return module
+
+    def _core_check_start_sync(self):
+        check = self._core_check_module()
+        diagnostics = self._ui_tour_diagnostics()
+        if not diagnostics:
+            return {"ok": False, "error": "no_appdata"}
+        version = self._ui_tour_version()
+        run = check.start_run(diagnostics, version)
+        return {"ok": True, "run": run, "version": check.safe_version(version)}
+
+    async def core_check_start(self):
+        try:
+            answer = await asyncio.to_thread(self._core_check_start_sync)
+            logging.info("Core check started: %s", answer.get("run") or answer.get("error"))
+            return answer
+        except Exception:
+            logging.exception("Core check could not start")
+            return {"ok": False, "error": "failed"}
+
+    # One step's screenshot, through the agent, into the run's folder (the agent checks both names).
+    async def core_check_capture(self, run, index, key):
+        try:
+            check = self._core_check_module()
+            if not check.valid_run(str(run or "")):
+                return {"ok": False, "error": "bad_run"}
+            stem = check.step_stem(int(index), str(key or ""))
+            shot = await asyncio.to_thread(self._native_session_post, "/diagnostics/screenshot", {"name": stem + ".png", "folder": run}, None, timeout=10, maximum=4096)
+            if isinstance(shot, dict) and shot.get("ok"):
+                return {"ok": True, "png": stem + ".png"}
+            return {"ok": False, "error": str((shot or {}).get("reason") or "no_agent")[:60]}
+        except Exception:
+            logging.exception("Core check screenshot failed")
+            return {"ok": False, "error": "failed"}
+
+    # The report into the run's folder, the last three runs kept, and (unless the check was interrupted) the outcome to
+    # the agent, which writes it for this Core's version (core-smoke-result.json; the migrations' gate reads it).
+    def _core_check_finish_sync(self, run, report, trigger):
+        check = self._core_check_module()
+        diagnostics = self._ui_tour_diagnostics()
+        if not diagnostics or not check.valid_run(run):
+            return {"ok": False, "error": "bad_run"}
+        version = check.CHECK_FOLDER.match(run).group(1)
+        clean = check.clean_report(report, version, trigger)
+        check.write_report(diagnostics, run, clean)
+        check.prune(diagnostics)
+        recorded = None
+        if not clean["interrupted"]:
+            recorded = self._agent_local("POST", "/core/smoke/result?" + urllib.parse.urlencode(check.result_query(clean, run)), timeout=6, maximum=4096)
+        return {"ok": True, "run": run, "folder": os.path.join(diagnostics, run), "passed": clean["ok"], "failed": clean["failed"],
+                "interrupted": clean["interrupted"], "recorded": bool(isinstance(recorded, dict) and recorded.get("ok"))}
+
+    async def core_check_finish(self, run, report=None, trigger="manual"):
+        try:
+            answer = await asyncio.to_thread(self._core_check_finish_sync, str(run or ""), report if isinstance(report, dict) else {}, str(trigger or ""))
+            logging.info("Core check finished: %s passed=%s failed=%s interrupted=%s", answer.get("run") or answer.get("error"), answer.get("passed"), answer.get("failed"), answer.get("interrupted"))
+            return answer
+        except Exception:
+            logging.exception("Core check could not finish")
+            return {"ok": False, "error": "failed"}
 
     # Downloads and checks one fork's release ZIP (its .sha256, single top folder and plugin.json); answers the file's
     # path and SHA-256 for Decky's install route.

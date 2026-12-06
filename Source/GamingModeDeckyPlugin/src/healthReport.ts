@@ -1242,6 +1242,85 @@ export function clockAmount(seconds: number, locale: string): string {
   catch { return `${value} ${unit}${value === 1 ? "" : "s"}`; }
 }
 
+// ---------- Mark IV safety net (docs/eternal/SAFETY-NET.md) ----------
+// The agent's "core-safety" row: the previous Core kept, the copy of the settings, the last Core check. The step names
+// are shared with the Core check's own screens (coreCheckLocale.ts).
+export type SafetyStep = "agent" | "heartbeat" | "home" | "quick-access" | "core-tab" | "game-launch" | "game-return" | "restore";
+export type SafetyWords = { title: string; ready: string; noRollback: string; noBackup: string; pending: string; failedOne: string; failedMany: string; damaged: string;
+  kept: string; saved: string; checked: string; failedSteps: string; steps: Record<SafetyStep, string> };
+const SAFETY_WORDS: Record<string, SafetyWords> = {
+  en: { title: "Safety net", ready: "Ready to go back", noRollback: "No earlier Core kept yet", noBackup: "No copy of your settings yet", pending: "Core check waits for a quiet moment",
+    failedOne: "Last Core check: 1 problem", failedMany: "Last Core check: {n} problems", damaged: "The copy of your settings is damaged",
+    kept: "Core {version} kept for going back", saved: "Settings copied {when}", checked: "Core check passed {when}", failedSteps: "Didn't work: {steps}",
+    steps: { agent: "Core's service", heartbeat: "Core in Big Picture", home: "Home", "quick-access": "Quick Access", "core-tab": "Core's Quick Access tab", "game-launch": "Starting a game", "game-return": "Coming back from a game", restore: "Putting everything back" } },
+  it: { title: "Rete di sicurezza", ready: "Pronto per tornare indietro", noRollback: "Nessun Core precedente conservato", noBackup: "Ancora nessuna copia delle impostazioni", pending: "Il controllo di Core aspetta un momento tranquillo",
+    failedOne: "Ultimo controllo di Core: 1 problema", failedMany: "Ultimo controllo di Core: {n} problemi", damaged: "La copia delle impostazioni è danneggiata",
+    kept: "Core {version} conservato per tornare indietro", saved: "Impostazioni copiate {when}", checked: "Controllo di Core superato {when}", failedSteps: "Non ha funzionato: {steps}",
+    steps: { agent: "Servizio di Core", heartbeat: "Core in Big Picture", home: "Home", "quick-access": "Accesso rapido", "core-tab": "Scheda Core dell'Accesso rapido", "game-launch": "Avvio di un gioco", "game-return": "Ritorno da un gioco", restore: "Rimettere tutto a posto" } },
+  es: { title: "Red de seguridad", ready: "Listo para volver atrás", noRollback: "Aún no se guarda un Core anterior", noBackup: "Aún no hay copia de tus ajustes", pending: "La comprobación de Core espera un momento tranquilo",
+    failedOne: "Última comprobación de Core: 1 problema", failedMany: "Última comprobación de Core: {n} problemas", damaged: "La copia de tus ajustes está dañada",
+    kept: "Core {version} guardado para volver", saved: "Ajustes copiados {when}", checked: "Comprobación de Core superada {when}", failedSteps: "No funcionó: {steps}",
+    steps: { agent: "Servicio de Core", heartbeat: "Core en Big Picture", home: "Inicio", "quick-access": "Acceso rápido", "core-tab": "Pestaña de Core en Acceso rápido", "game-launch": "Iniciar un juego", "game-return": "Volver de un juego", restore: "Dejarlo todo como estaba" } },
+  fr: { title: "Filet de sécurité", ready: "Prêt à revenir en arrière", noRollback: "Aucun Core précédent conservé", noBackup: "Pas encore de copie de vos réglages", pending: "La vérification de Core attend un moment calme",
+    failedOne: "Dernière vérification de Core : 1 problème", failedMany: "Dernière vérification de Core : {n} problèmes", damaged: "La copie de vos réglages est endommagée",
+    kept: "Core {version} conservé pour revenir", saved: "Réglages copiés {when}", checked: "Vérification de Core réussie {when}", failedSteps: "N'a pas marché : {steps}",
+    steps: { agent: "Service de Core", heartbeat: "Core dans Big Picture", home: "Accueil", "quick-access": "Accès rapide", "core-tab": "Onglet Core de l'Accès rapide", "game-launch": "Lancer un jeu", "game-return": "Revenir d'un jeu", restore: "Tout remettre en place" } },
+  de: { title: "Sicherheitsnetz", ready: "Bereit zum Zurückgehen", noRollback: "Noch kein früherer Core gespeichert", noBackup: "Noch keine Kopie deiner Einstellungen", pending: "Die Core-Prüfung wartet auf einen ruhigen Moment",
+    failedOne: "Letzte Core-Prüfung: 1 Problem", failedMany: "Letzte Core-Prüfung: {n} Probleme", damaged: "Die Kopie deiner Einstellungen ist beschädigt",
+    kept: "Core {version} zum Zurückgehen gespeichert", saved: "Einstellungen kopiert {when}", checked: "Core-Prüfung bestanden {when}", failedSteps: "Hat nicht geklappt: {steps}",
+    steps: { agent: "Core-Dienst", heartbeat: "Core in Big Picture", home: "Startseite", "quick-access": "Schnellzugriff", "core-tab": "Core-Tab im Schnellzugriff", "game-launch": "Ein Spiel starten", "game-return": "Aus einem Spiel zurückkehren", restore: "Alles zurückstellen" } },
+  pt: { title: "Rede de segurança", ready: "Pronto para voltar", noRollback: "Ainda não há um Core anterior guardado", noBackup: "Ainda não há cópia das suas configurações", pending: "A verificação do Core espera um momento tranquilo",
+    failedOne: "Última verificação do Core: 1 problema", failedMany: "Última verificação do Core: {n} problemas", damaged: "A cópia das suas configurações está danificada",
+    kept: "Core {version} guardado para voltar", saved: "Configurações copiadas {when}", checked: "Verificação do Core aprovada {when}", failedSteps: "Não funcionou: {steps}",
+    steps: { agent: "Serviço do Core", heartbeat: "Core no Big Picture", home: "Início", "quick-access": "Acesso rápido", "core-tab": "Aba do Core no Acesso rápido", "game-launch": "Abrir um jogo", "game-return": "Voltar de um jogo", restore: "Deixar tudo como estava" } },
+  uk: { title: "Страховка", ready: "Можна повернутися", noRollback: "Попередній Core ще не збережено", noBackup: "Копії налаштувань ще немає", pending: "Перевірка Core чекає на тиху хвилину",
+    failedOne: "Остання перевірка Core: 1 проблема", failedMany: "Остання перевірка Core: проблем — {n}", damaged: "Копія налаштувань пошкоджена",
+    kept: "Core {version} збережено для повернення", saved: "Налаштування скопійовано {when}", checked: "Перевірку Core пройдено {when}", failedSteps: "Не спрацювало: {steps}",
+    steps: { agent: "Служба Core", heartbeat: "Core у Big Picture", home: "Головна", "quick-access": "Швидкий доступ", "core-tab": "Вкладка Core у швидкому доступі", "game-launch": "Запуск гри", "game-return": "Повернення з гри", restore: "Повернення всього на місце" } },
+  ru: { title: "Страховка", ready: "Можно вернуться", noRollback: "Предыдущий Core ещё не сохранён", noBackup: "Копии настроек ещё нет", pending: "Проверка Core ждёт спокойной минуты",
+    failedOne: "Последняя проверка Core: 1 проблема", failedMany: "Последняя проверка Core: проблем — {n}", damaged: "Копия настроек повреждена",
+    kept: "Core {version} сохранён для возврата", saved: "Настройки скопированы {when}", checked: "Проверка Core пройдена {when}", failedSteps: "Не сработало: {steps}",
+    steps: { agent: "Служба Core", heartbeat: "Core в Big Picture", home: "Главная", "quick-access": "Быстрый доступ", "core-tab": "Вкладка Core в быстром доступе", "game-launch": "Запуск игры", "game-return": "Возврат из игры", restore: "Возврат всего на место" } },
+  zh: { title: "安全网", ready: "可以随时退回", noRollback: "还没有保留旧版 Core", noBackup: "还没有设置的副本", pending: "Core 检查在等一个空闲时刻",
+    failedOne: "上次 Core 检查：1 个问题", failedMany: "上次 Core 检查：{n} 个问题", damaged: "设置的副本已损坏",
+    kept: "已保留 Core {version} 以便退回", saved: "设置已复制（{when}）", checked: "Core 检查已通过（{when}）", failedSteps: "未成功：{steps}",
+    steps: { agent: "Core 服务", heartbeat: "Big Picture 中的 Core", home: "主页", "quick-access": "快速访问", "core-tab": "快速访问中的 Core 标签", "game-launch": "启动游戏", "game-return": "从游戏返回", restore: "一切复原" } },
+  ja: { title: "セーフティネット", ready: "いつでも戻せます", noRollback: "以前の Core はまだ保存されていません", noBackup: "設定のコピーはまだありません", pending: "Core チェックは静かなときを待っています",
+    failedOne: "前回の Core チェック: 問題 1 件", failedMany: "前回の Core チェック: 問題 {n} 件", damaged: "設定のコピーが破損しています",
+    kept: "戻すために Core {version} を保存済み", saved: "設定をコピーしました（{when}）", checked: "Core チェックに合格（{when}）", failedSteps: "うまくいかなかった項目: {steps}",
+    steps: { agent: "Core のサービス", heartbeat: "Big Picture の Core", home: "ホーム", "quick-access": "クイックアクセス", "core-tab": "クイックアクセスの Core タブ", "game-launch": "ゲームの起動", "game-return": "ゲームからの復帰", restore: "すべてを元に戻す" } },
+  ko: { title: "안전망", ready: "언제든 되돌릴 수 있음", noRollback: "아직 보관된 이전 Core가 없음", noBackup: "아직 설정 사본이 없음", pending: "Core 점검이 한가한 때를 기다리는 중",
+    failedOne: "마지막 Core 점검: 문제 1개", failedMany: "마지막 Core 점검: 문제 {n}개", damaged: "설정 사본이 손상됨",
+    kept: "되돌리기용 Core {version} 보관됨", saved: "설정 복사됨 {when}", checked: "Core 점검 통과 {when}", failedSteps: "작동하지 않음: {steps}",
+    steps: { agent: "Core 서비스", heartbeat: "Big Picture의 Core", home: "홈", "quick-access": "빠른 실행", "core-tab": "빠른 실행의 Core 탭", "game-launch": "게임 시작", "game-return": "게임에서 돌아오기", restore: "모두 원래대로" } },
+  hi: { title: "सुरक्षा जाल", ready: "वापस जाने के लिए तैयार", noRollback: "अभी कोई पिछला Core नहीं रखा गया", noBackup: "अभी सेटिंग्स की कोई कॉपी नहीं", pending: "Core जाँच एक शांत पल का इंतज़ार कर रही है",
+    failedOne: "पिछली Core जाँच: 1 समस्या", failedMany: "पिछली Core जाँच: {n} समस्याएँ", damaged: "सेटिंग्स की कॉपी खराब है",
+    kept: "वापस जाने के लिए Core {version} रखा गया", saved: "सेटिंग्स कॉपी हुईं {when}", checked: "Core जाँच पास हुई {when}", failedSteps: "काम नहीं किया: {steps}",
+    steps: { agent: "Core सेवा", heartbeat: "Big Picture में Core", home: "होम", "quick-access": "क्विक एक्सेस", "core-tab": "क्विक एक्सेस का Core टैब", "game-launch": "गेम शुरू करना", "game-return": "गेम से लौटना", restore: "सब कुछ वापस रखना" } },
+};
+
+export const safetyLanguages = Object.keys(SAFETY_WORDS);
+
+export function safetyWords(locale: string): SafetyWords {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return SAFETY_WORDS[language === "ua" ? "uk" : language] ?? SAFETY_WORDS.en;
+}
+
+// The row's value and details from the agent's data (CoreSafetyGate.Health).
+export function safetyLine(state: string, data: Record<string, unknown>, locale: string, when: (value: unknown) => string): { value: string; details: string[] } {
+  const w = safetyWords(locale);
+  const details: string[] = [];
+  const failed = Array.isArray(data.checkSteps) ? (data.checkSteps as unknown[]).filter((key): key is SafetyStep => typeof key === "string" && key in w.steps) : [];
+  if (typeof data.kept === "string" && /^\d+\.\d+\.\d+$/.test(data.kept)) details.push(w.kept.replace("{version}", data.kept));
+  if (typeof data.backupAt === "string") details.push(w.saved.replace("{when}", when(data.backupAt)));
+  if (state === "check-failed" && failed.length) details.push(w.failedSteps.replace("{steps}", failed.map(key => w.steps[key]).join(", ")));
+  else if (state !== "check-failed" && typeof data.checkAt === "string" && data.checkVersion !== undefined && state !== "check-pending") details.push(w.checked.replace("{when}", when(data.checkAt)));
+  const n = Math.max(1, failed.length || Number(data.checkFailed) || 1);
+  const value = state === "ready" ? w.ready : state === "no-rollback" ? w.noRollback : state === "no-backup" ? w.noBackup : state === "check-pending" ? w.pending
+    : state === "check-failed" ? (n === 1 ? w.failedOne : w.failedMany.replace("{n}", String(n))) : state === "backup-damaged" ? w.damaged : "";
+  return { value, details };
+}
+
 export function clockLine(state: string, offsetSeconds: unknown, locale: string): string {
   const w = clockWords(locale);
   const offset = typeof offsetSeconds === "number" && Number.isFinite(offsetSeconds) ? offsetSeconds : undefined;
@@ -1263,6 +1342,8 @@ for (const [language, table] of Object.entries(tvPairHealthCopy)) Object.assign(
 for (const language of controllerWakeLanguages) Object.assign(copy[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
 // 3.4.10: the PC clock row's title and its Sync now button (CLOCK_WORDS above).
 for (const language of clockLanguages) Object.assign(copy[language] ?? {}, { r_clock: clockWords(language).title, aClockSync: clockWords(language).syncNow });
+// Mark IV safety net: the row's title (SAFETY_WORDS above).
+for (const language of safetyLanguages) Object.assign(copy[language] ?? {}, { r_safety: safetyWords(language).title });
 
 export const healthLanguages = Object.keys(copy);
 
@@ -1306,7 +1387,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1528,6 +1609,11 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
       const states: Record<string, string> = { off: text.jvOff, "not-set-up": text.jvNotSetUp, connected: text.jvConnected, ready: text.jvReady,
         "ha-unreachable": text.jvHaDown, "claude-unreachable": text.jvClaudeDown, "token-refused": text.jvToken, "key-refused": text.jvKey, "agent-missing": text.jvAgent };
       return { value: states[row.state] ?? text.unknown, details };
+    }
+    case "core-safety": {
+      // Mark IV safety net (docs/eternal/SAFETY-NET.md): the previous Core kept, the settings' copy, the last Core check.
+      const line = safetyLine(row.state, data, locale, value => formatWhen(value, locale, now));
+      return { value: line.value || text.unknown, details: line.details };
     }
     case "core-update":
       return { value: row.state === "available" ? fill(text.cAvail, { latest: String(data.latest ?? "?") })
