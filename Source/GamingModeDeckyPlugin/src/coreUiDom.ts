@@ -197,12 +197,30 @@ export const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
 export const CORE_FLAT_ATTRIBUTE = "data-core-flat";
 export const CORE_INK_ATTRIBUTE = "data-core-ink";
 export const CORE_RULE_ATTRIBUTE = "data-core-rule";
+// 3.4.15 (items 22-25, "choose the position that looks best"): a read element that is compact (an icon button, a small
+// button, a tab: narrow, or not much wider than tall) is marked "compact": its focus is the short line underneath, never
+// the left bar, which is for wide text rows only.
+export const CORE_SHAPE_ATTRIBUTE = "data-core-pal-shape";
+export const COMPACT_MAX_WIDTH_PX = 200;
+export function isCompactShape(width: number, height: number): boolean {
+  return width > 0 && height > 0 && (width <= COMPACT_MAX_WIDTH_PX || width <= height * 2.5);
+}
+// 3.4.15 (the Awesome Mix job's finding, items 24/25): in Quick Access the reader marked a plugin's own parts and the
+// palette's focus rules then drew Core's left bar over the plugin's own focus (Mix's Repeat button, its Library tab).
+// A plugin's own part is skipped with everything inside it: an element carrying a class of the plugin's own naming (no
+// Steam module hash, not one of Steam's or Decky's shared names, not Core's own).
+const SHARED_CLASSES = new Set(["DialogButton", "DialogDropDown", "DialogInput", "DialogInputLabelGroup", "DialogCheckbox", "DialogCheckbox_Container", "DialogLabel", "DialogBody",
+  "DialogContent", "DialogControlsSection", "DialogFooter", "DialogHeader", "DialogToggle", "Focusable", "Panel", "gpfocus", "gpfocuswithin", "Primary", "Secondary", "Selected", "Active",
+  "Disabled", "ReactVirtualized__Grid", "ReactVirtualized__Grid__innerScrollContainer"]);
+export function isPluginOwnedClass(classes: string): boolean {
+  return String(classes ?? "").split(/\s+/).some(token => token.length >= 3 && !token.includes("_") && !SHARED_CLASSES.has(token) && !/^(ph-|core-|Core)/.test(token) && /^[A-Za-z][A-Za-z0-9-]*$/.test(token));
+}
 const SEEN_PALETTE = "data-core-pal-seen";
 // 3.3.15 (game pages review, items 2 to 4): "button" for Steam's buttons on the page (Game Info's Store Page, DLC,
 // Community Hub, ... row, Manage my media, View all my reviews) and for the floating "Scroll to top" pill (a Steam-blue
 // box positioned over the page: raised, never crimson); white text steel (Steam's headings and names; the open tab's
 // white is Core's and the tab row is never read); an SVG icon drawn white or blue (Game Info's feature list) steel.
-export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button" | "sliver"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean };
+export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button" | "sliver"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean; compact?: boolean };
 export type PaletteHint = { tag?: string; classes?: string; role?: string | null; textOnly?: boolean };
 const steamBlue = (c: { r: number; g: number; b: number }) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
@@ -216,7 +234,8 @@ export function isButtonLike(hint: PaletteHint | undefined): boolean {
   return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
 }
 // 3.3.15 (QAM review Q1): `whiteInk` false keeps white text as it is (Quick Access: a plugin's own white on its crimson).
-export type PaletteOptions = { whiteInk?: boolean; textButtons?: boolean };
+export type PaletteOptions = { whiteInk?: boolean; textButtons?: boolean; skipPluginOwned?: boolean; greenAccent?: boolean };
+const steamGreen = (c: { r: number; g: number; b: number }) => c.g >= 140 && c.g - c.r >= 40 && c.g - c.b >= 10;
 export function paletteMarks(computed: any, hint?: PaletteHint, options: PaletteOptions = {}): PaletteMarks {
   const out: PaletteMarks = {};
   if (!computed) return out;
@@ -239,11 +258,14 @@ export function paletteMarks(computed: any, hint?: PaletteHint, options: Palette
   const radiusPx = parseFloat(radius) || 0;
   const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
   const knob = round && height > 0 && width > 0 && width <= height * 2.5;
+  // Only what can take the focus has a shape that matters (a Focusable, a button).
+  if (isCompactShape(width, height) && (isButtonLike(hint) || /(^|\s)Focusable(\s|$)/.test(String(hint?.classes ?? "")))) out.compact = true;
   if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
     // 3.4.5 (Media capture: a stray 1 px crimson line down the far left edge): a hairline of Steam's blue standing on its
     // end (an edge or scroll marker, at most SLIVER_MAX_PX wide and taller than it is wide many times) is no fill to
     // recolour: it goes clear instead of crimson.
     if (steamBlue(bg) && width > 0 && width <= SLIVER_MAX_PX && height >= width * 8) out.pal = "sliver";
+    else if (options.greenAccent && steamGreen(bg)) out.pal = "accent";
     else if (steamBlue(bg)) out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
     else if (greyish(bg) || bg.b >= bg.r) out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
   } else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image)) out.pal = "button";
@@ -253,7 +275,7 @@ export function paletteMarks(computed: any, hint?: PaletteHint, options: Palette
   else if (options.textButtons && hint?.textOnly && /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? "")) && (!bg || bg.a <= 0.02) && image === "none") out.pal = "button";
   // 3.4.3 (E5: plugin sliders still Steam's blue): a fill drawn as a gradient of Steam's blue (a slider's track fill,
   // a progress bar) is the accent; a knob keeps its own.
-  else if (!knob && /gradient/i.test(image) && !/url\(/i.test(image) && gradientColors(image).some(steamBlue)) out.pal = height > 0 && height <= 12 ? "accent" : isButtonLike(hint) ? "button" : "accent";
+  else if (!knob && /gradient/i.test(image) && !/url\(/i.test(image) && gradientColors(image).some(c => steamBlue(c) || (options.greenAccent === true && steamGreen(c)))) out.pal = height > 0 && height <= 12 ? "accent" : isButtonLike(hint) ? "button" : "accent";
   if (/gradient/i.test(image) && !/url\(/i.test(image)) out.flat = true;
   if (shadow !== "none" && shadow !== "") out.flat = true;
   if (radius !== "0px" && radius !== "" && !radius.includes("%")) out.flat = true;
@@ -286,6 +308,7 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
     try { classes = String(element.className?.baseVal ?? element.className ?? ""); } catch { classes = ""; }
     if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes)) continue;
     if (skip) { let skipped = false; try { skipped = element.matches?.(skip) === true; } catch { skipped = false; } if (skipped) continue; }
+    if (options.skipPluginOwned && isPluginOwnedClass(classes)) continue;
     let seen = false;
     try { seen = element.hasAttribute?.(SEEN_PALETTE) === true; } catch { seen = false; }
     // 3.4.3 (E1, 3.4.2 tour: a game page tab's panels still Steam's blue-grey): an element read before Steam gave it its
@@ -296,7 +319,7 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
       try { before = element.getAttribute?.(PALETTE_KEY_ATTRIBUTE) ?? null; } catch { before = null; }
       if (before !== null && before !== key) {
         seen = false;
-        try { for (const name of [CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, CORE_RULE_ATTRIBUTE]) element.removeAttribute?.(name); } catch { /* Read below. */ }
+        try { for (const name of [CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_SHAPE_ATTRIBUTE]) element.removeAttribute?.(name); } catch { /* Read below. */ }
       }
     }
     if (!seen) {
@@ -313,6 +336,7 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
         if (marks.flat) element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
         if (marks.ink) element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
         if (marks.rule) element.setAttribute(CORE_RULE_ATTRIBUTE, "");
+        if (marks.compact) element.setAttribute(CORE_SHAPE_ATTRIBUTE, "compact");
         if (marks.pal || marks.flat || marks.ink || marks.rule) marked++;
       } catch { /* Left as it is. */ }
     }
@@ -399,6 +423,57 @@ export function markSearchBadges(root: any, limit = 400): number {
       const rows: any[] = alone ? [parent] : [node, ...Array.from(parent?.children ?? []).filter((sibling: any) => sibling !== node && !normalText(sibling?.textContent))];
       for (const row of rows) if (!row.hasAttribute(SEARCH_BADGE_ATTRIBUTE)) { row.setAttribute(SEARCH_BADGE_ATTRIBUTE, ""); marked++; }
     } catch { /* Next. */ }
+  }
+  return marked;
+}
+
+// 3.4.15 (item 19): Steam's download indicator in the top bar (a square game icon over a thin progress bar, between
+// search and the globe). While something downloads, the downloading game's icon is shown in the avatar's circle with
+// Core's crimson ring instead (coreAvatarRing.ts), so Steam's indicator is marked and not drawn: a small top-bar item
+// that holds a picture and is not the avatar.
+export const HEADER_DOWNLOAD_ATTRIBUTE = "data-core-header-download";
+export function markHeaderDownload(header: any): number {
+  let marked = 0;
+  try {
+    for (const image of Array.from(header?.querySelectorAll?.("img") ?? []).slice(0, 12) as any[]) {
+      if (image.closest?.(".avatarHolder")) continue;
+      const item = image.closest?.(".Focusable, button, [role='button']") ?? image.parentElement;
+      if (!item || item.querySelector?.(".avatarHolder") || item.hasAttribute?.(HEADER_DOWNLOAD_ATTRIBUTE)) continue;
+      const rect = item.getBoundingClientRect?.();
+      if (rect && (rect.width > 64 || rect.height > 64)) continue;
+      item.setAttribute(HEADER_DOWNLOAD_ATTRIBUTE, "");
+      marked++;
+    }
+  } catch { /* Steam's indicator stays. */ }
+  return marked;
+}
+
+// 3.4.15 (item 8, Vonn: "no badges on cover art"): Steam's small marks over a Library cover's bottom-right corner (the
+// controller badge, the "VR" badge, a count such as "2"). They have no class Core can name, so they are read by where they
+// sit: a descendant of a capsule that is not the art (no image in it), much smaller than the capsule and in its lower
+// right. The outermost one is marked (COVER_BADGE_ATTRIBUTE) and not drawn. Pure on the rects it is handed.
+export const COVER_BADGE_ATTRIBUTE = "data-core-cover-badge";
+export type Rect = { left: number; top: number; width: number; height: number };
+export function isCoverBadgeRect(box: Rect, part: Rect): boolean {
+  if (!(box.width > 0 && box.height > 0 && part.width > 0 && part.height > 0)) return false;
+  if (part.width > box.width * 0.45 || part.height > box.height * 0.3) return false;
+  const cx = part.left + part.width / 2 - box.left, cy = part.top + part.height / 2 - box.top;
+  return cx >= box.width * 0.5 && cy >= box.height * 0.6 && cx <= box.width && cy <= box.height;
+}
+export function markCoverBadges(boxes: any[], limit = 120): number {
+  let marked = 0;
+  for (const box of boxes.slice(0, limit)) {
+    try {
+      const outer = box.getBoundingClientRect?.();
+      if (!outer) continue;
+      for (const part of Array.from(box.querySelectorAll?.("div,span,svg") ?? []) as any[]) {
+        if (String(part.tagName).toUpperCase() === "IMG" || part.querySelector?.("img")) continue;
+        if (part.closest?.(`[${COVER_BADGE_ATTRIBUTE}]`)) continue;
+        if (!isCoverBadgeRect(outer, part.getBoundingClientRect())) continue;
+        part.setAttribute(COVER_BADGE_ATTRIBUTE, "");
+        marked++;
+      }
+    } catch { /* Next capsule. */ }
   }
   return marked;
 }

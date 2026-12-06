@@ -577,6 +577,17 @@ export type TourDeps = Clock & {
   log?: (line: string) => void;
 };
 
+// 3.4.15 (QUEUE-3.4.15: the UI Tour's probes): the first failed check in a page's snapshot (coreUiSnapshot.ts safeChecks:
+// `checks.verdict`, one line per check id), as the page's warning; null when every check passed or none ran.
+export function checksWarning(snapshot: string): string | null {
+  try {
+    const verdict = JSON.parse(snapshot)?.checks?.verdict;
+    if (!verdict || typeof verdict !== "object") return null;
+    const failed = Object.entries(verdict).filter(([, value]) => typeof value === "string" && value !== "ok");
+    return failed.length ? `checks: ${failed.map(([id, value]) => `${id}: ${value}`).join("; ").slice(0, 240)}` : null;
+  } catch { return null; }
+}
+
 // The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
 export const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
   searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
@@ -630,6 +641,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     await deps.overlay.hide().catch(() => undefined);
     try {
       if (capture) { try { snapshot = deps.capture(`tour: ${finalKey}`); } catch (error) { failure = failure ?? `snapshot: ${String((error as any)?.message ?? error).slice(0, 80)}`; } }
+      // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
+      // container focused) is the page's warning, so the results page names it.
+      if (!failure && !warning) warning = checksWarning(snapshot);
       const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
       if (!answer?.ok) log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
     } finally { deps.overlay.show(); }

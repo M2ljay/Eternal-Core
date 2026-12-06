@@ -22,6 +22,8 @@ import { collectionDestination, collectionRoute, consoleCards, looksLikeCollecti
 import { coreNote } from "./coreNotes";
 import { collectionIcon, matchCollection } from "./coreLibraryIcons";
 import { CoreStars } from "./CoreStars";
+import { CORE_FOCUS, coreFocusMark } from "./corePalette";
+import { FULL_BLEED_CSS, watchFullBleed } from "./coreBackdrop";
 import { CORE_FOCUS_RING, CORE_HOME_TABS_ATTRIBUTE, CORE_RADII, CORE_RING_MARK, focusRingShadow } from "./coreUiStyles";
 import { ART_SOFT, ART_SOFT_FILTER, NAME_TILE_CLASS, artNeedsSoftening, nameTileCss, tileShowsName } from "./coreEmptyStates";
 import { gameMenuProps } from "./coreGameMenu";
@@ -89,14 +91,16 @@ export const HOME_TILE_RING = focusRingShadow();
 export const HOME_RING_PX = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx;
 export const homeScreenCss = `
 .core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
-.core-screen-hero{position:absolute;left:0;right:0;top:0;height:100vh;z-index:0;overflow:hidden;background:#000000;isolation:isolate}
+/* 3.4.15 (item 30, TV photo: a dark band across the top above Home's art): the hero is full-bleed, the viewport's size
+   from the screen's top edge, behind the top bar, wherever Steam's wrappers start the page's box (coreBackdrop.ts). */
+.core-screen-hero{position:absolute;${FULL_BLEED_CSS};z-index:0;overflow:hidden;background:#000000;isolation:isolate}
 .core-screen-layer{position:absolute;inset:0}
 .core-screen-layer.core-fade-in{animation:core-hero-in ${HERO_FADE_MS}ms ease-out both}
 @keyframes core-hero-in{from{opacity:0}to{opacity:1}}
 .core-screen-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .core-screen-hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
-.core-screen-fade{position:absolute;left:0;right:0;top:0;height:100vh;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
+.core-screen-fade{position:absolute;${FULL_BLEED_CSS};z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII.small}px}
 /* 3.4.9 (Vonn, again: "L1/R1 don't need to show until Home is scrolled down"; 3.4.8 tour 68: L1 HOME CONSOLES R1 at the
@@ -107,7 +111,8 @@ export const homeScreenCss = `
 html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidden}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
-.core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#E0314A}
+/* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
+.core-pages .core-page.active::after{content:"";position:absolute;left:50%;bottom:2px;width:${CORE_FOCUS.line.lengthPx}px;margin-left:-${CORE_FOCUS.line.lengthPx / 2}px;height:${CORE_FOCUS.line.heightPx}px;border-radius:999px;background:#E0314A}
 .core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:${R.liftPx + HOME_RING_PX + 4}px ${R.insetVw}vw ${HOME_RING_PX}px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:${R.dim};outline:none;
@@ -117,9 +122,12 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
    CORE_PAGE_KEY), whole on every side. */
 /* 3.4.8 (queue 21, 44): the focused tile lifts and wears Core's rounded crimson ring (black gap, then crimson), the one
    focus marker for covers (Home's rows and the Library); the crimson bar inside the art is gone. */
-.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:0 -${R.liftPx}px;outline:none;box-shadow:${HOME_TILE_RING},0 14px 30px rgba(0,0,0,.75)}
+/* 3.4.15 (items 3, 29; Vonn: "we never agreed on the red border. A short red line underneath will suffice."): no ring and
+   no lift; the focused tile grows (as before) and carries the short crimson line inside the bottom of its art. */
+.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:none;outline:none;box-shadow:0 14px 30px rgba(0,0,0,.75)}
 .core-tile::before{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
 .core-row .core-tile::after,.core-two-row .core-tile::after{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
+${coreFocusMark([".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-visible", ".core-row .core-tile:focus", ".core-two-row .core-tile.gpfocus", ".core-two-row .core-tile:focus-visible", ".core-two-row .core-tile:focus"])}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
@@ -132,7 +140,7 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
 .core-two .core-two-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:${R.liftPx + HOME_RING_PX + 4}px ${HOME_RING_PX + 1}px 14px;scrollbar-width:none}
 .core-two .core-two-row::-webkit-scrollbar{display:none}
 .core-two .core-tile{flex:0 0 auto;height:${R.twoTileVh}vh;width:auto;aspect-ratio:2/3;opacity:1}
-.core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:0 -${R.liftPx}px}
+.core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:none}
 .core-two .core-tile img{object-fit:cover;object-position:center}
 .core-two .core-two-empty{font-size:16px;color:#9AA4AE}
 /* 3.4.3: as the Consoles page's Recents tab, it sits under the tab row like Favorites' grid (Steam's tab content
@@ -249,7 +257,7 @@ function Hero({ sources }: { sources: string[] }) {
     return () => window.clearTimeout(timer);
   }, [key]);
   const top = layers[layers.length - 1];
-  return <div className="core-screen-hero">
+  return <div className="core-screen-hero" data-core-backdrop="home">
     {!top?.sources.length ? <CoreStars /> : null}
     {layers.filter(layer => layer.sources.length).map((layer, i, all) => <div key={layer.id} className={`core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`}>
       <Art sources={layer.sources} soften={true} /></div>)}
@@ -319,6 +327,8 @@ export function HomeScreenOne({ games, autoFocus, getLocale }: { games: number[]
     const timer = window.setTimeout(() => { try { root.current?.querySelector<HTMLElement>(".core-tile")?.focus(); } catch { /* Steam keeps its focus. */ } }, 0);
     return () => window.clearTimeout(timer);
   }, [page]);
+  // 3.4.15 (item 30): the hero and its tint start at the screen's edges, whatever box Steam starts Home in.
+  React.useLayoutEffect(() => watchFullBleed(root.current as HTMLElement | null), []);
   const onButtonDown = (event: any) => {
     const next = pageForButton(homePage(), event?.detail?.button);
     if (!next) return;
@@ -330,7 +340,7 @@ export function HomeScreenOne({ games, autoFocus, getLocale }: { games: number[]
   return <Focusable className="core-screen" ref={root} data-core-home-one={page} onButtonDown={onButtonDown}>
     <style>{homeScreenCss}</style>
     <Hero sources={heroOf(items[heroAt])} />
-    <div className="core-screen-fade" />
+    <div className="core-screen-fade" data-core-backdrop="home-tint" />
     <PageTabs page={page} locale={locale} />
     {!items.length
       ? <div className="core-row"><Focusable className={`core-tile${page === "consoles" ? " core-console" : ""} core-plain`} focusable={true} noFocusRing={true} autoFocus={autoFocus}

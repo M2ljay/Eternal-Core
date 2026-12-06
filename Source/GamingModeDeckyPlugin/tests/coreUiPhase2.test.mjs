@@ -455,7 +455,8 @@ test("Favorites: first and the default (3.3.10: then Achievements and Club), Ste
   const source = readFileSync(new URL("../src/coreHome.tsx", import.meta.url), "utf8");
   assert.match(source, /id: FAVORITES_ID, title: text\.favorites, content: <Favorites/);
   // 3.4.10 (with 3.4.8 queue 44: covers wear the rounded ring): the focus standard's tile form, and the tile lifts.
-  assert.match(source, /core-favorite\.gpfocus[^{]*\{\$\{coreFocus\("tile", \{ important: true \}\)\};translate:0 -6px\}/, "the ring, the tile lifts");
+  // 3.4.15 (items 3, 7): the tile form (no ring, no lift) and its short line inside the art.
+  assert.match(source, /core-favorite\.gpfocus[^{]*\{\$\{coreFocus\("tile", \{ important: true \}\)\}\}\n\$\{coreFocusMark\(\["\.core-home \.core-favorite\.gpfocus"/, "the tile form, the short line");
   assert.match(source, /Navigate\?\.\(`\/library\/app\/\$\{app\.appid\}`\)/, "A opens the game view");
 });
 

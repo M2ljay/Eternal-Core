@@ -121,12 +121,13 @@ function checkSheet(sheet) {
   // ramp anywhere), taken out here with the mask before the check.
   const edgeBar = /background-image:radial-gradient\(circle at [\d.]+px [\d.]+px, #E0314A [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at [\d.]+px calc\(100% - [\d.]+px\), #E0314A [\d.]+px, transparent [\d.]+px\), linear-gradient\(#E0314A, #E0314A\) !important/g;
   // 3.4.10: the focus standard's line underneath (coreFocus.ts focusLineLayers) is the edge bar turned on its side.
-  const lineBar = /background-image:radial-gradient\(circle at [\d.]+px calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(100% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g;
+  // 3.4.15: the line is short and centred (its caps at 50% minus and plus half its length).
+  const lineBar = /background-image:radial-gradient\(circle at calc\(50% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(50% \+ [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g;
   assert.doesNotMatch(css.replace(edgeBar, "").replace(lineBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
   // No glow: an inset edge, or a focus ring drawn with spread only (no blur).
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*) !important$/, `no glow: ${value}`);
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) for (const part of value.replace(" !important", "").split(",")) assert.doesNotMatch(part.trim(), /^inset \S+ \S+ [1-9]/, `no blur: ${value}`);
-  assert.match(css, /_2w9TpItem\._2w9TpItem:is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused Steam menu row: the focus standard (grey, crimson left bar)");
+  assert.match(css, /_2w9TpItem\._2w9TpItem:is\(\.gpfocus,:focus,:focus-visible,:focus-within\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused Steam menu row: the focus standard (grey, crimson left bar)");
   assert.match(css, /_23IDiIFxX\._23IDiIFxX \._2w9TpItem\._2w9TpItem:is\(\.gpfocus/, "focus targets the menu's rows");
   // 3.3.13: Steam's ActiveDot is not drawn (it stretched into a long crimson line); the focused row's bar marks a row.
   assert.match(css, /_1uLVHdot\._1uLVHdot\{[^}]*display:none/, "Steam's active dot is not drawn");
@@ -134,13 +135,14 @@ function checkSheet(sheet) {
   assert.match(css, /_2w9TpItem\._2w9TpItem\{[^}]*padding-left:24px[^}]*transform:none/, "one left inset, no drift");
   assert.match(css, /_FbsMain\._FbsMain\{[^}]*background-color:#000000/, "the MENU footer is black");
   assert.match(css, /_QamTitle\._QamTitle,[^{]*_QamHead\._QamHead\{[^}]*background-color:transparent[^}]*background-image:none/, "clear title strip over the stars");
-  assert.match(css, /_QamTab\._QamTab\._QamSel\._QamSel::before,[^{]*\{[^}]*background-color:#1A1D21/, "selected tab gunmetal (3.4.8: its inset fill)");
+  assert.match(css, /_QamTab\._QamTab\._QamSel\._QamSel::before,[^{]*\{[^}]*background-color:transparent !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/, "3.4.15: the open tab is the one short line inside it, no plate");
   assert.match(css, /_FtQam\._FtQam[^{]*\{[^}]*background-color:#000000/, "black Quick Access footer");
   assert.match(css, /_QamMenu\._QamMenu \.DialogButton:not\(\[style\*="background"\]\)[^{]*\{[^}]*background-color:#1A1D21/, "neutral buttons inside Quick Access, inline colours kept");
   assert.match(css, /_QamMenu\._QamMenu \._DdButton\._DdButton/, "neutral dropdowns inside Quick Access");
   assert.match(css, /_HdHeader\._HdHeader[^{]*\{[^}]*background-color:transparent/, "clear top bar");
   assert.match(css, /_FtBasic\._FtBasic[^{]*\{[^}]*background-color:transparent/, "clear button-hint bar");
-  assert.match(css, /url\("http:\/\/127\.0\.0\.1:1337\/plugins\/Playhub\/assets\/w\.png"\) 26px 18px \/ \d+px 26px/, "the mark on the Steam menu (3.5: the CORE wordmark), top left");
+  // 3.4.15 (item 1): the wordmark's ink starts where the rows' icons start (28 px).
+  assert.match(css, /url\("http:\/\/127\.0\.0\.1:1337\/plugins\/Playhub\/assets\/w\.png"\) 26\.6px 18px \/ \d+px 26px/, "the mark on the Steam menu (3.5: the CORE wordmark), top left");
   // Context menus: the Context board, with the Steam menu's left bar for focus and crimson danger text.
   // 3.3.11 (TV: the menu showed no panel): solid gunmetal, no outline, the float corner token.
   assert.match(css, /_CmContents\._CmContents\{[^}]*background-color:#1A1D21[^}]*box-shadow:none[^}]*outline:none[^}]*border-radius:var\(--core-radius-float, 8px\)/, "gunmetal panel, no outline, the float corner token");
@@ -154,7 +156,7 @@ function checkSheet(sheet) {
   // Full height: the menu's and Quick Access's stars reach the screen edges through the canvas only.
   assert.match(css, /canvas\[data-core-ui-stars\]\{[^}]*top:calc\(var\(--core-ui-scroll, 0px\) - var\(--core-ui-extend-top, 0px\)\)[^}]*background-color:#000000/);
   const hosts = JSON.parse(JSON.stringify(sheet.hosts));
-  assert.deepEqual(hosts.map(host => host.id), ["menu", "qam-container", "qam-panel", "qam", "menu-footer", "qam-footer", "qam-footer-shadow", "footer-opaque", "home", "library", "game-page", "power-menu", "collector-rom-page", "awesome-mix-page", "assemble-page"]);
+  assert.deepEqual(hosts.map(host => host.id), ["menu", "qam-container", "qam-panel", "qam", "menu-footer", "qam-footer", "qam-footer-shadow", "footer-opaque", "home", "library", "game-page", "power-menu", "power-menu-screen", "collector-rom-page", "awesome-mix-page", "assemble-page"]);
   assert.deepEqual(hosts.filter(host => host.page).map(host => host.id), ["home", "library", "game-page", "collector-rom-page", "awesome-mix-page", "assemble-page"]);
   const game = hosts.find(host => host.id === "game-page");
   assert.equal(game.viewport, true); assert.equal(game.exclude, ".romm-core-page"); assert.equal(game.below, "._AdPlay");
@@ -537,8 +539,9 @@ function plainObject(value) { return JSON.parse(JSON.stringify(value)); }
 test("plugin hosts: The Collector's page is a page host by its fixed selector, never full height or a panel", () => {
   const sheet = styles.buildCoreUiCss(styles.findCoreUiMaps(decky3(all)), { wordmark });
   const host = JSON.parse(JSON.stringify(sheet.hosts.find(item => item.id === "collector-rom-page")));
+  // 3.4.15 (item 11): never nested (its own drifting Starfield, not a still copy through a clear page).
   assert.deepEqual(host, { id: "collector-rom-page", selector: ".romm-core-page", strong: ".romm-core-page.romm-core-page:not(#core-ui-boost)", minArea: 0,
-    fullHeight: false, panel: false, page: true, source: "plugin", viewport: true });
+    fullHeight: false, panel: false, page: true, source: "plugin", viewport: true, alone: true });
   // Its canvas: behind the content, the visible height only, in the shared host rules.
   assert.match(sheet.css, /html\[data-core-ui\] \.romm-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\][,{]/);
   assert.match(sheet.css, /html\[data-core-ui\] \.romm-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\],html\[data-core-ui\] \.awesome-mix-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\],html\[data-core-ui\] \.assemble-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\]\{height:var\(--core-ui-page-height, 0px\) !important;max-height:100% !important\}/);

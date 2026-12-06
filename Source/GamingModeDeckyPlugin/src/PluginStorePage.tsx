@@ -49,7 +49,7 @@ import { openHistoryImage } from "./historyInteractions";
 import { STORE_LAYOUT_PROFILES, storeLayoutForWidth } from "./pluginStoreLayout";
 import { descriptionToMarkdown } from "./pluginStoreDescription";
 import { withoutShieldedPlugins } from "./pluginStoreForks";
-import { CORE, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
+import { CORE, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusMark } from "./corePalette";
 import {
   TbArrowLeft,
   TbArrowsSort,
@@ -132,6 +132,7 @@ export const STORE_STYLE = `
   .ph-store-featured-shell { position:relative; min-width:0; }
   .ph-store-featured-slide { position:relative; display:grid; grid-template-columns:minmax(0,1.62fr) minmax(300px,.82fr); width:100%; height:clamp(240px,40vh,360px); min-height:0; overflow:hidden; border-radius:7px; background:${CORE.gunmetal}; box-shadow:none; transition:background-color 140ms ease, box-shadow 140ms ease; }
   .ph-store-featured-slide.gpfocus, .ph-store-featured-slide:hover {${coreFocus("tile", { important: true })}}
+  ${coreFocusMark([".ph-store-featured-slide.gpfocus", ".ph-store-featured-slide:hover"])}
   .ph-store-featured-media { position:relative; min-width:0; min-height:0; height:100%; overflow:hidden; background:${CORE.black}; }
   .ph-store-featured-media .ph-store-image { position:absolute; inset:0; }
   .ph-store-featured-copy { display:grid; grid-template-rows:38px 66px minmax(0,1fr) 22px; gap:10px; min-width:0; min-height:0; padding:24px 28px; background:${CORE.gunmetal}; }
@@ -156,16 +157,18 @@ export const STORE_STYLE = `
   .ph-store-back svg { width:23px; height:23px; }
   .ph-store-detail-title { min-width:0; margin:0; font-size:30px; line-height:1.16; overflow-wrap:anywhere; }
   .ph-store-detail-status { display:flex; flex-direction:column; gap:6px; color:${CORE.steel}; font-size:14px; }
-  .ph-store-detail-hero { display:flex; width:100%; height:clamp(240px,40vh,360px); min-height:0; align-items:center; justify-content:center; overflow:hidden; border-radius:6px; background:${CORE.black}; }
+  .ph-store-detail-hero { position:relative; display:flex; width:100%; height:clamp(240px,40vh,360px); min-height:0; align-items:center; justify-content:center; overflow:hidden; border-radius:6px; background:${CORE.black}; }
   .ph-store-detail-hero .ph-store-image { object-fit:cover; object-position:center; }
   .ph-store-detail-hero:hover, .ph-store-detail-hero.gpfocus {${coreFocus("tile", { important: true })}}
+  ${coreFocusMark([".ph-store-detail-hero:hover", ".ph-store-detail-hero.gpfocus"])}
   .ph-store-actions { margin:11px 0 13px; }
   .ph-store-media-section h2 { margin:17px 0 9px; font-size:21px; }
   .ph-store-media-strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(250px,34%); gap:10px; overflow-x:auto; overscroll-behavior-x:contain; padding:0 0 10px; }
-  .ph-store-media-item { display:flex; height:145px; align-items:center; justify-content:center; overflow:hidden; border-radius:5px; background:${CORE.black}; }
+  .ph-store-media-item { position:relative; display:flex; height:145px; align-items:center; justify-content:center; overflow:hidden; border-radius:5px; background:${CORE.black}; }
   .ph-store-media-item img, .ph-store-media-item video { width:100%; height:100%; object-fit:contain; object-position:center; }
   .ph-store-media-item { padding:0; border:0; width:100%; transition:box-shadow 140ms ease; }
   .ph-store-media-item.gpfocus, .ph-store-media-item:hover {${coreFocus("tile", { important: true })}}
+  ${coreFocusMark([".ph-store-media-item.gpfocus", ".ph-store-media-item:hover"])}
   .ph-store-media-modal { width:85vw; height:80vh; display:grid; grid-template-rows:auto minmax(0,1fr); gap:12px; }
   .ph-store-media-modal img, .ph-store-media-modal video { width:100%; height:100%; min-height:0; object-fit:contain; }
   .ph-store-filter .ph-store-source-badge { height:26px; padding:0; background:transparent; color:inherit; }

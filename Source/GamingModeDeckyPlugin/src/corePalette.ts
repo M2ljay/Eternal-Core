@@ -8,13 +8,23 @@
 // - no gold, no glow/haze/gradient backgrounds, no third-party brand colours as accents.
 // One import: coreFocus.ts (pure, import-free), the focus and hover standard every Core page takes its focus from.
 
-import { CORE_FOCUS, focusCssText, focusRule, focusRingValue, type CoreFocusKind, type CoreFocusOptions } from "./coreFocus";
+import { CORE_FOCUS, focusCssText, focusLineLayers, focusMarkRule, focusRule, focusRingValue, type CoreFocusKind, type CoreFocusOptions } from "./coreFocus";
 
 // 3.4.10: the one focus and hover standard (coreFocus.ts; CORE-UI.md, "One focus standard (3.4.10)"). Core's pages write
 // a focused or hovered element's look only through these: `coreFocus("row")` for list-like items (grey fill, crimson
 // bar on the left), `coreFocus("under")` where a left bar cannot work (grey fill, crimson line underneath),
-// `coreFocus("tile")` for art (the rounded crimson ring).
+// `coreFocus("tile")` for art: 3.4.15 (item 3) no ring; with it, `coreFocusMark(selectors)` draws the short crimson line
+// inside the art's bottom edge (the tile's ::after; the tile must be positioned).
 export { CORE_FOCUS, focusRule as coreFocusRule, focusRingValue };
+// 3.4.15: the short line alone (no fill), for the open tab or the chosen segment: the same line the focus draws, in the
+// same place, so open and focused never show two lines.
+export function coreFocusLine(important = true): string {
+  const bang = important ? " !important" : "";
+  return Object.entries(focusLineLayers()).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+}
+export function coreFocusMark(selectors: string | string[], options: { bar?: string; important?: boolean } = { important: true }): string {
+  return focusMarkRule(selectors, options);
+}
 export type { CoreFocusKind, CoreFocusOptions };
 export function coreFocus(kind: CoreFocusKind, options: CoreFocusOptions & { important?: boolean } = {}): string {
   return focusCssText(kind, options);

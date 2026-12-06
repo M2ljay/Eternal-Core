@@ -255,7 +255,7 @@ test("Library tabs: icon and label on one line, ONE marker under the label (3.4.
   assert.match(markers[0], /width:28px !important;height:3px[^]*opacity:0 !important/, "hidden until hover, focus or open");
   // 3.4.10: a hovered or focused label is the standard's plate (grey, its own crimson line underneath); the short marker
   // goes, so a focused open tab still shows one line.
-  assert.match(css, /._T:is\(.gpfocus,:focus-visible\) ._Ti\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\)/);
+  assert.match(css, /._T:is\(.gpfocus,:focus-visible\) ._Ti\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\)/);
   assert.match(css, /._T:is\(.gpfocus,:focus-visible\) ._Ti::after\{opacity:0 !important\}/);
   // 3.4.13 polish: a parked mouse pointer never plates a tab (the plate is focus only).
   assert.ok(!/._T:[^{,]*:hover/.test(css), "no :hover plate on a tab");

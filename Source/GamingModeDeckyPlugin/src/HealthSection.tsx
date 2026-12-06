@@ -38,8 +38,9 @@ const style = `
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 /* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): an attention card says so by its crimson label and value
    and a faint crimson tint over its gunmetal, never by a bar at its left edge. */
-.core-health-card{background:${GUNMETAL};background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
-.core-health-card.gpfocus,.core-health-card:focus-within{${coreFocus("row", { important: true })}}
+.core-health-card{background:transparent;background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
+/* 3.4.15 (item 18): a card is a container when it holds buttons: it never takes focus styling, only its buttons do. */
+.core-health-card.gpfocus:not(:has(.Focusable,.DialogButton)){${coreFocus("row", { important: true })}}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT}}
 .core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -47,7 +48,7 @@ const style = `
 .core-health-card-buttons .DialogButton{width:auto!important;min-width:0!important;padding:6px 14px!important;font-size:12px!important}
 .core-health-summary{padding:8px 12px;font-size:14px;font-weight:650;color:${WHITE}}
 .core-health-summary.problem{color:${CRIMSON_TEXT}}
-.core-health-row{background:${GUNMETAL};border-radius:6px;padding:9px 12px;outline:none;box-shadow:none;text-shadow:none}
+.core-health-row{background:transparent;border-radius:6px;padding:9px 12px;outline:none;box-shadow:none;text-shadow:none}
 .core-health-row.gpfocus,.core-health-row:focus-visible{${coreFocus("row", { important: true })}}
 .core-health-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .core-health-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap}

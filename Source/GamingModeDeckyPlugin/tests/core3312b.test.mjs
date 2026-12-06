@@ -254,7 +254,8 @@ test("game view: installCoreGamePage wraps Steam's tabbed page and play section,
     const published = sandboxWindow[Symbol.for("core.gameView")];
     // 3.3.15: version 2 adds the style contract; version 1's fields stay.
     assert.equal(published.version, 2);
-    assert.equal(published.style.version, 2);
+    // 3.4.15: version 3 of the style contract (the short line, no ring on art, no large boxes).
+    assert.equal(published.style.version, 3);
     assert.equal(typeof published.FavoriteButton, "function"); assert.equal(typeof published.HowLongToBeat, "function");
     sandboxWindow.SteamUIStore.WindowStore.GamepadUIMainWindowInstance.m_history.location.pathname = "/library/home";
     const library = tabbed.type({ tabs: [{ content: "x" }, { content: "y" }, { content: "z" }] });
@@ -281,7 +282,7 @@ test("styles: plain transparent icon buttons, Play without a ring (3.4.10: the c
   assert.match(actions, /_AB\._AB:not\(#core-ui-boost\) > \*,[^{]*\{width:48px !important;min-width:48px !important;height:48px !important;padding:0 !important;background-color:transparent !important/);
   assert.doesNotMatch(actions, /background-color:#000000/, "no black boxes behind the icons");
   assert.doesNotMatch(actions, /solid #FFFFFF/, "no white ring on Play");
-  assert.match(actions, /\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #FFFFFF 1\.5px/);
+  assert.match(actions, /\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #FFFFFF 1\.5px/);
   // 3.3.13: Play is compact (140 to 180 px), no longer a quarter of the screen (core3313.test.mjs).
   assert.match(actions, /min-width:140px !important;width:auto !important;max-width:170px !important/);
   assert.match(actions, /\.core-favorite-btn\.core-favorite-btn/, "Core's star is one of the icons");
@@ -291,7 +292,8 @@ test("styles: plain transparent icon buttons, Play without a ring (3.4.10: the c
   assert.match(badges, /_TC\._TC:not\(#core-ui-boost\) \._FT\._FT:not\(#core-ui-boost\)\{display:none !important\}/, "the floating VR badge");
   assert.match(badges, /\.romm-game-view \.romm-core-chips\{display:none !important\}/);
   const card = part(sheet.css, "game-hltb");
-  assert.match(card, /\.core-hltb-card\.core-hltb-card\{[^}]*background-color:#1A1D21/);
+  // 3.4.15 (item 18, option B): no gunmetal box.
+  assert.match(card, /\.core-hltb-card\.core-hltb-card\{[^}]*background-color:transparent/);
   assert.match(card, /\.core-hltb-progress\{color:#EA5A68 !important\}/);
   assert.doesNotMatch(card, /outline:2px|outline: 2px/, "no outline ring on focus");
 });

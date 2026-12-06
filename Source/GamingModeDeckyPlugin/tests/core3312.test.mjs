@@ -251,9 +251,10 @@ test("5. Settings and Downloads are Starfield hosts; their inner layers are clea
   assert.match(downloads, /_DItemFocusAnim-darkerGrey[^{]*\{animation:none/, "Steam's focus animation off");
   assert.match(downloads, /_DDownloadsPage\._DDownloadsPage:not\(#core-ui-boost\) \.DialogButton:not\(\[style\*="background"\]\)[^{]*\{background-color:#1A1D21/, "the page's buttons gunmetal");
   // 3.4.10: the page's buttons take the line underneath, its items the left bar (the focus standard).
-  assert.match(downloads, /\.DialogButton:not\(\[style\*="background"\]\):is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
-  assert.match(downloads, /_DSectionItem\._DSectionItem:not\(#core-ui-boost\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
-  assert.match(downloads, /_DSectionItem\._DSectionItem:not\(#core-ui-boost\)\{background-color:#1A1D21/);
+  assert.match(downloads, /\.DialogButton:not\(\[style\*="background"\]\):is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/);
+  // 3.4.15 (item 18, option B): an item rests on the Starfield and takes focus only for itself (never gpfocuswithin).
+  assert.match(downloads, /_DSectionItem\._DSectionItem:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(downloads, /_DSectionItem\._DSectionItem:not\(#core-ui-boost\)\{background-color:transparent/);
 });
 
 // ---- 6. Home ----

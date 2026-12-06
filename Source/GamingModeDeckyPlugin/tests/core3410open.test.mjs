@@ -149,7 +149,7 @@ test("snapshot: a focus probe draws the element focused for one read and puts ev
   assert.equal(snap.probeFocus(play, view, {}).already, true);
   assert.equal(play.classList.contains("gpfocus"), true);
   // What the next tour probes.
-  assert.deepEqual([...snap.FOCUS_PROBES.map(probe => probe.id)], ["home-tab", "library-tab", "game-tab", "rom-tab-active", "game-play", "game-icon", "game-card"]);
+  assert.deepEqual([...snap.FOCUS_PROBES.map(probe => probe.id)], ["home-tab", "library-tab", "game-tab", "rom-tab-active", "game-play", "game-icon", "game-card", "settings-row", "library-cover"]);
 });
 
 test("snapshot: Core's own pages by plain selector, and surfaces matched with no size named", () => {
@@ -165,5 +165,5 @@ test("snapshot: Core's own pages by plain selector, and surfaces matched with no
   assert.equal(missed["steam-menu"].matches, 1);
   const src = source("coreUiSnapshot.ts");
   assert.match(src, /const probes = why === "manual" \? safeProbes\(docs, sheet\) : undefined;/, "automatic snapshots never probe");
-  assert.match(src, /extra: \{ \.\.\.\(deps\.extra\?\.\(\) \?\? \{\}\), probes, \.\.\.\(Object\.keys\(missed\)\.length \? \{ missedSurfaces: missed \} : \{\}\) \}/);
+  assert.match(src, /extra: \{ \.\.\.\(deps\.extra\?\.\(\) \?\? \{\}\), probes, checks, \.\.\.\(Object\.keys\(missed\)\.length \? \{ missedSurfaces: missed \} : \{\}\) \}/);
 });

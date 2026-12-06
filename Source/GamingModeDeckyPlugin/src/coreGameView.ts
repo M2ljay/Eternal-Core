@@ -306,9 +306,9 @@ export function setFavoriteApp(store: any, collection: any, overview: any, favor
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 export const CORE_PLAYBAR_LAYOUT = Object.freeze({
   version: 1,
-  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "3.4.10: the crimson fill stays, a white 3 px line underneath inside the corners; no lift, outline or ring" }),
+  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "3.4.15: the crimson fill stays, a short white 3 px line centred inside the bottom; icon and label centred as one group; no lift, outline or ring" }),
   stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
-  icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.10: the grey #4B545D fill and a crimson 3 px line underneath; no lift, no outline" }),
+  icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.15: the grey #4B545D fill and a short crimson 3 px line centred inside the bottom; no lift, no outline" }),
   gapPx: 28,
 });
 
@@ -343,14 +343,17 @@ export function walkthroughUrl(title: unknown, platform?: unknown): string | und
 // 1348 x 758. Steam's stacked stats (a small label over its value) are the standard for both pages (the user's
 // decision, G16): `stats.layout` "stacked" supersedes playBar.statSeparator.
 export const CORE_GAME_VIEW_STYLE = Object.freeze({
-  version: 2,
+  version: 3,
   colors: Object.freeze({ black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", crimson: "#E0314A", crimsonText: "#EA5A68", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF" }),
   // Core's three text sizes; one secondary grey (hint).
   text: Object.freeze({ large: 16, medium: 13.6, small: 12 }),
   page: Object.freeze({ marginXPx: 38, logoLeftPx: 38, logoMaxHeightPx: 120, logoAlign: "left bottom" }),
   tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#D6DCE4", activeColor: "#FFFFFF",
     // The open tab changes colour and gains the marker only (never its weight or size: no width jitter).
-    marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#E0314A", radiusPx: 999 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
+    // 3.4.15 (items 6, 10, 12: Vonn's rule for every tab row: one bar only, short, INSIDE the box): the marker sits inside
+    // the tab's plate, bottomPx up from its bottom edge, exactly where the focus line is drawn, so a focused open tab
+    // shows one line. `belowPx` is 0 (never under the plate) for readers of version 2.
+    marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 0, inside: true, bottomPx: 4, color: "#E0314A", radiusPx: 999 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
   stats: Object.freeze({ layout: "stacked", gapPx: 24, separator: "",
     label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
     value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#D6DCE4" }) }),
@@ -358,15 +361,24 @@ export const CORE_GAME_VIEW_STYLE = Object.freeze({
   // 3.4.10: Core's one focus standard (coreFocus.ts CORE_FOCUS; CORE-UI.md, "One focus standard (3.4.10)"), for The
   // Collector to draw its own focus from. `row`: list-like items (grey fill, the crimson bar inside the left edge, white
   // text); `under`: what cannot take a left bar (tabs, buttons in a row): the grey fill and a crimson line underneath;
-  // `tile`: art, the rounded crimson ring. Never a lift (art keeps its lift), a glow, or an inset-shadow underline.
+  // `tile`: art. Never a lift, a glow, or an inset-shadow underline.
+  // 3.4.15 (items 3, 12, 22, 23; "always choose the position that looks best"): the left bar for wide text rows only, in a
+  // reserved gutter (`row.gutterPx`: text starts at least that far in); `under` is a SHORT line (lengthPx, centred) inside the
+  // bottom of compact things (tabs, icon buttons, small buttons); `tile` has no ring (ringWidthPx 0): the same short line
+  // inside the art's bottom edge (`tile.line`). Never an outline on a control inside a focused row.
   focus: Object.freeze({ fill: "#4B545D", bar: "#E0314A", text: "#FFFFFF",
-    row: Object.freeze({ barWidthPx: 3, insetPx: 6, endPx: 8 }), under: Object.freeze({ heightPx: 3, bottomPx: 4, insetPx: 10 }), tile: Object.freeze({ ringGapPx: 2, ringWidthPx: 3 }) }),
+    row: Object.freeze({ barWidthPx: 3, insetPx: 6, endPx: 8, gutterPx: 15 }), under: Object.freeze({ heightPx: 3, bottomPx: 4, lengthPx: 28 }),
+    tile: Object.freeze({ ringGapPx: 0, ringWidthPx: 0, line: Object.freeze({ heightPx: 3, bottomPx: 4, lengthPx: 28 }) }) }),
   // A section or large panel (Activity's feed, Game Info): gunmetal, 8 px corners (3.4.6), no shadow; focused the standard's
   // row (3.4.10: the grey fill with the 3 px crimson bar on its left edge).
-  panel: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#4B545D", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
+  // 3.4.15 (item 18, Vonn's decision: option B): no large gunmetal boxes. A panel is no box (transparent, no frame): its items
+  // sit on the Starfield under the section heading (`heading`, small grey caps), and a panel never takes focus styling
+  // (`focus.never`); only the item inside it does. `fieldFill`: a small input field keeps this subtle translucent fill.
+  panel: Object.freeze({ background: "transparent", radiusPx: 8, shadow: "none", paddingPx: 16, fieldFill: "rgba(255,255,255,0.06)", focus: Object.freeze({ never: true, background: "transparent", insetBarPx: 0, barColor: "#E0314A", liftPx: 0 }) }),
   // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, 8 px corners, no shadow; 3.4.10: focused the
   // standard's row too (grey, the crimson bar on its left, no lift, no bottom bar). Never an outline ring.
-  card: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#4B545D", liftPx: 0, insetBarPx: 3, bottomBarPx: 0, barColor: "#E0314A", outline: "none" }) }),
+  // 3.4.15 (option B): an item card rests on the Starfield (no fill); focused it is the standard's grey plate.
+  card: Object.freeze({ background: "transparent", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#4B545D", liftPx: 0, insetBarPx: 3, bottomBarPx: 0, barColor: "#E0314A", outline: "none" }) }),
   // Progress (achievements): a gunmetal-on-raised track with a crimson fill, rounded ends.
   progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 3 }),
   // A tag or chip: raised, 4 px corners, small text.

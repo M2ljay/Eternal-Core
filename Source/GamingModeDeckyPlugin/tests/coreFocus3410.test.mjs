@@ -23,8 +23,11 @@ test("the standard's values: the power menu's grey (as the TV shows it), Core cr
   assert.equal(F.liftedFill, "#2A2F36", "what Core writes inside Steam's context menus, which Steam lifts to the fill");
   assert.deepEqual([F.bar, F.text], ["#E0314A", "#FFFFFF"]);
   assert.deepEqual(F.edge, { widthPx: 3, insetPx: 6, endPx: 8 });
-  assert.deepEqual(F.line, { heightPx: 3, bottomPx: 4, insetPx: 10 });
+  // 3.4.15 (items 3, 12, 22, 23): the line is short (28 px, centred), the same line marks art inside its bottom edge.
+  assert.deepEqual(F.line, { heightPx: 3, bottomPx: 4, lengthPx: 28 });
+  assert.deepEqual(F.mark, { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "#000000" });
   assert.deepEqual(F.ring, { offsetPx: 2, widthPx: 3 });
+  assert.equal(F.gutterPx, 15, "a row's text starts clear of the bar (6 + 3 + 6)");
   // The older tokens are the standard's.
   assert.deepEqual(plain(palette.CORE_EDGE_BAR), F.edge);
   assert.deepEqual(plain(palette.CORE_FOCUS_RING), F.ring);
@@ -37,10 +40,15 @@ test("the standard's values: the power menu's grey (as the TV shows it), Core cr
   const G = plain(gameView.CORE_GAME_VIEW_STYLE.focus);
   assert.deepEqual([G.fill, G.bar, G.text], [F.fill, F.bar, F.text]);
   assert.deepEqual([G.row.barWidthPx, G.row.insetPx, G.row.endPx], [F.edge.widthPx, F.edge.insetPx, F.edge.endPx]);
-  assert.deepEqual([G.under.heightPx, G.under.bottomPx, G.under.insetPx], [F.line.heightPx, F.line.bottomPx, F.line.insetPx]);
-  assert.deepEqual([G.tile.ringGapPx, G.tile.ringWidthPx], [F.ring.offsetPx, F.ring.widthPx]);
+  assert.deepEqual([G.under.heightPx, G.under.bottomPx, G.under.lengthPx], [F.line.heightPx, F.line.bottomPx, F.line.lengthPx]);
+  assert.deepEqual([G.tile.ringGapPx, G.tile.ringWidthPx], [0, 0], "no ring on art");
+  assert.deepEqual([G.tile.line.heightPx, G.tile.line.bottomPx, G.tile.line.lengthPx], [F.mark.heightPx, F.mark.bottomPx, F.mark.lengthPx]);
+  assert.equal(G.row.gutterPx, F.gutterPx);
   const S = plain(gameView.CORE_GAME_VIEW_STYLE);
-  assert.deepEqual([S.panel.focus.background, S.card.focus.background, S.button.focus.background], [F.fill, F.fill, F.fill]);
+  // 3.4.15 (item 18, option B): a panel is no box and never takes focus styling; its items do.
+  assert.deepEqual([S.panel.focus.background, S.card.focus.background, S.button.focus.background], ["transparent", F.fill, F.fill]);
+  assert.equal(S.panel.focus.never, true);
+  assert.deepEqual([S.panel.background, S.card.background], ["transparent", "transparent"]);
   assert.equal(S.card.focus.liftPx, 0, "no lift on a card");
 });
 
@@ -52,15 +60,18 @@ test("the three forms: nothing but the fill, the bar or line, white text; the ri
   assert.deepEqual([row.color, row["box-shadow"], row.outline, row.transform, row.translate, row.scale, row.filter], ["#FFFFFF", "none", "none", "none", "none", "none", "none"], "no ring, lift, glow or inset shadow");
   const under = plain(focus.focusDeclarations("under"));
   assert.equal(under["background-color"], "#4B545D");
-  assert.match(under["background-image"], /^radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px, transparent 1\.6px\), radial-gradient\(circle at calc\(100% - 11\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px, transparent 1\.6px\), linear-gradient\(#E0314A, #E0314A\)$/);
-  assert.equal(under["background-size"], "100% 100%, 100% 100%, calc(100% - 23px) 3px", "the line stays clear of the corners");
+  assert.match(under["background-image"], /^radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px, transparent 1\.6px\), radial-gradient\(circle at calc\(50% \+ 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px, transparent 1\.6px\), linear-gradient\(#E0314A, #E0314A\)$/);
+  assert.equal(under["background-size"], "100% 100%, 100% 100%, 25px 3px", "a short line, 28 px with its round ends");
   assert.equal(under["background-position"], "0 0, 0 0, 50% calc(100% - 4px)");
   assert.deepEqual([under["box-shadow"], under.transform, under.outline], ["none", "none", "none"]);
   const primary = plain(focus.focusDeclarations("under", { fill: "#E0314A", bar: "#FFFFFF" }));
   assert.equal(primary["background-color"], "#E0314A");
   assert.match(primary["background-image"], /#FFFFFF/);
   const tile = plain(focus.focusDeclarations("tile"));
-  assert.deepEqual(tile, { outline: "none", "outline-offset": "0", filter: "none", animation: "none", "box-shadow": "0 0 0 2px #000000, 0 0 0 5px #E0314A" });
+  assert.deepEqual(tile, { outline: "none", "outline-offset": "0", filter: "none", animation: "none", "box-shadow": "none" }, "3.4.15: no ring on art");
+  const mark = plain(focus.focusMarkDeclarations());
+  assert.deepEqual([mark.content, mark.position, mark.left, mark.bottom, mark.width, mark.height, mark["margin-left"], mark["background-color"]], ['""', "absolute", "50%", "4px", "28px", "3px", "-14px", "#E0314A"], "the short line inside the art");
+  assert.match(focus.focusRule(".t", "tile"), /^\.t\{[^}]*box-shadow:none[^}]*\}\.t::after\{content:""/, "the tile rule carries its mark");
   assert.equal(palette.coreFocus("row", { important: true }).split(";").every(part => part.endsWith(" !important")), true);
   assert.equal(focus.focusRule([".a", ".b"], "row"), `.a,.b{${focus.focusCssText("row")}}`);
 });
@@ -105,9 +116,14 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
     if (fill === "#2A2F36") assert.match(selector, /_con/, `#2A2F36 only inside Steam's context menus (lifted by Steam): ${where}`);
     else if (fill) assert.ok(FILLS.has(fill), `fill ${fill} is the standard's: ${where}`);
     const ring = body.match(/box-shadow:([^;]*)/)?.[1];
-    if (ring && !/^none/.test(ring)) assert.match(ring, /^0 0 0 2px #000000, 0 0 0 5px #E0314A !important$/, `a ring is the standard's: ${where}`);
-    // A lift is art's only (the tile form): never without the ring.
-    if (/translate:0 -/.test(body)) assert.match(body, /0 0 0 5px #E0314A/, `a lift only with the tile ring: ${where}`);
+    // 3.4.15 (items 3, 32): no ring on art and none on a control inside a focused row. What is left: the black hairline
+    // that keeps art's short line readable (a ::after mark), and a checkbox that has the focus itself, alone.
+    if (ring && !/^none/.test(ring)) {
+      if (/::after/.test(selector)) assert.match(ring, /^0 0 0 1px #000000 !important$/, `a mark's keyline only: ${where}`);
+      else { assert.match(ring, /^0 0 0 2px #000000, 0 0 0 5px #E0314A !important$/, `a ring is the standard's: ${where}`); assert.match(selector, /checkbox|Checkbox/i, `a ring only on a checkbox with the focus itself: ${where}`); }
+    }
+    // 3.4.15 (item 7): nothing lifts on focus, art included (a lifted cover was cut flat by its scroller).
+    assert.doesNotMatch(body, /translate:0 -/, `no lift: ${where}`);
   }
 });
 

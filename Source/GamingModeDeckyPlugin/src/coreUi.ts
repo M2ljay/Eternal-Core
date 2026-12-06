@@ -18,7 +18,7 @@ import {
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
 import { hubCopy } from "./dashboardSections";
-import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, markBlueFills, DIALOG_ROOTS, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords, hideNonSteamNotice,
+import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, markBlueFills, DIALOG_ROOTS, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, markCoverBadges, markHeaderDownload, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords, hideNonSteamNotice,
   SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
@@ -172,7 +172,7 @@ export const GAME_PALETTE_PER_PASS = 300;
 // and Settings (by its route, data-core-route="settings").
 // The Media page's tiles (CORE_UI_TARGETS.mediaTile, which names no class map).
 const MEDIA_TILE_SELECTOR = '.Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)';
-export const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game"]);
+export const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game", "downloads"]);
 
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 export const HOME_BACKED_AFTER_PX = 4;
@@ -230,6 +230,23 @@ export function leafFocusables(root: any, max = 400): any[] {
   try { all = Array.from(root.querySelectorAll(".Focusable,button,[tabindex]")).slice(0, max); } catch { return []; }
   const shown = all.filter(node => { try { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch { return false; } });
   return shown.filter(node => !shown.some(other => other !== node && node.contains?.(other)));
+}
+// 3.4.15 (QUEUE-3.4.15 item 33, Settings lagging behind a held D-pad): the edge check ran on every focus move and read
+// every focusable in the list (up to 400 rects) and compared each with every other (contains(), O(n^2): 160 000 calls a
+// move on Settings' long list). Only the target's place at an end matters: the first and the last leaf on screen are found
+// from each end (a node with no focusable inside it), so a move costs a few nodes, not the whole list.
+const FOCUSABLE = ".Focusable,button,[tabindex]";
+export function edgeOf(root: any, target: any, max = 400): "first" | "last" | "" {
+  let all: any[] = [];
+  try { all = Array.from(root.querySelectorAll(FOCUSABLE)).slice(0, max); } catch { return ""; }
+  const leaf = (node: any) => { try { if (node.querySelector?.(FOCUSABLE)) return false; const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch { return false; } };
+  const holds = (node: any) => node === target || node?.contains?.(target);
+  let first: any, last: any;
+  for (let i = 0; i < all.length && !first; i++) if (leaf(all[i])) first = all[i];
+  for (let i = all.length - 1; i >= 0 && !last; i--) if (leaf(all[i])) last = all[i];
+  if (!first || !last || first === last && !holds(first)) return "";
+  if (holds(first)) return first === last ? "" : "first";
+  return holds(last) ? "last" : "";
 }
 export function scrollEdge(index: number, count: number): "first" | "last" | "" {
   if (count < 1 || index < 0 || index >= count) return "";
@@ -360,6 +377,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     const edge = libraryEdge(tiles.map(tile => { try { return tile.getBoundingClientRect() as any; } catch { return undefined; } }), Number(doc.defaultView?.innerWidth) || 0);
     if (edge !== undefined) { if (root.style.getPropertyValue(CORE_EDGE_VAR) !== `${edge}px`) root.style.setProperty(CORE_EDGE_VAR, `${edge}px`); }
     else if (root.style.getPropertyValue(CORE_EDGE_VAR)) root.style.removeProperty(CORE_EDGE_VAR);
+    // 3.4.15 (item 8): no badges on cover art (Steam's controller, VR and count marks), on every visible capsule.
+    try { if (route === "library" && dom.capsule) markCoverBadges(Array.from(doc.querySelectorAll(dom.capsule)).slice(0, 120)); } catch { /* Steam's badges stay. */ }
     const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
     for (const old of [...libraryScrollers]) if (old !== scroller && (old as any).ownerDocument === doc) { try { old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); (old as any).style?.removeProperty?.(CORE_LIBRARY_TOP_VAR); } catch {} libraryScrollers.delete(old); }
     if (scroller && !scroller.hasAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE)) { try { scroller.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, ""); libraryScrollers.add(scroller); } catch { /* Steam's padding stays. */ } }
@@ -427,6 +446,12 @@ export function createCoreUi(deps: CoreUiDeps) {
         } catch { tiles = true; }
         syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
       }
+      // 3.4.15 (item 19, the Downloads page's disk-usage line in mint green): Downloads is read too; a green fill there is
+      // Core's accent (crimson), never Steam's green.
+      if (page === "downloads") {
+        markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined, { greenAccent: true });
+        return;
+      }
       // A game page: Core draws its tab row and play bar; The Collector's ROM page is its own (never read).
       if (page === "game") {
         if (root.querySelector?.(".romm-core-page, .romm-game-view")) return;
@@ -446,7 +471,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     if (!dom.qamMenu) return;
     try {
       const menu = doc.querySelector(dom.qamMenu);
-      if (menu) { markGamePalette(menu, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false }); hideUnsupportedNotice(menu); }
+      if (menu) { markGamePalette(menu, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false, skipPluginOwned: true }); hideUnsupportedNotice(menu); }
       // 3.4.3 (E5): the Decky tab's heading says Plugins.
       if (menu) renameDeckyTitle(menu, dom.qamTitle, hubCopy(String(doc.documentElement.lang || "en")).plugins);
     } catch { /* Steam's colours stay. */ }
@@ -485,6 +510,12 @@ export function createCoreUi(deps: CoreUiDeps) {
     list.push({ at: Date.now(), ...entry });
     if (list.length > 24) list.splice(0, list.length - 24);
   }
+  // 3.4.15 (item 2, TV photo: with the focus on the Library's tab row only five tabs drawn, a gap to R1, the grid frozen
+  // mid-transition with covers doubled and translucent): while the focus is in the row, Steam scrolls the focused tab into
+  // view on every move, and Core's pass put the row back at 0 and re-marked tabs as cut from that moving read, so the two
+  // fought (each write another mutation, another pass) and the page stopped painting mid-transition. Now: a row that holds
+  // the focus is never scrolled by Core (Steam places it), and a tab is hidden as cut only when two passes in a row agree.
+  const tabCutVotes = new WeakMap<Element, string>();
   function markTabRows(doc: Document, dom: CoreUiSheet["dom"]) {
     if (!dom.tabRow || !dom.tab) return;
     let rows: Element[] = [];
@@ -505,9 +536,11 @@ export function createCoreUi(deps: CoreUiDeps) {
         const spans = own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left + scroller.scrollLeft, right: r.right + scroller.scrollLeft }; });
         const overflowing = tabsOverflow(view, spans);
         // A row that fits is never left scrolled (a bleed-driven scroll, or Steam's own, cut ALL GAMES at the left edge).
-        const resetScroll = !overflowing && scroller.scrollLeft !== 0;
+        let focusedRow = false;
+        try { focusedRow = !!row.querySelector(".gpfocus, :focus-visible") || row.matches(".gpfocuswithin, :focus-within"); } catch { focusedRow = false; }
+        const resetScroll = !overflowing && !focusedRow && scroller.scrollLeft !== 0;
         if (resetScroll) scroller.scrollLeft = 0;
-        if (overflowing) {
+        if (overflowing && !focusedRow) {
           const selected = dom.tabSelected ? own.find(tab => tab.matches(`${dom.tab}${dom.tabSelected}`) || tab.getAttribute("aria-selected") === "true") : undefined;
           if (selected) {
             const rect = selected.getBoundingClientRect();
@@ -515,7 +548,11 @@ export function createCoreUi(deps: CoreUiDeps) {
             if (Math.abs(next - scroller.scrollLeft) > 1) scroller.scrollLeft = next;
           }
         }
-        const cut = new Set(overflowing ? clippedTabs(view, own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left, right: r.right }; })) : []);
+        const read = overflowing ? clippedTabs(view, own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left, right: r.right }; })) : [];
+        const vote = read.join(",");
+        const agreed = tabCutVotes.get(scroller) === vote;
+        tabCutVotes.set(scroller, vote);
+        const cut = new Set(agreed || !read.length ? read : own.map((tab, index) => tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE) && read.includes(index) ? index : -1).filter(index => index >= 0));
         own.forEach((tab, index) => {
           if (cut.has(index) !== tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE)) tab.toggleAttribute(TAB_CLIPPED_ATTRIBUTE, cut.has(index));
         });
@@ -717,6 +754,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (state) { if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state) element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state); }
         else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null) element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
         chromes.add(element);
+        if (doc.documentElement.hasAttribute("data-core-dl")) markHeaderDownload(element);
       } catch { /* The bar stays as it is. */ }
     }
   }
@@ -868,23 +906,35 @@ export function createCoreUi(deps: CoreUiDeps) {
   const edgeWatch = new Map<Document, () => void>();
   function watchScrollEdges(doc: Document) {
     if (edgeWatch.has(doc)) return;
-    const handler = (event: any) => {
+    // 3.4.15 (item 33): with the D-pad held, Steam moves the focus every few frames; only the move a frame ends on is
+    // checked (one check per frame, the latest target), and the check itself reads a few nodes (edgeOf).
+    let pending: any, frame: any;
+    const view: any = doc.defaultView;
+    const check = () => {
+      frame = undefined;
+      const event = pending; pending = undefined;
       try {
         const target = event?.target as any;
         const area = target?.closest?.(CORE_SCROLL_AREAS);
         if (!area) return;
         const scroller = scrollParent(target, doc);
         if (!scroller || !scroller.contains(area) && !area.contains(scroller)) return;
-        const items = leafFocusables(scroller);
-        const index = items.findIndex(node => node === target || node.contains(target));
-        const edge = scrollEdge(index, items.length);
+        const edge = edgeOf(scroller, target);
         if (!edge) return;
         const goal = () => edge === "first" ? 0 : Math.max(0, Number(scroller.scrollHeight) - Number(scroller.clientHeight));
         settleScroll(scroller, goal, () => (doc as any).activeElement === target || target.contains?.((doc as any).activeElement),
           (run, ms) => (doc.defaultView as any)?.setTimeout?.(run, ms));
       } catch { /* Steam's own scrolling stands. */ }
     };
-    try { doc.addEventListener("focusin", handler, true); edgeWatch.set(doc, () => doc.removeEventListener("focusin", handler, true)); } catch { edgeWatch.set(doc, () => {}); }
+    const handler = (event: any) => {
+      pending = { target: event?.target };
+      if (frame !== undefined) return;
+      frame = typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(check) : (check(), undefined);
+    };
+    try {
+      doc.addEventListener("focusin", handler, true);
+      edgeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); if (frame !== undefined) { try { view?.cancelAnimationFrame?.(frame); } catch { /* Gone. */ } } });
+    } catch { edgeWatch.set(doc, () => {}); }
   }
   // 3.3.13 (item 26): wrap-around up / down on Quick Access's rail and in the Steam menu (coreQamRail.ts, installWrapNav).
   const wrapWatch = new Map<Document, () => void>();

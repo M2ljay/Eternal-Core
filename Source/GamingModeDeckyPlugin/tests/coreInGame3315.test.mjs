@@ -114,7 +114,7 @@ test("I5, I9. Guides, Achievements, the account page, Decky's store and Forge ar
   assert.equal(chrome.routePage("/routes/decky/store"), "decky-store");
   assert.equal(chrome.routePage("/routes/nexus-mods"), "forge");
   // 3.4.3 (E1): Search and a game's own page are read too.
-  assert.match(source("coreUi.ts"), /READER_PAGES = new Set\(\["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game"\]\)/);
+  assert.match(source("coreUi.ts"), /READER_PAGES = new Set\(\["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game", "downloads"\]\)/);
   assert.equal(chrome.routePage("/routes/search"), "search");
   assert.equal(chrome.routePage("/routes/library/app/2161700"), "game");
   assert.equal(chrome.routePage("/library/app/2161700/activity"), "game");
@@ -133,7 +133,7 @@ test("search focus: the focused field is raised and white over the crimson under
   for (const id of ["search-field", "search-pages"]) {
     const css = part(sheet.css, id);
     // 3.4.10: the focused field is the focus standard's FOCUS_UNDER (grey, the crimson line underneath); no strip in ::after.
-    assert.match(css, /:is\(\.gpfocuswithin\)[^{]*:has\(input:is\(\.gpfocus\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/, `${id}: the standard with gamepad focus`);
+    assert.match(css, /:is\(\.gpfocuswithin\)[^{]*:has\(input:is\(\.gpfocus\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/, `${id}: the standard with gamepad focus`);
     assert.match(css, /::after\{content:none !important;display:none !important\}/, `${id}: no strip, at rest or with focus`);
   }
   assert.match(part(sheet.css, "search-field"), /div:has\(> input\)\{background-color:transparent !important/, "idle has no fill (3.3.17)");
@@ -150,7 +150,7 @@ test("I8. the on-screen keyboard: gunmetal square keys, raised with the crimson 
   const css = part(fullSheet({ keyboard: { Keyboard: "_KB", KeyboardKey: "_KK", KeyboardRow: "_KR", KeyboardSpacebar: "_KS" } }).css, "osk");
   assert.match(css, /_KB[^{]*\{background-color:#000000 !important/);
   assert.match(css, /_KK[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4 !important;border-radius:var\(--core-r-control, 9px\) !important/);
-  assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/, "3.4.10: keys are the standard's line underneath");
+  assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/, "3.4.10: keys are the standard's line underneath");
 });
 
 // ---- TV screenshots 001512 to 001553 (Persona 3 Reload running) ----

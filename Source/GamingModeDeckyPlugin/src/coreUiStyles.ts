@@ -22,8 +22,8 @@
 import { findClassModule } from "./steamModules";
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
-import { buildFamilyWordmarkSvg } from "./coreWordmarks";
-import { CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusRingValue } from "./coreFocus";
+import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
+import { CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue } from "./coreFocus";
 // 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
 const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.alone;
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
@@ -89,6 +89,9 @@ export function focusRingShadow(color = "#E0314A", ring: { offsetPx: number; wid
 }
 
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
+// 3.4.15 (item 18, option B): what a large box becomes (no fill, no frame), and the one fill a small input field keeps.
+const NO_BOX = { "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none" } as const;
+export const FIELD_FILL = "rgba(255,255,255,0.06)";
 const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#D6DCE4", hint: "#9AA4AE", text: "#E6EAEE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" } as const;
 
 // 3.4.10: the one focus and hover standard (coreFocus.ts; CORE-UI.md, "One focus standard (3.4.10)"). Every focus or
@@ -102,6 +105,18 @@ const FOCUS_UNDER = focusDeclarations("under");
 const FOCUS_PRIMARY = focusDeclarations("under", { fill: C.crimson, bar: C.white });
 const FOCUS_TILE = focusDeclarations("tile");
 const FOCUS_ROW_LIFTED = focusDeclarations("row", { fill: CORE_FOCUS.liftedFill });
+// 3.4.15 (item 32): the left padding a wide row keeps for its bar (CORE_FOCUS.gutterPx, plus 1 px of air).
+export const ROW_GUTTER_PX = CORE_FOCUS.gutterPx + 1;
+// 3.4.15 (item 3, Vonn: "we never agreed on the red border. A short red line underneath will suffice."): art's focus is
+// the short crimson line inside the bottom of the art, drawn by the tile's ::after; never a ring, never a lift (item 7:
+// a lifted cover was cut flat by the scroller's top edge). TILE_LINE: the same line as background layers, for a tile
+// whose own background shows (Core's gunmetal console tiles, where ::before and ::after hold the icon and the name).
+const TILE_MARK = focusMarkDeclarations();
+const TILE_LINE = focusLineLayers();
+function tileMarkCss(selectors: string[]): string {
+  const list = selectors.filter(Boolean);
+  return list.length ? `${list.map(sel => `${sel}::after`).join(",")}{${imp(TILE_MARK)}}` : "";
+}
 
 const DISPLAY_FONT_STACK = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
@@ -123,7 +138,14 @@ export const CORE_MENU_LOGO_BAND = 80;
 const CORE_MENU_WORD_HEIGHT = 26;
 export const CORE_MENU_WORDMARK_SVG = buildFamilyWordmarkSvg("core", { height: CORE_MENU_WORD_HEIGHT, finish: "metal", idPrefix: "core-menu-" });
 const CORE_MENU_WORD_WIDTH = Math.round(Number(/width="([\d.]+)"/.exec(CORE_MENU_WORDMARK_SVG)?.[1] ?? "86"));
-export const CORE_MENU_LOCKUP = { leftPx: 26, wordTopPx: 18, wordHeightPx: CORE_MENU_WORD_HEIGHT, wordWidthPx: CORE_MENU_WORD_WIDTH, makerPx: 11, makerTopPx: 50 } as const;
+// 3.4.15 (item 1, TV photo: CORE and "by Eternal" did not line up, and both sat left of the rows' icons): one left edge for
+// the lockup and the rows. The wordmark's ink (its box less the wordmark's own padding, inkInsetPx) starts where the rows'
+// 24 px icons start (24 px row padding + 4 px in their 32 px cell = 28 px), and "by Eternal" is set to the wordmark's ink
+// width exactly (SVG textLength), so its first and last letters stand under C and E.
+const CORE_MENU_INK_INSET = Math.round(CORE_MENU_WORD_HEIGHT * WORDMARK_PADDING / (WORDMARK_CAP + 2 * WORDMARK_PADDING) * 10) / 10;
+export const CORE_MENU_ICON_LEFT_PX = 28;
+export const CORE_MENU_LOCKUP = { leftPx: Math.round((CORE_MENU_ICON_LEFT_PX - CORE_MENU_INK_INSET) * 10) / 10, inkInsetPx: CORE_MENU_INK_INSET, wordTopPx: 18, wordHeightPx: CORE_MENU_WORD_HEIGHT,
+  wordWidthPx: CORE_MENU_WORD_WIDTH, makerPx: 11, makerTopPx: 50 } as const;
 export const CORE_MENU_WORDMARK = "data:image/svg+xml," + encodeURIComponent(CORE_MENU_WORDMARK_SVG);
 // White at 6% (0x0F of 0xFF), written as hex so the shadow has no commas.
 export const CORE_MENU_HAIRLINE = "#FFFFFF0F";
@@ -131,9 +153,10 @@ export const CORE_MENU_MAKER = "by Eternal";
 // 3.4.9 (N7): "by Eternal" drawn as a picture inside the lockup's band (menu-panel), so it can never sit apart from
 // the wordmark. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
 export const CORE_MENU_MAKER_SIZE = { width: 96, height: 14 } as const;
+const CORE_MENU_MAKER_SPAN = Math.round((CORE_MENU_WORD_WIDTH - 2 * CORE_MENU_INK_INSET) * 10) / 10;
 export const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${CORE_MENU_MAKER_SIZE.width}" height="${CORE_MENU_MAKER_SIZE.height}" viewBox="0 0 ${CORE_MENU_MAKER_SIZE.width} ${CORE_MENU_MAKER_SIZE.height}">` +
-  `<text x="0" y="11" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" letter-spacing="0.88" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
+  `<text x="${CORE_MENU_INK_INSET}" y="11" textLength="${CORE_MENU_MAKER_SPAN}" lengthAdjust="spacing" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
 
 export type CoreUiMapName = "mainmenu" | "quickaccess" | "controls" | "footer" | "header" | "dropdown" | "contextmenu"
   | "gamepadui" | "tabbedpage" | "library" | "appgrid" | "portrait" | "recentgames" | "carousel" | "home" | "gamepaddialog"
@@ -632,6 +655,13 @@ const ICON_FOCUS = FOCUS_UNDER;
 // or dividers); the icon group (Favorite star, cloud, controller, settings) at the far right, plain glyphs evenly spaced.
 // The same rule is published for The Collector's ROM play bar (coreGameView.ts, CORE_PLAYBAR_LAYOUT; a test keeps the
 // numbers equal).
+// 3.4.15 (items 4, 5): Play's side padding (icon and label centred as one group), the gap kept above the footer, and the
+// height of a stat whose value is an icon (the CONTROLLER stat's gamepad).
+export const CORE_PLAY_PAD_PX = 28;
+// 3.4.15 (item 9): how far the play bar's dark band reaches below the footer line, so no strip of art shows under it.
+export const SCRIM_BLEED_PX = 40;
+export const CORE_PLAY_FOOTER_GAP_PX = 10;
+export const CORE_STAT_ICON_PX = 22;
 export const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, heightPx: 48, statsGapPx: 24, statsFontPx: 14, iconPx: 48, glyphPx: 26, iconGapPx: 8, barGapPx: 28 } as const;
 export const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
 
@@ -705,11 +735,13 @@ export function pageScrolledPast(scrollTop: number, viewportHeight: number): boo
   return scrollTop > 0 && viewportHeight > 0 && scrollTop > viewportHeight * PAGE_SCROLLED_SHARE;
 }
 export const HOME_TABS_FADE_MS = 150;
+// 3.4.15 (item 29, Vonn: "only the L1/R1 button icons gone"): 3.4.8 hid the whole row at Home's top, names included. The
+// tab names stay on screen below the shelf now; only the L1 / R1 keys are hidden there (tabRowExtrasCss's reveal: they show
+// once the focus is in the tabbed page). The open tab keeps its one short crimson line inside its box.
 function homeTabsHiddenCss(scopes: string[], row: string | undefined): string {
   if (!row || !scopes.length) return "";
   const rows = scopes.map(scope => `${scope} ${row}`);
-  return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out` })}}` +
-    `${rows.map(sel => `${sel}:is(html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *)`).join(",")}{${imp({ opacity: "0", visibility: "hidden", "pointer-events": "none" })}}` +
+  return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out`, opacity: "1", visibility: "visible" })}}` +
     `@media (prefers-reduced-motion: reduce){${rows.join(",")}{${imp({ transition: "none" })}}}`;
 }
 function homeTabFadeCss(scopes: string[], row: string | undefined): string {
@@ -843,7 +875,13 @@ function rules(mark: string | undefined): Rule[] {
     { id: "dialog-fields", needs: [["gamepaddialog", "Field"]], css: s => {
       const field = `${ROOT} ${s("gamepaddialog", "Field")}`;
       const focus = `${field}:is(.gpfocus,.gpfocuswithin,:focus-visible)`;
+      // 3.4.15 (item 32, TV photo of Settings > Display > AMD Radeon: the crimson bar sat on the "F" of AFMF and a crimson
+      // ring, misaligned, stood around the toggle): the shared row. Every field row reserves the bar's gutter (its text
+      // starts ROW_GUTTER_PX in, at rest too, so nothing moves on focus); focused, the standard's fill and bar and nothing
+      // else: no ring or outline on the switch, checkbox, button or dropdown inside it (the row says it is focused).
       return `${field}::before,${field}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
+        `${field}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, "box-sizing": "border-box" })}}` +
+        `${focus} :is(.DialogCheckbox,[class*="Toggle"],input,.DialogButton,.DialogDropDown,[role="switch"],[role="checkbox"]){${imp({ outline: "none", "outline-offset": "0", "box-shadow": "none" })}}` +
         `${focus}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
         `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
         `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
@@ -910,7 +948,10 @@ function rules(mark: string | undefined): Rule[] {
       // the snapshot confirms it was drawing: the photo's light blue is the camera lifting dark greys), and while the menu
       // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
       // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
-      return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
+      // 3.4.15 (item 1: the menu did not follow the highlight rules): on some clients Steam puts the focus on the row's
+      // outer wrapper (ItemOuter), not the row: the row inside a focused wrapper is the focused row too.
+      const outer = s("mainmenu", "ItemOuter") ? `,${menu} ${s("mainmenu", "ItemOuter")}:is(.gpfocus,:focus,:focus-visible) ${item}` : "";
+      return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within)${outer}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
         // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
         // side-menu watch (up to 150 ms later).
         `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
@@ -985,8 +1026,9 @@ function rules(mark: string | undefined): Rule[] {
         `${tab}::before{${imp({ content: '""', display: "block", position: "absolute", inset, "border-radius": CONTROL, "background-color": "transparent", "background-image": "none",
           "box-shadow": "none", "pointer-events": "none", "z-index": "-1", opacity: "1", transform: "none" })}}` +
         `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
-        // 3.4.10: the rail is a vertical list: the focused tab's plate is a FOCUS_ROW (grey, crimson bar on its left).
-        `${tab}:is(.gpfocus,:focus-visible)::before{${imp(FOCUS_ROW)}}`;
+        // 3.4.10: the focused tab's plate was a FOCUS_ROW. 3.4.15 (item 22, Vonn: rail tabs follow the tab rule, not the
+        // list-row rule): the grey plate and the short crimson line underneath, inside the plate.
+        `${tab}:is(.gpfocus,:focus-visible)::before{${imp(FOCUS_UNDER)}}`;
     } },
     // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
     // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
@@ -1018,8 +1060,10 @@ function rules(mark: string | undefined): Rule[] {
     { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) =>
       `${under(t("qamTabSelected"))}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
       `${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
-      `${under(t("qamTabSelected"), "::before")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
-      `${under(t("qamTabSelected"), ":is(.gpfocus,:focus-visible)::before")}{${imp(FOCUS_ROW)}}` },
+      // 3.4.15 (items 12, 22): the open tab is the tab rule's open tab: no plate, the one short crimson line inside the
+      // tab's box; focused, the grey plate with that same line (one bar, never two).
+      `${under(t("qamTabSelected"), "::before")}{${imp({ "background-color": "transparent", ...focusLineLayers(), "border-radius": CONTROL })}}` +
+      `${under(t("qamTabSelected"), ":is(.gpfocus,:focus-visible)::before")}{${imp(FOCUS_UNDER)}}` },
     // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
     // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
     // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
@@ -1202,11 +1246,12 @@ function rules(mark: string | undefined): Rule[] {
       const bar = (sel: string[]) => sel.map(item => `${item}::after`).join(",");
       return `${focused.join(",")}{${imp(ring)}}` +
         `${focused.flatMap(item => [`${item}::before`, `${item} *`]).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
-        (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
+        (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
+          `${home.join(",")}{${imp({ position: "relative" })}}` + tileMarkCss(home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)) : "") +
         (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
           `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
-          `${libFocused.join(",")}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
-          `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` : "") +
+          `${libFocused.join(",")}{${imp({ ...FOCUS_TILE, translate: "none" })}}` +
+          `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` + tileMarkCss(libFocused) : "") +
         (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
     } },
     // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
@@ -1326,8 +1371,13 @@ function rules(mark: string | undefined): Rule[] {
     { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
       const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
       // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
-      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
-        `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp(FOCUS_ROW)}}`;
+      // 3.4.15 (item 18, Vonn's decision: option B): no large gunmetal boxes. A section is no box at all: its items sit on
+      // the Starfield under the section's heading (small grey caps), and a section never takes focus styling (gpfocuswithin
+      // put the crimson bar down the whole Activity feed while an entry inside it had the focus). A section that is itself
+      // the focus target and holds nothing focusable is an item: the standard's row.
+      return `${cards.join(",")}{${imp({ ...NO_BOX, color: C.steel })}}` +
+        `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)`).join(",")}{${imp(NO_BOX)}}` +
+        `${cards.map(sel => `${sel}:is(.gpfocus,:focus-visible):not(:has(.Focusable))`).join(",")}{${imp(FOCUS_ROW)}}`;
     } },
 
     // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
@@ -1351,7 +1401,7 @@ function rules(mark: string | undefined): Rule[] {
     // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
     { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
       const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
-      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}`;
+      return `${cards.join(",")}{${imp({ ...NO_BOX, color: C.steel })}}`;
     } },
     // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
     // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
@@ -1365,15 +1415,22 @@ function rules(mark: string | undefined): Rule[] {
       // Steam's ring and border colour for the crimson bar. Steel SVG icons are painted steel through their parts.
       const focus = ":is(.gpfocus,:focus-visible)";
       return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
-        `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
+        // 3.4.15 (item 18, option B): a panel Core read (Steam's grey boxes on game pages and plugin pages) is no box: its
+        // items sit on the Starfield. A small field inside keeps a subtle translucent fill (FIELD_FILL).
+        `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": "transparent", "background-image": "none", border: "0", "box-shadow": "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "panel")} :is(input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),textarea,.DialogInput){${imp({ "background-color": FIELD_FILL, "background-image": "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
-        `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+        // 3.4.15 (items 22-25): a read element's focus follows its shape: a wide row the left bar in its gutter, a compact
+        // one (CORE_SHAPE "compact": an icon button, a small button, a tab) the short line underneath.
+        `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "panel")}[${CORE_SHAPE_ATTR}="compact"]${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
         `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
-        `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+        `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+        `${ROOT} [${PALETTE_SEEN_ATTR}][${CORE_SHAPE_ATTR}="compact"]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
         `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
         `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
         `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
@@ -1447,6 +1504,7 @@ function rules(mark: string | undefined): Rule[] {
       const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
       const p = (key: string) => s("playsection", key) ? `${ROOT} ${s("playsection", key)}` : "";
       const row = d("ActionRow"), panel = d("ActionButtonAndStatusPanel"), buttons = d("AppButtons");
+      const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
       const rom = `${ROOT} .romm-game-view`;
       const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
         `${rom} :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
@@ -1464,8 +1522,10 @@ function rules(mark: string | undefined): Rule[] {
         `${row}{${imp({ position: "relative", isolation: "isolate", "padding-top": `${CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx + 2}px` })}}` +
         // 25: a soft dark band behind Play and the stats so they read over bright art, on both pages: a black layer
         // masked from solid to clear and turned over (the one allowed mask), rising from the row's bottom.
-        `${row}::before{${imp({ content: '""', display: "block", position: "absolute", left: `-${scrim.sidePx}px`, right: `-${scrim.sidePx}px`, bottom: `-${CORE_GAME_VIEW.footer}px`,
-          height: `calc(100% + ${CORE_GAME_VIEW.footer + scrim.risePx}px)`, "background-color": C.black, "background-image": "none", opacity: String(scrim.opacity), transform: "rotate(180deg)",
+        // 3.4.15 (items 9, 30, TV photo of a ROM page: the art unshaded at the screen's edges and its bottom strip): the band
+        // is full-bleed: it reaches past both screen edges (the viewport clips it) and below the footer to the screen's bottom.
+        `${row}::before{${imp({ content: '""', display: "block", position: "absolute", left: "-100vw", right: "-100vw", bottom: `-${CORE_GAME_VIEW.footer + SCRIM_BLEED_PX}px`,
+          height: `calc(100% + ${CORE_GAME_VIEW.footer + SCRIM_BLEED_PX + scrim.risePx}px)`, "background-color": C.black, "background-image": "none", opacity: String(scrim.opacity), transform: "rotate(180deg)",
           "-webkit-mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`,
           "z-index": "-1", "pointer-events": "none" })}}` +
         // 45: Play / Install in Core's look: the control radius, a confident label, an icon gap; focus is the lift and a
@@ -1478,6 +1538,19 @@ function rules(mark: string | undefined): Rule[] {
         // looked disabled. The label takes the button's type; the glyph is whole.
         `${play.map(sel => `${sel} :not(svg,svg *)`).join(",")}{${imp({ "font-size": "inherit", "font-weight": "inherit", "letter-spacing": "inherit", "line-height": "1.2" })}}` +
         `${play.map(sel => `${sel} svg`).join(",")},${play.map(sel => `${sel} svg *`).join(",")}{${imp({ opacity: "1" })}}` +
+        // 3.4.15 (item 4, TV photo: the icon at the far left, the label off-centre, a wide gap between): Steam's parts inside
+        // the button stretch (a label that grows, an icon cell of its own width). Every part takes its own size, so the icon
+        // and the label are one group centred in the button, 12 px apart, with room on both sides; the focus line is the
+        // short white one (FOCUS_PRIMARY), and the row keeps clear of the footer.
+        `${play.join(",")}{${imp({ "justify-content": "center", gap: "12px", "text-align": "center", "padding-left": `${CORE_PLAY_PAD_PX}px`, "padding-right": `${CORE_PLAY_PAD_PX}px` })}}` +
+        `${play.map(sel => `${sel} > *`).join(",")},${play.map(sel => `${sel} > * > *`).join(",")}{${imp({ flex: "0 0 auto", width: "auto", "min-width": "0", "max-width": "none", margin: "0",
+          position: "static", "justify-content": "center", "text-align": "center" })}}` +
+        `${play.map(sel => `${sel} > :has(svg)`).join(",")}{${imp({ display: "inline-flex", "align-items": "center", gap: "12px" })}}` +
+        (row ? `${row}{${imp({ "padding-bottom": `${CORE_PLAY_FOOTER_GAP_PX}px` })}}` : "") +
+        // 3.4.15 (item 5, TV photo: the CONTROLLER stat's gamepad cut flat at the bottom): the stat's value is a line box
+        // Steam clips (its line height, overflow hidden); a value that is an icon gets a box its glyph fits in whole.
+        (stats.length ? `${stats.map(sel => `${sel} :has(> svg)`).join(",")}{${imp({ overflow: "visible", height: "auto", "min-height": `${CORE_STAT_ICON_PX + 2}px`, "line-height": "normal", display: "flex", "align-items": "center" })}}` +
+          `${stats.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", height: `${CORE_STAT_ICON_PX}px`, width: "auto", "max-height": "none", overflow: "visible" })}}` : "") +
         // 46: each icon is a centred box its glyph fits in whole.
         `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
         `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
@@ -1514,14 +1587,18 @@ function rules(mark: string | undefined): Rule[] {
         // underline was an inset shadow on the tab's rounded box, so it bent up at both corners, and The Collector draws
         // its own short centred bar under the label (.romm-tab-label::after, crimson on the open tab). That bar, the shape
         // Steam's tab rows use, is now the one marker; Core only keeps the name white and the box clear.
-        `${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, "box-shadow": "none" })}}` +
-        `${tab}.romm-tab-active .romm-tab-label::after{${imp({ opacity: "1", "background-color": C.crimson, "border-radius": "2px" })}}` +
-        // 3.4.10: a focused ROM tab is a FOCUS_UNDER plate whose crimson line is The Collector's own bar under the label
-        // (the one marker, 3.4.9): Core draws the grey plate and white name, not a second line.
-        `${tab}:is(.gpfocus,:focus-visible){${imp({ ...FOCUS_UNDER, "background-image": "none" })}}` +
-        `${tab}:is(.gpfocus,:focus-visible) .romm-tab-label::after{${imp({ opacity: "1", "background-color": C.crimson, "border-radius": "2px" })}}` +
-        `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
-        `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp(FOCUS_ROW)}}`;
+        // 3.4.15 (items 10, 12; Vonn: one bar, short, INSIDE the box): The Collector's bar under the label sat below the
+        // plate. Core draws the one marker now, inside the tab's own box: the open tab = white name and the short crimson
+        // line (no fill); the focused tab = the grey plate and the same line in the same place. The label's bar is not drawn.
+        `${tab} .romm-tab-label::after{${imp({ content: "none", display: "none", opacity: "0" })}}` +
+        `${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, ...focusLineLayers() })}}` +
+        `${tab}:is(.gpfocus,:focus-visible){${imp(FOCUS_UNDER)}}` +
+        // 3.4.15 (item 18, option B): The Collector's cards and chips are no boxes: their items sit on the Starfield under
+        // the card's heading. A card focused as a whole (nothing focusable inside) is an item: the standard's row; a card
+        // holding focusable items never takes focus styling itself.
+        `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", border: "0" })}}` +
+        `${view} .romm-core-card:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within){${imp(NO_BOX)}}` +
+        `${view} .romm-core-card:is(.gpfocus,:focus-visible):not(:has(.Focusable)){${imp(FOCUS_ROW)}}`;
     } },
     // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
     // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
@@ -1534,11 +1611,12 @@ function rules(mark: string | undefined): Rule[] {
     // Steam's sections, in Game Info below them, on a ROM page among The Collector's Overview cards.
     { id: "game-hltb", needs: [["appdetails", "AppDetailsContainer"]], css: () => {
       const card = `${ROOT} .core-hltb-card.core-hltb-card`;
-      return `${card}{${imp({ display: "flex", "flex-direction": "column", gap: "6px", "box-sizing": "border-box", padding: "22px 24px", "background-color": C.gunmetal,
+      // 3.4.15 (item 18, option B): no gunmetal box; the card's lines sit on the Starfield. Focus on the card itself only.
+      return `${card}{${imp({ display: "flex", "flex-direction": "column", gap: "6px", "box-sizing": "border-box", padding: "22px 24px", "background-color": "transparent",
           "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", outline: "none", color: C.steel, "font-size": "16px", transition: "transform 120ms ease-out" })}}` +
         `${card}.core-hltb-activity,${card}.core-hltb-info{${imp({ width: "min(440px, 100%)", margin: "0 0 16px" })}}` +
         `${card}.core-hltb-info{${imp({ margin: "16px 0 0" })}}` +
-        `${card}:is(.gpfocus,:focus-visible,:focus-within){${imp(FOCUS_ROW)}}` +
+        `${card}:is(.gpfocus,:focus-visible):not(:has(.Focusable)){${imp(FOCUS_ROW)}}` +
         `${card} .core-hltb-label{${imp({ color: C.hint, "font-size": "13px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` +
         `${card} .core-hltb-big{${imp({ color: C.white, "font-size": "30px", "font-weight": "600" })}}` +
         `${card} .core-hltb-row{${imp({ display: "flex", "justify-content": "space-between", gap: "16px" })}}` +
@@ -1576,7 +1654,8 @@ function rules(mark: string | undefined): Rule[] {
         (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
         (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
           `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
-        (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, ...EDGE_BAR })}}` +
+        // 3.4.15 (the crimson left bar only ever means focus): the page you are on is white text, no fill, no bar.
+        (active.length ? `${active.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.white })}}` +
           `${active.flatMap(sel => [`${sel}::before`, `${sel}::after`, `${sel} > *`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` : "") +
         (focus.length ? `${focus.join(",")}{${imp(FOCUS_ROW)}}` : "") +
         (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
@@ -1627,7 +1706,8 @@ function rules(mark: string | undefined): Rule[] {
       const rows = [s("gamepaddialog", "Field"), ".Field"].filter(Boolean).map(sel => on(`.DialogBody ${sel}`));
       const controls = [".DialogButton", ".DialogDropDown", ".DialogInput"].map(on);
       return `${clear.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", "backdrop-filter": "none" })}}` +
-        `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
+        // 3.4.15 (item 18, option B): Settings' rows sit on the Starfield (no gunmetal box each); focused, the standard's row.
+        `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
         `${rows.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` +
         `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp(FOCUS_ROW)}}` +
         `${on(".DialogControlsSectionHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "border-color": C.gunmetal })}}` +
@@ -1666,6 +1746,12 @@ function rules(mark: string | undefined): Rule[] {
         // something downloads; it lies on the ring, inside the box.
         `${ROOT} ${avatar} [data-core-avatar-arc]{${imp({ position: "absolute", inset: `-${AVATAR_RING.widthPx}px`, width: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, height: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, "pointer-events": "none", display: "none", overflow: "visible", "z-index": "1" })}}` +
         `${when("data-core-dl", " [data-core-avatar-arc]")}{${imp({ display: "block" })}}` +
+        // 3.4.15 (item 19): while a game downloads, its icon fills the circle in place of the avatar (the ::after over the
+        // picture) and the ring under the arc is the arc's track; the avatar comes back with the last byte.
+        `${ROOT} ${avatar}::after{${imp({ content: '""', position: "absolute", inset: "0", "border-radius": "50%", "background-color": C.black, "background-image": `var(${"--core-dl-icon"}, none)`,
+          "background-size": "cover", "background-position": "center", display: "none", "pointer-events": "none", "z-index": "0" })}}` +
+        `${when("data-core-dl-icon", "::after")}{${imp({ display: "block" })}}` +
+        `${ROOT} [data-core-header-download]:is(html[data-core-dl] *){${imp({ display: "none" })}}` +
         // Jarvis listening: the ring turns crimson (Core's sheet draws no blurred glow; Jarvis's orb in the top bar is
         // hidden while Jarvis is idle, so the ring is the listening sign).
         `${when("data-core-listening")}{${imp({ "border-color": C.crimson })}}` +
@@ -1771,7 +1857,10 @@ function rules(mark: string | undefined): Rule[] {
       return `${steam}{${imp(box)}}${steam} svg{${imp({ color: "transparent", fill: "transparent", stroke: "transparent" })}}` +
         `${steamOn}{${imp({ "background-color": C.crimson })}}${steamOn} svg,${steamOn} svg *{${imp({ color: C.white, fill: C.white, stroke: C.white })}}` +
         `${steam}.Disabled{${imp({ opacity: "0.45" })}}` +
-        `${steam}:is(.gpfocus,:focus-visible),${ROOT} .DialogCheckbox_Container:is(.gpfocus,:focus-visible) .DialogCheckbox,${ROOT} .Focusable:is(.gpfocus,:focus-visible) > .DialogCheckbox{${imp({ "box-shadow": focusRingShadow(C.crimson) })}}` +
+        // 3.4.15 (item 32): only a checkbox that has the focus itself shows it; one inside a focused row draws nothing (the
+        // row's fill and bar say it), never a ring around it.
+        `${steam}:is(.gpfocus,:focus-visible):not(:is(.gpfocus,.gpfocuswithin) *){${imp({ "box-shadow": focusRingShadow(C.crimson) })}}` +
+        `${ROOT} .DialogCheckbox_Container:is(.gpfocus,:focus-visible) .DialogCheckbox,${ROOT} .Focusable:is(.gpfocus,:focus-visible) > .DialogCheckbox{${imp({ "box-shadow": "none", outline: "none" })}}` +
       // The tick is drawn with borders (no image): two white strokes on the crimson box.
         `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", "vertical-align": "middle" })}}` +
         `${native}:checked{${imp({ "background-color": C.crimson })}}` +
@@ -1779,7 +1868,7 @@ function rules(mark: string | undefined): Rule[] {
         `${role}{${imp({ "border-radius": SMALL, "border-color": C.raised, "box-shadow": "none" })}}` +
         `${role}[aria-checked="true"]{${imp({ "background-color": C.crimson, "border-color": C.crimson, color: C.white })}}` +
         `${role}[aria-checked="true"] svg{${imp({ color: C.white, fill: C.white })}}` +
-        `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": focusRingShadow(C.crimson) })}}`;
+        `${native}:is(.gpfocus,:focus-visible):not(:is(.gpfocus,.gpfocuswithin) *),${role}:is(.gpfocus,:focus-visible):not(:is(.gpfocus,.gpfocuswithin) *){${imp({ outline: "none", "box-shadow": focusRingShadow(C.crimson) })}}`;
     } },
     { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
       const d = (key: string) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
@@ -1811,8 +1900,8 @@ function rules(mark: string | undefined): Rule[] {
         [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
         [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
         (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-        (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
-          `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp(FOCUS_ROW)}}` : "") +
+        (item ? `${item}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
+          `${item}:is(.gpfocus,:focus-visible){${imp(FOCUS_ROW)}}` : "") +
         (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
         (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
         (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
@@ -1852,12 +1941,12 @@ function rules(mark: string | undefined): Rule[] {
       const media = `${ROOT} :is([data-core-page="media"] *)`;
       const tile = `${ROOT} .Focusable:is([data-core-page="media"] *):has(img)`;
       const focused = `${tile}:is(.gpfocus,:focus-visible)`;
-      // 3.4.10: a Media tile is art: FOCUS_TILE's ring (the lift stays, as on every cover), no bar under it.
-      return `${focused}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, position: "relative" })}}` +
+      // 3.4.10: a Media tile is art. 3.4.15 (item 3): no ring and no lift; the short crimson line inside its bottom edge.
+      return `${focused}{${imp({ ...FOCUS_TILE, translate: "none", position: "relative" })}}` +
         `${focused}::before{${imp({ content: "none", display: "none" })}}` +
         // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
         `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
-        `${focused}::after{${imp({ content: "none", display: "none" })}}` +
+        tileMarkCss([focused]) +
         `${tile}{${imp({ "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
         `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
         // 3.4.5 (the stray crimson line at Media's left edge): a Steam hairline is clear (coreUiDom.ts "sliver"), and on
@@ -1951,8 +2040,9 @@ function rules(mark: string | undefined): Rule[] {
         (tile ? `${tile},${tileFocus},${tile}:hover{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", color: C.steel, "border-radius": TILE, overflow: "visible" })}}` +
           `${tile}::before,${tile}::after{${imp({ "box-shadow": "none", outline: "none", "border-color": "transparent" })}}` +
           (art ? `${tile} ${s("searchresults", "ResultTemplateImage")}{${imp({ "border-radius": TILE, overflow: "hidden", transition: "translate 120ms ease-out" })}}` +
-            `${tileFocus} ${s("searchresults", "ResultTemplateImage")}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}`
-            : `${tileFocus}{${imp(FOCUS_TILE)}}`) +
+            `${tileFocus} ${s("searchresults", "ResultTemplateImage")}{${imp({ ...FOCUS_TILE, translate: "none", position: "relative" })}}` +
+            tileMarkCss([`${tileFocus} ${s("searchresults", "ResultTemplateImage")}`])
+            : `${tileFocus}{${imp(FOCUS_TILE)}}` + tileMarkCss([tileFocus])) +
           (tileText.length ? `${[s("searchresults", "Title"), s("searchresults", "Description")].filter(Boolean).map(sel => `${tile} ${sel}`).join(",")}{${imp({ opacity: "1", visibility: "visible", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "text-align": "left", "text-shadow": "none" })}}` +
             (s("searchresults", "Title") ? `${tile} ${s("searchresults", "Title")}{${imp({ color: C.steel, "font-size": "15px", "font-weight": "600", "line-height": "20px", "padding-top": "6px" })}}${tileFocus} ${s("searchresults", "Title")}{${imp({ color: C.white })}}` : "") +
             (s("searchresults", "Description") ? `${tile} ${s("searchresults", "Description")}{${imp({ color: C.hint, "font-size": "13px", "line-height": "18px" })}}` : "") : "") : "") +
@@ -2006,7 +2096,8 @@ function rules(mark: string | undefined): Rule[] {
       if (box && library) {
         const wrapper = `${ROOT} ${library} .Focusable${focus}:has(${box}):not(${box})`;
         out.push(`${wrapper},${wrapper}::before,${wrapper}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent", border: "0" })}}`);
-        out.push(`${wrapper} ${box}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}`);
+        out.push(`${wrapper} ${box}{${imp({ ...FOCUS_TILE, translate: "none" })}}`);
+        out.push(tileMarkCss([`${wrapper} ${box}`]));
       }
       // E5: plugin pages in Quick Access. Native checkboxes square, raised, crimson when ticked; range sliders crimson;
       // a plugin title's own buttons (Assemble's blank white square) raised with steel, never white.
@@ -2030,6 +2121,8 @@ function rules(mark: string | undefined): Rule[] {
       }
       // F: Search's "In library" badge on library results (coreUiDom.ts markSearchBadges); the Store tab keeps it.
       out.push(`${ROOT} [data-core-search-badge]:not([data-core-search-store] *){${imp({ display: "none" })}}`);
+      // 3.4.15 (item 8): no badges on cover art (coreUiDom.ts markCoverBadges marks them).
+      out.push(`${ROOT} [data-core-cover-badge]{${imp({ display: "none" })}}`);
       // 3.4.5: Steam's "non-Steam game" notice on a shortcut's page (coreUiDom.ts hideNonSteamNotice).
       out.push(`${ROOT} [data-core-nonsteam-note]{${imp({ display: "none" })}}`);
       // F: Media's empty state (coreUiDom.ts syncMediaEmpty), in the middle of the page.
@@ -2227,6 +2320,8 @@ export const CORE_FLAT_ATTR = "data-core-flat";
 export const CORE_INK_ATTR = "data-core-ink";
 // 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
 export const PALETTE_SEEN_ATTR = "data-core-pal-seen";
+// 3.4.15: equal to coreUiDom.ts CORE_SHAPE_ATTRIBUTE.
+export const CORE_SHAPE_ATTR = "data-core-pal-shape";
 // 3.4.6 (queue 14c, Library density, approved Dec 4): six covers a row as before, each drawn the full size of Steam's
 // slot (was 84%: about 19% larger), so the gaps between covers are Steam's own gutters (the Home row's spacing) and the
 // gap between rows shrinks by the same amount; the stars still show in every gutter and margin (no panel behind them).
@@ -2257,6 +2352,10 @@ export function qamRowCss(buttons: string[], fields: string[] = []): string {
   const focus = ":is(.gpfocus,:focus-visible,:focus)";
   return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": CONTROL, filter: "none" })}}` +
     `${at(buttons, focus)}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
+    // 3.4.15 (items 23, 24; the Awesome Mix and Assemble jobs' finding): the left bar is for a wide row (a ButtonItem alone
+    // in its row). A compact button (one beside others in a row: transport buttons, icon buttons, a pair of small
+    // buttons; an icon alone; one the reader measured compact) takes the short line underneath, plugins' buttons included.
+    `${at(buttons, `:is(:not(:only-child),:has(> svg:only-child),[${CORE_SHAPE_ATTR}="compact"])${focus}`)}{${imp({ ...FOCUS_UNDER, "border-radius": CONTROL })}}` +
     `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
     // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
     // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
@@ -2285,7 +2384,11 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
   const hover = tab.map(sel => `${sel}:is(.gpfocus,:focus-visible)`);
   const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
   const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
-  const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": PILL,
+  // 3.4.15 (items 6, 12; Vonn's rule for every tab row: ONE bar, SHORT, INSIDE the box): the open tab's marker is the focus
+  // line itself (CORE_FOCUS.line: the same length, height and place, inside the bottom of the label's plate), so a focused
+  // open tab shows one line, never the plate's line plus a second marker under the plate.
+  const L = CORE_FOCUS.line;
+  const marker = { content: '""', position: "absolute", left: "50%", bottom: `${L.bottomPx}px`, width: `${L.lengthPx}px`, height: `${L.heightPx}px`, "margin-left": `-${L.lengthPx / 2}px`, "border-radius": PILL,
     "background-image": "none", "pointer-events": "none", opacity: "0" };
   return (row.length ? `${each(row)},${each(row, "::before")},${each(row, "::after")}{${imp({ "background-color": parts.rowFill ?? C.black, "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
     `${each(tab)}{${imp({ position: "relative", "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none",
@@ -2414,8 +2517,12 @@ export function collectionTileCss(tiles: string[] = [""]): string {
       "font-size": "15px", "line-height": "20px", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "pointer-events": "none", "z-index": "2" })}}` +
     // The tone: a 3px bar along the bottom edge (a background layer, so ::before and ::after stay free for icon and name).
     `${toned.map(sel => `${sel}[${CORE_UI_TONE_ATTRIBUTE}]`).join(",")}{${imp({ "box-shadow": "inset 0 -3px 0 var(--core-tone)" })}}` +
-    // 3.4.10: a focused tile is FOCUS_TILE (the ring); its tone bar gives way to the ring while it has focus.
-    `${all(":is(.gpfocus,:focus)")}{${imp(FOCUS_TILE)}}` + toneVariables(toned);
+    // 3.4.10: a focused tile is FOCUS_TILE. 3.4.15 (item 3): no ring; the short crimson line inside its bottom edge, in place
+    // of the tone bar while it has focus. A tile Core draws (gunmetal, its ::before and ::after hold the icon and the name)
+    // takes the line as background layers; a tile that keeps Steam's collage takes it as its ::after.
+    `${all(":is(.gpfocus,:focus)")}{${imp(FOCUS_TILE)}}` +
+    `${iconed(":is(.gpfocus,:focus)")}{${imp(TILE_LINE)}}` +
+    tileMarkCss(tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]:not([${CORE_UI_ICON_ATTRIBUTE}])${CORE_UI_BOOST}:is(.gpfocus,:focus)`)) + toneVariables(toned);
 }
 
 // Every surface Core UI paints black, and so gets the Starfield. Footers and the opaque top bar are thin:
@@ -2436,7 +2543,9 @@ export function collectionTileCss(tiles: string[] = [""]): string {
 // (never marked nested inside another host: a floating menu over a page host).
 export type CoreUiMapHostSpec = { id: string; map: CoreUiMapName; key: string; minArea: number; fullHeight?: boolean; panel?: boolean; page?: boolean;
   viewport?: boolean; exclude?: string; below?: string; when?: string; alone?: boolean };
-export type CoreUiSelectorHostSpec = { id: string; selector: string; minArea: number; page?: boolean; alone?: boolean };
+// 3.4.15 (item 21): screen, the whole window of a document (its body) while `when` holds there, e.g. the power menu's
+// window: black means starfield across the whole screen, not only inside the menu's box.
+export type CoreUiSelectorHostSpec = { id: string; selector: string; minArea: number; page?: boolean; alone?: boolean; screen?: boolean; when?: string };
 export type CoreUiHostSpec = CoreUiMapHostSpec | CoreUiSelectorHostSpec;
 export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   { id: "menu", map: "mainmenu", key: "Menu", minArea: 0, fullHeight: true, panel: true },
@@ -2468,8 +2577,14 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
   // 3.4.8 (queue 58, design spec 1): the live "ui" Starfield behind it again (black means starfield), never nested.
   { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, alone: true, when: `:has([${"data-core-power-menu"}])` },
-  { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
-  { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
+  // 3.4.15 (item 21, TV photo: the screen behind the power menu flat black, stars only inside the menu): the menu's window
+  // itself drifts with the Starfield, edge to edge, while the power menu is open in it.
+  { id: "power-menu-screen", selector: "body", minArea: 0, alone: true, screen: true, when: `:has([${"data-core-power-menu"}])` },
+  // 3.4.15 (item 11, TV: the stars behind the ROM page's tab content stood still): The Collector's page sits inside Steam's
+  // app page, itself inside the Library's page host, so it was marked nested and went clear, and only a still copy showed
+  // through. Never nested: its own drifting Starfield, like Assemble's and Awesome Mix's full pages.
+  { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true, alone: true },
+  { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true, alone: true },
   // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
   // 3.3.15 (Assemble's request): never marked nested, so its full-page view always gets Core's animated Starfield.
   { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true },
@@ -2482,6 +2597,10 @@ const PLUGIN_HOST_SELECTOR = /^(\.[A-Za-z_][\w-]*)+$/;
 // when its class map or key is missing on this client, or a plugin host's selector is not a plain class list.
 export function resolveHostSelector(maps: CoreUiMaps, host: CoreUiHostSpec): { plain: string; strong: string } | undefined {
   if ("selector" in host) {
+    if (host.screen) {
+      const when = host.when ?? "";
+      return host.selector === "body" && /^:has\(\[[\w-]+\]\)$/.test(when) ? { plain: `body${when}`, strong: `body${when}` } : undefined;
+    }
     const plain = String(host.selector ?? "").trim();
     if (!PLUGIN_HOST_SELECTOR.test(plain)) return undefined;
     const first = plain.slice(0, plain.indexOf(".", 1) > 0 ? plain.indexOf(".", 1) : undefined);
@@ -2512,7 +2631,7 @@ export function qamOverlayCss(hosts: { id: string; strong: string }[]): string {
   const inner = wrappers.map(sel => `${sel} *`).join(",");
   return `/* qam-overlay */${wrappers.map(sel => `${ROOT} ${sel}:is(html[${CORE_GAME_RUNNING_ATTRIBUTE}] *):not(${inner})`).join(",")}{${imp({ "background-color": QAM_OVERLAY_DIM, "background-image": "none" })}}`;
 }
-export type CoreUiHost = { id: string; selector: string; strong: string; minArea: number; fullHeight: boolean; panel: boolean; page: boolean; source: "steam" | "plugin"; viewport: boolean;
+export type CoreUiHost = { id: string; selector: string; strong: string; minArea: number; fullHeight: boolean; panel: boolean; page: boolean; source: "steam" | "plugin" | "core"; viewport: boolean;
   exclude?: string; below?: string; alone?: boolean };
 export type CoreUiSheet = {
   css: string; applied: string[]; skipped: string[]; hosts: CoreUiHost[]; clock?: string;
@@ -2588,7 +2707,7 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     if (!found) continue;
     hosts.push({ id: host.id, selector: found.plain, strong: found.strong, minArea: host.minArea,
       fullHeight: !plugin && (host as CoreUiMapHostSpec).fullHeight === true, panel: !plugin && (host as CoreUiMapHostSpec).panel === true,
-      page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || (host as CoreUiMapHostSpec).viewport === true,
+      page: host.page === true, source: plugin && (host as CoreUiSelectorHostSpec).screen ? "core" : plugin ? "plugin" : "steam", viewport: plugin || (host as CoreUiMapHostSpec).viewport === true,
       ...(!plugin && (host as CoreUiMapHostSpec).exclude ? { exclude: (host as CoreUiMapHostSpec).exclude } : {}),
       // 3.3.15: a plugin page may be alone too (Assemble's full page).
       ...(host.alone ? { alone: true } : {}),

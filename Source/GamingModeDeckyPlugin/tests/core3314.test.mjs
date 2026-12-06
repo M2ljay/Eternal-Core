@@ -161,7 +161,7 @@ test("3. Play: the holder is clear and unpadded, the button is the crimson part 
   assert.match(css, /_PBC\._PBC:not\(#core-ui-boost\)\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;padding:0 !important/);
   assert.doesNotMatch(css, /_PBC\._PBC:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/, "the holder is never crimson");
   assert.match(css, /_PB\._PB:not\(#core-ui-boost\),[^{]*\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)\{background-color:#E0314A/);
-  assert.match(css, /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\):is\(\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #FFFFFF 1\.5px/,
+  assert.match(css, /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\):is\(\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #FFFFFF 1\.5px/,
     "3.4.10: the same focus on both pages: crimson with the white line underneath, no lift, no ring");
 });
 
@@ -240,7 +240,7 @@ test("4. the Settings guard no longer floods the snapshot's notes: one key per d
 
 // ---- 5 and 6. Decky's settings, the bright line, the routes ----
 
-test("5. Decky's own settings: black page, gunmetal square rows, raised with the crimson bar on focus, steel headers", () => {
+test("5. Decky's own settings: black page, rows on the Starfield (3.4.15, option B), raised with the crimson bar on focus, steel headers", () => {
   assert.equal(chrome.routePage("/routes/decky/settings/general"), "decky-settings");
   assert.equal(chrome.routePage("/decky/settings/plugins"), "decky-settings");
   // 3.3.15 (in-game review I9): Decky's store is a page of its own (a reader page), never its settings.
@@ -251,7 +251,7 @@ test("5. Decky's own settings: black page, gunmetal square rows, raised with the
   const css = part(sheet.css, "decky-settings");
   assert.ok(sheet.applied.includes("decky-settings"));
   assert.match(css, /\.DialogControlsSection:is\(\[data-core-page="decky-settings"\] \*\)[^{]*\{background-color:transparent/);
-  assert.match(css, /\.DialogBody \._GF\._GF:not\(#core-ui-boost\):is\(\[data-core-page="decky-settings"\] \*\),[^{]*\.DialogBody \.Field:is\(\[data-core-page="decky-settings"\] \*\)\{background-color:#1A1D21 !important;[^}]*border-radius:var\(--core-r-control, 9px\)/);
+  assert.match(css, /\.DialogBody \._GF\._GF:not\(#core-ui-boost\):is\(\[data-core-page="decky-settings"\] \*\),[^{]*\.DialogBody \.Field:is\(\[data-core-page="decky-settings"\] \*\)\{background-color:transparent !important;[^}]*border-radius:var\(--core-r-control, 9px\)/);
   assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(css, /\.DialogControlsSectionHeader:is\(\[data-core-page="decky-settings"\] \*\)\{color:#D6DCE4 !important;letter-spacing:0\.1em !important;text-transform:uppercase/);
   assert.doesNotMatch(css, /outline:\s*[1-9]/, "no ring");
@@ -267,7 +267,7 @@ test("5. no light line under the top bar at rest: the search field's underline s
     assert.doesNotMatch(css, /inset 0 -1px 0 #D6DCE4/, `${id}: no resting steel line`);
     // 3.4.10: no strip at all; the focused field is the standard's FOCUS_UNDER (grey, the crimson line underneath).
     assert.match(css, /::after\{content:none !important;display:none !important\}/, `${id}: no line at rest`);
-    assert.match(css, /:focus-within,[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/, `${id}: the line underneath with focus`);
+    assert.match(css, /:focus-within,[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/, `${id}: the line underneath with focus`);
     assert.doesNotMatch(css, /inset 0 -2px 0 #E0314A/, `${id}: never the full width`);
   }
 });

@@ -17,13 +17,16 @@ test("tour 34/35: a search result is a tile: no gunmetal box, no row focus, the 
   const css = part(styles.buildCoreUiCss(searchMaps, {}).css, "search-pages");
   assert.match(css, /_RT:not\(#core-ui-boost\),[^{]*_RT:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\),[^{]*:hover\{background-color:transparent !important;background-image:none !important/);
   assert.doesNotMatch(css, /_RT:is\([^)]*\)\{background-color:#4B545D/, "the result card never takes the row form");
-  assert.match(css, /_RT:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\) \._RTI[^{]*\{[^}]*box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -\d+px/, "the capsule takes the tile ring and lift");
+  // 3.4.15 (items 3, 7): no ring and no lift; the short crimson line inside the capsule's bottom edge (its ::after).
+  assert.match(css, /_RT:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\) \._RTI[^{]*\{[^}]*box-shadow:none !important;translate:none/, "the capsule: no ring, no lift");
+  assert.match(css, /_RT:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\) \._RTI[^{,]*::after\{content:"" !important;[^}]*width:28px !important;height:3px !important;[^}]*background-color:#E0314A/, "the capsule's short line");
   assert.match(css, /_RT:not\(#core-ui-boost\) \._TI[^{]*\{color:#D6DCE4 !important;font-size:15px/, "a name Steam writes under the capsule is in Core's type");
   assert.match(css, /_SG:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible,:hover\)\{background-color:#4B545D/, "suggestions stay list rows");
   assert.match(css, /_LIN:not\(#core-ui-boost\) :not\(img,video,canvas\)\{background-color:transparent/, "no Steam blue inside an art-less tile");
   // Without the image key the whole card is the tile.
   const bare = part(styles.buildCoreUiCss({ searchresults: { GamepadSearch: "_GS", ResultTemplate: "_RT" } }, {}).css, "search-pages");
-  assert.match(bare, /_RT:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\)\{outline:none[^}]*box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A/);
+  assert.match(bare, /_RT:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\)\{outline:none[^}]*box-shadow:none/);
+  assert.match(bare, /_RT:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\)::after\{content:""/);
 });
 
 test("search badge: only the badge (and its icon) goes when its parent also holds the game's name", () => {
@@ -85,8 +88,9 @@ test("tour 19: a game page scrolled to its tabs backs the footer like the Librar
 
 test("a crimson left bar means focus only: Health attention cards are tinted, Usage's strip has no bar", () => {
   const health = source("HealthSection.tsx"), dash = source("DashboardPage.tsx");
-  assert.ok(health.includes(".core-health-card{background:${GUNMETAL};background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;"));
-  assert.doesNotMatch(health, /\.core-health-card\{background:\$\{GUNMETAL\};[^\n]*border-left/);
+  // 3.4.15 (item 18, option B): no gunmetal box; the faint crimson tint says "attention".
+  assert.ok(health.includes(".core-health-card{background:transparent;background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;"));
+  assert.doesNotMatch(health, /\.core-health-card\{background:[^\n]*border-left/);
   assert.match(dash, /\.ph-telemetry \{ margin: 4px 7px 0;[^\n]*min-height: 52px; background-image: none; \}/);
   assert.doesNotMatch(dash, /\.ph-telemetry \{[^\n]*coreEdgeBarCss/);
 });

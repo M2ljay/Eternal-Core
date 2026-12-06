@@ -97,8 +97,9 @@ test("M3 to M5: Media tiles read like a game page, Core's focus (3.4.10: the lif
   assert.equal(chrome.routePage("/media/screenshots"), "media");
   assert.equal(chrome.routePage("/routes/library/home"), "");
   const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "media-page");
-  assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px/);
-  assert.match(css, /:is\(\.gpfocus,:focus-visible\)::after\{content:none !important;display:none !important\}/, "no bar inside the art");
+  // 3.4.15 (items 3, 7): no ring, no lift; the short crimson line inside the tile's bottom edge (its ::after).
+  assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none/);
+  assert.match(css, /:is\(\.gpfocus,:focus-visible\)::after\{content:"" !important;display:block !important;position:absolute/, "the short line inside the art");
   const band = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" }, mainmenu: { Menu: "_MM" } }).css, "chrome-backing");
   assert.match(band, /body:is\(\[data-core-page="media"\] \*\) \._F\._F:not\(#core-ui-boost\)::before(,[^{]*)?\{[^}]*transform:rotate\(180deg\)/);
   const dom = load("coreUiDom.ts");
@@ -117,7 +118,8 @@ test("Q1: Quick Access keeps Core's own colours; knobs and dots keep their fill;
   const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "game-palette");
   assert.match(css, /\[data-core-rule\]\{border-color:#1A1D21/);
   assert.match(css, /\[data-core-hidden\]\{display:none/);
-  assert.match(source("coreUi.ts"), /markGamePalette\(menu, doc\.defaultView as any, GAME_PALETTE_PER_PASS, \[dom\.qamRail, dom\.qamTitle\]\.filter\(Boolean\)\.join\(","\) \|\| undefined, \{ whiteInk: false \}\)/);
+  // 3.4.15 (the Awesome Mix job's finding): a plugin's own parts are never read in Quick Access.
+  assert.match(source("coreUi.ts"), /markGamePalette\(menu, doc\.defaultView as any, GAME_PALETTE_PER_PASS, \[dom\.qamRail, dom\.qamTitle\]\.filter\(Boolean\)\.join\(","\) \|\| undefined, \{ whiteInk: false, skipPluginOwned: true \}\)/);
 });
 
 test("Q3, Q6: one title style, left; the title's buttons shrink and wrap; Q5: Decky's rows icon then name; disabled buttons gunmetal", () => {

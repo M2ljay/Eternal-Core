@@ -100,7 +100,8 @@ test("screen one shows no name, count or status line; consoles without art fall 
   assert.match(screen, /collectionIcon\(card\.name, matchCollection\(card\.name\), homeIconSet\(\)\)/, "the console's icon");
   assert.match(screen, /\{!top\?\.sources\.length \? <CoreStars \/> : null\}/, "no art: black with the Starfield");
   assert.match(screen, /\.core-tile\.core-plain\{background:#1A1D21\}/);
-  assert.match(screen, /\.core-tile\.gpfocus,[^{]*\{opacity:1;height:\$\{R\.gameFocusedVh\}vh;translate:0 -\$\{R\.liftPx\}px;outline:none/, "larger and lifted, no outline");
+  // 3.4.15 (items 3, 7): larger, never lifted, no outline; the short line inside the art (coreFocusMark).
+  assert.match(screen, /\.core-tile\.gpfocus,[^{]*\{opacity:1;height:\$\{R\.gameFocusedVh\}vh;translate:none;outline:none/, "larger, no lift, no outline");
   assert.match(screen, /<span className="core-key">L1<\/span>[\s\S]*<span className="core-key">R1<\/span>/, "L1 HOME CONSOLES R1");
 });
 

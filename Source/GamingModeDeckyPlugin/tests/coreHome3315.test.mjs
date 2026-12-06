@@ -54,7 +54,7 @@ test("F3/F4/P4: the avatar's ring lies inside its box, focus turns it crimson an
   assert.match(css, /\.avatarHolder:is\(\.gpfocus,:focus-visible\)\{translate:none !important;transform:none !important;outline:none !important;border-color:#E0314A/, "focus: crimson ring");
   assert.doesNotMatch(css, /:is\(img,picture,video\)\{filter:brightness/, "3.4.10: the ring alone marks the avatar (the tile form), no brightening");
   assert.match(css, /\.avatarStatus\{display:none !important\}/, "Steam's online strip");
-  assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(input\):not\(:has\(input\)\):not\(:has\(\.avatarHolder\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px[^}]*transform:none !important;translate:none !important/,
+  assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(input\):not\(:has\(input\)\):not\(:has\(\.avatarHolder\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px[^}]*transform:none !important;translate:none !important/,
     "3.4.10: every top-bar item is the standard's plate with the line underneath, never a lift (a lift leaves the clipped bar)");
   assert.match(css, /:has\(\.avatarHolder\)[^{]*\{[^}]*color:#D6DCE4 !important\}/, "no salmon persona colour on the account button");
 });
@@ -177,9 +177,10 @@ test("P2/I6/P7/P9: screen two is a screen tall; the focused tile lifts with Core
   assert.match(part(css, "home-layers"), /\{min-height:100vh !important\}/);
   const screen = source("coreHomeScreen.tsx");
   assert.match(screen, /\.core-two\{position:relative;box-sizing:border-box;[\s\S]{0,80}min-height:100vh\}/);
-  // 3.4.8 (queue 21): the lift with Core's focus ring instead of the bar (core348ui).
+  // 3.4.15 (items 3, 29): no ring and no lift; the short crimson line inside the art (the focused tile's ::after).
   assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:none !important/);
-  assert.match(screen, /\.core-tile\.gpfocus,[^{]*\{opacity:1;[^\n]*box-shadow:\$\{HOME_TILE_RING\}/);
+  assert.match(screen, /\$\{coreFocusMark\(\["\.core-row \.core-tile\.gpfocus"/);
+  assert.doesNotMatch(screen, /box-shadow:\$\{HOME_TILE_RING\}/);
   assert.match(screen, /\.core-two \.core-tile\{flex:0 0 auto;height:\$\{R\.twoTileVh\}vh;width:auto;aspect-ratio:2\/3/);
   assert.equal(load("coreHomePages.ts").HOME_ROW.focusBarPx, 4);
 });
@@ -188,9 +189,10 @@ test("LP1/IMPROVE 1: a Library tile lifts with Core's focus ring (3.4.8); every 
   const css = part(sheet({ header, library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" }, mainmenu: { Menu: "_MM" } }).css, "capsule-focus");
   assert.match(css, /_L\._L:not\(#core-ui-boost\) \._B\._B:not\(#core-ui-boost\)\{position:relative !important;aspect-ratio:2 \/ 3 !important;background-color:#000000/);
   assert.match(css, /\._B:not\(#core-ui-boost\) img\{object-fit:contain/);
-  // 3.4.8 (queue 44): the lift with Core's ring, the bar gone.
-  assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px !important\}/);
+  // 3.4.15 (items 3, 7): no ring, no lift; the short line inside the cover's bottom edge.
+  assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none !important\}/);
   assert.match(css, /::after\{content:none !important;display:none/);
+  assert.match(css, /:focus-within\)::after\{content:"" !important/);
 });
 
 test("P8/I7/N6: the power menu as tall as its rows; every row steel", () => {
@@ -380,7 +382,8 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
   assert.deepEqual([dom.CORE_PALETTE_ATTRIBUTE, dom.CORE_FLAT_ATTRIBUTE, dom.CORE_INK_ATTRIBUTE], [styles.CORE_PAL_ATTRIBUTE, styles.CORE_FLAT_ATTR, styles.CORE_INK_ATTR]);
   const css = part(sheet({ header, mainmenu: { Menu: "_MM" } }).css, "game-palette");
   assert.match(css, /\[data-core-pal="accent"\]\{background-color:#E0314A/);
-  assert.match(css, /\[data-core-pal="panel"\]\{background-color:#1A1D21/);
+  // 3.4.15 (item 18, option B): a panel Core read is no box: its items sit on the Starfield.
+  assert.match(css, /\[data-core-pal="panel"\]\{background-color:transparent/);
   assert.match(css, /\[data-core-pal="track"\]\{background-color:#2A2F36/);
   assert.match(css, /\[data-core-flat\]\{background-image:none !important;box-shadow:none !important;border-radius:var\(--core-radius-float, 8px\)/);
   assert.match(css, /\[data-core-ink="hint"\]\{color:#9AA4AE/);
@@ -392,8 +395,12 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
 
 test("G13/G18: Core's sections and info cards square, focus without a ring; the logo at the page's left margin", () => {
   const css = sheet({ header, appsection: { AppDetailsSectionContainer: "_AS" }, appdetails: { GameInfoContainer: "_GI" }, appheader: { TopCapsule: "_TC", ImgSrc: "_IS", BoxSizer: "_BS" }, mainmenu: { Menu: "_MM" } }).css;
-  assert.match(part(css, "game-sections"), /border-radius:var\(--core-radius-float, 8px\) !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
-  assert.match(part(css, "game-info-cards"), /border-radius:var\(--core-radius-float, 8px\) !important/);
+  // 3.4.15 (item 18, option B): sections are no boxes and never take focus styling when the focus is inside them; a
+  // section focused as a whole (nothing focusable in it) is an item.
+  assert.match(part(css, "game-sections"), /_AS\._AS:not\(#core-ui-boost\)\{background-color:transparent !important;[^}]*\}/);
+  assert.match(part(css, "game-sections"), /:is\(\.gpfocus,\.gpfocuswithin,:focus-visible,:focus-within\)\{background-color:transparent !important/);
+  assert.match(part(css, "game-sections"), /:is\(\.gpfocus,:focus-visible\):not\(:has\(\.Focusable\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(part(css, "game-info-cards"), /background-color:transparent !important/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\)\{left:12px !important;right:auto/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\) img\{left:0 !important;right:auto !important;margin-left:0 !important;object-position:left bottom/);
   assert.equal(styles.CORE_GAME_VIEW.logoLeftPx - styles.CORE_GAME_VIEW.headerInsetPx, 12);
@@ -449,15 +456,16 @@ test("G6: How long to beat finds the search call past nested options, tries /api
   assert.match(source("coreGamePage.tsx"), /log: line => \{ try \{ coreNote\(`hltb:/, "the notes reach the snapshot");
 });
 
-test("the game view contract (version 2): one look for Steam's page and The Collector's", () => {
+test("the game view contract (version 3): one look for Steam's page and The Collector's", () => {
   const view = load("coreGameView.ts");
   const S = JSON.parse(JSON.stringify(view.CORE_GAME_VIEW_STYLE));
-  assert.equal(S.version, 2);
+  assert.equal(S.version, 3);
   assert.deepEqual(S.tabs.fontPx + "/" + S.tabs.fontWeight + "/" + S.tabs.textTransform + "/" + S.tabs.letterSpacingPx + "/" + S.tabs.color, "12/700/uppercase/0.5/#D6DCE4");
   assert.deepEqual([S.stats.layout, S.stats.label.fontPx, S.stats.label.color, S.stats.value.fontPx, S.stats.value.color], ["stacked", 12, "#9AA4AE", 16, "#D6DCE4"]);
   assert.deepEqual([S.page.marginXPx, S.page.logoLeftPx], [38, styles.CORE_GAME_VIEW.logoLeftPx]);
   // 3.4.10: cards and panels take the focus standard's row (no lift, no bottom bar, the 3 px bar on the left).
-  assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.card.focus.insetBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [8, 0, 0, 3, 8, 3]);
+  // 3.4.15 (item 18): a panel never takes focus styling (insetBarPx 0); a card focused as an item takes the row.
+  assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.card.focus.insetBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [8, 0, 0, 3, 8, 0]);
   assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#E0314A", 3]);
   assert.deepEqual([S.hltb.activity, S.hltb.info, S.hltb.hideWhenEmpty], ["first", "last", true]);
   assert.deepEqual([S.text.large, S.text.medium, S.text.small], [16, 13.6, 12]);

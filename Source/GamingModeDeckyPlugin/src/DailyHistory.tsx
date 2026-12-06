@@ -43,7 +43,7 @@ const css=`
 .ph-history-date{font-family:inherit;font-size:clamp(22px,2.2vw,30px);font-weight:300;text-transform:capitalize}
  .ph-history-sub{font-size:12px;text-align:right;color:${CORE.crimsonText};justify-self:end;width:100%;max-width:none;line-height:1.35}.ph-history-sub strong{display:block;text-align:right;font-size:clamp(20px,2.3vw,30px);line-height:1.08;font-weight:400;color:${CORE.text};margin-top:3px}.ph-history-date{white-space:nowrap}
 .ph-history-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:32px;align-items:center;padding:24px;background:${CORE.gunmetal};border-radius:5px;margin:0 5px 24px;outline:2px solid transparent;outline-offset:3px;scroll-margin:30px;transition:background .2s,outline-color .2s}
-.ph-history-card:hover,.ph-history-card.gpfocus,.ph-history-card:focus{${coreFocus("row", { important: true })}}
+.ph-history-card:hover,.ph-history-card.gpfocus,.ph-history-card:focus{${coreFocus("under", { important: true })}}
 .ph-history-card.reverse .ph-history-image{grid-column:1;grid-row:1}.ph-history-card.reverse .ph-history-copy{grid-column:2;grid-row:1}
 .ph-history-copy{align-self:center;min-width:0}.ph-history-eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:${CORE.crimsonText};line-height:1.7;margin-bottom:18px}.ph-history-subject{display:block;color:${CORE.crimsonText};font-size:10px;letter-spacing:.16em;margin-bottom:3px}
 .ph-history h2{font-family:inherit;font-size:clamp(32px,3.7vw,52px);line-height:1.12;font-weight:400;letter-spacing:-.045em;margin:0 0 24px;color:${CORE.text}}

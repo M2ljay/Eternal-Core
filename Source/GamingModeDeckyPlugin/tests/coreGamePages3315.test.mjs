@@ -37,7 +37,7 @@ test("item 1: Steam's blurred backdrop (the white hue) is not drawn on either pa
   assert.doesNotMatch(none, /\}\{display:none|^\{|[^\w\]\)>~ -]\{display:none/, "no rule without a selector");
   const S = plain(load("coreGameView.ts").CORE_GAME_VIEW_STYLE);
   assert.deepEqual(S.backdrop, { steamBlur: "hidden", scrim: "rgba(0,0,0,0.72)", page: "#000000", starfield: true });
-  assert.equal(S.version, 2, "additive: version 2 still");
+  assert.equal(S.version, 3, "3.4.15: version 3 (the short line, no ring on art, no large boxes)");
 });
 
 test("items 2 and 3: buttons and the Scroll to top pill raised and steel; white text and white icons steel; the tab row and play bar never read", () => {
@@ -75,10 +75,11 @@ test("items 2 and 4: the marks painted; focus raised with a crimson bar, never a
   const css = part(sheet({ header, mainmenu: { Menu: "_MM" } }).css, "game-palette");
   assert.match(css, /\[data-core-pal="button"\]\{background-color:#2A2F36 !important;background-image:none !important;color:#D6DCE4 !important;border-radius:var\(--core-r-control, 9px\)/);
   // 3.4.10: buttons take the focus standard's line underneath, panels its left bar.
-  assert.match(css, /\[data-core-pal="button"\]:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
-  assert.match(css, /\[data-core-pal="panel"\]:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(css, /\[data-core-pal="button"\]:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/);
+  // 3.4.15 (item 18): a panel takes focus styling only when it holds nothing focusable (an item, never a container).
+  assert.match(css, /\[data-core-pal="panel"\]:is\(\.gpfocus,:focus-visible\):not\(:has\(\.Focusable\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.doesNotMatch(css, /\[data-core-pal="panel"\]:is\(\.gpfocus,\.gpfocuswithin/, "one bar, not one per nested panel");
-  assert.match(css, /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/, "any other focused element: the standard's row, no ring");
+  assert.match(css, /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\):not\(:has\(\.Focusable\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/, "any other focused element: the standard's row, no ring");
   assert.match(css, /\[data-core-pal-seen\]:is\(\.gpfocus,:focus-visible\)::before,[^{]*::after\{outline:none !important;box-shadow:none/);
   assert.match(css, /svg\[data-core-ink="steel"\] \*\{fill:#D6DCE4/);
   assert.equal(styles.PALETTE_SEEN_ATTR, load("coreUiDom.ts").PALETTE_SEEN_ATTRIBUTE);

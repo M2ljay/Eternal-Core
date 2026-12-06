@@ -297,7 +297,8 @@ test("14b. one set of radius tokens, the same for Core's pages and Steam's surfa
   const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" }, quickaccess: { Menu: "_QM" } }).css;
   // 3.4.10: no crimson edge is an inset shadow any more; game-palette's element Core read but did not paint takes the
   // focus standard's row too (tests/coreFocus3410.test.mjs).
-  assert.match(css, /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px/);
+  // 3.4.15 (item 18): only an element holding nothing focusable (an item, never a container).
+  assert.match(css, /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\):not\(:has\(\.Focusable\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px/);
   assert.doesNotMatch(css, /inset 3px 0 0 #E0314A/, "no crimson edge drawn as an inset shadow on Steam's surfaces");
 });
 
@@ -305,15 +306,18 @@ test("14b. the Dashboard, Quick Access and Home take the tokens: panels 8, rows 
   const page = source("DashboardPage.tsx");
   assert.match(page, /\.ph-tile, \.ph-history-card, \.ph-confirm, \.ph-system-block,[^{]*\{ border-radius: \$\{CORE_RADII\.panel\}px; \}/);
   assert.match(page, /\.ph-app-tile, \.ph-window-card \{ border-radius: \$\{CORE_RADII\.tile\}px; \}/);
-  assert.match(page, /\.ph-nav \.ph-tab\.ph-active, \.ph-settings-cat\.ph-active \{ \$\{coreEdgeBarCss\(\)\}; \}/);
-  assert.match(page, /\.ph-app-tile\.ph-focus, \.ph-app-tile:focus, \.ph-window-card\.ph-focus \.ph-window-frame, \.ph-window-card:focus \.ph-window-frame \{ \$\{coreFocus\("tile"\)\}; \}/, "3.4.10: art keeps the ring (the standard's tile form)");
+  // 3.4.15: the page you are on is white text only (the crimson left bar only ever means focus).
+  assert.match(page, /\.ph-nav \.ph-tab\.ph-active:not\(\.ph-focus\):not\(:focus\), \.ph-settings-cat\.ph-active:not\(\.ph-focus\):not\(:focus\) \{ background-color: transparent; background-image: none;/);
+  assert.match(page, /\.ph-app-tile\.ph-focus, \.ph-app-tile:focus, \.ph-window-card\.ph-focus \.ph-window-frame, \.ph-window-card:focus \.ph-window-frame \{ \$\{coreFocus\("tile"\)\}; \}/, "art takes the tile form");
+  assert.match(page, /\$\{coreFocusMark\(\["\.ph-app-tile\.ph-focus"/, "3.4.15: its short line inside the art");
   const qam = source("ControlCenter.tsx");
   assert.match(qam, /border-radius:\$\{CORE_RADII\.control\}px!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left\}/);
   assert.match(qam, /\.ph-controls \.ph-quick-row\.gpfocus,[^{]*\{\$\{coreFocus\("row", \{ important: true \}\)\}\}/);
   assert.doesNotMatch(qam, /inset 3px 0 0 \$\{CORE\.crimson\}/);
   assert.match(source("coreHomeScreen.tsx"), /aspect-ratio:2\/3;border-radius:10px;overflow:hidden;/);
   // 3.4.8 (queue 21): the focus bar became the ring (core348ui).
-  assert.match(source("coreHomeScreen.tsx"), /box-shadow:\$\{HOME_TILE_RING\},0 14px 30px/);
+  // 3.4.15 (item 3): the ring is gone; the short line inside the art (coreFocusMark).
+  assert.match(source("coreHomeScreen.tsx"), /translate:none;outline:none;box-shadow:0 14px 30px rgba\(0,0,0,\.75\)\}/);
   assert.match(source("coreLaunchScreen.ts"), /\.core-ls-line\{[^}]*border-radius:999px;/);
   const gameView = plain(load("coreGameView.ts").CORE_GAME_VIEW_STYLE);
   assert.equal(plain(load("coreGameView.ts").CORE_PLAYBAR_LAYOUT).play.radiusPx, 9);
@@ -330,7 +334,9 @@ test("14c. Library covers fill their slots (about 19% larger), on the tile radiu
   assert.match(css, /"aspect-ratio": "2 \/ 3", "background-color": C\.black, overflow: "hidden", "border-radius": TILE,/);
   // 3.4.8 (queue 44): the focused cover wears the ring, no bar (core348ui).
   // 3.4.10: the ring is the focus standard's tile form (FOCUS_TILE).
-  assert.match(css, /\$\{libFocused\.join\(","\)\}\{\$\{imp\(\{ \.\.\.FOCUS_TILE, translate: `0 -\$\{CORE_TILE_FOCUS\.liftPx\}px` \}\)\}\}/);
+  // 3.4.15 (items 3, 7): no lift (it was cut by the scroller), the short line inside the art (tileMarkCss).
+  assert.match(css, /\$\{libFocused\.join\(","\)\}\{\$\{imp\(\{ \.\.\.FOCUS_TILE, translate: "none" \}\)\}\}/);
+  assert.match(css, /tileMarkCss\(libFocused\)/);
 });
 
 // ---- 15: the stepper ----

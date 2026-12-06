@@ -140,7 +140,9 @@ test("the game view: one set of rules for Steam's page and The Collector's (Stea
   // 3.3.12 (second pass): the icon buttons are plain glyphs (no black box); square, 48px.
   assert.match(rule("game-actions"), /_PsMenu[^{]*\{width:48px[^}]*background-color:transparent[^}]*border-radius:var\(--core-r-control, 9px\)/, "plain icon buttons on the control radius");
   assert.match(rule("game-still-art"), /_AhTop[^{]* video\{display:none/, "still art only");
-  assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:none !important\}[^{]*\.romm-tab-active \.romm-tab-label::after\{opacity:1 !important;background-color:#E0314A/);
+  // 3.4.15 (items 10, 12): the one marker is Core's short line inside the tab's box; The Collector's bar under the label is not drawn.
+  assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab \.romm-tab-label::after\{content:none !important;display:none !important/);
+  assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;background-image:radial-gradient/);
   assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab::before,[^{]*::after\{content:none/, "no focus box");
   assert.ok(!sheet.hosts.some(host => host.id === "context"), "the context menu is a gunmetal panel, never a Starfield host");
 });

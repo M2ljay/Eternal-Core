@@ -57,7 +57,10 @@ test("59. Quick Access rail: no divider line, the open and focused tab's rounded
   assert.match(css, new RegExp(`_T\\._T::before\\{content:"" !important;[^}]*position:absolute !important;inset:${styles.CORE_QAM_TAB_FILL_INSET_PX}px !important;border-radius:var\\(--core-r-control, 9px\\)`));
   assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\)\{background-color:transparent/, "the tab's own box never fills");
   const selected = part(sheet({ quickaccess: { Tab: "_T", Tabs: "_Ts", Selected: "_S" } }).css, "qam-tab-selected");
-  assert.match(selected, /_T\._T\._S\._S::before[^{]*\{background-color:#1A1D21/);
+  // 3.4.15 (items 12, 22): the open tab is no plate, the one short crimson line inside the tab; focused, the grey plate
+  // with that same line underneath (never the left bar).
+  assert.match(selected, /_T\._T\._S\._S::before[^{]*\{background-color:transparent !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/);
+  assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\)::before\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/);
   assert.match(selected, /_T\._T\._S\._S,[^{]*\{background-color:transparent/);
 });
 
@@ -191,10 +194,11 @@ test("21, 44. Home's tiles and Library covers: the rounded crimson ring with the
   assert.match(screen, /\.core-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{R\.insetVw\}vw \$\{HOME_RING_PX\}px;/, "the row's scroller leaves room for the ring");
   assert.match(screen, /\.core-two \.core-two-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{HOME_RING_PX \+ 1\}px 14px;/);
   const css = part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "capsule-focus");
-  // 3.4.10: the ring is the focus standard's tile form (FOCUS_TILE), the lift kept.
-  assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px !important\}/);
-  assert.doesNotMatch(css, /height:4px !important;background-color:#E0314A/, "no crimson bar");
-  assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px !important\}/, "a wrapped capsule too");
+  // 3.4.15 (items 3, 7): no ring and no lift; the short crimson line inside the bottom of the cover (its ::after).
+  assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none !important\}/);
+  assert.match(css, /:focus-within\)::after\{content:"" !important;display:block !important;position:absolute !important;left:50% !important;right:auto !important;top:auto !important;bottom:4px !important;width:28px !important;height:3px !important;margin-left:-14px !important/);
+  assert.doesNotMatch(css, /0 0 0 5px #E0314A/, "no ring");
+  assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none !important\}/, "a wrapped capsule too");
 });
 
 // Items 22 and 40: achievements bars read, rounded.
@@ -222,7 +226,9 @@ test("38. Home's L1/R1 row: hidden while Home's page sits at its top, by its scr
   assert.equal(ui.homeTabsHidden(false, false), false, "no Home on screen: nothing hidden");
   assert.match(source("coreUi.ts"), /const want = homeTabsHidden\(!!doc\.querySelector\("\[data-core-home-one\]"\), scrolled\);/);
   const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabRow: "_TR", TabHeaderRowWrapper: "_TW" } }).css, "home-tabs");
-  assert.match(css, /_TW\._TW:is\(html\[data-core-home-tabs="hidden"\] \*\)[^{]*\{opacity:0 !important;visibility:hidden !important;pointer-events:none !important\}/);
+  // 3.4.15 (item 29, Vonn: only the L1/R1 icons were to go): the tab names stay on screen; only the keys wait.
+  assert.doesNotMatch(css, /data-core-home-tabs="hidden"\] \*\)[^{]*\{opacity:0/, "the names are never hidden");
+  assert.match(css, /_TW\._TW[^{]*\{transition:opacity 150ms ease-out !important;opacity:1 !important;visibility:visible !important\}/);
   assert.doesNotMatch(css, /gpfocuswithin\)[^{]*_TW[^{]*\{[^}]*visibility:hidden/, "the row's visibility never keys on focus");
   // 3.4.9 (tour 68: L1 and R1 still beside HOME / CONSOLES at Home's top): the top keys wait for the same signal.
   assert.match(source("coreHomeScreen.tsx"), /\nhtml\[\$\{CORE_HOME_TABS_ATTRIBUTE\}="hidden"\] \.core-pages \.core-key\{visibility:hidden\}\n/);
@@ -234,7 +240,7 @@ test("39. tab rows: the hovered or focused tab's name sits on the focus standard
   const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabTitle: "_TT", TabRow: "_TR" } }).css, "home-tabs");
   assert.match(css, /_T\._T \._TT\._TT[^{]*\{padding:4px 10px !important;margin:-4px -10px !important;border-radius:var\(--core-r-control, 9px\)/);
   // 3.4.13 polish (tour 04, 07): focus only; a parked mouse pointer's :hover never plates a tab.
-  assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
+  assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/);
   assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
   assert.doesNotMatch(css, /_T\._T:[^{]*:hover/, "no hover plate");
 });
@@ -266,7 +272,7 @@ test("25, 45-50, 52. game pages: the band behind Play, Play in Core's look, noth
     actionbutton: { PlayButton: "_PB", PlayButtonContainer: "_PC" }, appsection: { AppDetailsSectionContainer: "_SC" } }).css;
   const css = part(built, "game-page-348");
   assert.match(css, /_AR\._AR::before\{content:"" !important;[^}]*background-color:#000000 !important;[^}]*opacity:0\.72 !important;transform:rotate\(180deg\) !important;[^}]*mask-image:linear-gradient\(180deg, #000000 35%, transparent 100%\)/, "25: the scrim");
-  assert.match(css, /_PB\._PB:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#E0314A !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #FFFFFF 1\.5px/, "45, 3.4.10: Play focused is the standard's primary form (the white line underneath), no ring");
+  assert.match(css, /_PB\._PB:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#E0314A !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #FFFFFF 1\.5px/, "45, 3.4.10: Play focused is the standard's primary form (the white line underneath), no ring");
   assert.match(css, /_PB\._PB,[^{]*\{display:inline-flex !important;[^}]*border-radius:var\(--core-r-control, 9px\)/);
   assert.match(css, /\.romm-core-playbar\{overflow:visible !important\}/, "49: the ROM Play never clipped");
   assert.match(css, /_AR\._AR\{position:relative !important;isolation:isolate !important;padding-top:7px/, "room for the lift and the ring");
@@ -276,11 +282,10 @@ test("25, 45-50, 52. game pages: the band behind Play, Play in Core's look, noth
   assert.match(css, /_GI\._GI img:is\(\[src\*="600x900"\][^{]*\{border-radius:var\(--core-r-tile, 10px\) !important;margin:4px/, "26: the cover inset, rounded");
   assert.match(css, /\.romm-game-view :is\(\.romm-core-card,\.romm-ext-card\) > :first-child:not\(img\)\{background-color:transparent !important;[^}]*border-radius:inherit/, "50: no square box in a card");
   const rom = part(built, "rom-screen-two");
-  // 3.4.9 (tour 24/27/28: a bent inset underline plus The Collector's own bar): The Collector's short bar is the marker.
-  assert.match(rom, /\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:none !important/, "52: one marker");
-  // 3.4.10: a focused ROM tab is the standard's grey plate; its crimson line is The Collector's own bar (still one marker).
-  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:none !important/);
-  assert.match(rom, /\.romm-tab\.romm-tab\.romm-tab-active \.romm-tab-label::after\{opacity:1 !important;background-color:#E0314A !important/);
+  // 3.4.15 (items 10, 12): one marker, Core's short line inside the tab's box; The Collector's bar under the label is not drawn.
+  assert.match(rom, /\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/, "52: one marker");
+  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/);
+  assert.match(rom, /\.romm-tab\.romm-tab \.romm-tab-label::after\{content:none !important;display:none !important/);
   assert.doesNotMatch(rom, /romm-tab[^{]*\{[^}]*box-shadow:inset 0 -3px/, "no underline drawn as a shadow on the rounded tab");
   assert.doesNotMatch(rom, /:focus-visible\)\{background-color:#1A1D21/, "no gunmetal focus fill on a ROM tab");
 });
@@ -293,8 +298,8 @@ test("24, 27. Search and a game page's scrolled tabs fade out under the footer",
 });
 
 // Item 29: Steam Settings' active row.
-test("29. Steam Settings: the page you are on carries Core's crimson bar, however Steam marks it", () => {
+test("29. Steam Settings: the page you are on is white, however Steam marks it (3.4.15: the crimson left bar only means focus)", () => {
   const css = part(sheet({ settings: { PagedSettingsDialog_PageListColumn: "_PL", PagedSettingsDialog_PageListItem: "_PI", Active: "_A" } }).css, "settings-pages");
-  assert.match(css, /_PI\._PI\._A\._A,[^{]*_PI\._PI\[aria-selected="true"\],[^{]*_PI\._PI\.Selected\{background-color:#1A1D21 !important;color:#FFFFFF !important;background-image:radial-gradient/);
+  assert.match(css, /_PI\._PI\._A\._A,[^{]*_PI\._PI\[aria-selected="true"\],[^{]*_PI\._PI\.Selected\{background-color:transparent !important;background-image:none !important;color:#FFFFFF !important\}/);
   assert.match(css, /_PI\._PI\._A\._A::before,[^{]*\{background-color:transparent !important;background-image:none/);
 });

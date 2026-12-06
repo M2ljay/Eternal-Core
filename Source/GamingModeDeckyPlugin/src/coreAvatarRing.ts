@@ -17,6 +17,28 @@ export const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
 // AVATAR_BATTERY_KNOWN_ATTRIBUTE): Steam's own battery indicator in the top bar steps aside for the pip.
 export const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
 export const EVENT_RING_VAR = "--core-event-ring";
+// 3.4.15 (QUEUE-3.4.15 item 19, Vonn's idea): while a game downloads, its icon takes the avatar's place in the top-right
+// circle and the circle is the crimson progress ring; when nothing downloads the avatar comes back. Steam's own download
+// indicator (a square icon over a thin blue bar between search and the globe) is not drawn (coreUiStyles.ts, header-download).
+export const AVATAR_DL_ICON_VAR = "--core-dl-icon";
+export const AVATAR_DL_ICON_ATTRIBUTE = "data-core-dl-icon";
+
+// The downloading app's id, or undefined.
+export function downloadAppId(overview: any): number | undefined {
+  const app = num(overview?.update_appid ?? overview?.appid);
+  return app && app > 0 ? app : undefined;
+}
+// The icon of an app as a CSS url(), from Steam's app store (its own icon URL, else the icon hash on Steam's CDN). Only
+// http(s) and Steam's local asset URLs; anything else is no icon.
+export function appIconUrl(appStore: any, appid: number | undefined): string | undefined {
+  if (!appid) return undefined;
+  let url: unknown;
+  try { const overview = appStore?.GetAppOverviewByAppID?.(appid); url = appStore?.GetIconURLForApp?.(overview) ?? (overview?.icon_hash ? `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appid}/${overview.icon_hash}.jpg` : undefined); }
+  catch { url = undefined; }
+  const text = typeof url === "string" ? url.trim() : "";
+  if (!/^(https?:\/\/|\/assets\/|\/customimages\/)[^"'()\s\\]+$/i.test(text)) return undefined;
+  return `url("${text}")`;
+}
 export const BATTERY_LOW_PERCENT = 20;
 
 const num = (value: unknown) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
@@ -118,9 +140,12 @@ const flag = (root: HTMLElement, name: string, on: boolean) => { if (on) { if (r
 
 // Wires the three states to Steam's documents. Each write happens only when its value changes.
 export function installAvatarRing(host: any, docs: Docs, listening: () => boolean, subscribeListening?: (listener: () => void) => () => void): () => void {
-  let progress: number | undefined, lastWrite = 0, low = false, known = false, heard = false;
+  let progress: number | undefined, lastWrite = 0, low = false, known = false, heard = false, icon: string | undefined;
   const paint = () => each(docs, root => {
     flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
+    const showIcon = progress !== undefined && icon !== undefined;
+    flag(root, AVATAR_DL_ICON_ATTRIBUTE, showIcon);
+    if (showIcon) { if (root.style.getPropertyValue(AVATAR_DL_ICON_VAR) !== icon) root.style.setProperty(AVATAR_DL_ICON_VAR, icon!); } else root.style.removeProperty(AVATAR_DL_ICON_VAR);
     drawArc(root, progress);
     if (progress !== undefined) root.style.setProperty(AVATAR_DL_VAR, String(progress)); else root.style.removeProperty(AVATAR_DL_VAR);
     flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
@@ -131,7 +156,9 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   try {
     const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview: any) => {
       const next = downloadProgress(overview);
+      const nextIcon = next === undefined ? undefined : appIconUrl(host?.appStore, downloadAppId(overview));
       const now = Date.now();
+      if (nextIcon !== icon) { icon = nextIcon; if (next === progress) paint(); }
       if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000)) return;
       progress = next; lastWrite = now; paint();
     });
@@ -182,6 +209,6 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   return () => {
     for (const stop of stops) { try { stop(); } catch { /* Gone. */ } }
     try { host.clearInterval?.(timer); } catch { /* Gone. */ }
-    progress = undefined; heard = false; low = false; known = false; levels.clear(); report.registered = false; paint();
+    progress = undefined; icon = undefined; heard = false; low = false; known = false; levels.clear(); report.registered = false; paint();
   };
 }

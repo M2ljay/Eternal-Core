@@ -18,6 +18,7 @@
 // Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
 
 import { targetSelectors, resolvedTargetTable, resolveTemplate, CORE_FOCUS_RING, type CoreUiMaps } from "./coreUiStyles";
+import { checkCoverClip, checkFocused, pageChecks, type CheckResult } from "./coreUiChecks";
 
 // 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
 export const SNAPSHOT_DEPTH = 10;
@@ -440,8 +441,13 @@ export const FOCUS_PROBES: Array<{ id: string; templates: string[]; avoid?: stri
   { id: "game-icon", templates: ["{appdetails.AppButtons} .Focusable", "{playsection.ControllerConfigButton}", ".romm-game-view .romm-core-playbar .romm-native-menu-btn"] },
   // Queue 10, 11: a game page card focused (radius, padding, what it holds at its corners).
   { id: "game-card", templates: ["{appsection.AppDetailsSectionContainer}", ".romm-game-view .romm-core-card", ".romm-game-view .romm-ext-card > .forge-card"] },
+  // 3.4.15 (items 3, 7, 32): a settings row (the bar's gutter, no ring on its toggle) and a Library cover (its line, no clip).
+  { id: "settings-row", templates: ["{gamepaddialog.Field}"] },
+  { id: "library-cover", templates: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"] },
 ];
 export type ProbeRecord = { id: string; doc: number; via: string; already: boolean; tree: SnapshotNode; ancestors: SnapshotNode[];
+  // 3.4.15: the pass/fail checks on the element while it is drawn focused (coreUiChecks.ts checkFocused).
+  checks?: CheckResult[];
   // The first ancestor that clips (overflow other than visible) and how many px of the element and its ring it cuts,
   // [top, right, bottom, left]; absent when nothing up to the document clips it.
   clip?: { t: string; c?: string[]; r: [number, number, number, number]; ov: string; cut: [number, number, number, number] } };
@@ -472,7 +478,9 @@ export function probeFocus(element: any, view: SnapshotView, rules: Record<strin
     element.setAttribute?.(PROBE_ATTRIBUTE, "");
     if (!had) element.classList?.add?.("gpfocus");
     const { tree } = captureTree(element, view, { depth: 4, nodes: 40, labels, rules });
-    return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view) };
+    let checks: CheckResult[] = [];
+    try { checks = checkFocused(element, view); } catch { checks = []; }
+    return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view), ...(checks.length ? { checks } : {}) };
   } catch { return undefined; }
   finally {
     try { if (!had) element.classList?.remove?.("gpfocus"); } catch { /* Put back below or not at all. */ }
@@ -520,6 +528,7 @@ export function captureProbes(docs: any[], maps: CoreUiMaps, rules: Record<strin
         if (!list.length) continue;
         const pick = list.find(element => !avoid.some(sel => { try { return element.matches?.(sel) === true; } catch { return false; } })) ?? list[0];
         const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
+        if (record && probe.id === "library-cover") { try { record.checks = [...(record.checks ?? []), checkCoverClip(pick, docs[index]?.defaultView ?? {})]; } catch { /* Recorded without. */ } }
         if (record) { out.push({ id: probe.id, doc: index, via: selector, ...record }); done = true; }
       }
       if (done) break;
@@ -674,6 +683,18 @@ export type ProbeDeps = {
 export function sideMenuOpen(docs: any[]): boolean {
   return docs.some(doc => { try { return !!doc?.documentElement?.getAttribute?.("data-core-side-open"); } catch { return false; } });
 }
+// 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the page's pass/fail checks (coreUiChecks.ts) on every document, and
+// a one-line verdict per check id ("ok", or the first failure) so a tour's results read at a glance.
+export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { results: CheckResult[]; verdict: Record<string, string> } {
+  const maps = sheet?.maps ?? {};
+  const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
+    tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true) };
+  const results: CheckResult[] = [];
+  for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }
+  const verdict: Record<string, string> = {};
+  for (const result of results) if (!(result.id in verdict) || (verdict[result.id] === "ok" && !result.ok)) verdict[result.id] = result.ok ? "ok" : `${result.why ?? "failed"}${result.where ? ` (${result.where})` : ""}`;
+  return { results: results.slice(0, 60), verdict };
+}
 function safeProbes(docs: any[], sheet: SnapshotInput["sheet"]): ProbeRecord[] {
   try { return sideMenuOpen(docs) ? [] : captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}); } catch { return []; }
 }
@@ -705,8 +726,9 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
       const sheet = deps.sheet();
       const probes = why === "manual" ? safeProbes(docs, sheet) : undefined;
+      const checks = why === "manual" ? safeChecks(docs, sheet) : undefined;
       const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-        sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}) } }, nodes => captureAll(nodes));
+        sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}) } }, nodes => captureAll(nodes));
       lastWrite = deps.now();
       const answer = await deps.write(assembled.json);
       last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
@@ -758,8 +780,9 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       for (const [key, record] of capture(SNAPSHOT_NODES)) fresh.set(key, record);
       // 3.4.10: the tour's pages carry the focus probes and the surfaces matched with no size (`missedSurfaces`).
       const probes = safeProbes(docs, sheet);
+      const checks = safeChecks(docs, sheet);
       return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-        sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
+        sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, checks, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
     },
     last: () => last,
     keys: () => [...captured.keys()],
