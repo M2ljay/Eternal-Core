@@ -159,3 +159,6 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - V5. Steam game page tab panes (Activity, Your stuff, Community, Game info, Mods) still have no stars; the news rows keep faint box outlines.
 - V6. Tour step settings-core-controller still times out.
 - V7. Home bottom tab bar (Vonn, 6 Dec 12:43): tab names always visible; L1/R1 glyphs appear only when focus moves down to the tab row (fade, no layout shift), hidden while on the shelf. Other tab rows keep L1/R1.
+- V8. (Gemini) Install is still a vertical crimson gradient on the Steam and ROM game pages (19, 25) — U5/U9 didn't take.
+- V9. (Gemini) QAM Usage: the GPU line clips its temperature; shorten the name (RX 9070 XT · 16 GB · 59°C), never truncate the value.
+- V10. (Gemini) Settings: the About line on Startup & streaming and Voice's bottom sub-label are still cut by the footer; the probe should measure the last text line.
