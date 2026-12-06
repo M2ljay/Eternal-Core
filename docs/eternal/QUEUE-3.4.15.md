@@ -42,6 +42,6 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - QAM Core (27): add Display mode + VRR, TV picture mode + OLED brightness (over the pairing), Do not disturb. Not now: sleep timer, controllers, lights, capture. Toggles become Steam-native.
 - QAM Plugins tab (26): removed. Armory and Forge reached from the game page; plugin store and updates from Settings.
 - 3.4.14 is not published on its own: its polish (m4/3414) folds into 3.4.15 together with this batch.
-- Still open: large gunmetal boxes (18) — mock both options for Vonn. Device volume (28): proceed with the proposal (TV volume over the pairing when output is the LG TV) unless Vonn objects.
+- Still open: large gunmetal boxes (18) — mock both options for Vonn. Device volume (28): CONFIRMED by Vonn 22:56 — TV volume over the pairing when the output is the LG TV.
 
 34. (no photo, 22:54) Armory (eternal-armory) still uses Playhub's colours and isn't styled at all. Restyle it to Core: gunmetal surfaces, starfield backgrounds, focus standard (left bar for wide rows, short line underneath inside the box for tiles/art/buttons/tabs, no rings), rounded corners, Steam-native toggles, Core type scale.
