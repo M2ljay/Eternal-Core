@@ -133,3 +133,20 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - U11. (Gemini) The Plugins (plug) icon is still on the Quick Access rail despite the 3.4.15 removal.
 - U12. (Gemini) Settings pages: the last rows (Plugins' Check for updates, System's About line) are cut off by the footer — add bottom scroll padding to the Steam Settings content area.
 - OPEN: L1/R1 glyphs on Library/Favorites tab rows — Vonn's 22:45 note was about Home's bottom tabs; ask whether they go on every tab row.
+
+## Status (3.4.17, Core repo)
+
+| Item | Status |
+| --- | --- |
+| G8 Retire the Dashboard | Done: Apps a Home tab (coreApps.tsx), Task manager a Steam Settings > Core page (CoreTaskManager.tsx; the agent's shortcut opens it), Usage a Quick Access > Core pane (CoreUsage.tsx); /playhub-dashboard redirects to Settings > Core for one release; Dashboard code removed; tour retargeted. TV check |
+| U1 Starfield in Settings, stars probe | Done: Settings' inner layers clear; the probe finds pointer-events:none canvases itself. TV check |
+| U2 Two System, Plugins twice | Done: Core's is "Startup & streaming"; Plugins folded into Updates & plugins |
+| U3 Boxes on Updates & plugins | Done: caps headings on the Starfield |
+| U4/U8 Two tab markers (Library, Favorites) | Done in code: plate on .gpfocus only, follow on a .gpfocus class change and titles with counts, probe reads the title's plate. TV check |
+| U5/U9 Install gradient | Done in code: every primary in the play holder and The Collector's Install flat. TV check (The Collector's own CSS may also need a look in its repo) |
+| U6 Collector "Up to date" | Cause: the one-hour check interval (0.34.4 published 20 min before the tour), not a misread. Now 15 min, and the Updates page asks again on open |
+| U7 settings-core-controller timeout | Done: a parameterised Steam page opens by its sidebar row |
+| U10 QAM Core overflow | Done: measured at 1348 x 758; toggles 2 x 2, Jarvis and updates in the header; 614 of 637 px. TV check |
+| U11 Plugins icon on the rail | Cause found in code: Core's tab matched by key only (differs from its id through the Shortcuts bridge). Fixed; snapshot records the filter's reason. TV check |
+| U12 Last rows under the footer | Done: bottom room on every Core page; footerClear probe |
+

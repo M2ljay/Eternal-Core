@@ -1477,7 +1477,11 @@ function rules(mark: string | undefined): Rule[] {
       // focused button lifted inside a crimson frame 24 px wider than itself.
       const holder = [a("PlayButtonContainer")].filter(Boolean);
       const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
-        `${ROOT} .romm-game-view :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
+        // 3.4.17 (tour 3.4.16 U5, U9: Install a crimson gradient on Steam's page and on The Collector's): Install is not
+        // always Steam's PlayButton (an uninstalled game's button sits in the container on its own), and The Collector's
+        // Install is .romm-native-install: every primary in the holder is flat, gunmetal at rest, crimson only focused.
+        ...(a("PlayButtonContainer") ? [`${a("PlayButtonContainer")} > .DialogButton`, `${a("PlayButtonContainer")} > * > .DialogButton`] : []),
+        `${ROOT} .romm-game-view :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)`].filter(Boolean);
       const green = s("actionbutton", "Green") ? play.map(sel => `${sel}${s("actionbutton", "Green")}`) : [];
       const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
       const label = [p("PlayBarDetailLabel"), p("PlayBarLabel")].filter(Boolean);
@@ -1496,7 +1500,10 @@ function rules(mark: string | undefined): Rule[] {
         // pseudo-elements, its children, a filter or opacity on hover/focus). All gone: Play is exactly Core crimson in
         // every state; focus is Core's lift plus the white 3 px bar along its bottom edge.
         `${play.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}` +
-        `${play.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none" })}}` +
+        `${play.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "-webkit-mask-image": "none", "mask-image": "none" })}}` +
+        // 3.4.17 (U5, U9): no gradient from the button itself or its holder either (a mask, a filter, the holder's layers).
+        `${[...play, ...green].join(",")}{${imp({ "-webkit-mask-image": "none", "mask-image": "none", filter: "none", "text-shadow": "none" })}}` +
+        (holder.length ? `${holder.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}` : "") +
         // 3.4.16 (G2): gunmetal at rest and under Big Picture's parked pointer (:hover), crimson only with focus.
         `${[...play, ...green].map(sel => `${sel}:is(:hover,:active)`).join(",")}{${imp({ "background-color": PRIMARY_REST["background-color"], "background-image": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal" })}}` +
         `${[...play, ...green].map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal" })}}` +
@@ -1533,7 +1540,7 @@ function rules(mark: string | undefined): Rule[] {
       const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
       const rom = `${ROOT} .romm-game-view`;
       const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
-        `${rom} :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
+        `${rom} :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)`].filter(Boolean);
       // Everything around Play and the icons lets their lift and ring show (49: The Collector's Play was clipped at the
       // top on hover; 46: the controller icons were cut off at the bottom).
       const holders = [row, panel, a("PlayButtonContainer"), buttons, p("RightControls"), p("AppButtonsContainer"), d("PlaySection"), `${rom} .romm-core-playbar`].filter(Boolean);
@@ -1703,8 +1710,13 @@ function rules(mark: string | undefined): Rule[] {
       // wrapped value lands on the next row. Their label and control stay on one line: the label column shrinks (its
       // text may wrap inside it), the control keeps its width at the right. Settings only.
       const fieldRow = on(".DialogBody .DialogControlsSection > [class]:is(.Panel, .Focusable)");
-      const layers = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".ModalPosition_Content", ".PagedSettingsDialog", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
+      // 3.4.17 (tour 3.4.16 U1: Steam Settings and every Core page in it flat black, the stars probe at
+      // DialogContent_InnerWidth): only the dialog itself is black (the Starfield host, its canvas behind its content);
+      // every layer inside it is clear, so nothing black sits between the stars and the page.
+      const layers = [".ModalPosition_Content", ".PagedSettingsDialog"];
+      const inner = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
       return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
+        `${inner.map(on).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
         `${fieldRow}{${imp({ "flex-wrap": "nowrap", "align-items": "center" })}}` +
         // 3.3.15 (S2): Core's line under the Updates heading (coreSteamSettingsGuard.ts): steel, Core's medium size.
         `${ROOT} .core-settings-update-line{${imp({ display: "block", color: C.steel, "font-size": "13.6px", "line-height": "20px", padding: "8px 16px", "background-color": C.gunmetal })}}` +
@@ -2414,7 +2426,10 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
   // The rule for every tab row (Home, Consoles, Library, Search, game pages): the open tab = white name + the crimson
   // line under it; the focused tab = the grey plate + the crimson line inside it; focused and open = the plate and its
   // one line (the short open-tab line gives way); neither = no plate, no line.
-  const hover = tab.map(sel => `${sel}:is(.gpfocus,:focus-visible)`);
+  // 3.4.17 (tour 3.4.16 U4, U8, 09-library-installed: the ALL GAMES plate while the focus was on a cover): a tab keeps the
+  // DOM's :focus-visible after Steam's gamepad focus (.gpfocus, which a keyboard moves too) has gone elsewhere, so a tab's
+  // plate follows .gpfocus alone.
+  const hover = tab.map(sel => `${sel}:is(.gpfocus)`);
   const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
   const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
   // 3.4.15 (items 6, 12; Vonn's rule for every tab row: ONE bar, SHORT, INSIDE the box): the open tab's marker is the focus

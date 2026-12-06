@@ -39,69 +39,6 @@ const matches = (node, selector) => selector.split(",").some(part => {
 
 // ---- 21 and 8: the Dashboard steps under Steam's layers ----
 
-test("21. Steam's modals, confirm dialogs, context menus and the power menu are the layers the Dashboard yields to", () => {
-  const layers = load("dashboardLayers.ts");
-  const selector = layers.steamLayerSelector({ contextmenu: { contextMenuContents: "_a1 _a2|_b1", contextMenu: "_c1" } });
-  for (const want of [".ModalPosition", ".GenericConfirmDialog", "[data-core-power-menu]", "._a1._a2", "._b1", "._c1"]) assert.ok(selector.split(",").includes(want), want);
-  assert.deepEqual(plain(layers.classMapSelectors("a b|c")), [".a.b", ".c"]);
-  assert.deepEqual(plain(layers.classMapSelectors("not a class!")), []);
-  assert.equal(layers.steamLayerSelector(undefined), layers.STEAM_LAYER_SELECTORS.join(","));
-  assert.equal(layers.dashboardZ(false), 6500);
-  assert.equal(layers.dashboardZ(true), 0);
-  const css = layers.dashboardYieldCss();
-  assert.match(css, /\.ph-dashboard\[data-ph-yield\]\{z-index:0 !important\}/);
-  assert.match(css, /:root:has\(\.GenericConfirmDialog,\[data-core-power-menu\]\) \.ph-dashboard\{z-index:0 !important\}/);
-});
-
-test("21. a layer counts only on screen and outside the Dashboard", () => {
-  const layers = load("dashboardLayers.ts");
-  const dashboard = el({ cls: "ph-dashboard" });
-  const own = dashboard.appendChild(el({ cls: "ModalPosition" }));
-  const body = el({ kids: [dashboard] });
-  const doc = { querySelectorAll: sel => all(body).filter(node => matches(node, sel)) };
-  const selector = layers.steamLayerSelector({});
-  assert.equal(layers.steamLayerOpen(doc, selector, dashboard), false, "a modal inside the Dashboard is its own");
-  assert.ok(own);
-  const hidden = body.appendChild(el({ cls: "ModalPosition", box: { width: 0, height: 0 } }));
-  assert.equal(layers.steamLayerOpen(doc, selector, dashboard), false, "an empty, unlaid-out host is not a modal");
-  hidden.getBoundingClientRect = () => ({ width: 800, height: 400 });
-  assert.equal(layers.steamLayerOpen(doc, selector, dashboard), true);
-});
-
-test("21. the watcher lowers the Dashboard while a modal is open and raises it when the last one closes", () => {
-  const layers = load("dashboardLayers.ts");
-  const dashboard = el({ cls: "ph-dashboard" });
-  const body = el({ kids: [dashboard] });
-  let observerCallback;
-  const view = { MutationObserver: class { constructor(cb) { observerCallback = cb; } observe() {} disconnect() {} } };
-  const doc = { body, defaultView: view, querySelectorAll: sel => all(body).filter(node => matches(node, sel)) };
-  const queued = [];
-  const frame = { request: run => { queued.push(run); return queued.length; }, cancel: () => {} };
-  const seen = [];
-  const stop = layers.watchSteamLayers(doc, dashboard, () => layers.steamLayerSelector({}), yielding => seen.push(yielding), frame);
-  assert.equal(dashboard.hasAttribute(layers.DASHBOARD_YIELD_ATTRIBUTE), false);
-  const confirm = body.appendChild(el({ cls: "GenericConfirmDialog" }));
-  observerCallback([{ target: body, addedNodes: [confirm], removedNodes: [] }]);
-  queued.splice(0).forEach(run => run());
-  assert.equal(dashboard.hasAttribute(layers.DASHBOARD_YIELD_ATTRIBUTE), true, "a plugin install's confirmation: the Dashboard steps aside");
-  observerCallback([{ target: dashboard, addedNodes: [el()], removedNodes: [] }]);
-  assert.equal(queued.length, 0, "the Dashboard's own redraws never trigger a check");
-  body.children = body.children.filter(child => child !== confirm);
-  observerCallback([{ target: body, addedNodes: [], removedNodes: [confirm] }]);
-  queued.splice(0).forEach(run => run());
-  assert.equal(dashboard.hasAttribute(layers.DASHBOARD_YIELD_ATTRIBUTE), false, "back on top once it closed");
-  assert.deepEqual(seen, [true, false]);
-  stop();
-});
-
-test("21. wiring: the Dashboard's z-index comes from dashboardLayers and the watcher runs on the Dashboard's document", () => {
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /position: fixed; inset: 0; z-index: \$\{DASHBOARD_Z\}; overflow: hidden;/);
-  assert.match(page, /\$\{dashboardYieldCss\(\)\}/);
-  assert.match(page, /watchSteamLayers\(element\.ownerDocument, element, \(\) => steamLayerSelector\(classMaps\(\)\)/);
-  assert.match(page, /Symbol\.for\("core\.ui\.classMaps"\)/);
-});
-
 // ---- 1: notifications ----
 
 test("1. routine outcomes never toast; news and errors still do", () => {
@@ -148,13 +85,6 @@ test("1. the toast never sits over Quick Access or the Steam menu, and is placed
 });
 
 // ---- 2: Usage ----
-
-test("2. Usage's tiles fit the page: a wrapping grid, Task manager keeps its scrolling row", () => {
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /\.ph-system-usage \.ph-metrics-rail \{ flex: none; display: grid; grid-template-columns: repeat\(auto-fit, minmax\(\$\{USAGE_TILE_MIN_PX\}px, 1fr\)\);[^}]*overflow: visible;/);
-  assert.match(page, /\.ph-system-usage \.ph-history-card \{ flex: none; min-width: 0;/);
-  assert.match(page, /className=\{`ph-page ph-page-scroll ph-system-page ph-system-\$\{part\}`\}/, "the page carries its part");
-});
 
 // ---- 3: Media ----
 
@@ -275,7 +205,9 @@ test("9. Check again always asks the agent with force (Core) and refresh (plugin
 
 test("14. Windows and drivers: gunmetal panel, crimson primary, Core's focus; nothing pale", () => {
   const page = source("WindowsUpdatesSection.tsx");
-  assert.match(page, /\.core-wu-card\{background:\$\{CORE\.gunmetal\}!important;background-image:none!important;border:1px solid \$\{CORE\.gunmetalRaised\};border-radius:\$\{CORE_RADII\.panel\}px;/);
+  // 3.4.17 (tour 3.4.16 U3): no box: the items on the Starfield under a small grey caps heading.
+  assert.match(page, /\.core-wu-card\{background:transparent!important;background-image:none!important;border:0;border-radius:0;/);
+  assert.match(page, /\.core-wu-card h3\{margin:0;font-size:12px;font-weight:600;letter-spacing:\.14em;text-transform:uppercase;color:\$\{CORE\.hint\}/);
   assert.match(page, /\.core-wu \.DialogButton\{[^}]*border-radius:\$\{CORE_RADII\.control\}px!important;background:\$\{CORE\.gunmetalRaised\}!important;background-image:none!important;color:\$\{CORE\.steel\}!important/);
   // 3.4.16 (G2): the primary is gunmetal at rest, crimson with the white line only with focus (corePrimaryCss).
   assert.match(page, /\$\{corePrimaryCss\("\.core-wu \.DialogButton\.core-primary", \[/);
@@ -312,13 +244,15 @@ test("14b. one set of radius tokens, the same for Core's pages and Steam's surfa
 });
 
 test("14b. the Dashboard, Quick Access and Home take the tokens: panels 8, rows and buttons 9, tiles 10, bars rounded", () => {
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /\.ph-tile, \.ph-history-card, \.ph-confirm, \.ph-system-block,[^{]*\{ border-radius: \$\{CORE_RADII\.panel\}px; \}/);
-  assert.match(page, /\.ph-app-tile, \.ph-window-card \{ border-radius: \$\{CORE_RADII\.tile\}px; \}/);
-  // 3.4.15: the page you are on is white text only (the crimson left bar only ever means focus).
-  assert.match(page, /\.ph-nav \.ph-tab\.ph-active:not\(\.ph-focus\):not\(:focus\), \.ph-settings-cat\.ph-active:not\(\.ph-focus\):not\(:focus\) \{ background-color: transparent; background-image: none;/);
-  assert.match(page, /\.ph-app-tile\.ph-focus, \.ph-app-tile:focus, \.ph-window-card\.ph-focus \.ph-window-frame, \.ph-window-card:focus \.ph-window-frame \{ \$\{coreFocus\("tile"\)\}; \}/, "art takes the tile form");
-  assert.match(page, /\$\{coreFocusMark\(\["\.ph-app-tile\.ph-focus"/, "3.4.15: its short line inside the art");
+  // 3.4.17 (G8): the Dashboard is gone; Task manager's cards and Home's Apps tiles take the tile radius; a window card's
+  // art takes the tile form with its short line inside, an app tile (an icon) the compact plate with the line under it.
+  const tasks = source("CoreTaskManager.tsx"), apps = source("coreApps.tsx");
+  assert.match(tasks, /\.core-task-art\{position:relative;aspect-ratio:920\/430;border-radius:\$\{CORE_RADII\.tile\}px;/);
+  assert.match(tasks, /\.core-task-card:is\(\.gpfocus,:focus-visible\) \.core-task-art\{\$\{coreFocus\("tile", \{ important: true \}\)\}\}/, "art takes the tile form");
+  assert.match(tasks, /\$\{coreFocusMark\(\["\.core-task-card\.gpfocus \.core-task-art"/, "its short line inside the art");
+  assert.match(apps, /\.core-app-tile\{position:relative;height:156px;padding:18px 12px 14px;border-radius:\$\{CORE_RADII\.tile\}px;/);
+  assert.match(apps, /color:\$\{CORE\.white\};background:transparent;outline:none;/, "no box at rest");
+  assert.match(apps, /\.core-app-tile:is\(\.gpfocus,:focus-visible\)\{\$\{coreFocus\("under", \{ important: true \}\)\}\}/);
   const qam = source("ControlCenter.tsx");
   assert.match(qam, /border-radius:\$\{CORE_RADII\.control\}px!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left\}/);
   assert.match(qam, /\.ph-controls \.ph-quick-row\.gpfocus,[^{]*\{\$\{coreFocus\("row", \{ important: true \}\)\}\}/);

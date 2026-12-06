@@ -155,9 +155,7 @@ test("4. tour 66: the TV pairs from the TV (Health's fix and Settings > Power), 
 test("6. tour 70: System's startup buttons are one-line buttons, and a System card ends with its last row", () => {
   const center = source("ControlCenter.tsx");
   assert.match(center, /\.ph-controls-page \.ph-mode-actions \.ph-mode-action\{height:52px!important;flex-direction:row!important;/);
-  const dash = source("DashboardPage.tsx");
-  assert.match(dash, /\.ph-system-block \.ph-controls\.ph-controls-page \{ padding-bottom: 0; \}/);
-  assert.match(dash, /\.ph-system-block \.qsRedesign \{ padding-bottom: 0 !important; \}/);
+  // 3.4.17 (G8): the Dashboard's System card is gone (System is Steam Settings > Core > Startup & streaming).
   // The Stream mode line and the toggle under it share one row style on a page.
   assert.match(center, /\.ph-controls-page \.core-voice-row-title,\.ph-controls-page \.core-stream-title\{font-size:16px!important;font-weight:400!important\}/);
 });

@@ -167,7 +167,7 @@ test("A: every language has every line; nothing sends anyone to the desktop", ()
 test("A: the page is under Updates, never installs during a game, restart now or tonight, rollback in two presses", () => {
   const page = source("WindowsUpdatesSection.tsx");
   // 3.4.16 (G8): the Updates page is in Steam Settings > Core.
-  assert.match(source("coreSettingsMerge.tsx"), /<CoreUpdatesPanel locale=\{locale\} \/><Boundary fallback=\{null\}><WindowsUpdatesSection locale=\{locale\} \/><\/Boundary>/);
+  assert.match(source("coreSettingsMerge.tsx"), /<CoreUpdatesPanel locale=\{locale\} \/><Boundary fallback=\{null\}><CorePluginsSection locale=\{locale\} \/><\/Boundary><Boundary fallback=\{null\}><WindowsUpdatesSection locale=\{locale\} \/><\/Boundary>/);
   assert.match(page, /const blocked = state\.gameRunning \? text\.gameBlocks/);
   assert.match(page, /const disabled = busy \|\| working \|\| state\.checking \|\| !!blocked/);
   assert.match(page, /core_windows_updates_restart", when\)/);

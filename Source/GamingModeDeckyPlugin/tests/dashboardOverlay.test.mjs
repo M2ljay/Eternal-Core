@@ -78,10 +78,3 @@ test("late browser readiness succeeds and cancellation stops stale open", async 
   assert.equal(await exports.waitForOverlay(() => null, () => waits === 2, async () => { waits++; }), null);
   assert.equal(waits, 2);
 });
-test("portal target changes do not close the native overlay", () => {
-  const page = readFileSync(new URL("../src/DashboardPage.tsx", import.meta.url), "utf8");
-  assert.match(page, /if \(inOverlay\) closeDashboardOverlay\(\);\s*\}, \[inOverlay\]\)/);
-  assert.match(page, /portalTarget\?\.remove\(\);[^]*?\}, \[portalTarget\]\)/);
-  const component = page.slice(page.indexOf("export function DashboardPage()"));
-  assert.doesNotMatch(component, /SetOverlayState|restoreDashboardSourceFocus/);
-});

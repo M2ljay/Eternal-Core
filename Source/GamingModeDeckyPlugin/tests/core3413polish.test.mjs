@@ -53,7 +53,7 @@ test("1. status chips: Core's status colours, tinted and outlined; a zero count 
 test("2. tab plates are focus only: no :hover on any tab row; the probe leaves no transition behind", () => {
   const css = styles.libraryTabCss({ scopes: ["html[data-core-ui] ._L"], tab: ["._T"], selected: ["._T._S"], title: ["._Ti"], row: ["._R"] });
   assert.ok(!css.includes(":hover"), "no hover state at all in the tab rows' rule");
-  assert.match(css, /._T:is\(.gpfocus,:focus-visible\) ._Ti\{background-color:#4B545D/);
+  assert.match(css, /._T:is\(.gpfocus\) ._Ti\{background-color:#4B545D/);
   assert.match(css, /._T._S ._Ti::after\{opacity:1 !important;background-color:#E0314A/, "the open tab keeps its crimson line");
   const snap = source("coreUiSnapshot.ts");
   const fin = snap.slice(snap.indexOf("export function probeFocus"), snap.indexOf("export function settleProbe"));
@@ -99,11 +99,11 @@ test("4. Search: rows only as tall as the capsule, the Library's spacing between
 });
 
 test("5. Task manager: cards at the top, Running now right under them; Core's card draws Core's emblem", () => {
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /\.ph-taskman > \.ph-switcher-page \{ flex: 0 0 auto; height: auto; \}/);
-  assert.match(page, /\.ph-taskman \.ph-window-rail \{ height: auto; align-items: flex-start;/);
-  assert.match(page, /\.ph-taskman > \.ph-system-page \{ flex: 0 1 auto; max-height: none; min-height: 0; \}/);
-  assert.match(page, /\{isCore \? <span className="ph-core-emblem"><CoreEmblem size=\{104\} \/><\/span> :/);
+  // 3.4.17 (G8): Task manager is a page of Steam Settings > Core (CoreTaskManager.tsx): the open apps' cards first, then
+  // Running now right under them.
+  const page = source("CoreTaskManager.tsx");
+  assert.ok(page.indexOf('data-core-task-rail=""') < page.indexOf("{words.running}"), "cards first, Running now under them");
+  assert.match(page, /\{art \? <img src=\{art\} alt="" \/> : core \? <CoreEmblem size=\{56\} \/> :/);
   const tasks = loadTs("dashboardTasks.ts");
   assert.equal(tasks.isCoreProcess("Playhub"), true);
   assert.equal(tasks.isCoreProcess("Playhub.exe"), true);

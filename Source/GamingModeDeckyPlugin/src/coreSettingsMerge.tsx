@@ -2,12 +2,13 @@ import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
-import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrochip, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp } from "react-icons/fa";
+import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrochip, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp, FaWindowRestore } from "react-icons/fa";
+import { CoreTaskManager } from "./CoreTaskManager";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
 import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
 import { CorePluginsSection } from "./CorePluginsSection";
 import { CoreSystemPage } from "./CoreSystemPage";
-import { CORE_LINKS, CORE_PAGE_PREFIX, CORE_SECTION_PAGES, GROUP_ICONS, coreSettingsRoute, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
+import { CORE_LINKS, CORE_PAGE_PREFIX, CORE_SECTION_PAGES, GROUP_ICONS, coreSettingsRoute, corePageFor, sidebarTitleFor, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
 import { coreUpdatesCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { windowsUpdatesCopy } from "./windowsUpdates";
@@ -49,15 +50,19 @@ export function categoryTitles(locale: string): CategoryTitles {
 // (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
 const GROUP_ICON_COMPONENTS: Record<string, any> = {
   mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug, chip: FaMicrochip,
-  speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
+  speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell, windows: FaWindowRestore,
 };
 const groupIcon = (id: string) => {
   const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
   return <Icon data-core-settings-icon={GROUP_ICONS[id] ?? "house"} aria-hidden="true" style={{ width: "1em", height: "1em" }} />;
 };
 
+// 3.4.17 (tour 3.4.16 U12: Plugins' Check for updates and System's About line under the footer): every page of Core's
+// group ends with room for Steam's footer, so its last row scrolls clear of it.
+export const SETTINGS_FOOTER_CLEAR_PX = 96;
 const css = `
 .core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
+.core-settings-merged{padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px;scroll-padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px}
 /* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
 .core-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:12px 0 14px;min-width:0}
 .core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -189,9 +194,12 @@ function CoreLink({ id, locale }: { id: "health" | "updates" | "plugins"; locale
 // drivers, Steam's own updates), Plugins (every plugin, the store, their settings), Health, System. The same components
 // the Dashboard drew, moved, each in its own error boundary.
 function SectionPage({ id, locale }: { id: string; locale: string }) {
-  const body = id === "updates" ? <><CoreUpdatesPanel locale={locale} /><Boundary fallback={null}><WindowsUpdatesSection locale={locale} /></Boundary>
+  const body = id === "updates" ? <><CoreUpdatesPanel locale={locale} /><Boundary fallback={null}><CorePluginsSection locale={locale} /></Boundary><Boundary fallback={null}><WindowsUpdatesSection locale={locale} /></Boundary>
       <div data-core-steam-updates=""><Boundary fallback={null}>{(dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => {}, locale }) ?? null) as any}</Boundary></div></>
+    // 3.4.17 (tour 3.4.16 U2): Plugins is part of this page (every plugin, the store, their settings), not a page of its own.
     : id === "plugins" ? <CorePluginsSection locale={locale} />
+    // 3.4.17 (G8): Task manager, the last page of the retired Dashboard.
+    : id === "task-manager" ? <CoreTaskManager locale={locale} />
     : id === "health" ? (dashboardPanes().health?.({ locale }) ?? null) as any
     : id === "system" ? <CoreSystemPage locale={locale} /> : null;
   return <Focusable className="core-settings-merged core-settings-section" flow-children="column" data-core-settings-merged={id} data-core-settings-section={id}>
@@ -201,7 +209,8 @@ function SectionPage({ id, locale }: { id: string; locale: string }) {
 }
 
 function corePage(id: string, route: string | undefined, locale: string) {
-  const title = id === "updates" ? dash348Copy(locale).updatesTitle : (hubCopy(locale) as any)[id] ?? id;
+  const words = hubCopy(locale);
+  const title = id === "updates" ? dash348Copy(locale).updatesTitle : id === "system" ? words.systemPage : id === "task-manager" ? words.switcher : (words as any)[id] ?? id;
   const content = CORE_SECTION_PAGES.includes(id) ? <SectionPage id={id} locale={locale} />
     : CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates" | "plugins"} locale={locale} />
     : <Focusable className="core-settings-merged" flow-children="column"><CoreCard category={id} locale={locale} /></Focusable>;
@@ -247,9 +256,20 @@ function mergedSidebar(native: any, language: string) {
 // in Steam Settings, at `category` when one is named: a page of Core's group (Voice, Home Assistant, Look, Power) by its
 // own route, a merged category (Sound, Display, Controller, Notifications) by the Steam page Core's card sits on. Before
 // the merge has drawn this session the route is not known yet: Steam Settings opens, then Core's page once it has.
-export function openCoreSettings(category?: unknown): void {
-  const wanted = typeof category === "string" && category ? category : undefined;
-  const go = (route: string) => { try { Navigation?.Navigate?.(route); } catch { /* Stays. */ } };
+// 3.4.17: `replace` (the old Dashboard route's redirect) takes the route's place in Steam's history, so Back never lands on
+// the redirect again. A page Steam reaches only from its sidebar (sidebarTitleFor, U7) is opened by its row.
+export function openCoreSettings(category?: unknown, options: { replace?: boolean } = {}): void {
+  const wanted = corePageFor(typeof category === "string" && category ? category : undefined);
+  let replace = options.replace === true;
+  const go = (route: string) => {
+    try {
+      const history = (DFL as any)?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_history;
+      if (replace && typeof history?.replace === "function") history.replace(route); else Navigation?.Navigate?.(route);
+    } catch { /* Stays. */ }
+    replace = false;
+    const title = sidebarTitleFor(settingsMergeStatus, wanted);
+    if (title) pickSidebarRow(title);
+  };
   try { Navigation?.CloseSideMenus?.(); } catch { /* Already closed. */ }
   if (settingsMergeStatus.active) { go(coreSettingsRoute(settingsMergeStatus, wanted)); return; }
   go("/settings");
@@ -260,6 +280,28 @@ export function openCoreSettings(category?: unknown): void {
     if (++tries < 10) setTimeout(follow, 120);
   };
   setTimeout(follow, 120);
+}
+
+// 3.4.17 (tour 3.4.16 U7): Steam's Controller page has only a parameterised route, so it is opened the way Steam opens it,
+// by its own sidebar row (the row's click: Steam's handler), found by its title in Big Picture's document once Settings
+// is drawn. Tried for a second and a half; nothing found leaves Settings where it is.
+export const SIDEBAR_PICK_TRIES = 12;
+function pickSidebarRow(title: string) {
+  const wanted = title.replace(/\s+/g, " ").trim().toLowerCase();
+  let tries = 0;
+  const attempt = () => {
+    try {
+      const doc = ((DFL as any)?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document) as Document;
+      const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
+      const item = maps?.settings?.PagedSettingsDialog_PageListItem ?? maps?.settings?.PageListItem;
+      const selector = typeof item === "string" && item ? "." + item.trim().split(/\s+/).join(".") : '[class*="PageListItem"]';
+      const row = (Array.from(doc.querySelectorAll(selector)) as HTMLElement[])
+        .find(element => String(element.textContent ?? "").replace(/\s+/g, " ").trim().toLowerCase() === wanted);
+      if (row) { row.click(); return; }
+    } catch { /* Next try. */ }
+    if (++tries < SIDEBAR_PICK_TRIES) setTimeout(attempt, 120);
+  };
+  setTimeout(attempt, 120);
 }
 
 export function installSettingsMerge(locale: () => string): () => void {

@@ -149,20 +149,19 @@ test("item 19: the downloading game's icon takes the avatar's circle; Steam's in
 
 test("item 20: one settings menu: Steam Settings > Core; the Dashboard's Settings entry is a link", () => {
   const hub = loadTs("dashboardSections.ts", {}, new Map());
-  // 3.4.16 (G8): Updates, Plugins, Health and System are links into Steam Settings > Core too.
-  assert.deepEqual([...hub.LINK_SECTIONS], ["settings", "updates", "plugins", "health", "system"]);
+  // 3.4.16 (G8): Updates, Plugins, Health and System are links into Steam Settings > Core too; 3.4.17: Task manager as well.
+  assert.deepEqual([...hub.LINK_SECTIONS], ["settings", "updates", "plugins", "health", "switcher", "system"]);
   const opened = [];
-  hub.registerDashboardOpener(section => opened.push(section));
+  hub.registerSectionOpener("apps", () => opened.push("apps"));
   const links = [];
   hub.registerSettingsLink(category => links.push(category ?? "core"));
   hub.openDashboardAt("settings", "home-assistant");
   assert.deepEqual(links, ["home-assistant"]);
   assert.deepEqual(opened, [], "the Dashboard is not opened for Settings");
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /onPress=\{\(\) => \{ if \(isLinkSection\(id\)\) openSettingsLink\(id === "settings" \? undefined : id\); else setTab\(id\); \}\}/);
-  assert.doesNotMatch(page, /\{tab === "settings" \? <SettingsPane/);
+  // 3.4.17 (G8): the Dashboard is gone; its route redirects here.
+  assert.match(source("coreDashboardRedirect.tsx"), /export const DASHBOARD_ROUTE = "\/playhub-dashboard";/);
   const merge = loadTs("coreSettingsMergeModel.ts", {}, new Map());
-  assert.match(source("coreSettingsMerge.tsx"), /export function openCoreSettings\(category\?: unknown\): void \{/);
+  assert.match(source("coreSettingsMerge.tsx"), /export function openCoreSettings\(category\?: unknown, options: \{ replace\?: boolean \} = \{\}\): void \{/);
   const status = { active: true, route: "/settings/core-voice", group: ["voice", "home-assistant", "look", "power", "health", "updates", "plugins"],
     pages: [{ title: "Audio", route: "/settings/audio", keys: [], merged: "sound" }] };
   assert.equal(merge.coreSettingsRoute(status), "/settings/core-voice");
@@ -175,8 +174,9 @@ test("item 26: no Plugins tab in Quick Access; every plugin's way in is the Dash
   const pref = loadTs("deckyNativeTabPreference.ts", {}, new Map());
   assert.equal(pref.PLUGINS_TAB_REMOVED, true);
   const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
-  // 3.4.16 (G8): Plugins is a page of Steam Settings > Core of its own (no longer a link into the Dashboard).
-  assert.ok(model.CORE_SECTION_PAGES.includes("plugins") && model.CORE_GROUP.includes("plugins"));
+  // 3.4.16 (G8) made Plugins a page of Steam Settings > Core; 3.4.17 (U2) folds it into Updates & plugins.
+  assert.ok(!model.CORE_GROUP.includes("plugins") && model.CORE_PAGE_ALIASES.plugins === "updates");
+  assert.match(source("coreSettingsMerge.tsx"), /<Boundary fallback=\{null\}><CorePluginsSection locale=\{locale\} \/><\/Boundary>/);
   const plugins = source("CorePluginsSection.tsx");
   assert.match(plugins, /data-core-plugins-store="true" onClick=\{\(\) => go\(PLUGIN_STORE_PATH\)\}/);
   assert.match(plugins, /data-core-plugins-loader="true" onClick=\{\(\) => go\(PLUGIN_LOADER_SETTINGS_PATH\)\}/);

@@ -443,7 +443,8 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
     },
     steam: {
       route: () => state.route,
-      navigate: route => { events.push(`navigate ${route}`); if (!brokenRoutes.includes(route)) state.route = route; },
+      // 3.4.17 (G8): the retired Dashboard's route redirects to Steam Settings > Core.
+      navigate: route => { events.push(`navigate ${route}`); if (brokenRoutes.includes(route)) return; if (route === "/playhub-dashboard") { state.coreSettings = "voice"; state.route = "/settings/core-voice"; return; } state.route = route; },
       steamWeb: url => { events.push(`web ${url}`); state.route = "/steamweb"; },
       sideMenu: () => state.side,
       qamTab: () => state.qam,
@@ -457,13 +458,8 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       homeTabs: page => page === "consoles" ? [{ key: "recents", title: "Recents", id: "Recents" }, { key: "club", title: "Club", id: "Club" }] : [{ key: "favorites", title: "Favorites" }],
       qamTabShown: id => !offRail.includes(id),
       ...(noDashboard ? {} : {
-        openDashboard: (section, category) => {
-          events.push(`dashboard ${section}${category ? `:${category}` : ""}`);
-          // 3.4.16 (G4): the Settings entry is a link into Steam Settings > Core.
-          if (section === "settings") { state.dash = undefined; state.coreSettings = "voice"; state.route = "/settings/core-voice"; return; }
-          state.dash = { section, category }; state.route = "/playhub-dashboard";
-        },
-        closeDashboard: () => { state.dash = undefined; events.push("dashboard close"); },
+        // 3.4.17 (G8): Quick Access > Core's Usage pane (the retired Dashboard's Usage).
+        openQuickPane: pane => { state.pane = pane; events.push(`pane ${pane}`); },
       }),
       ...(noCoreSettings ? {} : {
         openCoreSettings: category => { state.coreSettings = category ?? "voice"; state.route = `/settings/core-${state.coreSettings}`; events.push(`core settings ${category ?? "-"}`); },
@@ -489,7 +485,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       tabModel,
       visible: targets => (targets.includes("context") && state.power) || (targets.includes("toast") && state.toast),
       look: () => (state.side === 2 && state.qam === 0x50484B ? look : undefined),
-      dashboardShows: (section, category) => state.dash?.section === section && state.dash?.category === category,
+      quickPaneShows: pane => state.side === 2 && state.pane === pane,
       coreSettingsShows: category => /^\/settings/.test(state.route) && (!category || state.coreSettings === category),
       searchInput: () => (state.route === "/search" ? searchField : undefined),
     },
@@ -512,9 +508,9 @@ test("a whole run: every group in order, tabs switched through their models, the
     "game-steam", "game-steam-activity", "game-steam-your-stuff", "game-steam-game-info",
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
     "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
-    "qam-notifications", "qam-friends", "qam-core", "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector",
-    ...tour.DASHBOARD_TOUR.map(tour.dashboardKey), "toast"]);
-  assert.deepEqual(tour.DASHBOARD_TOUR.map(tour.dashboardKey), tour.FALLBACK_PAGES.dashboard, "every Dashboard section and Settings category");
+    "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector",
+    tour.DASHBOARD_REDIRECT_KEY, "toast"]);
+  assert.deepEqual([tour.DASHBOARD_REDIRECT_KEY], [...tour.FALLBACK_PAGES.dashboard], "the retired Dashboard: only its redirect");
   // Numbered in order, from 1.
   assert.deepEqual(pages.map(page => page.index), keys.map((_, i) => i + 1));
   // A tab is switched through Steam's own setter, whatever its name ("Play Next" is a collection, not a button).
@@ -529,9 +525,10 @@ test("a whole run: every group in order, tabs switched through their models, the
     assert.ok(recorded.endsWith(` ${key}`) || recorded.includes(" step-"), `${key} recorded first (${recorded})`);
   }
   assert.ok(events.indexOf("step 6 consoles-club") < events.indexOf("show home:Club"), "the Club step is on disk before the tab switches");
-  // 3.4.3: the Consoles page's tabs are visited on the Consoles page; the Dashboard through Core's opener, then closed.
+  // 3.4.3: the Consoles page's tabs are visited on the Consoles page. 3.4.17 (G8): Usage through Core's own pane request,
+  // the old Dashboard route by its URL (it lands in Steam Settings > Core).
   assert.ok(events.indexOf("home consoles") < events.indexOf("show home:Club"));
-  assert.ok(events.includes("dashboard settings") && events.includes("dashboard usage") && events.includes("dashboard close"));
+  assert.ok(events.includes("pane usage") && events.includes("navigate /playhub-dashboard"));
   assert.ok(events.includes("core settings voice") && events.includes("core settings controller"), "Steam Settings > Core's pages through Core's opener");
   // Every capture happened with the progress panel hidden and shown again after.
   for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) { assert.equal(events[i - 1], "hide", events[i]); assert.equal(events[i + 1], "show", events[i]); }
@@ -632,13 +629,13 @@ test("3.3.18 TV: Jarvis's Quick Access tab is opened by the id it carries now", 
   rail.deps.dom.look = () => (rail.state.side === 2 && rail.state.qam === bridged.core ? rail.look : undefined);
   await tour.runTour(rail.deps);
   const qam = rail.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]);
-  assert.deepEqual(qam.slice(0, 4), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-jarvis", null]]);
+  assert.deepEqual(qam.slice(0, 5), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-core-usage", null], ["qam-jarvis", null]]);
   // Without the bridge Core's own ids stand.
   const plain = fakeSteam({ qamRail: [0, 0x50484B, 0x4A5256] });
   plain.deps.steam.ownQamTabs = () => ({});
   await tour.runTour(plain.deps);
   assert.deepEqual(plain.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]),
-    [["qam-notifications", null], ["qam-core", null], ["qam-jarvis", null]]);
+    [["qam-notifications", null], ["qam-core", null], ["qam-core-usage", null], ["qam-jarvis", null]]);
 });
 
 // ---- 3.4.3 (the 3.4.2 TV tour) ----
@@ -698,14 +695,17 @@ test("3.4.3: Media and Downloads are captured once their content (or empty state
   assert.ok(when.downloads - downloadsFrom >= at.downloads);
 });
 
-test("3.4.3: every Core Dashboard section and Settings category is captured through Core's opener", async () => {
+// 3.4.17 (G8): the Dashboard is retired. Usage is captured as Quick Access > Core's pane (through Core's own request),
+// and the old route is checked to land in Steam Settings > Core.
+test("3.4.17: Usage as Quick Access's pane and the old Dashboard route's redirect are captured", async () => {
   const { deps, pages, events } = fakeSteam();
   await tour.runTour(deps);
-  for (const key of tour.FALLBACK_PAGES.dashboard) assert.equal(pages.find(item => item.key === key)?.failure, null, key);
+  for (const key of [tour.QAM_USAGE_KEY, tour.DASHBOARD_REDIRECT_KEY]) assert.equal(pages.find(item => item.key === key)?.failure, null, key);
   assert.ok(!events.some(e => e.startsWith("click")));
+  assert.ok(events.indexOf("pane usage") > -1 && events.indexOf("pane main") > events.indexOf("pane usage"), "back to the main panel after");
   const none = fakeSteam({ noDashboard: true });
   await tour.runTour(none.deps);
-  assert.equal(none.pages.find(item => item.key === "dashboard").failure, "unavailable");
+  assert.equal(none.pages.find(item => item.key === tour.QAM_USAGE_KEY).failure, "unavailable");
 });
 
 // 3.4.16 (tour 3.4.15 T1: steps 56-63 "timeout: page not reached"): the Dashboard's Settings pages are gone; the tour
@@ -715,7 +715,7 @@ test("3.4.16: Steam Settings > Core's pages replace the removed Dashboard Settin
   await tour.runTour(deps);
   assert.ok(!pages.some(item => /^dashboard-settings-/.test(item.key)), "no removed Dashboard Settings page is visited");
   for (const key of tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey)) assert.equal(pages.find(item => item.key === key)?.failure, null, key);
-  assert.equal(pages.find(item => item.key === "dashboard-settings")?.failure, null, "the Dashboard's Settings entry lands in Steam Settings > Core");
+  assert.equal(pages.find(item => item.key === "dashboard-redirect")?.failure, null, "the old Dashboard route lands in Steam Settings > Core");
   assert.deepEqual([...tour.FALLBACK_PAGES.settings], ["settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey)]);
   // Every page of Core's group and every merged category (coreSettingsMergeModel.ts) is in the list.
   const model = readFileSync(new URL("../src/coreSettingsMergeModel.ts", import.meta.url), "utf8");

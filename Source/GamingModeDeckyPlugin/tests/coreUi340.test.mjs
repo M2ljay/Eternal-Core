@@ -295,5 +295,5 @@ test("6b: the toast step waits until Core's test toast is on screen in its own w
   assert.equal(tour.toastOnScreen({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, view, true), false);
   const panel = source("CoreUiTourPanel.tsx");
   assert.match(panel, /toast: body => toaster\?\.toast\?\.\(\{ title: "Core", body, duration: TOAST_SHOWN_MS \}\)/);
-  assert.match(panel, /revealTabs,\s+tabsInView,\s+(?:qamPageIs,\s+pageReady,\s+dashboardShows,\s+(?:coreSettingsShows,\s+)?)?toastShown,/);
+  assert.match(panel, /revealTabs,\s+tabsInView,\s+(?:qamPageIs,\s+pageReady,\s+(?:dashboardShows|quickPaneShows),\s+(?:coreSettingsShows,\s+)?)?toastShown,/);
 });

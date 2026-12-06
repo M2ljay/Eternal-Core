@@ -49,7 +49,7 @@ test("no gold and no third-party brand blue anywhere in the plugin's screens", (
 
 test("the restyled screens use tokens, not colour literals", () => {
   for (const name of ["HealthSection.tsx", "VoiceSection.tsx", "StreamSection.tsx", "UpdateNightCard.tsx", "ControlCenter.tsx",
-    "DashboardPage.tsx", "PluginStorePage.tsx", "DailyHistory.tsx", "HomeNews.tsx",
+    "CoreTaskManager.tsx", "CoreUsage.tsx", "coreApps.tsx", "PluginStorePage.tsx", "DailyHistory.tsx", "HomeNews.tsx",
     "DeviceSettings.tsx", "DeviceCapabilities.tsx", "ControllerSettings.tsx",
     "QamShortcutsView.tsx", "quickSettings/losslessProfiles.tsx"]) {
     const source = read(name);

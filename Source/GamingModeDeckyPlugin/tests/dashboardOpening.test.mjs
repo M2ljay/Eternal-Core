@@ -1,3 +1,5 @@
+// Eternal Core 3.4.17 (QUEUE-3.4.15 G8): the Dashboard shortcut (Ctrl + Alt + P) opens Task manager, a page of Steam
+// Settings > Core. Steam comes to the front first (the focus helper), then Settings opens at the page.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -6,43 +8,37 @@ import ts from "typescript";
 
 const source = readFileSync(new URL("../src/index.tsx", import.meta.url), "utf8");
 const ast = ts.createSourceFile("index.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const opening = ast.statements.find((node) => ts.isFunctionDeclaration(node) && node.name?.text === "openDashboard");
+const opening = ast.statements.find((node) => ts.isFunctionDeclaration(node) && node.name?.text === "openTaskManager");
 assert.ok(opening);
-const compiled = ts.transpileModule(opening.getText(ast), {
-  compilerOptions: { target: ts.ScriptTarget.ES2022 },
-}).outputText;
+const compiled = ts.transpileModule(opening.getText(ast), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
-async function run(router, overlayReady) {
+async function run(enabled = true) {
   const calls = [];
   const context = {
-    Router: router, logToAgent: () => {}, readEnvironment: async () => ({ enabled: true }),
-    preloadDashboardWindows: async () => {}, captureDashboardSourceFocus: () => {}, resetDashboardExit: () => {},
-    prepareDashboardOverlay: async () => overlayReady,
+    logToAgent: () => {}, readEnvironment: async () => ({ enabled }), currentLocale: "en",
+    optionalAgentCopy: () => ({ AgentRequired: "agent" }), toaster: { toast: () => calls.push("toast") },
     requestDashboardSteamFocus: async () => calls.push("os-focus"),
-    restoreDashboardSourceFocus: () => calls.push("os-restore"),
-    markDashboardChrome: () => {}, clearDashboardChrome: () => {},
-    focusDashboardSurface: () => {}, DASHBOARD_ROUTE: "/playhub-dashboard",
     EWindowBringToFront_AndForceOS: 1,
-    Navigation: { CloseSideMenus: () => calls.push("close-menus"), Navigate: () => calls.push("navigate") },
-    window: { setTimeout: () => 1, SteamClient: { Window: { BringToFront: () => calls.push("bring-to-front") } } },
+    Navigation: { CloseSideMenus: () => calls.push("close-menus") },
+    openSettingsLink: (page) => { calls.push(`settings:${page}`); return true; },
+    window: { SteamClient: { Window: { BringToFront: () => calls.push("bring-to-front") } } },
   };
   vm.createContext(context);
   vm.runInContext(compiled, context);
-  await context.openDashboard();
+  await context.openTaskManager();
   return calls;
 }
 
-test("failed native overlay never forces desktop focus for a running game", async () => {
-  assert.deepEqual(await run({ MainRunningAppID: 620 }, false), []);
-  assert.deepEqual(await run({ MainRunningApp: { appid: 2147483648 } }, false), []);
+test("the shortcut brings Steam forward and opens Settings > Core > Task manager", async () => {
+  assert.deepEqual(await run(), ["os-focus", "bring-to-front", "close-menus", "settings:task-manager"]);
 });
-test("native overlay establishes content before closing QAM to avoid a hide activation", async () => {
-  assert.deepEqual(await run({ MainRunningAppID: 620 }, true), ["navigate", "close-menus"]);
+test("without the agent the shortcut says so and opens nothing", async () => {
+  assert.deepEqual(await run(false), ["toast"]);
 });
-test("desktop-only opening keeps its separate focus behavior", async () => {
-  assert.deepEqual(await run({}, false), ["os-focus", "bring-to-front", "close-menus"]);
-});
-test("obsolete global focus rescue is removed but desktop constant remains", () => {
-  assert.doesNotMatch(source, /installFocusRescue|overlayHookedInGame/);
+test("the agent's open request and Quick Access's button both open Task manager; no Dashboard route is drawn", () => {
+  assert.match(source, /if \(signal\.open\) \{\r?\n\s+focusRecovery\.cancel\(signal\.focusRecovery\);\r?\n\s+void openTaskManager\("scorciatoia"\);/);
+  assert.match(source, /onClick=\{\(\) => \{ void openTaskManager\("Quick Access"\); \}\}/);
+  assert.doesNotMatch(source, /DashboardPage|openDashboard\(|prepareDashboardOverlay|markDashboardChrome/);
+  assert.match(source, /addRoute\?\.\(DASHBOARD_ROUTE, \(\) => <DashboardRedirect open=\{options => openCoreSettings\(undefined, options\)\} \/>/);
   assert.match(source, /const EWindowBringToFront_AndForceOS = 1;/);
 });

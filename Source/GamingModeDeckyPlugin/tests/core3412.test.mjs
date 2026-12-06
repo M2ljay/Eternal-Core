@@ -54,12 +54,7 @@ test("the next tour captures Search's result tiles", () => {
   assert.deepEqual([...styles.targetSelectors(searchMaps, "searchResult", true)], ["._RT"]);
 });
 
-test("tour 70: the System card ends with Default startup (the Dashboard sheet goes through Steam's class map)", () => {
-  const dashboard = source("DashboardPage.tsx");
-  assert.match(dashboard, /<style>\{\(\(DFL as any\)\.coreClassSelectors\?\.\(STYLE\) \?\? STYLE\)\}<\/style>/);
-  assert.match(dashboard, /\.ph-system-block \.ph-settings-page > :last-child > :last-child > :last-child > :last-child \{ margin-bottom: 0 !important; padding-bottom: 0 !important; \}/);
-});
-
+// 3.4.17 (G8): the Dashboard sheet is gone with the Dashboard.
 test("tour 70: Startup tiles raised at rest, the current mode a crimson tick, focus the line underneath", () => {
   const index = source("index.tsx"), control = source("ControlCenter.tsx");
   assert.match(index, /ph-mode-action\$\{status\?\.currentMode === "Gaming" \? " on" : ""\}/);
@@ -88,12 +83,12 @@ test("tour 19: a game page scrolled to its tabs backs the footer like the Librar
 // ---- Vonn's decisions and the rest of the 3.4.11 review list ----
 
 test("a crimson left bar means focus only: Health attention cards are tinted, Usage's strip has no bar", () => {
-  const health = source("HealthSection.tsx"), dash = source("DashboardPage.tsx");
+  const health = source("HealthSection.tsx");
   // 3.4.15 (item 18, option B): no gunmetal box; the faint crimson tint says "attention".
   assert.ok(health.includes(".core-health-card{background:transparent;background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;"));
   assert.doesNotMatch(health, /\.core-health-card\{background:[^\n]*border-left/);
-  assert.match(dash, /\.ph-telemetry \{ margin: 4px 7px 0;[^\n]*min-height: 52px; background-image: none; \}/);
-  assert.doesNotMatch(dash, /\.ph-telemetry \{[^\n]*coreEdgeBarCss/);
+  // 3.4.17 (G8): Usage's lines (CoreUsage.tsx) carry no bar at all.
+  assert.doesNotMatch(source("CoreUsage.tsx"), /coreEdgeBarCss|coreFocus\("row"/);
 });
 
 test("Library: the grid starts below the tab row's fade (Steam's own top padding plus the clearance)", () => {
@@ -127,8 +122,8 @@ test("Settings list on the title's line; diagnostics on Advanced; no HEALTH unde
   assert.match(control, /<CoreDiagnosticsSection locale=\{locale\} \/>/);
   assert.match(source("HealthSection.tsx"), /<PanelSection title=\{page \? undefined : text\.title\}>/);
   assert.match(source("index.tsx"), /health: \(\{ locale \}\) => <HealthSection locale=\{locale\} page=\{true\} \/>/);
-  const dash = source("DashboardPage.tsx");
-  assert.match(dash, /\.ph-taskman > \.ph-system-page \{ flex: 0 1 auto; max-height: 44%; \}/);
+  // 3.4.17 (G8): Task manager is a Steam Settings page; its process list is capped at TASKS_ROWS_MAX rows.
+  assert.match(source("CoreTaskManager.tsx"), /export const TASKS_ROWS_MAX = 40;/);
 });
 
 test("Quick Access > Core: the audio picker is a raised box; a two-line toggle is a taller row; Jarvis Setup in sentence case", () => {

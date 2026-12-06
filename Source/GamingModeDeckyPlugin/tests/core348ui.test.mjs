@@ -240,8 +240,8 @@ test("39. tab rows: the hovered or focused tab's name sits on the focus standard
   const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabTitle: "_TT", TabRow: "_TR" } }).css, "home-tabs");
   assert.match(css, /_T\._T \._TT\._TT[^{]*\{padding:4px 10px !important;margin:-4px -10px !important;border-radius:var\(--core-r-control, 9px\)/);
   // 3.4.13 polish (tour 04, 07): focus only; a parked mouse pointer's :hover never plates a tab.
-  assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/);
-  assert.match(css, /_T\._T:is\(\.gpfocus,:focus-visible\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
+  assert.match(css, /_T\._T:is\(\.gpfocus\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/);
+  assert.match(css, /_T\._T:is\(\.gpfocus\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
   assert.doesNotMatch(css, /_T\._T:[^{]*:hover/, "no hover plate");
 });
 

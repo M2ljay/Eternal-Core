@@ -8,6 +8,7 @@
 //   wideFocus    no container wider than about 60% of the viewport takes focus styling (item 18);
 //   toggles      every toggle is Steam's own (its class), one size, and in Core's colours: on crimson, off gunmetal (3.4.16);
 //   stars        a page's black background has a Core star canvas behind it (3.4.16, "every black background has stars").
+//   footerClear  a Core page in Steam Settings ends above Steam's footer when scrolled to its end (3.4.17, U12).
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
 
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -124,9 +125,12 @@ export function tabMarkerCount(tab: any, view: any, title?: string): number {
 }
 // 3.4.16 (tour 3.4.15 G1: ALL GAMES' line with INSTALLED's plate passed as "one marker"): the focus plate marks a tab
 // too. A tab drawn with Core's grey plate (#4B545D, its own box or its ::before) counts, whether or not it has a line.
-export function tabHasPlate(tab: any, view: any): boolean {
-  for (const pseudo of [undefined, "::before"]) {
-    try { const style = view.getComputedStyle(tab, pseudo); if (/75,\s*84,\s*93/.test(String(style?.backgroundColor ?? ""))) return true; } catch { /* Next. */ }
+// 3.4.17 (tour 3.4.16 U4: the Library's ALL GAMES plate beside INSTALLED's line passed again): on a row with titles the
+// plate is drawn on the tab's title (libraryTabCss puts FOCUS_UNDER on the label), not on the tab, so the title counts too.
+export function tabHasPlate(tab: any, view: any, title?: string): boolean {
+  const parts = [tab, ...(title ? Array.from(tab.querySelectorAll?.(title) ?? []) : [])];
+  for (const part of parts) for (const pseudo of [undefined, "::before"]) {
+    try { const style = view.getComputedStyle(part, pseudo); if (/75,\s*84,\s*93/.test(String(style?.backgroundColor ?? ""))) return true; } catch { /* Next. */ }
   }
   return false;
 }
@@ -145,7 +149,7 @@ export function checkTabRows(doc: any, rowSelector: string | undefined, tabSelec
   let rows: any[] = [];
   try { rows = Array.from(doc.querySelectorAll(rowSelector)).slice(0, 4); } catch { rows = []; }
   for (const row of rows) {
-    const tabs = (Array.from(row.querySelectorAll(tabSelector)) as any[]).slice(0, 30).map(tab => ({ lines: tabMarkerCount(tab, view, title), plate: tabHasPlate(tab, view) }));
+    const tabs = (Array.from(row.querySelectorAll(tabSelector)) as any[]).slice(0, 30).map(tab => ({ lines: tabMarkerCount(tab, view, title), plate: tabHasPlate(tab, view, title) }));
     if (!tabs.length) continue;
     const verdict = tabRowVerdict(tabs);
     out.push(verdict.ok ? { id: "tabMarkers", ok: true } : { id: "tabMarkers", ok: false, why: verdict.why, where: label(row) });
@@ -261,15 +265,34 @@ export const STAR_POINTS: ReadonlyArray<[number, number]> = [[0.5, 0.3], [0.12, 
 export const isStarCanvas = (element: any) => { try { return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars")); } catch { return false; } };
 const nearBlack = (key: string) => { const [r, g, b] = key.split(",").map(Number); return key !== "" && r <= 16 && g <= 16 && b <= 16; };
 // One point's stack (topmost first, as elementsFromPoint answers): a star canvas anywhere in it passes; else the first
-// thing that paints the point decides: art (an image, a video, another canvas) passes, an opaque near-black fill fails.
-export function starsAt(stack: Array<{ tag: string; star: boolean; fill: string; alpha: number; where?: string }>): { ok: boolean; where?: string } {
+// thing that paints the point decides: art (an image, a video, another canvas) passes, an opaque near-black fill fails
+// unless it holds a live star canvas over the point (`holdsStars`).
+// 3.4.17 (tour 3.4.16 U1: the probe fired on about 50 pages, the Dashboard's own CoreStars included): every star canvas
+// is pointer-events: none, and elementsFromPoint leaves such elements out, so no stack ever held one and every host's
+// own black (which the canvas paints over, at z-index -1 inside it) read as "no stars". The canvases are now found by
+// themselves (starCanvasesAt); a black fill that contains one passes, and one that does not (a black layer stacked above
+// the stars) still fails.
+export function starsAt(stack: Array<{ tag: string; star: boolean; fill: string; alpha: number; where?: string; holdsStars?: boolean }>): { ok: boolean; where?: string } {
   if (stack.some(item => item.star)) return { ok: true };
   for (const item of stack) {
     if (item.tag === "img" || item.tag === "video" || item.tag === "canvas" || item.tag === "svg") return { ok: true };
-    if (item.fill && item.alpha >= 0.95) return nearBlack(item.fill) ? { ok: false, where: item.where } : { ok: true };
+    if (item.fill && item.alpha >= 0.95) return !nearBlack(item.fill) || item.holdsStars ? { ok: true } : { ok: false, where: item.where };
   }
   // Nothing paints the point: a transparent window (a toast's, a menu's) over whatever is behind it.
   return { ok: true };
+}
+// The live star canvases drawn over a point: shown (not display: none, not hidden, not transparent) and covering it.
+export function starCanvasesAt(doc: any, view: any, x: number, y: number): any[] {
+  let all: any[] = [];
+  try { all = (Array.from(doc.querySelectorAll("canvas[data-core-ui-stars], canvas[data-core-stars]")) as any[]).slice(0, 40); } catch { all = []; }
+  return all.filter(canvas => {
+    try {
+      const style = view.getComputedStyle(canvas);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const box = canvas.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    } catch { return false; }
+  });
 }
 export function checkStars(doc: any): CheckResult[] {
   const view = doc?.defaultView;
@@ -278,6 +301,7 @@ export function checkStars(doc: any): CheckResult[] {
   for (const [fx, fy] of STAR_POINTS) {
     let elements: any[] = [];
     try { elements = (Array.from(doc.elementsFromPoint(width * fx, height * fy)) as any[]).slice(0, 40); } catch { elements = []; }
+    const canvases = starCanvasesAt(doc, view, width * fx, height * fy);
     const stack = elements.map(element => {
       let fill = "", alpha = 0;
       try {
@@ -286,7 +310,9 @@ export function checkStars(doc: any): CheckResult[] {
         const a = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(background);
         alpha = fill ? (a ? Number(a[1]) : 1) : 0;
       } catch { /* Clear. */ }
-      return { tag: String(element?.tagName ?? "").toLowerCase(), star: isStarCanvas(element), fill, alpha, where: label(element) };
+      let holdsStars = false;
+      try { holdsStars = canvases.some(canvas => element !== canvas && element.contains(canvas)); } catch { holdsStars = false; }
+      return { tag: String(element?.tagName ?? "").toLowerCase(), star: isStarCanvas(element), fill, alpha, where: label(element), holdsStars };
     });
     const verdict = starsAt(stack);
     if (!verdict.ok) return [{ id: "stars", ok: false, why: `a black background with no stars at ${Math.round(fx * 100)}%,${Math.round(fy * 100)}%`, where: verdict.where }];
@@ -295,9 +321,45 @@ export function checkStars(doc: any): CheckResult[] {
 }
 
 // One page's checks: the backdrops, the tab rows, and the element with Steam's focus now (and, if it is a cover, its clip).
+// ---- 3.4.17 (tour 3.4.16 U12): a Core page's last row clears Steam's footer ----
+
+// The footer's band: Steam's footer bar (the hints at the bottom), from its top edge to the screen's bottom.
+export const FOOTER_SELECTOR = '#Footer, [class*="BasicFooter"], [class*="FooterLegend"]';
+// Pure: the last row's bottom edge when the page is scrolled to its end must sit above the footer's top edge. `scrollRoom`
+// is how far the page can still scroll down; the row moves up by that much at the end.
+export function clearsFooter(rowBottom: number, scrollRoom: number, footerTop: number): boolean {
+  return rowBottom - Math.max(0, scrollRoom) <= footerTop + 0.5;
+}
+function scrollerOf(element: any, view: any): any {
+  for (let node = element?.parentElement; node; node = node.parentElement) {
+    try { const style = view.getComputedStyle(node); if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) return node; } catch { return undefined; }
+  }
+  return undefined;
+}
+export function checkFooterClear(doc: any): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view) return [];
+  let pages: any[] = [];
+  try { pages = (Array.from(doc.querySelectorAll(".core-settings-merged")) as any[]).filter(page => rect(page)); } catch { pages = []; }
+  const page = pages.find(item => { const r = rect(item); return !!r && r.right - r.left > 0; });
+  if (!page) return [];
+  let footer: any;
+  try { footer = (Array.from(doc.querySelectorAll(FOOTER_SELECTOR)) as any[]).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; }); } catch { footer = undefined; }
+  const footerBox = footer ? rect(footer) : undefined;
+  if (!footerBox) return [];
+  let rows: any[] = [];
+  try { rows = Array.from(page.querySelectorAll(".DialogButton, .Focusable, [class*=\"Field\"]")) as any[]; } catch { rows = []; }
+  const last = rows.map(row => rect(row)).filter((r): r is Rect => !!r && r.bottom - r.top > 0).sort((a, b) => b.bottom - a.bottom)[0];
+  if (!last) return [];
+  const scroller = scrollerOf(page, view);
+  const room = scroller ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop : 0;
+  return [clearsFooter(last.bottom, room, footerBox.top) ? { id: "footerClear", ok: true }
+    : { id: "footerClear", ok: false, why: `the last row ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
+}
+
 export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours }): CheckResult[] {
   const view = doc?.defaultView;
-  const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc),
+  const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : [])];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }

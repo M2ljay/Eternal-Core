@@ -8,9 +8,10 @@ import { steamUiDocuments, popupDocuments, CORE_UI_CLASS_MAPS_KEY, scrollParent,
 import { targetSelectors, CORE_OWN_DIALOG_ATTRIBUTE, type CoreUiMaps } from "./coreUiStyles";
 import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
-import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
+import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
-import { openDashboardAt, hubCopy, isDashboardSection, isSettingsCategory, openSettingsLink } from "./dashboardSections";
+import { hubCopy, openSettingsLink } from "./dashboardSections";
+import { requestQuickPane } from "./coreQuickPanel";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
@@ -362,14 +363,10 @@ function pageReady(page: "media" | "downloads"): boolean {
   return false;
 }
 // 3.4.3: the Core Dashboard shows `section` (and `category` on Settings).
-function dashboardShows(section: string, category?: string): boolean {
+// 3.4.17 (G8): Quick Access > Core shows this pane (data-core-quick-panel, ControlCenter.tsx / CoreUsage.tsx).
+function quickPaneShows(pane: string): boolean {
   for (const doc of lookupDocs()) {
-    try {
-      const page = doc.querySelector(`[data-ph-section-page="${section}"]`);
-      if (!page || !visibleElement(page)) continue;
-      if (!category) return true;
-      if (page.querySelector(`[data-ph-settings-category="${category}"]`)) return true;
-    } catch { /* Next. */ }
+    try { const found = doc.querySelector(`[data-core-quick-panel="${pane}"]`); if (found && visibleElement(found)) return true; } catch { /* Next. */ }
   }
   return false;
 }
@@ -432,7 +429,7 @@ function homeTabList(locale: string, page: "home" | "consoles" = "home"): Array<
     for (const tab of availableHomeTabs()) {
       if (CONSOLE_PAGE_TABS.has(String(tab.id))) continue;
       const title = typeof tab.label === "function" ? tab.label(locale) : String(tab.label ?? tab.id);
-      const key = tab.id === FAVORITES_ID ? "favorites" : tab.id === ACHIEVEMENTS_ID ? "achievements" : String(tab.id).replace(/^Core/, "");
+      const key = tab.id === FAVORITES_ID ? "favorites" : tab.id === ACHIEVEMENTS_ID ? "achievements" : tab.id === APPS_ID ? "apps" : String(tab.id).replace(/^Core/, "");
       if (!out.some(item => item.id === tab.id)) out.push({ key, title, id: String(tab.id) });
     }
   } catch { /* What there is. */ }
@@ -558,9 +555,8 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       setHomePage: page => setHomePage(page as HomePage),
       homeTabs: page => homeTabList(locale, page),
       qamTabShown,
-      // 3.4.3: the Core Dashboard through Core's own opener (never a click); left with Steam's Back to Home.
-      openDashboard: (section, category) => { if (isDashboardSection(section)) openDashboardAt(section, isSettingsCategory(category) ? category : undefined); },
-      closeDashboard: () => { try { Navigation.Navigate("/library/home"); } catch { /* Stays. */ } },
+      // 3.4.17 (G8): Quick Access > Core's Usage pane, through Core's own request (never a click).
+      openQuickPane: pane => { if (pane === "usage" || pane === "main") requestQuickPane(pane); },
       // 3.4.16 (T1): Steam Settings > Core at a page, through Core's own opener.
       openCoreSettings: category => { openSettingsLink(category); },
       ownQamTabs,
@@ -600,7 +596,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         tabsInView,
         qamPageIs,
         pageReady,
-        dashboardShows,
+        quickPaneShows,
         coreSettingsShows,
         toastShown,
         toastState,

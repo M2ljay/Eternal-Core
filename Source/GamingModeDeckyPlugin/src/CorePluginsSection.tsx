@@ -48,8 +48,8 @@ const go = (path: string) => { try { Navigation?.Navigate?.(path); Navigation?.C
 
 const css = `
 .ph-plugins{display:flex;flex-direction:column;gap:14px;max-width:1100px}
-.ph-plugins-card{border-radius:${CORE_RADII.panel}px;padding:18px 22px;display:flex;flex-direction:column;gap:6px}
-.ph-plugins-card h3{margin:0;font-size:20px;font-weight:650;color:${CORE.white}}
+.ph-plugins-card{background:transparent;border:0;box-shadow:none;border-radius:0;padding:4px 0 6px;display:flex;flex-direction:column;gap:6px}
+.ph-plugins-card h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
 .ph-plugins-line{margin:0 0 6px;font-size:15px;line-height:1.45;color:${CORE.steel}}
 .ph-plugins-line.problem{color:${CORE.crimsonText}}
 .ph-plugins-row{min-height:52px;padding:6px 8px 6px 18px;border-radius:${CORE_RADII.control}px;display:flex;align-items:center;gap:12px;color:${CORE.steel}}

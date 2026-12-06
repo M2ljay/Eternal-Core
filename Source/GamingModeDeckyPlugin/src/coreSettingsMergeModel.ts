@@ -68,7 +68,7 @@ export function matchesPage(entry: { category: string; steam: readonly string[];
 // Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
 // monochrome sidebar style by coreSettingsMerge.tsx.
 export const GROUP_ICONS: Readonly<Record<string, string>> = {
-  voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip",
+  voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows",
   sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
 };
 // Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
@@ -76,10 +76,17 @@ export const GROUP_ICONS: Readonly<Record<string, string>> = {
 // are reached from Settings (this link) and the Dashboard's Plugins page.
 // 3.4.16 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Updates, Plugins, Health and System are Core's own pages
 // here (no longer links into the Dashboard), each drawn by coreSettingsMerge.tsx corePage.
-export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "plugins", "health", "system"];
+// 3.4.17 (QUEUE-3.4.15 G8): Task manager, the last of the Dashboard's pages, joins them.
+// 3.4.17 (tour 3.4.16 U2: "Updates & plugins" and "Plugins" side by side, and two "System" entries): Plugins is part of
+// Updates & plugins (one page: what waits, then every plugin and the store), and Core's System is "Startup & streaming"
+// (hubCopy systemPage), so Steam's own System is the only System. A link that names "plugins" opens Updates & plugins.
+export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "task-manager", "health", "system"];
 export const CORE_LINKS: readonly string[] = [];
 // The pages that draw a whole section (not a settings card): coreSettingsMerge.tsx corePage.
-export const CORE_SECTION_PAGES: readonly string[] = ["updates", "plugins", "health", "system"];
+export const CORE_SECTION_PAGES: readonly string[] = ["updates", "task-manager", "health", "system"];
+// Pages folded into another: a link to the key opens the value.
+export const CORE_PAGE_ALIASES: Readonly<Record<string, string>> = { plugins: "updates" };
+export const corePageFor = (category: string | undefined) => category ? CORE_PAGE_ALIASES[category] ?? category : category;
 // Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
 export const CORE_PAGE_PREFIX = "core-";
 
@@ -208,6 +215,18 @@ export const isFieldRowClass = (className: unknown) => typeof className === "str
 // Notifications) by the Steam page Core's card sits on; nothing named: Core's group (its first page). Before the merge
 // has drawn: Steam Settings itself, or the route Core's page will have.
 export type MergeStatus = { active: boolean; route?: string; pages?: PageSummary[]; group?: string[] };
+// 3.4.17 (tour 3.4.16 U7: settings-core-controller "page not reached", Steam showed Core's first page): a Steam page
+// whose route carries parameters and that has no concrete link cannot be reached by a route at all ("/settings/controller"
+// matches no page and Steam falls back to the first). Such a page is opened by its sidebar row instead: this answers the
+// row's title (as the plan recorded it, lower case), or undefined when the route reaches the page.
+export function sidebarTitleFor(status: MergeStatus, category?: string): string | undefined {
+  if (!category) return undefined;
+  const merged = status.pages?.find(page => page.merged === category);
+  if (!merged) return undefined;
+  const fixed = (path: unknown) => typeof path === "string" && path.startsWith("/") && !/\/:/.test(path);
+  if (fixed(merged.link) || fixed(merged.route)) return undefined;
+  return merged.title || undefined;
+}
 export function coreSettingsRoute(status: MergeStatus, category?: string): string {
   const first = status.route;
   const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";

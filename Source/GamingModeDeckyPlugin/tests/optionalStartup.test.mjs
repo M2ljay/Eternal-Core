@@ -45,7 +45,8 @@ function fixture(failing, runtime = {}) {
     './quickSettings/livePerformanceRuntime':{installLivePerformance:install('performance monitor')},
     './QamSettings':{initializeQamPreferences:()=>Promise.resolve()},
     './HomeNews':{installHomeNews:install('home news')},
-    './DashboardPage':{preloadDashboardWindows:()=>Promise.resolve(),clearDashboardChrome:noop},
+    // 3.4.17 (G8): the retired Dashboard's route only redirects.
+    './coreDashboardRedirect':{DASHBOARD_ROUTE:'/playhub-dashboard',DashboardRedirect:noop},
     './pluginStoreData':{preloadPluginStoreCatalog:()=>Promise.resolve()},
     './navigationHaptics':{installNavigationHaptics:install('haptics'),getNavigationHapticsRevision:()=>0,configureNavigationHaptics:noop},
     './virtualControllerName':{installVirtualControllerName:install('virtual controller name')},
@@ -57,7 +58,7 @@ function fixture(failing, runtime = {}) {
     './coreSleepPlayer':{bigPictureDoc:()=>undefined,triggerCoreSleep:noop,stopCoreSleep:noop},
     './deckyIpcRecovery':{installDeckyIpcRecovery:install('ipc recovery')},
     './coreUpdates':{installUpdateNotice:install('update notice'),itemList:()=>'',parseCoreUpdate:()=>undefined},
-    './dashboardSections':{openDashboardAt:noop,registerDashboardOpener:()=>noop,registerDashboardPanes:()=>noop,registerSettingsLink:()=>noop},
+    './dashboardSections':{openDashboardAt:noop,openSettingsLink:()=>true,hubCopy:()=>({switcher:'Task manager'}),registerSectionOpener:()=>noop,registerDashboardPanes:()=>noop,registerSettingsLink:()=>noop},
     './coreHealth':{installCoreHeartbeat:install('core heartbeat'),ensureCoreRepairTile:()=>Promise.resolve('present')},
     './streamMode':{installSteamStreamWatch:install('stream watch')},
     './autoCompleted':{installAutoCompleted:install('auto completed')},

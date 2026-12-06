@@ -37,8 +37,6 @@ async function focusHelper(path: "capture" | "steam" | "game" | "release"): Prom
 }
 
 export function requestDashboardSteamFocus() { return focusHelper("steam"); }
-export function captureDashboardSourceFocus() { return focusHelper("capture"); }
-export function restoreDashboardSourceFocus() { return focusHelper("game"); }
 export function releaseDashboardFocus() { return focusHelper("release"); }
 
 // UNA RIGA NEL LOG DELL'AGENTE.
@@ -214,19 +212,6 @@ export function heartbeatOverlay() {
   return post<{ open: boolean }>("/dash/overlay/heartbeat");
 }
 
-export interface OverlayPreviewPlacement {
-  handle: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  radius: number;
-}
-
-export function setOverlayPreviews(viewportWidth: number, viewportHeight: number, items: OverlayPreviewPlacement[]) {
-  return post<{ ok: boolean; count: number }>("/dash/overlay/previews", { viewportWidth, viewportHeight, items });
-}
-
 export async function switchOverlayWindow(handle: string) {
   await releaseDashboardFocus();
   let result: { ok: boolean; open: boolean } | null = null;
@@ -257,16 +242,6 @@ export function activateWindow(handle: string) {
 
 export function closeWindow(handle: string, processId?: number) {
   return post<{ ok: boolean; closed: boolean; pending: boolean; reason: string }>("/dash/windows/close", { handle, processId });
-}
-
-export async function loadWindowPreview(handle: string, width = 720, height = 405): Promise<string> {
-  if (!handle) return "";
-  const result = await request<{ data: string }>(
-    `/dash/windows/preview?handle=${encodeURIComponent(handle)}&width=${width}&height=${height}`,
-    undefined,
-    2600,
-  );
-  return result?.data ? `data:image/jpeg;base64,${result.data}` : "";
 }
 
 // ---------- preferite ----------
@@ -453,6 +428,8 @@ export function iconSource(base64: string): string {
 // due schede in ascolto non aprono la pagina due volte.
 export interface DashboardSignal {
   open: boolean;
+  // 3.4.17 (G8): what the shortcut opens: "task-manager" (Steam Settings > Core > Task manager); older agents send none.
+  openTarget?: string | null;
   // 3.3.12: a tap of the Windows key in Gaming Mode (agent WindowsKeyMenu.cs): open or close Core's menu.
   openMenu: boolean;
   exitBigPicture: boolean;

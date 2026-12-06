@@ -183,9 +183,10 @@ test("3, 9. Downloads with nothing downloading or queued is Core's empty screen,
   const locale = load("core345Locale.ts");
   assert.equal(locale.CORE345_LANGUAGES.length, 12);
   for (const language of locale.CORE345_LANGUAGES) { const copy = locale.core345Copy(language); assert.ok(copy.downloadsEmptyBody && copy.appsEmptyTitle && copy.restartPlugins && copy.closeApp, language); }
-  const dashboard = source("DashboardPage.tsx");
-  assert.match(dashboard, /shortcuts\.length === 0 \? <div className="ph-apps-empty" role="status"/);
-  assert.ok(dashboard.indexOf('className="ph-apps-empty"') < dashboard.indexOf('<AppTile title={copy.addApp}'), "the empty line, then Add app");
+  // 3.4.17 (G8): Apps is Home's Apps tab (coreApps.tsx).
+  const apps = source("coreApps.tsx");
+  assert.match(apps, /\{shortcuts\.length \? null : <div className="core-apps-empty" role="status" data-core-apps-empty="">/);
+  assert.ok(apps.indexOf('data-core-apps-empty=""') < apps.indexOf('<AppTile id="add" title={copy.addApp}'), "the empty line, then Add app");
 });
 
 // ---- 4, 23. The Club ----
@@ -221,13 +222,13 @@ test("5, 10. Task manager: apps by their window's name, helpers under Background
   assert.deepEqual(plain(split.background).map(p => p.id), [1, 2, 5]);
   assert.equal(tasks.isBackgroundProcess("svchost.exe"), true); assert.equal(tasks.isBackgroundProcess("Celeste.exe"), false);
   assert.equal(tasks.friendlyTitle("C:\\Games\\x.exe", "x.exe"), "X");
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /onOKActionDescription=\{words\.switchTo\}\s*onSecondaryActionDescription=\{words\.closeApp\}/, "A Switch to, X Close app: never Close twice");
+  // 3.4.17 (G8): Task manager is a page of Steam Settings > Core (CoreTaskManager.tsx).
+  const page = source("CoreTaskManager.tsx");
+  assert.match(page, /onOKActionDescription=\{words\.switchTo\} onSecondaryActionDescription=\{words\.closeApp\}/, "A Switch to, X Close app: never Close twice");
   assert.doesNotMatch(page, /\{copy\.restartDecky\}/);
   assert.match(page, /<span>\{words\.restartPlugins\}<\/span>/);
-  assert.doesNotMatch(page.slice(page.indexOf("const COPY"), page.indexOf("const EXTRA_COPY")), /restartDecky: "[^"]*Decky/);
-  assert.match(page, /onPress=\{\(\) => owner && onSwitch \? onSwitch\(owner\) : setSelectedProcess\(process\)\}/);
-  assert.match(page, /<SystemTab copy=\{copy\} extra=\{extra\} onConfirm=\{ask\} part="processes" onSwitch=\{selectWindow\} \/>/);
+  assert.doesNotMatch(source("coreTasksLocale.ts"), /Decky/);
+  assert.match(page, /onClick=\{\(\) => owner \? switchToWindow\(owner\) : processOptions\(process, title\)\}/);
 });
 
 test("5, 27. the task cards fit the rail beside the section column; the rail fades at its right edge while it overflows", () => {
@@ -235,11 +236,11 @@ test("5, 27. the task cards fit the rail beside the section column; the rail fad
   assert.equal(tasks.railOverflowsRight(0, 1000, 1400), true);
   assert.equal(tasks.railOverflowsRight(400, 1000, 1400), false, "at the end: no fade");
   assert.equal(tasks.railOverflowsRight(0, 1000, 1000), false, "fits: no fade");
-  const page = source("DashboardPage.tsx");
-  // 3.4.12 (3.4.11 tour 68): four cards fit (the focused one and three).
-  assert.match(page, /\.ph-taskman \.ph-window-card \{ flex-basis: clamp\(180px, 16%, 300px\); \}/);
-  assert.match(page, /\.ph-window-rail\[data-ph-overflow-right\] \{ -webkit-mask-image: linear-gradient\(90deg,/);
-  assert.match(page, /element\.toggleAttribute\("data-ph-overflow-right", railOverflowsRight\(/);
+  // 3.4.17 (G8): Task manager's rail in Steam Settings > Core.
+  const page = source("CoreTaskManager.tsx");
+  assert.match(page, /\.core-task-card\{flex:0 0 260px;/);
+  assert.match(page, /\.core-tasks-rail\[data-core-more-right\]\{-webkit-mask-image:linear-gradient\(90deg,/);
+  assert.match(page, /element\.toggleAttribute\("data-core-more-right", railOverflowsRight\(/);
 });
 
 // ---- 6, 11. Usage ----
@@ -260,10 +261,11 @@ test("6, 11. Usage: 60 readings kept, sublabels that never repeat the title, tem
   assert.deepEqual(plain(tasks.usageDetails({}, words, {}, {}, String)), { cpu: "", gpu: "", network: "" }, "nothing known: no second line");
   assert.equal(tasks.temperature(null), undefined); assert.equal(tasks.temperature(300), undefined); assert.equal(tasks.temperature("54.4"), 54);
   assert.equal(tasks.sparkPoints([1]), ""); assert.equal(tasks.sparkPoints([0, 100], 100), "0.00,38.00 182.00,4.00");
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /setHistory\(\(current\) => \(usageHistory = pushSamples\(current, samples\)\)\);/);
-  assert.match(page, /\{detail \? <div className="ph-history-detail">\{detail\}<\/div> : null\}/);
-  assert.doesNotMatch(page, /detail=\{usage\?\.gpuAvailable \? "GPU"/);
+  // 3.4.17 (G8): Usage is Quick Access > Core's pane (CoreUsage.tsx).
+  const page = source("CoreUsage.tsx");
+  assert.match(page, /setHistory\(current => \(usageHistory = pushSamples\(current, samples\)\)\);/);
+  assert.match(page, /\{line\.detail \? <span className="core-usage-detail">\{line\.detail\}<\/span> : null\}/);
+  assert.doesNotMatch(page, /detail: usage\?\.gpuAvailable \? "GPU"/);
 });
 
 // ---- 12. Settings > Sound ----
@@ -382,10 +384,7 @@ test("21, 22, 26. no hairline crimson at Media's edge; the L1/R1 row fades what 
   assert.match(css, /\[data-core-pal="sliver"\]\{\$\{imp\(\{ "background-color": "transparent"/);
   assert.match(css, /homeTabFadeCss\(scopes, wrapper \|\| s\("tabbedpage", "TabRow"\)\)/);
   assert.match(css, /export const HOME_TAB_FADE_PX = 36;/);
-  const page = source("DashboardPage.tsx");
-  // 3.5 (wordmarks: one brand mark per screen): the CORE wordmark alone, no emblem beside it (core35 pins it).
-  assert.match(page, /<FamilyWordmark branch="core" height=\{30\} \/>/);
-  assert.doesNotMatch(page.slice(page.indexOf("function Header"), page.indexOf("const SECTION_ICONS")), /<img src=\{logo\}/, "never the old ring image");
+  // 3.4.17 (G8): the Dashboard and its header are gone.
 });
 
 // ---- 25. Jarvis ----

@@ -62,7 +62,10 @@ let tabModel: HomeTabModel | undefined;
 export function setHomeTabModel(model: HomeTabModel | undefined) { tabModel = model; }
 export const homeTabModel = () => tabModel;
 
-export const HOME_TAB_ORDER = { favorites: 10, achievements: 20, club: 30, recents: 5 } as const;
+// 3.4.17 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Apps, the Dashboard's Apps page as a Home tab, right after
+// Achievements (coreApps.tsx, registered by coreHome.tsx like any other module's tab).
+export const HOME_TAB_ORDER = { favorites: 10, achievements: 20, apps: 25, club: 30, recents: 5 } as const;
+export const APPS_ID = "CoreApps";
 
 // 3.4.3 (the owner's decision): Home and Consoles share one shape: a row at the top (screen one), two tabs at the bottom
 // (screen two). Home: Favorites and Achievements. Consoles: Recents (the consoles' recently played) and Club. The Club

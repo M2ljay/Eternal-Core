@@ -58,25 +58,7 @@ test("queue 6: the tour switches the Library's last two tabs back and forth and 
   assert.match(src, /key: "media-steam-menu"[\s\S]{0,200}expect: \{ route: \/\^\\\/media\/, sideMenu: 1 \}/);
 });
 
-test("queue 29: a left-column row puts the Dashboard and Steam's boxes above it back at the top", () => {
-  const page = source("DashboardPage.tsx");
-  const start = page.indexOf("export function unscrollDashboard(");
-  const fn = page.slice(start, page.indexOf("\n}\n", start) + 2).replace("export ", "");
-  const code = ts.transpileModule(fn + "\nexports.unscroll = unscrollDashboard;", { compilerOptions }).outputText;
-  const exports = {};
-  vm.runInNewContext(code, { exports });
-  const box = (scrollTop, parent = null, cls = "") => ({ scrollTop, scrollLeft: 0, parentElement: parent, cls });
-  const route = box(120);
-  const steam = box(40, route);
-  const dashboard = box(30, steam, "ph-dashboard");
-  const nav = { closest: sel => (sel === ".ph-dashboard" ? dashboard : null) };
-  assert.equal(exports.unscroll(nav), 3);
-  assert.deepEqual([dashboard.scrollTop, steam.scrollTop, route.scrollTop], [0, 0, 0]);
-  assert.equal(exports.unscroll(nav), 0, "nothing left to do");
-  assert.equal(exports.unscroll(null), 0);
-  assert.match(page, /if \(!item \|\| !list\) return;\n  unscrollDashboard\(list\);/);
-});
-
+// 3.4.17 (G8): the Dashboard and its left column are gone (unscrollDashboard went with them).
 test("queue 8, 11, 13: Play's label takes the button's type, card insides are rounded, Forge's slot is clear", () => {
   const css = source("coreUiStyles.ts");
   assert.match(css, /`\$\{sel\} :not\(svg,svg \*\)`\)\.join\(","\)\}\{\$\{imp\(\{ "font-size": "inherit", "font-weight": "inherit"/);
@@ -154,14 +136,15 @@ test("snapshot: a focus probe draws the element focused for one read and puts ev
 
 test("snapshot: Core's own pages by plain selector, and surfaces matched with no size named", () => {
   const ids = snap.SNAPSHOT_SURFACES.map(surface => surface.id);
-  assert.ok(ids.includes("dashboard") && ids.includes("media-empty"));
-  const dash = el("div", { cls: ["ph-dashboard"], rect: [0, 0, 1348, 758] });
+  // 3.4.17 (G8): the Dashboard surface is gone; Task manager (a Steam Settings page) is found by its own attribute.
+  assert.ok(ids.includes("task-manager") && ids.includes("usage") && !ids.includes("dashboard") && ids.includes("media-empty"));
+  const dash = el("div", { cls: ["core-tasks"], rect: [0, 0, 1348, 758] });
   const hidden = el("div", { cls: ["menu"], rect: [0, 0, 0, 0] });
-  const doc = { querySelectorAll: sel => (sel === ".ph-dashboard" ? [dash] : sel === "._Mm" ? [hidden] : []), defaultView: {} };
+  const doc = { querySelectorAll: sel => (sel === "[data-core-task-manager]" ? [dash] : sel === "._Mm" ? [hidden] : []), defaultView: {} };
   const missed = {};
-  const found = snap.findSurfaces([doc], { mainmenu: { Menu: "_Mm" } }, snap.SNAPSHOT_SURFACES.filter(s => s.id === "dashboard" || s.id === "steam-menu"), missed);
-  assert.deepEqual([...found.map(f => f.id)], ["dashboard"]);
-  assert.equal(found[0].via, "plain: .ph-dashboard");
+  const found = snap.findSurfaces([doc], { mainmenu: { Menu: "_Mm" } }, snap.SNAPSHOT_SURFACES.filter(s => s.id === "task-manager" || s.id === "steam-menu"), missed);
+  assert.deepEqual([...found.map(f => f.id)], ["task-manager"]);
+  assert.equal(found[0].via, "plain: [data-core-task-manager]");
   assert.equal(missed["steam-menu"].matches, 1);
   const src = source("coreUiSnapshot.ts");
   assert.match(src, /const probes = why === "manual" \? safeProbes\(docs, sheet\) : undefined;/, "automatic snapshots never probe");

@@ -118,7 +118,7 @@ test("[class*=] selectors gain the class map's hashed names on the new client an
 });
 
 test("call sites use the class-map method optionally, so a fake library keeps the CSS as written", () => {
-  for (const file of ["ControlCenter.tsx", "DashboardPage.tsx", "PluginStorePage.tsx",
+  for (const file of ["ControlCenter.tsx", "PluginStorePage.tsx",
     "quickSettings/index.tsx", "quickSettings/losslessProfiles.tsx"]) {
     const source = readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
     assert.match(source, /coreClassSelectors\?\.\(/, `${file} maps its [class*=] selectors`);

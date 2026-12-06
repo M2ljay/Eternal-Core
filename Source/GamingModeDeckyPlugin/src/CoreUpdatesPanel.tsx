@@ -61,9 +61,11 @@ function NotesBox({ text, title, readAll }: { text: string; title: string; readA
 
 const css = `
 .core-updates{display:flex;flex-direction:column;gap:18px;max-width:1100px;color:${CORE.steel}}
-.core-updates-card{background:${CORE.gunmetal};border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII.panel}px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
-.core-updates-card h3{margin:0;font-size:20px;font-weight:650;color:${CORE.white};display:flex;justify-content:space-between;gap:16px}
-.core-updates-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
+/* 3.4.17 (tour 3.4.16 U3, the owner's rule: no large gunmetal boxes): each part sits on the Starfield under its heading
+   in small grey caps; only a focused item gets the grey plate. */
+.core-updates-card{background:transparent;background-image:none;border:0;box-shadow:none;border-radius:0;padding:4px 0 6px;display:flex;flex-direction:column;gap:10px}
+.core-updates-card h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint};display:flex;justify-content:space-between;gap:16px}
+.core-updates-card h3 small{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:${CORE.hint}}
 .core-updates-line{font-size:15px;line-height:1.45}
 .core-updates-line.problem{color:${CORE.crimsonText}}
 .core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
@@ -80,7 +82,7 @@ ${corePrimaryCss(".core-updates .DialogButton.core-primary", [".core-updates .Di
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;padding:4px 10px;font-size:15px;min-width:0}
 .core-updates-plugin b{color:${CORE.white};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .core-updates-plugin-state{color:${CORE.hint};font-size:13px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.core-updates .DialogButton.core-updates-plugin{min-width:0!important;width:100%!important;height:auto!important;display:flex!important;justify-content:space-between!important;padding:4px 10px!important;background:${CORE.gunmetalRaised}!important}
+.core-updates .DialogButton.core-updates-plugin{min-width:0!important;width:100%!important;height:auto!important;display:flex!important;justify-content:space-between!important;padding:4px 10px!important;background:transparent!important}
 .core-updates .DialogButton.core-updates-plugin .core-updates-plugin-state{color:${CORE.crimsonText}}
 .core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
 .core-updates-plugin-notes .core-updates-notes-preview{max-height:6em}
@@ -119,7 +121,10 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       const first = await readCore();
       if (alive && first && !first.known) { setChecking(true); try { setCore(parseCoreUpdate(await call<[boolean], unknown>("core_update_check", false)) ?? first); } finally { if (alive) setChecking(false); } }
     })();
-    void readForks(false);
+    // 3.4.17 (tour 3.4.16 U6: The Collector 0.34.3 "Up to date" twenty minutes after 0.34.4 was published): the agent
+    // answers from its cache at once, then the page asks GitHub again (the forced check: at most every two minutes per
+    // plugin, an ETag so an unchanged answer costs nothing) and shows what it says.
+    void readForks(false).then(() => { if (alive) void readForks(true); });
     return () => { alive = false; };
   }, [readCore, readForks]);
   // While the agent downloads or starts the setup, the page follows it every second. Once the setup has stopped the

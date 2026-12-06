@@ -800,10 +800,13 @@ public static class AgentHost
 				{
 					bool open = dashboard.ConsumeOpenRequest();
 					bool openMenu = coreMenu.Consume(Environment.TickCount64);
-					if (open) logger.Info("Playhub Dashboard: il plugin ha raccolto la richiesta di apertura.");
+					if (open) logger.Info("Task manager: il plugin ha raccolto la richiesta di apertura.");
 					return Results.Json(new
 					{
 						open,
+						// 3.4.17 (QUEUE-3.4.15 G8): the Core Dashboard is retired; the shortcut opens Task manager, a page of
+						// Steam Settings > Core. The plugin opens the page this names.
+						openTarget = open ? DashboardShortcutService.OpenTarget : null,
 						openMenu,
 						exitBigPicture = false,
 						steamModeCommand = manager.ReadSteamModeCommand(),

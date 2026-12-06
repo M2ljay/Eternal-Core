@@ -15,9 +15,10 @@ const { Focusable, DialogButton } = DFL as any;
 
 const css = `
 .core-wu{display:flex;flex-direction:column;gap:18px;max-width:1100px;margin-top:18px;color:${CORE.steel}}
-.core-wu-card{background:${CORE.gunmetal}!important;background-image:none!important;border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII.panel}px;padding:20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:none!important;color:${CORE.steel}}
-.core-wu-card h3{margin:0;font-size:20px;font-weight:650;color:${CORE.white};display:flex;justify-content:space-between;gap:16px}
-.core-wu-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
+/* 3.4.17 (tour 3.4.16 U3): no box; the heading in small grey caps, the items on the Starfield. */
+.core-wu-card{background:transparent!important;background-image:none!important;border:0;border-radius:0;padding:4px 0 6px;display:flex;flex-direction:column;gap:10px;box-shadow:none!important;color:${CORE.steel}}
+.core-wu-card h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint};display:flex;justify-content:space-between;gap:16px}
+.core-wu-card h3 small{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:${CORE.hint}}
 .core-wu-card h4{margin:8px 0 0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.platinum}}
 .core-wu-line{font-size:15px;line-height:1.45;color:${CORE.steel}}
 .core-wu-line.problem{color:${CORE.crimsonText}}

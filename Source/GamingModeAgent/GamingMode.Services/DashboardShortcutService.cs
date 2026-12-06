@@ -170,6 +170,9 @@ public sealed class DashboardShortcutService : IDisposable
 
 	// ---------------- il ponte verso il plugin ----------------
 
+	// 3.4.17 (QUEUE-3.4.15 G8): what the shortcut opens: Task manager in Steam Settings > Core (the Dashboard is retired).
+	public const string OpenTarget = "task-manager";
+
 	public bool RequestOpen(string why)
 	{
 		if (!ReadSettings().DashboardEnabled)
@@ -195,7 +198,7 @@ public sealed class DashboardShortcutService : IDisposable
 		_lastActivationAt = now;
 		Interlocked.Exchange(ref _primaryWindowHandle, OverlayWindowTools.GetForegroundWindowHandle().ToInt64());
 		_openRequestedAt = now;
-		_logger.Info($"Playhub Dashboard open requested ({why}); the Steam plugin will show it.");
+		_logger.Info($"Task manager open requested ({why}); the Steam plugin opens Settings > Core > Task manager.");
 
 		// Do not bring Steam forward here. The foreground window is the exact
 		// destination the Dashboard must restore on exit. The plugin can navigate

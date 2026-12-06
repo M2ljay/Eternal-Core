@@ -124,7 +124,10 @@ public static class PluginForkUpdates
     public const long MaxUnpackedBytes = 2L * 1024 * 1024 * 1024;
     public const int MaxEntries = 50_000;
     // 3.4.4 (3.4.3 tour): six hours left releases published that afternoon unseen until night; a 304 costs no quota.
-    public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
+    // 3.4.17 (tour 3.4.16 U6: The Collector 0.34.4, published 20 minutes before the tour, read "Up to date"): an hour was
+    // still too long; five forks every 15 minutes stay far inside GitHub's 60 requests an hour, and the Updates page asks
+    // again (ForcedInterval) when it opens.
+    public static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(15);
     // "Check now" asks again at most this often per fork.
     public static readonly TimeSpan ForcedInterval = TimeSpan.FromMinutes(2);
     public static readonly TimeSpan RateLimitFallback = TimeSpan.FromHours(1);

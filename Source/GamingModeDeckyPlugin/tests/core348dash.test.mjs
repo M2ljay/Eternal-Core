@@ -25,13 +25,8 @@ const LANGUAGES = ["en", "it", "es", "fr", "de", "pt", "uk", "ru", "zh", "ja", "
 // ---- 17. One clock and date format ----
 
 test("17. one clock line everywhere: \"1:20 AM · Sat, Dec 5\", locale-aware in every language", () => {
-  const clock = load("coreClock.ts");
+  // 3.4.17 (G8): the Dashboard's header clock (coreClock.ts) went with the Dashboard; the top bar's date stays one line.
   const at = new Date(2026, 11, 5, 1, 20);
-  assert.equal(clock.coreClockLine("en-US", at, true), "1:20 AM \u00B7 Sat, Dec 5");
-  assert.equal(clock.coreDateText("en-US", at), "Sat, Dec 5");
-  assert.equal(clock.coreTimeText("en-US", at, true), "1:20 AM", "no leading zero, as Steam's top bar");
-  assert.match(clock.coreDateText("de-DE", at), /^Sa\.?, 5\. Dez\.?$/, "German order and punctuation");
-  assert.match(clock.coreDateText("it-IT", at), /^Sab 5 dic$/i);
   // The settings' "Automatic" sample and main.py's top-bar script write the same date.
   const date = load("topbarDateLocale.ts");
   assert.equal(date.autoLabel("en-US", at), "Sat, Dec 5");
@@ -39,10 +34,6 @@ test("17. one clock line everywhere: \"1:20 AM · Sat, Dec 5\", locale-aware in 
   assert.match(main, /new Intl\.DateTimeFormat\(navigator\.language \|\| undefined, \{weekday:'short', month:'short', day:'numeric'\}\)/);
   assert.match(main, /setText\(divider, '\\u00b7'\)/, "a middle dot between Steam's time and the date");
   assert.equal(main, readFileSync(new URL("../../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/main.py", import.meta.url), "utf8"), "main.py mirrored");
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /coreTimeText\(localeTag, now, !use24HourClock\)/);
-  assert.match(page, /coreDateText\(localeTag, now\)/);
-  assert.doesNotMatch(page, /hour: "2-digit"/, "the header's time has no leading zero either");
 });
 
 // ---- A. Quick Access > Core ----
@@ -74,9 +65,10 @@ test("A. the /core/quick answer: every part optional, unknown values refused, a 
 test("A. the panel: header, update line, audio card, toggles, overlay, per-game, controller and Jarvis; it fits at 1080p and 4K", () => {
   const quick = load("coreQuickPanel.ts");
   // 3.4.15 (item 27): Display and TV picture are rows that open a pane (so the panel still fits on one screen).
-  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "updates", "audio", "toggles", "display", "tv", "overlay", "per-game", "controller", "jarvis"]);
+  // 3.4.17 (U10, G8): the update notice and Talk to Jarvis are header buttons; Usage is a row that opens its pane.
+  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "audio", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"]);
   const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
-  for (const [height, scale] of [[1080, 1], [2160, 2]]) {
+  for (const [height, scale] of [[1080, quick.TV_SCALE], [2160, 2 * quick.TV_SCALE]]) {
     assert.ok(quick.fitsOnScreen(tallest, height, scale));
     assert.ok(quick.GAME_PANE_HEIGHT + quick.PANEL_CHROME.padding <= quick.quickAccessContentHeight(height, scale), "the per-game pane fits too");
   }
@@ -107,8 +99,8 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /setCoreQuick\(\{ hdr: on \}\)/);
   assert.match(panel, /setCoreQuick\(\{ overlay: level \}\)/);
   assert.match(center, /setCoreQuickGame\(\{ appId: game\.appId, \.\.\.patch \}\)/);
-  // Order on screen: header, updates, audio, toggles, overlay, per-game, controller, Jarvis.
-  const order = ['className="ph-quick-header"', 'row("updates"', 'data-core-quick="audio"', 'data-core-quick="toggles"', 'data-core-quick="overlay"', 'row("per-game"', 'row("controller"', 'row("jarvis"']
+  // Order on screen: header (with Jarvis and the update notice, 3.4.17), audio, toggles, overlay, per-game, Usage, controller.
+  const order = ['className="ph-quick-header"', 'data-core-quick-icon="jarvis"', 'data-core-quick-icon="updates"', 'data-core-quick="audio"', 'data-core-quick="toggles"', 'data-core-quick="overlay"', 'row("per-game"', 'row("usage"', 'row("controller"']
     .map(piece => { const at = panel.indexOf(piece); assert.ok(at > 0, piece); return at; });
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   // Each toggle only when its feature answers.
@@ -151,32 +143,6 @@ test("A. words: the 3.4.8 panel and Dashboard words in Core's 12 languages; no p
 
 // ---- B. The Core Dashboard ----
 
-test("B14. the UI starfield behind the Dashboard; cards at about 90% gunmetal; every Settings subpage in a rounded card", () => {
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /<style>\{\(\(DFL as any\)\.coreClassSelectors\?\.\(STYLE\) \?\? STYLE\)\}<\/style>\s*\{\/\*[^*]*\*\/\}\s*<CoreStars \/>/);
-  assert.match(page, /export const DASH_CARD_OPACITY = 0\.9;/);
-  assert.match(page, /\.ph-dashboard \.ph-tile, \.ph-dashboard \.ph-history-card, \.ph-dashboard \.ph-system-block/);
-  const center = source("ControlCenter.tsx");
-  assert.match(center, /export const SETTINGS_IN_CARD: readonly string\[\] = \["display", "power", "controller", "voice", "home-assistant", "notifications", "look"\];/);
-  assert.match(center, /<div className="ph-settings-card" data-core-settings-card=\{category\}>/);
-  // 3.4.15 (item 18, option B): no gunmetal card; the rows sit on the Starfield.
-  assert.match(center, /\.ph-controls-page \.ph-settings-card\{background:transparent;border-radius:\$\{CORE_RADII\.panel\}px/);
-});
-
-test("B15. Usage: CPU, GPU and Memory on top, disks and network below, a crimson sparkline with a soft fill, the telemetry strip", () => {
-  const page = source("DashboardPage.tsx");
-  const span = (() => { const code = page.slice(page.indexOf("export function usageLowerSpan"), page.indexOf("// 3.4.8 (queue 14, spec §5): the cards over"));
-    const exports = {}; vm.runInNewContext(ts.transpileModule(code, { compilerOptions }).outputText, { exports, Math, Number }); return exports.usageLowerSpan; })();
-  assert.deepEqual([1, 2, 3, 4, 5, 9].map(span), [12, 6, 4, 3, 3, 3], "one disk and the network: two wide tiles");
-  assert.match(page, /\{ key: "cpu", row: 1,/); assert.match(page, /\{ key: "gpu", row: 1,/); assert.match(page, /\{ key: "memory", row: 1,/);
-  assert.match(page, /\{ key: "network", row: 2,/);
-  assert.ok(page.indexOf('key: `disk:${disk.name}`, row: 2') < page.indexOf('{ key: "network", row: 2,'), "disks before the network");
-  assert.match(page, /\.ph-usage-grid \.ph-history-card \{ grid-column: span 4; \}/);
-  assert.match(page, /\.ph-history-card\.ph-focus \.ph-history-chart polyline, \.ph-history-card:focus \.ph-history-chart polyline \{ stroke: \$\{CORE\.crimson\}; \}/);
-  assert.match(page, /<polygon className="ph-spark-fill" points=\{`0,40 \$\{points\} 182,40`\}/);
-  assert.match(page, /className="ph-telemetry" data-ph-telemetry=\{telemetry\.key\}/);
-});
-
 test("B16/67. Updates: a compact two-column plugin list; Steam's updates move from Settings > Power to the Updates page", () => {
   const panel = source("CoreUpdatesPanel.tsx");
   assert.match(panel, /\.core-updates-plugins-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -194,25 +160,8 @@ test("B16/67. Updates: a compact two-column plugin list; Steam's updates move fr
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Power|Alimentazione|Energ|Питание|Живлення|电源|電源|전원|पावर/, language);
 });
 
-test("B34/68/72. the A hint names the action; the left column scrolls back to its top; one selection marker (the left bar)", () => {
-  const page = source("DashboardPage.tsx");
-  const nav = page.slice(page.indexOf("function SectionNav("), page.indexOf("function AppIcon("));
-  assert.match(nav, /onOKActionDescription=\{actions\.open\}/);
-  assert.doesNotMatch(nav, /onOKActionDescription=\{words\[id\]\}/);
-  // 3.4.16 (G8): the Dashboard has no Settings pane (Steam Settings > Core holds every category).
-  assert.doesNotMatch(page, /function SettingsPane\(/);
-  assert.match(page, /if \(rows\[0\] === item\) \{ list\.scrollTo\?\.\(\{ top: 0 \}\);/);
-  assert.match(nav, /onFocus=\{revealInList\}/);
-  // 3.4.10: one selection marker still the left bar; focus is the focus standard's row (grey, the crimson bar).
-  assert.match(page, /\.ph-settings-cat\.ph-focus, \.ph-settings-cat:focus, \.ph-system-action\.ph-focus, \.ph-system-action:focus,[^{]*\{ \$\{coreFocus\("row"\)\}; \}/);
-});
-
 test("B37. pages that scroll fade out at the bottom", () => {
-  const page = source("DashboardPage.tsx");
-  // 3.4.9 (N6, tour 54-67): only a box that scrolls and has more below fades; never a card that fits or a page at its end.
-  assert.match(page, /:is\(\.ph-pane, \.ph-settings-body, \.ph-settings-cats, \.ph-nav\)\[data-ph-more-below\] \{ -webkit-mask-image: linear-gradient\(180deg, \$\{CORE\.black\} 0, \$\{CORE\.black\} calc\(100% - \$\{DASH_FADE_PX\}px\), transparent 100%\)/);
-  assert.doesNotMatch(page, /\n  \.ph-pane, \.ph-settings-body, \.ph-settings-cats, \.ph-nav \{ -webkit-mask-image/, "no unconditional fade");
-  assert.match(page, /box\.toggleAttribute\(DASH_FADE_ATTRIBUTE, want\)/);
+  // 3.4.17 (G8): the Dashboard's pages are gone; moreBelow stays the rule for a box that fades.
   const tasks = load("dashboardTasks.ts");
   assert.equal(tasks.moreBelow(0, 600, 600), false, "fits: no fade");
   assert.equal(tasks.moreBelow(0, 600, 603), false, "a rounding pixel is not more content");
@@ -241,9 +190,6 @@ test("B35/69. Plugins lists every installed plugin; update where Core can; remov
   assert.match(section, /installForkUpdate\(row\.fork,/);
   assert.match(section, /await requestDeckyInstall\(plugin, artifact, readInstalledPlugins\(\)\);/, "store plugins through the store's own path (it never replaces a fork)");
   assert.equal((section.match(/\{forkText\.hint\}/g) ?? []).length, 1, "the sentence once");
-  const page = source("DashboardPage.tsx");
-  const pane = page.slice(page.indexOf("function PluginsPane("), page.indexOf("function SystemPane("));
-  assert.doesNotMatch(pane, /text\.hint/, "the pane no longer repeats it");
 });
 
 test("B36. plain words: no Home Assistant event slugs, no Vibepollo, \"Swipe typing\" once", () => {
@@ -331,7 +277,7 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   const ids = merged.map(entry => entry === "separator" ? "|" : entry.identifier ?? entry.route);
   // 3.4.15 (item 26): Plugins joins the links (the plugin store and the plugins' settings, no Quick Access tab any more).
   // 3.4.16 (G8): Updates, Plugins, Health and System are pages of their own (the Dashboard is retiring).
-  assert.deepEqual(ids.slice(0, 9), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-updates", "core-plugins", "core-health", "core-system", "|"], "Core's group at the top");
+  assert.deepEqual(ids.slice(0, 9), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-updates", "core-task-manager", "core-health", "core-system", "|"], "Core's group at the top");
   assert.equal(merged[0].route, "/settings/core-voice", "Core's pages get routes beside Steam's");
   assert.deepEqual(merged.slice(9).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
   assert.equal(merged.find(entry => entry.title === "Audio").content, "sound card + audio");
@@ -344,7 +290,7 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   const noAudio = plain(model.mergeSettingsPages(steamPages(false).filter(page => page.title !== "Audio"), {
     corePage: id => ({ title: id, content: id }), mergedContent: (category, steam) => `${category}+${steam}` }));
   assert.deepEqual(noAudio.filter(entry => entry.identifier).map(entry => entry.identifier),
-    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-updates", "core-plugins", "core-health", "core-system"], "a missing Steam page: Core's card joins the group");
+    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-updates", "core-task-manager", "core-health", "core-system"], "a missing Steam page: Core's card joins the group");
   assert.ok(!noAudio.includes("separator"), "no separator unless Steam's own list uses them");
   // Already merged, or not Settings: no plan, Steam's page as it is.
   assert.equal(model.mergeSettingsPages(merged, { corePage: () => ({}), mergedContent: () => "" }), undefined);
@@ -423,7 +369,7 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   // 3.5 (tour 31): each page of Core's group has its own monochrome icon, not the Core emblem on every row.
   assert.doesNotMatch(merge, /CoreEmblem/);
   assert.match(merge, /icon: groupIcon\(id\)/);
-  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip",
+  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows",
     sound: "speaker", display: "display", controller: "gamepad", notifications: "bell" });
   for (const id of model.CORE_GROUP) assert.ok(model.GROUP_ICONS[id], `${id} has an icon`);
   for (const { category } of model.MERGED_CATEGORIES) assert.ok(model.GROUP_ICONS[category], `${category} has an icon (when it joins the group)`);

@@ -15,38 +15,48 @@
 // 3.4.15 (QUEUE-3.4.15 item 27, Vonn's decision; coreQuickTv.ts): "display" (the display mode and VRR) and "tv" (the paired
 // TV's picture mode and OLED brightness) are rows that open a small pane, like per-game, so the panel still fits on one
 // screen; Do not disturb is one of the toggles.
-export type QuickRow = "header" | "updates" | "audio" | "toggles" | "display" | "tv" | "overlay" | "per-game" | "controller" | "jarvis";
-// The order, top to bottom. The update line only when something waits; the others only when their feature answers.
-export const QUICK_ROWS: QuickRow[] = ["header", "updates", "audio", "toggles", "display", "tv", "overlay", "per-game", "controller", "jarvis"];
+// 3.4.17 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): a "usage" row opens the Usage pane (CPU, GPU, memory, disk,
+// network; CoreUsage.tsx).
+// 3.4.17 (tour 3.4.16 U10: Controller layout half clipped, Talk to Jarvis off screen): measured on the TV's capture, Big
+// Picture lays Quick Access out at 1348 x 758 logical pixels on a 1080p TV (BIG_PICTURE_TV), not 1080 rows: 3.4.16's model
+// counted 322 rows that were never there, and Steam's toggle rows drew 72 px, not 44. Now: the four quick toggles are a
+// 2 x 2 grid (two 52 px rows), and the update notice and Talk to Jarvis are icon buttons in the header (beside Settings,
+// Power and the alert count) instead of rows of their own.
+export type QuickRow = "header" | "updates" | "audio" | "toggles" | "display" | "tv" | "overlay" | "per-game" | "usage" | "controller" | "jarvis";
+// The rows, top to bottom ("updates" and "jarvis" are header buttons now, never rows).
+export const QUICK_ROWS: QuickRow[] = ["header", "audio", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"];
+// Header buttons that come and go (Settings and Power are always there).
+export const QUICK_HEADER_BUTTONS = ["updates", "jarvis", "alerts"] as const;
 
 export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean; display?: boolean; tv?: boolean };
 export function quickRows(state: QuickState): QuickRow[] {
-  return QUICK_ROWS.filter(row => row === "updates" ? state.updates : row === "jarvis" ? state.jarvis : row === "toggles" ? state.toggles
-    : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame : row === "display" ? state.display === true : row === "tv" ? state.tv === true : true);
+  return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame
+    : row === "display" ? state.display === true : row === "tv" ? state.tv === true : true);
 }
 
-// Heights in Steam's logical pixels (Big Picture lays Quick Access out at 1080 logical rows at 1080p and at 4K alike:
-// at 3840 x 2160 it scales by 2). Core's own CSS (ControlCenter.tsx): a row 48 px, a toggle row 44 px, gaps 6 px; the
-// audio card holds the output picker and the volume slider (64 px each, estimated with room to spare); the toggles card
-// holds at most three toggles; the overlay is its label and the segmented control. The TV check confirms them.
-// 3.4.16 (G3, tour 3.4.15 54: Performance overlay fell below the fold): the model said the panel fitted, but Steam's
-// ToggleField rows drew about 85 px each (a 44 px estimate) with their hint lines, the audio picker 72 px and the volume
-// slider 90 px. Core's CSS now holds every main-panel row to QUICK_ROW_PX (44 px, ControlCenter.tsx) with no hint line,
-// gaps of 2 px; the audio card is its caption (24), the picker (44) and the slider (60).
+// Heights in Big Picture's logical pixels, as the 3.4.16 tour's capture of Quick Access > Core shows them (66-qam-core:
+// 1920 x 1080 pixels for 1348 x 758 logical): the header 44 (40 px icon buttons), the audio card 140 (caption, picker,
+// TV volume slider), a row 44, the overlay 64 (caption and segments), a toggle cell 52 (two rows of two).
+export const QUICK_TOGGLE_CELL_PX = 52;
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  header: 44, updates: 44, audio: 24 + 44 + 60, toggles: 4 * 44, display: 44, tv: 44, overlay: 20 + 4 + 40, "per-game": 44, controller: 44, jarvis: 44,
+  header: 44, updates: 0, audio: 140, toggles: 2 * QUICK_TOGGLE_CELL_PX + 2, display: 44, tv: 44, overlay: 64, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
 };
 export const ROW_GAP = 2;
 // The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.
 export const GAME_PANE_HEIGHT = 44 + 52 + 72 + 3 * 44 + 4 * ROW_GAP;
-// The panel's own padding and the space Steam keeps for Quick Access's title and its footer hints.
-export const PANEL_CHROME = { title: 64, footer: 56, padding: 24 } as const;
+// The space above the content (Quick Access's title: the first row starts 81 logical px down) and below it (Steam's
+// footer hints, kept free even when hidden), and the panel's own padding.
+export const PANEL_CHROME = { title: 81, footer: 40, padding: 24 } as const;
+// Big Picture's layout size on the owner's 1080p TV (logical pixels): it scales the UI by 1920 / 1348.
+export const BIG_PICTURE_TV = { width: 1348, height: 758 } as const;
+export const TV_SCALE = 1080 / BIG_PICTURE_TV.height;
 
 export function quickPanelHeight(rows: QuickRow[]): number {
-  return rows.reduce((sum, row) => sum + ROW_HEIGHT[row], 0) + Math.max(0, rows.length - 1) * ROW_GAP + PANEL_CHROME.padding;
+  const drawn = rows.filter(row => ROW_HEIGHT[row] > 0);
+  return drawn.reduce((sum, row) => sum + ROW_HEIGHT[row], 0) + Math.max(0, drawn.length - 1) * ROW_GAP + PANEL_CHROME.padding;
 }
-// The logical height Quick Access has for its content on a screen `height` physical pixels tall with Big Picture's
-// scale (1 at 1080p, 2 at 4K).
+// The logical height Quick Access has for its content on a screen `height` physical pixels tall drawn at Big Picture's
+// `scale` (TV_SCALE on the owner's 1080p TV; 2 x that at 4K).
 export function quickAccessContentHeight(height: number, scale: number): number {
   return Math.floor(height / Math.max(1, scale)) - PANEL_CHROME.title - PANEL_CHROME.footer;
 }
@@ -144,3 +154,14 @@ export function quickCopy(locale: string): QuickCopy {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
   return { ...en, ...(copy[language === "ua" ? "uk" : language] ?? {}) } as QuickCopy;
 }
+
+// ---- 3.4.17: a pane asked for from elsewhere (the UI Tour opens Usage; a link may too) ----
+export type QuickPane = "main" | "game" | "display" | "tv" | "usage";
+let requestedPane: QuickPane | undefined;
+const paneListeners = new Set<() => void>();
+export function requestQuickPane(pane: QuickPane) {
+  requestedPane = pane;
+  for (const listener of [...paneListeners]) { try { listener(); } catch { /* Others still hear it. */ } }
+}
+export function takeQuickPane(): QuickPane | undefined { const pane = requestedPane; requestedPane = undefined; return pane; }
+export function subscribeQuickPane(listener: () => void) { paneListeners.add(listener); return () => { paneListeners.delete(listener); }; }

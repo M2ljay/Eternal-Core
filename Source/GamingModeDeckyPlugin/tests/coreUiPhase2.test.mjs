@@ -438,7 +438,7 @@ test("Favorites: first and the default (3.3.10: then Achievements and Club), Ste
   assert.equal(homeTabs.activeHomeTab("CoreAchievements", next), "CoreAchievements", "a chosen tab stays");
   assert.equal(homeTabs.activeHomeTab("CoreConsoles", next, true), "CoreFavorites", "a remembered Consoles tab opens Favorites");
   assert.equal(homeTabs.activeHomeTab("CoreClub", next, true), "CoreClub");
-  assert.deepEqual({ ...homeTabs.HOME_TAB_ORDER }, { favorites: 10, achievements: 20, club: 30, recents: 5 });
+  assert.deepEqual({ ...homeTabs.HOME_TAB_ORDER }, { favorites: 10, achievements: 20, apps: 25, club: 30, recents: 5 });
 
   const app = (appid, name, last) => ({ appid, display_name: name, rt_last_time_played: last });
   const favorite = { id: "favorite", allApps: [app(10, "Steam game", 5), app(2147483650, "ROM shortcut", 9), app(10, "Steam game", 5), app(3, "Never", 0), app(4, "Alpha", 0)] };

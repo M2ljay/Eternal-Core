@@ -75,9 +75,9 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "media-tile", targets: ["mediaTile"], labels: false, multi: 4 },
   // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
   { id: "toast", targets: ["toast"], labels: true },
-  // 3.4.10 (queue 29, 18): the Core Dashboard (its left list and every box that scrolls, with the scroll metrics) and
-  // Media's empty state (under the Steam menu in the tour's media-steam-menu page).
-  { id: "dashboard", targets: [], plain: [".ph-dashboard"], labels: true },
+  // 3.4.17 (G8): the Core Dashboard is retired; Task manager is a Steam Settings page and Usage a Quick Access pane.
+  { id: "task-manager", targets: [], plain: ["[data-core-task-manager]"], labels: false },
+  { id: "usage", targets: [], plain: ['[data-core-quick-panel="usage"]'], labels: true },
   // 3.4.12: Search's result tiles one by one (the first 4 and the focused one; never labels: game names).
   { id: "search-result", targets: ["searchResult"], labels: false, multi: 4 },
   { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },

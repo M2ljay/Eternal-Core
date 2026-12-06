@@ -2,7 +2,7 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -32,7 +32,7 @@ import { powerWords, sleepSequenceSetting, updateNightTime } from "./corePowerSe
 import { TvPowerSettings } from "./CoreTvPair";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
-import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, type CoreQuickGame, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
+import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, QUICK_TOGGLE_CELL_PX, subscribeQuickPane, takeQuickPane, type CoreQuickGame, type CoreQuickState, type OverlayLevel, type QuickPane } from "./coreQuickPanel";
 import { PICTURE_MODES, TV_AUDIO_POLL_MS, displayValue, isPairedTvOutput, parseQuickDisplay, parseTvAudio, parseTvPicture, quickTvCopy, windowsHoldLevel,
   type DisplayModeId, type PictureModeId, type QuickDisplay, type TvAudio, type TvPicture } from "./coreQuickTv";
 import { doNotDisturb } from "./coreDoNotDisturb";
@@ -49,7 +49,8 @@ import { itemList, parseCoreUpdate, settleForks, waitingItems, type WaitingItem 
 import { readInstalledPlugins, subscribeInstalledPlugins, subscribePluginProgress } from "./pluginStoreDecky";
 import { parseForkRows } from "./forkUpdates";
 import { healthSummary, type HealthAnswer } from "./healthReport";
-import { openDashboardAt } from "./dashboardSections";
+import { hubCopy, openDashboardAt } from "./dashboardSections";
+import { UsagePane } from "./CoreUsage";
 import { jarvisRuntime } from "./JarvisSection";
 import { CoreAppMixer } from "./CoreAppMixer";
 import { NotificationsSettings, LaunchScreenSettings } from "./CoreFoldSettings";
@@ -270,6 +271,17 @@ html .ph-controls [data-core-quick-panel="true"]{gap:2px!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-card,html .ph-controls [data-core-quick-panel="true"] .ph-quick-controls{padding:0 8px!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="Field"]{min-height:${QUICK_ROW_PX}px!important;padding-top:4px!important;padding-bottom:4px!important;margin:0!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-toggle-row [class*="FieldDescription"]{display:none!important}
+/* 3.4.17 (tour 3.4.16 U10: each toggle row drew 72 px, the panel ran off the screen): the four quick toggles are a 2 x 2
+   grid; each cell is its name over Steam's own switch, ${QUICK_TOGGLE_CELL_PX} px tall. */
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px!important;padding:0 4px!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row{height:${QUICK_TOGGLE_CELL_PX}px;max-height:${QUICK_TOGGLE_CELL_PX}px;overflow:hidden;display:flex;align-items:stretch}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row > *{flex:1 1 auto;min-width:0;min-height:0!important;height:${QUICK_TOGGLE_CELL_PX}px!important;padding:4px 8px!important;margin:0!important;box-sizing:border-box}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="Field"]{min-height:0!important;height:auto!important;padding:0!important;margin:0!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldLabelRow"],html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row > * > :first-child{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;height:100%}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldLabel"]{font-size:14px!important;line-height:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row [class*="FieldChildren"]{flex:0 0 auto!important;width:auto!important;margin:0!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-grid .ph-quick-toggle-row:is(:has(.gpfocus),:has(:focus-visible)) > *{${coreFocus("under", { important: true })}}
+html .ph-controls .ph-quick-icon.on{color:${CORE.crimsonText}!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="Field"]{padding-top:2px!important;padding-bottom:2px!important;margin:0!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] .DialogButton,html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="DropDown"]{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;padding-top:0!important;padding-bottom:0!important}
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-slider [class*="Field"]{padding-top:0!important;padding-bottom:2px!important}
@@ -431,7 +443,9 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   const [quick, setQuick] = React.useState<CoreQuickState | null>(null);
   const [voice, setVoice] = React.useState<VoiceState>(null);
   const [stream, setStream] = React.useState<StreamState>(null);
-  const [pane, setPane] = React.useState<"main" | "game" | "display" | "tv">("main");
+  const [pane, setPane] = React.useState<QuickPane>(() => takeQuickPane() ?? "main");
+  // 3.4.17: a pane asked for from elsewhere (the UI Tour opens Usage) while the panel is up.
+  React.useEffect(() => subscribeQuickPane(() => { const next = takeQuickPane(); if (next) setPane(next); }), []);
   // 3.4.15 (items 27, 28; coreQuickTv.ts): Do not disturb, the display mode, the paired TV's picture and its own volume.
   const tvWords = quickTvCopy(locale);
   const dnd = React.useSyncExternalStore(doNotDisturb.subscribe, doNotDisturb.get, doNotDisturb.get);
@@ -525,22 +539,27 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   if (pane === "game" && features.perGame && game) return <PerGamePane locale={locale} game={game} onBack={() => setPane("main")} onChange={setQuick} />;
   if (pane === "display" && display) return <DisplayPane locale={locale} display={display} onBack={() => setPane("main")} onChange={setDisplay} />;
   if (pane === "tv" && tvPaired) return <TvPicturePane locale={locale} onBack={() => setPane("main")} />;
+  if (pane === "usage") return <UsagePane locale={locale} title={hubCopy(locale).usage} backLabel={more.back} onBack={() => setPane("main")} />;
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")}>
     <Focusable className="ph-quick-header" flow-children="row" data-core-quick="header">
       <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={openCoreSettings}><TbSettings /></DialogButton>
       <DialogButton className="ph-quick-icon" data-core-quick-icon="power" aria-label={more.power} onOKActionDescription={more.power} onClick={() => { if (!openPowerMenu()) setPowerRow(shown => !shown); }}><TbPower /></DialogButton>
       {/* 3.4.9 (N8): no second "Core" here: Steam's panel title (index.tsx CoreTitle) is the panel's one title. */}
+      {/* 3.4.17 (tour 3.4.16 U10): Talk to Jarvis and the update notice are header buttons, so the panel fits one screen. */}
+      {jarvis ? <DialogButton className={`ph-quick-icon${listening ? " on" : ""}`} data-core-quick-icon="jarvis" aria-label={listening ? words.jarvisListening : words.jarvisTalk}
+        onOKActionDescription={listening ? words.jarvisListening : words.jarvisTalk} onClick={() => { void (listening ? jarvis.stop() : jarvis.start("talk")); }}><TbMicrophone /></DialogButton> : null}
+      {waiting.length ? <DialogButton className="ph-quick-alerts ph-quick-updates" data-core-quick-icon="updates" aria-label={fillCopy(updateWords.notice, { list: itemList(waiting) })}
+        onOKActionDescription={fillCopy(updateWords.notice, { list: itemList(waiting) })} onClick={() => openDashboardAt("updates")}><TbDownload /><span>{waiting.length}</span></DialogButton> : null}
       {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
         <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
     </Focusable>
     {powerRow ? <PowerActions text={text} /> : null}
-    {rows.includes("updates") && row("updates", <TbDownload />, fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates"))}
     <div className="ph-quick-controls ph-quick-card" data-core-quick="audio" data-core-volume-source={tvOutput ? "tv" : "windows"}>{parts.quick.sound}
       {tvOutput ? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">
         <SliderField bottomSeparator="none" label={tvWords.tvVolume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!tvAudio?.ok}
           value={tvAudio?.volume ?? 0} description={tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined} onChange={(value: number) => setTvVolume(value)} />
       </div> : parts.quick.volume}</div>
-    {rows.includes("toggles") && <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column" data-core-quick="toggles">
+    {rows.includes("toggles") && <Focusable className="ph-quick-card ph-quick-toggles ph-quick-grid" flow-children="grid" data-core-quick="toggles">
       {voice ? <QuickToggle id="mic" label={more.muteMic} on={voice.muted} onChange={toggleMic} /> : null}
       {hdr ? <QuickToggle id="hdr" label={more.hdr} on={hdr.on} onChange={hdr.set} /> : null}
       {stream ? <QuickToggle id="stream" label={more.keepTvOut} hint={more.streamMode} on={stream.forced} onChange={keepTvOut} /> : null}
@@ -556,9 +575,9 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       </Focusable>
     </div>}
     {rows.includes("per-game") && game && row("per-game", <TbAdjustments />, more.perGame, () => setPane("game"), game.name ?? "")}
+    {/* 3.4.17 (G8): Usage, moved from the retired Dashboard: a row that opens its pane. */}
+    {row("usage", <TbChartLine />, hubCopy(locale).usage, () => setPane("usage"))}
     {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId))}
-    {rows.includes("jarvis") && jarvis && row("jarvis", <TbMicrophone />, listening ? words.jarvisListening : words.jarvisTalk,
-      () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })}
   </div>;
 }
 

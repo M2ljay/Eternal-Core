@@ -156,12 +156,13 @@ test("tour 56: Settings > Power is the sleep animation, sleep after streaming, u
 });
 
 test("tour 67: Usage's crimson ring is controller focus only; a high reading tints its value", () => {
-  const dash = source("DashboardPage.tsx");
-  assert.doesNotMatch(dash, /\.ph-history-card:hover/, "no ring on hover");
-  assert.match(dash, /\.ph-history-value\.ph-high \{ color: \$\{CORE\.warning\}; \}/);
-  assert.match(dash, /export const USAGE_HIGH_PERCENT = 90;/);
-  assert.match(dash, /high: usageHigh\(usage\?\.cpuPercent\)/);
-  assert.match(dash, /high: usageHigh\(usage\?\.memoryPercent\)/);
+  // 3.4.17 (G8): Usage is Quick Access > Core's pane (CoreUsage.tsx); nothing in it takes focus, nothing reacts to hover.
+  const usage = source("CoreUsage.tsx");
+  assert.doesNotMatch(usage, /:hover/, "no ring on hover");
+  assert.match(usage, /\.core-usage-value\.high\{color:\$\{CORE\.warning\}\}/);
+  assert.match(source("coreTasksLocale.ts"), /export const USAGE_HIGH_PERCENT = 90;/);
+  assert.match(usage, /high: usageHigh\(usage\?\.cpuPercent\)/);
+  assert.match(usage, /high: usageHigh\(usage\?\.memoryPercent\)/);
 });
 
 test("tour 52: Core's Quick Access title is Steam's title style (22 px bold), the same as Jarvis's", () => {

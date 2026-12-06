@@ -43,8 +43,9 @@ their version markers (`-win.`, `-anygame`), so an upstream RomM-Dock or decky-n
 Core's own update check does (`PlayhubUpdateService`):
 
 - No token: GitHub's API without authentication (`api.github.com/repos/<repository>/releases/latest`).
-- Only installed forks are asked, each at most once an **hour** (an unchanged answer is a 304 and costs no quota). *Check for updates* asks again at most every
-  two minutes per fork.
+- Only installed forks are asked, each at most once every **15 minutes** (3.4.17, tour 3.4.16 U6: an hour left a release
+  published 20 minutes earlier unseen; an unchanged answer is a 304 and costs no quota). *Check for updates*, and opening
+  Settings > Core > Updates & plugins, asks again at most every two minutes per fork.
 - One cache for both processes, `%APPDATA%\GamingMode\plugin-fork-updates.json` (written atomically), with each answer's
   ETag: an unchanged release answers `304` and costs nothing against the rate limit.
 - When GitHub says the rate limit is used up (`403`/`429` with `X-RateLimit-Remaining: 0`, `X-RateLimit-Reset` or

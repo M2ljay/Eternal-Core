@@ -55,8 +55,12 @@ export function prefixed(prefix: string, label: unknown, index: number): string 
 // Settings > Core's pages, in the sidebar's order: Core's own group (coreSettingsMergeModel.ts CORE_GROUP), then the
 // Steam pages Core's card sits on (MERGED_CATEGORIES). Each is opened through Core's own opener (openCoreSettings).
 // 3.4.16 (G8): Updates, Plugins, Health and System moved here from the retired Dashboard sections.
-export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "plugins", "health", "system", "sound", "display", "controller", "notifications"];
+// 3.4.17 (G8, U2): Task manager joins them; Plugins is part of Updates & plugins.
+export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "task-manager", "health", "system", "sound", "display", "controller", "notifications"];
 export const coreSettingsKey = (category: string) => `settings-core-${category}`;
+export const QAM_USAGE_KEY = "qam-core-usage";
+export const DASHBOARD_REDIRECT_KEY = "dashboard-redirect";
+export const DASHBOARD_OLD_ROUTE = "/playhub-dashboard";
 function CORE_SETTINGS_TOUR_KEYS(): string[] { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
 
 export type PageGroup = "home" | "library" | "game-steam" | "game-rom" | "media" | "downloads" | "settings" | "search" | "store" | "steam-menu" | "power-menu" | "qam" | "dashboard" | "toast";
@@ -64,7 +68,8 @@ export const TOUR_GROUPS: PageGroup[] = ["home", "library", "game-steam", "game-
 // Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
 export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   // 3.4.3: Home and Consoles share one shape: each page's row, then its two tabs on screen two.
-  home: ["home-favorites", "home-achievements", "home-consoles", "consoles-recents", "consoles-club"],
+  // 3.4.17 (G8): Apps, a Home tab now.
+  home: ["home-favorites", "home-achievements", "home-apps", "home-consoles", "consoles-recents", "consoles-club"],
   library: ["library"],
   "game-steam": ["game-steam"],
   "game-rom": ["game-rom"],
@@ -77,12 +82,12 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   "steam-menu": ["steam-menu"],
   "power-menu": ["power-menu"],
   // 3.4.3: Quick Access > Core is the Quick panel (no Look section there any more); tabs not on Core's rail are skipped.
-  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", "qam-jarvis"],
-  // 3.4.3: the Core Dashboard, the one system hub: each section, and each Settings category.
-  // 3.4.16 (T1, G4): the Settings entry is a link into Steam Settings > Core ("dashboard-settings" checks it lands there).
-  // 3.4.16 (G8): what is left on the Dashboard (Apps, Task manager, Usage); Updates, Plugins, Health and System are pages
-  // of Steam Settings > Core (CORE_SETTINGS_TOUR).
-  dashboard: ["dashboard-settings", "dashboard-apps", "dashboard-switcher", "dashboard-usage"],
+  // 3.4.17 (G8): Quick Access > Core's Usage pane after the Core tab.
+  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", QAM_USAGE_KEY, "qam-jarvis"],
+  // 3.4.17 (G8): the Core Dashboard is retired: Apps is a Home tab (home-apps), Task manager a page of Steam Settings >
+  // Core (settings-core-task-manager), Usage a Quick Access pane (qam-core-usage). What is left is its old route, checked
+  // to land in Steam Settings > Core.
+  dashboard: [DASHBOARD_REDIRECT_KEY],
   toast: ["toast"],
 };
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
@@ -533,11 +538,10 @@ export type TourDeps = Clock & {
     homeTabs?: (page?: "home" | "consoles") => Array<{ key: string; title: string; id?: string }>;
     // 3.4.3: whether a Quick Access tab is on Core's trimmed rail (its rail button shown). Undefined: not known.
     qamTabShown?: (id: number) => boolean | undefined;
-    // 3.4.3: the Core Dashboard at a section (and, for Settings, a category), and closing it.
-    openDashboard?: (section: string, category?: string) => void;
     // 3.4.16 (T1): Steam Settings > Core at one of its pages (coreSettingsMerge.tsx openCoreSettings); none: Core's group.
     openCoreSettings?: (category?: string) => void;
-    closeDashboard?: () => void;
+    // 3.4.17 (G8): a pane of Quick Access > Core (coreQuickPanel.ts requestQuickPane): "usage".
+    openQuickPane?: (pane: string) => void;
     // The ids Core's and Jarvis's Quick Access tabs carry now (through the Shortcuts bridge they are not Core's own).
     ownQamTabs?: () => { core?: number; jarvis?: number };
     deckyPlugins?: () => string[];
@@ -570,8 +574,8 @@ export type TourDeps = Clock & {
     qamPageIs?: (id: number) => boolean | undefined;
     // 3.4.3 (3.4.2 TV: Downloads and Media saved blank): the page's own content (or its empty state) is drawn.
     pageReady?: (page: "media" | "downloads") => boolean;
-    // 3.4.3: the Core Dashboard shows this section (and Settings category).
-    dashboardShows?: (section: string, category?: string) => boolean;
+    // 3.4.17 (G8): Quick Access > Core shows this pane ("usage").
+    quickPaneShows?: (pane: string) => boolean;
     // 3.4.16 (T1, G4): Steam Settings shows Core's page for `category` (its card or link); no category: any page of
     // Core's group.
     coreSettingsShows?: (category?: string) => boolean;
@@ -873,8 +877,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // Quick Access: every tab on Core's rail (others are Skipped), and each Decky plugin's panel.
     await qamSteps(deps, runStep, missing, skip, move, t);
 
-    // 3.4.3: the Core Dashboard, the one system hub: each Settings category, then every other section.
-    await dashboardSteps(deps, runStep, missing, t);
+    // 3.4.17 (G8): the retired Core Dashboard's route lands in Steam Settings > Core.
+    await dashboardRedirectStep(deps, runStep, t);
 
     // A toast: Core's own test toast (harmless; nothing in it can be pressed).
     if (deps.steam.toast) {
@@ -941,29 +945,13 @@ export function restoreRoute(route: string): string {
   return /^\/(?!steamweb|externalweb)[a-z0-9]/i.test(text) && !/[?#]/.test(text) ? text : "/library/home";
 }
 
-// 3.4.3: the Core Dashboard's sections, through Core's own opener (dashboardSections.ts openDashboardAt), never a click.
-// 3.4.16 (T1): the Settings categories moved to Steam Settings > Core (CORE_SETTINGS_TOUR); the Dashboard's Settings entry
-// is a link there (G4), so its step checks where it lands instead of a Dashboard page.
-export const DASHBOARD_TOUR: Array<{ section: string; category?: string }> = [
-  ...["settings", "apps", "switcher", "usage"].map(section => ({ section })),
-];
-export const dashboardKey = (entry: { section: string; category?: string }) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;
-async function dashboardSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>, t: typeof PAGE_TITLES) {
-  if (!deps.steam.openDashboard) { await missing("dashboard", t.dashboard, "unavailable"); return; }
-  for (const entry of DASHBOARD_TOUR) {
-    if (deps.cancelled()) break;
-    const label = deps.words.dashboard?.[entry.category ?? entry.section] ?? readableName(entry.category ?? entry.section);
-    // 3.4.16 (G4): the Settings entry opens Steam Settings > Core; reached once a page of Core's group shows there.
-    const link = entry.section === "settings" && !entry.category;
-    await runStep({ key: dashboardKey(entry), title: `${t.dashboard}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
-      enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.openDashboard!(entry.section, entry.category); },
-      expect: link
-        ? { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe(() => deps.dom.coreSettingsShows!(), false) }
-        : { selected: () => !deps.dom.dashboardShows || safe(() => deps.dom.dashboardShows!(entry.section, entry.category), false) } });
-    // Back into the Dashboard for the next section (the link left it).
-    if (link) safe(() => deps.steam.closeDashboard?.(), undefined);
-  }
-  safe(() => deps.steam.closeDashboard?.(), undefined);
+// 3.4.17 (G8): the Core Dashboard is retired; its old route redirects to Steam Settings > Core for one release. The step
+// goes there by the route and is reached once a page of Core's group shows.
+async function dashboardRedirectStep(deps: TourDeps, runStep: (step: Step) => Promise<void>, t: typeof PAGE_TITLES) {
+  if (deps.cancelled()) return;
+  await runStep({ key: DASHBOARD_REDIRECT_KEY, title: `${t.dashboard}: ${t.settingsCore}`, settle: SETTLE_SLOW, retryMs: 3000,
+    enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(DASHBOARD_OLD_ROUTE); },
+    expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe(() => deps.dom.coreSettingsShows!(), false) } });
 }
 
 // 3.4.16 (T1): Steam Settings > Core, each page through Core's own opener (never a click on the sidebar). A page is
@@ -1004,6 +992,16 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
         after: () => deps.steam.closeDeckyPlugin?.() });
     }
   };
+  // 3.4.17 (G8): Quick Access > Core's Usage pane (the retired Dashboard's Usage), then back to the Core tab's main panel.
+  const usage = async () => {
+    if (deps.cancelled()) return;
+    const title = `${t.quickAccess}: ${qamTabLabel("core", deps.words.qamTabs)}: ${deps.words.dashboard?.usage ?? "Usage"}`;
+    if (!deps.steam.openQuickPane) { await missing(QAM_USAGE_KEY, title, "unavailable"); return; }
+    await runStep({ key: QAM_USAGE_KEY, title, settle: SETTLE_MENU, surface: "qam",
+      enter: () => { deps.steam.openQuickPane!("usage"); deps.steam.openQam!(coreId); },
+      expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe(() => deps.dom.quickPaneShows!("usage"), false) },
+      after: () => deps.steam.openQuickPane!("main") });
+  };
   // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
   // (a rail tab is often an icon without a label), else by its label.
   await move(() => { deps.steam.closeMenus(); deps.steam.openQam!(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
@@ -1021,6 +1019,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       await runStep({ key, title, settle: SETTLE_MENU, surface: "qam",
         enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
       if (id === DECKY_QAM_TAB) await decky();
+      if (id === coreId) await usage();
     }
   } else {
     for (const fixed of QAM_FALLBACK_TABS) {
@@ -1031,6 +1030,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       if (!onRail(id)) { await skip(`qam-${name}`, title, QAM_NOT_ON_RAIL); continue; }
       await runStep({ key: `qam-${name}`, title, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
       if (id === DECKY_QAM_TAB) await decky();
+      if (id === coreId) await usage();
     }
   }
   safe(() => deps.steam.closeMenus(), undefined);

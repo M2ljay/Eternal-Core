@@ -2,7 +2,7 @@
 // them (brand README, "Wordmarks").
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadTs } from "./coreTsLoader.mjs";
@@ -156,11 +156,8 @@ test("Phase 2 wiring, by Vonn's rule: one brand mark per screen, never a wordmar
   // CoreLockup has no caller: left as it was (the Steam menu's lockup is CSS, coreUiStyles.ts).
   const lockup = /export function CoreLockup[\s\S]*?\n}\n/.exec(marks)[0];
   assert.ok(!lockup.includes("FamilyWordmark"));
-  // Dashboard header: the wordmark alone.
-  const dash = readFileSync(join(src, "DashboardPage.tsx"), "utf8");
-  const header = dash.slice(dash.indexOf("function Header"), dash.indexOf("ph-section-name", dash.indexOf("function Header")));
-  assert.match(header, /<FamilyWordmark branch="core" height=\{30\} \/>/);
-  assert.doesNotMatch(header, /CoreEmblem|ph-brand-word/);
+  // 3.4.17 (G8): the Dashboard and its header are gone.
+  assert.ok(!existsSync(join(src, "DashboardPage.tsx")));
   // Only CORE and ETERNAL wordmarks anywhere in Core's UI, and ETERNAL only in coreMarks.tsx (About's maker line).
   for (const file of readdirSync(src).filter((f) => /\.(ts|tsx)$/.test(f))) {
     const text = readFileSync(join(src, file), "utf8");

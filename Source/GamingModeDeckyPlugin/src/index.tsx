@@ -12,14 +12,19 @@ import { installHomeNews, notifyHomeNewsLanguageChanged } from "./HomeNews";
 import { definePlugin, routerHook, toaster, DFL, SP_REACT as React } from "./decky";
 import { startRestartPrompt } from "./CoreRestartPrompt";
 import { CORE } from "./corePalette";
-import { acknowledgeSteamModeCommand, captureDashboardSourceFocus, confirmBigPictureForeground, consumeOpenRequest, logToAgent, readEnvironment, readSettings, writeSettings, API_BASE, requestDashboardSteamFocus, restoreDashboardSourceFocus } from "./api";
+import { acknowledgeSteamModeCommand, confirmBigPictureForeground, consumeOpenRequest, logToAgent, readEnvironment, readSettings, writeSettings, API_BASE, requestDashboardSteamFocus } from "./api";
 import { createSteamKeyFocusReset, createSteamNavigationRecovery, createSteamNavigationWakeup, createSteamOverlayReturnScope, focusReturnedSteamGameAction, hasVisibleSteamNavigationFocus, isConfirmedSteamIdle, isSteamNavigationReturnApp, navigateReturnedSteamGame, recoverSteamNavigation, releaseExitedSteamOverlay, type SteamOverlayScope, type SteamReturnOverlayWindow } from "./steamNavigationReturn";
 import { activeSteamController, createSteamReturnControllerLayout } from "./steamReturnControllerLayout";
 import { installVirtualControllerName } from "./virtualControllerName";
 import { observeSteamOverlayFocus } from "./steamFocusEvents";
 import { installSteamModeCommands } from "./steamModeCommands";
 import { matchesOverlayApp } from "./dashboardOverlay";
-import { DashboardPage, DASHBOARD_ROUTE, clearDashboardChrome, focusDashboardSurface, markDashboardChrome, preloadDashboardWindows, prepareDashboardOverlay, resetDashboardExit } from "./DashboardPage";
+import { DASHBOARD_ROUTE, DashboardRedirect } from "./coreDashboardRedirect";
+import { requestQuickPane } from "./coreQuickPanel";
+import { APPS_ID, homeTabModel, rememberPageTab } from "./coreHomeTabs";
+import { setHomePage } from "./coreHomePages";
+import { currentCoreQamTabId, deckyTabFilterState } from "./deckyNativeTabPreference";
+import { isDeckyTabProjectionDisabled } from "./deckyHostProjection";
 import { configureNavigationHaptics, installNavigationHaptics, getNavigationHapticsConfig, getNavigationHapticsRevision, subscribeNavigationHaptics } from "./navigationHaptics";
 import { installPowerMenuPatch } from "./powerMenuPatch";
 import { bigPictureDoc, stopCoreSleep, triggerCoreSleep } from "./coreSleepPlayer";
@@ -48,7 +53,7 @@ import { installUpdateNotice, itemList, parseCoreUpdate, settleForks, type Waiti
 import { readInstalledPlugins } from "./pluginStoreDecky";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { parseForkRows } from "./forkUpdates";
-import { openDashboardAt, registerDashboardOpener, registerDashboardPanes, registerSettingsLink, settingsUpdateSentence, type DashboardSection } from "./dashboardSections";
+import { hubCopy, openDashboardAt, openSettingsLink, registerDashboardPanes, registerSectionOpener, registerSettingsLink, settingsUpdateSentence } from "./dashboardSections";
 import { installCoreHeartbeat, ensureCoreRepairTile, heartbeatToast, type CoreRepairShortcut } from "./coreHealth";
 import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFrom, type CompletedOutcome, type CompletedSettings } from "./autoCompleted";
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
@@ -163,8 +168,6 @@ interface Strings {
   gamingMode: string;
   notConnected: string;
   agentReturned: string;
-  dashboard: string;
-  openDashboard: string;
   dashboardShortcut: string;
   dashboardSteamInput: string;
   haptics: string;
@@ -188,8 +191,6 @@ const strings: Record<string, Strings> = {
     gamingMode: "Gaming Mode",
     notConnected: "Agent not connected",
     agentReturned: "Agent returned",
-    dashboard: "Core Dashboard",
-    openDashboard: "Open Dashboard",
     dashboardShortcut: "Also open it with Ctrl + Alt + P",
     dashboardSteamInput: "In Steam Input, assign this shortcut to Guide + any button for instant controller access.",
     haptics: "Controller feedback",
@@ -208,8 +209,6 @@ const strings: Record<string, Strings> = {
     gamingMode: "Modalità Gaming",
     notConnected: "Agent non collegato",
     agentReturned: "Agent ha risposto",
-    dashboard: "Core Dashboard",
-    openDashboard: "Apri Dashboard",
     dashboardShortcut: "Aprila anche con Ctrl + Alt + P",
     dashboardSteamInput: "In Steam Input, assegna questa scorciatoia a Guida + un pulsante per aprirla subito dal controller.",
     haptics: "Feedback del controller",
@@ -228,8 +227,6 @@ const strings: Record<string, Strings> = {
     gamingMode: "Modo Gaming",
     notConnected: "Agente no conectado",
     agentReturned: "El agente devolvió",
-    dashboard: "Core Dashboard",
-    openDashboard: "Abrir Dashboard",
     dashboardShortcut: "Ábrelo también con Ctrl + Alt + P",
     dashboardSteamInput: "En Steam Input, asigna este atajo a Guía + un botón para abrirlo al instante con el mando.",
     haptics: "Respuesta del mando", hapticsDescription: "Añade respuesta táctil al navegar por Steam.", hapticsIntensity: "Intensidad",
@@ -246,8 +243,6 @@ const strings: Record<string, Strings> = {
     gamingMode: "Mode Gaming",
     notConnected: "Agent non connecté",
     agentReturned: "Agent a renvoyé",
-    dashboard: "Core Dashboard",
-    openDashboard: "Ouvrir le Dashboard",
     dashboardShortcut: "Ouvrez-le aussi avec Ctrl + Alt + P",
     dashboardSteamInput: "Dans Steam Input, associez ce raccourci à Guide + un bouton pour l'ouvrir instantanément avec la manette.",
     haptics: "Retour de la manette", hapticsDescription: "Ajoute un retour tactile lors de la navigation dans Steam.", hapticsIntensity: "Intensité",
@@ -264,8 +259,6 @@ const strings: Record<string, Strings> = {
     gamingMode: "Gaming-Modus",
     notConnected: "Agent nicht verbunden",
     agentReturned: "Agent meldete",
-    dashboard: "Core Dashboard",
-    openDashboard: "Dashboard öffnen",
     dashboardShortcut: "Auch mit Ctrl + Alt + P öffnen",
     dashboardSteamInput: "Weise diese Tastenkombination in Steam Input Guide + einer Taste zu, um das Dashboard direkt per Controller zu öffnen.",
     haptics: "Controller-Feedback", hapticsDescription: "Fügt beim Navigieren in Steam taktiles Feedback hinzu.", hapticsIntensity: "Intensität",
@@ -282,8 +275,6 @@ const strings: Record<string, Strings> = {
     gamingMode: "Modo Gaming",
     notConnected: "Agente não ligado",
     agentReturned: "Agente devolveu",
-    dashboard: "Core Dashboard",
-    openDashboard: "Abrir Dashboard",
     dashboardShortcut: "Abra também com Ctrl + Alt + P",
     dashboardSteamInput: "No Steam Input, atribua este atalho a Guia + um botão para abrir imediatamente pelo comando.",
     haptics: "Resposta do controle", hapticsDescription: "Adiciona resposta tátil ao navegar pelo Steam.", hapticsIntensity: "Intensidade",
@@ -295,7 +286,7 @@ const strings: Record<string, Strings> = {
     mode: "Режим запуску", switchGaming: "Перейти в ігровий режим", switchDesktop: "Перейти в режим робочого столу",
     defaultStartup: "Типовий запуск", desktopMode: "Режим робочого столу", gamingMode: "Ігровий режим",
     notConnected: "Агент не підключено", agentReturned: "Агент повернув",
-    dashboard: "Панель Core", openDashboard: "Відкрити панель",
+    
     dashboardShortcut: "Також відкривайте за допомогою Ctrl + Alt + P",
     dashboardSteamInput: "У Steam Input призначте це сполучення на Guide + будь-яку кнопку для миттєвого доступу з контролера.",
     haptics: "Відгук контролера", hapticsDescription: "Додає тактильний відгук під час навігації Steam.", hapticsIntensity: "Інтенсивність",
@@ -307,7 +298,7 @@ const strings: Record<string, Strings> = {
     mode: "启动模式", switchGaming: "切换到游戏模式", switchDesktop: "切换到桌面模式",
     defaultStartup: "默认启动模式", desktopMode: "桌面模式", gamingMode: "游戏模式",
     notConnected: "代理未连接", agentReturned: "代理返回",
-    dashboard: "Core 控制面板", openDashboard: "打开控制面板",
+    
     dashboardShortcut: "也可按 Ctrl + Alt + P 打开",
     dashboardSteamInput: "在 Steam Input 中，将此快捷键绑定到 Guide + 任意按钮，即可通过控制器快速打开。",
     haptics: "手柄反馈", hapticsDescription: "在 Steam 中导航时提供触觉反馈。", hapticsIntensity: "反馈强度",
@@ -319,7 +310,7 @@ const strings: Record<string, Strings> = {
     mode: "起動モード", switchGaming: "ゲーミングモードに切り替え", switchDesktop: "デスクトップモードに切り替え",
     defaultStartup: "既定の起動", desktopMode: "デスクトップモード", gamingMode: "ゲーミングモード",
     notConnected: "エージェントに接続されていません", agentReturned: "エージェントの応答",
-    dashboard: "Core ダッシュボード", openDashboard: "ダッシュボードを開く",
+    
     dashboardShortcut: "Ctrl + Alt + P でも開けます",
     dashboardSteamInput: "Steam Input でこのショートカットを Guide + 任意のボタンに割り当てると、コントローラーからすぐに開けます。",
     haptics: "コントローラーのフィードバック", hapticsDescription: "Steam の操作に触覚フィードバックを加えます。", hapticsIntensity: "フィードバックの強さ",
@@ -331,7 +322,7 @@ const strings: Record<string, Strings> = {
     mode: "시작 모드", switchGaming: "게이밍 모드로 전환", switchDesktop: "데스크톱 모드로 전환",
     defaultStartup: "기본 시작", desktopMode: "데스크톱 모드", gamingMode: "게이밍 모드",
     notConnected: "에이전트가 연결되지 않음", agentReturned: "에이전트 응답",
-    dashboard: "Core 대시보드", openDashboard: "대시보드 열기",
+    
     dashboardShortcut: "Ctrl + Alt + P로도 열 수 있습니다",
     dashboardSteamInput: "Steam Input에서 이 단축키를 Guide + 원하는 버튼에 지정하면 컨트롤러로 즉시 열 수 있습니다.",
     haptics: "컨트롤러 피드백", hapticsDescription: "Steam을 탐색할 때 촉각 피드백을 추가합니다.", hapticsIntensity: "피드백 강도",
@@ -343,7 +334,7 @@ const strings: Record<string, Strings> = {
     mode: "स्टार्टअप मोड", switchGaming: "गेमिंग मोड पर जाएं", switchDesktop: "डेस्कटॉप मोड पर जाएं",
     defaultStartup: "डिफ़ॉल्ट स्टार्टअप", desktopMode: "डेस्कटॉप मोड", gamingMode: "गेमिंग मोड",
     notConnected: "एजेंट कनेक्ट नहीं है", agentReturned: "एजेंट ने लौटाया",
-    dashboard: "Core डैशबोर्ड", openDashboard: "डैशबोर्ड खोलें",
+    
     dashboardShortcut: "Ctrl + Alt + P से भी खोलें",
     dashboardSteamInput: "कंट्रोलर से तुरंत खोलने के लिए Steam Input में इस शॉर्टकट को Guide + किसी बटन से जोड़ें।",
     haptics: "कंट्रोलर फ़ीडबैक", hapticsDescription: "Steam में नेविगेट करते समय स्पर्श प्रतिक्रिया जोड़ता है।", hapticsIntensity: "फ़ीडबैक की तीव्रता",
@@ -355,7 +346,7 @@ const strings: Record<string, Strings> = {
     mode: "Режим запуска", switchGaming: "Перейти в игровой режим", switchDesktop: "Перейти в режим рабочего стола",
     defaultStartup: "Запуск по умолчанию", desktopMode: "Режим рабочего стола", gamingMode: "Игровой режим",
     notConnected: "Агент не подключен", agentReturned: "Агент вернул",
-    dashboard: "Панель Core", openDashboard: "Открыть панель",
+    
     dashboardShortcut: "Также открывайте с помощью Ctrl + Alt + P",
     dashboardSteamInput: "В Steam Input назначьте это сочетание на Guide + любую кнопку для мгновенного доступа с контроллера.",
     haptics: "Отклик контроллера", hapticsDescription: "Добавляет тактильный отклик при навигации в Steam.", hapticsIntensity: "Интенсивность",
@@ -493,53 +484,38 @@ async function post(path: string): Promise<AgentResult> {
 // Il plugin Decky disegna la Dashboard e possiede navigazione e input. Non
 // vengono create finestre native o mirror DWM: se Steam non puo' mostrare la
 // route, la richiesta termina senza sovrapporre superfici al gioco.
-// 3.4.3: `section` is where the Core Dashboard opens (dashboardSections.ts): "All settings", "Health", the update notice.
-async function openDashboard(reason = "richiesta", section?: DashboardSection) {
-  void section; // Already requested by openDashboardAt; the Dashboard reads it when it mounts.
-  logToAgent("apertura richiesta");
-  const environmentRequest = readEnvironment();
-  const dashboardWindowsReady = preloadDashboardWindows();
-  const environment = await environmentRequest;
+// 3.4.17 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): the shortcut (Ctrl + Alt + P, Steam Input's chord) opens
+// Task manager, a page of Steam Settings > Core (CoreTaskManager.tsx), the way the Dashboard used to open at it. Steam
+// comes to the front first (the focus helper, as the Dashboard did), over a running game too: Task manager is how the
+// user switches back to it.
+async function openTaskManager(reason = "richiesta") {
+  logToAgent(`Task manager: apertura richiesta (${reason})`);
+  const environment = await readEnvironment();
   if (!environment?.enabled) {
-    toaster.toast({ title: "Gaming Mode", body: optionalAgentCopy(currentLocale).AgentRequired });
+    toaster.toast({ title: "Core", body: optionalAgentCopy(currentLocale).AgentRequired });
     return;
   }
-  resetDashboardExit();
-  void captureDashboardSourceFocus();
-  const [useSteamOverlay] = await Promise.all([prepareDashboardOverlay(), dashboardWindowsReady]);
-  if (useSteamOverlay) {
-    try {
-      // Keep a content route active before closing QAM. Steam otherwise emits
-      // an overlay-off transition between the menu and the Dashboard route.
-      Navigation?.Navigate?.(DASHBOARD_ROUTE);
-      Navigation?.CloseSideMenus?.();
-    } catch (error) {
-      logToAgent(`navigazione overlay NON riuscita: ${error}`);
-    }
-    [80, 180, 360, 700].forEach((delay) => window.setTimeout(focusDashboardSurface, delay));
-    return;
-  }
-  // A running game's Dashboard belongs to its native Steam overlay. Never
-  // replace a failed overlay hand-off by stealing focus into desktop Steam.
-  if (Number(Router?.MainRunningAppID || Router?.MainRunningApp?.appid || 0) > 0) {
-    logToAgent("Dashboard: native game overlay not ready; desktop fallback suppressed.");
-    return;
-  }
-  await requestDashboardSteamFocus();
-  markDashboardChrome();
-  try {
-    try { (window as any).SteamClient?.Window?.BringToFront?.(EWindowBringToFront_AndForceOS); } catch {}
-    Navigation?.CloseSideMenus?.();
-    window.setTimeout(() => Navigation?.Navigate?.(DASHBOARD_ROUTE), 40);
-    // One delayed hand-off is enough for the newly mounted route. Repeating
-    // it after the user has already started moving can steal focus back to a
-    // tab or another fallback target.
-    window.setTimeout(focusDashboardSurface, 140);
-  } catch (error) {
-    clearDashboardChrome();
-    void restoreDashboardSourceFocus();
-    logToAgent(`navigazione NON riuscita: ${error}`);
-  }
+  try { await requestDashboardSteamFocus(); } catch { /* Steam may already be in front. */ }
+  try { (window as any).SteamClient?.Window?.BringToFront?.(EWindowBringToFront_AndForceOS); } catch { /* Already in front. */ }
+  try { Navigation?.CloseSideMenus?.(); } catch { /* Closed. */ }
+  if (!openSettingsLink("task-manager")) logToAgent("Task manager: Steam Settings not reachable");
+}
+
+// 3.4.17 (G8): Home's Apps tab (coreApps.tsx) and Quick Access > Core's Usage pane (CoreUsage.tsx), for every link that
+// still names the Dashboard's Apps or Usage.
+function openAppsTab() {
+  rememberPageTab("home", APPS_ID);
+  try { setHomePage("home"); } catch { /* Home's first page already. */ }
+  try { Navigation?.CloseSideMenus?.(); Navigation?.Navigate?.("/library/home"); } catch { /* Stays. */ }
+  let tries = 0;
+  const show = () => { const model = homeTabModel(); if (model?.ids.includes(APPS_ID)) { model.show(APPS_ID); return; } if (++tries < 12) window.setTimeout(show, 150); };
+  window.setTimeout(show, 150);
+}
+function openUsagePane() {
+  requestQuickPane("usage");
+  const tab = (() => { try { return currentCoreQamTabId(); } catch { return undefined; } })();
+  const store = (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.MenuStore ?? (DFL as any).Router?.WindowStore?.GamepadUIMainWindowInstance?.MenuStore;
+  try { if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(tab); else Navigation?.OpenQuickAccessMenu?.(tab); } catch { /* Not opened. */ }
 }
 
 function openPluginStore() {
@@ -633,8 +609,7 @@ function restoreSteamNavigationFocus(reason: string, exitedApp: number, retained
         }
       }
       if (!canRestore() || !ownsContext()) return;
-      if (browserWindow.document?.querySelector?.(".ph-dashboard")) focusDashboardSurface();
-      else {
+      {
         main.FocusApplicationRoot?.();
         const tree = controller?.GetActiveNavTree?.();
         if (canRestore() && ownsContext() && exitedApp > 0
@@ -845,7 +820,6 @@ function startOpenRequestWatcher(configuratorReturn: SteamConfiguratorReturn): (
       layout?.release();
       overlayScope.clear();
       focusRecovery.cancel(0);
-      clearDashboardChrome();
       Navigation?.CloseSideMenus?.();
       if (typeof steam?.UI?.ExitBigPictureMode !== "function") throw new Error("Steam desktop transition unavailable");
       return steam.UI.ExitBigPictureMode();
@@ -911,7 +885,7 @@ function startOpenRequestWatcher(configuratorReturn: SteamConfiguratorReturn): (
       }
       if (signal.open) {
         focusRecovery.cancel(signal.focusRecovery);
-        openDashboard();
+        void openTaskManager("scorciatoia");
         return;
       }
       if (signal.openMenu) {
@@ -1078,9 +1052,9 @@ function Content({ origin = "decky", view = "qam", category = "sound" }: { origi
             disabled={!dashboardEnabled || !status}
             bottomSeparator="none"
             layout="below"
-            onClick={() => openDashboard()}
+            onClick={() => { void openTaskManager("Quick Access"); }}
           >
-            Core Dashboard
+            {hubCopy(locale).switcher}
           </ButtonItem>
         </PanelSectionRow>
         <PanelSectionRow>
@@ -1285,6 +1259,8 @@ export default definePlugin(() => {
         cssLoader: { loaded: !!cssLoaderName((window as any).DeckyPluginLoader?.deckyState?.publicState?.()), legacy: legacyThemes.report(),
           styleTags: steamUiDocuments(window, (DFL as any).Router).map(doc => { try { return doc.head.querySelectorAll("style").length; } catch { return 0; } }) },
         settings: { coreUi: coreUiSetting.get() },
+        // 3.4.17 (U11): why Quick Access's Plugins tab was last kept or removed, and whether the projection gave up.
+        deckyTab: { filter: deckyTabFilterState(), projectionDisabled: isDeckyTabProjectionDisabled() },
         // 3.3.13: what Core noted (power menu tokens, game menu refusals, the Settings guard) and the Steam menu's items.
         notes: coreNotes(),
         steamMenuItems: (window as any)[STEAM_MENU_ITEMS_KEY],
@@ -1387,7 +1363,10 @@ export default definePlugin(() => {
   // 3.4.3: the Core Dashboard is the one system hub (dashboardSections.ts): Quick Access's "All settings" and "Health"
   // and the update notice open it at their section; the Settings and Health pages reuse Quick Access's own parts.
   const stopDashboardHub = installOptionalHook("Dashboard hub", () => {
-    const stopOpener = registerDashboardOpener(section => { void openDashboard("hub", section); });
+    // 3.4.17 (G8): the Dashboard is gone; Apps and Usage open in their new homes.
+    const stopApps = registerSectionOpener("apps", openAppsTab);
+    const stopUsage = registerSectionOpener("usage", openUsagePane);
+    const stopOpener = () => { stopApps(); stopUsage(); };
     // 3.4.15 (item 20): "Settings" anywhere in Core opens Steam Settings > Core, the one settings menu.
     const stopLink = registerSettingsLink(category => openCoreSettings(category));
     const stopPanes = registerDashboardPanes({
@@ -1648,9 +1627,6 @@ export default definePlugin(() => {
   let uninstallHomeNews = () => {};
   try { uninstallHomeNews = installHomeNews(() => currentLocale); }
   catch (error) { console.warn("[Playhub News] Home integration unavailable", error); }
-  // Riempie la cache prima della prima apertura: la dashboard monta subito la
-  // finestra primaria invece di mostrarla soltanto dopo il primo effect React.
-  void preloadDashboardWindows();
   void preloadPluginStoreCatalog().catch(() => {});
   const stopOpenRequestWatcher = startOpenRequestWatcher(configuratorReturn);
   const uninstallNavigationHaptics = installOptionalHook("Navigation haptics", installNavigationHaptics);
@@ -1686,7 +1662,8 @@ export default definePlugin(() => {
   });
 
   try {
-    routerHook?.addRoute?.(DASHBOARD_ROUTE, () => <DashboardPage />, { exact: true });
+    // 3.4.17 (G8): the retired Dashboard's route redirects to Steam Settings > Core (one release).
+    routerHook?.addRoute?.(DASHBOARD_ROUTE, () => <DashboardRedirect open={options => openCoreSettings(undefined, options)} />, { exact: true });
   } catch (error) {
     console.warn("Playhub Dashboard: rotta non aggiunta", error);
   }
@@ -1720,7 +1697,6 @@ export default definePlugin(() => {
         stopDeckyIpcRecovery,
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
-        clearDashboardChrome,
         stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,
         uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, stopRestartPrompt, uninstallPlayhubQam,
       ];

@@ -12,10 +12,12 @@ import { coreUiSetting } from "./coreUiSetting";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import {
   activeForPage, availableHomeTabs, composeHomeTabs, homeTabsRevision, registerHomeTab, rememberPageTab, setHomeTabModel, tabsForPage, RECENTS_ID,
-  subscribeHomeTabs, ACHIEVEMENTS_ID, FAVORITES_ID, HOME_TAB_ORDER, favoriteApps, favoritesCollection, collectorFavorites, type HomeApp,
+  subscribeHomeTabs, ACHIEVEMENTS_ID, APPS_ID, FAVORITES_ID, HOME_TAB_ORDER, favoriteApps, favoritesCollection, collectorFavorites, type HomeApp,
 } from "./coreHomeTabs";
 import { type CoreIconSet } from "./coreLibraryIcons";
 import { CoreAchievementsTab } from "./CoreAchievementsTab";
+import { AppsHomeTab } from "./coreApps";
+import { hubCopy } from "./dashboardSections";
 import { ConsoleScreenTwo, userCollections } from "./coreHomeScreen";
 import { homePage, setHomeIconSource, subscribeHomePage } from "./coreHomePages";
 
@@ -36,6 +38,10 @@ try {
   registerHomeTab({ id: clubHomeTab.id, label: clubHomeTab.title, order: HOME_TAB_ORDER.club, render: clubHomeTab.render,
     isAvailable: clubHomeTab.available, subscribe: clubHomeTab.subscribe });
 } catch { /* No Club tab. */ }
+// 3.4.17 (G8): Apps, moved from the retired Core Dashboard, through the same registry.
+try {
+  registerHomeTab({ id: APPS_ID, label: (locale: string) => hubCopy(locale).apps, order: HOME_TAB_ORDER.apps, component: AppsHomeTab });
+} catch { /* No Apps tab. */ }
 
 // The user's Library icon set (index.tsx hands it in). 3.3.9: the Consoles tiles take the ColorGrade pack instead;
 // kept for the next Home pieces.

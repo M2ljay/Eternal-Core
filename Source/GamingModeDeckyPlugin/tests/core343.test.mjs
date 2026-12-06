@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import path from "node:path";
@@ -178,59 +178,39 @@ test("A. wiring: the backend relays, the agent's routes, the notice opens the Da
 // ---- G. The Core Dashboard: one system hub; the Quick panel ----
 
 const hub = load("dashboardSections.ts");
-test("G. the Dashboard's sections in order; L1/R1 move between them; B goes back one level", () => {
+test("G (3.4.17). every Dashboard section opens in its own home: Settings pages, Home's Apps tab, Quick Access's Usage", () => {
   assert.deepEqual([...hub.DASHBOARD_SECTIONS], ["settings", "updates", "plugins", "health", "apps", "switcher", "usage", "system"]);
   assert.deepEqual([...hub.SETTINGS_CATEGORIES], ["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"]);
-  // 3.4.15 (item 20): "settings" is a link to Steam Settings > Core: L1 / R1 step over it. 3.4.16 (G8): so are Updates,
-  // Plugins, Health and System (pages of Steam Settings > Core now).
-  assert.deepEqual([...hub.PAGE_SECTIONS], ["apps", "switcher", "usage"]);
-  assert.equal(hub.sectionForBumper("apps", hub.BUMPER_RIGHT), "switcher");
-  assert.equal(hub.sectionForBumper("apps", hub.BUMPER_LEFT), "usage", "wraps, past the links");
-  assert.equal(hub.sectionForBumper("usage", hub.BUMPER_RIGHT), "apps");
-  assert.equal(hub.sectionForBumper("apps", 9), undefined);
-  assert.equal(hub.backStep({ sheet: true, library: true, inPane: true, inCategoryBody: true }), "close-sheet");
-  assert.equal(hub.backStep({ sheet: false, library: false, inPane: true, inCategoryBody: true }), "to-categories");
-  assert.equal(hub.backStep({ sheet: false, library: false, inPane: true, inCategoryBody: false }), "to-sections");
-  assert.equal(hub.backStep({ sheet: false, library: false, inPane: false, inCategoryBody: false }), "leave");
-  assert.equal(hub.DEFAULT_SECTION, "switcher", "the Dashboard shortcut still opens the open windows");
-  // "All settings", "Health" and the notice ask for their section.
-  const opened = [];
-  hub.registerDashboardOpener(section => opened.push(section));
-  // 3.4.15 (item 20): Settings opens Steam Settings > Core (the registered link), never the Dashboard.
+  // The Dashboard's own navigation (L1/R1 between sections, B one level, a requested section) went with it.
+  for (const gone of ["PAGE_SECTIONS", "sectionForBumper", "backStep", "DEFAULT_SECTION", "takeRequestedSection", "registerDashboardOpener"]) assert.equal(hub[gone], undefined, gone);
+  // 3.4.15 (item 20): Settings opens Steam Settings > Core (the registered link).
   assert.equal(hub.openDashboardAt("settings", "voice"), false, "no settings link yet: nothing opens");
-  const links = [];
+  const links = [], opened = [];
   hub.registerSettingsLink(category => links.push(category));
   assert.equal(hub.openDashboardAt("settings", "voice"), true);
-  assert.deepEqual(links, ["voice"]);
-  assert.equal(hub.takeRequestedSection(), undefined, "the Dashboard is never asked for Settings");
-  // 3.4.16 (G8): Health opens its page in Steam Settings > Core, never the Dashboard.
   hub.openDashboardAt("health");
-  assert.deepEqual(links, ["voice", "health"]);
-  assert.deepEqual(opened, []);
-  hub.openDashboardAt("usage");
-  assert.deepEqual(opened, ["usage"]);
-  hub.requestDashboardSection("nowhere");
-  assert.deepEqual(plain(hub.takeRequestedSection()), { section: "usage" });
+  hub.openDashboardAt("switcher");
+  assert.deepEqual(links, ["voice", "health", "task-manager"], "Task manager is a page of Steam Settings > Core");
+  assert.equal(hub.openDashboardAt("usage"), false, "no Usage opener yet");
+  hub.registerSectionOpener("usage", () => opened.push("usage"));
+  hub.registerSectionOpener("apps", () => opened.push("apps"));
+  hub.openDashboardAt("usage"); hub.openDashboardAt("apps");
+  assert.deepEqual(opened, ["usage", "apps"]);
   for (const language of hub.hubLanguages) for (const key of Object.keys(hub.hubCopy("en"))) assert.ok(hub.hubCopy(language)[key], `${language}.${key}`);
 });
 
-test("G. the Dashboard page: a left column of sections, every old Dashboard function kept, the overlay as before", () => {
-  const page = source("DashboardPage.tsx");
-  assert.match(page, /function SectionNav\(/);
-  assert.match(page, /DASHBOARD_SECTIONS\.map\(\(id\) =>/);
-  assert.match(page, /const next = sectionForBumper\(tab, button, tabs\);/, "L1/R1 between sections");
-  assert.match(page, /if \(active\?\.closest\?\.\("\.ph-settings-body"\)\) \{ focusDashboard\("\.ph-settings-cat\.ph-active"\)/, "B: a setting back to its category");
-  assert.match(page, /if \(active\?\.closest\?\.\("\.ph-main"\)\) \{ focusDashboard\("\.ph-nav \.ph-tab\.ph-active"\)/, "B: a page back to the section column");
-  for (const piece of ["<TaskSwitcher copy={copy}", "<AppsTab copy={copy}", 'part="processes"', 'part="usage"',
-    "createPortal(<DashboardSurface />, portalTarget)", "restoreDashboardSourceFocus", "releaseDashboardFocus", "switchOverlayWindow", "launchOverlayShortcut"])
-    assert.ok(page.includes(piece), piece);
-  // 3.4.16 (G8): Updates, Plugins, Health and System moved to Steam Settings > Core, every function with them.
+test("G (3.4.17). every function of the retired Dashboard lives on: Task manager, Apps, Usage, Updates, Plugins, Health, System", () => {
+  assert.ok(!existsSync(new URL("../src/DashboardPage.tsx", import.meta.url)), "the Dashboard is gone");
+  const tasks = source("CoreTaskManager.tsx"), apps = source("coreApps.tsx"), usage = source("CoreUsage.tsx");
+  for (const piece of ["switchOverlayWindow", "closeWindow(", "closeProcess(", "killProcess(", "restartDecky()", "words.showBackground", "words.hideBackground", "splitProcesses("]) assert.ok(tasks.includes(piece), piece);
+  for (const piece of ["listShortcuts()", "listPrograms()", "addShortcut(", "removeShortcut(", "renameShortcut(", "setShortcutSdl3(", "launchOverlayShortcut(", "moveShortcutTo(", "writeShortcutOrder(", "copy.addApp"]) assert.ok(apps.includes(piece), piece);
+  for (const piece of ["readUsage()", "pushSamples(", "copy.cpu", "copy.gpu", "copy.memory", "copy.disk", "copy.network"]) assert.ok(usage.includes(piece), piece);
   const merge = source("coreSettingsMerge.tsx"), system = source("CoreSystemPage.tsx");
-  for (const piece of ["<CoreUpdatesPanel", "<CorePluginsSection", "<WindowsUpdatesSection", "dashboardPanes().health"]) assert.ok(merge.includes(piece), piece);
+  for (const piece of ["<CoreUpdatesPanel", "<CorePluginsSection", "<WindowsUpdatesSection", "dashboardPanes().health", "<CoreTaskManager"]) assert.ok(merge.includes(piece), piece);
   for (const piece of ["<UiTourRow", "<CoreCheckRow", "core_repair_restart_plugins", "replayPlayhubOnboarding", "foldCredit(locale)", '"system-advanced"']) assert.ok(system.includes(piece), piece);
-  assert.match(page, /useState<TabId>\(initial\?\.section && !isLinkSection\(initial\.section\) \? initial\.section : DEFAULT_SECTION\)/);
   const index = source("index.tsx");
-  assert.match(index, /registerDashboardOpener\(section => \{ void openDashboard\("hub", section\); \}\)/);
+  assert.match(index, /registerSectionOpener\("apps", openAppsTab\)/);
+  assert.match(index, /registerSectionOpener\("usage", openUsagePane\)/);
   assert.match(index, /settings: \(\{ category \}\) => <Content origin="decky" view="page" category=\{category\} \/>/);
   assert.match(index, /health: \(\{ locale \}\) => <HealthSection locale=\{locale\} page=\{true\} \/>/);
 });
@@ -249,22 +229,20 @@ test("G. every setting the Quick Access accordions held is in a Settings categor
   assert.match(center, /update\(\{ \.\.\.prefs, expandedSections:/);
 });
 
-test("G. the Quick panel fits on one screen at 1080p and at 4K, and opens the Dashboard at Settings and Health", () => {
-  // 3.4.8 (queue 61, spec §2): the desktop-first panel; Settings and Health open from the header's gear and alert count.
+test("G. the Quick panel fits on one screen at 1080p and at 4K; Settings, Health and the update notice open their pages", () => {
   const quick = load("coreQuickPanel.ts");
   const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
   assert.deepEqual(plain(tallest), plain(quick.QUICK_ROWS));
-  for (const [width, height, scale] of [[1920, 1080, 1], [3840, 2160, 2]])
-    assert.ok(quick.fitsOnScreen(tallest, height, scale), `${width}x${height}: ${quick.quickPanelHeight(tallest)} <= ${quick.quickAccessContentHeight(height, scale)}`);
-  assert.deepEqual(plain(quick.quickRows({ updates: false, jarvis: false, toggles: false, overlay: false, perGame: false })), ["header", "audio", "controller"]);
+  // 3.4.17 (U10): measured at Big Picture's 1348 x 758 layout on the 1080p TV (TV_SCALE), and twice that at 4K.
+  for (const [height, scale] of [[1080, quick.TV_SCALE], [2160, 2 * quick.TV_SCALE]])
+    assert.ok(quick.fitsOnScreen(tallest, height, scale), `${height}: ${quick.quickPanelHeight(tallest)} <= ${quick.quickAccessContentHeight(height, scale)}`);
+  assert.deepEqual(plain(quick.quickRows({ updates: false, jarvis: false, toggles: false, overlay: false, perGame: false })), ["header", "audio", "usage", "controller"]);
   const center = source("ControlCenter.tsx");
-  // 3.4.8 (item 66): the gear opens Core's group in Steam Settings, the Dashboard's Settings until the merge has drawn.
   assert.match(center, /data-core-quick-icon="settings"[^\n]*onClick=\{openCoreSettings\}/);
-  // 3.4.15 (item 20): Steam Settings > Core is the one settings menu; before the merge has drawn, Steam Settings opens first.
   assert.match(source("coreSettingsMerge.tsx"), /go\("\/settings"\);/);
   assert.doesNotMatch(source("coreSettingsMerge.tsx"), /openDashboardAt\("settings"\)/);
   assert.match(center, /data-core-quick-icon="alerts"[^\n]*onClick=\{\(\) => openDashboardAt\("health"\)\}/);
-  assert.match(center, /row\("updates", <TbDownload \/>, fillCopy\(updateWords\.notice/);
+  assert.match(center, /data-core-quick-icon="updates"[^\n]*\r?\n[^\n]*onClick=\{\(\) => openDashboardAt\("updates"\)\}/);
   assert.match(center, /if \(!showcasing\) return <QuickPanel /, "the onboarding tour keeps the old list while it runs");
   for (const language of quick.quickLanguages) for (const key of Object.keys(quick.quickCopy("en"))) assert.ok(quick.quickCopy(language)[key], `${language}.${key}`);
 });

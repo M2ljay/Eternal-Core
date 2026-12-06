@@ -182,7 +182,7 @@ test("Core's pages: every focus or hover look comes from the builder; no stray u
 });
 
 test("every Core page that styles a focus imports the builder from corePalette", () => {
-  for (const name of ["DashboardPage.tsx", "ControlCenter.tsx", "CoreUpdatesPanel.tsx", "WindowsUpdatesSection.tsx", "HealthSection.tsx", "CorePluginsSection.tsx", "coreSettingsMerge.tsx",
+  for (const name of ["CoreTaskManager.tsx", "coreApps.tsx", "ControlCenter.tsx", "CoreUpdatesPanel.tsx", "WindowsUpdatesSection.tsx", "HealthSection.tsx", "CorePluginsSection.tsx", "coreSettingsMerge.tsx",
     "PluginStorePage.tsx", "CoreUiTourPanel.tsx", "JarvisSection.tsx", "VoiceSection.tsx", "StreamSection.tsx", "SwipeTypingSection.tsx", "AutomationsSection.tsx", "ControlsSection.tsx",
     "DailyHistory.tsx", "QamSettings.tsx", "coreHome.tsx", "coreCollectionPage.tsx", "CoreAchievementsTab.tsx", "club/ClubTab.tsx", "quickSettings/losslessProfiles.tsx", "PlayhubOnboarding.tsx", "CoreRestartPrompt.tsx"]) {
     const text = readFileSync(new URL(name, src), "utf8");

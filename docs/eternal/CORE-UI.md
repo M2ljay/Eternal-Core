@@ -4394,3 +4394,62 @@ TV checks: moving along the Library's and a game page's tab rows opens each tab,
 focused; switches in Steam Settings > Core look like Steam's, crimson when on; stars are crisp at 4K on Home, Library,
 Settings, Search and the Dashboard; Quick Access > Core shows the Performance overlay without scrolling; the update notice
 opens Settings > Core > Updates; the screensaver's beacons survive a restart the same day.
+
+## 3.4.17: the Core Dashboard retired (QUEUE-3.4.15 G8) and the 3.4.16 tour's findings (U1-U12)
+
+- **The Dashboard is gone.** `DashboardPage.tsx`, `dashboardExit.ts`, `dashboardLayers.ts`, `dashboardPolling.ts` and
+  `coreClock.ts` are removed; their code moved to the three new homes, nothing duplicated. `/playhub-dashboard` stays for
+  one release as a redirect (`coreDashboardRedirect.tsx`: Steam Settings > Core, replacing the route in Steam's history
+  so Back never returns to it). Its rail (the section column), chrome hiding and in-game overlay portal went with it. No
+  Steam-menu entry for the Dashboard exists in the plugin's code (`coreMenuEntries.ts` registers only Awesome Mix, the
+  walkthrough row and the Friends & Chat hider); the Quick Access button that opened it (the onboarding showcase's list)
+  now opens Task manager. Still naming the Dashboard: the onboarding introduction's words (`onboardingLocale.ts`, 12
+  languages), left for a pass of its own. `dashboardSections.ts` keeps only the names of the places, the one opener every link uses
+  (`openDashboardAt`: Settings pages through `openSettingsLink`, Apps and Usage through `registerSectionOpener`) and the
+  words.
+- **Apps: a Home tab** (`coreApps.tsx`), registered through Home's registry (`registerHomeTab`, id `CoreApps`, order 25:
+  after Favorites and Achievements, on Home only). Add app first; A opens an app (`launchOverlayShortcut`); X moves it
+  (the D-pad, `neighbourTile` by drawn position; X puts it down and saves the order, B puts it back); Menu opens Steam's
+  dialog with the name, the SDL3 switch, Save and Remove (asked again). The app list: A adds, B goes back. Tiles have no
+  box; the focused tile takes the grey plate with the short line underneath.
+- **Task manager: a page of Steam Settings > Core** (`CoreTaskManager.tsx`, `CORE_GROUP` "task-manager", icon
+  "windows"). The open games and apps as cards (A switches, X closes; the art's short line on focus), Running now as wide
+  rows (A switches to the window or offers Close / Force close in Steam's dialog; X the same; the left bar in its gutter),
+  Show background apps and Restart plugins as compact gunmetal buttons. It reads the agent only while the page is on
+  screen. The agent's shortcut answers `openTarget: "task-manager"` (`AgentHost.cs`, `DashboardShortcutService.OpenTarget`)
+  and the plugin opens the page (`index.tsx` `openTaskManager`), Steam brought to the front first, as before.
+- **Usage: a Quick Access > Core row** that opens a pane (`CoreUsage.tsx`, `usageLines`): CPU, GPU, memory, each disk
+  and the network, live every 2.5 s with their history. Only Back takes focus (no focusable scroller over nothing).
+  `coreQuickPanel.ts` `requestQuickPane` opens it from elsewhere (the UI Tour, an old Usage link).
+- **Quick Access fits (U10).** The 3.4.16 capture shows Big Picture lays out 1348 x 758 logical pixels on the 1080p TV
+  (`BIG_PICTURE_TV`, `TV_SCALE`); 3.4.16's model assumed 1080 rows, and Steam's toggle rows drew 72 px. Now the four quick
+  toggles are a 2 x 2 grid of 52 px cells (name over Steam's switch), and the update notice and Talk to Jarvis are header
+  buttons. The tallest panel (every row, a game running) is 614 of 637 px.
+- **Settings > Core (U2, U3, U7, U12)**: Plugins is part of Updates & plugins (`CORE_PAGE_ALIASES`: a "plugins" link opens
+  it); Core's System is titled "Startup & streaming" (`hubCopy().systemPage`). The Updates, Windows and plugin cards are
+  no boxes (caps headings on the Starfield). A merged Steam page reached only by a parameterised route (Controller) is
+  opened by its sidebar row (`sidebarTitleFor`, `pickSidebarRow`). Every Core page ends with `SETTINGS_FOOTER_CLEAR_PX`
+  of room, and the `footerClear` check (`checkFooterClear`, `clearsFooter`) reports a last row left under the footer.
+- **Stars (U1)**: only Settings' dialog is black (the Starfield host); its inner layers (`DialogContent`,
+  `DialogContent_InnerWidth`, `DialogBody`, the columns) are clear. The `stars` check failed everywhere because star
+  canvases are `pointer-events: none` and `elementsFromPoint` never lists them: it now finds them itself
+  (`starCanvasesAt`) and passes a black fill that holds one over the point, failing only a black layer above the stars.
+- **One marker per row (U4, U8)**: a tab's plate follows `.gpfocus` only (the DOM's `:focus-visible` stayed on ALL GAMES
+  after the focus moved to a cover). The tab follow also reacts to a tab taking `.gpfocus` without a DOM focus (a class
+  observer) and matches a title followed by a count. The `tabMarkers` check reads the title's plate (`tabHasPlate`).
+- **Install (U5, U9)**: every primary in Steam's play holder (`PlayButtonContainer > .DialogButton`) and The Collector's
+  Install (`.romm-native-install`, `.romm-btn-download-idle`) is flat: gunmetal at rest, crimson focused, no mask,
+  filter or holder layer over it.
+- **Plugin updates (U6)**: forks are asked every 15 minutes (`PluginForkUpdates.CheckInterval`), and the Updates page
+  asks again when it opens (the forced check, two minutes per fork). The 3.4.16 tour ran 20 minutes after The Collector
+  0.34.4 was published, inside the old one-hour interval: the check read the release correctly, it was just not due.
+- **Plugins tab (U11)**: Quick Access's filter finds Core's tab by its key or its id (through the Shortcuts bridge they
+  differ, so 3.4.15 failed open and kept Decky's tab); the snapshot records why (`deckyTab.filter`).
+- **UI Tour**: `home-apps`, `settings-core-task-manager`, `qam-core-usage` and `dashboard-redirect` replace the Dashboard
+  steps; snapshot surfaces `task-manager` and `usage` replace `dashboard`.
+
+TV checks: Home's Apps tab (add, open, move, options); Ctrl + Alt + P over a game opens Task manager and switching back
+to the game works; Usage's pane updates live; Quick Access > Core shows Controller layout without scrolling; Settings and
+Core's pages show the stars; Settings > Core > Controller (from Core's links) lands on Steam's Controller page; ALL GAMES
+loses its plate when the focus leaves the row; Install is flat crimson only when focused; no Plugins icon on the rail
+(else the snapshot's `deckyTab.filter` says why).

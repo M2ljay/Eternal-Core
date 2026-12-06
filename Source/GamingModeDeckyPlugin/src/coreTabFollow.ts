@@ -20,6 +20,8 @@ export function tabToOpen(model: TourTabModel | undefined, index: number, count:
   if (!model || !model.tabs.length || index < 0) return undefined;
   const wanted = clean(text);
   let tab = wanted ? model.tabs.find(item => clean(tabTitle(item.title, item.id)) === wanted) : undefined;
+  // 3.4.17 (U4): a tab whose text carries more than its title (a game count after it) matches by the title it starts with.
+  if (!tab && wanted) tab = model.tabs.find(item => { const title = clean(tabTitle(item.title, item.id)); return !!title && wanted.startsWith(title + " "); });
   if (!tab && count === model.tabs.length) tab = model.tabs[index];
   if (!tab) return undefined;
   let active: unknown;
@@ -70,7 +72,11 @@ export function installTabFollow(doc: Document, dom: TabDom): () => void {
     if (bumperTimer !== undefined) view?.clearTimeout(bumperTimer);
     bumperTimer = view?.setTimeout(() => { bumperTimer = undefined; focusOpenTab(doc, dom); }, OPEN_TAB_FOCUS_DELAY_MS) as unknown as number;
   };
-  const handler = (event: Event) => {
+  // 3.4.17 (tour 3.4.16 U4: moving along the Library's row still left the open tab behind): Steam's gamepad focus is its
+  // .gpfocus class, and a move along a tab row does not always move the DOM focus (no focusin). A tab that takes the
+  // class counts as focused too.
+  const gamepadFocused = (tab: Element) => tab.classList?.contains("gpfocus") || !!tab.querySelector?.(".gpfocus");
+  const handler = (event: Event | { target: Element | null }) => {
     try {
       const target = event.target as Element | null;
       const tab = target?.closest?.(dom.tab!) as Element | null;
@@ -82,7 +88,7 @@ export function installTabFollow(doc: Document, dom: TabDom): () => void {
       timer = view?.setTimeout(() => {
         timer = undefined;
         try {
-          if (!tab.isConnected || !tab.contains(doc.activeElement) && doc.activeElement !== tab) return;
+          if (!tab.isConnected || !tab.contains(doc.activeElement) && doc.activeElement !== tab && !gamepadFocused(tab)) return;
           const own = (Array.from(row.querySelectorAll(dom.tab!)) as Element[]).filter(item => item.closest(dom.tabRow!) === row);
           const id = tabToOpen(tabModelFromProps(fiberPropsChain(row, 60)), own.indexOf(tab), own.length, (tab as any).innerText ?? tab.textContent ?? "");
           if (id === undefined) return;
@@ -92,7 +98,19 @@ export function installTabFollow(doc: Document, dom: TabDom): () => void {
     } catch { /* Steam's own behaviour stands. */ }
   };
   try { doc.addEventListener("focusin", handler, true); doc.addEventListener("vgp_onbuttondown", bumper, true); } catch { return () => {}; }
+  let classes: MutationObserver | undefined;
+  try {
+    const Observer = (view as any)?.MutationObserver;
+    classes = Observer ? new Observer((records: MutationRecord[]) => {
+      for (const record of records.slice(0, 64)) {
+        const target = record.target as Element;
+        if (target?.classList?.contains("gpfocus") && target.closest?.(dom.tab!)) { handler({ target }); return; }
+      }
+    }) : undefined;
+    if (doc.body) classes?.observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  } catch { classes = undefined; }
   return () => {
+    try { classes?.disconnect(); } catch { /* Gone. */ }
     try { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", bumper, true); } catch { /* Gone. */ }
     if (timer !== undefined) view?.clearTimeout(timer);
     if (bumperTimer !== undefined) view?.clearTimeout(bumperTimer);

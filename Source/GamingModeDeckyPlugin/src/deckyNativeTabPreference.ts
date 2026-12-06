@@ -53,10 +53,20 @@ const tabKey = (tab: ProjectedTab) => String(tab?.key ?? tab?.id);
 // Settings > Core > Plugins and the Dashboard's Plugins page. Still fail open: without Core's own tab in the rail, Decky's
 // tab stays (it would be the only way to the plugins).
 export const PLUGINS_TAB_REMOVED = true;
+// 3.4.17 (tour 3.4.16 U11: the plug icon was back on the rail): a tab is told by its key OR its id. Through the Shortcuts
+// bridge Core's tab carries the bridge's key while its id is Core's (and Decky's own tab may carry its id only), so 3.4.15,
+// which compared keys alone, found no Core tab and failed open on every render: Decky's tab stayed. Why the filter last
+// kept or removed the tab is recorded (deckyTabFilterState) for the snapshot.
+const tabIds = (tab: ProjectedTab) => [tab?.key, tab?.id].filter(value => value !== undefined && value !== null).map(String);
+export const isNativeDeckyTab = (tab: ProjectedTab) => tabIds(tab).includes(NATIVE_DECKY_KEY);
+let filterState = "not run";
+export const deckyTabFilterState = () => filterState;
 export function filterNativeDeckyTabs<T extends ProjectedTab>(tabs: T[]): T[] {
-  if ((!hidden && !PLUGINS_TAB_REMOVED) || !Array.isArray(tabs) || !tabs.some(tab => tabKey(tab) === NATIVE_DECKY_KEY)) return tabs;
+  if ((!hidden && !PLUGINS_TAB_REMOVED) || !Array.isArray(tabs)) { filterState = "off"; return tabs; }
+  if (!tabs.some(isNativeDeckyTab)) { filterState = "no Decky tab"; return tabs; }
   const playhub = currentPlayhubTabId();
   // Fail open: without Playhub's tab in this projection, Decky must stay reachable.
-  if (playhub === undefined || !tabs.some(tab => tabKey(tab) === String(playhub))) return tabs;
-  return tabs.filter(tab => tabKey(tab) !== NATIVE_DECKY_KEY);
+  if (playhub === undefined || !tabs.some(tab => tabIds(tab).includes(String(playhub)))) { filterState = `kept: no Core tab (${String(playhub)}) among ${tabs.map(tab => tabIds(tab).join("/")).join(", ").slice(0, 160)}`; return tabs; }
+  filterState = "removed";
+  return tabs.filter(tab => !isNativeDeckyTab(tab));
 }
