@@ -127,3 +127,9 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - U6. The Updates page reports The Collector 0.34.3 "Up to date" while 0.34.4 is published: the fork check caches too long or misreads the latest release.
 - U7. Tour step settings-core-controller times out (page not reached).
 - Good: What's new trap gone from 3.4.16? (fix lands in 3.4.17); Health reads All good; QAM Core shows Performance overlay on screen; Steam menu lockup; Search has stars.
+- U8. (Gemini) Favorites has the same two-marker bug as Library (FAVORITES line + ACHIEVEMENTS plate) — part of U4.
+- U9. (Gemini) The ROM page's Install is also a crimson gradient (24) — U5 applies to Steam's and The Collector's pages (Collector 0.34.4 not yet installed on the TV; verify after it is).
+- U10. (Gemini) QAM Core still overflows: Controller layout half-clipped, Talk to Jarvis (and the coming Usage row) off-screen. Everything must fit one 1080p screen — consider a compact 2×2 toggle grid or moving rarely used rows into Steam Settings > Core.
+- U11. (Gemini) The Plugins (plug) icon is still on the Quick Access rail despite the 3.4.15 removal.
+- U12. (Gemini) Settings pages: the last rows (Plugins' Check for updates, System's About line) are cut off by the footer — add bottom scroll padding to the Steam Settings content area.
+- OPEN: L1/R1 glyphs on Library/Favorites tab rows — Vonn's 22:45 note was about Home's bottom tabs; ask whether they go on every tab row.
