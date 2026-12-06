@@ -81,3 +81,8 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - T4. Favorites: a small ring badge in the top-right corner of a cover (Cyberpunk) — another badge item 8 missed.
 - T5. Steam game Activity: page content scrolls under the footer (MENU overlapped by a news row and "Scroll to top").
 - Good: Activity has no boxes; Play/Install centred with a short line; ROM page tint; Power menu starfield behind; QAM Core shows Steam toggles, TV volume, Do not disturb, Display, TV picture; rail uses the short line; weather is temperature only.
+- G1. Two tab markers at once (Library: ALL GAMES line + INSTALLED plate; Home: FAVORITES line + ACHIEVEMENTS plate). One marker per row, always: moving focus along a tab row opens that tab (Steam's behaviour), so the plate and the line are the same tab. Fix the oneMarker probe, which missed this.
+- G2. PLAY / primary buttons — DECISION (Vonn, 6 Dec 01:02): gunmetal by default, crimson only when focused; the short white line underneath on focus stays. No gradient, no outer ring (Gemini's platinum-ring idea not adopted). Install and Play share this. Apply the same to every primary button: Armory (Download and apply, Apply filters), Awesome Mix's play button, The Collector's Play/Install.
+- G3. QAM Core: Performance overlay falls below the fold after the new rows. Tighten row padding / compact the toggles so the whole tab fits on one screen at 1080p.
+- G4. Dashboard rail still lists Settings: make it open Steam Settings > Core directly (or remove it). Verify.
+- G5. Footer glyphs reverted to Steam's four-dot diamonds; 3.4.13 had crisp A/B/X/Y face-button glyphs. Restore (find what regressed).
