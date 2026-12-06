@@ -164,3 +164,4 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - V10. (Gemini) Settings: the About line on Startup & streaming and Voice's bottom sub-label are still cut by the footer; the probe should measure the last text line.
 - V11. (Vonn 12:52) Every game view page: a shadow covers the very bottom — remove it (likely the 3.4.16 footer band); keep content clear of the footer with padding, not an overlay.
 - V12. (Vonn 12:52, corrected 12:53) Game view: KEEP the controller settings icon in the right-hand row; REMOVE the tiny controller symbols in the stats row (Steam and ROM pages).
+- V13. (Vonn 12:54) Steam menu entries still use Steam's own highlight (focused row turns white). Use Core's standard like the Power menu: grey plate + crimson left bar in its gutter, white text, no white fill. Tour captures a focused entry.
