@@ -93,3 +93,4 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
   - Apps → a Home tab "Apps" (beside Favorites / Achievements), with the Add app tile.
   - Usage → a compact "Usage" row in the Quick Access Core tab that opens a pane (CPU, GPU, memory, disk, network).
   - Every deep link (notices, toasts, Health fixes, "Open updates", restart prompt, plugin links) opens the new home directly. The old /playhub-dashboard route redirects to Steam Settings > Core for one release, then is removed. Tour steps retargeted.
+- G9. Screensaver Eternal Unlock (Vonn, 6 Dec 01:24): corner hits are saved for the day — they survive screensaver sessions and restarts, and reset only when the unlock animation plays or the local date changes. Beacons still fade 60 s after a hit; already-hit corners show briefly when the screensaver starts.
