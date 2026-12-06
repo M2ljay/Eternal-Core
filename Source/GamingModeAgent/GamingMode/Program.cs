@@ -19,6 +19,8 @@ internal static class Program
 			// Mark III: Core Repair, launched from its Steam library tile; isolated from the agent
 			// (it talks to the running agent over HTTP) and works without Decky.
 			if (args is ["repair"]) return CoreRepairWindow.Run();
+			// Mark IV safety net: the Core check's no-op "game" (SmokeNoop.cs), isolated from the agent like Core Repair.
+			if (args is [MarkIIIHost.SmokeNoopCommand]) return SmokeNoop.Run();
 			// Preview is deliberately isolated from the agent and every mode-switch command.
 			if (args.Length > 0 && args[0] == "preview-animation")
 			{

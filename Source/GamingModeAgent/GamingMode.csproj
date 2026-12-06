@@ -56,6 +56,9 @@
     <!-- Mark IV safety net: Core Repair's "Go back to the previous Core" (docs/eternal/SAFETY-NET.md). -->
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
+    <!-- Mark IV safety net: the restore offered with the rollback, the smoke test's outcome and the Health row. -->
+    <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
+    <Compile Include="../Shared/CoreSafetyGate.cs" Link="CoreSafetyGate.cs" />
     <!-- Jarvis: requests, prompts, audio, Wyoming and the DPAPI store for the token and keys (docs/eternal/JARVIS.md). -->
     <Compile Include="../Shared/JarvisCore.cs" Link="JarvisCore.cs" />
     <Compile Include="../Shared/JarvisClient.cs" Link="JarvisClient.cs" />

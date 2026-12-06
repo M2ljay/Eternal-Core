@@ -22,7 +22,9 @@ internal static class DiagnosticScreenshotName
 	// Eternal Core (UI Tour, docs/eternal/CORE-UI.md): a tour keeps one folder per run in the same diagnostics folder,
 	// ui-tour-<core version>-<yyyyMMdd-HHmmss>[-n], holding <nn>-<page key>.png per page. Both parts are checked here:
 	// one folder level, no separators, no dots beyond the version's, nothing a caller can point elsewhere.
-	private static readonly Regex TourFolderPattern = new(@"^ui-tour-\d{1,3}\.\d{1,3}\.\d{1,4}-\d{8}-\d{6}(?:-\d{1,3})?$", RegexOptions.CultureInvariant);
+	// Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check keeps its screenshots the same way, in
+	// core-check-<core version>-<yyyyMMdd-HHmmss>[-n] (quick_settings/core_check.py).
+	private static readonly Regex TourFolderPattern = new(@"^(?:ui-tour|core-check)-\d{1,3}\.\d{1,3}\.\d{1,4}-\d{8}-\d{6}(?:-\d{1,3})?$", RegexOptions.CultureInvariant);
 	private static readonly Regex TourFilePattern = new(@"^\d{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*\.png$", RegexOptions.CultureInvariant);
 
 	internal static bool ValidTourFolder(string? folder) => !string.IsNullOrEmpty(folder) && folder!.Length <= 48 && TourFolderPattern.IsMatch(folder);

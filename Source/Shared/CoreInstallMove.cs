@@ -42,7 +42,11 @@ internal enum CoreInstallMoveBlocker
     OtherVolume,
     // The safety net holds no copy Core Repair would offer after this setup (none, or one newer than the installed
     // version), so a failed move could not be undone with Core Repair.
-    NoRollbackCopy
+    NoRollbackCopy,
+    // Mark IV safety net (CoreSafetyGate): no fresh, verified copy of Core's user data from this run of the setup.
+    NoDataBackup,
+    // Mark IV safety net (CoreSafetyGate): the last automated check (smoke test) did not pass on the installed Core.
+    SmokeTestNotPassed
 }
 
 internal sealed record CoreInstallMoveFacts(
@@ -55,7 +59,9 @@ internal sealed record CoreInstallMoveFacts(
     bool TargetHasEntries,
     // The installed Core's version and the version the rollback store holds (CoreRollback.Read), either may be null.
     string? InstalledVersion,
-    string? KeptVersion);
+    string? KeptVersion,
+    // What CoreSafetyGate.Check answered for this install (a fresh data backup, the rollback copy, the last smoke test).
+    IReadOnlyList<CoreSafetyBlocker> SafetyBlockers);
 
 internal sealed record CoreInstallMovePlan(string? From, string To, IReadOnlyList<CoreInstallMoveBlocker> Blockers)
 {
@@ -120,6 +126,12 @@ internal static class CoreInstallMove
         // installed version itself; a repair keeps whatever the last update kept).
         if (CoreRollback.Compare(facts.KeptVersion, facts.InstalledVersion) is not <= 0)
             blockers.Add(CoreInstallMoveBlocker.NoRollbackCopy);
+        // Mark IV safety net: no migration without a fresh, verified data backup and a passed automated check. (The gate's
+        // own rollback test is the one above.)
+        if (facts.SafetyBlockers.Any(blocker => blocker is CoreSafetyBlocker.NoDataBackup or CoreSafetyBlocker.DataBackupStale or CoreSafetyBlocker.DataBackupDamaged))
+            blockers.Add(CoreInstallMoveBlocker.NoDataBackup);
+        if (facts.SafetyBlockers.Any(blocker => blocker is CoreSafetyBlocker.NoSmokeTest or CoreSafetyBlocker.SmokeTestOtherVersion or CoreSafetyBlocker.SmokeTestFailed))
+            blockers.Add(CoreInstallMoveBlocker.SmokeTestNotPassed);
         return new(installed, to, blockers);
     }
 

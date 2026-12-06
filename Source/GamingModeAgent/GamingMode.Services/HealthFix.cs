@@ -69,6 +69,9 @@ internal static class HealthFixPolicy
 		["tv.unreachable"] = "Turn the TV on and check it is on the same network.",
 		["microphone.partial"] = "Mute or unmute all microphones together with Mute microphone in Quick Access > Core.",
 		["pc-disk.low"] = "Free some space on the Windows drive: uninstall a game you have finished.",
+		// Mark IV safety net (docs/eternal/SAFETY-NET.md).
+		["core-safety.check-failed"] = "Run Core check again from Core Dashboard > System > Advanced; if it fails again, go back to the previous Core from Core Dashboard > Updates.",
+		["core-safety.backup-damaged"] = "Core makes a new copy of your settings before the next update; until then, avoid going back with settings.",
 		["save-backup.failed"] = "The save backup before update night failed: check that Ludusavi can reach its backup folder.",
 		["game-exit.did-not-exit"] = "Part of the last game kept running: restart the PC if it still uses the controller or sound.",
 		["steam-sign-in.signed-out"] = "Sign in to Steam with Remember me ticked.",

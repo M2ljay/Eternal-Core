@@ -60,6 +60,9 @@ internal sealed partial class MarkIIIHost
 				result = result is not null && CoreUpdateFlow.Fresh(result, current, DateTimeOffset.Now)
 					? new { version = result.Version, from = result.From, ok = result.Ok, error = result.Error, rollback = result.Rollback, at = result.At } : null,
 				previous = kept is null ? null : new { version = kept.Version },
+				// Mark IV safety net: the data backup that goes back together with that version (MarkIIIHost.SafetyNet.cs).
+				previousData = kept is null || BackupForVersion(kept.Version) is not { } data ? null : new { name = data.Name, at = data.CreatedAt },
+				dataRestore = RestoreView(),
 			};
 		}
 	}
