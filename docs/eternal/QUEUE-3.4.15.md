@@ -132,7 +132,7 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - U10. (Gemini) QAM Core still overflows: Controller layout half-clipped, Talk to Jarvis (and the coming Usage row) off-screen. Everything must fit one 1080p screen — consider a compact 2×2 toggle grid or moving rarely used rows into Steam Settings > Core.
 - U11. (Gemini) The Plugins (plug) icon is still on the Quick Access rail despite the 3.4.15 removal.
 - U12. (Gemini) Settings pages: the last rows (Plugins' Check for updates, System's About line) are cut off by the footer — add bottom scroll padding to the Steam Settings content area.
-- OPEN: L1/R1 glyphs on Library/Favorites tab rows — Vonn's 22:45 note was about Home's bottom tabs; ask whether they go on every tab row.
+- L1/R1 glyphs (Vonn, 6 Dec 11:04): they STAY on Library and Favorites tab rows (and wherever Steam shows them). Only Home's bottom tab names go without them.
 
 ## Status (3.4.17, Core repo)
 
