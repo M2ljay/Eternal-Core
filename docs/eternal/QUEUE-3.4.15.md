@@ -158,3 +158,4 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - V4. Updates & plugins lists every plugin twice ("Your plugins" and "Installed plugins"). One list: name, version and status, Open, Remove.
 - V5. Steam game page tab panes (Activity, Your stuff, Community, Game info, Mods) still have no stars; the news rows keep faint box outlines.
 - V6. Tour step settings-core-controller still times out.
+- V7. Home bottom tab bar (Vonn, 6 Dec 12:43): tab names always visible; L1/R1 glyphs appear only when focus moves down to the tab row (fade, no layout shift), hidden while on the shelf. Other tab rows keep L1/R1.
