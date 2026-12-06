@@ -373,7 +373,8 @@ export const IN_LIBRARY_WORDS = ["in library", "nella libreria", "in libreria", 
   "у бібліотеці", "в библиотеке", "已在库中", "在库中", "ライブラリ内", "ライブラリにあり", "라이브러리에 있음", "लाइब्रेरी में"];
 const STORE_TAB_WORDS = /^(store|negozio|tienda|boutique|magasin|shop|loja|магазин|商店|ストア|상점|स्टोर)$/i;
 export const isInLibraryText = (text: unknown) => IN_LIBRARY_WORDS.includes(String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase());
-export const isStoreTabTitle = (text: unknown) => STORE_TAB_WORDS.test(String(text ?? "").replace(/\s+/g, " ").trim());
+const normalText = (text: unknown) => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+export const isStoreTabTitle =(text: unknown) => STORE_TAB_WORDS.test(String(text ?? "").replace(/\s+/g, " ").trim());
 export function markSearchBadges(root: any, limit = 400): number {
   if (!root) return 0;
   let marked = 0;
@@ -384,8 +385,13 @@ export function markSearchBadges(root: any, limit = 400): number {
     try {
       if (node.children?.length) continue;
       if (!isInLibraryText(node.textContent)) continue;
-      const row = node.parentElement && node.parentElement.children.length <= 3 ? node.parentElement : node;
-      if (!row.hasAttribute(SEARCH_BADGE_ATTRIBUTE)) { row.setAttribute(SEARCH_BADGE_ATTRIBUTE, ""); marked++; }
+      // 3.4.12 (Search, 3.4.11 tour 34): the row is the parent only when the badge is all the text it holds (the badge
+      // and the library icon). A parent that also holds the game's name or another line keeps it: only the badge and
+      // its textless siblings (the icon) go.
+      const parent = node.parentElement;
+      const alone = !!parent && parent.children.length <= 3 && normalText(parent.textContent) === normalText(node.textContent);
+      const rows: any[] = alone ? [parent] : [node, ...Array.from(parent?.children ?? []).filter((sibling: any) => sibling !== node && !normalText(sibling?.textContent))];
+      for (const row of rows) if (!row.hasAttribute(SEARCH_BADGE_ATTRIBUTE)) { row.setAttribute(SEARCH_BADGE_ATTRIBUTE, ""); marked++; }
     } catch { /* Next. */ }
   }
   return marked;

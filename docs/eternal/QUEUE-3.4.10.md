@@ -67,5 +67,22 @@ Evidence: `tour3410/*.jpg` and `tour3410/dom/*.json`. Details: CORE-UI.md "3.4.1
 | System page (70) | Decluttered (item 33) |
 | Media empty page one big focused grey row (30) | Fixed (regression of the 3.4.10 focus standard) |
 | Jarvis tab: three left edges (55) | Fixed |
-| Search results: an empty gunmetal box under every capsule, focused result drawn as a row (34/35; also in 3.4.9) | Open: needs a Search DOM capture in the tour |
+| Search results: an empty gunmetal box under every capsule, focused result drawn as a row (34/35; also in 3.4.9) | 3.4.12 polish: card clear, capsule is the tile (ring + lift); snapshot records `search-result` tiles. TV check pending |
 | Task manager: "Running now" card mostly empty (68) | Open (minor; the panel fills the page by design) |
+
+## 3.4.12 polish (3.4.11 tour, 05 Dec 19:07)
+
+Details: CORE-UI.md "3.4.12 polish". Pinned by `tests/core3412.test.mjs`.
+
+| What | Status |
+| --- | --- |
+| Search: empty box under capsules, focused result as a row (34/35) | Fixed (tile); next tour's `search-result` capture confirms the structure |
+| System: ~70 px under Default startup (70) | Fixed (3.4.11's rule never matched on the hashed client) |
+| System: Gaming Mode tile reads as focused (70) | Fixed: raised at rest, current mode = crimson tick |
+| Game page scrolled to tabs: hints over the feed (19) | Fixed: footer band |
+| Settings: inner boxes on Power/Home Assistant, Core headings off the rows' edge (56, 58, 61, 62) | Fixed |
+| Library: the focused first-row cover's ring hidden under the tab row's fade (07-17) | Open: needs the Library scroller's padding from a capture |
+| Media captured blank (30) | Open: tour timing (Steam had not drawn Media yet; 31 a moment later has the empty state) |
+| Toast bottom centre over Home's row (71) | Fixed: a carried-over standalone default yields to bottom right; a place picked in Core is kept |
+| Jarvis header/rail "old orb" (55) | Checked: already the locked emblem (alone); pixels match the reference |
+| Health attention cards and Usage's strip carry a crimson left bar at rest, the focus standard's mark (66, 69) | Open: design decision for Vonn |

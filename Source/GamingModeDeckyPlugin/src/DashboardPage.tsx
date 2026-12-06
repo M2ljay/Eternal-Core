@@ -850,6 +850,12 @@ const STYLE = `
   .ph-system-block .ph-controls.ph-controls-page { padding-bottom: 0; }
   .ph-system-block .qsRedesign { padding-bottom: 0 !important; }
   .ph-system-block .ph-controls-page [class*="PanelSection"]:last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  /* 3.4.12 (3.4.11 tour 70: still about 70 px under Default startup): the rule above never matched on the hashed client
+     (this sheet was not passed through Steam's class map). Also by structure: the pane's last section, its last row and
+     that row's field end the card. */
+  .ph-system-block .ph-settings-page > :last-child, .ph-system-block .ph-settings-page > :last-child > :last-child,
+  .ph-system-block .ph-settings-page > :last-child > :last-child > :last-child,
+  .ph-system-block .ph-settings-page > :last-child > :last-child > :last-child > :last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   .ph-system-advanced { min-height: 64px; margin: 0 0 16px; background-color: ${DASH_CARD}; }
   .ph-system-advanced-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
   .ph-system-advanced-copy small { font-size: 13px; font-weight: 500; color: ${CORE.hint}; white-space: normal; }
@@ -2394,7 +2400,9 @@ function DashboardSurface() {
       onCancelButton={cancelDashboard}
       onCancelActionDescription={copy.close}
     >
-      <style>{STYLE}</style>
+      {/* 3.4.12 (3.4.11 tour 70): through Steam's class map, as ControlCenter's sheet is: on this client every class is
+          hashed, so the sheet's [class*="PanelSection"] matched nothing and the System card kept its trailing space. */}
+      <style>{((DFL as any).coreClassSelectors?.(STYLE) ?? STYLE)}</style>
       {/* 3.4.8 (queue 14): the UI starfield behind the Dashboard, as the Steam menu, Quick Access and the Library show it. */}
       <CoreStars />
       <Header tab={tab} locale={steamLocale} logo={logo} />

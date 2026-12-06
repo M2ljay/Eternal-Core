@@ -69,6 +69,20 @@ class NotificationsTests(unittest.TestCase):
         layout.write(("data", "playhub-notifications", "playhub-notifications.json"), {"position": "bottom-left"})
         self.assertEqual(notify.CoreNotifications(layout.settings, layout.plugin).load()["position"], "top-center")
 
+    def test_the_standalone_default_place_gives_way_to_bottom_right_until_chosen_in_core(self):
+        # 3.4.12 (3.4.11 tour 71): a carried-over "bottom-center" is the old plugin's default, not a choice.
+        self.assertEqual(notify.from_standalone({"position": "bottom-center"})["position"], "bottom-right")
+        self.assertEqual(notify.normalize({"position": "bottom-center", "imported_from": "standalone"})["position"], "bottom-right")
+        self.assertEqual(notify.normalize({"position": "bottom-center"})["position"], "bottom-center", "not imported: kept")
+        layout = Layout()
+        layout.write(("data", "playhub-notifications", "playhub-notifications.json"), {"position": "bottom-center"})
+        core = notify.CoreNotifications(layout.settings, layout.plugin)
+        self.assertEqual(core.load()["position"], "bottom-right")
+        s = core.save({"position": "bottom-center"})
+        self.assertEqual(s["position"], "bottom-center", "a place picked in Core is kept")
+        self.assertTrue(s["position_chosen"])
+        self.assertEqual(notify.CoreNotifications(layout.settings, layout.plugin).load()["position"], "bottom-center")
+
     def test_legacy_duration_ms_fills_every_kind(self):
         s = notify.from_standalone({"duration_ms": 8000})
         self.assertTrue(all(v == 8000 for v in s["duration_by_kind"].values()))

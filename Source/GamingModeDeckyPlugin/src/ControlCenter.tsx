@@ -131,6 +131,8 @@ function update(next: ControlPreferences, locale: string) {
 // 3.4.0: Core tab's top fade while scrolled (watchTopFade, below).
 export const TOP_FADE_PX = 20;
 export const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
+// 3.4.12: the selected mark of the Startup tiles: a crimson tick (an image, so it never reads as the focus line).
+const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
 .ph-sound-group{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
@@ -289,6 +291,17 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-controls-page .core-voice-state{font-size:13px}
 .ph-controls-page .core-voice-hint,.ph-controls-page .core-stream-hint{padding:0 12px 6px;font-size:13px;color:${CORE.hint}}
 .ph-controls-page .ph-sound-heading,.ph-controls-page [class*="PanelSectionTitle"]{padding-left:12px!important;padding-right:12px!important}
+/* 3.4.12 (3.4.11 tour 58, 61: "10 min" with Shorter / Longer, and Home Assistant's Server row, each still a box inside
+   the card, in a 13 px bold title): the automations' rows are rows of the page like the others. (56, 58, 62: Update
+   night, TV power, How long they stay and Sound's licence line started 12 px left of every row): Core's own headings,
+   lines and hints on a page start and end where the rows' text does. */
+.ph-controls-page .core-autos{padding:0!important;gap:2px!important;max-width:none!important}
+.ph-controls-page .core-autos-row:not(.gpfocus):not(:focus-visible){background:transparent!important}
+.ph-controls-page .core-autos-row{padding:12px!important}
+.ph-controls-page .core-autos-title{font-size:16px!important;font-weight:400!important;color:${CORE.white}}
+.ph-controls-page .core-autos-value{font-size:14px!important}
+.ph-controls-page .core-autos-hint,.ph-controls-page .core-autos-result{padding:0 12px 6px!important;font-size:13px}
+.ph-controls-page :is(.ph-power-info,.core-tv-power-head,.ph-core-subhead,.ph-core-fold-hint),.ph-controls-page .qsDropdownField>.qsMeta{padding-left:12px!important;padding-right:12px!important}
 /* 3.4.11 (QUEUE-3.4.10 item 33, 3.4.10 tour 70: the System page): the two Startup tiles (96 px each, an icon over two lines)
    read as a second copy of the Default startup row under them. On a settings page they are what they do, two buttons in
    a row ("switch now"), each one line with its icon at the left; Default startup is the setting row under them. */
@@ -297,6 +310,13 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-controls-page .ph-mode-action-icons{height:24px!important;font-size:22px!important}
 .ph-controls-page .ph-mode-action-icons span{font-size:18px!important}
 .ph-controls-page .ph-mode-action-label{display:flex!important;gap:.3em;width:auto!important;font-size:15px!important;text-align:left!important;white-space:nowrap}
+/* 3.4.12 (3.4.11 tour 70: the Gaming Mode tile read as focused): at rest both tiles are Core's raised button, not Steam's
+   light grey (next to the focus grey on the TV); the mode Core is in now is marked selected by a crimson tick at
+   the right, never by the focus grey or a line; focus is the standard's line underneath (buttons in a row). */
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton{position:relative;background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton.on{color:${CORE.white}!important}
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton.on::after{content:"";position:absolute;right:16px;top:50%;width:18px;height:18px;translate:0 -50%;background:${MODE_TICK} center/18px 18px no-repeat;pointer-events:none}
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}

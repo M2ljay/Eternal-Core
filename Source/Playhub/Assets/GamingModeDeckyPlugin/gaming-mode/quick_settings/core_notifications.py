@@ -37,6 +37,12 @@ IMAGE_HOSTS = re.compile(r"^(?:[a-z0-9-]+\.)*(?:steamstatic\.com|steampowered\.c
 IMAGE_MAX = 2 * 1024 * 1024
 
 
+# 3.4.12 (3.4.11 tour 71: toasts bottom centre over Home's cover row, Settings > Notifications showing "Bottom centre"):
+# the standalone plugin's own default place. A carried-over "bottom-center" is that default, not a choice made in Core,
+# so it gives way to Core's default (bottom right) until the user picks a place in Core (`position_chosen`).
+STANDALONE_DEFAULT_POSITION = "bottom-center"
+
+
 def defaults():
     return {"enabled": True, "position": "bottom-right",
             "duration_by_kind": {kind: DEFAULT_DURATION_MS for kind in KINDS},
@@ -68,6 +74,10 @@ def normalize(raw):
     out["volume_overlay"] = source.get("volume_overlay") is not False
     if isinstance(source.get("imported_from"), str) and source["imported_from"]:
         out["imported_from"] = source["imported_from"]
+    if source.get("position_chosen") is True:
+        out["position_chosen"] = True
+    elif out.get("imported_from") == "standalone" and out["position"] == STANDALONE_DEFAULT_POSITION:
+        out["position"] = defaults()["position"]
     return out
 
 
@@ -193,6 +203,8 @@ class CoreNotifications:
                     merged[key] = {**current[key], **value}
                 elif key in ("enabled", "position", "sounds", "volume_overlay"):
                     merged[key] = value
+                    if key == "position":
+                        merged["position_chosen"] = True
             self.settings = normalize(merged)
             self._write()
             self._sync_volume()

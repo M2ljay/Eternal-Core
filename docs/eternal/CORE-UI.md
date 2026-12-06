@@ -3950,6 +3950,52 @@ with the TV unpaired: Pair the TV opens Steam's dialog, the TV shows its prompt,
 and the TV row turns green; Settings > Power shows the TV settings and Pair the TV; TabMaster's error is gone from
 Health after 6 hours; System fits Advanced above the footer; Media with no screenshots shows no grey panel.
 
+## 3.4.12 polish: what the 3.4.11 tour still showed (no version bump)
+
+Judged from the 3.4.11 tour images and DOM captures (`tour3411`). Pinned by `tests/core3412.test.mjs`.
+
+- **Search results are art tiles (34/35, open since 3.4.9).** Steam's result card is taller than its wide capsule; the
+  space under the capsule held the "In library" line Core hides (3.4.3 F), and the card was painted gunmetal, so every
+  result showed an empty box, and focus drew the row form (grey fill, the bar at the card's bottom left; in the tour
+  the pointer's hover drew it). The card is now clear and takes no focus look; the capsule
+  (`searchresults.ResultTemplateImage`) is the tile: rounded, the standard's ring and the covers' lift on focus. A name or
+  line Steam writes under the capsule (`Title`, `Description`) is shown in Core's type (15 px steel, white with focus;
+  13 px hint). The badge marker hides the badge's parent only when the badge is all the text it holds, so a game name
+  beside it can never go with it. Suggestions stay list rows. An art-less tile loses Steam's blue inner layer. The
+  captures held no result node (the page's tree ran out of nodes first): the snapshot now records `search-result` tiles
+  (the first 4 and the focused one), so the next tour shows Steam's real structure under the capsule.
+- **System (70).** 3.4.11's trailing-space rule used `[class*="PanelSection"]` in the Dashboard's sheet, which was never
+  passed through Steam's class map: on this client every class is hashed, so it matched nothing and the ~70 px stayed.
+  The Dashboard sheet now goes through `coreClassSelectors` (as ControlCenter's does), and the System card's last
+  section, row and field also end it by structure. The Startup tiles were Steam's light grey buttons (rgb(59, 60, 64),
+  beside the focus grey), so one read as focused: at rest both are Core's raised fill; the mode Core is in is marked by
+  a crimson tick at the right (`.on`, `aria-pressed`); focus is the line underneath. About under the footer is the
+  page's scroll with the bottom fade (unchanged).
+- **Game page footer (19).** Scrolled to its tabs, a Steam game page kept the top bar (the scroll stays just under the
+  bar's hide line), so the footer band (3.4.8, tied to the hidden bar) never came and the Activity feed ran under the
+  hints ("MENU" over an update's icon). `data-core-page-scrolled` (the page scroller past 30% of the window,
+  `pageScrolledPast`) gives a game page the Library's footer band.
+- **Settings pages (56, 58, 61, 62).** Sleep after streaming's "10 min" row and Home Assistant's Server row were still
+  boxes inside the card in a 13 px bold title: on a page they are rows like the others (clear, 16 px label, 14 px value).
+  Update night, TV power, Notifications' "How long they stay" and Sound's licence line started 12 px left of the rows:
+  they now share the rows' edge.
+
+- **Toast place (71).** Core's toasts were bottom centre because Settings > Notifications said "Bottom centre" (tour
+  62): the value carried over from the standalone notifications plugin (3.4.5 fold), which is that plugin's default,
+  not a choice made in Core. A carried-over `bottom-center` now gives way to Core's default, bottom right
+  (`core_notifications.py`, `STANDALONE_DEFAULT_POSITION`); a place picked in Core is kept (`position_chosen`), and so
+  is any other carried-over place. Steam's own toast placement (`coreToastPosition.ts`) is unchanged.
+- **Jarvis mark (55).** Checked, unchanged: the Quick Access header (`JarvisMark`, 28 px) and the rail tab
+  (`JarvisOrbIcon` in `CoreRailIcon`) both draw `FAMILY_EMBLEMS.jarvis.alone`. The tour's pixels match
+  `brand/marks/2.5d/jarvis-alone.svg` rendered at the same size (white bezel, five cyan bars, the centre one brightest);
+  at 24-28 px the bars blur into what reads as a "sparkle".
+
+TV checks: Search shows capsules with no box under them, a focused result has the crimson ring and lifts (no grey
+fill); the snapshot's `search-result` entries show what Steam puts under the capsule. System ends right under Default
+startup, Advanced and About move up; the current mode's tile carries a crimson tick and is not grey; a focused tile is
+grey with the line underneath. A Steam game page scrolled to Activity: the hints sit on a black band. Settings > Power
+and Home Assistant: "10 min" and Server rows straight on the card; Update night and TV power on the rows' left edge.
+
 ### Sleep sequence (3.4.8, "TO BE CONTINUED")
 
 Spec: `docs/eternal/brand/gemini-sleep-sequence-2026-12-05.txt` (Gemini, approved by Vonn "if it works"): Crimson Homage

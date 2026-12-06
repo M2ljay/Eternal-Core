@@ -77,6 +77,8 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   // 3.4.10 (queue 29, 18): the Core Dashboard (its left list and every box that scrolls, with the scroll metrics) and
   // Media's empty state (under the Steam menu in the tour's media-steam-menu page).
   { id: "dashboard", targets: [], plain: [".ph-dashboard"], labels: true },
+  // 3.4.12: Search's result tiles one by one (the first 4 and the focused one; never labels: game names).
+  { id: "search-result", targets: ["searchResult"], labels: false, multi: 4 },
   { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
 ];
 

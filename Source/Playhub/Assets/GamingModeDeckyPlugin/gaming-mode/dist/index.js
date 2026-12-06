@@ -22142,6 +22142,9 @@ const CORE_UI_TARGETS = {
     gameBadges: ["{appheader.TopCapsule} {appheader.Features}"],
     gameHltb: [".core-hltb-card"],
     gameFavorite: [".core-favorite-btn"],
+    // 3.4.12: Search's result tiles, for the snapshot (no 3.4.9-3.4.11 tour capture reached them: the page's own tree
+    // spent its node budget before the grid).
+    searchResult: ["{searchresults.ResultTemplate}"],
 };
 const TOKEN$1 = /\{([a-z]+)\.([A-Za-z0-9_]+)\}/g;
 // One template against the maps: the strong form (with Core UI's specificity) and the plain form (querySelector).
@@ -22300,6 +22303,14 @@ const HOME_TAB_FADE_PX = 36;
 // reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
 // scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
 const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
+// 3.4.12 (3.4.11 tour 19: a game page scrolled to its tabs ran under the hints, "MENU" over an update's icon): set on
+// <html> by coreUi.ts while the page scroller has moved down past PAGE_SCROLLED_SHARE of the window, with the top bar
+// still shown (the hidden bar already backs the footer). The footer gets the Library's black band there.
+const CORE_PAGE_SCROLLED_ATTRIBUTE = "data-core-page-scrolled";
+const PAGE_SCROLLED_SHARE = 0.3;
+function pageScrolledPast(scrollTop, viewportHeight) {
+    return scrollTop > 0 && viewportHeight > 0 && scrollTop > viewportHeight * PAGE_SCROLLED_SHARE;
+}
 const HOME_TABS_FADE_MS = 150;
 function homeTabsHiddenCss(scopes, row) {
     if (!row || !scopes.length)
@@ -22385,7 +22396,8 @@ function rules(mark) {
                 // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
                 // row of covers and the tabs' cards never sit hard under the hints.
                 const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
-                    `${ROOT} body:is([data-core-page="game"] *):has(${s("header", "Header")}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"])`].filter(Boolean);
+                    `${ROOT} body:is([data-core-page="game"] *):has(${s("header", "Header")}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"])`,
+                    `${ROOT} body:is([${CORE_PAGE_SCROLLED_ATTRIBUTE}][data-core-page="game"] *)`].filter(Boolean);
                 const onLibrary = fadeScopes.length ? "x" : "";
                 const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
                 const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
@@ -23493,7 +23505,15 @@ function rules(mark) {
         { id: "search-pages", needs: [], needsAny: [["searchbar", "SearchFieldBackground"], ["searchresults", "GamepadSearch"], ["suggestions", "Suggestions"]], css: (s, t) => {
                 const k = (map, key) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
                 const field = k("searchbar", "SearchFieldBackground");
-                const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
+                // 3.4.12 (3.4.11 tour 34/35, open since 3.4.9): a result is art, not a list row. Steam's card is taller than its
+                // wide capsule (the space under it held the "In library" line Core hides), so the gunmetal card showed as an
+                // empty box under every capsule, and focus drew the row form (grey fill, the bar at the card's bottom left).
+                // The card is now clear; the capsule is the tile (rounded, the standard's ring and lift on focus, as Library
+                // covers); a name or line Steam writes under it is set in Core's type. Suggestions stay list rows.
+                const tile = k("searchresults", "ResultTemplate"), art = k("searchresults", "ResultTemplateImage");
+                const results = [k("suggestions", "Suggestion")].filter(Boolean);
+                const tileFocus = tile ? `${tile}:is(.gpfocus,:focus-visible)` : "";
+                const tileText = tile ? [k("searchresults", "Title"), k("searchresults", "Description")].filter(Boolean) : [];
                 // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
                 return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
                     searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
@@ -23503,11 +23523,21 @@ function rules(mark) {
                     ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
                     (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
                         `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp(FOCUS_ROW)}}` : "") +
+                    (tile ? `${tile},${tileFocus},${tile}:hover{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", color: C.steel, "border-radius": TILE, overflow: "visible" })}}` +
+                        `${tile}::before,${tile}::after{${imp({ "box-shadow": "none", outline: "none", "border-color": "transparent" })}}` +
+                        (art ? `${tile} ${s("searchresults", "ResultTemplateImage")}{${imp({ "border-radius": TILE, overflow: "hidden", transition: "translate 120ms ease-out" })}}` +
+                            `${tileFocus} ${s("searchresults", "ResultTemplateImage")}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}`
+                            : `${tileFocus}{${imp(FOCUS_TILE)}}`) +
+                        (tileText.length ? `${[s("searchresults", "Title"), s("searchresults", "Description")].filter(Boolean).map(sel => `${tile} ${sel}`).join(",")}{${imp({ opacity: "1", visibility: "visible", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "text-align": "left", "text-shadow": "none" })}}` +
+                            (s("searchresults", "Title") ? `${tile} ${s("searchresults", "Title")}{${imp({ color: C.steel, "font-size": "15px", "font-weight": "600", "line-height": "20px", "padding-top": "6px" })}}${tileFocus} ${s("searchresults", "Title")}{${imp({ color: C.white })}}` : "") +
+                            (s("searchresults", "Description") ? `${tile} ${s("searchresults", "Description")}{${imp({ color: C.hint, "font-size": "13px", "line-height": "18px" })}}` : "") : "") : "") +
                     // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
                     // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
                     // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
                     (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": TILE, "box-shadow": "none" })}}` +
-                        `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` : "") +
+                        `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` +
+                        // 3.4.12 (3.4.11 tour 34: "3-D Tetris" still on Steam's dark blue): the blue sits on a layer inside the tile.
+                        `${k("searchresults", "LibraryImageWithName")} :not(img,video,canvas){${imp({ "background-color": "transparent", "background-image": "none" })}}` : "") +
                     (() => {
                         const scopes = [k("searchresults", "GamepadSearch") ? `${ROOT} :is(${s("searchresults", "GamepadSearch")} *, [data-core-route="search"] *)` : `${ROOT} :is([data-core-route="search"] *)`];
                         return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent", count: s("tabbedpage", "TabCount") || undefined });
@@ -54299,6 +54329,8 @@ const SNAPSHOT_SURFACES = [
     // 3.4.10 (queue 29, 18): the Core Dashboard (its left list and every box that scrolls, with the scroll metrics) and
     // Media's empty state (under the Steam menu in the tour's media-steam-menu page).
     { id: "dashboard", targets: [], plain: [".ph-dashboard"], labels: true },
+    // 3.4.12: Search's result tiles one by one (the first 4 and the focused one; never labels: game names).
+    { id: "search-result", targets: ["searchResult"], labels: false, multi: 4 },
     { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
 ];
 const STYLE_KEYS = [
@@ -55691,6 +55723,7 @@ const IN_LIBRARY_WORDS = ["in library", "nella libreria", "in libreria", "en la 
     "у бібліотеці", "в библиотеке", "已在库中", "在库中", "ライブラリ内", "ライブラリにあり", "라이브러리에 있음", "लाइब्रेरी में"];
 const STORE_TAB_WORDS = /^(store|negozio|tienda|boutique|magasin|shop|loja|магазин|商店|ストア|상점|स्टोर)$/i;
 const isInLibraryText = (text) => IN_LIBRARY_WORDS.includes(String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase());
+const normalText = (text) => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 const isStoreTabTitle = (text) => STORE_TAB_WORDS.test(String(text ?? "").replace(/\s+/g, " ").trim());
 function markSearchBadges(root, limit = 400) {
     if (!root)
@@ -55711,11 +55744,17 @@ function markSearchBadges(root, limit = 400) {
                 continue;
             if (!isInLibraryText(node.textContent))
                 continue;
-            const row = node.parentElement && node.parentElement.children.length <= 3 ? node.parentElement : node;
-            if (!row.hasAttribute(SEARCH_BADGE_ATTRIBUTE)) {
-                row.setAttribute(SEARCH_BADGE_ATTRIBUTE, "");
-                marked++;
-            }
+            // 3.4.12 (Search, 3.4.11 tour 34): the row is the parent only when the badge is all the text it holds (the badge
+            // and the library icon). A parent that also holds the game's name or another line keeps it: only the badge and
+            // its textless siblings (the icon) go.
+            const parent = node.parentElement;
+            const alone = !!parent && parent.children.length <= 3 && normalText(parent.textContent) === normalText(node.textContent);
+            const rows = alone ? [parent] : [node, ...Array.from(parent?.children ?? []).filter((sibling) => sibling !== node && !normalText(sibling?.textContent))];
+            for (const row of rows)
+                if (!row.hasAttribute(SEARCH_BADGE_ATTRIBUTE)) {
+                    row.setAttribute(SEARCH_BADGE_ATTRIBUTE, "");
+                    marked++;
+                }
         }
         catch { /* Next. */ }
     }
@@ -58850,13 +58889,19 @@ function createCoreUi(deps) {
             return;
         if (scroller)
             watch.scroller = scroller;
-        let hidden = false;
+        let hidden = false, past = false;
         const current = watch.scroller;
         if (current && current.isConnected !== false && pageScroller(current, doc)) {
             hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
+            past = pageScrolledPast(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0);
         }
         else
             watch.scroller = undefined;
+        try {
+            if (past !== doc.documentElement.hasAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE))
+                doc.documentElement.toggleAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE, past);
+        }
+        catch { /* The footer stays as it is. */ }
         watch.hidden = hidden;
         const scrolled = homeScrolled(doc, watch);
         applyHeader(doc, dom, hidden, !hidden && scrolled);
@@ -59995,6 +60040,7 @@ function createCoreUi(deps) {
                     for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`)))
                         element.removeAttribute(attribute);
                 doc.documentElement.removeAttribute(SEARCH_STORE_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE);
                 for (const element of Array.from(doc.querySelectorAll(`[${MEDIA_EMPTY_ATTRIBUTE}]`)))
                     element.remove();
             }
@@ -65149,6 +65195,12 @@ const STYLE = `
   .ph-system-block .ph-controls.ph-controls-page { padding-bottom: 0; }
   .ph-system-block .qsRedesign { padding-bottom: 0 !important; }
   .ph-system-block .ph-controls-page [class*="PanelSection"]:last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  /* 3.4.12 (3.4.11 tour 70: still about 70 px under Default startup): the rule above never matched on the hashed client
+     (this sheet was not passed through Steam's class map). Also by structure: the pane's last section, its last row and
+     that row's field end the card. */
+  .ph-system-block .ph-settings-page > :last-child, .ph-system-block .ph-settings-page > :last-child > :last-child,
+  .ph-system-block .ph-settings-page > :last-child > :last-child > :last-child,
+  .ph-system-block .ph-settings-page > :last-child > :last-child > :last-child > :last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   .ph-system-advanced { min-height: 64px; margin: 0 0 16px; background-color: ${DASH_CARD}; }
   .ph-system-advanced-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
   .ph-system-advanced-copy small { font-size: 13px; font-weight: 500; color: ${CORE.hint}; white-space: normal; }
@@ -66453,7 +66505,7 @@ function DashboardSurface() {
             }
             if (button === 5 || button === 6)
                 stopEvent$1(event, true);
-        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: STYLE }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$i, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "settings" ? SP_JSX.jsx(SettingsPane, { locale: steamLocale, category: category, setCategory: setCategory }) : null, tab === "updates" ? SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }), SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(WindowsUpdatesSection, { locale: steamLocale }) }), SP_JSX.jsx("div", { className: "ph-system-block ph-steam-updates", "data-ph-steam-updates": "true", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale: steamLocale }) ?? null) }) })] }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes", onSwitch: selectWindow })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
+        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STYLE) ?? STYLE) }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$i, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "settings" ? SP_JSX.jsx(SettingsPane, { locale: steamLocale, category: category, setCategory: setCategory }) : null, tab === "updates" ? SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }), SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(WindowsUpdatesSection, { locale: steamLocale }) }), SP_JSX.jsx("div", { className: "ph-system-block ph-steam-updates", "data-ph-steam-updates": "true", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale: steamLocale }) ?? null) }) })] }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes", onSwitch: selectWindow })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
                     const current = appOptions;
                     setAppOptions(null);
                     ask(copy.confirmRemove, current.shortcut.name, () => void removeShortcut(current.shortcut.id).then(current.refresh));
@@ -76488,6 +76540,8 @@ function update(next, locale) {
 // 3.4.0: Core tab's top fade while scrolled (watchTopFade, below).
 const TOP_FADE_PX = 20;
 const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
+// 3.4.12: the selected mark of the Startup tiles: a crimson tick (an image, so it never reads as the focus line).
+const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css$1 = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
 .ph-sound-group{background:${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
@@ -76646,6 +76700,17 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-controls-page .core-voice-state{font-size:13px}
 .ph-controls-page .core-voice-hint,.ph-controls-page .core-stream-hint{padding:0 12px 6px;font-size:13px;color:${CORE.hint}}
 .ph-controls-page .ph-sound-heading,.ph-controls-page [class*="PanelSectionTitle"]{padding-left:12px!important;padding-right:12px!important}
+/* 3.4.12 (3.4.11 tour 58, 61: "10 min" with Shorter / Longer, and Home Assistant's Server row, each still a box inside
+   the card, in a 13 px bold title): the automations' rows are rows of the page like the others. (56, 58, 62: Update
+   night, TV power, How long they stay and Sound's licence line started 12 px left of every row): Core's own headings,
+   lines and hints on a page start and end where the rows' text does. */
+.ph-controls-page .core-autos{padding:0!important;gap:2px!important;max-width:none!important}
+.ph-controls-page .core-autos-row:not(.gpfocus):not(:focus-visible){background:transparent!important}
+.ph-controls-page .core-autos-row{padding:12px!important}
+.ph-controls-page .core-autos-title{font-size:16px!important;font-weight:400!important;color:${CORE.white}}
+.ph-controls-page .core-autos-value{font-size:14px!important}
+.ph-controls-page .core-autos-hint,.ph-controls-page .core-autos-result{padding:0 12px 6px!important;font-size:13px}
+.ph-controls-page :is(.ph-power-info,.core-tv-power-head,.ph-core-subhead,.ph-core-fold-hint),.ph-controls-page .qsDropdownField>.qsMeta{padding-left:12px!important;padding-right:12px!important}
 /* 3.4.11 (QUEUE-3.4.10 item 33, 3.4.10 tour 70: the System page): the two Startup tiles (96 px each, an icon over two lines)
    read as a second copy of the Default startup row under them. On a settings page they are what they do, two buttons in
    a row ("switch now"), each one line with its icon at the left; Default startup is the setting row under them. */
@@ -76654,6 +76719,13 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-controls-page .ph-mode-action-icons{height:24px!important;font-size:22px!important}
 .ph-controls-page .ph-mode-action-icons span{font-size:18px!important}
 .ph-controls-page .ph-mode-action-label{display:flex!important;gap:.3em;width:auto!important;font-size:15px!important;text-align:left!important;white-space:nowrap}
+/* 3.4.12 (3.4.11 tour 70: the Gaming Mode tile read as focused): at rest both tiles are Core's raised button, not Steam's
+   light grey (next to the focus grey on the TV); the mode Core is in now is marked selected by a crimson tick at
+   the right, never by the focus grey or a line; focus is the standard's line underneath (buttons in a row). */
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton{position:relative;background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton.on{color:${CORE.white}!important}
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton.on::after{content:"";position:absolute;right:16px;top:50%;width:18px;height:18px;translate:0 -50%;background:${MODE_TICK} center/18px 18px no-repeat;pointer-events:none}
+html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
@@ -84404,7 +84476,7 @@ function Content({ origin = "decky", view = "qam", category = "sound" }) {
             .ph-mode-actions .ph-mode-action{width:100%!important;min-width:0!important;max-width:none!important;height:96px!important;padding:10px 6px!important;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform:none!important}
             .ph-mode-action-icons{height:32px;display:flex;align-items:center;justify-content:center;gap:7px;font-family:'Segoe Fluent Icons','Segoe MDL2 Assets';font-size:30px;font-weight:400;line-height:1}
             .ph-mode-action-label{display:grid;grid-template-rows:repeat(2,1.2em);width:100%;text-align:center;font-size:13px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
-          ` }), SP_JSX.jsxs(Focusable, { className: "ph-mode-actions", "flow-children": "row", children: [SP_JSX.jsxs(DialogButton, { className: "ph-mode-action", disabled: busy || !status, onClick: () => confirmModeSwitch("gaming", () => { void run("/mode/gaming/switch", local.gamingMode); }), children: [SP_JSX.jsx("span", { className: "ph-mode-action-icons", "aria-hidden": "true", children: '\uE7FC' }), SP_JSX.jsx(ModeButtonLabel, { mode: "gaming" })] }), SP_JSX.jsxs(DialogButton, { className: "ph-mode-action", disabled: busy || !status, onClick: () => confirmModeSwitch("desktop", () => { void run("/mode/desktop/switch", local.desktopMode); }), children: [SP_JSX.jsxs("span", { className: "ph-mode-action-icons", "aria-hidden": "true", children: [SP_JSX.jsx("span", { children: '\uE765' }), SP_JSX.jsx("span", { style: { fontSize: 24 }, children: '\uE962' })] }), SP_JSX.jsx(ModeButtonLabel, { mode: "desktop" })] })] })] }), SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(DropdownItem, { label: local.defaultStartup, bottomSeparator: "none", disabled: busy || !status, rgOptions: defaultOptions, selectedOption: status?.defaultMode ?? "Desktop", onChange: setDefault }) })] })] }), store: SP_JSX.jsx(PanelSection, { children: SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(PluginStoreIntro, { description: getPlayhubDiscoverCopy(locale)[1], button: SP_JSX.jsx(ButtonItem, { bottomSeparator: "none", layout: "below", onClick: openPluginStore, children: SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "10px" }, children: [SP_JSX.jsx(TbShoppingBag, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: "Plugin Store" })] }) }) }) }) }), controller: SP_JSX.jsxs(PanelSection, { children: [SP_JSX.jsx(TranslationControllerToggle, { locale: locale }), SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(ToggleField, { bottomSeparator: "none", label: local.haptics, description: local.hapticsDescription, checked: hapticsEnabled, onChange: (enabled) => {
+          ` }), SP_JSX.jsxs(Focusable, { className: "ph-mode-actions", "flow-children": "row", children: [SP_JSX.jsxs(DialogButton, { className: `ph-mode-action${status?.currentMode === "Gaming" ? " on" : ""}`, "aria-pressed": status?.currentMode === "Gaming", disabled: busy || !status, onClick: () => confirmModeSwitch("gaming", () => { void run("/mode/gaming/switch", local.gamingMode); }), children: [SP_JSX.jsx("span", { className: "ph-mode-action-icons", "aria-hidden": "true", children: '\uE7FC' }), SP_JSX.jsx(ModeButtonLabel, { mode: "gaming" })] }), SP_JSX.jsxs(DialogButton, { className: `ph-mode-action${status?.currentMode === "Desktop" ? " on" : ""}`, "aria-pressed": status?.currentMode === "Desktop", disabled: busy || !status, onClick: () => confirmModeSwitch("desktop", () => { void run("/mode/desktop/switch", local.desktopMode); }), children: [SP_JSX.jsxs("span", { className: "ph-mode-action-icons", "aria-hidden": "true", children: [SP_JSX.jsx("span", { children: '\uE765' }), SP_JSX.jsx("span", { style: { fontSize: 24 }, children: '\uE962' })] }), SP_JSX.jsx(ModeButtonLabel, { mode: "desktop" })] })] })] }), SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(DropdownItem, { label: local.defaultStartup, bottomSeparator: "none", disabled: busy || !status, rgOptions: defaultOptions, selectedOption: status?.defaultMode ?? "Desktop", onChange: setDefault }) })] })] }), store: SP_JSX.jsx(PanelSection, { children: SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(PluginStoreIntro, { description: getPlayhubDiscoverCopy(locale)[1], button: SP_JSX.jsx(ButtonItem, { bottomSeparator: "none", layout: "below", onClick: openPluginStore, children: SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "10px" }, children: [SP_JSX.jsx(TbShoppingBag, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: "Plugin Store" })] }) }) }) }) }), controller: SP_JSX.jsxs(PanelSection, { children: [SP_JSX.jsx(TranslationControllerToggle, { locale: locale }), SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(ToggleField, { bottomSeparator: "none", label: local.haptics, description: local.hapticsDescription, checked: hapticsEnabled, onChange: (enabled) => {
                                 configureNavigationHaptics({ enabled });
                                 saveHapticSettings({ navigationHapticsEnabled: enabled });
                             } }) }), hapticsEnabled && (SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(SliderField, { bottomSeparator: "none", label: local.hapticsIntensity, value: hapticsIntensity, min: 5, max: 100, step: 5, valueSuffix: "%", showValue: true, onChange: (intensity) => {

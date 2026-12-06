@@ -12,7 +12,7 @@
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
 import {
-  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
+  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
@@ -679,11 +679,13 @@ export function createCoreUi(deps: CoreUiDeps) {
     const watch = scrollWatch.get(doc);
     if (!watch) return;
     if (scroller) watch.scroller = scroller;
-    let hidden = false;
+    let hidden = false, past = false;
     const current: any = watch.scroller;
     if (current && current.isConnected !== false && pageScroller(current, doc)) {
       hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
+      past = pageScrolledPast(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0);
     } else watch.scroller = undefined;
+    try { if (past !== doc.documentElement.hasAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE, past); } catch { /* The footer stays as it is. */ }
     watch.hidden = hidden;
     const scrolled = homeScrolled(doc, watch);
     applyHeader(doc, dom, hidden, !hidden && scrolled);
@@ -1376,6 +1378,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         }
         for (const attribute of [PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, SEARCH_BADGE_ATTRIBUTE]) for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         doc.documentElement.removeAttribute(SEARCH_STORE_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE);
         for (const element of Array.from(doc.querySelectorAll(`[${MEDIA_EMPTY_ATTRIBUTE}]`))) element.remove();
       } catch {}
     }

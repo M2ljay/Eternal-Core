@@ -1128,11 +1128,11 @@ function Content({ origin = "decky", view = "qam", category = "sound" }: { origi
             .ph-mode-action-label{display:grid;grid-template-rows:repeat(2,1.2em);width:100%;text-align:center;font-size:13px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
           `}</style>
           <Focusable className="ph-mode-actions" flow-children="row">
-            <DialogButton className="ph-mode-action" disabled={busy || !status} onClick={() => confirmModeSwitch("gaming", () => { void run("/mode/gaming/switch", local.gamingMode); })}>
+            <DialogButton className={`ph-mode-action${status?.currentMode === "Gaming" ? " on" : ""}`} aria-pressed={status?.currentMode === "Gaming"} disabled={busy || !status} onClick={() => confirmModeSwitch("gaming", () => { void run("/mode/gaming/switch", local.gamingMode); })}>
               <span className="ph-mode-action-icons" aria-hidden="true">{'\uE7FC'}</span>
               <ModeButtonLabel mode="gaming" />
             </DialogButton>
-            <DialogButton className="ph-mode-action" disabled={busy || !status} onClick={() => confirmModeSwitch("desktop", () => { void run("/mode/desktop/switch", local.desktopMode); })}>
+            <DialogButton className={`ph-mode-action${status?.currentMode === "Desktop" ? " on" : ""}`} aria-pressed={status?.currentMode === "Desktop"} disabled={busy || !status} onClick={() => confirmModeSwitch("desktop", () => { void run("/mode/desktop/switch", local.desktopMode); })}>
               <span className="ph-mode-action-icons" aria-hidden="true"><span>{'\uE765'}</span><span style={{fontSize:24}}>{'\uE962'}</span></span>
               <ModeButtonLabel mode="desktop" />
             </DialogButton>

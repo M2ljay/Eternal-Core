@@ -150,7 +150,7 @@ test("A. words: the 3.4.8 panel and Dashboard words in Core's 12 languages; no p
 
 test("B14. the UI starfield behind the Dashboard; cards at about 90% gunmetal; every Settings subpage in a rounded card", () => {
   const page = source("DashboardPage.tsx");
-  assert.match(page, /<style>\{STYLE\}<\/style>\s*\{\/\*[^*]*\*\/\}\s*<CoreStars \/>/);
+  assert.match(page, /<style>\{\(\(DFL as any\)\.coreClassSelectors\?\.\(STYLE\) \?\? STYLE\)\}<\/style>\s*\{\/\*[^*]*\*\/\}\s*<CoreStars \/>/);
   assert.match(page, /export const DASH_CARD_OPACITY = 0\.9;/);
   assert.match(page, /\.ph-dashboard \.ph-tile, \.ph-dashboard \.ph-history-card, \.ph-dashboard \.ph-system-block/);
   const center = source("ControlCenter.tsx");

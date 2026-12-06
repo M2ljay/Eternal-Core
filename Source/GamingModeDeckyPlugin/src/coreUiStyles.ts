@@ -496,6 +496,9 @@ export const CORE_UI_TARGETS: Record<string, string[]> = {
   gameBadges: ["{appheader.TopCapsule} {appheader.Features}"],
   gameHltb: [".core-hltb-card"],
   gameFavorite: [".core-favorite-btn"],
+  // 3.4.12: Search's result tiles, for the snapshot (no 3.4.9-3.4.11 tour capture reached them: the page's own tree
+  // spent its node budget before the grid).
+  searchResult: ["{searchresults.ResultTemplate}"],
 };
 
 const TOKEN = /\{([a-z]+)\.([A-Za-z0-9_]+)\}/g;
@@ -675,6 +678,14 @@ export const HOME_TOP_MASK_VH = 100;
 // reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
 // scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
 export const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
+// 3.4.12 (3.4.11 tour 19: a game page scrolled to its tabs ran under the hints, "MENU" over an update's icon): set on
+// <html> by coreUi.ts while the page scroller has moved down past PAGE_SCROLLED_SHARE of the window, with the top bar
+// still shown (the hidden bar already backs the footer). The footer gets the Library's black band there.
+export const CORE_PAGE_SCROLLED_ATTRIBUTE = "data-core-page-scrolled";
+export const PAGE_SCROLLED_SHARE = 0.3;
+export function pageScrolledPast(scrollTop: number, viewportHeight: number): boolean {
+  return scrollTop > 0 && viewportHeight > 0 && scrollTop > viewportHeight * PAGE_SCROLLED_SHARE;
+}
 export const HOME_TABS_FADE_MS = 150;
 function homeTabsHiddenCss(scopes: string[], row: string | undefined): string {
   if (!row || !scopes.length) return "";
@@ -761,7 +772,8 @@ function rules(mark: string | undefined): Rule[] {
       // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
       // row of covers and the tabs' cards never sit hard under the hints.
       const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
-        `${ROOT} body:is([data-core-page="game"] *):has(${s("header", "Header")}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"])`].filter(Boolean);
+        `${ROOT} body:is([data-core-page="game"] *):has(${s("header", "Header")}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"])`,
+        `${ROOT} body:is([${CORE_PAGE_SCROLLED_ATTRIBUTE}][data-core-page="game"] *)`].filter(Boolean);
       const onLibrary = fadeScopes.length ? "x" : "";
       const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
       const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
@@ -1885,7 +1897,15 @@ function rules(mark: string | undefined): Rule[] {
     { id: "search-pages", needs: [], needsAny: [["searchbar", "SearchFieldBackground"], ["searchresults", "GamepadSearch"], ["suggestions", "Suggestions"]], css: (s, t) => {
       const k = (map: CoreUiMapName, key: string) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
       const field = k("searchbar", "SearchFieldBackground");
-      const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
+      // 3.4.12 (3.4.11 tour 34/35, open since 3.4.9): a result is art, not a list row. Steam's card is taller than its
+      // wide capsule (the space under it held the "In library" line Core hides), so the gunmetal card showed as an
+      // empty box under every capsule, and focus drew the row form (grey fill, the bar at the card's bottom left).
+      // The card is now clear; the capsule is the tile (rounded, the standard's ring and lift on focus, as Library
+      // covers); a name or line Steam writes under it is set in Core's type. Suggestions stay list rows.
+      const tile = k("searchresults", "ResultTemplate"), art = k("searchresults", "ResultTemplateImage");
+      const results = [k("suggestions", "Suggestion")].filter(Boolean);
+      const tileFocus = tile ? `${tile}:is(.gpfocus,:focus-visible)` : "";
+      const tileText = tile ? [k("searchresults", "Title"), k("searchresults", "Description")].filter(Boolean) : [];
       // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
       return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
           searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
@@ -1895,11 +1915,21 @@ function rules(mark: string | undefined): Rule[] {
         ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
         (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
           `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp(FOCUS_ROW)}}` : "") +
+        (tile ? `${tile},${tileFocus},${tile}:hover{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", color: C.steel, "border-radius": TILE, overflow: "visible" })}}` +
+          `${tile}::before,${tile}::after{${imp({ "box-shadow": "none", outline: "none", "border-color": "transparent" })}}` +
+          (art ? `${tile} ${s("searchresults", "ResultTemplateImage")}{${imp({ "border-radius": TILE, overflow: "hidden", transition: "translate 120ms ease-out" })}}` +
+            `${tileFocus} ${s("searchresults", "ResultTemplateImage")}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}`
+            : `${tileFocus}{${imp(FOCUS_TILE)}}`) +
+          (tileText.length ? `${[s("searchresults", "Title"), s("searchresults", "Description")].filter(Boolean).map(sel => `${tile} ${sel}`).join(",")}{${imp({ opacity: "1", visibility: "visible", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "text-align": "left", "text-shadow": "none" })}}` +
+            (s("searchresults", "Title") ? `${tile} ${s("searchresults", "Title")}{${imp({ color: C.steel, "font-size": "15px", "font-weight": "600", "line-height": "20px", "padding-top": "6px" })}}${tileFocus} ${s("searchresults", "Title")}{${imp({ color: C.white })}}` : "") +
+            (s("searchresults", "Description") ? `${tile} ${s("searchresults", "Description")}{${imp({ color: C.hint, "font-size": "13px", "line-height": "18px" })}}` : "") : "") : "") +
         // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
         // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
         // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
         (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": TILE, "box-shadow": "none" })}}` +
-          `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` : "") +
+          `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` +
+          // 3.4.12 (3.4.11 tour 34: "3-D Tetris" still on Steam's dark blue): the blue sits on a layer inside the tile.
+          `${k("searchresults", "LibraryImageWithName")} :not(img,video,canvas){${imp({ "background-color": "transparent", "background-image": "none" })}}` : "") +
         (() => {
           const scopes = [k("searchresults", "GamepadSearch") ? `${ROOT} :is(${s("searchresults", "GamepadSearch")} *, [data-core-route="search"] *)` : `${ROOT} :is([data-core-route="search"] *)`];
           return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent", count: s("tabbedpage", "TabCount") || undefined });
