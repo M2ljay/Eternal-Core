@@ -64,6 +64,8 @@
     <Compile Include="../Shared/JarvisClient.cs" Link="JarvisClient.cs" />
     <Compile Include="../Shared/JarvisSecretStore.cs" Link="JarvisSecretStore.cs" />
     <EmbeddedResource Include="../Shared/ProtectedPluginForks.json" LogicalName="Playhub.ProtectedPluginForks.json" />
+    <Compile Include="../Shared/CoreContentSources.cs" Link="CoreContentSources.cs" />
+    <EmbeddedResource Include="../Shared/CoreContentSources.json" LogicalName="Playhub.CoreContentSources.json" />
     <!-- Shared artwork services used by imported PC games. -->
     <Compile Include="../ApplicationIntegrations/Native/SteamPluginBridge.cs" Link="Importing/SteamPluginBridge.cs" />
     <Compile Include="../ApplicationIntegrations/Native/PerfectArtworkState.cs" Link="Importing/PerfectArtworkState.cs" />

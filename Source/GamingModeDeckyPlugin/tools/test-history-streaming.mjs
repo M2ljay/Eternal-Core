@@ -6,9 +6,9 @@ const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYHUB_PLAYWRIGHT_PATH || 'playwright');
 const root=new URL('../',import.meta.url);
 const manifest=JSON.parse(fs.readFileSync(new URL('../../assets/on-this-day/v1/manifest.json',root)));
-const config=JSON.parse(fs.readFileSync(new URL('quick_settings/history_streaming.json',root)));
+const config=JSON.parse(fs.readFileSync(new URL('../Shared/CoreContentSources.json',root)));
 const file=Object.keys(manifest.files).find(name=>name.endsWith('.jpg'));
-const url=`https://raw.githubusercontent.com/LoZazaMastro/Playhub/${config.commit}/assets/on-this-day/v1/${file}`;
+const url=`${config.host}${config.fork.repository}/${config.onThisDayImages.commit}/${config.onThisDayImages.path}${file}`;
 const source=ts.transpileModule(fs.readFileSync(new URL('src/historyPhotoCache.ts',root),'utf8'),{
  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
 }).outputText;

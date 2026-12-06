@@ -1,4 +1,5 @@
 using Playhub.Models;
+using Playhub.Shared;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,8 +15,10 @@ namespace Playhub.Services;
 
 public sealed partial class RemotePluginCatalogService
 {
-    // Confirmed by .git/config and refs/remotes/origin/HEAD; publication is a separate step.
-    public const string CatalogUrl = "https://raw.githubusercontent.com/LoZazaMastro/Playhub/main/catalog/plugins.json";
+    // Eternal Core: the fork's catalog (Shared/CoreContentSources.json, shared with the Decky plugin). Upstream's copy
+    // is read only while the fork's is missing (HTTP 404), and that is logged once.
+    public static readonly string CatalogUrl = CoreContentSources.Urls.PluginCatalog;
+    public static readonly string UpstreamCatalogUrl = CoreContentSources.Urls.UpstreamPluginCatalog;
     public const int MaxDocumentBytes = 1024 * 1024;
     public const int MaxPlugins = 1000;
     public static readonly TimeSpan RefreshInterval = TimeSpan.FromHours(6);
@@ -48,14 +51,17 @@ public sealed partial class RemotePluginCatalogService
     private bool _officialCacheRead;
     private string _origin = "local";
     private string? _error;
+    private readonly Action<string>? _log;
+    private bool _upstreamFallbackLogged;
 
-    public RemotePluginCatalogService(string cachePath)
-        : this(SharedHttp, cachePath, () => DateTimeOffset.UtcNow, TimeSpan.FromSeconds(10)) { }
+    public RemotePluginCatalogService(string cachePath, Action<string>? log = null)
+        : this(SharedHttp, cachePath, () => DateTimeOffset.UtcNow, TimeSpan.FromSeconds(10), log: log) { }
 
     internal RemotePluginCatalogService(HttpClient http, string cachePath,
-        Func<DateTimeOffset> clock, TimeSpan timeout, TimeSpan? officialTimeout = null)
+        Func<DateTimeOffset> clock, TimeSpan timeout, TimeSpan? officialTimeout = null, Action<string>? log = null)
     {
         _http = http;
+        _log = log;
         _cachePath = Path.GetFullPath(cachePath);
         _clock = clock;
         if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromSeconds(30))
@@ -102,18 +108,18 @@ public sealed partial class RemotePluginCatalogService
                 {
                     using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
                     deadline.CancelAfter(_timeout);
-                    using var request = new HttpRequestMessage(HttpMethod.Get, CatalogUrl);
-                    request.Headers.UserAgent.ParseAdd("Playhub-RemoteCatalog/1.0");
-                    request.Headers.Accept.ParseAdd("application/json");
-                    using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
-                        deadline.Token).ConfigureAwait(false);
-                    // Redirects and partial responses are not catalog documents.
-                    if (response.StatusCode != HttpStatusCode.OK)
-                        throw new HttpRequestException($"Catalog HTTP {(int)response.StatusCode}.");
-                    if (response.Content.Headers.ContentLength is > MaxDocumentBytes)
-                        throw new InvalidDataException("Catalog exceeds the byte limit.");
-                    await using var stream = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
-                    var bytes = await ReadBoundedAsync(stream, deadline.Token).ConfigureAwait(false);
+                    var bytes = await FetchCatalogAsync(CatalogUrl, deadline.Token).ConfigureAwait(false);
+                    if (bytes is null)
+                    {
+                        // The fork has no catalog yet: upstream's copy only while the fork's is missing.
+                        if (!_upstreamFallbackLogged)
+                        {
+                            _upstreamFallbackLogged = true;
+                            _log?.Invoke($"Plugin catalog: {CatalogUrl} is missing, using {UpstreamCatalogUrl}");
+                        }
+                        bytes = await FetchCatalogAsync(UpstreamCatalogUrl, deadline.Token).ConfigureAwait(false)
+                            ?? throw new HttpRequestException("Catalog HTTP 404.");
+                    }
                     var remote = Parse(bytes);
                     if (remote.CatalogRevision < Math.Max(local.CatalogRevision, _knownGood?.CatalogRevision ?? 0))
                         throw new InvalidDataException("Catalog revision rollback rejected.");
@@ -138,6 +144,23 @@ public sealed partial class RemotePluginCatalogService
             return Snapshot(local);
         }
         finally { _gate.Release(); }
+    }
+
+    // Null only for HTTP 404 (the document is missing); every other failure throws.
+    private async Task<byte[]?> FetchCatalogAsync(string url, CancellationToken token)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("Playhub-RemoteCatalog/1.0");
+        request.Headers.Accept.ParseAdd("application/json");
+        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        // Redirects and partial responses are not catalog documents.
+        if (response.StatusCode != HttpStatusCode.OK)
+            throw new HttpRequestException($"Catalog HTTP {(int)response.StatusCode}.");
+        if (response.Content.Headers.ContentLength is > MaxDocumentBytes)
+            throw new InvalidDataException("Catalog exceeds the byte limit.");
+        await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+        return await ReadBoundedAsync(stream, token).ConfigureAwait(false);
     }
 
     private async Task ReadCacheOnceAsync(RemotePluginCatalog local, CancellationToken token)
@@ -285,7 +308,7 @@ public sealed partial class RemotePluginCatalogService
         var owner = p.Repository.Split('/')[0];
         var sourceValid = p.CatalogSource switch
         {
-            "playhub" => p.CatalogStatus == "playhub" && owner.Equals("LoZazaMastro", StringComparison.OrdinalIgnoreCase)
+            "playhub" => p.CatalogStatus == "playhub" && CoreContentSources.IsCatalogOwner(owner)
                 && p.CatalogPluginId == 0,
             "outside-store" => p.CatalogStatus == "github" && p.CatalogPluginId == 0,
             "decky-store" => p.CatalogStatus == "decky" && p.CatalogPluginId > 0,

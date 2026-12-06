@@ -47,7 +47,7 @@ public sealed partial class MainWindow
         if (!_remotePluginCatalogReviewEnabled) return bundled;
 #endif
         _remotePluginCatalog ??= new RemotePluginCatalogService(
-            Path.Combine(AppPaths.LocalDataRoot, "remote-plugin-catalog-v3.json"));
+            Path.Combine(AppPaths.LocalDataRoot, "remote-plugin-catalog-v3.json"), Diag.Step);
         return (await _remotePluginCatalog.LoadCachedAsync(bundled)).Catalog;
     }
 
@@ -131,7 +131,7 @@ public sealed partial class MainWindow
                     var force = _remotePluginCatalogForceRefreshRequested;
                     _remotePluginCatalogForceRefreshRequested = false;
                     var bundled = await BundledPluginCatalogAsync();
-                    _remotePluginCatalog ??= new RemotePluginCatalogService(Path.Combine(AppPaths.LocalDataRoot, "remote-plugin-catalog-v3.json"));
+                    _remotePluginCatalog ??= new RemotePluginCatalogService(Path.Combine(AppPaths.LocalDataRoot, "remote-plugin-catalog-v3.json"), Diag.Step);
                     var refreshed = await _remotePluginCatalog.RefreshAsync(bundled, _remotePluginCatalogLifetime.Token, forceRefresh: force);
                     if (!string.IsNullOrEmpty(refreshed.Error)) Diag.Step("Remote plugin catalog retained a fallback: " + refreshed.Error);
                     // Official membership can change without a Playhub publication revision.

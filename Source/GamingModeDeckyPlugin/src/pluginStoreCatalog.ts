@@ -1,6 +1,3 @@
-export const PLAYHUB_CATALOG_URL =
-  "https://raw.githubusercontent.com/LoZazaMastro/Playhub/main/catalog/plugins.json";
-
 export type PluginSource = "playhub" | "decky-store" | "outside-store";
 export type PluginSort = "name" | "newest" | "updated";
 

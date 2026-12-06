@@ -856,6 +856,8 @@ try {
         foreach ($helper in (Get-ChildItem -LiteralPath (Join-Path $setupRoot '..\GamingModeDeckyPlugin\quick_settings') -File -Filter '*.py')) {
             $dataAssets["Assets/GamingModeDeckyPlugin/gaming-mode/quick_settings/$($helper.Name)"] = $helper.FullName
         }
+        # The feed's content sources: the shipped copy must be Source/Shared/CoreContentSources.json, byte for byte.
+        $dataAssets['Assets/GamingModeDeckyPlugin/gaming-mode/quick_settings/content_sources.json'] = Join-Path $setupRoot '..\Shared\CoreContentSources.json'
         foreach ($asset in $tutorialAssets) {
             $dataAssets[$asset] = Join-Path $setupRoot ("../Playhub/" + $asset)
         }

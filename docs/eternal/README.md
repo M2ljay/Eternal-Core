@@ -14,7 +14,7 @@ the list of what deliberately still says Playhub, and the image inventory: [REBR
   in the source headers and in the app's About card, which reads "Core by Eternal. Based on Playhub by Andrea Sgarro
   (LoZazaMastro), MIT licence."
 - **Technical notes:** [ARCHITECTURE-NOTES.md](ARCHITECTURE-NOTES.md) covers the update mechanism, every remote
-  source that points at upstream, and the build system.
+  source (what the fork serves and what still points at upstream), and the build system.
 - **Decky 4 / new Steam client:** [DECKY-4.md](DECKY-4.md) covers how Core stays paired with Steam while Decky moves
   from 3.x (webpack Steam) to 4.x (ES-module Steam), and what changes on the day Decky 4.0 ships.
 - **Steam updates:** [STEAM-UPDATES.md](STEAM-UPDATES.md) covers when Core lets Steam update (a 10-day soak per version,
@@ -316,11 +316,11 @@ not open it, follow *Settings > Controller > Guide Button Chord Layout > Edit* b
 
 ## Open questions
 
-1. **Remote content still served by upstream:** the Plugin Store catalog, the "On this day" feed and its images, and
-   the update checks for upstream's plugins. All of them keep working while upstream stays online. The images are the
-   only part with no offline fallback. Options and a recommendation for each are in
-   [ARCHITECTURE-NOTES.md §2](ARCHITECTURE-NOTES.md#2-other-remote-sources-tied-to-upstream). Keep, mirror into the
-   fork, or bundle?
+1. **Remote content (settled in Mark IV):** the Plugin Store catalog and the "On this day" feed come from the fork's
+   `content` branch, and the photos from a pinned fork commit, all named in `Source/Shared/CoreContentSources.json`.
+   Upstream's copies are read only while the fork's copy is missing (logged once). Still served by upstream: the
+   discovery and update checks for upstream's own plugins, on purpose. Details in
+   [ARCHITECTURE-NOTES.md §2](ARCHITECTURE-NOTES.md#2-other-remote-sources-tied-to-upstream).
 2. **Update notice wording:** the "Core 3.2.0 available" dialog shows the version number, not the Mark name. Should
    it map 3.N to "Mark N"?
 3. **Code signing:** upstream never signed the installer, so Windows SmartScreen warns. A certificate would remove that

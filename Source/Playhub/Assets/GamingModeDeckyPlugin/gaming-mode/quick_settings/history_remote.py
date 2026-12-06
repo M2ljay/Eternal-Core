@@ -7,10 +7,42 @@ from pathlib import Path
 import re
 import threading
 import time
+import logging
+import urllib.error
 import urllib.request
 import urllib.parse
 
-CATALOG_URL = 'https://raw.githubusercontent.com/LoZazaMastro/Playhub/main/catalog/on-this-day.json'
+# Where the feed and its photos are served from: content_sources.json beside this file, a byte-for-byte copy of
+# Source/Shared/CoreContentSources.json (the app and the frontend read that file; tests keep the copies identical).
+_LOG = logging.getLogger('core.editorial')
+_SLUG = re.compile(r'[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}')
+_REF = re.compile(r'[A-Za-z0-9_.-]{1,100}')
+
+
+def load_sources(path=None):
+    """Return (feed URL, upstream fallback URL, image-URL pattern prefix) from the content sources file."""
+    path = Path(path or Path(__file__).with_name('content_sources.json'))
+    with path.open(encoding='utf-8-sig') as stream:
+        data = json.load(stream)
+    host, fork, upstream, images = data['host'], data['fork'], data['upstream'], data['onThisDayImages']
+    if (data.get('schemaVersion') != 1 or host != 'https://raw.githubusercontent.com/' or
+            any(not _SLUG.fullmatch(side['repository']) or not _REF.fullmatch(side['ref']) for side in (fork, upstream)) or
+            not re.fullmatch(r'[0-9a-f]{40}', images['commit']) or
+            not re.fullmatch(r'[a-z0-9_-]+(/[a-z0-9_-][a-z0-9_.-]*)*\.json', data['onThisDay']) or
+            not re.fullmatch(r'[a-z0-9_-]+(/[a-z0-9_-][a-z0-9_.-]*)*/', images['path'])):
+        raise ValueError('Invalid content sources')
+    feed = host + fork['repository'] + '/' + fork['ref'] + '/' + data['onThisDay']
+    fallback = host + upstream['repository'] + '/' + upstream['ref'] + '/' + data['onThisDay']
+    # Photos come from the fork (pinned commit) or, while a fallback feed is in use, from upstream. Either way the
+    # feed's sha256/bytes bind each URL to its content.
+    refs = sorted({'main', fork['ref'], upstream['ref']})
+    image_prefix = (re.escape(host) + '(' + '|'.join(re.escape(side['repository']) for side in (fork, upstream)) +
+                    ')/(' + '|'.join(re.escape(ref) for ref in refs) + '|[a-f0-9]{40})/' + re.escape(images['path']))
+    return feed, fallback, image_prefix
+
+
+CATALOG_URL, UPSTREAM_CATALOG_URL, IMAGE_URL_PREFIX = load_sources()
+_fallback_logged = False
 MAX_BYTES = 24 * 1024 * 1024
 REFRESH_SECONDS = 6 * 60 * 60
 RETRY_SECONDS = 5 * 60
@@ -109,12 +141,22 @@ def parse_document(raw):
         for image in entries:
             if not isinstance(image, dict) or not isinstance(image.get('file'), str) or not re.fullmatch(r'[\w.()-]+\.(jpg|jpeg|png|webp|gif)', image['file'], re.ASCII | re.IGNORECASE):
                 raise ValueError('Invalid editorial image filename')
-            if not isinstance(image.get('url'), str) or not re.fullmatch(r'https://raw\.githubusercontent\.com/LoZazaMastro/Playhub/(main|[a-f0-9]{40})/assets/on-this-day/v1/' + re.escape(image['file']), urllib.parse.unquote(image['url'])):
+            if not isinstance(image.get('url'), str) or not re.fullmatch(IMAGE_URL_PREFIX + re.escape(image['file']), urllib.parse.unquote(image['url'])):
                 raise ValueError('Untrusted editorial image URL')
             if not re.fullmatch(r'[a-f0-9]{64}', str(image.get('sha256', ''))) or type(image.get('bytes')) is not int or not 0 < image['bytes'] <= 32 * 1024 * 1024:
                 raise ValueError('Invalid editorial image integrity')
     data['_content_version'] = hashlib.sha256(raw).hexdigest()[:16]
     return data
+
+
+def _fetch(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'Playhub-Editorial/1.0', 'Accept': 'application/json'})
+    with urllib.request.build_opener(NoRedirect()).open(request, timeout=10) as response:
+        if response.status != 200:
+            raise ValueError('Editorial HTTP status')
+        if int(response.headers.get('Content-Length', 0)) > MAX_BYTES:
+            raise ValueError('Editorial content-length limit')
+        return response.read(MAX_BYTES + 1)
 
 
 def load_remote(cache_directory):
@@ -135,13 +177,17 @@ def load_remote(cache_directory):
         if time.time() < state['next']:
             return state['data']
         try:
-            request = urllib.request.Request(CATALOG_URL, headers={'User-Agent': 'Playhub-Editorial/1.0', 'Accept': 'application/json'})
-            with urllib.request.build_opener(NoRedirect()).open(request, timeout=10) as response:
-                if response.status != 200:
-                    raise ValueError('Editorial HTTP status')
-                if int(response.headers.get('Content-Length', 0)) > MAX_BYTES:
-                    raise ValueError('Editorial content-length limit')
-                raw = response.read(MAX_BYTES + 1)
+            try:
+                raw = _fetch(CATALOG_URL)
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
+                # The fork has no feed yet: upstream's copy only while the fork's is missing.
+                global _fallback_logged
+                if not _fallback_logged:
+                    _fallback_logged = True
+                    _LOG.warning('On this day: %s is missing, using %s', CATALOG_URL, UPSTREAM_CATALOG_URL)
+                raw = _fetch(UPSTREAM_CATALOG_URL)
             data = parse_document(raw)
             if state['data'] and data['revision'] < state['data']['revision']:
                 raise ValueError('Editorial revision rollback')
