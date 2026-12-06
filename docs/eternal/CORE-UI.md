@@ -4319,3 +4319,35 @@ so): "That should be a prompt in the middle of the screen after a driver update.
    after a Steam UI reload; the Updates page still offers Restart now. Install something else that needs a restart: it
    asks again. Start a game before the install ends: no dialog during the game; it appears when the game ends. Tonight
    sets update night's restart (the Updates page says "Restarts tonight at 5:00"). Restart now restarts the PC.
+
+## 3.4.15: Vonn's photo feedback (QUEUE-3.4.15.md)
+
+The focus standard (`src/coreFocus.ts`) after Vonn's rule "always choose the position that looks best":
+
+- **Row** (wide, text-led rows only): the grey `#4B545D` fill and the crimson bar inside the left edge. Steam's field
+  row reserves the bar's gutter at rest (`ROW_GUTTER_PX`, 16 px), so text never sits under the bar. A control inside a
+  focused row (switch, checkbox, button, dropdown) draws no ring or outline.
+- **Under** (everything compact: tabs, Quick Access rail icons, icon buttons, small buttons, segments, top-bar items):
+  the grey fill and a short crimson line, 28 x 3 px, centred, 4 px up inside the box (`CORE_FOCUS.line`).
+- **Tile** (art): no ring, no lift. The same 28 x 3 px line inside the bottom of the art, drawn by the tile's `::after`
+  (`focusMarkDeclarations`, `coreFocusMark`), with a 1 px black keyline so it reads on bright art. Iconed collection
+  tiles take the line as background layers (their pseudo-elements hold the icon and the name).
+- **Tab rows**: the open tab's marker is the focus line itself, in the same place, so a focused open tab shows one line.
+  Library, Home, Consoles, game pages (Steam and ROM), the Quick Access rail and Core's segmented controls follow it.
+- **The crimson left bar only means focus**: the page you are on (Dashboard column, Steam Settings' list) is white text.
+- **No large boxes (item 18, option B)**: game page sections, info cards, Steam Settings rows, palette panels, Health,
+  Updates, Plugins, the Dashboard's containers and Quick Access cards have no gunmetal fill. Items sit on the Starfield
+  under small grey caps. A container never takes focus styling (`:not(:has(.Focusable))`, no `gpfocuswithin`). Small
+  inputs keep a translucent fill (`FIELD_FILL`).
+- **Quick Access palette reader**: plugin-owned parts (class names of the plugin's own naming, `isPluginOwnedClass`) are
+  skipped; a read element's focus follows its shape (`data-core-pal-shape="compact"`: the line underneath).
+- **Full-bleed backdrops (items 9, 30)**: `coreBackdrop.ts` measures how far a page's box sits inside the viewport and
+  moves its backdrop layers out by that much (`FULL_BLEED_CSS`). Backdrop layers carry `data-core-backdrop`.
+- **UI Tour checks** (`coreUiChecks.ts`, `checks` in every tour snapshot, a failed check is the page's warning):
+  `backdrop`, `barText`, `childRing`, `tabMarkers`, `coverClip`, `wideFocus`. New probes: `settings-row`,
+  `library-cover`.
+
+TV checks: a focused settings row's text starts right of the bar, and its switch has no ring. Every tab row shows one
+short line inside the focused/open tab. Covers show the short line, never a ring, and the first Library row is never cut
+at the top. The Activity tab's feed never lights up as a whole. Home's art reaches the top edge. The power menu has
+stars across the whole screen. The Quick Access rail's focused icon shows the line underneath.

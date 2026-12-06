@@ -45,3 +45,30 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - Large gunmetal boxes (18): Vonn chose B (23:00) — no large gunmetal container boxes anywhere in Core; items sit on the starfield under section headings (date/section labels in small caps grey). Focused item: grey #4B545D plate + crimson left bar in its gutter (wide rows) or short line underneath (compact). Small input fields keep a subtle translucent fill. Sweep every page (game page tabs, Settings, Health, Updates, Dashboard, QAM panels where they use large boxes). Device volume (28): CONFIRMED by Vonn 22:56 — TV volume over the pairing when the output is the LG TV.
 
 34. (no photo, 22:54) Armory (eternal-armory) still uses Playhub's colours and isn't styled at all. Restyle it to Core: gunmetal surfaces, starfield backgrounds, focus standard (left bar for wide rows, short line underneath inside the box for tiles/art/buttons/tabs, no rings), rounded corners, Steam-native toggles, Core type scale.
+
+## Status (Core repo)
+
+| Item | Status |
+| --- | --- |
+| 1 Steam menu | Done: CORE and "by Eternal" on the rows' icon column (maker spans the wordmark); focus also when Steam focuses the row's wrapper. The "highlight rules" part needs a TV look |
+| 2 Library tab row | Partial: Core no longer scrolls a row that holds the focus and hides a tab only when two passes agree (the likely fight); TabMaster not ruled out, TV check |
+| 3 Ring on art | Done: the short line inside the art everywhere (Library, Home, Consoles, Search, Media, collection tiles, Dashboard app tiles and windows, Plugin Store) |
+| 4 Play | Done: icon and label one centred group, short white line, gap above the footer |
+| 5 Controller stat icon | Done: an icon value gets a box it fits in |
+| 6, 12 Double tab line | Done: the marker is the focus line itself, inside the box |
+| 7 Clipped lifted cover | Done: no lift anywhere |
+| 8 Cover badges | Done: read by place (bottom right, small, no image) and hidden |
+| 18 Container focus | Done: containers never take focus styling; option B applied across Core |
+| 19 Download indicator | Done: the game's icon in the avatar's circle with the crimson ring; Steam's indicator hidden; Downloads' green read as crimson |
+| 20 Two settings menus | Done: Steam Settings > Core only; the Dashboard's Settings entry opens it |
+| 21 Power menu background | Done: the menu's window is a Starfield host edge to edge |
+| 22 Rail bar | Done: short line underneath |
+| 23 Short boxes | Done as a rule: compact things take the line (Core's pages, the Quick Access row rule, the palette reader) |
+| 26 Plugins tab | Done: removed; Dashboard > Plugins (Open per plugin, store, plugin settings) and Settings > Core > Plugins |
+| 27 Quick Access | Done: Steam's toggles; Display (mode, VRR), TV picture (mode, OLED), Do not disturb |
+| 28 Device volume | Done: the TV's own volume over the pairing while the output is the paired LG TV; Windows held at 100% |
+| 29 Home tab names | Done: names stay, keys wait for screen two |
+| 30 Full-bleed tint | Done on Home (hero, tint) and the play bar's band; other pages are checked by the new probe |
+| 31 Weather | Done: temperature and icon only |
+| 32 Row focus | Done: gutter, standard fill, no child ring (shared row rule) |
+| 33 Settings lag | Partial: the per-move edge check was O(n^2) over the whole list; now a few nodes once a frame. Not profiled on the TV |
