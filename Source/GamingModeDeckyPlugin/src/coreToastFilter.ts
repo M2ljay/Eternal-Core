@@ -64,7 +64,8 @@ function writeSeen(store: Store, seen: Map<string, number>) {
 }
 
 // Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
-export function installToastFilter(host: any, store: Store, now: () => number = () => Date.now()): (() => void) | undefined {
+// 3.4.15 (item 27): quiet, Do not disturb (coreDoNotDisturb.ts): while it answers true no plugin toast is shown.
+export function installToastFilter(host: any, store: Store, now: () => number = () => Date.now(), quiet: () => boolean = () => false): (() => void) | undefined {
   const toaster = host?.DeckyPluginLoader?.toaster;
   const original = toaster?.toast;
   if (!toaster || typeof original !== "function") return undefined;
@@ -72,6 +73,7 @@ export function installToastFilter(host: any, store: Store, now: () => number = 
   const wrapper = function (this: any, data: any) {
     let decision: ToastDecision = "keep";
     try { decision = toastDecision(data, seen, now()); writeSeen(store, seen); } catch { decision = "keep"; }
+    try { if (quiet()) decision = "drop"; } catch { /* Shown. */ }
     if (decision === "drop") return { data, dismiss() {} };
     const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
     return original.call(this, next);

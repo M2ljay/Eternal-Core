@@ -181,9 +181,11 @@ const hub = load("dashboardSections.ts");
 test("G. the Dashboard's sections in order; L1/R1 move between them; B goes back one level", () => {
   assert.deepEqual([...hub.DASHBOARD_SECTIONS], ["settings", "updates", "plugins", "health", "apps", "switcher", "usage", "system"]);
   assert.deepEqual([...hub.SETTINGS_CATEGORIES], ["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"]);
-  assert.equal(hub.sectionForBumper("settings", hub.BUMPER_RIGHT), "updates");
-  assert.equal(hub.sectionForBumper("settings", hub.BUMPER_LEFT), "system", "wraps");
-  assert.equal(hub.sectionForBumper("system", hub.BUMPER_RIGHT), "settings");
+  // 3.4.15 (item 20): "settings" is a link to Steam Settings > Core: L1 / R1 step over it.
+  assert.deepEqual([...hub.PAGE_SECTIONS], ["updates", "plugins", "health", "apps", "switcher", "usage", "system"]);
+  assert.equal(hub.sectionForBumper("updates", hub.BUMPER_RIGHT), "plugins");
+  assert.equal(hub.sectionForBumper("updates", hub.BUMPER_LEFT), "system", "wraps, past the Settings link");
+  assert.equal(hub.sectionForBumper("system", hub.BUMPER_RIGHT), "updates");
   assert.equal(hub.sectionForBumper("apps", 9), undefined);
   assert.equal(hub.backStep({ sheet: true, library: true, inPane: true, inCategoryBody: true }), "close-sheet");
   assert.equal(hub.backStep({ sheet: false, library: false, inPane: true, inCategoryBody: true }), "to-categories");
@@ -193,11 +195,15 @@ test("G. the Dashboard's sections in order; L1/R1 move between them; B goes back
   // "All settings", "Health" and the notice ask for their section.
   const opened = [];
   hub.registerDashboardOpener(section => opened.push(section));
+  // 3.4.15 (item 20): Settings opens Steam Settings > Core (the registered link), never the Dashboard.
+  assert.equal(hub.openDashboardAt("settings", "voice"), false, "no settings link yet: nothing opens");
+  const links = [];
+  hub.registerSettingsLink(category => links.push(category));
   assert.equal(hub.openDashboardAt("settings", "voice"), true);
-  assert.deepEqual(plain(hub.takeRequestedSection()), { section: "settings", category: "voice" });
-  assert.equal(hub.takeRequestedSection(), undefined, "taken once");
+  assert.deepEqual(links, ["voice"]);
+  assert.equal(hub.takeRequestedSection(), undefined, "the Dashboard is never asked for Settings");
   hub.openDashboardAt("health");
-  assert.deepEqual(opened, ["settings", "health"]);
+  assert.deepEqual(opened, ["health"]);
   hub.requestDashboardSection("nowhere");
   assert.deepEqual(plain(hub.takeRequestedSection()), { section: "health" });
   for (const language of hub.hubLanguages) for (const key of Object.keys(hub.hubCopy("en"))) assert.ok(hub.hubCopy(language)[key], `${language}.${key}`);
@@ -237,7 +243,7 @@ test("G. every setting the Quick Access accordions held is in a Settings categor
 test("G. the Quick panel fits on one screen at 1080p and at 4K, and opens the Dashboard at Settings and Health", () => {
   // 3.4.8 (queue 61, spec §2): the desktop-first panel; Settings and Health open from the header's gear and alert count.
   const quick = load("coreQuickPanel.ts");
-  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true });
+  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
   assert.deepEqual(plain(tallest), plain(quick.QUICK_ROWS));
   for (const [width, height, scale] of [[1920, 1080, 1], [3840, 2160, 2]])
     assert.ok(quick.fitsOnScreen(tallest, height, scale), `${width}x${height}: ${quick.quickPanelHeight(tallest)} <= ${quick.quickAccessContentHeight(height, scale)}`);
@@ -245,7 +251,9 @@ test("G. the Quick panel fits on one screen at 1080p and at 4K, and opens the Da
   const center = source("ControlCenter.tsx");
   // 3.4.8 (item 66): the gear opens Core's group in Steam Settings, the Dashboard's Settings until the merge has drawn.
   assert.match(center, /data-core-quick-icon="settings"[^\n]*onClick=\{openCoreSettings\}/);
-  assert.match(source("coreSettingsMerge.tsx"), /openDashboardAt\("settings"\);/);
+  // 3.4.15 (item 20): Steam Settings > Core is the one settings menu; before the merge has drawn, Steam Settings opens first.
+  assert.match(source("coreSettingsMerge.tsx"), /go\("\/settings"\);/);
+  assert.doesNotMatch(source("coreSettingsMerge.tsx"), /openDashboardAt\("settings"\)/);
   assert.match(center, /data-core-quick-icon="alerts"[^\n]*onClick=\{\(\) => openDashboardAt\("health"\)\}/);
   assert.match(center, /row\("updates", <TbDownload \/>, fillCopy\(updateWords\.notice/);
   assert.match(center, /if \(!showcasing\) return <QuickPanel /, "the onboarding tour keeps the old list while it runs");

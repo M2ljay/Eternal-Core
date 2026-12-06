@@ -212,6 +212,9 @@ export type NotifyHookDeps = {
   appStore?: () => any;
   now?: () => number;
   log?: (line: string) => void;
+  // 3.4.15 (item 27): Do not disturb (coreDoNotDisturb.ts). While it answers true no toast is shown, Steam's or Core's,
+  // and no notification sound plays; the notification still goes into Steam's history.
+  quiet?: () => boolean;
 };
 export type NotifyHook = { install(): boolean; uninstall(): void; installed(): boolean };
 
@@ -261,6 +264,9 @@ export function installNotifyHook(deps: NotifyHookDeps): NotifyHook {
       const store = deps.store();
       if (!store || typeof store.BShowToast !== "function" || typeof store.ChooseSound !== "function") return false;
       const undoShow = patch(store, "BShowToast", original => function (this: any, target: any, notification: any) {
+        let quiet = false;
+        try { quiet = deps.quiet?.() === true; } catch { quiet = false; }
+        if (quiet) return false;
         let nativeWouldShow = false;
         try { nativeWouldShow = Boolean(original.call(this, target, notification)); }
         catch { return true; } // Steam changed: its own toast rather than none.
@@ -274,7 +280,7 @@ export function installNotifyHook(deps: NotifyHookDeps): NotifyHook {
       if (!undoShow) return false;
       const undoSound = patch(store, "ChooseSound", original => function (this: any, target: any, notification: any) {
         let silent = false;
-        try { silent = deps.active() && !deps.sounds(); } catch { silent = false; }
+        try { silent = deps.quiet?.() === true || (deps.active() && !deps.sounds()); } catch { silent = false; }
         return silent ? null : original.call(this, target, notification);
       });
       if (!undoSound) { undoShow(); return false; }

@@ -1,8 +1,8 @@
 // Eternal Core 3.4.3 (docs/eternal/CORE-UI.md, "The Core Dashboard: one system hub"): the Core Dashboard is Core's one
 // full-screen system hub, console-style: a left column of sections, the section's page on the right.
 //
-//   Settings (Sound, Display & performance, Power, Controller, Voice, Home Assistant, Notifications, Look), Updates, Plugins, Health,
-//   Apps, Task manager, Usage, System (UI Tour, Core Repair actions, About).
+//   Settings (3.4.15: a link to Steam Settings > Core), Updates, Plugins, Health, Apps, Task manager, Usage, System (UI Tour,
+//   Core Repair actions, About).
 //
 // L1/R1 move between sections, B goes back one level (a sheet, then the Settings category list, then the section
 // column, then out of the Dashboard). Quick Access > Core's "All settings" opens it at Settings, "Health" at Health; the
@@ -15,6 +15,12 @@ export type DashboardSection = typeof DASHBOARD_SECTIONS[number];
 // The Dashboard shortcut (Steam + X, also over a game) opens the open windows, as it always did.
 export const DEFAULT_SECTION: DashboardSection = "switcher";
 export const isDashboardSection = (value: unknown): value is DashboardSection => (DASHBOARD_SECTIONS as readonly unknown[]).includes(value);
+// 3.4.15 (item 20, Vonn's decision): one settings menu, Steam Settings with Core's group. "settings" stays in the column as
+// an entry, but it is a link: it opens Steam Settings > Core (the registered settings link) and the Dashboard never draws
+// a Settings page. L1 / R1 step over it (PAGE_SECTIONS).
+export const LINK_SECTIONS: readonly DashboardSection[] = ["settings"];
+export const PAGE_SECTIONS: readonly DashboardSection[] = DASHBOARD_SECTIONS.filter(id => !LINK_SECTIONS.includes(id));
+export const isLinkSection = (value: unknown) => (LINK_SECTIONS as readonly unknown[]).includes(value);
 
 // The Settings categories, in order: every control the Quick Access accordions held lives in one of them, unchanged.
 // 3.4.5: Notifications (Core's own, folded in from Playhub Notifications: CoreFoldSettings.tsx) before Look.
@@ -26,9 +32,9 @@ export const isSettingsCategory = (value: unknown): value is SettingsCategory =>
 export const BUMPER_LEFT = 5, BUMPER_RIGHT = 6;
 
 // L1 / R1: the section on the left / right, wrapping (the Dashboard always did). Anything else: none.
-export function sectionForBumper(current: DashboardSection, button: unknown, sections: readonly DashboardSection[] = DASHBOARD_SECTIONS): DashboardSection | undefined {
+export function sectionForBumper(current: DashboardSection, button: unknown, sections: readonly DashboardSection[] = PAGE_SECTIONS): DashboardSection | undefined {
   if (button !== BUMPER_LEFT && button !== BUMPER_RIGHT) return undefined;
-  const list = sections.length ? sections : DASHBOARD_SECTIONS;
+  const list = (sections.length ? sections : DASHBOARD_SECTIONS).filter(id => !isLinkSection(id));
   const at = Math.max(0, list.indexOf(current));
   return list[(at + (button === BUMPER_LEFT ? -1 : 1) + list.length) % list.length];
 }
@@ -47,7 +53,7 @@ export function backStep(where: { sheet: boolean; library: boolean; inPane: bool
 let requested: { section: DashboardSection; category?: SettingsCategory } | undefined;
 const listeners = new Set<() => void>();
 export function requestDashboardSection(section: unknown, category?: unknown) {
-  if (!isDashboardSection(section)) return;
+  if (!isDashboardSection(section) || isLinkSection(section)) return;
   requested = { section, ...(isSettingsCategory(category) ? { category } : {}) };
   for (const listener of [...listeners]) { try { listener(); } catch { /* Others still hear it. */ } }
 }
@@ -77,9 +83,18 @@ export const dashboardPanes = () => panes;
 export function registerDashboardOpener(open: (section: DashboardSection) => void) { opener = open; return () => { if (opener === open) opener = undefined; }; }
 // Opens the Core Dashboard at `section` (and, for Settings, `category`). False when no opener is registered.
 export function openDashboardAt(section: DashboardSection, category?: SettingsCategory): boolean {
+  if (isLinkSection(section)) return openSettingsLink(category);
   requestDashboardSection(section, category);
   if (!opener) return false;
   try { opener(section); return true; } catch { return false; }
+}
+
+// The settings link (index.tsx registers coreSettingsMerge.ts openCoreSettings): Steam Settings > Core, at `category`.
+let settingsLink: ((category?: string) => void) | undefined;
+export function registerSettingsLink(open: (category?: string) => void) { settingsLink = open; return () => { if (settingsLink === open) settingsLink = undefined; }; }
+export function openSettingsLink(category?: unknown): boolean {
+  if (!settingsLink) return false;
+  try { settingsLink(isSettingsCategory(category) ? category : undefined); return true; } catch { return false; }
 }
 
 // ---- Words (Core's 12 languages) ----

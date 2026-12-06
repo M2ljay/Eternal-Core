@@ -57,7 +57,7 @@ function fixture(failing, runtime = {}) {
     './coreSleepPlayer':{bigPictureDoc:()=>undefined,triggerCoreSleep:noop,stopCoreSleep:noop},
     './deckyIpcRecovery':{installDeckyIpcRecovery:install('ipc recovery')},
     './coreUpdates':{installUpdateNotice:install('update notice'),itemList:()=>'',parseCoreUpdate:()=>undefined},
-    './dashboardSections':{openDashboardAt:noop,registerDashboardOpener:()=>noop,registerDashboardPanes:()=>noop},
+    './dashboardSections':{openDashboardAt:noop,registerDashboardOpener:()=>noop,registerDashboardPanes:()=>noop,registerSettingsLink:()=>noop},
     './coreHealth':{installCoreHeartbeat:install('core heartbeat'),ensureCoreRepairTile:()=>Promise.resolve('present')},
     './streamMode':{installSteamStreamWatch:install('stream watch')},
     './autoCompleted':{installAutoCompleted:install('auto completed')},
@@ -80,7 +80,7 @@ function fixture(failing, runtime = {}) {
     // 3.4.5: Core's notifications and launch screen (folded-in plugins) set up behind the same guard.
     './coreFoldRuntime':{installCoreFold:()=>noop},
     './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
-    './coreSettingsMerge':{installSettingsMerge:()=>noop},
+    './coreSettingsMerge':{installSettingsMerge:()=>noop,openCoreSettings:noop},
     './coreStoreTheme':{installStoreThemeSync:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
     './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,JarvisMark:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},

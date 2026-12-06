@@ -21,7 +21,12 @@ test("suppression is preference-driven, notifies once per change and fails open 
   const tabs = [{ key: PLAYHUB }, { key: 999 }, { key: 7 }];
 
   assert.equal(api.isNativeDeckyHidden(), false);
-  assert.equal(api.filterNativeDeckyTabs(tabs), tabs, "an untouched projection keeps its identity");
+  // 3.4.15 (QUEUE-3.4.15 item 26, Vonn's decision): Quick Access has no Plugins tab, whatever the preference says, as
+  // long as Core's own tab is there (fail open below).
+  assert.equal(api.PLUGINS_TAB_REMOVED, true);
+  assert.deepEqual(api.filterNativeDeckyTabs(tabs).map(tab => tab.key), [PLAYHUB, 7], "no Plugins tab beside Core's");
+  const plain = [{ key: PLAYHUB }, { key: 7 }];
+  assert.equal(api.filterNativeDeckyTabs(plain), plain, "an untouched projection keeps its identity");
 
   let notifications = 0;
   const unsubscribe = api.subscribeNativeDeckyHidden(() => { notifications++; });
@@ -37,7 +42,7 @@ test("suppression is preference-driven, notifies once per change and fails open 
 
   api.setNativeDeckyHidden(false);
   assert.equal(notifications, 2);
-  assert.deepEqual(api.filterNativeDeckyTabs(tabs).map(tab => tab.key), [PLAYHUB, 999, 7]);
+  assert.deepEqual(api.filterNativeDeckyTabs(tabs).map(tab => tab.key), [PLAYHUB, 7], "3.4.15: still no Plugins tab");
   unsubscribe();
   api.setNativeDeckyHidden(true);
   assert.equal(notifications, 2);
@@ -50,7 +55,7 @@ test("a renumbered Playhub tab from the current owner is honoured", () => {
   assert.equal(api.currentPlayhubTabId(), 4242);
   assert.deepEqual(api.filterNativeDeckyTabs([{ key: 4242 }, { key: 999 }]).map(tab => tab.key), [4242]);
   assert.deepEqual(api.filterNativeDeckyTabs([{ key: PLAYHUB }, { key: 999 }]).map(tab => tab.key), [PLAYHUB, 999],
-    "a stale identifier must not strand Decky");
+    "a stale identifier must not strand the plugins");
   window.DeckyPluginLoader = null;
   assert.equal(api.currentPlayhubTabId(), PLAYHUB, "no owner falls back to Playhub's own identifier");
 });
@@ -83,11 +88,12 @@ test("the projection component hides the native tab for any QAM owner, with no l
   const element = { props: { tabs } };
   const render = () => { index = 0; return projection.DeckyTabProjection({ element }); };
 
-  assert.deepEqual(render().props.tabs.map(tab => tab.key), [PLAYHUB, 999, 7]);
+  // 3.4.15 (item 26): no Plugins tab, with or without the preference.
+  assert.deepEqual(render().props.tabs.map(tab => tab.key), [PLAYHUB, 7]);
   preference.setNativeDeckyHidden(true);
   assert.deepEqual(render().props.tabs.map(tab => tab.key), [PLAYHUB, 7],
     "the preference alone hides it, without entering Playhub's tab");
   preference.setNativeDeckyHidden(false);
-  assert.deepEqual(render().props.tabs.map(tab => tab.key), [PLAYHUB, 999, 7]);
+  assert.deepEqual(render().props.tabs.map(tab => tab.key), [PLAYHUB, 7]);
   assert.deepEqual(tabs.map(tab => tab.key), [PLAYHUB, 999, 7]);
 });

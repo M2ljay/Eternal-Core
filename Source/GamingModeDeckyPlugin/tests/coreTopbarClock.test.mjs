@@ -93,12 +93,14 @@ test("variant A: time in the display face, a divider, the date, the weather icon
   assert.match(css, /\.core-clock-weather\[data-kind="storm"\] \.core-clock-icon\{color:#E0314A;\}/, "storms crimson");
 });
 
-test("variant A: a storm is crimson, a reading with highs and lows shows them", { skip: !SOURCE && "no Python" }, () => {
+// 3.4.15 (QUEUE-3.4.15 item 31, Vonn: "too much"): the current temperature and its icon only, never a high and a low.
+test("variant A: a storm is crimson; a reading's high and low are never shown", { skip: !SOURCE && "no Python" }, () => {
   const p = run(page({ weather: { enabled: true, iconText: "⛈️", tempText: "9°", high: 12.4, low: 3.6 } }), SOURCE);
   const weather = p.clock.querySelector(".core-clock-weather");
   assert.equal(weather.getAttribute("data-kind"), "storm");
-  assert.equal(weather.querySelector(".core-clock-hl").textContent, "H 12 L 4");
-  assert.equal(weather.querySelector(".core-clock-hl").hidden, false);
+  assert.equal(weather.querySelector(".core-clock-temp").textContent, "9°");
+  const hl = weather.querySelector(".core-clock-hl");
+  assert.ok(!hl || hl.hidden === true || hl.textContent === "", "no H / L");
 });
 
 test("variant A: in a game the time alone; Quick Access's in-game header too", { skip: !SOURCE && "no Python" }, () => {

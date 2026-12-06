@@ -1362,6 +1362,42 @@ class Plugin(QuickSettingsPlugin):
     async def core_tv_pair(self):
         return await asyncio.to_thread(self._agent_local, "POST", "/tv/pair-here", timeout=80)
 
+    # 3.4.15 (QUEUE-3.4.15 items 27, 28; agent MarkIIIHost.QuickDisplay.cs): Quick Access > Core's display mode and VRR, and
+    # the paired LG TV's own volume, picture mode and OLED light. The agent checks every value and holds the TV's pairing
+    # (encrypted on disk); here only the shape.
+    async def core_quick_display(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/quick/display", timeout=6, maximum=16384)
+
+    async def core_quick_display_set(self, mode=None, vrr=None):
+        body = {}
+        if isinstance(mode, str) and mode in ("4k120", "4k60", "1440p120", "1080p120"):
+            body["mode"] = mode
+        if isinstance(vrr, bool):
+            body["vrr"] = vrr
+        if not body:
+            return {}
+        return await asyncio.to_thread(self._agent_local_json, "/core/quick/display", body, timeout=12, maximum=16384)
+
+    async def core_tv_audio(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/tv/audio", timeout=6, maximum=4096)
+
+    async def core_tv_volume(self, level):
+        if isinstance(level, bool) or not isinstance(level, (int, float)) or not 0 <= level <= 100:
+            return {}
+        return await asyncio.to_thread(self._agent_local_json, "/core/tv/audio", {"volume": int(round(level))}, timeout=6, maximum=4096)
+
+    async def core_tv_picture(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/tv/picture", timeout=6, maximum=4096)
+
+    async def core_tv_picture_set(self, name, value):
+        if name == "mode" and isinstance(value, str) and re.fullmatch(r"[A-Za-z]{2,20}", value):
+            body = {"mode": value}
+        elif name == "oledLight" and not isinstance(value, bool) and isinstance(value, (int, float)) and 0 <= value <= 100:
+            body = {"oledLight": int(round(value))}
+        else:
+            return {}
+        return await asyncio.to_thread(self._agent_local_json, "/core/tv/picture", body, timeout=6, maximum=4096)
+
     # 3.4.5 (docs/eternal/WINDOWS-UPDATES.md; agent MarkIIIHost.WindowsUpdates.cs): Windows updates and drivers from the TV.
     async def core_windows_updates(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/windows/updates/state", timeout=6, maximum=262144)
@@ -3708,18 +3744,18 @@ $result | ConvertTo-Json -Compress
     def _topbar_date_script(self, enabled, date_format, move_left=False, event_color=None, weather=None):
         # 3.3.15 (top bar variant A, approved): the time larger in Core's display face (--core-font-display) and steel,
         # a thin divider, "Mon · Nov 30" in hint grey, a line weather icon in steel (storms crimson, as an alert), the
-        # temperature without its unit letter and, when the weather reading carries them, a small "H 51 L 38". While a
+        # temperature without its unit letter (3.4.15: no "H 51 L 38" any more, item 31). While a
         # game runs (and in Quick Access's in-game header) the time alone. event_color: the Canon Event hook (the date
         # in the event's text colour on its days); None until Core Events supplies one.
-        # 3.4.6: weather = (owns, reading) from Core's own weather (quick_settings/core_weather.py): an icon kind, "44°",
-        # a whole-number high and low, or nothing.
+        # 3.4.6: weather = (owns, reading) from Core's own weather (quick_settings/core_weather.py): an icon kind and "44°",
+        # or nothing.
         def core_reading(reading):
             temp = str(reading.get("temp") or "") if isinstance(reading, dict) else ""
             if not (temp.endswith("\u00b0") and 1 <= len(temp.lstrip("-")) <= 4 and temp[:-1].lstrip("-").isdigit()):
                 return None
-            whole = lambda value: int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and abs(value) < 1000 else None
             kind = reading.get("kind") if reading.get("kind") in ("sun", "moon", "cloud", "rain", "snow", "storm") else "cloud"
-            return {"kind": kind, "temp": temp, "high": whole(reading.get("high")), "low": whole(reading.get("low"))}
+            # 3.4.15 (item 31): the temperature and the icon only; the day's high and low are not shown anywhere.
+            return {"kind": kind, "temp": temp}
         cfg = json.dumps({"enabled": bool(enabled), "format": date_format or "auto", "moveLeft": bool(move_left),
                           "badge": _TOPBAR_DATE_BADGE_ID, "style": _TOPBAR_DATE_STYLE_ID,
                           "selectors": _TOPBAR_CLOCK_SELECTORS, "eventColor": _topbar_event_color(event_color),
@@ -3762,7 +3798,7 @@ function weather() {
   if (config.coreWeather) {
     const w = config.weather;
     if (!w || !w.temp) return null;
-    return { kind: config.icons[w.kind] ? w.kind : 'cloud', temp: w.temp, hl: typeof w.high === 'number' && typeof w.low === 'number' ? 'H ' + w.high + ' L ' + w.low : '' };
+    return { kind: config.icons[w.kind] ? w.kind : 'cloud', temp: w.temp, hl: '' };
   }
   const state = window.__deckyWeatherTopbarState;
   if (!state || !state.enabled || !state.tempText) return null;
@@ -3770,9 +3806,8 @@ function weather() {
   const kind = /⛈|🌩/.test(icon) ? 'storm' : /❄|🌨/.test(icon) ? 'snow' : /🌧|🌦|☔/.test(icon) ? 'rain'
     : /🌙/.test(icon) ? 'moon' : /☀|🌞/.test(icon) && !/🌤/.test(icon) ? 'sun' : 'cloud';
   const temp = String(state.tempText).trim().replace(/°\s*[CF]$/i, '°');
-  const num = value => typeof value === 'number' && isFinite(value) ? Math.round(value) : null;
-  const high = num(state.high), low = num(state.low);
-  return { kind, temp, hl: high !== null && low !== null ? 'H ' + high + ' L ' + low : '' };
+  // 3.4.15 (item 31, Vonn: "too much"): the current temperature and its icon only, never a high and a low.
+  return { kind, temp, hl: '' };
 }
 function part(cls, tag) { let node = badge.querySelector('.' + cls); if (!node) { node = document.createElement(tag || 'span'); node.className = cls; badge.appendChild(node); } return node; }
 function setText(node, value) { if (node.textContent !== value) node.textContent = value; }

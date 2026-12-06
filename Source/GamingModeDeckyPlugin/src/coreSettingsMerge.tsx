@@ -2,8 +2,8 @@ import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
-import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrophone, FaPalette, FaPowerOff, FaVolumeUp } from "react-icons/fa";
-import { CORE_LINKS, CORE_PAGE_PREFIX, GROUP_ICONS, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
+import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp } from "react-icons/fa";
+import { CORE_LINKS, CORE_PAGE_PREFIX, GROUP_ICONS, coreSettingsRoute, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
 import { coreUpdatesCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { windowsUpdatesCopy } from "./windowsUpdates";
@@ -20,7 +20,7 @@ import { steamUpdateCopy } from "./SteamUpdateCard";
 //   or a Core card that throws (its own boundary): Steam's page as it was.
 // - Controller: a merged page is one column (Core's card, then Steam's fields), so down moves from Core's last control
 //   into Steam's first; a link page is one button. B is Steam's own (content, then the sidebar, then out).
-// - The Core Dashboard keeps its Settings section for this release.
+// - 3.4.15 (item 20): this is Core's one settings menu. The Core Dashboard's Settings section is gone; its entry opens here.
 const { Focusable, DialogButton, Navigation } = DFL as any;
 const { cloneElement, createElement, forwardRef, isValidElement, memo } = React;
 
@@ -44,7 +44,7 @@ export function categoryTitles(locale: string): CategoryTitles {
 // crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
 // (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
 const GROUP_ICON_COMPONENTS: Record<string, any> = {
-  mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload,
+  mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug,
   speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
 };
 const groupIcon = (id: string) => {
@@ -54,7 +54,8 @@ const groupIcon = (id: string) => {
 
 const css = `
 .core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
-.core-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.panel}px;padding:12px 18px 14px;min-width:0}
+/* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
+.core-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:12px 0 14px;min-width:0}
 .core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
 /* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
    settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
@@ -68,7 +69,7 @@ const css = `
 .core-settings-steam [class*="Field"]{background:transparent!important}
 [data-core-redundant]{display:none!important}
 .core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
-.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("row", { important: true })}}
+.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
 `;
 
 let boundaryType: any;
@@ -154,7 +155,19 @@ function SteamCard({ category, title, children }: { category: string; title: str
 }
 
 // A link of Core's group: one line and one button that opens the Core Dashboard there (focusing the row never opens it).
-function CoreLink({ id, locale }: { id: "health" | "updates"; locale: string }) {
+// 3.4.15 (item 26): the Plugins link's line, in Core's 12 languages.
+const PLUGINS_LINE: Record<string, string> = {
+  en: "The plugin store, your plugins and their settings.", it: "Lo store dei plugin, i tuoi plugin e le loro impostazioni.",
+  es: "La tienda de plugins, tus plugins y sus ajustes.", fr: "La boutique de plugins, vos plugins et leurs réglages.",
+  de: "Der Plugin-Store, deine Plugins und ihre Einstellungen.", pt: "A loja de plugins, os teus plugins e as suas definições.",
+  uk: "Магазин плагінів, ваші плагіни та їхні налаштування.", ru: "Магазин плагинов, ваши плагины и их настройки.",
+  zh: "插件商店、你的插件及其设置。", ja: "プラグインストア、プラグインとその設定。", ko: "플러그인 스토어, 내 플러그인과 그 설정.", hi: "प्लगइन स्टोर, आपके प्लगइन और उनकी सेटिंग्स।",
+};
+export function pluginsLinkLine(locale: string): string {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return PLUGINS_LINE[language === "ua" ? "uk" : language] ?? PLUGINS_LINE.en;
+}
+function CoreLink({ id, locale }: { id: "health" | "updates" | "plugins"; locale: string }) {
   const words = dash348Copy(locale);
   const name = hubCopy(locale)[id];
   // Updates & plugins: what the Dashboard's Updates page holds (Core, your plugins, Windows and drivers, and Steam's own
@@ -162,7 +175,7 @@ function CoreLink({ id, locale }: { id: "health" | "updates"; locale: string }) 
   const parts = id === "updates" ? [coreUpdatesCopy(locale).core, forkUpdatesCopy(locale).title, windowsUpdatesCopy(locale).title, steamUpdateCopy(locale).title] : [];
   return <Focusable className="core-settings-card core-settings-link" flow-children="column" data-core-settings-link={id}>
     <style>{css}</style>
-    <p>{id === "health" ? words.linkHealth : words.linkUpdates}</p>
+    <p>{id === "health" ? words.linkHealth : id === "plugins" ? pluginsLinkLine(locale) : words.linkUpdates}</p>
     {parts.length ? <ul data-core-settings-updates="">{parts.map(part => <li key={part}>{part}</li>)}</ul> : null}
     <DialogButton onClick={() => { openDashboardAt(id); }}>{fill348(words.open, { section: name })}</DialogButton>
   </Focusable>;
@@ -170,7 +183,7 @@ function CoreLink({ id, locale }: { id: "health" | "updates"; locale: string }) 
 
 function corePage(id: string, route: string | undefined, locale: string) {
   const title = id === "updates" ? dash348Copy(locale).updatesTitle : (hubCopy(locale) as any)[id] ?? id;
-  const content = CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates"} locale={locale} />
+  const content = CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates" | "plugins"} locale={locale} />
     : <Focusable className="core-settings-merged" flow-children="column"><CoreCard category={id} locale={locale} /></Focusable>;
   return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
 }
@@ -209,12 +222,24 @@ function mergedSidebar(native: any, language: string) {
   return <Boundary fallback={native} pages={merged}>{cloneElement(native, { pages: merged })}</Boundary>;
 }
 
-// Quick Access > Core's gear: Core's group in Steam Settings once the merge has drawn, else the Dashboard's Settings.
-export function openCoreSettings(): void {
-  if (settingsMergeStatus.active) {
-    try { Navigation?.Navigate?.(settingsMergeStatus.route ?? "/settings"); Navigation?.CloseSideMenus?.(); return; } catch { /* The Dashboard below. */ }
-  }
-  openDashboardAt("settings");
+// Quick Access > Core's gear, and every "Settings" entry of Core's (3.4.15, item 20, Vonn's decision: Steam Settings with
+// the Core group is the one settings menu; the Dashboard's Settings section is gone and its entry opens here). Core's group
+// in Steam Settings, at `category` when one is named: a page of Core's group (Voice, Home Assistant, Look, Power) by its
+// own route, a merged category (Sound, Display, Controller, Notifications) by the Steam page Core's card sits on. Before
+// the merge has drawn this session the route is not known yet: Steam Settings opens, then Core's page once it has.
+export function openCoreSettings(category?: unknown): void {
+  const wanted = typeof category === "string" && category ? category : undefined;
+  const go = (route: string) => { try { Navigation?.Navigate?.(route); } catch { /* Stays. */ } };
+  try { Navigation?.CloseSideMenus?.(); } catch { /* Already closed. */ }
+  if (settingsMergeStatus.active) { go(coreSettingsRoute(settingsMergeStatus, wanted)); return; }
+  go("/settings");
+  // The merge draws with Steam's page; then Core's group (or the named page) opens.
+  let tries = 0;
+  const follow = () => {
+    if (settingsMergeStatus.active) { go(coreSettingsRoute(settingsMergeStatus, wanted)); return; }
+    if (++tries < 10) setTimeout(follow, 120);
+  };
+  setTimeout(follow, 120);
 }
 
 export function installSettingsMerge(locale: () => string): () => void {

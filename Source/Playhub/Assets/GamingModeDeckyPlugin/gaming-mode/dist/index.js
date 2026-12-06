@@ -888,7 +888,7 @@ function readCardSources(host = globalThis) {
 // the Playhub credit stay as they are in every language. Self-contained: tests/coreForm.test.mjs loads it alone.
 // The Playhub credit must stay (Andrea Sgarro's work, MIT): only "Based on" is translated.
 const CREDIT = "Playhub · Andrea Sgarro (LoZazaMastro)";
-const en$l = {
+const en$m = {
     saverStyle: "Screensaver style", saverStyleHint: "Bounce: Core's reactor bounces round the stars and changes colour at every wall. Orbit: Eternal's lock with the family's worlds circling.",
     bounce: "Bounce", orbit: "Orbit", corners: "Corners",
     bootPreview: "Play the boot sequence", bootPreviewHint: "Eternal, the family, then Core, as at power-on. Any button skips.",
@@ -896,8 +896,8 @@ const en$l = {
     maker: "by Eternal", tagline: "Your console, made for the couch.", credit: `Based on ${CREDIT}.`, family: "THE FAMILY", update: "Update {n}",
     nowPlaying: "Now playing", jarvis: "Jarvis", recentGame: "Recently played",
 };
-const copy$v = {
-    en: en$l,
+const copy$w = {
+    en: en$m,
     it: { saverStyle: "Stile del salvaschermo", saverStyleHint: "Rimbalzo: il reattore di Core rimbalza tra le stelle e cambia colore a ogni parete. Orbita: il lucchetto di Eternal con i mondi della famiglia in orbita.", bounce: "Rimbalzo", orbit: "Orbita", corners: "Angoli", bootPreview: "Riproduci la sequenza di avvio", bootPreviewHint: "Eternal, la famiglia, poi Core, come all'accensione. Qualsiasi tasto la salta.", about: "Informazioni su Core", aboutHint: "Versione, riconoscimenti e la famiglia Eternal.", maker: "by Eternal", tagline: "La tua console, fatta per il divano.", credit: `Basato su ${CREDIT}.`, family: "LA FAMIGLIA", update: "Aggiornamento {n}", nowPlaying: "In riproduzione", jarvis: "Jarvis", recentGame: "Giocato di recente" },
     es: { saverStyle: "Estilo del salvapantallas", saverStyleHint: "Rebote: el reactor de Core rebota entre las estrellas y cambia de color en cada borde. Órbita: el candado de Eternal con los mundos de la familia girando.", bounce: "Rebote", orbit: "Órbita", corners: "Esquinas", bootPreview: "Reproducir la secuencia de inicio", bootPreviewHint: "Eternal, la familia y luego Core, como al encender. Cualquier botón la salta.", about: "Acerca de Core", aboutHint: "Versión, créditos y la familia Eternal.", maker: "by Eternal", tagline: "Tu consola, hecha para el sofá.", credit: `Basado en ${CREDIT}.`, family: "LA FAMILIA", update: "Actualización {n}", nowPlaying: "Sonando", jarvis: "Jarvis", recentGame: "Jugado recientemente" },
     fr: { saverStyle: "Style de l'économiseur", saverStyleHint: "Rebond : le réacteur de Core rebondit parmi les étoiles et change de couleur à chaque bord. Orbite : le cadenas d'Eternal avec les mondes de la famille en orbite.", bounce: "Rebond", orbit: "Orbite", corners: "Coins", bootPreview: "Lire la séquence de démarrage", bootPreviewHint: "Eternal, la famille, puis Core, comme à l'allumage. N'importe quel bouton la passe.", about: "À propos de Core", aboutHint: "Version, crédits et la famille Eternal.", maker: "by Eternal", tagline: "Votre console, faite pour le canapé.", credit: `D'après ${CREDIT}.`, family: "LA FAMILLE", update: "Mise à jour {n}", nowPlaying: "En lecture", jarvis: "Jarvis", recentGame: "Joué récemment" },
@@ -912,7 +912,7 @@ const copy$v = {
 };
 function coreLookCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$v[language === "ua" ? "uk" : language] ?? en$l;
+    return copy$w[language === "ua" ? "uk" : language] ?? en$m;
 }
 
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
@@ -1291,7 +1291,7 @@ const BOOT_WORLD_START_DEG = { "core": -32, "aincrad": 75, "log-pose": 145, "net
 // sits at (251.5, 65.5); the heart's centre is (160, 81).
 const ORBIT = { cx: 160, cy: 96, rx: 98, ry: 29, rotation: -19.5 };
 const WORLD = { x: 251.5, y: 65.5 };
-const CRIMSON$5 = "#E0314A";
+const CRIMSON$6 = "#E0314A";
 // The family's colours (Vonn, Dec 4). A branch's colour lives only in its heart and its world.
 Object.fromEntries(Object.entries(FAMILY_INFO).map(([branch, info]) => [branch, info.colour]));
 const ROT = (ORBIT.rotation * Math.PI) / 180;
@@ -1346,7 +1346,7 @@ function progressHalf(front, progress, colour, offset) {
 // A family mark's SVG (the 2.5D lock, viewBox 0 0 320 230) with optional progress and without its heart or world.
 function familyMarkSvg(branch, options) {
     const p = FAMILY_LOCK_PARTS[branch];
-    const progress = options.progress, colour = options.progressColour ?? CRIMSON$5, offset = options.progressOffset ?? 0;
+    const progress = options.progress, colour = options.progressColour ?? CRIMSON$6, offset = options.progressOffset ?? 0;
     let body = p.defs + p.back;
     if (progress !== undefined)
         body += `<g data-core-orbit-progress="${f(clamp01$2(progress))}" data-core-orbit-dash="${orbitDash(progress)}">${progressHalf(false, progress, colour, offset)}</g>`;
@@ -1366,7 +1366,7 @@ function emblemSvg(branch, style, id, sizePx) {
     return prefixIds(FAMILY_EMBLEMS[branch][chosen], id);
 }
 // Core's hero emblem with its world in any family colour (the screensaver repaints it per wall hit).
-function coreEmblemSvg(world = CRIMSON$5, idPrefix = "ce", light, dark) {
+function coreEmblemSvg(world = CRIMSON$6, idPrefix = "ce", light, dark) {
     const info = Object.values(FAMILY_INFO).find(item => item.colour.toLowerCase() === world.toLowerCase());
     const svg = String(CORE_EMBLEM_TEMPLATE).split("{WORLD_LIGHT}").join(info?.light ?? world).split("{WORLD_DARK}").join(info?.dark ?? world).split("{WORLD}").join(world);
     return prefixIds(svg, idPrefix);
@@ -2876,7 +2876,7 @@ function createCoreUiSetting(storage) {
         subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     };
 }
-function defaultStorage$1() {
+function defaultStorage$2() {
     try {
         return typeof localStorage === "undefined" ? undefined : localStorage;
     }
@@ -2884,7 +2884,7 @@ function defaultStorage$1() {
         return undefined;
     }
 }
-const coreUiSetting = createCoreUiSetting(defaultStorage$1());
+const coreUiSetting = createCoreUiSetting(defaultStorage$2());
 // 3.3.12: "Full-height Steam menu and Quick Access" (coreUiStyles.ts, panels-full-height), off by default: on only when
 // core.ui.fullPanels is "1".
 const FULL_PANELS_SETTING_KEY = "core.ui.fullPanels";
@@ -2918,11 +2918,11 @@ function createFlagSetting(key, storage) {
         subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     };
 }
-const fullPanelsSetting = createFlagSetting(FULL_PANELS_SETTING_KEY, defaultStorage$1());
+const fullPanelsSetting = createFlagSetting(FULL_PANELS_SETTING_KEY, defaultStorage$2());
 // 3.3.15: "Store theme" (main.py store_theme_set, quick_settings/store_theme.py), off by default until the TV checklist
 // passes: on only when core.ui.storeTheme is "1".
 const STORE_THEME_SETTING_KEY = "core.ui.storeTheme";
-const storeThemeSetting = createFlagSetting(STORE_THEME_SETTING_KEY, defaultStorage$1());
+const storeThemeSetting = createFlagSetting(STORE_THEME_SETTING_KEY, defaultStorage$2());
 
 // Eternal Core: Core Home's bottom tabs (docs/eternal/CORE-UI.md, "Phase 2: Home"). Pure: tests drive it with fake
 // Steam tab lists and fake collection stores.
@@ -3860,9 +3860,9 @@ function setFavoriteApp(store, collection, overview, favorite) {
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 const CORE_PLAYBAR_LAYOUT = Object.freeze({
     version: 1,
-    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "3.4.10: the crimson fill stays, a white 3 px line underneath inside the corners; no lift, outline or ring" }),
+    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "3.4.15: the crimson fill stays, a short white 3 px line centred inside the bottom; icon and label centred as one group; no lift, outline or ring" }),
     stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
-    icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.10: the grey #4B545D fill and a crimson 3 px line underneath; no lift, no outline" }),
+    icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.15: the grey #4B545D fill and a short crimson 3 px line centred inside the bottom; no lift, no outline" }),
     gapPx: 28,
 });
 // 3.3.13 (item 20, from Forge .79): a component another plugin wrapped first. Core's marker and Forge's
@@ -3904,14 +3904,17 @@ function walkthroughUrl(title, platform) {
 // 1348 x 758. Steam's stacked stats (a small label over its value) are the standard for both pages (the user's
 // decision, G16): `stats.layout` "stacked" supersedes playBar.statSeparator.
 const CORE_GAME_VIEW_STYLE = Object.freeze({
-    version: 2,
+    version: 3,
     colors: Object.freeze({ black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", crimson: "#E0314A", crimsonText: "#EA5A68", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF" }),
     // Core's three text sizes; one secondary grey (hint).
     text: Object.freeze({ large: 16, medium: 13.6, small: 12 }),
     page: Object.freeze({ marginXPx: 38, logoLeftPx: 38, logoMaxHeightPx: 120, logoAlign: "left bottom" }),
     tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#D6DCE4", activeColor: "#FFFFFF",
         // The open tab changes colour and gains the marker only (never its weight or size: no width jitter).
-        marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#E0314A", radiusPx: 999 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
+        // 3.4.15 (items 6, 10, 12: Vonn's rule for every tab row: one bar only, short, INSIDE the box): the marker sits inside
+        // the tab's plate, bottomPx up from its bottom edge, exactly where the focus line is drawn, so a focused open tab
+        // shows one line. `belowPx` is 0 (never under the plate) for readers of version 2.
+        marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 0, inside: true, bottomPx: 4, color: "#E0314A", radiusPx: 999 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
     stats: Object.freeze({ layout: "stacked", gapPx: 24, separator: "",
         label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
         value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#D6DCE4" }) }),
@@ -3919,15 +3922,24 @@ const CORE_GAME_VIEW_STYLE = Object.freeze({
     // 3.4.10: Core's one focus standard (coreFocus.ts CORE_FOCUS; CORE-UI.md, "One focus standard (3.4.10)"), for The
     // Collector to draw its own focus from. `row`: list-like items (grey fill, the crimson bar inside the left edge, white
     // text); `under`: what cannot take a left bar (tabs, buttons in a row): the grey fill and a crimson line underneath;
-    // `tile`: art, the rounded crimson ring. Never a lift (art keeps its lift), a glow, or an inset-shadow underline.
+    // `tile`: art. Never a lift, a glow, or an inset-shadow underline.
+    // 3.4.15 (items 3, 12, 22, 23; "always choose the position that looks best"): the left bar for wide text rows only, in a
+    // reserved gutter (`row.gutterPx`: text starts at least that far in); `under` is a SHORT line (lengthPx, centred) inside the
+    // bottom of compact things (tabs, icon buttons, small buttons); `tile` has no ring (ringWidthPx 0): the same short line
+    // inside the art's bottom edge (`tile.line`). Never an outline on a control inside a focused row.
     focus: Object.freeze({ fill: "#4B545D", bar: "#E0314A", text: "#FFFFFF",
-        row: Object.freeze({ barWidthPx: 3, insetPx: 6, endPx: 8 }), under: Object.freeze({ heightPx: 3, bottomPx: 4, insetPx: 10 }), tile: Object.freeze({ ringGapPx: 2, ringWidthPx: 3 }) }),
+        row: Object.freeze({ barWidthPx: 3, insetPx: 6, endPx: 8, gutterPx: 15 }), under: Object.freeze({ heightPx: 3, bottomPx: 4, lengthPx: 28 }),
+        tile: Object.freeze({ ringGapPx: 0, ringWidthPx: 0, line: Object.freeze({ heightPx: 3, bottomPx: 4, lengthPx: 28 }) }) }),
     // A section or large panel (Activity's feed, Game Info): gunmetal, 8 px corners (3.4.6), no shadow; focused the standard's
     // row (3.4.10: the grey fill with the 3 px crimson bar on its left edge).
-    panel: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#4B545D", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
+    // 3.4.15 (item 18, Vonn's decision: option B): no large gunmetal boxes. A panel is no box (transparent, no frame): its items
+    // sit on the Starfield under the section heading (`heading`, small grey caps), and a panel never takes focus styling
+    // (`focus.never`); only the item inside it does. `fieldFill`: a small input field keeps this subtle translucent fill.
+    panel: Object.freeze({ background: "transparent", radiusPx: 8, shadow: "none", paddingPx: 16, fieldFill: "rgba(255,255,255,0.06)", focus: Object.freeze({ never: true, background: "transparent", insetBarPx: 0, barColor: "#E0314A", liftPx: 0 }) }),
     // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, 8 px corners, no shadow; 3.4.10: focused the
     // standard's row too (grey, the crimson bar on its left, no lift, no bottom bar). Never an outline ring.
-    card: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#4B545D", liftPx: 0, insetBarPx: 3, bottomBarPx: 0, barColor: "#E0314A", outline: "none" }) }),
+    // 3.4.15 (option B): an item card rests on the Starfield (no fill); focused it is the standard's grey plate.
+    card: Object.freeze({ background: "transparent", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#4B545D", liftPx: 0, insetBarPx: 3, bottomBarPx: 0, barColor: "#E0314A", outline: "none" }) }),
     // Progress (achievements): a gunmetal-on-raised track with a crimson fill, rounded ends.
     progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 3 }),
     // A tag or chip: raised, 4 px corners, small text.
@@ -3996,7 +4008,7 @@ function nonSteamNoticePatterns(tokens) {
 
 // Eternal Core 3.4.5 (docs/eternal/CORE-UI.md, "3.4.5"): the words the 3.4.5 pass adds, in Core's 12 languages
 // (English is the fallback for any other). Self-contained: tests load it on its own.
-const en$k = {
+const en$l = {
     appsEmptyTitle: "No apps yet", appsEmptyBody: "Add the apps you use on the TV and open them from here.",
     downloadsEmptyBody: "Games you install or update show up here.",
     running: "Running now", background: "Background", showBackground: "Show background apps", hideBackground: "Hide background apps", switchTo: "Switch to", closeApp: "Close app",
@@ -4053,12 +4065,12 @@ const copies$2 = {
 };
 function core345Copy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$k, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$l, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
 }
 
 const { Focusable: Focusable$x, DialogButton: DialogButton$n } = CompatUI;
 const host$6 = () => (typeof window === "undefined" ? {} : window);
-const en$j = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
+const en$k = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
     through: "About {n}% through {target}", beyond: "Past {target}'s usual length", noData: "No data",
     favorite: "Add to Favorites", unfavorite: "Remove from Favorites",
     targets: { main: "the main story", extras: "main + extras", completionist: "everything" } };
@@ -4082,7 +4094,7 @@ const copies$1 = {
 function gameViewCopy(locale) {
     const key = String(locale ?? host$6().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en").toLowerCase().slice(0, 2);
     const extra = copies$1[key] ?? {};
-    return { ...en$j, ...extra, targets: { ...en$j.targets, ...(extra.targets ?? {}) } };
+    return { ...en$k, ...extra, targets: { ...en$k.targets, ...(extra.targets ?? {}) } };
 }
 function progressLine(copy, times, playedMinutes) {
     const progress = hltbProgress(times, playedMinutes);
@@ -4821,10 +4833,10 @@ function installSteamModeCommands(host, deps) {
 //
 // Pure: tests/core343.test.mjs checks the rows and that the tallest panel fits at 1080p and at 4K.
 // The order, top to bottom. The update line only when something waits; the others only when their feature answers.
-const QUICK_ROWS = ["header", "updates", "audio", "toggles", "overlay", "per-game", "controller", "jarvis"];
+const QUICK_ROWS = ["header", "updates", "audio", "toggles", "display", "tv", "overlay", "per-game", "controller", "jarvis"];
 function quickRows(state) {
     return QUICK_ROWS.filter(row => row === "updates" ? state.updates : row === "jarvis" ? state.jarvis : row === "toggles" ? state.toggles
-        : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame : true);
+        : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame : row === "display" ? state.display === true : row === "tv" ? state.tv === true : true);
 }
 // ---- 3.4.8: the agent's quick features (GET/POST /core/quick, POST /core/quick/game; the agent answers the same shape) ----
 // Every part is optional: a feature that reports supported: false, or an agent without the endpoint, hides its control.
@@ -4871,10 +4883,10 @@ function quickFeatures(state) {
         perGame: !!game && game.appId !== null && Object.values(game.supported).some(Boolean),
     };
 }
-const en$i = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
+const en$j = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
     controllerLayout: "Controller layout", jarvisTalk: "Talk to Jarvis", jarvisListening: "Jarvis is listening…" };
-const copy$u = {
-    en: en$i,
+const copy$v = {
+    en: en$j,
     it: { quick: "Rapide", allSettings: "Tutte le impostazioni", allSettingsHint: "Tutte le impostazioni, gli aggiornamenti e i plugin, nel Dashboard di Core.", health: "Stato",
         controllerLayout: "Configurazione controller", jarvisTalk: "Parla con Jarvis", jarvisListening: "Jarvis ti ascolta…" },
     es: { quick: "Rápido", allSettings: "Todos los ajustes", allSettingsHint: "Todos los ajustes, las actualizaciones y los plugins, en el Dashboard de Core.", health: "Estado",
@@ -4900,7 +4912,7 @@ const copy$u = {
 };
 function quickCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$i, ...(copy$u[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$j, ...(copy$v[language === "ua" ? "uk" : language] ?? {}) };
 }
 
 const CORNER = "overlay_fps_counter_corner";
@@ -5541,7 +5553,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$t = {
+const copy$u = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -5711,7 +5723,7 @@ const copy$t = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$t[locale] ?? copy$t.en; }
+function optionalAgentCopy(locale) { return copy$u[locale] ?? copy$u.en; }
 
 // THIS FILE IS AUTO GENERATED
 function FaVolumeUp (props) {
@@ -5720,6 +5732,8 @@ function FaVolumeUp (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M501.1 395.7L384 278.6c-23.1-23.1-57.6-27.6-85.4-13.9L192 158.1V96L64 0 0 64l96 128h62.1l106.6 106.6c-13.6 27.8-9.2 62.3 13.9 85.4l117.1 117.1c14.6 14.6 38.2 14.6 52.7 0l52.7-52.7c14.5-14.6 14.5-38.2 0-52.7zM331.7 225c28.3 0 54.9 11 74.9 31l19.4 19.4c15.8-6.9 30.8-16.5 43.8-29.5 37.1-37.1 49.7-89.3 37.9-136.7-2.2-9-13.5-12.1-20.1-5.5l-74.4 74.4-67.9-11.3L334 98.9l74.4-74.4c6.6-6.6 3.4-17.9-5.7-20.2-47.4-11.7-99.6.9-136.6 37.9-28.5 28.5-41.9 66.1-41.2 103.6l82.1 82.1c8.1-1.9 16.5-2.9 24.7-2.9zm-103.9 82l-56.7-56.7L18.7 402.8c-25 25-25 65.5 0 90.5s65.5 25 90.5 0l123.6-123.6c-7.6-19.9-9.9-41.6-5-62.7zM64 472c-13.2 0-24-10.8-24-24 0-13.3 10.7-24 24-24s24 10.7 24 24c0 13.2-10.7 24-24 24z"},"child":[]}]})(props);
 }function FaPowerOff (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M400 54.1c63 45 104 118.6 104 201.9 0 136.8-110.8 247.7-247.5 248C120 504.3 8.2 393 8 256.4 7.9 173.1 48.9 99.3 111.8 54.2c11.7-8.3 28-4.8 35 7.7L162.6 90c5.9 10.5 3.1 23.8-6.6 31-41.5 30.8-68 79.6-68 134.9-.1 92.3 74.5 168.1 168 168.1 91.6 0 168.6-74.2 168-169.1-.3-51.8-24.7-101.8-68.1-134-9.7-7.2-12.4-20.5-6.5-30.9l15.8-28.1c7-12.4 23.2-16.1 34.8-7.8zM296 264V24c0-13.3-10.7-24-24-24h-32c-13.3 0-24 10.7-24 24v240c0 13.3 10.7 24 24 24h32c13.3 0 24-10.7 24-24z"},"child":[]}]})(props);
+}function FaPlug (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 384 512"},"child":[{"tag":"path","attr":{"d":"M320,32a32,32,0,0,0-64,0v96h64Zm48,128H16A16,16,0,0,0,0,176v32a16,16,0,0,0,16,16H32v32A160.07,160.07,0,0,0,160,412.8V512h64V412.8A160.07,160.07,0,0,0,352,256V224h16a16,16,0,0,0,16-16V176A16,16,0,0,0,368,160ZM128,32a32,32,0,0,0-64,0v96h64Z"},"child":[]}]})(props);
 }function FaPlay (props) {
   return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z"},"child":[]}]})(props);
 }function FaPalette (props) {
@@ -5917,7 +5931,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$s = {
+const copy$t = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -5934,7 +5948,7 @@ const copy$s = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$s[key] ?? copy$s.en;
+    const row = copy$t[key] ?? copy$t.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -6083,7 +6097,7 @@ const amdIt = {
     amdDisplayTemperature: "Temperatura colore",
     amdDriverRejected: "Il driver AMD non ha confermato questa modifica. Il valore precedente è stato ripristinato.",
 };
-const en$h = {
+const en$i = {
     title: "Quick Settings",
     audio: "Audio",
     volume: "Device volume",
@@ -6325,7 +6339,7 @@ const it = {
     cancel: "Annulla",
     notConnected: "Agent Quick Settings non collegato",
 };
-const strings$2 = { en: en$h, it };
+const strings$2 = { en: en$i, it };
 function t$1(locale = navigator.language) {
     const language = locale.split("-")[0];
     return { ...(strings$2[language] ?? strings$2.en), ...quickCoreLocale(language), title: "Core" };
@@ -6337,14 +6351,19 @@ function t$1(locale = navigator.language) {
 // starfield background with crimson bar and gray highlights on hover." And: "If it can't do a left bar it should be a
 // crimson line underneath."
 //
+// 3.4.15 (Vonn's photo feedback, items 3, 12, 22, 23): "We should always be choosing positions that look the best." The
+// left bar is for wide, text-led list rows only. Everything compact, short or square (tabs, Quick Access rail icons,
+// icon buttons, small buttons, tiles, game art) takes a SHORT crimson line underneath, inside its box. A tab row shows one
+// bar only (the open tab's marker and the focus line are the same short line in the same place). No ring on art.
+//
 // Every focused or hovered thing Core styles takes its look from here, in one of three forms:
-//   row   : list-like items (menu rows, settings rows, toggle and slider rows, list buttons, cards in a list): the soft
-//           grey fill, the crimson bar inside the left edge, white text. Nothing else: no ring, no lift, no glow, no
-//           underline, no inset shadow.
-//   under : what cannot take a left bar (horizontal tabs, segmented controls, buttons in a row, top-bar items, fields):
-//           the same grey fill and a crimson line along the bottom, inside the corners.
-//   tile  : art (game covers, collection tiles, app icons, window previews): the rounded crimson ring that follows the
-//           tile's corner (3.4.8 queue 44); the art is never covered by a fill.
+//   row   : wide list rows (menu rows, settings rows, toggle and slider rows, list buttons): the soft grey fill, the
+//           crimson bar inside the left edge (in a reserved gutter: text never sits under it), white text. Nothing else:
+//           no ring, no lift, no glow, no underline, no inset shadow, no outline on a control inside the row.
+//   under : compact things (tabs, rail icons, segmented controls, buttons, icon buttons, top-bar items, fields): the same
+//           grey fill and a short crimson line centred along the bottom, inside the box.
+//   tile  : art (game covers, collection tiles, app icons, window previews): never a fill, never a ring; the same short
+//           crimson line, drawn by the tile's ::after inside the bottom of the art (focusMarkDeclarations).
 //
 // Pure and import-free on purpose: coreUiStyles.ts (Steam's windows) and corePalette.ts (Core's own pages) both build
 // on it, and tests load it alone.
@@ -6359,10 +6378,15 @@ const CORE_FOCUS = {
     text: "#FFFFFF",
     // The left bar: 3 px wide, 6 px in from the left edge, clear of the top and bottom by 8 px, rounded ends.
     edge: { widthPx: 3, insetPx: 6, endPx: 8 },
-    // The line underneath: 3 px tall, 4 px up from the bottom edge, clear of the corners by 10 px, rounded ends.
-    line: { heightPx: 3, bottomPx: 4, insetPx: 10 },
-    // The ring on art: a 2 px black gap, then 3 px crimson, following the element's own radius.
+    // The line underneath: 3 px tall, 4 px up from the bottom edge, 28 px long and centred, rounded ends (3.4.15: short, the
+    // open-tab marker's length, never the box's full width).
+    line: { heightPx: 3, bottomPx: 4, lengthPx: 28 },
+    // 3.4.15: art's mark is the same short line (28 x 3, centred, 4 px up inside the art), with a hairline of black so it reads on bright art.
+    mark: { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "#000000" },
+    // The ring is retired on art (3.4.15, item 3). Kept for the few non-art callers that still name it (a checkbox).
     ring: { offsetPx: 2, widthPx: 3 },
+    // The text gutter a row reserves for its bar (inset + width + a 6 px gap): a row's own left padding never goes below it.
+    gutterPx: 15,
 };
 // The left bar as background layers (two round caps and the bar between them): no pseudo-element, survives any corner.
 function focusEdgeLayers(color = CORE_FOCUS.bar, bar = CORE_FOCUS.edge) {
@@ -6377,16 +6401,26 @@ function focusEdgeLayers(color = CORE_FOCUS.bar, bar = CORE_FOCUS.edge) {
     };
 }
 // The line underneath, the same way (round caps, a bar between them), so a rounded corner never bends it (3.4.9: the
-// inset-shadow underline bent at the corners of rounded tabs).
+// inset-shadow underline bent at the corners of rounded tabs). 3.4.15: short and centred (lengthPx), whatever the box's width.
 function focusLineLayers(color = CORE_FOCUS.bar, line = CORE_FOCUS.line) {
-    const r = line.heightPx / 2, x = line.insetPx + r, y = line.bottomPx + r;
+    const r = line.heightPx / 2, half = line.lengthPx / 2 - r, y = line.bottomPx + r;
     const cap = (at) => `radial-gradient(circle at ${at} calc(100% - ${y}px), ${color} ${r}px, transparent ${r + 0.1}px)`;
     return {
-        "background-image": `${cap(`${x}px`)}, ${cap(`calc(100% - ${x}px)`)}, linear-gradient(${color}, ${color})`,
-        "background-size": `100% 100%, 100% 100%, calc(100% - ${2 * x}px) ${line.heightPx}px`,
+        "background-image": `${cap(`calc(50% - ${half}px)`)}, ${cap(`calc(50% + ${half}px)`)}, linear-gradient(${color}, ${color})`,
+        "background-size": `100% 100%, 100% 100%, ${line.lengthPx - line.heightPx}px ${line.heightPx}px`,
         "background-position": `0 0, 0 0, 50% calc(100% - ${line.bottomPx}px)`,
         "background-repeat": "no-repeat",
         "box-shadow": "none",
+    };
+}
+// 3.4.15: art's short line as the declarations of a pseudo-element (the tile's ::after): art covers its own background, so
+// the line is a small box of its own over the bottom of the art, centred. The tile must be positioned (relative or absolute).
+function focusMarkDeclarations(color = CORE_FOCUS.bar, mark = CORE_FOCUS.mark) {
+    return {
+        content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${mark.bottomPx}px`,
+        width: `${mark.lengthPx}px`, height: `${mark.heightPx}px`, "margin-left": `-${mark.lengthPx / 2}px`, "border-radius": "999px",
+        "background-color": color, "background-image": "none", "box-shadow": `0 0 0 1px ${mark.keyline}`, opacity: "1", "pointer-events": "none", "z-index": "3",
+        outline: "none", transform: "none",
     };
 }
 // The ring as a box-shadow value.
@@ -6400,7 +6434,7 @@ const CLEARED = { outline: "none", "outline-offset": "0", filter: "none", animat
 function focusDeclarations(kind, options = {}) {
     const fill = options.fill ?? CORE_FOCUS.fill, bar = options.bar ?? CORE_FOCUS.bar, text = options.text ?? CORE_FOCUS.text;
     if (kind === "tile")
-        return { outline: "none", "outline-offset": "0", filter: "none", animation: "none", "box-shadow": focusRingValue(bar) };
+        return { outline: "none", "outline-offset": "0", filter: "none", animation: "none", "box-shadow": "none" };
     const layers = kind === "row" ? focusEdgeLayers(bar) : focusLineLayers(bar);
     return { "background-color": fill, ...layers, color: text, ...CLEARED };
 }
@@ -6408,6 +6442,15 @@ function focusDeclarations(kind, options = {}) {
 function focusCssText(kind, options = {}) {
     const bang = options.important ? " !important" : "";
     return Object.entries(focusDeclarations(kind, options)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+}
+// The tile's mark alone, as CSS: `a::after,b::after{...}` (Core's own pages, beside a coreFocus("tile") body).
+function focusMarkRule(selectors, options = {}) {
+    const list = (Array.isArray(selectors) ? selectors : [selectors]).filter(Boolean);
+    if (!list.length)
+        return "";
+    const bang = options.important ? " !important" : "";
+    const body = Object.entries(focusMarkDeclarations(options.bar ?? CORE_FOCUS.bar)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+    return `${list.map(sel => `${sel}::after`).join(",")}{${body}}`;
 }
 
 // Eternal Core: the Core palette, in one place. Every colour the plugin's own surfaces use comes
@@ -6419,6 +6462,15 @@ function focusCssText(kind, options = {}) {
 //   steel = neutral/unknown;
 // - no gold, no glow/haze/gradient backgrounds, no third-party brand colours as accents.
 // One import: coreFocus.ts (pure, import-free), the focus and hover standard every Core page takes its focus from.
+// 3.4.15: the short line alone (no fill), for the open tab or the chosen segment: the same line the focus draws, in the
+// same place, so open and focused never show two lines.
+function coreFocusLine(important = true) {
+    const bang = important ? " !important" : "";
+    return Object.entries(focusLineLayers()).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+}
+function coreFocusMark(selectors, options = { important: true }) {
+    return focusMarkRule(selectors, options);
+}
 function coreFocus(kind, options = {}) {
     return focusCssText(kind, options);
 }
@@ -6462,10 +6514,10 @@ function coreAlpha(hex, opacity) {
 // coreUiStyles.ts carries the same numbers for Steam's surfaces (tests/core346ui.test.mjs keeps them equal).
 const CORE_RADII$1 = { panel: 8, control: 9, tile: 10, small: 4 };
 // Core's crimson edge: a 3 px bar with rounded ends, 6 px inside the left edge, 8 px clear of the top and bottom.
-const CORE_EDGE_BAR$1 = { widthPx: 3, insetPx: 6, endPx: 8 };
+const CORE_EDGE_BAR = { widthPx: 3, insetPx: 6, endPx: 8 };
 // The edge bar as CSS declarations (background layers: two round caps and the bar), for a rule's body. `important`
 // adds !important to each (for rules that must beat Steam's own).
-function coreEdgeBarCss(color = CORE.crimson, important = false, bar = CORE_EDGE_BAR$1) {
+function coreEdgeBarCss(color = CORE.crimson, important = false, bar = CORE_EDGE_BAR) {
     const r = bar.widthPx / 2, x = bar.insetPx + r, y = bar.endPx + r;
     const cap = (at) => `radial-gradient(circle at ${x}px ${at}, ${color} ${r}px, transparent ${r + 0.1}px)`;
     const bang = important ? " !important" : "";
@@ -7897,7 +7949,7 @@ function getHost() {
         return current;
     }
 }
-function label(host, token, fallback) {
+function label$1(host, token, fallback) {
     try {
         const value = host.LocalizationManager?.LocalizeString(token);
         if (typeof value === "string" && value.trim() && value !== token)
@@ -7986,13 +8038,13 @@ function SteamPerformanceSettings({ locale, appId }) {
                 setBusy(false);
         }
     }
-    const title = label(host, "#Settings_InGame_Overlay_PerformanceMonitor", "Steam performance monitor");
-    const overlayLabel = label(host, "#Settings_InGame_EnableOverlay", "Enable the Steam Overlay");
+    const title = label$1(host, "#Settings_InGame_Overlay_PerformanceMonitor", "Steam performance monitor");
+    const overlayLabel = label$1(host, "#Settings_InGame_EnableOverlay", "Enable the Steam Overlay");
     const enabled = state?.corner !== 0 && state?.overlay === true;
     return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { ref: monitorControl, children: SP_JSX.jsx(CompatUI.ToggleField, { bottomSeparator: "none", label: title, checked: enabled, disabled: busy || !state?.overlay, onChange: value => void change(monitor => monitor.setEnabled(value), result => (result.corner !== 0) === value) }) }), state?.overlay === false && SP_JSX.jsx("div", { "data-overlay-repair": true, children: SP_JSX.jsx(CompatUI.DialogButton, { disabled: busy, onClick: () => void change(monitor => monitor.enableOverlay(), result => result.overlay, true), children: overlayLabel }) }), state?.overlay === true && appId !== 0 && SP_JSX.jsx(ShortcutOverlayAction, { appId: appId, error: copy.saveError, onRepaired: returnFocus }, appId), !state && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: loading ? copy.loading : SP_JSX.jsxs(SP_JSX.Fragment, { children: [copy.unavailable, " ", SP_JSX.jsx(CompatUI.DialogButton, { onClick: () => {
                                 setLoading(true);
                                 setAttempt(value => value + 1);
-                            }, children: copy.retry })] }) }), enabled && SP_JSX.jsxs(SP_JSX.Fragment, { children: [state.backgroundOpacity !== undefined && SP_JSX.jsx(CompatUI.ToggleField, { bottomSeparator: "none", label: transparentLabels[locale.split(/[-_]/)[0]] ?? transparentLabels.en, disabled: busy, checked: state.backgroundOpacity === 0, onChange: value => void change(monitor => monitor.setTransparent(value), result => result.backgroundOpacity !== undefined && (result.backgroundOpacity === 0) === value) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label(host, "#Settings_InGame_PerfOverlayDetailLevel", "Detail level"), disabled: busy, rgOptions: monitorDetails.map((data, index) => ({ data, label: label(host, `#Settings_InGame_PerfOverlay_${detailTokens[index]}`, detailLabels[index]) })), selectedOption: state.detail, onChange: option => { const data = option.data; void change(monitor => monitor.setDetail(data), result => result.detail === data); } }) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label(host, "#Settings_InGame_PerformanceMonitor", "Position"), disabled: busy, rgOptions: monitorCorners.map((data, index) => ({ data, label: label(host, `#Corner_${cornerTokens$1[index]}`, cornerLabels[index]) })), selectedOption: state.corner, onChange: option => { const data = option.data; void change(monitor => monitor.setCorner(data), result => result.corner === data); } }) })] }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: copy.saveError })] });
+                            }, children: copy.retry })] }) }), enabled && SP_JSX.jsxs(SP_JSX.Fragment, { children: [state.backgroundOpacity !== undefined && SP_JSX.jsx(CompatUI.ToggleField, { bottomSeparator: "none", label: transparentLabels[locale.split(/[-_]/)[0]] ?? transparentLabels.en, disabled: busy, checked: state.backgroundOpacity === 0, onChange: value => void change(monitor => monitor.setTransparent(value), result => result.backgroundOpacity !== undefined && (result.backgroundOpacity === 0) === value) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label$1(host, "#Settings_InGame_PerfOverlayDetailLevel", "Detail level"), disabled: busy, rgOptions: monitorDetails.map((data, index) => ({ data, label: label$1(host, `#Settings_InGame_PerfOverlay_${detailTokens[index]}`, detailLabels[index]) })), selectedOption: state.detail, onChange: option => { const data = option.data; void change(monitor => monitor.setDetail(data), result => result.detail === data); } }) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label$1(host, "#Settings_InGame_PerformanceMonitor", "Position"), disabled: busy, rgOptions: monitorCorners.map((data, index) => ({ data, label: label$1(host, `#Corner_${cornerTokens$1[index]}`, cornerLabels[index]) })), selectedOption: state.corner, onChange: option => { const data = option.data; void change(monitor => monitor.setCorner(data), result => result.corner === data); } }) })] }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: copy.saveError })] });
 }
 function ShortcutOverlayAction({ appId, error, onRepaired }) {
     const [disabled, setDisabled] = SP_REACT.useState(false);
@@ -8036,7 +8088,7 @@ function ShortcutOverlayAction({ appId, error, onRepaired }) {
                 setBusy(false);
         }
     }
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { "data-overlay-repair": true, children: SP_JSX.jsx(CompatUI.DialogButton, { disabled: busy, onClick: () => void enable(), children: label(getHost(), "#AppProperties_EnableOverlay", "Enable Steam Overlay for this game") }) }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: error })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { "data-overlay-repair": true, children: SP_JSX.jsx(CompatUI.DialogButton, { disabled: busy, onClick: () => void enable(), children: label$1(getHost(), "#AppProperties_EnableOverlay", "Enable Steam Overlay for this game") }) }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: error })] });
 }
 
 const labels$3 = {
@@ -8209,7 +8261,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$r = {
+const copy$s = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -8248,7 +8300,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$r[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$r.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$s[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$s.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -9799,7 +9851,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$q = {
+const copy$r = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -9867,7 +9919,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$q[locale.split(/[-_]/)[0]] ?? copy$q.en;
+    const [start, stop, detail, active, failed] = copy$r[locale.split(/[-_]/)[0]] ?? copy$r.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -11166,7 +11218,8 @@ function QuickSettingsContent({ page, expanded = [], onToggle, locale, gameAppId
                     sections: { power: powerPart, shaders: shadersPart, mixer: mixerPart, devices: devicesPart, display: displayPart, nvidia: nvidiaPart,
                         radeon: radeonPart, lossless: losslessPart, agent: agentPart },
                     quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick,
-                        hdr: { supported: hdr.available === true && hdr.supported === true, on: Boolean(hdr.enabled), set: onHdr } },
+                        hdr: { supported: hdr.available === true && hdr.supported === true, on: Boolean(hdr.enabled), set: onHdr },
+                        windowsVolume: { available: volume.available === true, level: volume.level, set: onVolume } },
                     sound: { volume: volumeQuick, output: SP_JSX.jsx("div", { "data-core-audio-output": "", children: outputControl }),
                         microphone: SP_JSX.jsx(QuickSlider, { label: local.microphoneVolume, value: clampPercent(audio.input_volume), min: 0, max: 100, suffix: "%", disabled: !audio.ok, onChange: onMicVolume }),
                         input: inputControl,
@@ -19702,7 +19755,7 @@ function openHistoryImage(url, subject, locale, ownerWindow = window) {
 .ph-history-date{font-family:inherit;font-size:clamp(22px,2.2vw,30px);font-weight:300;text-transform:capitalize}
  .ph-history-sub{font-size:12px;text-align:right;color:${CORE.crimsonText};justify-self:end;width:100%;max-width:none;line-height:1.35}.ph-history-sub strong{display:block;text-align:right;font-size:clamp(20px,2.3vw,30px);line-height:1.08;font-weight:400;color:${CORE.text};margin-top:3px}.ph-history-date{white-space:nowrap}
 .ph-history-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:32px;align-items:center;padding:24px;background:${CORE.gunmetal};border-radius:5px;margin:0 5px 24px;outline:2px solid transparent;outline-offset:3px;scroll-margin:30px;transition:background .2s,outline-color .2s}
-.ph-history-card:hover,.ph-history-card.gpfocus,.ph-history-card:focus{${coreFocus("row", { important: true })}}
+.ph-history-card:hover,.ph-history-card.gpfocus,.ph-history-card:focus{${coreFocus("under", { important: true })}}
 .ph-history-card.reverse .ph-history-image{grid-column:1;grid-row:1}.ph-history-card.reverse .ph-history-copy{grid-column:2;grid-row:1}
 .ph-history-copy{align-self:center;min-width:0}.ph-history-eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:${CORE.crimsonText};line-height:1.7;margin-bottom:18px}.ph-history-subject{display:block;color:${CORE.crimsonText};font-size:10px;letter-spacing:.16em;margin-bottom:3px}
 .ph-history h2{font-family:inherit;font-size:clamp(32px,3.7vw,52px);line-height:1.12;font-weight:400;letter-spacing:-.045em;margin:0 0 24px;color:${CORE.text}}
@@ -19795,15 +19848,15 @@ const extra3315$1 = {
     ko: { thisMonth: "이번 달: {n}개 달성", noUnlocks: "아직 달성한 도전 과제가 없습니다. 다음 도전 과제(Steam 또는 RetroAchievements)가 여기에 표시됩니다.", leftPct: "{n}개 남음 · {pct}%", play: "플레이", openGame: "게임 페이지 열기" },
     hi: { thisMonth: "इस महीने: {n} अनलॉक", noUnlocks: "अभी कोई अनलॉक नहीं। अगला, Steam या RetroAchievements, यहाँ दिखेगा।", leftPct: "{n} बाकी · {pct}%", play: "खेलें", openGame: "गेम पेज खोलें" },
 };
-const en$g = {
+const en$h = {
     brief: "Today", consoles: "Consoles", favorites: "Favorites", favoritesEmpty: "Star a game to add it here",
     morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", night: "Up late",
     lastPlayed: "You were last playing {game}.", nothingYet: "Nothing on the go yet. Pick something and I'll keep track.",
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$p = {
-    en: en$g,
+const copy$q = {
+    en: en$h,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
         mods: "{count} mod hanno aggiornamenti in Forge", modsOne: "1 mod ha un aggiornamento in Forge", updates: "Notizie e aggiornamenti dei tuoi giochi", empty: "Ancora nessun gioco in questa raccolta", vr: "VR", retro: "Retro" },
@@ -19850,7 +19903,7 @@ function recentsLabel(locale) {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...extra3315$1.en, ...(copy$p[key] ? extra$1[key] ?? {} : {}), ...(copy$p[key] ? extra3315$1[key] ?? {} : {}), ...(copy$p[key] ?? en$g) };
+    return { ...extra$1.en, ...extra3315$1.en, ...(copy$q[key] ? extra$1[key] ?? {} : {}), ...(copy$q[key] ? extra3315$1[key] ?? {} : {}), ...(copy$q[key] ?? en$h) };
 }
 
 // Eternal Core 3.3.11: Steam's own game context menu for Core's tiles (Home's row, Favorites, the Achievements rows,
@@ -20579,7 +20632,7 @@ function storedModel(raw) {
     return { recent, closest, ...(month !== undefined && month >= 0 && month <= 100000 ? { month: Math.floor(month) } : {}) };
 }
 
-const { Focusable: Focusable$u, Navigation: Navigation$e } = CompatUI;
+const { Focusable: Focusable$u, Navigation: Navigation$f } = CompatUI;
 // Steam's achievement progress cache (index.tsx hands in its finder: it is a Steam store found by module search).
 let progressSource = () => undefined;
 function setAchievementProgressSource(source) { progressSource = source; }
@@ -20702,7 +20755,7 @@ async function loadAchievements() {
 }
 const openAchievements = (appId) => { if (appId) {
     try {
-        Navigation$e?.Navigate?.(`/library/app/${appId}/achievements`);
+        Navigation$f?.Navigate?.(`/library/app/${appId}/achievements`);
     }
     catch { /* Stay on Home. */ }
 } };
@@ -21575,6 +21628,71 @@ function CoreStars() {
     return SP_JSX.jsx("canvas", { ref: canvas, "aria-hidden": "true", "data-core-stars": "page", style: { position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: -1, pointerEvents: "none", background: "#000000" } });
 }
 
+// Eternal Core 3.4.15 (QUEUE-3.4.15 items 9 and 30, TV photos: a dark band across the top above Home's tinted art, and
+// the ROM page's bottom tint short of the screen's edges): every backdrop layer (a page's art, its tint, its Starfield)
+// is full-bleed: it covers the whole viewport, behind the top bar, whatever box its page starts in. A page whose own box
+// starts below the top or right of the left edge (Steam's route wrappers pad it) gets the gap back as negative insets.
+//
+// BACKDROP_ATTRIBUTE marks a backdrop layer; the UI Tour's probe (coreUiSnapshot.ts) checks that each marked layer's rect
+// equals the viewport. Pure apart from useFullBleed (React, the DOM): tests load it alone.
+const BLEED_TOP_VAR = "--core-bleed-top";
+const BLEED_LEFT_VAR = "--core-bleed-left";
+const BLEED_RIGHT_VAR = "--core-bleed-right";
+// How far the page's box sits inside the viewport at scroll 0 (top, left, right), never negative, rounded to the pixel.
+function bleedInsets(box, scrollTop, viewport) {
+    const clean = (value) => (Number.isFinite(value) && value > 0 ? Math.round(value) : 0);
+    return {
+        top: clean(box.top + (Number.isFinite(scrollTop) ? scrollTop : 0)),
+        left: clean(box.left),
+        right: clean(viewport.width - box.right),
+    };
+}
+// The CSS a backdrop layer takes inside a positioned page box: the viewport's size, moved out by the insets.
+const FULL_BLEED_CSS = `top:calc(-1 * var(${BLEED_TOP_VAR}, 0px));left:calc(-1 * var(${BLEED_LEFT_VAR}, 0px));right:calc(-1 * var(${BLEED_RIGHT_VAR}, 0px));` +
+    `width:auto;height:calc(100vh + var(${BLEED_TOP_VAR}, 0px))`;
+function scrollParentTop(element) {
+    let node = element.parentElement;
+    for (let depth = 0; node && depth < 40; depth++, node = node.parentElement) {
+        try {
+            const overflow = node.ownerDocument?.defaultView?.getComputedStyle(node).overflowY ?? "";
+            if (/(auto|scroll)/.test(overflow) && node.scrollHeight > node.clientHeight)
+                return node.scrollTop;
+        }
+        catch {
+            return 0;
+        }
+    }
+    return 0;
+}
+// Writes the insets on the page box `element` (and again on resize and after Steam's late layout passes).
+function applyFullBleed(element) {
+    if (!element)
+        return;
+    try {
+        const view = element.ownerDocument?.defaultView;
+        if (!view)
+            return;
+        const rect = element.getBoundingClientRect();
+        const insets = bleedInsets(rect, scrollParentTop(element), { width: view.innerWidth});
+        element.style.setProperty(BLEED_TOP_VAR, `${insets.top}px`);
+        element.style.setProperty(BLEED_LEFT_VAR, `${insets.left}px`);
+        element.style.setProperty(BLEED_RIGHT_VAR, `${insets.right}px`);
+    }
+    catch { /* The layer keeps the page box's size. */ }
+}
+function watchFullBleed(element) {
+    if (!element)
+        return () => { };
+    const view = element.ownerDocument?.defaultView;
+    const apply = () => applyFullBleed(element);
+    apply();
+    const timers = [60, 250, 800].map(delay => view?.setTimeout(apply, delay));
+    view?.addEventListener("resize", apply);
+    return () => { for (const timer of timers)
+        if (timer !== undefined)
+            view?.clearTimeout(timer); view?.removeEventListener("resize", apply); };
+}
+
 const WORDMARK_CAP = 100;
 const WORDMARK_TRACKING = 24;
 const WORDMARK_PADDING = 6;
@@ -21748,7 +21866,6 @@ const ROOT = `html[${CORE_UI_ATTRIBUTE}]`;
 // element's corner at a small offset. corePalette.ts repeats the numbers for Core's own pages (a test keeps both equal).
 const CORE_RADII = { panel: 8, control: 9, tile: 10, toast: 12, small: 4 };
 const CORE_RADIUS_VARS = { panel: "--core-r-panel", control: "--core-r-control", tile: "--core-r-tile", toast: "--core-r-toast", small: "--core-r-small" };
-const CORE_EDGE_BAR = { widthPx: 3, insetPx: 6, endPx: 8 };
 const CORE_FOCUS_RING = { offsetPx: 2, widthPx: 3 };
 const CORE_RADIUS_FLOAT_VAR = "--core-radius-float";
 const CORE_RADIUS_FLOAT = `${CORE_RADII.panel}px`;
@@ -21761,18 +21878,14 @@ const TOAST_RADIUS = radiusVar("toast");
 const SMALL = radiusVar("small");
 const PILL = "999px";
 const SQUARE = "0";
-// The crimson edge bar as background layers (two round caps and the bar between them), so it needs no pseudo-element
-// and survives any corner: CORE_EDGE_BAR.widthPx wide, insetPx from the left edge, endPx clear of the top and bottom.
-// 3.4.10: coreFocus.ts owns the drawing (focusEdgeLayers); this name stays for callers.
-function edgeBarLayers(color, bar = CORE_EDGE_BAR) {
-    return focusEdgeLayers(color, bar);
-}
-const EDGE_BAR = edgeBarLayers("#E0314A");
 // A focus ring that follows the element's own corner, CORE_FOCUS_RING.offsetPx off it (the gap in the page's black).
 function focusRingShadow(color = "#E0314A", ring = CORE_FOCUS_RING) {
     return focusRingValue(color, ring);
 }
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
+// 3.4.15 (item 18, option B): what a large box becomes (no fill, no frame), and the one fill a small input field keeps.
+const NO_BOX = { "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none" };
+const FIELD_FILL = "rgba(255,255,255,0.06)";
 const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" };
 // 3.4.10: the one focus and hover standard (coreFocus.ts; CORE-UI.md, "One focus standard (3.4.10)"). Every focus or
 // hover rule below writes one of these and nothing else of its own (tests/coreFocus3410.test.mjs scans for strays).
@@ -21785,6 +21898,18 @@ const FOCUS_UNDER = focusDeclarations("under");
 const FOCUS_PRIMARY = focusDeclarations("under", { fill: C.crimson, bar: C.white });
 const FOCUS_TILE = focusDeclarations("tile");
 const FOCUS_ROW_LIFTED = focusDeclarations("row", { fill: CORE_FOCUS.liftedFill });
+// 3.4.15 (item 32): the left padding a wide row keeps for its bar (CORE_FOCUS.gutterPx, plus 1 px of air).
+const ROW_GUTTER_PX = CORE_FOCUS.gutterPx + 1;
+// 3.4.15 (item 3, Vonn: "we never agreed on the red border. A short red line underneath will suffice."): art's focus is
+// the short crimson line inside the bottom of the art, drawn by the tile's ::after; never a ring, never a lift (item 7:
+// a lifted cover was cut flat by the scroller's top edge). TILE_LINE: the same line as background layers, for a tile
+// whose own background shows (Core's gunmetal console tiles, where ::before and ::after hold the icon and the name).
+const TILE_MARK = focusMarkDeclarations();
+const TILE_LINE = focusLineLayers();
+function tileMarkCss(selectors) {
+    const list = selectors.filter(Boolean);
+    return list.length ? `${list.map(sel => `${sel}::after`).join(",")}{${imp(TILE_MARK)}}` : "";
+}
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
 // VR and Completed are steel with no tone.
 const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
@@ -21803,7 +21928,14 @@ const CORE_MENU_LOGO_BAND = 80;
 const CORE_MENU_WORD_HEIGHT = 26;
 const CORE_MENU_WORDMARK_SVG = buildFamilyWordmarkSvg("core", { height: CORE_MENU_WORD_HEIGHT, finish: "metal", idPrefix: "core-menu-" });
 const CORE_MENU_WORD_WIDTH = Math.round(Number(/width="([\d.]+)"/.exec(CORE_MENU_WORDMARK_SVG)?.[1] ?? "86"));
-const CORE_MENU_LOCKUP = { leftPx: 26, wordTopPx: 18, wordHeightPx: CORE_MENU_WORD_HEIGHT, wordWidthPx: CORE_MENU_WORD_WIDTH, makerPx: 11, makerTopPx: 50 };
+// 3.4.15 (item 1, TV photo: CORE and "by Eternal" did not line up, and both sat left of the rows' icons): one left edge for
+// the lockup and the rows. The wordmark's ink (its box less the wordmark's own padding, inkInsetPx) starts where the rows'
+// 24 px icons start (24 px row padding + 4 px in their 32 px cell = 28 px), and "by Eternal" is set to the wordmark's ink
+// width exactly (SVG textLength), so its first and last letters stand under C and E.
+const CORE_MENU_INK_INSET = Math.round(CORE_MENU_WORD_HEIGHT * WORDMARK_PADDING / (WORDMARK_CAP + 2 * WORDMARK_PADDING) * 10) / 10;
+const CORE_MENU_ICON_LEFT_PX = 28;
+const CORE_MENU_LOCKUP = { leftPx: Math.round((CORE_MENU_ICON_LEFT_PX - CORE_MENU_INK_INSET) * 10) / 10, wordTopPx: 18, wordHeightPx: CORE_MENU_WORD_HEIGHT,
+    wordWidthPx: CORE_MENU_WORD_WIDTH, makerPx: 11, makerTopPx: 50 };
 const CORE_MENU_WORDMARK = "data:image/svg+xml," + encodeURIComponent(CORE_MENU_WORDMARK_SVG);
 // White at 6% (0x0F of 0xFF), written as hex so the shadow has no commas.
 const CORE_MENU_HAIRLINE = "#FFFFFF0F";
@@ -21811,8 +21943,9 @@ const CORE_MENU_MAKER = "by Eternal";
 // 3.4.9 (N7): "by Eternal" drawn as a picture inside the lockup's band (menu-panel), so it can never sit apart from
 // the wordmark. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
 const CORE_MENU_MAKER_SIZE = { width: 96, height: 14 };
+const CORE_MENU_MAKER_SPAN = Math.round((CORE_MENU_WORD_WIDTH - 2 * CORE_MENU_INK_INSET) * 10) / 10;
 const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${CORE_MENU_MAKER_SIZE.width}" height="${CORE_MENU_MAKER_SIZE.height}" viewBox="0 0 ${CORE_MENU_MAKER_SIZE.width} ${CORE_MENU_MAKER_SIZE.height}">` +
-    `<text x="0" y="11" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" letter-spacing="0.88" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
+    `<text x="${CORE_MENU_INK_INSET}" y="11" textLength="${CORE_MENU_MAKER_SPAN}" lengthAdjust="spacing" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
 // Keys only the Steam menu's own module has (webpack 56461 on the November 2026 client, read live; "Runnning" is
 // Steam's spelling).
 const MAIN_MENU_UNIQUE = ["mainMenuCloseDurationMS", "MainMenuEmbedded", "RunnningAppSeparator", "RunningAppIcon", "CurrentUserAvatar"];
@@ -22269,6 +22402,13 @@ const ICON_FOCUS = FOCUS_UNDER;
 // or dividers); the icon group (Favorite star, cloud, controller, settings) at the far right, plain glyphs evenly spaced.
 // The same rule is published for The Collector's ROM play bar (coreGameView.ts, CORE_PLAYBAR_LAYOUT; a test keeps the
 // numbers equal).
+// 3.4.15 (items 4, 5): Play's side padding (icon and label centred as one group), the gap kept above the footer, and the
+// height of a stat whose value is an icon (the CONTROLLER stat's gamepad).
+const CORE_PLAY_PAD_PX = 28;
+// 3.4.15 (item 9): how far the play bar's dark band reaches below the footer line, so no strip of art shows under it.
+const SCRIM_BLEED_PX = 40;
+const CORE_PLAY_FOOTER_GAP_PX = 10;
+const CORE_STAT_ICON_PX = 22;
 const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, statsGapPx: 24, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
 const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
 // Quick Access > Notifications. 3.4.8 (queue 62, Vonn: half the entries were Core-styled, half Steam's default, and
@@ -22335,12 +22475,14 @@ function pageScrolledPast(scrollTop, viewportHeight) {
     return scrollTop > 0 && viewportHeight > 0 && scrollTop > viewportHeight * PAGE_SCROLLED_SHARE;
 }
 const HOME_TABS_FADE_MS = 150;
+// 3.4.15 (item 29, Vonn: "only the L1/R1 button icons gone"): 3.4.8 hid the whole row at Home's top, names included. The
+// tab names stay on screen below the shelf now; only the L1 / R1 keys are hidden there (tabRowExtrasCss's reveal: they show
+// once the focus is in the tabbed page). The open tab keeps its one short crimson line inside its box.
 function homeTabsHiddenCss(scopes, row) {
     if (!row || !scopes.length)
         return "";
     const rows = scopes.map(scope => `${scope} ${row}`);
-    return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out` })}}` +
-        `${rows.map(sel => `${sel}:is(html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *)`).join(",")}{${imp({ opacity: "0", visibility: "hidden", "pointer-events": "none" })}}` +
+    return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out`, opacity: "1", visibility: "visible" })}}` +
         `@media (prefers-reduced-motion: reduce){${rows.join(",")}{${imp({ transition: "none" })}}}`;
 }
 function homeTabFadeCss(scopes, row) {
@@ -22472,7 +22614,13 @@ function rules(mark) {
         { id: "dialog-fields", needs: [["gamepaddialog", "Field"]], css: s => {
                 const field = `${ROOT} ${s("gamepaddialog", "Field")}`;
                 const focus = `${field}:is(.gpfocus,.gpfocuswithin,:focus-visible)`;
+                // 3.4.15 (item 32, TV photo of Settings > Display > AMD Radeon: the crimson bar sat on the "F" of AFMF and a crimson
+                // ring, misaligned, stood around the toggle): the shared row. Every field row reserves the bar's gutter (its text
+                // starts ROW_GUTTER_PX in, at rest too, so nothing moves on focus); focused, the standard's fill and bar and nothing
+                // else: no ring or outline on the switch, checkbox, button or dropdown inside it (the row says it is focused).
                 return `${field}::before,${field}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
+                    `${field}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, "box-sizing": "border-box" })}}` +
+                    `${focus} :is(.DialogCheckbox,[class*="Toggle"],input,.DialogButton,.DialogDropDown,[role="switch"],[role="checkbox"]){${imp({ outline: "none", "outline-offset": "0", "box-shadow": "none" })}}` +
                     `${focus}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
                     `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
                     `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
@@ -22538,7 +22686,10 @@ function rules(mark) {
                 // the snapshot confirms it was drawing: the photo's light blue is the camera lifting dark greys), and while the menu
                 // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
                 // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
-                return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
+                // 3.4.15 (item 1: the menu did not follow the highlight rules): on some clients Steam puts the focus on the row's
+                // outer wrapper (ItemOuter), not the row: the row inside a focused wrapper is the focused row too.
+                const outer = s("mainmenu", "ItemOuter") ? `,${menu} ${s("mainmenu", "ItemOuter")}:is(.gpfocus,:focus,:focus-visible) ${item}` : "";
+                return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within)${outer}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
                     // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
                     // side-menu watch (up to 150 ms later).
                     `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE$1}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
@@ -22610,8 +22761,9 @@ function rules(mark) {
                     `${tab}::before{${imp({ content: '""', display: "block", position: "absolute", inset, "border-radius": CONTROL, "background-color": "transparent", "background-image": "none",
                         "box-shadow": "none", "pointer-events": "none", "z-index": "-1", opacity: "1", transform: "none" })}}` +
                     `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
-                    // 3.4.10: the rail is a vertical list: the focused tab's plate is a FOCUS_ROW (grey, crimson bar on its left).
-                    `${tab}:is(.gpfocus,:focus-visible)::before{${imp(FOCUS_ROW)}}`;
+                    // 3.4.10: the focused tab's plate was a FOCUS_ROW. 3.4.15 (item 22, Vonn: rail tabs follow the tab rule, not the
+                    // list-row rule): the grey plate and the short crimson line underneath, inside the plate.
+                    `${tab}:is(.gpfocus,:focus-visible)::before{${imp(FOCUS_UNDER)}}`;
             } },
         // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
         // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
@@ -22641,8 +22793,10 @@ function rules(mark) {
         // 3.4.8 (queue 59): the fill is the inset ::before (qam-tabs), never the tab's own box.
         { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) => `${under(t("qamTabSelected"))}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
                 `${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
-                `${under(t("qamTabSelected"), "::before")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
-                `${under(t("qamTabSelected"), ":is(.gpfocus,:focus-visible)::before")}{${imp(FOCUS_ROW)}}` },
+                // 3.4.15 (items 12, 22): the open tab is the tab rule's open tab: no plate, the one short crimson line inside the
+                // tab's box; focused, the grey plate with that same line (one bar, never two).
+                `${under(t("qamTabSelected"), "::before")}{${imp({ "background-color": "transparent", ...focusLineLayers(), "border-radius": CONTROL })}}` +
+                `${under(t("qamTabSelected"), ":is(.gpfocus,:focus-visible)::before")}{${imp(FOCUS_UNDER)}}` },
         // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
         // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
         // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
@@ -22814,11 +22968,12 @@ function rules(mark) {
                 const bar = (sel) => sel.map(item => `${item}::after`).join(",");
                 return `${focused.join(",")}{${imp(ring)}}` +
                     `${focused.flatMap(item => [`${item}::before`, `${item} *`]).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
-                    (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
+                    (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
+                        `${home.join(",")}{${imp({ position: "relative" })}}` + tileMarkCss(home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)) : "") +
                     (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
                         `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
-                        `${libFocused.join(",")}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
-                        `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` : "") +
+                        `${libFocused.join(",")}{${imp({ ...FOCUS_TILE, translate: "none" })}}` +
+                        `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` + tileMarkCss(libFocused) : "") +
                     (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
             } },
         // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
@@ -22938,8 +23093,13 @@ function rules(mark) {
         { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
                 const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
                 // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
-                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp(FOCUS_ROW)}}`;
+                // 3.4.15 (item 18, Vonn's decision: option B): no large gunmetal boxes. A section is no box at all: its items sit on
+                // the Starfield under the section's heading (small grey caps), and a section never takes focus styling (gpfocuswithin
+                // put the crimson bar down the whole Activity feed while an entry inside it had the focus). A section that is itself
+                // the focus target and holds nothing focusable is an item: the standard's row.
+                return `${cards.join(",")}{${imp({ ...NO_BOX, color: C.steel })}}` +
+                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within)`).join(",")}{${imp(NO_BOX)}}` +
+                    `${cards.map(sel => `${sel}:is(.gpfocus,:focus-visible):not(:has(.Focusable))`).join(",")}{${imp(FOCUS_ROW)}}`;
             } },
         // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
         // in 3.3.11"). The Collector draws its play bar with Steam's own classes (ActionRow, ActionButtonAndStatusPanel,
@@ -22962,7 +23122,7 @@ function rules(mark) {
         // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
         { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
                 const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}`;
+                return `${cards.join(",")}{${imp({ ...NO_BOX, color: C.steel })}}`;
             } },
         // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
         // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
@@ -22976,15 +23136,22 @@ function rules(mark) {
                 // Steam's ring and border colour for the crimson bar. Steel SVG icons are painted steel through their parts.
                 const focus = ":is(.gpfocus,:focus-visible)";
                 return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
+                    // 3.4.15 (item 18, option B): a panel Core read (Steam's grey boxes on game pages and plugin pages) is no box: its
+                    // items sit on the Starfield. A small field inside keeps a subtle translucent fill (FIELD_FILL).
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": "transparent", "background-image": "none", border: "0", "box-shadow": "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")} :is(input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),textarea,.DialogInput){${imp({ "background-color": FIELD_FILL, "background-image": "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+                    // 3.4.15 (items 22-25): a read element's focus follows its shape: a wide row the left bar in its gutter, a compact
+                    // one (CORE_SHAPE "compact": an icon button, a small button, a tab) the short line underneath.
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}[${CORE_SHAPE_ATTR}="compact"]${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
                     `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
-                    `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+                    `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+                    `${ROOT} [${PALETTE_SEEN_ATTR}][${CORE_SHAPE_ATTR}="compact"]:not([${CORE_PAL_ATTRIBUTE}])${focus}:not(:has(.Focusable)){${imp({ ...FOCUS_UNDER, "border-color": "transparent" })}}` +
                     `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
                     `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
                     `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
@@ -23058,6 +23225,7 @@ function rules(mark) {
                 const a = (key) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
                 const p = (key) => s("playsection", key) ? `${ROOT} ${s("playsection", key)}` : "";
                 const row = d("ActionRow"), panel = d("ActionButtonAndStatusPanel"), buttons = d("AppButtons");
+                const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
                 const rom = `${ROOT} .romm-game-view`;
                 const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
                     `${rom} :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
@@ -23075,8 +23243,10 @@ function rules(mark) {
                     `${row}{${imp({ position: "relative", isolation: "isolate", "padding-top": `${CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx + 2}px` })}}` +
                     // 25: a soft dark band behind Play and the stats so they read over bright art, on both pages: a black layer
                     // masked from solid to clear and turned over (the one allowed mask), rising from the row's bottom.
-                    `${row}::before{${imp({ content: '""', display: "block", position: "absolute", left: `-${scrim.sidePx}px`, right: `-${scrim.sidePx}px`, bottom: `-${CORE_GAME_VIEW.footer}px`,
-                        height: `calc(100% + ${CORE_GAME_VIEW.footer + scrim.risePx}px)`, "background-color": C.black, "background-image": "none", opacity: String(scrim.opacity), transform: "rotate(180deg)",
+                    // 3.4.15 (items 9, 30, TV photo of a ROM page: the art unshaded at the screen's edges and its bottom strip): the band
+                    // is full-bleed: it reaches past both screen edges (the viewport clips it) and below the footer to the screen's bottom.
+                    `${row}::before{${imp({ content: '""', display: "block", position: "absolute", left: "-100vw", right: "-100vw", bottom: `-${CORE_GAME_VIEW.footer + SCRIM_BLEED_PX}px`,
+                        height: `calc(100% + ${CORE_GAME_VIEW.footer + SCRIM_BLEED_PX + scrim.risePx}px)`, "background-color": C.black, "background-image": "none", opacity: String(scrim.opacity), transform: "rotate(180deg)",
                         "-webkit-mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`,
                         "z-index": "-1", "pointer-events": "none" })}}` +
                     // 45: Play / Install in Core's look: the control radius, a confident label, an icon gap; focus is the lift and a
@@ -23089,6 +23259,19 @@ function rules(mark) {
                     // looked disabled. The label takes the button's type; the glyph is whole.
                     `${play.map(sel => `${sel} :not(svg,svg *)`).join(",")}{${imp({ "font-size": "inherit", "font-weight": "inherit", "letter-spacing": "inherit", "line-height": "1.2" })}}` +
                     `${play.map(sel => `${sel} svg`).join(",")},${play.map(sel => `${sel} svg *`).join(",")}{${imp({ opacity: "1" })}}` +
+                    // 3.4.15 (item 4, TV photo: the icon at the far left, the label off-centre, a wide gap between): Steam's parts inside
+                    // the button stretch (a label that grows, an icon cell of its own width). Every part takes its own size, so the icon
+                    // and the label are one group centred in the button, 12 px apart, with room on both sides; the focus line is the
+                    // short white one (FOCUS_PRIMARY), and the row keeps clear of the footer.
+                    `${play.join(",")}{${imp({ "justify-content": "center", gap: "12px", "text-align": "center", "padding-left": `${CORE_PLAY_PAD_PX}px`, "padding-right": `${CORE_PLAY_PAD_PX}px` })}}` +
+                    `${play.map(sel => `${sel} > *`).join(",")},${play.map(sel => `${sel} > * > *`).join(",")}{${imp({ flex: "0 0 auto", width: "auto", "min-width": "0", "max-width": "none", margin: "0",
+                        position: "static", "justify-content": "center", "text-align": "center" })}}` +
+                    `${play.map(sel => `${sel} > :has(svg)`).join(",")}{${imp({ display: "inline-flex", "align-items": "center", gap: "12px" })}}` +
+                    (row ? `${row}{${imp({ "padding-bottom": `${CORE_PLAY_FOOTER_GAP_PX}px` })}}` : "") +
+                    // 3.4.15 (item 5, TV photo: the CONTROLLER stat's gamepad cut flat at the bottom): the stat's value is a line box
+                    // Steam clips (its line height, overflow hidden); a value that is an icon gets a box its glyph fits in whole.
+                    (stats.length ? `${stats.map(sel => `${sel} :has(> svg)`).join(",")}{${imp({ overflow: "visible", height: "auto", "min-height": `${CORE_STAT_ICON_PX + 2}px`, "line-height": "normal", display: "flex", "align-items": "center" })}}` +
+                        `${stats.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", height: `${CORE_STAT_ICON_PX}px`, width: "auto", "max-height": "none", overflow: "visible" })}}` : "") +
                     // 46: each icon is a centred box its glyph fits in whole.
                     `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
                     `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
@@ -23125,14 +23308,18 @@ function rules(mark) {
                     // underline was an inset shadow on the tab's rounded box, so it bent up at both corners, and The Collector draws
                     // its own short centred bar under the label (.romm-tab-label::after, crimson on the open tab). That bar, the shape
                     // Steam's tab rows use, is now the one marker; Core only keeps the name white and the box clear.
-                    `${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, "box-shadow": "none" })}}` +
-                    `${tab}.romm-tab-active .romm-tab-label::after{${imp({ opacity: "1", "background-color": C.crimson, "border-radius": "2px" })}}` +
-                    // 3.4.10: a focused ROM tab is a FOCUS_UNDER plate whose crimson line is The Collector's own bar under the label
-                    // (the one marker, 3.4.9): Core draws the grey plate and white name, not a second line.
-                    `${tab}:is(.gpfocus,:focus-visible){${imp({ ...FOCUS_UNDER, "background-image": "none" })}}` +
-                    `${tab}:is(.gpfocus,:focus-visible) .romm-tab-label::after{${imp({ opacity: "1", "background-color": C.crimson, "border-radius": "2px" })}}` +
-                    `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
-                    `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp(FOCUS_ROW)}}`;
+                    // 3.4.15 (items 10, 12; Vonn: one bar, short, INSIDE the box): The Collector's bar under the label sat below the
+                    // plate. Core draws the one marker now, inside the tab's own box: the open tab = white name and the short crimson
+                    // line (no fill); the focused tab = the grey plate and the same line in the same place. The label's bar is not drawn.
+                    `${tab} .romm-tab-label::after{${imp({ content: "none", display: "none", opacity: "0" })}}` +
+                    `${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, ...focusLineLayers() })}}` +
+                    `${tab}:is(.gpfocus,:focus-visible){${imp(FOCUS_UNDER)}}` +
+                    // 3.4.15 (item 18, option B): The Collector's cards and chips are no boxes: their items sit on the Starfield under
+                    // the card's heading. A card focused as a whole (nothing focusable inside) is an item: the standard's row; a card
+                    // holding focusable items never takes focus styling itself.
+                    `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", border: "0" })}}` +
+                    `${view} .romm-core-card:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within){${imp(NO_BOX)}}` +
+                    `${view} .romm-core-card:is(.gpfocus,:focus-visible):not(:has(.Focusable)){${imp(FOCUS_ROW)}}`;
             } },
         // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
         // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
@@ -23144,11 +23331,12 @@ function rules(mark) {
         // Steam's sections, in Game Info below them, on a ROM page among The Collector's Overview cards.
         { id: "game-hltb", needs: [["appdetails", "AppDetailsContainer"]], css: () => {
                 const card = `${ROOT} .core-hltb-card.core-hltb-card`;
-                return `${card}{${imp({ display: "flex", "flex-direction": "column", gap: "6px", "box-sizing": "border-box", padding: "22px 24px", "background-color": C.gunmetal,
+                // 3.4.15 (item 18, option B): no gunmetal box; the card's lines sit on the Starfield. Focus on the card itself only.
+                return `${card}{${imp({ display: "flex", "flex-direction": "column", gap: "6px", "box-sizing": "border-box", padding: "22px 24px", "background-color": "transparent",
                     "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", outline: "none", color: C.steel, "font-size": "16px", transition: "transform 120ms ease-out" })}}` +
                     `${card}.core-hltb-activity,${card}.core-hltb-info{${imp({ width: "min(440px, 100%)", margin: "0 0 16px" })}}` +
                     `${card}.core-hltb-info{${imp({ margin: "16px 0 0" })}}` +
-                    `${card}:is(.gpfocus,:focus-visible,:focus-within){${imp(FOCUS_ROW)}}` +
+                    `${card}:is(.gpfocus,:focus-visible):not(:has(.Focusable)){${imp(FOCUS_ROW)}}` +
                     `${card} .core-hltb-label{${imp({ color: C.hint, "font-size": "13px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` +
                     `${card} .core-hltb-big{${imp({ color: C.white, "font-size": "30px", "font-weight": "600" })}}` +
                     `${card} .core-hltb-row{${imp({ display: "flex", "justify-content": "space-between", gap: "16px" })}}` +
@@ -23185,7 +23373,8 @@ function rules(mark) {
                     (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
                     (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
                         `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
-                    (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, ...EDGE_BAR })}}` +
+                    // 3.4.15 (the crimson left bar only ever means focus): the page you are on is white text, no fill, no bar.
+                    (active.length ? `${active.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.white })}}` +
                         `${active.flatMap(sel => [`${sel}::before`, `${sel}::after`, `${sel} > *`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` : "") +
                     (focus.length ? `${focus.join(",")}{${imp(FOCUS_ROW)}}` : "") +
                     (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
@@ -23235,7 +23424,8 @@ function rules(mark) {
                 const rows = [s("gamepaddialog", "Field"), ".Field"].filter(Boolean).map(sel => on(`.DialogBody ${sel}`));
                 const controls = [".DialogButton", ".DialogDropDown", ".DialogInput"].map(on);
                 return `${clear.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", "backdrop-filter": "none" })}}` +
-                    `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
+                    // 3.4.15 (item 18, option B): Settings' rows sit on the Starfield (no gunmetal box each); focused, the standard's row.
+                    `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
                     `${rows.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` +
                     `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp(FOCUS_ROW)}}` +
                     `${on(".DialogControlsSectionHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "border-color": C.gunmetal })}}` +
@@ -23274,6 +23464,12 @@ function rules(mark) {
                     // something downloads; it lies on the ring, inside the box.
                     `${ROOT} ${avatar} [data-core-avatar-arc]{${imp({ position: "absolute", inset: `-${AVATAR_RING.widthPx}px`, width: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, height: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, "pointer-events": "none", display: "none", overflow: "visible", "z-index": "1" })}}` +
                     `${when("data-core-dl", " [data-core-avatar-arc]")}{${imp({ display: "block" })}}` +
+                    // 3.4.15 (item 19): while a game downloads, its icon fills the circle in place of the avatar (the ::after over the
+                    // picture) and the ring under the arc is the arc's track; the avatar comes back with the last byte.
+                    `${ROOT} ${avatar}::after{${imp({ content: '""', position: "absolute", inset: "0", "border-radius": "50%", "background-color": C.black, "background-image": `var(${"--core-dl-icon"}, none)`,
+                        "background-size": "cover", "background-position": "center", display: "none", "pointer-events": "none", "z-index": "0" })}}` +
+                    `${when("data-core-dl-icon", "::after")}{${imp({ display: "block" })}}` +
+                    `${ROOT} [data-core-header-download]:is(html[data-core-dl] *){${imp({ display: "none" })}}` +
                     // Jarvis listening: the ring turns crimson (Core's sheet draws no blurred glow; Jarvis's orb in the top bar is
                     // hidden while Jarvis is idle, so the ring is the listening sign).
                     `${when("data-core-listening")}{${imp({ "border-color": C.crimson })}}` +
@@ -23384,7 +23580,10 @@ function rules(mark) {
                 return `${steam}{${imp(box)}}${steam} svg{${imp({ color: "transparent", fill: "transparent", stroke: "transparent" })}}` +
                     `${steamOn}{${imp({ "background-color": C.crimson })}}${steamOn} svg,${steamOn} svg *{${imp({ color: C.white, fill: C.white, stroke: C.white })}}` +
                     `${steam}.Disabled{${imp({ opacity: "0.45" })}}` +
-                    `${steam}:is(.gpfocus,:focus-visible),${ROOT} .DialogCheckbox_Container:is(.gpfocus,:focus-visible) .DialogCheckbox,${ROOT} .Focusable:is(.gpfocus,:focus-visible) > .DialogCheckbox{${imp({ "box-shadow": focusRingShadow(C.crimson) })}}` +
+                    // 3.4.15 (item 32): only a checkbox that has the focus itself shows it; one inside a focused row draws nothing (the
+                    // row's fill and bar say it), never a ring around it.
+                    `${steam}:is(.gpfocus,:focus-visible):not(:is(.gpfocus,.gpfocuswithin) *){${imp({ "box-shadow": focusRingShadow(C.crimson) })}}` +
+                    `${ROOT} .DialogCheckbox_Container:is(.gpfocus,:focus-visible) .DialogCheckbox,${ROOT} .Focusable:is(.gpfocus,:focus-visible) > .DialogCheckbox{${imp({ "box-shadow": "none", outline: "none" })}}` +
                     // The tick is drawn with borders (no image): two white strokes on the crimson box.
                     `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", "vertical-align": "middle" })}}` +
                     `${native}:checked{${imp({ "background-color": C.crimson })}}` +
@@ -23392,7 +23591,7 @@ function rules(mark) {
                     `${role}{${imp({ "border-radius": SMALL, "border-color": C.raised, "box-shadow": "none" })}}` +
                     `${role}[aria-checked="true"]{${imp({ "background-color": C.crimson, "border-color": C.crimson, color: C.white })}}` +
                     `${role}[aria-checked="true"] svg{${imp({ color: C.white, fill: C.white })}}` +
-                    `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": focusRingShadow(C.crimson) })}}`;
+                    `${native}:is(.gpfocus,:focus-visible):not(:is(.gpfocus,.gpfocuswithin) *),${role}:is(.gpfocus,:focus-visible):not(:is(.gpfocus,.gpfocuswithin) *){${imp({ outline: "none", "box-shadow": focusRingShadow(C.crimson) })}}`;
             } },
         { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
                 const d = (key) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
@@ -23424,8 +23623,8 @@ function rules(mark) {
                     [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
                     [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
                     (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-                    (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
-                        `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp(FOCUS_ROW)}}` : "") +
+                    (item ? `${item}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
+                        `${item}:is(.gpfocus,:focus-visible){${imp(FOCUS_ROW)}}` : "") +
                     (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
                     (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
                     (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
@@ -23465,12 +23664,12 @@ function rules(mark) {
                 const media = `${ROOT} :is([data-core-page="media"] *)`;
                 const tile = `${ROOT} .Focusable:is([data-core-page="media"] *):has(img)`;
                 const focused = `${tile}:is(.gpfocus,:focus-visible)`;
-                // 3.4.10: a Media tile is art: FOCUS_TILE's ring (the lift stays, as on every cover), no bar under it.
-                return `${focused}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, position: "relative" })}}` +
+                // 3.4.10: a Media tile is art. 3.4.15 (item 3): no ring and no lift; the short crimson line inside its bottom edge.
+                return `${focused}{${imp({ ...FOCUS_TILE, translate: "none", position: "relative" })}}` +
                     `${focused}::before{${imp({ content: "none", display: "none" })}}` +
                     // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
                     `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
-                    `${focused}::after{${imp({ content: "none", display: "none" })}}` +
+                    tileMarkCss([focused]) +
                     `${tile}{${imp({ "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
                     `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
                     // 3.4.5 (the stray crimson line at Media's left edge): a Steam hairline is clear (coreUiDom.ts "sliver"), and on
@@ -23564,8 +23763,9 @@ function rules(mark) {
                     (tile ? `${tile},${tileFocus},${tile}:hover{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", color: C.steel, "border-radius": TILE, overflow: "visible" })}}` +
                         `${tile}::before,${tile}::after{${imp({ "box-shadow": "none", outline: "none", "border-color": "transparent" })}}` +
                         (art ? `${tile} ${s("searchresults", "ResultTemplateImage")}{${imp({ "border-radius": TILE, overflow: "hidden", transition: "translate 120ms ease-out" })}}` +
-                            `${tileFocus} ${s("searchresults", "ResultTemplateImage")}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}`
-                            : `${tileFocus}{${imp(FOCUS_TILE)}}`) +
+                            `${tileFocus} ${s("searchresults", "ResultTemplateImage")}{${imp({ ...FOCUS_TILE, translate: "none", position: "relative" })}}` +
+                            tileMarkCss([`${tileFocus} ${s("searchresults", "ResultTemplateImage")}`])
+                            : `${tileFocus}{${imp(FOCUS_TILE)}}` + tileMarkCss([tileFocus])) +
                         (tileText.length ? `${[s("searchresults", "Title"), s("searchresults", "Description")].filter(Boolean).map(sel => `${tile} ${sel}`).join(",")}{${imp({ opacity: "1", visibility: "visible", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "text-align": "left", "text-shadow": "none" })}}` +
                             (s("searchresults", "Title") ? `${tile} ${s("searchresults", "Title")}{${imp({ color: C.steel, "font-size": "15px", "font-weight": "600", "line-height": "20px", "padding-top": "6px" })}}${tileFocus} ${s("searchresults", "Title")}{${imp({ color: C.white })}}` : "") +
                             (s("searchresults", "Description") ? `${tile} ${s("searchresults", "Description")}{${imp({ color: C.hint, "font-size": "13px", "line-height": "18px" })}}` : "") : "") : "") +
@@ -23619,7 +23819,8 @@ function rules(mark) {
                 if (box && library) {
                     const wrapper = `${ROOT} ${library} .Focusable${focus}:has(${box}):not(${box})`;
                     out.push(`${wrapper},${wrapper}::before,${wrapper}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent", border: "0" })}}`);
-                    out.push(`${wrapper} ${box}{${imp({ ...FOCUS_TILE, translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}`);
+                    out.push(`${wrapper} ${box}{${imp({ ...FOCUS_TILE, translate: "none" })}}`);
+                    out.push(tileMarkCss([`${wrapper} ${box}`]));
                 }
                 // E5: plugin pages in Quick Access. Native checkboxes square, raised, crimson when ticked; range sliders crimson;
                 // a plugin title's own buttons (Assemble's blank white square) raised with steel, never white.
@@ -23643,6 +23844,8 @@ function rules(mark) {
                 }
                 // F: Search's "In library" badge on library results (coreUiDom.ts markSearchBadges); the Store tab keeps it.
                 out.push(`${ROOT} [data-core-search-badge]:not([data-core-search-store] *){${imp({ display: "none" })}}`);
+                // 3.4.15 (item 8): no badges on cover art (coreUiDom.ts markCoverBadges marks them).
+                out.push(`${ROOT} [data-core-cover-badge]{${imp({ display: "none" })}}`);
                 // 3.4.5: Steam's "non-Steam game" notice on a shortcut's page (coreUiDom.ts hideNonSteamNotice).
                 out.push(`${ROOT} [data-core-nonsteam-note]{${imp({ display: "none" })}}`);
                 // F: Media's empty state (coreUiDom.ts syncMediaEmpty), in the middle of the page.
@@ -23823,7 +24026,7 @@ const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
 const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 };
 // 3.4.8 (queue 25): the band behind Play and the stats: black at this opacity, solid for its lower solidPct, rising this far
 // above the row. Queue 47: the inner room of a game page's cards.
-const CORE_PLAY_SCRIM = { opacity: 0.72, solidPct: 35, risePx: 140, sidePx: 64 };
+const CORE_PLAY_SCRIM = { opacity: 0.72, solidPct: 35, risePx: 140};
 const CORE_GAME_CARD_PAD = { xPx: 22, yPx: 18 };
 // 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
 // 3.3.15: the dark scrim over a page behind a floating panel or behind a game page's own art (equal to coreGameView.ts
@@ -23834,13 +24037,12 @@ const CORE_FLAT_ATTR = "data-core-flat";
 const CORE_INK_ATTR = "data-core-ink";
 // 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
 const PALETTE_SEEN_ATTR = "data-core-pal-seen";
+// 3.4.15: equal to coreUiDom.ts CORE_SHAPE_ATTRIBUTE.
+const CORE_SHAPE_ATTR = "data-core-pal-shape";
 // 3.4.6 (queue 14c, Library density, approved Dec 4): six covers a row as before, each drawn the full size of Steam's
 // slot (was 84%: about 19% larger), so the gaps between covers are Steam's own gutters (the Home row's spacing) and the
 // gap between rows shrinks by the same amount; the stars still show in every gutter and margin (no panel behind them).
 const CORE_LIBRARY_CAPSULE_SCALE = 1;
-// 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
-// (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
-const CORE_TILE_FOCUS = { liftPx: 7};
 // 3.4.13 polish: the space between two rows of Search results, the Library's row spacing on the TV (tour 07: about 59
 // screenshot px at 1920 wide, 41 CSS px on the 1348 px wide TV).
 const SEARCH_ROW_GAP_PX = 40;
@@ -23864,6 +24066,10 @@ function qamRowCss(buttons, fields = []) {
     const focus = ":is(.gpfocus,:focus-visible,:focus)";
     return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": CONTROL, filter: "none" })}}` +
         `${at(buttons, focus)}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
+        // 3.4.15 (items 23, 24; the Awesome Mix and Assemble jobs' finding): the left bar is for a wide row (a ButtonItem alone
+        // in its row). A compact button (one beside others in a row: transport buttons, icon buttons, a pair of small
+        // buttons; an icon alone; one the reader measured compact) takes the short line underneath, plugins' buttons included.
+        `${at(buttons, `:is(:not(:only-child),:has(> svg:only-child),[${CORE_SHAPE_ATTR}="compact"])${focus}`)}{${imp({ ...FOCUS_UNDER, "border-radius": CONTROL })}}` +
         `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
         // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
         // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
@@ -23892,7 +24098,11 @@ function libraryTabCss(parts) {
     const hover = tab.map(sel => `${sel}:is(.gpfocus,:focus-visible)`);
     const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
     const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
-    const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": PILL,
+    // 3.4.15 (items 6, 12; Vonn's rule for every tab row: ONE bar, SHORT, INSIDE the box): the open tab's marker is the focus
+    // line itself (CORE_FOCUS.line: the same length, height and place, inside the bottom of the label's plate), so a focused
+    // open tab shows one line, never the plate's line plus a second marker under the plate.
+    const L = CORE_FOCUS.line;
+    const marker = { content: '""', position: "absolute", left: "50%", bottom: `${L.bottomPx}px`, width: `${L.lengthPx}px`, height: `${L.heightPx}px`, "margin-left": `-${L.lengthPx / 2}px`, "border-radius": PILL,
         "background-image": "none", "pointer-events": "none", opacity: "0" };
     return (row.length ? `${each(row)},${each(row, "::before")},${each(row, "::after")}{${imp({ "background-color": parts.rowFill ?? C.black, "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
         `${each(tab)}{${imp({ position: "relative", "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none",
@@ -24019,8 +24229,12 @@ function collectionTileCss(tiles = [""]) {
             "font-size": "15px", "line-height": "20px", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "pointer-events": "none", "z-index": "2" })}}` +
         // The tone: a 3px bar along the bottom edge (a background layer, so ::before and ::after stay free for icon and name).
         `${toned.map(sel => `${sel}[${CORE_UI_TONE_ATTRIBUTE}]`).join(",")}{${imp({ "box-shadow": "inset 0 -3px 0 var(--core-tone)" })}}` +
-        // 3.4.10: a focused tile is FOCUS_TILE (the ring); its tone bar gives way to the ring while it has focus.
-        `${all(":is(.gpfocus,:focus)")}{${imp(FOCUS_TILE)}}` + toneVariables(toned);
+        // 3.4.10: a focused tile is FOCUS_TILE. 3.4.15 (item 3): no ring; the short crimson line inside its bottom edge, in place
+        // of the tone bar while it has focus. A tile Core draws (gunmetal, its ::before and ::after hold the icon and the name)
+        // takes the line as background layers; a tile that keeps Steam's collage takes it as its ::after.
+        `${all(":is(.gpfocus,:focus)")}{${imp(FOCUS_TILE)}}` +
+        `${iconed(":is(.gpfocus,:focus)")}{${imp(TILE_LINE)}}` +
+        tileMarkCss(tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]:not([${CORE_UI_ICON_ATTRIBUTE}])${CORE_UI_BOOST}:is(.gpfocus,:focus)`)) + toneVariables(toned);
 }
 const CORE_UI_HOSTS = [
     { id: "menu", map: "mainmenu", key: "Menu", minArea: 0, fullHeight: true, panel: true },
@@ -24052,8 +24266,14 @@ const CORE_UI_HOSTS = [
     // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
     // 3.4.8 (queue 58, design spec 1): the live "ui" Starfield behind it again (black means starfield), never nested.
     { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, alone: true, when: `:has([${"data-core-power-menu"}])` },
-    { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
-    { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
+    // 3.4.15 (item 21, TV photo: the screen behind the power menu flat black, stars only inside the menu): the menu's window
+    // itself drifts with the Starfield, edge to edge, while the power menu is open in it.
+    { id: "power-menu-screen", selector: "body", minArea: 0, alone: true, screen: true, when: `:has([${"data-core-power-menu"}])` },
+    // 3.4.15 (item 11, TV: the stars behind the ROM page's tab content stood still): The Collector's page sits inside Steam's
+    // app page, itself inside the Library's page host, so it was marked nested and went clear, and only a still copy showed
+    // through. Never nested: its own drifting Starfield, like Assemble's and Awesome Mix's full pages.
+    { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true, alone: true },
+    { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true, alone: true },
     // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
     // 3.3.15 (Assemble's request): never marked nested, so its full-page view always gets Core's animated Starfield.
     { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true },
@@ -24064,6 +24284,10 @@ const PLUGIN_HOST_SELECTOR = /^(\.[A-Za-z_][\w-]*)+$/;
 // when its class map or key is missing on this client, or a plugin host's selector is not a plain class list.
 function resolveHostSelector(maps, host) {
     if ("selector" in host) {
+        if (host.screen) {
+            const when = host.when ?? "";
+            return host.selector === "body" && /^:has\(\[[\w-]+\]\)$/.test(when) ? { plain: `body${when}`, strong: `body${when}` } : undefined;
+        }
         const plain = String(host.selector ?? "").trim();
         if (!PLUGIN_HOST_SELECTOR.test(plain))
             return undefined;
@@ -24156,7 +24380,7 @@ function buildCoreUiCss(maps, options = {}) {
             continue;
         hosts.push({ id: host.id, selector: found.plain, strong: found.strong, minArea: host.minArea,
             fullHeight: !plugin && host.fullHeight === true, panel: !plugin && host.panel === true,
-            page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || host.viewport === true,
+            page: host.page === true, source: plugin && host.screen ? "core" : plugin ? "plugin" : "steam", viewport: plugin || host.viewport === true,
             ...(!plugin && host.exclude ? { exclude: host.exclude } : {}),
             // 3.3.15: a plugin page may be alone too (Assemble's full page).
             ...(host.alone ? { alone: true } : {}),
@@ -25021,7 +25245,7 @@ function wantConsoleHeroes(slugs) {
     void pump();
 }
 
-const { Focusable: Focusable$t, Navigation: Navigation$d } = CompatUI;
+const { Focusable: Focusable$t, Navigation: Navigation$e } = CompatUI;
 const steamWindow$2 = () => window;
 // 3.3.11: Steam's own route builders for a collection, looked up once in Steam's modules (route tables nest two or
 // three levels deep); coreConsoles.ts calls only short one-argument builders whose source builds a collection path.
@@ -25100,7 +25324,7 @@ const openCollection = (id) => {
     }
     catch { /* Diagnostics only. */ }
     try {
-        Navigation$d?.Navigate?.(target.route);
+        Navigation$e?.Navigate?.(target.route);
     }
     catch { /* Stay on Home. */ }
 };
@@ -25120,24 +25344,23 @@ catch {
     return "";
 } };
 const openGame$1 = (appid) => { try {
-    Navigation$d?.Navigate?.(`/library/app/${appid}`);
+    Navigation$e?.Navigate?.(`/library/app/${appid}`);
 }
 catch { /* Stay on Home. */ } };
 const R = HOME_ROW;
-// 3.4.8 (queue 21): the focus ring (coreUiStyles.ts focusRingShadow: 2 px black gap, 3 px crimson), and the room the rows
-// keep around a tile so their scrollers never clip it.
-const HOME_TILE_RING = focusRingShadow();
 const HOME_RING_PX = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx;
 const homeScreenCss = `
 .core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
-.core-screen-hero{position:absolute;left:0;right:0;top:0;height:100vh;z-index:0;overflow:hidden;background:#000000;isolation:isolate}
+/* 3.4.15 (item 30, TV photo: a dark band across the top above Home's art): the hero is full-bleed, the viewport's size
+   from the screen's top edge, behind the top bar, wherever Steam's wrappers start the page's box (coreBackdrop.ts). */
+.core-screen-hero{position:absolute;${FULL_BLEED_CSS};z-index:0;overflow:hidden;background:#000000;isolation:isolate}
 .core-screen-layer{position:absolute;inset:0}
 .core-screen-layer.core-fade-in{animation:core-hero-in ${HERO_FADE_MS}ms ease-out both}
 @keyframes core-hero-in{from{opacity:0}to{opacity:1}}
 .core-screen-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .core-screen-hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
-.core-screen-fade{position:absolute;left:0;right:0;top:0;height:100vh;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
+.core-screen-fade{position:absolute;${FULL_BLEED_CSS};z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII.small}px}
 /* 3.4.9 (Vonn, again: "L1/R1 don't need to show until Home is scrolled down"; 3.4.8 tour 68: L1 HOME CONSOLES R1 at the
@@ -25148,7 +25371,8 @@ const homeScreenCss = `
 html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidden}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
-.core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#E0314A}
+/* 3.4.15 (item 12): one short line inside the name's box, the tab rows' marker. */
+.core-pages .core-page.active::after{content:"";position:absolute;left:50%;bottom:2px;width:${CORE_FOCUS.line.lengthPx}px;margin-left:-${CORE_FOCUS.line.lengthPx / 2}px;height:${CORE_FOCUS.line.heightPx}px;border-radius:999px;background:#E0314A}
 .core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:${R.liftPx + HOME_RING_PX + 4}px ${R.insetVw}vw ${HOME_RING_PX}px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:${R.dim};outline:none;
@@ -25158,9 +25382,12 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
    CORE_PAGE_KEY), whole on every side. */
 /* 3.4.8 (queue 21, 44): the focused tile lifts and wears Core's rounded crimson ring (black gap, then crimson), the one
    focus marker for covers (Home's rows and the Library); the crimson bar inside the art is gone. */
-.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:0 -${R.liftPx}px;outline:none;box-shadow:${HOME_TILE_RING},0 14px 30px rgba(0,0,0,.75)}
+/* 3.4.15 (items 3, 29; Vonn: "we never agreed on the red border. A short red line underneath will suffice."): no ring and
+   no lift; the focused tile grows (as before) and carries the short crimson line inside the bottom of its art. */
+.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:none;outline:none;box-shadow:0 14px 30px rgba(0,0,0,.75)}
 .core-tile::before{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
 .core-row .core-tile::after,.core-two-row .core-tile::after{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
+${coreFocusMark([".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-visible", ".core-row .core-tile:focus", ".core-two-row .core-tile.gpfocus", ".core-two-row .core-tile:focus-visible", ".core-two-row .core-tile:focus"])}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
@@ -25173,7 +25400,7 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
 .core-two .core-two-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:${R.liftPx + HOME_RING_PX + 4}px ${HOME_RING_PX + 1}px 14px;scrollbar-width:none}
 .core-two .core-two-row::-webkit-scrollbar{display:none}
 .core-two .core-tile{flex:0 0 auto;height:${R.twoTileVh}vh;width:auto;aspect-ratio:2/3;opacity:1}
-.core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:0 -${R.liftPx}px}
+.core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:none}
 .core-two .core-tile img{object-fit:cover;object-position:center}
 .core-two .core-two-empty{font-size:16px;color:#9AA4AE}
 /* 3.4.3: as the Consoles page's Recents tab, it sits under the tab row like Favorites' grid (Steam's tab content
@@ -25273,7 +25500,7 @@ function Hero({ sources }) {
         return () => window.clearTimeout(timer);
     }, [key]);
     const top = layers[layers.length - 1];
-    return SP_JSX.jsxs("div", { className: "core-screen-hero", children: [!top?.sources.length ? SP_JSX.jsx(CoreStars, {}) : null, layers.filter(layer => layer.sources.length).map((layer, i, all) => SP_JSX.jsx("div", { className: `core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`, children: SP_JSX.jsx(Art, { sources: layer.sources, soften: true }) }, layer.id))] });
+    return SP_JSX.jsxs("div", { className: "core-screen-hero", "data-core-backdrop": "home", children: [!top?.sources.length ? SP_JSX.jsx(CoreStars, {}) : null, layers.filter(layer => layer.sources.length).map((layer, i, all) => SP_JSX.jsx("div", { className: `core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`, children: SP_JSX.jsx(Art, { sources: layer.sources, soften: true }) }, layer.id))] });
 }
 // Loads images ahead (the art of the neighbouring tiles); the browser keeps them for the crossfade.
 function preload(urls) {
@@ -25353,6 +25580,8 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
         catch { /* Steam keeps its focus. */ } }, 0);
         return () => window.clearTimeout(timer);
     }, [page]);
+    // 3.4.15 (item 30): the hero and its tint start at the screen's edges, whatever box Steam starts Home in.
+    _global_SP_REACT.useLayoutEffect(() => watchFullBleed(root.current), []);
     const onButtonDown = (event) => {
         const next = pageForButton(homePage(), event?.detail?.button);
         if (!next)
@@ -25363,7 +25592,7 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
         setHomePage(next);
     };
     const locale = getLocale();
-    return SP_JSX.jsxs(Focusable$t, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), !items.length
+    return SP_JSX.jsxs(Focusable$t, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade", "data-core-backdrop": "home-tint" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), !items.length
                 ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$t, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
                 : SP_JSX.jsx(Focusable$t, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
                         const first = autoFocus && i === 0, onFocus = () => setFocused(i);
@@ -25429,7 +25658,7 @@ const extra3315 = {
     uk: { nominationsCount: "номінацій: {n}" }, ru: { nominationsCount: "номинаций: {n}" }, zh: { nominationsCount: "{n} 个提名" },
     ja: { nominationsCount: "{n} 件のノミネート" }, ko: { nominationsCount: "후보 {n}개" }, hi: { nominationsCount: "{n} नामांकन" },
 };
-const en$f = {
+const en$g = {
     tab: "Club", title: "Play Retro Games Club", playing: "Playing now",
     daysLeft: { one: "{n} day left", other: "{n} days left" }, lastDay: "Last day", ended: "Ended", noDate: "Dates on the club site",
     notInLibrary: "Not in your library", play: "Play", details: "Game page", standing: "Your standing", beaten: "games beaten",
@@ -25446,9 +25675,9 @@ const en$f = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$o = {
-    en: en$f,
-    it: { ...en$f, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
+const copy$p = {
+    en: en$g,
+    it: { ...en$g, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
         rankOf: "#{rank} su {of}", crowns: "Corone", setName: "Inserisci il tuo nome nel club in Accesso rapido > Core > Club per vedere la tua posizione.",
         notFound: "Nessun membro chiamato \"{name}\" nella classifica per ora.", top: "Top 5", nominations: "Candidature", voteOpens: "Il voto apre il {date}",
@@ -25460,7 +25689,7 @@ const copy$o = {
         nameSave: "Salva nome", saveFailed: "Impossibile salvare le impostazioni del Club.",
         logAssemble: "Assemble apre il thread del gioco sul Discord del club con /completed pronto. Scegli le opzioni lì e invialo tu.", logButton: "Registra completamento", logOpening: "Apertura di Assemble…",
         logOpened: "Aperto in Assemble: scegli le opzioni e invialo da lì.", logFailed: "Assemble non è riuscito ad aprire il thread." },
-    es: { ...en$f, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
+    es: { ...en$g, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
         notInLibrary: "No está en tu biblioteca", play: "Jugar", details: "Página del juego", standing: "Tu posición", beaten: "juegos superados", streak: "racha", rank: "puesto",
         rankOf: "#{rank} de {of}", crowns: "Coronas", setName: "Escribe tu nombre del club en Acceso rápido > Core > Club para ver tu posición.",
         notFound: "Aún no hay ningún miembro llamado \"{name}\" en la clasificación.", top: "Top 5", nominations: "Nominaciones", voteOpens: "La votación abre el {date}",
@@ -25472,7 +25701,7 @@ const copy$o = {
         nameSave: "Guardar nombre", saveFailed: "No se pudo guardar la configuración del Club.",
         logAssemble: "Assemble abre el hilo del juego en el Discord del club con /completed listo. Elige las opciones allí y envíalo tú.", logButton: "Registrar completado", logOpening: "Abriendo Assemble…",
         logOpened: "Abierto en Assemble: elige las opciones y envíalo allí.", logFailed: "Assemble no pudo abrir el hilo." },
-    fr: { ...en$f, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
+    fr: { ...en$g, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
         notInLibrary: "Absent de votre bibliothèque", play: "Jouer", details: "Page du jeu", standing: "Votre classement", beaten: "jeux terminés", streak: "série", rank: "rang",
         rankOf: "#{rank} sur {of}", crowns: "Couronnes", setName: "Saisissez votre nom de membre dans Accès rapide > Core > Club pour voir votre classement.",
         notFound: "Aucun membre nommé « {name} » dans le classement pour l'instant.", top: "Top 5", nominations: "Nominations", voteOpens: "Vote le {date}",
@@ -25484,7 +25713,7 @@ const copy$o = {
         nameSave: "Enregistrer le nom", saveFailed: "Impossible d'enregistrer les paramètres du Club.",
         logAssemble: "Assemble ouvre le fil du jeu sur le Discord du club avec /completed prêt. Choisissez les options et envoyez-le vous-même.", logButton: "Enregistrer la complétion", logOpening: "Ouverture d'Assemble…",
         logOpened: "Ouvert dans Assemble : choisissez les options et envoyez-le depuis là.", logFailed: "Assemble n'a pas pu ouvrir le fil." },
-    de: { ...en$f, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
+    de: { ...en$g, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
         notInLibrary: "Nicht in deiner Bibliothek", play: "Spielen", details: "Spielseite", standing: "Dein Stand", beaten: "Spiele geschafft", streak: "Serie", rank: "Platz",
         rankOf: "Platz {rank} von {of}", crowns: "Kronen", setName: "Gib deinen Club-Namen unter Schnellzugriff > Core > Club ein, um deinen Stand zu sehen.",
         notFound: "Noch kein Mitglied namens „{name}“ in der Rangliste.", top: "Top 5", nominations: "Nominierungen", voteOpens: "Abstimmung ab {date}",
@@ -25496,7 +25725,7 @@ const copy$o = {
         nameSave: "Namen speichern", saveFailed: "Club-Einstellungen konnten nicht gespeichert werden.",
         logAssemble: "Assemble öffnet den Thread des Spiels im Discord des Clubs mit /completed. Wähle dort die Optionen und sende ihn selbst.", logButton: "Abschluss eintragen", logOpening: "Assemble wird geöffnet…",
         logOpened: "In Assemble geöffnet: Wähle die Optionen und sende ihn dort.", logFailed: "Assemble konnte den Thread nicht öffnen." },
-    pt: { ...en$f, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
+    pt: { ...en$g, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
         notInLibrary: "Não está na sua biblioteca", play: "Jogar", details: "Página do jogo", standing: "Sua posição", beaten: "jogos zerados", streak: "sequência", rank: "posição",
         rankOf: "#{rank} de {of}", crowns: "Coroas", setName: "Digite seu nome no clube em Acesso rápido > Core > Club para ver sua posição.",
         notFound: "Ainda não há membro chamado \"{name}\" no ranking.", top: "Top 5", nominations: "Indicações", voteOpens: "Votação abre em {date}",
@@ -25508,7 +25737,7 @@ const copy$o = {
         nameSave: "Salvar nome", saveFailed: "Não foi possível salvar as configurações do Club.",
         logAssemble: "O Assemble abre o tópico do jogo no Discord do clube com /completed pronto. Escolha as opções lá e envie você mesmo.", logButton: "Registrar conclusão", logOpening: "Abrindo o Assemble…",
         logOpened: "Aberto no Assemble: escolha as opções e envie por lá.", logFailed: "O Assemble não conseguiu abrir o tópico." },
-    uk: { ...en$f, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
+    uk: { ...en$g, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
         lastDay: "Останній день", ended: "Завершено", noDate: "Дати на сайті клубу", notInLibrary: "Немає у вашій бібліотеці", play: "Грати", details: "Сторінка гри",
         standing: "Ваше місце", beaten: "ігор пройдено", streak: "серія", rank: "місце", rankOf: "№{rank} з {of}", crowns: "Корони",
         setName: "Введіть своє ім'я в клубі в Швидкий доступ > Core > Club, щоб бачити своє місце.", notFound: "У рейтингу поки немає учасника «{name}».",
@@ -25520,7 +25749,7 @@ const copy$o = {
         nameSave: "Зберегти ім'я", saveFailed: "Не вдалося зберегти налаштування клубу.",
         logAssemble: "Assemble відкриває гілку гри в Discord клубу з готовою командою /completed. Виберіть параметри там і надішліть самі.", logButton: "Зареєструвати проходження", logOpening: "Відкриваємо Assemble…",
         logOpened: "Відкрито в Assemble: виберіть параметри й надішліть там.", logFailed: "Assemble не вдалося відкрити гілку." },
-    ru: { ...en$f, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
+    ru: { ...en$g, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
         lastDay: "Последний день", ended: "Завершено", noDate: "Даты на сайте клуба", notInLibrary: "Нет в вашей библиотеке", play: "Играть", details: "Страница игры",
         standing: "Ваше место", beaten: "игр пройдено", streak: "серия", rank: "место", rankOf: "№{rank} из {of}", crowns: "Короны",
         setName: "Введите своё имя в клубе в Быстрый доступ > Core > Club, чтобы видеть своё место.", notFound: "В рейтинге пока нет участника «{name}».",
@@ -25532,7 +25761,7 @@ const copy$o = {
         nameSave: "Сохранить имя", saveFailed: "Не удалось сохранить настройки клуба.",
         logAssemble: "Assemble открывает ветку игры в Discord клуба с готовой командой /completed. Выберите параметры там и отправьте сами.", logButton: "Записать прохождение", logOpening: "Открываем Assemble…",
         logOpened: "Открыто в Assemble: выберите параметры и отправьте там.", logFailed: "Assemble не удалось открыть ветку." },
-    zh: { ...en$f, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
+    zh: { ...en$g, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
         notInLibrary: "不在你的库中", play: "开始游戏", details: "游戏页面", standing: "你的排名", beaten: "款已通关", streak: "连续", rank: "排名", rankOf: "第 {rank} 名，共 {of} 人",
         crowns: "王冠", setName: "在 快速访问 > Core > Club 中输入你的俱乐部名称即可查看排名。", notFound: "排行榜上还没有名为“{name}”的成员。", top: "前 5 名",
         nominations: "提名", voteOpens: "{date} 开始投票", logTitle: "如何登记通关", logDiscord: "在 Discord 上，于该游戏的帖子中：",
@@ -25543,7 +25772,7 @@ const copy$o = {
         nameSave: "保存名称", saveFailed: "无法保存俱乐部设置。",
         logAssemble: "Assemble 会在俱乐部的 Discord 中打开该游戏的帖子，并准备好 /completed。请在那里选择选项并自行发送。", logButton: "登记通关", logOpening: "正在打开 Assemble…",
         logOpened: "已在 Assemble 中打开：请在那里选择选项并发送。", logFailed: "Assemble 无法打开该帖子。" },
-    ja: { ...en$f, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
+    ja: { ...en$g, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
         notInLibrary: "ライブラリにありません", play: "プレイ", details: "ゲームページ", standing: "あなたの順位", beaten: "本クリア", streak: "連続", rank: "順位",
         rankOf: "{of}人中{rank}位", crowns: "クラウン", setName: "クイックアクセス > Core > Club でクラブの表示名を入力すると順位が表示されます。",
         notFound: "「{name}」というメンバーはまだランキングにいません。", top: "トップ5", nominations: "ノミネート", voteOpens: "{date}に投票開始",
@@ -25555,7 +25784,7 @@ const copy$o = {
         nameSave: "名前を保存", saveFailed: "クラブの設定を保存できませんでした。",
         logAssemble: "Assemble がクラブの Discord でゲームのスレッドを開き、/completed を用意します。オプションを選んでご自身で送信してください。", logButton: "クリアを記録", logOpening: "Assemble を開いています…",
         logOpened: "Assemble で開きました。オプションを選んで送信してください。", logFailed: "Assemble はスレッドを開けませんでした。" },
-    ko: { ...en$f, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
+    ko: { ...en$g, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
         notInLibrary: "라이브러리에 없음", play: "플레이", details: "게임 페이지", standing: "내 순위", beaten: "개 클리어", streak: "연속", rank: "순위",
         rankOf: "{of}명 중 {rank}위", crowns: "크라운", setName: "빠른 실행 > Core > Club에서 클럽 이름을 입력하면 순위가 표시됩니다.",
         notFound: "아직 순위표에 \"{name}\" 멤버가 없습니다.", top: "상위 5명", nominations: "후보", voteOpens: "{date} 투표 시작",
@@ -25567,7 +25796,7 @@ const copy$o = {
         nameSave: "이름 저장", saveFailed: "클럽 설정을 저장하지 못했습니다.",
         logAssemble: "Assemble이 클럽 Discord에서 게임 스레드를 열고 /completed를 준비합니다. 옵션을 고른 뒤 직접 보내세요.", logButton: "클리어 기록", logOpening: "Assemble 여는 중…",
         logOpened: "Assemble에서 열렸습니다. 옵션을 고르고 보내세요.", logFailed: "Assemble이 스레드를 열지 못했습니다." },
-    hi: { ...en$f, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
+    hi: { ...en$g, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
         noDate: "तारीखें क्लब की साइट पर", notInLibrary: "आपकी लाइब्रेरी में नहीं", play: "खेलें", details: "गेम पेज", standing: "आपकी स्थिति", beaten: "गेम पूरे किए",
         streak: "लगातार", rank: "रैंक", rankOf: "{of} में #{rank}", crowns: "ताज", setName: "अपनी स्थिति देखने के लिए क्विक एक्सेस > Core > Club में अपना क्लब नाम डालें।",
         notFound: "लीडरबोर्ड पर अभी \"{name}\" नाम का कोई सदस्य नहीं है।", top: "शीर्ष 5", nominations: "नामांकन", voteOpens: "मतदान {date} से",
@@ -25597,19 +25826,19 @@ const extra343 = {
 function clubCopy343(locale) { return extra343[clubLanguage(locale)] ?? extra343.en; }
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$o ? language : "en";
+    return language === "ua" ? "uk" : language in copy$p ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
     // 3.4.3: the name is entered on the Club card itself (there is no Quick Access > Core > Club any more).
-    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$o[language], setName: clubCopy343(language).nameHere };
+    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$p[language], setName: clubCopy343(language).nameHere };
 }
 function fill$b(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$o[language].daysLeft;
+    const forms = copy$p[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -25624,7 +25853,7 @@ function daysLeftText(locale, days) {
 // Log completion (X: with Eternal-Assemble loaded, the pick's Discord thread opens with /completed ready) and Open in
 // Library (Y), the user's standing with the top three, what is coming up, and nominations.
 // Core palette: black with the Starfield, square gunmetal cards, focus lifts with the crimson bar, steel text.
-const { Focusable: Focusable$s, DialogButton: DialogButton$k, Navigation: Navigation$c, TextField: TextField$6 } = CompatUI;
+const { Focusable: Focusable$s, DialogButton: DialogButton$k, Navigation: Navigation$d, TextField: TextField$6 } = CompatUI;
 function pickAction(match, state) {
     if (!match)
         return "open";
@@ -25755,7 +25984,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
     const meta = [platform, hoursText(pick.hours)].filter(Boolean).join(" · ");
     const beaten = typeof pick.beaten === "number" ? fill$b(copy.beatenCount, { n: pick.beaten }) : "";
     const action = pickAction(match, installState);
-    const navigate = (path) => Navigation$c?.Navigate?.(path);
+    const navigate = (path) => Navigation$d?.Navigate?.(path);
     const act = () => {
         if (action === "play" && match) {
             if (installState(match.appId, match.shortcut) === "installed")
@@ -25766,7 +25995,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
         else if (action === "install" && match)
             installApp(match.appId, navigate, match.shortcut);
         else
-            openClubPage(pick.url, url => Navigation$c?.NavigateToExternalWeb?.(url));
+            openClubPage(pick.url, url => Navigation$d?.NavigateToExternalWeb?.(url));
     };
     const chip = !match ? copy.notInLibrary : action === "play" ? `✓ ${copy.inLibrary}` : more.notInstalled;
     return SP_JSX.jsxs(Focusable$s, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
@@ -25865,7 +26094,7 @@ function ClubTab({ locale, getLocale }) {
     const { log, status } = useLog(copy, now);
     const name = feed?.display_name ?? state.settings?.display_name ?? "";
     const open = (target) => { if (target)
-        openGamePage(target.appId, (path) => Navigation$c?.Navigate?.(path)); };
+        openGamePage(target.appId, (path) => Navigation$d?.Navigate?.(path)); };
     return SP_JSX.jsxs(Focusable$s, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$b }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$s, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$s, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$s, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
 }
 
@@ -25929,7 +26158,7 @@ const clubHomeTab = {
 // 3.3.9: Favorites as big portrait art. 3.3.10 (the approved board): eight across, 20px apart at 1920 px (206 x 309), so
 // about 145 x 217 px at the TV's 1348 px.
 const FAVORITE_TILE = { across: 8, gap: 20 };
-const { Focusable: Focusable$q, Navigation: Navigation$b } = CompatUI;
+const { Focusable: Focusable$q, Navigation: Navigation$c } = CompatUI;
 // The Club tab (src/club/): registered through Home's registry like any other module's tab; shown once the Club is on
 // and has data (clubAvailable), re-checked whenever the Club's store changes.
 try {
@@ -25950,6 +26179,7 @@ const css$a = `
 .core-home .core-home-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .core-home .core-home-tile span{position:absolute;inset:auto 0 0 0;padding:8px;font-size:13px;color:#E6EAEE;background:#000000}
 .core-home .core-home-tile.gpfocus,.core-home .core-home-tile:focus-visible{${coreFocus("tile", { important: true })}}
+${coreFocusMark([".core-home .core-home-tile.gpfocus", ".core-home .core-home-tile:focus-visible"])}
 .core-home .core-home-actions{display:flex;gap:12px;flex-wrap:wrap}
 .core-home .core-home-actions .DialogButton{width:auto;min-width:200px;border-radius:9px}
 .core-home .core-home-note{font-size:14px;color:#9AA4AE}
@@ -25959,7 +26189,8 @@ const css$a = `
 .core-home .core-favorite .core-favorite-hero{filter:brightness(.7)}
 .core-home .core-favorite .core-favorite-logo{inset:auto 10% 0 10%;top:0;bottom:0;margin:auto;width:80%;height:40%;object-fit:contain}
 .core-home .core-favorite span{position:relative;padding:12px;font-size:17px;font-weight:700;line-height:1.25;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.65)}
-.core-home .core-favorite.gpfocus,.core-home .core-favorite:focus-visible{${coreFocus("tile", { important: true })};translate:0 -6px}
+.core-home .core-favorite.gpfocus,.core-home .core-favorite:focus-visible{${coreFocus("tile", { important: true })}}
+${coreFocusMark([".core-home .core-favorite.gpfocus", ".core-home .core-favorite:focus-visible"])}
 .core-home .core-home-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 .core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #D6DCE4;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}
@@ -25994,7 +26225,7 @@ function FavoriteTile({ app }) {
     const fail = (kind) => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
     const layers = favoriteLayers(art, failed);
     const open = () => { try {
-        Navigation$b?.Navigate?.(`/library/app/${app.appid}`);
+        Navigation$c?.Navigate?.(`/library/app/${app.appid}`);
     }
     catch { /* Stay on Home. */ } };
     return SP_JSX.jsx(Focusable$q, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
@@ -26072,7 +26303,7 @@ function CoreHomeTabs({ native, getLocale, render }) {
     return SP_JSX.jsx(HomeBoundary, { fallback: fallback, children: render(tree) });
 }
 
-const { Focusable: Focusable$p, Navigation: Navigation$a } = CompatUI;
+const { Focusable: Focusable$p, Navigation: Navigation$b } = CompatUI;
 let config$1 = { enabled: true, country: "auto" };
 const listeners$9 = new Set();
 const subscribe$1 = (f) => { listeners$9.add(f); return () => { listeners$9.delete(f); }; };
@@ -26126,7 +26357,7 @@ function NewsCard({ item, width, height, locale, skin }) {
     const date = item.published > 0 ? new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" }).format(new Date(item.published * 1000)) : "";
     return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$p, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
                     if (/^https?:\/\//i.test(item.url))
-                        Navigation$a.NavigateToExternalWeb(item.url);
+                        Navigation$b.NavigateToExternalWeb(item.url);
                 }, children: [SP_JSX.jsx("div", { className: `${c.EventImageWrapper} ph-news-cover`, style: { height: Math.round(width * 9 / 16), minHeight: Math.round(width * 9 / 16), flexShrink: 0 }, "data-logo": fallback, children: !missing ? SP_JSX.jsx("img", { className: `${c.EventImage} ph-news-image`, loading: "lazy", alt: "", src: fallback ? item.logo : item.image, onError: () => fallback ? setMissing(true) : setFallback(true) }) : SP_JSX.jsx("span", { children: item.source }) }), SP_JSX.jsxs("div", { className: `${c.EventInfo} ph-news-info`, children: [SP_JSX.jsx("div", { className: "ph-news-date", children: date }), SP_JSX.jsx("div", { className: `${c.Title} ph-news-title`, children: item.title })] })] })] });
 }
 function NewsRow({ locale, country }) {
@@ -26239,7 +26470,7 @@ function installHomeNews(getLocale) {
 // The agent's answer (GET /windows/updates/state) becomes what the page shows: friendly headlines in Core's 12
 // languages, the three groups (Windows, the graphics driver, other drivers), what may be pressed, where a job stands, the
 // restart choice and every failure as one plain sentence. Self-contained on purpose: tests/core345.test.mjs loads it alone.
-const en$e = {
+const en$f = {
     title: "Windows and drivers", checking: "Checking for updates…", upToDate: "Windows and drivers are up to date", checked: "Checked {when}", checkAgain: "Check again",
     installAll: "Install all", install: "Install", waiting: "{n} waiting", secWindows: "Windows updates", secGraphics: "Graphics driver", secDrivers: "Other drivers",
     h_security: "Windows security update", h_quality: "Windows update", h_definitions: "Microsoft Defender protection update", h_optional: "Optional Windows update", h_feature: "Windows feature update",
@@ -26257,8 +26488,8 @@ const en$e = {
     "e_helper-not-started": "Core couldn't start the installer. Try again.", e_failed: "That didn't install. Try again.", "e_game-running": "Updates never install during a game.",
     e_streaming: "Updates wait while you stream to another device.", e_nothing: "Nothing to install.", "e_no-device": "Core couldn't find the graphics card.", e_unavailable: "Windows Update isn't available right now.", "e_restart-pending": "Restart first, then install the graphics driver.",
 };
-const copy$n = {
-    en: en$e,
+const copy$o = {
+    en: en$f,
     it: { title: "Windows e driver", checking: "Controllo degli aggiornamenti…", upToDate: "Windows e i driver sono aggiornati", checked: "Controllato {when}", checkAgain: "Controlla di nuovo",
         installAll: "Installa tutto", install: "Installa", waiting: "{n} in attesa", secWindows: "Aggiornamenti di Windows", secGraphics: "Driver grafico", secDrivers: "Altri driver",
         h_security: "Aggiornamento di sicurezza di Windows", h_quality: "Aggiornamento di Windows", h_definitions: "Aggiornamento della protezione di Microsoft Defender", h_optional: "Aggiornamento facoltativo di Windows", h_feature: "Aggiornamento delle funzionalità di Windows",
@@ -26438,8 +26669,8 @@ const copy$n = {
 };
 function windowsUpdatesCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const table = copy$n[language === "ua" ? "uk" : language] ?? en$e;
-    return new Proxy(table, { get: (target, key) => target[key] ?? en$e[key] ?? key });
+    const table = copy$o[language === "ua" ? "uk" : language] ?? en$f;
+    return new Proxy(table, { get: (target, key) => target[key] ?? en$f[key] ?? key });
 }
 function fill$a(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -26527,7 +26758,7 @@ function errorLine$1(code, locale) {
     if (code === "helper-outdated")
         return text.limited;
     const key = `e_${code ?? "failed"}`;
-    return key in en$e ? text[key] : text.e_failed;
+    return key in en$f ? text[key] : text.e_failed;
 }
 // What the page says about where things stand, and whether Try again makes sense.
 function statusLine$1(state, locale) {
@@ -26634,7 +26865,7 @@ function rememberJobItem(state, remembered) {
     const entry = { kind: item.kind, category: item.category, title: item.title, month: item.month, provider: item.provider, version: item.version, source: item.source };
     return remembered.some(known => known.title === entry.title && known.kind === entry.kind) ? remembered : [...remembered, entry].slice(-8);
 }
-const copy$m = {
+const copy$n = {
     en: { title: "Restart to finish", one: "Restart the PC to finish installing {what}.", many: "Restart the PC to finish installing {what} and {n} more.",
         now: "Restart now", tonight: "Tonight", later: "Later", windows: "Windows updates", graphics: "the graphics driver", driver: "a driver update", failed: "That didn't work. Try again." },
     it: { title: "Riavvia per completare", one: "Riavvia il PC per completare l'installazione di {what}.", many: "Riavvia il PC per completare l'installazione di {what} e di altri {n}.",
@@ -26662,7 +26893,7 @@ const copy$m = {
 };
 function restartPromptCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$m[language === "ua" ? "uk" : language] ?? copy$m.en;
+    return copy$n[language === "ua" ? "uk" : language] ?? copy$n.en;
 }
 // One item by name: AMD's product name, else the Updates page's headline with its detail in brackets
 // ("Graphics driver (NVIDIA 32.0.15.6614)", "Windows security update (November 2026)").
@@ -26689,7 +26920,7 @@ function restartPromptText(state, locale, remembered = []) {
 // the page underneath must never restart the PC (a game's unsaved progress, a download, a stream would go with it);
 // B is Later too. Restart now is one press to the left. Watched from plugin load (startRestartPrompt), so it appears
 // wherever the user is, once per job, never during a game (it waits for the game to end).
-const { ModalRoot: ModalRoot$3, DialogButton: DialogButton$i, Focusable: Focusable$o, showModal: showModal$8 } = CompatUI;
+const { ModalRoot: ModalRoot$4, DialogButton: DialogButton$i, Focusable: Focusable$o, showModal: showModal$9 } = CompatUI;
 const RESTART_PROMPT_ATTRIBUTE = "data-core-restart-prompt";
 const css$8 = `
 [${RESTART_PROMPT_ATTRIBUTE}]{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:min(640px,86vw);padding:30px 32px 26px;background:${CORE.black};border:1px solid ${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;color:${CORE.steel};font-family:"Motiva Sans","Segoe UI",sans-serif}
@@ -26729,7 +26960,7 @@ function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, closeMod
         catch { /* Steam keeps its own focus. */ } }, 60);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsxs(ModalRoot$3, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$o, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$i, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$i, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$i, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot$4, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$o, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$i, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$i, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$i, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
 }
 function readAnswered() {
     try {
@@ -26781,7 +27012,7 @@ function startRestartPrompt(locale) {
         const decision = restartPromptDecision(state, readAnswered(), steamGameRunning());
         if (!decision.show && decision.reason === "chosen" && decision.key)
             writeAnswered(decision.key);
-        if (decision.show && state && !open && typeof showModal$8 === "function" && ModalRoot$3) {
+        if (decision.show && state && !open && typeof showModal$9 === "function" && ModalRoot$4) {
             open = true;
             const key = decision.key, shown = state, items = remembered;
             const onAnswer = async (choice) => {
@@ -26795,7 +27026,7 @@ function startRestartPrompt(locale) {
                 return true;
             };
             try {
-                showModal$8(SP_JSX.jsx(CoreRestartPromptDialog, { state: shown, locale: locale(), remembered: items, onAnswer: onAnswer }));
+                showModal$9(SP_JSX.jsx(CoreRestartPromptDialog, { state: shown, locale: locale(), remembered: items, onAnswer: onAnswer }));
             }
             catch {
                 open = false;
@@ -27694,8 +27925,8 @@ const foldCredit = (locale) => credit[language$3(locale)] ?? credit.en;
 // Eternal Core 3.4.3 (docs/eternal/CORE-UI.md, "The Core Dashboard: one system hub"): the Core Dashboard is Core's one
 // full-screen system hub, console-style: a left column of sections, the section's page on the right.
 //
-//   Settings (Sound, Display & performance, Power, Controller, Voice, Home Assistant, Notifications, Look), Updates, Plugins, Health,
-//   Apps, Task manager, Usage, System (UI Tour, Core Repair actions, About).
+//   Settings (3.4.15: a link to Steam Settings > Core), Updates, Plugins, Health, Apps, Task manager, Usage, System (UI Tour,
+//   Core Repair actions, About).
 //
 // L1/R1 move between sections, B goes back one level (a sheet, then the Settings category list, then the section
 // column, then out of the Dashboard). Quick Access > Core's "All settings" opens it at Settings, "Health" at Health; the
@@ -27706,6 +27937,12 @@ const DASHBOARD_SECTIONS = ["settings", "updates", "plugins", "health", "apps", 
 // The Dashboard shortcut (Steam + X, also over a game) opens the open windows, as it always did.
 const DEFAULT_SECTION = "switcher";
 const isDashboardSection = (value) => DASHBOARD_SECTIONS.includes(value);
+// 3.4.15 (item 20, Vonn's decision): one settings menu, Steam Settings with Core's group. "settings" stays in the column as
+// an entry, but it is a link: it opens Steam Settings > Core (the registered settings link) and the Dashboard never draws
+// a Settings page. L1 / R1 step over it (PAGE_SECTIONS).
+const LINK_SECTIONS = ["settings"];
+const PAGE_SECTIONS = DASHBOARD_SECTIONS.filter(id => !LINK_SECTIONS.includes(id));
+const isLinkSection = (value) => LINK_SECTIONS.includes(value);
 // The Settings categories, in order: every control the Quick Access accordions held lives in one of them, unchanged.
 // 3.4.5: Notifications (Core's own, folded in from Playhub Notifications: CoreFoldSettings.tsx) before Look.
 const SETTINGS_CATEGORIES = ["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"];
@@ -27713,10 +27950,10 @@ const isSettingsCategory = (value) => SETTINGS_CATEGORIES.includes(value);
 // Steam's gamepad buttons (GamepadButton in @decky/ui).
 const BUMPER_LEFT = 5, BUMPER_RIGHT = 6;
 // L1 / R1: the section on the left / right, wrapping (the Dashboard always did). Anything else: none.
-function sectionForBumper(current, button, sections = DASHBOARD_SECTIONS) {
+function sectionForBumper(current, button, sections = PAGE_SECTIONS) {
     if (button !== BUMPER_LEFT && button !== BUMPER_RIGHT)
         return undefined;
-    const list = sections.length ? sections : DASHBOARD_SECTIONS;
+    const list = (sections.length ? sections : DASHBOARD_SECTIONS).filter(id => !isLinkSection(id));
     const at = Math.max(0, list.indexOf(current));
     return list[(at + (button === BUMPER_LEFT ? -1 : 1) + list.length) % list.length];
 }
@@ -27724,7 +27961,7 @@ function sectionForBumper(current, button, sections = DASHBOARD_SECTIONS) {
 let requested$1;
 const listeners$8 = new Set();
 function requestDashboardSection(section, category) {
-    if (!isDashboardSection(section))
+    if (!isDashboardSection(section) || isLinkSection(section))
         return;
     requested$1 = { section, ...(isSettingsCategory(category) ? { category } : {}) };
     for (const listener of [...listeners$8]) {
@@ -27749,6 +27986,8 @@ function registerDashboardOpener(open) { opener = open; return () => { if (opene
     opener = undefined; }; }
 // Opens the Core Dashboard at `section` (and, for Settings, `category`). False when no opener is registered.
 function openDashboardAt(section, category) {
+    if (isLinkSection(section))
+        return openSettingsLink(category);
     requestDashboardSection(section, category);
     if (!opener)
         return false;
@@ -27760,15 +27999,30 @@ function openDashboardAt(section, category) {
         return false;
     }
 }
-const en$d = {
+// The settings link (index.tsx registers coreSettingsMerge.ts openCoreSettings): Steam Settings > Core, at `category`.
+let settingsLink;
+function registerSettingsLink(open) { settingsLink = open; return () => { if (settingsLink === open)
+    settingsLink = undefined; }; }
+function openSettingsLink(category) {
+    if (!settingsLink)
+        return false;
+    try {
+        settingsLink(isSettingsCategory(category) ? category : undefined);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+const en$e = {
     settings: "Settings", updates: "Updates", plugins: "Plugins", health: "Health", apps: "Apps", switcher: "Task manager", usage: "Usage", system: "System",
     sound: "Sound", display: "Display & performance", power: "Power", controller: "Controller", voice: "Voice", "home-assistant": "Home Assistant", notifications: "Notifications", look: "Look",
     about: "About", version: "Version {version}", credit: "Core by Eternal. Based on Playhub by Andrea Sgarro (LoZazaMastro).",
     repair: "Core Repair", restartPlugins: "Restart Core's plugins", restartPluginsHint: "Reloads the plugins in Big Picture. Games and settings are not touched.",
     categories: "Categories",
 };
-const copy$l = {
-    en: en$d,
+const copy$m = {
+    en: en$e,
     it: { settings: "Impostazioni", updates: "Aggiornamenti", plugins: "Plugin", health: "Stato", apps: "App", switcher: "Gestione attività", usage: "Utilizzo", system: "Sistema",
         sound: "Audio", display: "Schermo e prestazioni", power: "Alimentazione", controller: "Controller", voice: "Voce", "home-assistant": "Home Assistant", notifications: "Notifiche", look: "Aspetto",
         about: "Informazioni", version: "Versione {version}", credit: "Core by Eternal. Basato su Playhub di Andrea Sgarro (LoZazaMastro).",
@@ -27837,7 +28091,7 @@ function settingsUpdateSentence(locale, line) {
 }
 function hubCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$d, ...(copy$l[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$e, ...(copy$m[language === "ua" ? "uk" : language] ?? {}) };
 }
 
 // Eternal Core (Mark IV form, 3.4.6): Core's marks as components (docs/eternal/brand/README.md, "Two levels of mark").
@@ -27857,7 +28111,7 @@ const svgBox = (size) => typeof size === "number" ? `${size}px` : size;
 const fill$9 = (svg) => svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 width="100%" height="100%"');
 // Below this the emblem is the heart alone (no orbit), as the sheets' 32 and 16 px renders are.
 const PLAIN_BELOW_PX = ALONE_BELOW_PX;
-function emblemMarkup(size, id, world = CRIMSON$5, branch = "core", style = "hero") {
+function emblemMarkup(size, id, world = CRIMSON$6, branch = "core", style = "hero") {
     if (branch === "core" && style === "hero" && size >= PLAIN_BELOW_PX)
         return coreEmblemSvg(world, id);
     return emblemSvg(branch, style, id, size);
@@ -28201,7 +28455,7 @@ function notesStalled(last, direction, scrollTop) {
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): the update notice and the Core Dashboard's Updates page in Core's 12
 // languages. Every sentence is for the TV: none sends anyone to the desktop or the PC (tests/core343.test.mjs
 // checks every language). Error lines say what happened and what to do, never a raw code. Self-contained.
-const en$c = {
+const en$d = {
     notice: "Updates available: {list}", title: "Updates", core: "Core", current: "Installed: {version}", available: "{version} is ready to install",
     upToDate: "Core is up to date.", checking: "Checking for updates…", notChecked: "Not checked yet.",
     checkAgain: "Check again", installAll: "Install all", installCore: "Install Core {version}", whatsNew: "What's new in {version}", noNotes: "No release notes for this version.",
@@ -28233,8 +28487,8 @@ const en$c = {
     error_agent: "Core's Gaming Mode service didn't finish updating. Try again.",
     error_unexpected: "The update didn't finish. Try again, or go back to the previous Core.",
 };
-const copy$k = {
-    en: en$c,
+const copy$l = {
+    en: en$d,
     it: { notice: "Aggiornamenti disponibili: {list}", title: "Aggiornamenti", current: "Installata: {version}", available: "La {version} è pronta da installare",
         upToDate: "Core è aggiornato.", checking: "Cerco aggiornamenti…", notChecked: "Non ancora controllato.", checkAgain: "Controlla di nuovo", installAll: "Installa tutto",
         installCore: "Installa Core {version}", whatsNew: "Novità della {version}", noNotes: "Nessuna nota per questa versione.", size: "Download di {size} MB",
@@ -28446,7 +28700,7 @@ const copy$k = {
 };
 function coreUpdatesCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$c, ...(copy$k[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$d, ...(copy$l[language === "ua" ? "uk" : language] ?? {}) };
 }
 function fillCopy(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => values[key] === undefined ? match : String(values[key]));
@@ -28455,7 +28709,7 @@ function fillCopy(template, values) {
 // Eternal Core 3.4.2: Quick Access > Core > System > Your plugins (forkUpdates.ts) in Core's 12 languages. Plugin names
 // (The Collector, Awesome Mix, Forge, Assemble, Armory) are names and stay as they are. Self-contained: the tests load
 // it alone.
-const en$b = {
+const en$c = {
     title: "Your plugins", hint: "Core keeps your own plugins up to date from their releases.", checkNow: "Check for updates", checking: "Checking…",
     none: "None of your plugins is installed.",
     installed: "Version {version}", available: "{version} available", upToDate: "Up to date", noRelease: "No release yet", notChecked: "Not checked yet",
@@ -28463,8 +28717,8 @@ const en$b = {
     failed: "{name} could not be updated. Try again later.", failedBusy: "{name} is busy. Try again in a moment.",
     failedOffline: "{name} could not be downloaded. Check the connection and try again.", failedCheck: "{name}'s download did not pass Core's checks, so nothing was installed.",
 };
-const copy$j = {
-    en: en$b,
+const copy$k = {
+    en: en$c,
     it: { title: "I tuoi plugin", hint: "Core tiene aggiornati i tuoi plugin con le loro release.", checkNow: "Cerca aggiornamenti", checking: "Controllo…",
         none: "Nessuno dei tuoi plugin è installato.",
         installed: "Versione {version}", available: "Disponibile la {version}", upToDate: "Aggiornato", noRelease: "Ancora nessuna release", notChecked: "Non ancora controllato",
@@ -28534,7 +28788,7 @@ const copy$j = {
 };
 function forkUpdatesCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$j[language === "ua" ? "uk" : language] ?? en$b;
+    return copy$k[language === "ua" ? "uk" : language] ?? en$c;
 }
 
 // Eternal Core 3.4.6: small helpers for Core's buttons on its own pages. Pure: tests/core346ui.test.mjs.
@@ -29565,7 +29819,7 @@ function subscribePluginProgress(listener) {
 // (GamingMode.Services/CoreHealth.cs) into the lines HealthSection.tsx shows, in Core's 12
 // languages, including the console guards' rows and buttons (CONSOLE-GUARDS.md). Self-contained on purpose:
 // tests/coreHealthSection.test.mjs and tests/consoleGuards.test.mjs load this file alone.
-const en$a = {
+const en$b = {
     title: "Health", allGood: "All good", attention: "Needs attention: {n}", checking: "Checking…", agentDown: "Core's service is not answering.", dismiss: "Dismiss alert",
     r_backup: "Server backup", r_restore: "Restore check", r_drive: "Server drive", r_romm: "RomM", r_restart: "Windows restart", r_night: "Update night", r_tv: "TV", r_pc: "PC disk space", r_core: "Core update",
     notConfigured: "Set the server in Core > Gaming Mode", unreachable: "Server not reachable", missing: "No status file on the server", unreadable: "Status file unreadable", stale: "Last news {when}", unknown: "Unknown",
@@ -29581,8 +29835,8 @@ const en$a = {
     r_stream: "Streaming", sIdle: "Idle", sTo: "Streaming to {device}", sVia: "Streaming · {source}", sKept: "TV kept out by you", tHeld: "Left alone (Stream mode)", sThrough: "Through {source}", sVd: "Apollo's virtual display is active",
     r_steam: "Steam update", stPostponed: "Postponed: {reason}", stUnsupported: "the new Steam doesn't work with the installed Decky", stUnknown: "Core can't tell yet if the new Steam works with Decky", stCantCheck: "Core can't check compatibility with Decky", stFailed: "the last try failed its check and was undone", stPending: "Waiting version: {version}",
 };
-const copy$i = {
-    en: en$a,
+const copy$j = {
+    en: en$b,
     it: {
         title: "Salute", allGood: "Tutto a posto", attention: "Da controllare: {n}", checking: "Controllo…", agentDown: "Il servizio di Core non risponde.", dismiss: "Ignora l'avviso",
         r_backup: "Backup del server", r_restore: "Prova di ripristino", r_drive: "Disco del server", r_romm: "RomM", r_restart: "Riavvio di Windows", r_night: "Notte degli aggiornamenti", r_tv: "TV", r_pc: "Spazio sul PC", r_core: "Aggiornamento di Core",
@@ -30112,7 +30366,7 @@ const consoleCopy = {
     },
 };
 for (const [language, table] of Object.entries(consoleCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // Batch 1 (BATCH-1.md): the save backup before update night and Decky with the plugins that report errors.
 const batchCopy = {
     en: {
@@ -30153,7 +30407,7 @@ const batchCopy = {
     },
 };
 for (const [language, table] of Object.entries(batchCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // Batch 2 (BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge.
 const batchTwoCopy$1 = {
     en: {
@@ -30194,7 +30448,7 @@ const batchTwoCopy$1 = {
     },
 };
 for (const [language, table] of Object.entries(batchTwoCopy$1))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // Jarvis (JARVIS.md): connected, not set up, Home Assistant unreachable, and how it answers.
 const jarvisCopy$1 = {
     en: { r_jarvis: "Jarvis", jvOff: "Off", jvNotSetUp: "Not set up", jvConnected: "Connected", jvReady: "Ready", jvHaDown: "Home Assistant unreachable", jvClaudeDown: "Claude API unreachable", jvToken: "Token refused", jvKey: "Key refused", jvAgent: "Agent not found", jvViaHa: "Through Home Assistant · {host}", jvViaClaude: "Through the Claude API", jvNoHelper: "Screen helper: needs the Anthropic key" },
@@ -30211,7 +30465,7 @@ const jarvisCopy$1 = {
     ru: { r_jarvis: "Jarvis", jvOff: "Выключено", jvNotSetUp: "Не настроено", jvConnected: "Подключено", jvReady: "Готово", jvHaDown: "Home Assistant недоступен", jvClaudeDown: "API Claude недоступен", jvToken: "Токен отклонён", jvKey: "Ключ отклонён", jvAgent: "Агент не найден", jvViaHa: "Через Home Assistant · {host}", jvViaClaude: "Через API Claude", jvNoHelper: "Помощь с экраном: нужен ключ Anthropic" },
 };
 for (const [language, table] of Object.entries(jarvisCopy$1))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // 3.3.5 (CONSOLE-GUARDS.md "Exiting games", "Back paddles", "Emulators"; EMULATOR-UPDATES.md): exiting games, the back
 // paddles, emulator updates, one row per emulator and one hotkeys row per emulator. Emulator rows are titled with the
 // emulator's own name.
@@ -30386,7 +30640,7 @@ const emuCopy = {
     },
 };
 for (const [language, table] of Object.entries(emuCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // 3.3.5: the Launcher pop-ups row also counts the store launchers Core closed after a game.
 const launcherClosedCopy = {
     en: "Closed after games today: {n} (last: {name})",
@@ -30403,8 +30657,8 @@ const launcherClosedCopy = {
     hi: "आज गेम के बाद बंद किए: {n} (आख़िरी: {name})",
 };
 for (const [language, value] of Object.entries(launcherClosedCopy))
-    if (copy$i[language])
-        copy$i[language].lfClosed = value;
+    if (copy$j[language])
+        copy$j[language].lfClosed = value;
 // 3.3.12: stale or duplicate plugins in homebrew\plugins (agent PluginTidy.cs), and the confirmation before moving them.
 const tidyCopy = {
     en: { r_tidy: "Plugin folders", tdNone: "No stale or duplicate plugins", tdFound: "Stale or duplicate: {n}", tdCopy: "{folder}: a copy of {kept}", tdOlder: "{folder}: an older folder of {kept}", tdReplaced: "{folder}: replaced by {kept}", aTidy: "Move stale plugins away", tdConfirmTitle: "Move stale plugins?", tdConfirm: "These folders move to homebrew\\plugins-removed. Nothing is deleted: you can move them back. Restart Gaming Mode afterwards.", tdMove: "Move", tdCancel: "Cancel", tdOrphan: "{folder}: not a plugin (no plugin.json)", tdSkipped: "Not moved while Decky runs them: {names}. Turn them off in Decky's settings, then try again." },
@@ -30421,7 +30675,7 @@ const tidyCopy = {
     hi: { r_tidy: "प्लगइन फ़ोल्डर", tdNone: "कोई पुराना या दोहरा प्लगइन नहीं", tdFound: "पुराने या दोहरे: {n}", tdCopy: "{folder}: {kept} की कॉपी", tdOlder: "{folder}: {kept} का पुराना फ़ोल्डर", tdReplaced: "{folder}: {kept} ने बदला", aTidy: "पुराने प्लगइन हटाकर रखें", tdConfirmTitle: "पुराने प्लगइन हटाकर रखें?", tdConfirm: "ये फ़ोल्डर homebrew\\plugins-removed में चले जाएँगे। कुछ भी मिटाया नहीं जाता: आप इन्हें वापस ला सकते हैं। इसके बाद Gaming Mode रीस्टार्ट करें।", tdMove: "हटाएँ", tdCancel: "रद्द करें", tdOrphan: "{folder}: प्लगइन नहीं (plugin.json नहीं)", tdSkipped: "Decky इन्हें चला रहा है, इसलिए नहीं हटाए: {names}। Decky की सेटिंग्स में इन्हें बंद करके फिर कोशिश करें।" },
 };
 for (const [language, table] of Object.entries(tidyCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // Mark IV (docs/eternal/STEAM-ONLY.md): the Steam shortcuts Core made for store games (agent StoreShortcutCleanup.cs) and the
 // confirmation before removing them (src/storeShortcutCleanup.ts).
 const storeShortcutCopy = {
@@ -30439,7 +30693,7 @@ const storeShortcutCopy = {
     hi: { r_storeShortcuts: "स्टोर शॉर्टकट", scFound: "काम नहीं करते: {n}", scWhy: "ये Steam शॉर्टकट Core ने Epic, GOG, Amazon और Xbox गेम के लिए बनाए थे। Core अब सिर्फ़ Steam के लिए है, इसलिए ये अब नहीं खुलते।", aStoreShortcuts: "स्टोर शॉर्टकट हटाएँ", scConfirmTitle: "स्टोर शॉर्टकट हटाएँ?", scConfirm: "ये Steam शॉर्टकट अब नहीं खुलते। सिर्फ़ वही हटाए जाते हैं जो Core ने बनाए और जो बदले नहीं गए; Core की सूची की एक कॉपी रखी जाती है। गेम इंस्टॉल रहते हैं।", scRemove: "हटाएँ", scCancel: "रद्द करें", scDone: "हटाए गए: {n}", scKept: "छोड़ दिए (Core के बनाने के बाद बदले गए): {names}", scChanged: "सूची बदल गई। Health फिर से खोलें, फिर दोबारा कोशिश करें।" },
 };
 for (const [language, table] of Object.entries(storeShortcutCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // Mark IV (docs/eternal/GAUNTLET.md): the plugin failures the loader records, and the old Playhub Artworks beside Armory
 // (named "Core Artworks", as coreLabels.ts shows it: no "Playhub" in what the user reads).
 const foundationCopy = {
@@ -30457,7 +30711,7 @@ const foundationCopy = {
     hi: { r_pfail: "प्लगइन समस्याएँ", pfNone: "कोई दर्ज नहीं", pfFound: "काम नहीं कर रहे: {names}", pfMore: "+{n} और", pfUnread: "इस बार पढ़ा नहीं जा सका; अगली बार फिर जाँचा जाएगा।", st_scan: "{name}: प्लगइन नहीं (plugin.json नहीं)", st_load: "{name}: लोड नहीं हुआ", st_start: "{name}: इसका बैकग्राउंड हिस्सा शुरू नहीं हुआ", st_frontend: "{name}: इसकी स्क्रीन लोड नहीं हुई", st_install: "{name}: इंस्टॉल विफल", st_uninstall: "{name}: हटाना विफल", r_armory: "Armory", arOld: "पुराना Core Artworks अभी भी इंस्टॉल है", arLeft: "पुराने Core Artworks की फ़ाइलें बची हैं", arPlugin: "{folder}: पुराना प्लगइन (Armory इसकी जगह लेता है)", arSettings: "{folder}: इसकी सेटिंग्स", arData: "{folder}: इसका डेटा (शॉर्टकट आइकन बने रहते हैं)", arLogs: "{folder}: इसके लॉग", arWait: "जब तक Armory इन्हें कॉपी नहीं कर लेता, सेटिंग्स, डेटा और लॉग बने रहते हैं।", aArmory: "पुराना Core Artworks हटाकर रखें", arConfirmTitle: "पुराना Core Artworks हटाकर रखें?", arConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और शॉर्टकट आइकन वहीं रहते हैं जहाँ Steam उन्हें ढूँढता है। इसके बाद Gaming Mode फिर से शुरू करें।", arMove: "ले जाएँ", arCancel: "रद्द करें" },
 };
 for (const [language, table] of Object.entries(foundationCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (fork-renames) and the retired Playhub Metadata
 // (metadata-retire, named "Core Metadata" as coreLabels.ts would show it).
 const retireCopy = {
@@ -30487,7 +30741,7 @@ const retireCopy = {
         r_metadata: "Core Metadata", mdInstalled: "बंद किया गया, अभी भी इंस्टॉल है", mdItem: "{folder}: बंद किया गया प्लगइन", mdWhy: "Core Metadata बंद कर दिया गया है और इसकी जगह कोई नहीं लेता।", aMetadata: "Core Metadata हटाकर रखें", mdConfirmTitle: "Core Metadata हटाकर रखें?", mdConfirm: "यह homebrew\\plugins-removed में चला जाता है। कुछ भी मिटाया नहीं जाता, और इसकी सेटिंग्स बनी रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।" },
 };
 for (const [language, table] of Object.entries(retireCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // 3.4.5: the "Decky" row is "Plugins" (no plumbing in the words); rows that sent the user to the desktop now say what is
 // missing and offer a TV fix (fxServer: the server address with the on-screen keyboard; fxHa: Settings > Home
 // Assistant); a renamed fork's old folder is a duplicate plugin, put away with one press while Core's plugins restart.
@@ -30841,7 +31095,7 @@ function clockLine(state, offsetSeconds, locale) {
     return state === "ok" ? w.ok : state === "unknown" ? w.unknown : w.checking;
 }
 for (const [language, table] of Object.entries(copy345))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // 3.4.11 (3.4.10 tour 66: "Pair the TV on the PC"): the TV row's fix runs from the TV (CoreTvPair.tsx, the same words as
 // coreTvPairing.ts's "pair").
 const tvPairHealthCopy = {
@@ -30850,20 +31104,20 @@ const tvPairHealthCopy = {
     ko: { fxTv: "TV 페어링" }, hi: { fxTv: "TV पेयर करें" },
 };
 for (const [language, table] of Object.entries(tvPairHealthCopy))
-    Object.assign(copy$i[language] ?? {}, table);
+    Object.assign(copy$j[language] ?? {}, table);
 // 3.4.10: the controller-wake row's title (its words are WAKE_WORDS above).
 for (const language of controllerWakeLanguages)
-    Object.assign(copy$i[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
+    Object.assign(copy$j[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
 // 3.4.10: the PC clock row's title and its Sync now button (CLOCK_WORDS above).
 for (const language of clockLanguages)
-    Object.assign(copy$i[language] ?? {}, { r_clock: clockWords(language).title, aClockSync: clockWords(language).syncNow });
+    Object.assign(copy$j[language] ?? {}, { r_clock: clockWords(language).title, aClockSync: clockWords(language).syncNow });
 // Mark IV safety net: the row's title (SAFETY_WORDS above).
 for (const language of safetyLanguages)
-    Object.assign(copy$i[language] ?? {}, { r_safety: safetyWords(language).title });
+    Object.assign(copy$j[language] ?? {}, { r_safety: safetyWords(language).title });
 function healthCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const table = copy$i[language === "ua" ? "uk" : language] ?? en$a;
-    return new Proxy(table, { get: (target, key) => target[key] ?? en$a[key] ?? key });
+    const table = copy$j[language === "ua" ? "uk" : language] ?? en$b;
+    return new Proxy(table, { get: (target, key) => target[key] ?? en$b[key] ?? key });
 }
 function fill$7(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -31734,7 +31988,7 @@ function healthLines(answer, locale, now = new Date()) {
 // Eternal Core, Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check's words (its notification, its details,
 // its row in Core Dashboard > System > Advanced) and going back with the settings on the Updates page, in Core's 12
 // languages. The step names are the Health row's (healthReport.ts safetyWords). No sentence sends anyone to the desktop.
-const en$9 = {
+const en$a = {
     problemOne: "Core checked itself after the update: 1 problem", problemMany: "Core checked itself after the update: {n} problems",
     passed: "Core check passed.", title: "Core check", run: "Run Core check",
     runHint: "Core checks Home, Quick Access and starting a game on its own, then puts everything back. Press any button to stop it.",
@@ -31748,8 +32002,8 @@ const en$9 = {
     errorBackupDamaged: "The saved copy of your settings is damaged, so nothing was changed.",
     restoreDone: "Your settings from {date} are back.", restoreFailed: "Your settings couldn't be put back, so Core stayed as it was.",
 };
-const copy$h = {
-    en: en$9,
+const copy$i = {
+    en: en$a,
     it: {
         problemOne: "Core si è controllato dopo l'aggiornamento: 1 problema", problemMany: "Core si è controllato dopo l'aggiornamento: {n} problemi",
         passed: "Controllo di Core superato.", title: "Controllo di Core", run: "Avvia il controllo di Core",
@@ -31906,7 +32160,7 @@ const copy$h = {
     },
 };
 const language$2 = (locale) => { const value = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return value === "ua" ? "uk" : value; };
-function coreCheckCopy(locale) { return copy$h[language$2(locale)] ?? en$9; }
+function coreCheckCopy(locale) { return copy$i[language$2(locale)] ?? en$a; }
 function fillCheck(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 }
@@ -55245,7 +55499,47 @@ function pluginListRows(installed, forks, catalog) {
 // plugin (corePluginsList.ts), each with its version and state; Update where Core can (the owner's forks from their
 // releases, store plugins from the store), Remove through the plugin loader's own uninstall and its confirmation. The
 // page's one sentence is said once. Never during a game: installs wait, as on the Updates page.
-const { Focusable: Focusable$l, DialogButton: DialogButton$f } = CompatUI;
+const { Focusable: Focusable$l, DialogButton: DialogButton$f, Navigation: Navigation$a, showModal: showModal$8, ModalRoot: ModalRoot$3 } = CompatUI;
+// 3.4.15 (QUEUE-3.4.15 item 26, Vonn's decision: no Plugins tab in Quick Access): this page is every plugin's way in. A
+// plugin's own panel (what its Quick Access entry held) opens here in a Core dialog ("Open"); the plugin store and the
+// plugin loader's settings (its gear in the old tab) are buttons at the top.
+const PLUGIN_STORE_PATH = "/playhub/plugin-store";
+const PLUGIN_LOADER_SETTINGS_PATH = "/decky/settings";
+const HUB_WORDS = {
+    en: { open: "Open", store: "Plugin store", loader: "Plugin settings" }, it: { open: "Apri", store: "Store dei plugin", loader: "Impostazioni plugin" },
+    es: { open: "Abrir", store: "Tienda de plugins", loader: "Ajustes de plugins" }, fr: { open: "Ouvrir", store: "Boutique de plugins", loader: "Réglages des plugins" },
+    de: { open: "Öffnen", store: "Plugin-Store", loader: "Plugin-Einstellungen" }, pt: { open: "Abrir", store: "Loja de plugins", loader: "Definições de plugins" },
+    uk: { open: "Відкрити", store: "Магазин плагінів", loader: "Налаштування плагінів" }, ru: { open: "Открыть", store: "Магазин плагинов", loader: "Настройки плагинов" },
+    zh: { open: "打开", store: "插件商店", loader: "插件设置" }, ja: { open: "開く", store: "プラグインストア", loader: "プラグインの設定" },
+    ko: { open: "열기", store: "플러그인 스토어", loader: "플러그인 설정" }, hi: { open: "खोलें", store: "प्लगइन स्टोर", loader: "प्लगइन सेटिंग्स" },
+};
+function pluginHubWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return HUB_WORDS[language === "ua" ? "uk" : language] ?? HUB_WORDS.en;
+}
+// The panel a plugin registered with the loader (its Quick Access content), or undefined.
+function pluginPanel(name, state = window.DeckyPluginLoader?.deckyState?.publicState?.()) {
+    try {
+        return (state?.plugins ?? []).find((plugin) => String(plugin?.name ?? "") === name && plugin?.content)?.content;
+    }
+    catch {
+        return undefined;
+    }
+}
+function openPluginPanel(name) {
+    const content = pluginPanel(name);
+    if (!content || typeof showModal$8 !== "function")
+        return;
+    try {
+        showModal$8(ModalRoot$3 ? SP_JSX.jsx(ModalRoot$3, { closeModal: () => { }, children: SP_JSX.jsx("div", { className: "ph-plugin-panel", "data-core-plugin-panel": name, children: content }) }) : content);
+    }
+    catch { /* The plugin stays where it was. */ }
+}
+const go = (path) => { try {
+    Navigation$a?.Navigate?.(path);
+    Navigation$a?.CloseSideMenus?.();
+}
+catch { /* Stays. */ } };
 const css$5 = `
 .ph-plugins{display:flex;flex-direction:column;gap:14px;max-width:1100px}
 .ph-plugins-card{border-radius:${CORE_RADII$1.panel}px;padding:18px 22px;display:flex;flex-direction:column;gap:6px}
@@ -55253,7 +55547,7 @@ const css$5 = `
 .ph-plugins-line{margin:0 0 6px;font-size:15px;line-height:1.45;color:${CORE.steel}}
 .ph-plugins-line.problem{color:${CORE.crimsonText}}
 .ph-plugins-row{min-height:52px;padding:6px 8px 6px 18px;border-radius:${CORE_RADII$1.control}px;display:flex;align-items:center;gap:12px;color:${CORE.steel}}
-.ph-plugins-row.gpfocus,.ph-plugins-row:focus-within{${coreFocus("row", { important: true })}}
+.ph-plugins-row.gpfocus{${coreFocus("row", { important: true })}}
 .ph-plugins-name{flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;color:${CORE.white};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph-plugins-tag{margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${CORE.hint}}
 .ph-plugins-state{flex:0 1 auto;min-width:0;font-size:14px;color:${CORE.hint};text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -55364,8 +55658,55 @@ function CorePluginsSection({ locale }) {
     const inGame = gameRunningNow();
     const stateLine = (row) => row.fork ? forkStatusLine(row.fork, forkText)
         : [row.version ? fill$8(forkText.installed, { version: row.version }) : "", row.update ? fill$8(forkText.available, { version: row.update.version }) : "", row.disabled ? words.off : ""].filter(Boolean).join(" · ");
-    return SP_JSX.jsxs(Focusable$l, { className: "ph-plugins", "flow-children": "column", "data-core-plugins": "all", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsxs("section", { className: "ph-plugins-card", "data-core-plugins-list": "true", children: [SP_JSX.jsx("h3", { children: words.installed }), SP_JSX.jsx("p", { className: "ph-plugins-line", children: forkText.hint }), rows.length === 0 ? SP_JSX.jsx("p", { className: "ph-plugins-line", children: words.none }) : null, SP_JSX.jsx(Focusable$l, { "flow-children": "column", children: rows.map(row => SP_JSX.jsxs(Focusable$l, { className: "ph-plugins-row", "flow-children": "row", "data-core-plugin": row.key, "data-core-plugin-kind": row.kind, children: [SP_JSX.jsxs("span", { className: "ph-plugins-name", children: [row.name, row.kind === "fork" ? SP_JSX.jsx("span", { className: "ph-plugins-tag", children: words.yours }) : null] }), SP_JSX.jsx("span", { className: `ph-plugins-state${row.update ? " update" : ""}`, children: stateLine(row) }), SP_JSX.jsxs(Focusable$l, { className: "ph-plugins-actions", "flow-children": "row", children: [row.update ? SP_JSX.jsx(DialogButton$f, { className: "core-primary", disabled: busy !== undefined || inGame, onClick: () => void update(row), children: words.update }) : null, row.removable ? SP_JSX.jsx(DialogButton$f, { disabled: busy !== undefined, onClick: () => remove(row), children: words.remove }) : null] })] }, row.key)) }), line ? SP_JSX.jsx("p", { className: `ph-plugins-line${line.problem ? " problem" : ""}`, role: "status", children: line.text }) : null, SP_JSX.jsx(Focusable$l, { className: "ph-plugins-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$f, { disabled: busy !== undefined, onClick: () => void check(), children: forkText.checkNow }) })] })] });
+    const hub = pluginHubWords(locale);
+    return SP_JSX.jsxs(Focusable$l, { className: "ph-plugins", "flow-children": "column", "data-core-plugins": "all", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsxs(Focusable$l, { className: "ph-plugins-actions", "flow-children": "row", "data-core-plugins-hub": "true", children: [SP_JSX.jsx(DialogButton$f, { "data-core-plugins-store": "true", onClick: () => go(PLUGIN_STORE_PATH), children: hub.store }), SP_JSX.jsx(DialogButton$f, { "data-core-plugins-loader": "true", onClick: () => go(PLUGIN_LOADER_SETTINGS_PATH), children: hub.loader })] }), SP_JSX.jsxs("section", { className: "ph-plugins-card", "data-core-plugins-list": "true", children: [SP_JSX.jsx("h3", { children: words.installed }), SP_JSX.jsx("p", { className: "ph-plugins-line", children: forkText.hint }), rows.length === 0 ? SP_JSX.jsx("p", { className: "ph-plugins-line", children: words.none }) : null, SP_JSX.jsx(Focusable$l, { "flow-children": "column", children: rows.map(row => SP_JSX.jsxs(Focusable$l, { className: "ph-plugins-row", "flow-children": "row", "data-core-plugin": row.key, "data-core-plugin-kind": row.kind, children: [SP_JSX.jsxs("span", { className: "ph-plugins-name", children: [row.name, row.kind === "fork" ? SP_JSX.jsx("span", { className: "ph-plugins-tag", children: words.yours }) : null] }), SP_JSX.jsx("span", { className: `ph-plugins-state${row.update ? " update" : ""}`, children: stateLine(row) }), SP_JSX.jsxs(Focusable$l, { className: "ph-plugins-actions", "flow-children": "row", children: [pluginPanel(row.installedName) ? SP_JSX.jsx(DialogButton$f, { "data-core-plugin-open": row.key, onClick: () => openPluginPanel(row.installedName), children: hub.open }) : null, row.update ? SP_JSX.jsx(DialogButton$f, { className: "core-primary", disabled: busy !== undefined || inGame, onClick: () => void update(row), children: words.update }) : null, row.removable ? SP_JSX.jsx(DialogButton$f, { disabled: busy !== undefined, onClick: () => remove(row), children: words.remove }) : null] })] }, row.key)) }), line ? SP_JSX.jsx("p", { className: `ph-plugins-line${line.problem ? " problem" : ""}`, role: "status", children: line.text }) : null, SP_JSX.jsx(Focusable$l, { className: "ph-plugins-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$f, { disabled: busy !== undefined, onClick: () => void check(), children: forkText.checkNow }) })] })] });
 }
+
+// Eternal Core 3.4.15 (QUEUE-3.4.15 item 27, Vonn's decision): Quick Access > Core's "Do not disturb". While it is on, no
+// pop-up shows: Steam's own toasts (coreNotify.ts, the BShowToast hook: neither Steam's toast nor Core's copy of it) and
+// every plugin's toast through the shared toaster (coreToastFilter.ts). Notifications still reach Steam's history; nothing
+// is lost, only not shown. Kept in Steam's localStorage under core.dnd ("1" = on); off by default. Self-contained: tests
+// load it alone.
+const DND_SETTING_KEY = "core.dnd";
+function createDoNotDisturb(storage) {
+    const read = () => { try {
+        return storage?.getItem(DND_SETTING_KEY) === "1";
+    }
+    catch {
+        return false;
+    } };
+    let value = read();
+    const listeners = new Set();
+    return {
+        get: () => value,
+        set(on) {
+            const next = on === true;
+            try {
+                storage?.setItem(DND_SETTING_KEY, next ? "1" : "0");
+            }
+            catch { /* This session only. */ }
+            if (next === value)
+                return;
+            value = next;
+            for (const listener of [...listeners]) {
+                try {
+                    listener();
+                }
+                catch { /* The others still hear it. */ }
+            }
+        },
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    };
+}
+function defaultStorage$1() {
+    try {
+        return typeof localStorage === "undefined" ? undefined : localStorage;
+    }
+    catch {
+        return undefined;
+    }
+}
+const doNotDisturb = createDoNotDisturb(defaultStorage$1());
 
 // Eternal Core 3.4.5 (folded in from Playhub Notifications 1.3.1, src/notificationTypes.ts): which Steam notification
 // category a toast belongs to, and the title/body/image Core's toast shows. Playhub Notifications is
@@ -55840,7 +56181,8 @@ function writeSeen(store, seen) {
     catch { /* Session only. */ }
 }
 // Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
-function installToastFilter(host, store, now = () => Date.now()) {
+// 3.4.15 (item 27): quiet, Do not disturb (coreDoNotDisturb.ts): while it answers true no plugin toast is shown.
+function installToastFilter(host, store, now = () => Date.now(), quiet = () => false) {
     const toaster = host?.DeckyPluginLoader?.toaster;
     const original = toaster?.toast;
     if (!toaster || typeof original !== "function")
@@ -55855,6 +56197,11 @@ function installToastFilter(host, store, now = () => Date.now()) {
         catch {
             decision = "keep";
         }
+        try {
+            if (quiet())
+                decision = "drop";
+        }
+        catch { /* Shown. */ }
         if (decision === "drop")
             return { data, dismiss() { } };
         const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
@@ -56204,6 +56551,15 @@ function installNotifyHook(deps) {
             if (!store || typeof store.BShowToast !== "function" || typeof store.ChooseSound !== "function")
                 return false;
             const undoShow = patch(store, "BShowToast", original => function (target, notification) {
+                let quiet = false;
+                try {
+                    quiet = deps.quiet?.() === true;
+                }
+                catch {
+                    quiet = false;
+                }
+                if (quiet)
+                    return false;
                 let nativeWouldShow = false;
                 try {
                     nativeWouldShow = Boolean(original.call(this, target, notification));
@@ -56230,7 +56586,7 @@ function installNotifyHook(deps) {
             const undoSound = patch(store, "ChooseSound", original => function (target, notification) {
                 let silent = false;
                 try {
-                    silent = deps.active() && !deps.sounds();
+                    silent = deps.quiet?.() === true || (deps.active() && !deps.sounds());
                 }
                 catch {
                     silent = false;
@@ -56743,6 +57099,7 @@ function installCoreFold(locale) {
         emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
         appStore: () => host.appStore,
         log: line => console.info(line),
+        quiet: () => doNotDisturb.get(),
     });
     let tries = 0;
     const hookTimer = window.setInterval(() => {
@@ -56823,6 +57180,207 @@ function installCoreFold(locale) {
         unwire();
         void call("core_notify_active", false).catch(() => undefined);
     };
+}
+
+// Eternal Core 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the UI Tour's pass/fail probes, recorded with every tour
+// page and manual snapshot (coreUiSnapshot.ts, `checks`). Each check names what it looked at and why it failed:
+//   backdrop     every backdrop layer (BACKDROP_ATTRIBUTE) covers the whole viewport (item 30);
+//   barText      a focused row's crimson left bar never crosses its text (item 32: the bar sat on the "F" of AFMF);
+//   childRing    a focused row draws no outline or ring on a control inside it (item 32: the ring around the toggle);
+//   tabMarkers   a tab row shows exactly one crimson marker, and no tab more than one (items 6, 12);
+//   coverClip    a focused cover is fully visible, nothing clips it (item 7: the lifted cover cut flat at the top);
+//   wideFocus    no container wider than about 60% of the viewport takes focus styling (item 18).
+// The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
+const WIDE_FOCUS_SHARE = 0.6;
+const CRIMSON$5 = /(224,\s*49,\s*74|#E0314A)/i;
+// The left bar's place inside a row (coreFocus.ts CORE_FOCUS.edge: 6 px in, 3 px wide).
+const BAR_INSET_PX = 6, BAR_WIDTH_PX = 3;
+const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+function barRect(row) {
+    return { left: row.left + BAR_INSET_PX, right: row.left + BAR_INSET_PX + BAR_WIDTH_PX, top: row.top, bottom: row.bottom };
+}
+// The bar crosses text when any text box overlaps it.
+function barCrossesText(row, texts) {
+    const bar = barRect(row);
+    return texts.some(text => text.right > text.left && intersects(bar, text));
+}
+function coversViewport(rect, width, height, slack = 1) {
+    return rect.left <= slack && rect.top <= slack && rect.right >= width - slack && rect.bottom >= height - slack;
+}
+// A row's own background draws the left bar (the standard's radial caps at x 7.5 px), not the line underneath.
+const drawsLeftBar = (backgroundImage) => typeof backgroundImage === "string" && CRIMSON$5.test(backgroundImage) && /circle at 7\.5px/.test(backgroundImage);
+const drawsLine = (backgroundImage) => typeof backgroundImage === "string" && CRIMSON$5.test(backgroundImage) && /calc\(100% - 5\.5px\)/.test(backgroundImage);
+const ringed = (style) => !!style && ((style.outlineStyle && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || CRIMSON$5.test(String(style.boxShadow ?? "")));
+// Takes focus styling: a fill other than clear, or Core's bar or line.
+const showsFocus = (style) => !!style && (drawsLeftBar(style.backgroundImage) || drawsLine(style.backgroundImage) || /75,\s*84,\s*93/.test(String(style.backgroundColor ?? "")));
+const rect = (element) => { try {
+    const r = element.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+}
+catch {
+    return undefined;
+} };
+const label = (element) => { try {
+    return `${String(element.tagName ?? "").toLowerCase()}${element.className && typeof element.className === "string" ? "." + element.className.split(/\s+/).slice(0, 2).join(".") : ""}`.slice(0, 80);
+}
+catch {
+    return "?";
+} };
+function textRects(element) {
+    const out = [];
+    try {
+        const doc = element.ownerDocument;
+        const walker = doc.createTreeWalker(element, 4 /* SHOW_TEXT */);
+        for (let node = walker.nextNode(), n = 0; node && n < 40; node = walker.nextNode(), n++) {
+            if (!String(node.textContent ?? "").trim())
+                continue;
+            const range = doc.createRange();
+            range.selectNodeContents(node);
+            for (const r of Array.from(range.getClientRects()))
+                out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+        }
+    }
+    catch { /* No text read. */ }
+    return out;
+}
+// The checks on one element drawn focused (a probe, or the element that has Steam's focus now).
+function checkFocused(element, view) {
+    const out = [];
+    const style = (() => { try {
+        return view.getComputedStyle(element);
+    }
+    catch {
+        return undefined;
+    } })();
+    const box = rect(element);
+    if (!style || !box)
+        return out;
+    const width = Number(view.innerWidth) || 0;
+    if (width > 0 && box.right - box.left > width * WIDE_FOCUS_SHARE && showsFocus(style) && element.querySelector?.(".Focusable,button,[tabindex]"))
+        out.push({ id: "wideFocus", ok: false, why: `a container ${Math.round(box.right - box.left)} px wide takes focus styling`, where: label(element) });
+    else
+        out.push({ id: "wideFocus", ok: true });
+    if (drawsLeftBar(style.backgroundImage)) {
+        const crossed = barCrossesText(box, textRects(element));
+        out.push(crossed ? { id: "barText", ok: false, why: "the left bar crosses the row's text", where: label(element) } : { id: "barText", ok: true });
+        let ring;
+        try {
+            ring = Array.from(element.querySelectorAll("*")).slice(0, 80).find(child => { try {
+                return ringed(view.getComputedStyle(child));
+            }
+            catch {
+                return false;
+            } });
+        }
+        catch {
+            ring = undefined;
+        }
+        out.push(ring ? { id: "childRing", ok: false, why: "a control inside the focused row draws a ring", where: label(ring) } : { id: "childRing", ok: true });
+    }
+    return out;
+}
+// Every backdrop layer on screen covers the viewport.
+function checkBackdrops(doc, attribute = "data-core-backdrop") {
+    const view = doc?.defaultView;
+    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
+    const out = [];
+    let layers = [];
+    try {
+        layers = Array.from(doc.querySelectorAll(`[${attribute}]`)).slice(0, 12);
+    }
+    catch {
+        layers = [];
+    }
+    for (const layer of layers) {
+        const r = rect(layer);
+        if (!r || r.right - r.left <= 0)
+            continue;
+        out.push(coversViewport(r, width, height) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
+            : { id: "backdrop", ok: false, why: `rect ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} is not the ${width}x${height} viewport`, where: layer.getAttribute(attribute) });
+    }
+    return out;
+}
+// How many crimson markers a tab shows: its plate's line, its label's ::after marker.
+function tabMarkerCount(tab, view, title) {
+    let count = 0;
+    const parts = [tab, ...(title ? Array.from(tab.querySelectorAll?.(title) ?? []) : [])];
+    for (const part of parts) {
+        try {
+            if (drawsLine(view.getComputedStyle(part).backgroundImage))
+                count++;
+        }
+        catch { /* Next. */ }
+        try {
+            const after = view.getComputedStyle(part, "::after");
+            if (after && after.content !== "none" && Number(after.opacity) > 0 && after.display !== "none" && CRIMSON$5.test(String(after.backgroundColor)))
+                count++;
+        }
+        catch { /* Next. */ }
+    }
+    return count;
+}
+function checkTabRows(doc, rowSelector, tabSelector, title) {
+    if (!rowSelector || !tabSelector)
+        return [];
+    const view = doc?.defaultView;
+    const out = [];
+    let rows = [];
+    try {
+        rows = Array.from(doc.querySelectorAll(rowSelector)).slice(0, 4);
+    }
+    catch {
+        rows = [];
+    }
+    for (const row of rows) {
+        const counts = Array.from(row.querySelectorAll(tabSelector)).slice(0, 30).map(tab => tabMarkerCount(tab, view, title));
+        if (!counts.length)
+            continue;
+        const total = counts.reduce((sum, n) => sum + n, 0);
+        out.push(total === 1 && counts.every(n => n <= 1) ? { id: "tabMarkers", ok: true } : { id: "tabMarkers", ok: false, why: `${total} markers in the row (per tab: ${counts.join(" ")})`, where: label(row) });
+    }
+    return out;
+}
+// A focused cover is fully visible: no ancestor clips it.
+function checkCoverClip(cover, view) {
+    const box = rect(cover);
+    if (!box)
+        return { id: "coverClip", ok: true };
+    for (let current = cover.parentElement, depth = 0; current && depth < 30; current = current.parentElement, depth++) {
+        let computed;
+        try {
+            computed = view.getComputedStyle(current);
+        }
+        catch {
+            computed = undefined;
+        }
+        if (String(computed?.overflowX ?? "visible") === "visible" && String(computed?.overflowY ?? "visible") === "visible")
+            continue;
+        const clip = rect(current);
+        if (!clip)
+            continue;
+        if (box.top < clip.top - 0.5 || box.left < clip.left - 0.5 || box.right > clip.right + 0.5 || box.bottom > clip.bottom + 0.5)
+            return { id: "coverClip", ok: false, why: `cut by ${label(current)} (${Math.round(Math.max(0, clip.top - box.top))} px at the top)`, where: label(cover) };
+    }
+    return { id: "coverClip", ok: true };
+}
+// One page's checks: the backdrops, the tab rows, and the element with Steam's focus now (and, if it is a cover, its clip).
+function pageChecks(doc, dom) {
+    const view = doc?.defaultView;
+    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle)];
+    let focused;
+    try {
+        focused = Array.from(doc.querySelectorAll(".gpfocus")).pop();
+    }
+    catch {
+        focused = undefined;
+    }
+    if (focused && view) {
+        out.push(...checkFocused(focused, view));
+        const cover = dom.capsule ? (focused.matches?.(dom.capsule) ? focused : focused.querySelector?.(dom.capsule)) : undefined;
+        if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile"))
+            out.push(checkCoverClip(cover ?? focused, view));
+    }
+    return out;
 }
 
 // Eternal Core: the Core UI snapshot (docs/eternal/CORE-UI.md, "The snapshot", 3.3.4). Ground truth for Core UI's
@@ -57400,6 +57958,9 @@ const FOCUS_PROBES = [
     { id: "game-icon", templates: ["{appdetails.AppButtons} .Focusable", "{playsection.ControllerConfigButton}", ".romm-game-view .romm-core-playbar .romm-native-menu-btn"] },
     // Queue 10, 11: a game page card focused (radius, padding, what it holds at its corners).
     { id: "game-card", templates: ["{appsection.AppDetailsSectionContainer}", ".romm-game-view .romm-core-card", ".romm-game-view .romm-ext-card > .forge-card"] },
+    // 3.4.15 (items 3, 7, 32): a settings row (the bar's gutter, no ring on its toggle) and a Library cover (its line, no clip).
+    { id: "settings-row", templates: ["{gamepaddialog.Field}"] },
+    { id: "library-cover", templates: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"] },
 ];
 function clipOf(element, view, pad = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx) {
     const [x, y, w, h] = rectOf$2(element);
@@ -57444,7 +58005,14 @@ function probeFocus(element, view, rules, labels = false) {
         if (!had)
             element.classList?.add?.("gpfocus");
         const { tree } = captureTree(element, view, { depth: 4, nodes: 40, labels, rules });
-        return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view) };
+        let checks = [];
+        try {
+            checks = checkFocused(element, view);
+        }
+        catch {
+            checks = [];
+        }
+        return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view), ...(checks.length ? { checks } : {}) };
     }
     catch {
         return undefined;
@@ -57527,6 +58095,12 @@ function captureProbes(docs, maps, rules, probes = FOCUS_PROBES) {
                     return false;
                 } })) ?? list[0];
                 const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
+                if (record && probe.id === "library-cover") {
+                    try {
+                        record.checks = [...(record.checks ?? []), checkCoverClip(pick, docs[index]?.defaultView ?? {})];
+                    }
+                    catch { /* Recorded without. */ }
+                }
                 if (record) {
                     out.push({ id: probe.id, doc: index, via: selector, ...record });
                     done = true;
@@ -57675,6 +58249,25 @@ function sideMenuOpen(docs) {
         return false;
     } });
 }
+// 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the page's pass/fail checks (coreUiChecks.ts) on every document, and
+// a one-line verdict per check id ("ok", or the first failure) so a tour's results read at a glance.
+function safeChecks(docs, sheet) {
+    const maps = sheet?.maps ?? {};
+    const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
+        tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true) };
+    const results = [];
+    for (const doc of docs) {
+        try {
+            results.push(...pageChecks(doc, dom));
+        }
+        catch { /* Next document. */ }
+    }
+    const verdict = {};
+    for (const result of results)
+        if (!(result.id in verdict) || (verdict[result.id] === "ok" && !result.ok))
+            verdict[result.id] = result.ok ? "ok" : `${result.why ?? "failed"}${result.where ? ` (${result.where})` : ""}`;
+    return { results: results.slice(0, 60), verdict };
+}
 function safeProbes(docs, sheet) {
     try {
         return sideMenuOpen(docs) ? [] : captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {});
@@ -57713,8 +58306,9 @@ function createSnapshotProbe(deps) {
             // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
             const sheet = deps.sheet();
             const probes = why === "manual" ? safeProbes(docs, sheet) : undefined;
+            const checks = why === "manual" ? safeChecks(docs, sheet) : undefined;
             const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-                sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}) } }, nodes => captureAll(nodes));
+                sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}) } }, nodes => captureAll(nodes));
             lastWrite = deps.now();
             const answer = await deps.write(assembled.json);
             last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
@@ -57789,8 +58383,9 @@ function createSnapshotProbe(deps) {
                 fresh.set(key, record);
             // 3.4.10: the tour's pages carry the focus probes and the surfaces matched with no size (`missedSurfaces`).
             const probes = safeProbes(docs, sheet);
+            const checks = safeChecks(docs, sheet);
             return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-                sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
+                sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, checks, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
         },
         last: () => last,
         keys: () => [...captured.keys()],
@@ -58075,6 +58670,24 @@ const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
 const CORE_FLAT_ATTRIBUTE = "data-core-flat";
 const CORE_INK_ATTRIBUTE = "data-core-ink";
 const CORE_RULE_ATTRIBUTE = "data-core-rule";
+// 3.4.15 (items 22-25, "choose the position that looks best"): a read element that is compact (an icon button, a small
+// button, a tab: narrow, or not much wider than tall) is marked "compact": its focus is the short line underneath, never
+// the left bar, which is for wide text rows only.
+const CORE_SHAPE_ATTRIBUTE = "data-core-pal-shape";
+const COMPACT_MAX_WIDTH_PX = 200;
+function isCompactShape(width, height) {
+    return width > 0 && height > 0 && (width <= COMPACT_MAX_WIDTH_PX || width <= height * 2.5);
+}
+// 3.4.15 (the Awesome Mix job's finding, items 24/25): in Quick Access the reader marked a plugin's own parts and the
+// palette's focus rules then drew Core's left bar over the plugin's own focus (Mix's Repeat button, its Library tab).
+// A plugin's own part is skipped with everything inside it: an element carrying a class of the plugin's own naming (no
+// Steam module hash, not one of Steam's or Decky's shared names, not Core's own).
+const SHARED_CLASSES = new Set(["DialogButton", "DialogDropDown", "DialogInput", "DialogInputLabelGroup", "DialogCheckbox", "DialogCheckbox_Container", "DialogLabel", "DialogBody",
+    "DialogContent", "DialogControlsSection", "DialogFooter", "DialogHeader", "DialogToggle", "Focusable", "Panel", "gpfocus", "gpfocuswithin", "Primary", "Secondary", "Selected", "Active",
+    "Disabled", "ReactVirtualized__Grid", "ReactVirtualized__Grid__innerScrollContainer"]);
+function isPluginOwnedClass(classes) {
+    return String(classes ?? "").split(/\s+/).some(token => token.length >= 3 && !token.includes("_") && !SHARED_CLASSES.has(token) && !/^(ph-|core-|Core)/.test(token) && /^[A-Za-z][A-Za-z0-9-]*$/.test(token));
+}
 const SEEN_PALETTE = "data-core-pal-seen";
 const steamBlue = (c) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
@@ -58088,6 +58701,7 @@ function isButtonLike(hint) {
     const tag = String(hint.tag ?? "").toUpperCase();
     return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
 }
+const steamGreen = (c) => c.g >= 140 && c.g - c.r >= 40 && c.g - c.b >= 10;
 function paletteMarks(computed, hint, options = {}) {
     const out = {};
     if (!computed)
@@ -58112,12 +58726,17 @@ function paletteMarks(computed, hint, options = {}) {
     const radiusPx = parseFloat(radius) || 0;
     const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
     const knob = round && height > 0 && width > 0 && width <= height * 2.5;
+    // Only what can take the focus has a shape that matters (a Focusable, a button).
+    if (isCompactShape(width, height) && (isButtonLike(hint) || /(^|\s)Focusable(\s|$)/.test(String(hint?.classes ?? ""))))
+        out.compact = true;
     if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
         // 3.4.5 (Media capture: a stray 1 px crimson line down the far left edge): a hairline of Steam's blue standing on its
         // end (an edge or scroll marker, at most SLIVER_MAX_PX wide and taller than it is wide many times) is no fill to
         // recolour: it goes clear instead of crimson.
         if (steamBlue(bg) && width > 0 && width <= SLIVER_MAX_PX && height >= width * 8)
             out.pal = "sliver";
+        else if (options.greenAccent && steamGreen(bg))
+            out.pal = "accent";
         else if (steamBlue(bg))
             out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
         else if (greyish(bg) || bg.b >= bg.r)
@@ -58132,7 +58751,7 @@ function paletteMarks(computed, hint, options = {}) {
         out.pal = "button";
     // 3.4.3 (E5: plugin sliders still Steam's blue): a fill drawn as a gradient of Steam's blue (a slider's track fill,
     // a progress bar) is the accent; a knob keeps its own.
-    else if (!knob && /gradient/i.test(image) && !/url\(/i.test(image) && gradientColors(image).some(steamBlue))
+    else if (!knob && /gradient/i.test(image) && !/url\(/i.test(image) && gradientColors(image).some(c => steamBlue(c) || (options.greenAccent === true && steamGreen(c))))
         out.pal = height > 0 && height <= 12 ? "accent" : isButtonLike(hint) ? "button" : "accent";
     if (/gradient/i.test(image) && !/url\(/i.test(image))
         out.flat = true;
@@ -58195,6 +58814,8 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
             if (skipped)
                 continue;
         }
+        if (options.skipPluginOwned && isPluginOwnedClass(classes))
+            continue;
         let seen = false;
         try {
             seen = element.hasAttribute?.(SEEN_PALETTE) === true;
@@ -58216,7 +58837,7 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
             if (before !== null && before !== key) {
                 seen = false;
                 try {
-                    for (const name of [CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, CORE_RULE_ATTRIBUTE])
+                    for (const name of [CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_SHAPE_ATTRIBUTE])
                         element.removeAttribute?.(name);
                 }
                 catch { /* Read below. */ }
@@ -58250,6 +58871,8 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
                     element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
                 if (marks.rule)
                     element.setAttribute(CORE_RULE_ATTRIBUTE, "");
+                if (marks.compact)
+                    element.setAttribute(CORE_SHAPE_ATTRIBUTE, "compact");
                 if (marks.pal || marks.flat || marks.ink || marks.rule)
                     marked++;
             }
@@ -58386,6 +59009,65 @@ function markSearchBadges(root, limit = 400) {
                 }
         }
         catch { /* Next. */ }
+    }
+    return marked;
+}
+// 3.4.15 (item 19): Steam's download indicator in the top bar (a square game icon over a thin progress bar, between
+// search and the globe). While something downloads, the downloading game's icon is shown in the avatar's circle with
+// Core's crimson ring instead (coreAvatarRing.ts), so Steam's indicator is marked and not drawn: a small top-bar item
+// that holds a picture and is not the avatar.
+const HEADER_DOWNLOAD_ATTRIBUTE = "data-core-header-download";
+function markHeaderDownload(header) {
+    let marked = 0;
+    try {
+        for (const image of Array.from(header?.querySelectorAll?.("img") ?? []).slice(0, 12)) {
+            if (image.closest?.(".avatarHolder"))
+                continue;
+            const item = image.closest?.(".Focusable, button, [role='button']") ?? image.parentElement;
+            if (!item || item.querySelector?.(".avatarHolder") || item.hasAttribute?.(HEADER_DOWNLOAD_ATTRIBUTE))
+                continue;
+            const rect = item.getBoundingClientRect?.();
+            if (rect && (rect.width > 64 || rect.height > 64))
+                continue;
+            item.setAttribute(HEADER_DOWNLOAD_ATTRIBUTE, "");
+            marked++;
+        }
+    }
+    catch { /* Steam's indicator stays. */ }
+    return marked;
+}
+// 3.4.15 (item 8, Vonn: "no badges on cover art"): Steam's small marks over a Library cover's bottom-right corner (the
+// controller badge, the "VR" badge, a count such as "2"). They have no class Core can name, so they are read by where they
+// sit: a descendant of a capsule that is not the art (no image in it), much smaller than the capsule and in its lower
+// right. The outermost one is marked (COVER_BADGE_ATTRIBUTE) and not drawn. Pure on the rects it is handed.
+const COVER_BADGE_ATTRIBUTE = "data-core-cover-badge";
+function isCoverBadgeRect(box, part) {
+    if (!(box.width > 0 && box.height > 0 && part.width > 0 && part.height > 0))
+        return false;
+    if (part.width > box.width * 0.45 || part.height > box.height * 0.3)
+        return false;
+    const cx = part.left + part.width / 2 - box.left, cy = part.top + part.height / 2 - box.top;
+    return cx >= box.width * 0.5 && cy >= box.height * 0.6 && cx <= box.width && cy <= box.height;
+}
+function markCoverBadges(boxes, limit = 120) {
+    let marked = 0;
+    for (const box of boxes.slice(0, limit)) {
+        try {
+            const outer = box.getBoundingClientRect?.();
+            if (!outer)
+                continue;
+            for (const part of Array.from(box.querySelectorAll?.("div,span,svg") ?? [])) {
+                if (String(part.tagName).toUpperCase() === "IMG" || part.querySelector?.("img"))
+                    continue;
+                if (part.closest?.(`[${COVER_BADGE_ATTRIBUTE}]`))
+                    continue;
+                if (!isCoverBadgeRect(outer, part.getBoundingClientRect()))
+                    continue;
+                part.setAttribute(COVER_BADGE_ATTRIBUTE, "");
+                marked++;
+            }
+        }
+        catch { /* Next capsule. */ }
     }
     return marked;
 }
@@ -60409,6 +61091,34 @@ const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
 // 3.3.14 (item 12): at least one connected controller reports its level (equal to coreUiStyles.ts
 // AVATAR_BATTERY_KNOWN_ATTRIBUTE): Steam's own battery indicator in the top bar steps aside for the pip.
 const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
+// 3.4.15 (QUEUE-3.4.15 item 19, Vonn's idea): while a game downloads, its icon takes the avatar's place in the top-right
+// circle and the circle is the crimson progress ring; when nothing downloads the avatar comes back. Steam's own download
+// indicator (a square icon over a thin blue bar between search and the globe) is not drawn (coreUiStyles.ts, header-download).
+const AVATAR_DL_ICON_VAR = "--core-dl-icon";
+const AVATAR_DL_ICON_ATTRIBUTE = "data-core-dl-icon";
+// The downloading app's id, or undefined.
+function downloadAppId(overview) {
+    const app = num(overview?.update_appid ?? overview?.appid);
+    return app && app > 0 ? app : undefined;
+}
+// The icon of an app as a CSS url(), from Steam's app store (its own icon URL, else the icon hash on Steam's CDN). Only
+// http(s) and Steam's local asset URLs; anything else is no icon.
+function appIconUrl(appStore, appid) {
+    if (!appid)
+        return undefined;
+    let url;
+    try {
+        const overview = appStore?.GetAppOverviewByAppID?.(appid);
+        url = appStore?.GetIconURLForApp?.(overview) ?? (overview?.icon_hash ? `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appid}/${overview.icon_hash}.jpg` : undefined);
+    }
+    catch {
+        url = undefined;
+    }
+    const text = typeof url === "string" ? url.trim() : "";
+    if (!/^(https?:\/\/|\/assets\/|\/customimages\/)[^"'()\s\\]+$/i.test(text))
+        return undefined;
+    return `url("${text}")`;
+}
 const BATTERY_LOW_PERCENT = 20;
 const num = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
 // The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
@@ -60533,9 +61243,17 @@ else if (root.hasAttribute(name))
     root.removeAttribute(name); };
 // Wires the three states to Steam's documents. Each write happens only when its value changes.
 function installAvatarRing(host, docs, listening, subscribeListening) {
-    let progress, lastWrite = 0, low = false, known = false, heard = false;
+    let progress, lastWrite = 0, low = false, known = false, heard = false, icon;
     const paint = () => each(docs, root => {
         flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
+        const showIcon = progress !== undefined && icon !== undefined;
+        flag(root, AVATAR_DL_ICON_ATTRIBUTE, showIcon);
+        if (showIcon) {
+            if (root.style.getPropertyValue(AVATAR_DL_ICON_VAR) !== icon)
+                root.style.setProperty(AVATAR_DL_ICON_VAR, icon);
+        }
+        else
+            root.style.removeProperty(AVATAR_DL_ICON_VAR);
         drawArc(root, progress);
         if (progress !== undefined)
             root.style.setProperty(AVATAR_DL_VAR, String(progress));
@@ -60549,7 +61267,13 @@ function installAvatarRing(host, docs, listening, subscribeListening) {
     try {
         const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview) => {
             const next = downloadProgress(overview);
+            const nextIcon = next === undefined ? undefined : appIconUrl(host?.appStore, downloadAppId(overview));
             const now = Date.now();
+            if (nextIcon !== icon) {
+                icon = nextIcon;
+                if (next === progress)
+                    paint();
+            }
             if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000))
                 return;
             progress = next;
@@ -60644,6 +61368,7 @@ function installAvatarRing(host, docs, listening, subscribeListening) {
         }
         catch { /* Gone. */ }
         progress = undefined;
+        icon = undefined;
         heard = false;
         low = false;
         known = false;
@@ -60764,7 +61489,7 @@ const GAME_PALETTE_PER_PASS = 300;
 // and Settings (by its route, data-core-route="settings").
 // The Media page's tiles (CORE_UI_TARGETS.mediaTile, which names no class map).
 const MEDIA_TILE_SELECTOR = '.Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)';
-const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game"]);
+const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game", "downloads"]);
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 const HOME_BACKED_AFTER_PX = 4;
 // 3.4.13 polish: how long Home's page rests before a cut screen one is moved (after Core's own smooth scrolls and their
@@ -60824,31 +61549,41 @@ function settleScroll(scroller, top, still, timer = (run, ms) => setTimeout(run,
 // so a section title above the first row (or a note below the last) could never be reached again. "first" / "last" /
 // "" for the index of the focused element among the scroller's focusable elements.
 const CORE_SCROLL_AREAS = ".ph-controls,[data-core-collection],[data-core-home-two]";
-// The focusable elements on screen inside `root` that hold no other one (a Panel holding rows is not a row), in document
-// order: what the controller can land on.
-function leafFocusables(root, max = 400) {
+// 3.4.15 (QUEUE-3.4.15 item 33, Settings lagging behind a held D-pad): the edge check ran on every focus move and read
+// every focusable in the list (up to 400 rects) and compared each with every other (contains(), O(n^2): 160 000 calls a
+// move on Settings' long list). Only the target's place at an end matters: the first and the last leaf on screen are found
+// from each end (a node with no focusable inside it), so a move costs a few nodes, not the whole list.
+const FOCUSABLE = ".Focusable,button,[tabindex]";
+function edgeOf(root, target, max = 400) {
     let all = [];
     try {
-        all = Array.from(root.querySelectorAll(".Focusable,button,[tabindex]")).slice(0, max);
+        all = Array.from(root.querySelectorAll(FOCUSABLE)).slice(0, max);
     }
     catch {
-        return [];
+        return "";
     }
-    const shown = all.filter(node => { try {
+    const leaf = (node) => { try {
+        if (node.querySelector?.(FOCUSABLE))
+            return false;
         const r = node.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
     }
     catch {
         return false;
-    } });
-    return shown.filter(node => !shown.some(other => other !== node && node.contains?.(other)));
-}
-function scrollEdge(index, count) {
-    if (count < 1 || index < 0 || index >= count)
+    } };
+    const holds = (node) => node === target || node?.contains?.(target);
+    let first, last;
+    for (let i = 0; i < all.length && !first; i++)
+        if (leaf(all[i]))
+            first = all[i];
+    for (let i = all.length - 1; i >= 0 && !last; i--)
+        if (leaf(all[i]))
+            last = all[i];
+    if (!first || !last || first === last && !holds(first))
         return "";
-    if (index === 0)
-        return "first";
-    return index === count - 1 ? "last" : "";
+    if (holds(first))
+        return first === last ? "" : "first";
+    return holds(last) ? "last" : "";
 }
 // A panel candidate wider than this share of the screen is a full-screen wrapper, never the panel (3.3.9: 0.7, so
 // Quick Access's own 855 px window on a 1348 px screen counts).
@@ -61039,6 +61774,12 @@ function createCoreUi(deps) {
         }
         else if (root.style.getPropertyValue(CORE_EDGE_VAR))
             root.style.removeProperty(CORE_EDGE_VAR);
+        // 3.4.15 (item 8): no badges on cover art (Steam's controller, VR and count marks), on every visible capsule.
+        try {
+            if (route === "library" && dom.capsule)
+                markCoverBadges(Array.from(doc.querySelectorAll(dom.capsule)).slice(0, 120));
+        }
+        catch { /* Steam's badges stay. */ }
         const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
         for (const old of [...libraryScrollers])
             if (old !== scroller && old.ownerDocument === doc) {
@@ -61141,6 +61882,12 @@ function createCoreUi(deps) {
                 }
                 syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
             }
+            // 3.4.15 (item 19, the Downloads page's disk-usage line in mint green): Downloads is read too; a green fill there is
+            // Core's accent (crimson), never Steam's green.
+            if (page === "downloads") {
+                markGamePalette(root, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined, { greenAccent: true });
+                return;
+            }
             // A game page: Core draws its tab row and play bar; The Collector's ROM page is its own (never read).
             if (page === "game") {
                 if (root.querySelector?.(".romm-core-page, .romm-game-view"))
@@ -61165,7 +61912,7 @@ function createCoreUi(deps) {
         try {
             const menu = doc.querySelector(dom.qamMenu);
             if (menu) {
-                markGamePalette(menu, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false });
+                markGamePalette(menu, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false, skipPluginOwned: true });
                 hideUnsupportedNotice(menu);
             }
             // 3.4.3 (E5): the Decky tab's heading says Plugins.
@@ -61221,6 +61968,12 @@ function createCoreUi(deps) {
         if (list.length > 24)
             list.splice(0, list.length - 24);
     }
+    // 3.4.15 (item 2, TV photo: with the focus on the Library's tab row only five tabs drawn, a gap to R1, the grid frozen
+    // mid-transition with covers doubled and translucent): while the focus is in the row, Steam scrolls the focused tab into
+    // view on every move, and Core's pass put the row back at 0 and re-marked tabs as cut from that moving read, so the two
+    // fought (each write another mutation, another pass) and the page stopped painting mid-transition. Now: a row that holds
+    // the focus is never scrolled by Core (Steam places it), and a tab is hidden as cut only when two passes in a row agree.
+    const tabCutVotes = new WeakMap();
     function markTabRows(doc, dom) {
         if (!dom.tabRow || !dom.tab)
             return;
@@ -61249,10 +62002,17 @@ function createCoreUi(deps) {
                 const spans = own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left + scroller.scrollLeft, right: r.right + scroller.scrollLeft }; });
                 const overflowing = tabsOverflow(view, spans);
                 // A row that fits is never left scrolled (a bleed-driven scroll, or Steam's own, cut ALL GAMES at the left edge).
-                const resetScroll = !overflowing && scroller.scrollLeft !== 0;
+                let focusedRow = false;
+                try {
+                    focusedRow = !!row.querySelector(".gpfocus, :focus-visible") || row.matches(".gpfocuswithin, :focus-within");
+                }
+                catch {
+                    focusedRow = false;
+                }
+                const resetScroll = !overflowing && !focusedRow && scroller.scrollLeft !== 0;
                 if (resetScroll)
                     scroller.scrollLeft = 0;
-                if (overflowing) {
+                if (overflowing && !focusedRow) {
                     const selected = dom.tabSelected ? own.find(tab => tab.matches(`${dom.tab}${dom.tabSelected}`) || tab.getAttribute("aria-selected") === "true") : undefined;
                     if (selected) {
                         const rect = selected.getBoundingClientRect();
@@ -61261,7 +62021,11 @@ function createCoreUi(deps) {
                             scroller.scrollLeft = next;
                     }
                 }
-                const cut = new Set(overflowing ? clippedTabs(view, own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left, right: r.right }; })) : []);
+                const read = overflowing ? clippedTabs(view, own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left, right: r.right }; })) : [];
+                const vote = read.join(",");
+                const agreed = tabCutVotes.get(scroller) === vote;
+                tabCutVotes.set(scroller, vote);
+                const cut = new Set(agreed || !read.length ? read : own.map((tab, index) => tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE) && read.includes(index) ? index : -1).filter(index => index >= 0));
                 own.forEach((tab, index) => {
                     if (cut.has(index) !== tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE))
                         tab.toggleAttribute(TAB_CLIPPED_ATTRIBUTE, cut.has(index));
@@ -61552,6 +62316,8 @@ function createCoreUi(deps) {
                 else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null)
                     element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
                 chromes.add(element);
+                if (doc.documentElement.hasAttribute("data-core-dl"))
+                    markHeaderDownload(element);
             }
             catch { /* The bar stays as it is. */ }
         }
@@ -61770,7 +62536,14 @@ function createCoreUi(deps) {
     function watchScrollEdges(doc) {
         if (edgeWatch.has(doc))
             return;
-        const handler = (event) => {
+        // 3.4.15 (item 33): with the D-pad held, Steam moves the focus every few frames; only the move a frame ends on is
+        // checked (one check per frame, the latest target), and the check itself reads a few nodes (edgeOf).
+        let pending, frame;
+        const view = doc.defaultView;
+        const check = () => {
+            frame = undefined;
+            const event = pending;
+            pending = undefined;
             try {
                 const target = event?.target;
                 const area = target?.closest?.(CORE_SCROLL_AREAS);
@@ -61779,9 +62552,7 @@ function createCoreUi(deps) {
                 const scroller = scrollParent(target, doc);
                 if (!scroller || !scroller.contains(area) && !area.contains(scroller))
                     return;
-                const items = leafFocusables(scroller);
-                const index = items.findIndex(node => node === target || node.contains(target));
-                const edge = scrollEdge(index, items.length);
+                const edge = edgeOf(scroller, target);
                 if (!edge)
                     return;
                 const goal = () => edge === "first" ? 0 : Math.max(0, Number(scroller.scrollHeight) - Number(scroller.clientHeight));
@@ -61789,9 +62560,20 @@ function createCoreUi(deps) {
             }
             catch { /* Steam's own scrolling stands. */ }
         };
+        const handler = (event) => {
+            pending = { target: event?.target };
+            if (frame !== undefined)
+                return;
+            frame = typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(check) : (check(), undefined);
+        };
         try {
             doc.addEventListener("focusin", handler, true);
-            edgeWatch.set(doc, () => doc.removeEventListener("focusin", handler, true));
+            edgeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); if (frame !== undefined) {
+                try {
+                    view?.cancelAnimationFrame?.(frame);
+                }
+                catch { /* Gone. */ }
+            } });
         }
         catch {
             edgeWatch.set(doc, () => { });
@@ -63081,7 +63863,7 @@ function installConfiguratorReturn(host, note, every = 400) {
 // Eternal Core: the UI Tour's text in Core's 12 languages (Quick Access > Core > System > Run UI Tour; coreUiTour.ts).
 // "UI Tour" is the feature's name and stays in English, like "Core UI". Self-contained: tests/coreUiTour.test.mjs
 // loads it alone.
-const en$8 = {
+const en$9 = {
     run: "Run UI Tour",
     runHint: "Core opens each of its pages on its own, saves a screenshot and a snapshot of each, and compares them with the last tour. Nothing is launched, installed or bought. B cancels.",
     running: "UI Tour", progress: "{done} saved · {title}", cancelHint: "B Cancel",
@@ -63093,8 +63875,8 @@ const en$8 = {
     reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
     pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast", dashboard: "Core Dashboard" },
 };
-const copy$g = {
-    en: en$8,
+const copy$h = {
+    en: en$9,
     it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
         running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
         finished: "UI Tour finito: {changed} cambiate, {failed} non riuscite", cancelled: "UI Tour annullato: {count} pagine salvate", openFolder: "Apri cartella", close: "Chiudi",
@@ -63171,7 +63953,7 @@ const SKIPPED_BY_FAILED = {
 function tourSkippedWord(text) { return SKIPPED_BY_FAILED[text.failed] ?? "Skipped"; }
 function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$g[language === "ua" ? "uk" : language] ?? en$8;
+    return copy$h[language === "ua" ? "uk" : language] ?? en$9;
 }
 function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -63224,7 +64006,7 @@ function currentJarvisTabId() {
 }
 const tabKey = (tab) => String(tab?.key ?? tab?.id);
 function filterNativeDeckyTabs(tabs) {
-    if (!hidden || !Array.isArray(tabs) || !tabs.some(tab => tabKey(tab) === NATIVE_DECKY_KEY))
+    if (!Array.isArray(tabs) || !tabs.some(tab => tabKey(tab) === NATIVE_DECKY_KEY))
         return tabs;
     const playhub = currentPlayhubTabId();
     // Fail open: without Playhub's tab in this projection, Decky must stay reachable.
@@ -63240,7 +64022,7 @@ function filterNativeDeckyTabs(tabs) {
 //
 // Pure apart from the deps passed in: tests/coreUpdatePrompt.test.mjs.
 const UPDATE_PROMPT_DELAY_MS = 14000;
-const copy$f = {
+const copy$g = {
     en: "Core updated to {version}. Run the UI Tour?",
     it: "Core è stato aggiornato alla {version}. Avviare l'UI Tour?",
     es: "Core se actualizó a la {version}. ¿Ejecutar el UI Tour?",
@@ -63256,7 +64038,7 @@ const copy$f = {
 };
 function coreUpdatePromptBody(locale, version) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return (copy$f[language === "ua" ? "uk" : language] ?? copy$f.en).replace("{version}", version);
+    return (copy$g[language === "ua" ? "uk" : language] ?? copy$g.en).replace("{version}", version);
 }
 function installCoreUpdatePrompt(deps) {
     let alive = true;
@@ -63888,6 +64670,20 @@ function toastOnScreen(box, view, visible, docHidden = false) {
         return true;
     return box.left >= -1 && box.top >= -1 && box.right <= view.width + 1 && box.bottom <= view.height + 1;
 }
+// 3.4.15 (QUEUE-3.4.15: the UI Tour's probes): the first failed check in a page's snapshot (coreUiSnapshot.ts safeChecks:
+// `checks.verdict`, one line per check id), as the page's warning; null when every check passed or none ran.
+function checksWarning(snapshot) {
+    try {
+        const verdict = JSON.parse(snapshot)?.checks?.verdict;
+        if (!verdict || typeof verdict !== "object")
+            return null;
+        const failed = Object.entries(verdict).filter(([, value]) => typeof value === "string" && value !== "ok");
+        return failed.length ? `checks: ${failed.map(([id, value]) => `${id}: ${value}`).join("; ").slice(0, 240)}` : null;
+    }
+    catch {
+        return null;
+    }
+}
 // The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
 const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
     searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
@@ -63953,6 +64749,10 @@ async function runTour(deps) {
                     failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
                 }
             }
+            // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
+            // container focused) is the page's warning, so the results page names it.
+            if (!failure && !warning)
+                warning = checksWarning(snapshot);
             const answer = await deps.backend.page(run, index, finalKey, title, safe$1(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
             if (!answer?.ok)
                 log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
@@ -66163,7 +66963,7 @@ function localizePluginCategory(category, locale) {
     return categoryRows[category]?.[index] ?? category;
 }
 
-const copy$e = {
+const copy$f = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -66178,7 +66978,7 @@ const copy$e = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$e[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$f[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -68445,7 +69245,7 @@ const STYLE = `
   .ph-empty-title { font-size: 30px; font-weight: 720; margin-bottom: 8px; }
   .ph-muted { color: ${CORE.hint}; line-height: 1.42; }
   .ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 18px; padding: 9px 8px 18px; }
-  .ph-app-tile { height: 176px; padding: 20px 14px 14px; border-radius: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
+  .ph-app-tile { position: relative; height: 176px; padding: 20px 14px 14px; border-radius: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
   .ph-app-tile.ph-moving, .ph-app-tile.ph-moving.ph-focus, .ph-app-tile.ph-moving:focus { transform: translate3d(0,-8px,0) scale(1.055); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: 0 0 0 3px ${CORE.white}, 0 0 0 6px ${CORE.crimson}; animation: none !important; z-index: 3; }
   .ph-app-tile img { width: 72px; height: 72px; object-fit: contain; background: transparent; }
   .ph-app-tile svg { width: 52px; height: 52px; }
@@ -68639,13 +69439,26 @@ const STYLE = `
      scale, no glow, no inset-shadow edge. */
   .ph-nav .ph-tab.ph-focus, .ph-nav .ph-tab:focus, .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus,
   .ph-settings-cat.ph-focus, .ph-settings-cat:focus, .ph-system-action.ph-focus, .ph-system-action:focus,
-  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus,
-  .ph-dashboard .ph-tile.ph-focus, .ph-dashboard .ph-tile:focus, .ph-dashboard .ph-history-card.ph-focus, .ph-dashboard .ph-history-card:focus { ${coreFocus("row")}; }
+  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus { ${coreFocus("row")}; }
+  /* 3.4.15 (item 23): tiles and cards are compact: the short line underneath, never the left bar. */
+  .ph-dashboard .ph-tile.ph-focus, .ph-dashboard .ph-tile:focus, .ph-dashboard .ph-history-card.ph-focus, .ph-dashboard .ph-history-card:focus { ${coreFocus("under")}; }
   .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-tab:focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus,
   .ph-confirm-button.ph-focus, .ph-confirm-button:focus, .ph-background-toggle.ph-focus, .ph-background-toggle:focus { ${coreFocus("under")}; }
   .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { ${coreFocus("under", { fill: CORE.crimson, bar: CORE.white })}; }
   .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { ${coreFocus("tile")}; }
+  ${coreFocusMark([".ph-app-tile.ph-focus", ".ph-app-tile:focus", ".ph-window-card.ph-focus .ph-window-frame", ".ph-window-card:focus .ph-window-frame"], {})}
   .ph-system-action { padding-left: 22px; }
+  /* 3.4.15 (item 18, Vonn's decision: option B): no large gunmetal boxes. The containers (System's blocks, the process list,
+     the device list, the Updates, Health, Plugins, Sound and Settings cards) are no box: their items sit on the Starfield
+     under the section's heading in small grey caps, and a container never takes focus styling (only its items do). A
+     small input field keeps a subtle translucent fill. The page you are on in the column is white text only: the crimson
+     left bar only ever means focus. */
+  .ph-dashboard :is(.ph-system-block, .ph-process-panel, .ph-device-list, .core-updates-card, .ph-sound-group, .ph-settings-card, .core-health-card, .ph-plugins-card, .ph-telemetry, .ph-system-advanced) { background-color: transparent; background-image: none; border: 0; box-shadow: none; }
+  .ph-dashboard .ph-system-block { padding: 6px 0 4px; margin-bottom: 18px; }
+  .ph-dashboard .ph-system-block h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: ${CORE.hint}; }
+  .ph-dashboard :is(input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), textarea, .DialogInput) { background-color: ${coreAlpha(CORE.white, 0.06)}; }
+  .ph-dashboard .core-health-row, .ph-dashboard .ph-device-row { background-color: transparent; }
+  .ph-nav .ph-tab.ph-active:not(.ph-focus):not(:focus), .ph-settings-cat.ph-active:not(.ph-focus):not(:focus) { background-color: transparent; background-image: none; box-shadow: none; color: ${CORE.white}; }
   /* 3.4.11 (QUEUE-3.4.10 item 33, 3.4.10 tour 70: about 70 px of empty card under Default startup, and Advanced cut by
      the footer): the settings pane inside a System card ends with its last row; the pane's own bottom paddings (the
      page view's 24 px, Quick settings' 18 px, the last section's) belong to a page of its own, not to a card. */
@@ -68955,7 +69768,10 @@ function SectionNav({ tab, setTab, locale }) {
     const actions = { open: (COPY[locale] ?? COPY.en).open };
     return (SP_JSX.jsx(Focusable$i, { className: "ph-nav", "flow-children": "vertical", "data-ph-nav": "true", children: DASHBOARD_SECTIONS.map((id) => {
             const Icon = SECTION_ICONS[id];
-            return (SP_JSX.jsxs(FocusItem, { className: `ph-tab ${tab === id ? "ph-active" : ""}`, "data-ph-section": id, onPress: () => setTab(id), onOKActionDescription: actions.open, onFocus: revealInList, children: [SP_JSX.jsx(Icon, {}), SP_JSX.jsx("span", { children: words[id] })] }, id));
+            return (SP_JSX.jsxs(FocusItem, { className: `ph-tab ${tab === id ? "ph-active" : ""}`, "data-ph-section": id, onPress: () => { if (isLinkSection(id))
+                    openSettingsLink();
+                else
+                    setTab(id); }, onOKActionDescription: actions.open, onFocus: revealInList, children: [SP_JSX.jsx(Icon, {}), SP_JSX.jsx("span", { children: words[id] })] }, id));
         }) }));
 }
 function AppIcon({ source, fallback: Fallback = FiGrid }) {
@@ -69714,7 +70530,8 @@ function DashboardSurface() {
             clearDashboardChrome();
         };
     }, []);
-    const tabs = useMemo$2(() => [...DASHBOARD_SECTIONS], []);
+    // 3.4.15 (item 20): L1 / R1 cycle the Dashboard's own pages; "Settings" is a link to Steam Settings > Core.
+    const tabs = useMemo$2(() => [...PAGE_SECTIONS], []);
     // A request while the Dashboard is on screen (the update notice pressed): that section opens.
     useEffect$2(() => subscribeSectionRequests(() => {
         const next = takeRequestedSection();
@@ -69964,7 +70781,7 @@ function DashboardSurface() {
             }
             if (button === 5 || button === 6)
                 stopEvent$1(event, true);
-        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STYLE) ?? STYLE) }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$i, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "settings" ? SP_JSX.jsx(SettingsPane, { locale: steamLocale, category: category, setCategory: setCategory }) : null, tab === "updates" ? SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }), SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(WindowsUpdatesSection, { locale: steamLocale }) }), SP_JSX.jsx("div", { className: "ph-system-block ph-steam-updates", "data-ph-steam-updates": "true", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale: steamLocale }) ?? null) }) })] }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes", onSwitch: selectWindow })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
+        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STYLE) ?? STYLE) }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$i, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "updates" ? SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }), SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(WindowsUpdatesSection, { locale: steamLocale }) }), SP_JSX.jsx("div", { className: "ph-system-block ph-steam-updates", "data-ph-steam-updates": "true", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale: steamLocale }) ?? null) }) })] }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes", onSwitch: selectWindow })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
                     const current = appOptions;
                     setAppOptions(null);
                     ask(copy.confirmRemove, current.shortcut.name, () => void removeShortcut(current.shortcut.id).then(current.refresh));
@@ -69995,13 +70812,6 @@ function PaneBoundary({ children }) {
 }
 function PanePlaceholder({ render, locale }) {
     return SP_JSX.jsx(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: SP_JSX.jsx(PaneBoundary, { children: (render?.({ locale }) ?? null) }) });
-}
-// Settings: the categories on the left of the page, the chosen category's controls on the right. Every control is the
-// one Quick Access held, unchanged (ControlCenter in its page view, registered by index.tsx).
-function SettingsPane({ locale, category, setCategory }) {
-    const words = hubCopy(locale);
-    const render = dashboardPanes().settings;
-    return (SP_JSX.jsxs("div", { className: "ph-settings", "data-ph-settings-category": category, children: [SP_JSX.jsx(Focusable$i, { className: "ph-settings-cats", "flow-children": "vertical", "aria-label": words.categories, children: SETTINGS_CATEGORIES.map((id) => (SP_JSX.jsx(FocusItem, { className: `ph-settings-cat ${category === id ? "ph-active" : ""}`, "data-ph-category": id, onPress: () => { setCategory(id); window.requestAnimationFrame(() => focusDashboard(".ph-settings-body [data-ph-focusable='true']")); }, onFocus: (event) => { revealInList(event); setCategory(id); }, onOKActionDescription: dash348Copy(locale).select, children: words[id] }, id))) }), SP_JSX.jsx(Focusable$i, { className: "ph-settings-body", "flow-children": "vertical", children: SP_JSX.jsx(PaneBoundary, { children: (render?.({ category, onCategory: setCategory, locale }) ?? null) }) }, category)] }));
 }
 // 3.4.8 (queue 35, 69): every installed plugin (CorePluginsSection), its one sentence once.
 function PluginsPane({ locale }) {
@@ -73297,6 +74107,7 @@ const STORE_STYLE = `
   .ph-store-featured-shell { position:relative; min-width:0; }
   .ph-store-featured-slide { position:relative; display:grid; grid-template-columns:minmax(0,1.62fr) minmax(300px,.82fr); width:100%; height:clamp(240px,40vh,360px); min-height:0; overflow:hidden; border-radius:7px; background:${CORE.gunmetal}; box-shadow:none; transition:background-color 140ms ease, box-shadow 140ms ease; }
   .ph-store-featured-slide.gpfocus, .ph-store-featured-slide:hover {${coreFocus("tile", { important: true })}}
+  ${coreFocusMark([".ph-store-featured-slide.gpfocus", ".ph-store-featured-slide:hover"])}
   .ph-store-featured-media { position:relative; min-width:0; min-height:0; height:100%; overflow:hidden; background:${CORE.black}; }
   .ph-store-featured-media .ph-store-image { position:absolute; inset:0; }
   .ph-store-featured-copy { display:grid; grid-template-rows:38px 66px minmax(0,1fr) 22px; gap:10px; min-width:0; min-height:0; padding:24px 28px; background:${CORE.gunmetal}; }
@@ -73321,16 +74132,18 @@ const STORE_STYLE = `
   .ph-store-back svg { width:23px; height:23px; }
   .ph-store-detail-title { min-width:0; margin:0; font-size:30px; line-height:1.16; overflow-wrap:anywhere; }
   .ph-store-detail-status { display:flex; flex-direction:column; gap:6px; color:${CORE.steel}; font-size:14px; }
-  .ph-store-detail-hero { display:flex; width:100%; height:clamp(240px,40vh,360px); min-height:0; align-items:center; justify-content:center; overflow:hidden; border-radius:6px; background:${CORE.black}; }
+  .ph-store-detail-hero { position:relative; display:flex; width:100%; height:clamp(240px,40vh,360px); min-height:0; align-items:center; justify-content:center; overflow:hidden; border-radius:6px; background:${CORE.black}; }
   .ph-store-detail-hero .ph-store-image { object-fit:cover; object-position:center; }
   .ph-store-detail-hero:hover, .ph-store-detail-hero.gpfocus {${coreFocus("tile", { important: true })}}
+  ${coreFocusMark([".ph-store-detail-hero:hover", ".ph-store-detail-hero.gpfocus"])}
   .ph-store-actions { margin:11px 0 13px; }
   .ph-store-media-section h2 { margin:17px 0 9px; font-size:21px; }
   .ph-store-media-strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(250px,34%); gap:10px; overflow-x:auto; overscroll-behavior-x:contain; padding:0 0 10px; }
-  .ph-store-media-item { display:flex; height:145px; align-items:center; justify-content:center; overflow:hidden; border-radius:5px; background:${CORE.black}; }
+  .ph-store-media-item { position:relative; display:flex; height:145px; align-items:center; justify-content:center; overflow:hidden; border-radius:5px; background:${CORE.black}; }
   .ph-store-media-item img, .ph-store-media-item video { width:100%; height:100%; object-fit:contain; object-position:center; }
   .ph-store-media-item { padding:0; border:0; width:100%; transition:box-shadow 140ms ease; }
   .ph-store-media-item.gpfocus, .ph-store-media-item:hover {${coreFocus("tile", { important: true })}}
+  ${coreFocusMark([".ph-store-media-item.gpfocus", ".ph-store-media-item:hover"])}
   .ph-store-media-modal { width:85vw; height:80vh; display:grid; grid-template-rows:auto minmax(0,1fr); gap:12px; }
   .ph-store-media-modal img, .ph-store-media-modal video { width:100%; height:100%; min-height:0; object-fit:contain; }
   .ph-store-filter .ph-store-source-badge { height:26px; padding:0; background:transparent; color:inherit; }
@@ -74094,7 +74907,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$d = {
+const copy$e = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -74113,10 +74926,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$d[k] ? k : "en";
+    return copy$e[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$d[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -74164,7 +74977,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         }
         // 3.4.8: automatic is the short weekday, month and day ("Mon, Nov 30"), as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$d[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -75331,7 +76144,7 @@ function ControllerWakeSetting({ locale }) {
 
 // Eternal Core 3.3.11: the words of Quick Access > Core as one list (ControlCenter.tsx). Other languages fall back to
 // English.
-const en$7 = {
+const en$8 = {
     quick: "Quick", alwaysOpen: "always open", display: "Display", sound: "Sound", performance: "Performance", power: "Power",
     sleep: "Sleep", restart: "Restart", shutDown: "Shut down", turnOff: "Turn off", displayGraphics: "Display & graphics", controller: "Controller",
     downloads: "Downloads", look: "Look", system: "System", stores: "Stores", shortcuts: "Shortcuts",
@@ -75360,7 +76173,7 @@ const copies = {
 };
 function coreQamCopy(locale) {
     const key = String(locale ?? "").toLowerCase().slice(0, 2);
-    return { ...en$7, ...(copies[key] ?? {}) };
+    return { ...en$8, ...(copies[key] ?? {}) };
 }
 
 // Eternal Core 3.3.11: the controller's back buttons and trackpads in Steam's menus. This Steam version has no Big
@@ -75604,13 +76417,13 @@ const menuInputSetting = {
 
 // Eternal Core: the Core UI setting's text in Core's 12 languages (Quick Access > Core). "Core UI" is the
 // feature's name and stays the same in every language. Self-contained: tests/coreUi.test.mjs loads it alone.
-const en$6 = {
+const en$7 = {
     section: "Look", label: "Core UI",
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus the logs of Core and its plugins in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$c = {
-    en: en$6,
+const copy$d = {
+    en: en$7,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e dei plugin. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y de los plugins. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
     fr: { section: "Apparence", label: "Core UI", hint: "L'apparence de Core en noir, gris acier et cramoisi, avec le champ d'étoiles, sur le menu Steam, l'Accès rapide et les barres du haut et du bas. Désactivé, Steam reprend la sienne.", screensaver: "Utiliser Core Starfield comme économiseur d'écran", screensaverHint: "L'économiseur d'écran de Steam devient le champ d'étoiles de Core. Désactivé, Steam reprend son diaporama.", snapshot: "Enregistrer un instantané de Core UI", snapshotHint: "Écrit dans un fichier la structure actuelle des écrans de Steam, pour le diagnostic, et à côté un zip avec les journaux de Core et des plugins. Jamais de mots de passe ni de jetons.", snapshotSaved: "Instantané enregistré", snapshotFailed: "Impossible d'enregistrer l'instantané." },
@@ -75625,7 +76438,7 @@ const copy$c = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$c[language === "ua" ? "uk" : language] ?? en$6;
+    return copy$d[language === "ua" ? "uk" : language] ?? en$7;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -76206,7 +77019,7 @@ const toastPositionSetting = createToastPositionSetting(defaultStorage());
 
 // Eternal Core 3.3.18: the "Notifications appear" setting's text in Core's 12 languages (Quick Access > Core > Look;
 // coreToastPosition.ts). Self-contained: tests/coreToastPosition.test.mjs loads it alone.
-const copy$b = {
+const copy$c = {
     en: { label: "Notifications appear", hint: "Where pop-up notifications show: Steam's, Core's and your plugins'. Always clear of the top bar and the button hints.", options: { "bottom-right": "Bottom right", "bottom-center": "Bottom centre", "bottom-left": "Bottom left", "top-right": "Top right", "top-left": "Top left", "top-center": "Top centre" } },
     it: { label: "Posizione delle notifiche", hint: "Dove compaiono le notifiche a comparsa di Steam, di Core e dei plugin. Sempre lontano dalla barra in alto e dai suggerimenti dei tasti.", options: { "bottom-right": "In basso a destra", "bottom-center": "In basso al centro", "bottom-left": "In basso a sinistra", "top-right": "In alto a destra", "top-left": "In alto a sinistra", "top-center": "In alto al centro" } },
     es: { label: "Posición de las notificaciones", hint: "Dónde aparecen las notificaciones emergentes de Steam, de Core y de los plugins. Siempre lejos de la barra superior y de las indicaciones de botones.", options: { "bottom-right": "Abajo a la derecha", "bottom-center": "Abajo en el centro", "bottom-left": "Abajo a la izquierda", "top-right": "Arriba a la derecha", "top-left": "Arriba a la izquierda", "top-center": "Arriba en el centro" } },
@@ -76222,7 +77035,92 @@ const copy$b = {
 };
 function toastPlaceCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$b[language === "ua" ? "uk" : language] ?? copy$b.en;
+    return copy$c[language === "ua" ? "uk" : language] ?? copy$c.en;
+}
+
+// Eternal Core 3.4.15 (QUEUE-3.4.15 items 27, 28, Vonn's decisions): what Quick Access > Core adds for a TV-first PC.
+// - Do not disturb (coreDoNotDisturb.ts): a toggle among the quick toggles.
+// - Display mode (4K 120 / 4K 60 / 1440p 120 / 1080p 120, the ones the display offers) and Windows' variable refresh rate:
+//   a "Display" row showing the mode now; it opens a small pane (agent: GET/POST /core/quick/display).
+// - The paired LG TV's picture mode (Game, Cinema, Filmmaker) and OLED brightness: a "TV picture" row, only while the TV
+//   is paired; it opens a small pane (agent: /core/tv/picture, over the TV pairing).
+// - The volume slider: while the audio output is the paired LG TV, it drives and shows the TV's own volume over the pairing
+//   (agent: /core/tv/audio), read again every few seconds so the TV remote's changes show here, and Windows' volume is held
+//   at 100% so the TV is the one volume. Any other output: Windows' volume, as before.
+// Pure: tests/core3415.test.mjs.
+const TV_AUDIO_POLL_MS = 2500;
+const WINDOWS_HELD_VOLUME = 100;
+const DISPLAY_MODES = ["4k120", "4k60", "1440p120", "1080p120"];
+const PICTURE_MODES = ["game", "cinema", "filmMaker"];
+const percent = (value) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : null;
+function parseQuickDisplay(raw) {
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.modes))
+        return null;
+    const modes = raw.modes.filter((mode) => DISPLAY_MODES.includes(mode?.id))
+        .map((mode) => ({ id: mode.id, width: Number(mode.width) || 0, height: Number(mode.height) || 0, refreshHz: Number(mode.refreshHz) || 0 }));
+    return { modes, mode: DISPLAY_MODES.includes(raw.mode) ? raw.mode : null, width: Number(raw.width) || null, height: Number(raw.height) || null,
+        refreshHz: Number(raw.refreshHz) || null, vrr: typeof raw.vrr === "boolean" ? raw.vrr : null };
+}
+function parseTvAudio(raw) {
+    if (!raw || typeof raw !== "object" || typeof raw.ok !== "boolean")
+        return null;
+    return { ok: raw.ok, outcome: typeof raw.outcome === "string" ? raw.outcome : undefined, volume: percent(raw.volume), muted: typeof raw.muted === "boolean" ? raw.muted : null };
+}
+function parseTvPicture(raw) {
+    if (!raw || typeof raw !== "object" || typeof raw.ok !== "boolean")
+        return null;
+    return { ok: raw.ok, outcome: typeof raw.outcome === "string" ? raw.outcome : undefined, mode: typeof raw.mode === "string" && raw.mode.length <= 40 ? raw.mode : null,
+        oledLight: percent(raw.oledLight), backlight: percent(raw.backlight) };
+}
+// The output is the paired LG TV: Windows names an LG TV's HDMI audio endpoint after the TV ("3 - LG TV", "LG TV SSCR2",
+// "OLED65C9PLA"); the TV must be paired (Core holds its key) for its volume to be Core's to drive.
+const LG_OUTPUT = /\b(LG\s*TV|LG\b.*\bTV|webOS|OLED\d{2}[A-Z]\d)/i;
+function isPairedTvOutput(outputName, tv) {
+    return tv?.paired === true && typeof outputName === "string" && LG_OUTPUT.test(outputName);
+}
+// Windows' volume to set when the slider becomes the TV's: 100 unless it already is (undefined: leave it).
+function windowsHoldLevel(current) {
+    return typeof current === "number" && Math.round(current) === WINDOWS_HELD_VOLUME ? undefined : WINDOWS_HELD_VOLUME;
+}
+const en$6 = { dnd: "Do not disturb", dndHint: "No pop-ups. Notifications still go to the list.", display: "Display", vrr: "Variable refresh rate",
+    vrrHint: "Games pick it up when they start.", tvPicture: "TV picture", oled: "OLED brightness", tvVolume: "TV volume", back: "Back", tvBusy: "The TV isn't answering.",
+    modes: { "4k120": "4K 120", "4k60": "4K 60", "1440p120": "1440p", "1080p120": "1080p 120" }, pictures: { game: "Game", cinema: "Cinema", filmMaker: "Filmmaker" } };
+const copy$b = {
+    it: { dnd: "Non disturbare", dndHint: "Nessun popup. Le notifiche restano nell'elenco.", display: "Schermo", vrr: "Frequenza variabile", vrrHint: "I giochi la usano quando partono.",
+        tvPicture: "Immagine TV", oled: "Luminosità OLED", tvVolume: "Volume TV", back: "Indietro", tvBusy: "La TV non risponde.", pictures: { game: "Gioco", cinema: "Cinema", filmMaker: "Filmmaker" } },
+    es: { dnd: "No molestar", dndHint: "Sin avisos emergentes. Las notificaciones siguen en la lista.", display: "Pantalla", vrr: "Frecuencia variable", vrrHint: "Los juegos la usan al iniciarse.",
+        tvPicture: "Imagen de la TV", oled: "Brillo OLED", tvVolume: "Volumen de la TV", back: "Atrás", tvBusy: "La TV no responde.", pictures: { game: "Juego", cinema: "Cine", filmMaker: "Filmmaker" } },
+    fr: { dnd: "Ne pas déranger", dndHint: "Aucune fenêtre. Les notifications restent dans la liste.", display: "Affichage", vrr: "Fréquence variable", vrrHint: "Les jeux l'utilisent au démarrage.",
+        tvPicture: "Image de la TV", oled: "Luminosité OLED", tvVolume: "Volume de la TV", back: "Retour", tvBusy: "La TV ne répond pas.", pictures: { game: "Jeu", cinema: "Cinéma", filmMaker: "Filmmaker" } },
+    de: { dnd: "Nicht stören", dndHint: "Keine Einblendungen. Benachrichtigungen bleiben in der Liste.", display: "Anzeige", vrr: "Variable Bildwiederholrate", vrrHint: "Spiele übernehmen sie beim Start.",
+        tvPicture: "TV-Bild", oled: "OLED-Helligkeit", tvVolume: "TV-Lautstärke", back: "Zurück", tvBusy: "Der Fernseher antwortet nicht.", pictures: { game: "Spiel", cinema: "Kino", filmMaker: "Filmmaker" } },
+    pt: { dnd: "Não incomodar", dndHint: "Sem janelas. As notificações ficam na lista.", display: "Ecrã", vrr: "Taxa variável", vrrHint: "Os jogos usam-na quando arrancam.",
+        tvPicture: "Imagem da TV", oled: "Brilho OLED", tvVolume: "Volume da TV", back: "Voltar", tvBusy: "A TV não responde.", pictures: { game: "Jogo", cinema: "Cinema", filmMaker: "Filmmaker" } },
+    uk: { dnd: "Не турбувати", dndHint: "Без спливних вікон. Сповіщення лишаються в списку.", display: "Екран", vrr: "Змінна частота", vrrHint: "Ігри підхоплюють її під час запуску.",
+        tvPicture: "Зображення ТВ", oled: "Яскравість OLED", tvVolume: "Гучність ТВ", back: "Назад", tvBusy: "ТВ не відповідає.", pictures: { game: "Гра", cinema: "Кіно", filmMaker: "Filmmaker" } },
+    ru: { dnd: "Не беспокоить", dndHint: "Без всплывающих окон. Уведомления остаются в списке.", display: "Экран", vrr: "Переменная частота", vrrHint: "Игры подхватывают её при запуске.",
+        tvPicture: "Изображение ТВ", oled: "Яркость OLED", tvVolume: "Громкость ТВ", back: "Назад", tvBusy: "ТВ не отвечает.", pictures: { game: "Игра", cinema: "Кино", filmMaker: "Filmmaker" } },
+    zh: { dnd: "勿扰", dndHint: "不弹出提示。通知仍在列表中。", display: "显示", vrr: "可变刷新率", vrrHint: "游戏启动时生效。", tvPicture: "电视画面", oled: "OLED 亮度", tvVolume: "电视音量",
+        back: "返回", tvBusy: "电视没有响应。", pictures: { game: "游戏", cinema: "影院", filmMaker: "电影制作人" } },
+    ja: { dnd: "おやすみモード", dndHint: "ポップアップを出しません。通知は一覧に残ります。", display: "ディスプレイ", vrr: "可変リフレッシュレート", vrrHint: "ゲームの起動時に反映されます。",
+        tvPicture: "テレビの映像", oled: "OLED の明るさ", tvVolume: "テレビの音量", back: "戻る", tvBusy: "テレビが応答しません。", pictures: { game: "ゲーム", cinema: "シネマ", filmMaker: "フィルムメーカー" } },
+    ko: { dnd: "방해 금지", dndHint: "팝업이 뜨지 않습니다. 알림은 목록에 남습니다.", display: "디스플레이", vrr: "가변 주사율", vrrHint: "게임을 시작할 때 적용됩니다.",
+        tvPicture: "TV 화면", oled: "OLED 밝기", tvVolume: "TV 볼륨", back: "뒤로", tvBusy: "TV가 응답하지 않습니다.", pictures: { game: "게임", cinema: "시네마", filmMaker: "필름메이커" } },
+    hi: { dnd: "परेशान न करें", dndHint: "कोई पॉप-अप नहीं। सूचनाएँ सूची में रहती हैं।", display: "डिस्प्ले", vrr: "वेरिएबल रिफ़्रेश रेट", vrrHint: "गेम शुरू होने पर लागू होता है।",
+        tvPicture: "टीवी पिक्चर", oled: "OLED चमक", tvVolume: "टीवी वॉल्यूम", back: "वापस", tvBusy: "टीवी जवाब नहीं दे रहा।", pictures: { game: "गेम", cinema: "सिनेमा", filmMaker: "फ़िल्ममेकर" } },
+};
+function quickTvCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    const words = copy$b[language === "ua" ? "uk" : language] ?? {};
+    return { ...en$6, ...words, modes: { ...en$6.modes, ...(words.modes ?? {}) }, pictures: { ...en$6.pictures, ...(words.pictures ?? {}) } };
+}
+// The Display row's value: the mode now in the row's words ("4K 120"), else its size and refresh.
+function displayValue(display, words) {
+    if (!display)
+        return "";
+    if (display.mode)
+        return words.modes[display.mode];
+    return display.width && display.height ? `${display.width} × ${display.height}${display.refreshHz ? ` · ${display.refreshHz} Hz` : ""}` : "";
 }
 
 // Eternal Core 3.4.8 (QUEUE item 66, docs/eternal/SETTINGS-MERGE.md, approved by Vonn on Dec 5): Core's settings inside
@@ -76298,12 +77196,14 @@ function matchesPage(entry, page, titles) {
 // Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
 // monochrome sidebar style by coreSettingsMerge.tsx.
 const GROUP_ICONS = {
-    voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download",
+    voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug",
     sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
 };
-// Core's own group, top to bottom. "health" and "updates" are links to the Core Dashboard.
-const CORE_GROUP = ["voice", "home-assistant", "look", "power", "health", "updates"];
-const CORE_LINKS = ["health", "updates"];
+// Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
+// 3.4.15 (item 26, Vonn's decision: the Quick Access Plugins tab is gone): the plugin store, the plugins and their updates
+// are reached from Settings (this link) and the Dashboard's Plugins page.
+const CORE_GROUP = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins"];
+const CORE_LINKS = ["health", "updates", "plugins"];
 // Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
 const CORE_PAGE_PREFIX = "core-";
 const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
@@ -76425,6 +77325,16 @@ const STEAM_AUDIO_OUTPUT = /SetDefault\w*Output|SetAudioOutput|Output(?:Audio)?D
 const isAudioOutputHandler = (source) => typeof source === "string" && source.length > 0 && STEAM_AUDIO_OUTPUT.test(source);
 // A Steam dialog field row (gamepaddialog_Field_xxxx), not its children or label parts.
 const isFieldRowClass = (className) => typeof className === "string" && className.split(/\s+/).some(token => /_Field_[A-Za-z0-9_-]+$/.test(token) && !/_Field(Children|Label|Description)/.test(token));
+function coreSettingsRoute(status, category) {
+    const first = status.route;
+    const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
+    if (!category)
+        return first ?? "/settings";
+    const merged = status.pages?.find(page => page.merged === category && typeof page.route === "string");
+    if (merged?.route)
+        return merged.route;
+    return status.group?.includes(category) || !status.active ? `${prefix}${CORE_PAGE_PREFIX}${category}` : first ?? "/settings";
+}
 
 // Eternal Core: Steam updates in Quick Access > Core (agent SteamUpdateHold.cs, docs/eternal/STEAM-UPDATES.md).
 // One line for where Steam stands (up to date, a new version soaking, due, postponed and why, waiting after a
@@ -76525,7 +77435,7 @@ function SteamUpdateCard({ locale }) {
 //   or a Core card that throws (its own boundary): Steam's page as it was.
 // - Controller: a merged page is one column (Core's card, then Steam's fields), so down moves from Core's last control
 //   into Steam's first; a link page is one button. B is Steam's own (content, then the sidebar, then out).
-// - The Core Dashboard keeps its Settings section for this release.
+// - 3.4.15 (item 20): this is Core's one settings menu. The Core Dashboard's Settings section is gone; its entry opens here.
 const { Focusable: Focusable$c, DialogButton: DialogButton$7, Navigation: Navigation$4 } = CompatUI;
 const { cloneElement, createElement, forwardRef, isValidElement, memo } = _global_SP_REACT;
 // The route forms Steam's Settings page may be registered under; a form Steam does not use is never rendered.
@@ -76545,7 +77455,7 @@ function categoryTitles(locale) {
 // crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
 // (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
 const GROUP_ICON_COMPONENTS = {
-    mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload,
+    mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug,
     speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
 };
 const groupIcon = (id) => {
@@ -76554,7 +77464,8 @@ const groupIcon = (id) => {
 };
 const css$2 = `
 .core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
-.core-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII$1.panel}px;padding:12px 18px 14px;min-width:0}
+/* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
+.core-settings-card{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:12px 0 14px;min-width:0}
 .core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
 /* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
    settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
@@ -76568,7 +77479,7 @@ const css$2 = `
 .core-settings-steam [class*="Field"]{background:transparent!important}
 [data-core-redundant]{display:none!important}
 .core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
-.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("row", { important: true })}}
+.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
 `;
 let boundaryType;
 // `pages` is not used here: it is the merged list, carried where Steam's list element had it (mergedSidebar).
@@ -76669,13 +77580,25 @@ function SteamCard({ category, title, children }) {
     return SP_JSX.jsxs("section", { ref: ref, className: "core-settings-card core-settings-steam", "data-core-settings-steam": category, children: [SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }), children] });
 }
 // A link of Core's group: one line and one button that opens the Core Dashboard there (focusing the row never opens it).
+// 3.4.15 (item 26): the Plugins link's line, in Core's 12 languages.
+const PLUGINS_LINE = {
+    en: "The plugin store, your plugins and their settings.", it: "Lo store dei plugin, i tuoi plugin e le loro impostazioni.",
+    es: "La tienda de plugins, tus plugins y sus ajustes.", fr: "La boutique de plugins, vos plugins et leurs réglages.",
+    de: "Der Plugin-Store, deine Plugins und ihre Einstellungen.", pt: "A loja de plugins, os teus plugins e as suas definições.",
+    uk: "Магазин плагінів, ваші плагіни та їхні налаштування.", ru: "Магазин плагинов, ваши плагины и их настройки.",
+    zh: "插件商店、你的插件及其设置。", ja: "プラグインストア、プラグインとその設定。", ko: "플러그인 스토어, 내 플러그인과 그 설정.", hi: "प्लगइन स्टोर, आपके प्लगइन और उनकी सेटिंग्स।",
+};
+function pluginsLinkLine(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return PLUGINS_LINE[language === "ua" ? "uk" : language] ?? PLUGINS_LINE.en;
+}
 function CoreLink({ id, locale }) {
     const words = dash348Copy(locale);
     const name = hubCopy(locale)[id];
     // Updates & plugins: what the Dashboard's Updates page holds (Core, your plugins, Windows and drivers, and Steam's own
     // updates, which live there now); the button opens it. Not an inline copy.
     const parts = id === "updates" ? [coreUpdatesCopy(locale).core, forkUpdatesCopy(locale).title, windowsUpdatesCopy(locale).title, steamUpdateCopy(locale).title] : [];
-    return SP_JSX.jsxs(Focusable$c, { className: "core-settings-card core-settings-link", "flow-children": "column", "data-core-settings-link": id, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("p", { children: id === "health" ? words.linkHealth : words.linkUpdates }), parts.length ? SP_JSX.jsx("ul", { "data-core-settings-updates": "", children: parts.map(part => SP_JSX.jsx("li", { children: part }, part)) }) : null, SP_JSX.jsx(DialogButton$7, { onClick: () => { openDashboardAt(id); }, children: fill348(words.open, { section: name }) })] });
+    return SP_JSX.jsxs(Focusable$c, { className: "core-settings-card core-settings-link", "flow-children": "column", "data-core-settings-link": id, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("p", { children: id === "health" ? words.linkHealth : id === "plugins" ? pluginsLinkLine(locale) : words.linkUpdates }), parts.length ? SP_JSX.jsx("ul", { "data-core-settings-updates": "", children: parts.map(part => SP_JSX.jsx("li", { children: part }, part)) }) : null, SP_JSX.jsx(DialogButton$7, { onClick: () => { openDashboardAt(id); }, children: fill348(words.open, { section: name }) })] });
 }
 function corePage(id, route, locale) {
     const title = id === "updates" ? dash348Copy(locale).updatesTitle : hubCopy(locale)[id] ?? id;
@@ -76713,17 +77636,37 @@ function mergedSidebar(native, language) {
     settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;
     return SP_JSX.jsx(Boundary, { fallback: native, pages: merged, children: cloneElement(native, { pages: merged }) });
 }
-// Quick Access > Core's gear: Core's group in Steam Settings once the merge has drawn, else the Dashboard's Settings.
-function openCoreSettings() {
+// Quick Access > Core's gear, and every "Settings" entry of Core's (3.4.15, item 20, Vonn's decision: Steam Settings with
+// the Core group is the one settings menu; the Dashboard's Settings section is gone and its entry opens here). Core's group
+// in Steam Settings, at `category` when one is named: a page of Core's group (Voice, Home Assistant, Look, Power) by its
+// own route, a merged category (Sound, Display, Controller, Notifications) by the Steam page Core's card sits on. Before
+// the merge has drawn this session the route is not known yet: Steam Settings opens, then Core's page once it has.
+function openCoreSettings(category) {
+    const wanted = typeof category === "string" && category ? category : undefined;
+    const go = (route) => { try {
+        Navigation$4?.Navigate?.(route);
+    }
+    catch { /* Stays. */ } };
+    try {
+        Navigation$4?.CloseSideMenus?.();
+    }
+    catch { /* Already closed. */ }
     if (settingsMergeStatus.active) {
-        try {
-            Navigation$4?.Navigate?.(settingsMergeStatus.route ?? "/settings");
-            Navigation$4?.CloseSideMenus?.();
+        go(coreSettingsRoute(settingsMergeStatus, wanted));
+        return;
+    }
+    go("/settings");
+    // The merge draws with Steam's page; then Core's group (or the named page) opens.
+    let tries = 0;
+    const follow = () => {
+        if (settingsMergeStatus.active) {
+            go(coreSettingsRoute(settingsMergeStatus, wanted));
             return;
         }
-        catch { /* The Dashboard below. */ }
-    }
-    openDashboardAt("settings");
+        if (++tries < 10)
+            setTimeout(follow, 120);
+    };
+    setTimeout(follow, 120);
 }
 function installSettingsMerge(locale) {
     let alive = true;
@@ -77310,7 +78253,7 @@ function jarvisTapLine(state, locale) {
 // keyboard (swipe typing applies), dictate into the field, talk to Jarvis, or ask about the screen. The agent does the
 // work (MarkIIIHost.Jarvis.cs); the combos and push-to-talk flow are jarvisRuntime.ts. Nothing is sent until asked.
 const { PanelSection: PanelSection$a, PanelSectionRow: PanelSectionRow$a, Focusable: Focusable$b, TextField: TextField$2, DialogButton: DialogButton$6, Navigation: Navigation$3 } = CompatUI;
-const { black: BLACK, steel: STEEL$6, gunmetal: GUNMETAL$6, gunmetalRaised: RAISED, white: WHITE$6, crimson: CRIMSON$3, crimsonText: CRIMSON_TEXT$4, hint: HINT$2, text: TEXT } = CORE;
+const { black: BLACK, steel: STEEL$6, gunmetal: GUNMETAL$5, gunmetalRaised: RAISED, white: WHITE$6, crimson: CRIMSON$3, crimsonText: CRIMSON_TEXT$4, hint: HINT$2, text: TEXT } = CORE;
 const JARVIS_ROUTE = "/core-jarvis";
 let runtime$1;
 function setJarvisRuntime(value) { runtime$1 = value; }
@@ -77328,7 +78271,7 @@ const style$7 = `
 .core-jarvis-status{padding:0 2px;font-size:12px;line-height:1.4}
 .core-jarvis-log{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding:0 2px}
 .core-jarvis.full .core-jarvis-log{max-height:none}
-.core-jarvis-turn{background:${GUNMETAL$6};border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;color:${TEXT};outline:none;white-space:pre-wrap}
+.core-jarvis-turn{background:${GUNMETAL$5};border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;color:${TEXT};outline:none;white-space:pre-wrap}
 .core-jarvis-turn.user{background:${BLACK};border:1px solid ${RAISED};color:${STEEL$6}}
 .core-jarvis-turn.gpfocus,.core-jarvis-turn:focus-visible{${coreFocus("row", { important: true })}}
 .core-jarvis-who{display:block;font-size:11px;font-weight:600;color:${HINT$2};margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
@@ -77339,7 +78282,7 @@ const style$7 = `
 .core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON$3};flex:none}
 .core-jarvis-hint{padding:0 2px;font-size:12px;line-height:1.45;color:${HINT$2}!important}
 .core-jarvis-label{padding:0 2px;font-size:12px;line-height:1.4;color:${HINT$2}}
-.core-jarvis .DialogButton:disabled,.core-jarvis .DialogButton.Disabled,.core-jarvis .DialogButton[disabled]{background:${GUNMETAL$6}!important;color:${HINT$2}!important;opacity:1!important}
+.core-jarvis .DialogButton:disabled,.core-jarvis .DialogButton.Disabled,.core-jarvis .DialogButton[disabled]{background:${GUNMETAL$5}!important;color:${HINT$2}!important;opacity:1!important}
 .core-jarvis-screen{border-left:3px solid ${CRIMSON$3}}
 .core-jarvis-last{border-left:3px solid ${CRIMSON$3}}
 .core-jarvis-ask{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
@@ -77940,7 +78883,7 @@ function lookDiagnosticsWord(locale) {
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css$1 = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
-.ph-sound-group{background:${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ph-sound-group{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .ph-sound-heading{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
@@ -78004,7 +78947,7 @@ const css$1 = `
 .ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
 /* 3.4.3 (coreQuickPanel.ts): the Quick panel's control blocks (sound output and volume, the performance profile) on
    the rows' gunmetal, so the panel reads as one column of Core rows. */
-.ph-quick-controls{background:${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;padding:4px 14px}
+.ph-quick-controls{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:4px 14px}
 .ph-quick-controls:empty{display:none}
 .ph-quick-controls [class*="PanelSection"],.ph-quick-controls [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 .ph-quick .ph-power-actions{margin:0}
@@ -78021,7 +78964,8 @@ const css$1 = `
 .ph-controls .ph-quick-alerts{width:auto!important;min-width:52px!important;margin-left:auto;gap:6px;padding:0 12px!important;color:${CORE.crimsonText}!important;font-size:14px!important;font-weight:700}
 .ph-quick-icon svg,.ph-quick-alerts svg{width:20px;height:20px}
 .ph-controls .ph-quick-icon.gpfocus,.ph-controls .ph-quick-icon:focus-visible,.ph-controls .ph-quick-alerts.gpfocus,.ph-controls .ph-quick-alerts:focus-visible{${coreFocus("under", { important: true })}}
-.ph-quick-card{background:${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;padding:4px 12px;min-width:0;max-width:100%;overflow-x:clip}
+/* 3.4.15 (item 18, option B): no gunmetal boxes in Quick Access; the cards' rows sit on the Starfield. */
+.ph-quick-card{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:4px 12px;min-width:0;max-width:100%;overflow-x:clip}
 .ph-quick-card [class*="Field"],.ph-quick-card [class*="FieldChildren"],.ph-quick-card [class*="SliderControl"]{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 .ph-quick-card [class*="FieldChildren"]{flex:1 1 auto!important;width:100%!important}
 .ph-quick-card [class*="FieldLabel"]{font-size:15px!important}
@@ -78058,9 +79002,9 @@ const css$1 = `
    picker inside the Quick panel's audio card is Core's raised control (Core's Quick Access row rule painted it the
    card's own gunmetal). Focus stays the standard's line underneath. */
 html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] .DialogButton.DialogButton:not(#ph-audio-picker):not([class~="gpfocus"]){background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;background-image:none!important;border-radius:${CORE_RADII$1.control}px!important}
-.ph-pill{flex:none;width:44px;height:24px;padding:3px;border-radius:12px;background:${CORE.gunmetalRaised};transition:background 140ms ease}
-.ph-pill span{display:block;width:18px;height:18px;border-radius:50%;background:${CORE.steel};transition:transform 160ms cubic-bezier(.2,.8,.2,1)}
-.ph-pill.on{background:${CORE.crimson}}.ph-pill.on span{transform:translateX(20px);background:${CORE.white}}
+/* 3.4.15 (item 27): Quick toggles are Steam's ToggleField; the row keeps the card's rhythm. */
+.ph-quick-toggle-row{min-width:0}
+.ph-quick-toggle-row [class*="FieldDescription"]{font-size:12px;color:${CORE.hint}}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
 /* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
@@ -78070,7 +79014,9 @@ html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] 
    free space is shared, so "Compact" never truncates; no ellipsis. */
 .ph-segmented{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:${CORE_RADII$1.control + 3}px;background:${CORE.gunmetal}}
 html .ph-controls .ph-segmented .ph-segment.DialogButton{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:36px!important;padding:0 8px!important;border-radius:${CORE_RADII$1.control}px!important;background:transparent!important;background-color:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:0}
-html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background:${CORE.crimson}!important;background-color:${CORE.crimson}!important;color:${CORE.white}!important}
+/* 3.4.15 (item 28: the segmented control against the standard): a segmented control is a small tab row: the chosen one is
+   white on the raised fill with the one short crimson line inside it; focused, the standard's grey with that line. */
+html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background-color:${CORE.gunmetalRaised}!important;${coreFocusLine()};color:${CORE.white}!important}
 html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 .ph-quick-slider{padding:0 6px}
 .ph-quick-off .ph-quick-slider{opacity:.45}
@@ -78079,8 +79025,8 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-controls:has([data-core-quick-panel]){padding-bottom:0}
 .ph-controls [data-core-quick-panel]{margin-bottom:0}
 /* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
-.ph-controls-page .ph-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII$1.panel}px;padding:10px 20px 14px}
-.ph-controls-page .ph-sound-group{background:${coreAlpha(CORE.gunmetal, 0.9)}}
+.ph-controls-page .ph-settings-card{background:transparent;border-radius:${CORE_RADII$1.panel}px;padding:10px 0 14px}
+.ph-controls-page .ph-sound-group{background:transparent}
 /* 3.5 (3.4.9 tour 31, Voice: a card inside a card): a group inside a settings card is a heading and its rows on the
    card's own surface, not a second card. */
 .ph-controls-page .ph-settings-card .ph-sound-group{background:transparent;padding:4px 0 0;border-radius:0}
@@ -78195,9 +79141,12 @@ const sleepAction = (event) => {
 function PowerActions({ text }) {
     return SP_JSX.jsxs(Focusable$8, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { onClick: sleepAction, children: text.sleep }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] });
 }
+// 3.4.15 (item 27, Vonn: "the toggles must match Steam's own toggles"): Core's crimson pill toggles appeared nowhere else.
+// A Quick toggle is Steam's own ToggleField (the native switch, coloured only where Core colours every Steam switch: its
+// rail when on), in a wrapper that carries the toggle's id for the tour and the tests.
 function QuickToggle({ id, label, hint, on, disabled, onChange }) {
-    return SP_JSX.jsxs(DialogButton$4, { className: `ph-quick-toggle${on ? " on" : ""}`, "data-core-quick-toggle": id, role: "switch", "aria-checked": on, "aria-disabled": disabled || undefined, onClick: () => { if (!disabled)
-            onChange(!on); }, children: [SP_JSX.jsxs("span", { className: "ph-quick-toggle-label", children: [SP_JSX.jsx("span", { children: label }), hint ? SP_JSX.jsx("small", { children: hint }) : null] }), SP_JSX.jsx("span", { className: `ph-pill${on ? " on" : ""}`, "aria-hidden": "true", children: SP_JSX.jsx("span", {}) })] });
+    return SP_JSX.jsx("div", { className: "ph-quick-toggle-row", "data-core-quick-toggle": id, "data-core-native-toggle": "true", children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: label, description: hint, checked: on, disabled: disabled, onChange: (value) => { if (!disabled)
+                onChange(value); } }) });
 }
 function QuickPanel({ locale, parts, text, gameAppId }) {
     const words = quickCopy(locale);
@@ -78209,6 +79158,47 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
     const [voice, setVoice] = _global_SP_REACT.useState(null);
     const [stream, setStream] = _global_SP_REACT.useState(null);
     const [pane, setPane] = _global_SP_REACT.useState("main");
+    // 3.4.15 (items 27, 28; coreQuickTv.ts): Do not disturb, the display mode, the paired TV's picture and its own volume.
+    const tvWords = quickTvCopy(locale);
+    const dnd = _global_SP_REACT.useSyncExternalStore(doNotDisturb.subscribe, doNotDisturb.get, doNotDisturb.get);
+    const [display, setDisplay] = _global_SP_REACT.useState(null);
+    const [tvPaired, setTvPaired] = _global_SP_REACT.useState(false);
+    const [tvAudio, setTvAudio] = _global_SP_REACT.useState(null);
+    const tvOutput = isPairedTvOutput(parts.quick.soundLabel, { paired: tvPaired });
+    _global_SP_REACT.useEffect(() => {
+        let alive = true;
+        void call("core_quick_display").then(value => { if (alive)
+            setDisplay(parseQuickDisplay(value)); }).catch(() => { });
+        void call("core_tv_settings").then(value => { if (alive)
+            setTvPaired(value?.tv?.paired === true); }).catch(() => { });
+        return () => { alive = false; };
+    }, []);
+    // The slider is the TV's own volume while the output is the paired TV: read every few seconds (the remote's changes
+    // show here), and Windows held at 100% so the TV is the one volume.
+    _global_SP_REACT.useEffect(() => {
+        if (!tvOutput) {
+            setTvAudio(null);
+            return;
+        }
+        const hold = windowsHoldLevel(parts.quick.windowsVolume?.level);
+        if (hold !== undefined && parts.quick.windowsVolume?.available) {
+            try {
+                parts.quick.windowsVolume.set(hold);
+            }
+            catch { /* Windows keeps its level. */ }
+        }
+        let alive = true;
+        const read = () => void call("core_tv_audio").then(value => { if (alive)
+            setTvAudio(parseTvAudio(value)); }).catch(() => { });
+        read();
+        const timer = window.setInterval(read, TV_AUDIO_POLL_MS);
+        return () => { alive = false; window.clearInterval(timer); };
+    }, [tvOutput]);
+    const setTvVolume = (level) => {
+        setTvAudio(current => current ? { ...current, volume: level } : current);
+        void call("core_tv_volume", level).then(value => { const next = parseTvAudio(value); if (next?.ok)
+            setTvAudio(next); }).catch(() => { });
+    };
     const [powerRow, setPowerRow] = _global_SP_REACT.useState(false);
     const jarvis = jarvisRuntime();
     const listening = _global_SP_REACT.useSyncExternalStore(jarvis?.subscribe ?? noSubscribe$1, () => jarvis?.snapshot().listening ?? null, () => null);
@@ -78281,14 +79271,53 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
         void setCoreQuick({ overlay: level }).then(value => { if (value)
             setQuick(value); });
     };
-    const toggles = (voice ? 1 : 0) + (hdr ? 1 : 0) + (stream ? 1 : 0);
-    const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame });
+    const toggles = (voice ? 1 : 0) + (hdr ? 1 : 0) + (stream ? 1 : 0) + 1;
+    const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame,
+        display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired });
     const row = (key, icon, label, onClick, value) => SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-row", "data-core-quick": key, onClick: onClick, children: [icon, SP_JSX.jsx("span", { children: label }), value ? SP_JSX.jsx("span", { className: "ph-quick-value", children: value }) : null] }, key);
     const game = quick?.game;
     if (pane === "game" && features.perGame && game)
         return SP_JSX.jsx(PerGamePane, { locale: locale, game: game, onBack: () => setPane("main"), onChange: setQuick });
+    if (pane === "display" && display)
+        return SP_JSX.jsx(DisplayPane, { locale: locale, display: display, onBack: () => setPane("main"), onChange: setDisplay });
+    if (pane === "tv" && tvPaired)
+        return SP_JSX.jsx(TvPicturePane, { locale: locale, onBack: () => setPane("main") });
     return SP_JSX.jsxs("div", { className: "ph-quick", "data-core-quick-panel": "true", "data-core-quick-rows": rows.join(" "), children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", "data-core-quick": "header", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "settings", "aria-label": more.settings, onOKActionDescription: more.settings, onClick: openCoreSettings, children: SP_JSX.jsx(TbSettings, {}) }), SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "power", "aria-label": more.power, onOKActionDescription: more.power, onClick: () => { if (!openPowerMenu())
-                            setPowerRow(shown => !shown); }, children: SP_JSX.jsx(TbPower, {}) }), attention ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": fill348(more.alerts, { n: attention.count }), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }), powerRow ? SP_JSX.jsx(PowerActions, { text: text }) : null, rows.includes("updates") && row("updates", SP_JSX.jsx(TbDownload, {}), fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates")), SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", children: [parts.quick.sound, parts.quick.volume] }), rows.includes("toggles") && SP_JSX.jsxs(Focusable$8, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", "data-core-quick": "toggles", children: [voice ? SP_JSX.jsx(QuickToggle, { id: "mic", label: more.muteMic, on: voice.muted, onChange: toggleMic }) : null, hdr ? SP_JSX.jsx(QuickToggle, { id: "hdr", label: more.hdr, on: hdr.on, onChange: hdr.set }) : null, stream ? SP_JSX.jsx(QuickToggle, { id: "stream", label: more.keepTvOut, hint: more.streamMode, on: stream.forced, onChange: keepTvOut }) : null] }), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), more.perGame, () => setPane("game"), game.name ?? ""), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId)), rows.includes("jarvis") && jarvis && row("jarvis", SP_JSX.jsx(TbMicrophone, {}), listening ? words.jarvisListening : words.jarvisTalk, () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })] });
+                            setPowerRow(shown => !shown); }, children: SP_JSX.jsx(TbPower, {}) }), attention ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": fill348(more.alerts, { n: attention.count }), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }), powerRow ? SP_JSX.jsx(PowerActions, { text: text }) : null, rows.includes("updates") && row("updates", SP_JSX.jsx(TbDownload, {}), fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates")), SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", "data-core-volume-source": tvOutput ? "tv" : "windows", children: [parts.quick.sound, tvOutput ? SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "tv-volume", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: tvWords.tvVolume, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", disabled: !tvAudio?.ok, value: tvAudio?.volume ?? 0, description: tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined, onChange: (value) => setTvVolume(value) }) }) : parts.quick.volume] }), rows.includes("toggles") && SP_JSX.jsxs(Focusable$8, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", "data-core-quick": "toggles", children: [voice ? SP_JSX.jsx(QuickToggle, { id: "mic", label: more.muteMic, on: voice.muted, onChange: toggleMic }) : null, hdr ? SP_JSX.jsx(QuickToggle, { id: "hdr", label: more.hdr, on: hdr.on, onChange: hdr.set }) : null, stream ? SP_JSX.jsx(QuickToggle, { id: "stream", label: more.keepTvOut, hint: more.streamMode, on: stream.forced, onChange: keepTvOut }) : null, SP_JSX.jsx(QuickToggle, { id: "dnd", label: tvWords.dnd, hint: tvWords.dndHint, on: dnd, onChange: on => doNotDisturb.set(on) })] }), rows.includes("display") && display && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayValue(display, tvWords)), rows.includes("tv") && row("tv", SP_JSX.jsx(TbDeviceTv, {}), tvWords.tvPicture, () => setPane("tv")), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), more.perGame, () => setPane("game"), game.name ?? ""), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId)), rows.includes("jarvis") && jarvis && row("jarvis", SP_JSX.jsx(TbMicrophone, {}), listening ? words.jarvisListening : words.jarvisTalk, () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })] });
+}
+// 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.
+function DisplayPane({ locale, display, onBack, onChange }) {
+    const words = quickTvCopy(locale);
+    const more = qam348Copy(locale);
+    const set = (body) => {
+        void call("core_quick_display_set", body.mode ?? null, body.vrr ?? null)
+            .then(value => { const next = parseQuickDisplay(value); if (next)
+            onChange(next); }).catch(() => { });
+    };
+    return SP_JSX.jsxs(Focusable$8, { className: "ph-quick ph-quick-display", "flow-children": "column", "data-core-quick-panel": "display", children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: words.display })] }), display.modes.length ? SP_JSX.jsx("div", { className: "ph-quick-overlay", "data-core-quick": "display-mode", children: SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.display, children: display.modes.map(mode => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${display.mode === mode.id ? " on" : ""}`, role: "radio", "aria-checked": display.mode === mode.id, "data-core-display-mode": mode.id, onClick: () => set({ mode: mode.id }), children: words.modes[mode.id] }, mode.id)) }) }) : null, display.vrr !== null ? SP_JSX.jsx(Focusable$8, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", children: SP_JSX.jsx(QuickToggle, { id: "vrr", label: words.vrr, hint: words.vrrHint, on: display.vrr === true, onChange: on => set({ vrr: on }) }) }) : null] });
+}
+// 3.4.15 (item 27): the paired LG TV's picture mode and OLED brightness, over the pairing (agent /core/tv/picture).
+function TvPicturePane({ locale, onBack }) {
+    const words = quickTvCopy(locale);
+    const more = qam348Copy(locale);
+    const [picture, setPicture] = _global_SP_REACT.useState(null);
+    _global_SP_REACT.useEffect(() => {
+        let alive = true;
+        void call("core_tv_picture").then(value => { if (alive)
+            setPicture(parseTvPicture(value)); }).catch(() => { if (alive)
+            setPicture(null); });
+        return () => { alive = false; };
+    }, []);
+    const set = (name, value) => {
+        if (name === "mode")
+            setPicture(current => current ? { ...current, mode: String(value) } : current);
+        else
+            setPicture(current => current ? { ...current, oledLight: Number(value) } : current);
+        void call("core_tv_picture_set", name, value).then(answer => { const next = parseTvPicture(answer); if (next?.ok)
+            setPicture(current => ({ ...(current ?? next), ...next, mode: next.mode ?? current?.mode ?? null, oledLight: next.oledLight ?? current?.oledLight ?? null })); }).catch(() => { });
+    };
+    const level = picture?.oledLight ?? picture?.backlight ?? null;
+    return SP_JSX.jsxs(Focusable$8, { className: "ph-quick ph-quick-tv", "flow-children": "column", "data-core-quick-panel": "tv", children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: words.tvPicture })] }), picture && !picture.ok ? SP_JSX.jsx("div", { className: "ph-quick-caption", role: "status", children: words.tvBusy }) : null, SP_JSX.jsx("div", { className: "ph-quick-overlay", "data-core-quick": "tv-picture", children: SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.tvPicture, children: PICTURE_MODES.map((mode) => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${picture?.mode === mode ? " on" : ""}`, role: "radio", "aria-checked": picture?.mode === mode, "data-core-picture-mode": mode, disabled: !picture?.ok, onClick: () => set("mode", mode), children: words.pictures[mode] }, mode)) }) }), level !== null ? SP_JSX.jsx("div", { className: "ph-quick-card ph-quick-slider", "data-core-quick-toggle": "oled", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: words.oled, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", value: level, onChange: (value) => set("oledLight", value) }) }) : null] });
 }
 // 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,
 // Lossless Scaling and HDR for this game, each only when the agent supports it. Changes apply through the profile.
@@ -82638,14 +83667,15 @@ function deckyLoadedPlugins() {
 // (the home server's address with the on-screen keyboard, Home Assistant's settings, the old folders of renamed
 // plugins with one press...). The section is as wide as the Updates and Plugins pages, aligned left.
 const { PanelSection: PanelSection$6, PanelSectionRow: PanelSectionRow$6, ButtonItem: ButtonItem$3, Focusable: Focusable$7, ConfirmModal: ConfirmModal$1, showModal: showModal$2, DialogButton: DialogButton$3 } = CompatUI;
-const { crimson: CRIMSON$2, crimsonText: CRIMSON_TEXT$3, steel: STEEL$5, gunmetal: GUNMETAL$5, white: WHITE$5 } = CORE;
+const { crimson: CRIMSON$2, crimsonText: CRIMSON_TEXT$3, steel: STEEL$5, white: WHITE$5 } = CORE;
 const style$5 = `
 .core-health-page{width:100%;max-width:980px;margin:0 auto 0 0;box-sizing:border-box}
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 /* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): an attention card says so by its crimson label and value
    and a faint crimson tint over its gunmetal, never by a bar at its left edge. */
-.core-health-card{background:${GUNMETAL$5};background-image:linear-gradient(${coreAlpha(CRIMSON$2, 0.08)}, ${coreAlpha(CRIMSON$2, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
-.core-health-card.gpfocus,.core-health-card:focus-within{${coreFocus("row", { important: true })}}
+.core-health-card{background:transparent;background-image:linear-gradient(${coreAlpha(CRIMSON$2, 0.08)}, ${coreAlpha(CRIMSON$2, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
+/* 3.4.15 (item 18): a card is a container when it holds buttons: it never takes focus styling, only its buttons do. */
+.core-health-card.gpfocus:not(:has(.Focusable,.DialogButton)){${coreFocus("row", { important: true })}}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT$3}}
 .core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -82653,7 +83683,7 @@ const style$5 = `
 .core-health-card-buttons .DialogButton{width:auto!important;min-width:0!important;padding:6px 14px!important;font-size:12px!important}
 .core-health-summary{padding:8px 12px;font-size:14px;font-weight:650;color:${WHITE$5}}
 .core-health-summary.problem{color:${CRIMSON_TEXT$3}}
-.core-health-row{background:${GUNMETAL$5};border-radius:6px;padding:9px 12px;outline:none;box-shadow:none;text-shadow:none}
+.core-health-row{background:transparent;border-radius:6px;padding:9px 12px;outline:none;box-shadow:none;text-shadow:none}
 .core-health-row.gpfocus,.core-health-row:focus-visible{${coreFocus("row", { important: true })}}
 .core-health-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .core-health-title{font-size:13px;color:${WHITE$5};font-weight:600;white-space:nowrap}
@@ -84438,8 +85468,9 @@ const css = `
 .core-collection .core-ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .core-collection .core-ctile .core-ctile-logo{inset:auto 10% 12% 10%;width:80%;height:auto;object-fit:contain}
 .core-collection .core-ctile .core-ctile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:14px;font-weight:700;color:#FFFFFF}
-.core-collection .core-ctile.gpfocus,.core-collection .core-ctile:focus-visible{${coreFocus("tile", { important: true })};translate:0 -7px}
 .core-collection .core-ctile::before,.core-collection .core-ctile::after{display:none}
+.core-collection .core-ctile.gpfocus,.core-collection .core-ctile:focus-visible{${coreFocus("tile", { important: true })}}
+${coreFocusMark([".core-collection .core-ctile.gpfocus", ".core-collection .core-ctile:focus-visible"])}
 .core-collection-empty{position:relative;z-index:1;font-size:16px;color:#9AA4AE}
 @media (prefers-reduced-motion: reduce){.core-collection .core-ctile{transition:none}}
 `;
@@ -86138,11 +87169,13 @@ var index = definePlugin(() => {
     // and the update notice open it at their section; the Settings and Health pages reuse Quick Access's own parts.
     const stopDashboardHub = installOptionalHook("Dashboard hub", () => {
         const stopOpener = registerDashboardOpener(section => { void openDashboard("hub"); });
+        // 3.4.15 (item 20): "Settings" anywhere in Core opens Steam Settings > Core, the one settings menu.
+        const stopLink = registerSettingsLink(category => openCoreSettings(category));
         const stopPanes = registerDashboardPanes({
             settings: ({ category }) => SP_JSX.jsx(Content, { origin: "decky", view: "page", category: category }),
             health: ({ locale }) => SP_JSX.jsx(HealthSection, { locale: locale, page: true }),
         });
-        return () => { stopOpener(); stopPanes(); };
+        return () => { stopOpener(); stopLink(); stopPanes(); };
     });
     // Mark III: prove to the agent that Decky's UI loaded, and keep a Core Repair tile in the library.
     // Batch 1: the beat's answer may carry a bedtime reminder, shown once with Steam's toaster (it appears over games).
@@ -86182,7 +87215,7 @@ var index = definePlugin(() => {
     }
     catch {
         return undefined;
-    } })()) ?? (() => { }));
+    } })(), undefined, () => doNotDisturb.get()) ?? (() => { }));
     // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
     // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
     const stopUpdateLine = installOptionalHook("Settings update line", () => {

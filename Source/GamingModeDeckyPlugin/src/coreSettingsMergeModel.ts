@@ -68,12 +68,14 @@ export function matchesPage(entry: { category: string; steam: readonly string[];
 // Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
 // monochrome sidebar style by coreSettingsMerge.tsx.
 export const GROUP_ICONS: Readonly<Record<string, string>> = {
-  voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download",
+  voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug",
   sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
 };
-// Core's own group, top to bottom. "health" and "updates" are links to the Core Dashboard.
-export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "health", "updates"];
-export const CORE_LINKS: readonly string[] = ["health", "updates"];
+// Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
+// 3.4.15 (item 26, Vonn's decision: the Quick Access Plugins tab is gone): the plugin store, the plugins and their updates
+// are reached from Settings (this link) and the Dashboard's Plugins page.
+export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "health", "updates", "plugins"];
+export const CORE_LINKS: readonly string[] = ["health", "updates", "plugins"];
 // Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
 export const CORE_PAGE_PREFIX = "core-";
 
@@ -195,3 +197,17 @@ export const STEAM_AUDIO_OUTPUT = /SetDefault\w*Output|SetAudioOutput|Output(?:A
 export const isAudioOutputHandler = (source: unknown) => typeof source === "string" && source.length > 0 && STEAM_AUDIO_OUTPUT.test(source);
 // A Steam dialog field row (gamepaddialog_Field_xxxx), not its children or label parts.
 export const isFieldRowClass = (className: unknown) => typeof className === "string" && className.split(/\s+/).some(token => /_Field_[A-Za-z0-9_-]+$/.test(token) && !/_Field(Children|Label|Description)/.test(token));
+
+// 3.4.15 (QUEUE-3.4.15 item 20): where "Settings" opens in Steam Settings > Core, from what the merge saw (coreSettingsMerge.tsx
+// settingsMergeStatus). A page of Core's group by its own route; a merged category (Sound, Display, Controller,
+// Notifications) by the Steam page Core's card sits on; nothing named: Core's group (its first page). Before the merge
+// has drawn: Steam Settings itself, or the route Core's page will have.
+export type MergeStatus = { active: boolean; route?: string; pages?: PageSummary[]; group?: string[] };
+export function coreSettingsRoute(status: MergeStatus, category?: string): string {
+  const first = status.route;
+  const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
+  if (!category) return first ?? "/settings";
+  const merged = status.pages?.find(page => page.merged === category && typeof page.route === "string");
+  if (merged?.route) return merged.route;
+  return status.group?.includes(category) || !status.active ? `${prefix}${CORE_PAGE_PREFIX}${category}` : first ?? "/settings";
+}

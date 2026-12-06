@@ -48,7 +48,7 @@ import { installUpdateNotice, itemList, parseCoreUpdate, settleForks, type Waiti
 import { readInstalledPlugins } from "./pluginStoreDecky";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { parseForkRows } from "./forkUpdates";
-import { openDashboardAt, registerDashboardOpener, registerDashboardPanes, settingsUpdateSentence, type DashboardSection } from "./dashboardSections";
+import { openDashboardAt, registerDashboardOpener, registerDashboardPanes, registerSettingsLink, settingsUpdateSentence, type DashboardSection } from "./dashboardSections";
 import { installCoreHeartbeat, ensureCoreRepairTile, heartbeatToast, type CoreRepairShortcut } from "./coreHealth";
 import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFrom, type CompletedOutcome, type CompletedSettings } from "./autoCompleted";
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
@@ -58,7 +58,8 @@ import { setCoreUpdateLine, setSteamSettingsSelectorRewriter } from "./coreSteam
 import { checkedClassSelectors } from "./classSelectors";
 import { installToastFilter } from "./coreToastFilter";
 import { installGuidesWalkthrough, installWalkthroughMenu } from "./coreGuides";
-import { installSettingsMerge, settingsMergeStatus } from "./coreSettingsMerge";
+import { installSettingsMerge, openCoreSettings, settingsMergeStatus } from "./coreSettingsMerge";
+import { doNotDisturb } from "./coreDoNotDisturb";
 import { SteamChannelCard } from "./SteamChannelCard";
 import { HealthSection } from "./HealthSection";
 import { VoiceSection } from "./VoiceSection";
@@ -1387,11 +1388,13 @@ export default definePlugin(() => {
   // and the update notice open it at their section; the Settings and Health pages reuse Quick Access's own parts.
   const stopDashboardHub = installOptionalHook("Dashboard hub", () => {
     const stopOpener = registerDashboardOpener(section => { void openDashboard("hub", section); });
+    // 3.4.15 (item 20): "Settings" anywhere in Core opens Steam Settings > Core, the one settings menu.
+    const stopLink = registerSettingsLink(category => openCoreSettings(category));
     const stopPanes = registerDashboardPanes({
       settings: ({ category }) => <Content origin="decky" view="page" category={category} />,
       health: ({ locale }) => <HealthSection locale={locale} page={true} />,
     });
-    return () => { stopOpener(); stopPanes(); };
+    return () => { stopOpener(); stopLink(); stopPanes(); };
   });
   // Mark III: prove to the agent that Decky's UI loaded, and keep a Core Repair tile in the library.
   // Batch 1: the beat's answer may carry a bedtime reminder, shown once with Steam's toaster (it appears over games).
@@ -1433,7 +1436,7 @@ export default definePlugin(() => {
   // 3.4.5: Core's notifications and launch screen, folded in from Playhub Notifications and Launch Curtain
   // (coreFoldRuntime.ts); each stands down while its standalone plugin is still loaded.
   const stopCoreFold = installOptionalHook("Core notifications and launch screen", () => installCoreFold(() => currentLocale));
-  const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })()) ?? (() => {}));
+  const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })(), undefined, () => doNotDisturb.get()) ?? (() => {}));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
   const stopUpdateLine = installOptionalHook("Settings update line", () => {

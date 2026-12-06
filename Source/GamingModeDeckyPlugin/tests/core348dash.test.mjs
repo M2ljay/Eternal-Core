@@ -73,8 +73,9 @@ test("A. the /core/quick answer: every part optional, unknown values refused, a 
 
 test("A. the panel: header, update line, audio card, toggles, overlay, per-game, controller and Jarvis; it fits at 1080p and 4K", () => {
   const quick = load("coreQuickPanel.ts");
-  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "updates", "audio", "toggles", "overlay", "per-game", "controller", "jarvis"]);
-  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true });
+  // 3.4.15 (item 27): Display and TV picture are rows that open a pane (so the panel still fits on one screen).
+  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "updates", "audio", "toggles", "display", "tv", "overlay", "per-game", "controller", "jarvis"]);
+  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
   for (const [height, scale] of [[1080, 1], [2160, 2]]) {
     assert.ok(quick.fitsOnScreen(tallest, height, scale));
     assert.ok(quick.GAME_PANE_HEIGHT + quick.PANEL_CHROME.padding <= quick.quickAccessContentHeight(height, scale), "the per-game pane fits too");
@@ -94,10 +95,12 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   // to their words, so "Compact" is never cut and the active one is crimson.
   assert.match(center, /\.ph-segmented\{display:flex;flex-wrap:nowrap/);
   assert.match(center, /\nhtml \.ph-controls \.ph-segmented \.ph-segment\.DialogButton\{flex:1 1 auto!important;[^\n]*white-space:nowrap;overflow:visible;text-overflow:clip/);
-  assert.match(center, /html \.ph-controls \.ph-segmented \.ph-segment\.DialogButton\.on\{background:#E0314A!important|html \.ph-controls \.ph-segmented \.ph-segment\.DialogButton\.on\{background:\$\{CORE\.crimson\}!important/);
+  // 3.4.15 (item 28): the chosen segment is the tab rule's open tab: raised, white, the one short line inside it.
+  assert.match(center, /html \.ph-controls \.ph-segmented \.ph-segment\.DialogButton\.on\{background-color:\$\{CORE\.gunmetalRaised\}!important;\$\{coreFocusLine\(\)\};color:\$\{CORE\.white\}!important\}/);
   assert.doesNotMatch(center, /\.ph-segment\{[^}]*text-overflow:ellipsis/);
   assert.match(panel, /className="ph-quick-alerts"/, "the alert count, right-aligned");
-  assert.match(panel, /\{parts\.quick\.sound\}\{parts\.quick\.volume\}/, "audio output and volume in one card");
+  // 3.4.15 (item 28): the volume is the paired TV's own while the output is that TV, Windows' otherwise.
+  assert.match(panel, /\{parts\.quick\.sound\}\s*\{tvOutput \? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">[\s\S]*?: parts\.quick\.volume\}/, "audio output and volume in one card");
   // The toggles use the existing endpoints: the microphone (Voice) and Stream mode's Keep TV out.
   assert.match(panel, /call<\[string\], VoiceAnswer>\("core_voice_mic", mute \? "mute" : "unmute"\)/);
   assert.match(panel, /call<\[boolean\], StreamAnswer>\("core_stream_keep_tv_out", on\)/);
@@ -156,7 +159,8 @@ test("B14. the UI starfield behind the Dashboard; cards at about 90% gunmetal; e
   const center = source("ControlCenter.tsx");
   assert.match(center, /export const SETTINGS_IN_CARD: readonly string\[\] = \["display", "power", "controller", "voice", "home-assistant", "notifications", "look"\];/);
   assert.match(center, /<div className="ph-settings-card" data-core-settings-card=\{category\}>/);
-  assert.match(center, /\.ph-controls-page \.ph-settings-card\{background:\$\{coreAlpha\(CORE\.gunmetal, 0\.9\)\};border-radius:\$\{CORE_RADII\.panel\}px/);
+  // 3.4.15 (item 18, option B): no gunmetal card; the rows sit on the Starfield.
+  assert.match(center, /\.ph-controls-page \.ph-settings-card\{background:transparent;border-radius:\$\{CORE_RADII\.panel\}px/);
 });
 
 test("B15. Usage: CPU, GPU and Memory on top, disks and network below, a crimson sparkline with a soft fill, the telemetry strip", () => {
@@ -325,9 +329,10 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
     mergedContent: (category, steam) => { calls.push(category); return `${category} card + ${steam}`; },
   }));
   const ids = merged.map(entry => entry === "separator" ? "|" : entry.identifier ?? entry.route);
-  assert.deepEqual(ids.slice(0, 7), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-health", "core-updates", "|"], "Core's group at the top");
+  // 3.4.15 (item 26): Plugins joins the links (the plugin store and the plugins' settings, no Quick Access tab any more).
+  assert.deepEqual(ids.slice(0, 8), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-health", "core-updates", "core-plugins", "|"], "Core's group at the top");
   assert.equal(merged[0].route, "/settings/core-voice", "Core's pages get routes beside Steam's");
-  assert.deepEqual(merged.slice(7).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
+  assert.deepEqual(merged.slice(8).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
   assert.equal(merged.find(entry => entry.title === "Audio").content, "sound card + audio");
   assert.equal(merged.find(entry => entry.title === "Display").content, "display card + display");
   assert.equal(merged.find(entry => entry.title === "Controller").content, "controller card + controller");
@@ -338,7 +343,7 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   const noAudio = plain(model.mergeSettingsPages(steamPages(false).filter(page => page.title !== "Audio"), {
     corePage: id => ({ title: id, content: id }), mergedContent: (category, steam) => `${category}+${steam}` }));
   assert.deepEqual(noAudio.filter(entry => entry.identifier).map(entry => entry.identifier),
-    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-health", "core-updates"], "a missing Steam page: Core's card joins the group");
+    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-health", "core-updates", "core-plugins"], "a missing Steam page: Core's card joins the group");
   assert.ok(!noAudio.includes("separator"), "no separator unless Steam's own list uses them");
   // Already merged, or not Settings: no plan, Steam's page as it is.
   assert.equal(model.mergeSettingsPages(merged, { corePage: () => ({}), mergedContent: () => "" }), undefined);
@@ -417,7 +422,7 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   // 3.5 (tour 31): each page of Core's group has its own monochrome icon, not the Core emblem on every row.
   assert.doesNotMatch(merge, /CoreEmblem/);
   assert.match(merge, /icon: groupIcon\(id\)/);
-  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download",
+  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug",
     sound: "speaker", display: "display", controller: "gamepad", notifications: "bell" });
   for (const id of model.CORE_GROUP) assert.ok(model.GROUP_ICONS[id], `${id} has an icon`);
   for (const { category } of model.MERGED_CATEGORIES) assert.ok(model.GROUP_ICONS[category], `${category} has an icon (when it joins the group)`);

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { createDashboardExit, consumeDashboardCancel } from "./dashboardExit";
 import { createDashboardPoll, dashboardSystemVisible } from "./dashboardPolling";
 import { windowCloseCopy } from "./windowCloseCopy";
-import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusMark } from "./corePalette";
 import { findOverlayWindow, selectOverlay, waitForOverlay, OverlayIdentity } from "./dashboardOverlay";
 import { steamAppId } from "./controlledQamFocus";
 import {
@@ -59,7 +59,7 @@ import { SiSteam } from "react-icons/si";
 import { TbSettings, TbDownload, TbPuzzle, TbHeartbeat, TbInfoCircle, TbRestore, TbChartLine, TbAdjustments, TbChevronRight } from "react-icons/tb";
 import { foldCredit } from "./coreFoldLocale";
 import {
-  DASHBOARD_SECTIONS, DEFAULT_SECTION, SETTINGS_CATEGORIES, dashboardPanes, hubCopy, sectionForBumper, subscribeSectionRequests, takeRequestedSection,
+  DASHBOARD_SECTIONS, DEFAULT_SECTION, PAGE_SECTIONS, SETTINGS_CATEGORIES, dashboardPanes, hubCopy, isLinkSection, openSettingsLink, sectionForBumper, subscribeSectionRequests, takeRequestedSection,
   type DashboardSection, type SettingsCategory,
 } from "./dashboardSections";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
@@ -663,7 +663,7 @@ const STYLE = `
   .ph-empty-title { font-size: 30px; font-weight: 720; margin-bottom: 8px; }
   .ph-muted { color: ${CORE.hint}; line-height: 1.42; }
   .ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 18px; padding: 9px 8px 18px; }
-  .ph-app-tile { height: 176px; padding: 20px 14px 14px; border-radius: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
+  .ph-app-tile { position: relative; height: 176px; padding: 20px 14px 14px; border-radius: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
   .ph-app-tile.ph-moving, .ph-app-tile.ph-moving.ph-focus, .ph-app-tile.ph-moving:focus { transform: translate3d(0,-8px,0) scale(1.055); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: 0 0 0 3px ${CORE.white}, 0 0 0 6px ${CORE.crimson}; animation: none !important; z-index: 3; }
   .ph-app-tile img { width: 72px; height: 72px; object-fit: contain; background: transparent; }
   .ph-app-tile svg { width: 52px; height: 52px; }
@@ -857,13 +857,26 @@ const STYLE = `
      scale, no glow, no inset-shadow edge. */
   .ph-nav .ph-tab.ph-focus, .ph-nav .ph-tab:focus, .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus,
   .ph-settings-cat.ph-focus, .ph-settings-cat:focus, .ph-system-action.ph-focus, .ph-system-action:focus,
-  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus,
-  .ph-dashboard .ph-tile.ph-focus, .ph-dashboard .ph-tile:focus, .ph-dashboard .ph-history-card.ph-focus, .ph-dashboard .ph-history-card:focus { ${coreFocus("row")}; }
+  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus { ${coreFocus("row")}; }
+  /* 3.4.15 (item 23): tiles and cards are compact: the short line underneath, never the left bar. */
+  .ph-dashboard .ph-tile.ph-focus, .ph-dashboard .ph-tile:focus, .ph-dashboard .ph-history-card.ph-focus, .ph-dashboard .ph-history-card:focus { ${coreFocus("under")}; }
   .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-tab:focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus,
   .ph-confirm-button.ph-focus, .ph-confirm-button:focus, .ph-background-toggle.ph-focus, .ph-background-toggle:focus { ${coreFocus("under")}; }
   .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { ${coreFocus("under", { fill: CORE.crimson, bar: CORE.white })}; }
   .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { ${coreFocus("tile")}; }
+  ${coreFocusMark([".ph-app-tile.ph-focus", ".ph-app-tile:focus", ".ph-window-card.ph-focus .ph-window-frame", ".ph-window-card:focus .ph-window-frame"], {})}
   .ph-system-action { padding-left: 22px; }
+  /* 3.4.15 (item 18, Vonn's decision: option B): no large gunmetal boxes. The containers (System's blocks, the process list,
+     the device list, the Updates, Health, Plugins, Sound and Settings cards) are no box: their items sit on the Starfield
+     under the section's heading in small grey caps, and a container never takes focus styling (only its items do). A
+     small input field keeps a subtle translucent fill. The page you are on in the column is white text only: the crimson
+     left bar only ever means focus. */
+  .ph-dashboard :is(.ph-system-block, .ph-process-panel, .ph-device-list, .core-updates-card, .ph-sound-group, .ph-settings-card, .core-health-card, .ph-plugins-card, .ph-telemetry, .ph-system-advanced) { background-color: transparent; background-image: none; border: 0; box-shadow: none; }
+  .ph-dashboard .ph-system-block { padding: 6px 0 4px; margin-bottom: 18px; }
+  .ph-dashboard .ph-system-block h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: ${CORE.hint}; }
+  .ph-dashboard :is(input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), textarea, .DialogInput) { background-color: ${coreAlpha(CORE.white, 0.06)}; }
+  .ph-dashboard .core-health-row, .ph-dashboard .ph-device-row { background-color: transparent; }
+  .ph-nav .ph-tab.ph-active:not(.ph-focus):not(:focus), .ph-settings-cat.ph-active:not(.ph-focus):not(:focus) { background-color: transparent; background-image: none; box-shadow: none; color: ${CORE.white}; }
   /* 3.4.11 (QUEUE-3.4.10 item 33, 3.4.10 tour 70: about 70 px of empty card under Default startup, and Advanced cut by
      the footer): the settings pane inside a System card ends with its last row; the pane's own bottom paddings (the
      page view's 24 px, Quick settings' 18 px, the last section's) belong to a page of its own, not to a card. */
@@ -1188,7 +1201,7 @@ function SectionNav({ tab, setTab, locale }: { tab: TabId; setTab: (tab: TabId) 
         const Icon = SECTION_ICONS[id];
         return (
           <FocusItem key={id} className={`ph-tab ${tab === id ? "ph-active" : ""}`} data-ph-section={id}
-            onPress={() => setTab(id)} onOKActionDescription={actions.open} onFocus={revealInList}>
+            onPress={() => { if (isLinkSection(id)) openSettingsLink(); else setTab(id); }} onOKActionDescription={actions.open} onFocus={revealInList}>
             <Icon /><span>{words[id]}</span>
           </FocusItem>
         );
@@ -2194,7 +2207,8 @@ function DashboardSurface() {
     };
   }, []);
 
-  const tabs = useMemo<TabId[]>(() => [...DASHBOARD_SECTIONS], []);
+  // 3.4.15 (item 20): L1 / R1 cycle the Dashboard's own pages; "Settings" is a link to Steam Settings > Core.
+  const tabs = useMemo<TabId[]>(() => [...PAGE_SECTIONS], []);
   // A request while the Dashboard is on screen (the update notice pressed): that section opens.
   useEffect(() => subscribeSectionRequests(() => {
     const next = takeRequestedSection();
@@ -2431,7 +2445,7 @@ function DashboardSurface() {
       <Focusable className="ph-body" flow-children="horizontal">
         <SectionNav tab={tab} setTab={changeTab} locale={steamLocale} />
         <main className="ph-main" key={tab} ref={mainRef} data-ph-section-page={tab}>
-          {tab === "settings" ? <SettingsPane locale={steamLocale} category={category} setCategory={setCategory} /> : null}
+          {/* 3.4.15 (item 20): no Settings page here; the column's Settings entry opens Steam Settings > Core. */}
           {/* 3.4.8 (queue 16, 67): Core and the plugins (a compact list), Windows and drivers, then Steam's own updates. */}
           {tab === "updates" ? <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical"><CoreUpdatesPanel locale={steamLocale} /><PaneBoundary><WindowsUpdatesSection locale={steamLocale} /></PaneBoundary>
             <div className="ph-system-block ph-steam-updates" data-ph-steam-updates="true"><PaneBoundary>{(dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => {}, locale: steamLocale }) ?? null) as any}</PaneBoundary></div></Focusable> : null}

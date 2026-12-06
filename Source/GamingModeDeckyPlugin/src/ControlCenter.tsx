@@ -1,8 +1,8 @@
 import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -33,6 +33,9 @@ import { TvPowerSettings } from "./CoreTvPair";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, type CoreQuickGame, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
+import { PICTURE_MODES, TV_AUDIO_POLL_MS, displayValue, isPairedTvOutput, parseQuickDisplay, parseTvAudio, parseTvPicture, quickTvCopy, windowsHoldLevel,
+  type DisplayModeId, type PictureModeId, type QuickDisplay, type TvAudio, type TvPicture } from "./coreQuickTv";
+import { doNotDisturb } from "./coreDoNotDisturb";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
 // 3.4.8 (item 66): the gear opens Core's group in Steam Settings (the Dashboard's Settings until the merge has drawn).
 import { openCoreSettings } from "./coreSettingsMerge";
@@ -142,7 +145,7 @@ export function lookDiagnosticsWord(locale: string): string {
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
-.ph-sound-group{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ph-sound-group{background:transparent;border-radius:${CORE_RADII.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .ph-sound-heading{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
@@ -206,7 +209,7 @@ const css = `
 .ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
 /* 3.4.3 (coreQuickPanel.ts): the Quick panel's control blocks (sound output and volume, the performance profile) on
    the rows' gunmetal, so the panel reads as one column of Core rows. */
-.ph-quick-controls{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:4px 14px}
+.ph-quick-controls{background:transparent;border-radius:${CORE_RADII.panel}px;padding:4px 14px}
 .ph-quick-controls:empty{display:none}
 .ph-quick-controls [class*="PanelSection"],.ph-quick-controls [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 .ph-quick .ph-power-actions{margin:0}
@@ -223,7 +226,8 @@ const css = `
 .ph-controls .ph-quick-alerts{width:auto!important;min-width:52px!important;margin-left:auto;gap:6px;padding:0 12px!important;color:${CORE.crimsonText}!important;font-size:14px!important;font-weight:700}
 .ph-quick-icon svg,.ph-quick-alerts svg{width:20px;height:20px}
 .ph-controls .ph-quick-icon.gpfocus,.ph-controls .ph-quick-icon:focus-visible,.ph-controls .ph-quick-alerts.gpfocus,.ph-controls .ph-quick-alerts:focus-visible{${coreFocus("under", { important: true })}}
-.ph-quick-card{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:4px 12px;min-width:0;max-width:100%;overflow-x:clip}
+/* 3.4.15 (item 18, option B): no gunmetal boxes in Quick Access; the cards' rows sit on the Starfield. */
+.ph-quick-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:4px 12px;min-width:0;max-width:100%;overflow-x:clip}
 .ph-quick-card [class*="Field"],.ph-quick-card [class*="FieldChildren"],.ph-quick-card [class*="SliderControl"]{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 .ph-quick-card [class*="FieldChildren"]{flex:1 1 auto!important;width:100%!important}
 .ph-quick-card [class*="FieldLabel"]{font-size:15px!important}
@@ -260,9 +264,9 @@ const css = `
    picker inside the Quick panel's audio card is Core's raised control (Core's Quick Access row rule painted it the
    card's own gunmetal). Focus stays the standard's line underneath. */
 html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] .DialogButton.DialogButton:not(#ph-audio-picker):not([class~="gpfocus"]){background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;background-image:none!important;border-radius:${CORE_RADII.control}px!important}
-.ph-pill{flex:none;width:44px;height:24px;padding:3px;border-radius:12px;background:${CORE.gunmetalRaised};transition:background 140ms ease}
-.ph-pill span{display:block;width:18px;height:18px;border-radius:50%;background:${CORE.steel};transition:transform 160ms cubic-bezier(.2,.8,.2,1)}
-.ph-pill.on{background:${CORE.crimson}}.ph-pill.on span{transform:translateX(20px);background:${CORE.white}}
+/* 3.4.15 (item 27): Quick toggles are Steam's ToggleField; the row keeps the card's rhythm. */
+.ph-quick-toggle-row{min-width:0}
+.ph-quick-toggle-row [class*="FieldDescription"]{font-size:12px;color:${CORE.hint}}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
 /* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
@@ -272,7 +276,9 @@ html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] 
    free space is shared, so "Compact" never truncates; no ellipsis. */
 .ph-segmented{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:${CORE_RADII.control + 3}px;background:${CORE.gunmetal}}
 html .ph-controls .ph-segmented .ph-segment.DialogButton{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:36px!important;padding:0 8px!important;border-radius:${CORE_RADII.control}px!important;background:transparent!important;background-color:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:0}
-html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background:${CORE.crimson}!important;background-color:${CORE.crimson}!important;color:${CORE.white}!important}
+/* 3.4.15 (item 28: the segmented control against the standard): a segmented control is a small tab row: the chosen one is
+   white on the raised fill with the one short crimson line inside it; focused, the standard's grey with that line. */
+html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background-color:${CORE.gunmetalRaised}!important;${coreFocusLine()};color:${CORE.white}!important}
 html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 .ph-quick-slider{padding:0 6px}
 .ph-quick-off .ph-quick-slider{opacity:.45}
@@ -281,8 +287,8 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-controls:has([data-core-quick-panel]){padding-bottom:0}
 .ph-controls [data-core-quick-panel]{margin-bottom:0}
 /* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
-.ph-controls-page .ph-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.panel}px;padding:10px 20px 14px}
-.ph-controls-page .ph-sound-group{background:${coreAlpha(CORE.gunmetal, 0.9)}}
+.ph-controls-page .ph-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:10px 0 14px}
+.ph-controls-page .ph-sound-group{background:transparent}
 /* 3.5 (3.4.9 tour 31, Voice: a card inside a card): a group inside a settings card is a heading and its rows on the
    card's own surface, not a second card. */
 .ph-controls-page .ph-settings-card .ph-sound-group{background:transparent;padding:4px 0 0;border-radius:0}
@@ -395,12 +401,13 @@ function PowerActions({ text }: { text: ReturnType<typeof coreQamCopy> }) {
 // (a feature it reports unsupported, or an agent without /core/quick) hides itself.
 type VoiceState = { state: string; muted: boolean } | null;
 type StreamState = { active: boolean; forced: boolean } | null;
+// 3.4.15 (item 27, Vonn: "the toggles must match Steam's own toggles"): Core's crimson pill toggles appeared nowhere else.
+// A Quick toggle is Steam's own ToggleField (the native switch, coloured only where Core colours every Steam switch: its
+// rail when on), in a wrapper that carries the toggle's id for the tour and the tests.
 function QuickToggle({ id, label, hint, on, disabled, onChange }: { id: string; label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
-  return <DialogButton className={`ph-quick-toggle${on ? " on" : ""}`} data-core-quick-toggle={id} role="switch" aria-checked={on} aria-disabled={disabled || undefined}
-    onClick={() => { if (!disabled) onChange(!on); }}>
-    <span className="ph-quick-toggle-label"><span>{label}</span>{hint ? <small>{hint}</small> : null}</span>
-    <span className={`ph-pill${on ? " on" : ""}`} aria-hidden="true"><span /></span>
-  </DialogButton>;
+  return <div className="ph-quick-toggle-row" data-core-quick-toggle={id} data-core-native-toggle="true">
+    <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} disabled={disabled} onChange={(value: boolean) => { if (!disabled) onChange(value); }} />
+  </div>;
 }
 
 function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts: any; text: ReturnType<typeof coreQamCopy>; gameAppId: number }) {
@@ -412,7 +419,36 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   const [quick, setQuick] = React.useState<CoreQuickState | null>(null);
   const [voice, setVoice] = React.useState<VoiceState>(null);
   const [stream, setStream] = React.useState<StreamState>(null);
-  const [pane, setPane] = React.useState<"main" | "game">("main");
+  const [pane, setPane] = React.useState<"main" | "game" | "display" | "tv">("main");
+  // 3.4.15 (items 27, 28; coreQuickTv.ts): Do not disturb, the display mode, the paired TV's picture and its own volume.
+  const tvWords = quickTvCopy(locale);
+  const dnd = React.useSyncExternalStore(doNotDisturb.subscribe, doNotDisturb.get, doNotDisturb.get);
+  const [display, setDisplay] = React.useState<QuickDisplay | null>(null);
+  const [tvPaired, setTvPaired] = React.useState(false);
+  const [tvAudio, setTvAudio] = React.useState<TvAudio | null>(null);
+  const tvOutput = isPairedTvOutput(parts.quick.soundLabel, { paired: tvPaired });
+  React.useEffect(() => {
+    let alive = true;
+    void call<[], unknown>("core_quick_display").then(value => { if (alive) setDisplay(parseQuickDisplay(value)); }).catch(() => {});
+    void call<[], any>("core_tv_settings").then(value => { if (alive) setTvPaired(value?.tv?.paired === true); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  // The slider is the TV's own volume while the output is the paired TV: read every few seconds (the remote's changes
+  // show here), and Windows held at 100% so the TV is the one volume.
+  React.useEffect(() => {
+    if (!tvOutput) { setTvAudio(null); return; }
+    const hold = windowsHoldLevel(parts.quick.windowsVolume?.level);
+    if (hold !== undefined && parts.quick.windowsVolume?.available) { try { parts.quick.windowsVolume.set(hold); } catch { /* Windows keeps its level. */ } }
+    let alive = true;
+    const read = () => void call<[], unknown>("core_tv_audio").then(value => { if (alive) setTvAudio(parseTvAudio(value)); }).catch(() => {});
+    read();
+    const timer = window.setInterval(read, TV_AUDIO_POLL_MS);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [tvOutput]);
+  const setTvVolume = (level: number) => {
+    setTvAudio(current => current ? { ...current, volume: level } : current);
+    void call<[number], unknown>("core_tv_volume", level).then(value => { const next = parseTvAudio(value); if (next?.ok) setTvAudio(next); }).catch(() => {});
+  };
   const [powerRow, setPowerRow] = React.useState(false);
   const jarvis = jarvisRuntime();
   const listening = React.useSyncExternalStore(jarvis?.subscribe ?? noSubscribe, () => jarvis?.snapshot().listening ?? null, () => null);
@@ -468,12 +504,15 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     setQuick(current => current?.overlay ? { ...current, overlay: { ...current.overlay, level } } : current);
     void setCoreQuick({ overlay: level }).then(value => { if (value) setQuick(value); });
   };
-  const toggles = (voice ? 1 : 0) + (hdr ? 1 : 0) + (stream ? 1 : 0);
-  const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame });
+  const toggles = (voice ? 1 : 0) + (hdr ? 1 : 0) + (stream ? 1 : 0) + 1;
+  const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame,
+    display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired });
   const row = (key: string, icon: React.ReactNode, label: string, onClick: () => void, value?: string) =>
     <DialogButton key={key} className="ph-quick-row" data-core-quick={key} onClick={onClick}>{icon}<span>{label}</span>{value ? <span className="ph-quick-value">{value}</span> : null}</DialogButton>;
   const game = quick?.game;
   if (pane === "game" && features.perGame && game) return <PerGamePane locale={locale} game={game} onBack={() => setPane("main")} onChange={setQuick} />;
+  if (pane === "display" && display) return <DisplayPane locale={locale} display={display} onBack={() => setPane("main")} onChange={setDisplay} />;
+  if (pane === "tv" && tvPaired) return <TvPicturePane locale={locale} onBack={() => setPane("main")} />;
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")}>
     <Focusable className="ph-quick-header" flow-children="row" data-core-quick="header">
       <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={openCoreSettings}><TbSettings /></DialogButton>
@@ -484,12 +523,19 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     </Focusable>
     {powerRow ? <PowerActions text={text} /> : null}
     {rows.includes("updates") && row("updates", <TbDownload />, fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates"))}
-    <div className="ph-quick-controls ph-quick-card" data-core-quick="audio">{parts.quick.sound}{parts.quick.volume}</div>
+    <div className="ph-quick-controls ph-quick-card" data-core-quick="audio" data-core-volume-source={tvOutput ? "tv" : "windows"}>{parts.quick.sound}
+      {tvOutput ? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">
+        <SliderField bottomSeparator="none" label={tvWords.tvVolume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!tvAudio?.ok}
+          value={tvAudio?.volume ?? 0} description={tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined} onChange={(value: number) => setTvVolume(value)} />
+      </div> : parts.quick.volume}</div>
     {rows.includes("toggles") && <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column" data-core-quick="toggles">
       {voice ? <QuickToggle id="mic" label={more.muteMic} on={voice.muted} onChange={toggleMic} /> : null}
       {hdr ? <QuickToggle id="hdr" label={more.hdr} on={hdr.on} onChange={hdr.set} /> : null}
       {stream ? <QuickToggle id="stream" label={more.keepTvOut} hint={more.streamMode} on={stream.forced} onChange={keepTvOut} /> : null}
+      <QuickToggle id="dnd" label={tvWords.dnd} hint={tvWords.dndHint} on={dnd} onChange={on => doNotDisturb.set(on)} />
     </Focusable>}
+    {rows.includes("display") && display && row("display", <TbDeviceDesktop />, tvWords.display, () => setPane("display"), displayValue(display, tvWords))}
+    {rows.includes("tv") && row("tv", <TbDeviceTv />, tvWords.tvPicture, () => setPane("tv"))}
     {rows.includes("overlay") && quick?.overlay && <div className="ph-quick-overlay" data-core-quick="overlay">
       <div className="ph-quick-caption">{more.overlay}</div>
       <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={more.overlay}>
@@ -502,6 +548,65 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     {rows.includes("jarvis") && jarvis && row("jarvis", <TbMicrophone />, listening ? words.jarvisListening : words.jarvisTalk,
       () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })}
   </div>;
+}
+
+// 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.
+function DisplayPane({ locale, display, onBack, onChange }: { locale: string; display: QuickDisplay; onBack: () => void; onChange: (display: QuickDisplay | null) => void }) {
+  const words = quickTvCopy(locale);
+  const more = qam348Copy(locale);
+  const set = (body: { mode?: DisplayModeId; vrr?: boolean }) => {
+    void call<[DisplayModeId | null, boolean | null], unknown>("core_quick_display_set", body.mode ?? null, body.vrr ?? null)
+      .then(value => { const next = parseQuickDisplay(value); if (next) onChange(next); }).catch(() => {});
+  };
+  return <Focusable className="ph-quick ph-quick-display" flow-children="column" data-core-quick-panel="display">
+    <Focusable className="ph-quick-header" flow-children="row">
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
+      <span className="ph-quick-title">{words.display}</span>
+    </Focusable>
+    {display.modes.length ? <div className="ph-quick-overlay" data-core-quick="display-mode">
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={words.display}>
+        {display.modes.map(mode => <DialogButton key={mode.id} className={`ph-segment${display.mode === mode.id ? " on" : ""}`} role="radio" aria-checked={display.mode === mode.id}
+          data-core-display-mode={mode.id} onClick={() => set({ mode: mode.id })}>{words.modes[mode.id]}</DialogButton>)}
+      </Focusable>
+    </div> : null}
+    {display.vrr !== null ? <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column">
+      <QuickToggle id="vrr" label={words.vrr} hint={words.vrrHint} on={display.vrr === true} onChange={on => set({ vrr: on })} />
+    </Focusable> : null}
+  </Focusable>;
+}
+
+// 3.4.15 (item 27): the paired LG TV's picture mode and OLED brightness, over the pairing (agent /core/tv/picture).
+function TvPicturePane({ locale, onBack }: { locale: string; onBack: () => void }) {
+  const words = quickTvCopy(locale);
+  const more = qam348Copy(locale);
+  const [picture, setPicture] = React.useState<TvPicture | null>(null);
+  React.useEffect(() => {
+    let alive = true;
+    void call<[], unknown>("core_tv_picture").then(value => { if (alive) setPicture(parseTvPicture(value)); }).catch(() => { if (alive) setPicture(null); });
+    return () => { alive = false; };
+  }, []);
+  const set = (name: "mode" | "oledLight", value: string | number) => {
+    if (name === "mode") setPicture(current => current ? { ...current, mode: String(value) } : current);
+    else setPicture(current => current ? { ...current, oledLight: Number(value) } : current);
+    void call<[string, string | number], unknown>("core_tv_picture_set", name, value).then(answer => { const next = parseTvPicture(answer); if (next?.ok) setPicture(current => ({ ...(current ?? next), ...next, mode: next.mode ?? current?.mode ?? null, oledLight: next.oledLight ?? current?.oledLight ?? null })); }).catch(() => {});
+  };
+  const level = picture?.oledLight ?? picture?.backlight ?? null;
+  return <Focusable className="ph-quick ph-quick-tv" flow-children="column" data-core-quick-panel="tv">
+    <Focusable className="ph-quick-header" flow-children="row">
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
+      <span className="ph-quick-title">{words.tvPicture}</span>
+    </Focusable>
+    {picture && !picture.ok ? <div className="ph-quick-caption" role="status">{words.tvBusy}</div> : null}
+    <div className="ph-quick-overlay" data-core-quick="tv-picture">
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={words.tvPicture}>
+        {PICTURE_MODES.map((mode: PictureModeId) => <DialogButton key={mode} className={`ph-segment${picture?.mode === mode ? " on" : ""}`} role="radio" aria-checked={picture?.mode === mode}
+          data-core-picture-mode={mode} disabled={!picture?.ok} onClick={() => set("mode", mode)}>{words.pictures[mode]}</DialogButton>)}
+      </Focusable>
+    </div>
+    {level !== null ? <div className="ph-quick-card ph-quick-slider" data-core-quick-toggle="oled">
+      <SliderField bottomSeparator="none" label={words.oled} min={0} max={100} step={1} showValue valueSuffix="%" value={level} onChange={(value: number) => set("oledLight", value)} />
+    </div> : null}
+  </Focusable>;
 }
 
 // 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,

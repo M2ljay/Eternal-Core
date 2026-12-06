@@ -4,6 +4,7 @@
 // and a plugin brought back takes over again. Never two toasts for one notification, never two curtains for one launch.
 
 import { call } from "./controlBackend";
+import { doNotDisturb } from "./coreDoNotDisturb";
 import { foldState } from "./coreFoldState";
 import { installNotifyHook, reclaimStandaloneHook, standaloneNotifyRunning } from "./coreNotify";
 import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain } from "./coreLaunchScreen";
@@ -44,6 +45,7 @@ export function installCoreFold(locale: () => string): () => void {
     emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
     appStore: () => host.appStore,
     log: line => console.info(line),
+    quiet: () => doNotDisturb.get(),
   });
   let tries = 0;
   const hookTimer = window.setInterval(() => {

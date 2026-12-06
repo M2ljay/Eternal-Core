@@ -47,8 +47,14 @@ export function currentJarvisTabId(): number | undefined {
 }
 const tabKey = (tab: ProjectedTab) => String(tab?.key ?? tab?.id);
 
+// Eternal Core 3.4.15 (QUEUE-3.4.15 item 26, Vonn's decision): Quick Access has no Plugins tab. Each plugin it listed has
+// another way in: Core, Awesome Mix and Assemble their own rail icons; Armory the game's Options menu (its artwork page);
+// Forge its Mods tab on the game page; The Collector, the plugin store, updates and every plugin's settings Steam
+// Settings > Core > Plugins and the Dashboard's Plugins page. Still fail open: without Core's own tab in the rail, Decky's
+// tab stays (it would be the only way to the plugins).
+export const PLUGINS_TAB_REMOVED = true;
 export function filterNativeDeckyTabs<T extends ProjectedTab>(tabs: T[]): T[] {
-  if (!hidden || !Array.isArray(tabs) || !tabs.some(tab => tabKey(tab) === NATIVE_DECKY_KEY)) return tabs;
+  if ((!hidden && !PLUGINS_TAB_REMOVED) || !Array.isArray(tabs) || !tabs.some(tab => tabKey(tab) === NATIVE_DECKY_KEY)) return tabs;
   const playhub = currentPlayhubTabId();
   // Fail open: without Playhub's tab in this projection, Decky must stay reachable.
   if (playhub === undefined || !tabs.some(tab => tabKey(tab) === String(playhub))) return tabs;

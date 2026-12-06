@@ -12,14 +12,17 @@
 // the performance overlay (Off | FPS | Compact | Full); the per-game settings row (it opens an inline subpane); the
 // controller layout and Talk to Jarvis at the bottom. Windows power mode, the Sleep/Restart/Shut down row, "All
 // settings" and the Health row are gone from the panel (Power, the gear and the alert count do their work).
-export type QuickRow = "header" | "updates" | "audio" | "toggles" | "overlay" | "per-game" | "controller" | "jarvis";
+// 3.4.15 (QUEUE-3.4.15 item 27, Vonn's decision; coreQuickTv.ts): "display" (the display mode and VRR) and "tv" (the paired
+// TV's picture mode and OLED brightness) are rows that open a small pane, like per-game, so the panel still fits on one
+// screen; Do not disturb is one of the toggles.
+export type QuickRow = "header" | "updates" | "audio" | "toggles" | "display" | "tv" | "overlay" | "per-game" | "controller" | "jarvis";
 // The order, top to bottom. The update line only when something waits; the others only when their feature answers.
-export const QUICK_ROWS: QuickRow[] = ["header", "updates", "audio", "toggles", "overlay", "per-game", "controller", "jarvis"];
+export const QUICK_ROWS: QuickRow[] = ["header", "updates", "audio", "toggles", "display", "tv", "overlay", "per-game", "controller", "jarvis"];
 
-export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean };
+export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean; display?: boolean; tv?: boolean };
 export function quickRows(state: QuickState): QuickRow[] {
   return QUICK_ROWS.filter(row => row === "updates" ? state.updates : row === "jarvis" ? state.jarvis : row === "toggles" ? state.toggles
-    : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame : true);
+    : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame : row === "display" ? state.display === true : row === "tv" ? state.tv === true : true);
 }
 
 // Heights in Steam's logical pixels (Big Picture lays Quick Access out at 1080 logical rows at 1080p and at 4K alike:
@@ -27,7 +30,7 @@ export function quickRows(state: QuickState): QuickRow[] {
 // audio card holds the output picker and the volume slider (64 px each, estimated with room to spare); the toggles card
 // holds at most three toggles; the overlay is its label and the segmented control. The TV check confirms them.
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  header: 44, updates: 48, audio: 144, toggles: 12 + 3 * 44 + 2 * 4, overlay: 74, "per-game": 48, controller: 48, jarvis: 48,
+  header: 44, updates: 48, audio: 144, toggles: 12 + 4 * 44 + 3 * 4, display: 48, tv: 48, overlay: 74, "per-game": 48, controller: 48, jarvis: 48,
 };
 export const ROW_GAP = 6;
 // The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.
