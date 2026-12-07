@@ -97,7 +97,7 @@ test("G8: Usage is a Quick Access > Core row that opens a live pane (CPU, GPU, m
   assert.equal(lines[3].value, "1.0 MB/s"); assert.equal(lines[3].detail, "SSD");
   assert.equal(plain(usage.usageLines(null, {}, {}, words))[1].value, "--", "no GPU reading");
   const center = source("ControlCenter.tsx");
-  assert.match(center, /row\("usage", <TbChartLine \/>, hubCopy\(locale\)\.usage, \(\) => setPane\("usage"\)\)/);
+  assert.match(center, /row\("usage", <TbChartLine \/>, hubCopy\(locale\)\.usage, \(\) => setPane\("usage"\), usageValue\)/, "3.4.20 (X23): with its live value");
   assert.match(center, /if \(pane === "usage"\) return <UsagePane /);
   const pane = source("CoreUsage.tsx");
   assert.match(pane, /data-core-quick-panel="usage"/);

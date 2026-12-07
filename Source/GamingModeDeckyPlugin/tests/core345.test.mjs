@@ -375,7 +375,8 @@ test("18, 19, 20, 24. sliders, checkboxes, Play and toasts in Core's look", () =
   // 3.4.16 (G2): crimson only with focus; under the pointer and pressed it keeps its gunmetal rest.
   assert.match(css, /_PB\._PB[^{]*:is\(\.gpfocus,:focus-visible,:focus\)[^{]*\{background-color:#E0314A !important;background-image:none/);
   assert.match(css, /_PB\._PB[^{]*:is\(:hover,:active\)[^{]*\{background-color:#2A2F36 !important/);
-  assert.match(css, /_ST\._ST[^{]*\{background-color:rgba\(26, 29, 33, 0\.92\)[^}]*backdrop-filter:blur\(14px\)[^}]*background-image:linear-gradient\(#E0314A, #E0314A\)/);
+  // 3.4.20 (X22): the frosted obsidian card.
+  assert.match(css, /_ST\._ST[^{]*\{background-color:rgba\(12, 14, 18, 0\.92\)[^}]*backdrop-filter:blur\(16px\)[^}]*background-image:linear-gradient\(#E0314A, #E0314A\)/);
 });
 
 test("21, 22, 26. no hairline crimson at Media's edge; the L1/R1 row fades what scrolls under it; the Dashboard's emblem", () => {
@@ -394,8 +395,10 @@ test("21, 22, 26. no hairline crimson at Media's edge; the L1/R1 row fades what 
 test("25. Jarvis: asking and talking lead; the secrets wait in a collapsed Setup drawer at the bottom", () => {
   const jarvis = source("JarvisSection.tsx");
   const tab = jarvis.slice(jarvis.indexOf("if (tab) {"), jarvis.indexOf("const body = ("));
-  assert.ok(tab.indexOf("core-jarvis-ask") < tab.indexOf("<SetupDrawer"), "Ask first, Setup last");
-  assert.doesNotMatch(tab, /<SetupField/, "no field above the conversation");
+  // 3.4.20 (X21): the tab is one screen; its Setup (the footer's button) opens the same fields, below everything else.
+  assert.ok(tab.indexOf("core-jarvis-ask") < tab.lastIndexOf("<SetupFields"), "Ask first, Setup last");
+  assert.ok(tab.lastIndexOf("<SetupFields") > tab.lastIndexOf("{footer}"), "the fields open under the footer");
+  assert.doesNotMatch(tab, /<SetupField /, "no field above the conversation");
   const body = jarvis.slice(jarvis.indexOf("const body = ("));
   assert.ok(body.indexOf("{input}") < body.indexOf("core-jarvis-log") && body.indexOf("core-jarvis-log") < body.indexOf("<SetupDrawer"));
   assert.match(jarvis, /const \[open, setOpen\] = React\.useState\(false\);/, "collapsed until opened");

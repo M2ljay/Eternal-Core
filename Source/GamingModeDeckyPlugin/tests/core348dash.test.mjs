@@ -81,7 +81,8 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /data-core-quick-icon="power"[^\n]*openPowerMenu\(\)/);
   // 3.4.9 (N8, tour 52): one title, Steam's own (plain "Core", no logo); the header row has no second "Core".
   assert.doesNotMatch(panel, /<span className="ph-quick-title">Core<\/span>/);
-  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{CORE_QAM_TITLE_STYLE\}>Core<\/span>/);
+  // 3.4.20 (X23): the mini Core emblem and "Core", with the header's icon buttons on the same row.
+  assert.match(source("index.tsx"), /<span className="core-qam-title" style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, gap: 8, flex: "0 1 auto", minWidth: 0 \}\}><SmallFamilyMark branch="core" size=\{22\} \/>Core<\/span>/);
   assert.doesNotMatch(source("index.tsx").slice(source("index.tsx").indexOf("function CoreTitle("), source("index.tsx").indexOf("const playhubTitle")), /PlayhubIcon/);
   // The overlay control: segments outrank Core's row rule (html + five classes against four and an element) and size
   // to their words, so "Compact" is never cut and the active one is crimson.
@@ -92,7 +93,8 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.doesNotMatch(center, /\.ph-segment\{[^}]*text-overflow:ellipsis/);
   assert.match(panel, /className="ph-quick-alerts"/, "the alert count, right-aligned");
   // 3.4.15 (item 28): the volume is the paired TV's own while the output is that TV, Windows' otherwise.
-  assert.match(panel, /\{parts\.quick\.sound\}\s*\{tvOutput \? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">[\s\S]*?: parts\.quick\.volume\}/, "audio output and volume in one card");
+  // 3.4.20 (X23): the output is a row (or Steam's picker when no list came), the volume row right under it.
+  assert.match(panel, /: parts\.quick\.sound\}\s*<div className="ph-quick-volume-row"[^>]*>\s*\{tvOutput \? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">[\s\S]*?: parts\.quick\.volume\}/, "audio output and volume in one card");
   // The toggles use the existing endpoints: the microphone (Voice) and Stream mode's Keep TV out.
   assert.match(panel, /call<\[string\], VoiceAnswer>\("core_voice_mic", mute \? "mute" : "unmute"\)/);
   assert.match(panel, /call<\[boolean\], StreamAnswer>\("core_stream_keep_tv_out", on\)/);
@@ -100,7 +102,8 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /setCoreQuick\(\{ overlay: level \}\)/);
   assert.match(center, /setCoreQuickGame\(\{ appId: game\.appId, \.\.\.patch \}\)/);
   // Order on screen: header (with Jarvis and the update notice, 3.4.17), audio, toggles, overlay, per-game, Usage, controller.
-  const order = ['className="ph-quick-header"', 'data-core-quick-icon="jarvis"', 'data-core-quick-icon="updates"', 'data-core-quick="audio"', '<QuickTiles words=', 'data-core-quick="overlay"', 'row("per-game"', 'row("usage"', 'row("controller"']
+  // 3.4.20 (X23): the header's buttons are handed to the title row (headerButtons), still first in the panel's source.
+  const order = ['const headerButtons', 'data-core-quick-icon="jarvis"', 'data-core-quick-icon="updates"', 'data-core-quick="audio"', '<QuickTiles words=', 'data-core-quick="overlay"', 'row("per-game"', 'row("usage"', 'row("controller"']
     .map(piece => { const at = panel.indexOf(piece); assert.ok(at > 0, piece); return at; });
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   // Each toggle only when its feature answers.

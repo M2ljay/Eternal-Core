@@ -72,7 +72,8 @@ test("60, 32. Jarvis: the family logo in the rail and the panel header; Full pag
   assert.match(jarvis, /export function JarvisMark\(/);
   assert.doesNotMatch(jarvis, /stroke=\{CRIMSON\}/, "no hand-drawn crimson orb");
   assert.match(jarvis, /\.core-jarvis-buttons \.DialogButton,[^}]*white-space:nowrap/);
-  assert.match(source("index.tsx"), /<JarvisMark size=\{28\} \/>Jarvis<\/div>/);
+  // 3.4.20 (X21): the status kicker follows the name on the same row.
+  assert.match(source("index.tsx"), /<JarvisMark size=\{28\} \/>Jarvis<JarvisTitleKicker locale=\{\(\) => currentLocale\} \/><\/div>/);
   const art = loadTs("coreMarkArt.ts", {}, new Map());
   assert.match(art.FAMILY_EMBLEMS.jarvis.alone, /#39D0FF/i);
   const { jarvisCopy } = loadTs("jarvisReport.ts", {}, new Map());
@@ -82,21 +83,24 @@ test("60, 32. Jarvis: the family logo in the rail and the panel header; Full pag
 
 // Item 12: a little more vertical padding. 3.4.13 polish (tour 71): the crimson accent is a thin top edge, not a left bar
 // (a crimson left bar means focus only), so the text starts at the card's own left padding.
-test("12. toasts: the crimson accent is a thin top edge, the text at the card's left padding", () => {
+test("12. toasts: the crimson accent (3.4.20 X22: a 3 px left bar), the text at the card's left padding", () => {
   const T = styles.CORE_TOAST;
-  assert.ok(T.padYPx >= 10 && T.accentPx <= 2 && T.textLeftPx >= 16 && T.textLeftPx <= 20);
+  assert.ok(T.padYPx >= 10 && T.barPx === 3 && T.textLeftPx >= 16 && T.textLeftPx <= 20);
   assert.equal(styles.CORE_TOAST_TEXT_LEFT_PX, T.textLeftPx);
   const css = part(sheet({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI", Body: "_BO", Header: "_HD" } }).css, "toasts");
   assert.match(css, new RegExp(`_ST\\._ST\\{[^}]*padding-left:${styles.CORE_TOAST_TEXT_LEFT_PX}px !important;padding-right:16px !important;padding-top:${T.padYPx}px !important;padding-bottom:${T.padYPx}px`));
   assert.match(css, /_ST\._ST > \*\{margin-left:0 !important;padding-left:0/);
-  assert.match(css, new RegExp(`_ST\\._ST\\{[^}]*background-image:linear-gradient\\(#E0314A, #E0314A\\) !important;background-size:calc\\(100% - ${T.accentEndPx * 2}px\\) ${T.accentPx}px !important;background-position:${T.accentEndPx}px 0 !important`), "a top edge");
+  assert.match(css, new RegExp(`_ST\\._ST\\{[^}]*background-image:linear-gradient\\(#E0314A, #E0314A\\) !important;background-size:${T.barPx}px 100% !important;background-position:0 0 !important`), "the left bar");
   assert.doesNotMatch(css.match(/_ST\._ST\{[^}]*\}/)?.[0] ?? "", /radial-gradient/, "no left bar's round caps");
 });
 
 // Items 62 and 30: Steam's own look for every notification entry; Core's (Decky-drawn) entries lose their extra time.
 test("62, 30. Quick Access notifications: Steam's look for all entries, Core's colour on the unread dot only, one time", () => {
   const css = part(sheet({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", StandardTemplateContainer: "_STC", Title: "_TI", Timestamp: "_TS", NewIndicator: "_NI", Body: "_BO" } }).css, "notifications");
-  assert.doesNotMatch(css, /background|border-radius|font-weight|transform/, "no Core card");
+  // 3.4.20 (X22): still no Core card over an entry at rest; the X22 rules (the marked rows, Core's own nodes, the 7 px dot)
+  // are checked in tests/core3420-notifications.test.mjs.
+  const steamRules = css.split("}").filter(rule => !/data-core-notif|_NI\._NI(\{width| \*)/.test(rule)).join("}");
+  assert.doesNotMatch(steamRules, /background|border-radius|font-weight|transform/, "no Core card");
   assert.match(css, /_NI\._NI\{color:#E0314A !important\}/);
   assert.match(css, /html\[data-core-ui\] \.DeckyGamepadUIQAMToast \._TS\._TS\{display:none !important\}/, "Decky's own time is hidden; Steam's stays");
   assert.equal(styles.DECKY_QAM_TOAST_CLASS, "DeckyGamepadUIQAMToast");

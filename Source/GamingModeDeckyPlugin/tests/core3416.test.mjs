@@ -59,7 +59,7 @@ test("G3: Quick Access > Core fits one 1080p screen with every row shown", () =>
   // 3.4.17 (U10): measured at Big Picture's layout on the 1080p TV (TV_SCALE); the toggles are a 2 x 2 grid.
   assert.ok(quick.fitsOnScreen(all, 1080, quick.TV_SCALE), `${quick.quickPanelHeight(all)} <= ${quick.quickAccessContentHeight(1080, quick.TV_SCALE)}`);
   // 3.4.18 (V19): the toggles are one row of icon tiles with a caption line under it.
-  assert.equal(quick.ROW_HEIGHT.toggles, quick.QUICK_TILE_ROW_PX); assert.equal(quick.QUICK_TILE_ROW_PX, quick.QUICK_TILE_PX + 2 + quick.QUICK_TILE_CAPTION_PX); assert.equal(quick.ROW_GAP, 2);
+  assert.equal(quick.ROW_HEIGHT.toggles, quick.QUICK_TILE_ROW_PX); assert.equal(quick.QUICK_TILE_ROW_PX, quick.QUICK_TILE_PX + quick.QUICK_TILE_CAPTION_PX, "3.4.20 (X23): the caption is inside the tile"); assert.equal(quick.ROW_GAP, 2);
   const control = source("ControlCenter.tsx");
   assert.match(control, /export const QUICK_ROW_PX = 44;/);
   assert.match(control, /\[data-core-quick-panel="true"\] \.ph-quick-toggle-row \[class\*="FieldDescription"\]\{display:none!important\}/, "one line per toggle row");

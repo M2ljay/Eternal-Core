@@ -40,6 +40,7 @@ import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard"
 import { coreNote } from "./coreNotes";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
 import { jarvisMenuStore } from "./jarvisPresence";
+import { notifWords, syncQamNotifications } from "./coreQamNotifications";
 import { avatarBatteryReport, markMenuDownloadsRow } from "./coreAvatarRing";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
@@ -76,6 +77,8 @@ export type CoreUiDeps = {
   // 3.3.13: Steam's route (the SharedJSContext's path) and which side menu is open (MenuStore: 1 menu, 2 Quick Access).
   route?: () => string;
   sideMenu?: () => unknown;
+  // 3.4.20 (X22): the open Quick Access tab (Steam's MenuStore), for Notifications' empty state.
+  quickTab?: () => unknown;
 };
 
 // What the Starfield is doing, for the TV checklist (window[Symbol.for("core.ui.diagnostics")]).
@@ -535,6 +538,14 @@ export function createCoreUi(deps: CoreUiDeps) {
       // 3.4.3 (E5): the Decky tab's heading says Plugins.
       if (menu) renameDeckyTitle(menu, dom.qamTitle, hubCopy(String(doc.documentElement.lang || "en")).plugins);
     } catch { /* Steam's colours stay. */ }
+    // 3.4.20 (X22): Notifications' NEW / EARLIER kickers, contextual icons, unread pill and empty state.
+    try {
+      if (dom.notifRow) {
+        const tab = Number(read(() => deps.quickTab?.()));
+        syncQamNotifications(doc, { row: dom.notifRow, newIndicator: dom.notifNew, title: dom.notifTitle, qamTitle: dom.qamTitle, content: dom.qamContent, menu: dom.qamMenu },
+          notifWords(String(doc.documentElement.lang || "en")), Number.isFinite(tab) ? tab : undefined);
+      }
+    } catch { /* Steam's list as it is. */ }
   }
   // 3.4.9 (N2): Steam's blue fills inside Steam's dialogs (Decky's install progress bar) in Core's crimson
   // (coreUiDom.ts markBlueFills), in every document Core styles (Big Picture's window, Quick Access's).
@@ -1789,6 +1800,10 @@ export function installCoreUi(options: {
     sideMenu: () => {
       const running = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0) > 0;
       return jarvisMenuStore(host.SteamUIStore?.WindowStore ?? options.ui?.Router?.WindowStore, running ? 1 : 0)?.GetOpenSideMenu?.();
+    },
+    quickTab: () => {
+      const running = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0) > 0;
+      return jarvisMenuStore(host.SteamUIStore?.WindowStore ?? options.ui?.Router?.WindowStore, running ? 1 : 0)?.GetQuickAccessTab?.();
     },
   });
   try { host[Symbol.for("core.ui.diagnostics")] = runtime.diagnostics; } catch { /* Diagnostics are optional. */ }

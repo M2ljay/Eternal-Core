@@ -683,42 +683,76 @@ function notificationsCss(s: (map: CoreUiMapName, key: string) => string): strin
   const row = [t("StandardTemplateContainer"), t("StandardTemplate")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
   const inside = (key: string) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
   return (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "") +
-    (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "");
+    (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "") +
+    notificationsX22Css(inside("NewIndicator"));
+}
+// 3.4.20 (X22, Gemini's Notifications spec): Option B on Steam's own list. coreQamNotifications.ts marks each entry
+// (data-core-notif="new" | "earlier") and adds the kickers, the icons, the unread pill and the empty line; here is their
+// look. The unread dot is Core's: 7 px, crimson, never Steam's green (3.4.19 tour 55 still showed green: Steam paints it
+// as a fill, not a text colour). Rows sit on the starfield; focus is the grey plate (5 px corners, 10 px 12 px padding) with
+// the 3 px crimson bar in its own gutter, 6 px clear of the top and bottom.
+export const NOTIF_X22 = { dotPx: 7, iconPx: 28, iconFill: "rgba(255, 255, 255, 0.06)", kicker: "#6E7782", hairline: "rgba(255, 255, 255, 0.07)", empty: "#9AA3AE", rowRadiusPx: 5 } as const;
+function notificationsX22Css(dot: string): string {
+  const unit = `${ROOT} [data-core-notif]`;
+  const bar = focusEdgeLayers(C.crimson, { widthPx: CORE_FOCUS.edge.widthPx, insetPx: CORE_FOCUS.edge.insetPx, endPx: 6 });
+  return (dot ? `${dot}{${imp({ width: `${NOTIF_X22.dotPx}px`, height: `${NOTIF_X22.dotPx}px`, "min-width": `${NOTIF_X22.dotPx}px`, "border-radius": "50%",
+      "background-color": C.crimson, "background-image": "none", fill: C.crimson, "border-color": C.crimson, "box-shadow": "none", filter: "none" })}}` +
+      `${dot} *{${imp({ fill: C.crimson, "background-color": C.crimson, color: C.crimson })}}` : "") +
+    `${unit}{${imp({ "border-radius": `${NOTIF_X22.rowRadiusPx}px`, "background-color": "transparent" })}}` +
+    `${unit}:is(.gpfocus,:focus-visible){${imp({ "background-color": CORE_FOCUS.fill, ...bar, color: C.white, "padding-left": `${CORE_FOCUS.gutterPx}px`, "padding-right": "12px" })}}` +
+    `${ROOT} [data-core-notif-icon]{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", flex: "none", width: `${NOTIF_X22.iconPx}px`, height: `${NOTIF_X22.iconPx}px`,
+      "margin-right": "10px", "border-radius": "6px", "background-color": NOTIF_X22.iconFill, color: C.steel, "vertical-align": "middle" })}}` +
+    `${ROOT} [data-core-notif-kicker]{${imp({ margin: "10px 0 4px", padding: `0 ${CORE_FOCUS.gutterPx}px`, "font-size": "9.5px", "font-weight": "700", "letter-spacing": "0.12em",
+      "text-transform": "uppercase", color: NOTIF_X22.kicker, background: "transparent" })}}` +
+    `${ROOT} [data-core-notif-pill]{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "min-width": "18px", height: "18px", "margin-left": "10px",
+      padding: "0 6px", "border-radius": "999px", "background-color": C.crimson, color: C.white, "font-size": "11px", "font-weight": "800", "font-variant-numeric": "tabular-nums",
+      "vertical-align": "middle", "line-height": "18px", "letter-spacing": "0" })}}` +
+    `${ROOT} [data-core-notif-empty]{${imp({ padding: "48px 16px", "text-align": "center", "font-size": "13px", color: NOTIF_X22.empty, background: "transparent" })}}`;
 }
 
 // 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it.
 // 3.4.13 polish (tour 71, Vonn: a crimson left bar means focus only, and a toast is never focused): the toast's crimson
-// accent is a thin line along its top edge (accentPx tall, accentEndPx clear of each rounded corner), no longer a bar at
-// its left; the text starts textLeftPx in from the card's left edge.
-export const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 2, accentEndPx: 16, textLeftPx: 18, padYPx: 12, padRightPx: 16 } as const;
+// accent was a thin line along its top edge.
+// 3.4.20 (X22, Gemini's toast spec, approved with the Notifications panel): a 340 px frosted obsidian card,
+// rgba(12, 14, 18, 0.92) over a 16 px blur, a 1 px white-10% border, 7 px corners and a deep soft shadow; Core's accent is a
+// 3 px crimson bar down the whole left edge (barPx, replacing the top hairline); padding 13 16 13 18; the title 13 px bold
+// near-white, the line under it 11.5 px steel. It lifts in once, when it arrives (TOAST_ENTRY): 18 px up and from 95 %
+// over 220 ms with a slight overshoot, opacity over 180 ms; with reduced motion, opacity only.
+export const CORE_TOAST = { background: "rgba(12, 14, 18, 0.92)", blurPx: 16, barPx: 3, textLeftPx: 18, padYPx: 13, padRightPx: 16, widthPx: 340, radiusPx: 7,
+  border: "rgba(255, 255, 255, 0.1)", shadow: "0 18px 42px rgba(0, 0, 0, 0.75)", title: "#F5F7FA", line: "#9AA3AE" } as const;
 export const CORE_TOAST_TEXT_LEFT_PX = CORE_TOAST.textLeftPx;
-// The top edge as background layers: a crimson strip at the very top, inset from both corners so the radius never bends it.
-export function toastTopEdgeLayers(color: string = C.crimson): Record<string, string> {
-  const { accentPx: h, accentEndPx: end } = CORE_TOAST;
-  return { "background-image": `linear-gradient(${color}, ${color})`, "background-size": `calc(100% - ${end * 2}px) ${h}px`, "background-position": `${end}px 0`, "background-repeat": "no-repeat" };
+export const TOAST_ENTRY = { liftPx: 18, scale: 0.95, moveMs: 220, ease: "cubic-bezier(0.22, 1.25, 0.36, 1)", fadeMs: 180 } as const;
+// The left bar as one background layer: crimson, barPx wide, the full height (the card's corners clip it).
+export function toastLeftBarLayers(color: string = C.crimson): Record<string, string> {
+  return { "background-image": `linear-gradient(${color}, ${color})`, "background-size": `${CORE_TOAST.barPx}px 100%`, "background-position": "0 0", "background-repeat": "no-repeat" };
 }
-// The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
-// the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
+// The pop-up toast: one floating card, the crimson bar at its left, the small header in crimson text, the title near-white
+// and the line steel. Where on screen and for how long stays Steam's (its notification settings).
 function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
   const t = (key: string) => s("toasttemplates", key);
   const toast = `${ROOT} ${t("ShortTemplate")}`;
   const inside = (key: string) => t(key) ? `${toast} ${t(key)}` : "";
   const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
-  // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art.
-  // 3.4.13 polish: Core's crimson accent is the thin line along the top edge (toastTopEdgeLayers), never a left bar.
+  const E = TOAST_ENTRY;
   return `${toast}{${imp({ "background-color": CORE_TOAST.background, "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
-      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...toastTopEdgeLayers(C.crimson),
-      border: "0", outline: "none", color: C.steel, overflow: "hidden", "box-sizing": "border-box",
-      "padding-left": `${CORE_TOAST_TEXT_LEFT_PX}px`, "padding-right": `${CORE_TOAST.padRightPx}px`, "padding-top": `${CORE_TOAST.padYPx}px`, "padding-bottom": `${CORE_TOAST.padYPx}px` })}}` +
+      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": `${CORE_TOAST.radiusPx}px`, ...toastLeftBarLayers(C.crimson),
+      border: `1px solid ${CORE_TOAST.border}`, "box-shadow": CORE_TOAST.shadow, outline: "none", color: C.steel, overflow: "hidden", "box-sizing": "border-box",
+      width: `${CORE_TOAST.widthPx}px`, "max-width": "100%",
+      "padding-left": `${CORE_TOAST_TEXT_LEFT_PX}px`, "padding-right": `${CORE_TOAST.padRightPx}px`, "padding-top": `${CORE_TOAST.padYPx}px`, "padding-bottom": `${CORE_TOAST.padYPx}px`,
+      // The entry plays when the card is created (its arrival), never again on a re-render.
+      animation: `core-toast-lift ${E.moveMs}ms ${E.ease} both, core-toast-fade ${E.fadeMs}ms ease-out both` })}}` +
+    `@keyframes core-toast-lift{from{transform:translate3d(0,${E.liftPx}px,0) scale(${E.scale})}to{transform:none}}` +
+    `@keyframes core-toast-fade{from{opacity:0}to{opacity:1}}` +
+    `@media (prefers-reduced-motion: reduce){${toast}{${imp({ animation: `core-toast-fade ${E.fadeMs}ms ease-out both` })}}}` +
     // The toast's own first box (Steam's content wrapper) starts at the toast's padding, never with a margin of its own.
     `${toast} > *{${imp({ "margin-left": "0", "padding-left": "0" })}}` +
-    (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
-    (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
-    // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no icon in a toast, so nothing of it
-    // outlives its text; the toast is the card, its crimson edge and its words.
+    (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "10px", "font-weight": "700", "letter-spacing": "0.12em", "text-transform": "uppercase" })}}` : "") +
+    (inside("Title") ? `${inside("Title")}{${imp({ color: CORE_TOAST.title, "font-weight": "700", "letter-spacing": "0", "text-transform": "none", "font-size": "13px" })}}` : "") +
+    // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no generic icon in Steam's toast, so nothing
+    // of it outlives its text. 3.4.20 (X22): its art (avatar, game icon) is the 34 px contextual tile instead.
     (inside("Icon") ? `${inside("Icon")}{${imp({ display: "none" })}}` : "") +
-    (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
-    (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
+    (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ width: "34px", height: "34px", "min-width": "34px", "border-radius": "6px", "background-color": "rgba(255, 255, 255, 0.06)" })}}` : "") +
+    (detail ? `${detail}{${imp({ color: CORE_TOAST.line, "font-size": "11.5px" })}}` : "");
 }
 
 // 3.4.5: the fade under Home's (and Consoles') L1/R1 row: a black box masked from solid to clear, above the content.
@@ -3335,7 +3369,10 @@ export type CoreUiSheet = {
     // 3.4.0: the game page's header and its art images (coreUi.ts markGameHero).
     gameHeader?: string; gameHeaderImage?: string;
     // 3.3.15 (D1): Downloads' parts (coreDownloads.ts).
-    downloads?: { page?: string; top?: string; section?: string; item?: string; name?: string; status?: string } };
+    downloads?: { page?: string; top?: string; section?: string; item?: string; name?: string; status?: string };
+    // 3.4.20 (X22): Quick Access > Notifications' entries, their unread dot and title, and the tabs' content column
+    // (coreQamNotifications.ts).
+    notifRow?: string; notifNew?: string; notifTitle?: string; qamContent?: string };
 };
 
 // Jarvis's presence orb in the top bar, next to Steam's clock (jarvisPresence.ts decides its state). Hidden when idle
@@ -3445,6 +3482,10 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"), capsule: plainSelector(maps.portrait, "LibraryItemBox"),
     downloads: { page: plainSelector(maps.downloads, "DownloadsPage"), top: plainSelector(maps.downloads, "TopSection"), section: plainSelector(maps.downloads, "Section"),
       item: plainSelector(maps.downloads, "SectionItem"), name: plainSelector(maps.downloads, "Name"), status: plainSelector(maps.downloads, "SectionItemStatus") },
+    // 3.4.20 (X22): Quick Access > Notifications (coreQamNotifications.ts).
+    notifRow: [plainSelector(maps.toasttemplates, "StandardTemplateContainer"), plainSelector(maps.toasttemplates, "StandardTemplate")].filter(Boolean).join(",") || undefined,
+    notifNew: plainSelector(maps.toasttemplates, "NewIndicator"), notifTitle: plainSelector(maps.toasttemplates, "Title"),
+    qamContent: plainSelector(maps.quickaccess, "TabContentColumn") ?? plainSelector(maps.quickaccess, "AllTabContents"),
     panelWrappers: [plainSelector(maps.quickaccess, "Menu"), plainSelector(maps.quickaccess, "Container"), plainSelector(maps.quickaccess, "QuickAccessMenu"),
       plainSelector(maps.mainmenu, "Menu"), plainSelector(maps.mainmenu, "Container"), plainSelector(maps.mainmenu, "MainMenuEmbedded")].filter(Boolean).join(",") || undefined,
   };

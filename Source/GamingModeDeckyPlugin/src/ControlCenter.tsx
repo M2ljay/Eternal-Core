@@ -2,9 +2,9 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { StartupModeControl } from "./CoreSettings3420";
 import { StreamSection } from "./StreamSection";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
+import { CORE, CORE_QAM, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine, TbMicrophoneOff, TbHdr, TbCast, TbMoon } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine, TbMicrophoneOff, TbHdr, TbCast, TbMoon, TbChevronRight, TbCheck } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -34,7 +34,8 @@ import { powerWords, sleepSequenceSetting, updateNightTime } from "./corePowerSe
 import { TvPowerSettings } from "./CoreTvPair";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
-import { quickCopy, quickTileWords, quickTileCaption, QUICK_TILE_PX, QUICK_TILE_CAPTION_PX, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, QUICK_TOGGLE_CELL_PX, subscribeQuickPane, takeQuickPane, type CoreQuickGame, type CoreQuickState, type OverlayLevel, type QuickPane } from "./coreQuickPanel";
+import { cleanOutputName, controllerRowValue, displayRowValue, quickTileLabel, quickTileLabels, usageRowValue, type QuickTileId } from "./coreQuickPanel";
+import { quickCopy, quickTileWords, QUICK_TILE_PX, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, QUICK_TOGGLE_CELL_PX, subscribeQuickPane, takeQuickPane, type CoreQuickGame, type CoreQuickState, type OverlayLevel, type QuickPane } from "./coreQuickPanel";
 import { PICTURE_MODES, TV_AUDIO_POLL_MS, TV_SLIDER_GLIDE, createTvVolumeWriter, displayValue, isPairedTvOutput, parseQuickDisplay, parseTvAudio, parseTvPicture, quickTvCopy, windowsHoldLevel,
   type DisplayModeId, type PictureModeId, type QuickDisplay, type TvAudio, type TvPicture } from "./coreQuickTv";
 import { doNotDisturb } from "./coreDoNotDisturb";
@@ -55,6 +56,12 @@ import { hubCopy, openDashboardAt, openSettingsLink } from "./dashboardSections"
 import { controllerLayoutRoute } from "./controllerNative";
 import { UsagePane } from "./CoreUsage";
 import { jarvisRuntime } from "./JarvisSection";
+import { coreQamHeader } from "./coreQamHeader";
+import { CORE_FOCUS, focusLineLayers } from "./coreFocus";
+import { readSteamControllers } from "./controllerNative";
+import { temperature } from "./dashboardTasks";
+import { readUsage } from "./api";
+import { t as quickSettingsText } from "./quickSettings/translations";
 import { CoreAppMixer } from "./CoreAppMixer";
 import { NotificationsSettings, LaunchScreenSettings } from "./CoreFoldSettings";
 import { launchCopy } from "./coreFoldLocale";
@@ -150,6 +157,19 @@ export function lookDiagnosticsWord(locale: string): string {
 // 3.4.12: the selected mark of the Startup tiles: a crimson tick (an image, so it never reads as the focus line).
 // 3.4.16 (G3): the one row height on Quick Access > Core's main panel, so the whole tab fits one 1080p screen.
 export const QUICK_ROW_PX = 44;
+// 3.4.20 (X23, Gemini's Quick Access > Core spec): the short focus line at the spec's sizes, as Core's background layers
+// (round caps, never bent by a corner): 18 x 2.5 on the title-row icon buttons, 26 x 3 on the tiles, 22 x 2.5 on a
+// segment, 24 x 2.5 on Back.
+const X23_LINE = (lengthPx: number, heightPx: number, bottomPx: number, color: string = CORE.crimson) =>
+  Object.entries(focusLineLayers(color, { lengthPx, heightPx, bottomPx })).map(([key, value]) => `${key}:${value}!important`).join(";");
+const CORE_FOCUS_FILL = CORE_FOCUS.fill;
+const CORE_GUTTER_PX = CORE_FOCUS.gutterPx;
+export const X23 = {
+  steel: CORE_QAM.steel, kicker: CORE_QAM.kicker, ink: CORE_QAM.ink, hairline: coreAlpha(CORE.white, 0.06), jarvis: CORE_QAM.jarvis,
+  iconPx: 34, iconRadius: 8, iconRest: coreAlpha(CORE_QAM.slate, 0.56),
+  tileGap: 7, tileRadius: 9, tileOff: coreAlpha(CORE_QAM.slate, 0.54), tileOn: coreAlpha(CORE.crimson, 0.18), tileOnBorder: coreAlpha(CORE.crimson, 0.48),
+  segmentOn: coreAlpha(CORE.crimson, 0.22), strip: coreAlpha(CORE.white, 0.05),
+} as const;
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
@@ -286,7 +306,7 @@ html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .Di
 html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile.on{color:${CORE.crimson}!important;background-color:${CORE_QUICK_TILE_TINT}!important}
 html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton.ph-quick-tile.on:is(.gpfocus,:focus-visible){color:${CORE.crimson}!important}
-html .ph-controls [data-core-quick-panel="true"] .ph-quick-tile-caption{height:${QUICK_TILE_CAPTION_PX}px;line-height:${QUICK_TILE_CAPTION_PX}px;margin-top:2px;padding:0 8px;font-size:12px;color:${CORE.hint};text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 3.4.20 (X23): the caption line under the tiles is gone; each tile carries its own caption (.ph-quick-tile-label). */
 html .ph-controls .ph-quick-icon.on{color:${CORE.crimsonText}!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="Field"]{padding-top:2px!important;padding-bottom:2px!important;margin:0!important}
 html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] .DialogButton,html .ph-controls [data-core-quick-panel="true"] [data-core-quick="audio"] [class*="DropDown"]{min-height:${QUICK_ROW_PX}px!important;height:${QUICK_ROW_PX}px!important;padding-top:0!important;padding-bottom:0!important}
@@ -377,6 +397,65 @@ html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton:is(.gpfocus
 .ph-power-info b{font-size:15px;font-weight:600;color:${CORE.steel}}
 .ph-controls-page .ph-control-section-title{min-height:52px!important}
 [${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
+/* ---- 3.4.20 (X23, Gemini's Quick Access > Core spec): Option B polish, the whole main view on one screen ---- */
+/* §1: Settings, Power and Jarvis on the title row (index.tsx CoreTitle): 34 px, 8 px radius, a faint gunmetal at rest,
+   steel icons (Jarvis's mic cyan); focus is the grey plate and an 18 x 2.5 line 3 px up (crimson; cyan for Jarvis). */
+html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23):is(.ph-quick-icon,.ph-quick-alerts){flex:none;width:${X23.iconPx}px!important;min-width:${X23.iconPx}px!important;height:${X23.iconPx}px!important;padding:0!important;margin:0!important;
+  display:inline-flex!important;align-items:center;justify-content:center;gap:4px;border:0!important;border-radius:${X23.iconRadius}px!important;background:${X23.iconRest}!important;background-color:${X23.iconRest}!important;background-image:none!important;
+  color:${X23.steel}!important;box-shadow:none!important;transform:none!important;outline:none!important;font-size:12.5px!important;font-weight:700;line-height:1}
+html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23).ph-quick-alerts{width:auto!important;padding:0 9px!important;color:${CORE.crimsonText}!important}
+html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23):is(.ph-quick-icon,.ph-quick-alerts) svg{width:18px;height:18px;flex:none}
+html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23).ph-quick-icon[data-core-quick-icon="jarvis"]{color:${X23.jarvis}!important}
+html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23):is(.ph-quick-icon,.ph-quick-alerts):is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};color:${CORE.white}!important;${X23_LINE(18, 2.5, 3)}}
+html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23).ph-quick-icon[data-core-quick-icon="jarvis"]:is(.gpfocus,:focus-visible){color:${X23.jarvis}!important;${X23_LINE(18, 2.5, 3, X23.jarvis)}}
+/* §2, §5: rows straight on the starfield, 1 px hairlines between them; focus is the standard row (grey plate, crimson bar
+   in its gutter) with the hairline hidden; the live value at 12.5 px steel in tabular figures, then a chevron. */
+html .ph-controls.ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .DialogButton:not(#core-x23).ph-quick-row{border:0!important;border-bottom:1px solid ${X23.hairline}!important;border-radius:5px!important;padding:0 10px 0 ${CORE_GUTTER_PX}px!important;gap:10px}
+html .ph-controls.ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .DialogButton:not(#core-x23).ph-quick-row:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })};border-bottom-color:transparent!important}
+html .ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .ph-quick-row .ph-quick-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html .ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .ph-quick-row .ph-quick-value{flex:1 1 auto;justify-content:flex-end;gap:4px;font-size:12.5px!important;color:${X23.steel};font-variant-numeric:tabular-nums}
+html .ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .ph-quick-row .ph-quick-value-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html .ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .ph-quick-row .ph-quick-chevron{width:15px!important;height:15px!important;flex:none;color:${X23.steel}}
+html .ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .ph-quick-row:is(.gpfocus,:focus-visible) :is(.ph-quick-value,.ph-quick-chevron){color:${CORE.white}}
+html .ph-controls [data-core-quick-panel="audio"] .ph-quick-row.on{color:${CORE.white}!important}
+html .ph-controls [data-core-quick-panel="audio"] .ph-quick-row.on .ph-quick-value svg{color:${CORE.crimson};width:16px;height:16px}
+/* §2: the audio block is the Audio output row and the volume row, no box; the volume row takes the row focus. */
+html .ph-controls [data-core-quick-layout="x23"] .ph-quick-card[data-core-quick="audio"]{padding:0!important;background:transparent!important}
+html .ph-controls [data-core-quick-layout="x23"] .ph-quick-volume-row{border-radius:5px;padding:0 10px 0 ${CORE_GUTTER_PX}px;border-bottom:1px solid ${X23.hairline}}
+html .ph-controls [data-core-quick-layout="x23"] .ph-quick-volume-row:focus-within{${coreFocus("row", { important: true })};border-bottom-color:transparent}
+html .ph-controls [data-core-quick-layout="x23"] .ph-quick-volume-row [class*="Field"]{background:transparent!important;background-image:none!important;padding-left:0!important;padding-right:0!important}
+html .ph-controls [data-core-quick-layout="x23"] .ph-quick-volume-row [class*="FieldChildren"] [class*="Value"],html .ph-controls [data-core-quick-layout="x23"] .ph-quick-volume-row [class*="LabelValue"]{font-variant-numeric:tabular-nums}
+/* §3: four tiles in a 4-column grid, 58 px tall, 9 px radius, 7 px apart, a caption under every icon. Off: a faint
+   gunmetal with a hairline border, steel. On: the crimson tint and border, the icon crimson, a 5 px crimson dot at the top
+   right, the caption white. Focused: the grey plate, no border, white, the 26 x 3 line 4 px up; no ring. */
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles.ph-quick-tiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:${X23.tileGap}px!important;padding:2px 0!important;margin:6px 0 4px}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles[data-core-quick-tiles="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles[data-core-quick-tiles="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-x23).ph-quick-tile.ph-quick-tile{position:relative;flex-direction:column!important;gap:4px;width:auto!important;height:${QUICK_TILE_PX}px!important;min-height:${QUICK_TILE_PX}px!important;
+  border:1px solid ${X23.hairline}!important;border-radius:${X23.tileRadius}px!important;background:${X23.tileOff}!important;background-color:${X23.tileOff}!important;background-image:none!important;color:${X23.steel}!important}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-x23).ph-quick-tile.ph-quick-tile svg{width:22px;height:22px}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tile .ph-quick-tile-label{display:block;max-width:100%;padding:0 4px;font-size:10.5px;font-weight:600;line-height:1.15;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${X23.steel}}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-x23).ph-quick-tile.ph-quick-tile.on{background:${X23.tileOn}!important;background-color:${X23.tileOn}!important;border-color:${X23.tileOnBorder}!important;color:${CORE.crimson}!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tile.on .ph-quick-tile-label{color:${X23.ink}}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tile.on::before{content:"";position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:${CORE.crimson};pointer-events:none}
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-x23).ph-quick-tile.ph-quick-tile:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};border-color:transparent!important;color:${CORE.white}!important;${X23_LINE(26, 3, 4)}}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tile:is(.gpfocus,:focus-visible) .ph-quick-tile-label{color:${CORE.white}}
+/* §4: the performance overlay: a 10.5 px uppercase heading, then a 3 px-padded strip; the mode in use always marked (the
+   crimson tint, white text, a 4 px dot at the top right), focus the grey plate with the 22 x 2.5 line 3 px up. */
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-overlay-heading{height:16px;line-height:16px;padding:0 4px;font-size:10.5px!important;font-weight:600;letter-spacing:.1em!important;text-transform:uppercase;color:${X23.kicker}}
+html .ph-controls .ph-segmented.ph-segmented{gap:2px;padding:3px;border-radius:9px;background:${X23.strip};border:1px solid ${X23.hairline};box-sizing:border-box}
+html .ph-controls .ph-segmented.ph-segmented .ph-segment.DialogButton:not(#core-x23){position:relative;height:34px!important;border-radius:6px!important;color:${X23.steel}!important;background-image:none!important}
+html .ph-controls .ph-segmented.ph-segmented .ph-segment.DialogButton:not(#core-x23).on{background-color:${X23.segmentOn}!important;background-image:none!important;color:${X23.ink}!important}
+html .ph-controls .ph-segmented .ph-segment.on::before{content:"";position:absolute;top:5px;right:5px;width:4px;height:4px;border-radius:50%;background:${CORE.crimson};pointer-events:none}
+html .ph-controls .ph-segmented.ph-segmented .ph-segment.DialogButton:not(#core-x23):is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};color:${CORE.white}!important;${X23_LINE(22, 2.5, 3)}}
+/* §6, §7: Back on every sub-page: the grey plate and a 24 x 2.5 crimson line on focus. */
+html .ph-controls.ph-controls .ph-quick:not([data-core-quick-panel="true"]) .ph-quick-header .DialogButton:not(#core-x23).ph-quick-icon[data-core-quick-icon="back"]{width:34px!important;min-width:34px!important;height:34px!important;border-radius:8px!important;background:${X23.iconRest}!important;background-image:none!important}
+html .ph-controls.ph-controls .ph-quick:not([data-core-quick-panel="true"]) .ph-quick-header .DialogButton:not(#core-x23).ph-quick-icon[data-core-quick-icon="back"]:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};color:${CORE.white}!important;${X23_LINE(24, 2.5, 3)}}
+/* §7: Display and TV picture: their toggle and slider rows as Option B rows (no card), hairlines between them. */
+html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="tv"],[data-core-quick-panel="game"]) .ph-quick-card{background:transparent!important;padding:0!important}
+html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="tv"],[data-core-quick-panel="game"]) :is(.ph-quick-toggle-row,.ph-quick-slider){border-bottom:1px solid ${X23.hairline};border-radius:5px;padding-left:${CORE_GUTTER_PX - 12}px}
+html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="tv"],[data-core-quick-panel="game"]) :is(.ph-quick-toggle-row,.ph-quick-slider):focus-within{${coreFocus("row", { important: true })};border-bottom-color:transparent}
+
 `;
 
 // 3.4.0 (UI Tour 54-qam-core.png: an empty gunmetal strip under the title): with Core's tab scrolled, the row above the
@@ -443,20 +522,31 @@ function QuickToggle({ id, label, hint, on, disabled, onChange }: { id: string; 
 }
 // 3.4.15 (item 27) made the Quick toggles Steam's ToggleField; 3.4.18 (V19) made them icon tiles. A tile is a switch:
 // A toggles it, its accessible name is the full name, and its state is aria-checked.
-type QuickTileSpec = { id: string; name: string; on: boolean; icon: any; onChange: (on: boolean) => void; disabled?: boolean };
-function QuickTiles({ tiles, words }: { tiles: QuickTileSpec[]; words: { on: string; off: string } }) {
-  const [focused, setFocused] = React.useState<string | undefined>(undefined);
-  const current = tiles.find(tile => tile.id === focused);
-  return <>
-    <Focusable className="ph-quick-card ph-quick-tiles" flow-children="row" data-core-quick="toggles">
-      {tiles.map(tile => <DialogButton key={tile.id} className={`ph-quick-tile${tile.on ? " on" : ""}`} data-core-quick-toggle={tile.id} data-core-quick-tile="true"
-        role="switch" aria-checked={tile.on} aria-label={tile.name} disabled={tile.disabled}
-        onGamepadFocus={() => setFocused(tile.id)} onGamepadBlur={() => setFocused(value => value === tile.id ? undefined : value)}
-        onFocus={() => setFocused(tile.id)} onBlur={() => setFocused(value => value === tile.id ? undefined : value)}
-        onClick={() => { if (!tile.disabled) tile.onChange(!tile.on); }}>{tile.icon}</DialogButton>)}
+// 3.4.20 (X23): every tile carries its one-word caption under the icon (Mic / Muted, HDR On / Off, Stream, DND), so no
+// tile is icon-only and the separate caption line under the row is gone.
+type QuickTileSpec = { id: QuickTileId; name: string; on: boolean; icon: any; onChange: (on: boolean) => void; disabled?: boolean };
+function QuickTiles({ tiles, words, labels }: { tiles: QuickTileSpec[]; words: { on: string; off: string }; labels: ReturnType<typeof quickTileLabels> }) {
+  return <Focusable className="ph-quick-card ph-quick-tiles" flow-children="row" data-core-quick="toggles" data-core-quick-tiles={tiles.length}>
+    {tiles.map(tile => <DialogButton key={tile.id} className={`ph-quick-tile${tile.on ? " on" : ""}`} data-core-quick-toggle={tile.id} data-core-quick-tile="true"
+      role="switch" aria-checked={tile.on} aria-label={tile.name} disabled={tile.disabled}
+      onClick={() => { if (!tile.disabled) tile.onChange(!tile.on); }}>{tile.icon}<span className="ph-quick-tile-label" data-core-quick-tile-label={tile.id} aria-hidden="true">{quickTileLabel(tile.id, tile.on, labels, words)}</span></DialogButton>)}
+  </Focusable>;
+}
+
+// 3.4.20 (X23): the audio outputs as Option B rows (the device's own name, without Windows' "3 - " number); A picks one
+// and goes back.
+function AudioPane({ locale, outputs, current, onPick, onBack }: { locale: string; outputs: Array<{ id: string; name: string }>; current: string; onPick: (id: string) => void; onBack: () => void }) {
+  const more = qam348Copy(locale);
+  const title = quickSettingsText(locale).audioOutput;
+  return <Focusable className="ph-quick ph-quick-audio" flow-children="column" data-core-quick-panel="audio">
+    <Focusable className="ph-quick-header" flow-children="row">
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
+      <span className="ph-quick-title">{title}</span>
     </Focusable>
-    <div className="ph-quick-tile-caption" data-core-quick-caption="true" aria-hidden="true">{quickTileCaption(current ? { name: current.name, on: current.on } : undefined, words)}</div>
-  </>;
+    {outputs.map(output => <DialogButton key={output.id} className={`ph-quick-row ph-quick-pane-row${output.id === current ? " on" : ""}`} data-core-audio-output={output.id}
+      role="radio" aria-checked={output.id === current} onClick={() => { onPick(output.id); onBack(); }}>
+      <TbVolume /><span>{cleanOutputName(output.name) || title}</span>{output.id === current ? <span className="ph-quick-value"><TbCheck /></span> : null}</DialogButton>)}
+  </Focusable>;
 }
 
 function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts: any; text: ReturnType<typeof coreQamCopy>; gameAppId: number }) {
@@ -509,6 +599,24 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     tvVolumeWriter.current.input(level);
   };
   const [powerRow, setPowerRow] = React.useState(false);
+  // 3.4.20 (X23): the live values on the rows: TV picture's mode, Usage's CPU load and temperature, the controller in use.
+  const [pictureMode, setPictureMode] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!tvPaired) { setPictureMode(null); return; }
+    let alive = true;
+    void call<[], unknown>("core_tv_picture").then(value => { const next = parseTvPicture(value); if (alive) setPictureMode(next?.ok ? next.mode : null); }).catch(() => {});
+    return () => { alive = false; };
+  }, [tvPaired, pane]);
+  const [usageValue, setUsageValue] = React.useState("");
+  React.useEffect(() => {
+    if (pane !== "main") return;
+    let alive = true;
+    const read = () => void readUsage().then(next => { if (alive && next) setUsageValue(usageRowValue(next.cpuPercent, temperature((next as any).cpuTemperatureC))); }).catch(() => {});
+    read();
+    const timer = window.setInterval(read, 5000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [pane]);
+  const controllerName = controllerRowValue(readSteamControllers((window as any).ControllerStore));
   const jarvis = jarvisRuntime();
   const listening = React.useSyncExternalStore(jarvis?.subscribe ?? noSubscribe, () => jarvis?.snapshot().listening ?? null, () => null);
   React.useEffect(() => {
@@ -566,42 +674,57 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   const toggles = (voice ? 1 : 0) + (hdr ? 1 : 0) + (stream ? 1 : 0) + 1;
   const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame,
     display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired });
+  // 3.4.20 (X23): Option B rows on the starfield, each with its live value and a chevron.
   const row = (key: string, icon: React.ReactNode, label: string, onClick: () => void, value?: string) =>
-    <DialogButton key={key} className="ph-quick-row" data-core-quick={key} onClick={onClick}>{icon}<span>{label}</span>{value ? <span className="ph-quick-value">{value}</span> : null}</DialogButton>;
+    <DialogButton key={key} className="ph-quick-row" data-core-quick={key} onClick={onClick}>{icon}<span className="ph-quick-name">{label}</span>
+      <span className="ph-quick-value" data-core-quick-value={key}>{value ? <span className="ph-quick-value-text">{value}</span> : null}<TbChevronRight className="ph-quick-chevron" aria-hidden="true" /></span></DialogButton>;
   const game = quick?.game;
+  const outputs: Array<{ id: string; name: string }> = Array.isArray(parts.quick.outputs) ? parts.quick.outputs : [];
+  // 3.4.20 (X23, spec §1): Settings, Power and Jarvis on the title row (coreQamHeader.ts, index.tsx CoreTitle), and the
+  // update count and the Health alert count beside them while there is one, so nothing the header held goes missing.
+  const headerButtons = pane === "main" ? <>
+    <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={openCoreSettings}><TbSettings /></DialogButton>
+    <DialogButton className="ph-quick-icon" data-core-quick-icon="power" aria-label={more.power} onOKActionDescription={more.power} onClick={() => { if (!openPowerMenu()) setPowerRow(shown => !shown); }}><TbPower /></DialogButton>
+    {jarvis ? <DialogButton className={`ph-quick-icon${listening ? " on" : ""}`} data-core-quick-icon="jarvis" aria-label={listening ? words.jarvisListening : words.jarvisTalk}
+      onOKActionDescription={listening ? words.jarvisListening : words.jarvisTalk} onClick={() => { void (listening ? jarvis.stop() : jarvis.start("talk")); }}><TbMicrophone /></DialogButton> : null}
+    {waiting.length ? <DialogButton className="ph-quick-alerts ph-quick-updates" data-core-quick-icon="updates" aria-label={fillCopy(updateWords.notice, { list: itemList(waiting) })}
+      onOKActionDescription={fillCopy(updateWords.notice, { list: itemList(waiting) })} onClick={() => openDashboardAt("updates")}><TbDownload /><span>{waiting.length}</span></DialogButton> : null}
+    {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
+      <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
+  </> : null;
+  React.useLayoutEffect(() => { coreQamHeader.set(headerButtons); });
+  React.useEffect(() => () => coreQamHeader.set(null), []);
   if (pane === "game" && features.perGame && game) return <PerGamePane locale={locale} game={game} onBack={() => setPane("main")} onChange={setQuick} />;
   if (pane === "display" && display) return <DisplayPane locale={locale} display={display} onBack={() => setPane("main")} onChange={setDisplay} />;
   if (pane === "tv" && tvPaired) return <TvPicturePane locale={locale} onBack={() => setPane("main")} />;
   if (pane === "usage") return <UsagePane locale={locale} title={hubCopy(locale).usage} backLabel={more.back} onBack={() => setPane("main")} />;
-  return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")}>
-    <Focusable className="ph-quick-header" flow-children="row" data-core-quick="header">
-      <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={openCoreSettings}><TbSettings /></DialogButton>
-      <DialogButton className="ph-quick-icon" data-core-quick-icon="power" aria-label={more.power} onOKActionDescription={more.power} onClick={() => { if (!openPowerMenu()) setPowerRow(shown => !shown); }}><TbPower /></DialogButton>
-      {/* 3.4.9 (N8): no second "Core" here: Steam's panel title (index.tsx CoreTitle) is the panel's one title. */}
-      {/* 3.4.17 (tour 3.4.16 U10): Talk to Jarvis and the update notice are header buttons, so the panel fits one screen. */}
-      {jarvis ? <DialogButton className={`ph-quick-icon${listening ? " on" : ""}`} data-core-quick-icon="jarvis" aria-label={listening ? words.jarvisListening : words.jarvisTalk}
-        onOKActionDescription={listening ? words.jarvisListening : words.jarvisTalk} onClick={() => { void (listening ? jarvis.stop() : jarvis.start("talk")); }}><TbMicrophone /></DialogButton> : null}
-      {waiting.length ? <DialogButton className="ph-quick-alerts ph-quick-updates" data-core-quick-icon="updates" aria-label={fillCopy(updateWords.notice, { list: itemList(waiting) })}
-        onOKActionDescription={fillCopy(updateWords.notice, { list: itemList(waiting) })} onClick={() => openDashboardAt("updates")}><TbDownload /><span>{waiting.length}</span></DialogButton> : null}
-      {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
-        <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
-    </Focusable>
+  if (pane === "audio" && outputs.length) return <AudioPane locale={locale} outputs={outputs} current={String(parts.quick.outputId ?? "")} onPick={id => { try { parts.quick.setOutput?.(id); } catch { /* Windows keeps its output. */ } }} onBack={() => setPane("main")} />;
+  const pictureValue = pictureMode ? ((PICTURE_MODES as readonly string[]).includes(pictureMode) ? tvWords.pictures[pictureMode as PictureModeId] : pictureMode) : "";
+  return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")} data-core-quick-layout="x23">
     {powerRow ? <PowerActions text={text} /> : null}
-    <div className="ph-quick-controls ph-quick-card" data-core-quick="audio" data-core-volume-source={tvOutput ? "tv" : "windows"}>{parts.quick.sound}
-      {tvOutput ? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">
-        <SliderField bottomSeparator="none" label={tvWords.tvVolume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!tvAudio?.ok}
-          value={tvAudio?.volume ?? 0} description={tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined} onChange={(value: number) => setTvVolume(value)} />
-      </div> : parts.quick.volume}</div>
-    {rows.includes("toggles") && <QuickTiles words={tileWords} tiles={[
+    {/* 3.4.20 (X23, spec §2): Audio output as a row (no dark slab): the device's own name and a chevron; A opens the
+        outputs. The volume row under it keeps the TV's echo lockout and coalesced writes (coreQuickTv.ts). */}
+    <div className="ph-quick-controls ph-quick-card" data-core-quick="audio" data-core-volume-source={tvOutput ? "tv" : "windows"}>
+      {outputs.length ? row("audio-output", <TbVolume />, quickSettingsText(locale).audioOutput, () => setPane("audio"), cleanOutputName(parts.quick.soundLabel)) : parts.quick.sound}
+      <div className="ph-quick-volume-row" data-core-quick-volume={tvOutput ? "tv" : "windows"}>
+        {tvOutput ? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">
+          <SliderField bottomSeparator="none" label={tvWords.tvVolume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!tvAudio?.ok}
+            value={tvAudio?.volume ?? 0} description={tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined} onChange={(value: number) => setTvVolume(value)} />
+        </div> : parts.quick.volume}
+      </div>
+    </div>
+    {rows.includes("toggles") && <QuickTiles words={tileWords} labels={quickTileLabels(locale)} tiles={([
       ...(voice ? [{ id: "mic", name: more.muteMic, on: voice.muted, icon: <TbMicrophoneOff />, onChange: toggleMic }] : []),
       ...(hdr ? [{ id: "hdr", name: more.hdr, on: hdr.on, icon: <TbHdr />, onChange: hdr.set }] : []),
       ...(stream ? [{ id: "stream", name: more.streamMode, on: stream.forced, icon: <TbCast />, onChange: keepTvOut }] : []),
       { id: "dnd", name: tvWords.dnd, on: dnd, icon: <TbMoon />, onChange: (on: boolean) => doNotDisturb.set(on) },
-    ]} />}
-    {rows.includes("display") && display && row("display", <TbDeviceDesktop />, tvWords.display, () => setPane("display"), displayValue(display, tvWords))}
-    {rows.includes("tv") && row("tv", <TbDeviceTv />, tvWords.tvPicture, () => setPane("tv"))}
+    ] as QuickTileSpec[])} />}
+    {rows.includes("display") && display && row("display", <TbDeviceDesktop />, tvWords.display, () => setPane("display"), displayRowValue(display) || displayValue(display, tvWords))}
+    {rows.includes("tv") && row("tv", <TbDeviceTv />, tvWords.tvPicture, () => setPane("tv"), pictureValue)}
+    {/* 3.4.20 (X23, spec §4): the performance overlay as a segmented strip under a small heading; the mode in use is
+        always marked (crimson tint and dot), focus is the grey plate with the short line. */}
     {rows.includes("overlay") && quick?.overlay && <div className="ph-quick-overlay" data-core-quick="overlay">
-      <div className="ph-quick-caption">{more.overlay}</div>
+      <div className="ph-quick-caption ph-quick-overlay-heading">{more.overlay}</div>
       <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={more.overlay}>
         {quick.overlay.levels.map(level => <DialogButton key={level} className={`ph-segment${quick.overlay!.level === level ? " on" : ""}`} role="radio" aria-checked={quick.overlay!.level === level}
           data-core-overlay={level} onClick={() => setOverlay(level)}>{more[level]}</DialogButton>)}
@@ -609,8 +732,8 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     </div>}
     {rows.includes("per-game") && game && row("per-game", <TbAdjustments />, more.perGame, () => setPane("game"), game.name ?? "")}
     {/* 3.4.17 (G8): Usage, moved from the retired Dashboard: a row that opens its pane. */}
-    {row("usage", <TbChartLine />, hubCopy(locale).usage, () => setPane("usage"))}
-    {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId))}
+    {row("usage", <TbChartLine />, hubCopy(locale).usage, () => setPane("usage"), usageValue)}
+    {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)}
   </div>;
 }
 
