@@ -27,6 +27,7 @@ import { currentCoreQamTabId, deckyTabFilterState, PLUGINS_TAB_REMOVED } from ".
 import { setPluginsTabRetired } from "./deckyHostStandalone";
 import { isDeckyTabProjectionDisabled } from "./deckyHostProjection";
 import { configureNavigationHaptics, installNavigationHaptics, getNavigationHapticsConfig, getNavigationHapticsRevision, subscribeNavigationHaptics } from "./navigationHaptics";
+import { core3420Copy } from "./core3420Locale";
 import { installPowerMenuPatch } from "./powerMenuPatch";
 import { bigPictureDoc, stopCoreSleep, triggerCoreSleep } from "./coreSleepPlayer";
 import { initPlayhubQam } from "./qam";
@@ -1658,10 +1659,17 @@ export default definePlugin(() => {
       title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }}><JarvisMark size={28} />Jarvis</div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
-    (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),
+    // 3.4.20 (X2): with Core UI on, Switch to Desktop Mode in the Starfield List runs Core's Desktop transition at once
+    // (the agent's switch); the confirmation stays for Steam's own menu (Core UI off).
+    (mode) => {
+      const go = () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); };
+      if (mode === "desktop" && coreUiSetting.get()) { go(); return; }
+      confirmModeSwitch(mode, go);
+    },
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
     // 3.3.15 (K6): Restart and Turn off, Core's approved words.
-    () => (coreUiSetting.get() ? { sleep: coreQamCopy(currentLocale).sleep, restart: coreQamCopy(currentLocale).restart, shutdown: coreQamCopy(currentLocale).turnOff } : undefined),
+    // 3.4.20 (X2): and the Starfield List's words (its subtitles, the POWER kicker, the inline confirm).
+    () => (coreUiSetting.get() ? { sleep: coreQamCopy(currentLocale).sleep, restart: coreQamCopy(currentLocale).restart, shutdown: coreQamCopy(currentLocale).turnOff, starfield: core3420Copy(currentLocale) } : undefined),
     // 3.4.8: Sleep plays Core's sleep sequence, then calls Steam's own suspend (coreSleepPlayer.ts); Core UI off: Steam's.
     (suspend) => {
       if (!coreUiSetting.get()) { suspend(); return; }

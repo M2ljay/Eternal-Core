@@ -734,7 +734,9 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
     // 3.4.16: the toggles probe (Steam's toggle in Core's colours), from either toggle map.
     toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
     toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE,
-    steamContainer: resolveTemplate(maps, "{appdetails.AppDetailsContainer}", true), header: resolveTemplate(maps, "{header.Header}", true) };
+    steamContainer: resolveTemplate(maps, "{appdetails.AppDetailsContainer}", true), header: resolveTemplate(maps, "{header.Header}", true),
+    // 3.4.20 (X9): Steam's Play button, for the play colour probe.
+    play: resolveTemplate(maps, "{actionbutton.PlayButton}", true) };
   const shell = { header: resolveTemplate(maps, "{header.Header}", true), tabRow: dom.tabRow, steamContainer: dom.steamContainer, play: resolveTemplate(maps, "{actionbutton.PlayButton}", true) };
   const results: CheckResult[] = [];
   for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }

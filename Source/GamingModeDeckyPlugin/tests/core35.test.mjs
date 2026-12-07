@@ -143,7 +143,7 @@ test("tour 56: Settings > Power is the sleep animation, sleep after streaming, u
   assert.match(page, /\{streamSleep \?\? null\}/);
   assert.match(page, /\{updateNight \?\? null\}/);
   assert.doesNotMatch(page, /PowerActions/, "no Sleep / Restart / Shut down bar on the page");
-  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/>/);
+  assert.match(center, /power: view === "page" \? <><StartupModeControl locale=\{locale\} \/><PowerPage locale=\{locale\} updateNight=\{updateNight\} \/><\/>/);
   const index = source("index.tsx");
   assert.match(index, /powerExtras=\{status && view === "page" \? <AutomationsSection locale=\{locale\} part="power" \/> : null\}/);
   const autos = source("AutomationsSection.tsx");

@@ -138,6 +138,32 @@ export function downloadRingState(overview: any): DownloadRingState | undefined 
   const percent = downloadProgress(paused ? { ...overview, paused: false, update_is_paused: false } : overview);
   return percent === undefined ? undefined : { percent, paused };
 }
+// 3.4.20 (QUEUE-3.4.15 X20, Gemini's patch): while a download runs (0..99 %), the Steam menu's Downloads row carries a
+// crimson percentage pill. `attr()` on the row's ::after would read the row's attributes, not <html>'s, so the label is
+// an inherited custom property on <html> (--core-dl-label: "42%"), set next to data-core-dl and removed with it; the row
+// is marked by markMenuDownloadsRow (Steam's own label for its "downloads" item, read by the menu registry).
+export const AVATAR_DL_LABEL_VAR = "--core-dl-label";
+export const MENU_DOWNLOADS_ATTRIBUTE = "data-core-menu-downloads";
+export function downloadLabel(progress: number | undefined): string | undefined {
+  if (progress === undefined || !Number.isFinite(progress) || progress < 0 || progress >= 100) return undefined;
+  return JSON.stringify(`${Math.floor(progress)}%`);
+}
+export function markMenuDownloadsRow(doc: any, itemSelector: string | undefined, items: unknown): boolean {
+  try {
+    if (!itemSelector || !Array.isArray(items)) return false;
+    const entry = items.find((item: any) => item?.key === "downloads" || (typeof item?.route === "string" && /\/downloads$/.test(item.route)));
+    const label = typeof entry?.label === "string" ? entry.label.replace(/\s+/g, " ").trim() : "";
+    if (!label) return false;
+    const rows = Array.from(doc.querySelectorAll(itemSelector) as ArrayLike<any>).slice(0, 40);
+    let found = false;
+    for (const row of rows) {
+      const is = String(row.textContent ?? "").replace(/\s+/g, " ").trim() === label;
+      if (is) { found = true; if (!row.hasAttribute(MENU_DOWNLOADS_ATTRIBUTE)) row.setAttribute(MENU_DOWNLOADS_ATTRIBUTE, ""); }
+      else if (row.hasAttribute(MENU_DOWNLOADS_ATTRIBUTE)) row.removeAttribute(MENU_DOWNLOADS_ATTRIBUTE);
+    }
+    return found;
+  } catch { return false; }
+}
 export const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
 export function arcDash(progress: number | undefined): string | undefined {
   return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
@@ -189,6 +215,11 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
     flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
     flag(root, AVATAR_BATTERY_ATTRIBUTE, low);
     flag(root, AVATAR_BATTERY_KNOWN_ATTRIBUTE, known);
+    // 3.4.20 (X20): the Steam menu's Downloads row shows the percentage (coreUiStyles.ts "3.4.20 (X20)").
+    const label = downloadLabel(progress);
+    const now = typeof root.style.getPropertyValue === "function" ? root.style.getPropertyValue(AVATAR_DL_LABEL_VAR) : undefined;
+    if (label !== undefined) { if (now !== label) root.style.setProperty(AVATAR_DL_LABEL_VAR, label); }
+    else root.style.removeProperty(AVATAR_DL_LABEL_VAR);
   });
   const stops: Array<() => void> = [];
   try {

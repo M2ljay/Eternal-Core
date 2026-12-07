@@ -61,7 +61,9 @@ test("G8: moving an app follows the tiles as they are drawn (the D-pad's neighbo
 
 test("G8: Task manager is a page of Steam Settings > Core with every function; the shortcut opens it", () => {
   const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
-  assert.ok(model.CORE_GROUP.includes("task-manager") && model.CORE_SECTION_PAGES.includes("task-manager"));
+  // 3.4.20 (X18): Task manager lives in Health; a link to it opens Health.
+  assert.ok(!model.CORE_GROUP.includes("task-manager") && model.corePageFor("task-manager") === "health");
+  assert.match(source("CoreSettings3420.tsx"), /<CoreTaskManager locale=\{locale\} \/>/);
   assert.equal(model.GROUP_ICONS["task-manager"], "windows");
   const hub = loadTs("dashboardSections.ts", {}, new Map());
   const links = [];
@@ -137,8 +139,9 @@ test("U1: the stars probe finds the star canvases elementsFromPoint leaves out; 
 
 test("U2, U3, U7, U12: Settings > Core: one Updates & plugins page, Startup & streaming, no boxes, Controller by its row, room for the footer", () => {
   const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
-  assert.ok(!model.CORE_GROUP.includes("plugins"));
-  assert.equal(model.corePageFor("plugins"), "updates"); assert.equal(model.corePageFor("health"), "health");
+  // 3.4.20 (X1): Plugins is its own page again; Startup & streaming's links open Streaming.
+  assert.ok(model.CORE_GROUP.includes("plugins") && !model.CORE_GROUP.includes("system"));
+  assert.equal(model.corePageFor("plugins"), "plugins"); assert.equal(model.corePageFor("health"), "health"); assert.equal(model.corePageFor("system"), "streaming");
   const hub = loadTs("dashboardSections.ts", {}, new Map());
   assert.equal(hub.hubCopy("en").systemPage, "Startup & streaming");
   for (const language of hub.hubLanguages) assert.notEqual(hub.hubCopy(language).systemPage, hub.hubCopy(language).system, language);
@@ -204,7 +207,8 @@ test("U11: Quick Access's Plugins tab is told by its key or its id; why it staye
 test("the tour: Apps on Home, Task manager in Settings, Usage in Quick Access, the old route's redirect", () => {
   const tour = loadTs("coreUiTour.ts", {}, new Map());
   assert.ok(tour.FALLBACK_PAGES.home.includes("home-apps"));
-  assert.ok(tour.CORE_SETTINGS_TOUR.includes("task-manager") && !tour.CORE_SETTINGS_TOUR.includes("plugins"));
+  // 3.4.20 (X1): the retired routes are gone; Power, Streaming, Plugins and Health are captured.
+  assert.ok(!tour.CORE_SETTINGS_TOUR.includes("task-manager") && ["power", "streaming", "plugins", "health"].every(id => tour.CORE_SETTINGS_TOUR.includes(id)));
   assert.ok(tour.FALLBACK_PAGES.qam.includes(tour.QAM_USAGE_KEY));
   assert.deepEqual([...tour.FALLBACK_PAGES.dashboard], [tour.DASHBOARD_REDIRECT_KEY]);
   assert.equal(tour.DASHBOARD_OLD_ROUTE, "/playhub-dashboard");

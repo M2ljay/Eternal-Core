@@ -33,7 +33,7 @@ export type DashboardPanes = {
   // `category` "system": the general settings (stream mode, typing, update night, stores, Quick Access shortcuts, the
   // Gaming/Desktop mode), on Steam Settings > Core > Startup & streaming.
   // 3.4.8: "system-advanced" (its Advanced row) and "steam-updates" (Steam's update card and channel, on Updates).
-  settings?: (props: { category: SettingsCategory | "system" | "system-advanced" | "steam-updates"; onCategory: (category: SettingsCategory) => void; locale: string }) => unknown;
+  settings?: (props: { category: SettingsCategory | "system" | "system-advanced" | "steam-updates" | "streaming"; onCategory: (category: SettingsCategory) => void; locale: string }) => unknown;
   health?: (props: { locale: string }) => unknown;
 };
 let panes: DashboardPanes = {};
@@ -56,7 +56,9 @@ export function openDashboardAt(section: DashboardSection, category?: SettingsCa
 let settingsLink: ((category?: string) => void) | undefined;
 export function registerSettingsLink(open: (category?: string) => void) { settingsLink = open; return () => { if (settingsLink === open) settingsLink = undefined; }; }
 // The pages of Steam Settings > Core a link may name: a Settings category or a section page (3.4.16; Task manager 3.4.17).
-export const SETTINGS_PAGES = ["updates", "plugins", "health", "system", "task-manager"] as const;
+// 3.4.20 (X1): Streaming joins Core's pages; "updates", "system" and "task-manager" stay names a link may use (they open
+// Steam's System page, Streaming and Health: coreSettingsMergeModel.ts).
+export const SETTINGS_PAGES = ["updates", "plugins", "health", "system", "task-manager", "streaming"] as const;
 export const isSettingsPage = (value: unknown) => isSettingsCategory(value) || (SETTINGS_PAGES as readonly unknown[]).includes(value);
 // 3.4.19 (W3): whether Steam Settings shows a category's page (coreSettingsMerge.tsx settingsPageShown, registered by
 // index.tsx beside the link, so the UI Tour can ask without importing the merge).
@@ -135,19 +137,21 @@ export const hubLanguages = Object.keys(copy);
 
 // 3.4.3 (E5): Settings > System's Updates line as one sentence: where Steam stands, then where Core keeps it.
 // 3.4.16 (G8): Updates is a page of Steam Settings > Core now.
+// 3.4.20 (X18): Core's updates (Steam's included, as Core holds them) sit at the top of this same System page, under
+// Updates & About.
 const steamWhere: Record<string, string> = {
-  en: "Core looks after Steam's updates: Settings › Core › Updates.",
-  it: "Core gestisce gli aggiornamenti di Steam: Impostazioni › Core › Aggiornamenti.",
-  es: "Core se encarga de las actualizaciones de Steam: Ajustes › Core › Actualizaciones.",
-  fr: "Core s'occupe des mises à jour de Steam : Paramètres › Core › Mises à jour.",
-  de: "Core kümmert sich um die Steam-Updates: Einstellungen › Core › Updates.",
-  pt: "O Core trata das atualizações do Steam: Definições › Core › Atualizações.",
-  uk: "Core стежить за оновленнями Steam: Налаштування › Core › Оновлення.",
-  ru: "Core следит за обновлениями Steam: Настройки › Core › Обновления.",
-  zh: "Core 负责 Steam 的更新：设置 › Core › 更新。",
-  ja: "Steam のアップデートは Core が管理します：設定 › Core › アップデート。",
-  ko: "Steam 업데이트는 Core가 관리합니다: 설정 › Core › 업데이트.",
-  hi: "Steam के अपडेट Core सँभालता है: सेटिंग्स › Core › अपडेट।",
+  en: "Core looks after Steam's updates: Updates & About, at the top of this page.",
+  it: "Core gestisce gli aggiornamenti di Steam: Aggiornamenti e informazioni, in cima a questa pagina.",
+  es: "Core se encarga de las actualizaciones de Steam: Actualizaciones e información, arriba en esta página.",
+  fr: "Core s'occupe des mises à jour de Steam : Mises à jour et à propos, en haut de cette page.",
+  de: "Core kümmert sich um die Steam-Updates: Updates & Info, oben auf dieser Seite.",
+  pt: "O Core trata das atualizações do Steam: Atualizações e sobre, no topo desta página.",
+  uk: "Core стежить за оновленнями Steam: Оновлення та відомості, угорі цієї сторінки.",
+  ru: "Core следит за обновлениями Steam: Обновления и сведения, вверху этой страницы.",
+  zh: "Core 负责 Steam 的更新：见本页顶部的“更新与关于”。",
+  ja: "Steam のアップデートは Core が管理します：このページ上部の「アップデートと情報」。",
+  ko: "Steam 업데이트는 Core가 관리합니다: 이 페이지 위쪽의 업데이트 및 정보.",
+  hi: "Steam के अपडेट Core सँभालता है: इसी पेज के ऊपर अपडेट और परिचय में।",
 };
 export function settingsUpdateSentence(locale: string, line: string): string {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];

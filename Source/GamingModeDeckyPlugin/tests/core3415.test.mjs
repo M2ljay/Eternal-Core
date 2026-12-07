@@ -176,8 +176,9 @@ test("item 26: no Plugins tab in Quick Access; every plugin's way in is the Dash
   assert.equal(pref.PLUGINS_TAB_REMOVED, true);
   const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
   // 3.4.16 (G8) made Plugins a page of Steam Settings > Core; 3.4.17 (U2) folds it into Updates & plugins.
-  assert.ok(!model.CORE_GROUP.includes("plugins") && model.CORE_PAGE_ALIASES.plugins === "updates");
-  assert.match(source("coreSettingsMerge.tsx"), /<Boundary fallback=\{null\}><CorePluginsSection locale=\{locale\} \/><\/Boundary>/);
+  // 3.4.20 (X1, Gemini's restructure): Plugins is a page of its own again (CoreSettings3420.tsx PluginsPage).
+  assert.ok(model.CORE_GROUP.includes("plugins") && model.CORE_PAGE_ALIASES.plugins === undefined);
+  assert.match(source("CoreSettings3420.tsx"), /<CorePluginsSection locale=\{locale\} \/>/);
   const plugins = source("CorePluginsSection.tsx");
   assert.match(plugins, /data-core-plugins-store="true" onClick=\{\(\) => go\(PLUGIN_STORE_PATH\)\}/);
   assert.match(plugins, /data-core-plugins-loader="true" onClick=\{\(\) => go\(PLUGIN_LOADER_SETTINGS_PATH\)\}/);

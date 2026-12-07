@@ -1,4 +1,6 @@
 import { registerQamVisibilityDocument } from './qamTabVisibility';
+import { StartupModeControl } from "./CoreSettings3420";
+import { StreamSection } from "./StreamSection";
 import { call } from "./controlBackend";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
@@ -908,7 +910,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             // panel (and the MSI charge limit) moved here from System.
             // 3.4.8 (one control per subject): on the Dashboard and in Steam Settings, Power is power, sleep and update
             // night; the device's own panel moved to System's Advanced row.
-            power: view === "page" ? <PowerPage locale={locale} streamSleep={powerExtras} updateNight={updateNight} /> : <>
+            // 3.4.20 (X1): Power opens with Startup mode; sleep after streaming moved to Streaming.
+            power: view === "page" ? <><StartupModeControl locale={locale} /><PowerPage locale={locale} updateNight={updateNight} /></> : <>
               <PowerActions text={text} />
               {/* 3.4.8 (queue 67): Quick Access's tour only; on the Dashboard, Steam updates live on the Updates page. */}
               {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
@@ -976,6 +979,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             </>,
             // 3.4.8 (queue 67): Steam's update card and channel, shown on the Dashboard's Updates page.
             "steam-updates": steamUpdates ?? null,
+            // 3.4.20 (X1): Streaming, a page of its own: Stream mode and Apollo, then sleep after streaming.
+            streaming: <><StreamSection locale={locale} />{powerExtras ?? null}</>,
           };
           // 3.4.8 (queue 33): every Settings subpage sits in a rounded card (Sound already has its own cards).
           if (view === "page") return <div className="ph-settings-page" data-core-settings-category={category}>

@@ -156,9 +156,13 @@ test("B16/67. Updates: a compact two-column plugin list; Steam's updates move fr
   assert.ok(at("<CoreUpdatesPanel") < at("<WindowsUpdatesSection") && at("<WindowsUpdatesSection") < at('category: "steam-updates"'), "Core and plugins, Windows, then Steam");
   const center = source("ControlCenter.tsx");
   assert.match(center, /"steam-updates": steamUpdates \?\? null,/);
-  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/, "Power on the Dashboard no longer shows them");
+  assert.match(center, /power: view === "page" \? <><StartupModeControl locale=\{locale\} \/><PowerPage locale=\{locale\} updateNight=\{updateNight\} \/><\/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/, "Power on the Dashboard no longer shows them");
+  // 3.4.20 (X18): the same order on Steam's System page (CoreSettings3420.tsx SystemUpdatesCard).
+  const system = source("CoreSettings3420.tsx");
+  const on = piece => { const index = system.indexOf(piece, system.indexOf("export function SystemUpdatesCard")); assert.ok(index > 0, piece); return index; };
+  assert.ok(on("<CoreUpdatesPanel") < on("<WindowsUpdatesSection") && on("<WindowsUpdatesSection") < on('category: "steam-updates"'), "Core and plugins, Windows, then Steam");
   const hub = load("dashboardSections.ts");
-  assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Settings › Core › Updates.");
+  assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Updates & About, at the top of this page.");
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Power|Alimentazione|Energ|Питание|Живлення|电源|電源|전원|पावर/, language);
 });
 
@@ -279,20 +283,22 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   const ids = merged.map(entry => entry === "separator" ? "|" : entry.identifier ?? entry.route);
   // 3.4.15 (item 26): Plugins joins the links (the plugin store and the plugins' settings, no Quick Access tab any more).
   // 3.4.16 (G8): Updates, Plugins, Health and System are pages of their own (the Dashboard is retiring).
-  assert.deepEqual(ids.slice(0, 9), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-updates", "core-task-manager", "core-health", "core-system", "|"], "Core's group at the top");
+  // 3.4.20 (X1, X18): Voice, Home Assistant, Look, Power, Streaming, Plugins, Health; Core's updates on Steam's System.
+  assert.deepEqual(ids.slice(0, 8), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-streaming", "core-plugins", "core-health", "|"], "Core's group at the top");
   assert.equal(merged[0].route, "/settings/core-voice", "Core's pages get routes beside Steam's");
-  assert.deepEqual(merged.slice(9).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
+  assert.deepEqual(merged.slice(8).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
   assert.equal(merged.find(entry => entry.title === "Audio").content, "sound card + audio");
   assert.equal(merged.find(entry => entry.title === "Display").content, "display card + display");
   assert.equal(merged.find(entry => entry.title === "Controller").content, "controller card + controller");
   assert.equal(merged.find(entry => entry.title === "Notifications").content, "notifications card + notifications");
-  assert.equal(merged.find(entry => entry.title === "System").content, "system", "other Steam pages untouched");
-  assert.deepEqual(calls.sort(), ["controller", "display", "notifications", "sound"]);
+  assert.equal(merged.find(entry => entry.title === "System").content, "updates card + system", "3.4.20 (X18): Core's updates on Steam's System page");
+  assert.equal(merged.find(entry => entry.title === "Security").content, "security", "other Steam pages untouched");
+  assert.deepEqual(calls.sort(), ["controller", "display", "notifications", "sound", "updates"]);
   // Each Core category is drawn once: in the group or above its Steam page, never both.
   const noAudio = plain(model.mergeSettingsPages(steamPages(false).filter(page => page.title !== "Audio"), {
     corePage: id => ({ title: id, content: id }), mergedContent: (category, steam) => `${category}+${steam}` }));
   assert.deepEqual(noAudio.filter(entry => entry.identifier).map(entry => entry.identifier),
-    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-updates", "core-task-manager", "core-health", "core-system"], "a missing Steam page: Core's card joins the group");
+    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-streaming", "core-plugins", "core-health"], "a missing Steam page: Core's card joins the group");
   assert.ok(!noAudio.includes("separator"), "no separator unless Steam's own list uses them");
   // Already merged, or not Settings: no plan, Steam's page as it is.
   assert.equal(model.mergeSettingsPages(merged, { corePage: () => ({}), mergedContent: () => "" }), undefined);
@@ -371,7 +377,7 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   // 3.5 (tour 31): each page of Core's group has its own monochrome icon, not the Core emblem on every row.
   assert.doesNotMatch(merge, /CoreEmblem/);
   assert.match(merge, /icon: groupIcon\(id\)/);
-  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows",
+  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows", streaming: "cast",
     sound: "speaker", display: "display", controller: "gamepad", notifications: "bell" });
   for (const id of model.CORE_GROUP) assert.ok(model.GROUP_ICONS[id], `${id} has an icon`);
   for (const { category } of model.MERGED_CATEGORIES) assert.ok(model.GROUP_ICONS[category], `${category} has an icon (when it joins the group)`);
@@ -384,7 +390,9 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   assert.match(center, /\{view !== "page" && micGroup\}/, "Sound keeps output and mixer");
   assert.match(center, /voice: view === "page" \? <>\{micGroup\}\{voice \?\? null\}<\/> : voice \?\? null,/, "the microphone lives in Voice");
   assert.match(center, /\{view === "page" && <PerformanceExtras locale=\{locale\} \/>\}/, "overlay and this game's settings under Display & performance");
-  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/>/, "3.5: Power is the sleep animation, sleep after streaming, update night and TV power (no duplicate action bar)");
+  // 3.4.20 (X1): Power opens with Startup mode; sleep after streaming moved to Streaming.
+  assert.match(center, /power: view === "page" \? <><StartupModeControl locale=\{locale\} \/><PowerPage locale=\{locale\} updateNight=\{updateNight\} \/><\/>/, "Power is Startup mode, the sleep animation, update night and TV power (no duplicate action bar)");
+  assert.match(center, /streaming: <><StreamSection locale=\{locale\} \/>\{powerExtras \?\? null\}<\/>,/, "sleep after streaming on Streaming");
   assert.match(center.slice(center.indexOf('"system-advanced": <>'), center.indexOf('"steam-updates":')), /<DeviceSettings locale=\{locale\}/, "the device panel under Advanced");
   const index = source("index.tsx");
   assert.match(index, /updateNight=\{status && view === "page" \? <UpdateNightCard locale=\{locale\} \/> : null\}/);

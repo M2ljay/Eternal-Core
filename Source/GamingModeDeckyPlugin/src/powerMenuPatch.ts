@@ -1,5 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { coreNote } from "./coreNotes";
+import { FAMILY_EMBLEMS } from "./coreMarkArt";
 
 type Labels = { gaming: string; desktop: string };
 type RestartMode = "gaming" | "desktop";
@@ -247,7 +248,9 @@ function powerRow(menuItem: any, key: string, kind: string, action: any, label: 
 // the menu had none to reuse.
 // 3.3.15 (K6, approved naming): the rows say Sleep, Restart and Turn off, Core's words (Steam's were "Restart System" and
 // "Turn Off System"); a label left out keeps Steam's localized one.
-export type PowerLabels = { sleep: string; restart?: string; shutdown?: string };
+export type PowerLabels = { sleep: string; restart?: string; shutdown?: string; starfield?: StarfieldWords };
+// 3.4.20 (QUEUE-3.4.15 X2, Gemini's "Starfield List", locked by Vonn): the words of the power menu's own list.
+export type StarfieldWords = { power: string; sleepSub: string; restartSub: string; turnOffSub: string; desktopSub: string; confirmRestart: string; confirmTurnOff: string; cancel: string };
 // 3.4.8 (sleep sequence, coreSleepPlayer.ts): `onSleep`, when given, receives Steam's own suspend instead of Sleep calling
 // it directly; Core plays its sleep sequence and calls it at the end (or at once when it cannot play).
 export type SleepHook = (suspend: () => void) => void;
@@ -297,6 +300,22 @@ export function trimPowerItems(children: any, sleepLabel: string | PowerLabels, 
     const label = (kind === "restart" ? names.restart : names.shutdown) || localized(tokenOf(item));
     kept.set(kind, action && menuItem && label ? powerRow(menuItem, `core-power-${kind}`, kind, action, label) : item);
   });
+  // 3.4.20 (X2): with the Starfield List's words (Core UI on), the menu is Core's own list: the emblem and the POWER
+  // kicker, four rows with a subtitle and an icon, and an inline confirm for Restart and Turn off (StarfieldPowerList).
+  // Each row runs Steam's own action (Sleep through onSleep, Desktop through Core's switch).
+  if (names.starfield && menuItem) {
+    const rows: StarfieldRow[] = [];
+    for (const kind of POWER_ORDER) {
+      const item = kept.get(kind);
+      const action = item ? actionOf(item) : undefined;
+      const label = kind === "sleep" ? names.sleep : kind === "restart" ? names.restart : names.shutdown;
+      if (typeof action === "function" && label) rows.push({ kind: kind as StarfieldRow["kind"], label, action });
+    }
+    const desktopAction = desktop ? actionOf(desktop) : undefined, desktopLabel = desktop ? textOf(desktop) : "";
+    if (typeof desktopAction === "function" && desktopLabel) rows.push({ kind: "desktop", label: desktopLabel, action: desktopAction });
+    if (rows.length) return [React.createElement(StarfieldPowerList, { key: "core-power-starfield", rows, words: names.starfield, menuItem }),
+      React.createElement("div", { key: "core-power-marker", [POWER_MENU_MARKER]: "1", "aria-hidden": "true", style: { display: "none" } })];
+  }
   const out: any[] = POWER_ORDER.filter(kind => kept.has(kind)).map(kind => kept.get(kind));
   if (desktop) {
     const divider = firstSeparator ? React.cloneElement(firstSeparator, { key: "core-power-separator" }) : separator?.();
@@ -308,6 +327,51 @@ export function trimPowerItems(children: any, sleepLabel: string | PowerLabels, 
   // Cancel, drawn by the menu itself after these items, is hidden by the same rule (coreUiStyles.ts, power-menu).
   out.push(React.createElement("div", { key: "core-power-marker", [POWER_MENU_MARKER]: "1", "aria-hidden": "true", style: { display: "none" } }));
   return out;
+}
+
+// ---- 3.4.20 (QUEUE-3.4.15 X2): the Starfield List ----
+// Centred on the full-screen Starfield (coreUiStyles.ts power-menu and "3.4.20 (X2)"): Core's emblem (the Alone mark,
+// 36 px) above an 11 px POWER kicker, then Sleep, Restart, Turn off and Switch to Desktop Mode, each a title, a subtitle
+// and a 20 px line icon. Sleep and Switch to Desktop Mode are Steam menu items (selecting one closes the menu and runs
+// the sleep sequence or Core's Desktop transition). Restart and Turn off are Core's own focusable rows that keep the menu
+// open and reveal an inline confirm under the list ("Confirm Restart?"): the flat crimson confirm runs Steam's action,
+// Cancel (focused, so B or A on it cancels) puts the focus back on the row.
+export type StarfieldRow = { kind: "sleep" | "restart" | "shutdown" | "desktop"; label: string; action: (...args: any[]) => void };
+export const STARFIELD_CONFIRMS: ReadonlyArray<StarfieldRow["kind"]> = ["restart", "shutdown"];
+export function starfieldEmblem(): string {
+  try { return "data:image/svg+xml," + encodeURIComponent(FAMILY_EMBLEMS.core.alone); } catch { return ""; }
+}
+export const starfieldSubtitle = (kind: StarfieldRow["kind"], words: StarfieldWords) =>
+  kind === "sleep" ? words.sleepSub : kind === "restart" ? words.restartSub : kind === "shutdown" ? words.turnOffSub : words.desktopSub;
+export const starfieldConfirmTitle = (kind: StarfieldRow["kind"], words: StarfieldWords) => kind === "restart" ? words.confirmRestart : words.confirmTurnOff;
+function starfieldRowBody(row: StarfieldRow, words: StarfieldWords) {
+  const icon = powerIcon(row.kind);
+  return [React.cloneElement(icon, { key: "icon", className: "core-power-icon core-power-row-icon", width: 20, height: 20 }),
+    React.createElement("span", { key: "text", className: "core-power-row-text" },
+      React.createElement("span", { key: "title", className: "core-power-label core-power-row-title" }, row.label),
+      React.createElement("span", { key: "sub", className: "core-power-row-sub" }, starfieldSubtitle(row.kind, words)))];
+}
+export function StarfieldPowerList({ rows, words, menuItem }: { rows: StarfieldRow[]; words: StarfieldWords; menuItem: any }) {
+  const [confirming, setConfirming] = (React as any).useState(undefined as StarfieldRow["kind"] | undefined);
+  const [returnTo, setReturnTo] = (React as any).useState(undefined as StarfieldRow["kind"] | undefined);
+  const [generation, setGeneration] = (React as any).useState(0);
+  const { Focusable, DialogButton } = DFL as any;
+  const cancel = () => { const kind = confirming; setConfirming(undefined); setReturnTo(kind); setGeneration((value: number) => value + 1); };
+  const open = confirming ? rows.find(row => row.kind === confirming) : undefined;
+  return React.createElement("div", { className: "core-power-list", "data-core-power-list": "starfield" },
+    React.createElement("div", { key: "head", className: "core-power-head", "aria-hidden": "true" },
+      React.createElement("img", { key: "emblem", className: "core-power-emblem", src: starfieldEmblem(), alt: "", width: 36, height: 36 }),
+      React.createElement("span", { key: "kicker", className: "core-power-kicker" }, words.power)),
+    ...rows.map(row => STARFIELD_CONFIRMS.includes(row.kind) && Focusable
+      ? React.createElement(Focusable, { key: `core-power-${row.kind}-${returnTo === row.kind ? generation : 0}`, className: "core-power-row", "data-core-power-row": row.kind,
+          "aria-pressed": confirming === row.kind, autoFocus: returnTo === row.kind, focusable: true, noFocusRing: true,
+          onActivate: () => { setConfirming(row.kind); setReturnTo(undefined); } }, ...starfieldRowBody(row, words))
+      : React.createElement(menuItem, { key: `core-power-${row.kind}`, onSelected: row.action, children: starfieldRowBody(row, words) })),
+    open && Focusable && DialogButton ? React.createElement(Focusable, { key: `core-power-confirm-${open.kind}`, className: "core-power-confirm", "data-core-power-confirm": open.kind,
+      "flow-children": "row", onCancelButton: (event: any) => { try { event?.stopPropagation?.(); } catch { /* The menu closes instead. */ } cancel(); } },
+      React.createElement("span", { key: "title", className: "core-power-confirm-title" }, starfieldConfirmTitle(open.kind, words)),
+      React.createElement(DialogButton, { key: "go", className: "core-power-confirm-go", onClick: () => open.action() }, open.label),
+      React.createElement(DialogButton, { key: "cancel", className: "core-power-confirm-cancel", autoFocus: true, onClick: cancel }, words.cancel)) : null);
 }
 
 // The tree with its power items trimmed: the element whose children hold Steam's power items gets the trimmed list.

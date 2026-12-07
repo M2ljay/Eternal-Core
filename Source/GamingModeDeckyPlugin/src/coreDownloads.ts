@@ -120,11 +120,17 @@ export function clearDownloadsRouteEmpty(doc: any): boolean {
     return boxes.length > 0;
   } catch { return false; }
 }
+export const DOWNLOADS_ROUTE_CONTENT = "img:not([data-core-ui-chrome] img):not([data-core-ui-chrome]), canvas:not([data-core-ui-stars]):not([data-core-stars])";
+export function downloadsRouteHasContent(doc: any): boolean {
+  try { const root = doc.querySelector("[data-react-nav-root]") ?? doc.body; return !!root?.querySelector?.(DOWNLOADS_ROUTE_CONTENT); } catch { return false; }
+}
 export function syncDownloadsRouteEmpty(doc: any, onDownloads: boolean, parts: Parts & { page?: string }, words: Words & { body?: string }): "shown" | "waiting" | "none" {
   try {
     const page = parts.page ? doc.querySelector(parts.page) : null;
     const items = parts.item ? doc.querySelector(parts.item) : null;
-    if (!onDownloads || page || items) { clearDownloadsRouteEmpty(doc); return "none"; }
+    // 3.4.20 (X17): Downloads is also /library/downloads now, and the class map may name nothing on Steam's page there:
+    // anything Steam draws on the route (a game's art, the speed graph) means the page is not empty.
+    if (!onDownloads || page || items || downloadsRouteHasContent(doc)) { clearDownloadsRouteEmpty(doc); return "none"; }
     const html = doc.documentElement;
     const existing = doc.querySelector(`[${DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE}]`);
     if (existing) return "shown";
@@ -143,4 +149,63 @@ export function syncDownloadsRouteEmpty(doc: any, onDownloads: boolean, parts: P
     root.appendChild(box);
     return "shown";
   } catch { return "none"; }
+}
+
+// ---- 3.4.20 (QUEUE-3.4.15 X17: "none of the W17 download spec landed") ----
+// Why: W17's page rules hung off the `downloads` class map's DownloadsPage and on class-name fragments ([class*="Graph"],
+// [class*="Pill"], [class*="TopSection"]...). Steam's class names are hashed (no tour capture ever recorded a "downloads"
+// surface, even on the Downloads route), so the fragments never matched anything, and the menu opens Downloads at
+// /library/downloads, which was not the Downloads page for Core (coreChromeState.ts routePage) until 3.4.20. Now the page
+// is the route (html[data-core-page="downloads"], as Media is) and its parts are read by what they are, not by their
+// class: this marks them (DOWNLOADS_PART_ATTRIBUTE) and coreUiStyles.ts ("3.4.20 (X17)") paints the marks.
+//   hero     the active download's banner: the first wide box near the top holding the speed graph (a canvas or an svg);
+//   graph    the speed graph (each canvas, and each svg wider than an icon);
+//   pill     a small rounded label filled with Steam's blue or green that is not a button (Update on launch);
+//   status   a short line of text in the hero cut by its own box (the "Patching f…" status), shown whole;
+//   edge     a box in the hero whose right edge runs past the screen (the right column cut off): it may shrink.
+export const DOWNLOADS_PART_ATTRIBUTE = "data-core-dl-part";
+const isBlueOrGreen = (value: unknown) => {
+  const match = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(String(value ?? ""));
+  if (!match) return false;
+  const [r, g, b, a] = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
+  if (a <= 0.05) return false;
+  const blue = b >= 180 && r <= 120 && b - r >= 90;
+  const green = g >= 140 && g - r >= 40 && g - b >= 10;
+  return blue || green;
+};
+const buttonLike = (element: any) => { try { return element.matches?.("button, .DialogButton, [role='button']") === true; } catch { return false; } };
+const mark = (element: any, part: string) => { try { if (element.getAttribute?.(DOWNLOADS_PART_ATTRIBUTE) !== part) element.setAttribute(DOWNLOADS_PART_ATTRIBUTE, part); return 1; } catch { return 0; } };
+// Answers how many parts were marked this pass. `root` is the route's container; `view` its window.
+export function markDownloadsParts(root: any, view: any, limit = 600): number {
+  if (!root || !view) return 0;
+  const width = Number(view.innerWidth) || 0, height = Number(view.innerHeight) || 0;
+  const style = (element: any) => { try { return view.getComputedStyle(element); } catch { return undefined; } };
+  const box = (element: any) => { try { return element.getBoundingClientRect(); } catch { return undefined; } };
+  let marked = 0, looked = 0, hero: any;
+  const queue: any[] = Array.from(root.children ?? []);
+  while (queue.length && looked < limit) {
+    const element = queue.shift();
+    looked++;
+    let chrome = false;
+    try { chrome = !!element.closest?.("[data-core-ui-chrome]") || element.hasAttribute?.("data-core-ui-chrome"); } catch { chrome = false; }
+    if (chrome) continue;
+    const tag = String(element?.tagName ?? "").toUpperCase();
+    const r = box(element);
+    if (tag === "CANVAS") { marked += mark(element, "graph"); continue; }
+    if (tag === "SVG") { if (r && r.width > 48) marked += mark(element, "graph"); continue; }
+    if (tag === "IMG" || tag === "VIDEO") continue;
+    if (!hero && r && r.top < height * 0.45 && r.width >= width * 0.6 && r.height >= 120 && r.height < height * 0.7) {
+      let graph = false;
+      try { graph = !!element.querySelector?.("canvas, svg"); } catch { graph = false; }
+      if (graph) { hero = element; marked += mark(element, "hero"); }
+    }
+    const computed = r && r.width > 0 ? style(element) : undefined;
+    if (computed && !buttonLike(element) && r.height > 0 && r.height <= 32 && isBlueOrGreen(computed.backgroundColor) && /\S/.test(String(element.textContent ?? ""))) marked += mark(element, "pill");
+    else if (computed && hero && hero.contains?.(element) && element !== hero) {
+      if (r.right > width + 0.5) marked += mark(element, "edge");
+      else if (computed.textOverflow === "ellipsis" && element.scrollWidth > element.clientWidth + 1) marked += mark(element, "status");
+    }
+    try { queue.push(...Array.from(element.children ?? [])); } catch { /* No children. */ }
+  }
+  return marked;
 }

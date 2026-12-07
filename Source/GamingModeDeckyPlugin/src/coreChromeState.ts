@@ -33,7 +33,10 @@ export function routePage(path: unknown): string {
   if (/^\/account(\/|$)/i.test(text)) return "account";
   if (/^\/decky\/store(\/|$)/i.test(text)) return "decky-store";
   if (/^\/nexus-mods(\/|$)/i.test(text)) return "forge";
-  if (/^\/downloads(\/|$)/i.test(text)) return "downloads";
+  // 3.4.20 (X17, why none of W17 showed on the TV): the Steam menu opens Downloads at /library/downloads (the snapshot's
+  // steamMenuItems), not /downloads, which only the UI Tour navigated to; that route was no page at all, so the Downloads
+  // reader and every route rule stood down.
+  if (/^(\/library)?\/downloads(\/|$)/i.test(text)) return "downloads";
   // 3.4.3 (E1): Search, and a game's own page (its tabs: Activity, Your stuff, Community, Game info), read for Core's palette.
   if (/^\/search(\/|$)/i.test(text)) return "search";
   if (/^\/library\/app\/\d+(\/(?!guides|achievements)[^/]*)?\/?$/i.test(text)) return "game";

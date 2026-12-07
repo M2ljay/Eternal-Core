@@ -158,7 +158,8 @@ test("toggles: Steam's own toggle, recoloured by one rule in Core's colours; the
 test("G8 (3.4.16 part): Updates, Health and System are pages of Steam Settings > Core; every link opens them there", () => {
   const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
   // 3.4.17: Task manager joins them; Plugins is part of Updates & plugins (U2).
-  assert.deepEqual([...model.CORE_GROUP], ["voice", "home-assistant", "look", "power", "updates", "task-manager", "health", "system"]);
+  // 3.4.20 (X1, X18): Voice, Home Assistant, Look, Power, Streaming, Plugins, Health; Updates on Steam's System page.
+  assert.deepEqual([...model.CORE_GROUP], ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health"]);
   assert.deepEqual([...model.CORE_LINKS], [], "no page of Core's group links into the Dashboard any more");
   const hub = loadTs("dashboardSections.ts", {}, new Map());
   const links = [];
@@ -167,7 +168,7 @@ test("G8 (3.4.16 part): Updates, Health and System are pages of Steam Settings >
   hub.openDashboardAt("settings", "home-assistant");
   assert.deepEqual(links, ["updates", "plugins", "health", "system", "home-assistant"], "notices, Health fixes and Open updates land on the page itself");
   assert.match(source("coreSettingsMerge.tsx"), /id === "system" \? <CoreSystemPage locale=\{locale\} \/>/);
-  assert.match(hub.settingsUpdateSentence("en", "Steam is up to date."), /Settings › Core › Updates\.$/);
+  assert.match(hub.settingsUpdateSentence("en", "Steam is up to date."), /Updates & About, at the top of this page\.$/);
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Dashboard|панель Core ›|控制面板|ダッシュボード|대시보드|डैशबोर्ड/, language);
 });
 

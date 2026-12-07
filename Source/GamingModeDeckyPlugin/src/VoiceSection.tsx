@@ -1,4 +1,5 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
+import { core3420Copy } from "./core3420Locale";
 import { call } from "./controlBackend";
 import { CORE, coreFocus } from "./corePalette";
 import { callsMicMessage, callsMicView, discordInstalled, micView, partyMessage, scopeView, voiceCopy, type PartyAnswer, type VoiceAnswer } from "./voiceReport";
@@ -132,7 +133,7 @@ export function VoiceSection({ locale }: { locale: string }) {
             <MicIcon off={mic.muted} />
             <span className="core-voice-text">
               <span className="core-voice-label">{answer === null ? text.agentDown : mic.button}</span>
-              <span className="core-voice-state" role="status">{answer === undefined ? "…" : mic.line}</span>
+              <span className="core-voice-state" role="status">{answer === undefined ? "…" : mic.state === "live" ? core3420Copy(locale).voiceLine /* 3.4.20 (X1): the controller way to toggle, no keyboard shortcut. */ : mic.line}</span>
             </span>
           </DialogButton>
           {mic.detail && <div className="core-voice-hint">{mic.detail}</div>}

@@ -180,7 +180,9 @@ function checkSheet(sheet) {
     // 3.3.15 (in-game review I8): the on-screen keyboard is not in these fake maps.
     "osk",
     // 3.4.5: Steam's gamepad slider is not in these fake maps.
-    "sliders"]);
+    "sliders",
+    // 3.4.20 (X1, X9): Settings' page list items and the game page's action row are not in these fake maps either.
+    "settings-groups-3420", "game-play-flat-3420"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

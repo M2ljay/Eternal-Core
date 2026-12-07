@@ -1,4 +1,5 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
+import { core3420Copy } from "./core3420Locale";
 import { coreDrawsToasts } from "./coreFoldRuntime";
 import { call } from "./controlBackend";
 import { CORE, CORE_FOCUS, CORE_RADII, coreAlpha, coreFocus, corePrimaryCss } from "./corePalette";
@@ -775,7 +776,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
       cancelled: () => cancelled,
       // The toast's body carries the time: Core's toast filter drops the same title and body within six hours.
-      words: { toast: `${text.toast} · ${stamp}`, steamGame: text.steamGame, romGame: text.romGame, pages: text.pages, dashboard: hubCopy(locale) as any },
+      words: { toast: `${text.toast} · ${stamp}`, steamGame: text.steamGame, romGame: text.romGame, pages: text.pages, dashboard: { ...hubCopy(locale), streaming: core3420Copy(locale).streaming } as any },
       log: line => console.info(line),
     });
     overlay.remove(); overlay = undefined;

@@ -30,6 +30,9 @@ export const MERGED_CATEGORIES: ReadonlyArray<{ category: string; steam: readonl
   { category: "display", steam: ["display"] },
   { category: "controller", steam: ["controller", "controllers"], match: /controller|gamepad/ },
   { category: "notifications", steam: ["notifications"] },
+  // 3.4.20 (QUEUE-3.4.15 X1, X18, Vonn's decision): the Updates page retires; Core's, Windows' and the drivers' updates
+  // (with Core's About) sit on Steam's own System page, beside Steam's updates. A link that names "updates" opens it.
+  { category: "updates", steam: ["system"] },
 ];
 export function matchesCategory(entry: { steam: readonly string[]; match?: RegExp }, key: string): boolean {
   return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
@@ -69,6 +72,7 @@ export function matchesPage(entry: { category: string; steam: readonly string[];
 // monochrome sidebar style by coreSettingsMerge.tsx.
 export const GROUP_ICONS: Readonly<Record<string, string>> = {
   voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows",
+  streaming: "cast",
   sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
 };
 // Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
@@ -80,12 +84,16 @@ export const GROUP_ICONS: Readonly<Record<string, string>> = {
 // 3.4.17 (tour 3.4.16 U2: "Updates & plugins" and "Plugins" side by side, and two "System" entries): Plugins is part of
 // Updates & plugins (one page: what waits, then every plugin and the store), and Core's System is "Startup & streaming"
 // (hubCopy systemPage), so Steam's own System is the only System. A link that names "plugins" opens Updates & plugins.
-export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "task-manager", "health", "system"];
+// 3.4.20 (QUEUE-3.4.15 X1, Gemini's restructure, and X18, Vonn's decisions): Voice, Home Assistant, Look, Power,
+// Streaming, Plugins, Health. Updates retires into Steam's System page (MERGED_CATEGORIES "updates"), Task manager into
+// Health, Startup & streaming into Power (startup mode) and Streaming; Plugins is its own page again.
+export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health"];
 export const CORE_LINKS: readonly string[] = [];
 // The pages that draw a whole section (not a settings card): coreSettingsMerge.tsx corePage.
-export const CORE_SECTION_PAGES: readonly string[] = ["updates", "task-manager", "health", "system"];
-// Pages folded into another: a link to the key opens the value.
-export const CORE_PAGE_ALIASES: Readonly<Record<string, string>> = { plugins: "updates" };
+export const CORE_SECTION_PAGES: readonly string[] = ["streaming", "plugins", "health"];
+// Pages folded into another: a link to the key opens the value. 3.4.20 (X1, X18): every link that opened a retired page
+// opens its new place (Task manager in Health; the old System page's streaming in Streaming).
+export const CORE_PAGE_ALIASES: Readonly<Record<string, string>> = { "task-manager": "health", system: "streaming" };
 export const corePageFor = (category: string | undefined) => category ? CORE_PAGE_ALIASES[category] ?? category : category;
 // Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
 export const CORE_PAGE_PREFIX = "core-";
