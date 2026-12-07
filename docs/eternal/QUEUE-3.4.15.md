@@ -285,3 +285,12 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
   - Sub-page rows (Display, TV picture, Usage, Controller layout) without card boxes, each with a live value + chevron (4K · 120, picture mode, CPU% · temp, controller name).
   - Usage sub-page: tighter spacing, 3.5 px bars per metric, "Storage" instead of DISK C: / SSD.
   - Display, TV picture, Controller sub-pages: same back header, Option B rows, Core toggles.
+- X24. (Vonn 19:53, spec from Claude chat; decisions 21:26) Search page (47, 48):
+  - Search pill always visible and centred above the tabs (max 560 px, 44 px tall, 10 px radius); rest rgba(35,40,46,.62) + 1 px rgba(255,255,255,.10); focus #4B545D + 3 px crimson left bar in its gutter. Placeholder "Search games, friends, or store…", clear (x) when not empty, cyan Jarvis voice chip on the right (decided: include).
+  - Bug: exclude the input and its wrapper from the compact-item ::after crimson line (it floats under the placeholder in 48).
+  - Tabs ALL | LIBRARY | FRIENDS | STORE | TOOLS text-only (hide Steam's grid icons), no L1/R1, one 28x3 inner line on the active tab; focus adds the plate.
+  - Title + result count strip above results, same as Library/Favorites ("21 RESULTS").
+  - Results use Core's shared Kinetic Dock rule (no dim per X19, no ring, no white border; the spec's 6 px / 1.025 / white border is replaced by the standard), no :has(), will-change only on the focused tile, settle guard (X12).
+  - Coverless games (decided: approved gradient exception): linear-gradient(145deg,#21262D,#12151A), 1 px rgba(255,255,255,.08) border, 14x2 crimson tick at top 8 / left 8 (rgba(224,49,74,.72)), plus the game's name.
+  - Friends rows Option B (transparent at rest, plate + left bar on focus); no-results text straight on the starfield.
+  - Footer keeps the Steam logo next to MENU (decided); four-dot glyphs right.
