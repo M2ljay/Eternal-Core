@@ -278,7 +278,7 @@ test("Achievements v2: five closest (Steam and RetroAchievements), six recent, t
   assert.match(tab, /source === "ra"\s*\? <span className="core-ach-chip" aria-label=\{sourceName\(source\)\} data-source="ra">RA<\/span>/);
   assert.match(tab, /data-source="steam"><SiSteam aria-hidden="true" \/><\/span>/);
   assert.match(tab, /text\.leftPct\.replace\("\{n\}", String\(entry\.total - entry\.unlocked\)\)\.replace\("\{pct\}", String\(pct\)\)/, "68 left · 10%");
-  assert.match(tab, /<p className="core-ach-quiet">\{data \? text\.noUnlocks : "…"\}<\/p>/, "no unlocks: one quiet line");
+  assert.match(tab, /<p className="core-ach-quiet">\{data \? \(closest\.length \? text\.noUnlocksClosest : text\.noUnlocks\) : "…"\}<\/p>/, "no unlocks: one quiet line");
   assert.match(tab, /withTimeout\(fromBridge\(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock\), TIMEOUT_MS\)/);
   assert.doesNotMatch(tab, /`RA · /, "RetroAchievements is never \"RA\"");
 });

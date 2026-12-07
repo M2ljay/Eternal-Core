@@ -52,12 +52,12 @@ test("W22 3: filter tabs with one underline and no L1 / R1; 16:9 captures on Kin
   const tabs = part(css, "media-polish");
   assert.doesNotMatch(tabs, /content:"L1"/);
   assert.match(tabs, /body:is\(\[data-core-page="media"\] \*\) \._T\._T\._S\._S \._TT\._TT::after,[^{]*\{opacity:1 !important;background-color:#E0314A/, "the open tab's one line");
-  assert.deepEqual(plain(focus.CORE_MEDIA_COVER_FOCUS), { liftPx: 6, scale: 1.026, neighborFilter: "brightness(0.8) saturate(0.9)" });
+  assert.deepEqual(plain(focus.CORE_MEDIA_COVER_FOCUS), { liftPx: 6, scale: 1.026 });
   const media = part(css, "media-page");
   assert.match(media, /:not\(\[data-core-ui-chrome\] \*\)\{border-radius:6px !important\}/);
-  assert.match(media, /:is\(\[data-core-cover-grid\] \*\):not\([^)]*\)\)\{filter:brightness\(0\.8\) saturate\(0\.9\) !important\}/, "the neighbours dim");
+  assert.doesNotMatch(media, /data-core-cover-grid|brightness\(0\.8\)/, "3.4.20 (X19): no neighbour dim");
   assert.match(media, /\[data-core-pal="accent"\]\{position:absolute !important;top:8px !important;left:8px !important;z-index:6 !important;background-color:rgba\(0,0,0,0\.58\)/, "the clip badge top left");
   assert.match(media, /\[data-core-pal="accent"\]::before\{content:"" !important;[^}]*width:6px !important;height:6px !important;[^}]*background-color:#E0314A/, "its crimson dot");
-  assert.match(source("coreCoverEdge.ts"), /CORE_COVER_SELECTORS = \[[^\]]*MEDIA_CAPTURE_SELECTOR\]/, "the edge guard marks Media's grid for the dim");
+  assert.match(source("coreCoverEdge.ts"), /CORE_COVER_SELECTORS = \[[^\]]*MEDIA_CAPTURE_SELECTOR\]/, "the edge guard finds Media's covers");
   assert.match(part(css, "game-footer-fade"), /body:is\(\[data-core-page="media"\] \*\) \._F\._F::before/);
 });

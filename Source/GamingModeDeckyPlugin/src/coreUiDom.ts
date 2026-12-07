@@ -479,10 +479,18 @@ export function isCoverBadgeRect(box: Rect, part: Rect): boolean {
   const end = cy <= box.height * 0.25 || cy >= box.height * 0.6;
   return side && end;
 }
-export function markCoverBadges(boxes: any[], limit = 120): number {
+// 3.4.20 (X10): a capsule scanned in the last COVER_BADGES_RESCAN_MS for the cover it shows now (its image's src) is not
+// read again: the scan read every part's box of up to 120 capsules on every one-second sync. A badge Steam adds late is
+// still caught by the rescan.
+export const COVER_BADGES_RESCAN_MS = 8000;
+const badgeScans = new WeakMap<object, { src: string; at: number }>();
+export function markCoverBadges(boxes: any[], limit = 120, now: number = Date.now()): number {
   let marked = 0;
   for (const box of boxes.slice(0, limit)) {
     try {
+      const seen = String(box.querySelector?.("img")?.getAttribute?.("src") ?? "");
+      const prior = box && typeof box === "object" ? badgeScans.get(box) : undefined;
+      if (seen && prior && prior.src === seen && now - prior.at < COVER_BADGES_RESCAN_MS) continue;
       const outer = box.getBoundingClientRect?.();
       if (!outer) continue;
       for (const part of Array.from(box.querySelectorAll?.("div,span,svg") ?? []) as any[]) {
@@ -492,6 +500,8 @@ export function markCoverBadges(boxes: any[], limit = 120): number {
         part.setAttribute(COVER_BADGE_ATTRIBUTE, "");
         marked++;
       }
+      // Only once the capsule has a size (a capsule still laying out is scanned again on the next pass).
+      if (seen && outer.width > 0 && outer.height > 0 && box && typeof box === "object") badgeScans.set(box, { src: seen, at: now });
     } catch { /* Next capsule. */ }
   }
   return marked;

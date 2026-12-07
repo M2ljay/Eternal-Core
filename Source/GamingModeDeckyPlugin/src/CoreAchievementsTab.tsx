@@ -11,9 +11,9 @@ import { coreHomeCopy } from "./coreHomeLocale";
 import { gameMenuProps } from "./coreGameMenu";
 import { SiSteam } from "react-icons/si";
 import {
-  CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RA_RECENT_ASK, collectorBridge, fromBridge, mergeClosest, mergeUnlocks, monthUnlocks, percentOf, raNearlyDone, raUnlock,
-  rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamUnlocks, storeRates, storedModel, whenText, withRarity, writeJson,
-  type NearlyDone, type RarityCache, type Unlock,
+  CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RA_RECENT_ASK, RECENT_LIMIT, collectorBridge, fromBridge, gamesWithUnlocks, mergeClosest, mergeUnlocks, monthUnlocks, percentOf,
+  raNearlyDone, raUnlock, rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamNextUp, steamUnlocks, storeRates, storedModel, whenText, withRarity, writeJson,
+  type NearlyDone, type NextUp, type RarityCache, type Unlock,
 } from "./coreAchievements";
 import { favoriteArt } from "./coreFavoriteArt";
 
@@ -119,14 +119,22 @@ function keepRates(appId: number, rates: Record<string, number>) {
 const subscribeRarity = (listener: () => void) => { rarityListeners.add(listener); return () => { rarityListeners.delete(listener); }; };
 
 // Read in the background; each game's rarity is kept as its answer arrives (only when its cached rates are stale).
-export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: NearlyDone[]; month: number }> {
+// 3.4.20 (X14, Vonn: "This month: 0", Recent unlocks empty): the tab always shows something. Unlocks of any date: when the
+// most recently played Steam games hold fewer than RECENT_LIMIT, more games are asked (every game Steam's progress
+// cache shows with an unlock, most recently played first, FALLBACK_BATCH at a time, at most FALLBACK_GAMES). With no
+// unlock at all (Steam's or RetroAchievements'), the next achievement to earn in each Steam game closest to 100%.
+const FALLBACK_GAMES = 24, FALLBACK_BATCH = 8;
+const lastPlayedOf = (appid: number) => { try { return Number((window as any).appStore?.GetAppOverviewByAppID?.(appid)?.rt_last_time_played) || 0; } catch { return 0; } };
+export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: NearlyDone[]; month: number; next?: NextUp[] }> {
   const apps = (window as any).SteamClient?.Apps;
-  const steam = await Promise.all(recentSteamGames().map(async game => {
-    if (typeof apps?.GetMyAchievementsForApp !== "function") return [];
+  const ask = async (game: { appid: number; name: string }) => {
+    if (typeof apps?.GetMyAchievementsForApp !== "function") return undefined;
     const answer = await withTimeout(Promise.resolve().then(() => apps.GetMyAchievementsForApp(String(game.appid))), TIMEOUT_MS);
     if (answer !== undefined && rarityStale(rarity, game.appid, Math.floor(Date.now() / 1000))) keepRates(game.appid, ratesFrom(answer));
-    return steamUnlocks(answer, game);
-  }));
+    return answer;
+  };
+  const recentGames = recentSteamGames();
+  const steam = await Promise.all(recentGames.map(async game => steamUnlocks(await ask(game), game)));
   let cache: any;
   try { cache = progressSource()?.m_achievementProgress?.mapCache; } catch { cache = undefined; }
   const bridge = collectorBridge(window);
@@ -135,7 +143,20 @@ export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: N
     withTimeout(fromBridge(bridge, "getClosestToComplete", CLOSEST_LIMIT, raNearlyDone), TIMEOUT_MS),
   ]);
   const all = [...steam.flat(), ...(raRecent ?? [])];
-  return { recent: mergeUnlocks([all]), closest: mergeClosest([steamClosest(cache, nameOf), raClosest ?? []]), month: monthUnlocks(all, Date.now()) };
+  if (all.length < RECENT_LIMIT) {
+    const more = gamesWithUnlocks(cache, lastPlayedOf, recentGames.map(game => game.appid), FALLBACK_GAMES);
+    for (let at = 0; at < more.length && all.length < RECENT_LIMIT; at += FALLBACK_BATCH) {
+      const batch = await Promise.all(more.slice(at, at + FALLBACK_BATCH).map(async appid => { const game = { appid, name: nameOf(appid) }; return steamUnlocks(await ask(game), game); }));
+      all.push(...batch.flat());
+    }
+  }
+  const closest = mergeClosest([steamClosest(cache, nameOf), raClosest ?? []]);
+  let next: NextUp[] | undefined;
+  if (!all.length) {
+    const found = await Promise.all(closest.filter(entry => entry.source === "steam" && entry.appId).map(async entry => { const game = { appid: entry.appId!, name: entry.game }; return steamNextUp(await ask(game), game); }));
+    next = found.filter((item): item is NextUp => !!item).slice(0, RECENT_LIMIT);
+  }
+  return { recent: mergeUnlocks([all]), closest, month: monthUnlocks(all, Date.now()), ...(next?.length ? { next } : {}) };
 }
 
 const openAchievements = (appId?: number) => { if (appId) { try { Navigation?.Navigate?.(`/library/app/${appId}/achievements`); } catch { /* Stay on Home. */ } } };
@@ -160,7 +181,7 @@ export function SourceChip({ source }: { source: string }) {
     : <span className="core-ach-chip" aria-label={sourceName(source)} data-source="steam"><SiSteam aria-hidden="true" /></span>;
 }
 
-type Model = { recent: Unlock[]; closest: NearlyDone[]; month?: number };
+type Model = { recent: Unlock[]; closest: NearlyDone[]; month?: number; next?: NextUp[] };
 export function CoreAchievementsTab({ locale }: { locale: string }) {
   const text = coreHomeCopy(locale);
   // Drawn at once from the last model shown (never waiting on the network), then refreshed in the background.
@@ -179,6 +200,12 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
   }, []);
   const now = Date.now();
   const recent = (data?.recent ?? []).map(unlock => withRarity(unlock, rarity)), closest = data?.closest ?? [];
+  const next = recent.length ? [] : data?.next ?? [];
+  // 3.4.20 (X14): beside the heading, this month's count; with none this month but older unlocks shown, when the last
+  // one was (never "This month: 0" over a strip of unlocks).
+  const monthLine = typeof data?.month === "number" && (data.month > 0 || !recent.length)
+    ? <span className="core-ach-month">{text.thisMonth.split("{n}")[0]}<b>{text.thisMonth.includes("{n}") ? data.month : ""}</b>{text.thisMonth.split("{n}").slice(1).join("{n}")}</span>
+    : recent.length ? <span className="core-ach-month">{text.lastUnlock.replace("{when}", whenText(recent[0].at, now, locale))}</span> : null;
   // Nothing to show at all (once read): one line of hint text where the lists would start.
   if (data && !recent.length && !closest.length) return <div className="core-home"><style>{css}</style>
     <Focusable className="core-ach-empty" focusable={true}>{text.achievementsEmpty}</Focusable></div>;
@@ -186,7 +213,7 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
     <Focusable className="core-ach" flow-children="column">
       <div>
         <div className="core-ach-head-row"><h3>{text.closest}</h3>
-          {typeof data?.month === "number" ? <span className="core-ach-month">{text.thisMonth.split("{n}")[0]}<b>{text.thisMonth.includes("{n}") ? data.month : ""}</b>{text.thisMonth.split("{n}").slice(1).join("{n}")}</span> : null}</div>
+          {monthLine}</div>
         {!closest.length ? <p className="core-ach-quiet">{data ? text.achievementsEmpty : "…"}</p> : <Focusable className="core-ach-cards" flow-children="row">{closest.map((entry, i) => {
           const pct = percentOf(entry);
           return <Focusable key={`${entry.source}-${entry.appId ?? entry.game}-${i}`} className="core-ach-card" focusable={true} aria-label={`${entry.game}, ${pct}%`}
@@ -201,7 +228,7 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
         })}</Focusable>}
       </div>
       <div>
-        <div className="core-ach-head-row"><h3>{text.recentUnlocks}</h3></div>
+        <div className="core-ach-head-row"><h3>{next.length ? text.nextToEarn : text.recentUnlocks}</h3></div>
         {recent.length ? <Focusable className="core-ach-strip" flow-children="row">{recent.map((unlock, i) =>
           <Focusable key={`${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`} className="core-ach-row" focusable={true}
             aria-label={`${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`} onActivate={() => openAchievements(unlock.appId)} onClick={() => openAchievements(unlock.appId)} {...gameMenuProps(unlock.appId)}>
@@ -209,7 +236,14 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
             <div className="core-ach-text"><div className="core-ach-unlock">{unlock.name}</div>
               <div className="core-ach-sub"><SourceChip source={unlock.source} />{[unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")}</div></div>
           </Focusable>)}</Focusable>
-          : <p className="core-ach-quiet">{data ? text.noUnlocks : "…"}</p>}
+          : next.length ? <Focusable className="core-ach-strip" flow-children="row">{next.map((entry, i) =>
+            <Focusable key={`next-${entry.appId ?? entry.game}-${entry.name}-${i}`} className="core-ach-row core-ach-next" focusable={true}
+              aria-label={`${entry.name}, ${entry.game}`} onActivate={() => openAchievements(entry.appId)} onClick={() => openAchievements(entry.appId)} {...gameMenuProps(entry.appId)}>
+              {entry.icon ? <img className="core-ach-icon" alt="" src={entry.icon} /> : <span className="core-ach-icon" />}
+              <div className="core-ach-text"><div className="core-ach-unlock">{entry.name}</div>
+                <div className="core-ach-sub"><SourceChip source={entry.source} />{[entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")}</div></div>
+            </Focusable>)}</Focusable>
+          : <p className="core-ach-quiet">{data ? (closest.length ? text.noUnlocksClosest : text.noUnlocks) : "…"}</p>}
       </div>
     </Focusable>
   </div>;

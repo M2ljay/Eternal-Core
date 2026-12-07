@@ -156,7 +156,10 @@ test("W12: one shared cover-focus rule, Kinetic Dock: tokens, one transform, she
   assert.match(css, /\.t\.gpfocus\{z-index:20 !important;scale:none !important;translate:none !important;transform:translate3d\(0, -8px, 0\) scale\(1\.022\) !important;filter:brightness\(1\.07\) contrast\(1\.04\) !important/, "one transform on focus");
   assert.match(css, /\.t\[data-core-edge~="bottom"\]\{transform-origin:50% 88% !important\}/);
   assert.match(css, /\.t\[data-core-edge~="bottom"\]\[data-core-edge~="right"\]\{transform-origin:76% 88% !important\}/);
-  assert.match(css, /\.t:is\(\[data-core-cover-grid\] \*\):not\(:is\(\.gpfocus,\.gpfocuswithin,:focus,:focus-visible,:focus-within\)\)\{filter:brightness\(0\.78\) saturate\(0\.88\)/, "neighbour dim scoped by the edge guard's mark (no :has across the grid)");
+  // 3.4.20 (X19): no neighbour dim; (X10) nothing promoted at rest, only the focused cover.
+  assert.doesNotMatch(css, /data-core-cover-grid|brightness\(0\.78\)/, "no neighbour dim");
+  assert.match(css, /\.t\{[^}]*will-change:auto !important/);
+  assert.match(css, /\.t\.gpfocus\{[^}]*will-change:transform !important/);
   assert.doesNotMatch(css, /:has\(/, "no :has() in the cover rule (item 33's scroll lag)");
   assert.match(css, /\.t\.gpfocus::before\{animation:coreCoverSheen 420ms/);
   assert.match(css, /\.t::after\{[^}]*bottom:4px !important;width:28px !important;height:3px !important;[^}]*background:#E0314A !important;box-shadow:0 2px 10px 4px rgba\(0, 0, 0, 0\.65\) !important;transform:translateX\(-50%\) scaleX\(0\.25\) !important;opacity:0/);
@@ -171,8 +174,13 @@ test("W12: one shared cover-focus rule, Kinetic Dock: tokens, one transform, she
   assert.deepEqual(focus.coverEdges({ left: 20, right: 165, top: 100, bottom: 317 }, { width: 1348, height: 758 }, 717), ["left"]);
   assert.deepEqual(focus.coverEdges({ left: 1200, right: 1330, top: 100, bottom: 317 }, { width: 1348, height: 758 }), ["right"]);
   const edge = loadTs("coreCoverEdge.ts", {}, new Map());
-  const tile = { parentElement: { querySelectorAll: () => [1], parentElement: { querySelectorAll: () => [1, 2], parentElement: null } } };
-  assert.equal(edge.coverGrid(tile, ".x"), tile.parentElement.parentElement, "the nearest ancestor holding another cover");
+  // 3.4.20 (X10, X11): the focused cover from Steam's focused element: itself, the cover around it, or one just inside it.
+  const cover = { parentElement: null };
+  const wrapper = { closest: () => null, querySelector: () => cover };
+  cover.parentElement = wrapper;
+  assert.equal(edge.coverOf(wrapper, ".x"), cover, "the cover inside the focused wrapper");
+  assert.equal(edge.coverOf({ closest: () => "own" }, ".x"), "own");
+  assert.equal(edge.coverOf({ closest: () => null, querySelector: () => ({ parentElement: { parentElement: { parentElement: null } } }) }, ".x"), undefined, "never a cover deep inside a container");
 });
 
 test("W12, W4: the coverClip probe: the whole focused cover and its bar on screen, above the footer", () => {

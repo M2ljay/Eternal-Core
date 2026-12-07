@@ -122,6 +122,8 @@ function fixture(failing, runtime = {}) {
     './coreAvatarRing':{installAvatarRing:()=>install('avatar ring')()},
     // 3.4.19 (W12): the cover edge guard is set up inside the Core UI hook.
     './coreCoverEdge':{installCoverEdgeGuard:()=>noop},
+    // 3.4.20 (X12): the settle guard is set up inside the Core UI hook too.
+    './coreSettleGuard':{installSettleGuard:()=>noop},
     './steamOwnedLaunchDispatcher':steamOwnedLaunch,
     './api':{readSettings:()=>Promise.resolve({}),writeSettings:()=>Promise.resolve(),
       acknowledgeSteamModeCommand:runtime.acknowledgeSteamModeCommand??(async()=>true),

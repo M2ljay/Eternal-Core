@@ -16,9 +16,9 @@ const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id
 const TABS = { library: { GamepadLibrary: "_L" }, tabbedpage: { Tab: "_T", TabTitle: "_TT", Selected: "_S", TabRow: "_TR" }, footer: { BasicFooter: "_F" }, header: { Header: "_H" } };
 
 test("W21: the tab row's spacing (12 px names: Core's smallest size, nine still fit), no L1 / R1, one marker", () => {
-  assert.deepEqual(plain(styles.LIBRARY_TAB_ROW), { padding: "4px 28px 8px", gap: "clamp(6px,1.35vw,16px)", fontPx: 12, letterSpacing: "0.06em" });
+  assert.deepEqual(plain(styles.LIBRARY_TAB_ROW), { padding: "24px 28px 8px", gap: "clamp(6px,1.35vw,16px)", fontPx: 12, letterSpacing: "0.06em" });
   const css = part(styles.buildCoreUiCss(TABS, {}).css, "library-tabs");
-  assert.match(css, /\._L\._L \._TR\._TR\{padding:4px 28px 8px !important;box-sizing:border-box !important\}/);
+  assert.match(css, /\._L\._L \._TR\._TR\{padding:24px 28px 8px !important;box-sizing:border-box !important\}/);
   assert.match(css, /\._L\._L :has\(> \._T\._T\)\{gap:clamp\(6px,1\.35vw,16px\) !important;justify-content:center !important\}/);
   assert.match(css, /\._T\._T \._TT\._TT\{font-size:12px !important;letter-spacing:0\.06em !important;white-space:nowrap !important\}/);
   assert.doesNotMatch(css, /content:"L1"/);
@@ -42,8 +42,8 @@ test("W21: the strip between the tab row and the grid: the focused title, the ta
   assert.equal(strip.titleOf([], () => undefined, "Hades"), "Hades");
   const L = strip.LIBRARY_STRIP;
   assert.deepEqual([L.heightPx, L.padding, L.title.fontPx, L.title.weight, L.title.color, L.meta.fontPx, L.meta.color], [30, "2px 36px 8px", 15, 800, "#F5F7FA", 11, "#9AA3AE"]);
-  assert.match(strip.LIBRARY_STRIP_CSS, /\.core-lib-meta\{[^}]*text-transform:uppercase;color:#9AA3AE\}/);
-  assert.match(source("coreUi.ts"), /syncLibraryStrip\(doc, \{ library: route === "library" && !!scroller, tabRow: row, grid: scroller \?\? null \}\);/);
+  assert.match(strip.LIBRARY_STRIP_CSS, /\.core-strip-meta\{[^}]*text-transform:uppercase;color:#9AA3AE\}/);
+  assert.match(source("coreUi.ts"), /syncLibraryStrip\(doc, \{ library: route === "library" && !!scroller, tabRow: row, grid: scroller \?\? null, host \}\);/);
   assert.match(source("coreCoverEdge.ts"), /try \{ deps\.onFocus\?\.\(doc, tile \?\? undefined\); \}/, "updated on every focus move");
   assert.match(source("index.tsx"), /onFocus: \(doc, tile\) => setLibraryStripTitle\(doc, tile,/);
 });

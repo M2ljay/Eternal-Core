@@ -21,8 +21,9 @@ const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id
 test("W20 1: Home's screen one names the focused Recent game above the shelf (title only, Gemini's type, 200 ms crossfade)", () => {
   const home = source("coreHomeScreen.tsx");
   assert.match(home, /export const HOME_HERO_TITLE = \{ gapPx: 18, fadeMs: 200, font: "clamp\(24px,3vw,38px\)", weight: 900, letterSpacing: "-0\.02em", lineHeight: 1\.02, color: "#F5F7FA",/);
-  assert.match(home, /shadow: "0 4px 20px rgba\(0,0,0,\.8\)" \} as const;/);
-  assert.match(home, /\{page === "home" \? <HeroTitle title=\{items\[index\]\?\.kind === "game" \? heroTitleOf\(/, "Home's page only, the focused game (not the rested one)");
+  // 3.4.20 (X13): a tighter shadow inside a padded clip box; both pages show the focused item's title.
+  assert.match(home, /shadow: "0 1px 2px rgba\(0,0,0,\.9\), 0 2px 8px rgba\(0,0,0,\.65\)", clipPadPx: 12 \} as const;/);
+  assert.match(home, /<HeroTitle title=\{rowItemTitle\(items\[index\]\)\} \/>/, "the focused item (not the rested one)");
   assert.match(home, /className=\{`core-hero-title-text \$\{layer\.id === next\.current \? "core-title-in" : "core-title-out"\}`\}/, "the new title fades in while the old one fades out");
   assert.match(home, /\.core-hero-title-text\.core-title-in\{animation:core-title-in \$\{T\.fadeMs\}ms ease-out both\}/);
   assert.doesNotMatch(home, /core-hero-meta|core-hero-sub/, "no metadata line");
@@ -116,7 +117,7 @@ test("W23: Club's picks on the Starfield (no slab, no chip), lift, dim and bar; 
   assert.match(club, /export const CLUB_PICK = \{ artRatio: "16\/10", radiusPx: 6, shadow: "0 12px 24px rgba\(0,0,0,\.65\)", liftPx: 6, ms: 200, ease: "cubic-bezier\(\.2,1\.15,\.35,1\)",/);
   assert.match(club, /\.ph-club-card,\.ph-club-card\.gpfocus,\.ph-club-card:focus-visible\{min-height:0;height:auto;background:transparent!important;background-image:none!important;box-shadow:none!important/);
   assert.match(club, /\.ph-club-card\.gpfocus \.ph-club-art,\.ph-club-card:focus-visible \.ph-club-art\{transform:translateY\(-\$\{CLUB_PICK\.liftPx\}px\)\}/);
-  assert.match(club, /\.ph-club-picks:is\(\.gpfocuswithin,:focus-within\) \.ph-club-card:not\(\.gpfocus\):not\(:focus-visible\) \.ph-club-art\{filter:\$\{CLUB_PICK\.dim\}\}/);
+  assert.doesNotMatch(club, /\.ph-club-card:not\(\.gpfocus\):not\(:focus-visible\) \.ph-club-art\{filter/, "3.4.20 (X19): no neighbour dim");
   assert.match(club, /\.ph-club-card \.ph-club-chip,[^{]*\{display:block;height:auto;padding:0;margin-top:4px;border-radius:0;background:transparent;/, "a plain status line, no bordered pill");
   assert.match(club, /<div className="ph-club-meta">\{meta\}\{meta \? " · " : ""\}<span className=\{left\.soon \? "soon" : undefined\}>\{left\.text\}<\/span>\{beaten \? ` · \$\{beaten\}` : ""\}<\/div>/, "one meta line");
   assert.match(club, /\.ph-club-boxes\{border-top:1px solid \$\{CLUB_COLUMNS\.hairline\};padding-top:\$\{CLUB_COLUMNS\.padTopPx\}px;gap:\$\{CLUB_COLUMNS\.gapPx\}px\}/);

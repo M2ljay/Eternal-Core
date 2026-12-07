@@ -8,12 +8,13 @@
 // row and as wide as the grid, on the Library route only; the grid starts LIBRARY_STRIP.heightPx lower to make room
 // (coreUi.ts). Pure parts first; the DOM glue at the end.
 
-export const LIBRARY_STRIP = {
-  id: "core-library-strip", heightPx: 30, padding: "2px 36px 8px",
-  title: { fontPx: 15, weight: 800, letterSpacing: "-0.01em", color: "#F5F7FA" },
-  meta: { fontPx: 11, weight: 600, letterSpacing: ".06em", color: "#9AA3AE" },
-} as const;
+// 3.4.20 (X15): the strip itself is the shared focus strip (coreFocusStrip.ts): placed inside the Library's page element
+// (not the body, where it sat under Steam's page layers and never showed), with its title set by the edge guard, whose
+// focused-cover lookup now finds the Library's covers. This file keeps the Library's own parts: its id, its words, and
+// the open tab's count and sort.
+import { FOCUS_STRIP, FOCUS_STRIP_CSS, propsChain, removeFocusStrip, setFocusStripTitle, syncFocusStrip, titleOf as stripTitleOf } from "./coreFocusStrip";
 
+export const LIBRARY_STRIP = { id: "core-library-strip", ...FOCUS_STRIP } as const;
 type StripWords = { games: (n: number) => string; sorted: Record<SortKey, string> };
 export type SortKey = "alpha" | "recent" | "playtime" | "added" | "size" | "release";
 const EN: StripWords = { games: n => `${n} ${n === 1 ? "game" : "games"}`, sorted: { alpha: "sorted A–Z", recent: "sorted by last played", playtime: "sorted by play time", added: "sorted by date added", size: "sorted by size", release: "sorted by release date" } };
@@ -86,79 +87,20 @@ export function tabState(chain: any[]): { count?: number; sort?: SortKey } {
   return out;
 }
 
-// The focused capsule's game name: Steam's overview for the app its props carry, else the cover's alt text.
-export function titleOf(chain: any[], overviewOf: (appid: number) => any, alt?: string): string {
-  for (const props of chain.slice(0, 12)) {
-    try {
-      const direct = props?.app ?? props?.overview;
-      const name = direct?.display_name;
-      if (typeof name === "string" && name.trim()) return name.trim().slice(0, 120);
-      const appid = Number(direct?.appid ?? props?.appid ?? props?.appId);
-      if (appid > 0) { const found = overviewOf(appid)?.display_name; if (typeof found === "string" && found.trim()) return found.trim().slice(0, 120); }
-    } catch { /* Next. */ }
-  }
-  return typeof alt === "string" ? alt.trim().slice(0, 120) : "";
-}
+// The focused capsule's game name (the shared strip's rule).
+export const titleOf = stripTitleOf;
 
 // ---- DOM ----
 
-function propsChain(element: any, limit = 24): any[] {
-  const out: any[] = [];
-  try {
-    const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
-    let node = key ? element[key] : undefined;
-    for (let depth = 0; node && depth < limit; depth++, node = node.return) if (node.memoizedProps && typeof node.memoizedProps === "object") out.push(node.memoizedProps);
-  } catch { /* Not React's. */ }
-  return out;
-}
-const S = LIBRARY_STRIP;
-export const LIBRARY_STRIP_CSS = `#${S.id}{position:fixed;z-index:3;display:flex;justify-content:space-between;align-items:baseline;gap:24px;box-sizing:border-box;height:${S.heightPx}px;padding:${S.padding};` +
-  `background:#000000;pointer-events:none}` +
-  `#${S.id}[hidden]{display:none}` +
-  `#${S.id} .core-lib-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${S.title.fontPx}px;font-weight:${S.title.weight};letter-spacing:${S.title.letterSpacing};color:${S.title.color}}` +
-  `#${S.id} .core-lib-meta{flex:none;white-space:nowrap;font-size:${S.meta.fontPx}px;font-weight:${S.meta.weight};letter-spacing:${S.meta.letterSpacing};text-transform:uppercase;color:${S.meta.color}}` +
-  `html[data-core-side-open] #${S.id}{visibility:hidden}`;
+export const LIBRARY_STRIP_CSS = FOCUS_STRIP_CSS;
 
-function stripIn(doc: Document, create: boolean): HTMLElement | undefined {
-  let strip = doc.getElementById(S.id) as HTMLElement | null;
-  if (!strip && create && doc.body) {
-    strip = doc.createElement("div");
-    strip.id = S.id;
-    strip.setAttribute("aria-hidden", "true");
-    const style = doc.createElement("style"); style.textContent = LIBRARY_STRIP_CSS;
-    const title = doc.createElement("span"); title.className = "core-lib-title";
-    const meta = doc.createElement("span"); meta.className = "core-lib-meta";
-    strip.append(style, title, meta);
-    doc.body.appendChild(strip);
-  }
-  return strip ?? undefined;
+// Every sync: on the Library, the strip sits under the tab row (its bottom edge), inside the Library's page element
+// (`host`), as wide as the grid, with the open tab's count and sort; elsewhere it is hidden. Answers whether it is shown.
+export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; host?: Element | null; locale?: string }): boolean {
+  let meta: string | undefined;
+  if (options.library && options.tabRow) { try { const state = tabState(propsChain(options.tabRow, 40)); meta = stripMeta(state.count, state.sort, stripWords(options.locale)); } catch { meta = ""; } }
+  return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta });
 }
-function setText(element: Element | null | undefined, text: string) { if (element && element.textContent !== text) element.textContent = text; }
-
-// Every sync: on the Library, the strip sits under the tab row (its bottom edge), as wide as the grid, with the open tab's
-// count and sort; elsewhere it is hidden. Answers whether the strip is shown.
-export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; locale?: string }): boolean {
-  const strip = stripIn(doc, options.library && !!options.tabRow);
-  if (!strip) return false;
-  if (!options.library || !options.tabRow) { if (!strip.hidden) strip.hidden = true; return false; }
-  try {
-    const row = options.tabRow.getBoundingClientRect();
-    const grid = options.grid?.getBoundingClientRect?.();
-    const left = grid ? grid.left : row.left, width = grid ? grid.width : row.width;
-    const place = `top:${Math.round(row.bottom)}px;left:${Math.round(left)}px;width:${Math.round(width)}px`;
-    if (strip.getAttribute("style") !== place) strip.setAttribute("style", place);
-    const state = tabState(propsChain(options.tabRow, 40));
-    setText(strip.querySelector(".core-lib-meta"), stripMeta(state.count, state.sort, stripWords(options.locale)));
-    if (strip.hidden) strip.hidden = false;
-  } catch { strip.hidden = true; return false; }
-  return true;
-}
-// On a focus move (coreCoverEdge.ts): the focused cover's title, or nothing when the focus is not on a cover.
-export function setLibraryStripTitle(doc: Document, tile: Element | undefined, overviewOf: (appid: number) => any) {
-  const strip = stripIn(doc, false);
-  if (!strip) return;
-  let alt = "";
-  try { alt = (tile?.querySelector("img[alt]") as HTMLImageElement | null)?.alt ?? ""; } catch { alt = ""; }
-  setText(strip.querySelector(".core-lib-title"), tile ? titleOf(propsChain(tile), overviewOf, alt) : "");
-}
-export function removeLibraryStrip(doc: Document) { try { doc.getElementById(S.id)?.remove(); } catch { /* Gone. */ } }
+// On a focus move (coreCoverEdge.ts): every strip of the document (the Library's, Search's) names the focused cover.
+export const setLibraryStripTitle = setFocusStripTitle;
+export function removeLibraryStrip(doc: Document) { removeFocusStrip(doc, LIBRARY_STRIP.id); }

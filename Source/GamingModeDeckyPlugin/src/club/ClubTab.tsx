@@ -60,7 +60,7 @@ export const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 1
 export const CLUB_PICK = { artRatio: "16/10", radiusPx: 6, shadow: "0 12px 24px rgba(0,0,0,.65)", liftPx: 6, ms: 200, ease: "cubic-bezier(.2,1.15,.35,1)",
   // Colours from Core's palette (this file holds no literals): the spec's greys are Core's hint grey (the status line at
   // 70%), its near-white is Core's white.
-  dim: "brightness(.82) saturate(.9)", bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) } as const;
+  bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) } as const;
 export const CLUB_COLUMNS = { hairline: "rgba(255,255,255,.08)", padTopPx: 16, gapPx: 24, headingPx: 10, headingTracking: ".11em", heading: CORE.hint,
   fieldFill: "rgba(24,28,34,.85)", fieldEdge: "rgba(255,255,255,.1)" } as const;
 // Every category draws the same accent (the board: one accent for all; was a colour per category).
@@ -145,7 +145,7 @@ const css = `
   border-radius:999px;background:${CORE.crimson};box-shadow:0 0 0 1px ${coreAlpha(CORE.black, 0.55)};opacity:0;pointer-events:none;z-index:2}
 .ph-club-card.gpfocus .ph-club-art,.ph-club-card:focus-visible .ph-club-art{transform:translateY(-${CLUB_PICK.liftPx}px)}
 .ph-club-card.gpfocus .ph-club-art::after,.ph-club-card:focus-visible .ph-club-art::after{opacity:1}
-.ph-club-picks:is(.gpfocuswithin,:focus-within) .ph-club-card:not(.gpfocus):not(:focus-visible) .ph-club-art{filter:${CLUB_PICK.dim}}
+/* 3.4.20 (X19): no neighbour dim on the picks (every cover grid is the same). */
 .ph-club-card .ph-club-details{padding:10px 2px 0}
 .ph-club-card .ph-club-tag{font-size:${CLUB_PICK.kickerPx}px;color:${CLUB_PICK.kicker};letter-spacing:.12em}
 .ph-club-card .ph-club-tag::before{border-radius:50%}
