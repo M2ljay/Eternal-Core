@@ -277,3 +277,11 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
   - Needs setup: muted orb, privacy line "Nothing is sent until you ask. Locks, garage, and alarm always stay on your phone.", one focused "Open Setup · Add API key" row.
   - Decided (Vonn 19:25): Jarvis's accent is cyan #39D0FF (Jarvis only; focus plates and lines stay crimson). The keycap and orb gradients are approved exceptions.
 - X22. (Vonn 19:29, Gemini spec, work/feedback-3420/X22-notifications-toast-spec.txt) Quick Access Notifications: header with crimson unread pill + Clear all; NEW / EARLIER groups; crimson 7 px unread dots (no green); 28 px contextual icons; Option B row focus; "All caught up" empty state. Toast: 3 px full-height crimson left bar instead of the top hairline, 340 px frosted obsidian card, 34 px contextual icon (arc reactor for Core), 220 ms lift-in entry (reduced motion: fade). Tour must capture both (53, 71) with at least one unread notification and a live toast; the toast should only animate on arrival (X12 rule).
+- X23. (Vonn 19:36, Gemini spec, work/feedback-3420/X23-qam-core-spec.txt) Quick Access > Core polish, whole main view on one screen with no scrolling:
+  - One header row: 22 px Core emblem + "Core" left; Settings, Power, Jarvis icon buttons right (34 px; focus #4B545D + 18x2.5 inner line, crimson, cyan for Jarvis).
+  - Audio output and TV volume as Option B hairline rows (no dark slab); strip Windows endpoint prefixes ("3 - LG TV" -> "LG TV"); TV volume keeps the echo lockout and throttle.
+  - The 4 toggle tiles each get a one-word caption under the icon (as the 4 tiles actually are: Mic, HDR, Stream, and the fourth); on = crimson tint + border + 5 px dot; focus = #4B545D + 26x3 inner line, no ring.
+  - Performance overlay as a segmented strip Off | FPS | Compact | Full; the active mode always visible (crimson tint + dot); focus = #4B545D + inner line.
+  - Sub-page rows (Display, TV picture, Usage, Controller layout) without card boxes, each with a live value + chevron (4K · 120, picture mode, CPU% · temp, controller name).
+  - Usage sub-page: tighter spacing, 3.5 px bars per metric, "Storage" instead of DISK C: / SSD.
+  - Display, TV picture, Controller sub-pages: same back header, Option B rows, Core toggles.
