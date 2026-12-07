@@ -94,8 +94,12 @@ export const HOME_RING_PX = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx;
 // 3.4.19 (W20, Gemini's Home polish, locked by the owner): the focused Recent game's title above the shelf, title only.
 // Left-aligned at the page's inset, 18 px above the shelf's tallest cover; Gemini's type; a 200 ms crossfade as the
 // focus moves.
+// 3.4.20 (X13, Vonn's photo 18:59, Fight Night Round 2 on a light hero: a grey box behind the title): that box was the
+// title's own 20 px shadow cut off by the ellipsis clip (overflow:hidden) at the text's box. The shadow is tighter now
+// (it stays legible on light art, over the bottom scrim) and the clip box is padded by clipPadPx on every side and pulled
+// back by the same amount, so the text sits where it did and its shadow fades out inside the clip, never at an edge.
 export const HOME_HERO_TITLE = { gapPx: 18, fadeMs: 200, font: "clamp(24px,3vw,38px)", weight: 900, letterSpacing: "-0.02em", lineHeight: 1.02, color: "#F5F7FA",
-  shadow: "0 4px 20px rgba(0,0,0,.8)" } as const;
+  shadow: "0 1px 2px rgba(0,0,0,.9), 0 2px 8px rgba(0,0,0,.65)", clipPadPx: 12 } as const;
 // 3.4.19 (W20): the hero art's scrims (the owner's approved gradients, on hero art only): dark at the top for the top bar,
 // clear through the middle, dark again into the shelf; and from the left edge for the title.
 export const HOME_HERO_SCRIMS = ["linear-gradient(180deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.06) 24%, rgba(0,0,0,.04) 46%, rgba(0,0,0,.84) 76%, rgba(0,0,0,.98) 100%)",
@@ -119,13 +123,16 @@ export const homeScreenCss = `
    top padding, a cover's height, its bottom padding), crossfading over ${T.fadeMs} ms; gone with the shelf on screen two. */
 .core-hero-title{position:absolute;left:${R.insetVw}vw;right:${R.insetVw}vw;bottom:calc(${HOME_ROW_BOTTOM_CSS} + ${R.liftPx + 2 * HOME_RING_PX + 4}px + ${R.gameFocusedVh}vh + ${T.gapPx}px);z-index:2;
   height:calc(${T.font} * ${T.lineHeight});pointer-events:none;transition:opacity 150ms ease-out}
-.core-hero-title-text{position:absolute;left:0;bottom:0;max-width:100%;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${T.font};font-weight:${T.weight};
-  letter-spacing:${T.letterSpacing};line-height:${T.lineHeight};color:${T.color};text-shadow:${T.shadow};text-align:left}
+.core-hero-title-text{position:absolute;left:-${T.clipPadPx}px;bottom:-${T.clipPadPx}px;max-width:100%;box-sizing:content-box;padding:${T.clipPadPx}px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${T.font};font-weight:${T.weight};
+  letter-spacing:${T.letterSpacing};line-height:${T.lineHeight};color:${T.color};text-shadow:${T.shadow};text-align:left;background:none}
 .core-hero-title-text.core-title-in{animation:core-title-in ${T.fadeMs}ms ease-out both}
 .core-hero-title-text.core-title-out{animation:core-title-out ${T.fadeMs}ms ease-out both}
 @keyframes core-title-in{from{opacity:0}to{opacity:1}}
 @keyframes core-title-out{from{opacity:1}to{opacity:0}}
 html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-hero-title{opacity:0!important}
+/* 3.4.20 (X13): the Consoles page shows the same title for its focused console or club pick, ${T.gapPx} px above its
+   shelf of 16:9 tiles (their focused height). */
+[data-core-home-one="consoles"] .core-hero-title{bottom:calc(${HOME_ROW_BOTTOM_CSS} + ${R.liftPx + 2 * HOME_RING_PX + 4}px + ${R.consoleFocusedVh}vh + ${T.gapPx}px)}
 /* 3.4.19 (W23, Gemini's Consoles & Club polish): on the Consoles page's Recents the same title sits in the flow above the
    shelf, at ${HOME_RECENTS_TITLE_PX} px. */
 .core-two .core-hero-title{position:relative;left:auto;right:auto;bottom:auto;height:calc(${HOME_RECENTS_TITLE_PX}px * ${T.lineHeight});margin:0 0 6px}
@@ -327,6 +334,14 @@ export function heroTitleOf(overview: any): string {
   return typeof name === "string" ? name.trim().slice(0, 120) : "";
 }
 
+// 3.4.20 (X13): the title a row item shows above the shelf: a game's (or club pick's) Steam name, a console's name.
+export function rowItemTitle(item: RowItem | undefined): string {
+  if (!item) return "";
+  if (item.kind === "console") return String(item.card.name ?? "").trim().slice(0, 120);
+  const appid = item.kind === "game" ? item.appid : item.pick.appId;
+  return heroTitleOf(steamWindow().appStore?.GetAppOverviewByAppID?.(appid)) || (item.kind === "pick" ? String(item.pick.title ?? "").trim().slice(0, 120) : "");
+}
+
 // Loads images ahead (the art of the neighbouring tiles); the browser keeps them for the crossfade.
 function preload(urls: string[]) {
   for (const url of urls.slice(0, 8)) { try { const image = new Image(); image.decoding = "async"; image.src = url; } catch { /* Loaded when shown. */ } }
@@ -405,7 +420,8 @@ export function HomeScreenOne({ games, autoFocus, getLocale }: { games: number[]
     <Hero sources={heroOf(items[heroAt])} />
     <div className="core-screen-fade" data-core-backdrop="home-tint" />
     <PageTabs page={page} locale={locale} />
-    {page === "home" ? <HeroTitle title={items[index]?.kind === "game" ? heroTitleOf(steamWindow().appStore?.GetAppOverviewByAppID?.((items[index] as { appid: number }).appid)) : ""} /> : null}
+    {/* 3.4.20 (X13): both pages: the focused Recent game, console or club pick. */}
+    <HeroTitle title={rowItemTitle(items[index])} />
     {!items.length
       ? <div className="core-row"><Focusable className={`core-tile${page === "consoles" ? " core-console" : ""} core-plain`} focusable={true} noFocusRing={true} autoFocus={autoFocus}
         aria-label={page === "consoles" ? coreHomeCopy(locale).consolesEmpty : ""} /></div>

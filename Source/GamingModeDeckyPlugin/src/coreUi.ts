@@ -181,6 +181,17 @@ export const HOME_BACKED_AFTER_PX = 4;
 // 3.4.13 polish: how long Home's page rests before a cut screen one is moved (after Core's own smooth scrolls and their
 // settle, SETTLE_MS, so a scroll in flight is never fought).
 export const HOME_SNAP_IDLE_MS = 1000;
+// 3.4.20 (X10): how long after a page's last scroll event the stars stay still (no canvas redraw while the Library's
+// grid scrolls).
+export const STAR_SCROLL_HOLD_MS = 180;
+// 3.4.12, 3.4.19 (W21), 3.4.20 (X7): the Library grid's top padding: Steam's own (`own`) plus the clearance and the strip,
+// and never less than the part of the scroller the tab row covers (`rowBottom` - `scrollerTop`) plus the strip and the
+// clearance, so a lower tab row moves the grid down with it. Pure.
+export function libraryTopPad(own: number, rowBottom?: number, scrollerTop?: number): number {
+  const extra = LIBRARY_TOP_CLEAR_PX + LIBRARY_STRIP.heightPx;
+  const covered = Number.isFinite(rowBottom) && Number.isFinite(scrollerTop) ? Math.max(0, rowBottom! - scrollerTop!) : 0;
+  return Math.round(Math.max(own, covered) + extra);
+}
 // The top bar's band: its height plus the start of the black fade under it (home's backing).
 export const HOME_SNAP_BAND_PAD_PX = 12;
 // 3.4.8 (queue 38): Home's L1/R1 row is hidden while Home's page is on screen and still at its top (screen one).
@@ -265,6 +276,8 @@ export function createCoreUi(deps: CoreUiDeps) {
   const styles = new Map<Document, HTMLStyleElement>();
   const surfaces = new Map<HTMLElement, Surface>();
   let loop: any, last: number | undefined, timer: any, disposed = false;
+  // 3.4.20 (X10): when a page last scrolled (deps.now); the stars hold still while a page scrolls (STAR_SCROLL_HOLD_MS).
+  let lastScrollAt = Number.NEGATIVE_INFINITY;
   let unpin: (() => void) | undefined, pinTries = 0;
   const orbs = new Set<HTMLElement>();
   // Every inline style Core UI writes on Steam's elements (full height, the logo band), undone on off.
@@ -368,6 +381,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   // (--core-edge: the footer's hints and the tab row start there) and the element scrolling its grid is marked, so its
   // bottom padding keeps the last row clear of the hints. Elsewhere both are removed (Home keeps its own inset).
   const libraryScrollers = new Set<Element>();
+  const libraryOwnTop = new WeakMap<object, number>();
   function markLibrary(doc: Document, dom: CoreUiSheet["dom"], route: string) {
     try { markLibraryIn(doc, dom, route); } catch { /* Steam's edges and padding stay. */ }
   }
@@ -387,19 +401,29 @@ export function createCoreUi(deps: CoreUiDeps) {
     // 3.4.12 (3.4.11 tour 07-17: the focused first-row cover's ring sat under the tab row's fade): the grid starts
     // LIBRARY_TOP_CLEAR_PX lower than Steam put it (Steam's own top padding, read once before Core changes it, plus the
     // clearance), so a lifted, ringed cover in the first row clears the fade.
+    // 3.4.20 (X7, X15): the strip first (its row is needed for the grid's top), then the grid's top padding.
+    let row: Element | null = null;
+    try {
+      // 3.4.20 (X15): inside the Library's page element (coreFocusStrip.ts), above the page's own layers.
+      const host = route === "library" && dom.library && scroller ? (scroller.closest?.(dom.library) ?? doc.querySelector(dom.library)) : null;
+      row = host && dom.tabRow ? host.querySelector(dom.tabRow) : null;
+      // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
+      syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host });
+    } catch { /* No strip. */ }
     try {
       const el = scroller as any;
-      if (el?.style && !el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR)) {
-        const own = parseFloat(String(doc.defaultView?.getComputedStyle?.(el)?.paddingTop ?? "0")) || 0;
-        // 3.4.19 (W21): plus the strip under the tab row (the focused title, the tab's count and sort).
-        el.style.setProperty(CORE_LIBRARY_TOP_VAR, `${Math.round(own + LIBRARY_TOP_CLEAR_PX + LIBRARY_STRIP.heightPx)}px`);
+      if (el?.style) {
+        // Steam's own top padding, read once before Core changes it.
+        if (!libraryOwnTop.has(el)) libraryOwnTop.set(el, parseFloat(String(doc.defaultView?.getComputedStyle?.(el)?.paddingTop ?? "0")) || 0);
+        // 3.4.20 (X7): the tab row sits LIBRARY_TAB_ROW_DROP_PX lower (clear of the status cluster); when Steam lays the
+        // row over the grid's scroller (never a row inside it, which moves with the scroll), the grid starts under the
+        // row's real bottom edge, so the strip never covers it.
+        let rowBottom: number | undefined, top: number | undefined;
+        try { if (row && !el.contains?.(row)) { rowBottom = row.getBoundingClientRect().bottom; top = el.getBoundingClientRect().top; } } catch { rowBottom = top = undefined; }
+        const value = `${libraryTopPad(libraryOwnTop.get(el) ?? 0, rowBottom, top)}px`;
+        if (el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR) !== value) el.style.setProperty(CORE_LIBRARY_TOP_VAR, value);
       }
     } catch { /* Steam's padding stays. */ }
-    // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
-    try {
-      const row = route === "library" && dom.library && dom.tabRow ? doc.querySelector(`${dom.library} ${dom.tabRow}`) : null;
-      syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null });
-    } catch { /* No strip. */ }
   }
 
   // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
@@ -840,11 +864,22 @@ export function createCoreUi(deps: CoreUiDeps) {
   function watchScroll(doc: Document, dom: CoreUiSheet["dom"]) {
     if (!dom.header) return;
     if (scrollWatch.has(doc)) { updateHeader(doc, dom); return; }
+    // 3.4.20 (X10): a scroll event fires many times a frame while the Library scrolls; the header (a layout read and a
+    // few document queries) is updated once a frame, for the last page scroller that scrolled.
+    let frame: any, latest: Element | undefined;
+    const view: any = doc.defaultView;
+    const run = () => {
+      frame = undefined;
+      const target = latest; latest = undefined;
+      try { updateHeader(doc, sheet?.dom ?? dom, target); } catch { /* The bar stays as it is. */ }
+    };
     const handler = (event: any) => {
       try {
+        lastScrollAt = deps.now();
         const target = event?.target;
         // 3.3.15: Home's own scroller may be shorter than a page scroller; any scroll re-checks the backing.
-        updateHeader(doc, sheet?.dom ?? dom, pageScroller(target, doc) ? target : undefined);
+        if (pageScroller(target, doc)) latest = target;
+        if (frame === undefined) frame = typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(run) : (run(), undefined);
       } catch { /* The bar stays as it is. */ }
     };
     try { doc.addEventListener("scroll", handler, true); scrollWatch.set(doc, { handler, hidden: false }); } catch { /* The bar stays visible. */ }
@@ -1058,11 +1093,26 @@ export function createCoreUi(deps: CoreUiDeps) {
     const Observer = (doc.defaultView as any)?.MutationObserver;
     if (typeof Observer !== "function" || !doc.body) return;
     try {
+      // 3.4.20 (X10: the Library's heavy slowdown): Steam's virtualized Library adds and removes tiles on every scroll
+      // step, and each batch ran the context-menu relabel (a document query) and a full sweep (a layout read per
+      // surface and a document query). Both now run at most once a frame, and the sweep only when a surface or its
+      // canvas actually left the page (isConnected: no layout).
+      let added = false, removed = false, pending: any;
+      const view: any = doc.defaultView;
+      const flush = () => {
+        pending = undefined;
+        const relabel = added, check = removed;
+        added = removed = false;
+        try { if (relabel && lastDom.contextMenu) relabelContextMenus(doc, lastDom.contextMenu); } catch { /* The next sync relabels. */ }
+        if (check && surfaces.size && [...surfaces.values()].some(surface => !surface.element.isConnected || surface.canvas.parentElement !== surface.element)) sweep();
+      };
       const observer = new Observer((records: any[]) => {
         // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
-        if (lastDom.contextMenu && records.some(record => record?.addedNodes?.length)) relabelContextMenus(doc, lastDom.contextMenu);
-        if (!surfaces.size) return;
-        if (records.some(record => record?.removedNodes?.length)) sweep();
+        if (!added && lastDom.contextMenu && records.some(record => record?.addedNodes?.length)) added = true;
+        if (!removed && surfaces.size && records.some(record => record?.removedNodes?.length)) removed = true;
+        if ((added || removed) && pending === undefined) {
+          try { pending = typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(flush) : (flush(), undefined); } catch { pending = undefined; flush(); }
+        }
       });
       observer.observe(doc.body, { childList: true, subtree: true });
       observers.set(doc, observer);
@@ -1146,8 +1196,11 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (!surface.still) { paint(surface); surface.still = true; }
         continue;
       }
-      if (!advanced) { field?.advanceTo(now); advanced = true; }
       surface.still = false;
+      // 3.4.20 (X10): while a page scrolls the stars hold still (the canvas keeps its place, no redraw), so the frame
+      // goes to the scrolling grid; they fly on once it stops.
+      if (deps.now() - lastScrollAt < STAR_SCROLL_HOLD_MS) { place(surface); moving = true; view ??= surface.doc.defaultView; continue; }
+      if (!advanced) { field?.advanceTo(now); advanced = true; }
       paint(surface);
       moving = true;
       view ??= surface.doc.defaultView;

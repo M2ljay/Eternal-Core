@@ -200,7 +200,9 @@ test("21, 44. Home's tiles and Library covers: the rounded crimson ring with the
   // 3.4.19 (W12): the Kinetic Dock bar: 28 x 3, 4 px up, scaling in.
   assert.match(css, /::after\{content:"" !important;display:block !important;position:absolute !important;left:50% !important;right:auto !important;top:auto !important;bottom:4px !important;width:28px !important;height:3px !important/);
   assert.doesNotMatch(css, /0 0 0 5px #E0314A/, "no ring");
-  assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none !important\}/, "a wrapped capsule too");
+  // 3.4.20 (X11): a wrapped capsule takes the same Kinetic Dock (capsule-focus), not polish-343's static line.
+  assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(\._B\._B[^)]*\) \._B\._B[^,{]*,[^{]*\{z-index:20 !important;scale:none !important;translate:none !important;transform:translate3d\(0, -8px, 0\)/, "a wrapped capsule too");
+  assert.doesNotMatch(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{outline:none !important;outline-offset:0 !important;filter:none !important/);
 });
 
 // Items 22 and 40: achievements bars read, rounded.

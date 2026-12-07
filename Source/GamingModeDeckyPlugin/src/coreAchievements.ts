@@ -16,6 +16,9 @@
 export type AchievementSource = "steam" | "ra";
 export type Unlock = { source: AchievementSource; name: string; game: string; appId?: number; icon?: string; at: number; rarity?: number; hardcore?: boolean };
 export type NearlyDone = { source: AchievementSource; game: string; appId?: number; unlocked: number; total: number };
+// 3.4.20 (X14): an achievement still to earn in one of the games closest to 100% (Steam's: its icon and how many players
+// hold it).
+export type NextUp = { source: AchievementSource; name: string; game: string; appId?: number; icon?: string; rarity?: number };
 
 // 3.3.15 (board HomeAchievementsV2): five games closest to 100% (the hero row), a strip of six recent unlocks.
 export const RECENT_LIMIT = 6;
@@ -59,6 +62,33 @@ export function steamUnlocks(answer: unknown, game: { appid: number; name: strin
       ...(rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}) });
   }
   return out;
+}
+
+// 3.4.20 (X14, Vonn: the tab showed nothing): the next achievement to earn in a Steam game: the locked, visible one the
+// most players hold (the likeliest next unlock), from the same GetMyAchievementsForApp answer.
+export function steamNextUp(answer: unknown, game: { appid: number; name: string }): NextUp | undefined {
+  const data = parse(answer)?.data ?? parse(answer);
+  const locked = Array.isArray(data?.unachieved) ? data.unachieved : [];
+  let best: NextUp | undefined, bestRate = -1;
+  for (const item of locked.slice(0, 500)) {
+    const name = text(item?.strName ?? item?.name);
+    if (!name || item?.bHidden === true) continue;
+    const rate = number(item?.flAchieved) ?? 0;
+    if (rate > bestRate) { bestRate = rate; best = { source: "steam", name, game: game.name, appId: game.appid, icon: safeImage(item?.strImage), ...(rate >= 0 && rate <= 100 ? { rarity: rate } : {}) }; }
+  }
+  return best;
+}
+
+// 3.4.20 (X14): more Steam games to ask for unlocks when the most recently played ones have none: every game Steam's
+// progress cache shows with at least one unlock (finished ones too), most recently played first, without `asked`.
+export function gamesWithUnlocks(cache: unknown, lastPlayed: (appid: number) => number, asked: number[], limit = 24): number[] {
+  let values: any[] = [];
+  try { values = cache && typeof (cache as any).values === "function" ? Array.from((cache as any).values()) : cache && typeof cache === "object" ? Object.values(cache as object) : []; }
+  catch { values = []; }
+  const skip = new Set(asked);
+  const ids = values.slice(0, 5000).map(entry => ({ appid: number(entry?.appid) ?? 0, unlocked: number(entry?.unlocked) ?? 0 }))
+    .filter(entry => entry.appid > 0 && entry.appid < 0x80000000 && entry.unlocked > 0 && !skip.has(entry.appid)).map(entry => entry.appid);
+  return [...new Set(ids)].sort((a, b) => (lastPlayed(b) || 0) - (lastPlayed(a) || 0)).slice(0, limit);
 }
 
 // Steam's progress cache (a Map or a plain object of { appid, unlocked, total }): games started and not finished.
@@ -229,7 +259,7 @@ export function withRarity(unlock: Unlock, cache: RarityCache): Unlock {
 }
 
 // The last model shown, as stored: bounded and re-validated on read.
-export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDone[]; month?: number } | undefined {
+export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDone[]; month?: number; next?: NextUp[] } | undefined {
   const value = raw as any;
   if (!value || !Array.isArray(value.recent) || !Array.isArray(value.closest)) return undefined;
   const recent = value.recent.slice(0, RECENT_LIMIT).map((item: any) => {
@@ -243,5 +273,11 @@ export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDo
     return entry ? { ...entry, source: item?.source === "ra" ? "ra" : "steam" } as NearlyDone : undefined;
   }).filter(Boolean) as NearlyDone[];
   const month = number(value.month);
-  return { recent, closest, ...(month !== undefined && month >= 0 && month <= 100000 ? { month: Math.floor(month) } : {}) };
+  // 3.4.20 (X14): the next achievements to earn (shown only when there is no unlock at all).
+  const next = (Array.isArray(value.next) ? value.next : []).slice(0, RECENT_LIMIT).map((item: any) => {
+    const name = text(item?.name), game = text(item?.game), appId = number(item?.appId), rarity = number(item?.rarity);
+    if (!name) return undefined;
+    return { source: "steam", name, game, icon: safeImage(item?.icon), ...(appId && appId > 0 ? { appId } : {}), ...(rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}) } as NextUp;
+  }).filter(Boolean) as NextUp[];
+  return { recent, closest, ...(month !== undefined && month >= 0 && month <= 100000 ? { month: Math.floor(month) } : {}), ...(next.length ? { next } : {}) };
 }

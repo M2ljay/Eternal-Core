@@ -90,6 +90,7 @@ import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
 import { installCoverEdgeGuard } from "./coreCoverEdge";
+import { installSettleGuard } from "./coreSettleGuard";
 import { setLibraryStripTitle } from "./coreLibraryStrip";
 import { STEAM_MENU_ITEMS_KEY } from "./steamMenuRegistry";
 import { humanToastBody } from "./coreToasts";
@@ -1304,7 +1305,15 @@ export default definePlugin(() => {
         onFocus: (doc, tile) => setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }),
       });
     } catch (error) { console.warn("[Core] cover edge guard not installed", error); }
-    return () => { stopCoverEdge(); stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
+    // 3.4.20 (X12): no focus animation on a page load or a tab switch, only when the user moves the focus (coreSettleGuard.ts).
+    let stopSettle: () => void = () => {};
+    try {
+      stopSettle = installSettleGuard({
+        docs: () => steamUiDocuments(window, (DFL as any).Router),
+        covers: () => { const maps = (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; const box = maps?.portrait?.LibraryItemBox; return typeof box === "string" && box ? ["." + box.trim().split(/\s+/)[0]] : []; },
+      });
+    } catch (error) { console.warn("[Core] settle guard not installed", error); }
+    return () => { stopSettle(); stopCoverEdge(); stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
   });
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);

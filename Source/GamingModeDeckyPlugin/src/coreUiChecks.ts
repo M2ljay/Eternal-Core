@@ -465,6 +465,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     out.push(...checkFocused(focused, view));
     const cover = dom.capsule ? (focused.matches?.(dom.capsule) ? focused : focused.querySelector?.(dom.capsule)) : undefined;
     if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile,.core-home-tile")) out.push(checkCoverClip(cover ?? focused, view), checkCoverOnScreen(cover ?? focused, doc));
+    // 3.4.20 (X15): a Steam cover focused under a strip (the Library's): the strip names it, on top.
+    out.push(...checkFocusStrip(doc, cover));
   }
   return out;
 }
@@ -557,17 +559,20 @@ export function heroTitleVerdict(title: { text: string; bottom: number } | undef
   if (rowTop !== undefined && title.bottom > rowTop + 0.5) return { id: "heroTitle", ok: false, why: `the title runs ${Math.round(title.bottom - rowTop)} px into the shelf` };
   return { id: "heroTitle", ok: true };
 }
-// Home's page (never Consoles), its screen one on screen, a Recent game focused: the newest title layer and the covers' top.
+// Home's screen one on screen (3.4.20, X13: either page, Home's Recent games or Consoles), an item focused: the newest
+// title layer and the covers' top.
 export function checkHeroTitle(doc: any): CheckResult[] {
   let one: any;
-  try { one = doc.querySelector('[data-core-home-one="home"]'); } catch { one = undefined; }
+  try { one = doc.querySelector('[data-core-home-one="home"], [data-core-home-one="consoles"]'); } catch { one = undefined; }
   if (!one || homeOneOff(doc)) return [];
   let focused: any;
   try { focused = one.querySelector(".core-row .core-tile.gpfocus, .core-row .core-tile:focus"); } catch { focused = undefined; }
   if (!focused || String(focused.className).includes("core-plain")) return [];
   let layer: any;
   try { layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in") as ArrayLike<any>).pop(); } catch { layer = undefined; }
-  const box = layer ? rect(layer) : undefined;
+  let box = layer ? rect(layer) : undefined;
+  // 3.4.20 (X13): the text's box, without the padding its clip box keeps for the shadow (coreHomeScreen.tsx clipPadPx).
+  if (box) { try { const pad = parseFloat(String(doc.defaultView?.getComputedStyle?.(layer)?.paddingBottom ?? "0")) || 0; box = { ...box, bottom: box.bottom - pad }; } catch { /* As measured. */ } }
   let rowTop: number | undefined;
   try { const tops = (Array.from(one.querySelectorAll(".core-row .core-tile") as ArrayLike<any>).map(tile => rect(tile)?.top).filter((top): top is number => typeof top === "number")); rowTop = tops.length ? Math.min(...tops) : undefined; } catch { rowTop = undefined; }
   return [heroTitleVerdict(layer && box ? { text: String(layer.textContent ?? ""), bottom: box.bottom } : undefined, rowTop)];
@@ -604,6 +609,39 @@ export function homeRowGeometry(doc: any, dom: { tabRow?: string; tab?: string }
   if (!row || !box) return undefined;
   const tabs = (Array.from(row.querySelectorAll(dom.tab)) as any[]).slice(0, 12).map(tab => rect(tab)?.left).filter((left): left is number => typeof left === "number").map(left => Math.round(left * 10) / 10);
   return { page, top: Math.round(box.top * 10) / 10, tabs };
+}
+
+// ---- 3.4.20 (X15): the focus strip above a grid (the Library's, Search's) ----
+
+// Pure: a strip is on screen, names the focused cover, and nothing covers it (`top`: what the page shows at its middle is
+// the strip itself or inside it).
+export function focusStripVerdict(strip: { shown: boolean; title: string; top: boolean } | undefined): CheckResult {
+  if (!strip || !strip.shown) return { id: "focusStrip", ok: false, why: "no strip above the grid for the focused cover" };
+  if (!strip.title.trim()) return { id: "focusStrip", ok: false, why: "the strip does not name the focused cover" };
+  if (!strip.top) return { id: "focusStrip", ok: false, why: "the strip is covered by the page" };
+  return { id: "focusStrip", ok: true };
+}
+// A cover focused (`cover`) on a page that keeps a strip ([data-core-focus-strip], coreFocusStrip.ts).
+export function checkFocusStrip(doc: any, cover: any): CheckResult[] {
+  if (!cover) return [];
+  let strips: any[] = [];
+  try { strips = Array.from(doc.querySelectorAll("[data-core-focus-strip]")); } catch { strips = []; }
+  if (!strips.length) return [];
+  const strip = strips.find(item => !item.hidden) ?? strips[0];
+  const box = rect(strip);
+  const shown = !strip.hidden && !!box && box.bottom > box.top && box.right > box.left;
+  let top = false;
+  // The strip takes no pointer events (it never blocks a click): for the hit test only, it does.
+  const prior = strip.getAttribute?.("style");
+  try {
+    strip.style.pointerEvents = "auto";
+    const hit = box ? doc.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2) : null;
+    top = !!hit && (hit === strip || strip.contains(hit));
+  } catch { top = false; }
+  try { if (prior === null || prior === undefined) strip.removeAttribute("style"); else strip.setAttribute("style", prior); } catch { /* The next sync rewrites it. */ }
+  let title = "";
+  try { title = String(strip.querySelector(".core-strip-title")?.textContent ?? ""); } catch { title = ""; }
+  return [focusStripVerdict({ shown, title, top })];
 }
 
 // ---- 3.4.19 (W22, Media polish): the empty state the tour can always see ----

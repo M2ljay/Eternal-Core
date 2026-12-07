@@ -398,7 +398,8 @@ test("E1, E2. reader pages: Search and a game's own page; the Library's focus wr
   const styles = source("coreUiStyles.ts");
   assert.match(styles, /\{ id: "polish-343", needs: \[\], css: s => \{/);
   assert.match(styles, /const ALWAYS_ON = new Set\(\["checkboxes", "polish-343",/);
-  assert.match(styles, /:has\(\$\{box\}\):not\(\$\{box\}\)/);
+  // 3.4.20 (X10): the wrapper inside the Library's grid scroller, no :has() over the Library.
+  assert.match(styles, /\[\$\{CORE_LIBRARY_SCROLLER_ATTRIBUTE\}\] \.Focusable\$\{focus\}:not\(\$\{box\}\)/);
   assert.match(styles, /input\[type="checkbox"\]:checked/);
   assert.match(styles, /"accent-color": C\.crimson/);
 });

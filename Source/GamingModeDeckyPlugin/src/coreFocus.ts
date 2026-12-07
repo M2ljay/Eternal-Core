@@ -160,6 +160,10 @@ export function primaryCss(rest: string | string[], focused: string | string[], 
 // focus, since Steam's grids are virtualized): a cover in the bottom row grows up and away from the footer, one at the
 // left or right edge grows inwards. Reduced motion: no motion and no sheen.
 // One deviation from the spec, from Vonn's guide (no rings on art): the focused shadow has no 1 px white ring.
+// 3.4.20 (X19, Vonn's decision 18:59): no neighbour dim on any cover grid (Favorites, Library, Consoles, Media): the
+// hover is the same everywhere. 3.4.20 (X10, the Library's heavy slowdown): nothing is promoted or filtered at rest;
+// `will-change` and the filter are on the one focused cover only (every resting cover in a long Library carried
+// `will-change: transform, filter, box-shadow` and the dim's filter: dozens of promoted, filtered layers).
 export const CORE_COVER_FOCUS = {
   liftPx: 8,
   scale: 1.022,
@@ -167,7 +171,6 @@ export const CORE_COVER_FOCUS = {
   durOutMs: 190,
   easeIn: "cubic-bezier(0.2, 1.15, 0.35, 1)",
   easeOut: "cubic-bezier(0.25, 0.9, 0.3, 1)",
-  neighborFilter: "brightness(0.78) saturate(0.88)",
   focusedFilter: "brightness(1.07) contrast(1.04)",
   focusedShadow: "0 16px 26px -6px rgba(0, 0, 0, 0.9)",
   sheenDurMs: 420,
@@ -179,13 +182,13 @@ export const CORE_COVER_FOCUS = {
 } as const;
 export const COVER_FOCUS_SCALE = CORE_COVER_FOCUS.scale;
 // 3.4.19 (W22, Gemini's Media polish, locked by the owner): the same rule with Media's values for its 16:9 capture tiles.
-export type CoverFocusTokens = { liftPx: number; scale: number; neighborFilter: string };
-export const CORE_MEDIA_COVER_FOCUS: CoverFocusTokens = { liftPx: 6, scale: 1.026, neighborFilter: "brightness(0.8) saturate(0.9)" };
+// 3.4.20 (X19): no neighbour dim (its filter token is gone).
+export type CoverFocusTokens = { liftPx: number; scale: number };
+export const CORE_MEDIA_COVER_FOCUS: CoverFocusTokens = { liftPx: 6, scale: 1.026 };
 export const COVER_FOCUS_MS = CORE_COVER_FOCUS.durInMs;
-// The edge guard's marks: on a cover, the edges of the screen it sits at ("bottom", "left", "right", space separated); on
-// the grid or row holding the focused cover, COVER_GRID_ATTRIBUTE (the neighbour dim's scope).
+// The edge guard's mark on a cover: the edges of the screen it sits at ("bottom", "left", "right", space separated).
+// 3.4.20 (X19): the grid mark (COVER_GRID_ATTRIBUTE, the neighbour dim's scope) is no longer written.
 export const COVER_EDGE_ATTRIBUTE = "data-core-edge";
-export const COVER_GRID_ATTRIBUTE = "data-core-cover-grid";
 export const COVER_EDGE_ORIGINS: Record<string, string> = { "": "50% 50%", bottom: "50% 88%", left: "24% 50%", right: "76% 50%", "bottom left": "24% 88%", "bottom right": "76% 88%" };
 // 3.4.19 (W20): Home's Recent shelf grows from 86% of its height (the shelf sits on the footer, so every cover is a
 // bottom-edge cover); the edge guard's left and right x origins stay. Written after coverFocusCss, at its specificity.
@@ -211,14 +214,13 @@ export function coverEdges(rect: EdgeRect, view: { width: number; height: number
   else if (rect.right >= width - COVER_EDGE_SIDE_PX) edges.push("right");
   return edges;
 }
-const COVER_FOCUSED = ":is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)";
 export function coverFocusDeclarations(tokens?: Partial<CoverFocusTokens>): { rest: Record<string, string>; focused: Record<string, string> } {
   const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
   return {
-    rest: { position: "relative", overflow: "hidden", "transform-origin": COVER_EDGE_ORIGINS[""], "will-change": "transform, filter, box-shadow", outline: "none", "box-shadow": "none",
+    rest: { position: "relative", overflow: "hidden", "transform-origin": COVER_EDGE_ORIGINS[""], "will-change": "auto", outline: "none", "box-shadow": "none",
       scale: "none", translate: "none", transform: "none", filter: "none",
       transition: `transform ${k.durOutMs}ms ${k.easeOut}, filter ${k.durOutMs}ms ease-out, box-shadow ${k.durOutMs}ms ease-out` },
-    focused: { "z-index": "20", scale: "none", translate: "none", transform: `translate3d(0, -${k.liftPx}px, 0) scale(${k.scale})`, filter: k.focusedFilter, "box-shadow": k.focusedShadow, outline: "none",
+    focused: { "z-index": "20", scale: "none", translate: "none", transform: `translate3d(0, -${k.liftPx}px, 0) scale(${k.scale})`, filter: k.focusedFilter, "box-shadow": k.focusedShadow, outline: "none", "will-change": "transform",
       transition: `transform ${k.durInMs}ms ${k.easeIn}, filter 120ms ease-out, box-shadow 140ms ease-out` },
   };
 }
@@ -239,7 +241,6 @@ export function coverFocusCss(rest: string | string[], focused: string | string[
   const join = (tail: string, from: string[] = tiles) => from.map(sel => `${sel}${tail}`).join(",");
   const origins = Object.entries(COVER_EDGE_ORIGINS).filter(([edges]) => edges).map(([edges, origin]) =>
     `${join(edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join(""))}{transform-origin:${origin}${bang}}`).join("");
-  const dim = `${join(`:is([${COVER_GRID_ATTRIBUTE}] *):not(${COVER_FOCUSED})`)}{filter:${k.neighborFilter}${bang}}`;
   const sheen = `${join("::before")}{${text({ content: '""', display: "block", position: "absolute", inset: "-20%",
     background: "linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.06) 54%, rgba(255, 255, 255, 0) 64%)",
     transform: "translateX(-110%) skewX(-12deg)", opacity: "0", "pointer-events": "none", "z-index": "4", "box-shadow": "none", outline: "none" })}}` +
@@ -250,7 +251,7 @@ export function coverFocusCss(rest: string | string[], focused: string | string[
     transform: "translateX(-50%) scaleX(0.25)", opacity: "0", "pointer-events": "none", "z-index": "5", outline: "none", filter: "none",
     transition: "transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1), opacity 130ms ease-out" })}}` +
     (on.length ? `${join("::after", on)}{${text({ transform: "translateX(-50%) scaleX(1)", opacity: "1" })}}` : "");
-  return `${tiles.join(",")}{${text(at)}}` + origins + dim + (on.length ? `${on.join(",")}{${text(lifted)}}` : "") + sheen + bar +
+  return `${tiles.join(",")}{${text(at)}}` + origins + (on.length ? `${on.join(",")}{${text(lifted)}}` : "") + sheen + bar +
     `@media (prefers-reduced-motion: reduce){${tiles.join(",")},${join("::after")}{transition:none${bang}}${join("::before")}{animation:none${bang};display:none${bang}}}`;
 }
 // 3.4.19 (W13: Home > Favorites' second row could not be reached): how far a focused cover's box moves past its resting

@@ -772,7 +772,11 @@ export function homeKeysReveal(tabbedPages: string[]): KeysReveal {
 // the tabs centred one gap apart (clamp(6px, 1.35vw, 16px)), their names one line with 0.06em tracking. The names are
 // 12 px, not the spec's 10.5: 12 px is Core's smallest text size (CORE_GAME_VIEW_STYLE.text.small, Steam's own tab size),
 // and the nine tabs still fit on one line at 1348 px (about 1040 px of names, icons, gaps and padding in 1292).
-export const LIBRARY_TAB_ROW = { padding: "4px 28px 8px", gap: "clamp(6px,1.35vw,16px)", fontPx: 12, letterSpacing: "0.06em" } as const;
+// 3.4.20 (X7, tour 3.4.19 09/10: RETRO and COMPLETED ran under Search, the globe and the clock at 1920 wide): the row
+// sits LIBRARY_TAB_ROW_DROP_PX lower (its top padding 4 + 20 px), under the status cluster instead of beside it; the
+// strip and the grid follow the row's bottom edge (coreUi.ts libraryTopPad).
+export const LIBRARY_TAB_ROW_DROP_PX = 20;
+export const LIBRARY_TAB_ROW = { padding: `${4 + LIBRARY_TAB_ROW_DROP_PX}px 28px 8px`, gap: "clamp(6px,1.35vw,16px)", fontPx: 12, letterSpacing: "0.06em" } as const;
 export function libraryTabRowCss(scopes: string[], t: (id: string) => string[]): string {
   const each = (list: string[]) => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}`)).join(",");
   const tabs = t("libraryTab"), titles = t("libraryTabTitle"), rows = t("libraryTabRow");
@@ -1332,7 +1336,11 @@ function rules(mark: string | undefined): Rule[] {
       const lib = libraryScopes.map(scope => `${ROOT} ${scope} ${box}`);
       // 3.4.19 (W12): Search's covers take the same rule (the look only; Search keeps its own layout).
       const searchCovers = s("searchresults", "GamepadSearch") ? [`${ROOT} ${s("searchresults", "GamepadSearch")} ${box}`] : [];
-      const libFocused = lib.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`);
+      // 3.4.20 (X11: the Library's tiles take Favorites' hover exactly): a cover whose focus Steam puts on the Focusable
+      // around it (3.4.3 E2: Library > Sega, the covers without portrait art) is a focused cover too, through a plain
+      // descendant selector (no :has()), so it gets the same Kinetic Dock as every other cover, not 3.4.3's static line.
+      const libWrapped = libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:is(.gpfocus,:focus-visible):not(${box}) ${box}`);
+      const libFocused = [...libWrapped, ...lib.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)];
       return `${focused.join(",")}{${imp(ring)}}` +
         `${focused.flatMap(item => [`${item}::before`, `${item} *`]).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
         (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
@@ -1348,7 +1356,10 @@ function rules(mark: string | undefined): Rule[] {
           // the lift, the sheen, the bar that scales in, the neighbour dim and the edge-aware origin. It writes the
           // cover's transform itself and clears Steam's scale and translate on it, so only one scale applies.
           `@media (prefers-reduced-motion: reduce){${lib.join(",")}{${imp({ transition: "none" })}}}` +
-          `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:has(> ${box}):is(.gpfocus,.gpfocuswithin,:focus-within)`).join(",")}{${imp({ scale: "none" })}}` +
+          // 3.4.20 (X10: the Library's heavy slowdown): no :has() over the Library's cells (`.Focusable:has(> box)` was
+          // matched against every cell on every grid mutation). The focused Focusables in the Library (the cell and its
+          // focus-within ancestors) lose only Steam's scale property; Core's own rules never use it there.
+          `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:is(.gpfocus,.gpfocuswithin)`).join(",")}{${imp({ scale: "none" })}}` +
           coverFocusCss([...lib, ...searchCovers], [...libFocused, ...searchCovers.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)]) : "") +
         (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
     } },
@@ -2358,10 +2369,11 @@ function rules(mark: string | undefined): Rule[] {
       // the capsule there. The wrapper shows no box of its own; the capsule inside lifts and draws the bar.
       const box = s("portrait", "LibraryItemBox"), library = s("library", "GamepadLibrary");
       if (box && library) {
-        const wrapper = `${ROOT} ${library} .Focusable${focus}:has(${box}):not(${box})`;
+        // 3.4.20 (X10, X11): the wrapper is found inside the Library's grid scroller (coreUi.ts marks it), with no :has()
+        // over every Focusable; its cover takes the shared Kinetic Dock (capsule-focus, libWrapped) instead of the static
+        // line and FOCUS_TILE written here before, which cleared the dock's filter and froze its bar on these covers.
+        const wrapper = `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] .Focusable${focus}:not(${box})`;
         out.push(`${wrapper},${wrapper}::before,${wrapper}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent", border: "0" })}}`);
-        out.push(`${wrapper} ${box}{${imp({ ...FOCUS_TILE, translate: "none" })}}`);
-        out.push(tileMarkCss([`${wrapper} ${box}`]));
       }
       // E5: plugin pages in Quick Access. Native checkboxes square, raised, crimson when ticked; range sliders crimson;
       // a plugin title's own buttons (Assemble's blank white square) raised with steel, never white.
