@@ -50,6 +50,8 @@ function fixture(failing, runtime = {}) {
     './pluginStoreData':{preloadPluginStoreCatalog:()=>Promise.resolve()},
     './navigationHaptics':{installNavigationHaptics:install('haptics'),getNavigationHapticsRevision:()=>0,configureNavigationHaptics:noop},
     './virtualControllerName':{installVirtualControllerName:install('virtual controller name')},
+    // 3.4.21 (Y14): Quick Access > Notifications' Clear all (coreNotificationsClear.tsx).
+    './coreNotificationsClear':{installNotificationsClear:()=>()=>{}},
     './qam':{initPlayhubQam:install('qam')},
     './powerMenuPatch':{installPowerMenuPatch:install('power menu')},
     // 3.4.10: the restart prompt's watcher (CoreRestartPrompt.tsx).

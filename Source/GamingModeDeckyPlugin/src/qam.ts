@@ -8,6 +8,8 @@ const INSTANCE = Symbol.for("playhub.qam.v1");
 const EVENT = "shortcuts:qam-bridge-changed";
 const STORAGE = "playhub.qam.visible.v1";
 const TAB_ID = 0x50484B;
+// 3.4.21 (Y14): a function Core registers that may decorate Quick Access's tab objects after each render (never throws).
+export const QAM_TABS_DECORATOR = Symbol.for("core.qam.tabs-decorator.v1");
 type Tab = { key?: number | string; id?: number | string; decky?: boolean; [key: string]: any };
 type Hook = { tabs: Tab[]; render: (tabs: Tab[], visible: boolean) => unknown };
 // Core UI phase 1: Core can own more than one tab (Jarvis's, right after Core's). Each extra tab is rendered by
@@ -117,6 +119,9 @@ export function installStandaloneQam(hook: Hook, options: PlayhubQamOptions, isV
       }
       layout.afterRender(tabs, visible);
       deckyHost.afterRender(tabs, visible);
+      // 3.4.21 (Y14): Steam's Notifications tab gets Core's "Clear all" in its own focus tree (coreNotificationsClear.tsx
+      // registers the decorator under QAM_TABS_DECORATOR; this module stays free of it).
+      try { const decorate = (window as any)[QAM_TABS_DECORATOR]; if (typeof decorate === "function") decorate(tabs); } catch { /* Steam's tabs as they are. */ }
       visibility.update(layout.getManagedVisibility());
       // 3.4.5: the tab ids the rail shows now (the UI Tour skips the others as "not on the rail").
       try { (window as any)[Symbol.for("core.qam.rail")] = { keys: tabs.map((tab) => String(tab.key)), at: Date.now() }; } catch { /* Tour only. */ }

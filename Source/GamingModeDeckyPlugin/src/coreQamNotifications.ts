@@ -13,9 +13,9 @@
 // - the unread count as a crimson pill after the tab's title (none at 0);
 // - "All caught up" when the open tab is Notifications and it holds nothing to focus.
 //
-// Not here: "Clear all". Steam's Notifications tab is Steam's own React tree; a button Core adds to its DOM is not in
-// Steam's focus graph (the D-pad never reaches it), and Steam offers no documented call to clear the list. It waits for a
-// patched tab or a known NotificationStore call.
+// Not here: "Clear all". A button Core adds to Steam's DOM is not in Steam's focus graph (the D-pad never reaches it).
+// 3.4.21 (Y14): coreNotificationsClear.tsx wraps the tab's own panel through Quick Access's tabs hook instead, and clears
+// through Steam's NotificationStore.RemoveGroupFromTray.
 //
 // Pure apart from the DOM it is handed: tests/core3420-notifications.test.mjs runs it on a fake document.
 

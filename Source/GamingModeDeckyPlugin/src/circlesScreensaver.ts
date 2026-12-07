@@ -28,6 +28,22 @@ let currentService:any;
 export async function screensaverActive():Promise<boolean|undefined>{
  try{if(!currentService)return undefined;return !!(await currentService.GetActiveState({})).Body().active();}catch{return undefined;}
 }
+// 3.4.21 (Y9, tour 3.4.20 39-41: "woken, still up after 2.5 s"): how Steam itself ends a screensaver. Its screensaver
+// browser view blocks input (SetBlockInput) and, on blocked input, calls Screensaver.ForceScreensaver({ enabled: false })
+// (steamui ui.js, the screensaver view's input-blocked handler); the Customization page's Preview calls it with true.
+// A pointer nudge through SendInput is not input that view sees, so the 3.4.20 refusal (a nudge) left it up. Answers
+// whether Steam took the call.
+export async function dismissScreensaver():Promise<boolean>{
+ try{if(typeof currentService?.ForceScreensaver!=="function")return false;await currentService.ForceScreensaver({enabled:false});return true;}catch{return false;}
+}
+// 3.4.21 (Y9): Steam's own client-setting writer (the function its settings hook calls: serialises { key: value } and
+// hands it to SteamClient.Settings.SetSetting). The settings store has no setter method of its own, so the tour's hold
+// (coreTourAwake.ts) writes through this.
+let currentSettingWriter:((key:string,value:unknown)=>unknown)|undefined;
+export const clientSettingWriter=()=>currentSettingWriter;
+export function isSettingWriter(value:any):boolean{
+ try{return typeof value==="function"&&value.length===2&&/Settings\.SetSetting\(/.test(Function.prototype.toString.call(value));}catch{return false;}
+}
 function documents():Document[]{
  const docs=[document];
  const add=(value:any)=>{try{if(value?.document&&!docs.includes(value.document))docs.push(value.document);}catch{}};
@@ -47,6 +63,9 @@ export function installCirclesScreensaver(locale:()=>string){
   ??ui.findModuleExport((v:any)=>v?.clientSettings&&typeof v.clientSettings==="object"&&"screensaver_current_id" in v.clientSettings);
  currentSettingsStore=settingsStore;
  currentService=service;
+ // 3.4.21 (Y9): the writer beside the store (today's webpack name qt), else any export that is Steam's setting writer.
+ try{const module=ui.findModule((m:any)=>m?.rV?.clientSettings&&typeof m?.qt==="function");currentSettingWriter=isSettingWriter(module?.qt)?module.qt
+  :(Object.values(module??{}).find(isSettingWriter) as any)??ui.findModuleExport?.((v:any)=>isSettingWriter(v));}catch{currentSettingWriter=undefined;}
  let disposed=false,busy=false,restore=()=>{};
  async function register(){
   const result=await call<[],{ok:boolean}>("install_circles_screensaver");if(disposed||!result.ok||!service)return;
@@ -84,7 +103,7 @@ export function installCirclesScreensaver(locale:()=>string){
   busy=true;
   try{
    const active=(await service.GetActiveState({})).Body().active();
-   if(saverAction(active,touring)==="refuse"){wasActive=false;console.info("[Core] Screensaver refused: a UI Tour is running");await nudgeActivity((dx,dy,buttons)=>call("core_pointer_input",dx,dy,buttons));return;}
+   if(saverAction(active,touring)==="refuse"){wasActive=false;console.info("[Core] Screensaver refused: a UI Tour is running");await refuse();return;}
    if(touring)return;
    if(!active){
     // 3.4.10: no wake beat after the saver. It could only start once Steam had already shown the UI (this tick
@@ -114,7 +133,20 @@ export function installCirclesScreensaver(locale:()=>string){
     mode:saverModeSetting.get(),cards});
   }catch(error){console.debug("Core Starfield",error);}finally{busy=false;}
  }
+ // 3.4.21 (Y9): a refusal ends the screensaver the way Steam does (dismissScreensaver), then nudges real input so the
+ // idle count restarts too.
+ async function refuse(){await dismissScreensaver();await nudgeActivity((dx,dy,buttons)=>call("core_pointer_input",dx,dy,buttons));}
+ // 3.4.21 (Y9): while a tour runs, a screensaver is refused the moment Steam says it started (its own notification),
+ // not at the next 1.5 s tick, so no capture lands in between.
+ let unregister=()=>{};
+ try{
+  const handle=service?.RegisterForNotifyActiveStateChanged?.((message:any)=>{
+   try{if(message?.Body?.()?.active?.()&&tourRunning(Date.now())){console.info("[Core] Screensaver refused at start: a UI Tour is running");void refuse();}}catch{}
+   return 1;
+  });
+  if(handle&&typeof handle.unregister==="function")unregister=()=>{try{handle.unregister();}catch{}};
+ }catch{}
  void register().catch(error=>console.warn("Core Starfield registration",error));
  const timer=window.setInterval(tick,1500);
- return()=>{disposed=true;window.clearInterval(timer);restore();currentSettingsStore=undefined;currentService=undefined;};
+ return()=>{disposed=true;window.clearInterval(timer);unregister();restore();currentSettingsStore=undefined;currentService=undefined;currentSettingWriter=undefined;};
 }

@@ -6,6 +6,10 @@ import type { Capability } from "./deckyHostRuntime";
 let pluginsTabRetired = false;
 export function setPluginsTabRetired(retired: boolean) { pluginsTabRetired = retired === true; }
 export const isPluginsTabRetired = () => pluginsTabRetired;
+// 3.4.21 (Y18): the UI Tour's request for Decky's tab back (deckyNativeTabPreference.ts setDeckyTabTourReveal writes it;
+// shared through the global so this module stays import-free).
+export const DECKY_TOUR_REVEAL = Symbol.for("core.decky-tab.tour-reveal.v1");
+const tourRevealed = () => { try { return (globalThis as any)[DECKY_TOUR_REVEAL] === true; } catch { return false; } };
 export const STANDALONE_HOST = Symbol.for("playhub.decky-host-standalone.v1");
 type Tab = { id?: number | string; key?: number | string; panel?: any; [key: string]: any };
 type Hook = { tabs: Tab[]; render(tabs: Tab[], visible: boolean): unknown };
@@ -145,6 +149,8 @@ export function createStandaloneDeckyHost(hook: Hook, nativeRender: Hook["render
   // Still fail open: only while Core's own tab is in the array.
   const suppressTabs = (tabs: Tab[]) => {
     if ((!suppressNative && !pluginsTabRetired) || stopped || Object.isFrozen(tabs) || Object.isSealed(tabs)) return;
+    // 3.4.21 (Y18): the UI Tour captures each plugin's panel on Decky's own tab.
+    if (tourRevealed()) return;
     try { if (!ownsHook()) return; } catch { return; }
     const currentTabId = typeof tabId === "function" ? tabId() : tabId;
     // Keep native Decky reachable: only hide it while Playhub's own tab is in this array.

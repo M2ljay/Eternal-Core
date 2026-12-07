@@ -12,7 +12,22 @@ const host = (typeof window === "undefined" ? globalThis : window) as any;
 const listeners = new Set<() => void>();
 let hidden = false;
 
-export const isNativeDeckyHidden = () => hidden;
+// 3.4.21 (Y18, tour 3.4.20 61-67: every Decky plugin capture showed the Jarvis tab): with the Plugins tab retired, Decky's
+// tab (999) is not in Quick Access's tab list, so the tour's OpenQuickAccessMenu(999) left Quick Access on the tab it was
+// on, while Decky's own state still named the plugin the tour asked for (the step read as reached). While the tour
+// captures the plugins' panels it asks for Decky's tab back (setDeckyTabTourReveal); every path that removes it stands
+// down until the tour is done.
+let tourReveal = false;
+export const isDeckyTabTourRevealed = () => tourReveal;
+export function setDeckyTabTourReveal(next: boolean) {
+  const value = next === true;
+  if (value === tourReveal) return false;
+  tourReveal = value;
+  try { (globalThis as any)[Symbol.for("core.decky-tab.tour-reveal.v1")] = value; } catch { /* This module's filter still knows. */ }
+  listeners.forEach(listener => { try { listener(); } catch { /* One consumer cannot block the rest. */ } });
+  return true;
+}
+export const isNativeDeckyHidden = () => hidden && !tourReveal;
 export function subscribeNativeDeckyHidden(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
@@ -63,6 +78,7 @@ let filterState = "not run";
 export const deckyTabFilterState = () => filterState;
 export function filterNativeDeckyTabs<T extends ProjectedTab>(tabs: T[]): T[] {
   if ((!hidden && !PLUGINS_TAB_REMOVED) || !Array.isArray(tabs)) { filterState = "off"; return tabs; }
+  if (tourReveal) { filterState = "kept: UI Tour"; return tabs; }
   if (!tabs.some(isNativeDeckyTab)) { filterState = "no Decky tab"; return tabs; }
   const playhub = currentPlayhubTabId();
   // Fail open: without Playhub's tab in this projection, Decky must stay reachable.

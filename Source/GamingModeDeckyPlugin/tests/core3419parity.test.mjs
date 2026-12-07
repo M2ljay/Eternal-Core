@@ -153,5 +153,6 @@ test("W19 tour: the parity step compares the top bar, the tab row's offset and P
   assert.equal(tour.gameGeometryOf(JSON.stringify({ checks: { game: { rom: true, topBar: true, tabRowTop: 40 } } }), "game-rom-mods").key, "game-rom-mods");
   const engine = source("coreUiTour.ts");
   assert.match(engine, /if \(steamGame && romGame && !deps\.cancelled\(\) && await begin\("game-parity", GAME_PARITY_TITLE\)\) \{\r?\n\s+const outcome = parityOutcome\(gameShots\.steam, gameShots\.rom\);/);
-  assert.match(source("coreUiSnapshot.ts"), /game = gameGeometry\(doc, shell\);/);
+  // 3.4.21 (Y10): every document is read; the one that shows the page wins.
+  assert.match(source("coreUiSnapshot.ts"), /const found = gameGeometry\(doc, shell\); if \(found\) games\.push\(found\);/);
 });
