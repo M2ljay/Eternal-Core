@@ -1899,7 +1899,9 @@ function rules(mark: string | undefined): Rule[] {
     // shows through.
     { id: "media-empty-3420", needs: [], css: () => {
       const scope = `${ROOT} [data-react-nav-root]:is(html[data-core-page="media"]:has(.core-media-empty) *)`;
-      const false_ = [`${scope} .Focusable:has(.core-media-empty)`, `${scope} .Focusable:has(img):not(:has(.Focusable img))`, `${scope} [${PALETTE_SEEN_ATTR}]:has(.core-media-empty)`, `${scope} .core-media-empty`]
+      // 3.4.21 (Y4): the empty state itself is no longer listed: "transform/translate: none" here outranked its own
+      // centring (translate -50% -50%), so tour 33 drew it right of the middle (left edge at the page's centre).
+      const false_ = [`${scope} .Focusable:has(.core-media-empty)`, `${scope} .Focusable:has(img):not(:has(.Focusable img))`, `${scope} [${PALETTE_SEEN_ATTR}]:has(.core-media-empty)`]
         .map(sel => `${sel}${CORE_UI_BOOST}${CORE_UI_BOOST}`);
       const states = false_.flatMap(sel => [sel, `${sel}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`]);
       return `${states.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", filter: "none", transform: "none", scale: "none", translate: "none" })}}` +
@@ -1973,6 +1975,82 @@ function rules(mark: string | undefined): Rule[] {
         `${row}::after{${imp({ content: `var(${DL_LABEL_VAR}, "")`, "margin-left": "auto", padding: "2px 7px", "border-radius": "999px", "background-color": C.crimson, color: C.white,
           "font-size": "10px", "font-weight": "800", "font-variant-numeric": "tabular-nums", "line-height": "1.4", "flex": "0 0 auto", "pointer-events": "none" })}}` +
         `${ROOT} [${MENU_DOWNLOADS_ATTR}]:not(:is(html[style*="${DL_LABEL_VAR}"] *))::after{${imp({ display: "none" })}}`;
+    } },
+    // ==== 3.4.21 (QUEUE-3.4.15 Y4, Y5, Y6, Y8, Y12, Y15, Y17): the agent m4/3421-pages block. Each rule names its item. ====
+    // 3.4.21 (Y4, tour 33: the Media empty state still one #4B545D slab with a crimson line). Two misses in X6: the empty
+    // state hangs off the page host, beside Steam's empty list (never inside it), so ".Focusable:has(.core-media-empty)"
+    // matched nothing; and the plate comes from game-palette's compact-panel focus, whose tab exclusion carries two
+    // class-map boosts (two ids), outranking X6's own two. The focused wrapper (tour: div._1f9_BgoyE1cjqyeKD8dh9u.Panel,
+    // palette-read, compact, no art) is reached here as any read or focusable element of the empty page that is not a
+    // real control, with three boosts.
+    { id: "media-empty-3421", needs: [["header", "Header"]], css: s => {
+      const tab = s("tabbedpage", "Tab");
+      const notControl = `:not(button,.DialogButton,[role="tab"],[role="button"],input,[data-core-ui-chrome],[data-core-ui-chrome] *)${tab ? `:not(${tab}):not(${tab} *)` : ""}:not(:has(img))`;
+      const focused = `${ROOT} [data-react-nav-root]:is(html[data-core-page="media"]:has(.core-media-empty) *) :is(.Focusable,[${PALETTE_SEEN_ATTR}]):is(.gpfocus,:focus-visible)${notControl}${CORE_UI_BOOST.repeat(3)}`;
+      return `${focused}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent", filter: "none", transform: "none" })}}` +
+        `${focused}::before,${focused}::after{${imp({ display: "none", opacity: "0", animation: "none" })}}`;
+    } },
+    // 3.4.21 (Y5, tour 24 / 25: Game Info's and Mods' first line still cut under the tab row). The tour's snapshots show
+    // where: a Steam tab's content is its own absolute scroller (TabContentsScroll, top 0 under the whole screen) whose
+    // first line starts where Steam's own header ends (98 px), while Core's row band (X8: the 40 px top border above the
+    // row) ends at 138 px. The scroller starts that band plus the gap lower, so its first line sits 16 px under the row and
+    // a focus scrolled into view lands below the row too. The Collector's ROM page has its own tabs and is left alone.
+    { id: "game-tabs-content-3421", needs: [["appdetails", "AppDetailsContainer"]], css: s => {
+      const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
+      const notRom = ":not(.romm-game-view *)";
+      const scrollers = [s("tabbedpage", "TabContentsScroll"), "._TabContentsScroll"].filter(Boolean).map(sel => `${box} ${sel}${notRom}${CORE_UI_BOOST}`);
+      return `${scrollers.join(",")}{${imp({ top: `${GAME_TAB_CONTENT_SHIFT_PX}px`, "scroll-padding-top": `${STEAM_TAB_HEADER_PX}px` })}}`;
+    } },
+    // 3.4.21 (Y6, tour 20: Steam's Play still #FF567D with its computed fill exactly #E0314A, no filter, no opacity, its
+    // own layers hidden; The Collector's Play, same classes, exact). The power menu showed the same: its focused Steam row
+    // computed #4B545D and photographed #7F8D9A. Steam brightens its own focused components (a context-menu item, the Play
+    // button) by about 1.7x where no style Core can read or clear shows it (coreFocus.ts CORE_FOCUS.liftedFill, measured
+    // on the 3.4.9 tour); Core's and Decky's own Focusables are not lifted. So a focused Steam Play is written at the
+    // value that lands on #E0314A (CORE_LIFTED.crimson); The Collector's stays exact.
+    { id: "game-play-lifted-3421", needs: [["appdetails", "ActionRow"]], css: s => {
+      const d = (key: string) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+      const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+      const panel = d("ActionButtonAndStatusPanel");
+      const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+        ...(a("PlayButtonContainer") ? [`${a("PlayButtonContainer")} > .DialogButton`, `${a("PlayButtonContainer")} > * > .DialogButton`] : [])].filter(Boolean);
+      if (!play.length) return "";
+      const steam = ":not(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle):not(.romm-game-view *)";
+      const focused = play.map(sel => `${sel}${steam}:is(.gpfocus,:focus-visible,:focus)${CORE_UI_BOOST.repeat(2)}`);
+      return `${focused.join(",")}{${imp({ "background-color": CORE_LIFTED.crimson })}}`;
+    } },
+    // 3.4.21 (Y8, Y15, tour 54: the power menu sat over the blurred Home, Steam's "Power" title above the emblem, the
+    // focused Sleep light grey). From the snapshot: the dim is Steam's own ModalOverlayBackground (rgba(0,0,0,.85), the
+    // blur) inside the FullModalOverlay; the title is the context header, a child of BasicUIContextMenu beside the box
+    // holding Core's list; that box carries a transform and clips, so no fixed layer inside it could cover the screen.
+    // The overlay's background is opaque black, the title is not drawn, the box neither transforms nor clips, and the
+    // list's own backdrop (powerMenuPatch.ts, .core-power-backdrop with Core's Starfield) covers the screen behind it.
+    // Steam's own rows (Sleep, Switch to Desktop Mode: its context-menu items) are lifted by Steam like Play (Y6): their
+    // focus fill is written at CORE_LIFTED.fill (the bar stays Core's crimson, as the brand guard requires); Core's own
+    // rows (Restart, Turn off) keep the standard.
+    { id: "power-menu-3421", needs: [["contextmenu", "contextMenuContents"]], css: s => {
+      const marker = `[${CORE_POWER_MENU_ATTRIBUTE}]`;
+      const menu = `${ROOT} .BasicUIContextMenu:has(${marker})`;
+      const item = s("contextmenu", "contextMenuItem");
+      const list = `${ROOT} ${s("contextmenu", "contextMenuContents")}:has(${marker}) .core-power-list`;
+      const lifted = item ? [`${list} ${item}:is(.gpfocus,:focus-visible)`, ...(s("contextmenu", "Focused") ? [`${list} ${item}${s("contextmenu", "Focused")}`] : [])].map(sel => `${sel}${CORE_UI_BOOST.repeat(2)}`) : [];
+      return `${ROOT} .FullModalOverlay:has(${marker}) > .ModalOverlayBackground${CORE_UI_BOOST}{${imp({ "background-color": C.black, "background-image": "none", "backdrop-filter": "none", opacity: "1" })}}` +
+        `${menu} > :not(:has(${marker}))${CORE_UI_BOOST}{${imp({ display: "none" })}}` +
+        `${menu} > :has(${marker})${CORE_UI_BOOST}{${imp({ transform: "none", "will-change": "auto", overflow: "visible", contain: "none", filter: "none", "backdrop-filter": "none" })}}` +
+        `${ROOT} .core-power-list::before{${imp({ content: '""', position: "fixed", left: "0", top: "0", width: "100vw", height: "100vh", "z-index": "-1", "background-color": C.black, "pointer-events": "none" })}}` +
+        `${ROOT} .core-power-list .core-power-backdrop{${imp({ position: "fixed", left: "0", top: "0", width: "100vw", height: "100vh", "z-index": "-1", "background-color": C.black, "pointer-events": "none", overflow: "hidden" })}}` +
+        (lifted.length ? `${lifted.join(",")}{${imp({ "background-color": CORE_LIFTED.fill, ...focusEdgeLayers(C.crimson, { widthPx: 3, insetPx: 6, endPx: POWER_LIST.barEndPx }) })}}` : "");
+    } },
+    // 3.4.21 (Y12, tour 35: "Nothing downloading · Next: ..." read as a monospace face): the line used Core's display face
+    // (Rajdhani, the clock's subset), whose even figures look typed. It is Core's text face, as Media's empty title.
+    { id: "downloads-font-3421", needs: [["header", "Header"]], css: () =>
+      `${ROOT} .core-downloads-line.core-downloads-line${CORE_UI_BOOST.repeat(2)}{${imp({ "font-family": CORE_TEXT_FONT, "font-size": "20px", "font-weight": "700", "letter-spacing": "0" })}}` },
+    // 3.4.21 (Y17, tour 47: "Flash window when I receive a chat message", Always | Only when minimized | Never, Steam's
+    // blue on the chosen one). No class map names Steam's segmented control; coreSettingsSegments3421.ts marks the chosen
+    // segment of a blue segmented group on Steam's Settings (data-core-steam-segment), drawn as Core's own segmented
+    // control draws its chosen one (CoreSettings3420.tsx: the grey plate and the 28 x 3 crimson line 4 px up).
+    { id: "settings-segments-3421", needs: [["header", "Header"]], css: () => {
+      const on = `${ROOT} [${STEAM_SEGMENT_ATTR}="on"]${CORE_UI_BOOST.repeat(2)}`;
+      return `${on}{${imp({ "background-color": CORE_FOCUS.fill, ...focusLineLayers(C.crimson, { heightPx: 3, bottomPx: 4, lengthPx: 28 }), color: C.white, "text-shadow": "none", filter: "none" })}}${on} *{${imp({ color: C.white, "text-shadow": "none" })}}`;
     } },
     // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
     // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
@@ -3042,6 +3120,19 @@ export const SEARCH_SETTLED_ATTRIBUTE = "data-core-search-settled";
 export const SEARCH_PILL = { maxWidthPx: 560, heightPx: 44, radiusPx: 10, rest: "rgba(35,40,46,0.62)", edge: "rgba(255,255,255,0.10)", placeholder: "#9AA3AE" } as const;
 export const SEARCH_VOICE = { color: "#39D0FF", sizePx: 30, fill: "rgba(57,208,255,0.14)" } as const;
 export const SEARCH_COVERLESS = { gradient: "linear-gradient(145deg,#21262D,#12151A)", edge: "rgba(255,255,255,0.08)", tick: "rgba(224,49,74,0.72)", tickW: 14, tickH: 2, tickInset: 8 } as const;
+
+// ---- 3.4.21 (agent m4/3421-pages: Y5, Y6, Y8, Y12, Y17) ----
+// Y5: Steam's own tab header (the content's first line starts there, tour 24 / 25) and how much lower a Steam game tab's
+// content scroller starts so its first line clears Core's row band (X8's 40 px top border) by the content gap.
+export const STEAM_TAB_HEADER_PX = 98;
+export const GAME_TAB_CONTENT_SHIFT_PX = 40 + 16;
+// Y6, Y8: what Core writes on a focused Steam component that Steam itself brightens (about 1.7x, measured on the 3.4.9
+// and 3.4.20 tours: #2A2F36 lands on #4B545D, #E0314A on #FF567D), so it lands on the standard's colours.
+export const CORE_LIFTED = { fill: CORE_FOCUS.liftedFill, crimson: "#8A1C2C" } as const;
+// Y12: Core's text face (the one Media's empty state and Core's pages use).
+export const CORE_TEXT_FONT = '"Motiva Sans", Arial, Helvetica, sans-serif';
+// Y17: equal to coreSettingsSegments3421.ts STEAM_SEGMENT_ATTRIBUTE (a test keeps them equal).
+export const STEAM_SEGMENT_ATTR = "data-core-steam-segment";
 
 // ---- 3.4.20 (X24, Vonn 19:53, decisions 21:26): the Search page (coreSearchPage.ts marks the pill and adds the strip,
 // the clear button and Jarvis's chip). Written last in "search-pages", so it decides at equal weight. ----

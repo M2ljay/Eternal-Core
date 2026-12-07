@@ -21,6 +21,8 @@
 //                the audio output shows no Windows "3 - " number, and Settings / Power sit on the title row (3.4.20).
 //   jarvisQam    Jarvis's tab (X21) is one screen: the voice core, at most two rows and three footer buttons (no 8-button
 //                wall), and its bars move only while it listens (3.4.20).
+//   mediaEmptyCentred, powerMenu, quickCoreRows, usageBars, downloadsFont, settingsHeading, settingsBlue, healthPlumbing:
+//                3.4.21 (Y4, Y8, Y11, Y12, Y15, Y16, Y17), at the end of this file.
 //   notifications Quick Access > Notifications (X22): no green unread dot, the NEW / EARLIER kickers around the groups,
 //                the unread pill while anything is unread (3.4.20).
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
@@ -501,6 +503,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checkMediaEmptyPlate(doc), ...checkTabsClear(doc, dom), ...checkPlayColour(doc, dom.play), ...checkDownloadsBlue(doc),
     // 3.4.20 (X21, X22, X23): Quick Access's Jarvis, Notifications and Core panels.
     ...checkQuickCore(doc), ...checkJarvisQam(doc), ...checkQamNotifications(doc),
+    // 3.4.21 (Y4, Y8, Y11, Y12, Y15, Y16, Y17).
+    ...checks3421(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -734,6 +738,32 @@ export function checkMediaEmpty(doc: any): CheckResult[] {
 //   playColour       a focused Play is exactly #E0314A with no overlay or filter on it (X9: Steam's read #FF567D);
 //   downloadsBlue    nothing on the Downloads page is filled with Steam's blue (X17).
 const PLAY_FOCUS = /^rgba?\(\s*224,\s*49,\s*74(\s*,\s*1)?\s*\)$/;
+// 3.4.21 (Y6): equal to coreUiStyles.ts CORE_LIFTED.crimson (#8A1C2C).
+export const PLAY_LIFTED_HEX = "#8A1C2C";
+const PLAY_LIFTED = /^rgba?\(\s*138,\s*28,\s*44(\s*,\s*1)?\s*\)$/;
+// 3.4.21 (Y6): what composites a focused button with something else and no computed colour shows: a blend mode or a
+// backdrop filter on it or on any of its holders (14 up), or a holder's own ::before / ::after painted over it. Names
+// the first one, so a tour says where a lift comes from instead of only that the colour is off.
+export function blendCulprit(element: any, view: any): { why: string; where: string } | undefined {
+  try {
+    const box = rect(element);
+    for (let node = element, depth = 0; node && depth < 14 && node.tagName; node = node.parentElement, depth++) {
+      const style = view.getComputedStyle(node);
+      const blend = String(style.mixBlendMode ?? "normal"), backdrop = String(style.backdropFilter ?? (style as any).webkitBackdropFilter ?? "none");
+      if (blend && blend !== "normal") return { why: `mix-blend-mode ${blend} ${depth ? "on a holder" : "on it"}`, where: label(node) };
+      if (backdrop && backdrop !== "none") return { why: `backdrop-filter ${backdrop} ${depth ? "on a holder" : "on it"}`, where: label(node) };
+      if (depth === 0) continue;
+      for (const pseudo of ["::before", "::after"]) {
+        const layer = view.getComputedStyle(node, pseudo);
+        if (!layer || !layer.content || layer.content === "none" || layer.display === "none" || Number(layer.opacity ?? 1) === 0) continue;
+        const painted = String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none" || String(layer.backdropFilter ?? "none") !== "none";
+        const z = Number(layer.zIndex);
+        if (painted && (layer.position === "absolute" || layer.position === "fixed") && (!Number.isFinite(z) || z >= 0) && box) return { why: `a holder's ${pseudo} is painted over it`, where: label(node) };
+      }
+    }
+  } catch { /* Nothing named. */ }
+  return undefined;
+}
 const steamBlueFill = (value: unknown) => {
   const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(String(value ?? ""));
   if (!match) return false;
@@ -799,7 +829,11 @@ export function checkPlayColour(doc: any, play?: string): CheckResult[] {
   const overlay = [before, after].some(layer => layer && layer.content && layer.content !== "none" && layer.display !== "none" && Number(layer.opacity ?? 1) > 0
     && (String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none"));
   const filtered = String(style.filter ?? "none") !== "none" || Number(style.opacity ?? 1) < 1;
-  if (!PLAY_FOCUS.test(String(style.backgroundColor ?? ""))) return [{ id: "playColour", ok: false, why: `focused Play is ${style.backgroundColor}, not #E0314A`, where: label(button) }];
+  // 3.4.21 (Y6): Steam brightens its own focused Play by about 1.7x where no style shows it, so Core writes Steam's Play
+  // at the lifted crimson (coreUiStyles.ts CORE_LIFTED, which a test keeps equal to PLAY_LIFTED); The Collector's is exact.
+  if (!(rom ? PLAY_FOCUS : PLAY_LIFTED).test(String(style.backgroundColor ?? ""))) return [{ id: "playColour", ok: false, why: `focused Play is ${style.backgroundColor}, not ${rom ? "#E0314A" : `${PLAY_LIFTED_HEX} (lands on #E0314A)`}`, where: label(button) }];
+  const blend = blendCulprit(button, view);
+  if (blend) return [{ id: "playColour", ok: false, why: blend.why, where: blend.where }];
   if (overlay || filtered) return [{ id: "playColour", ok: false, why: overlay ? "a layer is drawn over the focused Play" : "focused Play is filtered or translucent", where: label(button) }];
   return [{ id: "playColour", ok: true }];
 }
@@ -903,4 +937,127 @@ export function checkQamNotifications(doc: any): CheckResult[] {
   const states = rows.map(row => row.getAttribute("data-core-notif"));
   const grouped = rows.every(row => row.parentElement === first) && (states.indexOf("earlier") < 0 || states.lastIndexOf("new") < states.indexOf("earlier"));
   return notificationsVerdict({ rows: rows.length, unread, green, kickers, grouped, pill: !!all(doc, "[data-core-notif-pill]").find(shownRect) });
+}
+
+// ---- 3.4.21 (QUEUE-3.4.15 Y4, Y8, Y11, Y12, Y15, Y16, Y17): the agent m4/3421-pages probes ----
+// Each selector below is one the 3.4.20 tour's snapshots show (named per check), unless said otherwise.
+//   mediaEmptyCentred  the empty Media state is centred on the page (tour 33: .core-media-empty's left edge sat at the
+//                      page's centre, X6 having cleared its centring);
+//   powerMenu          the power menu is on an opaque backdrop, Steam's "Power" title is not drawn, Steam's focused row is
+//                      written lifted (tour 54: .FullModalOverlay > .ModalOverlayBackground, .BasicUIContextMenu > the
+//                      header beside the box holding [data-core-power-menu], .contextMenuItem);
+//   quickCoreRows      Quick Access > Core's rows sit on the Starfield with no box, and TV picture shows its mode
+//                      ([data-core-quick-layout="x23"] .ph-quick-row: Core's own marks; the tour's Quick Access window
+//                      was not captured in 3.4.20, so these are proven against ControlCenter.tsx, not a snapshot);
+//   usageBars          Usage's storage and network bars are near empty while idle (data-core-usage, CoreUsage.tsx);
+//   downloadsFont      Downloads' idle line is in Core's text face (tour 35: .core-downloads-line, "Core Display");
+//   settingsHeading    a Core page in Steam Settings names itself once (tour 41-43: .DialogHeader and
+//                      [data-core-page-head] h2 both "Streaming" / "Plugins" / "Health");
+//   settingsBlue       nothing in Steam Settings' page column is filled with Steam's blue (.DialogContent_InnerWidth);
+//   healthPlumbing     Health's status shows no Windows path and no "RomM" (tour 43: [data-core-health-status]).
+const routeIs = (doc: any, name: string) => { try { return doc?.documentElement?.getAttribute?.("data-core-route") === name; } catch { return false; } };
+const alphaOf = (value: unknown) => { const match = /rgba?\(\s*\d+[,\s]+\d+[,\s]+\d+(?:[,\s/]+([\d.]+))?/.exec(String(value ?? "")); return match ? (match[1] === undefined ? 1 : Number(match[1])) : 0; };
+const rgbIs = (value: unknown, r: number, g: number, b: number) => new RegExp(`^rgba?\\(\\s*${r},\\s*${g},\\s*${b}(\\s*,\\s*1)?\\s*\\)$`).test(String(value ?? "").trim());
+
+// Pure: whether a box is centred on the page across (within `share` of the page's width).
+export function centredVerdict(box: Rect, width: number, share = 0.08): CheckResult {
+  const off = (box.left + box.right) / 2 - width / 2;
+  return Math.abs(off) <= width * share ? { id: "mediaEmptyCentred", ok: true } : { id: "mediaEmptyCentred", ok: false, why: `the empty state sits ${Math.round(off)} px ${off > 0 ? "right" : "left"} of the centre` };
+}
+export function checkMediaEmptyCentred(doc: any): CheckResult[] {
+  if (!pageIs(doc, "media")) return [];
+  const box = shownRect(all(doc, ".core-media-empty")[0]);
+  const width = Number(doc.defaultView?.innerWidth) || 0;
+  return box && width ? [centredVerdict(box, width)] : [];
+}
+
+export function checkPowerMenu(doc: any): CheckResult[] {
+  const list = all(doc, "[data-core-power-list]").find(shownRect);
+  if (!list) return [];
+  const view = doc.defaultView;
+  const out: CheckResult[] = [];
+  const dim = all(doc, ".FullModalOverlay:has([data-core-power-menu]) > .ModalOverlayBackground")[0];
+  try {
+    const fill = dim ? view.getComputedStyle(dim) : undefined;
+    out.push(!fill || (alphaOf(fill.backgroundColor) >= 0.99 && String(fill.backdropFilter ?? "none") === "none")
+      ? { id: "powerMenu", ok: true } : { id: "powerMenu", ok: false, why: `the screen behind the menu shows through (${fill.backgroundColor}${String(fill.backdropFilter ?? "none") !== "none" ? `, ${fill.backdropFilter}` : ""})`, where: label(dim) });
+  } catch { /* Not read. */ }
+  const title = all(doc, ".BasicUIContextMenu:has([data-core-power-menu]) > :not(:has([data-core-power-menu]))").find(element => shownRect(element) && String(element.textContent ?? "").trim());
+  if (title) out.push({ id: "powerMenu", ok: false, why: `Steam's title "${String(title.textContent).trim().slice(0, 20)}" is drawn above the menu`, where: label(title) });
+  const focused = all(list, ".contextMenuItem").find(element => element.classList?.contains("gpfocus"));
+  try { if (focused && !rgbIs(view.getComputedStyle(focused).backgroundColor, 42, 47, 54)) out.push({ id: "powerMenu", ok: false, why: `Steam's focused row is written ${view.getComputedStyle(focused).backgroundColor}, not the lifted #2A2F36 (it lands far lighter than #4B545D)`, where: label(focused) }); } catch { /* Not read. */ }
+  return out;
+}
+
+export function checkQuickCoreRows(doc: any): CheckResult[] {
+  const panel = all(doc, '[data-core-quick-layout="x23"]').find(shownRect);
+  if (!panel) return [];
+  const view = doc.defaultView;
+  const out: CheckResult[] = [];
+  const boxed = all(panel, ".ph-quick-row").find(row => { try { return shownRect(row) && !row.classList.contains("gpfocus") && alphaOf(view.getComputedStyle(row).backgroundColor) > 0.1; } catch { return false; } });
+  out.push(boxed ? { id: "quickCoreRows", ok: false, why: `a row sits in a box (${view.getComputedStyle(boxed).backgroundColor})`, where: String(boxed.getAttribute("data-core-quick") ?? label(boxed)) } : { id: "quickCoreRows", ok: true });
+  const tv = all(panel, '[data-core-quick-value="tv"]')[0];
+  if (tv && !String(tv.textContent ?? "").trim()) out.push({ id: "quickCoreRows", ok: false, why: "TV picture shows no value" });
+  return out;
+}
+
+// Pure: an idle reading ("0 B/s" to "999 KB/s") whose bar is drawn more than a quarter full.
+export function idleBarVerdict(lines: Array<{ key: string; value: string; fill: number }>): CheckResult[] {
+  const full = lines.find(line => /^\d+(\.\d+)?\s*(B|KB)\/s$/.test(line.value.trim()) && line.fill > 0.25);
+  return lines.length ? [full ? { id: "usageBars", ok: false, why: `${full.key} is idle (${full.value}) but its bar is ${Math.round(full.fill * 100)}% full` } : { id: "usageBars", ok: true }] : [];
+}
+export function checkUsageBars(doc: any): CheckResult[] {
+  const lines = all(doc, '[data-core-quick-panel="usage"] :is([data-core-usage^="disk:"],[data-core-usage="network"])').filter(shownRect).map(line => {
+    const value = String(line.querySelector(".core-usage-value")?.textContent ?? "");
+    const bar = line.querySelector(".core-usage-bar"), inner = bar?.firstElementChild;
+    const outer = shownRect(bar), fill = inner ? rect(inner) : undefined;
+    return { key: String(line.getAttribute("data-core-usage")), value, fill: outer && fill ? Math.max(0, fill.right - fill.left) / Math.max(1, outer.right - outer.left) : 0 };
+  });
+  return idleBarVerdict(lines);
+}
+
+export function checkDownloadsFont(doc: any): CheckResult[] {
+  const line = all(doc, ".core-downloads-line").find(shownRect);
+  if (!line) return [];
+  let family = "";
+  try { family = String(doc.defaultView.getComputedStyle(line).fontFamily ?? ""); } catch { family = ""; }
+  return [/^\s*"?(Core Display|Rajdhani)/i.test(family) ? { id: "downloadsFont", ok: false, why: `the idle line is in the display face (${family.slice(0, 40)})`, where: label(line) } : { id: "downloadsFont", ok: true }];
+}
+
+export function checkSettingsHeading(doc: any): CheckResult[] {
+  if (!routeIs(doc, "settings")) return [];
+  const header = all(doc, ".DialogHeader").find(shownRect);
+  if (!header) return [];
+  const name = String(header.textContent ?? "").trim().toLowerCase();
+  const twin = all(doc, "[data-core-page-head] h2, [data-core-settings-section] h2").find(element => shownRect(element) && String(element.textContent ?? "").trim().toLowerCase() === name);
+  return [twin ? { id: "settingsHeading", ok: false, why: `"${name}" is named twice (Steam's header and Core's page head)`, where: label(twin) } : { id: "settingsHeading", ok: true }];
+}
+
+export function checkSettingsBlue(doc: any, limit = 900): CheckResult[] {
+  if (!routeIs(doc, "settings")) return [];
+  const column = all(doc, ".DialogContent_InnerWidth")[0];
+  const view = doc.defaultView;
+  if (!column || !view) return [];
+  const blue = all(column, "*").slice(0, limit).find(element => {
+    try { if (!shownRect(element)) return false; const style = view.getComputedStyle(element); return steamBlueFill(style.backgroundColor) || (/gradient/i.test(String(style.backgroundImage)) && /rgba?\([^)]*\)/.test(String(style.backgroundImage)) && String(style.backgroundImage).match(/rgba?\([^)]*\)/g)!.some(steamBlueFill)); } catch { return false; }
+  });
+  return [blue ? { id: "settingsBlue", ok: false, why: "Steam's blue is drawn in Settings", where: `${label(blue)} "${String(blue.textContent ?? "").trim().slice(0, 24)}"` } : { id: "settingsBlue", ok: true }];
+}
+
+export const HEALTH_PLUMBING = /\bRomM\b|\b[A-Za-z]:\\/;
+export function checkHealthPlumbing(doc: any): CheckResult[] {
+  const status = all(doc, "[data-core-health-status]")[0];
+  const view = doc.defaultView;
+  if (!status || !view) return [];
+  const text = visibleText(status, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 });
+  const found = HEALTH_PLUMBING.exec(text);
+  return [found ? { id: "healthPlumbing", ok: false, why: `Health shows "${found[0]}"` } : { id: "healthPlumbing", ok: true }];
+}
+
+export function checks3421(doc: any): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [checkMediaEmptyCentred, checkPowerMenu, checkQuickCoreRows, checkUsageBars, checkDownloadsFont, checkSettingsHeading, checkSettingsBlue, checkHealthPlumbing]) {
+    try { out.push(...check(doc)); } catch { /* The next check. */ }
+  }
+  return out;
 }

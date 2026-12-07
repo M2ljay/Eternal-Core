@@ -82,6 +82,7 @@ import { SteamDownloadPower, stopSteamDownloadPower } from "./SteamDownloadPower
 import { PanelBrightness, softwareBrightnessLabel } from "./PanelBrightness";
 import { quickSettingsGroups } from "./groups";
 import { SpatialAudioControls } from "./SpatialAudioControls";
+import { cleanOutputName } from "../coreQuickPanel";
 
 // Eternal Core: [class*=] selectors also reach the ES-module Steam client through its class map (decky.ts).
 const qsClassSelectors = (css: string): string => (DFL as any).coreClassSelectors?.(css) ?? css;
@@ -1061,7 +1062,8 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
     ? (audio.message || local.audioChangeFailed) : undefined;
   const emptyAudioLabel = audioProblem ?? local.audioDevicesUnavailable;
   const outputOptions = audio.outputs.length > 0
-    ? audio.outputs.map((d) => ({ data: d.id, label: d.name || local.audioOutput }))
+    // 3.4.21 (Y17, tour 44: Settings > Audio still "3 - LG TV"): the device's own name, as Quick Access shows it.
+    ? audio.outputs.map((d) => ({ data: d.id, label: cleanOutputName(d.name) || local.audioOutput }))
     : [{ data: "", label: emptyAudioLabel }];
   const inputOptions = audio.inputs.length > 0
     ? audio.inputs.map((d) => ({ data: d.id, label: d.name || local.microphoneInput }))
