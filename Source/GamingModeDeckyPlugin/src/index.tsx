@@ -78,7 +78,9 @@ import { SwipeTypingSection, setSwipeTypingRuntime } from "./SwipeTypingSection"
 import { AutomationsSection } from "./AutomationsSection";
 import { installLocalInputWatch } from "./localInput";
 import { keyboardBase } from "./keyboardBase";
-import { JarvisMark, JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
+import { JarvisMark, JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JarvisTitleKicker, JARVIS_ROUTE, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
+import { coreQamHeader } from "./coreQamHeader";
+import { SmallFamilyMark } from "./coreMarks";
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
@@ -138,7 +140,15 @@ function CoreTitle() {
   // its own); the header row below holds only the Settings and Power icons and the alert count.
   // 3.5 (3.4.9 tour 52 vs 53/47: "Core" smaller than Jarvis's and the plugins' titles): Core's own tab draws its title
   // outside Steam's Title element, so it takes Steam's title size and weight itself (CORE_QAM_TITLE_STYLE, Jarvis's too).
-  return on ? <span className="core-qam-title" style={CORE_QAM_TITLE_STYLE}>Core</span> : playhubWordmarkImage;
+  // 3.4.20 (X23, Gemini's spec §1): the mini Core emblem (22 px) and "Core" on the left, and Quick Access > Core's
+  // Settings, Power and Jarvis icon buttons right-aligned on the same row (coreQamHeader.ts: the panel hands them over
+  // while its main view is up).
+  const header = React.useSyncExternalStore(coreQamHeader.subscribe, coreQamHeader.get, coreQamHeader.get) as React.ReactNode;
+  if (!on) return playhubWordmarkImage;
+  return <div className="core-qam-title-row" data-core-qam-title-row="core" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minWidth: 0 }}>
+    <span className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, gap: 8, flex: "0 1 auto", minWidth: 0 }}><SmallFamilyMark branch="core" size={22} />Core</span>
+    {header ? <Focusable className="core-qam-title-buttons" data-core-qam-title-buttons="core" flow-children="row" style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>{header}</Focusable> : null}
+  </div>;
 }
 const playhubTitle = <CoreTitle />;
 function ModeButtonLabel({ mode }: { mode: "gaming" | "desktop" }) {
@@ -1650,12 +1660,13 @@ export default definePlugin(() => {
   const uninstallVirtualControllerName = installOptionalHook("Virtual controller name", installVirtualControllerName);
   // 3.4.18 (V3): Decky's Plugins tab leaves Quick Access in Decky's own tab render, the path that also places Core's tabs.
   try { setPluginsTabRetired(PLUGINS_TAB_REMOVED); } catch { /* Decky's tab stays: never a reason not to start. */ }
-  const uninstallPlayhubQam = initPlayhubQam({ content: <Content origin="qam" />, icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box" }}>{playhubTitle}</div>,
+  const uninstallPlayhubQam = initPlayhubQam({ content: <Content origin="qam" />, icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box", width: "100%" }}>{playhubTitle}</div>,
     // Core UI phase 1: Jarvis's own tab, right after Core's.
     extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: <JarvisTab locale={() => currentLocale} />, icon: <CoreRailIcon><JarvisOrbIcon /></CoreRailIcon>,
       // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
       // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
-      title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }}><JarvisMark size={28} />Jarvis</div> }] });
+      // 3.4.20 (X21): the status kicker (READY / LISTENING... / SETUP NEEDED) right-aligned on the same row.
+      title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }} data-core-qam-title-row="jarvis"><JarvisMark size={28} />Jarvis<JarvisTitleKicker locale={() => currentLocale} /></div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
     (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),

@@ -103,3 +103,13 @@ export function coreEdgeBarCss(color: string = CORE.crimson, important = false, 
 export function coreFocusRing(color: string = CORE.crimson, ring: { offsetPx: number; widthPx: number } = CORE_FOCUS_RING): string {
   return `0 0 0 ${ring.offsetPx}px ${CORE.black}, 0 0 0 ${ring.offsetPx + ring.widthPx}px ${color}`;
 }
+
+// ---- 3.4.20 (X21, X22, X23; Gemini's Quick Access specs) ----
+// steel: secondary text and resting icons on the starfield; kicker: small uppercase headings; ink: the bright text of an
+// on tile, a toast title or a Jarvis reply; slate: the faint resting fill of Quick Access's tiles and icon buttons (used
+// with coreAlpha); jarvis: Jarvis's accent (Jarvis only; focus stays crimson); cap*: the controller keycap's approved
+// gradient; toast: the frosted obsidian of the toast card.
+export const CORE_QAM = {
+  steel: "#9AA3AE", kicker: "#6E7782", ink: "#F5F7FA", slate: "#23282E", jarvis: "#39D0FF",
+  capTop: "#323942", capBottom: "#1E2329", toast: "#0C0E12",
+} as const;

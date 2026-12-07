@@ -115,11 +115,13 @@ test("5. Task manager: cards at the top, Running now right under them; Core's ca
   assert.equal(tasks.isCoreProcess("GamingMode"), false);
 });
 
-test("6. toasts: no crimson left bar at rest (the toast window and Steam's toast)", () => {
+// 3.4.20 (X22, Gemini's toast spec, approved): the top hairline of 3.4.13 gives way to a 3 px full-height crimson bar at
+// the card's left (a flat strip, no focus caps: it reads as the card's edge, not a focused row).
+test("6. toasts: Core's accent is a 3 px full-height left bar (the toast window and Steam's toast)", () => {
   const ps = readFileSync(join(here, "..", "quick_settings", "helper", "core_toast.ps1"), "utf8");
-  assert.match(ps, /\$accent\.Height = 2;/);
-  assert.match(ps, /\$accent\.VerticalAlignment = "Top"/);
+  assert.match(ps, /\$accent\.Width = \[Math\]::Max\(3, \[Math\]::Round\(3 \* \$px\)\)/);
+  assert.match(ps, /\$accent\.HorizontalAlignment = "Left"; \$accent\.VerticalAlignment = "Stretch"/);
   const css = part(styles.buildCoreUiCss({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI", Body: "_BO" } }, {}).css, "toasts");
-  assert.doesNotMatch(css, /radial-gradient/, "no left bar");
-  assert.match(css, /background-position:16px 0 !important/);
+  assert.doesNotMatch(css, /radial-gradient/, "a flat strip, no round caps");
+  assert.match(css, /background-size:3px 100% !important;background-position:0 0 !important/);
 });

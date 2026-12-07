@@ -307,11 +307,12 @@ test("styles: notifications and toasts per the Notifications board", () => {
   const sheet = styles.buildCoreUiCss({ ...gameMaps(), toasttemplates: templates }, {});
   const rows = part(sheet.css, "notifications");
   // 3.4.8 (queue 62): Steam's own look for every entry; Core keeps only the crimson unread dot (core348ui).
-  assert.doesNotMatch(rows, /background-color:#1A1D21|border-radius/, "no Core card over Steam's rows");
+  // 3.4.20 (X22): Option B rows on the starfield: still no Core card (no gunmetal), the row focus only while focused.
+  assert.doesNotMatch(rows, /background-color:#1A1D21/, "no Core card over Steam's rows");
   assert.match(rows, /_NI\._NI:not\(#core-ui-boost\)\{color:#E0314A !important\}/, "unread: the crimson dot");
   const toast = part(sheet.css, "toasts");
-  // 3.4.5: 92% gunmetal over a blur; 3.4.13 polish: the crimson accent a thin top edge (tests/core348ui.test.mjs).
-  assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:rgba\(26, 29, 33, 0\.92\) !important;backdrop-filter:blur\(14px\) !important;-webkit-backdrop-filter:blur\(14px\) !important;border-radius:var\(--core-r-toast, 12px\) !important;background-image:linear-gradient\(#E0314A, #E0314A\)/);
+  // 3.4.5: 92% over a blur. 3.4.20 (X22): frosted obsidian, 16 px blur, 7 px corners, the crimson left bar.
+  assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:rgba\(12, 14, 18, 0\.92\) !important;backdrop-filter:blur\(16px\) !important;-webkit-backdrop-filter:blur\(16px\) !important;border-radius:7px !important;background-image:linear-gradient\(#E0314A, #E0314A\)/);
   assert.match(toast, /_HD\._HD:not\(#core-ui-boost\)\{color:#EA5A68 !important/, "the tag in crimson text");
   assert.ok(!part(styles.buildCoreUiCss(gameMaps(), {}).css, "notifications"), "no templates module: nothing");
 });

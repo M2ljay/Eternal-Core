@@ -1214,6 +1214,10 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe(() => deps.dom.quickPaneShows!("usage"), false) },
       after: () => deps.steam.openQuickPane!("main") });
   };
+  // 3.4.20 (X22): the Notifications page is captured with at least one unread entry (Core's own test toast, sent just
+  // before Quick Access opens; it shows beside the panel, never over it), so the tour sees NEW / EARLIER, the crimson
+  // unread dot and the unread pill.
+  safe(() => deps.steam.toast?.(deps.words.toast), undefined);
   // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
   // (a rail tab is often an icon without a label), else by its label.
   await move(() => { deps.steam.closeMenus(); deps.steam.openQam!(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");

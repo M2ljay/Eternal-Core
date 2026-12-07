@@ -1,9 +1,11 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, CORE_STATUS, coreFocus } from "./corePalette";
+import { CORE, CORE_QAM, CORE_RADII, CORE_STATUS, coreAlpha, coreFocus } from "./corePalette";
 import { combosLine, errorLine, historyLines, jarvisCopy, statusLine, statusTone, type JarvisState } from "./jarvisReport";
 import type { JarvisRuntime } from "./jarvisRuntime";
-import { jarvisTabCopy, jarvisTapLine } from "./jarvisTabLocale";
+import { jarvisTabCopy, jarvisTapLine, jarvisKicker, jarvisTalkKeys, jarvisX21Copy } from "./jarvisTabLocale";
+import { jarvisKickerStore } from "./coreQamHeader";
+import { CORE_FOCUS, focusLineLayers } from "./coreFocus";
 import { subscribeJarvisFocus, takeJarvisFocus, type Presence } from "./jarvisPresence";
 import { CoreStars } from "./CoreStars";
 import { SmallFamilyMark } from "./coreMarks";
@@ -22,6 +24,48 @@ export function setJarvisRuntime(value: JarvisRuntime | undefined) { runtime = v
 export const jarvisRuntime = () => runtime;
 let presence: Presence | undefined;
 export function setJarvisPresence(value: Presence | undefined) { presence = value; }
+
+// 3.4.20 (X21, Gemini's Jarvis in Quick Access spec; decided: Jarvis's accent is cyan #39D0FF, Jarvis only; focus plates
+// and lines stay crimson; the keycap and orb gradients are approved exceptions).
+export const JARVIS_CYAN = CORE_QAM.jarvis;
+export const JARVIS_ORB = { sizePx: 78, ringPx: 1.5, bars: [12, 22, 32, 22, 12], barPx: 4, listenMs: 560 } as const;
+const X21_LINE = (lengthPx: number, heightPx: number, bottomPx: number) =>
+  Object.entries(focusLineLayers(CORE.crimson, { lengthPx, heightPx, bottomPx })).map(([key, value]) => `${key}:${value}!important`).join(";");
+const x21Style = `
+.core-jarvis.x21{gap:10px;padding:2px 0 8px}
+.core-jarvis-core{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 10px;border-radius:10px;outline:none}
+.core-jarvis-core.gpfocus,.core-jarvis-core:focus-visible{${coreFocus("under", { important: true })}}
+.core-jarvis-orb{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:${JARVIS_ORB.sizePx}px;height:${JARVIS_ORB.sizePx}px;border-radius:50%;box-sizing:border-box;
+  background:radial-gradient(circle, ${coreAlpha(JARVIS_CYAN, 0.16)} 0%, transparent 72%);border:${JARVIS_ORB.ringPx}px solid ${coreAlpha(JARVIS_CYAN, 0.28)};transition:border-color 180ms ease-out, box-shadow 180ms ease-out}
+.core-jarvis-orb-bar{display:block;width:${JARVIS_ORB.barPx}px;border-radius:2px;background:${JARVIS_CYAN};transform-origin:center}
+.core-jarvis-orb[data-listening="true"]{border-color:${JARVIS_CYAN};box-shadow:0 0 26px ${coreAlpha(JARVIS_CYAN, 0.38)}}
+/* The bars move only while Jarvis listens: no animation is attached at rest. */
+.core-jarvis-orb[data-listening="true"] .core-jarvis-orb-bar{animation:core-jarvis-bars ${JARVIS_ORB.listenMs}ms ease-in-out infinite alternate}
+@keyframes core-jarvis-bars{from{transform:scaleY(0.45)}to{transform:scaleY(1.28)}}
+.core-jarvis-core[data-core-jarvis-core="muted"] .core-jarvis-orb{filter:grayscale(1);opacity:.45}
+.core-jarvis-orb-label{font-size:14px;font-weight:600;color:${CORE.white};text-align:center}
+.core-jarvis-keys{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:12px;line-height:19px;color:${CORE_QAM.steel};text-align:center}
+.core-pad-cap{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:19px;padding:0 6px;border-radius:5px;box-sizing:border-box;
+  background:linear-gradient(180deg, ${CORE_QAM.capTop} 0%, ${CORE_QAM.capBottom} 100%);border:1px solid ${coreAlpha(CORE.white, 0.24)};border-bottom:2px solid ${coreAlpha(CORE.black, 0.6)};
+  box-shadow:inset 0 1px 0 ${coreAlpha(CORE.white, 0.14)}, 0 1px 2px ${coreAlpha(CORE.black, 0.5)};font-size:9.5px;font-weight:800;color:${CORE_QAM.ink};line-height:1;letter-spacing:.02em}
+.core-jarvis-transcript{display:flex;flex-direction:column;gap:6px;padding:9px 4px;border-top:1px solid ${coreAlpha(CORE.white, 0.07)};border-bottom:1px solid ${coreAlpha(CORE.white, 0.07)}}
+.core-jarvis-transcript-user{font-size:12.5px;line-height:1.4;color:${CORE_QAM.steel};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.core-jarvis-transcript-reply{font-size:13px;line-height:1.45;color:${CORE_QAM.ink};padding-left:9px;border-left:2.5px solid ${JARVIS_CYAN};white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+html .core-jarvis.x21 .DialogButton:not(#core-x21).core-jarvis-action{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%!important;min-height:44px!important;margin:0!important;padding:0 12px 0 ${CORE_FOCUS.gutterPx}px!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:5px!important;box-shadow:none!important;color:${CORE.steel}!important;font-size:14px!important;text-align:left}
+html .core-jarvis.x21 .DialogButton:not(#core-x21).core-jarvis-action:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })}}
+html .core-jarvis.x21 .DialogButton:not(#core-x21).core-jarvis-action:disabled{opacity:.5!important;background:transparent!important}
+.core-jarvis-action-hint{font-size:12px;color:${CORE_QAM.steel};white-space:nowrap}
+.core-jarvis-action.gpfocus .core-jarvis-action-hint{color:${CORE.white}}
+.core-jarvis-privacy{font-size:12.5px;line-height:1.45;color:${CORE_QAM.steel};text-align:center;padding:0 6px}
+.core-jarvis-footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+html .core-jarvis.x21 .core-jarvis-footer .DialogButton:not(#core-x21){min-width:0!important;height:38px!important;min-height:38px!important;padding:0 6px!important;margin:0!important;border-radius:${CORE_RADII.control}px!important;
+  background:${CORE.gunmetal}!important;background-color:${CORE.gunmetal}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html .core-jarvis.x21 .core-jarvis-footer .DialogButton:not(#core-x21):is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};${X21_LINE(18, 2, 3)}}
+.core-jarvis-title-kicker{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${JARVIS_CYAN};white-space:nowrap}
+.core-jarvis-title-kicker[data-kicker="offline"]{color:${CORE_QAM.steel}}
+@media (prefers-reduced-motion: reduce){.core-jarvis-orb[data-listening="true"] .core-jarvis-orb-bar{animation:none}.core-jarvis-orb{transition:none}}
+`;
 
 const style = `
 .core-jarvis-setup-drawer{display:flex;flex-direction:column;gap:8px;margin-top:6px}
@@ -52,7 +96,7 @@ const style = `
 .core-jarvis-ask .DialogButton,.core-jarvis-ask button{height:100%!important;margin:0!important}
 .core-jarvis-ask .gamepaddialog_Field,.core-jarvis-ask [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin:0!important}
 .core-jarvis-ask .DialogButton,.core-jarvis-ask button{min-width:0!important;padding:8px 12px!important;font-size:12px!important}
-`;
+` + x21Style;
 
 // Eternal Core (DECKY-4.md): [class*="Field"] through Steam's class map, for the ES-module client's hashed classes.
 const jarvisStyle = (): string => (DFL as any).coreClassSelectors?.(style) ?? style;
@@ -135,13 +179,17 @@ function SetupDrawer({ state, locale, onSaved }: { state: any; locale: string; o
   return <Focusable className="core-jarvis-setup-drawer" flow-children="column" data-core-jarvis-drawer={open ? "open" : "closed"}>
     <DialogButton className="core-jarvis-setup-row" onClick={() => setOpen(!open)} aria-expanded={open}>
       {needs.length ? `${words.setup} · ${words.needed}` : words.setup}</DialogButton>
-    {open ? <>
-      <SetupField name="haToken" locale={locale} onSaved={onSaved} />
-      {/* 3.4.6 (queue 17): the screen helper's line lives here, right above the key it asks for. */}
-      {state?.screenHelper !== true ? <div className="core-jarvis-hint">{jarvisCopy(locale).helperOff}</div> : null}
-      <SetupField name="anthropicKey" locale={locale} onSaved={onSaved} />
-    </> : null}
+    {open ? <SetupFields state={state} locale={locale} onSaved={onSaved} /> : null}
   </Focusable>;
+}
+// The two masked fields (the drawer's inside; 3.4.20 (X21): the tab's Setup button and its setup row open the same).
+function SetupFields({ state, locale, onSaved }: { state: any; locale: string; onSaved: () => void }) {
+  return <>
+    <SetupField name="haToken" locale={locale} onSaved={onSaved} />
+    {/* 3.4.6 (queue 17): the screen helper's line lives here, right above the key it asks for. */}
+    {state?.screenHelper !== true ? <div className="core-jarvis-hint">{jarvisCopy(locale).helperOff}</div> : null}
+    <SetupField name="anthropicKey" locale={locale} onSaved={onSaved} />
+  </>;
 }
 
 // layout: "section" (inside Quick Access > Core), "page" (the full page) or "tab" (Jarvis's own Quick Access tab:
@@ -150,22 +198,37 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
   const text = jarvisCopy(locale);
   const tabText = jarvisTabCopy(locale);
   const field = React.useRef<HTMLDivElement | null>(null);
+  // 3.4.20 (X21): the tab keeps no input box on screen: "Type a question" (or the talk combo's hold, which asks for the
+  // input) shows the field and puts the focus in it, which brings up Steam's on-screen keyboard; it goes again once sent.
+  const [typing, setTyping] = React.useState(false);
+  const [typeAsk, setTypeAsk] = React.useState(0);
+  const [setupOpen, setSetupOpen] = React.useState(false);
   React.useEffect(() => {
     if (!tab) return;
-    const focus = () => { if (takeJarvisFocus()) window.setTimeout(() => { try { field.current?.querySelector("input")?.focus(); } catch { /* Gone. */ } }, 60); };
+    const focus = () => { if (takeJarvisFocus()) { setTyping(true); setTypeAsk((value: number) => value + 1); } };
     focus();
     return subscribeJarvisFocus(focus);
   }, [tab]);
+  React.useEffect(() => {
+    if (!tab || !typing) return;
+    const timer = window.setTimeout(() => { try { field.current?.querySelector("input")?.focus(); } catch { /* Gone. */ } }, 60);
+    return () => window.clearTimeout(timer);
+  }, [tab, typing, typeAsk]);
   const [state, reload] = useJarvisState();
   const [draft, setDraft] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const [screenText, setScreenText] = React.useState<{ text: string; more: boolean } | null>(null);
   const [, setTick] = React.useState(0);
   React.useEffect(() => runtime?.subscribe(() => setTick((value: number) => value + 1)), []);
+  const liveNow = runtime?.snapshot();
+  const listeningNow = liveNow?.listening ?? (state?.listening?.active ? (state.listening.mode as "dictate" | "talk") : null);
+  // 3.4.20 (X21): the title row's status kicker (index.tsx, JarvisTitleKicker) follows what the tab reads.
+  React.useEffect(() => { if (tab) jarvisKickerStore.set(jarvisKicker(state, !!listeningNow)); }, [tab, state, listeningNow]);
+  React.useEffect(() => () => { if (tab) jarvisKickerStore.set(null); }, [tab]);
   if (state === undefined) return null;
   if (state && state.enabled === false) return full ? <div className="core-jarvis-hint">{text.stOff}</div> : null;
-  const live = runtime?.snapshot();
-  const listening = live?.listening ?? (state?.listening?.active ? (state.listening.mode as "dictate" | "talk") : null);
+  const live = liveNow;
+  const listening = listeningNow;
   const screen = screenText ?? (state?.screen?.text ? { text: state.screen.text, more: state.screen.more === true } : null);
   const turns = historyLines(state, full ? 30 : 6);
   const lastAnswer = [...turns].reverse().find(turn => turn.role === "assistant")?.text;
@@ -177,7 +240,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
     setPending(true);
     const answer = await call<[string, boolean], { ok?: boolean; text?: string; error?: string }>("core_jarvis_chat", message, false).catch(() => undefined);
     setPending(false);
-    if (answer?.text) { setDraft(""); presence?.ready(); }
+    if (answer?.text) { setDraft(""); setTyping(false); presence?.ready(); }
     else toast(errorLine(answer?.error ?? "unreachable", locale));
     reload();
   };
@@ -223,50 +286,64 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
     </div>
   );
   if (tab) {
-    const tapLine = jarvisTapLine(state, locale);
-    return (
-      <Focusable className="core-jarvis tab" flow-children="column">
+    // 3.4.20 (X21, Gemini's Jarvis in Quick Access spec): one screen instead of the 8-button wall. The voice core (A talks;
+    // its bars move only while Jarvis listens), the hint row with the talk combo's keycaps, the last exchange on the
+    // starfield, two rows (What's on screen?, Type a question) and Full page | Clear | Setup. Not set up: the muted core,
+    // the privacy line and one row that opens Setup. Dictation and Speak stay on the full page.
+    const words = jarvisX21Copy(locale);
+    const keys = jarvisTalkKeys(state);
+    const needsSetup = jarvisKicker(state, false) === "setup";
+    const talking = listening === "talk" || listening === "dictate";
+    const lastUser = [...turns].reverse().find(turn => turn.role === "user")?.text;
+    const reply = screen ? screen.text : lastAnswer;
+    const prompt = screen ? text.screen : lastUser;
+    const orbLabel = talking ? words.orbListening : (pending || live?.working) ? text.thinking : words.orb;
+    const orb = <Focusable className="core-jarvis-core" data-core-jarvis-core={needsSetup ? "muted" : talking ? "listening" : "idle"} role="button" aria-label={orbLabel}
+      focusable={!needsSetup} noFocusRing={true} onActivate={needsSetup ? undefined : talk} onClick={needsSetup ? undefined : talk}>
+      <span className="core-jarvis-orb" data-listening={talking ? "true" : "false"} aria-hidden="true">
+        {[12, 22, 32, 22, 12].map((height, index) => <span key={index} className="core-jarvis-orb-bar" style={{ height, animationDelay: `${index * 90}ms` }} />)}
+      </span>
+      <span className="core-jarvis-orb-label">{orbLabel}</span>
+    </Focusable>;
+    const footer = <Focusable className="core-jarvis-footer" flow-children="row" data-core-jarvis-footer="true">
+      <DialogButton onClick={openPage}>{text.page}</DialogButton>
+      <DialogButton onClick={clear}>{text.clear}</DialogButton>
+      <DialogButton onClick={() => setSetupOpen((open: boolean) => !open)} aria-expanded={setupOpen}>{words.setup}</DialogButton>
+    </Focusable>;
+    const shell = (mode: "setup" | "listening" | "ready", children: React.ReactNode) =>
+      <Focusable className="core-jarvis tab x21" flow-children="column" data-core-jarvis-layout="x21" data-core-jarvis-state={mode}>
         <style>{jarvisStyle()}</style>
-        <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{status}</div>
-        <div className="core-jarvis-label">{text.placeholder}</div>
-        <Focusable className="core-jarvis-ask" flow-children="row">
-          {input}
+        {children}
+      </Focusable>;
+    if (needsSetup) return shell("setup", <>
+        {orb}
+        <div className="core-jarvis-privacy">{words.privacy}</div>
+        <DialogButton className="core-jarvis-action core-jarvis-setup-open" data-core-jarvis-action="setup" onClick={() => setSetupOpen((open: boolean) => !open)} aria-expanded={setupOpen}>
+          <span className="core-jarvis-action-title">{words.openSetup}</span></DialogButton>
+        {setupOpen ? <Focusable className="core-jarvis-setup-drawer" flow-children="column" data-core-jarvis-drawer="open"><SetupFields state={state} locale={locale} onSaved={reload} /></Focusable> : null}
+        {footer}
+      </>);
+    return shell(talking ? "listening" : "ready", <>
+        {orb}
+        {keys.length ? <div className="core-jarvis-keys" data-core-jarvis-keys={keys.join("+")}>{(state?.tapOpens === false ? words.keysOff : words.keys).split("{keys}").map((part, index) => index === 0 ? <span key={index}>{part}</span>
+          : <React.Fragment key={index}>{keys.map((key, at) => <React.Fragment key={key}>{at ? " + " : null}<span className="core-pad-cap">{key}</span></React.Fragment>)}<span>{part}</span></React.Fragment>)}</div> : null}
+        {reply || prompt ? <div className="core-jarvis-transcript" data-core-jarvis-transcript="true" role="status">
+          {prompt ? <div className="core-jarvis-transcript-user">{prompt}</div> : null}
+          {reply ? <div className="core-jarvis-transcript-reply">{reply}</div> : null}
+        </div> : null}
+        <DialogButton className="core-jarvis-action" data-core-jarvis-action="screen" onClick={askScreen} disabled={state?.screenHelper !== true}>
+          <span className="core-jarvis-action-title">{text.screen}</span><span className="core-jarvis-action-hint">{words.screenHint}</span></DialogButton>
+        <DialogButton className="core-jarvis-action" data-core-jarvis-action="type" onClick={() => { setTyping(true); setTypeAsk((value: number) => value + 1); }}>
+          <span className="core-jarvis-action-title">{words.type}</span><span className="core-jarvis-action-hint">{words.typeHint}</span></DialogButton>
+        {typing ? <Focusable className="core-jarvis-ask" flow-children="row" data-core-jarvis-typing="true">
+          <div ref={field}><TextField value={draft} focusOnMount={true} onChange={(event: any) => setDraft(String(event?.target?.value ?? "").slice(0, 2000))}
+            onKeyDown={(event: any) => { if (event?.key === "Enter") void send(); }} /></div>
           <DialogButton onClick={send} disabled={!draft.trim() || pending}>{text.send}</DialogButton>
-        </Focusable>
-        <Focusable className="core-jarvis-buttons" flow-children="row">
-          <DialogButton onClick={askScreen} disabled={state?.screenHelper !== true}>{text.screen}</DialogButton>
-          <DialogButton onClick={talk} style={listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined}>{listening === "talk" ? text.talkStop : text.talk}</DialogButton>
-        </Focusable>
-        {listening && <div className="core-jarvis-live" role="status"><span className="core-jarvis-dot" />{text.listening}</div>}
-        {(pending || live?.working) && <div className="core-jarvis-hint">{text.thinking}</div>}
-        {tapLine && <div className="core-jarvis-hint">{tapLine}</div>}
-        {lastAnswer && (
-          <Focusable className="core-jarvis-turn core-jarvis-last" noFocusRing={true} onActivate={() => speak(lastAnswer)}>
-            <span className="core-jarvis-who">{tabText.last}</span>{lastAnswer}
-          </Focusable>
-        )}
-        <div className="core-jarvis-log">
-          {screen && (
-            <Focusable className="core-jarvis-turn core-jarvis-screen" noFocusRing={true} onActivate={() => speak(screen.text)}>
-              <span className="core-jarvis-who">{text.screen}</span>{screen.text}
-            </Focusable>
-          )}
-          {turns.map((turn, index) => (
-            <Focusable key={index} className={`core-jarvis-turn ${turn.role}`} noFocusRing={true} onActivate={() => { if (turn.role === "assistant") speak(turn.text); }}>
-              <span className="core-jarvis-who">{turn.role === "user" ? text.you : text.title}</span>{turn.text}
-            </Focusable>
-          ))}
-        </div>
-        <Focusable className="core-jarvis-buttons" flow-children="row">
-          {screen?.more && <DialogButton onClick={more}>{text.more}</DialogButton>}
-          <DialogButton onClick={dictate} style={listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined}>{listening === "dictate" ? text.dictateStop : text.dictate}</DialogButton>
-          <DialogButton onClick={clear}>{text.clear}</DialogButton>
-          <DialogButton onClick={openPage}>{text.page}</DialogButton>
-        </Focusable>
-        <div className="core-jarvis-hint">{text.hint}</div>
-        <SetupDrawer state={state} locale={locale} onSaved={reload} />
-      </Focusable>
-    );
+        </Focusable> : null}
+        {screen?.more ? <DialogButton className="core-jarvis-action" data-core-jarvis-action="more" onClick={more}><span className="core-jarvis-action-title">{text.more}</span></DialogButton> : null}
+        {footer}
+        {setupOpen ? <Focusable className="core-jarvis-setup-drawer" flow-children="column" data-core-jarvis-drawer="open"><SetupFields state={state} locale={locale} onSaved={reload} /></Focusable> : null}
+      </>);
   }
 
   const body = (
@@ -311,6 +388,16 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
       <PanelSectionRow>{body}</PanelSectionRow>
     </PanelSection>
   );
+}
+
+// 3.4.20 (X21): the status kicker on Jarvis's title row (READY / LISTENING... / SETUP NEEDED), from the tab's state.
+export function JarvisTitleKicker({ locale }: { locale: () => string }) {
+  const kicker = React.useSyncExternalStore(jarvisKickerStore.subscribe, jarvisKickerStore.get, jarvisKickerStore.get);
+  if (!kicker) return null;
+  const words = jarvisX21Copy(locale());
+  const label = kicker === "ready" ? words.kickerReady : kicker === "listening" ? words.kickerListening : kicker === "setup" ? words.kickerSetup : words.kickerOffline;
+  return <span className="core-jarvis-title-kicker" data-kicker={kicker} role="status"
+    style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: kicker === "offline" ? CORE_QAM.steel : JARVIS_CYAN, whiteSpace: "nowrap" }}>{label}</span>;
 }
 
 export function JarvisSection({ locale }: { locale: string }) {

@@ -39,14 +39,16 @@ export function quickRows(state: QuickState): QuickRow[] {
 // TV volume slider), a row 44, the overlay 64 (caption and segments), a toggle cell 52 (two rows of two).
 export const QUICK_TOGGLE_CELL_PX = 52;
 // 3.4.18 (V19): the icon tile row: the tiles, a 2 px gap and the caption line.
-export const QUICK_TILE_ROW_PX = 44 + 2 + 18;
+// 3.4.20 (X23): the tiles carry their caption, so the row is the tiles alone.
+export const QUICK_TILE_ROW_PX = 58;
 // 3.4.18 (V19, replacing the 3.4.17 2 x 2 grid of switches whose names were cut: "Mute mic", "HDR outp", ...; Vonn: symbols,
 // like a console's quick settings): Mute microphone, HDR output, Stream mode and Do not disturb are one row of four square
 // icon tiles. Off: a grey icon on no plate; on: the icon crimson on a faint crimson tint; focused: the grey plate with the
 // short line underneath. One caption line under the row names the focused tile and its state ("Do not disturb · Off"),
 // and is empty while no tile has the focus. Each tile's accessible name is the full name.
-export const QUICK_TILE_PX = 44;
-export const QUICK_TILE_CAPTION_PX = 18;
+// 3.4.20 (X23): 58 px tiles with their one-word caption inside (QUICK_TILE_PX), so the separate caption line is gone.
+export const QUICK_TILE_PX = 58;
+export const QUICK_TILE_CAPTION_PX = 0;
 export const QUICK_TILE_IDS = ["mic", "hdr", "stream", "dnd"] as const;
 export type QuickTileId = typeof QUICK_TILE_IDS[number];
 export type QuickTileWords = { on: string; off: string };
@@ -63,8 +65,11 @@ export function quickTileWords(locale: string): QuickTileWords {
 export function quickTileCaption(focused: { name: string; on: boolean } | undefined, words: QuickTileWords): string {
   return focused ? `${focused.name} · ${focused.on ? words.on : words.off}` : "";
 }
+// 3.4.20 (X23): the header's icon buttons sit on Quick Access's title row (index.tsx CoreTitle), so the header takes no
+// row of the content; the audio block is the Audio output row (44) and the volume row (52); the overlay is its 16 px
+// heading and the 42 px segmented strip.
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  header: 44, updates: 0, audio: 140, toggles: QUICK_TILE_ROW_PX, display: 44, tv: 44, overlay: 64, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
+  header: 0, updates: 0, audio: 44 + 52, toggles: QUICK_TILE_ROW_PX, display: 44, tv: 44, overlay: 16 + 42, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
 };
 export const ROW_GAP = 2;
 // The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.
@@ -181,7 +186,8 @@ export function quickCopy(locale: string): QuickCopy {
 }
 
 // ---- 3.4.17: a pane asked for from elsewhere (the UI Tour opens Usage; a link may too) ----
-export type QuickPane = "main" | "game" | "display" | "tv" | "usage";
+// 3.4.20 (X23): "audio", the outputs as rows.
+export type QuickPane = "main" | "game" | "display" | "tv" | "usage" | "audio";
 let requestedPane: QuickPane | undefined;
 const paneListeners = new Set<() => void>();
 export function requestQuickPane(pane: QuickPane) {
@@ -190,3 +196,67 @@ export function requestQuickPane(pane: QuickPane) {
 }
 export function takeQuickPane(): QuickPane | undefined { const pane = requestedPane; requestedPane = undefined; return pane; }
 export function subscribeQuickPane(listener: () => void) { paneListeners.add(listener); return () => { paneListeners.delete(listener); }; }
+
+// ---- 3.4.20 (X23, Gemini's Quick Access > Core spec): Option B rows, captions on the tiles, live values ----
+
+// Windows numbers its audio endpoints ("3 - LG TV"); the row shows the device's own name ("LG TV").
+export function cleanOutputName(name: unknown): string {
+  const text = typeof name === "string" ? name.trim() : "";
+  const clean = text.replace(/^\d+\s*-\s*/, "").trim();
+  return clean || text;
+}
+
+// The one-word caption under each tile, as the four tiles really are: Mic (Muted while muted), HDR (its glyph says HDR,
+// so the caption is On / Off), Stream (Stream mode) and DND (Do not disturb: three words would not fit a quarter of the
+// panel, so the short form every console uses).
+export type QuickTileLabels = { mic: string; muted: string; stream: string; dnd: string };
+const TILE_LABELS: Record<string, QuickTileLabels> = {
+  en: { mic: "Mic", muted: "Muted", stream: "Stream", dnd: "DND" },
+  it: { mic: "Microfono", muted: "Muto", stream: "Stream", dnd: "Silenzio" },
+  es: { mic: "Micro", muted: "Silencio", stream: "Stream", dnd: "No molestar" },
+  fr: { mic: "Micro", muted: "Coupé", stream: "Stream", dnd: "Silence" },
+  de: { mic: "Mikro", muted: "Stumm", stream: "Stream", dnd: "Ruhe" },
+  pt: { mic: "Micro", muted: "Mudo", stream: "Stream", dnd: "Silêncio" },
+  uk: { mic: "Мікрофон", muted: "Вимкн.", stream: "Стрім", dnd: "Тиша" },
+  ru: { mic: "Микрофон", muted: "Выкл.", stream: "Стрим", dnd: "Тишина" },
+  zh: { mic: "麦克风", muted: "已静音", stream: "串流", dnd: "勿扰" },
+  ja: { mic: "マイク", muted: "ミュート", stream: "配信", dnd: "おやすみ" },
+  ko: { mic: "마이크", muted: "음소거", stream: "스트림", dnd: "방해 금지" },
+  hi: { mic: "माइक", muted: "म्यूट", stream: "स्ट्रीम", dnd: "शांत" },
+};
+export function quickTileLabels(locale: string): QuickTileLabels {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return TILE_LABELS[language === "ua" ? "uk" : language] ?? TILE_LABELS.en;
+}
+export function quickTileLabel(id: QuickTileId, on: boolean, labels: QuickTileLabels, words: QuickTileWords): string {
+  if (id === "mic") return on ? labels.muted : labels.mic;
+  if (id === "hdr") return on ? words.on : words.off;
+  return id === "stream" ? labels.stream : labels.dnd;
+}
+
+// The Display row's value: "4K · 120" (the resolution class and the refresh rate, numbers only, in any language).
+const MODE_VALUE: Record<string, string> = { "4k120": "4K · 120", "4k60": "4K · 60", "1440p120": "1440p · 120", "1080p120": "1080p · 120" };
+export function displayRowValue(display: { mode?: string | null; width?: number | null; height?: number | null; refreshHz?: number | null } | null | undefined): string {
+  if (!display) return "";
+  if (display.mode && MODE_VALUE[display.mode]) return MODE_VALUE[display.mode];
+  const height = Number(display.height) || 0, hz = Math.round(Number(display.refreshHz) || 0);
+  const size = height >= 2160 ? "4K" : height >= 1440 ? "1440p" : height >= 1080 ? "1080p" : height > 0 ? `${height}p` : "";
+  return [size, hz > 0 ? String(hz) : ""].filter(Boolean).join(" · ");
+}
+// The Usage row's value: the CPU load and, when Windows reports it, the CPU temperature ("23% · 57°C").
+export function usageRowValue(cpuPercent: unknown, temperatureC: unknown): string {
+  const cpu = typeof cpuPercent === "number" && Number.isFinite(cpuPercent) ? `${Math.max(0, Math.min(100, Math.round(cpuPercent)))}%` : "";
+  const temp = typeof temperatureC === "number" && Number.isFinite(temperatureC) && temperatureC > 0 && temperatureC < 150 ? `${Math.round(temperatureC)}°C` : "";
+  return [cpu, temp].filter(Boolean).join(" · ");
+}
+// The Controller layout row's value: the controller in use by its short name ("DualSense"), never Core's own virtual
+// pad (the ViGEm Xbox 360 identity, 045e:7eb0) when a real one is connected.
+const VIRTUAL_PAD = "045e:7eb0";
+export function controllerRowValue(controllers: Array<{ name: string; hardware?: string }> | null | undefined): string {
+  const list = Array.isArray(controllers) ? controllers.filter(item => item && typeof item.name === "string" && item.name.trim()) : [];
+  const real = list.find(item => item.hardware !== VIRTUAL_PAD) ?? list[0];
+  if (!real) return "";
+  const name = real.name.trim().replace(/\s+/g, " ");
+  const short = name.replace(/\s+(Wireless\s+)?Controller$/i, "").trim();
+  return (short || name).slice(0, 32);
+}

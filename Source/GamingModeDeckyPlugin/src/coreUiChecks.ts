@@ -16,6 +16,12 @@
 //   homeTopBar   Home's screen two (Favorites, Achievements, Apps) still shows the top bar (W20);
 // and per Home capture the tab row's place (homeRowGeometry), which the tour's "home-tab-row" step compares (W20).
 //   mediaEmpty   Media shows its captures, or the whole empty state: icon, title, body and both shortcut pills (W22).
+//   quickCore    Quick Access > Core's main view (X23) fits above the footer without scrolling, every tile has its caption,
+//                the audio output shows no Windows "3 - " number, and Settings / Power sit on the title row (3.4.20).
+//   jarvisQam    Jarvis's tab (X21) is one screen: the voice core, at most two rows and three footer buttons (no 8-button
+//                wall), and its bars move only while it listens (3.4.20).
+//   notifications Quick Access > Notifications (X22): no green unread dot, the NEW / EARLIER kickers around the groups,
+//                the unread pill while anything is unread (3.4.20).
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
 
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -458,6 +464,8 @@ export function checkFooterClear(doc: any): CheckResult[] {
 export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string }): CheckResult[] {
   const view = doc?.defaultView;
   const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
+    // 3.4.20 (X21, X22, X23): Quick Access's Jarvis, Notifications and Core panels.
+    ...checkQuickCore(doc), ...checkJarvisQam(doc), ...checkQamNotifications(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : [])];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -627,4 +635,94 @@ export function checkMediaEmpty(doc: any): CheckResult[] {
   const verdict = mediaEmptyVerdict({ captures, box: one(".core-media-empty"), icon: one(".core-media-empty .core-media-empty-icon"), title: one(".core-media-empty .core-media-empty-title"),
     body: one(".core-media-empty .core-media-empty-body"), pills });
   return verdict ? [verdict] : [];
+}
+
+// ---- 3.4.20 (X21, X22, X23): Quick Access ----
+
+const shownRect = (element: any): Rect | undefined => { const r = element ? rect(element) : undefined; return r && r.right > r.left && r.bottom > r.top ? r : undefined; };
+const all = (root: any, selector: string): any[] => { try { return Array.from(root.querySelectorAll(selector)) as any[]; } catch { return []; } };
+
+// Pure: Quick Access > Core's main view on one screen. `bottom`: the panel's last row; `footerTop`: Steam's footer (or the
+// window's bottom); `overflow`: how far its scroller can still scroll.
+export function quickCoreVerdict(seen: { bottom: number; footerTop: number; overflow: number; tiles: number; captions: number; output?: string; titleButtons: boolean }): CheckResult[] {
+  const out: CheckResult[] = [];
+  out.push(seen.bottom <= seen.footerTop + 0.5 && seen.overflow <= 1
+    ? { id: "quickCore", ok: true }
+    : { id: "quickCore", ok: false, why: seen.overflow > 1 ? `the main view scrolls (${Math.round(seen.overflow)} px more)` : `the last row ends ${Math.round(seen.bottom - seen.footerTop)} px under the footer` });
+  if (seen.tiles && seen.captions < seen.tiles) out.push({ id: "quickCore", ok: false, why: `${seen.tiles - seen.captions} of ${seen.tiles} tiles have no caption` });
+  if (seen.output && /^\d+\s*-\s*/.test(seen.output)) out.push({ id: "quickCore", ok: false, why: `the audio output shows Windows' number ("${seen.output.slice(0, 40)}")` });
+  if (!seen.titleButtons) out.push({ id: "quickCore", ok: false, why: "Settings and Power are not on the title row" });
+  return out;
+}
+export function checkQuickCore(doc: any): CheckResult[] {
+  const panel = all(doc, '[data-core-quick-layout="x23"]').find(shownRect);
+  if (!panel) return [];
+  const view = doc.defaultView;
+  const height = Number(view?.innerHeight) || 0;
+  let footerTop = height;
+  for (const footer of all(doc, '[class*="Footer"]')) { const r = shownRect(footer); if (r && r.top > height / 2) footerTop = Math.min(footerTop, r.top); }
+  const rows = all(panel, ":scope > *").map(shownRect).filter((r): r is Rect => !!r);
+  const bottom = rows.length ? Math.max(...rows.map(r => r.bottom)) : (shownRect(panel)?.bottom ?? 0);
+  let overflow = 0;
+  try { for (let node = panel.parentElement, depth = 0; node && depth < 12; node = node.parentElement, depth++) { const style = view?.getComputedStyle?.(node); if (style && /auto|scroll/.test(style.overflowY) && node.scrollHeight > node.clientHeight) { overflow = node.scrollHeight - node.clientHeight; break; } } }
+  catch { overflow = 0; }
+  const tiles = all(panel, ".ph-quick-tile");
+  const captions = tiles.filter(tile => { try { return !!String(tile.querySelector(".ph-quick-tile-label")?.textContent ?? "").trim(); } catch { return false; } }).length;
+  let output: string | undefined;
+  try { output = String(panel.querySelector('[data-core-quick-value="audio-output"]')?.textContent ?? "").trim() || undefined; } catch { output = undefined; }
+  const titleButtons = !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="settings"]').find(shownRect) && !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="power"]').find(shownRect);
+  return quickCoreVerdict({ bottom, footerTop, overflow, tiles: tiles.length, captions, output, titleButtons });
+}
+
+// Pure: Jarvis's tab as one screen. `buttons`: the DialogButtons outside the Setup fields; `animatedAtRest`: bars that
+// animate while Jarvis is not listening.
+export function jarvisQamVerdict(seen: { core: boolean; buttons: number; animatedAtRest: number; input: boolean; typing: boolean }): CheckResult {
+  if (!seen.core) return { id: "jarvisQam", ok: false, why: "no voice core" };
+  if (seen.buttons > 6) return { id: "jarvisQam", ok: false, why: `${seen.buttons} buttons (the wall is back)` };
+  if (seen.animatedAtRest > 0) return { id: "jarvisQam", ok: false, why: "the bars move while Jarvis is not listening" };
+  if (seen.input && !seen.typing) return { id: "jarvisQam", ok: false, why: "an input box stays on screen" };
+  return { id: "jarvisQam", ok: true };
+}
+export function checkJarvisQam(doc: any): CheckResult[] {
+  const tab = all(doc, '[data-core-jarvis-layout="x21"]').find(shownRect);
+  if (!tab) return [];
+  const view = doc.defaultView;
+  const buttons = all(tab, ".DialogButton").filter(button => { try { return !button.closest(".core-jarvis-setup-drawer") && !!shownRect(button); } catch { return true; } }).length;
+  const animatedAtRest = all(tab, '.core-jarvis-orb[data-listening="false"] .core-jarvis-orb-bar').filter(bar => { try { return String(view?.getComputedStyle?.(bar).animationName ?? "none") !== "none"; } catch { return false; } }).length;
+  const typing = all(tab, "[data-core-jarvis-typing]").length > 0;
+  const input = all(tab, "input").filter(input => { try { return !input.closest(".core-jarvis-setup-drawer"); } catch { return true; } }).some(shownRect);
+  return [jarvisQamVerdict({ core: !!all(tab, "[data-core-jarvis-core]").find(shownRect), buttons, animatedAtRest, input, typing })];
+}
+
+// A green unread dot (Steam's own), as a colour: clearly more green than red or blue.
+export function isGreen(value: unknown): boolean {
+  const match = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(String(value ?? ""));
+  if (!match) return false;
+  const [r, g, b] = [Number(match[1]), Number(match[2]), Number(match[3])], alpha = match[4] === undefined ? 1 : Number(match[4]);
+  return alpha > 0.2 && g >= 120 && g - r >= 50 && g - b >= 40;
+}
+export function notificationsVerdict(seen: { rows: number; unread: number; green: number; kickers: string[]; grouped: boolean; pill: boolean }): CheckResult[] {
+  if (!seen.rows) return [];
+  const out: CheckResult[] = [seen.green ? { id: "notifications", ok: false, why: `${seen.green} green dot(s): Steam's unread mark` } : { id: "notifications", ok: true }];
+  if (seen.unread && !seen.pill) out.push({ id: "notifications", ok: false, why: "unread entries but no unread pill" });
+  if (seen.grouped) {
+    const want = [seen.unread ? "new" : "", seen.rows > seen.unread ? "earlier" : ""].filter(Boolean);
+    if (want.join(" ") !== seen.kickers.join(" ")) out.push({ id: "notifications", ok: false, why: `kickers ${seen.kickers.join(" ") || "none"}, wanted ${want.join(" ")}` });
+  }
+  return out;
+}
+export function checkQamNotifications(doc: any): CheckResult[] {
+  const rows = all(doc, "[data-core-notif]").filter(shownRect);
+  if (!rows.length) return [];
+  const view = doc.defaultView;
+  const unread = rows.filter(row => row.getAttribute("data-core-notif") === "new").length;
+  let green = 0;
+  for (const row of rows.slice(0, 40)) for (const node of all(row, "*").slice(0, 60)) {
+    try { const style = view?.getComputedStyle?.(node); if (style && shownRect(node) && (isGreen(style.backgroundColor) || (isGreen(style.fill) && /svg|circle|path/i.test(node.tagName)))) green++; } catch { /* Next node. */ }
+  }
+  const kickers = all(doc, "[data-core-notif-kicker]").filter(shownRect).map(node => String(node.getAttribute("data-core-notif-kicker")));
+  const first = rows[0]?.parentElement;
+  const states = rows.map(row => row.getAttribute("data-core-notif"));
+  const grouped = rows.every(row => row.parentElement === first) && (states.indexOf("earlier") < 0 || states.lastIndexOf("new") < states.indexOf("earlier"));
+  return notificationsVerdict({ rows: rows.length, unread, green, kickers, grouped, pill: !!all(doc, "[data-core-notif-pill]").find(shownRect) });
 }
