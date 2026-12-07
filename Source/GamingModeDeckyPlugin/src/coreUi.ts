@@ -41,6 +41,7 @@ import { markManagedPluginRows, relabelContextMenus, relabelQuickAccess } from "
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
 import { coreNote } from "./coreNotes";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
+import { markSteamSegments } from "./coreSettingsSegments3421";
 import { jarvisMenuStore } from "./jarvisPresence";
 import { notifWords, syncQamNotifications } from "./coreQamNotifications";
 import { avatarBatteryReport, markMenuDownloadsRow } from "./coreAvatarRing";
@@ -1650,6 +1651,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         markMediaPage(doc, dom);
         markQuickAccess(doc, dom);
         markDialogFills(doc);
+        // 3.4.21 (Y17): Steam Settings' segmented controls: the chosen segment in Core's colours (coreSettingsSegments3421.ts).
+        if (route === "settings") { try { markSteamSegments(doc); } catch { /* Steam's blue stays. */ } }
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         markDownloadsIdle(doc, dom);

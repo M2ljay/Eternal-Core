@@ -36,6 +36,13 @@ export function usageDetailParts(detail: string): string[] {
 export type UsageLine = { key: string; title: string; value: string; detail: string; series: number[]; peak?: number; high?: boolean; fill?: number; tone?: "crimson" | "steel" };
 const share = (value: unknown, peak: number) => { const number = Number(value); return Number.isFinite(number) && peak > 0 ? Math.max(0, Math.min(1, number / peak)) : 0; };
 const recentPeak = (series: number[] | undefined, now: unknown) => Math.max(1, Number(now) || 0, ...(Array.isArray(series) ? series.filter(Number.isFinite) : []));
+// 3.4.21 (Y16, tour 69: STORAGE and NETWORK drawn full width while idle): against its own recent peak alone, an idle
+// drive or link (a few KB/s of background noise, steady) filled its whole bar. The scale is at least a floor of real
+// activity (ACTIVITY_FLOOR), so idle reads near empty and a real copy or download still fills the bar.
+export const ACTIVITY_FLOOR = { disk: 64 * 1024 * 1024, network: 8 * 1024 * 1024 } as const;
+export function activityShare(value: unknown, series: number[] | undefined, floor: number): number {
+  return share(value, Math.max(floor, recentPeak(series, value)));
+}
 // 3.4.20 (X23 §6): a drive's kind as people say it ("NVMe SSD", "SSD", "HDD"), never Windows' drive-letter plumbing.
 export function storageKind(kind: unknown): string {
   const text = String(kind ?? "").trim().toLowerCase();
@@ -67,9 +74,9 @@ export function usageLines(usage: UsageReport | null, history: Record<string, nu
     // 3.4.20 (X23 §6): "Storage" (numbered when there are several), never "DISK C:"; the subtitle is the drive's kind.
     ...disks.map((disk, index) => ({ key: `disk:${disk.name}`, title: disks.length > 1 ? `${words.disk} ${index + 1}` : words.disk, value: formatRate(disk.bytesPerSecond),
       detail: [storageKind(disk.kind), details[`disk:${disk.name}`] ?? ""].filter(Boolean).join(" · "), series: history[`disk:${disk.name}`] ?? [],
-      fill: share(disk.bytesPerSecond, recentPeak(history[`disk:${disk.name}`], disk.bytesPerSecond)), tone: "steel" as const })),
+      fill: activityShare(disk.bytesPerSecond, history[`disk:${disk.name}`], ACTIVITY_FLOOR.disk), tone: "steel" as const })),
     { key: "network", title: words.network, value: formatRate(usage?.networkBytesPerSecond ?? 0), detail: details.network ?? "", series: history.network ?? [],
-      fill: share(usage?.networkBytesPerSecond, recentPeak(history.network, usage?.networkBytesPerSecond)), tone: "steel" as const },
+      fill: activityShare(usage?.networkBytesPerSecond, history.network, ACTIVITY_FLOOR.network), tone: "steel" as const },
   ];
 }
 

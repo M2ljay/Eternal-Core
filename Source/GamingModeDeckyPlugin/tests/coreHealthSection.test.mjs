@@ -28,7 +28,7 @@ const rows = [
 test("all good: one summary line and nine rows in order", () => {
   assert.equal(healthSummary({ attention: 0, rows }, "en").line, "All good");
   const lines = healthLines({ attention: 0, rows, alerts: [] }, "en", now);
-  assert.deepEqual([...lines.map(line => line.title)], ["Server backup", "Restore check", "Server drive", "RomM", "Windows restart", "Update night", "TV", "PC disk space", "Core update"]);
+  assert.deepEqual([...lines.map(line => line.title)], ["Server backup", "Restore check", "Server drive", "Retro library", "Windows restart", "Update night", "TV", "PC disk space", "Core update"]);
   assert.equal(lines[0].value, "OK · 14 hours ago");
   assert.ok(lines[0].details.includes("ROMs skipped: ps2, ngc"));
   assert.equal(lines[2].value, "Healthy · 812 GB free");

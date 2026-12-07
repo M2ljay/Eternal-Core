@@ -28,7 +28,8 @@ import { setPluginsTabRetired } from "./deckyHostStandalone";
 import { isDeckyTabProjectionDisabled } from "./deckyHostProjection";
 import { configureNavigationHaptics, installNavigationHaptics, getNavigationHapticsConfig, getNavigationHapticsRevision, subscribeNavigationHaptics } from "./navigationHaptics";
 import { core3420Copy } from "./core3420Locale";
-import { installPowerMenuPatch } from "./powerMenuPatch";
+import { installPowerMenuPatch, setPowerBackdrop } from "./powerMenuPatch";
+import { CoreStars } from "./CoreStars";
 import { bigPictureDoc, stopCoreSleep, triggerCoreSleep } from "./coreSleepPlayer";
 import { initPlayhubQam } from "./qam";
 import { PlayhubQamToggle } from "./PlayhubQamToggle";
@@ -1686,6 +1687,8 @@ export default definePlugin(() => {
       // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
       // 3.4.20 (X21): the status kicker (READY / LISTENING... / SETUP NEEDED) right-aligned on the same row.
       title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }} data-core-qam-title-row="jarvis"><JarvisMark size={28} />Jarvis<JarvisTitleKicker locale={() => currentLocale} /></div> }] });
+  // 3.4.21 (Y8): the power menu's Starfield List draws Core's Starfield full screen behind it.
+  if (typeof setPowerBackdrop === "function") setPowerBackdrop(CoreStars);
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
     // 3.4.20 (X2): with Core UI on, Switch to Desktop Mode in the Starfield List runs Core's Desktop transition at once

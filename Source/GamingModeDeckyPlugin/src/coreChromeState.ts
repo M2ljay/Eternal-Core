@@ -39,7 +39,10 @@ export function routePage(path: unknown): string {
   if (/^(\/library)?\/downloads(\/|$)/i.test(text)) return "downloads";
   // 3.4.3 (E1): Search, and a game's own page (its tabs: Activity, Your stuff, Community, Game info), read for Core's palette.
   if (/^\/search(\/|$)/i.test(text)) return "search";
-  if (/^\/library\/app\/\d+(\/(?!guides|achievements)[^/]*)?\/?$/i.test(text)) return "game";
+  // 3.4.21 (Y5, tour 3.4.20 24/25: Game Info and Mods were never "game"): a tab Steam opens by route is
+  // /library/app/<id>/tab/<Tab>, two segments, which the one-segment pattern missed, so every game page rule and the
+  // tab row's scroll room stood down on those tabs.
+  if (/^\/library\/app\/\d+(\/tab\/[^/]+|\/(?!guides|achievements)[^/]*)?\/?$/i.test(text)) return "game";
   return "";
 }
 

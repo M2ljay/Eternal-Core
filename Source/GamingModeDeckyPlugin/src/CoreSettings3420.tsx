@@ -61,11 +61,13 @@ export const css3420 = `
 .core-health-tools p{margin:4px 16px 8px;font-size:13px;line-height:1.45;color:${CORE.hint}}
 `;
 
+// 3.4.21 (Y17, tour 41-43: "Streaming / Streaming", "Plugins / Plugins", "Health / Health"): these pages are drawn under
+// Steam's own page header (DialogHeader), which already names them, so the head keeps only its state on the right (and
+// is not drawn without one); the title stays for screen readers on the head.
 export function PageHeader({ title, state, kind, right }: { title: string; state?: string; kind?: "ok" | "attention" | "idle"; right?: any }) {
-  return <div className="core-page-head" data-core-page-head="">
-    <h2>{title}</h2>
-    {right ?? (state ? <span className="core-page-head-state" role="status" data-core-state={kind ?? "idle"}>{state}</span> : null)}
-  </div>;
+  const side = right ?? (state ? <span className="core-page-head-state" role="status" data-core-state={kind ?? "idle"}>{state}</span> : null);
+  if (!side) return null;
+  return <div className="core-page-head" data-core-page-head="" aria-label={title} style={{ justifyContent: "flex-end" }}>{side}</div>;
 }
 
 // Streaming: whether Stream mode is live, polled like StreamSection polls it.

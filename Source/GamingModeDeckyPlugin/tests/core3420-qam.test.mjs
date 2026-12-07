@@ -133,7 +133,8 @@ test("X23 §6: Usage: Storage instead of DISK C:, a thin bar per reading", () =>
   assert.equal(lines[4].detail, "HDD");
   assert.deepEqual(lines.map(line => line.tone), ["crimson", "crimson", "crimson", "steel", "steel", "steel"]);
   assert.equal(lines[0].fill, 0.4);
-  assert.equal(lines[5].fill, 0.5, "the network against its recent peak");
+  // 3.4.21 (Y16): against its recent peak but never under a floor of real activity, so 50 B/s of noise reads empty.
+  assert.ok(lines[5].fill < 0.01, "an idle network reads near empty");
   for (const language of languages) assert.ok(usage.storageWord(language));
   const pane = source("CoreUsage.tsx");
   assert.match(pane, /\.core-usage-bar\{grid-column:1 \/ -1;display:block;height:3\.5px;/);

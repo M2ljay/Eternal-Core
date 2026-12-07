@@ -182,7 +182,9 @@ function checkSheet(sheet) {
     // 3.4.5: Steam's gamepad slider is not in these fake maps.
     "sliders",
     // 3.4.20 (X1, X9): Settings' page list items and the game page's action row are not in these fake maps either.
-    "settings-groups-3420", "game-play-flat-3420"]);
+    "settings-groups-3420", "game-play-flat-3420",
+    // 3.4.21 (Y6): the same action row.
+    "game-play-lifted-3421"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

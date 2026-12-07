@@ -352,6 +352,12 @@ function starfieldRowBody(row: StarfieldRow, words: StarfieldWords) {
       React.createElement("span", { key: "title", className: "core-power-label core-power-row-title" }, row.label),
       React.createElement("span", { key: "sub", className: "core-power-row-sub" }, starfieldSubtitle(row.kind, words)))];
 }
+// 3.4.21 (Y8, tour 54: the menu sat over the blurred Home): the full-screen Starfield behind the list, drawn by the list
+// itself (index.tsx registers Core's Starfield canvas), as its last child: a fixed layer under the rows that covers the
+// screen (coreUiStyles.ts power-menu-3421 lets it reach past Steam's clipping box). None registered: the opaque black
+// (.core-power-list::before) alone.
+let powerBackdrop: any = undefined;
+export function setPowerBackdrop(component: any) { powerBackdrop = component; }
 export function StarfieldPowerList({ rows, words, menuItem }: { rows: StarfieldRow[]; words: StarfieldWords; menuItem: any }) {
   const [confirming, setConfirming] = (React as any).useState(undefined as StarfieldRow["kind"] | undefined);
   const [returnTo, setReturnTo] = (React as any).useState(undefined as StarfieldRow["kind"] | undefined);
@@ -372,7 +378,8 @@ export function StarfieldPowerList({ rows, words, menuItem }: { rows: StarfieldR
       "flow-children": "row", onCancelButton: (event: any) => { try { event?.stopPropagation?.(); } catch { /* The menu closes instead. */ } cancel(); } },
       React.createElement("span", { key: "title", className: "core-power-confirm-title" }, starfieldConfirmTitle(open.kind, words)),
       React.createElement(DialogButton, { key: "go", className: "core-power-confirm-go", onClick: () => open.action() }, open.label),
-      React.createElement(DialogButton, { key: "cancel", className: "core-power-confirm-cancel", autoFocus: true, onClick: cancel }, words.cancel)) : null);
+      React.createElement(DialogButton, { key: "cancel", className: "core-power-confirm-cancel", autoFocus: true, onClick: cancel }, words.cancel)) : null,
+    powerBackdrop ? React.createElement("div", { key: "backdrop", className: "core-power-backdrop", "aria-hidden": "true", "data-core-power-backdrop": "starfield" }, React.createElement(powerBackdrop)) : null);
 }
 
 // The tree with its power items trimmed: the element whose children hold Steam's power items gets the trimmed list.

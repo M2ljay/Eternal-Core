@@ -455,6 +455,13 @@ html .ph-controls.ph-controls .ph-quick:not([data-core-quick-panel="true"]) .ph-
 html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="tv"],[data-core-quick-panel="game"]) .ph-quick-card{background:transparent!important;padding:0!important}
 html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="tv"],[data-core-quick-panel="game"]) :is(.ph-quick-toggle-row,.ph-quick-slider){border-bottom:1px solid ${X23.hairline};border-radius:5px;padding-left:${CORE_GUTTER_PX - 12}px}
 html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="tv"],[data-core-quick-panel="game"]) :is(.ph-quick-toggle-row,.ph-quick-slider):focus-within{${coreFocus("row", { important: true })};border-bottom-color:transparent}
+/* ---- 3.4.21 (Y11, Y16: tour 68, Audio output, Display, TV picture, Usage and Controller layout still in dark boxes) ----
+   X23 gave the rows their hairline and padding but no fill of their own, so Core UI's Quick Access button rule
+   (coreUiStyles.ts qam-controls: <Menu> .DialogButton:not([style*=background]), one class-map boost) kept them gunmetal
+   at rest, and its compact-button focus (the line underneath) outranked the row focus. Two ids here: no box at rest,
+   the standard row focus (grey plate, crimson bar in the gutter) when focused. */
+html .ph-controls.ph-controls .ph-quick .DialogButton:not(#core-y11):not(#core-y11-row).ph-quick-row{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important}
+html .ph-controls.ph-controls .ph-quick .DialogButton:not(#core-y11):not(#core-y11-row).ph-quick-row:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })};border-bottom-color:transparent!important}
 
 `;
 
@@ -604,8 +611,19 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   React.useEffect(() => {
     if (!tvPaired) { setPictureMode(null); return; }
     let alive = true;
-    void call<[], unknown>("core_tv_picture").then(value => { const next = parseTvPicture(value); if (alive) setPictureMode(next?.ok ? next.mode : null); }).catch(() => {});
-    return () => { alive = false; };
+    // 3.4.21 (Y11, tour 68: TV picture showed no value): the read races the TV volume read the panel makes as it opens
+    // (the TV answers one request at a time), so a busy answer is asked again (twice, 1.5 s apart) and the last mode read
+    // (or set in TV picture) stands meanwhile.
+    let tries = 0, timer: number | undefined;
+    const read = () => void call<[], unknown>("core_tv_picture").then(value => {
+      if (!alive) return;
+      const next = parseTvPicture(value);
+      if (next?.ok && next.mode) { setPictureMode(next.mode); rememberPictureMode(next.mode); return; }
+      if (++tries <= 2) timer = window.setTimeout(read, 1500);
+    }).catch(() => {});
+    setPictureMode(current => current ?? lastPictureMode());
+    read();
+    return () => { alive = false; if (timer !== undefined) window.clearTimeout(timer); };
   }, [tvPaired, pane]);
   const [usageValue, setUsageValue] = React.useState("");
   React.useEffect(() => {
@@ -763,6 +781,14 @@ function DisplayPane({ locale, display, onBack, onChange }: { locale: string; di
 }
 
 // 3.4.15 (item 27): the paired LG TV's picture mode and OLED brightness, over the pairing (agent /core/tv/picture).
+// 3.4.21 (Y11): the TV picture mode last read or set, so the row shows it while the TV is busy.
+const PICTURE_MODE_KEY = "core.quick.tvPictureMode";
+function lastPictureMode(): string | null {
+  try { const value = window.localStorage?.getItem(PICTURE_MODE_KEY); return value && value.length <= 40 ? value : null; } catch { return null; }
+}
+function rememberPictureMode(mode: string) {
+  try { if (mode && mode.length <= 40) window.localStorage?.setItem(PICTURE_MODE_KEY, mode); } catch { /* Read again next time. */ }
+}
 function TvPicturePane({ locale, onBack }: { locale: string; onBack: () => void }) {
   const words = quickTvCopy(locale);
   const more = qam348Copy(locale);
@@ -775,6 +801,7 @@ function TvPicturePane({ locale, onBack }: { locale: string; onBack: () => void 
   const set = (name: "mode" | "oledLight", value: string | number) => {
     if (name === "mode") setPicture(current => current ? { ...current, mode: String(value) } : current);
     else setPicture(current => current ? { ...current, oledLight: Number(value) } : current);
+    if (name === "mode") rememberPictureMode(String(value));
     void call<[string, string | number], unknown>("core_tv_picture_set", name, value).then(answer => { const next = parseTvPicture(answer); if (next?.ok) setPicture(current => ({ ...(current ?? next), ...next, mode: next.mode ?? current?.mode ?? null, oledLight: next.oledLight ?? current?.oledLight ?? null })); }).catch(() => {});
   };
   const level = picture?.oledLight ?? picture?.backlight ?? null;
