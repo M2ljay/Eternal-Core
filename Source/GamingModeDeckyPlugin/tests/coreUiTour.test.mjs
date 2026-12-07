@@ -588,7 +588,7 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   // 3.4.19 (W19): the fake pages carry no game geometry, so the parity step says what it could not measure.
   const quiet = lazy.pages.filter(page => page.key !== "game-parity");
   assert.ok(quiet.every(page => page.failure === null && page.warning === null), JSON.stringify(quiet.filter(page => page.failure || page.warning).map(page => page.key)));
-  assert.match(lazy.pages.find(page => page.key === "game-parity").warning, /^parity: not measured: tab row, Play$/);
+  assert.match(lazy.pages.find(page => page.key === "game-parity").warning, /^parity: not measured: tab row \(Steam: not read, ROM: not read\), Play \(Steam: not read, ROM: not read\)$/);
 });
 
 test("3.3.18 TV: Home's tab model recorded after the route; Club and the other Home tabs are found, not failed", async () => {

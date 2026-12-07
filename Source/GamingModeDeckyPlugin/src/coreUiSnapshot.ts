@@ -735,7 +735,11 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
     toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
     toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE,
     steamContainer: resolveTemplate(maps, "{appdetails.AppDetailsContainer}", true), header: resolveTemplate(maps, "{header.Header}", true) };
-  const shell = { header: resolveTemplate(maps, "{header.Header}", true), tabRow: dom.tabRow, steamContainer: dom.steamContainer, play: resolveTemplate(maps, "{actionbutton.PlayButton}", true) };
+  // 3.4.20 (X5): the row and Play as the tour and Core's play rule find them (coreUiChecks.ts gameGeometry).
+  const playParts = [resolveTemplate(maps, "{actionbutton.PlayButton}", true), ...["{actionbutton.PlayButtonContainer} > .DialogButton", "{actionbutton.PlayButtonContainer} > * > .DialogButton",
+    "{appdetails.ActionButtonAndStatusPanel} > .DialogButton:first-child", "{appdetails.ActionButtonAndStatusPanel} > :first-child .DialogButton"].map(template => resolveTemplate(maps, template, true))].filter((part): part is string => !!part);
+  const shell = { header: resolveTemplate(maps, "{header.Header}", true), tabRow: anyOf(maps, ["{tabbedpage.TabRow}", "{tabbedpage.TabHeaderRowWrapper}"]),
+    steamContainer: dom.steamContainer, play: playParts.length ? [...new Set(playParts)].join(",") : undefined };
   const results: CheckResult[] = [];
   for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }
   const verdict: Record<string, string> = {};

@@ -203,7 +203,9 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   assert.match(part("settings-pages"), /background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.ok(part("settings-pages").includes(live.settings.Active));
   assert.ok(part("toggles").includes(real.gamepaddialog.On) && part("toggles").includes("#E0314A"));
-  for (const id of ["downloads-page", "download-bar", "ingame-menu", "overlay-configurator", "search-pages"]) assert.doesNotMatch(part(id).replace(/url\("data:image\/svg\+xml,[^"]*"\)/g, "").replace(/background-image:radial-gradient\(circle at [^;]*linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g, ""), /#1a9fff|gradient|drop-shadow/i, id); // Core's emblem (an image) draws its own reactor gradient; 3.4.6: the edge bar is flat layers
+  for (const id of ["downloads-page", "download-bar", "ingame-menu", "overlay-configurator", "search-pages"]) assert.doesNotMatch(part(id).replace(/url\("data:image\/svg\+xml,[^"]*"\)/g, "").replace(/background-image:radial-gradient\(circle at [^;]*linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g, "")
+    // 3.4.20 (X24): Search's approved gradients: a coverless result's tile and the shared cover rule's one-shot sheen.
+    .replace(/background-image:linear-gradient\(145deg,#21262D,#12151A\) !important/g, "").replace(/background:linear-gradient\(115deg, rgba\(255, 255, 255, 0\)[^;]*;/g, ""), /#1a9fff|gradient|drop-shadow/i, id); // Core's emblem (an image) draws its own reactor gradient; 3.4.6: the edge bar is flat layers
   const host = sheet.hosts.find(item => item.id === "game-page");
   assert.equal(host.below, "." + live.appdetails.PlaySection);
 });

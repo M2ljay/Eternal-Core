@@ -3,6 +3,7 @@ import { call } from "./controlBackend";
 import { applyStarfieldDefault, createScreensaverControl } from "./coreScreensaverDefault";
 import { saverModeSetting, saverCards, readCardSources } from "./coreSaverCards";
 import { coreLookCopy } from "./coreLookLocale";
+import { tourRunning, saverAction, nudgeActivity } from "./coreTourGuard";
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
 // screensaver list shows this id as its name; the old name is renamed in place.
 const MODE="Core Starfield",LEGACY="Playhub Circles";
@@ -22,6 +23,11 @@ export function screensaverDateText(badge:Element|null|undefined):string|undefin
 let currentSettingsStore:any;
 export const coreScreensaverControl=createScreensaverControl(()=>currentSettingsStore);
 export const screensaverSettingsStore=()=>currentSettingsStore;
+// 3.4.20 (X4): whether a screensaver is up now (Steam's own answer), for the UI Tour's capture probe; undefined unknown.
+let currentService:any;
+export async function screensaverActive():Promise<boolean|undefined>{
+ try{if(!currentService)return undefined;return !!(await currentService.GetActiveState({})).Body().active();}catch{return undefined;}
+}
 function documents():Document[]{
  const docs=[document];
  const add=(value:any)=>{try{if(value?.document&&!docs.includes(value.document))docs.push(value.document);}catch{}};
@@ -40,6 +46,7 @@ export function installCirclesScreensaver(locale:()=>string){
  const settingsStore=ui.findModule((m:any)=>m?.rV?.clientSettings&&typeof m?.qt==="function")?.rV
   ??ui.findModuleExport((v:any)=>v?.clientSettings&&typeof v.clientSettings==="object"&&"screensaver_current_id" in v.clientSettings);
  currentSettingsStore=settingsStore;
+ currentService=service;
  let disposed=false,busy=false,restore=()=>{};
  async function register(){
   const result=await call<[],{ok:boolean}>("install_circles_screensaver");if(disposed||!result.ok||!service)return;
@@ -67,10 +74,18 @@ export function installCirclesScreensaver(locale:()=>string){
  // When the saver ends, Steam's UI returns directly (no wake beat: see tick()).
  let wasActive=false;
  async function tick(){
-  if(disposed||busy||settingsStore?.clientSettings?.screensaver_current_id!==MODE)return;
+  if(disposed||busy)return;
+  // 3.4.20 (X4, tour 3.4.19: the screensaver covered every capture from 49 on): while a UI Tour runs, any screensaver
+  // that comes up (Core's or Steam's) is refused: it is woken at once (real input through the agent, coreTourGuard.ts)
+  // and gets no state, so Core's never draws over the page being captured.
+  const touring=tourRunning(Date.now());
+  if(!touring&&settingsStore?.clientSettings?.screensaver_current_id!==MODE)return;
+  if(touring&&!service)return;
   busy=true;
   try{
    const active=(await service.GetActiveState({})).Body().active();
+   if(saverAction(active,touring)==="refuse"){wasActive=false;console.info("[Core] Screensaver refused: a UI Tour is running");await nudgeActivity((dx,dy,buttons)=>call("core_pointer_input",dx,dy,buttons));return;}
+   if(touring)return;
    if(!active){
     // 3.4.10: no wake beat after the saver. It could only start once Steam had already shown the UI (this tick
     // polls), so it played UI, logo, UI; the saver itself is the brand moment.
@@ -101,5 +116,5 @@ export function installCirclesScreensaver(locale:()=>string){
  }
  void register().catch(error=>console.warn("Core Starfield registration",error));
  const timer=window.setInterval(tick,1500);
- return()=>{disposed=true;window.clearInterval(timer);restore();currentSettingsStore=undefined;};
+ return()=>{disposed=true;window.clearInterval(timer);restore();currentSettingsStore=undefined;currentService=undefined;};
 }
