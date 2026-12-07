@@ -174,7 +174,9 @@ test("achievements: Steam's unlocks and progress, The Collector's bridge read de
   for (const reason of ["not_configured", "auth_failed", "rate_limited", "server_unreachable", "backend_error", "bridge_error", "bad_request"]) {
     assert.deepEqual(plain(await ach.fromBridge({ version: 1, getRecentUnlocks: async () => ({ ok: false, reason }) }, "getRecentUnlocks", 5, ach.raUnlock)), [], reason);
   }
-  assert.equal(ach.collectorBridge({ __eternalCollectorAchievements: { version: 2 } }), undefined, "an unknown version is not read");
+  // 3.4.21 (Y3): The Collector 0.34.6 publishes version 2 (it added a method); every version from 1 up is read.
+  assert.ok(ach.collectorBridge({ __eternalCollectorAchievements: { version: 2, getClosestToComplete: () => [] } }), "version 2 is read");
+  assert.equal(ach.collectorBridge({ __eternalCollectorAchievements: { version: "x", getClosestToComplete: () => [] } }), undefined, "a malformed version is not read");
   const tab = source("CoreAchievementsTab.tsx");
   assert.match(tab, /window\.addEventListener\(COLLECTOR_ACHIEVEMENTS_READY, ready\)/, "a bridge that registers later is read");
   // 3.3.15 (HomeAchievementsV2): the source named in full on the cover, a gunmetal track with a crimson fill.

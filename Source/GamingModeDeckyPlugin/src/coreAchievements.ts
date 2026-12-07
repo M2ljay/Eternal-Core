@@ -91,6 +91,23 @@ export function gamesWithUnlocks(cache: unknown, lastPlayed: (appid: number) => 
   return [...new Set(ids)].sort((a, b) => (lastPlayed(b) || 0) - (lastPlayed(a) || 0)).slice(0, limit);
 }
 
+// 3.4.21 (Y3): a Steam game's progress from its own GetMyAchievementsForApp answer (achieved and unachieved lists),
+// when Steam's progress cache holds nothing for it: started and not finished, else undefined.
+export function steamProgress(answer: unknown, game: { appid: number; name: string }): NearlyDone | undefined {
+  const data = parse(answer)?.data ?? parse(answer);
+  const achieved = Array.isArray(data?.achieved) ? data.achieved.length : undefined;
+  const unachieved = Array.isArray(data?.unachieved) ? data.unachieved.length : undefined;
+  if (achieved === undefined || unachieved === undefined) return undefined;
+  const total = achieved + unachieved;
+  if (!game.name || achieved <= 0 || unachieved <= 0) return undefined;
+  return { source: "steam", game: game.name, appId: game.appid, unlocked: achieved, total };
+}
+// 3.4.21 (Y3): the same game listed twice (Steam's cache and its own answer) counts once: the first one kept.
+export function uniqueClosest(lists: NearlyDone[][]): NearlyDone[] {
+  const seen = new Set<string>();
+  return lists.flat().filter(entry => { const key = `${entry.source}|${entry.appId ?? entry.game}`; if (seen.has(key)) return false; seen.add(key); return true; });
+}
+
 // Steam's progress cache (a Map or a plain object of { appid, unlocked, total }): games started and not finished.
 export function steamClosest(cache: unknown, name: (appid: number) => string): NearlyDone[] {
   let values: any[] = [];
@@ -108,10 +125,17 @@ export function steamClosest(cache: unknown, name: (appid: number) => string): N
 
 // The Collector's bridge, if loaded.
 export const COLLECTOR_ACHIEVEMENTS_READY = "eternal_collector_achievements_ready";
+// 3.4.21 (Y3, Home > Achievements empty since 3.4.20): The Collector 0.34.6 published the bridge as version 2 (it added
+// openRomAchievements; the two reads are unchanged), and this check took only version 1, so RetroAchievements' "Closest to
+// 100%" vanished. The bridge's versions only add methods: any version from 1 up is read, through the methods it has.
+export const COLLECTOR_BRIDGE_VERSIONS = [1, 2] as const;
 export function collectorBridge(host: any): any {
   try {
     const bridge = host?.__eternalCollectorAchievements;
-    return bridge && typeof bridge === "object" && (bridge.version === undefined || bridge.version === 1) ? bridge : undefined;
+    if (!bridge || typeof bridge !== "object") return undefined;
+    const version = bridge.version;
+    if (version !== undefined && !(Number.isInteger(version) && version >= 1)) return undefined;
+    return typeof bridge.getRecentUnlocks === "function" || typeof bridge.getClosestToComplete === "function" ? bridge : undefined;
   } catch { return undefined; }
 }
 

@@ -921,7 +921,12 @@ function rules(mark: string | undefined): Rule[] {
         // 3.4.19 (W21, W14d: the first column cut at the left edge on All Games and PlayStation): the grid is padded the
         // same on both sides (LIBRARY_GRID_SIDE_PX), so column one is never cropped; its top clears the strip (coreUi.ts).
         `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-left": `${LIBRARY_GRID_SIDE_PX}px`, "padding-right": `${LIBRARY_GRID_SIDE_PX}px`, "scroll-padding-inline": `${LIBRARY_GRID_SIDE_PX}px` })}}` +
-        `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}][style*="${CORE_LIBRARY_TOP_VAR}"]{${imp({ "padding-top": `var(${CORE_LIBRARY_TOP_VAR})`, "scroll-padding-top": `var(${CORE_LIBRARY_TOP_VAR})` })}}` +
+        `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]:not([${CORE_LIBRARY_SCROLLER_ATTRIBUTE}="top"])[style*="${CORE_LIBRARY_TOP_VAR}"]{${imp({ "padding-top": `var(${CORE_LIBRARY_TOP_VAR})`, "scroll-padding-top": `var(${CORE_LIBRARY_TOP_VAR})` })}}` +
+        // ---- 3.4.21 (Y1, tour 3.4.20 10-*-2..6, 14-*-3: covers scrolled up under the tab row and the strip, and the focus
+        // left the screen): an absolutely placed grid scroller (Steam's _TabContentsScroll, top 0 under the row) starts
+        // under the strip itself (coreUi.ts libraryTopOffset), so nothing scrolls under the row or the strip and Steam's
+        // scroll-into-view works on the box that shows; it keeps LIBRARY_TOP_CLEAR_PX of room for a lifted first row.
+        `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}="top"][style*="${CORE_LIBRARY_TOP_VAR}"]{${imp({ top: `var(${CORE_LIBRARY_TOP_VAR})`, "padding-top": `${LIBRARY_TOP_CLEAR_PX}px`, "scroll-padding-top": `${LIBRARY_TOP_CLEAR_PX}px` })}}` +
         // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
         // not drawn over the hero's fade; on screen two the footer is black with its stars again.
         (footer ? `${ROOT} body:has([data-core-home-one]):not(:has([${CORE_UI_HEADER_ATTRIBUTE}="backed"])) ${footer}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ visibility: "hidden" })}}` : "");
@@ -1349,7 +1354,10 @@ function rules(mark: string | undefined): Rule[] {
         (s("library", "CollectionHeader") ? `${ROOT} ${s("library", "CollectionHeader")}{${imp({ color: C.steel, "font-size": "12px", "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "");
     } },
     { id: "library-grid", needs: [["appgrid", "AppGridSectionLabel"]], css: s =>
-      (s("appgrid", "LibraryImageBackgroundGlow") ? `${ROOT} ${s("appgrid", "LibraryImageBackgroundGlow")}{${imp({ opacity: "0" })}}` : "") +
+      // 3.4.21 (Y0d, tour 3.4.20 10-library-all-games-6.json, the grid's first cell): Steam keeps a second copy of each
+      // cover behind it as its glow, `filter: saturate(3) brightness(2) blur(50px)` (142 device px of blur at the TV's
+      // scale), z-index -99. 3.3 made it transparent; it is now not drawn at all (no box, no filter, no second image).
+      (s("appgrid", "LibraryImageBackgroundGlow") ? `${ROOT} ${s("appgrid", "LibraryImageBackgroundGlow")}{${imp({ opacity: "0", display: "none", filter: "none" })}}` : "") +
       `${ROOT} ${s("appgrid", "AppGridSectionLabel")}{${imp({ color: C.steel, "font-size": "12px", "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` +
       (s("appgrid", "Rule") ? `${ROOT} ${s("appgrid", "Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") },
     // Focused capsule. 3.3.10 (TV photo: the ring sat offset from Fight Night's tile, in Steam's accent colour): no
@@ -2584,8 +2592,11 @@ function rules(mark: string | undefined): Rule[] {
       // above the page (z-index 1, was 2) and is not shown while the Steam menu or Quick Access
       // is open. The same for Downloads' empty screen when it hangs off the route's container (queue 8).
       const empties = `:is(.core-media-empty,[${DOWNLOADS_ROUTE_EMPTY}])`;
-      const menuOpen = s("mainmenu", "Menu") ? `,${ROOT} ${empties}:is(html:has(${s("mainmenu", "Menu")}${MENU_OPEN}) *)` : "";
-      out.push(`${ROOT} ${empties}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}] *)${menuOpen}{${imp({ visibility: "hidden" })}}`);
+      // 3.4.21 (Y0b): only Core's own attribute (data-core-side-open, written from Steam's MenuStore). 3.4.8 also hid it
+      // through `:is(html:has(<menu>.gpfocuswithin) *)`: a :has() anchored on <html> whose argument changes with the
+      // focus, so every D-pad move anywhere (gpfocuswithin moves along the focus's ancestors) re-ran a whole-document
+      // search from <html> for a focused Steam menu, on the Library too.
+      out.push(`${ROOT} ${empties}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}] *){${imp({ visibility: "hidden" })}}`);
       out.push(`${ROOT} [${DOWNLOADS_ROUTE_EMPTY}]{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", width: "min(640px, 80vw)", display: "flex", "flex-direction": "column",
         "align-items": "center", gap: "10px", "text-align": "center", "z-index": "1", "pointer-events": "none" })}}` +
         `${ROOT} [${DOWNLOADS_ROUTE_EMPTY}] > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +

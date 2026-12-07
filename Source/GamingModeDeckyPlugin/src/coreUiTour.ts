@@ -512,7 +512,9 @@ export type PageStatus = "unchanged" | "changed" | "new" | "failed" | "skipped";
 // `warning`: a page that arrived and was captured but did not fully settle (images still loading, a tab that took a second
 // switch); it keeps its Unchanged / Changed / New status.
 export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null; warning?: string | null; skipped?: string | null };
-export type TourSummary = { ok: boolean; run?: string; folder?: string; previous?: string | null; cancelled?: boolean; counts?: Record<PageStatus, number>; pages?: TourPageResult[]; error?: string };
+export type TourSummary = { ok: boolean; run?: string; folder?: string; previous?: string | null; cancelled?: boolean; counts?: Record<PageStatus, number>; pages?: TourPageResult[]; error?: string;
+  // 3.4.21 (Y0): the Library's scroll numbers in one line (the backend's finish_run, from every Library walk's perf).
+  perf?: string };
 
 export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number; qamTab?: number; deckyPlugin?: string; homePage?: string; selected?: () => boolean; visible?: string[] };
 
@@ -605,6 +607,8 @@ export type TourDeps = Clock & {
     focusWalker?: (mode?: WalkMode) => FocusWalker | undefined | Promise<FocusWalker | undefined>;
   };
   capture: (reason: string) => string;
+  // 3.4.21 (Y0): a frame-timing probe started for each walk (CoreUiTourPanel.tsx startTourPerf); none when unavailable.
+  perf?: { start: () => PerfProbe | undefined };
   // 3.4.20 (X4): the keep-alive for Steam's idle timer, on every step (coreTourGuard.ts createKeepAlive: beats the
   // tour-running flag, nudges real input at most every 20 s), and the screensaver probe before every capture.
   keepAlive?: () => void;
@@ -772,6 +776,8 @@ export function gridWalkFailure(mode: WalkMode | boolean | undefined, ended: boo
   return `scroll: next row not reachable (${lower} items below the focus)`;
 }
 export type WalkSummary = { steps: number; avgMs: number; maxMs: number; slow: number; outOfView: number; jumps: number; unreached: number; unreachedLabels: string[]; captures: number; reachedEnd: boolean;
+  // 3.4.21 (Y0): the frame timing and work measured while the walk scrolled (TourPerf), up to this capture.
+  perf?: TourPerf;
   // 3.4.20 (X5): where the focus went when it left the screen (above: under the top bar or tab row; below: past the
   // bottom), and the first such items, so the next tour names the cause.
   outAbove?: number; outBelow?: number; outLabels?: string[] };
@@ -788,6 +794,57 @@ export function walkSummary(steps: WalkStep[], viewport: number, unreached: stri
     ...(moved.some(step => !step.inView && (step.side || step.label)) ? { outAbove: moved.filter(step => !step.inView && step.side === "above").length, outBelow: moved.filter(step => !step.inView && step.side === "below").length,
       outLabels: moved.filter(step => !step.inView && step.label).slice(0, 3).map(step => String(step.label).slice(0, 40)) } : {}) };
 }
+// ---- 3.4.21 (Y0, Vonn: "the Library is still sluggish, just not as bad"): every build shows a number ----
+// While a walk scrolls a page, the tour records the frames the page's window drew (requestAnimationFrame deltas), the
+// long tasks the browser reported (PerformanceObserver "longtask", with their attribution), the DOM mutations of the
+// page (records, nodes added, class and style changes) and Core's own counted work (corePerf.ts). The time spent
+// capturing is left out (the probe is paused). Each capture of the walk carries the numbers so far (scroll.perf, and
+// from there `perf` in index.json); the results show one line for the Library's walks (the backend's finish_run).
+export const PERF_SLOW_FRAME_MS = 33;
+export type TourPerf = { ms: number; frames: number; medianMs: number; p95Ms: number; over33: number; longestMs: number;
+  longTasks: number; longTaskMs: number; longTaskBy?: string[];
+  mutationsPerS: number; addedPerS: number; classPerS: number; stylePerS: number;
+  coreMsPerS: number; core: Record<string, { perS: number; msPerS: number }> };
+export type PerfProbe = { read: () => TourPerf | undefined; pause: () => void; resume: () => void; stop: () => TourPerf | undefined };
+export type PerfInput = { elapsedMs: number; deltas: number[]; longTasks: Array<{ duration: number; by?: string }>;
+  mutations: { records: number; added: number; classes: number; styles: number }; core: Record<string, { n: number; ms: number }> };
+const round1 = (value: number) => Math.round(value * 10) / 10;
+function quantile(sorted: number[], share: number): number {
+  if (!sorted.length) return 0;
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(share * sorted.length) - 1))];
+}
+// The numbers of one measured stretch. Pure.
+export function perfSummary(input: PerfInput): TourPerf {
+  const seconds = Math.max(0.001, (Number(input.elapsedMs) || 0) / 1000);
+  const deltas = (input.deltas ?? []).filter(value => Number.isFinite(value) && value > 0);
+  const sorted = [...deltas].sort((a, b) => a - b);
+  const tasks = (input.longTasks ?? []).filter(task => Number.isFinite(task?.duration) && task.duration > 0);
+  const by = new Map<string, number>();
+  for (const task of tasks) if (task.by) by.set(task.by, (by.get(task.by) ?? 0) + task.duration);
+  const core: Record<string, { perS: number; msPerS: number }> = {};
+  let coreMs = 0;
+  for (const [name, counter] of Object.entries(input.core ?? {})) {
+    const n = Number(counter?.n) || 0, ms = Number(counter?.ms) || 0;
+    if (n <= 0 && ms <= 0) continue;
+    core[name] = { perS: round1(n / seconds), msPerS: round1(ms / seconds) };
+    coreMs += ms;
+  }
+  const m = input.mutations ?? { records: 0, added: 0, classes: 0, styles: 0 };
+  return { ms: Math.round(Number(input.elapsedMs) || 0), frames: deltas.length, medianMs: round1(quantile(sorted, 0.5)), p95Ms: round1(quantile(sorted, 0.95)),
+    over33: deltas.filter(value => value > PERF_SLOW_FRAME_MS).length, longestMs: round1(sorted.length ? sorted[sorted.length - 1] : 0),
+    longTasks: tasks.length, longTaskMs: Math.round(tasks.reduce((sum, task) => sum + task.duration, 0)),
+    ...(by.size ? { longTaskBy: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, ms]) => `${name.slice(0, 60)} ${Math.round(ms)} ms`) } : {}),
+    mutationsPerS: round1((Number(m.records) || 0) / seconds), addedPerS: round1((Number(m.added) || 0) / seconds), classPerS: round1((Number(m.classes) || 0) / seconds), stylePerS: round1((Number(m.styles) || 0) / seconds),
+    coreMsPerS: round1(coreMs / seconds), core };
+}
+// One line for a page's row or a log: "120 frames: median 16.7 ms, p95 33.4 ms, 6 over 33 ms, longest 88 ms; 2 long
+// tasks (140 ms); 40 mutations/s; Core 1.2 ms/s". Pure.
+export function perfLine(perf: TourPerf | undefined): string {
+  if (!perf || !perf.frames) return "";
+  return `${perf.frames} frames: median ${perf.medianMs} ms, p95 ${perf.p95Ms} ms, ${perf.over33} over ${PERF_SLOW_FRAME_MS} ms, longest ${perf.longestMs} ms; ` +
+    `${perf.longTasks} long tasks (${perf.longTaskMs} ms); ${perf.mutationsPerS} mutations/s; Core ${perf.coreMsPerS} ms/s`;
+}
+
 // The walk's problems as one warning line, or null when the walk was clean.
 export function walkWarning(summary: WalkSummary): string | null {
   const parts: string[] = [];
@@ -939,6 +996,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // 3.4.19 (W2: the Settings walk went down Steam's sidebar, page by page, to Interface): a walk never changes the page.
     const route = safe(() => deps.steam.route(), "");
     const steps: WalkStep[] = [];
+    // 3.4.21 (Y0): frame timing while the walk scrolls; paused while a capture is taken.
+    const probe = safe(() => deps.perf?.start(), undefined);
+    const measured = (summary: WalkSummary): WalkSummary => { const perf = safe(() => probe?.read(), undefined); return perf ? { ...summary, perf } : summary; };
     let last = safe(() => walker.top(), 0), captures = 1, n = 1;
     for (let i = 0; i < SCROLL_MAX_STEPS && !deps.cancelled(); i++) {
       let step: WalkStep;
@@ -949,10 +1009,14 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       if (!step.moved || step.atEnd) break;
       if (captures < SCROLL_MAX_CAPTURES - 1 && shouldCaptureScreen(step.top, last, walker.viewport)) {
         n++; captures++; last = step.top;
-        const summary = walkSummary(steps, walker.viewport, [], captures);
+        const summary = measured(walkSummary(steps, walker.viewport, [], captures));
+        safe(() => probe?.pause(), undefined);
         await record(`${key}-${n}`, `${title} (${n})`, null, true, null, summary);
+        safe(() => probe?.resume(), undefined);
       }
     }
+    const perf = safe(() => probe?.stop(), undefined);
+    if (perf) log(`${key}: ${perfLine(perf)}`);
     if (deps.cancelled()) return;
     // The last screenful is always captured, with the whole walk's numbers and what it never reached.
     // What the walk never reached is read only when it reached the page's end (a walk cut at SCROLL_MAX_STEPS names nothing).
@@ -963,7 +1027,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     const moved = steps.some(step => step.moved);
     if (!moved && !unreached.length && !failure) return;
     n++; captures++;
-    const summary = walkSummary(steps, walker.viewport, unreached, captures);
+    const summary = { ...walkSummary(steps, walker.viewport, unreached, captures), ...(perf ? { perf } : {}) };
     await record(`${key}-${n}`, `${title} (${n})`, failure, true, failure ? null : walkWarning(summary), summary);
   };
   // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.

@@ -187,7 +187,8 @@ test("8. Downloads: on the route with no page and no item, Core's empty screen o
 test("57. Media's and Downloads' empty states sit just above the page and hide while the Steam menu or Quick Access is open", () => {
   const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "polish-343");
   assert.match(css, /\.core-media-empty\{[^}]*z-index:1 !important/);
-  assert.match(css, /:is\(\.core-media-empty,\[data-core-downloads-route-empty\]\):is\(html\[data-core-side-open\] \*\),[^{]*:is\(html:has\(\._MM\._MM:is\(\.gpfocuswithin\)\) \*\)\{visibility:hidden !important\}/);
+  // 3.4.21 (Y0b): Core's attribute only; the :has() at <html> that followed the focus is gone.
+  assert.match(css, /:is\(\.core-media-empty,\[data-core-downloads-route-empty\]\):is\(html\[data-core-side-open\] \*\)\{visibility:hidden !important\}/);
 });
 
 // Items 21 and 44: one focus marker for covers, the rounded crimson ring with the lift.

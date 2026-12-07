@@ -702,7 +702,19 @@ export function checkFocusStrip(doc: any, cover: any): CheckResult[] {
   try { if (prior === null || prior === undefined) strip.removeAttribute("style"); else strip.setAttribute("style", prior); } catch { /* The next sync rewrites it. */ }
   let title = "";
   try { title = String(strip.querySelector(".core-strip-title")?.textContent ?? ""); } catch { title = ""; }
-  return [focusStripVerdict({ shown, title, top })];
+  const out = [focusStripVerdict({ shown, title, top })];
+  // 3.4.21 (Y1): the grid the strip sits over starts under it (nothing scrolls under the strip or the tab row).
+  try {
+    const scroller = cover.closest?.("[data-core-library-scroller]");
+    const grid = scroller ? rect(scroller) : undefined;
+    if (grid && box && shown) out.push(gridUnderStripVerdict(grid.top, box.bottom));
+  } catch { /* Not measured. */ }
+  return out;
+}
+// 3.4.21 (Y1): a Library grid's scroller whose top edge is above the strip's bottom lets covers scroll under it. Pure.
+export function gridUnderStripVerdict(gridTop: number, stripBottom: number): CheckResult {
+  return gridTop >= stripBottom - 1 ? { id: "gridUnderStrip", ok: true }
+    : { id: "gridUnderStrip", ok: false, why: `the grid starts ${Math.round(stripBottom - gridTop)} px above the strip's bottom (covers scroll under it)` };
 }
 
 // ---- 3.4.19 (W22, Media polish): the empty state the tour can always see ----

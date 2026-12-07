@@ -70,6 +70,66 @@ def folder_name(version, now=None):
 
 
 SCROLL_KEYS = ("steps", "avgMs", "maxMs", "slow", "outOfView", "jumps", "unreached", "unreachedLabels", "captures", "reachedEnd")
+# 3.4.21 (Y0): the frame timing a walk measured (coreUiTour.ts TourPerf), kept per page and summed up for the Library.
+PERF_NUMBERS = ("ms", "frames", "medianMs", "p95Ms", "over33", "longestMs", "longTasks", "longTaskMs", "mutationsPerS", "addedPerS",
+                "classPerS", "stylePerS", "coreMsPerS")
+
+
+def _number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and value == value and abs(value) < 1e9
+
+
+def clean_perf(value):
+    """A walk's perf numbers as stored: known numbers only, the long tasks' top attributions and Core's counters
+    (name: perS, msPerS), all bounded. None when there is nothing usable."""
+    if not isinstance(value, dict):
+        return None
+    out = {key: value[key] for key in PERF_NUMBERS if _number(value.get(key))}
+    by = value.get("longTaskBy")
+    if isinstance(by, list):
+        out["longTaskBy"] = [str(item)[:80] for item in by[:3]]
+    core = value.get("core")
+    if isinstance(core, dict):
+        kept = {}
+        for name, counter in list(core.items())[:30]:
+            if isinstance(counter, dict):
+                kept[str(name)[:40]] = {key: counter[key] for key in ("perS", "msPerS") if _number(counter.get(key))}
+        out["core"] = kept
+    return out or None
+
+
+def library_perf(pages):
+    """The Library's walks in one summary: each walk (a tab, its captures `library-x`, `library-x-2`, ...) counts once,
+    by its capture with the most frames (the numbers are the walk's so far). None when no Library walk measured frames.
+    Answers the numbers and the line the results show."""
+    walks = {}
+    for page in pages or []:
+        key = str(page.get("key") or "")
+        perf = page.get("perf")
+        if not key.startswith("library") or not isinstance(perf, dict) or not perf.get("frames"):
+            continue
+        base = re.sub(r"-\d+$", "", key)
+        if base not in walks or perf.get("frames", 0) > walks[base].get("frames", 0):
+            walks[base] = perf
+    if not walks:
+        return None
+    medians = sorted(perf.get("medianMs", 0) for perf in walks.values())
+    worst = max(walks.items(), key=lambda item: item[1].get("p95Ms", 0))
+    total = {
+        "tabs": len(walks),
+        "frames": sum(perf.get("frames", 0) for perf in walks.values()),
+        "medianMs": medians[len(medians) // 2],
+        "worstP95Ms": worst[1].get("p95Ms", 0),
+        "worstTab": worst[0],
+        "over33": sum(perf.get("over33", 0) for perf in walks.values()),
+        "longestMs": max(perf.get("longestMs", 0) for perf in walks.values()),
+        "longTasks": sum(perf.get("longTasks", 0) for perf in walks.values()),
+        "longTaskMs": sum(perf.get("longTaskMs", 0) for perf in walks.values()),
+        "coreMsPerS": max(perf.get("coreMsPerS", 0) for perf in walks.values()),
+    }
+    total["line"] = ("Library scroll ({tabs} tabs, {frames} frames): median {medianMs} ms, worst p95 {worstP95Ms} ms ({worstTab}), "
+                     "{over33} frames over 33 ms, longest {longestMs} ms; {longTasks} long tasks ({longTaskMs} ms); Core up to {coreMsPerS} ms/s").format(**total)
+    return total
 
 
 def page_stem(index, key):
@@ -377,6 +437,9 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
         scroll = snapshot.get("scroll")
         if isinstance(scroll, dict):
             entry["scroll"] = {key: scroll[key] for key in SCROLL_KEYS if key in scroll and isinstance(scroll[key], (int, float, bool, list))}
+            perf = clean_perf(scroll.get("perf"))
+            if perf:
+                entry["perf"] = perf
     return entry
 
 
@@ -395,6 +458,9 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
         item = {key: page.get(key) for key in ("index", "key", "title", "route", "json", "png", "failure", "warning", "skipped", "shape", "domHash", "thumb")}
         if isinstance(page.get("scroll"), dict):
             item["scroll"] = page["scroll"]
+        perf = clean_perf(page.get("perf"))
+        if perf:
+            item["perf"] = perf
         item["status"] = "failed" if item.get("failure") else "skipped" if item.get("skipped") else "captured"
         item["captured"] = not item.get("failure") and not item.get("skipped")
         clean.append(item)
@@ -405,13 +471,17 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
              "startedAt": started, "cancelled": bool(cancelled), "interrupted": bool(interrupted), "previous": previous_name,
              "counts": counts(compared), "warnings": sum(1 for page in compared if page.get("warning") and page.get("status") not in ("failed", "skipped")),
              "pages": compared}
+    perf = library_perf(clean)
+    if perf:
+        index["perf"] = perf
     write_json(os.path.join(folder, "index.json"), index)
     if not keep_progress:
         clear_progress(diagnostics, run)
     removed = prune_tours(diagnostics, TOUR_KEEP, protect=run)
     summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure", "warning", "skipped")} for page in compared]
     return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled), "interrupted": bool(interrupted),
-            "counts": index["counts"], "warnings": index["warnings"], "pages": summary, "pruned": removed}
+            "counts": index["counts"], "warnings": index["warnings"], "pages": summary, "pruned": removed,
+            **({"perf": perf["line"]} if perf else {})}
 
 
 def version_from_health(value, depth=0):
