@@ -469,9 +469,19 @@ export function checkFooterClear(doc: any): CheckResult[] {
 
 // ---- 3.4.20 (X24): the Search pill (coreSearchPage.ts): at most 560 px wide and 44 px tall, and nothing inside it draws a
 // line or fill of its own (Vonn's photo 48: a crimson line floated under the placeholder). Pure on the read values. ----
-export type SearchPillSeen = { width: number; height: number; innerPaint: string[] };
+// 3.4.21 (Y7, Y13, tour 3.4.20 49 / 50 passed this check with a 40 px magnifier in the top bar): also where it sits and
+// what is around it: at least 300 px wide (not collapsed), below the top bar and above the tabs, centred on the screen
+// (within 24 px); no search tab draws an icon; the crimson tick only on coverless results.
+export type SearchPillSeen = { width: number; height: number; innerPaint: string[]; top?: number; barBottom?: number; tabsTop?: number; centreOffset?: number;
+  iconTabs?: number; tickedCovers?: number };
 export function searchPillVerdict(seen: SearchPillSeen): CheckResult {
   if (seen.width > 560.5) return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.width)} px wide (560 at most)` };
+  if (seen.top !== undefined && seen.width < 300) return { id: "searchPill", ok: false, why: `the search pill is collapsed (${Math.round(seen.width)} px wide)` };
+  if (seen.top !== undefined && seen.barBottom !== undefined && seen.top < seen.barBottom - 0.5) return { id: "searchPill", ok: false, why: "the search pill sits in the top bar, not under it" };
+  if (seen.top !== undefined && seen.tabsTop !== undefined && seen.top + seen.height > seen.tabsTop + 0.5) return { id: "searchPill", ok: false, why: "the search pill overlaps the tabs" };
+  if (seen.centreOffset !== undefined && Math.abs(seen.centreOffset) > 24) return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.centreOffset)} px off centre` };
+  if (seen.iconTabs) return { id: "searchPill", ok: false, why: `${seen.iconTabs} search tab(s) draw an icon` };
+  if (seen.tickedCovers) return { id: "searchPill", ok: false, why: `${seen.tickedCovers} result(s) with a cover carry the coverless gradient or tick` };
   if (Math.abs(seen.height - 44) > 1.5) return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.height)} px tall, not 44` };
   if (seen.innerPaint.length) return { id: "searchPill", ok: false, why: `${seen.innerPaint[0]} inside the pill draws its own line or fill` };
   return { id: "searchPill", ok: true };
@@ -490,7 +500,20 @@ export function checkSearchPill(doc: any): CheckResult[] {
       const image = String(style?.backgroundImage ?? "none"), drawn = String(after?.content ?? "none");
       if ((image && image !== "none") || (drawn && drawn !== "none" && drawn !== "normal")) innerPaint.push(label(node));
     }
-    return [searchPillVerdict({ width: box.right - box.left, height: box.bottom - box.top, innerPaint })];
+    // 3.4.21 (Y7, Y13): the pill's place (the top bar is its parent: header > pill), the tabs under it, the tab icons and
+    // the results' coverless marks.
+    const bar = pill.parentElement ? rect(pill.parentElement) : undefined;
+    let tabsTop: number | undefined;
+    try { const tagged = Array.from(doc.querySelectorAll("[data-core-tab-density]")).map((node: any) => rect(node)).filter((r: any) => r && r.bottom > r.top) as Rect[]; tabsTop = tagged.length ? Math.min(...tagged.map(r => r.top)) : undefined; } catch { tabsTop = undefined; }
+    let iconTabs = 0, tickedCovers = 0;
+    try { iconTabs = doc.querySelectorAll("[data-core-tab-density] [data-core-icon]").length; } catch { iconTabs = 0; }
+    try {
+      for (const art of (Array.from(doc.querySelectorAll("[data-core-search-art]:not([data-core-search-coverless])")) as any[]).slice(0, 40))
+        if (String(view.getComputedStyle(art)?.backgroundImage ?? "").includes("gradient")) tickedCovers++;
+    } catch { tickedCovers = 0; }
+    const width = Number(view.innerWidth) || 0;
+    return [searchPillVerdict({ width: box.right - box.left, height: box.bottom - box.top, innerPaint, top: box.top, barBottom: bar && bar.bottom > bar.top && bar.bottom < box.bottom + 200 ? Math.min(bar.bottom, 80) : undefined,
+      tabsTop, centreOffset: width ? (box.left + box.right) / 2 - width / 2 : undefined, iconTabs, tickedCovers })];
   } catch { return []; }
 }
 
@@ -589,6 +612,9 @@ export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; 
   const view = doc.defaultView;
   if (!view) return undefined;
   const viewport = { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 };
+  // 3.4.21 (Y10): a document with no screen to speak of (Steam's 1 x 1 SharedJSContext, a 65 x 160 menu window) shows no
+  // game page, whatever its route says.
+  if (viewport.width < GAME_DOC_MIN.widthPx || viewport.height < GAME_DOC_MIN.heightPx) return undefined;
   let rom = false;
   try { rom = !!doc.querySelector(":is(.romm-game-view,.romm-core-page)"); } catch { rom = false; }
   const all = (selector?: string, limit = 8): any[] => { try { return selector ? (Array.from(doc.querySelectorAll(selector)) as any[]).slice(0, limit) : []; } catch { return []; } };
@@ -598,7 +624,9 @@ export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; 
     try { if (element.getAttribute("data-core-ui-header") === "hidden") return false; const style = view.getComputedStyle(element); return Number(style.opacity) > 0.1 && style.visibility !== "hidden" && style.display !== "none"; } catch { return true; }
   });
   const rowSelector = rom ? ROM_TAB_ROW : descendantList(dom.steamContainer, dom.tabRow);
-  const rows = all(rowSelector, 12);
+  // 3.4.21 (Y10): Steam's row read inside its details container first, else anywhere on the page.
+  let rows = all(rowSelector, 12);
+  if (!rows.length && !rom && dom.tabRow && rowSelector !== dom.tabRow) rows = all(dom.tabRow, 12);
   const row = rows.map(element => onScreen(element, viewport)).filter((r): r is Rect => !!r && r.top >= -2 && r.top < viewport.height * 0.6).sort((a, b) => a.top - b.top)[0];
   const playSelector = rom ? ROM_PLAY : dom.play;
   const plays = all(playSelector, 12);
@@ -609,6 +637,8 @@ export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; 
   return out;
 }
 // The parity verdict between the two pages is coreUiTour.ts gameParity (the tour compares the captures).
+// 3.4.21 (Y10): the smallest window that can show a game page.
+export const GAME_DOC_MIN = { widthPx: 320, heightPx: 240 } as const;
 
 // ---- 3.4.19 (W20, Home polish): the hero title, the top bar on screen two, the tab row's place ----
 

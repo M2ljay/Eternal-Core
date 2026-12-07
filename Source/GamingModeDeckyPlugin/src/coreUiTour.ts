@@ -556,6 +556,8 @@ export type TourDeps = Clock & {
     deckyActive?: () => string | undefined;
     openDeckyPlugin?: (name: string) => void;
     closeDeckyPlugin?: () => void;
+    // 3.4.21 (Y18): Decky's Quick Access tab back on the rail (true) for the plugin captures, retired again (false).
+    revealDeckyTab?: (on: boolean) => void;
     steamGame?: () => number | undefined;
     romGame?: () => number | undefined;
     toast?: (body: string) => void;
@@ -1267,12 +1269,21 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     const plugins = (safe(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
     if (!deps.steam.openDeckyPlugin) return;
     const taken = new Set<string>();
-    for (const name of plugins) {
-      if (deps.cancelled()) return;
-      const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-      await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam?.(DECKY_QAM_TAB); deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
-        after: () => deps.steam.closeDeckyPlugin?.() });
-    }
+    // 3.4.21 (Y18, tour 3.4.20 61-67 all showed the Jarvis tab): Decky's tab is retired from the rail, so opening it
+    // left Quick Access where it was, and the step read as reached because Decky's own state named the plugin. Its tab is
+    // asked back for these captures (and retired again after them, whatever happens), the plugin is chosen before the
+    // tab opens, and the step is reached only once Quick Access shows neither Core's nor Jarvis's page.
+    safe(() => deps.steam.revealDeckyTab?.(true), undefined);
+    try {
+      for (const name of plugins) {
+        if (deps.cancelled()) return;
+        const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
+        await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam",
+          enter: () => { deps.steam.openDeckyPlugin!(name); deps.steam.openQam?.(DECKY_QAM_TAB); },
+          expect: { sideMenu: 2, qamTab: DECKY_QAM_TAB, deckyPlugin: name, selected: () => isPage(DECKY_QAM_TAB) },
+          after: () => deps.steam.closeDeckyPlugin?.() });
+      }
+    } finally { safe(() => deps.steam.revealDeckyTab?.(false), undefined); }
   };
   // 3.4.17 (G8): Quick Access > Core's Usage pane (the retired Dashboard's Usage), then back to the Core tab's main panel.
   const usage = async () => {

@@ -15,8 +15,10 @@
 // The styles, their values and the marks are coreUiStyles.ts searchPageCss (the "search-pages" rule); this file holds the runtime (marks Steam's
 // own elements and adds the strip, the clear button and the chip) and the pure parts the tests drive.
 
-import { SEARCH_PILL_ATTRIBUTE, SEARCH_EMPTY_ATTRIBUTE, SEARCH_VOICE_ATTRIBUTE, SEARCH_CLEAR_ATTRIBUTE, SEARCH_STRIP_ATTRIBUTE, SEARCH_SETTLED_ATTRIBUTE } from "./coreUiStyles";
-export { SEARCH_PILL_ATTRIBUTE, SEARCH_EMPTY_ATTRIBUTE, SEARCH_VOICE_ATTRIBUTE, SEARCH_CLEAR_ATTRIBUTE, SEARCH_STRIP_ATTRIBUTE, SEARCH_SETTLED_ATTRIBUTE };
+import { SEARCH_PILL_ATTRIBUTE, SEARCH_EMPTY_ATTRIBUTE, SEARCH_VOICE_ATTRIBUTE, SEARCH_CLEAR_ATTRIBUTE, SEARCH_STRIP_ATTRIBUTE, SEARCH_SETTLED_ATTRIBUTE,
+  SEARCH_ART_ATTRIBUTE, SEARCH_ART_WRAP_ATTRIBUTE, SEARCH_COVERLESS_ATTRIBUTE } from "./coreUiStyles";
+export { SEARCH_PILL_ATTRIBUTE, SEARCH_EMPTY_ATTRIBUTE, SEARCH_VOICE_ATTRIBUTE, SEARCH_CLEAR_ATTRIBUTE, SEARCH_STRIP_ATTRIBUTE, SEARCH_SETTLED_ATTRIBUTE,
+  SEARCH_ART_ATTRIBUTE, SEARCH_ART_WRAP_ATTRIBUTE, SEARCH_COVERLESS_ATTRIBUTE };
 
 const PLACEHOLDER: Record<string, string> = {
   en: "Search games, friends, or store…", it: "Cerca giochi, amici o negozio…", es: "Busca juegos, amigos o tienda…", fr: "Rechercher des jeux, des amis ou la boutique…",
@@ -139,6 +141,8 @@ export function installSearchPage(deps: SearchPageDeps): () => void {
       }
     }
     strip(doc, maps, locale);
+    // 3.4.21 (Y7, Y13): the results' art, its wrappers and the coverless ones (searchPageCss draws from these marks).
+    try { const page = firstShown(doc, [cls(maps, "searchresults", "GamepadSearch")]); if (page) markSearchTiles(page, maps); } catch { /* Next tick. */ }
   };
   const strip = (doc: Document, maps: Maps, locale: string) => {
     const page: any = firstShown(doc, [cls(maps, "searchresults", "GamepadSearch")]);
@@ -177,6 +181,36 @@ export function installSearchPage(deps: SearchPageDeps): () => void {
     stop();
     for (const doc of (() => { try { return deps.docs(); } catch { return [] as Document[]; } })()) {
       try { doc.querySelectorAll(`[${SEARCH_STRIP_ATTRIBUTE}],[${SEARCH_VOICE_ATTRIBUTE}],[${SEARCH_CLEAR_ATTRIBUTE}]`).forEach(node => node.remove()); } catch { /* Closed. */ }
+      try { for (const name of [SEARCH_ART_ATTRIBUTE, SEARCH_ART_WRAP_ATTRIBUTE, SEARCH_COVERLESS_ATTRIBUTE]) doc.querySelectorAll(`[${name}]`).forEach(node => node.removeAttribute(name)); } catch { /* Closed. */ }
     }
   };
+}
+
+// ---- 3.4.21 (Y7, Y13: the tick on EVERY result, "3-D Tetris" still navy, no visible focused result) ----
+// Steam's LibraryImageWithName wraps every result's art (tour 3.4.20 json/49: ResultTemplate > Panel (10 px, overflow
+// hidden) > contents > LibraryImageWithName > image layer > <img>), with or without a cover; on a coverless result it also
+// holds the game's name over Steam's navy placeholder image (json/49, the fourth tile: a div with a <span> after the
+// <img>). So: the art is LibraryImageWithName (else ResultTemplateImage, else the <img>'s holder); it is coverless while it
+// holds text; the elements between the tile and the art are its wrappers. Answers how many tiles it read.
+export function markSearchTiles(page: any, maps: Maps): number {
+  const tileSel = cls(maps, "searchresults", "ResultTemplate");
+  if (!page || !tileSel) return 0;
+  const artSel = [cls(maps, "searchresults", "LibraryImageWithName"), cls(maps, "searchresults", "ResultTemplateImage")].filter(Boolean) as string[];
+  let tiles: any[] = [];
+  try { tiles = Array.from(page.querySelectorAll(tileSel)).slice(0, 400); } catch { tiles = []; }
+  const set = (element: any, name: string, on: boolean) => { if (element.hasAttribute(name) !== on) { if (on) element.setAttribute(name, ""); else element.removeAttribute(name); } };
+  for (const tile of tiles) {
+    let art: any;
+    for (const sel of artSel) { try { art = tile.querySelector(sel); } catch { art = undefined; } if (art) break; }
+    if (!art) { const img = tile.querySelector?.("img"); art = img?.parentElement?.parentElement && img.parentElement.parentElement !== tile ? img.parentElement.parentElement : img?.parentElement; }
+    if (!art || art === tile) continue;
+    for (const old of Array.from(tile.querySelectorAll(`[${SEARCH_ART_ATTRIBUTE}]`)) as any[]) if (old !== art) { old.removeAttribute(SEARCH_ART_ATTRIBUTE); old.removeAttribute(SEARCH_COVERLESS_ATTRIBUTE); }
+    set(art, SEARCH_ART_ATTRIBUTE, true);
+    set(art, SEARCH_COVERLESS_ATTRIBUTE, !!String(art.textContent ?? "").replace(/\s+/g, "").length);
+    const wraps = new Set<any>();
+    for (let at = art.parentElement; at && at !== tile; at = at.parentElement) wraps.add(at);
+    for (const old of Array.from(tile.querySelectorAll(`[${SEARCH_ART_WRAP_ATTRIBUTE}]`)) as any[]) if (!wraps.has(old)) old.removeAttribute(SEARCH_ART_WRAP_ATTRIBUTE);
+    for (const wrap of wraps) set(wrap, SEARCH_ART_WRAP_ATTRIBUTE, true);
+  }
+  return tiles.length;
 }

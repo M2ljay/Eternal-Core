@@ -725,6 +725,14 @@ function anyOf(maps: any, templates: string[]): string | undefined {
   const found = templates.map(template => resolveTemplate(maps, template, true)).filter((value): value is string => !!value);
   return found.length ? [...new Set(found)].join(",") : undefined;
 }
+// 3.4.21 (Y10): of the game documents read, the one that shows the page: the most measured (row and Play on screen),
+// then the most found, then a top bar; the first on a tie.
+export function gameGeometryPick(games: GameGeometry[]): GameGeometry | undefined {
+  const score = (game: GameGeometry) => (game.tabRowTop !== undefined ? 8 : 0) + (game.play ? 8 : 0) + ((game.seen?.rows ?? 0) > 0 ? 2 : 0) + ((game.seen?.plays ?? 0) > 0 ? 2 : 0) + (game.topBar ? 1 : 0) + (game.rom ? 1 : 0);
+  let best: GameGeometry | undefined;
+  for (const game of games) if (!best || score(game) > score(best)) best = game;
+  return best;
+}
 // 3.4.19 (W19): on a game page also the shell's geometry (`game`: top bar, tab row, Play), which the UI Tour's parity
 // step compares between the Steam game's captures and the ROM's.
 export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { results: CheckResult[]; verdict: Record<string, string>; game?: GameGeometry; homeRow?: HomeRowGeometry } {
@@ -746,8 +754,13 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
   for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }
   const verdict: Record<string, string> = {};
   for (const result of results) if (!(result.id in verdict) || (verdict[result.id] === "ok" && !result.ok)) verdict[result.id] = result.ok ? "ok" : `${result.why ?? "failed"}${result.where ? ` (${result.where})` : ""}`;
-  let game: GameGeometry | undefined;
-  for (const doc of docs) { if (game) break; try { game = gameGeometry(doc, shell); } catch { /* Next document. */ } }
+  // 3.4.21 (Y10, tour 3.4.20 20 and 26: "game": { rom: false, topBar: false, seen: { rows: 0, plays: 0 } } on BOTH pages):
+  // the first game document won, and that was Steam's SharedJSContext (1 x 1, the route's data-core-page is set on every
+  // Steam document), which holds no page: the ROM page read as Steam's and nothing was ever measured. Every document is
+  // read now and the one that shows the page wins (gameGeometryPick).
+  const games: GameGeometry[] = [];
+  for (const doc of docs) { try { const found = gameGeometry(doc, shell); if (found) games.push(found); } catch { /* Next document. */ } }
+  const game = gameGeometryPick(games);
   // 3.4.19 (W20): on Home, its tab row's place, which the tour's "home-tab-row" step compares across Home's tabs.
   let homeRow: HomeRowGeometry | undefined;
   for (const doc of docs) { if (homeRow) break; try { homeRow = homeRowGeometry(doc, dom); } catch { /* Next document. */ } }

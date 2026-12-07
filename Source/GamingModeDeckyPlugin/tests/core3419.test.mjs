@@ -110,7 +110,8 @@ test("W3: no step for the retired Plugins tab; plugin panels through their own r
   assert.ok(!tour.FALLBACK_PAGES.qam.includes("qam-decky"));
   const engine = source("coreUiTour.ts");
   assert.match(engine, /if \(id === DECKY_QAM_TAB\) \{ await decky\(\); continue; \}/);
-  assert.match(engine, /enter: \(\) => \{ deps\.steam\.openQam\?\.\(DECKY_QAM_TAB\); deps\.steam\.openDeckyPlugin!\(name\); \}/);
+  // 3.4.21 (Y18): the plugin is chosen, then Decky's tab (asked back for these captures) opens.
+  assert.match(engine, /enter: \(\) => \{ deps\.steam\.openDeckyPlugin!\(name\); deps\.steam\.openQam\?\.\(DECKY_QAM_TAB\); \}/);
   assert.match(source("CoreUiTourPanel.tsx"), /if \(category\) \{ try \{ if \(settingsPageShownLink\(category\)\) return true; \}/);
   const merge = source("coreSettingsMerge.tsx");
   assert.match(merge, /if \(wanted && settingsMergeStatus\.active && settingsPageShown\(wanted\)\) return;/, "a page on screen is not navigated away from");
@@ -135,8 +136,9 @@ test("W3: the screensaver is held off during a tour and given back, also after a
   assert.equal(awake.releaseStaleHold(store, storage), false, "nothing held, nothing changed");
   assert.equal(awake.holdScreensaver({ clientSettings: { screensaver_current_id: "x" } }, storage), undefined, "no delay key: left alone");
   const panel = source("CoreUiTourPanel.tsx");
-  assert.match(panel, /saver = holdScreensaver\(screensaverSettingsStore\(\), storage\);/);
-  assert.match(panel, /releaseScreensaver\(screensaverSettingsStore\(\), storage, saver\);/);
+  // 3.4.21 (Y9): through Steam's own setting writer.
+  assert.match(panel, /saver = holdScreensaver\(screensaverSettingsStore\(\), storage, clientSettingWriter\(\)\);/);
+  assert.match(panel, /releaseScreensaver\(screensaverSettingsStore\(\), storage, saver, clientSettingWriter\(\)\);/);
 });
 
 test("W3: the Steam menu capture gets a focused entry (DOM focus, then Steam's own gamepad Down)", () => {

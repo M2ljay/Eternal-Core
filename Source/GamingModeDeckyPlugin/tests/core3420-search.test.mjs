@@ -29,13 +29,15 @@ test("X24: the search pill: centred, 560 x 44, 10 px corners, translucent at res
   assert.ok(css.length > 0);
   const P = styles.SEARCH_PILL;
   assert.deepEqual(plain(P), { maxWidthPx: 560, heightPx: 44, radiusPx: 10, rest: "rgba(35,40,46,0.62)", edge: "rgba(255,255,255,0.10)", placeholder: "#9AA3AE" });
-  assert.match(css, /\[data-core-search-pill\]\{position:relative !important;[^}]*max-width:560px !important;height:44px !important;[^}]*margin-left:auto !important;margin-right:auto !important;[^}]*border-radius:10px !important;background-color:rgba\(35,40,46,0\.62\) !important;background-image:none !important;border:1px solid rgba\(255,255,255,0\.10\) !important/);
+  // 3.4.21 (Y7): out of the top bar's flow, centred under it (tests/core3421-search.test.mjs has the placement).
+  assert.match(css, /\[data-core-search-pill\]\{position:absolute !important;[^}]*max-width:560px !important;height:44px !important;[^}]*border-radius:10px !important;background-color:rgba\(35,40,46,0\.62\) !important;background-image:none !important;border:1px solid rgba\(255,255,255,0\.10\) !important/);
   assert.match(css, /\[data-core-search-pill\]:focus-within,[^{]*\{background-color:#4B545D !important;[^}]*background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/, "the wide row's plate and left bar");
   assert.match(css, /\[data-core-search-pill\]\{[^}]*padding-left:(\d+)px/, "a gutter for the bar");
 });
 
 test("X24: nothing inside the pill draws a line (photo 48: the crimson line under the placeholder)", () => {
-  assert.match(css, /\[data-core-search-pill\]\[data-core-search-pill\]\[data-core-search-pill\]\[data-core-search-pill\] :is\(input,div,span,label\):not\(\[data-core-search-voice\]\):not\(\[data-core-search-clear\]\)\{background-color:transparent !important;background-image:none !important;box-shadow:none !important/);
+  // 3.4.21 (Y7): weighted by three boosts (an id's weight each), not by repeating the mark.
+  assert.match(css, /\[data-core-search-pill\] :is\(input,div,span,label\):not\(\[data-core-search-voice\]\):not\(\[data-core-search-clear\]\)\{background-color:transparent !important;background-image:none !important;box-shadow:none !important/);
   assert.match(css, /\[data-core-search-pill\] \*::after,[^{]*\{content:none !important;display:none !important\}/);
   assert.match(css, /\[data-core-search-pill\] input::placeholder\{color:#9AA3AE !important;opacity:1 !important\}/);
   assert.deepEqual(plain(checks.searchPillVerdict({ width: 560, height: 44, innerPaint: [] })), { id: "searchPill", ok: true });
@@ -80,11 +82,12 @@ test("X24: the title + count strip reads the focused result, else the open tab, 
 test("X24: results take Core's shared cover rule: no ring, no white border, will-change only when focused, settle guard", () => {
   const K = focus.CORE_COVER_FOCUS;
   assert.ok(css.includes(`transform:translate3d(0, -${K.liftPx}px, 0) scale(${K.scale})`), "the Kinetic Dock lift");
-  assert.match(css, /\._RT:is\(\.gpfocus,\.gpfocuswithin,:focus-visible,:focus-within\) \._RTI::after\{transform:translateX\(-50%\) scaleX\(1\) !important;opacity:1 !important\}/, "the 28 x 3 line");
-  assert.match(css, /\._RT \._RTI\{border:0 !important;outline:none !important;will-change:auto !important\}/);
-  assert.match(css, /\._RT:is\(\.gpfocus,\.gpfocuswithin,:focus-visible,:focus-within\) \._RTI\{will-change:transform !important\}/);
-  assert.ok(styles.buildCoreUiCss(MAPS, {}).css.replaceAll(styles.CORE_UI_BOOST, "").includes('html[data-core-ui][data-core-page="search"] ._RT._RT._RT._RT ._RTI._RTI._RTI._RTI{filter:none !important}'), "no neighbour dim (X19), weighted");
-  assert.match(css, /html\[data-core-ui\]\[data-core-page="search"\]:not\(\[data-core-search-settled\]\) \._RT \._RTI,[^{]*::after\{transition:none !important\}/, "nothing animates before the user moves (X12)");
+  // 3.4.21 (Y7, Y13): on the art coreSearchPage.ts marks ([data-core-search-art]), not on ResultTemplateImage.
+  assert.match(css, /\._RT:is\(\.gpfocus,\.gpfocuswithin,:focus-visible,:focus-within\) \[data-core-search-art\]::after\{transform:translateX\(-50%\) scaleX\(1\) !important;opacity:1 !important\}/, "the 28 x 3 line");
+  assert.match(css, /\._RT \[data-core-search-art\]\{border:0 !important;outline:none !important;will-change:auto !important\}/);
+  assert.match(css, /\._RT:is\(\.gpfocus,\.gpfocuswithin,:focus-visible,:focus-within\) \[data-core-search-art\]\{will-change:transform !important\}/);
+  assert.match(css, /\._RT \[data-core-search-art\]:not\(#core-search-dim\)\{filter:none !important\}/, "no neighbour dim (X19), weighted");
+  assert.match(css, /html\[data-core-ui\]\[data-core-page="search"\]:not\(\[data-core-search-settled\]\) \._RT \[data-core-search-art\],[^{]*::after\{transition:none !important\}/, "nothing animates before the user moves (X12)");
   assert.doesNotMatch(css.split("/* search-pages */")[1] ?? css, /:has\([^)]*_RTI/, "no :has() on the results");
   const runtime = source("coreSearchPage.ts");
   assert.match(runtime, /if \(!\(event as any\)\.isTrusted\) return;/, "only the user's own presses settle the page");
@@ -94,8 +97,9 @@ test("X24: results take Core's shared cover rule: no ring, no white border, will
 test("X24: a coverless result is the approved gradient tile with a crimson tick and its name", () => {
   const N = styles.SEARCH_COVERLESS;
   assert.equal(N.gradient, "linear-gradient(145deg,#21262D,#12151A)");
-  assert.match(css, /\._LIN\{position:relative !important;background-color:transparent !important;background-image:linear-gradient\(145deg,#21262D,#12151A\) !important;border:1px solid rgba\(255,255,255,0\.08\) !important/);
-  assert.match(css, /\._LIN::before\{content:"" !important;display:block !important;position:absolute !important;top:8px !important;left:8px !important;width:14px !important;height:2px !important;[^}]*background-color:rgba\(224,49,74,0\.72\) !important/);
+  // 3.4.21 (Y13): only on results coreSearchPage.ts marks coverless; the tick is a background layer (::before is the sheen).
+  assert.match(css, /\[data-core-search-coverless\]\{background-color:transparent !important;background-image:linear-gradient\(rgba\(224,49,74,0\.72\),rgba\(224,49,74,0\.72\)\),linear-gradient\(145deg,#21262D,#12151A\) !important;background-size:14px 2px,100% 100% !important;background-position:8px 8px,0 0 !important;background-repeat:no-repeat,no-repeat !important;border:1px solid rgba\(255,255,255,0\.08\) !important/);
+  assert.doesNotMatch(css, /\._LIN\{[^}]*linear-gradient\(145deg/, "never on every result");
 });
 
 test("X24: friends rows are option B: clear at rest, the plate and left bar on focus", () => {

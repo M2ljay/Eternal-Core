@@ -52,7 +52,9 @@ test("X4: Core's screensaver refuses to stay up while a tour runs", () => {
   assert.equal(guard.saverAction(undefined, true), "idle");
   const saver = source("circlesScreensaver.ts");
   assert.match(saver, /const touring=tourRunning\(Date\.now\(\)\);/);
-  assert.match(saver, /if\(saverAction\(active,touring\)==="refuse"\)\{[^}]*nudgeActivity\(/, "woken through real input");
+  // 3.4.21 (Y9): refused the way Steam ends a screensaver, then real input (refuse()).
+  assert.match(saver, /if\(saverAction\(active,touring\)==="refuse"\)\{[^}]*await refuse\(\);/, "refused");
+  assert.match(saver, /async function refuse\(\)\{await dismissScreensaver\(\);await nudgeActivity\(/, "Steam's dismissal, then real input");
   assert.match(saver, /if\(touring\)return;/, "no state is sent while a tour runs");
   assert.match(saver, /export async function screensaverActive\(\)/);
 });
@@ -98,7 +100,7 @@ test("X4: a capture the screensaver covers fails with a clear reason; one woken 
   const panel = source("CoreUiTourPanel.tsx");
   assert.match(panel, /markTourRunning\(Date\.now\(\), storage\);/);
   assert.match(panel, /clearTourRunning\(storage\);/);
-  assert.match(panel, /screensaver: \{ active: screensaverActive, wake: \(\) => keepAlive\.wake\(\) \}/);
+  assert.match(panel, /screensaver: \{ active: screensaverActive, wake: async \(\) => \{ await dismissScreensaver\(\); return keepAlive\.wake\(\); \} \}/);
 });
 
 // ---- X5 ----

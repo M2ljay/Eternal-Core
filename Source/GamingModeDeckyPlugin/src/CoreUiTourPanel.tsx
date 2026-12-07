@@ -11,7 +11,7 @@ import { targetSelectors, resolveTemplate, CORE_OWN_DIALOG_ATTRIBUTE, type CoreU
 import { AVATAR_DL_ATTRIBUTE, AVATAR_DL_PAUSED_ATTRIBUTE } from "./coreAvatarRing";
 import { downloadCount } from "./coreBrief";
 import { mainPath } from "./coreConfiguratorReturn";
-import { screensaverSettingsStore, screensaverActive } from "./circlesScreensaver";
+import { screensaverSettingsStore, screensaverActive, dismissScreensaver, clientSettingWriter } from "./circlesScreensaver";
 import { markTourRunning, clearTourRunning, createKeepAlive } from "./coreTourGuard";
 import { holdScreensaver, releaseScreensaver, releaseStaleHold, type ScreensaverHold } from "./coreTourAwake";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
@@ -22,7 +22,7 @@ import { requestQuickPane } from "./coreQuickPanel";
 import { belowLastCapture, walkInView, type FocusWalker, type WalkMode } from "./coreUiTour";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
-import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
+import { currentCoreQamTabId, currentJarvisTabId, setDeckyTabTourReveal } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { getQamLayoutPreferences } from "./qamLayoutRuntime";
@@ -75,7 +75,7 @@ export function installUiTourRecovery(getLocale: () => string): () => void {
   let alive = true;
   const timer = window.setTimeout(async () => {
     // 3.4.19 (W3): a screensaver hold a reloaded tour left behind goes back to the user's delay.
-    try { if (!running) releaseStaleHold(screensaverSettingsStore(), window.localStorage); } catch { /* Next start. */ }
+    try { if (!running) releaseStaleHold(screensaverSettingsStore(), window.localStorage, clientSettingWriter()); } catch { /* Next start. */ }
     const answer = await call<[], any>("ui_tour_recover").catch(() => undefined);
     if (!alive || !answer?.pending || typeof answer.run !== "string") return;
     const pending: PendingTour = { run: answer.run, index: Number(answer.index) || 0, key: String(answer.key ?? ""), title: String(answer.title ?? ""), pages: Number(answer.pages) || 0 };
@@ -739,7 +739,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
     } else setPending(undefined);
     overlay = createOverlay(text);
     stopCancel = installCancel(() => { cancelled = true; });
-    try { saver = holdScreensaver(screensaverSettingsStore(), storage); } catch { saver = undefined; }
+    try { saver = holdScreensaver(screensaverSettingsStore(), storage, clientSettingWriter()); } catch { saver = undefined; }
     // 3.4.20 (X4): the tour-running flag Core's screensaver checks (cleared in finally; stale after 3 min without a
     // beat if this tour dies), and the keep-alive every step sends (coreTourGuard.ts).
     markTourRunning(Date.now(), storage);
@@ -772,6 +772,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       deckyActive: () => { const active = deckyState()?.publicState?.()?.activePlugin; return active?.name ? String(active.name) : undefined; },
       openDeckyPlugin: name => deckyState()?.setActivePlugin?.(name),
       closeDeckyPlugin: () => deckyState()?.closeActivePlugin?.(),
+      revealDeckyTab: on => { setDeckyTabTourReveal(on); },
       steamGame: () => lastPlayed(1),
       romGame: () => collectorRom(),
       // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
@@ -811,7 +812,8 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
       keepAlive: () => keepAlive.beat(),
-      screensaver: { active: screensaverActive, wake: () => keepAlive.wake() },
+      // 3.4.21 (Y9): woken the way Steam ends a screensaver (Screensaver.ForceScreensaver false), then real input.
+      screensaver: { active: screensaverActive, wake: async () => { await dismissScreensaver(); return keepAlive.wake(); } },
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
       cancelled: () => cancelled,
       // The toast's body carries the time: Core's toast filter drops the same title and body within six hours.
@@ -830,8 +832,9 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
   } finally {
     overlay?.remove();
     stopCancel?.();
-    try { releaseScreensaver(screensaverSettingsStore(), storage, saver); } catch { /* Released at the next start. */ }
+    try { releaseScreensaver(screensaverSettingsStore(), storage, saver, clientSettingWriter()); } catch { /* Released at the next start. */ }
     clearTourRunning(storage);
+    try { setDeckyTabTourReveal(false); } catch { /* Retired again on the next render. */ }
     running = false;
   }
 }

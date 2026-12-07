@@ -163,6 +163,10 @@ export const NAME_ATTRIBUTE = "data-core-name";
 const ATTRIBUTES = [TAB_ATTRIBUTE, TILE_ATTRIBUTE, TONE_ATTRIBUTE, ICON_ATTRIBUTE, NAME_ATTRIBUTE];
 
 export type DecorateDom = { tab?: string; tabTitle?: string; library?: string };
+// 3.4.21 (Y7): the document shows Steam's Search page (coreChromeState.ts routePage writes data-core-page="search").
+export function isSearchPage(doc: any): boolean {
+  try { return doc?.documentElement?.getAttribute?.("data-core-page") === "search"; } catch { return false; }
+}
 export type DecorateOptions = { icons: () => CoreIconSet | undefined; tileSelector?: () => string | undefined };
 
 function text(element: any): string {
@@ -211,6 +215,13 @@ export function createLibraryDecorator(options: DecorateOptions) {
     if (dom.tab) {
       let tabs: any[] = [];
       try { tabs = Array.from(doc.querySelectorAll(dom.tab)).slice(0, 60); } catch { tabs = []; }
+      // 3.4.21 (Y7, tour 3.4.20 49: ALL and LIBRARY wore the Library's grid icon): Search's tabs are Steam's same tab
+      // class, and "All" / "Library" matched the Library's all-games key. Search's tabs are names only: none is tagged
+      // there, and one tagged before is cleared.
+      if (isSearchPage(doc)) {
+        for (const tab of tabs) if (touched.get(doc)?.has(tab)) { apply(tab, "tab", "", undefined, undefined); touched.get(doc)!.delete(tab); }
+        tabs = [];
+      }
       for (const tab of tabs) {
         let label: any = tab;
         try { if (dom.tabTitle) label = tab.querySelector(dom.tabTitle) ?? tab; } catch { label = tab; }
