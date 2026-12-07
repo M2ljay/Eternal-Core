@@ -175,7 +175,8 @@ test("U4, U8: one marker per tab row: the plate follows Steam's gamepad focus on
   let active = "all";
   const model = { tabs: [{ id: "all", title: "All Games" }, { id: "installed", title: "Installed" }], active: () => active, show: id => { active = id; } };
   assert.equal(follow.tabToOpen(model, 9, 9, "INSTALLED 42"), "installed", "a count after the title");
-  assert.match(source("coreTabFollow.ts"), /attributeFilter: \["class"\]/, "a tab that takes .gpfocus without a DOM focus counts");
+  // 3.4.21 (Y0e): read at the gamepad button's release (no document-wide class observer any more).
+  assert.match(source("coreTabFollow.ts"), /doc\.addEventListener\("vgp_onbuttonup", released, true\)/, "a tab that takes .gpfocus without a DOM focus counts");
 });
 
 test("U5, U9: Install is flat: gunmetal at rest, crimson only focused, on Steam's page and The Collector's", () => {

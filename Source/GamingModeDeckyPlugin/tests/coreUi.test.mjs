@@ -20,7 +20,7 @@ function load(file, stubs = {}, globals = {}) {
     if (name in stubs) return stubs[name];
     const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
-      "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" }[name];
+      "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts", "./corePerf": "corePerf.ts" }[name];
     if (local) return load(local);
     return {};
   };

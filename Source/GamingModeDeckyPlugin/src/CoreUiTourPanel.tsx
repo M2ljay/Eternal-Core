@@ -19,7 +19,8 @@ import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
-import { belowLastCapture, walkInView, type FocusWalker, type WalkMode } from "./coreUiTour";
+import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe } from "./coreUiTour";
+import { perfDelta, perfSnapshot, type PerfCounters } from "./corePerf";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
@@ -560,6 +561,79 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
   };
 }
 
+// ---- 3.4.21 (Y0): the frame-timing probe of a walk (coreUiTour.ts perfSummary) ----
+// In the window that shows the focused page (Big Picture's, not the plugin's hidden one): requestAnimationFrame deltas,
+// PerformanceObserver long tasks (with their attribution), the page's DOM mutations, and Core's own counters
+// (corePerf.ts). Paused while a capture is taken: the deltas, long tasks, mutations and Core's work in that time are
+// left out. Never throws; a part the window cannot give is simply empty.
+export function startTourPerf(): PerfProbe | undefined {
+  const doc: any = focusedElement()?.ownerDocument ?? lookupDocs()[0];
+  const view: any = doc?.defaultView;
+  if (!view || typeof view.requestAnimationFrame !== "function") return undefined;
+  const now = () => Number(view.performance?.now?.() ?? performance.now());
+  const deltas: number[] = [], tasks: Array<{ duration: number; by?: string; start: number }> = [];
+  const mutations = { records: 0, added: 0, classes: 0, styles: 0 };
+  let paused = false, done = false, last: number | undefined, frame: any, elapsed = 0, since = now();
+  let core: PerfCounters = {}, coreFrom = perfSnapshot();
+  const gaps: Array<[number, number]> = [];
+  let pausedAt = 0;
+  const tick = (time: number) => {
+    if (done) return;
+    if (!paused) { if (last !== undefined) deltas.push(time - last); last = time; }
+    frame = view.requestAnimationFrame(tick);
+  };
+  frame = view.requestAnimationFrame(tick);
+  const observers: any[] = [];
+  for (const host of [view, window as any]) {
+    try {
+      if (typeof host.PerformanceObserver !== "function" || observers.some(item => item.host === host)) continue;
+      const observer = new host.PerformanceObserver((list: any) => {
+        for (const entry of list.getEntries()) {
+          const by = (entry.attribution ?? []).map((item: any) => [item?.containerType, item?.containerName || item?.containerSrc || item?.containerId, item?.name].filter(Boolean).join(":")).filter(Boolean)[0] || String(entry.name ?? "");
+          // The same task can be reported to two windows of one thread: counted once.
+          if (!tasks.some(task => Math.abs(task.start - entry.startTime) < 1 && Math.abs(task.duration - entry.duration) < 1)) tasks.push({ duration: Number(entry.duration) || 0, by, start: Number(entry.startTime) || 0 });
+        }
+      });
+      observer.observe({ entryTypes: ["longtask"] });
+      observers.push({ host, observer });
+    } catch { /* No long tasks from this window. */ }
+  }
+  let mutationObserver: any;
+  try {
+    mutationObserver = new view.MutationObserver((records: any[]) => {
+      if (paused) return;
+      for (const record of records) {
+        mutations.records++;
+        if (record.type === "childList") mutations.added += record.addedNodes?.length ?? 0;
+        else if (record.attributeName === "class") mutations.classes++;
+        else if (record.attributeName === "style") mutations.styles++;
+      }
+    });
+    if (doc.body) mutationObserver.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
+  } catch { mutationObserver = undefined; }
+  const addCore = () => { const delta = perfDelta(coreFrom, perfSnapshot()); for (const [name, counter] of Object.entries(delta)) { const sum = core[name] ?? (core[name] = { n: 0, ms: 0 }); sum.n += counter.n; sum.ms += counter.ms; } };
+  const inGap = (start: number) => gaps.some(([from, to]) => start >= from && start <= to);
+  const read = () => {
+    const running = paused ? 0 : now() - since;
+    if (!paused) { addCore(); coreFrom = perfSnapshot(); }
+    return perfSummary({ elapsedMs: elapsed + running, deltas, longTasks: tasks.filter(task => !inGap(task.start)), mutations, core });
+  };
+  return {
+    read,
+    pause: () => { if (paused || done) return; addCore(); elapsed += now() - since; paused = true; pausedAt = now(); last = undefined; },
+    resume: () => { if (!paused || done) return; gaps.push([pausedAt, now()]); paused = false; since = now(); coreFrom = perfSnapshot(); },
+    stop: () => {
+      if (done) return undefined;
+      const result = read();
+      done = true;
+      try { view.cancelAnimationFrame(frame); } catch { /* Gone. */ }
+      for (const { observer } of observers) { try { observer.disconnect(); } catch { /* Gone. */ } }
+      try { mutationObserver?.disconnect(); } catch { /* Gone. */ }
+      return result;
+    },
+  };
+}
+
 // 3.4.20: what Steam's downloads do now, from the marks the avatar ring writes (coreAvatarRing.ts) and Steam's queue.
 function downloadState(): "active" | "paused" | "queued" | "idle" {
   for (const doc of lookupDocs()) {
@@ -810,6 +884,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         focusWalker,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
+      perf: { start: startTourPerf },
       keepAlive: () => keepAlive.beat(),
       screensaver: { active: screensaverActive, wake: () => keepAlive.wake() },
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
@@ -928,6 +1003,8 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
         <div className="core-tour-counts">
           {(["unchanged", "changed", "new", "failed", "skipped"] as PageStatus[]).filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => <Chip key={status} status={status} text={text} count={counts[status] ?? 0} />)}
         </div>
+        {/* 3.4.21 (Y0): the Library's scroll numbers (frames, long tasks, Core's work), one line per build. */}
+        {summary.perf ? <div className="core-tour-sub core-tour-perf">{summary.perf}</div> : null}
         <Focusable className="core-tour-list" flow-children="column" onCancelButton={done}>
           {pages.map(page => (
             <Focusable key={page.key} className="core-tour-row" onActivate={() => undefined} noFocusRing={true}>

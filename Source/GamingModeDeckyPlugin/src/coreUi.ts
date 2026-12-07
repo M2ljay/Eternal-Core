@@ -12,7 +12,9 @@
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
 import { installTabFollow } from "./coreTabFollow";
-import { LIBRARY_STRIP, removeLibraryStrip, syncLibraryStrip } from "./coreLibraryStrip";
+import { LIBRARY_STRIP, removeLibraryStrip, setLibraryStripTitle, syncLibraryStrip } from "./coreLibraryStrip";
+import { FOCUS_STRIP_TITLE_CLASS } from "./coreFocusStrip";
+import { coverOf, focusedElement } from "./coreCoverEdge";
 import {
   CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_HOME_ONE_OFF_ATTRIBUTE, homeRowOff, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, CORE_LIBRARY_TOP_VAR, LIBRARY_TOP_CLEAR_PX, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHiddenOnPage, CORE_HOME_PAGE_ATTRIBUTE, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
@@ -42,6 +44,9 @@ import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_R
 import { jarvisMenuStore } from "./jarvisPresence";
 import { notifWords, syncQamNotifications } from "./coreQamNotifications";
 import { avatarBatteryReport, markMenuDownloadsRow } from "./coreAvatarRing";
+// 3.4.21 (Y0): Core's own work, counted for the UI Tour (corePerf.ts).
+import { perfCount, perfTime } from "./corePerf";
+import { installLibraryKeeper } from "./coreLibraryKeeper";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
@@ -82,7 +87,7 @@ export type CoreUiDeps = {
 };
 
 // What the Starfield is doing, for the TV checklist (window[Symbol.for("core.ui.diagnostics")]).
-export type CoreUiDiagnostics = { surfaces: number; shown: number; state: "off" | "idle" | "moving" | "still-game" | "still-reduced"; frames: number; full: Record<string, string>;
+export type CoreUiDiagnostics = { surfaces: number; shown: number; state: "off" | "idle" | "moving" | "still-game" | "still-reduced" | "still-grid"; frames: number; full: Record<string, string>;
   // 3.3.4: how often Core UI's stylesheet was moved back to the end of <head> (after CSS Loader's or another's).
   restyled: number;
   // 3.3.7: per host id, how many elements carry its Starfield right now (Steam's hosts and other plugins' alike).
@@ -192,6 +197,35 @@ export const STAR_SCROLL_HOLD_MS = 180;
 // 3.4.12, 3.4.19 (W21), 3.4.20 (X7): the Library grid's top padding: Steam's own (`own`) plus the clearance and the strip,
 // and never less than the part of the scroller the tab row covers (`rowBottom` - `scrollerTop`) plus the strip and the
 // clearance, so a lower tab row moves the grid down with it. Pure.
+// 3.4.21 (Y0c): pages whose long grid holds the stars still (drawn once). The Library is found by its marked grid.
+export const STARS_HELD_PAGES = ["media", "search"] as const;
+export function starsHeldOnPage(page: string): boolean { return (STARS_HELD_PAGES as readonly string[]).includes(page); }
+// 3.4.21 (Y1): a grid scroller Steam positions absolutely (the Library's _TabContentsScroll, top 0 under the tab row in
+// every 3.4.20 snapshot) has its top edge moved under the strip instead of a padding: the covers can no longer scroll up
+// under the tab row and the strip (rows cut at the top in 10-*-2..6, 14-*-3), and Steam's scroll-into-view measures the
+// box the grid really shows. The offset is how far the row reaches over the scroller's own top (Steam's place for it)
+// plus the strip; the scroller keeps LIBRARY_TOP_CLEAR_PX of top padding for a lifted first-row cover. Pure.
+export const LIBRARY_SCROLLER_TOP_MODE = "top";
+export function libraryTopOffset(rowBottom: number | undefined, naturalTop: number | undefined): number {
+  const covered = Number.isFinite(rowBottom) && Number.isFinite(naturalTop) ? Math.max(0, rowBottom! - naturalTop!) : 0;
+  return Math.round(covered + LIBRARY_STRIP.heightPx);
+}
+// 3.4.21 (Y2, tour 3.4.20 "no strip" on VR, Xbox, Completed and the tabs toggle): a tab with a row or two of covers does
+// not scroll, so scrollParent (which wants overflowing content) found no grid and the strip and the grid's top stayed
+// Steam's. The Library's grid scroller is its nearest ancestor that scrolls vertically by its style, overflowing or not.
+export function libraryScroller(tile: Element, doc: Document, library?: string): any {
+  const found = scrollParent(tile, doc);
+  if (found) return found;
+  const view: any = doc.defaultView;
+  for (let node: any = tile.parentElement, depth = 0; node && depth < 40; node = node.parentElement, depth++) {
+    try {
+      if (library && node.matches?.(library)) return undefined;
+      const overflow = String(view?.getComputedStyle?.(node)?.overflowY ?? "");
+      if (overflow === "auto" || overflow === "scroll" || overflow === "overlay") return node;
+    } catch { /* Next ancestor. */ }
+  }
+  return undefined;
+}
 export function libraryTopPad(own: number, rowBottom?: number, scrollerTop?: number): number {
   const extra = LIBRARY_TOP_CLEAR_PX + LIBRARY_STRIP.heightPx;
   const covered = Number.isFinite(rowBottom) && Number.isFinite(scrollerTop) ? Math.max(0, rowBottom! - scrollerTop!) : 0;
@@ -387,6 +421,8 @@ export function createCoreUi(deps: CoreUiDeps) {
   // bottom padding keeps the last row clear of the hints. Elsewhere both are removed (Home keeps its own inset).
   const libraryScrollers = new Set<Element>();
   const libraryOwnTop = new WeakMap<object, number>();
+  // 3.4.21 (Y1): an absolutely placed grid scroller's own top on screen (before Core moved it), read once.
+  const libraryOwnPlace = new WeakMap<object, number>();
   function markLibrary(doc: Document, dom: CoreUiSheet["dom"], route: string) {
     try { markLibraryIn(doc, dom, route); } catch { /* Steam's edges and padding stay. */ }
   }
@@ -400,7 +436,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     else if (root.style.getPropertyValue(CORE_EDGE_VAR)) root.style.removeProperty(CORE_EDGE_VAR);
     // 3.4.15 (item 8): no badges on cover art (Steam's controller, VR and count marks), on every visible capsule.
     try { if (route === "library" && dom.capsule) markCoverBadges(Array.from(doc.querySelectorAll(dom.capsule)).slice(0, 120)); } catch { /* Steam's badges stay. */ }
-    const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
+    const scroller = tiles.length ? libraryScroller(tiles[0], doc, dom.library) : undefined;
     for (const old of [...libraryScrollers]) if (old !== scroller && (old as any).ownerDocument === doc) { try { old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); (old as any).style?.removeProperty?.(CORE_LIBRARY_TOP_VAR); } catch {} libraryScrollers.delete(old); }
     if (scroller && !scroller.hasAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE)) { try { scroller.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, ""); libraryScrollers.add(scroller); } catch { /* Steam's padding stays. */ } }
     // 3.4.12 (3.4.11 tour 07-17: the focused first-row cover's ring sat under the tab row's fade): the grid starts
@@ -413,7 +449,16 @@ export function createCoreUi(deps: CoreUiDeps) {
       const host = route === "library" && dom.library && scroller ? (scroller.closest?.(dom.library) ?? doc.querySelector(dom.library)) : null;
       row = host && dom.tabRow ? host.querySelector(dom.tabRow) : null;
       // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
-      syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host });
+      const shown = syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host });
+      // 3.4.21 (Y2, tour 3.4.20 09 / 10: "the strip does not name the focused cover"): the focus a page lands with comes
+      // before the strip exists (no focus move names it); an empty strip is named from the focused cover on the sync.
+      if (shown && dom.capsule) {
+        const title = doc.querySelector(`#${LIBRARY_STRIP.id} .${FOCUS_STRIP_TITLE_CLASS}`);
+        if (title && !String(title.textContent ?? "").trim()) {
+          const tile = coverOf(focusedElement(doc), dom.capsule);
+          if (tile && scroller?.contains?.(tile)) setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } });
+        }
+      }
     } catch { /* No strip. */ }
     try {
       const el = scroller as any;
@@ -425,7 +470,13 @@ export function createCoreUi(deps: CoreUiDeps) {
         // row's real bottom edge, so the strip never covers it.
         let rowBottom: number | undefined, top: number | undefined;
         try { if (row && !el.contains?.(row)) { rowBottom = row.getBoundingClientRect().bottom; top = el.getBoundingClientRect().top; } } catch { rowBottom = top = undefined; }
-        const value = `${libraryTopPad(libraryOwnTop.get(el) ?? 0, rowBottom, top)}px`;
+        // 3.4.21 (Y1): an absolutely placed scroller moves its top edge under the strip (libraryTopOffset); its own top
+        // (Steam's, read once) is where it would sit, so the offset does not feed on itself.
+        let mode = "";
+        try { if (String(doc.defaultView?.getComputedStyle?.(el)?.position) === "absolute") mode = LIBRARY_SCROLLER_TOP_MODE; } catch { mode = ""; }
+        if (mode && !libraryOwnPlace.has(el)) libraryOwnPlace.set(el, (top ?? 0) - (el.getAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE) === LIBRARY_SCROLLER_TOP_MODE ? parseFloat(String(el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR))) || 0 : 0));
+        const value = mode ? `${libraryTopOffset(rowBottom, libraryOwnPlace.get(el))}px` : `${libraryTopPad(libraryOwnTop.get(el) ?? 0, rowBottom, top)}px`;
+        if (el.getAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE) !== mode) el.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, mode);
         if (el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR) !== value) el.style.setProperty(CORE_LIBRARY_TOP_VAR, value);
       }
     } catch { /* Steam's padding stays. */ }
@@ -1033,6 +1084,8 @@ export function createCoreUi(deps: CoreUiDeps) {
   const edgeWatch = new Map<Document, () => void>();
   // 3.4.16 (G1): focus moving along a tab row opens that tab (coreTabFollow.ts).
   const tabFollowWatch = new Map<Document, () => void>();
+  // 3.4.21 (Y1): the Library keeps its focused cover on screen (coreLibraryKeeper.ts).
+  const keeperWatch = new Map<Document, () => void>();
   function watchScrollEdges(doc: Document) {
     if (edgeWatch.has(doc)) return;
     // 3.4.15 (item 33): with the D-pad held, Steam moves the focus every few frames; only the move a frame ends on is
@@ -1146,14 +1199,15 @@ export function createCoreUi(deps: CoreUiDeps) {
       // canvas actually left the page (isConnected: no layout).
       let added = false, removed = false, pending: any;
       const view: any = doc.defaultView;
-      const flush = () => {
+      const flush = () => perfTime("ui-observer-flush", () => {
         pending = undefined;
         const relabel = added, check = removed;
         added = removed = false;
         try { if (relabel && lastDom.contextMenu) relabelContextMenus(doc, lastDom.contextMenu); } catch { /* The next sync relabels. */ }
         if (check && surfaces.size && [...surfaces.values()].some(surface => !surface.element.isConnected || surface.canvas.parentElement !== surface.element)) sweep();
-      };
+      });
       const observer = new Observer((records: any[]) => {
+        perfCount("ui-observer");
         // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
         if (!added && lastDom.contextMenu && records.some(record => record?.addedNodes?.length)) added = true;
         if (!removed && surfaces.size && records.some(record => record?.removedNodes?.length)) removed = true;
@@ -1209,7 +1263,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     return true;
   }
 
-  function paint(surface: Surface) {
+  function paint(surface: Surface) { perfTime("stars-paint", () => paintNow(surface)); }
+  function paintNow(surface: Surface) {
     place(surface);
     setLive(surface, true);
     const canvas = surface.canvas;
@@ -1236,7 +1291,10 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const surface of surfaces.values()) {
       if (!shown(surface)) { surface.still = false; setLive(surface, false); continue; }
       visible++;
-      const held = running ? "still-game" : reduced(surface.doc) ? "still-reduced" : undefined;
+      // 3.4.21 (Y0c): behind a long grid of covers (the Library, Media, Search) the stars are drawn once and held: a
+      // full-window canvas at the TV's devicePixelRatio (3842 x 2160 backing at 2.85) repainted sixty times a second
+      // under the grid made the compositor redraw the whole screen on every frame, focus moves included.
+      const held = running ? "still-game" : reduced(surface.doc) ? "still-reduced" : gridOnScreen(surface.doc) ? "still-grid" : undefined;
       if (held) {
         // Held still: one frame, then nothing until it moves again.
         still = held;
@@ -1256,6 +1314,14 @@ export function createCoreUi(deps: CoreUiDeps) {
     diagnostics.state = moving ? "moving" : still ?? "idle";
     if (moving) { diagnostics.frames++; loop = deps.frame.request(frame, view); }
     else last = undefined;
+  }
+
+  // 3.4.21 (Y0c): a long grid of covers is on screen in `doc`: the Library's marked grid scroller, or Media / Search.
+  function gridOnScreen(doc: Document): boolean {
+    try {
+      for (const scroller of libraryScrollers) if ((scroller as any).ownerDocument === doc && (scroller as any).isConnected) return true;
+      return starsHeldOnPage(doc.documentElement?.getAttribute?.(CORE_PAGE_ATTRIBUTE) ?? "");
+    } catch { return false; }
   }
 
   // The window to animate in: the first surface on screen (the Steam menu or Quick Access may be in a popup).
@@ -1460,6 +1526,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   // hints hide under the full-height panels). Every 150 ms; nothing is written unless it changed.
   let sideOpen = "";
   function watchSideMenu() {
+    perfCount("side-menu-watch");
     if (disposed || !deps.setting.get()) return;
     const raw = read(() => deps.sideMenu?.());
     const now = sideMenuName(raw);
@@ -1495,6 +1562,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of homeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} homeWatch.delete(doc); }
     for (const [doc, stop] of edgeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} edgeWatch.delete(doc); }
     for (const [doc, stop] of tabFollowWatch) if (!docs.includes(doc)) { try { stop(); } catch {} tabFollowWatch.delete(doc); }
+    for (const [doc, stop] of keeperWatch) if (!docs.includes(doc)) { try { stop(); } catch {} keeperWatch.delete(doc); }
     const guardSeen: string[] = [];
     for (const doc of docs) {
       try {
@@ -1570,6 +1638,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         watchHomeScreens(doc, dom);
         watchScrollEdges(doc);
         try { if (!tabFollowWatch.has(doc)) tabFollowWatch.set(doc, installTabFollow(doc, dom)); } catch { /* Steam's own tab rows stand. */ }
+        try { if (!keeperWatch.has(doc)) keeperWatch.set(doc, installLibraryKeeper(doc, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
         markLibrary(doc, dom, route);
@@ -1634,6 +1703,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const stop of edgeWatch.values()) { try { stop(); } catch {} }
     for (const stop of tabFollowWatch.values()) { try { stop(); } catch {} }
     tabFollowWatch.clear();
+    for (const stop of keeperWatch.values()) { try { stop(); } catch {} }
+    keeperWatch.clear();
     edgeWatch.clear();
     try { fullHeight.releaseAll(); } catch {}
     for (const element of [...qamSized]) unsizeQam(element);
@@ -1680,7 +1751,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   }
 
   const unsubscribe = deps.setting.subscribe(sync);
-  timer = deps.every.start(sync, 1000);
+  timer = deps.every.start(() => perfTime("ui-sync", sync), 1000);
   const sideTimer = deps.every.start(watchSideMenu, 150);
   sync();
   return {

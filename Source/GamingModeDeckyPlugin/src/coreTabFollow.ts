@@ -8,6 +8,7 @@
 // models). Pure apart from installTabFollow: tests/core3416.test.mjs.
 
 import { fiberPropsChain, tabModelFromProps, tabTitle, type TourTabModel } from "./coreUiTour";
+import { perfCount } from "./corePerf";
 
 // Waits this long after the focus lands before opening the tab, so a held D-pad crossing the row opens only where it rests.
 export const TAB_FOLLOW_DELAY_MS = 90;
@@ -105,21 +106,28 @@ export function installTabFollow(doc: Document, dom: TabDom): () => void {
       }, TAB_FOLLOW_DELAY_MS) as unknown as number;
     } catch { /* Steam's own behaviour stands. */ }
   };
-  try { doc.addEventListener("focusin", handler, true); doc.addEventListener("vgp_onbuttondown", bumper, true); } catch { return () => {}; }
-  let classes: MutationObserver | undefined;
-  try {
-    const Observer = (view as any)?.MutationObserver;
-    classes = Observer ? new Observer((records: MutationRecord[]) => {
-      for (const record of records.slice(0, 64)) {
-        const target = record.target as Element;
-        if (target?.classList?.contains("gpfocus") && target.closest?.(dom.tab!)) { handler({ target }); return; }
-      }
-    }) : undefined;
-    if (doc.body) classes?.observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
-  } catch { classes = undefined; }
+  // 3.4.21 (Y0e, the Library's slowness): 3.4.17 watched every class change in the document (a MutationObserver on the
+  // body, subtree, attribute "class") to see .gpfocus land on a tab; on the Library every focus move and every cell
+  // Steam's virtualized grid re-rendered queued records for it. A tab that takes .gpfocus with no DOM focus is now read
+  // at the gamepad button's release, one frame later (Steam's focus class has moved by then): one class lookup per press.
+  let frame: number | undefined;
+  const released = () => {
+    if (frame !== undefined) return;
+    const run = () => {
+      frame = undefined;
+      perfCount("tab-follow");
+      try {
+        const marked = doc.getElementsByClassName("gpfocus");
+        const target = marked.length ? marked[marked.length - 1] as Element : null;
+        if (target && target.closest?.(dom.tab!)) handler({ target });
+      } catch { /* Steam's own behaviour stands. */ }
+    };
+    try { frame = (view as any)?.requestAnimationFrame ? (view as any).requestAnimationFrame(run) : (run(), undefined); } catch { frame = undefined; }
+  };
+  try { doc.addEventListener("focusin", handler, true); doc.addEventListener("vgp_onbuttondown", bumper, true); doc.addEventListener("vgp_onbuttonup", released, true); } catch { return () => {}; }
   return () => {
-    try { classes?.disconnect(); } catch { /* Gone. */ }
-    try { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", bumper, true); } catch { /* Gone. */ }
+    try { if (frame !== undefined) (view as any)?.cancelAnimationFrame?.(frame); } catch { /* Gone. */ }
+    try { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", bumper, true); doc.removeEventListener("vgp_onbuttonup", released, true); } catch { /* Gone. */ }
     if (timer !== undefined) view?.clearTimeout(timer);
     if (bumperTimer !== undefined) view?.clearTimeout(bumperTimer);
   };

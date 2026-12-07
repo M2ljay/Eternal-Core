@@ -327,6 +327,34 @@ class RunTests(unittest.TestCase):
         self.assertIsNone(tour.version_from_health({"current": "../x", "latest": None}))
 
 
+    def test_walk_perf_is_kept_per_page_and_summed_for_the_library(self):
+        # 3.4.21 (Y0): a walk's frame timing goes from the snapshot's scroll block into index.json, and the Library's
+        # walks make one line (each tab counted once, by its capture with the most frames).
+        run = tour.start_run(self.diag, "3.4.21", STAMP)
+        def walk(frames, median, p95, over):
+            return {"steps": 4, "captures": 2, "perf": {"ms": 4000, "frames": frames, "medianMs": median, "p95Ms": p95, "over33": over, "longestMs": 90,
+                    "longTasks": 2, "longTaskMs": 140, "longTaskBy": ["window:SharedJSContext 140 ms"], "mutationsPerS": 40, "coreMsPerS": 1.5,
+                    "core": {"ui-sync": {"perS": 1, "msPerS": 1.2}, "bad": "x"}, "junk": {"a": 1}}}
+        entries = []
+        for index, (key, scroll) in enumerate([("library-all-games-2", walk(100, 16.7, 25, 1)), ("library-all-games-3", walk(200, 16.7, 33.4, 3)),
+                                               ("library-nintendo-2", walk(120, 17, 50, 6)), ("settings-2", walk(90, 30, 90, 20))], start=1):
+            snap = snapshot(); snap["scroll"] = scroll
+            entry = tour.save_page(self.diag, run, index, key, key, "/library", json.dumps(snap))
+            entry["thumb"] = thumb()
+            entries.append(entry)
+        self.assertEqual(entries[0]["perf"]["frames"], 100)
+        self.assertNotIn("junk", entries[0]["perf"])
+        self.assertEqual(entries[0]["perf"]["core"], {"ui-sync": {"perS": 1, "msPerS": 1.2}})
+        summary = tour.finish_run(self.diag, run, "3.4.21", entries, now=STAMP)
+        index = tour.read_json(os.path.join(self.diag, run, "index.json"))
+        self.assertEqual(index["pages"][1]["perf"]["p95Ms"], 33.4)
+        self.assertEqual(index["perf"]["tabs"], 2, "each Library tab once; Settings is not the Library")
+        self.assertEqual(index["perf"]["frames"], 320)
+        self.assertEqual(index["perf"]["worstTab"], "library-nintendo")
+        self.assertEqual(index["perf"]["over33"], 9)
+        self.assertIn("worst p95 50 ms (library-nintendo)", summary["perf"])
+
+
 class ReloadRecoveryTests(unittest.TestCase):
     """A run Steam's interface reloaded on: progress.json says which step, recover() closes the run with that page
     Failed and index.json written, resume() reopens it after that step."""

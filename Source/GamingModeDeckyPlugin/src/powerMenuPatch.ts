@@ -1,6 +1,7 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { coreNote } from "./coreNotes";
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
+import { perfCount } from "./corePerf";
 
 type Labels = { gaming: string; desktop: string };
 type RestartMode = "gaming" | "desktop";
@@ -518,20 +519,21 @@ export function installPowerMenuPatch(
     pendingRefreshes.add(cancel);
   };
 
+  const patchRow = (row: HTMLElement) => {
+    const instance = powerMenuInstance(row);
+    if (!instance) return;
+    // Some Steam components bind render on the instance. Patching only their
+    // prototype cannot update the menu that is already mounted.
+    const target = Object.prototype.hasOwnProperty.call(instance, "render")
+      ? instance : Object.getPrototypeOf(instance);
+    if (!target) return;
+    if (!attachPatch(target)) return;
+    // A new instance can mount after prototype discovery but before the first
+    // refresh. It still needs its own refresh even when the prototype is patched.
+    refreshInstance(instance, row);
+  };
   const patchDocument = (doc: Document) => {
-    for (const row of Array.from(doc.querySelectorAll<HTMLElement>("[role='menuitem']"))) {
-      const instance = powerMenuInstance(row);
-      if (!instance) continue;
-      // Some Steam components bind render on the instance. Patching only their
-      // prototype cannot update the menu that is already mounted.
-      const target = Object.prototype.hasOwnProperty.call(instance, "render")
-        ? instance : Object.getPrototypeOf(instance);
-      if (!target) continue;
-      if (!attachPatch(target)) continue;
-      // A new instance can mount after prototype discovery but before the first
-      // refresh. It still needs its own refresh even when the prototype is patched.
-      refreshInstance(instance, row);
-    }
+    for (const row of Array.from(doc.querySelectorAll<HTMLElement>("[role='menuitem']"))) patchRow(row);
   };
 
   const bind = () => {
@@ -546,7 +548,30 @@ export function installPowerMenuPatch(
       if (observers.has(doc)) continue;
       const Observer = (win as any).MutationObserver as typeof MutationObserver;
       if (!Observer) continue;
-      const observer = new Observer(() => patchDocument(doc));
+      // 3.4.21 (Y0e, the Library's slowness): every mutation batch ran patchDocument, a [role='menuitem'] scan of the
+      // whole document, many times a frame while Steam's virtualized Library grid re-rendered. Batches are gathered and
+      // only the added nodes are searched, once a frame (the 500 ms bind still sweeps the whole document).
+      let added: Element[] = [], whole = false, frame: number | undefined;
+      const flush = () => {
+        frame = undefined;
+        const nodes = added, all = whole; added = []; whole = false;
+        const started = Date.now();
+        if (all) patchDocument(doc);
+        else for (const node of nodes) {
+          try {
+            if (!node.isConnected) continue;
+            const rows = node.matches?.("[role='menuitem']") ? [node] : Array.from(node.querySelectorAll?.("[role='menuitem']") ?? []);
+            for (const row of rows) patchRow(row as HTMLElement);
+          } catch { /* The next bind sweeps it. */ }
+        }
+        try { perfCount("power-menu-rows", Date.now() - started); } catch { /* Not counted. */ }
+      };
+      const observer = new Observer((records: MutationRecord[]) => {
+        // A batch that does not say what it added (or too many nodes) is a sweep of the whole document, as before.
+        if (!Array.isArray(records)) whole = true;
+        else for (const record of records) record.addedNodes?.forEach(node => { if (node.nodeType !== 1) return; if (added.length < 400) added.push(node as Element); else whole = true; });
+        if ((added.length || whole) && frame === undefined) { try { frame = win.requestAnimationFrame(flush); } catch { flush(); } }
+      });
       observer.observe(doc.documentElement, { childList: true, subtree: true });
       observers.set(doc, observer);
     }

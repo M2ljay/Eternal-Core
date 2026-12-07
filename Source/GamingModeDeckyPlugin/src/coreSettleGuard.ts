@@ -17,6 +17,8 @@
 // its specificity (Core's cover rules carry boosted selectors), so one short rule holds every focus effect. Reduced
 // motion is unaffected (it only removes motion).
 
+import { perfCount } from "./corePerf";
+
 export const SETTLE_MOVED_ATTRIBUTE = "data-core-moved";
 export const SETTLE_STYLE_ID = "core-settle-guard";
 // Steam's GamepadButton DIR_UP..DIR_RIGHT (the left stick is translated to them).
@@ -25,6 +27,8 @@ export const DIRECTION_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"
 export const SETTLE_KEYS = ["Enter", "Escape", "Backspace", "GoBack"] as const;
 // How long after a directional press its focus move may arrive.
 export const SETTLE_ARM_MS = 400;
+// 3.4.21 (Y2): when a release that has not seen its move yet looks again (inside SETTLE_ARM_MS).
+export const SETTLE_RECHECK_MS = [60, 180] as const;
 
 // The focused element itself (and a selected tab); an element that only holds the focus is held only when it is a cover
 // (Core's covers and Steam's portrait box, `covers`): a page container holding the focus keeps Steam's own transitions.
@@ -83,18 +87,32 @@ export function installSettleGuard(deps: SettleDeps): () => void {
     const onButtonDown = (event: any) => input(settleAction({ kind: "button", button: Number(event?.detail?.button) || 0 }));
     const onKeyDown = (event: any) => input(settleAction({ kind: "key", key: String(event?.key ?? "") }));
     const armed = () => now() - armedAt <= SETTLE_ARM_MS;
-    const onFocusIn = () => { if (armed()) move(); };
+    // 3.4.21 (Y2): a focus that arrives with no direction pressed (a page's or a tab's landing item, a tab opened through
+    // Steam's tab model as the UI Tour and L1 / R1's follow do, a focus Core or Steam sets in code) settles the document:
+    // that item lands still. 3.4.20 left the document armed from the last D-pad walk, so a tab switched without a button
+    // played the whole entrance (lift, sheen, bar scaling in) on its first cover.
+    const onFocusIn = () => { perfCount("settle-guard"); if (armed()) move(); else settle(); };
     // Steam may move its focus class without a DOM focus: at the button's release, a changed .gpfocus is a move.
     const onButtonUp = () => { if (armed() && focused() !== before) move(); };
+    // 3.4.21 (Y2: the UI Tour's walk presses Down and releases it in the same task, before Steam has moved its focus
+    // class): a release that has not seen the move yet looks again a little later, inside the press's window.
+    const later: any[] = [];
+    const onButtonUpLate = () => {
+      if (!armed() || root.hasAttribute(SETTLE_MOVED_ATTRIBUTE) || focused() !== before) return;
+      for (const timer of later.splice(0)) clearTimeout(timer);
+      for (const ms of SETTLE_RECHECK_MS) { try { later.push(setTimeout(() => { if (armed() && focused() !== before) move(); }, ms)); } catch { /* The focusin still arms it. */ } }
+    };
+    const onRelease = () => { onButtonUp(); onButtonUpLate(); };
     try {
       doc.addEventListener("vgp_onbuttondown", onButtonDown, true);
-      doc.addEventListener("vgp_onbuttonup", onButtonUp, true);
+      doc.addEventListener("vgp_onbuttonup", onRelease, true);
       doc.addEventListener("keydown", onKeyDown, true);
       doc.addEventListener("focusin", onFocusIn, true);
     } catch { return; }
     watched.set(doc, () => {
       try {
-        doc.removeEventListener("vgp_onbuttondown", onButtonDown, true); doc.removeEventListener("vgp_onbuttonup", onButtonUp, true);
+        doc.removeEventListener("vgp_onbuttondown", onButtonDown, true); doc.removeEventListener("vgp_onbuttonup", onRelease, true);
+        for (const timer of later) clearTimeout(timer);
         doc.removeEventListener("keydown", onKeyDown, true); doc.removeEventListener("focusin", onFocusIn, true);
         doc.getElementById(SETTLE_STYLE_ID)?.remove(); root.removeAttribute(SETTLE_MOVED_ATTRIBUTE);
       } catch { /* Gone with its window. */ }

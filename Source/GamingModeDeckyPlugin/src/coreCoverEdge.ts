@@ -10,6 +10,7 @@
 // without a DOM focus); the work is one querySelector and two rects per focus move, in the next frame.
 
 import { coverEdges, COVER_EDGE_ATTRIBUTE } from "./coreFocus";
+import { perfTime } from "./corePerf";
 
 // Core's own covers; Steam's (the Library's and Search's portrait boxes) come from its class map at run time.
 // 3.4.19 (W22): Media's capture tiles (no class map: by the page and their shape) take the rule too.
@@ -75,7 +76,7 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
     let frame: number | undefined;
     const schedule = () => {
       if (frame !== undefined) return;
-      try { frame = view.requestAnimationFrame(() => { frame = undefined; update(doc); }); } catch { frame = undefined; update(doc); }
+      try { frame = view.requestAnimationFrame(() => { frame = undefined; perfTime("cover-edge", () => update(doc)); }); } catch { frame = undefined; update(doc); }
     };
     try {
       doc.addEventListener("focusin", schedule, { capture: true, passive: true } as any);

@@ -12,7 +12,7 @@ import { gameMenuProps } from "./coreGameMenu";
 import { SiSteam } from "react-icons/si";
 import {
   CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RA_RECENT_ASK, RECENT_LIMIT, collectorBridge, fromBridge, gamesWithUnlocks, mergeClosest, mergeUnlocks, monthUnlocks, percentOf,
-  raNearlyDone, raUnlock, rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamNextUp, steamUnlocks, storeRates, storedModel, whenText, withRarity, writeJson,
+  raNearlyDone, raUnlock, rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamNextUp, steamProgress, steamUnlocks, storeRates, storedModel, uniqueClosest, whenText, withRarity, writeJson,
   type NearlyDone, type NextUp, type RarityCache, type Unlock,
 } from "./coreAchievements";
 import { favoriteArt } from "./coreFavoriteArt";
@@ -93,12 +93,12 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | undefined>
 }
 
 // The most recently played Steam games (no shortcuts), for their unlocks.
-function recentSteamGames(): Array<{ appid: number; name: string }> {
+function recentSteamGames(limit = STEAM_GAMES): Array<{ appid: number; name: string }> {
   try {
     const all = (window as any).appStore?.allApps;
     const list: any[] = Array.isArray(all) ? all : all && typeof all.values === "function" ? Array.from(all.values()) : [];
     return list.filter(app => Number(app?.appid) > 0 && Number(app.appid) < SHORTCUT_BASE && Number(app?.rt_last_time_played) > 0)
-      .sort((a, b) => Number(b.rt_last_time_played) - Number(a.rt_last_time_played)).slice(0, STEAM_GAMES)
+      .sort((a, b) => Number(b.rt_last_time_played) - Number(a.rt_last_time_played)).slice(0, limit)
       .map(app => ({ appid: Number(app.appid), name: String(app.display_name ?? "") }));
   } catch { return []; }
 }
@@ -127,10 +127,14 @@ const FALLBACK_GAMES = 24, FALLBACK_BATCH = 8;
 const lastPlayedOf = (appid: number) => { try { return Number((window as any).appStore?.GetAppOverviewByAppID?.(appid)?.rt_last_time_played) || 0; } catch { return 0; } };
 export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: NearlyDone[]; month: number; next?: NextUp[] }> {
   const apps = (window as any).SteamClient?.Apps;
+  // 3.4.21 (Y3): every answer is kept (by game), so the closest-to-100% row and the next achievements to earn can come
+  // from the games asked when Steam's progress cache is empty.
+  const answers = new Map<number, { game: { appid: number; name: string }; answer: unknown }>();
   const ask = async (game: { appid: number; name: string }) => {
     if (typeof apps?.GetMyAchievementsForApp !== "function") return undefined;
     const answer = await withTimeout(Promise.resolve().then(() => apps.GetMyAchievementsForApp(String(game.appid))), TIMEOUT_MS);
     if (answer !== undefined && rarityStale(rarity, game.appid, Math.floor(Date.now() / 1000))) keepRates(game.appid, ratesFrom(answer));
+    if (answer !== undefined) answers.set(game.appid, { game, answer });
     return answer;
   };
   const recentGames = recentSteamGames();
@@ -144,16 +148,23 @@ export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: N
   ]);
   const all = [...steam.flat(), ...(raRecent ?? [])];
   if (all.length < RECENT_LIMIT) {
-    const more = gamesWithUnlocks(cache, lastPlayedOf, recentGames.map(game => game.appid), FALLBACK_GAMES);
+    // 3.4.21 (Y3): Steam's progress cache can be empty (it fills as Steam shows achievements); the most recently played
+    // Steam games after the first STEAM_GAMES are asked too.
+    const asked = recentGames.map(game => game.appid);
+    const played = recentSteamGames(STEAM_GAMES + FALLBACK_GAMES).map(game => game.appid).filter(appid => !asked.includes(appid));
+    const more = [...new Set([...gamesWithUnlocks(cache, lastPlayedOf, asked, FALLBACK_GAMES), ...played])].slice(0, FALLBACK_GAMES);
     for (let at = 0; at < more.length && all.length < RECENT_LIMIT; at += FALLBACK_BATCH) {
       const batch = await Promise.all(more.slice(at, at + FALLBACK_BATCH).map(async appid => { const game = { appid, name: nameOf(appid) }; return steamUnlocks(await ask(game), game); }));
       all.push(...batch.flat());
     }
   }
-  const closest = mergeClosest([steamClosest(cache, nameOf), raClosest ?? []]);
+  const asked = [...answers.values()].map(({ game, answer }) => steamProgress(answer, { appid: game.appid, name: game.name || nameOf(game.appid) })).filter((entry): entry is NearlyDone => !!entry);
+  const closest = mergeClosest([uniqueClosest([steamClosest(cache, nameOf), asked, raClosest ?? []])]);
   let next: NextUp[] | undefined;
   if (!all.length) {
-    const found = await Promise.all(closest.filter(entry => entry.source === "steam" && entry.appId).map(async entry => { const game = { appid: entry.appId!, name: entry.game }; return steamNextUp(await ask(game), game); }));
+    const found = await Promise.all(closest.filter(entry => entry.source === "steam" && entry.appId).map(async entry => { const game = { appid: entry.appId!, name: entry.game }; return steamNextUp(answers.get(game.appid)?.answer ?? await ask(game), game); }));
+    // 3.4.21 (Y3): with no game started, the next achievement of any Steam game already asked.
+    if (!found.some(Boolean)) for (const { game, answer } of answers.values()) found.push(steamNextUp(answer, { appid: game.appid, name: game.name || nameOf(game.appid) }));
     next = found.filter((item): item is NextUp => !!item).slice(0, RECENT_LIMIT);
   }
   return { recent: mergeUnlocks([all]), closest, month: monthUnlocks(all, Date.now()), ...(next?.length ? { next } : {}) };
@@ -207,7 +218,8 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
     ? <span className="core-ach-month">{text.thisMonth.split("{n}")[0]}<b>{text.thisMonth.includes("{n}") ? data.month : ""}</b>{text.thisMonth.split("{n}").slice(1).join("{n}")}</span>
     : recent.length ? <span className="core-ach-month">{text.lastUnlock.replace("{when}", whenText(recent[0].at, now, locale))}</span> : null;
   // Nothing to show at all (once read): one line of hint text where the lists would start.
-  if (data && !recent.length && !closest.length) return <div className="core-home"><style>{css}</style>
+  // 3.4.21 (Y3): the next achievements to earn count as something to show (3.4.20 hid them behind this line).
+  if (data && !recent.length && !closest.length && !next.length) return <div className="core-home"><style>{css}</style>
     <Focusable className="core-ach-empty" focusable={true}>{text.achievementsEmpty}</Focusable></div>;
   return <div className="core-home"><style>{css}</style>
     <Focusable className="core-ach" flow-children="column">

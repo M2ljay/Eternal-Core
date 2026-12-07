@@ -95,7 +95,8 @@ test("a crimson left bar means focus only: Health attention cards are tinted, Us
 test("Library: the grid starts below the tab row's fade (Steam's own top padding plus the clearance)", () => {
   assert.equal(styles.LIBRARY_TOP_CLEAR_PX, 16);
   const css = part(styles.buildCoreUiCss({ header: { Header: "_HH" }, footer: { BasicFooter: "_BF" } }, {}).css, "chrome-backing");
-  assert.match(css, /\[data-core-library-scroller\]\[style\*="--core-library-top"\]\{padding-top:var\(--core-library-top\) !important;scroll-padding-top:var\(--core-library-top\) !important\}/);
+  // 3.4.21 (Y1): the padding for a scroller in the flow; an absolutely placed one moves its top edge (core3421-perf).
+  assert.match(css, /\[data-core-library-scroller\]:not\(\[data-core-library-scroller="top"\]\)\[style\*="--core-library-top"\]\{padding-top:var\(--core-library-top\) !important;scroll-padding-top:var\(--core-library-top\) !important\}/);
   // 3.4.19 (W21): plus the strip between the tab row and the grid. 3.4.20 (X7): never above the tab row's bottom edge.
   assert.match(source("coreUi.ts"), /const extra = LIBRARY_TOP_CLEAR_PX \+ LIBRARY_STRIP\.heightPx;/);
 });
