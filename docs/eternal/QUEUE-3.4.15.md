@@ -275,5 +275,5 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
   - Two rows (Option B: #4B545D plate + 3 px crimson left bar on focus): "What's on screen?" (ask about game) and "Type a question" (opens the on-screen keyboard on demand; no permanent input box).
   - Footer: 3 equal gunmetal buttons Full page | Clear | Setup; #4B545D + 18x2 crimson inner line on focus.
   - Needs setup: muted orb, privacy line "Nothing is sent until you ask. Locks, garage, and alarm always stay on your phone.", one focused "Open Setup · Add API key" row.
-  - Open for Vonn: Gemini's accent is cyan #39D0FF (not in Core's palette), and the keycap and orb use gradients (not among the approved exceptions).
-- Pending (not locked): Gemini's Notifications panel (NEW / EARLIER groups, crimson unread dots, contextual icons, Clear all) and Mark IV toast (3 px crimson left bar on frosted obsidian, replacing 3.4.18's top hairline); Gemini asked whether to write the patch as-is.
+  - Decided (Vonn 19:25): Jarvis's accent is cyan #39D0FF (Jarvis only; focus plates and lines stay crimson). The keycap and orb gradients are approved exceptions.
+- Pending (not locked): Gemini's Notifications panel (NEW / EARLIER groups, crimson unread dots, contextual icons, Clear all) and Mark IV toast (3 px crimson left bar on frosted obsidian, replacing 3.4.18's top hairline); Vonn 19:25: yes for 3.4.20; waiting for Gemini's patch text.
