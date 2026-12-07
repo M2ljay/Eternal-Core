@@ -79,11 +79,12 @@ import { SwipeTypingSection, setSwipeTypingRuntime } from "./SwipeTypingSection"
 import { AutomationsSection } from "./AutomationsSection";
 import { installLocalInputWatch } from "./localInput";
 import { keyboardBase } from "./keyboardBase";
-import { JarvisMark, JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
+import { JarvisMark, JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, jarvisRuntime, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
 import { installCoreUi, popupDocuments, steamUiDocuments, CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
+import { installSearchPage } from "./coreSearchPage";
 import { installCoreGamePage } from "./coreGamePage";
 import { CoreCollectionPage } from "./coreCollectionPage";
 import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
@@ -1326,6 +1327,11 @@ export default definePlugin(() => {
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
+  // 3.4.20 (X24): the Search page's pill (placeholder, clear, Jarvis's voice chip), its title + count strip, its settle guard.
+  const stopSearchPage = installOptionalHook("Search page", () => installSearchPage({
+    docs: () => steamUiDocuments(window, (DFL as any).Router), maps: () => { try { return (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; } catch { return {}; } },
+    locale: () => currentLocale,
+    talk: () => { const jarvis = jarvisRuntime(); return jarvis && jarvisLive?.enabled() !== false ? () => { void jarvis.start("talk"); } : undefined; } }));
   const stopAvatarRing = installOptionalHook("Avatar ring", () => installAvatarRing(window, () => steamUiDocuments(window, (DFL as any).Router), () => !!jarvisLive?.snapshot()?.listening || jarvisLive?.snapshot()?.working === true));
   // 3.4.3 (docs/eternal/UPDATES.md, coreUpdates.ts): one notice for everything waiting (Core and the owner's plugins),
   // checked while Core runs (start, every few hours, wake, back from a game), never during a game. Pressing it opens the
@@ -1727,7 +1733,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
+        stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,

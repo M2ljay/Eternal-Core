@@ -559,6 +559,8 @@ export type TourDeps = Clock & {
     steamGame?: () => number | undefined;
     romGame?: () => number | undefined;
     toast?: (body: string) => void;
+    // 3.4.20: what Steam's downloads are doing now: one downloading, one paused, queued only, or nothing.
+    downloadState?: () => DownloadState | undefined;
   };
   dom: {
     docs: () => any[];
@@ -596,14 +598,20 @@ export type TourDeps = Clock & {
     // 3.4.9 (N5, 3.4.8 tour 68: Home and "not observable"): Core's own notifications (3.4.5) take Steam's toasts and draw
     // them in Core's toast window, outside every document the tour reads; the screenshot (the whole screen) shows it.
     toastDrawnByCore?: () => boolean;
+    // 3.4.20: unread entries in Quick Access > Notifications (Steam's new-entry marks on screen); undefined not known.
+    qamUnread?: () => number | undefined;
     // 3.4.18 (V23): the page's controller walk (CoreUiTourPanel.tsx focusWalker); undefined when nothing scrolls.
     // 3.4.19 (W2): `mode` "content" walks the page's content pane (Settings), never its sidebar.
     focusWalker?: (mode?: WalkMode) => FocusWalker | undefined | Promise<FocusWalker | undefined>;
   };
   capture: (reason: string) => string;
+  // 3.4.20 (X4): the keep-alive for Steam's idle timer, on every step (coreTourGuard.ts createKeepAlive: beats the
+  // tour-running flag, nudges real input at most every 20 s), and the screensaver probe before every capture.
+  keepAlive?: () => void;
+  screensaver?: { active: () => Promise<boolean | undefined>; wake: () => Promise<unknown> };
   overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
   cancelled: () => boolean;
-  words: { toast: string; steamGame: string; romGame: string; pages?: Partial<typeof PAGE_TITLES>; qamTabs?: Partial<Record<string, string>>; dashboard?: Partial<Record<string, string>> };
+  words: { notification?: string; toast: string; steamGame: string; romGame: string; pages?: Partial<typeof PAGE_TITLES>; qamTabs?: Partial<Record<string, string>>; dashboard?: Partial<Record<string, string>> };
   log?: (line: string) => void;
 };
 
@@ -614,6 +622,13 @@ export type TourDeps = Clock & {
 export const PARITY_SLACK_PX = 2;
 export const PARITY_PLAY = { widthPx: 126, heightPx: 42, slackPx: 1.5 } as const;
 const median = (values: number[]) => { const sorted = [...values].sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; };
+// 3.4.20 (X5): which page left a part unmeasured and why: no capture of that page carried its shell ("not read"), the
+// part never in its document ("not found"), or found but never on screen where it is read ("off screen").
+function unmeasured(steamCount: number, romCount: number, steam: GameGeometry[], rom: GameGeometry[], part: "rows" | "plays"): string {
+  const why = (shots: GameGeometry[]) => shots.some(shot => (shot.seen?.[part] ?? 0) > 0) ? "off screen" : shots.some(shot => shot.seen) ? "not found" : "not read";
+  const sides = [...(steamCount ? [] : [`Steam: ${why(steam)}`]), ...(romCount ? [] : [`ROM: ${why(rom)}`])];
+  return sides.length ? ` (${sides.join(", ")})` : "";
+}
 export function gameParity(steam: GameGeometry[], rom: GameGeometry[]): { ok: boolean; failures: string[]; missing: string[] } {
   const failures: string[] = [], missing: string[] = [];
   for (const [side, shots] of [["Steam", steam], ["ROM", rom]] as const) {
@@ -625,7 +640,7 @@ export function gameParity(steam: GameGeometry[], rom: GameGeometry[]): { ok: bo
   if (steamRows.length && romRows.length) {
     const a = median(steamRows), b = median(romRows);
     if (Math.abs(a - b) > PARITY_SLACK_PX) failures.push(`tab row at ${a} px on Steam, ${b} px on the ROM page`);
-  } else missing.push("tab row");
+  } else missing.push(`tab row${unmeasured(steamRows.length, romRows.length, steam, rom, "rows")}`);
   const steamPlay = steam.find(shot => shot.play)?.play, romPlay = rom.find(shot => shot.play)?.play;
   if (steamPlay && romPlay) {
     const P = PARITY_PLAY;
@@ -633,7 +648,7 @@ export function gameParity(steam: GameGeometry[], rom: GameGeometry[]): { ok: bo
       failures.push(`Play ${steamPlay.width}x${steamPlay.height} at ${steamPlay.left},${steamPlay.top} on Steam, ${romPlay.width}x${romPlay.height} at ${romPlay.left},${romPlay.top} on the ROM page`);
     for (const [side, box] of [["Steam", steamPlay], ["ROM", romPlay]] as const)
       if (Math.abs(box.width - P.widthPx) > P.slackPx || Math.abs(box.height - P.heightPx) > P.slackPx) failures.push(`${side} Play is ${box.width}x${box.height}, not ${P.widthPx}x${P.heightPx}`);
-  } else missing.push("Play");
+  } else missing.push(`Play${unmeasured(steamPlay ? 1 : 0, romPlay ? 1 : 0, steam, rom, "plays")}`);
   return { ok: failures.length === 0, failures, missing };
 }
 
@@ -714,7 +729,9 @@ type Step = { key: string | (() => string); title: string; enter: () => GuardVer
   // 3.4.18 (V23): a page that scrolls is walked down with the controller after its first capture (scrollWalk).
   // 3.4.19 (W2): "content", the walk runs in the page's content pane, never a sidebar (Settings); (W13) "grid", a grid of
   // covers or cards: a walk that cannot reach the next row while rows lie below is a failure, not a warning.
-  scroll?: boolean | WalkMode };
+  scroll?: boolean | WalkMode;
+  // 3.4.20: a line recorded with the capture (what the page could not show: Downloads idle, no unread notification).
+  note?: () => string | null };
 
 // ---- 3.4.18 (V23, Vonn: "the tour must scroll"): a scrollable page walked down with the controller ----
 // After a page's first capture the tour presses Down (Steam's own gamepad event, through the page's focus) one item at a
@@ -729,7 +746,14 @@ export const SCROLL_MAX_STEPS = 80;
 export const SCROLL_SCREEN_SHARE = 0.8;
 export const SCROLL_JUMP_SHARE = 0.95;
 export const WALK_SLOW_MS = 250;
-export type WalkStep = { moved: boolean; ms: number; inView: boolean; delta: number; top: number; atEnd: boolean };
+export type WalkStep = { moved: boolean; ms: number; inView: boolean; delta: number; top: number; atEnd: boolean; side?: "above" | "below"; label?: string };
+// 3.4.20 (X5): a focused item is in view when it is on screen; one taller than the screen counts when it fills it (its
+// top on screen), since no scroll can show all of it.
+export function walkInView(r: { top: number; bottom: number }, viewport: number): boolean {
+  if (!(viewport > 0)) return true;
+  if (r.top >= -1 && r.bottom <= viewport + 1) return true;
+  return r.bottom - r.top > viewport && r.top >= -1 && r.top < viewport;
+}
 // unreached(): the items the walk never focused that sit below what the last capture showed (3.4.19 W2: items already
 // passed, or beside the focus in a grid, were reported as "unreachable" and buried the real ones). lower(): how many
 // focusable items lie below the row the walk stopped on (3.4.19 W13: Favorites' second row, never reached).
@@ -747,7 +771,10 @@ export function gridWalkFailure(mode: WalkMode | boolean | undefined, ended: boo
   if (mode !== "grid" || !ended || !(lower > 0)) return null;
   return `scroll: next row not reachable (${lower} items below the focus)`;
 }
-export type WalkSummary = { steps: number; avgMs: number; maxMs: number; slow: number; outOfView: number; jumps: number; unreached: number; unreachedLabels: string[]; captures: number; reachedEnd: boolean };
+export type WalkSummary = { steps: number; avgMs: number; maxMs: number; slow: number; outOfView: number; jumps: number; unreached: number; unreachedLabels: string[]; captures: number; reachedEnd: boolean;
+  // 3.4.20 (X5): where the focus went when it left the screen (above: under the top bar or tab row; below: past the
+  // bottom), and the first such items, so the next tour names the cause.
+  outAbove?: number; outBelow?: number; outLabels?: string[] };
 export function shouldCaptureScreen(top: number, lastCaptured: number, viewport: number): boolean {
   return viewport > 0 && top - lastCaptured >= viewport * SCROLL_SCREEN_SHARE;
 }
@@ -757,17 +784,45 @@ export function walkSummary(steps: WalkStep[], viewport: number, unreached: stri
   return { steps: moved.length, avgMs: times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0, maxMs: times.length ? Math.round(Math.max(...times)) : 0,
     slow: times.filter(ms => ms > WALK_SLOW_MS).length, outOfView: moved.filter(step => !step.inView).length,
     jumps: moved.filter(step => viewport > 0 && Math.abs(step.delta) > viewport * SCROLL_JUMP_SHARE).length,
-    unreached: unreached.length, unreachedLabels: unreached.slice(0, 8).map(label => String(label).slice(0, 40)), captures, reachedEnd: steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved) };
+    unreached: unreached.length, unreachedLabels: unreached.slice(0, 8).map(label => String(label).slice(0, 40)), captures, reachedEnd: steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved),
+    ...(moved.some(step => !step.inView && (step.side || step.label)) ? { outAbove: moved.filter(step => !step.inView && step.side === "above").length, outBelow: moved.filter(step => !step.inView && step.side === "below").length,
+      outLabels: moved.filter(step => !step.inView && step.label).slice(0, 3).map(step => String(step.label).slice(0, 40)) } : {}) };
 }
 // The walk's problems as one warning line, or null when the walk was clean.
 export function walkWarning(summary: WalkSummary): string | null {
   const parts: string[] = [];
   if (summary.slow) parts.push(`${summary.slow} slow steps (max ${summary.maxMs} ms)`);
-  if (summary.outOfView) parts.push(`focus left the screen ${summary.outOfView}x`);
+  if (summary.outOfView) parts.push(`focus left the screen ${summary.outOfView}x${summary.outAbove || summary.outBelow ? ` (${[summary.outAbove ? `${summary.outAbove} above` : "", summary.outBelow ? `${summary.outBelow} below` : ""].filter(Boolean).join(", ")})` : ""}`);
   if (summary.jumps) parts.push(`${summary.jumps} scroll jumps`);
   if (summary.unreached) parts.push(`${summary.unreached} unreachable: ${summary.unreachedLabels.join(", ")}`);
   if (!summary.reachedEnd) parts.push("end not reached");
   return parts.length ? `scroll: ${parts.join("; ")}`.slice(0, 200) : null;
+}
+
+// 3.4.20 (X4): before a capture, whether a screensaver is up; if so it is woken and waited for (SAVER_WAKE_WAIT_MS).
+// Same verdict as coreTourGuard.ts saverCaptureVerdict (kept here so the tour stays free of imports).
+export const SAVER_WAKE_WAIT_MS = 2500;
+export function saverCaptureVerdict(before: boolean | undefined, after: boolean | undefined): { failure: string | null; note: string | null } {
+  if (!before) return { failure: null, note: null };
+  if (after) return { failure: "screensaver up at capture: the screen shows the screensaver, not the page (woken, still up after 2.5 s)", note: null };
+  return { failure: null, note: "screensaver was up before the capture; woken first" };
+}
+export async function saverProbe(deps: Pick<TourDeps, "screensaver" | "now" | "wait">): Promise<{ failure: string | null; note: string | null }> {
+  const probe = deps.screensaver!;
+  let before: boolean | undefined;
+  try { before = await probe.active(); } catch { before = undefined; }
+  if (!before) return saverCaptureVerdict(before, undefined);
+  try { await probe.wake(); } catch { /* Checked below. */ }
+  let after: boolean | undefined = true;
+  const started = deps.now();
+  while (deps.now() - started < SAVER_WAKE_WAIT_MS) {
+    await deps.wait(250);
+    try { after = await probe.active(); } catch { after = undefined; }
+    if (!after) break;
+  }
+  // Steam's interface needs a moment to draw again once the screensaver is gone.
+  if (!after) await deps.wait(400);
+  return saverCaptureVerdict(before, after);
 }
 
 // Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
@@ -812,6 +867,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
     index = stepNo;
     let snapshot = "";
+    // 3.4.20 (X4): a capture the screensaver covers is no capture of the page: woken and waited for, else Failed.
+    if (capture && deps.screensaver) {
+      const verdict = await saverProbe(deps);
+      if (verdict.failure) { failure = failure ?? verdict.failure; capture = false; }
+      else if (verdict.note) warning = warning ? `${verdict.note}; ${warning}` : verdict.note;
+    }
     await deps.overlay.hide().catch(() => undefined);
     try {
       if (capture) { try { snapshot = deps.capture(`tour: ${finalKey}`); } catch (error) { failure = failure ?? `snapshot: ${String((error as any)?.message ?? error).slice(0, 80)}`; } }
@@ -843,6 +904,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   const runStep = async (step: Step) => {
     if (deps.cancelled()) return;
     if (!(await begin(step.key, step.title))) return;
+    safe(() => deps.keepAlive?.(), undefined);
     deps.overlay.progress(index, step.title);
     let entered: GuardVerdict | void;
     try { entered = step.enter(); } catch (error) { entered = { ok: false, reason: `could not open: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
@@ -854,6 +916,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
     const arrived = reached(step.expect);
     const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
+    const noted = arrived && step.note ? safe(step.note, null) : null;
+    if (noted) notes.push(noted);
     const softly = !settled.ok && !arrived && step.soft ? safe(() => step.soft!(String(settled.reason ?? "timeout")), null) : null;
     if (!settled.ok && arrived && settled.imagesOnly) {
       notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
@@ -878,6 +942,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     let last = safe(() => walker.top(), 0), captures = 1, n = 1;
     for (let i = 0; i < SCROLL_MAX_STEPS && !deps.cancelled(); i++) {
       let step: WalkStep;
+      safe(() => deps.keepAlive?.(), undefined);
       try { step = await walker.step(); } catch { break; }
       steps.push(step);
       if (safe(() => deps.steam.route(), route) !== route) { log(`${key}: the walk left the page, stopped`); break; }
@@ -1047,8 +1112,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
     if (deps.steam.openSteamMenu) await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
       enter: () => { deps.steam.openSteamMenu!(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
-    // 3.4.20 (X17): Downloads where the Steam menu opens it (/library/downloads), the route a user reaches.
-    await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate(DOWNLOADS_ROUTE), expect: { route: /^(\/library)?\/downloads/, selected: ready("downloads") }, scroll: true });
+    // 3.4.20 (X17): Downloads where the Steam menu opens it (/library/downloads); with an active download when one runs; otherwise the capture records that it was idle.
+    await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate(DOWNLOADS_ROUTE), expect: { route: /^(\/library)?\/downloads/, selected: ready("downloads") }, scroll: true,
+      note: () => downloadsNote(safe(() => deps.steam.downloadState?.(), undefined)) });
     await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: "content" });
     await coreSettingsSteps(deps, runStep, missing, t);
 
@@ -1218,6 +1284,17 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe(() => deps.dom.quickPaneShows!("usage"), false) },
       after: () => deps.steam.openQuickPane!("main") });
   };
+  // 3.4.20 (X22 tour check): Quick Access > Notifications is captured with at least one unread entry and a live toast:
+  // Core's harmless test toast (nothing in it can be pressed) is sent just before the tab opens, so it is on screen and
+  // in Steam's list when the capture is taken. The capture records how many unread entries it showed.
+  let seeded = false;
+  const seedNotification = async () => {
+    if (seeded || !deps.steam.toast || deps.cancelled()) return;
+    seeded = true;
+    safe(() => deps.steam.toast!(deps.words.notification ?? `${deps.words.toast} · 1`), undefined);
+    await deps.wait(NOTIFICATION_SEED_MS);
+  };
+  const unreadNote = () => unreadVerdict(safe(() => deps.dom.qamUnread?.(), undefined));
   // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
   // (a rail tab is often an icon without a label), else by its label.
   await move(() => { deps.steam.closeMenus(); deps.steam.openQam!(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
@@ -1235,8 +1312,10 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       // its own route (decky()), but the tab itself is no step.
       if (id === DECKY_QAM_TAB) { await decky(); continue; }
       if (!onRail(id)) { await skip(key, title, QAM_NOT_ON_RAIL); continue; }
+      if (id === NOTIFICATIONS_QAM_TAB) await seedNotification();
       await runStep({ key, title, settle: SETTLE_MENU, surface: "qam",
-        enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
+        enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) },
+        ...(id === NOTIFICATIONS_QAM_TAB ? { note: unreadNote } : {}) });
       if (id === coreId) await usage();
     }
   } else {
@@ -1247,11 +1326,29 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       const title = `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`;
       if (id === DECKY_QAM_TAB) { await decky(); continue; }
       if (!onRail(id)) { await skip(`qam-${name}`, title, QAM_NOT_ON_RAIL); continue; }
-      await runStep({ key: `qam-${name}`, title, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
+      if (id === NOTIFICATIONS_QAM_TAB) await seedNotification();
+      await runStep({ key: `qam-${name}`, title, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) },
+        ...(id === NOTIFICATIONS_QAM_TAB ? { note: unreadNote } : {}) });
       if (id === coreId) await usage();
     }
   }
   safe(() => deps.steam.closeMenus(), undefined);
+}
+
+// 3.4.20: Quick Access > Notifications' tab id, and how long the seeded test toast is given to reach Steam's list.
+export const NOTIFICATIONS_QAM_TAB = 0;
+export const NOTIFICATION_SEED_MS = 1200;
+export function unreadVerdict(count: number | undefined): string | null {
+  if (count === undefined) return null;
+  return count > 0 ? null : "notifications: no unread entry shown (the tour's test toast did not reach Steam's list)";
+}
+export type DownloadState = "active" | "paused" | "queued" | "idle";
+// 3.4.20: the Downloads capture's line: nothing when a download runs, else what the page showed instead.
+export function downloadsNote(state: DownloadState | undefined): string | null {
+  if (state === "idle") return "downloads idle: no download was running, so the active-download look was not captured";
+  if (state === "paused") return "download paused: the paused look was captured, not an active download";
+  if (state === "queued") return "downloads queued: nothing was downloading at capture time";
+  return null;
 }
 
 // A tab switch not seen by the tab model after this long is made once more.

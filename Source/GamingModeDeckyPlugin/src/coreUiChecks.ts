@@ -247,6 +247,11 @@ export function checkCoverOnScreen(cover: any, doc: any): CheckResult {
   const box = rect(cover);
   const view = doc?.defaultView;
   if (!box || !view) return { id: "coverClip", ok: true };
+  // 3.4.20 (X5, tour 3.4.19 home-favorites: "cut 180 px at the top" with no cover focused on screen): Home's screen one
+  // stays mounted, at opacity 0, while screen two shows; its Recent shelf keeps Steam's focus mark on the cover last
+  // focused there, scrolled up under the top bar. A cover that is not drawn is no clip (the capture shows the Favorites
+  // grid well below the tab row: the layout was right, the probe measured a hidden cover).
+  if (hidden(cover, view)) return { id: "coverClip", ok: true, where: "not drawn" };
   let footerTop: number | undefined;
   try { const footer = (Array.from(doc.querySelectorAll(FOOTER_SELECTOR)) as any[]).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; }); footerTop = footer ? rect(footer)?.top : undefined; } catch { footerTop = undefined; }
   return coverOnScreen(box, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }, footerTop);
@@ -456,12 +461,39 @@ export function checkFooterClear(doc: any): CheckResult[] {
     : { id: "footerClear", ok: false, why: `the last line of text ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
 }
 
+// ---- 3.4.20 (X24): the Search pill (coreSearchPage.ts): at most 560 px wide and 44 px tall, and nothing inside it draws a
+// line or fill of its own (Vonn's photo 48: a crimson line floated under the placeholder). Pure on the read values. ----
+export type SearchPillSeen = { width: number; height: number; innerPaint: string[] };
+export function searchPillVerdict(seen: SearchPillSeen): CheckResult {
+  if (seen.width > 560.5) return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.width)} px wide (560 at most)` };
+  if (Math.abs(seen.height - 44) > 1.5) return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.height)} px tall, not 44` };
+  if (seen.innerPaint.length) return { id: "searchPill", ok: false, why: `${seen.innerPaint[0]} inside the pill draws its own line or fill` };
+  return { id: "searchPill", ok: true };
+}
+export function checkSearchPill(doc: any): CheckResult[] {
+  try {
+    if (doc?.documentElement?.getAttribute?.("data-core-page") !== "search") return [];
+    const pill = doc.querySelector("[data-core-search-pill]");
+    const view = doc.defaultView;
+    const box = pill ? rect(pill) : undefined;
+    if (!pill || !view || !box || box.right <= box.left) return [];
+    const innerPaint: string[] = [];
+    for (const node of (Array.from(pill.querySelectorAll("input, div, span, label")) as any[]).slice(0, 30)) {
+      if (node.matches?.("[data-core-search-voice], [data-core-search-voice] *, [data-core-search-clear], [data-core-search-clear] *")) continue;
+      const style = view.getComputedStyle(node), after = view.getComputedStyle(node, "::after");
+      const image = String(style?.backgroundImage ?? "none"), drawn = String(after?.content ?? "none");
+      if ((image && image !== "none") || (drawn && drawn !== "none" && drawn !== "normal")) innerPaint.push(label(node));
+    }
+    return [searchPillVerdict({ width: box.right - box.left, height: box.bottom - box.top, innerPaint })];
+  } catch { return []; }
+}
+
 export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string }): CheckResult[] {
   const view = doc?.defaultView;
   const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
     // 3.4.20 (X6, X8, X9, X17).
     ...checkMediaEmptyPlate(doc), ...checkTabsClear(doc, dom), ...checkPlayColour(doc, dom.play), ...checkDownloadsBlue(doc),
-    ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : [])];
+    ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
   if (focused && view) {
@@ -521,32 +553,50 @@ export function checkPlumbing(doc: any, steamContainer?: string): CheckResult[] 
 
 // One game capture's shell, as the parity step compares it (CSS px): whether the top bar is on screen, where the tab
 // row starts (when it is on screen, in the top half), and Play's box (when it is on screen).
-export type GameGeometry = { rom: boolean; topBar: boolean; tabRowTop?: number; play?: { left: number; top: number; width: number; height: number }; key?: string };
-export const ROM_TAB_ROW = ".romm-game-view .romm-tab-bar";
-export const ROM_PLAY = ".romm-game-view :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
+export type GameGeometry = { rom: boolean; topBar: boolean; tabRowTop?: number; play?: { left: number; top: number; width: number; height: number }; key?: string;
+  // 3.4.20 (X5): how many tab rows and Play buttons the probe found in the document (on screen or not), so a capture
+  // where one is "not measured" says whether it was absent, off screen or never matched.
+  seen?: { rows: number; plays: number } };
+export const ROM_TAB_ROW = ":is(.romm-game-view,.romm-core-page) .romm-tab-bar";
+export const ROM_PLAY = ":is(.romm-game-view,.romm-core-page) :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
 function onScreen(element: any, viewport: { width: number; height: number }): Rect | undefined {
   const r = element ? rect(element) : undefined;
   return r && r.right > r.left && r.bottom > r.top && r.bottom > 0 && r.top < viewport.height && r.right > 0 && r.left < viewport.width ? r : undefined;
 }
+// "a,b" x "c,d" -> "a c,a d,b c,b d" (a scope and a target that may each be a list).
+export function descendantList(scope: string | undefined, target: string | undefined): string | undefined {
+  if (!target) return undefined;
+  const split = (value: string) => value.split(",").map(part => part.trim()).filter(Boolean);
+  if (!scope) return split(target).join(",");
+  return split(scope).flatMap(a => split(target).map(b => `${a} ${b}`)).join(",") || undefined;
+}
+// 3.4.20 (X5, tour 3.4.19 game-parity: "not measured: tab row, Play"): the probe read Steam's tab row only as
+// {tabbedpage.TabRow} inside {appdetails.AppDetailsContainer} and Play only as {actionbutton.PlayButton}, and wanted the
+// row's top at 0 or more. It now reads the row as the tour itself finds it (TabRow or TabHeaderRowWrapper, the
+// libraryTabRow target), Play as Core's play rule styles it (PlayButton, the button in PlayButtonContainer, the first
+// button of ActionButtonAndStatusPanel), The Collector's row and Play inside its page root (.romm-game-view or
+// .romm-core-page), and a sticky row sitting a pixel above 0 still counts. `dom.tabRow` and `dom.play` may be lists.
 export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; steamContainer?: string; play?: string }): GameGeometry | undefined {
   if (!isGamePage(doc)) return undefined;
   const view = doc.defaultView;
   if (!view) return undefined;
   const viewport = { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 };
   let rom = false;
-  try { rom = !!doc.querySelector(ROM_VIEW); } catch { rom = false; }
-  const all = (selector?: string): any[] => { try { return selector ? (Array.from(doc.querySelectorAll(selector)) as any[]).slice(0, 8) : []; } catch { return []; } };
+  try { rom = !!doc.querySelector(":is(.romm-game-view,.romm-core-page)"); } catch { rom = false; }
+  const all = (selector?: string, limit = 8): any[] => { try { return selector ? (Array.from(doc.querySelectorAll(selector)) as any[]).slice(0, limit) : []; } catch { return []; } };
   const header = all(dom.header).find(element => {
     const r = onScreen(element, viewport);
     if (!r) return false;
     try { if (element.getAttribute("data-core-ui-header") === "hidden") return false; const style = view.getComputedStyle(element); return Number(style.opacity) > 0.1 && style.visibility !== "hidden" && style.display !== "none"; } catch { return true; }
   });
-  const rowSelector = rom ? ROM_TAB_ROW : dom.tabRow && dom.steamContainer ? `${dom.steamContainer} ${dom.tabRow}` : undefined;
-  const row = all(rowSelector).map(element => onScreen(element, viewport)).find(r => !!r && r.top >= 0 && r.top < viewport.height / 2);
+  const rowSelector = rom ? ROM_TAB_ROW : descendantList(dom.steamContainer, dom.tabRow);
+  const rows = all(rowSelector, 12);
+  const row = rows.map(element => onScreen(element, viewport)).filter((r): r is Rect => !!r && r.top >= -2 && r.top < viewport.height * 0.6).sort((a, b) => a.top - b.top)[0];
   const playSelector = rom ? ROM_PLAY : dom.play;
-  const play = all(playSelector).map(element => onScreen(element, viewport)).find(Boolean);
-  const out: GameGeometry = { rom, topBar: !!header };
-  if (row) out.tabRowTop = Math.round(row.top * 10) / 10;
+  const plays = all(playSelector, 12);
+  const play = plays.map(element => onScreen(element, viewport)).find(r => !!r && r.right - r.left > 20 && r.bottom - r.top > 10);
+  const out: GameGeometry = { rom, topBar: !!header, seen: { rows: rows.length, plays: plays.length } };
+  if (row) out.tabRowTop = Math.round(Math.max(0, row.top) * 10) / 10;
   if (play) out.play = { left: Math.round(play.left), top: Math.round(play.top), width: Math.round((play.right - play.left) * 10) / 10, height: Math.round((play.bottom - play.top) * 10) / 10 };
   return out;
 }

@@ -243,7 +243,8 @@ test("X9: a focused Steam Play is the crimson fill alone: no shine layers, no in
   assert.equal(checks.checkPlayColour(page("rgb(224, 49, 74)"), "._PB")[0].ok, true);
   assert.equal(checks.checkPlayColour(page("rgb(255, 86, 125)"), "._PB")[0].ok, false);
   assert.equal(checks.checkPlayColour(page("rgb(224, 49, 74)", { content: '""', display: "block", opacity: "0.3", backgroundColor: "rgb(255, 255, 255)", backgroundImage: "none" }), "._PB")[0].why, "a layer is drawn over the focused Play");
-  assert.match(source("coreUiSnapshot.ts"), /play: resolveTemplate\(maps, "\{actionbutton\.PlayButton\}", true\) \};/);
+  assert.match(source("coreUiSnapshot.ts"), /resolveTemplate\(maps, "\{actionbutton\.PlayButton\}", true\)/);
+  assert.match(source("coreUiSnapshot.ts"), /Object\.assign\(dom, \{ play: shell\.play \}\)/);
 });
 
 // ---- X17: Downloads ----

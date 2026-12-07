@@ -7,16 +7,19 @@ import { RESULTS_LAYOUT, RESULTS_MARGIN_PX, nextResultsMaxHeight, resultsFits } 
 import { CoreStars } from "./CoreStars";
 import { coreUiSnapshotControl } from "./coreUiSnapshot";
 import { steamUiDocuments, popupDocuments, CORE_UI_CLASS_MAPS_KEY, scrollParent, screenTwoGoal } from "./coreUi";
-import { targetSelectors, CORE_OWN_DIALOG_ATTRIBUTE, type CoreUiMaps } from "./coreUiStyles";
+import { targetSelectors, resolveTemplate, CORE_OWN_DIALOG_ATTRIBUTE, type CoreUiMaps } from "./coreUiStyles";
+import { AVATAR_DL_ATTRIBUTE, AVATAR_DL_PAUSED_ATTRIBUTE } from "./coreAvatarRing";
+import { downloadCount } from "./coreBrief";
 import { mainPath } from "./coreConfiguratorReturn";
-import { screensaverSettingsStore } from "./circlesScreensaver";
+import { screensaverSettingsStore, screensaverActive } from "./circlesScreensaver";
+import { markTourRunning, clearTourRunning, createKeepAlive } from "./coreTourGuard";
 import { holdScreensaver, releaseScreensaver, releaseStaleHold, type ScreensaverHold } from "./coreTourAwake";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
-import { belowLastCapture, type FocusWalker, type WalkMode } from "./coreUiTour";
+import { belowLastCapture, walkInView, type FocusWalker, type WalkMode } from "./coreUiTour";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
@@ -468,10 +471,16 @@ function firstFocusableIn(root: any): any {
 // 3.4.19 (W2: "focus left the screen" and "scroll jumps" on the Library were measured while Steam's smooth scroll was
 // still running): a step is measured once the scroller has held still for two frames (at most WALK_SETTLE_MS).
 export const WALK_SETTLE_MS = 450;
+// 3.4.20 (X5, tour 3.4.19 Steam Community: "focus left the screen 10x"): Steam's own scroll after a focus move is smooth
+// and can start a few frames late; two still frames (32 ms) read "settled" before it began, so a tall Community card was
+// measured below the screen it was about to scroll onto. The scroll now counts as settled after WALK_STILL_FRAMES still
+// frames, and a focused item still out of view is waited for (WALK_VIEW_WAIT_MS) before it counts as having left.
+export const WALK_STILL_FRAMES = 6;
+export const WALK_VIEW_WAIT_MS = 600;
 async function scrollSettled(scroller: any): Promise<void> {
   const began = performance.now();
   let last = Number(scroller.scrollTop) || 0, still = 0;
-  while (performance.now() - began < WALK_SETTLE_MS && still < 2) {
+  while (performance.now() - began < WALK_SETTLE_MS && still < WALK_STILL_FRAMES) {
     await sleep(16);
     const now = Number(scroller.scrollTop) || 0;
     still = Math.abs(now - last) < 0.5 ? still + 1 : 0;
@@ -527,9 +536,12 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
       if (next !== current && !scroller.contains(next)) return { moved: false, ms: 0, inView: true, delta: 0, top: Number(scroller.scrollTop) || 0, atEnd: true };
       const moved = next !== current;
       if (moved) { visited.add(next); current = next; }
-      const r = current.getBoundingClientRect?.();
+      let r = current.getBoundingClientRect?.();
+      const seen = (box: any) => !!box && walkInView(box, viewport);
+      for (const waitedFrom = performance.now(); moved && !seen(r) && performance.now() - waitedFrom < WALK_VIEW_WAIT_MS;) { await sleep(32); r = current.getBoundingClientRect?.(); }
       const top = Number(scroller.scrollTop) || 0;
-      return { moved, ms: moved ? ms : 0, inView: !!r && r.top >= -1 && r.bottom <= viewport + 1, delta: top - before, top,
+      const inView = seen(r);
+      return { moved, ms: moved ? ms : 0, inView, ...(!inView && r ? { side: r.top < 0 ? "above" as const : "below" as const, label: itemLabel(current) } : {}), delta: top - before, top,
         atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
     },
     // 3.4.19 (W2): only items never focused AND below the last capture (an item already passed, or one beside the focus
@@ -548,6 +560,25 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
   };
 }
 
+// 3.4.20: what Steam's downloads do now, from the marks the avatar ring writes (coreAvatarRing.ts) and Steam's queue.
+function downloadState(): "active" | "paused" | "queued" | "idle" {
+  for (const doc of lookupDocs()) {
+    try {
+      const root = doc.documentElement;
+      if (root?.hasAttribute(AVATAR_DL_ATTRIBUTE)) return root.hasAttribute(AVATAR_DL_PAUSED_ATTRIBUTE) ? "paused" : "active";
+    } catch { /* Next. */ }
+  }
+  return downloadCount(window) > 0 ? "queued" : "idle";
+}
+// 3.4.20: unread entries on screen in Quick Access > Notifications (Steam's new-entry mark); undefined when the mark's
+// class is not known on this client.
+function qamUnread(): number | undefined {
+  const mark = resolveTemplate(maps(), "{toasttemplates.NewIndicator}", true);
+  if (!mark) return undefined;
+  let count = 0;
+  for (const root of surface("qam")) { try { count += Array.from(root.querySelectorAll(mark)).filter(visibleElement).length; } catch { /* Next. */ } }
+  return count;
+}
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
 }
@@ -709,6 +740,10 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
     overlay = createOverlay(text);
     stopCancel = installCancel(() => { cancelled = true; });
     try { saver = holdScreensaver(screensaverSettingsStore(), storage); } catch { saver = undefined; }
+    // 3.4.20 (X4): the tour-running flag Core's screensaver checks (cleared in finally; stale after 3 min without a
+    // beat if this tour dies), and the keep-alive every step sends (coreTourGuard.ts).
+    markTourRunning(Date.now(), storage);
+    const keepAlive = createKeepAlive({ now: () => Date.now(), pointer: (dx, dy, buttons) => call<[number, number, string[]], unknown>("core_pointer_input", dx, dy, buttons), storage });
     const steam: TourDeps["steam"] = {
       route: () => mainPath(window),
       navigate: route => Navigation.Navigate(route),
@@ -741,6 +776,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       romGame: () => collectorRom(),
       // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
       toast: body => toaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
+      downloadState,
     };
     const stamp = new Date().toTimeString().slice(0, 8);
     const summary = await runTour({
@@ -770,13 +806,16 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         toastShown,
         toastState,
         toastDrawnByCore: coreDrawsToasts,
+        qamUnread,
         focusWalker,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
+      keepAlive: () => keepAlive.beat(),
+      screensaver: { active: screensaverActive, wake: () => keepAlive.wake() },
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
       cancelled: () => cancelled,
       // The toast's body carries the time: Core's toast filter drops the same title and body within six hours.
-      words: { toast: `${text.toast} · ${stamp}`, steamGame: text.steamGame, romGame: text.romGame, pages: text.pages, dashboard: { ...hubCopy(locale), streaming: core3420Copy(locale).streaming } as any },
+      words: { notification: `${text.toast} · ${stamp} · 1`, toast: `${text.toast} · ${stamp}`, steamGame: text.steamGame, romGame: text.romGame, pages: text.pages, dashboard: { ...hubCopy(locale), streaming: core3420Copy(locale).streaming } as any },
       log: line => console.info(line),
     });
     overlay.remove(); overlay = undefined;
@@ -792,6 +831,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
     overlay?.remove();
     stopCancel?.();
     try { releaseScreensaver(screensaverSettingsStore(), storage, saver); } catch { /* Released at the next start. */ }
+    clearTourRunning(storage);
     running = false;
   }
 }

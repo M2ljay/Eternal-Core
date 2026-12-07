@@ -148,7 +148,7 @@ test("W19 tour: the parity step compares the top bar, the tab row's offset and P
   assert.ok(before.failures.some(line => /Steam Play is 140x48, not 126x42/.test(line)));
   assert.ok(before.failures.some(line => /^Play 140x48 at 38,671 on Steam, 140x48 at 38,662/.test(line)));
   // Nothing measured: no failure, the step says so.
-  assert.deepEqual(plain(tour.parityOutcome([], [])), { failure: null, warning: "parity: not measured: tab row, Play" });
+  assert.deepEqual(plain(tour.parityOutcome([], [])), { failure: null, warning: "parity: not measured: tab row (Steam: not read, ROM: not read), Play (Steam: not read, ROM: not read)" });
   assert.match(tour.parityOutcome(before.ok ? [] : [{ rom: false, topBar: false, tabRowTop: 40, key: "x" }], [{ rom: true, topBar: true, tabRowTop: 40 }]).failure, /^parity: top bar missing on Steam x/);
   assert.equal(tour.gameGeometryOf(JSON.stringify({ checks: { game: { rom: true, topBar: true, tabRowTop: 40 } } }), "game-rom-mods").key, "game-rom-mods");
   const engine = source("coreUiTour.ts");

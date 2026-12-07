@@ -23,7 +23,7 @@ import { findClassModule } from "./steamModules";
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
-import { COVER_FOCUS_SCALE, coverFocusCss, CORE_MEDIA_COVER_FOCUS, CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue, primaryFocusDeclarations, primaryRestDeclarations } from "./coreFocus";
+import { CORE_COVER_FOCUS, COVER_FOCUS_SCALE, coverFocusCss, CORE_MEDIA_COVER_FOCUS, CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue, primaryFocusDeclarations, primaryRestDeclarations } from "./coreFocus";
 // 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
 const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.alone;
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
@@ -901,7 +901,12 @@ function rules(mark: string | undefined): Rule[] {
       // 3.4.19 (W8, Gemini on capture 22: Community's cards scrolled under the footer and a bright card washed out SELECT /
       // BACK): once the page is scrolled past screen one, its scroller is clipped at the footer's top edge, so content
       // stops there (a clip, no band: 3.4.18 V8 took the band away because it shaded Install on screen one).
-      `${ROOT} body:is([data-core-page-scrolled][data-core-page="game"] *) ${s("appview", "ScrollContainer")}{${imp({ "clip-path": `inset(0 0 ${CORE_BACKING.footerPx}px 0)` })}}` },
+      `${ROOT} body:is([data-core-page-scrolled][data-core-page="game"] *) ${s("appview", "ScrollContainer")}{${imp({ "clip-path": `inset(0 0 ${CORE_BACKING.footerPx}px 0)` })}}` +
+      // ---- 3.4.20 (X5, tour 3.4.19 Steam Community: "focus left the screen 10x"): the tab row is sticky under the top
+      // bar (GAME_TAB_ROW_BACKING) but the page's scroller kept no room for it at the top, so a scroll into view that
+      // aligns an item with the scroller's top (Community's tall cards, moving between its columns) parked it under the
+      // opaque row and the top bar. The scroller keeps the row's band clear at the top as it keeps the footer's below.
+      `${ROOT} body:is([data-core-page="game"] *) ${s("appview", "ScrollContainer")},${ROOT} body:is([data-core-page="game"] *) .romm-core-page{${imp({ "scroll-padding-top": `${GAME_TAB_ROW_CLEAR_PX}px` })}}` },
     // 3.4.19 (W19, the owner's approved exception to the no-gradient rule): on a game page (Steam's and a ROM's) a dark
     // fade sits behind the footer's row, inside the footer's own box only (never above it, so it never shades Install or
     // the page's bottom as 3.4.18 V8 / V11's band did), so a scrolled card never washes out the hints. The footer is
@@ -2477,7 +2482,7 @@ function rules(mark: string | undefined): Rule[] {
         (() => {
           const scopes = [k("searchresults", "GamepadSearch") ? `${ROOT} :is(${s("searchresults", "GamepadSearch")} *, [data-core-route="search"] *)` : `${ROOT} :is([data-core-route="search"] *)`];
           return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent", count: s("tabbedpage", "TabCount") || undefined });
-        })();
+        })() + searchPageCss(s, t);
     } },
     // 3.3.15 (in-game review I8): the on-screen keyboard keeps Steam's layout; its keys gunmetal, square, steel; a pressed
     // or focused key raised with the crimson bar along its bottom; the board itself black.
@@ -2684,6 +2689,8 @@ export const MEDIA_EMPTY = { iconPx: 46, iconEdge: "rgba(255,255,255,0.14)", ico
 // (coreUi.ts GAME_VIEW_TOP_INSET, kept equal by a test), opaque black, and a solid black copy of itself drawn that far
 // up (a plain offset box shadow, no blur), so the band between the screen's top and the row is black too.
 export const GAME_TAB_ROW_TOP_PX = 40;
+// 3.4.20 (X5): the band a game page's scroller keeps clear at its top: the top bar's room plus the sticky tab row.
+export const GAME_TAB_ROW_CLEAR_PX = GAME_TAB_ROW_TOP_PX + 56;
 export const GAME_TAB_ROW_BACKING = { position: "sticky", top: `${GAME_TAB_ROW_TOP_PX}px`, "z-index": "6", "background-color": "#000000", "background-image": "none",
   "box-shadow": `0 -${GAME_TAB_ROW_TOP_PX}px 0 0 #000000` } as const;
 // 3.4.19 (W19, the owner's approved exception to the no-gradient rule): the dark fade behind a game page's footer row
@@ -2991,6 +2998,79 @@ export const KEYS_FADE_MS = 120;
 // whose focus reveals the keys ({ at }), with its own fade. Home passes its tabbed page only, gated on screen two:
 // 3.4.17 revealed on Home's scopes, and one of them is BasicHome, which also holds the shelf, so the keys showed while
 // the focus sat on the shelf (tour 3.4.17, 01-home).
+// 3.4.20 (X24): the Search page's marks (written by coreSearchPage.ts) and its look's values.
+export const SEARCH_PILL_ATTRIBUTE = "data-core-search-pill";
+export const SEARCH_EMPTY_ATTRIBUTE = "data-core-search-empty";
+export const SEARCH_VOICE_ATTRIBUTE = "data-core-search-voice";
+export const SEARCH_CLEAR_ATTRIBUTE = "data-core-search-clear";
+export const SEARCH_STRIP_ATTRIBUTE = "data-core-search-strip";
+export const SEARCH_SETTLED_ATTRIBUTE = "data-core-search-settled";
+export const SEARCH_PILL = { maxWidthPx: 560, heightPx: 44, radiusPx: 10, rest: "rgba(35,40,46,0.62)", edge: "rgba(255,255,255,0.10)", placeholder: "#9AA3AE" } as const;
+export const SEARCH_VOICE = { color: "#39D0FF", sizePx: 30, fill: "rgba(57,208,255,0.14)" } as const;
+export const SEARCH_COVERLESS = { gradient: "linear-gradient(145deg,#21262D,#12151A)", edge: "rgba(255,255,255,0.08)", tick: "rgba(224,49,74,0.72)", tickW: 14, tickH: 2, tickInset: 8 } as const;
+
+// ---- 3.4.20 (X24, Vonn 19:53, decisions 21:26): the Search page (coreSearchPage.ts marks the pill and adds the strip,
+// the clear button and Jarvis's chip). Written last in "search-pages", so it decides at equal weight. ----
+function searchPageCss(s: (map: CoreUiMapName, key: string) => string, t: (id: string) => string[]): string {
+  const P = SEARCH_PILL, V = SEARCH_VOICE, N = SEARCH_COVERLESS;
+  const page = `${ROOT}[data-core-page="search"]`;
+  const pill = `${page} [${SEARCH_PILL_ATTRIBUTE}]`;
+  const pillFocus = [`${pill}:focus-within`, `${pill}.gpfocuswithin`, `${pill}.gpfocus`, `${pill}:has(input:focus)`, `${pill}:has(.gpfocus)`];
+  const k = (map: CoreUiMapName, key: string) => s(map, key) ? `${page} ${s(map, key)}` : "";
+  const root = k("searchresults", "GamepadSearch");
+  const tile = k("searchresults", "ResultTemplate"), artKey = s("searchresults", "ResultTemplateImage");
+  const coverless = k("searchresults", "LibraryImageWithName");
+  const unsettled = `${ROOT}[data-core-page="search"]:not([${SEARCH_SETTLED_ATTRIBUTE}])`;
+  const scope = root || `${page} [data-react-nav-root]`;
+  const tabs = t("libraryTab");
+  // The pill: centred, one size, translucent gunmetal and a faint edge at rest; focused, the grey plate and the crimson
+  // left bar in its gutter (FOCUS_ROW). Nothing inside it draws a focus mark of its own (the stray line of photo 48: the
+  // input and its wrapper took the compact-item line under the placeholder).
+  return `${pill}{${imp({ position: "relative", display: "flex", "align-items": "center", width: "100%", "max-width": `${P.maxWidthPx}px`, height: `${P.heightPx}px`, "min-height": `${P.heightPx}px`,
+      "margin-left": "auto", "margin-right": "auto", "box-sizing": "border-box", "padding-left": `${ROW_GUTTER_PX + 12}px`, "padding-right": "8px", gap: "6px",
+      "border-radius": `${P.radiusPx}px`, "background-color": P.rest, "background-image": "none", border: `1px solid ${P.edge}`, "box-shadow": "none", outline: "none", "backdrop-filter": "none" })}}` +
+    `${pillFocus.join(",")}{${imp({ ...FOCUS_ROW, "border-color": "transparent", "border-radius": `${P.radiusPx}px` })}}` +
+    `${pill}::after,${pill}::before{${imp({ content: "none", display: "none" })}}` +
+    // Weighted (the pill's mark three more times) over the palette's compact-item focus line, which matched the input.
+    `${pill}[${SEARCH_PILL_ATTRIBUTE}][${SEARCH_PILL_ATTRIBUTE}][${SEARCH_PILL_ATTRIBUTE}] :is(input,div,span,label):not([${SEARCH_VOICE_ATTRIBUTE}]):not([${SEARCH_CLEAR_ATTRIBUTE}]){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", border: "0" })}}` +
+    `${pill}[${SEARCH_PILL_ATTRIBUTE}][${SEARCH_PILL_ATTRIBUTE}][${SEARCH_PILL_ATTRIBUTE}] *::after,${pill}[${SEARCH_PILL_ATTRIBUTE}][${SEARCH_PILL_ATTRIBUTE}][${SEARCH_PILL_ATTRIBUTE}] *::before{${imp({ content: "none", display: "none" })}}` +
+    `${pill} input{${imp({ flex: "1 1 auto", "min-width": "0", height: "100%", color: C.white, "caret-color": C.crimson, "font-size": "16px" })}}` +
+    `${pill} input::placeholder{${imp({ color: P.placeholder, opacity: "1" })}}` +
+    // Clear (x) only while the field holds text; Jarvis's chip cyan (Jarvis's accent, his only), always last.
+    `${pill} [${SEARCH_CLEAR_ATTRIBUTE}]{${imp({ flex: "none", display: "inline-flex", "align-items": "center", "justify-content": "center", width: "28px", height: "28px", padding: "0", margin: "0",
+      border: "0", "border-radius": "50%", "background-color": "transparent", "background-image": "none", color: P.placeholder, cursor: "pointer" })}}` +
+    `${pill}[${SEARCH_EMPTY_ATTRIBUTE}] [${SEARCH_CLEAR_ATTRIBUTE}]{${imp({ display: "none" })}}` +
+    `${pill} [${SEARCH_VOICE_ATTRIBUTE}]{${imp({ flex: "none", order: "99", display: "inline-flex", "align-items": "center", "justify-content": "center", width: `${V.sizePx}px`, height: `${V.sizePx}px`,
+      padding: "0", margin: "0", border: `1px solid ${V.color}`, "border-radius": "50%", "background-color": V.fill, "background-image": "none", color: V.color, cursor: "pointer", "box-shadow": "none" })}}` +
+    `${pill} [${SEARCH_VOICE_ATTRIBUTE}] svg,${pill} [${SEARCH_CLEAR_ATTRIBUTE}] svg{${imp({ display: "block", stroke: "currentColor" })}}` +
+    // The tabs: names only (Steam's grid icons and L1 / R1 hidden), the one short line of libraryTabCss inside the box.
+    (tabs.length ? `${tabs.map(tab => `${scope} ${tab} :is(svg,img)`).join(",")}{${imp({ display: "none" })}}` + tabRowExtrasCss([scope], t) : "") +
+    // The title + count strip above the results (the Library's look; self-contained until the coordinator unifies them).
+    `${page} [${SEARCH_STRIP_ATTRIBUTE}]{${imp({ display: "flex", "align-items": "baseline", "justify-content": "space-between", gap: "16px", margin: "4px 0 10px", padding: "0", "min-height": "22px",
+      "background-color": "transparent", "background-image": "none" })}}` +
+    `${page} [data-core-search-strip-title]{${imp({ color: C.white, "font-size": "17px", "font-weight": "600", "line-height": "22px", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "min-width": "0" })}}` +
+    `${page} [data-core-search-strip-count]{${imp({ flex: "none", color: P.placeholder, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.12em", "text-transform": "uppercase" })}}` +
+    // The results: Core's shared cover-focus rule (coreFocus.ts coverFocusCss), no ring, no white border. Only the focused
+    // tile is promoted (will-change); no neighbour dim (X19); nothing animates until the user moved the focus (X12).
+    (tile && artKey ? (() => {
+      const art = `${tile} ${artKey}`, rt = s("searchresults", "ResultTemplate");
+      const artFocus = `${tile}:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) ${artKey}`;
+      const quiet = `${unsettled} ${s("searchresults", "ResultTemplate")} ${artKey}`;
+      return coverFocusCss([art], [artFocus]) +
+        `${art}{${imp({ border: "0", outline: "none", "will-change": "auto" })}}${artFocus}{${imp({ "will-change": "transform" })}}` +
+        // X19: no neighbour dim here (weighted over the shared rule's dim; the focused cover keeps its brightening).
+        `${page} ${rt}${rt} ${artKey}${artKey}{${imp({ filter: "none" })}}${page} ${rt}${rt}:is(.gpfocus,.gpfocuswithin,:focus-visible,:focus-within) ${artKey}${artKey}{${imp({ filter: CORE_COVER_FOCUS.focusedFilter })}}` +
+        `${quiet},${quiet}::after{${imp({ transition: "none" })}}${quiet}::before{${imp({ animation: "none" })}}`;
+    })() : "") +
+    // Coverless results (the approved gradient exception): the gradient tile, a faint edge, the crimson tick, the name.
+    (coverless ? `${coverless}{${imp({ position: "relative", "background-color": "transparent", "background-image": N.gradient, border: `1px solid ${N.edge}`, "box-sizing": "border-box", "box-shadow": "none" })}}` +
+      `${coverless}::before{${imp({ content: '""', display: "block", position: "absolute", top: `${N.tickInset}px`, left: `${N.tickInset}px`, width: `${N.tickW}px`, height: `${N.tickH}px`,
+        "border-radius": "1px", "background-color": N.tick, "background-image": "none", "z-index": "3", "pointer-events": "none" })}}` +
+      `${coverless} *{${imp({ color: C.text, "text-shadow": "none", "font-weight": "600" })}}` : "") +
+    // Friends rows (option B): transparent at rest, the plate and left bar on focus.
+    (k("suggestions", "Suggestion") ? `${k("suggestions", "Suggestion")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "padding-left": `${ROW_GUTTER_PX + 8}px` })}}` +
+      `${k("suggestions", "Suggestion")}:is(.gpfocus,:focus-visible){${imp({ ...FOCUS_ROW })}}` : "");
+}
 export type KeysReveal = { at: string[]; fadeMs: number };
 // 3.4.19 (W14b, Vonn: the Library's L1 / R1 glyphs may go so all nine tabs fit on one line): `keys` false draws none
 // (L1 / R1 still switch tabs).

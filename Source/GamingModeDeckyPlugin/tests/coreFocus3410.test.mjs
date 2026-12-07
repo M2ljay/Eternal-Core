@@ -115,6 +115,9 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
   const kinetic = ({ selector, body }) => (/LibraryItemBox/.test(selector) && (
     body.includes(`transform:translate3d(0, -${K.liftPx}px, 0) scale(${K.scale})`) || body.includes(`filter:${K.neighborFilter}`) ||
     body.includes("translateX(-50%) scaleX(1)") || body.includes("animation:coreCoverSheen"))) ||
+    // 3.4.20 (X24): Search's results take the shared rule too (the Library's values).
+    (/data-core-page="search"/.test(selector) && (body.includes(`transform:translate3d(0, -${K.liftPx}px, 0) scale(${K.scale})`) || body.includes(`filter:${K.neighborFilter}`) ||
+    body.includes(`filter:${K.focusedFilter}`) || body.includes("translateX(-50%) scaleX(1)") || body.includes("animation:coreCoverSheen"))) ||
     (/data-core-page="media"/.test(selector) && (body.includes(`transform:translate3d(0, -${M.liftPx}px, 0) scale(${M.scale})`) || body.includes(`filter:${M.neighborFilter}`) ||
     body.includes("translateX(-50%) scaleX(1)") || body.includes("animation:coreCoverSheen")));
   for (const { selector, body } of focused) {
