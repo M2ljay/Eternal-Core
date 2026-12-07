@@ -3,7 +3,7 @@ import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
-import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrochip, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp, FaWindowRestore } from "react-icons/fa";
+import { FaBell, FaBroadcastTower, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrochip, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp, FaWindowRestore } from "react-icons/fa";
 import { CoreTaskManager } from "./CoreTaskManager";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
 import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
@@ -14,6 +14,8 @@ import { coreUpdatesCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { windowsUpdatesCopy } from "./windowsUpdates";
 import { steamUpdateCopy } from "./SteamUpdateCard";
+import { HealthPage, PluginsPage, StreamingPage, SystemUpdatesCard, HAIRLINE } from "./CoreSettings3420";
+import { core3420Copy } from "./core3420Locale";
 
 // Eternal Core 3.4.8 (QUEUE item 66; docs/eternal/SETTINGS-MERGE.md, approved by Vonn): Core's settings in Steam's own
 // Settings page. Core's group (Voice, Home Assistant, Look, Power & performance, and the links Health and Updates) sits
@@ -43,7 +45,9 @@ export const settingsMergeStatus: { active: boolean; route?: string; pages?: Pag
 // recognised as one of them (coreSettingsMergeModel.ts matchesPage).
 export function categoryTitles(locale: string): CategoryTitles {
   const here = hubCopy(locale) as any, english = hubCopy("en") as any;
-  return Object.fromEntries(MERGED_CATEGORIES.map(({ category }) => [category, [here[category], english[category]].filter((value): value is string => typeof value === "string")]));
+  // 3.4.20 (X18): Core's updates sit on Steam's System page, so that page is also known by Steam's word for System.
+  const key = (category: string) => category === "updates" ? "system" : category;
+  return Object.fromEntries(MERGED_CATEGORIES.map(({ category }) => [category, [here[key(category)], english[key(category)]].filter((value): value is string => typeof value === "string")]));
 }
 
 // 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
@@ -51,7 +55,7 @@ export function categoryTitles(locale: string): CategoryTitles {
 // (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
 const GROUP_ICON_COMPONENTS: Record<string, any> = {
   mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug, chip: FaMicrochip,
-  speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell, windows: FaWindowRestore,
+  speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell, windows: FaWindowRestore, cast: FaBroadcastTower,
 };
 const groupIcon = (id: string) => {
   const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
@@ -206,15 +210,18 @@ function SectionPage({ id, locale }: { id: string; locale: string }) {
     : id === "task-manager" ? <CoreTaskManager locale={locale} />
     : id === "health" ? (dashboardPanes().health?.({ locale }) ?? null) as any
     : id === "system" ? <CoreSystemPage locale={locale} /> : null;
+  // 3.4.20 (X1, X18): Streaming, Plugins and Health as the restructure draws them (CoreSettings3420.tsx); the bodies above
+  // stay for the pages a link may still name before it reaches its alias.
+  const restructured = id === "streaming" ? <StreamingPage locale={locale} /> : id === "plugins" ? <PluginsPage locale={locale} /> : id === "health" ? <HealthPage locale={locale} /> : undefined;
   return <Focusable className="core-settings-merged core-settings-section" flow-children="column" data-core-settings-merged={id} data-core-settings-section={id}>
     <style>{css}</style>
-    <Boundary fallback={null}>{body}</Boundary>
+    <Boundary fallback={null}>{restructured ?? body}</Boundary>
   </Focusable>;
 }
 
 function corePage(id: string, route: string | undefined, locale: string) {
   const words = hubCopy(locale);
-  const title = id === "updates" ? dash348Copy(locale).updatesTitle : id === "system" ? words.systemPage : id === "task-manager" ? words.switcher : (words as any)[id] ?? id;
+  const title = id === "updates" ? dash348Copy(locale).updatesTitle : id === "system" ? words.systemPage : id === "task-manager" ? words.switcher : id === "streaming" ? core3420Copy(locale).streaming : (words as any)[id] ?? id;
   const content = CORE_SECTION_PAGES.includes(id) ? <SectionPage id={id} locale={locale} />
     : CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates" | "plugins"} locale={locale} />
     : <Focusable className="core-settings-merged" flow-children="column"><CoreCard category={id} locale={locale} /></Focusable>;
@@ -224,10 +231,35 @@ function corePage(id: string, route: string | undefined, locale: string) {
 // A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
 function mergedContent(category: string, steam: unknown, locale: string) {
   const words = dash348Copy(locale) as any;
+  // 3.4.20 (X18): Steam's System page: Core's updates and About first (CoreSettings3420.tsx SystemUpdatesCard), then
+  // Steam's own System content, untitled (it is Steam's page).
+  if (category === "updates") return <Focusable className="core-settings-merged" flow-children="column" data-core-settings-page={category}>
+    <section className="core-settings-core" data-core-settings-merged={category}>
+      <style>{css}</style>
+      <Boundary fallback={null}><SystemUpdatesCard locale={locale} boundary={child => <Boundary fallback={null}>{child}</Boundary>} /></Boundary>
+    </section>
+    <section className="core-settings-card core-settings-steam" data-core-settings-steam={category}>{steam as any}</section>
+  </Focusable>;
   return <Focusable className="core-settings-merged" flow-children="column" data-core-settings-page={category}>
     <CoreCard category={category} locale={locale} title={words[`${category}Core`]} />
     <SteamCard category={category} title={words[`${category}Steam`]}>{steam as any}</SteamCard>
   </Focusable>;
+}
+
+// 3.4.20 (X1): the sidebar's group headers (CORE above Core's pages, SYSTEM above Steam's) are drawn by the stylesheet
+// (coreUiStyles.ts, settings-groups) from these words on Big Picture's <html>; Steam's own word for System in the user's
+// language.
+export const SETTINGS_GROUP_VARS = { core: "--core-settings-group-core", system: "--core-settings-group-system" } as const;
+export const SETTINGS_HAIRLINE = HAIRLINE;
+function markSettingsGroups(language: string) {
+  try {
+    const root = settingsDocument().documentElement;
+    const words = { core: "Core", system: hubCopy(language).system };
+    for (const key of ["core", "system"] as const) {
+      const value = JSON.stringify(words[key]);
+      if (root.style.getPropertyValue(SETTINGS_GROUP_VARS[key]) !== value) root.style.setProperty(SETTINGS_GROUP_VARS[key], value);
+    }
+  } catch { /* The headers fall back to English. */ }
 }
 
 // Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
@@ -249,6 +281,7 @@ function mergedSidebar(native: any, language: string) {
     onPlan: plan => { settingsMergeStatus.pages = summarizePages(steamPages, plan); settingsMergeStatus.group = plan.group.slice(); settingsMergeStatus.at = Date.now(); },
   });
   if (!merged) return native;
+  markSettingsGroups(language);
   const first = merged.find(entry => typeof entry === "object" && typeof (entry as any).identifier === "string" && (entry as any).identifier.startsWith(CORE_PAGE_PREFIX)) as any;
   settingsMergeStatus.active = true;
   settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;

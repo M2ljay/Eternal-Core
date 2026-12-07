@@ -24,7 +24,7 @@ import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemo
   SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, markControllerStats, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
-import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords } from "./coreDownloads";
+import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords, markDownloadsParts } from "./coreDownloads";
 import { clippedTabs, tabsOverflow, heroBoxArt, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
@@ -40,7 +40,7 @@ import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard"
 import { coreNote } from "./coreNotes";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
 import { jarvisMenuStore } from "./jarvisPresence";
-import { avatarBatteryReport } from "./coreAvatarRing";
+import { avatarBatteryReport, markMenuDownloadsRow } from "./coreAvatarRing";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
@@ -95,6 +95,8 @@ type Surface = { element: HTMLElement; canvas: HTMLCanvasElement; host: CoreUiHo
 const MAX_BUILDS = 20;
 // The game view's screen two starts this far below the top edge: the top bar's height, so the tab row is not under it.
 export const GAME_VIEW_TOP_INSET = 40;
+// 3.4.20 (X8): equal to coreUiStyles.ts GAME_TABS_CLEAR_VAR.
+export const GAME_TABS_CLEAR_VAR = "--core-game-tabs-clear";
 
 // The nearest ancestor that scrolls vertically (Steam's page scroller), else undefined.
 export function scrollParent(element: Element, doc: Document): any {
@@ -426,12 +428,38 @@ export function createCoreUi(deps: CoreUiDeps) {
     } catch { /* Steam's padding stays. */ }
   }
 
+  // 3.4.20 (QUEUE-3.4.15 X8, X16: Game Info's and Mods' first line scrolled up under the tab row and was cut): every game
+  // page scroller (Steam's and The Collector's ROM page) keeps what it scrolls to below its sticky tab row:
+  // GAME_TABS_CLEAR_VAR is the row's bottom once stuck (its sticky top plus its height), and the stylesheet turns it into
+  // the scroller's scroll padding (plus 16 px), so a tab's content, and the focus inside it, start under the row.
+  function markGameTabsClear(doc: Document, dom: CoreUiSheet["dom"]) {
+    if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== "game") return;
+    const view: any = doc.defaultView;
+    const rows: Element[] = [];
+    try { if (dom.tabRow) rows.push(...Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 3)); } catch { /* None. */ }
+    try { rows.push(...Array.from(doc.querySelectorAll(".romm-game-view .romm-tab-bar")).slice(0, 2)); } catch { /* None. */ }
+    for (const row of rows) {
+      let sticky: any = undefined;
+      for (let node: any = row, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
+        try { if (String(view?.getComputedStyle?.(node)?.position) === "sticky") sticky = node; } catch { /* Next. */ }
+      }
+      const scroller = scrollParent(row, doc);
+      if (!scroller?.style) continue;
+      const anchor = sticky ?? row;
+      let top = 0;
+      try { top = sticky ? parseFloat(String(view.getComputedStyle(sticky).top)) || 0 : 0; } catch { top = 0; }
+      const clear = `${Math.round(top + (Number((anchor as any).offsetHeight) || 0))}px`;
+      if (scroller.style.getPropertyValue(GAME_TABS_CLEAR_VAR) !== clear) scroller.style.setProperty(GAME_TABS_CLEAR_VAR, clear);
+    }
+  }
+
   // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
   // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
   // 3.3.15 (items 2 and 3 of the game pages photos): read from the app page's container, not only its tabbed page, so
   // Steam's floating "Scroll to top" pill (outside the tabs' content) is read too; the tab row and the play bar are
   // never read (Core draws both; the open tab's white is Core's).
   function markGamePage(doc: Document, dom: CoreUiSheet["dom"], route: string) {
+    try { markGameTabsClear(doc, dom); } catch { /* Steam's scroll padding stays. */ }
     if (route !== "library" || !dom.appContainer || !dom.tabbedPage) return;
     const skip = [dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined;
     try {
@@ -523,6 +551,10 @@ export function createCoreUi(deps: CoreUiDeps) {
       const lang = String(doc.documentElement.lang || "en");
       syncDownloadsRouteEmpty(doc, doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "downloads", dom.downloads ?? {}, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody });
     } catch { /* Steam's page as it is. */ }
+    // 3.4.20 (X17): the page's parts by what they are (coreDownloads.ts markDownloadsParts), on the route itself.
+    if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "downloads") {
+      try { markDownloadsParts(doc.querySelector("[data-react-nav-root]") ?? doc.body, doc.defaultView); } catch { /* Steam's page as it is. */ }
+    }
     if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page)) return;
     try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsLine(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }); } catch { /* Steam's page as it is. */ }
     // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
@@ -772,7 +804,11 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (nowInBar) { smoothScroll(scroller, 0); return; }
         const anchor = (dom.tabRow ? page.querySelector(dom.tabRow) : null) ?? (bar?.nextElementSibling as Element | null) ?? null;
         if (!anchor) return;
-        const offset = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        // 3.4.20 (X8): the row's black band above it is its own border now (coreUiStyles.ts "3.4.20 (X8)"): the names
+        // rest where they did, the border tucked under the top bar.
+        let band = 0;
+        try { band = parseFloat(String(doc.defaultView?.getComputedStyle?.(anchor)?.borderTopWidth ?? "0")) || 0; } catch { band = 0; }
+        const offset = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top + band;
         smoothScroll(scroller, scroller.scrollTop + offset - GAME_VIEW_TOP_INSET);
       } catch { /* Steam's own scrolling stands. */ }
     };
@@ -1537,6 +1573,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         markDownloadsIdle(doc, dom);
+        // 3.4.20 (X20): the Steam menu's Downloads row, for its percentage pill.
+        try { markMenuDownloadsRow(doc, dom.menuItem, (window as any)[Symbol.for("core.ui.steamMenuItems")]); } catch { /* No pill. */ }
         fallbackLook(doc, route, screenWidth);
         watchQamRail(doc);
         watchWrap(doc);

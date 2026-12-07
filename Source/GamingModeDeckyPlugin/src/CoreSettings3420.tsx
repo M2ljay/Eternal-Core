@@ -1,0 +1,211 @@
+import { DFL, SP_REACT as React } from "./decky";
+import { FiRefreshCw } from "react-icons/fi";
+import { TbAdjustments, TbChevronRight, TbRestore } from "react-icons/tb";
+import { CORE, coreFocus } from "./corePalette";
+import { dashboardPanes, hubCopy } from "./dashboardSections";
+import { dash348Copy } from "./core348DashLocale";
+import { foldCredit } from "./coreFoldLocale";
+import { call as backendCall } from "./controlBackend";
+import { healthSummary } from "./healthReport";
+import { CoreTaskManager } from "./CoreTaskManager";
+import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
+import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
+import { CorePluginsSection } from "./CorePluginsSection";
+import { UiTourRow } from "./CoreUiTourPanel";
+import { CoreCheckRow } from "./CoreCheckPanel";
+import { getOnboardingExtraCopy } from "./onboardingLocale";
+import { replayPlayhubOnboarding } from "./onboardingIntegration";
+import { core3420Copy, fill3420 } from "./core3420Locale";
+import { API_BASE } from "./api";
+
+// Eternal Core 3.4.20 (QUEUE-3.4.15 X1, Gemini's Settings restructure; X18, Vonn's decisions): the pages of Steam
+// Settings > Core that the restructure makes or reshapes, drawn by coreSettingsMerge.tsx.
+// - Streaming (new): its header with the live state, Stream mode and Apollo (StreamSection, the settings pane
+//   "streaming"), sleep after streaming.
+// - Plugins (own page again): its header and every plugin, the store and their settings (CorePluginsSection).
+// - Health (gains Task manager): its header with "All good" or what needs attention, the status, Task manager, then the
+//   old System page's tools (Restart plugins, replay the introduction, Advanced, the UI Tour, the Core check).
+// - Steam's System page (X18): Core's card with Core's updates and rollback, your plugins' waiting notes, Windows and the
+//   drivers, Steam's own updates as Core holds them, and About. The Updates page and the Power menu carry no update row.
+// - Power gains Startup mode (StartupModeControl, a two-column segmented control) above Sleep & TV power.
+// Nothing that existed is gone: every part is the same component the retired pages drew.
+const { Focusable, DialogButton, showModal, ConfirmModal } = DFL as any;
+const { useEffect, useState } = React;
+
+export const STATUS_DOT = { ok: "#34D399", attention: "#F59E0B", idle: "#6E7782" } as const;
+export const HAIRLINE = "rgba(255,255,255,.07)";
+
+export const css3420 = `
+.core-page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 6px;padding:0 0 10px;border-bottom:1px solid ${HAIRLINE}}
+.core-page-head h2{margin:0;font-size:20px;font-weight:700;color:${CORE.white};letter-spacing:0}
+.core-page-head-state{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:${CORE.hint}}
+.core-page-head-state::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--core-dot,${STATUS_DOT.idle})}
+.core-page-head-state[data-core-state="ok"]{--core-dot:${STATUS_DOT.ok};color:${STATUS_DOT.ok}}
+.core-page-head-state[data-core-state="attention"]{--core-dot:${STATUS_DOT.attention};color:${STATUS_DOT.attention}}
+.core-page-head-state[data-core-state="idle"]{--core-dot:${STATUS_DOT.idle}}
+.core-group-head{margin:14px 0 6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+.core-segmented{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%;box-sizing:border-box}
+.core-segmented .DialogButton.core-segment{width:100%!important;min-width:0!important;height:44px!important;border-radius:5px!important;background:#23282E!important;background-image:none!important;
+  color:${CORE.steel}!important;box-shadow:none!important;font-size:15px!important;font-weight:600;position:relative}
+.core-segmented .DialogButton.core-segment[aria-pressed="true"]{background-color:#4B545D!important;color:${CORE.white}!important;
+  background-image:linear-gradient(${CORE.crimson},${CORE.crimson})!important;background-size:28px 3px!important;background-position:50% calc(100% - 4px)!important;background-repeat:no-repeat!important}
+.core-segmented .DialogButton.core-segment:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+.core-about-row{display:flex;flex-direction:column;gap:2px;padding:4px 0}
+.core-about-row b{font-size:15px;color:${CORE.white};letter-spacing:.08em}
+.core-about-row span,.core-about-row p{margin:0;font-size:13px;color:${CORE.hint}}
+.core-health-tools .DialogButton.core-system-action{width:100%!important;min-width:0!important;min-height:52px!important;padding:0 16px!important;display:flex!important;align-items:center;gap:12px;text-align:left;
+  background:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:16px!important;font-weight:500}
+.core-health-tools .DialogButton.core-system-action svg{width:20px;height:20px;flex:none}
+.core-health-tools .DialogButton.core-system-action:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })}}
+.core-health-tools small{font-size:13px;color:${CORE.hint};white-space:normal}
+.core-health-tools p{margin:4px 16px 8px;font-size:13px;line-height:1.45;color:${CORE.hint}}
+`;
+
+export function PageHeader({ title, state, kind, right }: { title: string; state?: string; kind?: "ok" | "attention" | "idle"; right?: any }) {
+  return <div className="core-page-head" data-core-page-head="">
+    <h2>{title}</h2>
+    {right ?? (state ? <span className="core-page-head-state" role="status" data-core-state={kind ?? "idle"}>{state}</span> : null)}
+  </div>;
+}
+
+// Streaming: whether Stream mode is live, polled like StreamSection polls it.
+export function streamHeaderState(answer: unknown): "live" | "idle" {
+  return !!answer && typeof answer === "object" && (answer as any).active === true ? "live" : "idle";
+}
+export function StreamingPage({ locale }: { locale: string }) {
+  const words = core3420Copy(locale);
+  const [live, setLive] = useState<"live" | "idle">("idle");
+  useEffect(() => {
+    let alive = true;
+    const load = () => void backendCall<[], unknown>("core_stream_state").then(answer => { if (alive) setLive(streamHeaderState(answer)); }).catch(() => {});
+    load();
+    const timer = window.setInterval(load, 4000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, []);
+  const pane = (dashboardPanes().settings?.({ category: "streaming" as any, onCategory: () => {}, locale }) ?? null) as any;
+  return <>
+    <style>{css3420}</style>
+    <PageHeader title={words.streaming} state={live === "live" ? words.streamingLive : words.streamingIdle} kind={live === "live" ? "ok" : "idle"} />
+    <div data-core-streaming-page="">{pane}</div>
+  </>;
+}
+
+export function PluginsPage({ locale }: { locale: string }) {
+  return <>
+    <style>{css3420}</style>
+    <PageHeader title={hubCopy(locale).plugins} />
+    <div className="core-group-head">{core3420Copy(locale).installedPlugins}</div>
+    <CorePluginsSection locale={locale} />
+  </>;
+}
+
+function confirm(title: string, description: string, action: () => void) {
+  if (typeof showModal === "function" && ConfirmModal) { showModal(<ConfirmModal strTitle={title} strDescription={description} onOK={action} />); return; }
+  action();
+}
+
+export function healthHeaderState(answer: unknown, locale: string): { state: string; kind: "ok" | "attention" } | undefined {
+  if (!answer || typeof answer !== "object") return undefined;
+  const words = core3420Copy(locale);
+  const summary = healthSummary(answer as any, locale);
+  return summary.attention > 0 ? { state: fill3420(words.needsAttention, { n: summary.attention }), kind: "attention" } : { state: words.allGood, kind: "ok" };
+}
+export function HealthPage({ locale }: { locale: string }) {
+  const words = core3420Copy(locale), hub = hubCopy(locale), more = dash348Copy(locale);
+  const [head, setHead] = useState<{ state: string; kind: "ok" | "attention" } | undefined>(undefined);
+  const [note, setNote] = useState("");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const load = () => void backendCall<[], unknown>("core_health").then(answer => { if (alive) setHead(healthHeaderState(answer, locale)); }).catch(() => {});
+    load();
+    const timer = window.setInterval(load, 30_000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [locale]);
+  const settings = (category: "system-advanced") => (dashboardPanes().settings?.({ category, onCategory: () => {}, locale }) ?? null) as any;
+  const restartPlugins = () => confirm(hub.restartPlugins, hub.restartPluginsHint, () => {
+    void backendCall<[], any>("core_repair_restart_plugins").then(answer => setNote(answer?.ok === false ? "" : hub.restartPluginsHint)).catch(() => {});
+  });
+  return <>
+    <style>{css3420}</style>
+    <PageHeader title={hub.health} state={head?.state} kind={head?.kind} />
+    <div data-core-health-status="">{(dashboardPanes().health?.({ locale }) ?? null) as any}</div>
+    {/* X18: Task manager lives in Health. */}
+    <div className="core-group-head" data-core-health-tasks="">{words.taskManagerNow}</div>
+    <CoreTaskManager locale={locale} />
+    <Focusable className="core-health-tools" flow-children="column" data-core-health-tools="">
+      <div className="core-group-head">{hub.repair}</div>
+      <DialogButton className="core-system-action" onClick={restartPlugins}><FiRefreshCw /><span>{hub.restartPlugins}</span></DialogButton>
+      <p>{note || hub.restartPluginsHint}</p>
+      <DialogButton className="core-system-action" onClick={() => replayPlayhubOnboarding()}><TbRestore /><span>{getOnboardingExtraCopy(locale).replay}</span></DialogButton>
+      <DialogButton className="core-system-action" data-core-system="advanced" aria-expanded={advancedOpen} onClick={() => setAdvancedOpen(open => !open)}>
+        <TbAdjustments /><span style={{ display: "flex", flexDirection: "column", gap: 2, flex: "1 1 auto" }}><span>{more.advanced}</span><small>{more.advancedHint}</small></span>
+        <TbChevronRight style={{ transform: advancedOpen ? "rotate(90deg)" : "none", transition: "transform 120ms ease-out" }} />
+      </DialogButton>
+      {advancedOpen ? <>
+        <div data-core-system="advanced-settings">{settings("system-advanced")}</div>
+        <div data-core-system="tour"><UiTourRow locale={locale} /></div>
+        <div data-core-system="core-check"><CoreCheckRow locale={locale} /></div>
+      </> : null}
+    </Focusable>
+  </>;
+}
+
+// X18: Core's part of Steam's System page.
+export function SystemUpdatesCard({ locale, boundary }: { locale: string; boundary: (child: any) => any }) {
+  const words = core3420Copy(locale), hub = hubCopy(locale);
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    let alive = true;
+    void backendCall<[], any>("core_update_state").then(state => { if (alive && typeof state?.current === "string" && /^\d+\.\d+\.\d+$/.test(state.current)) setVersion(state.current); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return <>
+    <style>{css3420}</style>
+    <div className="core-group-head" data-core-updates-about="">{words.updatesAbout}</div>
+    <div className="core-about-row" data-core-system="about">
+      <b>CORE by ETERNAL</b>
+      {version ? <span>{fill3420(words.versionLine, { version, status: words.upToDate })}</span> : null}
+    </div>
+    {boundary(<CoreUpdatesPanel locale={locale} pluginList={false} />)}
+    {boundary(<WindowsUpdatesSection locale={locale} />)}
+    <div data-core-steam-updates="">{boundary((dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => {}, locale }) ?? null) as any)}</div>
+    <div className="core-about-row" data-core-system="credits"><p>{hub.credit}</p><p data-core-fold-credit="">{foldCredit(locale)}</p></div>
+  </>;
+}
+
+// X1: Power > Startup mode, Gaming Mode | Desktop Mode, the mode Core starts in (the agent's /default routes, as Quick
+// Access's Default startup dropdown).
+export type StartupMode = "Gaming" | "Desktop";
+export const startupRoute = (mode: StartupMode) => mode === "Gaming" ? "/default/gaming" : "/default/desktop";
+export function StartupModeControl({ locale }: { locale: string }) {
+  const words = core3420Copy(locale);
+  const [mode, setMode] = useState<StartupMode | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void fetch(`${API_BASE}/status`).then(response => response.ok ? response.json() : undefined).then((status: any) => {
+      if (alive && (status?.defaultMode === "Gaming" || status?.defaultMode === "Desktop")) setMode(status.defaultMode);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const choose = async (next: StartupMode) => {
+    if (busy || next === mode) return;
+    setBusy(true);
+    try {
+      const response = await fetch(`${API_BASE}${startupRoute(next)}`, { method: "POST" });
+      const result: any = response.ok ? await response.json().catch(() => ({})) : undefined;
+      if (result && result.ok !== false) setMode(result.status?.defaultMode === "Gaming" || result.status?.defaultMode === "Desktop" ? result.status.defaultMode : next);
+    } catch { /* The control keeps the mode the agent has. */ }
+    finally { setBusy(false); }
+  };
+  return <div data-core-startup-mode="">
+    <style>{css3420}</style>
+    <div className="core-group-head">{words.startupMode}</div>
+    <Focusable className="core-segmented" flow-children="row">
+      {(["Gaming", "Desktop"] as StartupMode[]).map(value => <DialogButton key={value} className="core-segment" aria-pressed={mode === value} disabled={busy || mode === undefined}
+        onClick={() => void choose(value)}>{value === "Gaming" ? words.gamingMode : words.desktopMode}</DialogButton>)}
+    </Focusable>
+    <div className="core-group-head">{words.sleepTv}</div>
+  </div>;
+}

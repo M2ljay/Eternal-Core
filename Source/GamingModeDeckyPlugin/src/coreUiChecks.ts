@@ -16,6 +16,7 @@
 //   homeTopBar   Home's screen two (Favorites, Achievements, Apps) still shows the top bar (W20);
 // and per Home capture the tab row's place (homeRowGeometry), which the tour's "home-tab-row" step compares (W20).
 //   mediaEmpty   Media shows its captures, or the whole empty state: icon, title, body and both shortcut pills (W22).
+//   mediaEmptyPlate, tabsClear, playColour, downloadsBlue: 3.4.20 (X6, X8, X9, X17), at the end of this file.
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
 
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -455,9 +456,11 @@ export function checkFooterClear(doc: any): CheckResult[] {
     : { id: "footerClear", ok: false, why: `the last line of text ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
 }
 
-export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string }): CheckResult[] {
+export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string }): CheckResult[] {
   const view = doc?.defaultView;
   const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
+    // 3.4.20 (X6, X8, X9, X17).
+    ...checkMediaEmptyPlate(doc), ...checkTabsClear(doc, dom), ...checkPlayColour(doc, dom.play), ...checkDownloadsBlue(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : [])];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -665,4 +668,91 @@ export function checkMediaEmpty(doc: any): CheckResult[] {
   const verdict = mediaEmptyVerdict({ captures, box: one(".core-media-empty"), icon: one(".core-media-empty .core-media-empty-icon"), title: one(".core-media-empty .core-media-empty-title"),
     body: one(".core-media-empty .core-media-empty-body"), pills });
   return verdict ? [verdict] : [];
+}
+
+// ---- 3.4.20 (QUEUE-3.4.15 X6, X8, X16, X9, X17): the tour's probes for this release's fixes ----
+//   mediaEmptyPlate  an empty Media page has no wrapper or false capture drawing focus (X6: one #4B545D plate, a line);
+//   tabsClear        no line of a game tab's content sits half under its sticky tab row (X8, X16: Game Info, Mods);
+//   playColour       a focused Play is exactly #E0314A with no overlay or filter on it (X9: Steam's read #FF567D);
+//   downloadsBlue    nothing on the Downloads page is filled with Steam's blue (X17).
+const PLAY_FOCUS = /^rgba?\(\s*224,\s*49,\s*74(\s*,\s*1)?\s*\)$/;
+const steamBlueFill = (value: unknown) => {
+  const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(String(value ?? ""));
+  if (!match) return false;
+  const [r, g, b, a] = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
+  return a > 0.05 && b >= 200 && r <= 120 && g >= 120 && b - r >= 100;
+};
+const pageIs = (doc: any, name: string) => { try { return doc?.documentElement?.getAttribute?.("data-core-page") === name; } catch { return false; } };
+export function checkMediaEmptyPlate(doc: any): CheckResult[] {
+  if (!pageIs(doc, "media")) return [];
+  const view = doc.defaultView;
+  let empty: any;
+  try { empty = doc.querySelector(".core-media-empty"); } catch { empty = undefined; }
+  if (!empty || !view) return [];
+  const suspects: any[] = [];
+  for (let node = empty; node && node !== doc.body && suspects.length < 12; node = node.parentElement) suspects.push(node);
+  try { suspects.push(...Array.from(doc.querySelectorAll("[data-react-nav-root] .gpfocus") as ArrayLike<any>).filter((element: any) => !element.closest?.("[data-core-ui-chrome]") && !element.matches?.("button, .DialogButton, [role='tab'], [role='button']")).slice(0, 8)); } catch { /* None. */ }
+  for (const element of suspects) {
+    let style: any, after: any;
+    try { style = view.getComputedStyle(element); after = view.getComputedStyle(element, "::after"); } catch { continue; }
+    const line = after && after.content && after.content !== "none" && CRIMSON.test(String(after.backgroundColor ?? "") + String(after.background ?? ""));
+    if (showsFocus(style) || line) return [{ id: "mediaEmptyPlate", ok: false, why: "a wrapper of the empty state draws a focus plate or line", where: label(element) }];
+  }
+  return [{ id: "mediaEmptyPlate", ok: true }];
+}
+// Pure: a text box cut by the row's bottom edge (part above it, part below), within the row's width.
+export function cutByRow(text: Rect, row: Rect, slack = 0.5): boolean {
+  return text.top < row.bottom - slack && text.bottom > row.bottom + slack && text.right > row.left && text.left < row.right;
+}
+export function checkTabsClear(doc: any, dom: { tabRow?: string; steamContainer?: string }): CheckResult[] {
+  if (!isGamePage(doc)) return [];
+  let rom = false;
+  try { rom = !!doc.querySelector(ROM_VIEW); } catch { rom = false; }
+  const selector = rom ? ROM_TAB_ROW : dom.tabRow && dom.steamContainer ? `${dom.steamContainer} ${dom.tabRow}` : undefined;
+  let row: any;
+  try { row = selector ? doc.querySelector(selector) : undefined; } catch { row = undefined; }
+  const box = row ? rect(row) : undefined;
+  if (!row || !box || box.bottom <= 0) return [];
+  const content = rom ? doc.querySelector(ROM_VIEW) : doc.querySelector(dom.steamContainer!);
+  if (!content) return [];
+  // The row's own names end above its bottom edge, so only content lines can be cut by it.
+  let cut: Rect | undefined;
+  try {
+    const walker = doc.createTreeWalker(content, 4 /* SHOW_TEXT */);
+    for (let node = walker.nextNode(), n = 0; node && n < 600 && !cut; node = walker.nextNode(), n++) {
+      if (!String(node.textContent ?? "").trim()) continue;
+      const range = doc.createRange(); range.selectNodeContents(node);
+      for (const r of Array.from(range.getClientRects() as ArrayLike<any>)) { const text = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; if (cutByRow(text, box)) { cut = text; break; } }
+    }
+  } catch { cut = undefined; }
+  return [cut ? { id: "tabsClear", ok: false, why: `a line of the tab's content runs ${Math.round(box.bottom - cut.top)} px under the tab row` } : { id: "tabsClear", ok: true }];
+}
+export function checkPlayColour(doc: any, play?: string): CheckResult[] {
+  if (!isGamePage(doc)) return [];
+  const view = doc.defaultView;
+  let rom = false;
+  try { rom = !!doc.querySelector(ROM_VIEW); } catch { rom = false; }
+  const selector = rom ? ROM_PLAY : play;
+  let button: any;
+  try { button = selector ? Array.from(doc.querySelectorAll(selector) as ArrayLike<any>).find((element: any) => element.classList?.contains("gpfocus") || element.matches?.(":focus")) : undefined; } catch { button = undefined; }
+  if (!button || !view) return [];
+  let style: any, before: any, after: any;
+  try { style = view.getComputedStyle(button); before = view.getComputedStyle(button, "::before"); after = view.getComputedStyle(button, "::after"); } catch { return []; }
+  const overlay = [before, after].some(layer => layer && layer.content && layer.content !== "none" && layer.display !== "none" && Number(layer.opacity ?? 1) > 0
+    && (String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none"));
+  const filtered = String(style.filter ?? "none") !== "none" || Number(style.opacity ?? 1) < 1;
+  if (!PLAY_FOCUS.test(String(style.backgroundColor ?? ""))) return [{ id: "playColour", ok: false, why: `focused Play is ${style.backgroundColor}, not #E0314A`, where: label(button) }];
+  if (overlay || filtered) return [{ id: "playColour", ok: false, why: overlay ? "a layer is drawn over the focused Play" : "focused Play is filtered or translucent", where: label(button) }];
+  return [{ id: "playColour", ok: true }];
+}
+export function checkDownloadsBlue(doc: any, limit = 400): CheckResult[] {
+  if (!pageIs(doc, "downloads")) return [];
+  const view = doc.defaultView;
+  let root: any;
+  try { root = doc.querySelector("[data-react-nav-root]") ?? doc.body; } catch { root = undefined; }
+  if (!root || !view) return [];
+  let elements: any[] = [];
+  try { elements = (Array.from(root.querySelectorAll("*") as ArrayLike<any>)).slice(0, limit); } catch { elements = []; }
+  const blue = elements.find(element => { try { return !element.closest?.("[data-core-ui-chrome]") && steamBlueFill(view.getComputedStyle(element).backgroundColor); } catch { return false; } });
+  return [blue ? { id: "downloadsBlue", ok: false, why: "Steam's blue is still drawn on Downloads", where: label(blue) } : { id: "downloadsBlue", ok: true }];
 }

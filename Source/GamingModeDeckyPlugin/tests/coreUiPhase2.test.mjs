@@ -68,7 +68,8 @@ test("corner rule: edge-anchored panels square; one small set of radius tokens f
   }
   for (const [, value] of sheet.css.matchAll(/border-radius:([^;}]*)/g)) {
     // 3.4.19 (W19, W22, the owner's locked specs): Play's 4 px, Media's capture tiles' 6 px and their Kinetic Dock bar's round ends (1.5 px).
-    assert.match(value, /^(0|var\(--core-radius-float, 8px\)|var\(--core-r-(control|tile|toast|small), \d+px\)|999px|inherit|50%|2px|4px|6px|1\.5px) !important$/, `only a token or square: ${value}`);
+    // 3.4.20 (X2, Gemini's locked Starfield List): the power menu's rows and confirm buttons, 5 px.
+    assert.match(value, /^(0|var\(--core-radius-float, 8px\)|var\(--core-r-(control|tile|toast|small), \d+px\)|999px|inherit|50%|2px|4px|5px|6px|1\.5px) !important$/, `only a token or square: ${value}`);
   }
 });
 

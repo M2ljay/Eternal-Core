@@ -1796,6 +1796,145 @@ function rules(mark: string | undefined): Rule[] {
         `${all.map(sel => `${sel} svg`).join(",")}{${imp({ width: `${B.glyphPx}px`, height: `${B.glyphPx}px` })}}` +
         (holders.length ? `${holders.join(",")}{${imp({ filter: "none", opacity: "1", "mix-blend-mode": "normal", "backdrop-filter": "none" })}}` : "");
     } },
+    // ==== 3.4.20 (QUEUE-3.4.15 X1, X2, X6, X8, X9, X17, X20): the agent m4/3420-ui block. Each rule names its item. ====
+    // 3.4.20 (X1, Gemini's Settings restructure): Steam Settings' sidebar: 9.5 px grey caps group headers (CORE above
+    // Core's pages, SYSTEM above Steam's) on a 1 px hairline, a vertical hairline between the sidebar and the page, and
+    // the open page as a focused row (the translucent grey plate with the 3 px crimson bar in its gutter).
+    { id: "settings-groups-3420", needs: [], needsAny: [["settings", "PagedSettingsDialog_PageListItem"], ["settings", "PageListItem"]], css: s => {
+      const item = s("settings", "PagedSettingsDialog_PageListItem") || s("settings", "PageListItem");
+      const column = [s("settings", "PagedSettingsDialog_PageListColumn"), s("settings", "PageListColumn")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
+      const separator = s("settings", "PageListSeparator");
+      const core = `${ROOT} ${item}:has([data-core-settings-icon]):not(${item}:has([data-core-settings-icon]) ~ *)`;
+      const system = [`${ROOT} ${item}:has([data-core-settings-icon]) + ${item}:not(:has([data-core-settings-icon]))`, ...(separator ? [`${ROOT} ${item}:has([data-core-settings-icon]) + ${separator} + ${item}`] : [])];
+      const heads = [core, ...system];
+      const active = [s("settings", "Active") ? `${ROOT} ${item}${s("settings", "Active")}` : "", `${ROOT} ${item}[aria-selected="true"]`, `${ROOT} ${item}[aria-current="page"]`].filter(Boolean);
+      const open = { "background-color": SETTINGS_OPEN_FILL, ...focusEdgeLayers(C.crimson), color: C.white };
+      return `${heads.join(",")}{${imp({ position: "relative", "margin-top": `${SETTINGS_GROUP_HEAD_PX}px`, overflow: "visible" })}}` +
+        `${heads.map(sel => `${sel}::before`).join(",")}{${imp({ position: "absolute", left: "0", right: "0", top: `-${SETTINGS_GROUP_HEAD_PX - 2}px`, height: `${SETTINGS_GROUP_HEAD_PX - 8}px`,
+          display: "block", padding: "0 12px", "box-sizing": "border-box", "font-size": "9.5px", "font-weight": "700", "letter-spacing": "0.14em", "text-transform": "uppercase", color: C.hint,
+          "line-height": `${SETTINGS_GROUP_HEAD_PX - 14}px`, "border-bottom": `1px solid ${SETTINGS_HAIRLINE_3420}`, "background-color": "transparent", "background-image": "none", "pointer-events": "none", "box-shadow": "none", opacity: "1", filter: "none" })}}` +
+        `${core}{${imp({ "margin-top": `${SETTINGS_LIST_TOP_PX + SETTINGS_GROUP_HEAD_PX}px` })}}` +
+        `${core}::before{${imp({ content: `var(--core-settings-group-core, "Core")` })}}` +
+        `${system.map(sel => `${sel}::before`).join(",")}{${imp({ content: `var(--core-settings-group-system, "System")` })}}` +
+        (column.length ? `${column.join(",")}{${imp({ "border-right": `1px solid ${SETTINGS_HAIRLINE_3420}` })}}` : "") +
+        `${active.map(sel => `${sel}${CORE_UI_BOOST}`).join(",")}{${imp(open)}}`;
+    } },
+    // 3.4.20 (X2, Gemini's "Starfield List", locked): the power menu is Core's list on the full-screen Starfield, no box:
+    // Steam's panel clear (no border, no shadow, no float radius), the list centred, the emblem and the POWER kicker,
+    // rows with a title, a subtitle and a 20 px icon, focus the grey plate with the 3 px crimson bar 7 px from each end;
+    // the inline confirm under the list (flat crimson confirm with a 22 x 2 white line 3 px up, gunmetal Cancel).
+    { id: "power-menu-3420", needs: [["contextmenu", "contextMenuContents"]], css: s => {
+      const panel = `${ROOT} ${s("contextmenu", "contextMenuContents")}:has([data-core-power-list])`;
+      const list = `${panel} .core-power-list`;
+      const item = s("contextmenu", "contextMenuItem");
+      const rows = [`${list} .core-power-row`, ...(item ? [`${list} ${item}`] : [])].map(sel => `${sel}${CORE_UI_BOOST}`);
+      const focused = rows.flatMap(sel => [`${sel}:is(.gpfocus,:focus-visible)`, ...(s("contextmenu", "Focused") ? [`${sel}${s("contextmenu", "Focused")}`] : [])]);
+      const headers = ["BasicContextMenuHeader", "MenuSectionHeader", "ContextMenuSeparator"].filter(key => s("contextmenu", key)).map(key => `${panel} ${s("contextmenu", key)}`);
+      const bar = focusEdgeLayers(C.crimson, { widthPx: 3, insetPx: 6, endPx: POWER_LIST.barEndPx });
+      const line = focusLineLayers(C.white, { heightPx: 2, bottomPx: 3, lengthPx: 22 });
+      return `${panel}${CORE_UI_BOOST}{${imp({ "background-color": "transparent", "background-image": "none", border: "0", "box-shadow": "none", outline: "none", "border-radius": "0",
+          overflow: "visible", width: `min(${POWER_LIST.maxWidthPx + 36}px, 92vw)`, "max-width": "92vw", padding: "0", filter: "none", "backdrop-filter": "none" })}}` +
+        (headers.length ? `${headers.join(",")}{${imp({ display: "none" })}}` : "") +
+        `${list}{${imp({ display: "flex", "flex-direction": "column", "align-items": "center", gap: `${POWER_LIST.gapPx}px`, padding: "18px", "box-sizing": "border-box", width: "100%" })}}` +
+        `${list} .core-power-head{${imp({ display: "flex", "flex-direction": "column", "align-items": "center", gap: "8px", margin: "0 0 12px" })}}` +
+        `${list} .core-power-emblem{${imp({ width: "36px", height: "36px", display: "block" })}}` +
+        `${list} .core-power-kicker{${imp({ "font-size": "11px", "font-weight": "800", "letter-spacing": "0.18em", "text-transform": "uppercase", color: POWER_LIST.sub })}}` +
+        `${rows.join(",")}{${imp({ display: "flex", "align-items": "center", gap: "14px", width: "100%", "max-width": `${POWER_LIST.maxWidthPx}px`, "box-sizing": "border-box", padding: "13px 18px",
+          "min-height": "0", height: "auto", margin: "0", "border-radius": "5px", "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", color: POWER_LIST.title })}}` +
+        `${focused.join(",")}{${imp({ "background-color": CORE_FOCUS.fill, ...bar, color: POWER_LIST.title })}}` +
+        `${list} .core-power-row-icon{${imp({ flex: "0 0 20px", width: "20px", height: "20px", margin: "0", color: POWER_LIST.sub, stroke: "currentColor", fill: "none" })}}` +
+        `${focused.map(sel => `${sel} .core-power-row-icon`).join(",")}{${imp({ color: C.white })}}` +
+        `${list} .core-power-row-text{${imp({ display: "flex", "flex-direction": "column", gap: "2px", "min-width": "0", "text-align": "left" })}}` +
+        `${list} .core-power-row-title{${imp({ "font-size": "15px", "font-weight": "700", color: POWER_LIST.title, "line-height": "1.25" })}}` +
+        `${list} .core-power-row-sub{${imp({ "font-size": "11.5px", "font-weight": "500", color: POWER_LIST.sub, "line-height": "1.3" })}}` +
+        `${list} .core-power-confirm{${imp({ display: "flex", "align-items": "center", gap: "10px", width: "100%", "max-width": `${POWER_LIST.maxWidthPx}px`, "box-sizing": "border-box", padding: "8px 18px 0", margin: "6px 0 0" })}}` +
+        `${list} .core-power-confirm-title{${imp({ flex: "1 1 auto", "font-size": "13px", "font-weight": "700", color: POWER_LIST.title })}}` +
+        `${list} .core-power-confirm .DialogButton{${imp({ width: "auto", "min-width": "96px", height: "36px", padding: "0 16px", "border-radius": "5px", border: "0", "box-shadow": "none", filter: "none", color: C.white, "font-size": "14px", "font-weight": "700" })}}` +
+        `${list} .core-power-confirm .core-power-confirm-go{${imp({ "background-color": C.crimson, ...line })}}` +
+        `${list} .core-power-confirm .core-power-confirm-cancel{${imp({ "background-color": CORE_PLAY_BUTTON.rest, "background-image": "none" })}}` +
+        `${list} .core-power-confirm .core-power-confirm-cancel:is(.gpfocus,:focus-visible){${imp(FOCUS_UNDER)}}`;
+    } },
+    // 3.4.20 (X6, Gemini on tour 33: the Media empty state was one solid #4B545D plate with a crimson line at the bottom
+    // centre): on an empty Media page nothing but a real control shows focus. A wrapper that holds the empty state, and
+    // anything the capture-tile rule took for a capture (there are none), draws no plate, no lift, no line; the Starfield
+    // shows through.
+    { id: "media-empty-3420", needs: [], css: () => {
+      const scope = `${ROOT} [data-react-nav-root]:is(html[data-core-page="media"]:has(.core-media-empty) *)`;
+      const false_ = [`${scope} .Focusable:has(.core-media-empty)`, `${scope} .Focusable:has(img):not(:has(.Focusable img))`, `${scope} [${PALETTE_SEEN_ATTR}]:has(.core-media-empty)`, `${scope} .core-media-empty`]
+        .map(sel => `${sel}${CORE_UI_BOOST}${CORE_UI_BOOST}`);
+      const states = false_.flatMap(sel => [sel, `${sel}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`]);
+      return `${states.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", filter: "none", transform: "none", scale: "none", translate: "none" })}}` +
+        `${states.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ display: "none", opacity: "0", animation: "none" })}}`;
+    } },
+    // 3.4.20 (X8, X16: Game Info's and Mods' first line scrolled up under the tab row and was cut through): the tab row's
+    // black band above it is its own top border, so the row sticks at the scroller's very top with its names where they
+    // were, and whatever Steam scrolls to the top lands under the row, not behind it (W19's offset shadow left the first
+    // 40 px of a tab under the row whenever Steam put the row at the top itself). Every game page scroller (Steam's and the
+    // ROM page's) keeps the row's height as its scroll padding plus 16 px (coreUi.ts markGameTabsClear), so a tab's
+    // content, and the focus inside it, always starts below the row and is clipped there.
+    { id: "game-tabs-clear-3420", needs: [["appdetails", "AppDetailsContainer"]], targets: ["libraryTabRow"], css: (s, t) => {
+      const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
+      const rows = t("libraryTabRow");
+      const outer = rows.map(row => `${box} ${row}:not(:is(${rows.join(",")}) *)${CORE_UI_BOOST}`);
+      const scrollers = [s("appview", "ScrollContainer") ? `${ROOT} body:is([data-core-page="game"] *) ${s("appview", "ScrollContainer")}[style*="${GAME_TABS_CLEAR_VAR}"]` : "",
+        `${ROOT} body:is([data-core-page="game"] *) [style*="${GAME_TABS_CLEAR_VAR}"]`].filter(Boolean);
+      return `${outer.join(",")}{${imp({ top: "0", "border-top": `${GAME_TAB_ROW_TOP_PX}px solid #000000`, "margin-top": `-${GAME_TAB_ROW_TOP_PX}px`, "box-shadow": "none" })}}` +
+        `${scrollers.join(",")}{${imp({ "scroll-padding-top": `calc(var(${GAME_TABS_CLEAR_VAR}) + ${GAME_TABS_CONTENT_GAP_PX}px)` })}}`;
+    } },
+    // 3.4.20 (X9: Steam's Play measured #FF567D on tour 20, the ROM page's exactly #E0314A): W19 cleared filters on the
+    // button and its holders, so what still tinted it is drawn on it: Steam's focus shine and glow on the button's own
+    // ::before / ::after and on its inner layers, and its focus animation. Focused, Play is the crimson fill alone (and
+    // Core's white line, a background layer of the button itself).
+    { id: "game-play-flat-3420", needs: [["appdetails", "ActionRow"]], css: s => {
+      const d = (key: string) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+      const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+      const panel = d("ActionButtonAndStatusPanel");
+      const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+        ...(a("PlayButtonContainer") ? [`${a("PlayButtonContainer")} > .DialogButton`, `${a("PlayButtonContainer")} > * > .DialogButton`] : [])].filter(Boolean).map(sel => `${sel}${CORE_UI_BOOST}`);
+      if (!play.length) return "";
+      const all = play.flatMap(sel => [sel, `${sel}:is(.gpfocus,:focus-visible,:focus)`]);
+      return `${all.join(",")}{${imp({ animation: "none", "will-change": "auto" })}}` +
+        `${all.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ display: "none", content: "none", opacity: "0", animation: "none", "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none" })}}` +
+        `${all.map(sel => `${sel} :not(svg):not(svg *)`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal", animation: "none" })}}`;
+    } },
+    // 3.4.20 (X17, "none of W17 landed"; root cause in coreDownloads.ts markDownloadsParts): the Downloads page by its
+    // route (html[data-core-page="downloads"], /downloads and /library/downloads), never by class fragments. Steam's
+    // blue variables are Core's crimson; buttons the primary form (gunmetal, crimson with the white line on focus); the
+    // speed graph crimson (a canvas turned from Steam's blue, an svg's strokes); the hero banner a flat dark backing; the
+    // status text whole; the right column inside the screen; label pills gunmetal; rows on the Starfield with the
+    // standard's row focus. Steam's download indicator in the top bar is never drawn (the avatar's circle is the
+    // download's place, W17 / V27b), found by the header's own class map key.
+    { id: "downloads-route-3420", needs: [], css: s => {
+      const page = `${ROOT} [data-react-nav-root]:is(html[data-core-page="downloads"] *)`;
+      const not = ":not([data-core-ui-chrome]):not([data-core-ui-chrome] *)";
+      const part = (name: string) => `${page} [${DOWNLOADS_PART_ATTR}="${name}"]${not}`;
+      const buttons = [`${page} :is(button,.DialogButton,[role="button"])${not}`];
+      const indicator = s("header", "HeaderDownloadContainer") ? `${ROOT} ${s("header", "HeaderDownloadContainer")}` : "";
+      return `${page}{${imp({ "--gpSystemLightBlue": C.crimson, "--gpColor-Blue": C.crimson, "--gpStoreBlue": C.crimson })}}` +
+        `${buttons.join(",")}{${imp({ ...PRIMARY_REST, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(FOCUS_PRIMARY)}}` +
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible) *`).join(",")}{${imp({ color: C.white })}}` +
+        `${part("graph")}:is(canvas){${imp({ filter: "hue-rotate(146deg) saturate(0.85)" })}}` +
+        `${page} svg[${DOWNLOADS_PART_ATTR}="graph"] :is(path,polyline,line)[stroke]:not([stroke="none"]){${imp({ stroke: C.crimson })}}` +
+        `${page} svg[${DOWNLOADS_PART_ATTR}="graph"] :is([fill*="1a9fff" i],[fill*="26, 159, 255"],[fill*="26,159,255"]){${imp({ fill: DOWNLOADS_GRAPH_FILL })}}` +
+        `${part("hero")}{${imp({ "background-color": DOWNLOADS_BANNER_FILL, "box-shadow": "none", "border-bottom": `1px solid ${NAV_DIVIDER}`, "padding-right": EDGE, "box-sizing": "border-box", "max-width": "100%" })}}` +
+        `${part("hero")} *{${imp({ "min-width": "0" })}}` +
+        `${part("edge")}{${imp({ "flex-shrink": "1", "max-width": "100%", overflow: "visible" })}}` +
+        `${part("status")}{${imp({ overflow: "visible", "text-overflow": "clip", "white-space": "normal", "background-color": "transparent", "background-image": "none", padding: "0" })}}` +
+        `${part("pill")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": "transparent", color: C.steel, "box-shadow": "none" })}}` +
+        `${page} [${PALETTE_SEEN_ATTR}]:is(.gpfocus,:focus-visible):has(img):not(:has(.Focusable))${not}{${imp({ ...FOCUS_ROW, "border-color": "transparent" })}}` +
+        (indicator ? `${indicator}{${imp({ display: "none" })}}` : "");
+    } },
+    // 3.4.20 (X20, Gemini's patch): the Steam menu's Downloads row carries a live crimson percentage pill while something
+    // downloads (coreAvatarRing.ts: --core-dl-label on <html>, the row marked data-core-menu-downloads); gone when idle
+    // or complete (the property is removed).
+    { id: "menu-downloads-pill-3420", needs: [], css: () => {
+      const row = `${ROOT} [${MENU_DOWNLOADS_ATTR}]:is(html[data-core-dl] *)`;
+      return `${row}{${imp({ display: "flex", "align-items": "center" })}}` +
+        `${row}::after{${imp({ content: `var(${DL_LABEL_VAR}, "")`, "margin-left": "auto", padding: "2px 7px", "border-radius": "999px", "background-color": C.crimson, color: C.white,
+          "font-size": "10px", "font-weight": "800", "font-variant-numeric": "tabular-nums", "line-height": "1.4", "flex": "0 0 auto", "pointer-events": "none" })}}` +
+        `${ROOT} [${MENU_DOWNLOADS_ATTR}]:not(:is(html[style*="${DL_LABEL_VAR}"] *))::after{${imp({ display: "none" })}}`;
+    } },
     // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
     // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
     // keeps "Hardware: VR"), no chips on The Collector's screen two.
@@ -2443,7 +2582,8 @@ function rules(mark: string | undefined): Rule[] {
 }
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+// 3.4.20: "media-empty-3420", "downloads-route-3420" and "menu-downloads-pill-3420" need no class map (route and Core's own marks).
+const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings", "media-empty-3420", "downloads-route-3420", "menu-downloads-pill-3420"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -2689,6 +2829,21 @@ export const CORE_TAB_ICON_PX = 24;
 // fill; every one is cleared here. Steam may also put its focus class on a child of the entry or on a wrapper around it:
 // both count. `active` (the open page's entry) keeps one quiet marker, the plate without the bar, only while the list
 // does not hold the focus (`list`); with the focus in the list only the focused entry is marked.
+// ---- 3.4.20 (agent m4/3420-ui: X1, X2, X8, X17, X20) ----
+// X1: the sidebar's group headers' room, their hairline (and the one between sidebar and page), the open page's plate.
+export const SETTINGS_GROUP_HEAD_PX = 30;
+export const SETTINGS_HAIRLINE_3420 = "rgba(255,255,255,.07)";
+export const SETTINGS_OPEN_FILL = "rgba(75,84,93,.72)";
+// X2: the Starfield List's measures (Gemini's spec).
+export const POWER_LIST = { maxWidthPx: 440, gapPx: 6, barEndPx: 7, title: "#F5F7FA", sub: "#9AA3AE" } as const;
+// X8: equal to coreUi.ts GAME_TABS_CLEAR_VAR (a test keeps them equal); the room between the row and a tab's content.
+export const GAME_TABS_CLEAR_VAR = "--core-game-tabs-clear";
+export const GAME_TABS_CONTENT_GAP_PX = 16;
+// X17: equal to coreDownloads.ts DOWNLOADS_PART_ATTRIBUTE. X20: equal to coreAvatarRing.ts AVATAR_DL_LABEL_VAR and
+// MENU_DOWNLOADS_ATTRIBUTE.
+export const DOWNLOADS_PART_ATTR = "data-core-dl-part";
+export const DL_LABEL_VAR = "--core-dl-label";
+export const MENU_DOWNLOADS_ATTR = "data-core-menu-downloads";
 export const NAV_DIVIDER = "rgba(255, 255, 255, 0.11)";
 // 3.4.18 (V27c): the Downloads speed graph's faint crimson fill.
 export const DOWNLOADS_GRAPH_FILL = "rgba(224, 49, 74, 0.12)";

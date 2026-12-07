@@ -57,7 +57,10 @@ export function prefixed(prefix: string, label: unknown, index: number): string 
 // Steam pages Core's card sits on (MERGED_CATEGORIES). Each is opened through Core's own opener (openCoreSettings).
 // 3.4.16 (G8): Updates, Plugins, Health and System moved here from the retired Dashboard sections.
 // 3.4.17 (G8, U2): Task manager joins them; Plugins is part of Updates & plugins.
-export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "updates", "task-manager", "health", "system", "sound", "display", "controller", "notifications"];
+// 3.4.20 (X1, X18): Core's group is Voice, Home Assistant, Look, Power, Streaming, Plugins, Health; the retired Updates,
+// Task manager and Startup & streaming routes are gone. "updates" is Steam's System page with Core's updates on it.
+export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "sound", "display", "controller", "notifications", "updates"];
+export const DOWNLOADS_ROUTE = "/library/downloads";
 export const coreSettingsKey = (category: string) => `settings-core-${category}`;
 export const QAM_USAGE_KEY = "qam-core-usage";
 export const DASHBOARD_REDIRECT_KEY = "dashboard-redirect";
@@ -1044,7 +1047,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
     if (deps.steam.openSteamMenu) await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
       enter: () => { deps.steam.openSteamMenu!(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
-    await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") }, scroll: true });
+    // 3.4.20 (X17): Downloads where the Steam menu opens it (/library/downloads), the route a user reaches.
+    await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate(DOWNLOADS_ROUTE), expect: { route: /^(\/library)?\/downloads/, selected: ready("downloads") }, scroll: true });
     await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: "content" });
     await coreSettingsSteps(deps, runStep, missing, t);
 

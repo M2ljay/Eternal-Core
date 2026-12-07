@@ -694,7 +694,7 @@ test("3.4.3: Media and Downloads are captured once their content (or empty state
   deps.backend.page = async (...args) => { when[args[2]] = deps.now(); return page(...args); };
   let mediaFrom, downloadsFrom;
   const navigate = deps.steam.navigate;
-  deps.steam.navigate = route => { if (route === "/media") mediaFrom = deps.now(); if (route === "/downloads") downloadsFrom = deps.now(); navigate(route); };
+  deps.steam.navigate = route => { if (route === "/media") mediaFrom = deps.now(); if (route === "/library/downloads") downloadsFrom = deps.now(); navigate(route); };
   deps.dom.pageReady = name => deps.now() - (name === "media" ? mediaFrom : downloadsFrom) >= at[name];
   await tour.runTour(deps);
   assert.equal(pages.find(item => item.key === "media").failure, null);
