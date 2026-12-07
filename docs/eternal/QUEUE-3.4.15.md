@@ -294,3 +294,18 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
   - Coverless games (decided: approved gradient exception): linear-gradient(145deg,#21262D,#12151A), 1 px rgba(255,255,255,.08) border, 14x2 crimson tick at top 8 / left 8 (rgba(224,49,74,.72)), plus the game's name.
   - Friends rows Option B (transparent at rest, plate + left bar on focus); no-results text straight on the starfield.
   - Footer keeps the Steam logo next to MENU (decided); four-dot glyphs right.
+
+## Tour 3.4.20 (6 Dec 23:19, checked against the guide) — findings for 3.4.21
+- Y1. Library: covers scroll up under the tab row and the new title/count strip (rows cut at the top in 10-*-2..6, 14-*-3), and focus leaves the screen (all-games-6: 32x below; playstation 6x; nintendo 14x). The grid's scroll region must start below the strip (scroll-padding / the scroller's top), so Steam's scroll-into-view keeps the focused row fully visible. coverClip "cut by div.BasicUI.GamepadMode (0 px at the top)" on nintendo-3, retro-2/3.
+- Y2. Library: no visible focus on the focused cover in any capture (no lift, no crimson line; e.g. 10-*-2 strip names "Aliens: Fireteam Elite" but the cover looks unfocused). Check the settle guard (X12) doesn't suppress the focused END state (only transitions/animations may be suppressed), and that tour/synthetic navigation counts as a move. focusStrip check: "does not name the focused cover" on 09/10, "no strip" on VR, Xbox, Completed, tabs-toggle.
+- Y3. Home > Achievements regressed: completely empty ("Unlock an achievement and it shows up here"); 3.4.19 showed Closest to 100% (RA) and the X14 fallbacks never appear. Find why (bridge call, gating on the new fallback, empty Steam set short-circuiting RA).
+- Y4. Media empty state still solid #4B545D with a crimson line (mediaEmptyPlate fails on div.Panel wrapper): X6 didn't land.
+- Y5. Steam Game Info (24) and Mods (25): first line still cut under the tab row: X8/X16 didn't land.
+- Y6. Steam Play still #FF567D (measured), ROM #E0314A: X9 didn't land.
+- Y7. Search (49, 50): the pill isn't above the tabs: unfocused it collapses to the magnifier with a stray "(", focused it sits in the top bar and its placeholder is cut ("Search games, friends, or stc"); the voice chip is a white circle. ALL and LIBRARY still have grid icons. Coverless "3-D Tetris" still navy. No visible focused result.
+- Y8. Power menu (54): sits over blurred Home, not the full-screen starfield (X2 spec); focused Sleep is a light grey plate, not #4B545D.
+- Y9. Screensaver still came up at 39-41 (4 captures failed with the new probe, which works). The keep-alive/refusal is not enough around Settings > Look/Power/Streaming: find what lets it start (Look page previewing the screensaver? the 1.5 s check too slow?).
+- Y10. game-parity probe still "not measured: tab row, Play" on both pages.
+- Y11. Quick Access > Core rows (Audio output, Display, TV picture, Usage, Controller layout) still sit in dark boxes; X23 wanted Option B rows on the starfield. TV picture shows no value.
+- Y12. Downloads (35) idle: header "Nothing downloading · Next: …" reads in a monospace-looking font; check it uses Core's font. Clear All button fine.
+- Good: Home title has no box on light art (Fight Night); Consoles title; Library tabs clear the clock with "1651 GAMES"; Settings sidebar (CORE, System with Core/Windows/driver/Steam updates); QAM Core on one screen with captions (Mic, HDR On, Stream, DND), perf strip, values; Usage; Jarvis setup state; Notifications NEW/EARLIER, crimson pill and dots; toast with the left bar; ROM Play exact crimson.
