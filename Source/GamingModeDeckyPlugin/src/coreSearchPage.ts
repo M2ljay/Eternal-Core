@@ -99,12 +99,23 @@ export function installSearchPage(deps: SearchPageDeps): () => void {
       try {
         const root = doc.documentElement;
         listen(doc);
-        if (root.getAttribute("data-core-page") !== "search") { if (root.hasAttribute(SEARCH_SETTLED_ATTRIBUTE)) root.removeAttribute(SEARCH_SETTLED_ATTRIBUTE); continue; }
+        if (root.getAttribute("data-core-page") !== "search") { if (root.hasAttribute(SEARCH_SETTLED_ATTRIBUTE)) root.removeAttribute(SEARCH_SETTLED_ATTRIBUTE); leave(doc); continue; }
         paint(doc);
       } catch { /* Next document. */ }
     }
   };
+  // 3.4.22 (Z20): off the Search page Steam's top-bar field is left as Steam's again: the clear and voice buttons Core
+  // added to it go, and so do the pill's marks (the stylesheet already hides the buttons there from the first paint).
+  // Only once per visit (the document painted on Search): never a full-document query on every tick elsewhere (Z1).
+  const painted = new WeakSet<Document>();
+  const leave = (doc: Document) => {
+    if (!painted.has(doc)) return;
+    painted.delete(doc);
+    for (const node of Array.from(doc.querySelectorAll(`[${SEARCH_CLEAR_ATTRIBUTE}],[${SEARCH_VOICE_ATTRIBUTE}]`))) { try { node.remove(); } catch { /* Gone. */ } }
+    for (const node of Array.from(doc.querySelectorAll(`[${SEARCH_PILL_ATTRIBUTE}]`))) { try { node.removeAttribute(SEARCH_PILL_ATTRIBUTE); node.removeAttribute(SEARCH_EMPTY_ATTRIBUTE); } catch { /* Gone. */ } }
+  };
   const paint = (doc: Document) => {
+    painted.add(doc);
     const maps = deps.maps() ?? {};
     const locale = deps.locale();
     const input: any = firstShown(doc, [cls(maps, "searchbar", "SearchBox") ? `${cls(maps, "searchbar", "SearchBox")}` : undefined, '[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]']);

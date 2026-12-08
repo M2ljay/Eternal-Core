@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { createQamLayoutRuntime } from "./qamLayoutRuntime";
 import { createQamTabVisibility } from "./qamTabVisibility";
 import { createStandaloneDeckyHost, STANDALONE_HOST } from "./deckyHostStandalone";
+import { subscribeNativeDeckyHidden } from "./deckyNativeTabPreference";
 
 const BRIDGE = Symbol.for("shortcuts.qam-bridge.v1");
 const INSTANCE = Symbol.for("playhub.qam.v1");
@@ -143,9 +144,15 @@ export function installStandaloneQam(hook: Hook, options: PlayhubQamOptions, isV
   // Core's tab, Jarvis's (and any extra) and the layout's plugin shortcuts are never hidden by the DOM override.
   const visibility = createQamTabVisibility(undefined, { protectedIds: () => [TAB_ID, ...extras.map(extra => extra.id), ...layout.protectedIds()] });
   (window as any)[STANDALONE_HOST] = deckyHost.capability;
+  // 3.4.22 (Z9, tour 3.4.21 61-67: "timeout: page not reached"): the UI Tour's request for Decky's tab back only changed a
+  // flag; nothing rendered Quick Access's tabs again, so Decky's tab was still out of the array when the tour opened it.
+  // A change of the native tab's visibility (the tour's reveal included) renders the tabs now, which puts it back.
+  let unsubscribeHidden = () => {};
+  try { unsubscribeHidden = subscribeNativeDeckyHidden(() => { try { refresh(); } catch { /* The next render reconciles. */ } }); } catch { /* No listener. */ }
   return {
     refresh, refreshInventory: layout.refreshInventory,
     stop() {
+      try { unsubscribeHidden(); } catch { /* Gone. */ }
       deckyHost.stop();
       layout.stop();
       visibility.stop();

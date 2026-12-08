@@ -56,7 +56,8 @@ import { hubCopy, openDashboardAt, openSettingsLink } from "./dashboardSections"
 import { controllerLayoutRoute } from "./controllerNative";
 import { UsagePane } from "./CoreUsage";
 import { jarvisRuntime } from "./JarvisSection";
-import { coreQamHeader } from "./coreQamHeader";
+import { coreQamHeader, findQamTitleSlot } from "./coreQamHeader";
+import { createPortal } from "react-dom";
 import { CORE_FOCUS, focusLineLayers } from "./coreFocus";
 import { readSteamControllers } from "./controllerNative";
 import { temperature } from "./dashboardTasks";
@@ -408,6 +409,10 @@ html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons]
 html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23).ph-quick-icon[data-core-quick-icon="jarvis"]{color:${X23.jarvis}!important}
 html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23):is(.ph-quick-icon,.ph-quick-alerts):is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};color:${CORE.white}!important;${X23_LINE(18, 2.5, 3)}}
 html .core-qam-title-buttons.core-qam-title-buttons[data-core-qam-title-buttons] .DialogButton:not(#core-x23).ph-quick-icon[data-core-quick-icon="jarvis"]:is(.gpfocus,:focus-visible){color:${X23.jarvis}!important;${X23_LINE(18, 2.5, 3, X23.jarvis)}}
+/* 3.4.22 (Z17): the icons are the panel's own Focusable row, portalled onto the title line (or the panel's first row,
+   right-aligned, while the title has no slot); same 34 px buttons as above. */
+html .core-qam-title-buttons.ph-quick-header-row[data-core-qam-header-at]{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+html .core-qam-title-buttons.ph-quick-header-row[data-core-qam-header-at="panel"]{justify-content:flex-end;min-height:38px;padding:0 0 4px;margin:0}
 /* §2, §5: rows straight on the starfield, 1 px hairlines between them; focus is the standard row (grey plate, crimson bar
    in its gutter) with the hairline hidden; the live value at 12.5 px steel in tabular figures, then a chevron. */
 html .ph-controls.ph-controls :is([data-core-quick-panel="true"],[data-core-quick-panel="audio"]) .DialogButton:not(#core-x23).ph-quick-row{border:0!important;border-bottom:1px solid ${X23.hairline}!important;border-radius:5px!important;padding:0 10px 0 ${CORE_GUTTER_PX}px!important;gap:10px}
@@ -710,8 +715,10 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
       <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
   </> : null;
-  React.useLayoutEffect(() => { coreQamHeader.set(headerButtons); });
-  React.useEffect(() => () => coreQamHeader.set(null), []);
+  // 3.4.22 (Z17, Vonn: the title-row icons cannot be reached with the controller): the buttons are no longer handed to
+  // the tab title (Steam draws it outside the panel's focus tree). The panel renders them itself (QuickHeaderRow), so they
+  // are in its own focus tree, one Up from Audio output; the title store stays empty.
+  React.useLayoutEffect(() => { coreQamHeader.set(null); });
   if (pane === "game" && features.perGame && game) return <PerGamePane locale={locale} game={game} onBack={() => setPane("main")} onChange={setQuick} />;
   if (pane === "display" && display) return <DisplayPane locale={locale} display={display} onBack={() => setPane("main")} onChange={setDisplay} />;
   if (pane === "tv" && tvPaired) return <TvPicturePane locale={locale} onBack={() => setPane("main")} />;
@@ -719,6 +726,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   if (pane === "audio" && outputs.length) return <AudioPane locale={locale} outputs={outputs} current={String(parts.quick.outputId ?? "")} onPick={id => { try { parts.quick.setOutput?.(id); } catch { /* Windows keeps its output. */ } }} onBack={() => setPane("main")} />;
   const pictureValue = pictureMode ? ((PICTURE_MODES as readonly string[]).includes(pictureMode) ? tvWords.pictures[pictureMode as PictureModeId] : pictureMode) : "";
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")} data-core-quick-layout="x23">
+    {headerButtons ? <QuickHeaderRow>{headerButtons}</QuickHeaderRow> : null}
     {powerRow ? <PowerActions text={text} /> : null}
     {/* 3.4.20 (X23, spec §2): Audio output as a row (no dark slab): the device's own name and a chevron; A opens the
         outputs. The volume row under it keeps the TV's echo lockout and coalesced writes (coreQuickTv.ts). */}
@@ -753,6 +761,33 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     {row("usage", <TbChartLine />, hubCopy(locale).usage, () => setPane("usage"), usageValue)}
     {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)}
   </div>;
+}
+
+// 3.4.22 (Z17): Settings, Power, Jarvis and the alert counts as a real Focusable row (flow horizontal) of the panel's
+// own focus tree. It is drawn on the Core title line (a React portal into the title's empty slot, coreQamHeader.ts
+// QAM_TITLE_SLOT_ATTRIBUTE: a portal keeps the panel's focus context, so the row stays one Up from Audio output), and
+// as the panel's first row while that slot is missing (Core UI off, or the title not drawn yet). The same approach as
+// Notifications' Clear all (coreNotificationsClear.tsx).
+function QuickHeaderRow({ children }: { children: React.ReactNode }) {
+  const sentinel = React.useRef<HTMLSpanElement | null>(null);
+  const [slot, setSlot] = React.useState<Element | null>(null);
+  React.useEffect(() => {
+    if (slot && slot.isConnected) return;
+    let stopped = false, tries = 0;
+    const doc = sentinel.current?.ownerDocument;
+    const find = () => {
+      if (stopped) return;
+      const found = findQamTitleSlot(doc);
+      if (found) { setSlot(found); return; }
+      if (slot) setSlot(null);
+      if (++tries < 20) (doc?.defaultView ?? window).setTimeout(find, 150);
+    };
+    find();
+    return () => { stopped = true; };
+  });
+  const at = slot && slot.isConnected ? slot : null;
+  const row = <Focusable className="core-qam-title-buttons ph-quick-header-row" data-core-qam-title-buttons="core" data-core-qam-header-at={at ? "title" : "panel"} flow-children="horizontal">{children}</Focusable>;
+  return <><span ref={sentinel} style={{ display: "none" }} />{at ? createPortal(row, at) : row}</>;
 }
 
 // 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.

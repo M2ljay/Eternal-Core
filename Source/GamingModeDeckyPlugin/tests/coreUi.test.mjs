@@ -184,7 +184,9 @@ function checkSheet(sheet) {
     // 3.4.20 (X1, X9): Settings' page list items and the game page's action row are not in these fake maps either.
     "settings-groups-3420", "game-play-flat-3420",
     // 3.4.21 (Y6): the same action row.
-    "game-play-lifted-3421"]);
+    "game-play-lifted-3421",
+    // 3.4.22 (Z27, Z33): Steam's slider, the game column and the controller summary are not in these fake maps.
+    "quick-slider-3422", "ingame-focus-3422"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

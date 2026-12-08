@@ -152,6 +152,29 @@ function focusMenuEntrySoon(pass = 0) {
     if (pass + 1 < MENU_FOCUS_PASSES) focusMenuEntrySoon(pass + 1);
   }, MENU_FOCUS_DELAY_MS);
 }
+// 3.4.22 (Z19): the Steam menu with an entry focused after one Down (Steam's own gamepad Down on the focused entry, after
+// focusMenuEntrySoon has put the focus on the open page's entry). menuDownDone: the Down was sent a moment ago.
+let menuDownAt = 0;
+export const MENU_DOWN_SETTLE_MS = 300;
+function menuDownSoon() {
+  menuDownAt = 0;
+  window.setTimeout(() => {
+    try {
+      const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
+      const cls = (key: string) => { const value = maps?.mainmenu?.[key]; return typeof value === "string" && value ? "." + value.split("|")[0].trim().split(/\s+/).join(".") : undefined; };
+      const item = cls("Item");
+      for (const doc of lookupDocs()) {
+        const menu = cls("Menu") ? doc.querySelector(cls("Menu")!) : null;
+        if (!menu || !visibleElement(menu)) continue;
+        const focused = menu.querySelector(".gpfocus") ?? (doc.activeElement && menu.contains(doc.activeElement) ? doc.activeElement : null) ?? (item ? menu.querySelector(item) : null);
+        if (!focused) continue;
+        pressDown(focused);
+        menuDownAt = Date.now();
+        break;
+      }
+    } catch { /* The menu as it is. */ }
+  }, MENU_FOCUS_DELAY_MS * (MENU_FOCUS_PASSES + 1));
+}
 const lookupDocs = () => { try { return steamUiDocuments(window, (DFL as any).Router, tourPopups); } catch { return docs(); } };
 const deckyState = () => (window as any).DeckyPluginLoader?.deckyState;
 // The class maps Core UI resolved on this client (coreUi.ts publishes them for cooperating plugins).
@@ -825,6 +848,8 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       sideMenu: () => Number(menuStore()?.GetOpenSideMenu?.() ?? 0),
       qamTab: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return Number.isFinite(Number(tab)) ? Number(tab) : undefined; },
       openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function") store.OpenMainMenu(); else Navigation.OpenMainMenu(); focusMenuEntrySoon(); },
+      menuDown: () => menuDownSoon(),
+      menuDownDone: () => menuDownAt > 0 && Date.now() - menuDownAt >= MENU_DOWN_SETTLE_MS,
       openPowerMenu: typeof Navigation?.OpenPowerMenu === "function" ? () => Navigation.OpenPowerMenu() : undefined,
       openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(tab); else Navigation.OpenQuickAccessMenu(tab); },
       closeMenus: () => { try { Navigation?.CloseSideMenus?.(); } catch { /* Closed. */ } },

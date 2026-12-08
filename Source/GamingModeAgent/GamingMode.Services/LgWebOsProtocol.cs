@@ -151,6 +151,11 @@ internal static class LgWebOsProtocol
 	internal static string GetPictureMessage(string id) =>
 		RequestMessage(id, GetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["keys"] = new JsonArray("pictureMode", "oledLight", "backlight") });
 
+	// 3.4.22 (Z6): the picture mode alone. Some webOS models refuse the whole read when one key is not theirs ("backlight" on
+	// an OLED, "oledLight" on an LCD), so the mode is asked again on its own when the first read had none.
+	internal static string GetPictureModeMessage(string id) =>
+		RequestMessage(id, GetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["keys"] = new JsonArray("pictureMode") });
+
 	// Picture mode: only one of PictureModes. Null for anything else (the caller answers "invalid" and sends nothing).
 	internal static string? SetPictureModeMessage(string id, string? mode) =>
 		NormalizePictureMode(mode) is { } known ? RequestMessage(id, SetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["settings"] = new JsonObject { ["pictureMode"] = known } }) : null;

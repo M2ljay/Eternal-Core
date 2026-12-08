@@ -19,6 +19,8 @@
 //
 // Pure apart from the DOM it is handed: tests/core3420-notifications.test.mjs runs it on a fake document.
 
+import { emblemSvg } from "./coreMarkGeometry";
+
 export const NOTIF_ATTRIBUTE = "data-core-notif";
 export const NOTIF_KIND_ATTRIBUTE = "data-core-notif-kind";
 export const NOTIF_KICKER_ATTRIBUTE = "data-core-notif-kicker";
@@ -63,8 +65,12 @@ export function notifKind(text: string): NotifKind {
 // The 28 px icons (the tile's fill and size are the stylesheet's). currentColor is the tile's steel; Core's reactor
 // carries its crimson heart.
 const SVG = (body: string) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+// 3.4.22 (Z26): Core's small emblem (the heart alone, as below 48 px everywhere), 20 px in the 28 px tile.
+export const CORE_NOTIF_EMBLEM = emblemSvg("core", "alone", "core-notif-", 20).replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 width="20" height="20" aria-hidden="true"');
 export const NOTIF_ICONS: Record<NotifKind, string> = {
-  core: SVG(`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" stroke="#E0314A" stroke-width="2.6"/><circle cx="12" cy="12" r="1.8" fill="#FFFFFF" stroke="none"/>`),
+  // 3.4.22 (Z26, Vonn: "Core's notification icon is used nowhere else"): Core's own emblem (the brand masters' art,
+  // coreMarkGeometry.ts; the same small mark as Quick Access > Core's title and the Steam menu), never a hand-drawn glyph.
+  core: CORE_NOTIF_EMBLEM,
   download: SVG(`<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>`),
   achievement: SVG(`<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4"/><path d="M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4"/><path d="M8 20h8"/>`),
   assemble: SVG(`<path d="M9 4L7 20"/><path d="M17 4l-2 16"/><path d="M4 9h16"/><path d="M3 15h16"/>`),

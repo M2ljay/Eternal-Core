@@ -78,7 +78,8 @@ test("X22: contextual icons by category; words in Core's 12 languages", () => {
   assert.equal(notif.notifKind("Assemble"), "assemble");
   assert.equal(notif.notifKind("1 Reply from Steam Support"), "steam");
   for (const kind of ["core", "download", "achievement", "assemble", "steam"]) assert.match(notif.NOTIF_ICONS[kind], /^<svg /);
-  assert.match(notif.NOTIF_ICONS.core, /#E0314A/, "the reactor's crimson heart");
+  assert.match(notif.NOTIF_ICONS.core, /#E0314A/i, "Core's emblem, crimson heart");
+  assert.equal(notif.NOTIF_ICONS.core, notif.CORE_NOTIF_EMBLEM, "3.4.22 (Z26): Core's own emblem");
   assert.deepEqual([...notif.notifLanguages].sort(), ["de", "en", "es", "fr", "hi", "it", "ja", "ko", "pt", "ru", "uk", "zh"]);
   for (const language of notif.notifLanguages) for (const key of ["fresh", "earlier", "empty", "unread"]) assert.ok(notif.notifWords(language)[key], `${language}.${key}`);
 });
@@ -137,7 +138,10 @@ test("X22: the toast: 340 px frosted obsidian, a 3 px full-height crimson left b
   assert.match(ps, /\$card\.Background = Brush "#EB0C0E12"; \$card\.BorderBrush = Brush "#1AFFFFFF"/, "rgba(12, 14, 18, 0.92) and a white 10% border");
   assert.match(ps, /\$iconPx = \[Math\]::Round\(34 \* \$px\)/);
   assert.match(ps, /\$tile\.Background = Brush "#0FFFFFFF"/, "the icon tile at white 6%");
-  assert.match(ps, /elseif \(\$isCore\) \{ \$r = Reactor/, "Core's arc reactor for Core's toasts, no generic (i)");
+  // 3.4.22 (Z26): Core's real emblem (embedded PNG of the brand art), never a hand-drawn reactor.
+  assert.match(ps, /elseif \(\$isCore -and \(\$r = Emblem \(\[Math\]::Round\(22 \* \$px\)\)\)\)/, "Core's emblem for Core's toasts, no generic (i)");
+  assert.match(ps, /\$coreEmblemPng = "iVBORw0KGgo/, "a PNG");
+  assert.doesNotMatch(ps, /function Reactor/);
   assert.match(ps, /\$enterMs = 220; \$fadeMs = 180; \$exitMs = 280/);
   assert.match(ps, /\$back = \[System\.Windows\.Media\.Animation\.BackEase\]::new\(\); \$back\.EasingMode = "EaseOut"/, "the slight overshoot");
   assert.match(ps, /if \(\$motion\) \{/, "Windows' animations off: the fade only");

@@ -66,7 +66,7 @@ test("Y7: the pill is centred under the top bar, above the tabs, one size, input
   const css = part("search-pages").replaceAll(B, "");
   const L = styles.SEARCH_PILL_PLACE;
   assert.deepEqual(JSON.parse(JSON.stringify(L)), { topPx: 46, bandPx: 56, sideMarginPx: 48 });
-  assert.match(css, /\[data-core-search-pill\]\{position:absolute !important;top:46px !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translateX\(-50%\) !important;[^}]*width:min\(560px, calc\(100% - 96px\)\) !important;min-width:min\(560px, calc\(100% - 96px\)\) !important;max-width:560px !important;height:44px !important/);
+  assert.match(css, /\[data-core-search-pill\]\{position:absolute !important;top:46px !important;left:0 !important;right:0 !important;bottom:auto !important;transform:none !important;[^}]*width:min\(560px, calc\(100% - 96px\)\) !important;min-width:min\(560px, calc\(100% - 96px\)\) !important;max-width:560px !important;height:44px !important/, "3.4.22 (Z11): centred by left / right 0 and auto margins, never a transform the focus clears");
   assert.ok(L.topPx >= 40 && L.topPx + styles.SEARCH_PILL.heightPx <= 40 + L.bandPx, "under the 40 px bar, inside the band above the tabs");
   assert.match(css, /\[data-core-search-pill\] input\{opacity:1 !important;flex:1 1 auto !important;width:auto !important;min-width:0 !important;max-width:none !important/, "the input shown at rest, the whole width");
   assert.match(css, /\[data-core-search-pill\] > svg:first-of-type\{position:static !important;[^}]*opacity:1 !important/, "one magnifier at the start");

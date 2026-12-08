@@ -95,3 +95,10 @@ export function romAchievementsLabel(locale: string): string {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
   return ACHIEVEMENTS[language === "ua" ? "uk" : language] ?? ACHIEVEMENTS.en;
 }
+// 3.4.22 (Z34): the ROM game column's Guides row (Steam's own word for its Guides page in each of Core's languages).
+const GUIDES: Record<string, string> = { en: "Guides", it: "Guide", es: "Guías", fr: "Guides", de: "Anleitungen", pt: "Guias",
+  uk: "Посібники", ru: "Руководства", zh: "指南", ja: "ガイド", ko: "가이드", hi: "गाइड" };
+export function romGuidesLabel(locale: string): string {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return GUIDES[language === "ua" ? "uk" : language] ?? GUIDES.en;
+}

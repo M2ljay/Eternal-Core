@@ -40,6 +40,8 @@ internal sealed class TvController
 	private readonly Func<TvSettings> _settings;
 	private readonly ITvPairingStore _pairing;
 	private readonly Action<string> _log;
+	// 3.4.22 (Z6): the picture read's failure is logged once per run.
+	private bool _pictureReadLogged;
 	private readonly Func<string, byte[]?> _resolveMac;
 	private readonly int _plainPort;
 	private readonly Func<string?> _hold;
@@ -291,7 +293,23 @@ internal sealed class TvController
 		LgWebOsProtocol.TvPicture picture = default;
 		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
 		{
-			picture = LgWebOsProtocol.ParsePicture(await session.RequestJsonAsync(LgWebOsProtocol.GetPictureMessage, budget, cancellation).ConfigureAwait(false));
+			string reply = await session.RequestJsonAsync(LgWebOsProtocol.GetPictureMessage, budget, cancellation).ConfigureAwait(false);
+			picture = LgWebOsProtocol.ParsePicture(reply);
+			// 3.4.22 (Z6, tour 3.4.21: Quick Access > Core's TV picture row still had no value): the mode asked on its own when
+			// the combined read gave none, and the TV's answer logged once per run so the next tour names the cause.
+			if (picture.Mode is null)
+			{
+				string single = await session.RequestJsonAsync(LgWebOsProtocol.GetPictureModeMessage, budget, cancellation).ConfigureAwait(false);
+				LgWebOsProtocol.TvPicture mode = LgWebOsProtocol.ParsePicture(single);
+				if (mode.Mode is not null) picture = picture with { Mode = mode.Mode };
+				if (!_pictureReadLogged)
+				{
+					_pictureReadLogged = true;
+					_log(mode.Mode is not null
+						? $"TV: picture read answered {Safe(LgWebOsProtocol.ParseReply(reply).Error)}; the mode alone was read."
+						: $"TV: picture mode read answered {Safe(LgWebOsProtocol.ParseReply(single).Error)}.");
+				}
+			}
 			return new TvResult(picture.Mode is null && picture.OledLight is null && picture.Backlight is null ? TvOutcome.Failed : TvOutcome.Done);
 		}).ConfigureAwait(false);
 		return new(result.Outcome, picture.Mode, picture.OledLight, picture.Backlight);

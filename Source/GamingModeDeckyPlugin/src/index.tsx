@@ -81,7 +81,7 @@ import { AutomationsSection } from "./AutomationsSection";
 import { installLocalInputWatch } from "./localInput";
 import { keyboardBase } from "./keyboardBase";
 import { JarvisMark, JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JarvisTitleKicker, JARVIS_ROUTE, jarvisRuntime, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
-import { coreQamHeader } from "./coreQamHeader";
+import { coreQamHeader, QAM_TITLE_SLOT_ATTRIBUTE } from "./coreQamHeader";
 import { SmallFamilyMark } from "./coreMarks";
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { toggleCoreMenu } from "./coreMenuKey";
@@ -152,6 +152,9 @@ function CoreTitle() {
   if (!on) return playhubWordmarkImage;
   return <div className="core-qam-title-row" data-core-qam-title-row="core" style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minWidth: 0 }}>
     <span className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, gap: 8, flex: "0 1 auto", minWidth: 0 }}><SmallFamilyMark branch="core" size={22} />Core</span>
+    {/* 3.4.22 (Z17): an empty slot the panel portals its own Focusable row into (coreQamHeader.ts), so the buttons are in
+        the panel's focus tree; the 3.4.20 store is drawn only if an old caller still fills it. */}
+    <span className="core-qam-title-slot" {...{ [QAM_TITLE_SLOT_ATTRIBUTE]: "core" }} style={{ marginLeft: "auto", display: "flex", alignItems: "center" }} />
     {header ? <Focusable className="core-qam-title-buttons" data-core-qam-title-buttons="core" flow-children="row" style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>{header}</Focusable> : null}
   </div>;
 }

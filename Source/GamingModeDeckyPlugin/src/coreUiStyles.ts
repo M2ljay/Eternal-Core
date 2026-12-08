@@ -107,6 +107,8 @@ const FOCUS_UNDER = focusDeclarations("under");
 // 3.4.16 (G2): a primary button is gunmetal at rest (PRIMARY_REST) and crimson only while focused (FOCUS_PRIMARY, with the
 // short white line underneath); no gradient, no outer ring (coreFocus.ts CORE_PRIMARY).
 const FOCUS_PRIMARY = primaryFocusDeclarations();
+// 3.4.22 (Z33): a button at rest in the game overlay's windows (the guide's gunmetal).
+const Z33_BUTTON_REST = "#23282E";
 const PRIMARY_REST = primaryRestDeclarations();
 const FOCUS_TILE = focusDeclarations("tile");
 const FOCUS_ROW_LIFTED = focusDeclarations("row", { fill: CORE_FOCUS.liftedFill });
@@ -732,7 +734,19 @@ function notificationsY14Css(dot: string): string {
       "font-size": "11px", "font-weight": "700", "letter-spacing": "0.08em", "text-transform": "uppercase", color: C.steel, "background-color": "transparent", "background-image": "none",
       "box-shadow": "none", outline: "none", border: "0", cursor: "pointer", "white-space": "nowrap", flex: "none" })}}` +
     `${ROOT} [data-core-notif-clear="list"]${CORE_UI_BOOST}{${imp({ display: "flex", width: "fit-content", margin: "6px 12px 4px auto" })}}` +
-    `${clear}:is(.gpfocus,:focus-visible){${imp({ ...FOCUS_UNDER, color: C.white, "border-radius": "5px" })}}`;
+    `${clear}:is(.gpfocus,:focus-visible){${imp({ ...FOCUS_UNDER, color: C.white, "border-radius": "5px" })}}` +
+    notificationsZ5Css();
+}
+// 3.4.22 (Z5, tour 3.4.21 snapshot: Steam's title _34nl5vUoFCDYYnmHNL7axB is a 300 px flex box holding the text
+// "Notifications", then Clear all (margin-left auto, x 162) and the unread pill appended last, which wrapped to a second
+// line at x 26, y 92): one line. The title never wraps; the pill comes right after the text (order 1) and Clear all keeps
+// the right end (order 2), a little tighter, shrinking before anything else does. Matched through the elements Core adds
+// (the title is their parent), so it applies on the first paint they are in.
+function notificationsZ5Css(): string {
+  const title = [`${ROOT} :has(> [data-core-notif-pill])`, `${ROOT} :has(> [data-core-notif-clear="header"])`];
+  return `${title.join(",")}{${imp({ "flex-wrap": "nowrap", "align-items": "center", "padding-right": "12px", "min-width": "0", "white-space": "nowrap" })}}` +
+    `${ROOT} [data-core-notif-pill]{${imp({ order: "1", flex: "none", "margin-left": "8px" })}}` +
+    `${ROOT} [data-core-notif-clear="header"]${CORE_UI_BOOST}{${imp({ order: "2", flex: "0 1 auto", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", padding: "0 8px", "margin-right": "0" })}}`;
 }
 
 // 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it.
@@ -1013,6 +1027,23 @@ function rules(mark: string | undefined): Rule[] {
         `${SEARCH_FOCUSED(field).map(sel => `${sel} > input`).join(",")}{${imp({ color: C.white })}}` +
         searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) + topBarLayoutCss(header, field);
     } },
+    // 3.4.22 (Z20, Vonn's photos of the top-bar field on Library: a stray "--" left of the magnifier at rest; focused, a
+    // light box with the magnifier, "--", the clear X and the mic stacked over the placeholder, the caret through them and
+    // the 28x3 line under "friends"). The "--" bars were the Search page's clear and voice buttons (coreSearchPage.ts),
+    // left in Steam's field after leaving Search and drawn as bare browser buttons (tour 3.4.21 top-bar snapshot:
+    // button[data-core-search-clear] 16 x 6, rgb(240, 240, 240), outset). Outside Search they are never drawn (and the
+    // runtime takes them out); focused, the field is Core's wide-row focus (grey plate, crimson bar in its gutter), never
+    // the compact line. The Search page's pill keeps its own, heavier rules.
+    { id: "search-field-3422", needs: [["header", "Header"]], css: s => {
+      const offSearch = `:not(html[data-core-page="search"] *)`;
+      const field = `${ROOT} ${s("header", "Header")}${offSearch} div:has(> input):not(#core-z20)`;
+      const focused = SEARCH_FOCUSED(field);
+      return `${ROOT} :is([${SEARCH_CLEAR_ATTRIBUTE}],[${SEARCH_VOICE_ATTRIBUTE}])${offSearch}{${imp({ display: "none" })}}` +
+        `${focused.join(",")}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL, "padding-left": `${ROW_GUTTER_PX}px`, "box-sizing": "border-box" })}}` +
+        `${field}::after,${focused.map(sel => `${sel}::after`).join(",")}{${imp({ content: "none", display: "none", "background-image": "none" })}}` +
+        `${focused.map(sel => `${sel} > svg:first-of-type`).join(",")}{${imp({ position: "static", transform: "none", translate: "none", opacity: "1", flex: "none", "margin-right": "8px" })}}` +
+        `${focused.map(sel => `${sel} > svg:not(:first-of-type)`).join(",")}{${imp({ display: "none" })}}`;
+    } },
     // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
     // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
     // (more specific) row rules.
@@ -1103,9 +1134,18 @@ function rules(mark: string | undefined): Rule[] {
       const outer = s("mainmenu", "ItemOuter") ? `,${menu} ${s("mainmenu", "ItemOuter")}:is(.gpfocus,:focus,:focus-visible) ${item}` : "";
       // 3.4.18 (V13): the shared navigation-list rule (navListFocusCss), the Power menu's look.
       // The open submenu's entries (where Steam's map names them) follow the same rule.
-      const subItems = ["SubItem", "SubMenuItem", "SubItems"].map(key => s("mainmenu", key)).filter(Boolean).map(sel => `${menu} ${sel}`);
-      return navListFocusCss({ items: [`${menu} ${item}`, ...subItems], wrappers: s("mainmenu", "ItemOuter") ? [`${menu} ${s("mainmenu", "ItemOuter")}`] : [],
-          extraFocused: [`${menu} ${item}:is(:focus,:focus-within)`] }) +
+      // 3.4.22 (Z19, Z32, Vonn's videos: moving up and down the Steam menu showed no focus at all, at home and in a game's
+      // overlay): menu-rows' row rule carries `:not(:is(NavigationColumn, NavigationBox) *)`, whose boosted classes count
+      // as one more id, so its transparent background (3 ids) outranked this rule's plate and bar (2 ids) on every row.
+      // The focused row is now read with two more ids (`lift`), and the ItemOuter path names the row relative to its
+      // wrapper (3.4.15's wrapper selector repeated the whole `html ... Menu` prefix after the wrapper and never matched).
+      // Steam puts .gpfocus on the row itself (the tour snapshot: Item is the Panel Focusable, ItemOuter is not).
+      const lift = ":not(#core-z19):not(#core-z19b)";
+      const lifted = `${ROOT} ${s("mainmenu", "Menu")}${lift}`;
+      const subLifted = ["SubItem", "SubMenuItem", "SubItems"].map(key => s("mainmenu", key)).filter(Boolean).map(sel => `${lifted} ${sel}`);
+      const wrapperFocused = s("mainmenu", "ItemOuter") ? [`${lifted} ${s("mainmenu", "ItemOuter")}:is(.gpfocus,:focus-visible) ${item}`] : [];
+      return navListFocusCss({ items: [`${lifted} ${item}`, ...subLifted],
+          extraFocused: [`${lifted} ${item}:is(:focus,:focus-within)`, ...wrapperFocused] }) +
         // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
         // side-menu watch (up to 150 ms later).
         `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
@@ -1121,6 +1161,40 @@ function rules(mark: string | undefined): Rule[] {
       `${ROOT} ${s("mainmenu", "ActiveDot")}{${imp({ display: "none", "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent" })}}` +
       (s("mainmenu", "Item") && s("mainmenu", "Active") ? `${ROOT} ${s("mainmenu", "Item")}${s("mainmenu", "Active")}:not(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
         `${ROOT} ${s("mainmenu", "Item")}${s("mainmenu", "Active")} ${s("mainmenu", "ItemLabel")}{${imp({ color: C.white })}}` : "") },
+    // 3.4.22 (Z32, Vonn's in-game video: the left menu looked stuck): Steam centres the rows in the menu column; with
+    // Core's 80 px logo band in flow and a game's extra rows the list is taller than the column, and a centred flex column
+    // clips its overflow at both ends where no scroll reaches. `safe center` starts an overflowing list at the top (under
+    // the band) and the column scrolls (no scrollbar), so Steam's focus scrolls every row into view below the band.
+    { id: "menu-scroll-3422", needs: [["mainmenu", "Menu"]], css: s => {
+      const lists = [`${ROOT} ${s("mainmenu", "Menu")}${NOT_WIDE}`, ...(s("mainmenu", "NavigationBox") ? [`${ROOT} ${s("mainmenu", "NavigationBox")}`] : [])];
+      return `${lists.join(",")}{${imp({ "justify-content": "safe center", "overflow-y": "auto", "overflow-x": "hidden", "scrollbar-width": "none", "scroll-padding-top": `${CORE_MENU_LOGO_BAND}px` })}}` +
+        `${lists.map(sel => `${sel}::-webkit-scrollbar`).join(",")}{${imp({ display: "none", width: "0", height: "0" })}}`;
+    } },
+    // 3.4.22 (Z33, Vonn's in-game video, Persona 3 Reload: the game column's rows (Resume game ... Exit game) still focused
+    // in Steam's blue, and the controller layout's Controller settings button stayed Steam blue). The column's
+    // rows are found by structure as well as by key: every Focusable in the game's column that holds no other Focusable is
+    // a row; focused it takes the row look (#4B545D plate, 3 px crimson bar in its gutter) with everything Steam draws in
+    // or around it cleared, read with four more ids than any Steam or Core row rule. Controller settings (tour snapshot of
+    // the overlay: a text-only Focusable, the last child of the summary's bottom bar, `_1T2RsCEMP1dxEe5SbHzxlL`, in no
+    // class map Core reads) is a button: gunmetal at rest, flat crimson with the short white line when focused.
+    { id: "ingame-focus-3422", needs: [], needsAny: [["mainmenu", "AppColumn"], ["mainmenu", "NavigationColumn"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"], ["overlay", "ControllerConfiguratorWrapper"]], css: s => {
+      const z = ":not(#core-z33):not(#core-z33b):not(#core-z33c):not(#core-z33d)";
+      const app = ["AppColumn", "AppColumnContent", "AppRunningControls"].map(key => s("mainmenu", key)).filter(Boolean).map(sel => `${ROOT} ${sel}${z}`);
+      const keyed = ["NavigationMenuItem", "SelectableAppWindow"].map(key => s("mainmenu", key)).filter(Boolean).map(sel => `${ROOT} ${sel}${z}`);
+      const leaf = ".Panel.Focusable:not(:has(.Panel.Focusable))";
+      const rows = [...app.flatMap(column => [`${column} ${leaf}`, ...(s("mainmenu", "Item") ? [`${column} ${s("mainmenu", "Item")}`] : [])]), ...keyed];
+      const focused = rows.flatMap(row => [`${row}:is(.gpfocus,:focus-visible)`, `${row}:has(.gpfocus)`]);
+      const roots = [s("configsummary", "ControllerConfiguratorSummary"), s("configurator", "ControllerConfiguratorMain"), s("overlay", "ControllerConfiguratorWrapper")].filter(Boolean).map(sel => `${ROOT} ${sel}${z}`);
+      const buttons = roots.map(root => `${root} .Panel.Focusable > .Panel.Focusable:last-child:not(:has(*))`);
+      return (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none" })}}` +
+          `${focused.join(",")}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}` +
+          `${focused.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", opacity: "0" })}}` +
+          `${focused.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none", "box-shadow": "none", "text-shadow": "none" })}}` : "") +
+        (buttons.length ? `${buttons.join(",")}{${imp({ ...primaryRestDeclarations(), "background-color": Z33_BUTTON_REST, "border-radius": CONTROL, border: "0" })}}` +
+          `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ ...FOCUS_PRIMARY, "border-radius": CONTROL })}}` : "") +
+        (s("configsummary", "SettingsDialogButton") ? `${roots.map(root => `${root} ${s("configsummary", "SettingsDialogButton")}`).join(",")}{${imp({ ...primaryRestDeclarations(), "background-color": Z33_BUTTON_REST, "border-radius": CONTROL, border: "0" })}}` +
+          `${roots.map(root => `${root} ${s("configsummary", "SettingsDialogButton")}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ ...FOCUS_PRIMARY, "border-radius": CONTROL })}}` : "");
+    } },
     // The "MENU" footer under the panel: black.
     { id: "menu-footer", needs: [["mainmenu", "FooterBoxShadow"]], css: s =>
       `${ROOT} ${s("mainmenu", "FooterBoxShadow")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
@@ -2356,6 +2430,32 @@ function rules(mark: string | undefined): Rule[] {
       if (k("TickActive")) out.push(`${k("TickActive")}{${imp({ "background-color": C.crimson })}}`);
       return out.join("");
     } },
+    // 3.4.22 (Z27, Vonn's video: Quick Access > Core's TV volume slider, focused, fell back to Steam's: no crimson fill, a
+    // grey dotted notch track, Steam's chunky square thumb, and the row lost its crimson bar). ControlCenter.tsx's slider
+    // rules used [class*="Slider..."] substrings, which never match Steam's hashed classes, and :focus-within, which
+    // Steam's gamepad focus (.gpfocus) does not set. Core's slider in Core's own Quick Access rows, rest and focused
+    // alike, from the slider class map: the crimson fill to the value (Steam's --normalized-slider-value), no notches,
+    // a round 15 px white knob; the row (Core's .ph-quick-volume-row / .ph-quick-slider) takes the row focus (#4B545D
+    // plate, 3 px crimson bar in its gutter) and Steam's field inside it draws nothing of its own.
+    { id: "quick-slider-3422", needs: [["slider", "SliderTrack"]], css: s => {
+      const z = ":not(#core-z27)";
+      const scopes = [`${ROOT} .ph-controls .ph-quick-slider${z}`];
+      const at = (key: string, map: CoreUiMapName = "slider") => s(map, key) ? scopes.map(scope => `${scope} ${s(map, key)}`) : [];
+      const both = (list: string[]) => list.join(",");
+      const value = "calc(var(--normalized-slider-value, 0) * 100%)";
+      const track = at("SliderTrack"), handle = at("SliderHandle"), notches = [...at("SliderNotchContainer"), ...at("SliderNotch"), ...at("SliderNotchTick")];
+      const rows = [`${ROOT} .ph-controls .ph-quick-volume-row${z}`, `${ROOT} .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="tv"],[data-core-quick-panel="game"]) .ph-quick-slider${z}`];
+      const focused = rows.flatMap(row => [`${row}:has(.gpfocus)`, `${row}:focus-within`]);
+      return (track.length ? `${both(track)},${both(track.map(sel => `${sel}:is(.gpfocus *,.gpfocuswithin *)`))}{${imp({ height: "4px", "border-radius": "2px", border: "0", "box-shadow": "none", "background-color": C.raised,
+          "background-image": `linear-gradient(90deg, ${C.crimson} 0%, ${C.crimson} ${value}, ${C.raised} ${value}, ${C.raised} 100%)` })}}` +
+          `${both(track.flatMap(sel => [`${sel}::before`, `${sel}::after`]))}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` : "") +
+        (notches.length ? `${both(notches)}{${imp({ display: "none" })}}` : "") +
+        (handle.length ? `${both(handle)},${both(handle.map(sel => `${sel}:is(.gpfocus *,.gpfocuswithin *)`))}{${imp({ width: "15px", height: "15px", "min-width": "15px", "min-height": "15px", "border-radius": "50%",
+          "background-color": C.white, "background-image": "none", border: "0", "box-shadow": "none", outline: "none", transform: "none", scale: "none" })}}` +
+          `${both(handle.flatMap(sel => [`${sel}::before`, `${sel}::after`]))}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", display: "none" })}}` : "") +
+        `${focused.join(",")}{${imp({ ...FOCUS_ROW, "border-bottom-color": "transparent" })}}` +
+        (s("gamepaddialog", "Field") ? `${rows.map(row => `${row} ${s("gamepaddialog", "Field")}`).join(",")},${rows.map(row => `${row} ${s("gamepaddialog", "Field")}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "padding-left": "0" })}}` : "");
+    } },
     // 3.4.5 (approved): one checkbox everywhere Core styles (Steam Settings' boxes such as 24-hour clock, Core's pages,
     // plugin pages): square, raised, crimson with a white tick when on, the crimson bar on focus. A toggle (its rail) is
     // never taken for a checkbox.
@@ -3213,9 +3313,12 @@ function searchPageCss(s: (map: CoreUiMapName, key: string) => string, t: (id: s
   // Y7: the pill: out of the top bar's flow, centred SEARCH_PILL_PLACE.topPx down (under the bar, above the tabs), one
   // size whether it has the focus or not; translucent gunmetal and a faint edge at rest; focused, the grey plate and the
   // crimson left bar in its gutter (FOCUS_ROW). Nothing inside it draws a focus mark of its own.
-  return `${pill}{${imp({ position: "absolute", top: `${L.topPx}px`, left: "50%", right: "auto", bottom: "auto", transform: "translateX(-50%)", translate: "none", "z-index": "1",
+  // 3.4.22 (Z11, tour 3.4.21 49 / 50: the pill jumped about 280 px right when focused): centred by left / right 0 and auto
+  // margins, not translateX(-50%): the focus look clears transform and translate (a focused row never moves), which
+  // dropped the centring on focus. Now nothing moves it, focused or not.
+  return `${pill}{${imp({ position: "absolute", top: `${L.topPx}px`, left: "0", right: "0", bottom: "auto", transform: "none", translate: "none", "z-index": "1",
       display: "flex", "align-items": "center", flex: "none", width, "min-width": width, "max-width": `${P.maxWidthPx}px`, height: `${P.heightPx}px`, "min-height": `${P.heightPx}px`,
-      margin: "0", "box-sizing": "border-box", "padding-left": `${ROW_GUTTER_PX + 12}px`, "padding-right": "7px", gap: "10px", overflow: "hidden", transition: "none",
+      margin: "0 auto", "box-sizing": "border-box", "padding-left": `${ROW_GUTTER_PX + 12}px`, "padding-right": "7px", gap: "10px", overflow: "hidden", transition: "none",
       "border-radius": `${P.radiusPx}px`, "background-color": P.rest, "background-image": "none", border: `1px solid ${P.edge}`, "box-shadow": "none", outline: "none", "backdrop-filter": "none" })}}` +
     `${pillFocus.join(",")}{${imp({ ...FOCUS_ROW, "border-color": "transparent", "border-radius": `${P.radiusPx}px` })}}` +
     `${pill}::after,${pill}::before{${imp({ content: "none", display: "none" })}}` +

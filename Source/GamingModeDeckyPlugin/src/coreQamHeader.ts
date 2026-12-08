@@ -22,6 +22,17 @@ export const coreQamHeader = {
   subscribe(listener: Listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
 };
 
+// 3.4.22 (Z17, Vonn: Settings, Power, Jarvis and the alert could not be reached with the controller): a Focusable drawn
+// inside the tab's title is outside the panel's focus tree (Steam renders the title beside the tab's content, not in it),
+// so pressing Up from Audio output never reached it. The title now draws only an empty slot (QAM_TITLE_SLOT_ATTRIBUTE)
+// on its right; Quick Access > Core's panel portals its own Focusable row into it (ControlCenter.tsx QuickHeaderRow). A
+// React portal keeps the panel's context, so the row is a child of the panel's focus node wherever it is drawn. The store
+// above is no longer filled (kept for the tests and any old caller).
+export const QAM_TITLE_SLOT_ATTRIBUTE = "data-core-qam-title-slot";
+export function findQamTitleSlot(doc: { querySelector?: (selector: string) => any } | null | undefined): Element | null {
+  try { return (doc?.querySelector?.(`[${QAM_TITLE_SLOT_ATTRIBUTE}="core"]`) as Element | null) ?? null; } catch { return null; }
+}
+
 // The same for Jarvis's tab title (X21): its status kicker (READY / LISTENING... / SETUP NEEDED) on the title row, from
 // the state the panel reads.
 export type JarvisKicker = "ready" | "listening" | "setup" | "offline" | null;
