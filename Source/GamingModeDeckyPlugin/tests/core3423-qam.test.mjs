@@ -24,7 +24,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 test("AC9: a Quick Access rail tab never gets the palette's compact line on its own box (one marker, the ::before's)", () => {
   // The 3.4.22 snapshot: the rail tab is _1S76C3gQf4oOTbLdTMVH0m, read by the palette as compact (data-core-pal-shape).
   const maps = { quickaccess: { Tab: "_1S76C3gQf4oOTbLdTMVH0m", Tabs: "_3Ag1wVkrYOaZyOUNWGLf3Y", Menu: "_QM", Selected: "_2QHMua1-KysYKpszTPAW_O" }, tabbedpage: { Tab: "_TT" } };
-  const css = styles.buildCoreUiCss(maps, {}).css;
+  const css = styles.buildCoreUiCssSource(maps, {}).css;
   const palette = part(css, "game-palette");
   const compact = palette.split("}").find(rule => rule.includes('[data-core-pal-shape="compact"]:not([data-core-pal])'));
   assert.ok(compact, "the compact focus rule");
@@ -67,7 +67,7 @@ test("AB5: a Core row that already shows the toast's emblem gets no second Core 
 });
 
 test("AB10: Clear all on the title row's right end, at id strength (Z5 lost to qam-title's wrap)", () => {
-  const css = styles.buildCoreUiCss({ toasttemplates: { StandardTemplate: "_ST", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css;
+  const css = styles.buildCoreUiCssSource({ toasttemplates: { StandardTemplate: "_ST", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css;
   const rules = part(css, "notifications").replaceAll(styles.CORE_UI_BOOST, "<b>");
   assert.match(rules, /:has\(> \[data-core-notif-clear="header"\]\)<b><b>[^{]*\{[^}]*flex-wrap:nowrap !important/);
   assert.match(rules, /\[data-core-notif-clear="header"\]<b><b>\{order:2 !important;flex:0 0 auto !important;margin-left:auto !important/);
@@ -126,7 +126,7 @@ test("AC12: \"Per-game set...\" is \"Game profile\" in all twelve languages", ()
 
 test("AC12: the slider knob centred on its track (rule and tour check)", () => {
   const maps = { slider: { SliderControl: "_SC", SliderTrack: "_ST", SliderHandle: "_SH", SliderHandleContainer: "_SHC" } };
-  const css = part(styles.buildCoreUiCss(maps, {}).css, "quick-slider-3423");
+  const css = part(styles.buildCoreUiCssSource(maps, {}).css, "quick-slider-3423");
   assert.match(css, /\.ph-quick-slider:not\(#core-ac12\) \._SC[^{]*\{position:relative !important;height:16px/);
   assert.match(css, /\._ST[^{]*\{position:absolute !important;left:0 !important;right:0 !important;width:auto !important;top:6px !important;bottom:auto !important;height:4px/);
   assert.match(css, /\._SHC[^{]*\{top:0 !important;bottom:0 !important;height:auto !important;margin-top:0 !important;margin-bottom:0 !important;display:flex !important;align-items:center/);

@@ -39,7 +39,7 @@ test("1. the UI Tour's results are a Core dialog: Steam's frame cleared, black +
   // 3.4.19 (W1): Core's primary buttons: gunmetal at rest, crimson with the short white line only on focus.
   assert.match(css, /\$\{corePrimaryCss\("\.core-tour \.core-tour-actions \.DialogButton", \["\.core-tour \.core-tour-actions \.DialogButton\.gpfocus"/);
   // The sheet: Steam's dialog plate never paints around a Core dialog, and its frame is cleared.
-  const sheet = part(styles.buildCoreUiCss({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI" } }, {}).css, "steam-dialogs");
+  const sheet = part(styles.buildCoreUiCssSource({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI" } }, {}).css, "steam-dialogs");
   assert.match(sheet, /\.ModalPosition_Content:not\(:has\(\[data-core-own-dialog\]\)\) \.DialogContent:not\(#core-ui-boost\)\{background-color:#1A1D21/);
   assert.match(sheet, /\.ModalPosition_Content:has\(\[data-core-own-dialog\]\):not\(#core-ui-boost\)[,{]/);
   assert.equal(styles.CORE_OWN_DIALOG_ATTRIBUTE, "data-core-own-dialog");
@@ -95,7 +95,7 @@ test("3. Home's screen two can always reach the top; a page resting with screen 
 
 test("4. Search: rows only as tall as the capsule, the Library's spacing between them", () => {
   const maps = { searchresults: { GamepadSearch: "_GS", ResultsRow: "_RR", ResultTemplate: "_RT", ResultTemplateImage: "_RTI" }, tabbedpage: { TabCount: "_TC" } };
-  const css = part(styles.buildCoreUiCss(maps, {}).css, "search-pages");
+  const css = part(styles.buildCoreUiCssSource(maps, {}).css, "search-pages");
   assert.match(css, /_RT:not\(#core-ui-boost\)\{height:auto !important;min-height:0 !important;margin-bottom:0 !important;padding-bottom:0 !important\}/);
   assert.match(css, new RegExp(`_RR:not\\(#core-ui-boost\\)\\{height:auto !important;min-height:0 !important;margin-top:0 !important;margin-bottom:0 !important;padding-top:${styles.SEARCH_ROW_LIFT_ROOM_PX}px !important;padding-bottom:${styles.SEARCH_ROW_GAP_PX - styles.SEARCH_ROW_LIFT_ROOM_PX}px`));
   assert.equal(styles.SEARCH_ROW_GAP_PX, 40);
@@ -121,7 +121,7 @@ test("6. toasts: Core's accent is a 3 px full-height left bar (the toast window 
   const ps = readFileSync(join(here, "..", "quick_settings", "helper", "core_toast.ps1"), "utf8");
   assert.match(ps, /\$accent\.Width = \[Math\]::Max\(3, \[Math\]::Round\(3 \* \$px\)\)/);
   assert.match(ps, /\$accent\.HorizontalAlignment = "Left"; \$accent\.VerticalAlignment = "Stretch"/);
-  const css = part(styles.buildCoreUiCss({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI", Body: "_BO" } }, {}).css, "toasts");
+  const css = part(styles.buildCoreUiCssSource({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI", Body: "_BO" } }, {}).css, "toasts");
   assert.doesNotMatch(css, /radial-gradient/, "a flat strip, no round caps");
   assert.match(css, /background-size:3px 100% !important;background-position:0 0 !important/);
 });

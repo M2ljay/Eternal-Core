@@ -26,13 +26,13 @@ const MAPS = { mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_II", ItemLabel:
   configsummary: { ControllerConfiguratorSummary: "_CS" }, header: { Header: "_H" } };
 
 test("AC14: the in-game menu list scrolls under the logo band (the overlay's wide window too)", () => {
-  const css = part(styles.buildCoreUiCss(MAPS, {}).css, "ingame-menu-3423");
+  const css = part(styles.buildCoreUiCssSource(MAPS, {}).css, "ingame-menu-3423");
   assert.match(css, /\._MM[^{]*:is\(\[data-core-wide\] \*\):not\(#core-ac14\)\{justify-content:flex-start !important;overflow-y:auto !important;overflow-x:hidden !important;min-height:0 !important;max-height:100% !important/);
   assert.match(css, /scroll-padding-top:80px !important/);
 });
 
 test("AC14: the diagram stays hidden until Controller settings is the focused column; the card shows while that row has the focus", () => {
-  const css = part(styles.buildCoreUiCss(MAPS, {}).css, "ingame-menu-3423");
+  const css = part(styles.buildCoreUiCssSource(MAPS, {}).css, "ingame-menu-3423");
   assert.ok(css.includes(":not(:has(._CCF._CCF:not(#core-ui-boost))):not(:has(.FocusedColumn)):not(#core-ac14) div:has(> ._CS"), "the pane's holders while the controller column is not focused");
   assert.match(css, /div:has\(> \* > \* > \* > \._CS[^{]*\{visibility:hidden !important;pointer-events:none !important\}/);
   assert.match(css, /\.core-ingame-preview:not\(#core-ac14\)\{display:none !important\}/);
@@ -96,7 +96,7 @@ test("AC14: the rail collapses to 56 px with the emblem and centred icons; the l
   assert.deepEqual(plain(layout.railPlan({ menuLeft: 0, appLeftRaw: 40 })), { collapsed: true, shift: 16 }, "the photo: the list 40 px in, over the icons");
   assert.deepEqual(plain(layout.railPlan({ menuLeft: 0, appLeftRaw: 240 })), { collapsed: false, shift: 0 }, "the menu open: the list beside the 240 px menu");
   assert.deepEqual(plain(layout.railPlan({ menuLeft: 0, appLeftRaw: 70 })), { collapsed: true, shift: 0 });
-  const css = part(styles.buildCoreUiCss(MAPS, {}).css, "ingame-menu-3423");
+  const css = part(styles.buildCoreUiCssSource(MAPS, {}).css, "ingame-menu-3423");
   assert.match(css, /\._MM[^{]*:is\(html\[data-core-ingame-rail="collapsed"\] \*\):not\(#core-ac14\)\{width:56px !important;min-width:56px !important;max-width:56px/);
   assert.match(css, /:is\(html\[data-core-ingame-rail="collapsed"\] \*\):not\(#core-ac14\) \._IL[^{]*\{opacity:0 !important/);
   assert.match(css, /:is\(html\[data-core-ingame-rail="collapsed"\] \*\):not\(#core-ac14\) \._MI[^{]*\{justify-content:center !important/);
@@ -126,7 +126,7 @@ test("AC14: Controller settings and Community Layouts are a page of their own in
   assert.equal(chrome.routePage("/app/2161700/controllerconfigurator/main"), "controller-config");
   assert.equal(chrome.routePage("/routes/app/2161700/controllerconfigurator/chooseconfiguration/community"), "controller-config");
   assert.equal(chrome.routePage("/library/app/2161700"), "game");
-  const css = part(styles.buildCoreUiCss(MAPS, {}).css, "controller-config-3423");
+  const css = part(styles.buildCoreUiCssSource(MAPS, {}).css, "controller-config-3423");
   assert.match(css, /\[data-react-nav-root\]:is\(html\[data-core-page="controller-config"\] \*\):not\(#core-ac14-config\)\{background-color:#000000 !important/);
   assert.match(css, /:is\(\.DialogButton,button\):not\(\[role="switch"\]\):not\(\[role="checkbox"\]\):not\(#core-ac14-config\)\{background-color:#23282E/);
   assert.equal(tour.controllerSettingsRoute(2161700), "/app/2161700/controllerconfigurator/main");

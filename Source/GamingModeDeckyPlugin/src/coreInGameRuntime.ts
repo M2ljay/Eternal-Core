@@ -89,7 +89,7 @@ export function installCoreInGame(locale: () => string): () => void {
       if (!wasReady && patcher.ready()) { wasReady = true; setTimeout(refreshSteamMenu, 0); }
     },
     // 3.4.24 (AD16): the compact controller layout card is Core's own element in the overlay's window (installInGameLayout),
-    // no longer an extra row of Steam's list (it never showed: the list's column clips it, and its :has() rule looked in
+    // no longer an extra row of Steam's list (it never showed: the list's column clips it, and its has-selector rule looked in
     // the wrong column).
     app: () => { const id = runningApp(); try { return id ? (window as any).appStore?.GetAppOverviewByAppID?.(id) ?? { appid: id } : undefined; } catch { return id ? { appid: id } : undefined; } },
     // 3.4.22: what the step saw instead goes into the line, once per stage and shape.

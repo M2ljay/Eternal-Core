@@ -90,7 +90,7 @@ test("1. the toast never sits over Quick Access or the Steam menu, and is placed
 
 test("3. on Media nothing Core read draws the crimson focus edge; only the tiles show focus", () => {
   const styles = load("coreUiStyles.ts");
-  const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM" } }).css;
+  const css = styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM" } }).css;
   const media = css.split("\n").find(line => line.startsWith("/* media-page */"));
   assert.match(media, /:is\(\[data-core-page="media"\] \*\)\[data-core-pal-seen\]:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\),[^{]*::after\{box-shadow:none !important;outline:none !important\}/);
   // It comes after game-palette's generic bar, so it wins at equal specificity.
@@ -128,7 +128,7 @@ test("4. nothing downloading: the idle area is Core's empty screen in small (emb
 
 test("5. Steam's DialogCheckbox (24-hour clock, Skip Preview) is Core's: raised box, crimson and white when ticked, a ring on focus", () => {
   const styles = load("coreUiStyles.ts");
-  const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM" } }).css;
+  const css = styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM" } }).css;
   const boxes = css.split("\n").find(line => line.startsWith("/* checkboxes */"));
   assert.ok(boxes, "applied without the dialog class map");
   assert.match(boxes, /html\[data-core-ui\] \.DialogCheckbox\{width:22px !important;height:22px !important;[^}]*background-color:#2A2F36 !important;[^}]*border-radius:var\(--core-r-small, 4px\)/);
@@ -235,7 +235,7 @@ test("14b. one set of radius tokens, the same for Core's pages and Steam's surfa
   assert.match(palette.coreEdgeBarCss(), /^background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px[^;]*;background-size:100% 100%, 100% 100%, 3px calc\(100% - 19px\);background-position:0 0, 0 0, 6px 50%;background-repeat:no-repeat;box-shadow:none$/);
   assert.equal(palette.coreFocusRing(), "0 0 0 2px #000000, 0 0 0 5px #E0314A");
   assert.equal(styles.focusRingShadow(), palette.coreFocusRing());
-  const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" }, quickaccess: { Menu: "_QM" } }).css;
+  const css = styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM", Item: "_MI" }, quickaccess: { Menu: "_QM" } }).css;
   // 3.4.10: no crimson edge is an inset shadow any more; game-palette's element Core read but did not paint takes the
   // focus standard's row too (tests/coreFocus3410.test.mjs).
   // 3.4.15 (item 18): only an element holding nothing focusable (an item, never a container).
@@ -357,7 +357,7 @@ test("20. the Quick panel is held at its top while it fits; a panel taller than 
   assert.equal(listeners.size, 0);
   const center = source("ControlCenter.tsx");
   assert.match(center, /const stopHold=holdTopWhileFits\(onboardingRoot\.current\);/);
-  assert.match(center, /\.ph-controls:has\(\[data-core-quick-panel\]\)\{padding-bottom:0\}/);
+  assert.match(center, /\.ph-controls\.ph-controls-quick\{padding-bottom:0\}/);
   assert.match(center, /data-core-quick-panel="true"/);
 });
 

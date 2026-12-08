@@ -10,7 +10,7 @@ import ts from "typescript";
 // never again disable a whole surface; a map that is not found leaves its closest module's key names in the snapshot.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts" };
 const cache = new Map();
 function load(file) {
@@ -99,7 +99,7 @@ test("with today's client every Quick Access rule applies and the rows and rail 
   assert.equal(found.routes.quickaccess, "classic");
   assert.equal(found.routes.gamepaddialog, "classic");
   assert.ok(!("quickaccess" in found.candidates) && !("gamepaddialog" in found.candidates));
-  const sheet = styles.buildCoreUiCss(found.maps);
+  const sheet = styles.buildCoreUiCssSource(found.maps);
   for (const id of QAM_RULES) assert.ok(sheet.applied.includes(id), id);
   for (const id of sheet.skipped) assert.ok(!id.startsWith("qam-"), id);
   const qa = real.quickaccess;
@@ -125,12 +125,12 @@ test("a map that is not found leaves its closest module's key names (never its c
   assert.ok(!JSON.stringify(candidate).includes("_qa"), "no hashed class in the candidate");
   const recorded = snap.candidateList(found.candidates);
   assert.equal(recorded.quickaccess.missing.join(), candidate.missing.join());
-  const sheet = styles.buildCoreUiCss(found.maps);
+  const sheet = styles.buildCoreUiCssSource(found.maps);
   assert.ok(sheet.skipped.includes("qam-panel"));
 });
 
 test("Home's tab row: one crimson marker on the open tab, no pill, a clear row, scoped to Core Home's tabbed page", () => {
-  const sheet = styles.buildCoreUiCss({ ...others, ...real });
+  const sheet = styles.buildCoreUiCssSource({ ...others, ...real });
   assert.ok(sheet.applied.includes("home-tabs"));
   const part = sheet.css.split("\n").find(line => line.startsWith("/* home-tabs */"));
   assert.ok(part.includes(":has([data-core-home-tab])"));
@@ -144,7 +144,7 @@ test("Home's tab row: one crimson marker on the open tab, no pill, a clear row, 
 });
 
 test("the top bar's search: found through the header map and structure, transparent with a steel underline, crimson on focus (3.3.9)", () => {
-  const sheet = styles.buildCoreUiCss({ ...others, ...real });
+  const sheet = styles.buildCoreUiCssSource({ ...others, ...real });
   assert.ok(sheet.applied.includes("search-field"));
   const part = sheet.css.split("\n").find(line => line.startsWith("/* search-field */"));
   assert.ok(part.includes("._HdHeader") && part.includes("div:has(> input)"));
@@ -161,7 +161,7 @@ test("the top bar's search: found through the header map and structure, transpar
 });
 
 test("Steam's dialog field rows (Settings and other pages): the focused row gunmetal with the crimson bar", () => {
-  const sheet = styles.buildCoreUiCss({ ...others, ...real });
+  const sheet = styles.buildCoreUiCssSource({ ...others, ...real });
   assert.ok(sheet.applied.includes("dialog-fields"));
   const part = sheet.css.split("\n").find(line => line.startsWith("/* dialog-fields */"));
   assert.ok(part.includes(real.gamepaddialog.Field) && part.includes(real.gamepaddialog.FieldLabel));
@@ -170,7 +170,7 @@ test("Steam's dialog field rows (Settings and other pages): the focused row gunm
 
 test("3.3.9: with the live key lists every new surface's rule applies, in the Core look", () => {
   const maps = { ...others, ...live, quickaccess: real.quickaccess, gamepaddialog: real.gamepaddialog };
-  const sheet = styles.buildCoreUiCss(maps);
+  const sheet = styles.buildCoreUiCssSource(maps);
   for (const id of ["game-hero", "game-playbar", "game-screen-two", "game-sections", "settings-pages", "toggles", "downloads-page", "download-bar",
     "ingame-menu", "overlay-configurator", "search-pages"]) assert.ok(sheet.applied.includes(id), id);
   // game-cloud waits for the play section's map, not read live yet.
@@ -218,7 +218,7 @@ test("Home after Art Hero (Steam's row, the fallback since 3.3.10): the art one 
       RecentGamesBackgroundImage: "_RgImg", RecentGamesHeader: "_RgHead", RecentGamesInnerContainer: "_RgInner" },
     carousel: { CarouselCapsuleBackgroundGlow: "_CaGlow", CarouselGameLabelWrapper: "_CaLabel", ShowAsHovered: "_CaHover", Play: "_CaPlay", ActionIcon: "_CaIcon" },
     home: { TabbedContent: "_HmTabbed", RecentSection: "_HmRecent" } };
-  const sheet = styles.buildCoreUiCss(maps);
+  const sheet = styles.buildCoreUiCssSource(maps);
   const part = sheet.css.split("\n").find(line => line.startsWith("/* home-hero */")).replaceAll(styles.CORE_UI_BOOST, "");
   const a = styles.CORE_HOME_ART;
   assert.ok(part.includes(`mask-image:linear-gradient(180deg, #000000 ${a.fadeFrom}%, transparent 100%)`), "a short fade at the bottom only");
@@ -250,7 +250,7 @@ test("the Steam menu's module (with its in-game keys) is the menu; a lookalike w
   for (const order of [[lookalike, menu], [menu, lookalike]]) {
     const found = styles.findCoreUiMapsDetailed(decky3(order), { candidates: false });
     assert.equal(found.maps.mainmenu, menu);
-    const css = styles.buildCoreUiCss(found.maps).css;
+    const css = styles.buildCoreUiCssSource(found.maps).css;
     assert.match(css, new RegExp(`/\\* menu-panel \\*/[^\\n]*\\.${menu.Menu}\\.`), "menu-panel targets the real menu's class");
     assert.ok(css.includes("/* ingame-menu */") && css.split("\n").find(line => line.startsWith("/* ingame-menu */")).includes(`.${menu.AppColumn}.`), "the in-game menu from the same module");
     assert.doesNotMatch(css, /_x\b|_a\b/);
@@ -281,7 +281,7 @@ test("3.3.10: Settings takes the prefixed module over the older one, whichever c
     const found = styles.findCoreUiMapsDetailed(decky3(order), { candidates: false });
     assert.equal(found.maps.settings, live.settings);
   }
-  const css = styles.buildCoreUiCss({ settings: live.settings }).css;
+  const css = styles.buildCoreUiCssSource({ settings: live.settings }).css;
   assert.doesNotMatch(css, /_OldCol/);
 });
 
@@ -298,7 +298,7 @@ test("3.3.10: every signature is checked for a second matching module (no first-
 });
 
 test("3.3.10: Settings, from the live key lists: black pages and their responsive variants, steel text, gunmetal rows", () => {
-  const sheet = styles.buildCoreUiCss({ settings: live.settings, settingstext: live.settingstext, gamepaddialog: real.gamepaddialog });
+  const sheet = styles.buildCoreUiCssSource({ settings: live.settings, settingstext: live.settingstext, gamepaddialog: real.gamepaddialog });
   assert.ok(sheet.applied.includes("settings-pages") && sheet.applied.includes("settings-text"), sheet.skipped.join(", "));
   const pages = sheet.css.split("\n").find(line => line.startsWith("/* settings-pages */"));
   for (const key of ["PagedSettingsDialog_PageListColumn", "PagedSettingDialog_ContentColumn", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_Title"]) {
@@ -311,15 +311,15 @@ test("3.3.10: Settings, from the live key lists: black pages and their responsiv
 });
 
 test("3.3.10: Steam's global confirm dialogs are gunmetal floats; alone they never make a stylesheet", () => {
-  assert.equal(styles.buildCoreUiCss({}).css, "", "nothing of Steam found: no stylesheet at all");
-  const css = styles.buildCoreUiCss({ settings: live.settings }).css;
+  assert.equal(styles.buildCoreUiCssSource({}).css, "", "nothing of Steam found: no stylesheet at all");
+  const css = styles.buildCoreUiCssSource({ settings: live.settings }).css;
   assert.match(css, /\/\* steam-dialogs \*\/[^\n]*\.GenericConfirmDialog:not\(#core-ui-boost\):not\(:has\(\[data-core-own-dialog\]\)\),[^{]*\{[^}]*background-color:#1A1D21 !important[^}]*border-radius:var\(--core-radius-float, 8px\)/);
   // 3.4.13 polish: a dialog Core draws itself (the UI Tour's results, the restart prompt) sits in a cleared frame.
   assert.match(css, /\.ModalPosition_Content:has\(\[data-core-own-dialog\]\):not\(#core-ui-boost\) \.DialogContent:not\(#core-ui-boost\)[^{]*\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;border:0 !important;padding:0 !important\}/);
 });
 
 test("3.3.10 Home: the tabbed page is its own row after screen one; the tab row is in the flow", () => {
-  const sheet = styles.buildCoreUiCss({ ...others });
+  const sheet = styles.buildCoreUiCssSource({ ...others });
   const layers = sheet.css.split("\n").find(line => line.startsWith("/* home-layers */")).replaceAll(styles.CORE_UI_BOOST, "");
   assert.match(layers, /\._TpPage\._TpPage:has\(\[data-core-home-tab\]\)\{position:relative !important;z-index:1/);
   assert.doesNotMatch(layers, /data-collector-shelf/, "The Collector's shelf left Home (win.36)");
@@ -331,7 +331,7 @@ test("3.3.10 Home: the tabbed page is its own row after screen one; the tab row 
 });
 
 test("3.3.10: no focus ring on any capsule, Core's or Steam's; Home keeps its overflow scale", () => {
-  const sheet = styles.buildCoreUiCss({ ...others });
+  const sheet = styles.buildCoreUiCssSource({ ...others });
   const part = sheet.css.split("\n").find(line => line.startsWith("/* capsule-focus */"));
   assert.doesNotMatch(part, /outline:\d|solid|translate:0 -6px/);
   // 3.4.15 (item 3): the crimson is the short line inside the cover (a ::after mark), never a ring: on the Library's tile
@@ -353,7 +353,7 @@ test("3.3.11: two copies of a module with the same keys: every rule targets both
   for (const order of [[copyA, copyB], [copyB, copyA]]) {
     const found = styles.findCoreUiMapsDetailed(decky3(order), { candidates: false });
     assert.equal(found.ambiguous.mainmenu.merged, 2);
-    const sheet = styles.buildCoreUiCss(found.maps);
+    const sheet = styles.buildCoreUiCssSource(found.maps);
     for (const rule of ["menu-panel", "menu-rows", "menu-focus", "menu-active"]) {
       const part = sheet.css.split("\n").find(line => line.startsWith(`/* ${rule} */`));
       assert.ok(part, rule);
@@ -372,7 +372,7 @@ test("3.3.11: two copies of a module with the same keys: every rule targets both
   assert.equal(found.ambiguous.settings.matches, 3);
   assert.equal(found.ambiguous.settings.merged, 2);
   assert.ok(!JSON.stringify(found.maps.settings).includes("_old"), "the smaller module is not merged");
-  const css = styles.buildCoreUiCss(found.maps).css;
+  const css = styles.buildCoreUiCssSource(found.maps).css;
   assert.ok(css.includes(`.${live.settings.PagedSettingsDialog_PageListColumn}.`) && css.includes(`.${twin.PagedSettingsDialog_PageListColumn}.`));
   assert.equal(snap.ambiguityList(found.ambiguous).settings.merged, 2, "the snapshot records the merge");
 });

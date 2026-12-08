@@ -55,7 +55,7 @@ test('the emblem stays on screen, and each wall gives its world the next family 
   const img=s.log.images.at(-1);if(!img)continue;
   assert.ok(img.x+img.w*0.04>=0&&img.x+img.w*0.96<=1280&&img.y+img.h*0.17>=0&&img.y+img.h*0.83<=720,`off screen at ${img.x},${img.y}`);
   const world=/<circle r="8\.6" fill="(#[0-9A-F]{6})" opacity="0\.4"/.exec(decodeURIComponent(img.src));if(world)seen.add(world[1]);}
- assert.deepEqual([...seen].sort(),['#39D0FF','#3E8BFF','#D9F23A','#E0314A','#FF8A1F'],'every family colour in turn (the locked hexes)');
+ assert.deepEqual([...seen].sort(),['#39D0FF','#B44CFF','#D9F23A','#E0314A','#FF8A1F'],'every family colour in turn (the locked hexes)');
 });
 
 test('3.4.8: the emblem turns slowly in zero-G; each wall flips the turn with a small kick; still when motion is reduced',()=>{
@@ -115,7 +115,7 @@ test('burn-in: dims after ten minutes, black after thirty (nothing drawn), the N
 test('performance: every mark decoded up front; 60 fps awake, 30 once dimmed; paused while hidden; words worked out once a minute',()=>{
  const s=load();
  const srcs=s.log.made.map(i=>decodeURIComponent(i.src||''));
- for(const hex of ['#E0314A','#3E8BFF','#FF8A1F','#D9F23A','#39D0FF'])assert.ok(srcs.some(src=>src.includes(`fill="${hex}" opacity="0.4"`)),`the ${hex} emblem is decoded before any wall hit`);
+ for(const hex of ['#E0314A','#B44CFF','#FF8A1F','#D9F23A','#39D0FF'])assert.ok(srcs.some(src=>src.includes(`fill="${hex}" opacity="0.4"`)),`the ${hex} emblem is decoded before any wall hit`);
  assert.ok(srcs.some(src=>src.includes('viewBox="0 0 320 230"')),'and Eternal\'s lock for Orbit');assert.ok(s.log.decoded>=6);
  const made=s.log.made.length;for(let i=0;i<200;i++)s.step(16);
  assert.equal(s.log.made.length,made,'no new image while it bounces');
@@ -166,11 +166,11 @@ test('3.4.8 logic: the double shockwave, the rebound spray (drag, fade), particl
  assert.equal(L.rippleAt(-1,true,outer),null,'not before it is born');assert.equal(L.rippleAt(1120,true,outer),null);
  const out={};assert.equal(L.rippleAt(560,true,outer,out),out,'fills the given object');assert.ok(out.radius>6&&out.radius<6+158&&near(out.width,2.4*0.75));
  assert.deepEqual({...L.rippleAt(260,false)},{radius:6+44*(1-Math.pow(0.5,3)),alpha:0.5*0.55,width:1.5},'a wall ring as before');
- const list=[],vx=-0.6,vy=0.8;L.cornerSpray(list,100,100,vx,vy,'#3E8BFF',0,seeded());
+ const list=[],vx=-0.6,vy=0.8;L.cornerSpray(list,100,100,vx,vy,'#B44CFF',0,seeded());
  assert.equal(list.length,16);const dir=Math.atan2(vy,vx);
  for(const p of list){const a=Math.atan2(p.vy,p.vx),sp=Math.hypot(p.vx,p.vy);let d=a-dir;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;
   assert.ok(Math.abs(d)<=0.72+1e-9,'inward along the rebound');assert.ok(sp>=110&&sp<=330);assert.ok(p.r>=1&&p.r<=2.35);assert.ok(p.life>=680&&p.life<=1100);}
- assert.deepEqual([...new Set(list.map(p=>p.colour))].sort(),['#3E8BFF','#E0314A','#E8EEF5']);
+ assert.deepEqual([...new Set(list.map(p=>p.colour))].sort(),['#B44CFF','#E0314A','#E8EEF5']);
  const p=list[0],v0=Math.hypot(p.vx,p.vy);L.stepParticles(list,1/60,16,L.SPARK.DRAG);assert.ok(near(Math.hypot(p.vx,p.vy),v0*0.94),'drag 0.94 per 60th');
  L.stepParticles(list,0.5,500,L.SPARK.DRAG);assert.ok(near(Math.hypot(p.vx,p.vy),v0*0.94*Math.pow(0.94,30)));
  assert.ok(L.particleAlpha({born:0,life:1000},500)===0.5);L.stepParticles(list,0.016,1101,0.94);assert.equal(list.length,0,'gone after their life');

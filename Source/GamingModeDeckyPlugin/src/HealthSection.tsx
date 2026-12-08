@@ -39,8 +39,9 @@ const style = `
 /* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): an attention card says so by its crimson label and value
    and a faint crimson tint over its gunmetal, never by a bar at its left edge. */
 .core-health-card{background:transparent;background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
-/* 3.4.15 (item 18): a card is a container when it holds buttons: it never takes focus styling, only its buttons do. */
-.core-health-card.gpfocus:not(:has(.Focusable,.DialogButton)){${coreFocus("row", { important: true })}}
+/* 3.4.15 (item 18): a card is a container when it holds buttons: it never takes focus styling, only its buttons do.
+   3.4.24 (AD1): told by the class Core renders on a card with buttons (core-health-card-actions), never by :has. */
+.core-health-card.gpfocus:not(.core-health-card-actions){${coreFocus("row", { important: true })}}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT}}
 .core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -70,7 +71,7 @@ function Card({ line, label, busy, onAction, tryThis }: { line: HealthLine; labe
   if (line.fix?.action && !fixes.some(action => action.id === line.fix!.action!.id)) fixes.push(line.fix.action);
   const step = fixes.length === 0 && line.fix?.step ? line.fix.step : "";
   return (
-    <Focusable className="core-health-card" flow-children="column" data-core-health-card={line.id}>
+    <Focusable className={fixes.length > 0 ? "core-health-card core-health-card-actions" : "core-health-card"} flow-children="column" data-core-health-card={line.id}>
       <span className="core-health-card-label">{label}</span>
       <div className="core-health-head">
         <span className="core-health-title">{line.title}</span>

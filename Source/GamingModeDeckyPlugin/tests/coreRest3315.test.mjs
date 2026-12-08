@@ -10,7 +10,7 @@ import ts from "typescript";
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts" };
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
@@ -23,7 +23,7 @@ function load(file) {
 const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
 const plain = value => JSON.parse(JSON.stringify(value));
 const styles = load("coreUiStyles.ts");
-const sheet = maps => styles.buildCoreUiCss(maps, {});
+const sheet = maps => styles.buildCoreUiCssSource(maps, {});
 const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "";
 
 // A small fake DOM: elements with classes, children, attributes, text and the few queries the code makes.

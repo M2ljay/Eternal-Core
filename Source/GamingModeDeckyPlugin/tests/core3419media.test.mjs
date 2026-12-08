@@ -20,7 +20,7 @@ const MAPS = { header: { Header: "_H" }, footer: { BasicFooter: "_F" }, tabbedpa
 
 test("W22 1: the Starfield fills Media (Steam's wrappers clear) and the top bar stays", () => {
   assert.equal(styles.headerHiddenOnPage("media", 2000, 758, 56, false), false);
-  const css = part(styles.buildCoreUiCss(MAPS, {}).css, "media-polish");
+  const css = part(styles.buildCoreUiCssSource(MAPS, {}).css, "media-polish");
   assert.match(css, /\[data-react-nav-root\]:is\(html\[data-core-page="media"\] \*\) > :is\(div,section\):not\(\.Focusable\):not\(:has\(> img\)\):not\(\.core-media-empty\),/);
   assert.match(css, /\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;backdrop-filter:none !important\}$/);
 });
@@ -36,7 +36,7 @@ test("W22 2: the empty state: camera icon, No captures yet, how to take one, two
   assert.deepEqual(plain(en.clips), { key: "Recording", label: "Clips saved automatically" });
   assert.deepEqual(Object.keys(dom.MEDIA_EMPTY_WORDS).sort(), ["de", "en", "es", "fr", "hi", "it", "ja", "ko", "pt", "ru", "uk", "zh"]);
   for (const [language, copy] of Object.entries(dom.MEDIA_EMPTY_WORDS)) assert.ok(copy.title && copy.body.includes("R1") && copy.shot.key === "Steam + R1" && copy.clips.key && copy.clips.label, language);
-  const css = part(styles.buildCoreUiCss(MAPS, {}).css, "polish-343");
+  const css = part(styles.buildCoreUiCssSource(MAPS, {}).css, "polish-343");
   assert.match(css, /\.core-media-empty-icon\{width:46px !important;height:46px !important;box-sizing:border-box !important;border-radius:50% !important;border:1\.5px solid rgba\(255,255,255,0\.14\) !important/);
   assert.match(css, /\.core-media-pill\{[^}]*border-radius:999px !important;background-color:rgba\(35,40,46,0\.72\) !important;border:1px solid rgba\(255,255,255,0\.08\)/);
   assert.match(css, /\.core-media-pill-key\{color:#E0314A !important;font-weight:700 !important\}/);
@@ -48,7 +48,7 @@ test("W22 2: the empty state: camera icon, No captures yet, how to take one, two
 });
 
 test("W22 3: filter tabs with one underline and no L1 / R1; 16:9 captures on Kinetic Dock with Media's values; clip badge; footer fade", () => {
-  const css = styles.buildCoreUiCss(MAPS, {}).css;
+  const css = styles.buildCoreUiCssSource(MAPS, {}).css;
   const tabs = part(css, "media-polish");
   assert.doesNotMatch(tabs, /content:"L1"/);
   assert.match(tabs, /body:is\(\[data-core-page="media"\] \*\) \._T\._T\._S\._S \._TT\._TT::after,[^{]*\{opacity:1 !important;background-color:#E0314A/, "the open tab's one line");

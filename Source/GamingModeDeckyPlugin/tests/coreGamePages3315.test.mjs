@@ -11,7 +11,7 @@ import ts from "typescript";
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
 const cache = new Map();
-const local = { "./coreMenuInput": "coreMenuInput.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreFocus": "coreFocus.ts" };
+const local = { "./coreMenuInput": "coreMenuInput.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts" };
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
@@ -24,7 +24,7 @@ function load(file) {
 const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
 const plain = value => JSON.parse(JSON.stringify(value));
 const styles = load("coreUiStyles.ts");
-const sheet = maps => styles.buildCoreUiCss(maps, {});
+const sheet = maps => styles.buildCoreUiCssSource(maps, {});
 const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "";
 const header = { Header: "_H", Clock: "_C" };
 

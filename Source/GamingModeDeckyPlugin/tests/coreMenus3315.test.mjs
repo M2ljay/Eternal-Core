@@ -22,7 +22,7 @@ const fakeReact = {
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const sandboxWindow = {};
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (cache.has(file)) return cache.get(file);
@@ -76,7 +76,7 @@ test("power menu: with Steam's localizer, Restart and Turn off are Core rows (ic
 });
 
 test("Steam menu: the focused row raised with the crimson bar; the page behind the open menu under the scrim", () => {
-  const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
+  const css = part(styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
   // 3.4.18 (V13): the shared navigation-list rule (the Power menu's look).
   assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(css, /_MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\):is\(html\[data-core-side-open="menu"\] \*\)\{outline:100vmax solid rgba\(0,0,0,0\.72\) !important;outline-offset:0/);
@@ -84,7 +84,7 @@ test("Steam menu: the focused row raised with the crimson bar; the page behind t
 });
 
 test("Assemble's full page is a Starfield host never marked nested; Settings rows keep label and control on one line", () => {
-  const sheet = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM" } }, {});
+  const sheet = styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM" } }, {});
   const host = JSON.parse(JSON.stringify(sheet.hosts)).find(entry => entry.id === "assemble-page");
   assert.equal(host.alone, true);
   const route = part(sheet.css, "settings-route");
@@ -93,8 +93,8 @@ test("Assemble's full page is a Starfield host never marked nested; Settings row
 });
 
 test("the Steam menu's close path: the wrapper, the panel and the scrim end with the close itself (3.3.15, the lingering menu)", () => {
-  const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", Container: "_MC" } }, {}).css, "menu-panel") +
-    part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
+  const css = part(styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM", Item: "_MI", Container: "_MC" } }, {}).css, "menu-panel") +
+    part(styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
   assert.equal(styles.MENU_OPEN, ":is(.gpfocuswithin)", "open while the Menu holds the focus (the open snapshots), closed at -240 px without it");
   // The wrapper's black follows the open Menu, never a closed one sliding out (the empty black panel that lingered).
   assert.match(css, /_MC\._MC:not\(#core-ui-boost\)[^{]*:has\(\._MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\)\)\{background-color:#000000/);

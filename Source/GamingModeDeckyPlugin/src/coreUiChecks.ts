@@ -556,6 +556,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
 
     // 3.4.24 (agent m4/3424-ingame: AD15, AD16): the game overlay's Steam menu.
     ...checks3424InGame(doc, dom as Checks3424InGameDom),
+    // 3.4.24 (agent m4/3424-perf: AD1 :has(), AD2 Library line, AD7 search, AD8 Apps icons, AD11 animations, AD13 Club).
+    ...checks3424Perf(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -1326,6 +1328,7 @@ export function paintChain(node: any, stop: any, view: any, depth = 8): string {
   return parts.join(" < ").slice(0, 300);
 }
 export const LINE_PROBE_ATTRIBUTE = "data-core-line-probe";
+export const LINE_PROBE_SELECTOR = `html [${LINE_PROBE_ATTRIBUTE}][${LINE_PROBE_ATTRIBUTE}]${":not(#core-line-probe)".repeat(12)}`;
 // Pure: the verdict from the three hits (true: the cover itself answered) and what was on top.
 export function linePaintVerdict(seen: { hits: boolean[]; top?: string; chain?: string; line: string }): CheckResult {
   if (seen.hits.length && seen.hits.every(Boolean)) return { id: "libraryLinePaint", ok: true };
@@ -1349,7 +1352,10 @@ export function checkLibraryLinePaint(doc: any, cover: any): CheckResult[] {
   const bottom = (parseFloat(after.bottom) || 4) + (parseFloat(after.height) || 3) / 2;
   const y = box.bottom - bottom * scale, mid = (box.left + box.right) / 2;
   const style = doc.createElement("style");
-  style.textContent = `[${LINE_PROBE_ATTRIBUTE}]::after{pointer-events:auto !important}`;
+  // 3.4.24 (AD2): the probe must out-rank Core's own line rule (pointer-events:none !important behind several id-weight
+  // boosts), or the hit test reads through the line to whatever is under it (3.4.23: tvCvy... inside the cover, the grid
+  // itself outside it, on every Library capture).
+  style.textContent = `${LINE_PROBE_SELECTOR}::after{pointer-events:auto !important}`;
   const hits: boolean[] = [];
   let top: any;
   try {
@@ -1846,7 +1852,10 @@ export function checkConsoles(doc: any): CheckResult[] {
   if (field) {
     try {
       const style = view.getComputedStyle(field);
-      const focused = field.matches?.(":focus") || !!field.closest?.(".gpfocus, .gpfocuswithin");
+      // 3.4.24 (AD13): focused means the field itself (its input, or Steam's focus on a box inside the name block), never
+      // a page or column around the whole Club that merely holds the focus somewhere else (gpfocuswithin on the tab).
+      const holder = field.closest?.(".gpfocus, .gpfocuswithin");
+      const focused = field.matches?.(":focus, .gpfocus") || !!(holder && holder.closest?.(".ph-club-name"));
       if (isSteamBlue(style.backgroundColor) || isSteamBlue(style.borderTopColor)) out.push({ id: "consoles", ok: false, why: "the Club name field is Steam's blue" });
       else if (focused && !rgbIs(style.backgroundColor, 75, 84, 93)) out.push({ id: "consoles", ok: false, why: `the focused Club name field is ${style.backgroundColor}, not #4B545D` });
       const blueHolder = field.parentElement && steamBlueSweep(field.closest?.(".ph-club-name-row") ?? field.parentElement, view, { id: "consoles" }).find(result => !result.ok);
@@ -2224,4 +2233,50 @@ export function checks3424InGame(doc: any, dom: Checks3424InGameDom = {}): Check
     }
     return out;
   } catch { return []; }
+}
+
+// ---- 3.4.24 (agent m4/3424-perf: AD1, AD2, AD7, AD8, AD11, AD13) ----
+//   hasRule    no stylesheet of Core's holds a :has() (3.4.23 style A/B: Core's :has() rules alone cost Steam 466 ms/s
+//              of long tasks on a Library scroll; every one is now a Core-set attribute, coreHasMarks.ts). Core's sheet
+//              is #core-ui-style; any other <style> whose text names Core's own classes or attributes counts too. A
+//              :has() in a sheet that is not Core's (a CSS Loader theme) is only noted.
+export function hasRuleVerdict(sheets: Array<{ id: string; core: boolean; selectors: string[] }>): CheckResult {
+  const bad = sheets.filter(sheet => sheet.core && sheet.selectors.length);
+  const other = sheets.filter(sheet => !sheet.core && sheet.selectors.length);
+  if (bad.length) return { id: "hasRule", ok: false, why: `Core's stylesheet still holds :has(): ${bad.map(sheet => `${sheet.id} (${sheet.selectors.length}): ${sheet.selectors[0]}`).join("; ")}`.slice(0, 220),
+    where: bad.flatMap(sheet => sheet.selectors.slice(0, 3)).join(" | ").slice(0, 300) };
+  return { id: "hasRule", ok: true, ...(other.length ? { where: `not Core's: ${other.map(sheet => `${sheet.id} (${sheet.selectors.length})`).join(", ")}`.slice(0, 200) } : {}) };
+}
+const CORE_SHEET_TEXT = /\.ph-|\.core-|data-core-|data-ph-|\.romm-core|\.assemble-core/;
+export function sheetHasSelectors(text: string, limit = 6): string[] {
+  const out: string[] = [];
+  const css = String(text ?? "");
+  let i = 0;
+  while ((i = css.indexOf(":has(", i)) >= 0 && out.length < limit) {
+    const comment = css.lastIndexOf("*/", i);
+    const from = Math.max(css.lastIndexOf("}", i), css.lastIndexOf("{", i), comment < 0 ? -1 : comment + 1) + 1;
+    const open = css.indexOf("{", i);
+    out.push(css.slice(from, open < 0 ? Math.min(css.length, i + 160) : Math.min(open, from + 160)).trim());
+    i += 5;
+  }
+  return out;
+}
+export function checkHasRules(doc: any): CheckResult[] {
+  const sheets: Array<{ id: string; core: boolean; selectors: string[] }> = [];
+  let styles: any[] = [];
+  try { styles = Array.from(doc.querySelectorAll("style")); } catch { styles = []; }
+  styles.forEach((style: any, index: number) => {
+    const text = String(style?.textContent ?? "");
+    if (!text.includes(":has(")) return;
+    const id = String(style.id || "") || `style#${index}`;
+    sheets.push({ id, core: id.startsWith("core-ui-style") || CORE_SHEET_TEXT.test(text), selectors: sheetHasSelectors(text) });
+  });
+  return [hasRuleVerdict(sheets)];
+}
+export function checks3424Perf(doc: any): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [checkHasRules]) {
+    try { out.push(...check(doc)); } catch { /* The next check. */ }
+  }
+  return out;
 }

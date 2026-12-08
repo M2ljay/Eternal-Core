@@ -18,7 +18,7 @@ const styles = loadTs("coreUiStyles.ts", {}, cache);
 const checks = loadTs("coreUiChecks.ts", {}, cache);
 const focus = loadTs("coreFocus.ts", {}, cache);
 const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
-const sheet = maps => styles.buildCoreUiCss(maps, {}).css;
+const sheet = maps => styles.buildCoreUiCssSource(maps, {}).css;
 const TABS = { library: { GamepadLibrary: "_L" }, tabbedpage: { Tab: "_T", TabTitle: "_TT", Selected: "_S", TabRow: "_TR", GamepadTabbedPage: "_GTP" } };
 
 // ---- V1: one marker per tab row ----
@@ -116,7 +116,7 @@ test("V4: Updates & plugins draws one plugin list", () => {
 });
 
 test("V5: the game page is its own Starfield host; a wide four-sided outline is no box", () => {
-  const host = plain(styles.buildCoreUiCss({ appdetails: { AppDetailsContainer: "_A", PlaySection: "_P" } }, {}).hosts).find(entry => entry.id === "game-page");
+  const host = plain(styles.buildCoreUiCssSource({ appdetails: { AppDetailsContainer: "_A", PlaySection: "_P" } }, {}).hosts).find(entry => entry.id === "game-page");
   assert.equal(host.alone, true);
   const dom = loadTs("coreUiDom.ts", {}, new Map());
   const edge = { borderTopWidth: "1px", borderRightWidth: "1px", borderBottomWidth: "1px", borderLeftWidth: "1px", borderTopColor: "rgba(255, 255, 255, 0.1)", borderRightColor: "rgba(255, 255, 255, 0.1)", borderBottomColor: "rgba(255, 255, 255, 0.1)", borderLeftColor: "rgba(255, 255, 255, 0.1)" };

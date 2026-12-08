@@ -57,6 +57,22 @@ export function steamMediaApps(apps: any[], own: string[] = []): Array<{ appid: 
 function steamApps(): any[] {
   try { const all = (window as any).appStore?.allApps; return Array.isArray(all) ? all : all && typeof all.values === "function" ? Array.from(all.values()) : []; } catch { return []; }
 }
+// 3.4.24 (AD8, json/04-home-apps: every app already in Steam drew the generic grid glyph): such an app shows its own
+// icon, as Steam's library has it: the shortcut's own icon data, else Steam's icon URL for the app, else its icon hash
+// on Steam's CDN, else its library logo. undefined (the grid glyph) only when Steam has none. Pure on the store given.
+export function steamAppIcon(appid: number, store: any = (globalThis as any).appStore): string | undefined {
+  let overview: any;
+  try { overview = store?.GetAppOverviewByAppID?.(appid); } catch { overview = undefined; }
+  if (!overview) return undefined;
+  const data = String(overview.icon_data ?? "");
+  if (data) return data.startsWith("data:") ? data : `data:image/${String(overview.icon_data_format || "png").replace(/[^a-z]/gi, "") || "png"};base64,${data}`;
+  try { const url = String(store?.GetIconURLForApp?.(overview) ?? ""); if (url && !/\/\.(jpg|png|ico)$/i.test(url)) return url; } catch { /* Next. */ }
+  const hash = String(overview.icon_hash ?? "");
+  if (/^[0-9a-f]{8,}$/i.test(hash)) return `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appid}/${hash}.jpg`;
+  try { const logo = store?.GetCachedLogoURLForApp?.(overview) ?? store?.GetLogoURLForApp?.(overview); if (typeof logo === "string" && logo) return logo; } catch { /* None. */ }
+  return undefined;
+}
+
 function runSteamApp(appid: number) {
   try {
     const overview = (window as any).appStore?.GetAppOverviewByAppID?.(appid);
@@ -153,6 +169,13 @@ function AppOptions({ shortcut, locale, onName, onSdl3 }: { shortcut: ShortcutEn
   </div>;
 }
 
+// An icon that fails to load gives way to the tile's glyph (3.4.24, AD8: a Steam icon URL can 404).
+function TileIcon({ src, Fallback }: { src: string; Fallback: any }) {
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => setFailed(false), [src]);
+  return failed ? <Fallback /> : <img src={src} alt="" onError={() => setFailed(true)} />;
+}
+
 function AppTile({ id, title, icon, Fallback = FiGrid, moving, words, onPress, onMove, onOptions, onDirection, onCancelMove }: {
   id: string; title: string; icon?: string; Fallback?: any; moving?: boolean; words: { open: string; move?: string; options?: string; cancel?: string };
   onPress?: () => void; onMove?: () => void; onOptions?: () => void; onDirection?: (event: any, direction: Direction) => void; onCancelMove?: (event: any) => void;
@@ -165,7 +188,7 @@ function AppTile({ id, title, icon, Fallback = FiGrid, moving, words, onPress, o
     onCancelButton={moving && onCancelMove ? onCancelMove : undefined}
     onOKActionDescription={moving ? undefined : words.open} onSecondaryActionDescription={onMove ? words.move : undefined}
     onOptionsActionDescription={!moving && onOptions ? words.options : undefined} onCancelActionDescription={moving ? words.cancel : undefined}>
-    {icon ? <img src={icon} alt="" /> : <Fallback />}
+    {icon ? <TileIcon src={icon} Fallback={Fallback} /> : <Fallback />}
     <div className="core-app-name">{title}</div>
   </Focusable>;
 }
@@ -256,7 +279,7 @@ export function AppsHomeTab({ locale }: { locale: string }) {
       <div className="core-apps-steam-head">{inSteamWord(locale)}</div>
       <Focusable className="core-apps-grid" flow-children="grid">
         {media.map(app => <div key={`steam-${app.appid}`} data-core-apps-steam-tile="" style={{ display: "contents" }}>
-          <AppTile id={`steam:${app.appid}`} title={app.name} words={{ open: copy.open }} onPress={() => runSteamApp(app.appid)} />
+          <AppTile id={`steam:${app.appid}`} title={app.name} icon={steamAppIcon(app.appid)} words={{ open: copy.open }} onPress={() => runSteamApp(app.appid)} />
         </div>)}
       </Focusable>
     </> : null}

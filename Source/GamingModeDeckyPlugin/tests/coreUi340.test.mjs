@@ -10,7 +10,7 @@ import ts from "typescript";
 // Fake data only.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts" };
 const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file);
@@ -29,7 +29,7 @@ const tour = load("coreUiTour.ts");
 // The sheet's boost (a class written twice plus :not(#core-ui-boost)) and root prefix removed, so rules read plainly.
 const unboost = css => css.replace(/html\[data-core-ui\] /g, "").replace(/(\.[\w-]+)\1:not\(#core-ui-boost\)/g, "$1");
 const part = (css, id) => unboost(css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "");
-const sheet = maps => styles.buildCoreUiCss(maps, {});
+const sheet = maps => styles.buildCoreUiCssSource(maps, {});
 const header = { Header: "_H", Clock: "_C" };
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -210,7 +210,7 @@ test("5: Core's tab: the '+' rows on Core's rhythm, a row under the title fades 
   const center = source("ControlCenter.tsx");
   assert.match(center, /\.ph-controls \[data-ph-available-row\]\{margin-bottom:4px!important\}/);
   assert.match(center, /\[data-ph-available-row\] \[class\*="FieldLabelRow"\]\{display:none!important\}/);
-  assert.match(center, /\[\$\{SCROLLED_ATTRIBUTE\}\]:has\(\.ph-controls\)\{-webkit-mask-image:linear-gradient\(180deg,transparent 0,black \$\{TOP_FADE_PX\}px\)/);
+  assert.match(center, /\[\$\{SCROLLED_ATTRIBUTE\}\]\{-webkit-mask-image:linear-gradient\(180deg,transparent 0,black \$\{TOP_FADE_PX\}px\)/);
   assert.match(center, /const stopFade=watchTopFade\(onboardingRoot\.current\);/);
   // Declared before the stylesheet that uses them.
   assert.ok(center.indexOf("export const SCROLLED_ATTRIBUTE") < center.indexOf("const css = `"));

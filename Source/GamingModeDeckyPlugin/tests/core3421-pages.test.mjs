@@ -16,7 +16,7 @@ const styles = loadTs("coreUiStyles.ts", {}, new Map());
 const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
 const maps = { header: { Header: "_H" }, tabbedpage: { Tab: "_T", TabRow: "_TR", TabTitle: "_TT", TabContentsScroll: "_TCS" }, appdetails: { AppDetailsContainer: "_ADC", ActionRow: "_AR", ActionButtonAndStatusPanel: "_P" },
   actionbutton: { PlayButton: "_PB" }, contextmenu: { contextMenuContents: "_CM", contextMenuItem: "_CI", Focused: "_F" } };
-const sheet = styles.buildCoreUiCss(maps, {}).css;
+const sheet = styles.buildCoreUiCssSource(maps, {}).css;
 
 test("Y5: a Steam game tab opened by route (/tab/GameInfo) is a game page; Guides and Achievements stay theirs", () => {
   const chrome = loadTs("coreChromeState.ts", {}, new Map());
@@ -37,7 +37,7 @@ test("Y4: the focused wrapper of an empty Media page draws nothing; the empty st
   const css = part(sheet, "media-empty-3421");
   assert.match(css, /\[data-react-nav-root\]:is\(html\[data-core-page="media"\]:has\(\.core-media-empty\) \*\) :is\(\.Focusable,\[data-core-pal-seen\]\):is\(\.gpfocus,:focus-visible\)/);
   assert.match(css, /:not\(\._T\._T\):not\(\._T\._T \*\):not\(:has\(img\)\)\{background-color:transparent !important;background-image:none !important/, "tabs keep their marker");
-  assert.equal((styles.buildCoreUiCss(maps, {}).css.split("\n").find(line => line.startsWith("/* media-empty-3421 */")).match(/:not\(#core-ui-boost\)/g) ?? []).length >= 3 + 2, true, "three boosts above the tab exclusion's two");
+  assert.equal((styles.buildCoreUiCssSource(maps, {}).css.split("\n").find(line => line.startsWith("/* media-empty-3421 */")).match(/:not\(#core-ui-boost\)/g) ?? []).length >= 3 + 2, true, "three boosts above the tab exclusion's two");
   const x6 = part(sheet, "media-empty-3420");
   assert.doesNotMatch(x6, /\.core-media-empty(:is|\{|,)/, "X6 no longer clears the empty state's own translate");
   assert.match(part(sheet, "polish-343"), /\.core-media-empty\{[^}]*translate:-50% -50%/);

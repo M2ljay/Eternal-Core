@@ -9,7 +9,7 @@ import ts from "typescript";
 // guard that switches CSS Loader's legacy Core themes off while Core UI is on.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts",
   "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts" };
 const cache = new Map();
@@ -88,7 +88,7 @@ test("class maps: how each was found is recorded; the boost gives every class ta
   const four = styles.findCoreUiMapsDetailed({ findVar: f => Object.values(maps).find(m => f(m)) });
   assert.ok(["classic", "findVar"].includes(four.routes.quickaccess), four.routes.quickaccess);
   assert.equal(styles.CORE_UI_BOOST, ":not(#core-ui-boost)");
-  const sheet = styles.buildCoreUiCss(found.maps);
+  const sheet = styles.buildCoreUiCssSource(found.maps);
   assert.ok(sheet.ruleTargets["menu-panel"].includes("._Mm._Mm:not(#core-ui-boost)"), "rule targets for the snapshot");
   assert.ok(!Object.values(sheet.ruleTargets).some(sel => /::(before|after)|:hover|\.gpfocus/.test(sel)), "pseudo parts removed");
 });
@@ -147,7 +147,7 @@ test("snapshot: surfaces found through the table, keyed per Quick Access tab, wi
 });
 
 test("snapshot (3.3.7): every host with its selector and source; The Collector's ROM page as a surface, without labels", () => {
-  const sheet = styles.buildCoreUiCss(maps);
+  const sheet = styles.buildCoreUiCssSource(maps);
   const out = JSON.parse(snap.assembleSnapshot({ reason: "manual", version: "", now: new Date(0), docs: [docWith({})], main: undefined, styleId: "core-ui-style",
     sheet, surfaces: new Map() }).json);
   const collector = out.coreUi.hosts.find(host => host.id === "collector-rom-page");
@@ -233,7 +233,7 @@ test("rail icons: 24px (Steam's own) with Core UI on, 1em off; glyphs are single
     assert.match(html, /^<svg width="100%" height="100%" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false" /);
   }
   assert.equal(rail.railGlyphHtml("<img onerror=x>"), "", "only SVG markup");
-  const css = styles.buildCoreUiCss(maps).css;
+  const css = styles.buildCoreUiCssSource(maps).css;
   const part = css.split("\n").find(line => line.startsWith("/* qam-rail-icons */"));
   assert.ok(part, "the rule applies");
   const blocks = part.slice("/* qam-rail-icons */".length).split("}").filter(Boolean).map(block => block.split("{"));

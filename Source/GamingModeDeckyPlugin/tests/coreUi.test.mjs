@@ -18,7 +18,7 @@ function load(file, stubs = {}, globals = {}) {
   const code = ts.transpileModule(source, { compilerOptions }).outputText;
   const require = name => {
     if (name in stubs) return stubs[name];
-    const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreStarfield": "coreStarfield.ts",
+    const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
       "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts", "./corePerf": "corePerf.ts" }[name];
     if (local) return load(local);
@@ -202,23 +202,23 @@ const all = Object.values(maps);
 const wordmark = "http://127.0.0.1:1337/plugins/Playhub/assets/w.png";
 
 test("Decky 3: every rule is built from Steam's class maps", () => {
-  checkSheet(styles.buildCoreUiCss(styles.findCoreUiMaps(decky3(all)), { wordmark }));
+  checkSheet(styles.buildCoreUiCssSource(styles.findCoreUiMaps(decky3(all)), { wordmark }));
 });
 
 test("Decky 4: the same sheet from module variables (findVar) and from module scopes alone (findModuleScopeByVar)", () => {
-  const three = styles.buildCoreUiCss(styles.findCoreUiMaps(decky3(all)), { wordmark }).css;
-  const four = styles.buildCoreUiCss(styles.findCoreUiMaps(decky4(all)), { wordmark });
+  const three = styles.buildCoreUiCssSource(styles.findCoreUiMaps(decky3(all)), { wordmark }).css;
+  const four = styles.buildCoreUiCssSource(styles.findCoreUiMaps(decky4(all)), { wordmark });
   checkSheet(four);
   assert.equal(four.css, three);
-  assert.equal(styles.buildCoreUiCss(styles.findCoreUiMaps(decky4ScopesOnly(all)), { wordmark }).css, three);
+  assert.equal(styles.buildCoreUiCssSource(styles.findCoreUiMaps(decky4ScopesOnly(all)), { wordmark }).css, three);
 });
 
 test("a missing class map skips only its rules and names them", () => {
-  const sheet = styles.buildCoreUiCss(styles.findCoreUiMaps(decky4([maps.mainmenu, maps.footer])), { wordmark });
+  const sheet = styles.buildCoreUiCssSource(styles.findCoreUiMaps(decky4([maps.mainmenu, maps.footer])), { wordmark });
   assert.ok(sheet.applied.includes("menu-rows") && sheet.applied.includes("menu-footer-bar") && sheet.applied.includes("chrome-footer"));
   for (const id of ["qam-panel", "qam-title", "qam-tabs", "chrome-header"]) assert.ok(sheet.skipped.includes(id), id);
   assert.ok(!sheet.css.includes("_Qam"));
-  const none = styles.buildCoreUiCss(styles.findCoreUiMaps({}), {});
+  const none = styles.buildCoreUiCssSource(styles.findCoreUiMaps({}), {});
   assert.equal(none.css, "");
   assert.equal(none.applied.length, 0);
   assert.equal(none.hosts.length, 0);
@@ -227,8 +227,8 @@ test("a missing class map skips only its rules and names them", () => {
 test("a class string that is not a plain class list is never written into a selector", () => {
   assert.equal(styles.classSelector({ Menu: "a{}b" }, "Menu"), undefined);
   assert.equal(styles.classSelector({ Menu: "_a _b" }, "Menu"), "._a._b._a:not(#core-ui-boost)");
-  assert.equal(styles.buildCoreUiCss({ mainmenu: { ...maps.mainmenu, Item: "x,y" } }).skipped.includes("menu-rows"), true);
-  assert.doesNotMatch(styles.buildCoreUiCss({ mainmenu: maps.mainmenu }, { wordmark: "javascript:alert(1)" }).css, /javascript|url\(/);
+  assert.equal(styles.buildCoreUiCssSource({ mainmenu: { ...maps.mainmenu, Item: "x,y" } }).skipped.includes("menu-rows"), true);
+  assert.doesNotMatch(styles.buildCoreUiCssSource({ mainmenu: maps.mainmenu }, { wordmark: "javascript:alert(1)" }).css, /javascript|url\(/);
 });
 
 test("the Starfield: the screensaver's field, one shared clock, readable text over the brightest star", () => {
@@ -557,7 +557,7 @@ function plainObject(value) { return JSON.parse(JSON.stringify(value)); }
 // 3.3.7: hosts from other plugins (CORE-UI.md, "Hosts from other plugins"). The Collector's ROM game page is found by
 // its own root class, `.romm-core-page`, and marked data-core-ui-host="1" while Core UI is on.
 test("plugin hosts: The Collector's page is a page host by its fixed selector, never full height or a panel", () => {
-  const sheet = styles.buildCoreUiCss(styles.findCoreUiMaps(decky3(all)), { wordmark });
+  const sheet = styles.buildCoreUiCssSource(styles.findCoreUiMaps(decky3(all)), { wordmark });
   const host = JSON.parse(JSON.stringify(sheet.hosts.find(item => item.id === "collector-rom-page")));
   // 3.4.15 (item 11): never nested (its own drifting Starfield, not a still copy through a clear page).
   assert.deepEqual(host, { id: "collector-rom-page", selector: ".romm-core-page", strong: ".romm-core-page.romm-core-page:not(#core-ui-boost)", minArea: 0,
@@ -576,7 +576,7 @@ test("plugin hosts: The Collector's page is a page host by its fixed selector, n
   assert.equal(styles.resolveHostSelector({}, { id: "x", selector: ".a[data-x]", minArea: 0 }), undefined);
   assert.deepEqual(JSON.parse(JSON.stringify(styles.resolveHostSelector({}, { id: "x", selector: ".a.b", minArea: 0 }))), { plain: ".a.b", strong: ".a.b.a:not(#core-ui-boost)" });
   // No Steam class map at all: no Core UI, so no plugin host either.
-  const none = styles.buildCoreUiCss({});
+  const none = styles.buildCoreUiCssSource({});
   assert.equal(none.css, "");
   assert.equal(none.hosts.length, 0);
   // The selector table and the snapshot can find it.

@@ -616,9 +616,9 @@ const FAMILY_INFO = {
         "heart": "NerveGear",
         "alone": "NerveGear alone",
         "source": "From Sword Art Online",
-        "colour": "#3E8BFF",
-        "light": "#9CC4FF",
-        "dark": "#1A4EA6",
+        "colour": "#B44CFF",
+        "light": "#D46BFF",
+        "dark": "#5B1FA8",
         "world": true
     },
     "log-pose": {
@@ -669,9 +669,9 @@ const FAMILY_HEARTS = {
         "mono": "<g><path d=\"M 4.94,-19.79 A 20.4,20.4 0 0 1 19.61,5.62 L 13.27,3.80 A 13.8,13.8 0 0 0 3.34,-13.39 Z\" fill=\"#FFFFFF\"/><path d=\"M 14.67,14.17 A 20.4,20.4 0 0 1 -14.67,14.17 L -9.93,9.59 A 13.8,13.8 0 0 0 9.93,9.59 Z\" fill=\"#FFFFFF\"/><path d=\"M -19.61,5.62 A 20.4,20.4 0 0 1 -4.94,-19.79 L -3.34,-13.39 A 13.8,13.8 0 0 0 -13.27,3.80 Z\" fill=\"#FFFFFF\"/><path d=\"M -9.07,-8.16 A 12.2,12.2 0 0 1 9.07,-8.16 L 6.09,-5.49 A 8.2,8.2 0 0 0 -6.09,-5.49 Z\" fill=\"#FFFFFF\"/><path d=\"M 11.60,-3.77 A 12.2,12.2 0 0 1 2.54,11.93 L 1.70,8.02 A 8.2,8.2 0 0 0 7.80,-2.53 Z\" fill=\"#FFFFFF\"/><path d=\"M -2.54,11.93 A 12.2,12.2 0 0 1 -11.60,-3.77 L -7.80,-2.53 A 8.2,8.2 0 0 0 -1.70,8.02 Z\" fill=\"#FFFFFF\"/><circle cx=\"0\" cy=\"0\" r=\"5.6\" fill=\"#FFFFFF\"/></g>"
     },
     "aincrad": {
-        "hero": "<g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#12285C\" stroke=\"#3E8BFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#2357B8\" stroke=\"#6BA8FF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#9CE5FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#9CE5FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#081633\" stroke=\"#5AA0FF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#3E8BFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g>",
-        "onDark": "<g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#12285C\" stroke=\"#3E8BFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#2357B8\" stroke=\"#6BA8FF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#9CE5FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#9CE5FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#081633\" stroke=\"#5AA0FF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#3E8BFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g>",
-        "flat": "<g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#1E4AA8\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#6BA8FF\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>",
+        "hero": "<g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#3D125C\" stroke=\"#B44CFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#7A23B8\" stroke=\"#C16BFF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#E2B8FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#E2B8FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#210833\" stroke=\"#BA5AFF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#B44CFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g>",
+        "onDark": "<g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#3D125C\" stroke=\"#B44CFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#7A23B8\" stroke=\"#C16BFF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#E2B8FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#E2B8FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#210833\" stroke=\"#BA5AFF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#B44CFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g>",
+        "flat": "<g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#6E1EA8\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#C16BFF\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>",
         "mono": "<g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#FFFFFF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#000000\"/><path d=\"M -9.2,-1.6 C -4,-0.2 4,-0.2 9.2,-1.6\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.9\" stroke-linecap=\"round\"/></g>"
     },
     "log-pose": {
@@ -707,10 +707,10 @@ const FAMILY_EMBLEMS = {
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-core-alone\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><radialGradient id=\"eGlow-core-alone\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#E0314A\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#E0314A\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"90\" cy=\"90\" r=\"66\" fill=\"#08090E\" stroke=\"url(#eRing-core-alone)\" stroke-width=\"9.5\"/><circle cx=\"90\" cy=\"90\" r=\"60\" fill=\"url(#eGlow-core-alone)\"/><circle cx=\"90\" cy=\"90\" r=\"61\" fill=\"none\" stroke=\"#E0314A\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.92)\"><g><circle cx=\"0\" cy=\"0\" r=\"21.5\" fill=\"#14070B\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#E0314A\" fill-opacity=\"0.22\"/><path d=\"M 4.94,-19.79 A 20.4,20.4 0 0 1 19.61,5.62 L 13.27,3.80 A 13.8,13.8 0 0 0 3.34,-13.39 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M 14.67,14.17 A 20.4,20.4 0 0 1 -14.67,14.17 L -9.93,9.59 A 13.8,13.8 0 0 0 9.93,9.59 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M -19.61,5.62 A 20.4,20.4 0 0 1 -4.94,-19.79 L -3.34,-13.39 A 13.8,13.8 0 0 0 -13.27,3.80 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M -9.07,-8.16 A 12.2,12.2 0 0 1 9.07,-8.16 L 6.09,-5.49 A 8.2,8.2 0 0 0 -6.09,-5.49 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M 11.60,-3.77 A 12.2,12.2 0 0 1 2.54,11.93 L 1.70,8.02 A 8.2,8.2 0 0 0 7.80,-2.53 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M -2.54,11.93 A 12.2,12.2 0 0 1 -11.60,-3.77 L -7.80,-2.53 A 8.2,8.2 0 0 0 -1.70,8.02 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"0\" r=\"7.2\" fill=\"#E0314A\" fill-opacity=\"0.45\"/><circle cx=\"0\" cy=\"0\" r=\"5.6\" fill=\"#FFF7F6\" stroke=\"#FF5E74\" stroke-width=\"1.6\"/></g></g></svg>"
     },
     "aincrad": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-aincrad-hero\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"eOrbitF-aincrad-hero\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"10%\"><stop offset=\"0%\" stop-color=\"#A8B5C7\"/><stop offset=\"45%\" stop-color=\"#FFFFFF\"/><stop offset=\"100%\" stop-color=\"#98A5B8\"/></linearGradient><radialGradient id=\"eGlow-aincrad-hero\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#3E8BFF\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#3E8BFF\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#3E8BFF\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"eWorld-aincrad-hero\" cx=\"34%\" cy=\"30%\" r=\"68%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#9CC4FF\"/><stop offset=\"62%\" stop-color=\"#3E8BFF\"/><stop offset=\"100%\" stop-color=\"#1A4EA6\"/></radialGradient><filter id=\"eWglow-aincrad-hero\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"4\" result=\"g\"/><feMerge><feMergeNode in=\"g\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M -76 0 A 76 22 0 0 1 76 0\" fill=\"none\" stroke=\"#7D8A9F\" stroke-width=\"5.2\" stroke-linecap=\"round\"/></g><circle cx=\"90\" cy=\"90\" r=\"54\" fill=\"#08090E\" stroke=\"url(#eRing-aincrad-hero)\" stroke-width=\"8.5\"/><circle cx=\"90\" cy=\"90\" r=\"48.5\" fill=\"url(#eGlow-aincrad-hero)\"/><circle cx=\"90\" cy=\"90\" r=\"49.5\" fill=\"none\" stroke=\"#3E8BFF\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.48)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#12285C\" stroke=\"#3E8BFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#2357B8\" stroke=\"#6BA8FF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#9CE5FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#9CE5FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#081633\" stroke=\"#5AA0FF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#3E8BFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#07070B\" stroke-width=\"11.5\" stroke-linecap=\"round\"/><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"url(#eOrbitF-aincrad-hero)\" stroke-width=\"6.5\" stroke-linecap=\"round\"/><path d=\"M 68 -1.4 A 72 20 0 0 1 -68 -1.4\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.65\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></g><g transform=\"translate(161.5, 73)\"><circle r=\"10.2\" fill=\"#07070B\"/><circle r=\"8.6\" fill=\"#3E8BFF\" opacity=\"0.4\" filter=\"url(#eWglow-aincrad-hero)\"/><circle r=\"7.4\" fill=\"url(#eWorld-aincrad-hero)\"/></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M -76 0 A 76 22 0 0 1 76 0\" fill=\"none\" stroke=\"#C8D3E0\" stroke-width=\"5.2\" stroke-linecap=\"round\"/></g><circle cx=\"90\" cy=\"90\" r=\"54\" fill=\"#08090E\" stroke=\"#DCE3EC\" stroke-width=\"8.5\"/><g transform=\"translate(90, 90) scale(1.48)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#1E4AA8\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#6BA8FF\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#07070B\" stroke-width=\"11.5\" stroke-linecap=\"round\"/><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#DCE3EC\" stroke-width=\"6.5\" stroke-linecap=\"round\"/></g><g transform=\"translate(161.5, 73)\"><circle r=\"10.2\" fill=\"#07070B\"/><circle r=\"7.4\" fill=\"#3E8BFF\"/></g></svg>",
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-aincrad-hero\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"eOrbitF-aincrad-hero\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"10%\"><stop offset=\"0%\" stop-color=\"#A8B5C7\"/><stop offset=\"45%\" stop-color=\"#FFFFFF\"/><stop offset=\"100%\" stop-color=\"#98A5B8\"/></linearGradient><radialGradient id=\"eGlow-aincrad-hero\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#B44CFF\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#B44CFF\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"eWorld-aincrad-hero\" cx=\"34%\" cy=\"30%\" r=\"68%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#D46BFF\"/><stop offset=\"62%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#5B1FA8\"/></radialGradient><filter id=\"eWglow-aincrad-hero\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"4\" result=\"g\"/><feMerge><feMergeNode in=\"g\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M -76 0 A 76 22 0 0 1 76 0\" fill=\"none\" stroke=\"#7D8A9F\" stroke-width=\"5.2\" stroke-linecap=\"round\"/></g><circle cx=\"90\" cy=\"90\" r=\"54\" fill=\"#08090E\" stroke=\"url(#eRing-aincrad-hero)\" stroke-width=\"8.5\"/><circle cx=\"90\" cy=\"90\" r=\"48.5\" fill=\"url(#eGlow-aincrad-hero)\"/><circle cx=\"90\" cy=\"90\" r=\"49.5\" fill=\"none\" stroke=\"#B44CFF\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.48)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#3D125C\" stroke=\"#B44CFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#7A23B8\" stroke=\"#C16BFF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#E2B8FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#E2B8FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#210833\" stroke=\"#BA5AFF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#B44CFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#07070B\" stroke-width=\"11.5\" stroke-linecap=\"round\"/><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"url(#eOrbitF-aincrad-hero)\" stroke-width=\"6.5\" stroke-linecap=\"round\"/><path d=\"M 68 -1.4 A 72 20 0 0 1 -68 -1.4\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.65\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></g><g transform=\"translate(161.5, 73)\"><circle r=\"10.2\" fill=\"#07070B\"/><circle r=\"8.6\" fill=\"#B44CFF\" opacity=\"0.4\" filter=\"url(#eWglow-aincrad-hero)\"/><circle r=\"7.4\" fill=\"url(#eWorld-aincrad-hero)\"/></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M -76 0 A 76 22 0 0 1 76 0\" fill=\"none\" stroke=\"#C8D3E0\" stroke-width=\"5.2\" stroke-linecap=\"round\"/></g><circle cx=\"90\" cy=\"90\" r=\"54\" fill=\"#08090E\" stroke=\"#DCE3EC\" stroke-width=\"8.5\"/><g transform=\"translate(90, 90) scale(1.48)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#6E1EA8\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#C16BFF\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#07070B\" stroke-width=\"11.5\" stroke-linecap=\"round\"/><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#DCE3EC\" stroke-width=\"6.5\" stroke-linecap=\"round\"/></g><g transform=\"translate(161.5, 73)\"><circle r=\"10.2\" fill=\"#07070B\"/><circle r=\"7.4\" fill=\"#B44CFF\"/></g></svg>",
         "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M -76 0 A 76 22 0 0 1 76 0\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"5.5\" stroke-linecap=\"round\"/></g><circle cx=\"90\" cy=\"90\" r=\"54\" fill=\"#000000\" stroke=\"#FFFFFF\" stroke-width=\"8.5\"/><g transform=\"translate(90, 90) scale(1.48)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#FFFFFF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#000000\"/><path d=\"M -9.2,-1.6 C -4,-0.2 4,-0.2 9.2,-1.6\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.9\" stroke-linecap=\"round\"/></g></g><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#000000\" stroke-width=\"11.5\" stroke-linecap=\"round\"/><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6.5\" stroke-linecap=\"round\"/></g><g transform=\"translate(161.5, 73)\"><circle r=\"10.2\" fill=\"#000000\"/><circle r=\"7.4\" fill=\"#FFFFFF\"/></g></svg>",
-        "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-aincrad-alone\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><radialGradient id=\"eGlow-aincrad-alone\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#3E8BFF\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#3E8BFF\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#3E8BFF\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"90\" cy=\"90\" r=\"66\" fill=\"#08090E\" stroke=\"url(#eRing-aincrad-alone)\" stroke-width=\"9.5\"/><circle cx=\"90\" cy=\"90\" r=\"60\" fill=\"url(#eGlow-aincrad-alone)\"/><circle cx=\"90\" cy=\"90\" r=\"61\" fill=\"none\" stroke=\"#3E8BFF\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.92)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#12285C\" stroke=\"#3E8BFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#2357B8\" stroke=\"#6BA8FF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#9CE5FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#9CE5FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#081633\" stroke=\"#5AA0FF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#3E8BFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g></g></svg>"
+        "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-aincrad-alone\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><radialGradient id=\"eGlow-aincrad-alone\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#B44CFF\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#B44CFF\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"90\" cy=\"90\" r=\"66\" fill=\"#08090E\" stroke=\"url(#eRing-aincrad-alone)\" stroke-width=\"9.5\"/><circle cx=\"90\" cy=\"90\" r=\"60\" fill=\"url(#eGlow-aincrad-alone)\"/><circle cx=\"90\" cy=\"90\" r=\"61\" fill=\"none\" stroke=\"#B44CFF\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.92)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#3D125C\" stroke=\"#B44CFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#7A23B8\" stroke=\"#C16BFF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#E2B8FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#E2B8FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#210833\" stroke=\"#BA5AFF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#B44CFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g></g></svg>"
     },
     "log-pose": {
         "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-log-pose-hero\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"eOrbitF-log-pose-hero\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"10%\"><stop offset=\"0%\" stop-color=\"#A8B5C7\"/><stop offset=\"45%\" stop-color=\"#FFFFFF\"/><stop offset=\"100%\" stop-color=\"#98A5B8\"/></linearGradient><radialGradient id=\"eGlow-log-pose-hero\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#FF8A1F\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#FF8A1F\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#FF8A1F\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"eWorld-log-pose-hero\" cx=\"34%\" cy=\"30%\" r=\"68%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FFC88A\"/><stop offset=\"62%\" stop-color=\"#FF8A1F\"/><stop offset=\"100%\" stop-color=\"#A84E06\"/></radialGradient><filter id=\"eWglow-log-pose-hero\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"4\" result=\"g\"/><feMerge><feMergeNode in=\"g\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M -76 0 A 76 22 0 0 1 76 0\" fill=\"none\" stroke=\"#7D8A9F\" stroke-width=\"5.2\" stroke-linecap=\"round\"/></g><circle cx=\"90\" cy=\"90\" r=\"54\" fill=\"#08090E\" stroke=\"url(#eRing-log-pose-hero)\" stroke-width=\"8.5\"/><circle cx=\"90\" cy=\"90\" r=\"48.5\" fill=\"url(#eGlow-log-pose-hero)\"/><circle cx=\"90\" cy=\"90\" r=\"49.5\" fill=\"none\" stroke=\"#FF8A1F\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.48)\"><g><circle cx=\"0\" cy=\"0\" r=\"21.5\" fill=\"#1C0E04\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"0\" cy=\"0\" r=\"19.0\" fill=\"#4E2405\" stroke=\"#FF8A1F\" stroke-width=\"2.1\"/><circle cx=\"0\" cy=\"0\" r=\"15.8\" fill=\"#160B03\" stroke=\"#FFB86C\" stroke-opacity=\"0.38\" stroke-width=\"0.9\"/><circle cx=\"-6.9\" cy=\"-4.6\" r=\"5.8\" fill=\"#2A1304\" stroke=\"#FF8A1F\" stroke-width=\"1.35\"/><circle cx=\"-6.9\" cy=\"-4.6\" r=\"4.5\" fill=\"#C95F08\"/><path d=\"M -9.9,-6.8 A 3.8,3.8 0 0 1 -4.3,-7.1\" fill=\"none\" stroke=\"#FFE0B8\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\"0.8\"/><line x1=\"-10.5\" y1=\"-4.6\" x2=\"-3.3\" y2=\"-4.6\" stroke=\"#FFF6EB\" stroke-width=\"1.65\" stroke-linecap=\"round\"/><circle cx=\"-6.9\" cy=\"-4.6\" r=\"1.2\" fill=\"#FF8A1F\" stroke=\"#FFF6EB\" stroke-width=\"0.7\"/><circle cx=\"6.9\" cy=\"-4.6\" r=\"5.8\" fill=\"#2A1304\" stroke=\"#FF8A1F\" stroke-width=\"1.35\"/><circle cx=\"6.9\" cy=\"-4.6\" r=\"4.5\" fill=\"#C95F08\"/><path d=\"M 3.9,-6.8 A 3.8,3.8 0 0 1 9.5,-7.1\" fill=\"none\" stroke=\"#FFE0B8\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\"0.8\"/><line x1=\"4.3\" y1=\"-2\" x2=\"9.5\" y2=\"-7.2\" stroke=\"#FFF6EB\" stroke-width=\"1.65\" stroke-linecap=\"round\"/><circle cx=\"6.9\" cy=\"-4.6\" r=\"1.2\" fill=\"#FF8A1F\" stroke=\"#FFF6EB\" stroke-width=\"0.7\"/><circle cx=\"0\" cy=\"7.4\" r=\"5.8\" fill=\"#2A1304\" stroke=\"#FF8A1F\" stroke-width=\"1.35\"/><circle cx=\"0\" cy=\"7.4\" r=\"4.5\" fill=\"#C95F08\"/><path d=\"M -3.0,5.2 A 3.8,3.8 0 0 1 2.6,4.9\" fill=\"none\" stroke=\"#FFE0B8\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\"0.8\"/><line x1=\"-2.5\" y1=\"4.9\" x2=\"2.5\" y2=\"9.9\" stroke=\"#FFF6EB\" stroke-width=\"1.65\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"7.4\" r=\"1.2\" fill=\"#FF8A1F\" stroke=\"#FFF6EB\" stroke-width=\"0.7\"/></g></g><g transform=\"translate(90, 99) rotate(-20)\"><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"#07070B\" stroke-width=\"11.5\" stroke-linecap=\"round\"/><path d=\"M 76 0 A 76 22 0 0 1 -76 0\" fill=\"none\" stroke=\"url(#eOrbitF-log-pose-hero)\" stroke-width=\"6.5\" stroke-linecap=\"round\"/><path d=\"M 68 -1.4 A 72 20 0 0 1 -68 -1.4\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.65\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></g><g transform=\"translate(161.5, 73)\"><circle r=\"10.2\" fill=\"#07070B\"/><circle r=\"8.6\" fill=\"#FF8A1F\" opacity=\"0.4\" filter=\"url(#eWglow-log-pose-hero)\"/><circle r=\"7.4\" fill=\"url(#eWorld-log-pose-hero)\"/></g></svg>",
@@ -757,12 +757,12 @@ const FAMILY_LOCK_PARTS = {
     },
     "aincrad": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"230\" viewBox=\"0 0 320 230\">",
-        "defs": "<defs><linearGradient id=\"dPlatHead-aincrad-lock\" x1=\"20%\" y1=\"5%\" x2=\"82%\" y2=\"95%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"32%\" stop-color=\"#E5ECF5\"/><stop offset=\"68%\" stop-color=\"#BFCAD9\"/><stop offset=\"100%\" stop-color=\"#8795AA\"/></linearGradient><linearGradient id=\"dPlatStem-aincrad-lock\" x1=\"12%\" y1=\"0%\" x2=\"88%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DCE4EF\"/><stop offset=\"45%\" stop-color=\"#F1F5FB\"/><stop offset=\"78%\" stop-color=\"#BDC8D8\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"dPlatRim-aincrad-lock\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#C8D3E2\"/><stop offset=\"100%\" stop-color=\"#69768A\"/></linearGradient><linearGradient id=\"dOrbitFront-aincrad-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"15%\"><stop offset=\"0%\" stop-color=\"#A6B3C5\"/><stop offset=\"42%\" stop-color=\"#FFFFFF\"/><stop offset=\"72%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8D9BB0\"/></linearGradient><linearGradient id=\"dOrbitBack-aincrad-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#5D687A\"/><stop offset=\"50%\" stop-color=\"#9BA8BB\"/><stop offset=\"100%\" stop-color=\"#6E7A8E\"/></linearGradient><radialGradient id=\"dBounce-aincrad-lock\" cx=\"50%\" cy=\"36%\" r=\"52%\"><stop offset=\"0%\" stop-color=\"#3E8BFF\" stop-opacity=\"0.22\"/><stop offset=\"65%\" stop-color=\"#3E8BFF\" stop-opacity=\"0.04\"/><stop offset=\"100%\" stop-color=\"#3E8BFF\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"dWorld-aincrad-lock\" cx=\"34%\" cy=\"30%\" r=\"68%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#9CC4FF\"/><stop offset=\"62%\" stop-color=\"#3E8BFF\"/><stop offset=\"100%\" stop-color=\"#1A4EA6\"/></radialGradient><filter id=\"dSoftDrop-aincrad-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"4\" stdDeviation=\"4.5\" flood-color=\"#020307\" flood-opacity=\"0.72\"/></filter><filter id=\"dHeartInlay-aincrad-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"2.2\" stdDeviation=\"2.4\" flood-color=\"#04060C\" flood-opacity=\"0.58\"/></filter><filter id=\"dWorldGlow-aincrad-lock\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"4.5\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><clipPath id=\"dKhClip-aincrad-lock\"><path d=\"M 160 44 A 40 40 0 1 0 160 124 A 40 40 0 1 0 160 44 Z M 141 112 L 179 112 L 195 190 L 125 190 Z\"/></clipPath></defs>",
+        "defs": "<defs><linearGradient id=\"dPlatHead-aincrad-lock\" x1=\"20%\" y1=\"5%\" x2=\"82%\" y2=\"95%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"32%\" stop-color=\"#E5ECF5\"/><stop offset=\"68%\" stop-color=\"#BFCAD9\"/><stop offset=\"100%\" stop-color=\"#8795AA\"/></linearGradient><linearGradient id=\"dPlatStem-aincrad-lock\" x1=\"12%\" y1=\"0%\" x2=\"88%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DCE4EF\"/><stop offset=\"45%\" stop-color=\"#F1F5FB\"/><stop offset=\"78%\" stop-color=\"#BDC8D8\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"dPlatRim-aincrad-lock\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#C8D3E2\"/><stop offset=\"100%\" stop-color=\"#69768A\"/></linearGradient><linearGradient id=\"dOrbitFront-aincrad-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"15%\"><stop offset=\"0%\" stop-color=\"#A6B3C5\"/><stop offset=\"42%\" stop-color=\"#FFFFFF\"/><stop offset=\"72%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8D9BB0\"/></linearGradient><linearGradient id=\"dOrbitBack-aincrad-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#5D687A\"/><stop offset=\"50%\" stop-color=\"#9BA8BB\"/><stop offset=\"100%\" stop-color=\"#6E7A8E\"/></linearGradient><radialGradient id=\"dBounce-aincrad-lock\" cx=\"50%\" cy=\"36%\" r=\"52%\"><stop offset=\"0%\" stop-color=\"#B44CFF\" stop-opacity=\"0.22\"/><stop offset=\"65%\" stop-color=\"#B44CFF\" stop-opacity=\"0.04\"/><stop offset=\"100%\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"dWorld-aincrad-lock\" cx=\"34%\" cy=\"30%\" r=\"68%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#D46BFF\"/><stop offset=\"62%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#5B1FA8\"/></radialGradient><filter id=\"dSoftDrop-aincrad-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"4\" stdDeviation=\"4.5\" flood-color=\"#020307\" flood-opacity=\"0.72\"/></filter><filter id=\"dHeartInlay-aincrad-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"2.2\" stdDeviation=\"2.4\" flood-color=\"#04060C\" flood-opacity=\"0.58\"/></filter><filter id=\"dWorldGlow-aincrad-lock\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"4.5\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><clipPath id=\"dKhClip-aincrad-lock\"><path d=\"M 160 44 A 40 40 0 1 0 160 124 A 40 40 0 1 0 160 44 Z M 141 112 L 179 112 L 195 190 L 125 190 Z\"/></clipPath></defs>",
         "back": "<g transform=\"translate(160, 96) rotate(-19.5)\"><path d=\"M -98 0 A 98 29 0 0 1 98 0\" fill=\"none\" stroke=\"#06070C\" stroke-width=\"9.5\" stroke-linecap=\"round\"/><path d=\"M -98 0 A 98 29 0 0 1 98 0\" fill=\"none\" stroke=\"url(#dOrbitBack-aincrad-lock)\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M -95 -1.4 A 95 27.5 0 0 1 95 -1.4\" fill=\"none\" stroke=\"#E8EFF9\" stroke-opacity=\"0.32\" stroke-width=\"1.1\" stroke-linecap=\"round\"/></g>",
         "lock": "<g filter=\"url(#dSoftDrop-aincrad-lock)\"><path d=\"M 140 112 L 180 112 L 195.5 190 Q 196 192.5 193.5 192.5 L 126.5 192.5 Q 124 192.5 124.5 190 Z\" fill=\"url(#dPlatRim-aincrad-lock)\"/><circle cx=\"160\" cy=\"84\" r=\"41.2\" fill=\"url(#dPlatRim-aincrad-lock)\"/><path d=\"M 142.5 113 L 177.5 113 L 191.8 188.5 Q 192.2 190 190.5 190 L 129.5 190 Q 127.8 190 128.2 188.5 Z\" fill=\"url(#dPlatStem-aincrad-lock)\"/><circle cx=\"160\" cy=\"84\" r=\"38.2\" fill=\"url(#dPlatHead-aincrad-lock)\"/><path d=\"M 127 68 A 37.5 37.5 0 0 1 190 64\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.88\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"81\" r=\"24.2\" fill=\"none\" stroke=\"#7A879C\" stroke-opacity=\"0.32\" stroke-width=\"1.1\"/><path d=\"M 142 97 A 24.2 24.2 0 0 0 178 97\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.55\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><rect x=\"115\" y=\"40\" width=\"90\" height=\"155\" fill=\"url(#dBounce-aincrad-lock)\" clip-path=\"url(#dKhClip-aincrad-lock)\"/><path d=\"M 126 119 Q 166 110 194 99 L 198 119 Q 167 129 125 137 Z\" fill=\"#05070D\" fill-opacity=\"0.44\" clip-path=\"url(#dKhClip-aincrad-lock)\"/></g>",
-        "heart": "<g transform=\"translate(160, 81) scale(0.86)\" filter=\"url(#dHeartInlay-aincrad-lock)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#12285C\" stroke=\"#3E8BFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#2357B8\" stroke=\"#6BA8FF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#0B193D\" stroke=\"#3E8BFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#9CE5FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#9CE5FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#081633\" stroke=\"#5AA0FF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#3E8BFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g></g>",
+        "heart": "<g transform=\"translate(160, 81) scale(0.86)\" filter=\"url(#dHeartInlay-aincrad-lock)\"><g><path d=\"M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z\" fill=\"#3D125C\" stroke=\"#B44CFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z\" fill=\"#7A23B8\" stroke=\"#C16BFF\" stroke-opacity=\"0.55\" stroke-width=\"0.8\"/><path d=\"M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><path d=\"M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z\" fill=\"#280B3D\" stroke=\"#B44CFF\" stroke-opacity=\"0.65\" stroke-width=\"0.9\"/><circle cx=\"14.5\" cy=\"-10.8\" r=\"1.05\" fill=\"#E2B8FF\"/><circle cx=\"16.0\" cy=\"-8.2\" r=\"1.05\" fill=\"#E2B8FF\"/><path d=\"M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z\" fill=\"#210833\" stroke=\"#BA5AFF\" stroke-width=\"1.35\" stroke-linejoin=\"round\"/><path d=\"M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z\" fill=\"#B44CFF\" fill-opacity=\"0.85\"/><path d=\"M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5\" fill=\"none\" stroke=\"#F0F8FF\" stroke-width=\"2.1\" stroke-linecap=\"round\"/></g></g>",
         "front": "<g transform=\"translate(160, 96) rotate(-19.5)\"><path d=\"M 98 0 A 98 29 0 0 1 -98 0\" fill=\"none\" stroke=\"#05060A\" stroke-width=\"13.5\" stroke-linecap=\"round\"/><path d=\"M 98 0 A 98 29 0 0 1 -98 0\" fill=\"none\" stroke=\"#5A667A\" stroke-width=\"8.8\" stroke-linecap=\"round\"/><path d=\"M 98 -0.6 A 98 28.4 0 0 1 -98 -0.6\" fill=\"none\" stroke=\"url(#dOrbitFront-aincrad-lock)\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M 88 -1.8 A 94 26.2 0 0 1 -88 -1.8\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.68\" stroke-width=\"1.35\" stroke-linecap=\"round\"/></g>",
-        "world": "<g transform=\"translate(251.5, 65.5)\"><circle r=\"11\" fill=\"#05060A\"/><circle r=\"9.2\" fill=\"#3E8BFF\" opacity=\"0.38\" filter=\"url(#dWorldGlow-aincrad-lock)\"/><circle r=\"7.8\" fill=\"url(#dWorld-aincrad-lock)\"/></g>"
+        "world": "<g transform=\"translate(251.5, 65.5)\"><circle r=\"11\" fill=\"#05060A\"/><circle r=\"9.2\" fill=\"#B44CFF\" opacity=\"0.38\" filter=\"url(#dWorldGlow-aincrad-lock)\"/><circle r=\"7.8\" fill=\"url(#dWorld-aincrad-lock)\"/></g>"
     },
     "log-pose": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"230\" viewBox=\"0 0 320 230\">",
@@ -4321,18 +4321,39 @@ function collectorAchievementsOpener(win) {
 }
 // Steam's game entry list: an array of elements, at least two keyed like Steam's game entries, each with a text and an
 // onActivate.
+// 3.4.24 (AD15): a row's action may be any of Steam's row handlers (onActivate on the December 2026 client; onClick or
+// onOKButton on others): the row counts when it carries one of them.
+const GAME_ROW_HANDLERS = ["onActivate", "onClick", "onOKButton"];
+const hasHandler = (item) => GAME_ROW_HANDLERS.some(name => typeof read$4(() => item.props[name]) === "function");
 function isGameEntryList(value) {
     if (!Array.isArray(value))
         return false;
-    const rows = value.filter(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && typeof read$4(() => item.props.onActivate) === "function");
+    const rows = value.filter(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item));
     return rows.length >= 2;
+}
+// 3.4.24 (AD15): Core's row as a copy of Steam's own row element (its type and every prop it has), with Core's label in
+// the prop that holds the template's label (text, label or title) and Core's action in each handler the template has.
+function coreRowProps(template, key, label, action) {
+    const props = { ...(read$4(() => template.props) ?? {}) };
+    delete props.children;
+    delete props.className;
+    const textKey = ["text", "label", "title"].find(name => typeof props[name] === "string") ?? "text";
+    const run = () => { try {
+        action();
+    }
+    catch { /* Steam's menu stays. */ } };
+    const handlers = GAME_ROW_HANDLERS.filter(name => typeof props[name] === "function");
+    for (const name of handlers.length ? handlers : ["onActivate"])
+        props[name] = run;
+    return { ...props, key, [textKey]: label, disabled: false, active: false };
 }
 // The list with Core's entries placed after their first present anchor, as Steam's own row component. Answers undefined
 // when there is nothing to add (already there, no anchor, no template).
 function insertGameEntries(items, entries, createElement) {
     if (!isGameEntryList(items) || !entries.length)
         return undefined;
-    const template = items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && typeof read$4(() => item.props.onActivate) === "function");
+    const template = items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item) && keyOf(item) !== "controller-settings")
+        ?? items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item));
     if (typeof read$4(() => template.type) !== "function" && typeof read$4(() => template.type) !== "object")
         return undefined;
     const out = items.slice();
@@ -4352,10 +4373,7 @@ function insertGameEntries(items, entries, createElement) {
         // After the anchor and after Core entries already placed behind it.
         while (at + 1 < out.length && keyOf(out[at + 1]).startsWith(GAME_ENTRY_PREFIX))
             at++;
-        out.splice(at + 1, 0, createElement(template.type, { key, text: entry.label, disabled: false, active: false, onActivate: () => { try {
-                entry.action();
-            }
-            catch { /* Steam's menu stays. */ } } }));
+        out.splice(at + 1, 0, createElement(template.type, coreRowProps(template, key, entry.label, entry.action)));
         added++;
     }
     return added ? out : undefined;
@@ -4444,6 +4462,7 @@ function outline(tree) {
 // The patcher the registry runs on the main menu's output. Wrappers are made once per Steam component.
 function createGameColumnPatcher(createElement, hook) {
     const columns = new WeakMap(), panels = new WeakMap(), lists = new WeakMap();
+    const owners = new WeakMap(), wrappedOwners = new WeakSet();
     let armed = false, failed = false;
     // 3.4.22 (Z31, Z34): the entries merged into Steam's list wherever it is found (the list's owner, or a panel or column
     // that renders the list itself, as the game overlay's menu may). Answers the output (changed or not) and whether a list
@@ -4558,7 +4577,59 @@ function createGameColumnPatcher(createElement, hook) {
         columns.set(native, wrapped);
         return wrapped;
     };
+    // 3.4.24 (AD15, Vonn's test of 3.4.23 in Persona 3 Reload: no Walkthrough, and no "game column" line in the log at all):
+    // the overlay's menu never ran through the registry's patch with a running app, so nothing was hooked. The list's own
+    // owner is now found from the rows on screen (findListOwner: a row's fiber, keyed like Steam's game entries, up to the
+    // component that renders them) and that one fiber (and its alternate) is given the list wrapper, the way the registry
+    // patches the menu's own fiber. React keeps a fiber's type when it reuses it, so the wrapper stays for as long as the
+    // menu is mounted; a remount is found again on the next look. `app` is the owner's own prop when it has one, else the
+    // running game (hook.app).
+    const wrapOwner = (native) => {
+        let wrapped = owners.get(native);
+        if (wrapped)
+            return wrapped;
+        wrapped = function (props, ...rest) {
+            const output = native.call(this, props, ...rest);
+            let app = props?.app;
+            if (!(Number(read$4(() => app?.appid)) > 0)) {
+                try {
+                    app = hook.app?.();
+                }
+                catch {
+                    app = undefined;
+                }
+            }
+            const { next, found } = merge(output, app, props?.[CORE_INSTANCE_PROP] ?? props?.instance);
+            if (!found) {
+                miss("list", output);
+                return output;
+            }
+            return next;
+        };
+        owners.set(native, wrapped);
+        wrappedOwners.add(wrapped);
+        return wrapped;
+    };
+    const patchFiber = (fiber) => {
+        const type = read$4(() => fiber?.type);
+        if (typeof type !== "function" || read$4(() => type.prototype?.isReactComponent))
+            return "refused";
+        if (wrappedOwners.has(type))
+            return "already";
+        const wrapped = wrapOwner(type);
+        try {
+            fiber.type = wrapped;
+            if (fiber.alternate && fiber.alternate.type === type)
+                fiber.alternate.type = wrapped;
+        }
+        catch {
+            return "refused";
+        }
+        armed = true;
+        return "patched";
+    };
     return {
+        patchFiber,
         // The main menu's output with the game column's component wrapped (undefined children: unchanged).
         patch(output) {
             try {
@@ -4593,6 +4664,65 @@ function createGameColumnPatcher(createElement, hook) {
         // navigation column.
         ready: () => armed && !failed,
     };
+}
+// ---- 3.4.24 (AD15): the game list's rows found on screen, through their React fibers ----
+// A DOM node's fiber (React's own expando on the node).
+function fiberOf$3(node) {
+    try {
+        const key = Object.keys(node ?? {}).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+        return key ? node[key] : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+const rowKey = (key) => typeof key === "string" && (GAME_ITEM_KEYS.includes(key) || key.startsWith(GAME_ENTRY_PREFIX));
+// The game row a node belongs to: the first fiber up from it (at most `depth`) keyed like a game entry; "" when none.
+function rowKeyOf(node, depth = 10) {
+    let fiber = fiberOf$3(node);
+    for (let i = 0; fiber && i < depth; i++, fiber = fiber.return) {
+        const key = read$4(() => fiber.key);
+        if (rowKey(key))
+            return String(key);
+    }
+    return "";
+}
+// The fiber keyed like a game entry above a row's node, and the component that renders it: the first function
+// component up from that fiber (the element list sits in its output).
+function findListOwner(node, depth = 10) {
+    let fiber = fiberOf$3(node), row;
+    for (let i = 0; fiber && i < depth; i++, fiber = fiber.return)
+        if (rowKey(read$4(() => fiber.key))) {
+            row = fiber;
+            break;
+        }
+    if (!row)
+        return {};
+    for (let up = row.return, i = 0; up && i < 12; up = up.return, i++) {
+        const type = read$4(() => up.type);
+        if (typeof type === "function" && !read$4(() => type.prototype?.isReactComponent))
+            return { row, owner: up };
+    }
+    return { row };
+}
+// The keys and prop names of the rows' fibers under a list owner, for the log when the list was not recognised (names
+// only, never values).
+function ownerShape(owner) {
+    const out = [];
+    const visit = (fiber, depth) => {
+        for (let child = read$4(() => fiber?.child), n = 0; child && n < 40 && out.length < 10; child = child.sibling, n++) {
+            const key = read$4(() => child.key);
+            if (key !== null && key !== undefined)
+                out.push(`${String(key).slice(0, 24)}(${Object.keys(read$4(() => child.memoizedProps) ?? {}).filter(name => name !== "children").slice(0, 6).join(",")})`);
+            else if (depth < 4)
+                visit(child, depth + 1);
+        }
+    };
+    try {
+        visit(owner, 0);
+    }
+    catch { /* Partial. */ }
+    return out.join(" ").slice(0, 400);
 }
 
 // Eternal Core 3.3.17: "Walkthrough on YouTube" in Steam's in-game menu (docs/eternal/CORE-UI.md, "Walkthrough in the
@@ -5827,10 +5957,14 @@ function planCommunityContent(tabs, make, isCore = () => false) {
     return out;
 }
 const GUIDE_FILTERS = ["all", "walkthroughs", "trophies", "checklists"];
-function guideRows(title, appId) {
+// 3.4.24 (AD3, joint list 6): `platform` is a ROM's console (The Collector's page, through core.gameView.WalkthroughGuides):
+// it goes into the YouTube searches after the title, as openWalkthrough does, and a ROM has no Steam community guides.
+function guideRows(title, appId, platform) {
     const out = [];
-    const youtube = (words) => { const name = String(title ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120); return name ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} ${words}`)}` : undefined; };
-    const steam = steamGuidesUrl(appId);
+    const clean = (value) => String(value ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+    const console = clean(platform).slice(0, 60);
+    const youtube = (words) => { const name = clean(title); return name ? `https://www.youtube.com/results?search_query=${encodeURIComponent([name, console, words].filter(Boolean).join(" "))}` : undefined; };
+    const steam = console ? undefined : steamGuidesUrl(appId);
     const push = (id, filter, kind, url) => { if (url)
         out.push({ id, filter, kind, url }); };
     push("walkthrough", "walkthroughs", "youtube", youtube("walkthrough"));
@@ -6368,20 +6502,32 @@ ${primaryCss(".core-walkthrough-strip .DialogButton", [".core-walkthrough-strip 
 `;
 const gameLocale = () => String(host$5().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
 const WALKTHROUGH_OPENED_KEY = "core.walkthrough.opened.";
-function readWalkthroughOpened(appId) {
+// 3.4.24 (AD3): a ROM drawn through core.gameView.WalkthroughGuides may have no app id: its title (and console) keys it.
+function walkthroughKey(appId, title, platform) {
+    const id = Number(appId);
+    if (Number.isFinite(id) && id > 0)
+        return `${WALKTHROUGH_OPENED_KEY}${Math.trunc(id)}`;
+    const words = [title, platform].map(value => String(value ?? "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean);
+    return words.length ? `${WALKTHROUGH_OPENED_KEY}t:${words.join("|")}` : "";
+}
+function readWalkthroughOpened(key) {
+    if (!key)
+        return 0;
     try {
-        return Number(host$5().localStorage?.getItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`)) || 0;
+        return Number(host$5().localStorage?.getItem?.(key)) || 0;
     }
     catch {
         return 0;
     }
 }
-function markWalkthroughOpened(appId) {
+function markWalkthroughOpened(key) {
     const now = Date.now();
-    try {
-        host$5().localStorage?.setItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`, String(now));
+    if (key) {
+        try {
+            host$5().localStorage?.setItem?.(key, String(now));
+        }
+        catch { /* Not remembered. */ }
     }
-    catch { /* Not remembered. */ }
     return now;
 }
 function openGuideUrl(row) {
@@ -6394,22 +6540,93 @@ function openGuideUrl(row) {
     }
     catch { /* Stays. */ }
 }
-function CoreCommunityGuides({ appId }) {
+// 3.4.24 (AD3, tour 3.4.23 25: the Steam page scrolled sideways, the tab row from "ITY", guide titles off-screen left):
+// Steam slides a newly opened tab's content in from the side (tabbedpage ContentTransition, a transform) and Core's pane
+// takes the focus while it is still out at the right; Steam then scrolls every scroller above the focus sideways to
+// bring it in, the page's own scroller (overflow-x hidden, but scrollable by script) included, and nothing scrolls it
+// back. The stylesheet clips the slide (game-community-scroll-3424); this keeps any scroller above the pane that never
+// shows a horizontal scroll at scrollLeft 0, on the scroll itself (before the frame is painted) and whenever the pane
+// takes the focus. Same on The Collector's ROM page.
+function resetSideScroll(pane) {
+    let reset = 0;
+    try {
+        const view = pane?.ownerDocument?.defaultView;
+        for (let node = pane?.parentElement; node && node !== pane.ownerDocument?.body; node = node.parentElement) {
+            if (!(Number(node.scrollLeft) > 0))
+                continue;
+            const style = view?.getComputedStyle?.(node);
+            if (/auto|scroll/.test(String(style?.overflowX ?? "")))
+                continue;
+            node.scrollLeft = 0;
+            reset++;
+        }
+    }
+    catch { /* Left where it is. */ }
+    return reset;
+}
+function useNoSideScroll(ref) {
+    _global_SP_REACT.useEffect(() => {
+        const pane = ref.current;
+        const doc = pane?.ownerDocument;
+        if (!pane || !doc)
+            return;
+        const onScroll = (event) => { try {
+            const target = event?.target;
+            if (target && target !== doc && target.contains?.(pane) && Number(target.scrollLeft) > 0)
+                resetSideScroll(pane);
+        }
+        catch { /* Stays. */ } };
+        const onFocus = () => { try {
+            doc.defaultView?.requestAnimationFrame?.(() => resetSideScroll(pane));
+        }
+        catch {
+            resetSideScroll(pane);
+        } };
+        resetSideScroll(pane);
+        try {
+            doc.addEventListener("scroll", onScroll, true);
+            pane.addEventListener("focusin", onFocus);
+        }
+        catch { /* No events. */ }
+        return () => { try {
+            doc.removeEventListener("scroll", onScroll, true);
+            pane.removeEventListener("focusin", onFocus);
+        }
+        catch { /* Gone. */ } };
+    }, [ref.current]);
+}
+// 3.4.24 (AD3, joint list 6): the pane itself, for a Steam game (CoreCommunityGuides) and, published on core.gameView as
+// WalkthroughGuides, for The Collector's ROM page: { title, appId?, platform? }. Without a title and without Steam's
+// guides (a ROM, a shortcut) there is nothing to offer and nothing is drawn.
+// The Collector passes { appId, name, platform, rom: true }; `title` is accepted for `name` too. rom: true (or a platform)
+// means a ROM: no Steam-only rows (Steam's guides, its checklists).
+function CoreWalkthroughGuides({ name: given, title, appId, platform, rom }) {
     const words = core3423Copy(gameLocale());
-    const name = String(overviewOf(appId)?.display_name ?? "").trim();
-    const rows = guideRows(name, appId);
+    const name = String(given ?? title ?? "").trim();
+    const console = String(platform ?? "").trim();
+    const rows = guideRows(name, rom ? 0 : appId, console);
     const filters = shownGuideFilters(rows);
+    const key = walkthroughKey(appId, name, console);
+    const ref = _global_SP_REACT.useRef(null);
     const [filter, setFilter] = _global_SP_REACT.useState("all");
-    const [opened, setOpened] = _global_SP_REACT.useState(() => readWalkthroughOpened(appId));
-    _global_SP_REACT.useEffect(() => { setOpened(readWalkthroughOpened(appId)); setFilter("all"); }, [appId]);
+    const [opened, setOpened] = _global_SP_REACT.useState(() => readWalkthroughOpened(key));
+    _global_SP_REACT.useEffect(() => { setOpened(readWalkthroughOpened(key)); setFilter("all"); }, [key]);
+    useNoSideScroll(ref);
+    if (!rows.length)
+        return null;
     const strip = walkthroughStripState(opened, Date.now());
-    const resume = () => { if (openWalkthrough(name))
-        setOpened(markWalkthroughOpened(appId)); };
+    const resume = () => { if (openWalkthrough(name, console || undefined))
+        setOpened(markWalkthroughOpened(key)); };
     const label = { all: words.fAll, walkthroughs: words.fWalkthroughs, trophies: words.fTrophies, checklists: words.fChecklists };
-    const title = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
+    const heading = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
     const open = (row) => { openGuideUrl(row); if (row.id === "walkthrough")
-        setOpened(markWalkthroughOpened(appId)); };
-    return SP_JSX.jsxs(Focusable$C, { className: "core-community-guides", "data-core-community-guides": "", "flow-children": "column", children: [SP_JSX.jsx("style", { children: CORE_COMMUNITY_CSS }), name ? SP_JSX.jsxs(Focusable$C, { className: "core-walkthrough-strip", "data-core-walkthrough-strip": strip.state, "flow-children": "row", children: [SP_JSX.jsxs("div", { className: "core-walkthrough-text", children: [SP_JSX.jsx("span", { className: "core-walkthrough-kicker", children: strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip }), SP_JSX.jsx("b", { children: name }), SP_JSX.jsx("small", { children: strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube })] }), SP_JSX.jsx(DialogButton$r, { onClick: resume, children: strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough })] }) : null, filters.length > 2 ? SP_JSX.jsx(Focusable$C, { className: "core-guide-filters", "data-core-guide-filters": filter, "flow-children": "row", children: filters.map(id => SP_JSX.jsx(DialogButton$r, { className: "core-guide-pill", "data-core-guide-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), onGamepadFocus: () => setFilter(id), children: label[id] }, id)) }) : null, SP_JSX.jsx(Focusable$C, { className: "core-guide-rows", "data-core-guide-rows": "", "flow-children": "column", children: rows.filter(row => filter === "all" || row.filter === filter).map(row => SP_JSX.jsxs(DialogButton$r, { className: "core-guide-row", "data-core-guide-row": row.id, onClick: () => open(row), children: [SP_JSX.jsx("span", { children: title[row.id] ?? row.id }), SP_JSX.jsx("span", { className: "core-guide-source", children: row.kind === "youtube" ? words.sYoutube : words.sSteam })] }, row.id)) })] });
+        setOpened(markWalkthroughOpened(key)); };
+    return SP_JSX.jsxs(Focusable$C, { ref: ref, className: "core-community-guides", "data-core-community-guides": rom || console ? "rom" : "steam", "flow-children": "column", children: [SP_JSX.jsx("style", { children: CORE_COMMUNITY_CSS }), name ? SP_JSX.jsxs(Focusable$C, { className: "core-walkthrough-strip", "data-core-walkthrough-strip": strip.state, "flow-children": "row", children: [SP_JSX.jsxs("div", { className: "core-walkthrough-text", children: [SP_JSX.jsx("span", { className: "core-walkthrough-kicker", children: strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip }), SP_JSX.jsx("b", { children: name }), SP_JSX.jsx("small", { children: strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube })] }), SP_JSX.jsx(DialogButton$r, { onClick: resume, children: strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough })] }) : null, filters.length > 2 ? SP_JSX.jsx(Focusable$C, { className: "core-guide-filters", "data-core-guide-filters": filter, "flow-children": "row", children: filters.map(id => SP_JSX.jsx(DialogButton$r, { className: "core-guide-pill", "data-core-guide-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), onGamepadFocus: () => setFilter(id), children: label[id] }, id)) }) : null, SP_JSX.jsx(Focusable$C, { className: "core-guide-rows", "data-core-guide-rows": "", "flow-children": "column", children: rows.filter(row => filter === "all" || row.filter === filter).map(row => SP_JSX.jsxs(DialogButton$r, { className: "core-guide-row", "data-core-guide-row": row.id, onClick: () => open(row), children: [SP_JSX.jsx("span", { children: heading[row.id] ?? row.id }), SP_JSX.jsx("span", { className: "core-guide-source", children: row.kind === "youtube" ? words.sYoutube : words.sSteam })] }, row.id)) })] });
+}
+// A Steam game's Community tab: the pane for the game Steam shows.
+function CoreCommunityGuides({ appId }) {
+    const name = String(overviewOf(appId)?.display_name ?? "").trim();
+    return SP_JSX.jsx(CoreWalkthroughGuides, { name: name, appId: appId });
 }
 const isCoreCommunity = (content) => { try {
     return content?.type === CoreCommunityGuides;
@@ -6672,8 +6889,9 @@ function openWalkthrough(title, platform) {
 function publishGameView() {
     try {
         host$5()[Symbol.for("core.gameView")] = Object.freeze({
-            // 3.3.15: version 2 adds `style` (CORE_GAME_VIEW_STYLE, the whole look); every version 1 field stays.
-            version: 2, style: CORE_GAME_VIEW_STYLE,
+            // 3.3.15: version 2 adds `style` (CORE_GAME_VIEW_STYLE, the whole look); every version 1 field stays. 3.4.24: version 3
+            // adds WalkthroughGuides; every earlier field stays.
+            version: 3, style: CORE_GAME_VIEW_STYLE,
             tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
             HowLongToBeat: CoreHltbCard, FavoriteButton: CoreFavoriteButton,
             lookup: (game) => hltbClient().lookup(game),
@@ -6681,6 +6899,12 @@ function publishGameView() {
             openWalkthrough,
             // 3.4.19 (W19): the game view parity rules (CORE_GAME_PARITY) The Collector and Forge follow.
             parity: CORE_GAME_PARITY,
+            // 3.4.24 (AD3, joint list 6; version 3): Community's Walkthrough & Guides pane, the one a Steam game's Community tab
+            // shows, for The Collector's ROM page: <WalkthroughGuides title="…" platform="…" appId={…} />. title: the game's
+            // name (required for the strip and the YouTube rows); platform: the ROM's console, added to every YouTube search
+            // (and no Steam guide rows then); appId: the Steam app id (a Steam game's Steam guide rows) or the ROM's shortcut id
+            // (only remembers when its walkthrough was last opened). Draws nothing when it has nothing to offer.
+            WalkthroughGuides: CoreWalkthroughGuides,
         });
     }
     catch { /* Optional. */ }
@@ -7199,6 +7423,7 @@ function storeUrlAllowed(url) {
 }
 const STORE_FRONT_URL = "https://store.steampowered.com/";
 const storeAppUrl = (appid) => `https://store.steampowered.com/app/${Math.floor(appid)}/`;
+const RUNNING_NAMES_MAX = 4;
 const SETTLE_DEFAULT = { timeoutMs: 10000, quietMs: 700, minMs: 600, pollMs: 150 };
 const SETTLE_SLOW = { timeoutMs: 15000, quietMs: 900, minMs: 1200, pollMs: 200 };
 // The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
@@ -7301,7 +7526,7 @@ function settleReason(sample) {
     if (sample.pendingImages > 0)
         return `timeout: ${sample.pendingImages} image(s) still loading`;
     if (sample.animations > 0)
-        return `timeout: ${sample.animations} animation(s) still running`;
+        return `timeout: ${sample.animations} animation(s) still running${sample.running?.length ? ` (${sample.running.join(", ")})` : ""}`;
     return "timeout: page still changing";
 }
 async function waitForSettle(sample, options, clock, cancelled = () => false) {
@@ -7369,8 +7594,29 @@ function contains$2(roots, node) {
 // long as the toast itself (its countdown, its slide out); waiting for it would outlast the toast. On a toast only the
 // short ones count (its entrance): an animation longer than this, or one that loops, is not waited for.
 const TOAST_ENTRANCE_MAX_MS = 1500;
+// "name on tag.class" for one animation: its animation name (or the transitioned property) and its target.
+function animationLabel(animation) {
+    let name = "";
+    try {
+        name = String(animation?.animationName || animation?.transitionProperty || animation?.id || "animation");
+    }
+    catch {
+        name = "animation";
+    }
+    let target = "";
+    try {
+        const el = animation?.effect?.target;
+        const cls = String(el?.className?.baseVal ?? el?.className ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".");
+        target = el?.tagName ? `${String(el.tagName).toLowerCase()}${cls ? `.${cls}` : ""}${animation?.effect?.pseudoElement ?? ""}` : "";
+    }
+    catch {
+        target = "";
+    }
+    return `${name}${target ? ` on ${target}` : ""}`.slice(0, 80);
+}
 function domSample(docs, reached, roots = [], maxAnimationMs) {
     let pendingImages = 0, animations = 0, nodes = 0;
+    const running = [];
     const scoped = Array.isArray(roots) && roots.length > 0;
     const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
     const animationDocs = [];
@@ -7422,11 +7668,13 @@ function domSample(docs, reached, roots = [], maxAnimationMs) {
                         continue;
                 }
                 animations++;
+                if (running.length < RUNNING_NAMES_MAX)
+                    running.push(animationLabel(animation));
             }
         }
         catch { /* No animation API. */ }
     }
-    return { reached, pendingImages, animations, nodes };
+    return { reached, pendingImages, animations, nodes, ...(running.length ? { running } : {}) };
 }
 // 3.4.0: a toast is on screen when its card has a box inside its window's viewport (wholly: Steam slides it in from
 // the right), nothing hides it (its own or an ancestor's opacity, visibility, display) and its window is shown.
@@ -8069,6 +8317,11 @@ async function runTour(deps) {
         }
     };
     try {
+        // 3.4.24 (AD17): the in-game pass is a run of its own (the user starts it; it launches a game and leaves it running).
+        if (deps.inGame) {
+            await inGameSteps(deps, { begin, record, log, until });
+            throw IN_GAME_DONE;
+        }
         // Home: each tab of screen two, then Consoles.
         await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
         // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
@@ -8283,7 +8536,8 @@ async function runTour(deps) {
         }
     }
     catch (error) {
-        log(`stopped: ${String(error?.message ?? error).slice(0, 120)}`);
+        if (error !== IN_GAME_DONE)
+            log(`stopped: ${String(error?.message ?? error).slice(0, 120)}`);
     }
     finally {
         // Back where the user was.
@@ -8737,7 +8991,11 @@ async function styleAbStep(deps, h) {
     finally {
         safe$4(() => ab.restore(), undefined);
     }
-    const verdict = safe$4(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+    const measured = safe$4(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+    // 3.4.24 (AD1): the sheet holds no :has() any more (coreHasMarks.ts), so the no-has variant measures the same sheet as
+    // core; the line says how many :has() selectors the live sheet holds, so a regression shows at once.
+    const hasCount = stats?.kinds?.has;
+    const verdict = { ...measured, line: typeof hasCount === "number" ? measured.line.replace(/^style A\/B/, `style A/B (${hasCount} :has() in the sheet)`) : measured.line };
     h.log(verdict.line);
     await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, verdict.line.slice(0, 200), undefined, { styleAb: { stats, results, verdict: verdict.line, steams: verdict.steams } });
 }
@@ -8778,6 +9036,172 @@ async function pluginPageSteps(deps, runStep, t) {
     if (!deps.cancelled())
         safe$4(() => deps.steam.navigate("/library/home"), undefined);
 }
+// ---- 3.4.24 (AD17, joint list P0 #4: "the tour must catch AD14-AD16 itself") ----
+// The UI Tour's in-game pass, a run of its own that only the user starts (Quick Access > Core > System > "In-game pass"),
+// because it launches a game: the most recently played installed Steam game. Its pages:
+//   ingame-warp        Warp on screen a moment after the launch (a capture of Warp itself);
+//   ingame-running     the game ran with Warp up until its window took over (warpVerdict: Warp never closed before the
+//                      game's process ran, and closed by the hand-off, not by Steam's empty ask-the-user step, AD14);
+//   ingame-menu        the game overlay's Steam menu opened, the focus in the game's list: the rail 56 px, the list
+//                      beside it, Walkthrough right under Guides (menuVerdict, AD15, AD16), captured with the overlay's
+//                      own windows so checks3424InGame runs there too;
+//   ingame-controller  Controller settings focused: the compact layout card on screen (controllerVerdict, AD16);
+//   ingame-close       the menu closed again. The game is left running (exiting it is not reversible: unsaved progress),
+//                      and the page says so.
+const IN_GAME_DONE = Symbol.for("core.tour.inGameDone");
+const INGAME_KEYS = { warp: "ingame-warp", running: "ingame-running", menu: "ingame-menu", controller: "ingame-controller", close: "ingame-close" };
+const INGAME_WARP_WAIT_MS = 6000;
+const INGAME_WARP_CAPTURE_MS = 1500;
+const INGAME_LAUNCH_MAX_MS = 120000;
+const INGAME_SETTLE_MS = 5000;
+const INGAME_MENU_WAIT_MS = 8000;
+const INGAME_WALKTHROUGH_WAIT_MS = 4000;
+const INGAME_RAIL_MAX_PX = 58;
+// Warp over one launch.
+function warpVerdict(report, appid, ran) {
+    if (!report || report.appid !== appid)
+        return { failure: "Warp never showed for the launch", warning: null };
+    const after = (at) => (at === undefined ? "?" : `${Math.max(0, Math.round(at - report.shownAt))} ms`);
+    const line = `Warp up ${report.closedAt === undefined ? "still" : after(report.closedAt)}; the game ran after ${after(report.runningAt)}; stepped aside ${report.aside}x${report.reason ? `; closed: ${report.reason}` : ""}`;
+    if (report.closedAt !== undefined && (report.runningAt === undefined || report.closedAt < report.runningAt))
+        return { failure: `Warp closed before the game ran (${report.reason ?? "?"}, after ${after(report.closedAt)})`, warning: line };
+    if (!ran)
+        return { failure: `the game did not run within ${Math.round(INGAME_LAUNCH_MAX_MS / 1000)} s`, warning: line };
+    if (report.reason && report.reason !== "game ready")
+        return { failure: null, warning: `Warp ended by "${report.reason}", not by the game's window; ${line}` };
+    return { failure: null, warning: line };
+}
+// The menu with the game's list open.
+function menuVerdict(state) {
+    if (!state)
+        return { failure: "the game overlay's Steam menu is not on screen", warning: null };
+    const line = `rail ${state.railWidth} px, list from ${state.listLeft} px; rows ${state.rows.join(",") || "none"}`;
+    if (!state.open)
+        return { failure: "the game's list is not on screen in the Steam menu", warning: line };
+    const problems = [];
+    if (state.railWidth > INGAME_RAIL_MAX_PX)
+        problems.push(`rail ${state.railWidth} px with the game's list open (56 px wanted)`);
+    if (state.listLeft >= 0 && state.listLeft < state.railRight - 1)
+        problems.push(`the list covers the rail by ${state.railRight - state.listLeft} px`);
+    if (!state.walkthrough.present)
+        problems.push(`Walkthrough missing (anchor ${state.walkthrough.anchor || "none"})`);
+    else if (!state.walkthrough.afterGuides)
+        problems.push(`Walkthrough not right under ${state.walkthrough.anchor || "Guides"}`);
+    return { failure: problems.length ? problems.join("; ") : null, warning: line };
+}
+// Controller settings focused.
+function controllerVerdict(state) {
+    if (!state)
+        return { failure: "the game overlay's Steam menu is not on screen", warning: null };
+    if (state.focus !== "controller")
+        return { failure: `Controller settings did not take the focus (focus: ${state.focus || "list"})`, warning: null };
+    return state.cardShown ? { failure: null, warning: null } : { failure: "the controller layout card did not show with Controller settings focused", warning: null };
+}
+async function inGameSteps(deps, h) {
+    const game = deps.inGame;
+    const page = async (key, title, run) => {
+        if (deps.cancelled() || !(await h.begin(key, title)))
+            return;
+        safe$4(() => deps.keepAlive?.(), undefined);
+        let outcome;
+        try {
+            outcome = await run();
+        }
+        catch (error) {
+            outcome = { failure: `step failed: ${String(error?.message ?? error).slice(0, 80)}`, warning: null, capture: false };
+        }
+        await h.record(key, title, outcome.failure, outcome.capture, outcome.failure ? null : outcome.warning);
+    };
+    safe$4(() => deps.steam.closeMenus(), undefined);
+    let launched;
+    let ran = false;
+    await page(INGAME_KEYS.warp, "In game: Warp (launch)", async () => {
+        if (safe$4(() => game.runningApp(), 0))
+            return { failure: "a game is already running: exit it first (the pass launches one itself)", warning: null, capture: false };
+        launched = safe$4(() => game.launch(), undefined);
+        if (!launched)
+            return { failure: "no installed Steam game to launch", warning: null, capture: false };
+        h.log(`in-game pass: launching app ${launched.appid}`);
+        await h.until(() => safe$4(() => game.warp()?.appid === launched.appid && game.warpVisible(), false), INGAME_WARP_WAIT_MS);
+        const shown = safe$4(() => game.warp()?.appid === launched.appid, false);
+        if (shown)
+            await deps.wait(INGAME_WARP_CAPTURE_MS);
+        return { failure: shown ? null : "Warp never showed for the launch", warning: `app ${launched.appid}`, capture: true };
+    });
+    if (!launched)
+        return;
+    await page(INGAME_KEYS.running, "In game: the game runs (Warp held)", async () => {
+        await h.until(() => safe$4(() => game.runningApp() === launched.appid && game.warp()?.closedAt !== undefined, false), INGAME_LAUNCH_MAX_MS);
+        ran = safe$4(() => game.runningApp() === launched.appid, false);
+        if (ran)
+            await deps.wait(INGAME_SETTLE_MS);
+        return { ...warpVerdict(safe$4(() => game.warp(), undefined), launched.appid, ran), capture: true };
+    });
+    if (!ran)
+        return;
+    await page(INGAME_KEYS.menu, "In game: Steam menu (rail, Walkthrough)", async () => {
+        if (!safe$4(() => game.openMenu(), false))
+            return { failure: "the game overlay's Steam menu could not be opened (no overlay window)", warning: null, capture: false };
+        await h.until(() => safe$4(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
+        // The focus into the game's list (Resume game), as the controller puts it there; Core's rows draw on that render.
+        safe$4(() => game.focusRow("resume"), false);
+        await h.until(() => safe$4(() => game.state()?.walkthrough.present === true, false), INGAME_WALKTHROUGH_WAIT_MS);
+        return { ...menuVerdict(safe$4(() => game.state(), undefined)), capture: true };
+    });
+    await page(INGAME_KEYS.controller, "In game: Controller settings (layout card)", async () => {
+        if (!safe$4(() => game.focusRow("controller-settings"), false))
+            return { failure: "no Controller settings row in the game's list", warning: null, capture: true };
+        await h.until(() => safe$4(() => game.state()?.cardShown === true, false), 2500);
+        return { ...controllerVerdict(safe$4(() => game.state(), undefined)), capture: true };
+    });
+    await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {
+        safe$4(() => game.closeMenu(), undefined);
+        await deps.wait(600);
+        const open = safe$4(() => game.state()?.open === true, false);
+        return { failure: open ? "the Steam menu stayed open" : null, warning: `the game (app ${launched.appid}) is left running: exit it from the Steam menu when done`, capture: false };
+    });
+}
+// The game the in-game pass launches: the most recently played Steam game (app type 1, not a shortcut) that is installed.
+function overviewInstalled(app) {
+    if (typeof app?.installed === "boolean")
+        return app.installed;
+    const local = app?.local_per_client_data;
+    if (local && typeof local.installed === "boolean")
+        return local.installed;
+    const list = app?.per_client_data;
+    return Array.isArray(list) && list.some((entry) => entry?.installed === true);
+}
+function pickRecentInstalled(apps) {
+    let best;
+    for (const app of (Array.isArray(apps) ? apps : []).slice(0, 20000)) {
+        const appid = Number(app?.appid), played = Number(app?.rt_last_time_played ?? 0) || 0;
+        if (!Number.isFinite(appid) || appid <= 0 || appid > 0x7fffffff || app?.app_type !== 1 || played <= 0 || !overviewInstalled(app))
+            continue;
+        if (!best || played > best.played)
+            best = { appid, name: String(app?.display_name ?? ""), played };
+    }
+    return best ? { appid: best.appid, name: best.name } : undefined;
+}
+const INGAME_TOUR_WORDS = {
+    en: { run: "Run in-game pass", hint: "Launches your most recent installed game, checks Warp and the in-game Steam menu, and leaves the game running." },
+    it: { run: "Esegui passaggio in gioco", hint: "Avvia il gioco installato più recente, controlla Warp e il menu Steam in gioco e lascia il gioco aperto." },
+    es: { run: "Ejecutar pasada en juego", hint: "Inicia tu juego instalado más reciente, revisa Warp y el menú de Steam en el juego y deja el juego abierto." },
+    fr: { run: "Lancer la passe en jeu", hint: "Lance votre jeu installé le plus récent, vérifie Warp et le menu Steam en jeu, et laisse le jeu ouvert." },
+    de: { run: "In-Game-Durchlauf starten", hint: "Startet dein zuletzt gespieltes installiertes Spiel, prüft Warp und das Steam-Menü im Spiel und lässt das Spiel laufen." },
+    pt: { run: "Executar passagem no jogo", hint: "Inicia o seu jogo instalado mais recente, verifica o Warp e o menu Steam no jogo e deixa o jogo aberto." },
+    uk: { run: "Запустити перевірку в грі", hint: "Запускає останню встановлену гру, перевіряє Warp і меню Steam у грі та залишає гру запущеною." },
+    ru: { run: "Запустить проверку в игре", hint: "Запускает последнюю установленную игру, проверяет Warp и меню Steam в игре и оставляет игру запущенной." },
+    zh: { run: "运行游戏内检查", hint: "启动你最近玩过的已安装游戏，检查 Warp 和游戏内 Steam 菜单，并让游戏保持运行。" },
+    ja: { run: "ゲーム内パスを実行", hint: "最近プレイしたインストール済みのゲームを起動し、Warp とゲーム内の Steam メニューを確認して、ゲームは起動したままにします。" },
+    ko: { run: "게임 내 점검 실행", hint: "최근에 플레이한 설치된 게임을 실행해 Warp와 게임 내 Steam 메뉴를 확인하고 게임은 계속 실행해 둡니다." },
+    hi: { run: "इन-गेम जाँच चलाएँ", hint: "आपका हाल का इंस्टॉल किया गेम चलाता है, Warp और गेम के अंदर Steam मेनू जाँचता है, और गेम चलता छोड़ देता है।" },
+};
+function inGameTourWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return INGAME_TOUR_WORDS[language === "ua" ? "uk" : language] ?? INGAME_TOUR_WORDS.en;
+}
+// The in-game half the runtime publishes (coreInGameRuntime.ts inGameTourControl), read without an import.
+const INGAME_TOUR_CONTROL_KEY = Symbol.for("core.inGame.tour.v1");
 
 // Eternal Core 3.4.21 (Y0, Vonn: "the Library is still sluggish, just not as bad"): Core's own work, counted. Every hot
 // path Core runs while a page is open (the one-second sync, its mutation observer and the flush it schedules, a starfield
@@ -9451,8 +9875,37 @@ function coverOf$1(element, selector) {
     catch { /* No cover. */ }
     return undefined;
 }
+// 3.4.24 (AD2, libraryLinePaint failing on every Library capture): the focused Library cover's grid cell is raised above
+// the cells around it (coreUiStyles.ts library-line-3424), so nothing a neighbouring cell or the next row draws (a
+// cover easing back from its own lift, Steam's row wrappers) can sit over the lifted cover or its line. Written on the
+// focus move the guard already handles (one attribute moved from the cell it left), never by a :has().
+const COVER_CELL_ATTRIBUTE = "data-core-cover-cell";
+const LIBRARY_SCROLLER_SELECTOR = "[data-core-library-scroller]";
+function liftCell(tile, previous) {
+    let cell;
+    try {
+        cell = tile?.closest?.(LIBRARY_SCROLLER_SELECTOR) && tile.parentElement && !tile.parentElement.matches?.(LIBRARY_SCROLLER_SELECTOR) ? tile.parentElement : undefined;
+    }
+    catch {
+        cell = undefined;
+    }
+    if (previous && previous !== cell) {
+        try {
+            previous.removeAttribute(COVER_CELL_ATTRIBUTE);
+        }
+        catch { /* Gone. */ }
+    }
+    if (cell && !cell.hasAttribute?.(COVER_CELL_ATTRIBUTE)) {
+        try {
+            cell.setAttribute(COVER_CELL_ATTRIBUTE, "");
+        }
+        catch { /* Not lifted. */ }
+    }
+    return cell;
+}
 function installCoverEdgeGuard(deps) {
     const watched = new Map();
+    const lifted = new Map();
     // 3.4.20 (X10): Media's capture selector (a :has() pair) only on the Media page, never walked on a Library focus move.
     const selector = (doc) => {
         let media = false;
@@ -9528,6 +9981,7 @@ function installCoverEdgeGuard(deps) {
             deps.onFocus?.(doc, tile ?? undefined);
         }
         catch { /* The strip keeps its title. */ }
+        lifted.set(doc, liftCell(tile, lifted.get(doc)));
         if (!tile)
             return;
         const watch = watchOf(doc);
@@ -9594,6 +10048,11 @@ function installCoverEdgeGuard(deps) {
             }
             catch { /* Gone. */ }
             edgeWatch.delete(doc);
+            try {
+                lifted.get(doc)?.removeAttribute?.(COVER_CELL_ATTRIBUTE);
+            }
+            catch { /* Gone. */ }
+            lifted.delete(doc);
             if (frame !== undefined) {
                 try {
                     view.cancelAnimationFrame(frame);
@@ -9625,6 +10084,552 @@ function safeList(read) { try {
 catch {
     return [];
 } }
+
+// Eternal Core 3.4.24 (AD1, joint list P0 #1: the Library's long tasks): Core's stylesheet holds no :has().
+//
+// The 3.4.23 style A/B (tour-3423 step 21) measured Steam's long tasks at 466 ms/s on a Library scroll with Core's sheet
+// and 0 ms/s with only its :has() rules taken out (p95 25 vs 8 ms): every :has() in a live sheet makes Chrome re-check its
+// subject whenever anything under it changes (the virtualized grid adds and removes covers on every scroll step), and
+// several of Core's anchored on <body>, a page or a tab row around the whole grid.
+//
+// What this file does instead: when the sheet is built (coreUiStyles.ts buildCoreUiCss), every `S:has(A)` in it is
+// rewritten to `S` plus a Core attribute (data-core-has-<n>) that Core itself sets on exactly the elements a one-shot
+// `querySelectorAll("S:has(A)")` finds. A JavaScript query is evaluated once and kept by nobody, so it costs only while
+// it runs; the attribute is a plain attribute selector to the style engine. The marks are written:
+//   - on every DOM pass (route change, a page's new part, a resize: coreUi.ts sync),
+//   - before the frame that shows a new element outside the Library's grid paints (the mutation observer Core already has,
+//     coalesced to one requestAnimationFrame, within a time budget),
+//   - and for the few marks whose condition is a focus state (a column or menu holding the focus), on the focus moves
+//     Core already watches (focusin), again before that frame paints.
+// Nothing polls; the 1 s loop never writes a mark. Three focus tests need no mark at all (Steam's own gpfocuswithin and
+// the standard :focus-within say the same thing): `:has(.gpfocus)`, `:has(input:focus)` and `:has(input:is(.gpfocus))`.
+// The rewritten selector keeps the original's specificity exactly (`:where([mark])` plus `:not()` pads), so no rule wins
+// or loses a tie it did not before. Self-contained (no imports): tests load it alone.
+const HAS_MARK_PREFIX = "data-core-has-";
+// The pads that keep a rewritten selector's specificity: an id, a class and a type no element carries.
+const HAS_PAD = { id: ":not(#core-has-pad)", cls: ":not(.core-has-pad)", type: ":not(core-has-pad)" };
+// Focus and pointer states. Taken out of a mark's query (a mark must not depend on them: the stylesheet still checks them),
+// and an argument holding one makes the mark a focus mark.
+const STATE_TOKEN = /\.gpfocus(?:within)?(?![\w-])|:focus(?:-visible|-within)?(?![\w-])|:hover(?![\w-])|:active(?![\w-])|\.FocusedColumn(?![\w-])|\[data-core-ui-header[^\]]*\]/;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const max = (list) => list.reduce((best, s) => (s[0] - best[0] || s[1] - best[1] || s[2] - best[2]) > 0 ? s : best, [0, 0, 0]);
+// Index just past the bracket/paren/string that opens at `from` (text[from] is "(", "[", '"' or "'").
+function skip(text, from) {
+    const open = text[from];
+    if (open === '"' || open === "'") {
+        const end = text.indexOf(open, from + 1);
+        return end < 0 ? text.length : end + 1;
+    }
+    const close = open === "(" ? ")" : "]";
+    let depth = 0;
+    for (let i = from; i < text.length; i++) {
+        const c = text[i];
+        if (c === '"' || c === "'") {
+            i = skip(text, i) - 1;
+            continue;
+        }
+        if (c === "\\") {
+            i++;
+            continue;
+        }
+        if (c === open)
+            depth++;
+        else if (c === close) {
+            depth--;
+            if (depth === 0)
+                return i + 1;
+        }
+    }
+    return text.length;
+}
+// Index just past the "}" that closes the block opening at `from` (comments and strings skipped).
+function blockEnd(text, from) {
+    let depth = 0;
+    for (let i = from; i < text.length; i++) {
+        const c = text[i];
+        if (c === "/" && text[i + 1] === "*") {
+            const end = text.indexOf("*/", i + 2);
+            i = end < 0 ? text.length : end + 1;
+            continue;
+        }
+        if (c === '"' || c === "'") {
+            i = skip(text, i) - 1;
+            continue;
+        }
+        if (c === "\\") {
+            i++;
+            continue;
+        }
+        if (c === "{")
+            depth++;
+        else if (c === "}") {
+            depth--;
+            if (depth === 0)
+                return i + 1;
+        }
+    }
+    return text.length;
+}
+// Splits on top-level commas (outside parens, brackets and strings).
+function splitList(text) {
+    const out = [];
+    let start = 0;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === "(" || c === "[" || c === '"' || c === "'") {
+            i = skip(text, i) - 1;
+            continue;
+        }
+        if (c === "\\") {
+            i++;
+            continue;
+        }
+        if (c === ",") {
+            out.push(text.slice(start, i));
+            start = i + 1;
+        }
+    }
+    out.push(text.slice(start));
+    return out;
+}
+// The specificity of one complex (or relative) selector, by the Selectors 4 rules (:is/:not/:has: the most specific
+// argument; :where: none; :nth-child(An+B of S): one class plus S).
+function selectorSpecificity(selector) {
+    let s = [0, 0, 0];
+    const text = String(selector ?? "");
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === "\\") {
+            i++;
+            continue;
+        }
+        if (c === "#") {
+            s = add(s, [1, 0, 0]);
+            i = identEnd(text, i + 1) - 1;
+            continue;
+        }
+        if (c === ".") {
+            s = add(s, [0, 1, 0]);
+            i = identEnd(text, i + 1) - 1;
+            continue;
+        }
+        if (c === "[") {
+            s = add(s, [0, 1, 0]);
+            i = skip(text, i) - 1;
+            continue;
+        }
+        if (c === '"' || c === "'") {
+            i = skip(text, i) - 1;
+            continue;
+        }
+        if (c === ":") {
+            if (text[i + 1] === ":") {
+                const end = identEnd(text, i + 2);
+                s = add(s, [0, 0, 1]);
+                i = end - 1;
+                if (text[end] === "(")
+                    i = skip(text, end) - 1;
+                continue;
+            }
+            const end = identEnd(text, i + 1);
+            const name = text.slice(i + 1, end).toLowerCase();
+            if (text[end] === "(") {
+                const close = skip(text, end);
+                const inner = text.slice(end + 1, close - 1);
+                if (name === "where") ;
+                else if (name === "is" || name === "not" || name === "has" || name === "matches" || name === "-webkit-any")
+                    s = add(s, max(splitList(inner).map(selectorSpecificity)));
+                else if (/^nth-(last-)?(child|of-type)$/.test(name)) {
+                    const of = /\sof\s/i.exec(inner);
+                    s = add(add(s, [0, 1, 0]), of ? max(splitList(inner.slice(of.index + of[0].length)).map(selectorSpecificity)) : [0, 0, 0]);
+                }
+                else
+                    s = add(s, [0, 1, 0]);
+                i = close - 1;
+                continue;
+            }
+            s = add(s, [0, 1, 0]);
+            i = end - 1;
+            continue;
+        }
+        if (/[A-Za-z_-]/.test(c) || c.charCodeAt(0) > 127) {
+            // A type selector (only at the start of a compound: after a combinator, a comma, an opening paren or the start).
+            const before = text.slice(0, i).trimEnd();
+            const prev = before[before.length - 1];
+            if (!before.length || prev === ">" || prev === "+" || prev === "~" || prev === "(" || prev === "," || /\s/.test(text[i - 1] ?? "")) {
+                s = add(s, [0, 0, 1]);
+            }
+            i = identEnd(text, i) - 1;
+            continue;
+        }
+    }
+    return s;
+}
+function identEnd(text, from) {
+    let i = from;
+    while (i < text.length) {
+        const c = text[i];
+        if (c === "\\") {
+            i += 2;
+            continue;
+        }
+        if (/[\w-]/.test(c) || c.charCodeAt(0) > 127) {
+            i++;
+            continue;
+        }
+        break;
+    }
+    return i;
+}
+function argSpecificity(arg) { return max(splitList(arg).map(selectorSpecificity)); }
+function pads(spec) { return HAS_PAD.id.repeat(spec[0]) + HAS_PAD.cls.repeat(spec[1]) + HAS_PAD.type.repeat(spec[2]); }
+// A mark's query never depends on a focus or pointer state: a pseudo-class group holding one goes whole (the query only
+// gets broader, which is safe: the stylesheet still checks every condition), and so does a bare state token.
+function withoutStates(prefix, extra) {
+    const isState = (text) => STATE_TOKEN.test(text) || !!extra?.test(text);
+    let out = "", i = 0;
+    const text = String(prefix ?? "");
+    while (i < text.length) {
+        const c = text[i];
+        if (c === "[" || c === '"' || c === "'") {
+            const end = skip(text, i);
+            const part = text.slice(i, end);
+            out += c === "[" && isState(part) ? "" : part;
+            i = end;
+            continue;
+        }
+        if (c === ":" && text[i + 1] !== ":") {
+            const end = identEnd(text, i + 1);
+            if (text[end] === "(") {
+                const close = skip(text, end);
+                const part = text.slice(i, close);
+                out += isState(part.slice(end - i)) ? "" : part;
+                i = close;
+                continue;
+            }
+            const part = text.slice(i, end);
+            out += isState(part) ? "" : part;
+            i = end;
+            continue;
+        }
+        if (c === ".") {
+            const end = identEnd(text, i + 1);
+            const part = text.slice(i, end);
+            out += isState(part) ? "" : part;
+            i = end;
+            continue;
+        }
+        out += c;
+        i++;
+    }
+    return out;
+}
+// The three focus tests Steam's own classes answer without a mark (same specificity, by pads; written in a form of its
+// own so expandHas can tell them back).
+const HAS_DIRECT = [
+    [".gpfocus", `:where(.gpfocuswithin)${HAS_PAD.cls}`],
+    ["input:focus", `:where(:focus-within)${HAS_PAD.cls}${HAS_PAD.type}`],
+    ["input:is(.gpfocus)", `:where(.gpfocuswithin)${HAS_PAD.cls}${HAS_PAD.type}`],
+];
+function direct(arg) {
+    const a = arg.trim().replace(/\s+/g, " ");
+    return HAS_DIRECT.find(([from]) => from === a)?.[1];
+}
+// Every outermost :has( in a selector (one inside another :has()'s argument stays part of that argument).
+function findHas(selector) {
+    const out = [];
+    for (let i = 0; i < selector.length; i++) {
+        const c = selector[i];
+        if (c === "[" || c === '"' || c === "'") {
+            i = skip(selector, i) - 1;
+            continue;
+        }
+        if (c === "\\") {
+            i++;
+            continue;
+        }
+        if (c === ":" && selector.startsWith(":has(", i)) {
+            const close = skip(selector, i + 4);
+            out.push({ start: i, end: close, arg: selector.slice(i + 5, close - 1) });
+            i = close - 1;
+        }
+    }
+    return out;
+}
+// The open parens (positions) that enclose `at`, outermost first.
+function enclosing(selector, at) {
+    const stack = [];
+    for (let i = 0; i < at; i++) {
+        const c = selector[i];
+        if (c === "[" || c === '"' || c === "'") {
+            i = skip(selector, i) - 1;
+            continue;
+        }
+        if (c === "\\") {
+            i++;
+            continue;
+        }
+        if (c === "(")
+            stack.push(i);
+        else if (c === ")")
+            stack.pop();
+    }
+    return stack;
+}
+// Where the argument item that holds `at` starts, inside the paren at `open` (-1: the selector itself).
+function itemStart(selector, open, at) {
+    let start = open + 1;
+    for (let i = open + 1; i < at; i++) {
+        const c = selector[i];
+        if (c === "(" || c === "[" || c === '"' || c === "'") {
+            i = skip(selector, i) - 1;
+            continue;
+        }
+        if (c === "\\") {
+            i++;
+            continue;
+        }
+        if (c === ",")
+            start = i + 1;
+    }
+    return start;
+}
+// The query that finds a :has()'s subject: the selector up to the :has() in the argument that holds it (or, for a :has()
+// that opens its argument, as in `:not(:has(x))`, the compound that pseudo-class belongs to), focus states out.
+function subjectQuery(selector, found, extra) {
+    let at = found.start;
+    for (;;) {
+        const stack = enclosing(selector, at);
+        const open = stack.length ? stack[stack.length - 1] : -1;
+        const start = open < 0 ? 0 : itemStart(selector, open, at);
+        const prefix = selector.slice(start, at);
+        if (prefix.trim() || open < 0)
+            return `${withoutStates(prefix, extra).trimStart()}:has(${found.arg})`;
+        // `:not(:has(x))`, `:is(..., :has(x))`: the subject is the element the pseudo-class tests; go to before its name.
+        let name = open;
+        while (name > 0 && /[\w-]/.test(selector[name - 1]))
+            name--;
+        at = name > 0 && selector[name - 1] === ":" ? name - 1 : name;
+    }
+}
+// Whether a :has() argument holds a :has() that is not inside a forgiving :is()/:where() (an invalid selector in Chrome).
+function nestedHasInvalid(arg) {
+    const text = String(arg ?? "");
+    const scan = (from, to, shielded) => {
+        for (let i = from; i < to; i++) {
+            const c = text[i];
+            if (c === "[" || c === '"' || c === "'") {
+                i = skip(text, i) - 1;
+                continue;
+            }
+            if (c === "\\") {
+                i++;
+                continue;
+            }
+            if (c === ":" && text[i + 1] !== ":") {
+                const end = identEnd(text, i + 1);
+                if (text[end] !== "(") {
+                    i = end - 1;
+                    continue;
+                }
+                const name = text.slice(i + 1, end).toLowerCase();
+                const close = skip(text, end);
+                if (name === "has" && !shielded)
+                    return true;
+                if (scan(end + 1, close - 1, shielded || name === "is" || name === "where"))
+                    return true;
+                i = close - 1;
+            }
+        }
+        return false;
+    };
+    return scan(0, text.length, false);
+}
+// Rewrites one selector list (undefined: the list is invalid in Chrome, so its rule never applied). `next` names a query's mark (one attribute per distinct query).
+function rewriteSelector(list, name, extra, counts) {
+    if (splitList(list).some(selector => findHas(selector).some(item => nestedHasInvalid(item.arg))))
+        throw new DeadRule();
+    return splitList(list).map(selector => {
+        const found = findHas(selector);
+        if (!found.length)
+            return selector;
+        let out = selector;
+        for (const item of [...found].reverse()) {
+            const simple = direct(item.arg);
+            let replacement;
+            if (simple) {
+                replacement = simple;
+                counts.direct++;
+            }
+            else {
+                const focus = STATE_TOKEN.test(item.arg) || !!extra?.test(item.arg);
+                const attr = name(subjectQuery(selector, item, extra), focus, item.arg);
+                const spec = argSpecificity(item.arg);
+                replacement = `:where([${attr}])${pads(spec)}`;
+                counts.replaced++;
+            }
+            out = out.slice(0, item.start) + replacement + out.slice(item.end);
+        }
+        return out;
+    }).join(",");
+}
+class DeadRule extends Error {
+}
+// Rewrites every :has() in a stylesheet. `stateClasses`: hashed class names (no dot) that are focus states on this client
+// (Steam's ControllerColumnFocused), treated like gpfocus.
+function stripHas(css, options = {}) {
+    const extraList = (options.stateClasses ?? []).filter(name => /^-?[A-Za-z_][\w-]*$/.test(name));
+    const extra = extraList.length ? new RegExp(`\\.(?:${extraList.join("|")})(?![\\w-])`) : undefined;
+    const marks = [];
+    const byQuery = new Map();
+    const name = (query, focus, arg) => {
+        let mark = byQuery.get(query);
+        if (!mark) {
+            mark = { attr: `${HAS_MARK_PREFIX}${marks.length + 1}`, query, focus, arg };
+            byQuery.set(query, mark);
+            marks.push(mark);
+        }
+        else if (focus)
+            mark.focus = true;
+        return mark.attr;
+    };
+    const counts = { replaced: 0, direct: 0 };
+    const text = String(css ?? "");
+    const dead = [];
+    if (!text.includes(":has("))
+        return { css: text, marks, replaced: 0, direct: 0, dead };
+    let out = "";
+    // Walks the sheet: a style rule's prelude is rewritten, its block copied; @media/@supports/@layer blocks are walked;
+    // other at-rules (@keyframes, @font-face) are copied whole.
+    const walk = (from, to) => {
+        let i = from, chunk = from;
+        while (i < to) {
+            const c = text[i];
+            if (c === "/" && text[i + 1] === "*") {
+                const end = text.indexOf("*/", i + 2);
+                i = end < 0 ? to : end + 2;
+                continue;
+            }
+            if (c === '"' || c === "'") {
+                i = skip(text, i);
+                continue;
+            }
+            if (c === "}") {
+                i++;
+                chunk = i;
+                continue;
+            }
+            if (c === ";") {
+                i++;
+                chunk = i;
+                continue;
+            }
+            if (c === "{") {
+                const close = blockEnd(text, i);
+                // The prelude, after any comment before it.
+                const raw = text.slice(chunk, i);
+                const comment = raw.lastIndexOf("*/");
+                const lead = comment >= 0 ? raw.slice(0, comment + 2) : "";
+                const prelude = comment >= 0 ? raw.slice(comment + 2) : raw;
+                const head = prelude.trim();
+                if (head.startsWith("@")) {
+                    out += text.slice(chunk, i + 1);
+                    if (/^@(media|supports|layer|container|document)\b/i.test(head)) {
+                        walk(i + 1, close - 1);
+                        out += "}";
+                    }
+                    else
+                        out += text.slice(i + 1, close);
+                }
+                else {
+                    let selector = prelude;
+                    if (prelude.includes(":has(")) {
+                        try {
+                            selector = rewriteSelector(prelude, name, extra, counts);
+                        }
+                        catch (error) {
+                            if (!(error instanceof DeadRule))
+                                throw error;
+                            selector = undefined;
+                        }
+                    }
+                    if (selector === undefined) {
+                        out += lead;
+                        dead.push(prelude + text.slice(i, close));
+                    }
+                    else
+                        out += lead + selector + text.slice(i, close);
+                }
+                i = close;
+                chunk = i;
+                continue;
+            }
+            i++;
+        }
+        out += text.slice(chunk, to);
+    };
+    walk(0, text.length);
+    return { css: out, marks, replaced: counts.replaced, direct: counts.direct, dead };
+}
+function newHasMarkState() { return { marked: new Map() }; }
+function applyHasMarks(doc, marks, state, only) {
+    let changed = 0;
+    for (const mark of marks) {
+        if (only === "focus" && !mark.focus)
+            continue;
+        let found = [];
+        try {
+            found = Array.from(doc.querySelectorAll(mark.query));
+        }
+        catch {
+            found = [];
+        }
+        const now = new Set(found);
+        let was = state.marked.get(mark.attr);
+        if (!was) {
+            was = new Set();
+            state.marked.set(mark.attr, was);
+        }
+        for (const element of was) {
+            if (now.has(element))
+                continue;
+            try {
+                if (element.isConnected && element.ownerDocument === doc) {
+                    element.removeAttribute(mark.attr);
+                    changed++;
+                }
+            }
+            catch { /* Gone. */ }
+            if (!element.isConnected || element.ownerDocument === doc)
+                was.delete(element);
+        }
+        for (const element of found) {
+            if (was.has(element) && element.hasAttribute(mark.attr))
+                continue;
+            try {
+                element.setAttribute(mark.attr, "");
+                was.add(element);
+                changed++;
+            }
+            catch { /* Not markable. */ }
+        }
+    }
+    return changed;
+}
+// Takes every mark off (Core's look switched off).
+function clearHasMarks(doc, state) {
+    for (const [attr, set] of state.marked) {
+        for (const element of set) {
+            try {
+                if (element.ownerDocument === doc) {
+                    element.removeAttribute(attr);
+                    set.delete(element);
+                }
+            }
+            catch { /* Gone. */ }
+        }
+    }
+}
 
 // Eternal Core 3.4.22 (QUEUE-3.4.15 Z22, Vonn's video: the play bar's controller stat still flashed for a moment as a
 // game page opened). Steam's controller-type stat has a class of its own (tour 3.4.21 20-game-steam: the stat is
@@ -9684,6 +10689,56 @@ function learnControllerStat(element, store = storage$5()) {
     revision++;
     try {
         store?.setItem(LEARNED_STAT_KEY, JSON.stringify(next));
+    }
+    catch { /* Kept for this session. */ }
+    return true;
+}
+// ---- 3.4.24 (AD10, joint list 13; tour 3.4.23 57: Steam Settings > Game Recording, the chosen recording mode's dot
+// div._2sQtvR60AbFF5UzDwY9hit._1gKI37LOWj1Df3QSnxvKyF still filled rgb(26,159,255)) ----
+// No class map Core reads names that dot (nor the other small accents Steam fills with its blue on its own Settings
+// pages). The first time coreSettingsSegments3421.ts finds such an element filled with Steam's blue (never while it or
+// its row holds the focus: a focus-only blue must not become a resting crimson), its full set of hashed classes is kept
+// here as one compound (".a.b"), across restarts; coreUiStyles.ts (settings-steam-blue-3424) paints those compounds
+// Core's crimson inside Steam Settings' dialog, in the stylesheet itself: frame 0 from then on. Bounded; class names only.
+const LEARNED_BLUE_KEY = "core.ui.learnedSettingsBlue.v1";
+const LEARNED_BLUE_MAX = 12;
+const COMPOUND = /^(\.[A-Za-z_][\w-]{5,63}){1,4}$/;
+let learnedBlue;
+function learnedSettingsBlue(store = storage$5()) {
+    if (!learnedBlue) {
+        try {
+            const raw = JSON.parse(store?.getItem(LEARNED_BLUE_KEY) ?? "[]");
+            learnedBlue = Array.isArray(raw) ? raw.filter((value) => typeof value === "string" && COMPOUND.test(value)).slice(0, LEARNED_BLUE_MAX) : [];
+        }
+        catch {
+            learnedBlue = [];
+        }
+    }
+    return learnedBlue.slice();
+}
+// The element's hashed classes as one compound selector, or "" (no hashed class, or more than four).
+function blueCompound(element) {
+    try {
+        const mine = Array.from(element?.classList ?? []).map(String).filter(name => CLASS.test(name) && !SHARED.has(name) && !name.startsWith("core-") && !name.startsWith("ph-"));
+        const compound = mine.length ? `.${mine.join(".")}` : "";
+        return COMPOUND.test(compound) ? compound : "";
+    }
+    catch {
+        return "";
+    }
+}
+function learnSettingsBlue(element, store = storage$5()) {
+    const compound = blueCompound(element);
+    if (!compound)
+        return false;
+    const known = learnedSettingsBlue(store);
+    if (known.includes(compound))
+        return false;
+    const next = [compound, ...known].slice(0, LEARNED_BLUE_MAX);
+    learnedBlue = next;
+    revision++;
+    try {
+        store?.setItem(LEARNED_BLUE_KEY, JSON.stringify(next));
     }
     catch { /* Kept for this session. */ }
     return true;
@@ -10403,7 +11458,15 @@ function notificationsCss(s) {
     const inside = (key) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
     return (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "") +
         (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "") +
-        notificationsX22Css(inside("NewIndicator"));
+        notificationsX22Css(inside("NewIndicator")) + notifications3424Css(inside("NewIndicator"));
+}
+// 3.4.24 (AD11, tour 3.4.23 step 82: Quick Access > Notifications never settled, "6 animation(s) still running", one per
+// entry): an entry in Core's list is still. Steam's unread indicator pulses (Core draws it as a plain crimson dot, so the
+// pulse has nothing to show) and its entries carry entrance animations meant for the pop-up toast; in the list none is
+// wanted, and none runs where nobody sees it. Focus still moves the plate (transitions are untouched).
+function notifications3424Css(dot) {
+    const unit = `${ROOT} [data-core-notif]`;
+    return `${unit},${unit} *,${unit}::before,${unit}::after${dot ? `,${dot},${dot.split(",").map(sel => `${sel} *`).join(",")}` : ""}{${imp({ animation: "none" })}}`;
 }
 // 3.4.20 (X22, Gemini's Notifications spec): Option B on Steam's own list. coreQamNotifications.ts marks each entry
 // (data-core-notif="new" | "earlier") and adds the kickers, the icons, the unread pill and the empty line; here is their
@@ -10764,7 +11827,13 @@ function rules(mark) {
                     // magnifier keeps its own place after the bar's gutter: never pulled left by Steam's offsets, never shrunk, SEARCH_ICON_GAP_PX
                     // clear of the bar (the tour's searchIcon check measures it).
                     `${focused.map(sel => `${sel} > svg:first-of-type`).join(",")}{${imp({ left: "auto", right: "auto", "margin-left": `${SEARCH_ICON_GAP_PX}px`, "flex-shrink": "0", "min-width": "18px", width: "18px", height: "18px", overflow: "visible" })}}` +
-                    `${focused.join(",")}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, overflow: "hidden" })}}`;
+                    `${focused.join(",")}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, overflow: "hidden" })}}` +
+                    // 3.4.24 (AD7, json/67-home-search-field: icon 754-772, field from 760): the gutter, the magnifier and its gaps
+                    // plus Steam's 300 px input are 26 px wider than the 320 px field, so focusing the input scrolled the field
+                    // (overflow hidden still scrolls) and the magnifier slid 26 px out of its left edge. The input takes the room
+                    // that is left (it shrinks, never the magnifier), and the field cannot be scrolled at all (overflow clip).
+                    `${focused.join(",")}{${imp({ overflow: "clip" })}}` +
+                    `${focused.map(sel => `${sel} > input`).join(",")}{${imp({ flex: "1 1 0", "min-width": "0", width: "auto", "max-width": "100%" })}}`;
             } },
         // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
         // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
@@ -11224,7 +12293,7 @@ function rules(mark) {
                 const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
                 return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
                     row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t) + libraryTabSwitchCss(scopes, s) +
-                    libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t) + libraryBrandIconCss(scopes, t);
+                    libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t) + libraryBrandIconCss(scopes, t) + libraryTabTint3424Css(scopes, t);
             } },
         // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
         // single marker as the Library, over a clear row so Home's stars show through it.
@@ -12041,6 +13110,91 @@ function rules(mark) {
                 return `${holders}{${imp({ transform: "none", translate: "none", scale: "none", filter: "none", contain: "none", "will-change": "auto", perspective: "none", "backdrop-filter": "none", animation: "none" })}}` +
                     `${ROOT} .core-power-backdrop${CORE_UI_BOOST}{${imp({ position: "fixed", left: "0", top: "0", right: "auto", bottom: "auto", width: "100vw", height: "100vh", "z-index": "-1" })}}`;
             } },
+        // ==== 3.4.24 (agent m4/3424-pages: AD3, AD6, AD9, AD10, AD12 and joint list 6, 7, 9, 11, 12, 13). Each rule names its item. ====
+        // 3.4.24 (AD3, joint list 6; tour 3.4.23 25: the Steam game page scrolled sideways on Community, the page's scroller
+        // div._3lDczhulqraStjCitLYJ1K at scrollLeft 485, the tab row from "ITY"): Steam slides a newly opened tab's content in
+        // from the side (the tabbedpage ContentTransition under TabContents, div.MGaAv8PlvR1-fOSrJ7-Hk with its transform),
+        // and while it is out at the right it reaches past the page's right edge, so the page's scroller can be scrolled
+        // sideways to it (Core's Walkthrough & Guides pane takes the focus during the slide). The tabbed page and its contents
+        // clip sideways (overflow-x: clip makes no scroller: the sticky tab row still sticks to the page's scroller); the slide
+        // is cut at the screen's edges, where it was off screen anyway. coreGamePage.tsx resetSideScroll undoes any rest.
+        { id: "game-community-scroll-3424", needs: [["appdetails", "AppDetailsContainer"]], css: s => {
+                const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
+                const parts = ["GamepadTabbedPage", "TabContents"].map(key => s("tabbedpage", key)).filter(Boolean).map(sel => `${box} ${sel}:not(.romm-game-view *)`);
+                return parts.length ? `${parts.join(",")}{${imp({ "overflow-x": "clip" })}}` : "";
+            } },
+        // 3.4.24 (joint list 9; tour 3.4.23 47-settings-core-health-2: a scrolled row's value "Unknown" ran under the clock):
+        // Settings' content pane (Steam's unhashed .DialogContent, div._16sYNwqxz6giarbVaRUl7R.DialogContent in the snapshot,
+        // the scroller at the window's top, 0 to 758) is clipped hard below the top bar's band: nothing scrolled shows under
+        // the clock, whether Steam's top bar is shown or slid away. The page's title starts 64 px down, so nothing at rest is cut.
+        { id: "settings-header-clip-3424", needs: [], needsAny: [["settings", "PagedSettingsDialog"], ["settings", "PagedSettingDialog_ContentColumn"]], css: s => {
+                const panes = ["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel} .DialogContent`);
+                return panes.length ? `${panes.join(",")}{${imp({ "clip-path": `inset(${SETTINGS_HEADER_CLIP_PX}px 0 0 0)` })}}` : "";
+            } },
+        // 3.4.24 (AD6, joint list 11; tour 3.4.23 22: Steam's focused Play computed rgb(224,49,74) but photographed
+        // #FF557F, a 1.73x lift on every channel; The Collector's Play, the same classes, photographed exact): what lifts it is
+        // not on the button's own computed style (no filter, no opacity: the snapshot records both). Whatever Steam layers over
+        // or blends into it from its holders is taken away: the holders (PlayButtonContainer, ActionButtonAndStatusPanel and
+        // its first child; never the ActionRow, whose ::before is Core's scrim) draw no pseudo-element, blend, filter or
+        // animate, and the button is its own isolated, unblended, opaque layer: gunmetal #23282E at rest, flat #E0314A focused
+        // (Core's white line stays: FOCUS_PRIMARY's own background layers). The snapshot now records mix-blend-mode and
+        // backdrop-filter, and the tour's playOpaque probe names any blend, filter or overlay left above Play.
+        { id: "game-play-opaque-3424", needs: [["appdetails", "ActionRow"]], css: s => {
+                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+                const a = (key) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+                const panel = d("ActionButtonAndStatusPanel");
+                const steam = ":not(.romm-game-view *)";
+                const holders = [a("PlayButtonContainer"), panel, panel ? `${panel} > :first-child` : ""].filter(Boolean).map(sel => `${sel}${steam}${CORE_UI_BOOST.repeat(2)}`);
+                const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+                    ...(a("PlayButtonContainer") ? [`${a("PlayButtonContainer")} > .DialogButton`, `${a("PlayButtonContainer")} > * > .DialogButton`] : [])].filter(Boolean)
+                    .map(sel => `${sel}:not(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)${steam}${CORE_UI_BOOST.repeat(2)}`);
+                if (!play.length)
+                    return "";
+                const B = CORE_PLAY_BUTTON;
+                const flat = { filter: "none", "backdrop-filter": "none", "mix-blend-mode": "normal", opacity: "1", animation: "none" };
+                return (holders.length ? `${holders.join(",")}{${imp(flat)}}` +
+                    `${holders.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ content: "none", display: "none", opacity: "0", "background-color": "transparent", "background-image": "none", "mix-blend-mode": "normal" })}}` : "") +
+                    `${play.join(",")}{${imp({ ...flat, isolation: "isolate", "background-color": B.rest })}}` +
+                    `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ ...flat, "background-color": B.focus })}}`;
+            } },
+        // 3.4.24 (AD9, joint list 12): black backgrounds still without the Starfield.
+        // - A game's Controller settings and Community Layouts (tour 28, 29: the fallback layers div.APY6jDS50MNUPuX38IgC0 and
+        //   div._2FqpD91Xarb7f0uIOuXFOR, data-core-fallback-layer, painted black over Big Picture's root, itself a live host
+        //   with its Starfield canvas): inside a live host a fallback layer is clear, so the host's stars show through.
+        // - Awesome Mix's Now Playing (tour 72: div.npFullscreenRoot holds Mix's own copy of Core's Starfield, canvas
+        //   [data-mix-stars], and its visual-effect layer, div.npFullscreenEffectLayer.npParticleLayer, is solid black over
+        //   it): the effect layers are clear, their particles drawn over the stars.
+        // - The power menu (tour 81: Steam's ModalOverlayContent.ModalOverlayBackground painted black under the menu, whose
+        //   own Starfield layers, fixed and screen-sized, already cover the screen): clear while Core's list is open
+        //   (powerMenuPatch.ts sets data-core-power-open on <html> in React's commit, before the first paint; no :has()).
+        //   overlay-configurator paints the configurator's own parts black too (the first layer is ControllerConfiguratorMain's):
+        //   on these pages, inside a live host, they are clear as well.
+        { id: "starfield-gaps-3424", needs: [], css: s => `${[`${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] [data-core-fallback-layer]`, ...[s("configurator", "ControllerConfiguratorBackgroundContainer"), s("configurator", "ControllerConfiguratorMain"), s("configsummary", "ControllerConfiguratorSummary")]
+                    .filter(Boolean).map(sel => `${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] ${sel}`)].map(sel => `${sel}:is(html[${CORE_PAGE_ATTRIBUTE$1}="controller-config"] *)${CORE_UI_BOOST.repeat(3)}`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+                `${ROOT} .npFullscreenRoot .npFullscreenEffectLayer:is(.npParticleLayer,.npOceanLayer,.npReactiveParticlesLayer)${CORE_UI_BOOST}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+                `${ROOT} .FullModalOverlay:is(html[${CORE_POWER_OPEN_ATTRIBUTE}] *) > .ModalOverlayBackground${CORE_UI_BOOST.repeat(3)}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` },
+        // 3.4.24 (AD10, joint list 13; tour 3.4.23 57: Game Recording's chosen-mode dot div._2sQtvR60AbFF5UzDwY9hit.
+        // _1gKI37LOWj1Df3QSnxvKyF filled rgb(26,159,255)): no class map names it. coreSettingsSegments3421.ts marks a small
+        // Steam-blue accent on Settings' page (data-core-steam-blue) and learns its classes (coreLearnedClasses.ts); the
+        // learned compounds are Core's crimson in the stylesheet itself, inside Settings' dialog (frame 0 from then on).
+        { id: "settings-steam-blue-3424", needs: [], css: s => {
+                const dialogs = ["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
+                const learned = learnedSettingsBlue().map(compound => compound.replace(/[^\w.-]/g, "")).filter(Boolean);
+                const paint = imp({ "background-color": C.crimson, "background-image": "none", "border-color": C.crimson, "box-shadow": "none" });
+                return `${ROOT} [data-core-steam-blue]${CORE_UI_BOOST}{${paint}}` +
+                    (learned.length && dialogs.length ? `${dialogs.flatMap(scope => learned.map(compound => `${scope} ${compound}${CORE_UI_BOOST}`)).join(",")}{${paint}}` : "");
+            } },
+        // 3.4.24 (AD2, joint list P1 #8): the Library's crimson line paints above the cover art and every wrapper. The
+        // focused cover's grid cell (coreCoverEdge.ts liftCell, written on the focus move) is raised above the cells around it,
+        // and the line sits on the top layer of the cover's own stacking context. The focused cover never runs under the
+        // footer either (11-library-installed-2: 25 px): every Library cell keeps the footer's height plus air below it when
+        // Steam scrolls it into view (scroll-margin), as the keeper's band does (coreLibraryKeeper.ts KEEPER_BOTTOM_ROOM_PX).
+        { id: "library-line-3424", needs: [["library", "GamepadLibrary"]], css: () => {
+                const scroller = `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]`;
+                return `${scroller} [data-core-cover-cell]${CORE_UI_BOOST}{${imp({ position: "relative", "z-index": String(LIBRARY_CELL_LIFT_Z) })}}` +
+                    `${scroller} .Focusable${CORE_UI_BOOST}{${imp({ "scroll-margin-bottom": `${LIBRARY_COVER_BOTTOM_ROOM_PX}px` })}}` +
+                    `${scroller} .Focusable${CORE_UI_BOOST.repeat(6)}:is(.gpfocus,:focus-visible)::after{${imp({ "z-index": String(LIBRARY_LINE_Z) })}}`;
+            } },
         // 3.4.21 (Y12, tour 35: "Nothing downloading · Next: ..." read as a monospace face): the line used Core's display face
         // (Rajdhani, the clock's subset), whose even figures look typed. It is Core's text face, as Media's empty title.
         { id: "downloads-font-3421", needs: [["header", "Header"]], css: () => `${ROOT} .core-downloads-line.core-downloads-line${CORE_UI_BOOST.repeat(2)}{${imp({ "font-family": CORE_TEXT_FONT, "font-size": "20px", "font-weight": "700", "letter-spacing": "0" })}}` },
@@ -12619,7 +13773,7 @@ function rules(mark) {
                 const collapsed = `:is(html[${INGAME_RAIL_ATTRIBUTE$1}="collapsed"] *)`;
                 const rail = `${ROOT} ${s("mainmenu", "Menu")}${collapsed}${z}`;
                 const label = s("mainmenu", "ItemLabel");
-                const px = `${INGAME_RAIL_PX$1}px`;
+                const px = `${INGAME_RAIL_PX}px`;
                 return `${menu}{${imp({ "justify-content": "flex-start", "overflow-y": "auto", "overflow-x": "hidden", "min-height": "0", "max-height": "100%", height: "100%", "box-sizing": "border-box",
                     "padding-bottom": "24px", "scrollbar-width": "none", "scroll-padding-top": `${CORE_MENU_LOGO_BAND}px`, "scroll-padding-bottom": "24px", "overscroll-behavior": "contain" })}}` +
                     `${menu}::-webkit-scrollbar{${imp({ display: "none", width: "0", height: "0" })}}` +
@@ -12640,6 +13794,45 @@ function rules(mark) {
                     (s("mainmenu", "ItemIcon") ? `${rail} ${s("mainmenu", "ItemIcon")}{${imp({ margin: "0", flex: "0 0 32px" })}}` : "") +
                     `${rail}::before{${imp({ background: `url(${JSON.stringify(INGAME_RAIL_EMBLEM)}) center ${Math.round((CORE_MENU_LOGO_BAND - INGAME_RAIL_EMBLEM_PX) / 2)}px / ${INGAME_RAIL_EMBLEM_PX}px ${INGAME_RAIL_EMBLEM_PX}px no-repeat` })}}` +
                     (app ? `${ROOT} ${app}${collapsed}${z}{${imp({ "margin-left": `var(${INGAME_SHIFT_VAR$1}, 0px)` })}}` : "");
+            } },
+        // ---- 3.4.24 (AD15, AD16, Vonn's in-game test of 3.4.23, Persona 3 Reload: the rail stayed 240 px open beside the
+        // game's list, the right side was a black page over the paused game, the layout card never showed) ----
+        // No :has() (AD1): every state is a marker coreInGameLayout.ts sets on the overlay's menu window (applyInGame).
+        // 1. While the game's list is on screen (INGAME_RAIL_ATTRIBUTE "collapsed") the rail is INGAME_RAIL_PX exactly, in
+        //    both of Steam's states (its 240 px menu and its own 44 px strip); ingame-menu-3423 hides its labels and draws the
+        //    emblem. The game's panel is the rail's flex sibling, so the list starts at the rail's edge.
+        // 2. The right side clear over the paused game: the right column, its content and every ancestor of it (marked
+        //    INGAME_CLEAR_ATTRIBUTE) draw no fill and no stars, unless the focus is in that column (Steam's full controller
+        //    pages, "pane"). The list (INGAME_LIST_ATTRIBUTE) keeps its black so its rows read.
+        // 3. Steam's controller diagram hidden unless the focus is in the right column; the compact layout card (Core's own
+        //    element, coreInGameRuntime.ts ensurePreviewCard) only while Controller settings has the focus.
+        { id: "ingame-menu-3424", needs: [["mainmenu", "Menu"]], css: s => {
+                const z = ":not(#core-ad16)";
+                // The window root's markers as a scope of the target itself (every selector starts with Core UI's root).
+                const collapsed = `:is(html[${INGAME_RAIL_ATTRIBUTE$1}="collapsed"] *)`;
+                const clear = `:is(html[${INGAME_RAIL_ATTRIBUTE$1}="collapsed"]:not([${INGAME_FOCUS_ATTRIBUTE$1}="pane"]) *)`;
+                const resting = `:is(html[${INGAME_RAIL_ATTRIBUTE$1}]:not([${INGAME_FOCUS_ATTRIBUTE$1}="pane"]) *)`;
+                const previewing = `:is(html[${INGAME_FOCUS_ATTRIBUTE$1}="controller"] *)`;
+                const px = `${INGAME_RAIL_PX}px`;
+                const content = ["AppColumn", "AppColumnContent", "ActiveContent", "FocusedColumn", "ControllerColumnFocused"].map(key => s("mainmenu", key)).filter(Boolean);
+                const app = s("mainmenu", "AppColumn");
+                const panes = [s("configsummary", "ControllerConfiguratorSummary"), s("configurator", "ControllerConfiguratorMain"), s("overlay", "ControllerConfiguratorWrapper")].filter(Boolean);
+                const none = imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" });
+                const card = `.${INGAME_PREVIEW_CLASS}`;
+                return `${ROOT} ${s("mainmenu", "Menu")}${collapsed}${z}{${imp({ width: px, "min-width": px, "max-width": px, flex: `0 0 ${px}`, "overflow-x": "hidden" })}}` +
+                    `${ROOT} [${INGAME_CLEAR_ATTRIBUTE$1}]${clear}${z}{${none}}` +
+                    `${ROOT} [${INGAME_CLEAR_ATTRIBUTE$1}]${clear} > canvas[data-core-ui-stars]${z}{${imp({ display: "none" })}}` +
+                    (app ? `${content.map(sel => `${ROOT} ${app}${clear}${z}${sel === app ? "" : ` ${sel}`}`).join(",")}{${none}}` : "") +
+                    `${ROOT} [${INGAME_LIST_ATTRIBUTE$1}]${collapsed}${z}{${imp({ "background-color": C.black })}}` +
+                    (panes.length ? `${panes.map(pane => `${ROOT} ${pane}${resting}${z}`).join(",")}{${imp({ visibility: "hidden", "pointer-events": "none" })}}` : "") +
+                    `${ROOT} ${card}${previewing}${z}:not(#core-ad16-card){${imp({ display: "flex", "flex-direction": "column", gap: "8px", position: "fixed", right: "4vw", top: "30vh",
+                        width: "min(30vw, 420px)", "box-sizing": "border-box", padding: "18px 20px", "border-radius": FLOAT, "background-color": "rgba(8,10,14,0.86)", border: `1px solid ${SETTINGS_HAIRLINE_3420}`,
+                        "box-shadow": "none", "pointer-events": "none", "z-index": "20", animation: "core-ingame-preview-in 220ms cubic-bezier(.22,1,.36,1) both" })}}` +
+                    `${ROOT} ${card}-kicker${z}{${imp({ "font-size": "11px", "font-weight": "700", "letter-spacing": "0.12em", color: C.hint })}}` +
+                    `${ROOT} ${card}-name${z}{${imp({ "font-size": "17px", "font-weight": "700", color: C.white, "line-height": "1.25" })}}` +
+                    `${ROOT} ${card}-binds${z}{${imp({ display: "flex", "flex-wrap": "wrap", gap: "6px" })}}` +
+                    `${ROOT} ${card}-binds > span${z}{${imp({ padding: "3px 8px", "border-radius": CONTROL, "background-color": FIELD_FILL, color: C.steel, "font-size": "12px" })}}` +
+                    `${ROOT} ${card}-hint${z}{${imp({ "margin-top": "4px", "font-size": "12px", color: C.hint })}}`;
             } },
         // ---- 3.4.23 (AC14, Vonn's photos b1102918 / 40478e76: Controller settings and Community Layouts all Steam blue) ----
         // A game's controller configurator pages (coreChromeState.ts routePage "controller-config") in Core's Option B look:
@@ -12837,9 +14030,10 @@ function rules(mark) {
 }
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
 // 3.4.20: "media-empty-3420", "downloads-route-3420" and "menu-downloads-pill-3420" need no class map (route and Core's own marks).
+// 3.4.24: "starfield-gaps-3424" and "settings-steam-blue-3424" neither (Core's marks, a plugin's classes, learned classes).
 const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings", "media-empty-3420", "downloads-route-3420", "menu-downloads-pill-3420",
     // 3.4.22 (Z22): the learned controller-stat classes alone never make a stylesheet.
-    "game-controller-stat-3422"]);
+    "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424"]);
 const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
 // 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
 // data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
@@ -12944,10 +14138,20 @@ const GAME_TAB_ROW_BACKING = { position: "sticky", top: `${GAME_TAB_ROW_TOP_PX}p
 const GAME_FOOTER_FADE = "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 45%, #000 100%)";
 // 3.4.19 (W19): the Play / Install button, one size on both game pages: 126 x 42, 4 px corners, gunmetal #23282E at rest,
 // flat crimson #E0314A on focus with a 28 x 2.5 white line 4 px up inside; no gradient, no ring, no lift.
+// 3.4.24 (joint list 9): the band at the top of Settings' content pane kept clear of scrolled rows (the top bar's
+// height, 40 px at the TV's 1348 x 758; the snapshot's top bar is 0 to 40).
+const SETTINGS_HEADER_CLIP_PX = 40;
+// 3.4.24 (AD9): set on <html> by powerMenuPatch.ts while Core's power list is mounted (equal to its POWER_OPEN_ATTRIBUTE).
+const CORE_POWER_OPEN_ATTRIBUTE = "data-core-power-open";
 const CORE_PLAY_BUTTON = { widthPx: 126, heightPx: 42, radiusPx: 4, rest: "#23282E", focus: "#E0314A", text: "#FFFFFF", glyphPx: 20, padXPx: 12,
     line: { lengthPx: 28, heightPx: 2.5, bottomPx: 4, color: "#FFFFFF" } };
 // 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).
 const CORE_LIBRARY_SCROLLER_ATTRIBUTE = "data-core-library-scroller";
+// 3.4.24 (AD2): the focused Library cell's layer, the line's layer inside its cover, and the room kept under a cover
+// (the footer, 41 px, and 10 px of air: coreLibraryKeeper.ts KEEPER_BOTTOM_ROOM_PX).
+const LIBRARY_CELL_LIFT_Z = 30;
+const LIBRARY_LINE_Z = 2147483000;
+const LIBRARY_COVER_BOTTOM_ROOM_PX = 51;
 // 3.3.15 (Library review: one left edge): the left edge of the Library's first tile, measured by coreUi.ts while the
 // Library is shown; the footer's hints and the tab rows start there (Home's inset otherwise).
 const CORE_EDGE_VAR = "--core-edge";
@@ -13075,12 +14279,18 @@ const CORE_TAB_ICON_PX = 24;
 // window root (equal to coreInGameLayout.ts's own constants; a test keeps them equal); the collapsed rail's width and emblem.
 const INGAME_RAIL_ATTRIBUTE$1 = "data-core-ingame-rail";
 const INGAME_SHIFT_VAR$1 = "--core-ingame-shift";
-const INGAME_RAIL_PX$1 = 56;
+const INGAME_RAIL_PX = 56;
 const INGAME_RAIL_EMBLEM_PX = 30;
 // 3.4.23 (Vonn and Gemini 01:21): equal to coreGameColumn.ts GAME_ROW_CONTROLLER_CLASS and coreInGameLayout.ts
 // PREVIEW_CLASS (a test keeps them equal).
 const INGAME_ROW_CONTROLLER_CLASS = "core-game-row-controller";
 const INGAME_PREVIEW_CLASS = "core-ingame-preview";
+// 3.4.24 (AD16): the overlay's menu window root's focus state ("controller": Controller settings focused; "pane": the
+// focus in the right column, Steam's full controller pages), the elements to keep clear over the paused game and the
+// game's list (equal to coreInGameLayout.ts's own; a test keeps them equal).
+const INGAME_FOCUS_ATTRIBUTE$1 = "data-core-ingame-focus";
+const INGAME_CLEAR_ATTRIBUTE$1 = "data-core-ingame-clear";
+const INGAME_LIST_ATTRIBUTE$1 = "data-core-ingame-list";
 const INGAME_RAIL_EMBLEM = "data:image/svg+xml," + encodeURIComponent(CORE_EMBLEM_SVG);
 const AC12_SLIDER = { bandPx: 16, trackPx: 4};
 // 3.4.18 (V13, V15, Vonn: the Steam menu and the Settings sidebar still showed Steam's highlight, the focused entry only
@@ -13756,8 +14966,16 @@ function buildCoreUiCss(maps, options = {}) {
         panelWrappers: [plainSelector(maps.quickaccess, "Menu"), plainSelector(maps.quickaccess, "Container"), plainSelector(maps.quickaccess, "QuickAccessMenu"),
             plainSelector(maps.mainmenu, "Menu"), plainSelector(maps.mainmenu, "Container"), plainSelector(maps.mainmenu, "MainMenuEmbedded")].filter(Boolean).join(",") || undefined,
     };
-    const css = parts.join("\n");
-    return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(css) };
+    // 3.4.24 (AD1, the Library's long tasks: 466 ms/s with the sheet's :has() rules, 0 without): every :has() in the
+    // sheet becomes a Core-set attribute (coreHasMarks.ts); the in-game menu's focus-state classes are named so a mark that
+    // tests one is also re-marked on focus moves.
+    const stateClasses = ["FocusedColumn", "NavColumnFocused", "ControllerColumnFocused", "ActiveContent"]
+        .flatMap(key => classAlternatives(has(maps.mainmenu, key) ? maps.mainmenu[key] : "") ?? []).flat();
+    const source = parts.join("\n");
+    const stripped = stripHas(source, { stateClasses });
+    const css = stripped.css;
+    // The snapshot's per-rule targets stay the rules as written (it matches them with a one-shot query).
+    return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(source), hasMarks: stripped.marks };
 }
 const STATE = /^(\.gpfocus|\.gpfocuswithin|:hover|:focus|:focus-visible|:focus-within)$/;
 // Splits a selector list on its top-level commas (not those inside :is(), :not() or :has()).
@@ -13872,6 +15090,22 @@ function libraryLine3423Css(boxes) {
 // becomes a mask over the brand colour (so the icon's own shape, filled with the brand), other tabs keep the icon as
 // drawn; the crimson line under the open tab stays the row's only marker (libraryTabCss).
 const LIBRARY_BRAND_COLOURS = { playstation: "#3E8BFF", nintendo: "#E60012", sega: "#0089CF", xbox: "#107C10", retro: "#FF8A1F" };
+// ---- 3.4.24 (Vonn's TV review C and E, agreed spec 8 Dec): Completed's trophy in #F5C451 and VR's NerveGear Aincrad purple
+// when their tab is open, as the console tabs take their brand colour; white (their own drawing) at rest ----
+// These tabs have no family tone: they are told by their key (coreLibraryIcons.ts data-core-tab). Same mask as the
+// brand tint, so the icon's own shape is filled with the colour; the crimson line stays the row's one marker.
+const LIBRARY_TAB_TINTS = { completed: "#F5C451", vr: "#B44CFF" };
+function libraryTabTint3424Css(scopes, t) {
+    const selected = t("libraryTabSelected"), titles = t("libraryTabTitle");
+    if (!scopes.length || !selected.length)
+        return "";
+    return Object.entries(LIBRARY_TAB_TINTS).map(([key, colour]) => {
+        const tabs = selected.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}="${key}"][${CORE_UI_ICON_ATTRIBUTE}]`);
+        const icons = titles.length ? tabs.flatMap(tab => titles.map(title => `${tab} ${title}::before`)) : tabs.map(tab => `${tab}::before`);
+        return `${scopes.flatMap(scope => icons.map(icon => `${scope} ${icon}`)).join(",")}{${imp({ "background-color": colour, "background-image": "none",
+            "-webkit-mask": "var(--core-icon) center / contain no-repeat", mask: "var(--core-icon) center / contain no-repeat" })}}`;
+    }).join("");
+}
 function libraryBrandIconCss(scopes, t) {
     const selected = t("libraryTabSelected"), titles = t("libraryTabTitle");
     if (!scopes.length || !selected.length)
@@ -16489,6 +17723,154 @@ function installWrapNav(doc, lists) {
     catch { /* Gone with its window. */ } };
 }
 
+// Eternal Core 3.4.24 (QUEUE-3.4.15 AD12, joint list 7; tour 3.4.23 51-settings-core-notifications-6 and
+// 52-settings-core-updates-2: "12 unreachable"). On Steam Settings > Notifications the controller stopped at "There's a
+// major sale" with four more rows below it (A discussion I subscribed to has a reply, I receive a new item in my
+// inventory, a gift, a trade offer); on System the walk stopped in Core's Steam updates part, above Steam's own System
+// rows (Developer mode, Hostname, OS Name, Steam Version, the build dates, Third-Party Licenses). In both, Down on the
+// last row Steam's navigation reached did nothing at all, though rows were below it.
+//
+// A fallback, never a replacement: Steam moves first. When Up or Down on a row inside Settings' content pane (Steam's
+// unhashed .DialogContent, inside the settings dialog) leaves the focus where it was, the next row below (or above) in
+// the pane is focused (a DOM focus() on Steam's own Focusable, which Steam follows, as coreQamRail.ts does) and scrolled
+// into view. A row is a Focusable with no Focusable inside it, shown, and starting below the focused row's bottom (above
+// its top for Up), so a button beside the focus in the same row is never taken for the next row. With nothing below
+// and the pane not at its end (rows of plain text under the last control), the pane scrolls down by most of its height,
+// so what is under the last control is still shown.
+const NAV_DIR_UP = 9;
+const NAV_DIR_DOWN = 10;
+// How long Steam is given to move the focus itself before the fallback acts.
+const SETTINGS_NAV_WAIT_MS = 90;
+// What one press scrolls when there is no row left but text below it: this share of the pane's height.
+const SETTINGS_NAV_PAGE_SHARE = 0.7;
+// Pure: the index of the row to take from `rows` (in document order) when `button` did not move the focus off `from`,
+// or -1. Down: the first row starting at or below the focus's bottom (2 px slack); Up: the last one ending at or above
+// its top. Hidden rows (no size) are never taken.
+function nextRowIndex(from, rows, button) {
+    const shown = (box) => box.width > 0 && box.height > 0;
+    if (button === NAV_DIR_DOWN) {
+        let best = -1;
+        rows.forEach((box, index) => {
+            if (!shown(box) || box.top < from.bottom - 2)
+                return;
+            if (best < 0 || box.top < rows[best].top - 0.5)
+                best = index;
+        });
+        return best;
+    }
+    if (button === NAV_DIR_UP) {
+        let best = -1;
+        rows.forEach((box, index) => {
+            if (!shown(box) || box.bottom > from.top + 2)
+                return;
+            if (best < 0 || box.bottom > rows[best].bottom + 0.5)
+                best = index;
+        });
+        return best;
+    }
+    return -1;
+}
+// Pure: how far to scroll the pane when no row is left in that direction (0: nothing to show there).
+function pageStep(button, pane) {
+    const room = button === NAV_DIR_DOWN ? pane.scrollHeight - pane.clientHeight - pane.scrollTop : button === NAV_DIR_UP ? -pane.scrollTop : 0;
+    if (Math.abs(room) < 2)
+        return 0;
+    const step = Math.max(40, Math.round(pane.clientHeight * SETTINGS_NAV_PAGE_SHARE));
+    return room > 0 ? Math.min(room, step) : Math.max(room, -step);
+}
+const boxOf$1 = (element) => { try {
+    return element.getBoundingClientRect();
+}
+catch {
+    return undefined;
+} };
+function rowsIn(pane) {
+    let all = [];
+    try {
+        all = Array.from(pane.querySelectorAll(".Focusable"));
+    }
+    catch {
+        all = [];
+    }
+    return all.filter(node => { try {
+        return !node.querySelector(".Focusable") && !node.closest("[aria-hidden=\"true\"]");
+    }
+    catch {
+        return false;
+    } }).slice(0, 600);
+}
+function scrollerOf$1(element) {
+    for (let node = element; node; node = node.parentElement) {
+        try {
+            const style = node.ownerDocument.defaultView.getComputedStyle(node);
+            if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 2)
+                return node;
+        }
+        catch {
+            return undefined;
+        }
+    }
+    return undefined;
+}
+// `dialog`: Steam Settings' dialog selector (coreUiStyles.ts dom.settingsPage), read on each press.
+function installSettingsNav(doc, dialog) {
+    const view = doc.defaultView;
+    const handler = (event) => {
+        try {
+            const button = event?.detail?.button;
+            if (button !== NAV_DIR_UP && button !== NAV_DIR_DOWN)
+                return;
+            const scope = dialog();
+            const focused = doc.activeElement ?? event.target;
+            const pane = focused?.closest?.(".DialogContent");
+            if (!scope || !pane || !pane.closest?.(scope))
+                return;
+            // Sliders, dropdown lists and text fields keep their own keys.
+            if (focused.closest?.('[role="slider"], input, textarea, select, [role="listbox"]'))
+                return;
+            view?.setTimeout?.(() => {
+                try {
+                    const now = doc.activeElement;
+                    if (now !== focused || !focused.isConnected || !pane.isConnected)
+                        return;
+                    const from = boxOf$1(focused);
+                    if (!from)
+                        return;
+                    const rows = rowsIn(pane).filter(node => node !== focused && !focused.contains(node) && !node.contains(focused));
+                    const index = nextRowIndex(from, rows.map(node => boxOf$1(node) ?? { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }), button);
+                    if (index >= 0) {
+                        const target = rows[index];
+                        target.focus?.();
+                        try {
+                            target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                        }
+                        catch { /* Steam scrolls. */ }
+                        return;
+                    }
+                    const scroller = scrollerOf$1(pane);
+                    if (!scroller)
+                        return;
+                    const step = pageStep(button, { scrollTop: Number(scroller.scrollTop) || 0, scrollHeight: Number(scroller.scrollHeight) || 0, clientHeight: Number(scroller.clientHeight) || 0 });
+                    if (step)
+                        scroller.scrollTop = (Number(scroller.scrollTop) || 0) + step;
+                }
+                catch { /* Steam's own navigation stands. */ }
+            }, SETTINGS_NAV_WAIT_MS);
+        }
+        catch { /* Steam's own navigation stands. */ }
+    };
+    try {
+        doc.addEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch {
+        return () => { };
+    }
+    return () => { try {
+        doc.removeEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch { /* Gone with its window. */ } };
+}
+
 // Eternal Core 3.3.10: Home's two pages, Home and Consoles (docs/eternal/CORE-UI.md, "Home in 3.3.10"), switched with
 // L1 and R1 from screen one, and the measures of screen one's row. Pure: tests drive it directly.
 //
@@ -17181,6 +18563,7 @@ function needsFallback(path) {
 // data-core-steam-segment="on" (coreUiStyles.ts settings-segments-3421 draws it as Core's own chosen segment). An element
 // is read again only when its classes change (focus classes aside), which is when Steam moves the choice; a marked one
 // is unmarked before it is read, so Core's own paint never decides it.
+const STEAM_BLUE_ATTRIBUTE = "data-core-steam-blue";
 const STEAM_SEGMENT_ATTRIBUTE = "data-core-steam-segment";
 const STEAM_SEGMENT_SEEN = "data-core-steam-segment-seen";
 const SETTINGS_PAGE_COLUMN = ".DialogContent_InnerWidth";
@@ -17207,6 +18590,8 @@ function isChosenSegment(seen) {
     const label = seen.label.trim();
     return seen.blue && label.length > 0 && label.length <= 40 && seen.siblings >= 2 && seen.siblings <= 6 && seen.labelledSiblings >= seen.siblings - 1 && seen.height >= 20 && seen.height <= 72;
 }
+// 3.4.24 (AD10): a blue accent is small (a dot, a pip, a badge, a slider's fill): at most 240 x 72 px.
+const isBlueAccent = (box) => box.width > 0 && box.height > 0 && box.width <= 240 && box.height <= 72;
 function markSteamSegments(doc, limit = 120) {
     let column;
     try {
@@ -17244,15 +18629,26 @@ function markSteamSegments(doc, limit = 120) {
             const was = element.getAttribute(STEAM_SEGMENT_ATTRIBUTE);
             if (was)
                 element.removeAttribute(STEAM_SEGMENT_ATTRIBUTE);
+            if (element.getAttribute(STEAM_BLUE_ATTRIBUTE) !== null)
+                element.removeAttribute(STEAM_BLUE_ATTRIBUTE);
             const parent = element.parentElement;
             const siblings = parent ? Array.from(parent.children ?? []) : [];
             const labelled = siblings.filter(sibling => String(sibling.textContent ?? "").trim().length > 0).length;
             const rect = element.getBoundingClientRect?.();
-            const chosen = isChosenSegment({ blue: blueFill(view.getComputedStyle(element)), label: String(element.textContent ?? ""), siblings: siblings.length, labelledSiblings: labelled,
+            const blue = blueFill(view.getComputedStyle(element));
+            const chosen = isChosenSegment({ blue, label: String(element.textContent ?? ""), siblings: siblings.length, labelledSiblings: labelled,
                 height: Number(rect?.height) || 0 });
             if (chosen) {
                 element.setAttribute(STEAM_SEGMENT_ATTRIBUTE, "on");
                 marked++;
+            }
+            // 3.4.24 (AD10): any other small element Steam fills with its blue (an accent, never a page-wide panel) is Core's
+            // crimson now, and, unless the focus is on it or its row, its classes are learned for the stylesheet (frame 0).
+            else if (blue && isBlueAccent({ width: Number(rect?.width) || 0, height: Number(rect?.height) || 0 })) {
+                element.setAttribute(STEAM_BLUE_ATTRIBUTE, "1");
+                marked++;
+                if (!element.closest?.(".gpfocus,:focus"))
+                    learnSettingsBlue(element);
             }
         }
         catch { /* Left as Steam drew it. */ }
@@ -18464,6 +19860,12 @@ function createCoreUi(deps) {
     const writtenCss = new WeakMap();
     let lastDom = {};
     const focusWatch = new Map();
+    // 3.4.24 (AD1): per document, the elements carrying each :has() mark (coreHasMarks.ts), the marks they were written
+    // for, the focus watch that re-marks the focus-state marks, and a frame already asked for.
+    const hasState = new Map();
+    // At most HAS_BUDGET_MS of mutation- and focus-driven re-marking a second (a pass always re-marks).
+    const HAS_BUDGET_MS = 24;
+    let hasWindowStart = 0, hasSpent = 0;
     // 3.3.10: per document, the scroll listener and the page scroller it last saw (the top bar hides past screen one).
     const scrollWatch = new Map();
     // 3.3.10: per document, Quick Access's flipped rail (coreQamRail.ts) and Home's screen jumps.
@@ -19420,6 +20822,9 @@ function createCoreUi(deps) {
             }
             catch { /* The bar stays as it is. */ }
         }
+        // 3.4.24 (AD1): the footer's stars follow the bar's "backed" state (a focus-state :has() mark).
+        if (hasState.has(doc))
+            markHasSoon(doc, "focus");
     }
     function headerHeight(doc, dom) {
         try {
@@ -19749,6 +21154,18 @@ function createCoreUi(deps) {
             wrapWatch.set(doc, () => { });
         }
     }
+    // 3.4.24 (AD12, joint list 7): Settings' rows the controller could not reach (coreSettingsNav3424.ts).
+    const settingsNavWatch = new Map();
+    function watchSettingsNav(doc) {
+        if (settingsNavWatch.has(doc))
+            return;
+        try {
+            settingsNavWatch.set(doc, installSettingsNav(doc, () => sheet?.dom?.settingsPage));
+        }
+        catch {
+            settingsNavWatch.set(doc, () => { });
+        }
+    }
     function watchQamRail(doc) {
         if (railWatch.has(doc))
             return;
@@ -19842,6 +21259,104 @@ function createCoreUi(deps) {
         qamSized.delete(element);
     }
     // Removals (a route change, a page closing) are swept at once instead of on the next one-second sync.
+    // 3.4.24 (AD1): writes the :has() marks in one document (all of them, or the focus-state ones only). A new sheet (new
+    // marks) takes the old marks off first. Answers the time it took.
+    function markHas(doc, only) {
+        const marks = sheet?.hasMarks;
+        let entry = hasState.get(doc);
+        if (!entry) {
+            entry = { state: newHasMarkState() };
+            hasState.set(doc, entry);
+        }
+        if (entry.marks !== marks) {
+            try {
+                clearHasMarks(doc, entry.state);
+            }
+            catch { /* Gone. */ }
+            entry.state = newHasMarkState();
+            entry.marks = marks;
+            only = undefined;
+        }
+        if (!marks?.length)
+            return 0;
+        const start = deps.now();
+        perfTime(only ? "has-marks-focus" : "has-marks", () => { try {
+            applyHasMarks(doc, marks, entry.state, only);
+        }
+        catch { /* The next pass marks. */ } });
+        return Math.max(0, deps.now() - start);
+    }
+    // Re-marks before the next frame paints (one frame asked for at a time), within the budget; a pass catches up anything
+    // the budget left.
+    function markHasSoon(doc, only) {
+        const entry = hasState.get(doc);
+        if (!entry || !sheet?.hasMarks?.length)
+            return;
+        if (entry.frame !== undefined) {
+            if (!only)
+                entry.frameFocusOnly = false;
+            return;
+        }
+        const now = deps.now();
+        if (now - hasWindowStart > 1000) {
+            hasWindowStart = now;
+            hasSpent = 0;
+        }
+        if (hasSpent > HAS_BUDGET_MS) {
+            if (!only)
+                requestPass("has-budget");
+            return;
+        }
+        entry.frameFocusOnly = only === "focus";
+        const run = () => {
+            entry.frame = undefined;
+            if (disposed || !styles.has(doc))
+                return;
+            hasSpent += markHas(doc, entry.frameFocusOnly ? "focus" : undefined);
+        };
+        try {
+            const view = doc.defaultView;
+            entry.frame = typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(run) : undefined;
+        }
+        catch {
+            entry.frame = undefined;
+        }
+        if (entry.frame === undefined)
+            run();
+    }
+    function watchHasFocus(doc) {
+        const entry = hasState.get(doc);
+        if (!entry || entry.focus || !sheet?.hasMarks?.some(mark => mark.focus))
+            return;
+        const handler = () => markHasSoon(doc, "focus");
+        try {
+            doc.addEventListener("focusin", handler, true);
+            entry.focus = handler;
+        }
+        catch { /* Marked on passes. */ }
+    }
+    function unmarkHas(doc) {
+        const entry = hasState.get(doc);
+        if (!entry)
+            return;
+        if (entry.focus) {
+            try {
+                doc.removeEventListener("focusin", entry.focus, true);
+            }
+            catch { /* Gone. */ }
+        }
+        if (entry.frame !== undefined) {
+            try {
+                doc.defaultView?.cancelAnimationFrame?.(entry.frame);
+            }
+            catch { /* Gone. */ }
+        }
+        try {
+            clearHasMarks(doc, entry.state);
+        }
+        catch { /* Gone. */ }
+        hasState.delete(doc);
+    }
     function observe(doc) {
         if (observers.has(doc))
             return;
@@ -19882,15 +21397,20 @@ function createCoreUi(deps) {
                     passNow("route", true);
                     return;
                 }
-                if (!pagePending) {
-                    for (const record of records) {
-                        if (pageChange(record)) {
-                            pagePending = true;
-                            requestPass("mutation");
-                            break;
-                        }
+                // 3.4.24 (AD1): a new element outside the Library's grid also gets its :has() marks before this frame paints.
+                let fresh = false;
+                for (const record of records) {
+                    if (pageChange(record)) {
+                        fresh = true;
+                        break;
                     }
                 }
+                if (fresh && !pagePending) {
+                    pagePending = true;
+                    requestPass("mutation");
+                }
+                if (fresh)
+                    markHasSoon(doc);
                 // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
                 // what it scanned), at most once a second, never the whole pass.
                 if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => scroller.contains?.(record.target)))) {
@@ -20462,6 +21982,9 @@ function createCoreUi(deps) {
                 catch { }
                 observers.delete(doc);
             }
+        for (const doc of [...hasState.keys()])
+            if (!docs.includes(doc))
+                hasState.delete(doc);
         for (const [doc, handler] of focusWatch)
             if (!docs.includes(doc)) {
                 try {
@@ -20611,6 +22134,8 @@ function createCoreUi(deps) {
                     doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
                 if (!fullPanels && fullNow)
                     doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
+                // 3.4.24 (AD1): the sheet's :has() marks, after the page's own attributes (the marks' queries read them).
+                markHas(doc);
                 phase("attach", () => { attach(doc, current.hosts, screenWidth); });
                 observe(doc);
                 watchGameView(doc, current.dom ?? {});
@@ -20685,6 +22210,7 @@ function createCoreUi(deps) {
                 phase("fallback", () => { fallbackLook(doc, route, screenWidth); });
                 watchQamRail(doc);
                 watchWrap(doc);
+                watchSettingsNav(doc);
                 reserveLogo(doc, dom);
                 phase("decorate", () => { try {
                     deps.decorate?.(doc, dom);
@@ -20692,6 +22218,8 @@ function createCoreUi(deps) {
                 catch { /* The Library keeps Steam's look. */ } });
                 phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
                 noteTopBar(doc, current.maps);
+                // 3.4.24 (AD1): focus-state :has() marks follow the focus (after the page's own focus watches).
+                watchHasFocus(doc);
             }
             catch { /* A Steam popup may close while it is being styled. */ }
         }
@@ -20764,6 +22292,8 @@ function createCoreUi(deps) {
             catch { }
         }
         focusWatch.clear();
+        for (const doc of [...hasState.keys()])
+            unmarkHas(doc);
         for (const [doc, watch] of scrollWatch) {
             try {
                 doc.removeEventListener("scroll", watch.handler, true);
@@ -20777,6 +22307,9 @@ function createCoreUi(deps) {
         for (const stop of wrapWatch.values())
             stop();
         wrapWatch.clear();
+        for (const stop of settingsNavWatch.values())
+            stop();
+        settingsNavWatch.clear();
         for (const stop of homeWatch.values()) {
             try {
                 stop();
@@ -21339,10 +22872,6 @@ function publicClassMaps(maps) {
 // No imports: tests/core3423-ingame.test.mjs loads it alone and hands it fake documents.
 const INGAME_RAIL_ATTRIBUTE = "data-core-ingame-rail";
 const INGAME_SHIFT_VAR = "--core-ingame-shift";
-const INGAME_RAIL_PX = 56;
-// The game list counts as collapsed over the rail while its left edge is this close to the menu's left edge (Steam's
-// expanded menu is 240 px wide; the collapsed list starts some 40-60 px in).
-const RAIL_COLLAPSED_PX = 160;
 const INGAME_LAYOUT_MS = 400;
 const INGAME_LOG_PREFIX = "Core in-game:";
 const rectOf$1 = (node) => { try {
@@ -21358,79 +22887,10 @@ const safe$2 = (run, fallback) => { try {
 catch {
     return fallback;
 } };
-// The plan for one measurement. `appLeftRaw`: the game column's left edge without Core's shift.
-function railPlan(input) {
-    const rail = input.rail ?? INGAME_RAIL_PX;
-    if (!Number.isFinite(input.menuLeft) || input.appLeftRaw === undefined || !Number.isFinite(input.appLeftRaw))
-        return { collapsed: false, shift: 0 };
-    const collapsed = input.appLeftRaw < input.menuLeft + RAIL_COLLAPSED_PX;
-    return { collapsed, shift: collapsed ? Math.max(0, Math.round(input.menuLeft + rail - input.appLeftRaw)) : 0 };
-}
-const shiftOf = (doc) => {
-    const text = safe$2(() => String(doc.documentElement.style.getPropertyValue(INGAME_SHIFT_VAR) || ""), "");
-    const value = parseFloat(text);
-    return Number.isFinite(value) ? value : 0;
-};
-// One look at an overlay menu document. Undefined when it holds no visible menu with a game column.
-function measureInGameMenu(doc, sel) {
-    if (!sel.menu || !sel.app)
-        return undefined;
-    const menu = safe$2(() => Array.from(doc.querySelectorAll(sel.menu)).find(node => rectOf$1(node)), undefined);
-    const app = safe$2(() => Array.from(doc.querySelectorAll(sel.app)).find(node => rectOf$1(node)), undefined);
-    const m = rectOf$1(menu), a = rectOf$1(app);
-    // The menu on screen (Steam slides a closed menu out to the left, still laid out).
-    if (!m || !a || m.right <= 0 || a.right <= 0)
-        return undefined;
-    const shift = shiftOf(doc);
-    const appLeftRaw = a.left - shift;
-    const plan = railPlan({ menuLeft: m.left, appLeftRaw });
-    const view = doc.defaultView;
-    const overflowY = safe$2(() => String(view.getComputedStyle(menu).overflowY), "");
-    const rows = sel.item ? safe$2(() => Array.from(menu.querySelectorAll(sel.item)), []) : [];
-    const last = rows.length ? rectOf$1(rows[rows.length - 1]) : undefined;
-    const viewHeight = Number(view?.innerHeight) || m.bottom;
-    const text = String(safe$2(() => app.textContent, "") ?? "");
-    const panes = (sel.panes ?? []).flatMap(selector => safe$2(() => Array.from(app.querySelectorAll(selector)), []));
-    const shownPane = panes.find(node => rectOf$1(node) && safe$2(() => view.getComputedStyle(node).visibility !== "hidden", true));
-    return {
-        railRight: Math.round(m.left + (plan.collapsed ? INGAME_RAIL_PX : m.width)), appLeft: Math.round(a.left), appLeftRaw: Math.round(appLeftRaw), shift: plan.shift, collapsed: plan.collapsed,
-        scroll: { height: Math.round(Number(menu.scrollHeight) || 0), client: Math.round(Number(menu.clientHeight) || 0), overflowY },
-        lastRowVisible: last ? last.bottom <= Math.min(viewHeight, m.bottom) + 1 && last.top >= m.top - 1 : null,
-        walkthrough: /Walkthrough|Procedura|Soluci|Soluce|Komplettl|Detonado|Проходж|Прохожд|攻略|공략|वॉकथ्रू/i.test(text),
-        guides: /\bGuides?\b|Guide|Guías|Anleitungen/i.test(text),
-        diagram: panes.length === 0 ? "none" : shownPane ? "shown" : "hidden",
-    };
-}
-// Sets the rail's attribute and the shift on the document's root, only when they change. Answers whether it wrote.
-function applyRail(doc, plan) {
-    const root = doc?.documentElement;
-    if (!root)
-        return false;
-    let wrote = false;
-    const want = plan.collapsed ? "collapsed" : "open";
-    if (safe$2(() => root.getAttribute(INGAME_RAIL_ATTRIBUTE), null) !== want) {
-        safe$2(() => root.setAttribute(INGAME_RAIL_ATTRIBUTE, want), undefined);
-        wrote = true;
-    }
-    const value = `${plan.collapsed ? plan.shift : 0}px`;
-    if (safe$2(() => root.style.getPropertyValue(INGAME_SHIFT_VAR), "") !== value) {
-        safe$2(() => root.style.setProperty(INGAME_SHIFT_VAR, value), undefined);
-        wrote = true;
-    }
-    return wrote;
-}
 function clearRail(doc) {
     const root = doc?.documentElement;
     safe$2(() => root.removeAttribute(INGAME_RAIL_ATTRIBUTE), undefined);
     safe$2(() => root.style.removeProperty(INGAME_SHIFT_VAR), undefined);
-}
-// The diagnostic line for one measurement (no user data: positions, counts and yes/no only).
-function inGameLine(app, m) {
-    const cover = m.appLeft < m.railRight - 1 ? `covers the rail by ${m.railRight - m.appLeft} px` : "beside the rail";
-    const scrolls = m.scroll.height > m.scroll.client + 1 ? (/(auto|scroll)/.test(m.scroll.overflowY) ? "scrolls" : `cannot scroll (overflow-y ${m.scroll.overflowY || "?"})`) : "fits";
-    return `${INGAME_LOG_PREFIX} menu over app ${app}: rail ${m.collapsed ? "collapsed" : "open"}, ends at ${m.railRight} px; game list from ${m.appLeft} px (${cover}, shift ${m.shift} px); `
-        + `left menu ${scrolls} (${m.scroll.height}/${m.scroll.client} px), last row ${m.lastRowVisible === null ? "unknown" : m.lastRowVisible ? "on screen" : "off screen"}; `
-        + `Walkthrough ${m.walkthrough ? "present" : "missing"}${m.guides ? "" : " (no Guides row)"}; controller diagram ${m.diagram}`;
 }
 // ---- 3.4.23 (AC14, Vonn and Gemini 01:21): the compact controller layout card ----
 // While Controller settings has the focus in the game's list, a small card slides in on the right instead of Steam's full
@@ -21486,6 +22946,163 @@ function leafTexts(root) {
     }
     catch { /* Partial. */ }
     return out;
+}
+// ---- 3.4.24 (AD15, AD16, Vonn's in-game test of 3.4.23, Persona 3 Reload, log tour-3423/ingame-log.txt) ----
+// What 3.4.23 measured was the wrong column. The game overlay's menu is [rail (Menu), the game's panel
+// (AppRunningControls: the game's logo over its list, NavigationColumn), the content column on the right (AppColumn:
+// the controller summary, the achievements or guides preview)]. 3.4.23 took AppColumn for the game's list, so it
+// read the list at 544 px (the right column's edge) and never saw a Guides row in it ("Walkthrough missing (no Guides
+// row)", while the screenshot shows Guides), and its "collapsed" test (list within 160 px of the menu's edge) never held
+// (the rail stayed 240 px open). Now:
+// - the game's list is found by its rows' own React keys (resume, controller-settings, details, achievements, guides,
+//   notes, recording, exit, and Core's core-game:*), read through the rows' fibers (`keyOf`, handed in), so neither a
+//   class nor the language decides; Walkthrough's place is checked by key (right after Guides; a ROM: after Core's
+//   Guides, else Achievements);
+// - the rail is collapsed (INGAME_RAIL_PX, icons and the emblem) whenever the game's list is on screen, in both of
+//   Steam's own states (its 240 px menu and its 44 px strip): the panel is the rail's flex sibling, so it starts at the
+//   rail's right edge with no shift (INGAME_SHIFT_VAR stays 0);
+// - the window's root carries INGAME_FOCUS_ATTRIBUTE: "controller" while Controller settings has the focus (the compact
+//   layout card shows, nothing else on the right), "pane" while the focus is inside the right column (Steam's full
+//   controller pages: drawn as before, dark), "" otherwise (the diagram hidden, the right side clear over the paused
+//   game: the content column and its ancestors carry INGAME_CLEAR_ATTRIBUTE, the list INGAME_LIST_ATTRIBUTE).
+const INGAME_FOCUS_ATTRIBUTE = "data-core-ingame-focus";
+const INGAME_CLEAR_ATTRIBUTE = "data-core-ingame-clear";
+const INGAME_LIST_ATTRIBUTE = "data-core-ingame-list";
+const GAME_ROW_KEYS = ["resume", "controller-settings", "details", "achievements", "guides", "notes", "recording", "exit"];
+const CORE_ROW_PREFIX = "core-game:";
+const isRowKey = (key) => GAME_ROW_KEYS.includes(key) || key.startsWith(CORE_ROW_PREFIX);
+// Walkthrough's place in the list's keys: right after Guides on a Steam game; a ROM (no Steam Guides row): after Core's
+// Guides, else Core's Achievements, else Controller settings.
+function walkthroughPlacement(keys) {
+    const at = keys.indexOf(`${CORE_ROW_PREFIX}walkthrough`);
+    const anchors = ["guides", `${CORE_ROW_PREFIX}guides`, `${CORE_ROW_PREFIX}achievements`, "achievements", "controller-settings", "resume"];
+    const anchor = anchors.find(key => keys.includes(key)) ?? "";
+    if (at < 0)
+        return { present: false, afterGuides: false, anchor };
+    return { present: true, afterGuides: !!anchor && keys[at - 1] === anchor, anchor };
+}
+// The rows of the game's list in a document: the first candidates (NavigationMenuItem, the menu's Item, then any focusable
+// in the running game's panel) whose React key is a game row's. At most `limit` nodes are read.
+function gameRows(doc, sel, keyOf, limit = 120) {
+    const seen = new Set(), out = [];
+    const scope = [sel.running, sel.nav].filter(Boolean).flatMap(selector => safe$2(() => Array.from(doc.querySelectorAll(selector)), [])).find(node => rectOf$1(node));
+    const pools = [sel.navItem, sel.item].filter(Boolean).map(selector => safe$2(() => Array.from((scope ?? doc).querySelectorAll(selector)), []));
+    if (scope)
+        pools.push(safe$2(() => Array.from(scope.querySelectorAll(".Focusable")), []));
+    let read = 0;
+    for (const pool of pools) {
+        for (const node of pool) {
+            if (read++ >= limit)
+                break;
+            if (seen.has(node))
+                continue;
+            const key = safe$2(() => keyOf(node), "");
+            if (!key || !isRowKey(key) || out.some(row => row.key === key))
+                continue;
+            // The outermost node for a key (a row's inner label can carry the same fiber chain).
+            if (out.some(row => safe$2(() => row.node.contains(node), false)))
+                continue;
+            seen.add(node);
+            const focused = safe$2(() => !!(node.matches?.(".gpfocus,:focus") || node.querySelector?.(".gpfocus") || node.contains?.(doc.activeElement)), false);
+            out.push({ key, text: String(safe$2(() => node.textContent, "") ?? "").replace(/\s+/g, " ").trim().slice(0, 40), node, rect: rectOf$1(node), focused });
+        }
+        if (out.length >= 2)
+            break;
+    }
+    // Reading order.
+    return out.sort((a, b) => (a.rect?.top ?? 0) - (b.rect?.top ?? 0));
+}
+// The smallest element that holds every row (the list), from the first row up.
+function commonList(rows) {
+    if (!rows.length)
+        return undefined;
+    let node = rows[0].node?.parentElement;
+    while (node && !rows.every(row => safe$2(() => node.contains(row.node), false)))
+        node = node.parentElement;
+    return node;
+}
+// One look at the overlay's menu document. Undefined when no menu is on screen.
+function measureInGameMenu3424(doc, sel, keyOf) {
+    if (!sel.menu)
+        return undefined;
+    const menu = safe$2(() => Array.from(doc.querySelectorAll(sel.menu)).find(node => rectOf$1(node)), undefined);
+    const m = rectOf$1(menu);
+    if (!m || m.right <= 0)
+        return undefined;
+    const view = doc.defaultView;
+    const viewWidth = Number(view?.innerWidth) || 0;
+    const rows = gameRows(doc, sel, keyOf);
+    const list = commonList(rows);
+    const l = rectOf$1(list) ?? (rows.length ? rows.map(row => row.rect).filter(Boolean).reduce((a, r) => ({ left: Math.min(a.left, r.left), right: Math.max(a.right, r.right) }), { left: Infinity, right: -Infinity }) : undefined);
+    const shown = (node) => safe$2(() => { const style = view.getComputedStyle(node); return style.visibility !== "hidden" && style.display !== "none" && Number(style.opacity) > 0.05; }, true);
+    const open = !!l && rows.length >= 2 && l.right > 0 && (!viewWidth || l.left < viewWidth) && (l.right - l.left) >= 80 && shown(list ?? rows[0].node);
+    const content = sel.app ? safe$2(() => Array.from(doc.querySelectorAll(sel.app)).find(node => rectOf$1(node) && !(list && safe$2(() => node.contains(list), false))), undefined) : undefined;
+    const active = safe$2(() => doc.querySelector(".gpfocus") ?? doc.activeElement, undefined);
+    const controllerRow = rows.find(row => row.key === "controller-settings");
+    const focus = content && active && safe$2(() => content.contains(active), false) ? "pane"
+        : controllerRow?.focused || safe$2(() => !!active?.closest?.(`.${PREVIEW_ROW_CLASS}`), false) ? "controller" : "";
+    const panes = (sel.panes ?? []).flatMap(selector => safe$2(() => Array.from(doc.querySelectorAll(selector)), []));
+    const shownPane = panes.find(node => rectOf$1(node) && shown(node));
+    const overflowY = safe$2(() => String(view.getComputedStyle(menu).overflowY), "");
+    const rightAlpha = content ? safe$2(() => alphaOfColour(String(view.getComputedStyle(content).backgroundColor)), null) : null;
+    return {
+        railRight: Math.round(m.right), railWidth: Math.round(m.width), listLeft: l ? Math.round(l.left) : -1, listRight: l ? Math.round(l.right) : -1, open, rows, list, content,
+        walkthrough: walkthroughPlacement(rows.map(row => row.key)), focus,
+        scroll: { height: Math.round(Number(menu.scrollHeight) || 0), client: Math.round(Number(menu.clientHeight) || 0), overflowY },
+        diagram: panes.length === 0 ? "none" : shownPane ? "shown" : "hidden", rightAlpha,
+    };
+}
+// The row class coreGameColumn.ts gives Controller settings (equal to its GAME_ROW_CONTROLLER_CLASS; a test keeps them equal).
+const PREVIEW_ROW_CLASS = "core-game-row-controller";
+function alphaOfColour(value) {
+    const match = /rgba?\(([^)]+)\)/.exec(value);
+    if (!match)
+        return value === "transparent" ? 0 : 1;
+    const parts = match[1].split(",").map(part => parseFloat(part));
+    return parts.length >= 4 && Number.isFinite(parts[3]) ? parts[3] : 1;
+}
+// The rail and focus state on the window's root, the content column's ancestors marked clear and the list marked (only
+// when they change). Answers whether it wrote.
+function applyInGame(doc, m) {
+    const root = doc?.documentElement;
+    if (!root)
+        return false;
+    let wrote = false;
+    const set = (node, name, value) => {
+        const now = safe$2(() => node.getAttribute(name), null);
+        if (now === value)
+            return;
+        safe$2(() => value === null ? node.removeAttribute(name) : node.setAttribute(name, value), undefined);
+        wrote = true;
+    };
+    set(root, INGAME_RAIL_ATTRIBUTE, m.open ? "collapsed" : "open");
+    set(root, INGAME_FOCUS_ATTRIBUTE, m.focus || null);
+    if (safe$2(() => root.style.getPropertyValue(INGAME_SHIFT_VAR), "") !== "0px") {
+        safe$2(() => root.style.setProperty(INGAME_SHIFT_VAR, "0px"), undefined);
+        wrote = true;
+    }
+    if (m.open && m.list)
+        set(m.list, INGAME_LIST_ATTRIBUTE, "1");
+    // The content column and every ancestor up to the body (the list's own ancestors among them: the list paints itself).
+    if (m.open && m.content)
+        for (let node = m.content; node && node !== root && node !== doc.body; node = node.parentElement)
+            set(node, INGAME_CLEAR_ATTRIBUTE, "1");
+    return wrote;
+}
+function clearInGame(doc) {
+    clearRail(doc);
+    const root = doc?.documentElement;
+    safe$2(() => root.removeAttribute(INGAME_FOCUS_ATTRIBUTE), undefined);
+}
+// The diagnostic line (positions, counts, keys and yes/no only).
+function inGameLine3424(app, m) {
+    const keys = m.rows.map(row => row.key.replace(CORE_ROW_PREFIX, "+")).join(",");
+    const beside = m.listLeft < 0 ? "no list" : m.listLeft < m.railRight - 1 ? `covers the rail by ${m.railRight - m.listLeft} px` : "beside the rail";
+    const scrolls = m.scroll.height > m.scroll.client + 1 ? (/(auto|scroll)/.test(m.scroll.overflowY) ? "scrolls" : "cannot scroll") : "fits";
+    const walk = m.walkthrough.present ? (m.walkthrough.afterGuides ? `Walkthrough under ${m.walkthrough.anchor}` : `Walkthrough misplaced (anchor ${m.walkthrough.anchor || "none"})`)
+        : `Walkthrough missing (anchor ${m.walkthrough.anchor || "none"})`;
+    return `${INGAME_LOG_PREFIX} menu over app ${app}: game list ${m.open ? "open" : "closed"} (${m.rows.length} rows: ${keys || "none"}); rail ${m.railWidth} px, ends at ${m.railRight} px; `
+        + `list ${m.listLeft}-${m.listRight} px (${beside}); left menu ${scrolls}; ${walk}; focus ${m.focus || "list"}; controller diagram ${m.diagram}; right side ${m.rightAlpha === null ? "?" : m.rightAlpha < 0.05 ? "clear" : `painted (${m.rightAlpha.toFixed(2)})`}`;
 }
 
 // Eternal Core 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the UI Tour's pass/fail probes, recorded with every tour
@@ -21968,8 +23585,9 @@ function checkToggles(doc, dom, colours) {
 // ---- 3.4.16: every black background has stars ----
 // The probe's points: a few places across the page, away from the edges' chrome.
 const STAR_POINTS = [[0.5, 0.3], [0.12, 0.55], [0.88, 0.55], [0.5, 0.8]];
+// 3.4.24 (AD9): Awesome Mix's full-screen copy of Core's Starfield (canvas[data-mix-stars], its mixStars.tsx) counts too.
 const isStarCanvas = (element) => { try {
-    return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars"));
+    return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars") || element.hasAttribute("data-mix-stars"));
 }
 catch {
     return false;
@@ -21999,7 +23617,7 @@ function starsAt(stack) {
 function starCanvasesAt(doc, view, x, y) {
     let all = [];
     try {
-        all = Array.from(doc.querySelectorAll("canvas[data-core-ui-stars], canvas[data-core-stars]")).slice(0, 40);
+        all = Array.from(doc.querySelectorAll("canvas[data-core-ui-stars], canvas[data-core-stars], canvas[data-mix-stars]")).slice(0, 40);
     }
     catch {
         all = [];
@@ -22221,6 +23839,12 @@ function pageChecks(doc, dom) {
         ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
         // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3), then agent m4/3423-qam (AC9, AC12, AC14, AB5, AB6, AB10).
         ...checks3423(doc, dom), ...checksPages3423(doc, dom), ...checksQam3423(doc, dom),
+        // 3.4.24 (agent m4/3424-pages: AD3, AD6, AD9, joint list 6, 9, 11).
+        ...checks3424Pages(doc, dom),
+        // 3.4.24 (agent m4/3424-ingame: AD15, AD16): the game overlay's Steam menu.
+        ...checks3424InGame(doc, dom),
+        // 3.4.24 (agent m4/3424-perf: AD1 :has(), AD2 Library line, AD7 search, AD8 Apps icons, AD11 animations, AD13 Club).
+        ...checks3424Perf(doc),
         ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
     let focused;
     try {
@@ -23339,6 +24963,7 @@ function paintChain(node, stop, view, depth = 8) {
     return parts.join(" < ").slice(0, 300);
 }
 const LINE_PROBE_ATTRIBUTE = "data-core-line-probe";
+const LINE_PROBE_SELECTOR = `html [${LINE_PROBE_ATTRIBUTE}][${LINE_PROBE_ATTRIBUTE}]${":not(#core-line-probe)".repeat(12)}`;
 // Pure: the verdict from the three hits (true: the cover itself answered) and what was on top.
 function linePaintVerdict(seen) {
     if (seen.hits.length && seen.hits.every(Boolean))
@@ -23373,7 +24998,10 @@ function checkLibraryLinePaint(doc, cover) {
     const bottom = (parseFloat(after.bottom) || 4) + (parseFloat(after.height) || 3) / 2;
     const y = box.bottom - bottom * scale, mid = (box.left + box.right) / 2;
     const style = doc.createElement("style");
-    style.textContent = `[${LINE_PROBE_ATTRIBUTE}]::after{pointer-events:auto !important}`;
+    // 3.4.24 (AD2): the probe must out-rank Core's own line rule (pointer-events:none !important behind several id-weight
+    // boosts), or the hit test reads through the line to whatever is under it (3.4.23: tvCvy... inside the cover, the grid
+    // itself outside it, on every Library capture).
+    style.textContent = `${LINE_PROBE_SELECTOR}::after{pointer-events:auto !important}`;
     const hits = [];
     let top;
     try {
@@ -24041,7 +25669,10 @@ function checkConsoles(doc) {
     if (field) {
         try {
             const style = view.getComputedStyle(field);
-            const focused = field.matches?.(":focus") || !!field.closest?.(".gpfocus, .gpfocuswithin");
+            // 3.4.24 (AD13): focused means the field itself (its input, or Steam's focus on a box inside the name block), never
+            // a page or column around the whole Club that merely holds the focus somewhere else (gpfocuswithin on the tab).
+            const holder = field.closest?.(".gpfocus, .gpfocuswithin");
+            const focused = field.matches?.(":focus, .gpfocus") || !!(holder && holder.closest?.(".ph-club-name"));
             if (isSteamBlue(style.backgroundColor) || isSteamBlue(style.borderTopColor))
                 out.push({ id: "consoles", ok: false, why: "the Club name field is Steam's blue" });
             else if (focused && !rgbIs(style.backgroundColor, 75, 84, 93))
@@ -24343,6 +25974,230 @@ function checksQam3423(doc, dom = {}) {
     }
     return out;
 }
+// ---- 3.4.24 (agent m4/3424-pages: AD3, AD6, AD10, AD12, joint list 6, 7, 9, 11, 12, 13) ----
+//   sideScroll     on a game page (Steam's or a ROM's), no scroller above the tab row or Core's Walkthrough & Guides pane
+//                  is scrolled sideways (AD3: the page's scroller at scrollLeft 485, the tab row from "ITY").
+//   settingsClip   Settings' content pane (.DialogContent) is clipped below the top bar's band (joint list 9: a row ran
+//                  under the clock).
+//   playOpaque     Steam's focused Play is the flat crimson with nothing over or blended into it: its fill #E0314A, and
+//                  neither it nor a holder up to the action row has a filter, backdrop filter, blend or opacity, and the
+//                  topmost element at its centre is Play itself (or inside it). The first culprit is named (AD6: the
+//                  capture showed #FF557F while the fill computed exact).
+// Settings' reachability (AD12) and the stars (AD9) are the walk's "unreachable" warning and the stars probe.
+const PLAY_CRIMSON_RGB = "224,49,74";
+function sideScrollVerdict(scrolled) {
+    const first = scrolled.find(item => item.left > 0.5);
+    return first ? { id: "sideScroll", ok: false, why: `the game page is scrolled ${Math.round(first.left)} px sideways`, where: first.where } : { id: "sideScroll", ok: true };
+}
+function checkSideScroll(doc) {
+    const anchor = all(doc, "[data-core-community-guides], [data-core-tab-density]").find(node => !!shownRect(node));
+    if (!anchor || !pageIs(doc, "game"))
+        return [];
+    const scrolled = [];
+    for (let node = anchor.parentElement, i = 0; node && i < 30; node = node.parentElement, i++) {
+        const left = Number(node.scrollLeft) || 0;
+        if (left > 0)
+            scrolled.push({ where: label$1(node), left });
+    }
+    return [sideScrollVerdict(scrolled)];
+}
+function checkSettingsClip(doc, settingsPage) {
+    const view = doc?.defaultView;
+    if (!settingsPage || !view)
+        return [];
+    const pane = all(doc, settingsPage).flatMap(page => all(page, ".DialogContent")).find(node => !!shownRect(node));
+    if (!pane)
+        return [];
+    let clip = "";
+    try {
+        clip = String(view.getComputedStyle(pane).clipPath ?? "");
+    }
+    catch {
+        clip = "";
+    }
+    return [/inset\(\s*\d/.test(clip) ? { id: "settingsClip", ok: true } : { id: "settingsClip", ok: false, why: `Settings' pane is not clipped below the top bar (clip-path ${clip || "none"})`, where: label$1(pane) }];
+}
+// Pure: the first thing that lifts or covers Play (undefined when there is none).
+function playOpaqueCulprit(seen) {
+    if (rgbKey(seen.fill) !== PLAY_CRIMSON_RGB)
+        return `Play's fill is ${seen.fill}, not #E0314A`;
+    for (const layer of seen.layers) {
+        if (layer.filter && layer.filter !== "none")
+            return `${layer.where} has filter ${layer.filter}`;
+        if (layer.backdrop && layer.backdrop !== "none")
+            return `${layer.where} has backdrop-filter ${layer.backdrop}`;
+        if (layer.blend && layer.blend !== "normal")
+            return `${layer.where} blends (${layer.blend})`;
+        if (layer.opacity !== undefined && Number(layer.opacity) < 1)
+            return `${layer.where} has opacity ${layer.opacity}`;
+    }
+    if (!seen.topmostInside)
+        return `${seen.topmost ?? "something"} lies over Play`;
+    return undefined;
+}
+function checkPlayOpaque(doc, play) {
+    const view = doc?.defaultView;
+    if (!play || !view || !pageIs(doc, "game"))
+        return [];
+    const button = all(doc, play).find(node => !!shownRect(node) && (node.matches?.(".gpfocus") || node.querySelector?.(".gpfocus")) && !node.closest?.(".romm-game-view"));
+    if (!button)
+        return [];
+    try {
+        const target = button.matches?.(".gpfocus") ? button : button.querySelector(".gpfocus") ?? button;
+        const layers = [];
+        for (let node = target, i = 0; node && i < 5; node = node.parentElement, i++) {
+            const style = view.getComputedStyle(node);
+            layers.push({ where: label$1(node), filter: style.filter, backdrop: style.backdropFilter, blend: style.mixBlendMode, opacity: style.opacity });
+            for (const pseudo of ["::before", "::after"]) {
+                const p = view.getComputedStyle(node, pseudo);
+                if (!p || p.content === "none" || p.content === "normal" || p.display === "none")
+                    continue;
+                layers.push({ where: `${label$1(node)}${pseudo}`, filter: p.filter, backdrop: p.backdropFilter, blend: p.mixBlendMode, opacity: p.opacity });
+            }
+        }
+        const r = shownRect(target);
+        const top = doc.elementFromPoint?.((r.left + r.right) / 2, r.top + 3);
+        const culprit = playOpaqueCulprit({ fill: String(view.getComputedStyle(target).backgroundColor ?? ""), layers, topmostInside: !top || target.contains(top) || top === target, topmost: top ? label$1(top) : undefined });
+        return [culprit ? { id: "playOpaque", ok: false, why: culprit, where: label$1(target) } : { id: "playOpaque", ok: true }];
+    }
+    catch {
+        return [];
+    }
+}
+function checks3424Pages(doc, dom = {}) {
+    const out = [];
+    for (const check of [() => checkSideScroll(doc), () => checkSettingsClip(doc, dom.settingsPage), () => checkPlayOpaque(doc, dom.play)]) {
+        try {
+            out.push(...check());
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+const INGAME_CHECK_KEYS = ["resume", "controller-settings", "details", "achievements", "guides", "notes", "recording", "exit"];
+// The React key of the game row a node belongs to ("" when none): its fiber, then up to 10 parents.
+function ingameRowKey(node) {
+    try {
+        const name = Object.keys(node ?? {}).find(key => key.startsWith("__reactFiber$") || key.startsWith("__reactInternalInstance$"));
+        let fiber = name ? node[name] : undefined;
+        for (let i = 0; fiber && i < 10; i++, fiber = fiber.return) {
+            const key = fiber.key;
+            if (typeof key === "string" && (INGAME_CHECK_KEYS.includes(key) || key.startsWith("core-game:")))
+                return key;
+        }
+    }
+    catch { /* No key. */ }
+    return "";
+}
+// Pure: Walkthrough's place among the list's keys.
+function ingameWalkthroughVerdict(keys) {
+    const at = keys.indexOf("core-game:walkthrough");
+    const anchor = ["guides", "core-game:guides", "core-game:achievements", "achievements", "controller-settings", "resume"].find(key => keys.includes(key)) ?? "";
+    if (at < 0)
+        return { id: "ingameWalkthrough", ok: false, why: `Walkthrough missing from the game's list (rows: ${keys.join(",") || "none"})` };
+    return keys[at - 1] === anchor ? { id: "ingameWalkthrough", ok: true } : { id: "ingameWalkthrough", ok: false, why: `Walkthrough not right under ${anchor || "Guides"} (rows: ${keys.join(",")})` };
+}
+function checks3424InGame(doc, dom = {}) {
+    try {
+        const root = doc?.documentElement, view = doc?.defaultView;
+        if (!root || !view || root.getAttribute?.("data-core-ingame-rail") !== "collapsed")
+            return [];
+        const out = [];
+        const menu = dom.menu ? all(doc, dom.menu).find(node => !!shownRect(node)) : undefined;
+        const rail = menu ? shownRect(menu) : undefined;
+        if (rail)
+            out.push(rail.right - rail.left <= 58 ? { id: "ingameRail", ok: true } : { id: "ingameRail", ok: false, why: `the rail is ${Math.round(rail.right - rail.left)} px with the game's list open (56 px wanted)`, where: label$1(menu) });
+        const list = all(doc, "[data-core-ingame-list]").find(node => !!shownRect(node));
+        const box = list ? shownRect(list) : undefined;
+        if (box && rail)
+            out.push(box.left >= rail.right - 1 ? { id: "ingameListBeside", ok: true } : { id: "ingameListBeside", ok: false, why: `the game's list covers the rail by ${Math.round(rail.right - box.left)} px`, where: label$1(list) });
+        if (list) {
+            const keys = [];
+            for (const node of all(list, ".Focusable,[tabindex]").slice(0, 120)) {
+                const key = ingameRowKey(node);
+                if (key && !keys.includes(key))
+                    keys.push(key);
+            }
+            if (keys.length >= 2)
+                out.push(ingameWalkthroughVerdict(keys));
+        }
+        const focus = root.getAttribute?.("data-core-ingame-focus") ?? "";
+        const card = all(doc, ".core-ingame-preview[data-core-ingame-preview]")[0];
+        if (card) {
+            const shown = !!shownRect(card) && view.getComputedStyle(card)?.display !== "none";
+            out.push(shown === (focus === "controller") ? { id: "ingamePreview", ok: true }
+                : { id: "ingamePreview", ok: false, why: shown ? "the controller layout card shows without Controller settings focused" : "the controller layout card is hidden with Controller settings focused" });
+        }
+        if (focus !== "pane") {
+            const painted = all(doc, "[data-core-ingame-clear]").slice(0, 20).find(node => { try {
+                return !!shownRect(node) && alphaOf(view.getComputedStyle(node).backgroundColor) > 0.5;
+            }
+            catch {
+                return false;
+            } });
+            out.push(painted ? { id: "ingameRightClear", ok: false, why: "the right side over the paused game is painted", where: label$1(painted) } : { id: "ingameRightClear", ok: true });
+        }
+        return out;
+    }
+    catch {
+        return [];
+    }
+}
+// ---- 3.4.24 (agent m4/3424-perf: AD1, AD2, AD7, AD8, AD11, AD13) ----
+//   hasRule    no stylesheet of Core's holds a :has() (3.4.23 style A/B: Core's :has() rules alone cost Steam 466 ms/s
+//              of long tasks on a Library scroll; every one is now a Core-set attribute, coreHasMarks.ts). Core's sheet
+//              is #core-ui-style; any other <style> whose text names Core's own classes or attributes counts too. A
+//              :has() in a sheet that is not Core's (a CSS Loader theme) is only noted.
+function hasRuleVerdict(sheets) {
+    const bad = sheets.filter(sheet => sheet.core && sheet.selectors.length);
+    const other = sheets.filter(sheet => !sheet.core && sheet.selectors.length);
+    if (bad.length)
+        return { id: "hasRule", ok: false, why: `Core's stylesheet still holds :has(): ${bad.map(sheet => `${sheet.id} (${sheet.selectors.length}): ${sheet.selectors[0]}`).join("; ")}`.slice(0, 220),
+            where: bad.flatMap(sheet => sheet.selectors.slice(0, 3)).join(" | ").slice(0, 300) };
+    return { id: "hasRule", ok: true, ...(other.length ? { where: `not Core's: ${other.map(sheet => `${sheet.id} (${sheet.selectors.length})`).join(", ")}`.slice(0, 200) } : {}) };
+}
+const CORE_SHEET_TEXT = /\.ph-|\.core-|data-core-|data-ph-|\.romm-core|\.assemble-core/;
+function sheetHasSelectors(text, limit = 6) {
+    const out = [];
+    const css = String(text ?? "");
+    let i = 0;
+    while ((i = css.indexOf(":has(", i)) >= 0 && out.length < limit) {
+        const comment = css.lastIndexOf("*/", i);
+        const from = Math.max(css.lastIndexOf("}", i), css.lastIndexOf("{", i), comment < 0 ? -1 : comment + 1) + 1;
+        const open = css.indexOf("{", i);
+        out.push(css.slice(from, open < 0 ? Math.min(css.length, i + 160) : Math.min(open, from + 160)).trim());
+        i += 5;
+    }
+    return out;
+}
+function checkHasRules(doc) {
+    const sheets = [];
+    let styles = [];
+    try {
+        styles = Array.from(doc.querySelectorAll("style"));
+    }
+    catch {
+        styles = [];
+    }
+    styles.forEach((style, index) => {
+        const text = String(style?.textContent ?? "");
+        if (!text.includes(":has("))
+            return;
+        const id = String(style.id || "") || `style#${index}`;
+        sheets.push({ id, core: id.startsWith("core-ui-style") || CORE_SHEET_TEXT.test(text), selectors: sheetHasSelectors(text) });
+    });
+    return [hasRuleVerdict(sheets)];
+}
+function checks3424Perf(doc) {
+    const out = [];
+    for (const check of [checkHasRules]) {
+        try {
+            out.push(...check(doc));
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
 
 // Eternal Core: the Core UI snapshot (docs/eternal/CORE-UI.md, "The snapshot", 3.3.4). Ground truth for Core UI's
 // selectors: every selector up to 3.3.3 was inferred from Steam's readable class-map names, never observed, and the TV
@@ -24416,6 +26271,11 @@ const SNAPSHOT_SURFACES = [
     // 3.4.12: Search's result tiles one by one (the first 4 and the focused one; never labels: game names).
     { id: "search-result", targets: ["searchResult"], labels: false, multi: 4 },
     { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
+    // 3.4.24 (AD15, AD16): the game overlay's menu as Core found it (coreInGameLayout.ts applyInGame marks the game's list),
+    // with its ancestors (the panel, the right column's holders), and Core's controller layout card. 3.4.23's in-game
+    // snapshot held neither, so the Guides row could not be checked against it. Labels: the rows' own words only.
+    { id: "ingame-list", targets: [], plain: ["[data-core-ingame-list]"], labels: true },
+    { id: "ingame-preview", targets: [], plain: [".core-ingame-preview[data-core-ingame-preview]"], labels: false },
 ];
 const STYLE_KEYS = [
     // [short key, computed property, defaults left out]
@@ -24436,6 +26296,9 @@ const STYLE_KEYS = [
     // 3.3.14: how focus lifts (transform, filter) and the border colour, so a lift and a ring can be told apart.
     ["tf", "transform", ["none"]],
     ["fl", "filter", ["none"]],
+    // 3.4.24 (AD6: Steam's Play photographed 1.73x brighter than its computed fill): blends and backdrop filters.
+    ["mb", "mixBlendMode", ["normal"]],
+    ["bf", "backdropFilter", ["none"]],
     ["bc", "borderTopColor", ["rgba(0, 0, 0, 0)", "transparent"]],
     // 3.3.15: whether an element is drawn at all (a hidden indicator, a hint faded out).
     ["vis", "visibility", ["visible"]],
@@ -25324,6 +27187,8 @@ function safeChecks(docs, sheet) {
         qamContent: anyOf(maps, ["{quickaccess.TabContentColumn}", "{quickaccess.AllTabContents}", "{quickaccess.ContentTransition}"]),
         sliderTrack: resolveTemplate(maps, "{slider.SliderTrack}", true), sliderHandle: resolveTemplate(maps, "{slider.SliderHandle}", true),
         menu: resolveTemplate(maps, "{mainmenu.Menu}", true), menuItem: resolveTemplate(maps, "{mainmenu.Item}", true) });
+    // 3.4.24 (agent m4/3424-pages): Settings' dialog, for the settingsClip probe (coreUiChecks.ts checks3424Pages).
+    Object.assign(dom, { settingsPage: anyOf(maps, ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}"]) });
     const results = [];
     for (const doc of docs) {
         try {
@@ -25499,10 +27364,18 @@ let control;
 function setCoreUiSnapshotControl(next) { control = next; }
 const coreUiSnapshotControl = {
     available: () => !!control,
-    saveNow: () => control ? control.saveNow() : Promise.resolve({ ok: false, error: "unavailable" }),
+    saveNow: (extra) => control ? control.saveNow(extra) : Promise.resolve({ ok: false, error: "unavailable" }),
     // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
-    captureNow: (reason) => control?.captureNow ? control.captureNow(reason) : undefined,
+    captureNow: (reason, extra) => control?.captureNow ? control.captureNow(reason, extra) : undefined,
 };
+// The documents of a capture: Big Picture's, then any extra one not already among them.
+function withExtraDocs(base, extra) {
+    const out = [...base];
+    for (const doc of extra ?? [])
+        if (doc && !out.includes(doc))
+            out.push(doc);
+    return out;
+}
 
 // Eternal Core, in-game: the Steam-bound half of coreInGame.ts and coreGameColumn.ts (the pure halves are tested alone).
 const EWindowBringToFront_AndForceOS$1 = 1;
@@ -25627,36 +27500,9 @@ function guidesFromColumn(app, instance) {
     if (overlay)
         void bringBigPictureForward().then(front => log(`${IN_GAME_LOG}: hand-off taken for Guides, Big Picture ${front ? "in front" : "front not confirmed"}`));
 }
-// 3.4.23 (AC14, Vonn and Gemini 01:21): the card itself. It reads Steam's own layout summary (kept in the page, hidden by
-// coreUiStyles.ts ingame-menu-3423 until Controller settings is chosen) once a second while it is drawn, so it names the
-// layout the game uses now. Not focusable: the row keeps the focus, A opens Steam's full layout.
+// 3.4.23 (AC14, Vonn and Gemini 01:21): the compact controller layout card (3.4.24: drawn by ensurePreviewCard below).
 // The card's slide-in (Core UI's sheet holds no at-rules; the card brings its own).
 const PREVIEW_KEYFRAMES = "@keyframes core-ingame-preview-in{from{opacity:0;translate:24px 0}to{opacity:1;translate:0 0}}";
-function ControllerPreviewCard({ appId, locale }) {
-    const ref = _global_SP_REACT.useRef(null);
-    const [seen, setSeen] = _global_SP_REACT.useState({ name: "", bindings: [] });
-    _global_SP_REACT.useEffect(() => {
-        const read = () => {
-            const doc = ref.current?.ownerDocument;
-            if (!doc)
-                return;
-            const panes = inGameSelectors().panes ?? [];
-            const pane = panes.map(selector => { try {
-                return doc.querySelector(selector);
-            }
-            catch {
-                return null;
-            } }).find(Boolean);
-            const next = pane ? previewFromTexts(leafTexts(pane)) : { name: "", bindings: [] };
-            setSeen(current => current.name === next.name && current.bindings.join("|") === next.bindings.join("|") ? current : next);
-        };
-        read();
-        const timer = setInterval(read, 1000);
-        return () => clearInterval(timer);
-    }, [appId]);
-    const words = previewWords(locale);
-    return _global_SP_REACT.createElement("div", { ref, className: PREVIEW_CLASS, "data-core-ingame-preview": appId, "aria-hidden": "true", style: { display: "none" } }, _global_SP_REACT.createElement("style", null, PREVIEW_KEYFRAMES), _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-kicker` }, words.kicker.toLocaleUpperCase()), _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-name` }, seen.name || "Steam Input"), seen.bindings.length ? _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-binds` }, ...seen.bindings.map(text => _global_SP_REACT.createElement("span", { key: text }, text))) : null, _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-hint` }, `A · ${words.open}`));
-}
 function installCoreInGame(locale) {
     let wasReady = false, lastDrawn = "", lastMissing = "";
     const patcher = createGameColumnPatcher(_global_SP_REACT.createElement, {
@@ -25672,9 +27518,15 @@ function installCoreInGame(locale) {
                 setTimeout(refreshSteamMenu, 0);
             }
         },
-        // 3.4.23 (AC14): the compact controller layout card after Steam's entries (shown by CSS while Controller settings has
-        // the focus).
-        extra: app => _global_SP_REACT.createElement(ControllerPreviewCard, { appId: Number(app?.appid) || 0, locale: locale() }),
+        // 3.4.24 (AD16): the compact controller layout card is Core's own element in the overlay's window (installInGameLayout),
+        // no longer an extra row of Steam's list (it never showed: the list's column clips it, and its has-selector rule looked in
+        // the wrong column).
+        app: () => { const id = runningApp$2(); try {
+            return id ? window.appStore?.GetAppOverviewByAppID?.(id) ?? { appid: id } : undefined;
+        }
+        catch {
+            return id ? { appid: id } : undefined;
+        } },
         // 3.4.22: what the step saw instead goes into the line, once per stage and shape.
         missing: (stage, shape) => { const key = `${stage}:${shape ?? ""}`; if (key !== lastMissing) {
             lastMissing = key;
@@ -25697,7 +27549,7 @@ function installCoreInGame(locale) {
             where: () => qamFocusWhere(focusedQuickAccessDocument(steamUiDocuments(window, CompatUI.Router, popups))),
         },
     });
-    const stopLayout = installInGameLayout(popups);
+    const stopLayout = installInGameLayout(popups, patcher, locale);
     return () => { stop(); stopLayout(); setSteamMenuGameColumn(undefined); gameColumnReady = () => false; };
 }
 // 3.4.23 (AC14): while a game runs, the game overlay's Steam menu is measured every INGAME_LAYOUT_MS (coreInGameLayout.ts):
@@ -25714,12 +27566,198 @@ function inGameSelectors() {
     } })();
     return {
         menu: plainSelector(maps.mainmenu, "Menu"), app: plainSelector(maps.mainmenu, "AppColumn"), item: plainSelector(maps.mainmenu, "Item"),
+        // 3.4.24 (AD15): the game's panel and its list, where the rows are looked for (by their keys, coreInGameLayout.ts).
+        nav: plainSelector(maps.mainmenu, "NavigationColumn"), running: plainSelector(maps.mainmenu, "AppRunningControls"), navItem: plainSelector(maps.mainmenu, "NavigationMenuItem"),
+        label: plainSelector(maps.mainmenu, "ItemLabel"),
         panes: [plainSelector(maps.configsummary, "ControllerConfiguratorSummary"), plainSelector(maps.configurator, "ControllerConfiguratorMain"), plainSelector(maps.overlay, "ControllerConfiguratorWrapper")].filter(Boolean),
     };
 }
-function installInGameLayout(popups) {
+// 3.4.24 (AD16): the compact controller layout card, Core's own element in the overlay's menu window (never part of
+// Steam's tree): created once per window, hidden by coreUiStyles.ts ingame-menu-3424 unless the window's root says
+// Controller settings has the focus; its words follow Steam's own (hidden) layout summary.
+const PREVIEW_ROOT_ATTRIBUTE = "data-core-ingame-preview";
+function ensurePreviewCard(doc, appId, lang, panes, shown) {
+    let card = doc.querySelector(`.${PREVIEW_CLASS}[${PREVIEW_ROOT_ATTRIBUTE}]`);
+    if (!card) {
+        card = doc.createElement("div");
+        card.className = PREVIEW_CLASS;
+        card.setAttribute(PREVIEW_ROOT_ATTRIBUTE, "1");
+        card.setAttribute("aria-hidden", "true");
+        // Hidden without Core UI's sheet; the sheet shows it (!important) while Controller settings has the focus.
+        card.style.display = "none";
+        const style = doc.createElement("style");
+        style.textContent = PREVIEW_KEYFRAMES;
+        card.appendChild(style);
+        for (const part of ["kicker", "name", "binds", "hint"]) {
+            const el = doc.createElement("div");
+            el.className = `${PREVIEW_CLASS}-${part}`;
+            card.appendChild(el);
+        }
+        (doc.body ?? doc.documentElement).appendChild(card);
+    }
+    if (card.getAttribute("data-core-ingame-preview-app") !== String(appId))
+        card.setAttribute("data-core-ingame-preview-app", String(appId));
+    if (!shown)
+        return;
+    const words = previewWords(lang);
+    const pane = panes.map(selector => { try {
+        return doc.querySelector(selector);
+    }
+    catch {
+        return null;
+    } }).find(Boolean);
+    const seen = pane ? previewFromTexts(leafTexts(pane)) : { name: "", bindings: [] };
+    const put = (part, text) => { const el = card.querySelector(`.${PREVIEW_CLASS}-${part}`); if (el && el.textContent !== text)
+        el.textContent = text; };
+    put("kicker", words.kicker.toLocaleUpperCase());
+    put("name", seen.name || "Steam Input");
+    put("hint", `A · ${words.open}`);
+    const binds = card.querySelector(`.${PREVIEW_CLASS}-binds`);
+    if (binds && binds.getAttribute("data-binds") !== seen.bindings.join("|")) {
+        binds.setAttribute("data-binds", seen.bindings.join("|"));
+        binds.textContent = "";
+        for (const text of seen.bindings) {
+            const chip = doc.createElement("span");
+            chip.textContent = text;
+            binds.appendChild(chip);
+        }
+    }
+}
+// 3.4.24 (AD15): how often the list's owner is looked for again while Walkthrough is still missing, and when the list's
+// shape is logged instead.
+const OWNER_RETRY_MS = 1200;
+const OWNER_SHAPE_AFTER = 4;
+// ---- 3.4.24 (AD17): the in-game pass of the UI Tour (CoreUiTourPanel.tsx) reads and drives the overlay's menu here ----
+let layoutPopups;
+const overlayMenuDocs = () => {
+    try {
+        return steamUiDocuments(window, CompatUI.Router, layoutPopups).filter(doc => /^MainMenu/i.test(String(doc.title ?? "")));
+    }
+    catch {
+        return [];
+    }
+};
+const measureOverlay = () => {
+    const sel = inGameSelectors();
+    let best;
+    for (const doc of overlayMenuDocs()) {
+        const m = (() => { try {
+            return measureInGameMenu3424(doc, sel, rowKeyOf);
+        }
+        catch {
+            return undefined;
+        } })();
+        if (m && (!best || (m.open && !best.m.open)))
+            best = { doc, m };
+    }
+    return best;
+};
+const inGameTourControl = {
+    docs: overlayMenuDocs,
+    state() {
+        const found = measureOverlay();
+        if (!found)
+            return undefined;
+        const { doc, m } = found;
+        const card = doc.querySelector(`.${PREVIEW_CLASS}[${PREVIEW_ROOT_ATTRIBUTE}]`);
+        const cardShown = (() => { try {
+            const r = card?.getBoundingClientRect();
+            return !!r && r.width > 0 && r.height > 0 && doc.defaultView?.getComputedStyle(card).display !== "none";
+        }
+        catch {
+            return false;
+        } })();
+        return { open: m.open, railWidth: m.railWidth, railRight: m.railRight, listLeft: m.listLeft, rows: m.rows.map(row => row.key), walkthrough: m.walkthrough, focus: m.focus, cardShown };
+    },
+    // The Steam menu of the running game's overlay (its own window's menu store), as the Steam button opens it.
+    openMenu() {
+        let opened = 0;
+        for (const win of overlayWindows(windowStore())) {
+            try {
+                if (typeof win?.MenuStore?.OpenMainMenu === "function") {
+                    win.MenuStore.OpenMainMenu();
+                    opened++;
+                }
+            }
+            catch { /* Next window. */ }
+        }
+        return opened > 0;
+    },
+    focusRow(key) {
+        const row = measureOverlay()?.m.rows.find(item => item.key === key);
+        try {
+            row?.node?.focus?.();
+        }
+        catch {
+            return false;
+        }
+        return !!row;
+    },
+    closeMenu() {
+        for (const win of overlayWindows(windowStore())) {
+            try {
+                win?.MenuStore?.CloseSideMenus?.();
+            }
+            catch { /* Closed. */ }
+        }
+    },
+};
+// Published for the UI Tour's in-game pass (coreUiTour.ts INGAME_TOUR_CONTROL_KEY; read there without an import).
+try {
+    globalThis[Symbol.for("core.inGame.tour.v1")] = inGameTourControl;
+}
+catch { /* The pass reports it missing. */ }
+function installInGameLayout(popups, patcher, locale) {
+    layoutPopups = popups;
     let lastLine = "", touched = new Set();
     const snapshotFor = new Set();
+    const listened = new WeakSet();
+    const ownerTries = new Map();
+    const measureDoc = (doc, app, sel) => {
+        const measured = measureInGameMenu3424(doc, sel, rowKeyOf);
+        if (!measured)
+            return undefined;
+        applyInGame(doc, measured);
+        touched.add(doc);
+        try {
+            ensurePreviewCard(doc, app, locale(), sel.panes ?? [], measured.focus === "controller");
+        }
+        catch { /* The card is optional. */ }
+        return measured;
+    };
+    // Focus moves are followed at once (Steam moves the DOM focus with the gamepad's), not only on the next look.
+    const listen = (doc) => {
+        if (listened.has(doc))
+            return;
+        listened.add(doc);
+        try {
+            doc.addEventListener("focusin", () => { const app = runningApp$2(); if (app) {
+                try {
+                    measureDoc(doc, app, inGameSelectors());
+                }
+                catch { /* The next look. */ }
+            } }, true);
+        }
+        catch { /* The loop still runs. */ }
+    };
+    const hookOwner = (app, measured) => {
+        if (!measured.open || measured.walkthrough.present || !measured.rows.length)
+            return;
+        const state = ownerTries.get(app) ?? { at: 0, n: 0, logged: false };
+        if (Date.now() - state.at < OWNER_RETRY_MS)
+            return;
+        state.at = Date.now();
+        state.n++;
+        ownerTries.set(app, state);
+        const { row, owner } = findListOwner(measured.rows[0].node);
+        const verdict = owner ? patcher.patchFiber(owner) : "refused";
+        if (verdict === "patched")
+            log(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String(owner?.type?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")})`);
+        if (!state.logged && state.n >= OWNER_SHAPE_AFTER) {
+            state.logged = true;
+            log(`${IN_GAME_LOG}: Walkthrough still missing after hooking the list (${verdict}; row ${row ? "found" : "not found"}); list shape: ${owner ? ownerShape(owner) || "none" : "no owner"}`);
+        }
+    };
     const timer = setInterval(() => {
         const app = runningApp$2();
         let docs = [];
@@ -25733,30 +27771,33 @@ function installInGameLayout(popups) {
         }
         if (!app) {
             for (const doc of touched)
-                clearRail(doc);
+                clearInGame(doc);
             touched = new Set();
+            ownerTries.clear();
             return;
         }
         const sel = inGameSelectors();
         for (const doc of docs) {
-            const measured = measureInGameMenu(doc, sel);
+            listen(doc);
+            const measured = measureDoc(doc, app, sel);
             if (!measured)
                 continue;
-            applyRail(doc, measured);
-            touched.add(doc);
-            const line = inGameLine(app, measured);
+            hookOwner(app, measured);
+            const line = inGameLine3424(app, measured);
             if (line !== lastLine) {
                 lastLine = line;
                 log(line);
             }
-            if (!snapshotFor.has(app) && coreUiSnapshotControl.available()) {
+            if (!snapshotFor.has(app) && measured.open && coreUiSnapshotControl.available()) {
                 snapshotFor.add(app);
-                setTimeout(() => { void coreUiSnapshotControl.saveNow().then(answer => log(`${IN_GAME_LOG}: snapshot of the in-game menu ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`)).catch(() => log(`${IN_GAME_LOG}: snapshot of the in-game menu failed`)); }, INGAME_SNAPSHOT_DELAY_MS);
+                // 3.4.24 (AD15): the snapshot is taken with the overlay's own windows (3.4.23's held Big Picture's only, so the
+                // menu it was meant to show was not in it).
+                setTimeout(() => { void coreUiSnapshotControl.saveNow(docs).then(answer => log(`${IN_GAME_LOG}: snapshot of the in-game menu ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`)).catch(() => log(`${IN_GAME_LOG}: snapshot of the in-game menu failed`)); }, INGAME_SNAPSHOT_DELAY_MS);
             }
         }
     }, INGAME_LAYOUT_MS);
     return () => { clearInterval(timer); for (const doc of touched)
-        clearRail(doc); };
+        clearInGame(doc); };
 }
 // Whether the game column carries Core's game entries (the navigation-column Walkthrough is then left out).
 let gameColumnReady = () => false;
@@ -39311,7 +41352,12 @@ function AvailableRow({ entry, runtime, rowIndex, selectedCount, totalRows }) {
             minWidth: 0,
             marginBottom: 4,
             overflow: "hidden"
+        },
+        // 3.4.24 (AD1): marks Steam's row around it as it mounts (ControlCenter.tsx styles that host; no :has).
+        ref: (element) => { try {
+            element?.parentElement?.setAttribute("data-ph-available-host", "");
         }
+        catch { /* Steam's padding stays. */ } }
     }, h(CompatUI.ButtonItem, {
         "data-shortcuts-main-row": String(rowIndex),
         "data-shortcuts-main-control": "available",
@@ -40140,16 +42186,28 @@ function useHistoryPhoto(url) {
     return resolved?.source === url && resolved.digest === expected?.sha256 ? resolved.url : undefined;
 }
 
+// 3.4.24 (AD1): the dialog's layers around the full-screen photo are marked as it mounts (before paint), so the sheet
+// above needs no :has.
+function markFullscreenHost(element) {
+    if (!element)
+        return;
+    for (const sel of ['.DialogContent', '.DialogContent_InnerWidth']) {
+        try {
+            element.closest(sel)?.setAttribute('data-ph-history-full', '');
+        }
+        catch { /* Steam's dialog size stays. */ }
+    }
+}
 function FullscreenImage({ url, subject, locale, closeModal }) {
     const photo = useHistoryPhoto(url);
     const { ModalRoot, Focusable } = CompatUI;
     const close = (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); closeModal?.(); };
     return SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: close, style: { width: '100vw', maxWidth: '100vw', height: '100vh', padding: 0, background: '#000' }, children: [SP_JSX.jsx("style", { children: `
-      .DialogContent:has(.ph-history-fullscreen){position:fixed!important;inset:0!important;transform:none!important;margin:0!important;padding:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;background:#000!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;overflow:hidden!important}
-      .DialogContent_InnerWidth:has(.ph-history-fullscreen){width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important}
+      .DialogContent[data-ph-history-full]{position:fixed!important;inset:0!important;transform:none!important;margin:0!important;padding:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;background:#000!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;overflow:hidden!important}
+      .DialogContent_InnerWidth[data-ph-history-full]{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important}
       .ph-history-fullscreen{width:100vw!important;height:100vh!important;max-width:100vw!important;max-height:100vh!important;overflow:hidden!important}
       .ph-history-fullscreen img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
-    ` }), SP_JSX.jsx(Focusable, { autoFocus: true, className: "ph-history-fullscreen", "flow-children": "column", onCancel: close, onCancelButton: close, style: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }, children: photo ? SP_JSX.jsx("img", { src: photo, alt: subject, style: { width: '100%', height: '100%', objectFit: 'contain' } }) : SP_JSX.jsx("span", { children: subject }) })] });
+    ` }), SP_JSX.jsx(Focusable, { autoFocus: true, className: "ph-history-fullscreen", "flow-children": "column", onCancel: close, onCancelButton: close, style: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }, children: photo ? SP_JSX.jsx("img", { ref: markFullscreenHost, src: photo, alt: subject, style: { width: '100%', height: '100%', objectFit: 'contain' } }) : SP_JSX.jsx("span", { ref: markFullscreenHost, children: subject }) })] });
 }
 // Keep image viewing separate from Steam artwork details and sharing actions.
 function openHistoryImage(url, subject, locale, ownerWindow = window) {
@@ -41696,6 +43754,39 @@ function steamApps() {
         return [];
     }
 }
+// 3.4.24 (AD8, json/04-home-apps: every app already in Steam drew the generic grid glyph): such an app shows its own
+// icon, as Steam's library has it: the shortcut's own icon data, else Steam's icon URL for the app, else its icon hash
+// on Steam's CDN, else its library logo. undefined (the grid glyph) only when Steam has none. Pure on the store given.
+function steamAppIcon(appid, store = globalThis.appStore) {
+    let overview;
+    try {
+        overview = store?.GetAppOverviewByAppID?.(appid);
+    }
+    catch {
+        overview = undefined;
+    }
+    if (!overview)
+        return undefined;
+    const data = String(overview.icon_data ?? "");
+    if (data)
+        return data.startsWith("data:") ? data : `data:image/${String(overview.icon_data_format || "png").replace(/[^a-z]/gi, "") || "png"};base64,${data}`;
+    try {
+        const url = String(store?.GetIconURLForApp?.(overview) ?? "");
+        if (url && !/\/\.(jpg|png|ico)$/i.test(url))
+            return url;
+    }
+    catch { /* Next. */ }
+    const hash = String(overview.icon_hash ?? "");
+    if (/^[0-9a-f]{8,}$/i.test(hash))
+        return `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appid}/${hash}.jpg`;
+    try {
+        const logo = store?.GetCachedLogoURLForApp?.(overview) ?? store?.GetLogoURLForApp?.(overview);
+        if (typeof logo === "string" && logo)
+            return logo;
+    }
+    catch { /* None. */ }
+    return undefined;
+}
 function runSteamApp(appid) {
     try {
         const overview = window.appStore?.GetAppOverviewByAppID?.(appid);
@@ -41807,11 +43898,17 @@ function AppOptions({ shortcut, locale, onName, onSdl3 }) {
     const [sdl3, setSdl3] = useState$6(shortcut.sdl3NativeControllerEnabled === true);
     return SP_JSX.jsxs("div", { className: "core-app-options", children: [SP_JSX.jsx(TextField$6, { value: name, onChange: (event) => { setName(event.target.value); onName(event.target.value); }, style: { width: "100%", minWidth: 0 } }), SP_JSX.jsx(ToggleField$d, { label: copy.sdl3, description: copy.sdl3Description, checked: sdl3, onChange: (on) => { setSdl3(on); onSdl3(on); } })] });
 }
+// An icon that fails to load gives way to the tile's glyph (3.4.24, AD8: a Steam icon URL can 404).
+function TileIcon({ src, Fallback }) {
+    const [failed, setFailed] = _global_SP_REACT.useState(false);
+    _global_SP_REACT.useEffect(() => setFailed(false), [src]);
+    return failed ? SP_JSX.jsx(Fallback, {}) : SP_JSX.jsx("img", { src: src, alt: "", onError: () => setFailed(true) });
+}
 function AppTile({ id, title, icon, Fallback = FiGrid, moving, words, onPress, onMove, onOptions, onDirection, onCancelMove }) {
     return SP_JSX.jsxs(Focusable$y, { className: "core-app-tile", "data-core-app-id": id, ...(moving ? { "data-core-app-moving": "" } : {}), onActivate: moving ? undefined : onPress, onButtonDown: (event) => { const direction = directionOf(event?.detail?.button); if (moving && direction && onDirection) {
             stop(event);
             onDirection(event, direction);
-        } }, onSecondaryButton: onMove ? (event) => { stop(event); onMove(); } : undefined, onOptionsButton: !moving && onOptions ? (event) => { stop(event); onOptions(); } : undefined, onCancelButton: moving && onCancelMove ? onCancelMove : undefined, onOKActionDescription: moving ? undefined : words.open, onSecondaryActionDescription: onMove ? words.move : undefined, onOptionsActionDescription: !moving && onOptions ? words.options : undefined, onCancelActionDescription: moving ? words.cancel : undefined, children: [icon ? SP_JSX.jsx("img", { src: icon, alt: "" }) : SP_JSX.jsx(Fallback, {}), SP_JSX.jsx("div", { className: "core-app-name", children: title })] });
+        } }, onSecondaryButton: onMove ? (event) => { stop(event); onMove(); } : undefined, onOptionsButton: !moving && onOptions ? (event) => { stop(event); onOptions(); } : undefined, onCancelButton: moving && onCancelMove ? onCancelMove : undefined, onOKActionDescription: moving ? undefined : words.open, onSecondaryActionDescription: onMove ? words.move : undefined, onOptionsActionDescription: !moving && onOptions ? words.options : undefined, onCancelActionDescription: moving ? words.cancel : undefined, children: [icon ? SP_JSX.jsx(TileIcon, { src: icon, Fallback: Fallback }) : SP_JSX.jsx(Fallback, {}), SP_JSX.jsx("div", { className: "core-app-name", children: title })] });
 }
 function AppsHomeTab({ locale }) {
     const copy = tasksCopy(locale);
@@ -41889,7 +43986,7 @@ function AppsHomeTab({ locale }) {
                     : !programs.length ? SP_JSX.jsxs(Focusable$y, { className: "core-apps-empty", focusable: true, onCancelButton: closeLibrary, children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("b", { children: copy.noApps })] })
                         : SP_JSX.jsx(Focusable$y, { className: "core-apps-grid", "flow-children": "grid", onCancelButton: closeLibrary, onCancelActionDescription: copy.cancel, children: programs.map(program => SP_JSX.jsx(AppTile, { id: `program:${program.kind}:${program.target}`, title: program.name, icon: iconSource$1(program.iconBase64), words: { open: copy.addApp }, onPress: () => void addShortcut$1(program.target, program.name, program.kind).then(() => { void refresh(); closeLibrary(); }) }, `${program.kind}-${program.target}`)) })] });
     const media = shortcuts.length ? [] : steamMediaApps(steamApps(), shortcuts.map(item => item.name));
-    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), children: [SP_JSX.jsx("style", { children: css$e }), shortcuts.length ? null : SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }), media.length ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-apps-steam-head", children: inSteamWord(locale) }), SP_JSX.jsx(Focusable$y, { className: "core-apps-grid", "flow-children": "grid", children: media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, words: { open: copy.open }, onPress: () => runSteamApp(app.appid) }) }, `steam-${app.appid}`)) })] }) : null, SP_JSX.jsxs(Focusable$y, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp }, onPress: () => void openLibrary() }), shortcuts.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id))] })] });
+    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), children: [SP_JSX.jsx("style", { children: css$e }), shortcuts.length ? null : SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }), media.length ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-apps-steam-head", children: inSteamWord(locale) }), SP_JSX.jsx(Focusable$y, { className: "core-apps-grid", "flow-children": "grid", children: media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, icon: steamAppIcon(app.appid), words: { open: copy.open }, onPress: () => runSteamApp(app.appid) }) }, `steam-${app.appid}`)) })] }) : null, SP_JSX.jsxs(Focusable$y, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp }, onPress: () => void openLibrary() }), shortcuts.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id))] })] });
 }
 
 // Eternal Core: the Library's tab icons, family tones and collection tiles (docs/eternal/CORE-UI.md, "Library icons
@@ -42006,8 +44103,34 @@ function lookup(map, name) {
             return safeUrl(value);
     return undefined;
 }
-// Order: the user's map by the exact title, then by Core's key, then Core's original drawing.
+// 3.4.24 (Vonn's TV review E): the VR tab's icon is Aincrad's own mark, the NerveGear (the brand masters' one-colour
+// heart, coreMarkArt.ts FAMILY_HEARTS.aincrad.mono, unchanged): its white shell with the visor cut out of it and the
+// visor's highlight, so it reads white at rest like the other tab icons and takes the brand tint (a mask over its
+// shape, coreUiStyles.ts libraryBrandIconCss) as one purple helmet when its tab is open. Nothing is redrawn: the three
+// paths are the master's; only the visor's black fill becomes a cut-out.
+const NERVEGEAR_TAB_KEY = "vr";
+let nerveGearUrl;
+function nerveGearIconSvg() {
+    const heart = String(FAMILY_HEARTS.aincrad.mono);
+    const paths = heart.match(/<path\b[^>]*\/>/g) ?? [];
+    const shell = paths.find(p => /fill="#FFFFFF"/i.test(p)), visor = paths.find(p => /fill="#000000"/i.test(p)), rest = paths.filter(p => p !== shell && p !== visor);
+    if (!shell || !visor)
+        throw new Error("aincrad mono heart: shell or visor not found");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 44 44" width="256" height="256"><defs><mask id="core-vr-visor" maskUnits="userSpaceOnUse" x="-22" y="-22" width="44" height="44">` +
+        `<rect x="-22" y="-22" width="44" height="44" fill="#FFFFFF"/>${visor}</mask></defs><g mask="url(#core-vr-visor)">${shell}</g>${rest.join("")}</svg>`;
+}
+function nerveGearIconUrl() {
+    return nerveGearUrl ?? (nerveGearUrl = svgDataUrl(nerveGearIconSvg()));
+}
+// Order: the user's map by the exact title, then by Core's key, then Core's original drawing. The VR tab is Aincrad's
+// mark whatever the user's map says (3.4.24, Vonn's decision).
 function tabIconPick(title, found, set) {
+    if (found?.key === NERVEGEAR_TAB_KEY) {
+        try {
+            return { url: nerveGearIconUrl(), source: "original" };
+        }
+        catch { /* The usual order. */ }
+    }
     const byName = lookup(set?.tabs, title);
     if (byName)
         return { url: byName, source: "user-name" };
@@ -43352,6 +45475,8 @@ ${shelfOriginCss(".core-row .core-tile")}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
 .core-tile img.core-tile-logo{inset:0;margin:auto;width:auto;height:auto;max-width:70%;max-height:46%;object-fit:contain}
 .core-tile.core-plain{background:#1A1D21}
+/* 3.4.24 (TV review 487c78c1): portrait art carries no backing of its own (GameTile, letterboxBars). */
+.core-tile.core-tile-art,.core-tile.core-tile-art.gpfocus,.core-tile.core-tile-art:focus-visible,.core-tile.core-tile-art:focus{background:transparent!important;background-image:none!important}
 .core-tile .core-tile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:15px;font-weight:700;color:#FFFFFF}
 .core-tile .core-tile-tag{position:absolute;left:0;top:0;z-index:2;padding:4px 8px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#000000;border-radius:0}
 /* 3.4.23 (AA1, Gemini on photo 8972: the pink and purple GAME OF THE WEEK / MONTH strips overpowered the console art):
@@ -43414,15 +45539,73 @@ function Art({ sources, className, soften }) {
     const classes = [className, soft ? "core-art-soft" : ""].filter(Boolean).join(" ") || undefined;
     return src ? SP_JSX.jsx("img", { className: classes, alt: "", src: src, onLoad: loaded, onError: () => { setSoft(false); setFailed(n => n + 1); } }, src) : null;
 }
+// 3.4.24 (Vonn's TV review, photos 487c78c1 / 046dd86f: a dark band across the top of Recents' console covers, e.g.
+// Shadow of the Colossus): The Collector stores a ROM's case art letterboxed into a 600 x 900 PNG on opaque black
+// (its caseArt.ts letterboxToPng), centred, so a case a little wider than 2:3 carries equal black bars top and bottom.
+// Once such a cover has loaded, its rows are read (scaled down) and, when both its top and bottom are pure black rows of
+// about the same height (the letterbox's signature; dark art is never this exact), the tile shows the art without them
+// (object-view-box, the cover then fills the tile). Anything else is drawn as it is.
+const LETTERBOX_ART = { width: 600, height: 900, sampleW: 60, sampleH: 90, black: 6, minRows: 1, maxShare: 0.3, slackRows: 1 };
+// Pure: the bars from a column of rows read top to bottom (`dark[i]`: row i is pure black across), or undefined.
+function letterboxBars(dark) {
+    const n = dark.length;
+    if (!n)
+        return undefined;
+    let top = 0;
+    while (top < n && dark[top])
+        top++;
+    let bottom = 0;
+    while (bottom < n - top && dark[n - 1 - bottom])
+        bottom++;
+    const L = LETTERBOX_ART;
+    if (top < L.minRows || bottom < L.minRows || top + bottom >= n * L.maxShare * 2 || Math.abs(top - bottom) > L.slackRows)
+        return undefined;
+    return { top: top / n, bottom: bottom / n };
+}
+function readLetterbox(img) {
+    try {
+        const L = LETTERBOX_ART;
+        if (img?.naturalWidth !== L.width || img?.naturalHeight !== L.height)
+            return undefined;
+        const canvas = img.ownerDocument.createElement("canvas");
+        canvas.width = L.sampleW;
+        canvas.height = L.sampleH;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context)
+            return undefined;
+        context.drawImage(img, 0, 0, L.sampleW, L.sampleH);
+        const data = context.getImageData(0, 0, L.sampleW, L.sampleH).data;
+        const dark = [];
+        for (let y = 0; y < L.sampleH; y++) {
+            let black = true;
+            for (let x = 0; x < L.sampleW && black; x++) {
+                const i = (y * L.sampleW + x) * 4;
+                if (data[i] > L.black || data[i + 1] > L.black || data[i + 2] > L.black)
+                    black = false;
+            }
+            dark.push(black);
+        }
+        return letterboxBars(dark);
+    }
+    catch {
+        return undefined;
+    }
+}
+const pct = (share) => `${(share * 100).toFixed(2)}%`;
 function GameTile({ appid, autoFocus, onFocus }) {
     const art = _global_SP_REACT.useMemo(() => favoriteArt(appid, steamWindow$2().appStore), [appid]);
     const [failed, setFailed] = _global_SP_REACT.useState({ portrait: 0, hero: 0, logo: 0 });
     const layers = favoriteLayers(art, failed);
     const fail = (kind) => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
+    const [trim, setTrim] = _global_SP_REACT.useState(undefined);
+    const bars = layers.kind === "portrait" && trim?.src === layers.src ? trim : undefined;
     // The name is drawn only in place of art, never beside it (the name tile, 3.4.0).
     const fallbackName = tileShowsName(layers) ? appName(appid) : "";
-    return SP_JSX.jsx(Focusable$x, { className: "core-tile", focusable: true, noFocusRing: true, "aria-label": appName(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
-            ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
+    // 3.4.24 (TV review 487c78c1): a tile drawn from portrait art has no backing of its own (letterboxBars above crops the
+    // case's bars; nothing gunmetal shows around or under the art either).
+    return SP_JSX.jsx(Focusable$x, { className: layers.kind === "portrait" ? "core-tile core-tile-art" : "core-tile", focusable: true, noFocusRing: true, "aria-label": appName(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
+            ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait"), style: bars ? { objectViewBox: `inset(${pct(bars.top)} 0 ${pct(bars.bottom)} 0)` } : undefined, onLoad: (event) => { const found = readLetterbox(event?.currentTarget); if (found)
+                    setTrim({ src: layers.src, ...found }); } }, layers.src)
             : tileShowsName(layers)
                 // 3.4.0 (TV: Nuvio HTPC, a shortcut with no art at all, was a bare grey box): Core's name tile.
                 ? SP_JSX.jsx("div", { className: NAME_TILE_CLASS, children: SP_JSX.jsx("span", { children: fallbackName }) })
@@ -43899,6 +46082,10 @@ const CLUB_PICK = { artRatio: "16/10", radiusPx: 6, shadow: "0 12px 24px rgba(0,
     // Colours from Core's palette (this file holds no literals): the spec's greys are Core's hint grey (the status line at
     // 70%), its near-white is Core's white.
     bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) };
+// 3.4.24 (Vonn's TV review, photo 858c53fd: the 2:3 box art in the middle of a wide 16:10 card with blurred copies on
+// both sides): the picks' art is scaled the way Home > Achievements draws its covers (3.4.23 AC1, CORE_ACH_PORTRAIT):
+// native 2:3 portrait art drawn whole (contain, on black), no blurred fill, each pick a fixed portrait column.
+const CLUB_PICK_PORTRAIT = { cardVw: 13.5, aspect: "2/3" };
 // 3.4.23 (AA3): the club name field at rest (Core's input), with the row gutter its focus bar needs.
 const CLUB_FIELD = { rest: "rgba(35,40,46,.62)", gutterPx: 15 };
 const CLUB_COLUMNS = { hairline: "rgba(255,255,255,.08)", padTopPx: 16, gapPx: 24, headingPx: 10, headingTracking: ".11em", heading: CORE.hint,
@@ -44001,9 +46188,14 @@ ${primaryCss(".ph-club-name .DialogButton", [".ph-club-name .DialogButton.gpfocu
    ${CLUB_FIELD.rest} at rest and the standard's row focus (the grey plate, the 3 px crimson bar in its gutter) once focused. */
 .ph-club-name-row>:first-child,.ph-club-name-row>:first-child :not(input):not(textarea){background-color:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important;border-color:transparent!important}
 .ph-club-name input,.ph-club-name .DialogInput{background:${CLUB_FIELD.rest}!important;background-image:none!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
-.ph-club-name input:focus,.ph-club-name .DialogInput:focus,.ph-club-name .gpfocus input,.ph-club-name .gpfocuswithin input,.ph-club-name input.gpfocus{${coreFocus("row", { important: true })};border-color:transparent!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
-/* 3.4.23 (AA3): the focused pick's 28 x 3 crimson line, above every layer of its art. */
-.ph-club-card:is(.gpfocus,:focus-visible,:has(.gpfocus)) .ph-club-art::after{opacity:1!important;display:block!important;z-index:6!important;box-shadow:0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.45)!important}
+.ph-club-name input:focus,.ph-club-name .DialogInput:focus,.ph-club-name .gpfocus input,.ph-club-name .gpfocuswithin input,.ph-club-name input.gpfocus,.ph-club-name-row>:first-child:focus-within input,.ph-club-name-row>.gpfocuswithin:first-child input{${coreFocus("row", { important: true })};border-color:transparent!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
+/* 3.4.23 (AA3): the focused pick's 28 x 3 crimson line, above every layer of its art (3.4.24 AD1: Steam's gpfocuswithin, not :has). */
+.ph-club-card:is(.gpfocus,.gpfocuswithin,:focus-visible) .ph-club-art::after{opacity:1!important;display:block!important;z-index:6!important;box-shadow:0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.45)!important}
+/* 3.4.24 (TV review 858c53fd): portrait picks (CLUB_PICK_PORTRAIT), the art whole on black, never a blurred fill. */
+.ph-club-picks{grid-auto-columns:${CLUB_PICK_PORTRAIT.cardVw}vw;justify-content:start}
+.ph-club-card .ph-club-art,.ph-club-asks .ph-club-card .ph-club-art{aspect-ratio:${CLUB_PICK_PORTRAIT.aspect};background:${CORE.black}}
+.ph-club-card .ph-club-art-fill{display:none}
+.ph-club-card .ph-club-card-art{object-fit:contain;object-position:center;filter:none}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 const browserLocale = () => { try {
@@ -44047,7 +46239,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
             openClubPage(pick.url, url => Navigation$d?.NavigateToExternalWeb?.(url));
     };
     const chip = !match ? copy.notInLibrary : action === "play" ? `✓ ${copy.inLibrary}` : more.notInstalled;
-    return SP_JSX.jsxs(Focusable$w, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
+    return SP_JSX.jsxs(Focusable$w, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })
                     : SP_JSX.jsx("span", { className: "ph-club-badge", children: pick.platform || "?" }) }), SP_JSX.jsxs("div", { className: "ph-club-details", children: [SP_JSX.jsx("div", { className: "ph-club-tag", children: pick.label }), SP_JSX.jsx("div", { className: "ph-club-title", children: pick.title }), SP_JSX.jsxs("div", { className: "ph-club-meta", children: [meta, meta ? " · " : "", SP_JSX.jsx("span", { className: left.soon ? "soon" : undefined, children: left.text }), beaten ? ` · ${beaten}` : ""] }), SP_JSX.jsx("span", { className: `ph-club-chip${action === "play" ? " owned" : ""}`, children: chip })] })] });
 }
 // 3.4.3: with no club name yet, the Standing card asks for it: A on the field opens Steam's on-screen keyboard.
@@ -47710,7 +49902,29 @@ function setPowerBackdrop(component) { powerBackdrop = component; }
 // block, so the Starfield covered only the screen right of and below the menu's corner. coreUiStyles.ts (power-menu-3422)
 // clears what makes that box a containing block, and this ref puts the layer back on the screen's corner whatever is left:
 // it runs in React's commit, before the first paint (no flash), once per mount, and moves it by its own measured offset.
+// 3.4.24 (AD9, tour 3.4.23 81: Steam's ModalOverlayBackground painted black under the menu's own Starfield): while the
+// list is mounted its document's <html> carries POWER_OPEN_ATTRIBUTE (coreUiStyles.ts starfield-gaps-3424 clears the
+// overlay's black then, without a has-selector); React calls this ref with null when the list goes, which removes it.
+const POWER_OPEN_ATTRIBUTE = "data-core-power-open";
+let powerOpenRoot;
+function markPowerOpen(node) {
+    try {
+        if (node) {
+            const root = node.ownerDocument?.documentElement;
+            if (powerOpenRoot && powerOpenRoot !== root)
+                powerOpenRoot.removeAttribute?.(POWER_OPEN_ATTRIBUTE);
+            powerOpenRoot = root;
+            root?.setAttribute?.(POWER_OPEN_ATTRIBUTE, "1");
+        }
+        else if (powerOpenRoot) {
+            powerOpenRoot.removeAttribute?.(POWER_OPEN_ATTRIBUTE);
+            powerOpenRoot = undefined;
+        }
+    }
+    catch { /* Steam's black stays behind the menu. */ }
+}
 function placePowerBackdrop(node) {
+    markPowerOpen(node);
     try {
         if (!correctPowerBackdrop(node))
             return;
@@ -79266,6 +81480,46 @@ function reclaimLaunchCurtain(host) {
     return released;
 }
 const LAUNCH_ROOT_ID = "core-launch-screen";
+// ---- 3.4.24 (AD14, Vonn's in-game test, Persona 3 Reload: Warp closed after 7 ms and never came back) ----
+// Steam sends its "ask the user" steps (ShowLaunchOption, WaitingOnUserPrompts, ShowEula) for every launch, also when it
+// has nothing to ask (no launch options, no agreement: ShowLaunchOption arrived empty and Steam went straight on). Until
+// 3.4.23 such a step closed Warp for good. Now Warp steps aside only while one of Steam's dialogs is actually on screen
+// (launchDialogVisible), watched for HANDBACK_WINDOW_MS after the step; it comes back when the dialog is gone or at the
+// next launch step, whichever is first. With no dialog it simply stays up.
+const HANDBACK_WINDOW_MS = 2000;
+const HANDBACK_POLL_MS = 250;
+const ASIDE_POLL_MS = 400;
+// Steam's modal layer (unhashed classes, Steam's ui.js): the active overlay that holds a modal, the modal's frame and
+// Steam's generic dialog base (the launch options' chooser, an agreement, a confirmation are all drawn through it). Proven
+// against tour 3.4.23 75-store-front.json (div.ModalOverlayContent.active > ... > div.GenericDialogBase.GenericConfirmDialog
+// at 344,64 660x664, gpfocuswithin).
+const LAUNCH_DIALOG_SELECTORS = [".ModalOverlayContent.active .GenericDialogBase", ".ModalOverlayContent.active .ModalPosition_Content",
+    ".ModalOverlayContent.active [role=\"dialog\"]", ".GenericConfirmDialog", ".ModalPosition_Content"];
+// Whether a document shows one of those, on screen (a closed modal can stay in the page, laid out at zero size). Core's own
+// dialogs (the UI Tour's results) and Warp itself never count.
+function launchDialogVisible(doc) {
+    try {
+        const view = doc?.defaultView;
+        const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
+        for (const selector of LAUNCH_DIALOG_SELECTORS) {
+            for (const node of Array.from(doc.querySelectorAll(selector) ?? []).slice(0, 8)) {
+                if (node.closest?.(`#${LAUNCH_ROOT_ID},[data-core-own-dialog]`) || node.querySelector?.("[data-core-own-dialog]"))
+                    continue;
+                const r = node.getBoundingClientRect?.();
+                if (!r || r.width < 40 || r.height < 40)
+                    continue;
+                if ((width && (r.right <= 0 || r.left >= width)) || (height && (r.bottom <= 0 || r.top >= height)))
+                    continue;
+                const style = view?.getComputedStyle?.(node);
+                if (style && (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0))
+                    continue;
+                return true;
+            }
+        }
+    }
+    catch { /* No dialog seen. */ }
+    return false;
+}
 // 3.4.23 (AC13, Vonn and Gemini 01:21): the fade-through once the game's window is live (~0.4 s), the ring's size, how
 // long a step may stand before the rail turns to an indeterminate sweep, and when "Taking longer than usual" shows.
 const WARP_FADE_MS = 400;
@@ -79342,6 +81596,8 @@ const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-line,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-step,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-hint{opacity:0;transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .33) cubic-bezier(.65,0,.35,1)}
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-center{opacity:0;transform:translate(-50%,-50%) scale(1.06);transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .6) cubic-bezier(.65,0,.35,1) calc(var(--core-ls-warp,${WARP_MS}ms) * .28),transform var(--core-ls-warp,${WARP_MS}ms) cubic-bezier(.55,.055,.675,.19)}
 #${LAUNCH_ROOT_ID}.core-ls-cutting .core-ls-cut{opacity:1}
+/* 3.4.24 (AD14): stepped aside while one of Steam's dialogs asks the user something (launch options, an agreement). */
+#${LAUNCH_ROOT_ID}.core-ls-aside{opacity:0!important;pointer-events:none!important;transition:opacity 150ms ease-out!important}
 /* 3.4.23 (AC13): the pulsing crimson Core ring around the game's icon, the title's subtitle, the stalled sweep, the
    "Taking longer than usual" line and the occasional crimson streak over the white warp. */
 #${LAUNCH_ROOT_ID} .core-ls-ring{position:relative;width:${WARP_RING_PX}px;height:${WARP_RING_PX}px;margin-bottom:3vh;border-radius:50%;border:3px solid #E0314A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;animation:core-ls-pulse 1.8s ease-in-out infinite}
@@ -79374,6 +81630,8 @@ function installLaunchScreen(deps) {
     // 3.4.23 (AC13, Vonn: Warp did not play on the TV at all on 3.4.22): every launch step Core sees, as "Core launch:" lines
     // (coreFoldRuntime.ts keeps them in Core's notes, so the next Core UI snapshot carries them, and across a reload).
     let blurredEarly = false;
+    // 3.4.24 (AD14): Warp stands aside for one of Steam's dialogs (the screen kept, only hidden), and why.
+    let aside = false;
     const trace = (line) => { try {
         deps.log?.(`${LAUNCH_LOG_PREFIX} ${line}`);
     }
@@ -79583,11 +81841,14 @@ function installLaunchScreen(deps) {
         progress = 0;
         phase = "";
         blurredEarly = false;
+        aside = false;
         if (!el) {
             stars?.stop();
             return;
         }
         trace(`Warp closed (${reason}, app ${was}, shown ${Math.round(now() - shownAt)} ms)`);
+        if (readWarpReport()?.appid === was && readWarpReport()?.closedAt === undefined)
+            patchWarpReport({ closedAt: Date.now(), reason, ready: reason === "game ready" });
         // The hand-off after the warp: a cut to black, then gone. Anything else fades.
         if (warped || (reason === "game ready" && warpPlan(0, reducedNow(rootDoc)))) {
             phase = "";
@@ -79654,6 +81915,7 @@ function installLaunchScreen(deps) {
         ready = false;
         progress = 0;
         phase = "showing";
+        setWarpReport({ appid: id, shownAt: Date.now(), aside: 0 });
         setStep("starting");
         arm("slow", WARP_SLOW_MS, () => { try {
             root?.classList.add("core-ls-slow");
@@ -79662,6 +81924,65 @@ function installLaunchScreen(deps) {
         arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
         if (settings.timeout_enabled)
             arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
+    };
+    // 3.4.24 (AD14): one of Steam's dialogs on screen now (false when Core cannot tell).
+    const dialogShown = () => { try {
+        return deps.dialog?.() === true;
+    }
+    catch {
+        return false;
+    } };
+    const stepAside = (why) => {
+        if (!root || aside)
+            return;
+        aside = true;
+        phase = "aside";
+        patchWarpReport({ aside: (readWarpReport()?.aside ?? 0) + 1 });
+        try {
+            root.classList.add("core-ls-aside");
+        }
+        catch { /* Hidden by the next frame. */ }
+        if (handles.handback !== undefined) {
+            timers.clear(handles.handback);
+            handles.handback = undefined;
+        }
+        trace(`Warp steps aside (${why}: a Steam dialog is on screen)`);
+        const watch = () => arm("aside", ASIDE_POLL_MS, () => { if (!root || !aside)
+            return; if (dialogShown())
+            watch();
+        else
+            comeBack("the dialog closed"); });
+        watch();
+    };
+    const comeBack = (why) => {
+        if (!root || !aside)
+            return;
+        aside = false;
+        phase = ready ? "ready" : "showing";
+        if (handles.aside !== undefined) {
+            timers.clear(handles.aside);
+            handles.aside = undefined;
+        }
+        try {
+            root.classList.remove("core-ls-aside");
+        }
+        catch { /* Shown by the next frame. */ }
+        trace(`Warp back (${why})`);
+    };
+    // Steam's "ask the user" step: aside at once when its dialog is up, else watched for HANDBACK_WINDOW_MS; Warp stays.
+    const handBack = (args) => {
+        if (dialogShown()) {
+            stepAside(String(args.find(value => typeof value === "string" && /^[A-Z]/.test(value) && value !== "LaunchApp") ?? "Steam asks"));
+            return;
+        }
+        trace("Steam's ask-the-user step with no dialog on screen: Warp stays (watching for one)");
+        const until = now() + HANDBACK_WINDOW_MS;
+        const poll = () => arm("handback", HANDBACK_POLL_MS, () => { if (!root || aside)
+            return; if (dialogShown())
+            stepAside("a dialog came up");
+        else if (now() < until)
+            poll(); });
+        poll();
     };
     // The game is up: the exit delay runs (again from here, on every later blur, as before), its last stretch the warp.
     const finishSoon = (reason) => {
@@ -79698,7 +82019,8 @@ function installLaunchScreen(deps) {
         arm("finish", delay, () => close(reason));
     };
     return {
-        visible: () => !!root,
+        // 3.4.24 (AD14): stepped aside counts as not visible (B then belongs to Steam's dialog).
+        visible: () => !!root && !aside,
         state: () => ({ appid, step, running, ready, phase, progress }),
         start(args) { const { appid: id, launch } = launchStart(args); trace(`start ${describeArgs(args)} -> app ${id}${launch ? "" : " (not a launch)"}`); if (launch)
             show(id); },
@@ -79711,10 +82033,13 @@ function installLaunchScreen(deps) {
                 close("cancelled");
                 return;
             }
+            // 3.4.24 (AD14): a hand-back only while a dialog is actually up; any later step brings Warp back.
             if (key === "hand-back")
-                close("Steam asks the user");
-            else if (key !== undefined)
+                handBack(args);
+            else if (key !== undefined) {
+                comeBack(`step ${key || "none"}`);
                 setStep(key);
+            }
         },
         end(args) {
             trace(`end ${describeArgs(args)}${root ? "" : " (Warp not up)"}`);
@@ -79738,6 +82063,9 @@ function installLaunchScreen(deps) {
                 return;
             }
             running = true;
+            if (readWarpReport()?.runningAt === undefined)
+                patchWarpReport({ runningAt: Date.now() });
+            comeBack("the game runs");
             setStep("waitingGame");
             arm("grace", RUNNING_GRACE_MS, () => close("no window"));
             // 3.4.23 (AC13): Big Picture already lost the foreground before the game ran (and has not had it back): the game's
@@ -79769,6 +82097,19 @@ function installLaunchScreen(deps) {
             return; close(reason); },
     };
 }
+const REPORT_KEY = Symbol.for("core.launch.warpReport.v1");
+function setWarpReport(report) { try {
+    globalThis[REPORT_KEY] = report;
+}
+catch { /* Diagnostics only. */ } }
+function readWarpReport() { try {
+    return globalThis[REPORT_KEY];
+}
+catch {
+    return undefined;
+} }
+const patchWarpReport = (patch) => { const current = readWarpReport(); if (current)
+    setWarpReport({ ...current, ...patch }); };
 const PROBE_KEY = Symbol.for("core.launch.probe.v1");
 function setLaunchProbe(probe) { try {
     globalThis[PROBE_KEY] = probe;
@@ -80148,6 +82489,8 @@ function installCoreFold(locale) {
         catch {
             return true;
         } },
+        // 3.4.24 (AD14): Warp steps aside only while one of Steam's dialogs is on screen in Big Picture.
+        dialog: () => { const doc = mainDoc(); return !!doc && launchDialogVisible(doc); },
     });
     const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try {
         return Array.from(navigator.getGamepads?.() ?? []);
@@ -80843,7 +83186,7 @@ function UiTourRow({ locale }) {
     const pending = _global_SP_REACT.useSyncExternalStore(subscribePending, () => pendingTour, () => pendingTour);
     if (!coreUiSnapshotControl.available())
         return null;
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: fill$4(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: fill$4(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) }), SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: inGameTourWords(locale).hint, onClick: () => void startUiTour(locale, undefined, { inGame: true }), children: inGameTourWords(locale).run }) })] }));
 }
 // Quick Access > Core > Look through Core's own section state (ControlCenter.tsx hands it over; no import cycle).
 let lookSection;
@@ -82226,7 +84569,44 @@ function installCancel(onCancel) {
     } };
 }
 // ---- The run ----
-async function startUiTour(locale, resumeRun) {
+// 3.4.24 (AD17): the in-game pass's Steam half. The game launched the way Big Picture's Play does (SteamClient.Apps.RunGame,
+// so Warp sees Steam's own launch steps); the overlay's menu through the in-game runtime (coreInGameRuntime.ts
+// inGameTourControl). Undefined when the runtime is not there (Core's Steam menu entries are off).
+function inGameTourDeps() {
+    const control = globalThis[INGAME_TOUR_CONTROL_KEY];
+    if (!control)
+        return undefined;
+    const running = () => { const id = Number(window.SteamUIStore?.MainRunningAppID ?? CompatUI?.Router?.MainRunningAppID ?? 0); return Number.isFinite(id) ? id : 0; };
+    return {
+        launch: () => {
+            const pick = pickRecentInstalled(overviews());
+            if (!pick)
+                return undefined;
+            try {
+                window.SteamClient.Apps.RunGame(String(pick.appid), "", -1, 100);
+            }
+            catch {
+                return undefined;
+            }
+            return pick;
+        },
+        runningApp: running,
+        warp: () => readWarpReport(),
+        // Warp is drawn in Big Picture's own window (coreFoldRuntime.ts mainDoc), looked for in every document the tour reads.
+        warpVisible: () => lookupDocs().some(doc => { try {
+            const el = doc.getElementById(LAUNCH_ROOT_ID);
+            return !!el && !el.classList.contains("core-ls-aside");
+        }
+        catch {
+            return false;
+        } }),
+        openMenu: () => control.openMenu(),
+        focusRow: key => control.focusRow(key),
+        state: () => control.state(),
+        closeMenu: () => control.closeMenu(),
+    };
+}
+async function startUiTour(locale, resumeRun, options) {
     const text = coreUiTourCopy(locale);
     if (running$2) {
         coreToaster?.toast?.({ title: "Core", body: text.busy });
@@ -82327,6 +84707,12 @@ async function startUiTour(locale, resumeRun) {
             pluginTab,
         };
         const stamp = new Date().toTimeString().slice(0, 8);
+        // 3.4.24 (AD17): the in-game pass (never on a resume: a resumed run is the full tour).
+        const inGame = options?.inGame && !resumeRun ? inGameTourDeps() : undefined;
+        if (options?.inGame && !inGame) {
+            coreToaster?.toast?.({ title: "Core", body: text.failedStart });
+            return undefined;
+        }
         const summary = await runTour({
             now: () => Date.now(),
             wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
@@ -82359,7 +84745,9 @@ async function startUiTour(locale, resumeRun) {
                 headerSearchInput,
                 settingsSidebarSync,
             },
-            capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
+            // 3.4.24 (AD17): the in-game pass reads the game overlay's menu windows too.
+            capture: reason => coreUiSnapshotControl.captureNow(reason, inGame ? globalThis[INGAME_TOUR_CONTROL_KEY]?.docs?.() : undefined) ?? "",
+            ...(inGame ? { inGame } : {}),
             perf: { start: startTourPerf },
             // 3.4.23 (AB1): the style A/B in the window that shows the Library (Big Picture's).
             styleAb: {
@@ -88929,7 +91317,8 @@ const css$3 = `
 .ph-controls [data-ph-available-row]{margin-bottom:4px!important}
 .ph-controls [data-ph-available-row] [class*="FieldLabelRow"]{display:none!important}
 .ph-controls [data-ph-available-row] [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important}
-.ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
+/* 3.4.24 (AD1): the row's host is marked by the row itself as it mounts (QamShortcutsView.tsx), never found by :has. */
+.ph-controls [data-ph-available-host]{padding-top:0!important;padding-bottom:0!important;margin:0!important}
 /* 3.4.3 (coreQuickPanel.ts): the Quick panel's control blocks (sound output and volume, the performance profile) on
    the rows' gunmetal, so the panel reads as one column of Core rows. */
 .ph-quick-controls{background:transparent;border-radius:${CORE_RADII.panel}px;padding:4px 14px}
@@ -89030,7 +91419,8 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-quick-off .ph-quick-slider{opacity:.45}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
    scroller by the padding alone (coreQamScroll.ts holdTopWhileFits holds it at its top). */
-.ph-controls:has([data-core-quick-panel]){padding-bottom:0}
+/* 3.4.24 (AD1): ph-controls-quick is set by ControlCenter (a layout effect, before paint), never found by :has. */
+.ph-controls.ph-controls-quick{padding-bottom:0}
 .ph-controls [data-core-quick-panel]{margin-bottom:0}
 /* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
 .ph-controls-page .ph-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:10px 0 14px}
@@ -89091,7 +91481,8 @@ html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton:is(.gpfocus
 .ph-power-info{display:flex;flex-direction:column;gap:3px;padding:6px 0 2px;font-size:14px;line-height:1.45;color:${CORE.hint}}
 .ph-power-info b{font-size:15px;font-weight:600;color:${CORE.steel}}
 .ph-controls-page .ph-control-section-title{min-height:52px!important}
-[${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
+/* 3.4.24 (AD1): only the scroller above .ph-controls is ever marked (watchTopFade), so no :has is needed. */
+[${SCROLLED_ATTRIBUTE}]{-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
 /* ---- 3.4.20 (X23, Gemini's Quick Access > Core spec): Option B polish, the whole main view on one screen ---- */
 /* §1: Settings, Power and Jarvis on the title row (index.tsx CoreTitle): 34 px, 8 px radius, a faint gunmetal at rest,
    steel icons (Jarvis's mic cyan); focus is the grey plate and an 18 x 2.5 line 3 px up (crimson; cyan for Jarvis). */
@@ -89336,10 +91727,13 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
             const level = tvBrightnessLevel(next);
             if (level !== null && tvBrightnessWriter.current.accepts())
                 setTvLevel(level);
+            // 3.4.24 (AD4): a read that gave the mode but no brightness (the TV busy with the volume read) is asked again too,
+            // so the TV brightness slider is not left out for the panel's whole visit.
             if (next?.ok && next.mode) {
                 setPictureMode(next.mode);
                 rememberPictureMode(next.mode);
-                return;
+                if (level !== null)
+                    return;
             }
             if (++tries <= 2)
                 timer = window.setTimeout(read, 1500);
@@ -89664,6 +92058,21 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
             return () => { stopFade(); stopHold(); stopPin(); stopVisibility(); stopOnboarding(); };
         }
     }, [origin]);
+    // 3.4.24 (AD1): the column says it holds a Quick panel by a class, written before the frame paints (no :has).
+    _global_SP_REACT.useLayoutEffect(() => {
+        const root = onboardingRoot.current;
+        if (!root)
+            return;
+        let quick = false;
+        try {
+            quick = !!root.querySelector("[data-core-quick-panel]");
+        }
+        catch {
+            quick = false;
+        }
+        if (quick !== root.classList.contains("ph-controls-quick"))
+            root.classList.toggle("ph-controls-quick", quick);
+    });
     const [ready, setReady] = _global_SP_REACT.useState(loaded);
     const copy = controlLocale(locale);
     const text = coreQamCopy(locale);
@@ -94960,8 +97369,9 @@ const style$4 = `
 /* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): an attention card says so by its crimson label and value
    and a faint crimson tint over its gunmetal, never by a bar at its left edge. */
 .core-health-card{background:transparent;background-image:linear-gradient(${coreAlpha(CRIMSON$1, 0.08)}, ${coreAlpha(CRIMSON$1, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
-/* 3.4.15 (item 18): a card is a container when it holds buttons: it never takes focus styling, only its buttons do. */
-.core-health-card.gpfocus:not(:has(.Focusable,.DialogButton)){${coreFocus("row", { important: true })}}
+/* 3.4.15 (item 18): a card is a container when it holds buttons: it never takes focus styling, only its buttons do.
+   3.4.24 (AD1): told by the class Core renders on a card with buttons (core-health-card-actions), never by :has. */
+.core-health-card.gpfocus:not(.core-health-card-actions){${coreFocus("row", { important: true })}}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT$2}}
 .core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -94988,7 +97398,7 @@ function Card({ line, label, busy, onAction, tryThis }) {
     if (line.fix?.action && !fixes.some(action => action.id === line.fix.action.id))
         fixes.push(line.fix.action);
     const step = fixes.length === 0 && line.fix?.step ? line.fix.step : "";
-    return (SP_JSX.jsxs(Focusable$7, { className: "core-health-card", "flow-children": "column", "data-core-health-card": line.id, children: [SP_JSX.jsx("span", { className: "core-health-card-label", children: label }), SP_JSX.jsxs("div", { className: "core-health-head", children: [SP_JSX.jsx("span", { className: "core-health-title", children: line.title }), SP_JSX.jsx("span", { className: "core-health-value", children: line.value })] }), line.details.length > 0 && SP_JSX.jsx("div", { className: "core-health-detail", children: line.details.map((detail, index) => SP_JSX.jsx("div", { children: detail }, index)) }), step && SP_JSX.jsx("div", { className: "core-health-fix-step", "data-core-health-fix": "step", children: tryThis.replace("{step}", step) }), fixes.length > 0 && SP_JSX.jsx(Focusable$7, { className: "core-health-card-buttons", "flow-children": "row", "data-core-health-fix": "action", children: fixes.map(action => SP_JSX.jsx(DialogButton$3, { disabled: busy, onClick: () => onAction(action), children: action.label }, action.id)) })] }));
+    return (SP_JSX.jsxs(Focusable$7, { className: fixes.length > 0 ? "core-health-card core-health-card-actions" : "core-health-card", "flow-children": "column", "data-core-health-card": line.id, children: [SP_JSX.jsx("span", { className: "core-health-card-label", children: label }), SP_JSX.jsxs("div", { className: "core-health-head", children: [SP_JSX.jsx("span", { className: "core-health-title", children: line.title }), SP_JSX.jsx("span", { className: "core-health-value", children: line.value })] }), line.details.length > 0 && SP_JSX.jsx("div", { className: "core-health-detail", children: line.details.map((detail, index) => SP_JSX.jsx("div", { children: detail }, index)) }), step && SP_JSX.jsx("div", { className: "core-health-fix-step", "data-core-health-fix": "step", children: tryThis.replace("{step}", step) }), fixes.length > 0 && SP_JSX.jsx(Focusable$7, { className: "core-health-card-buttons", "flow-children": "row", "data-core-health-fix": "action", children: fixes.map(action => SP_JSX.jsx(DialogButton$3, { disabled: busy, onClick: () => onAction(action), children: action.label }, action.id)) })] }));
 }
 function Row({ line, open, onToggle }) {
     return (SP_JSX.jsxs(Focusable$7, { className: `core-health-row ${line.level}${line.tone ? " " + line.tone : ""}`, onActivate: onToggle, "aria-expanded": open, noFocusRing: true, children: [SP_JSX.jsxs("div", { className: "core-health-head", children: [SP_JSX.jsx("span", { className: "core-health-title", children: line.title }), SP_JSX.jsx("span", { className: "core-health-value", children: line.value })] }), open && line.details.length > 0 && SP_JSX.jsx("div", { className: "core-health-detail", children: line.details.map((detail, index) => SP_JSX.jsx("div", { children: detail }, index)) })] }));
@@ -98823,8 +101233,9 @@ var index = definePlugin(() => {
             write: json => call("save_core_ui_snapshot", json),
             log: message => console.info(message),
         });
-        setCoreUiSnapshotControl({ saveNow: () => probe.saveNow(steamUiDocuments(window, CompatUI.Router)),
-            captureNow: reason => probe.captureNow(steamUiDocuments(window, CompatUI.Router), reason) });
+        // 3.4.24 (AD15, AD17): plus the documents handed in (the game overlay's menu windows).
+        setCoreUiSnapshotControl({ saveNow: extra => probe.saveNow(withExtraDocs(steamUiDocuments(window, CompatUI.Router), extra)),
+            captureNow: (reason, extra) => probe.captureNow(withExtraDocs(steamUiDocuments(window, CompatUI.Router), extra), reason) });
         const stopLook = installCoreUi({ ui: CompatUI, decorate: library.decorate, undecorate: library.undecorate, probe, onRuntime: value => { runtime = value; }, orb: {
                 state: () => {
                     const live = jarvisLive?.snapshot();

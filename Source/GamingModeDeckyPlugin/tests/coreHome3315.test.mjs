@@ -21,7 +21,7 @@ const fakeDfl = {
   showContextMenu: (element, target) => { shown.push({ element, target }); return { Hide() {} }; },
 };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts",
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts",
   "./coreHomePages": "coreHomePages.ts", "./coreHomeLocale": "coreHomeLocale.ts", "./coreAvatarRing": "coreAvatarRing.ts" };
 const sandboxWindow = {};
 function load(file) {
@@ -38,7 +38,7 @@ function load(file) {
 const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
 const styles = load("coreUiStyles.ts");
 const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "";
-const sheet = maps => styles.buildCoreUiCss(maps, {});
+const sheet = maps => styles.buildCoreUiCssSource(maps, {});
 const header = { Header: "_H", Clock: "_C" };
 
 // ---- The top bar ----

@@ -401,15 +401,21 @@ function MediaViewer({ item, copy, closeModal }: { item: PluginMedia; copy: Plug
 }
 
 const STORE_MEDIA_STYLE = `
-      [class*="ArtworkModal"]:has(.ph-store-native-media-controls) [class*="ModalArtCloseButton"],
-      [class*="ArtworkModal"]:has(.ph-store-native-media-controls) [class*="ScrollForMore"] { display:none !important; }
+      [data-ph-store-media] [class*="ModalArtCloseButton"],
+      [data-ph-store-media] [class*="ScrollForMore"] { display:none !important; }
     `;
+// 3.4.24 (AD1): Steam's artwork modal around Core's controls is marked as they mount (before paint), never found by :has.
+function markStoreMediaModal(element: Element | null) {
+  if (!element) return;
+  const modal = '[class*="ArtworkModal"]';
+  try { element.closest(((DFL as any).coreClassSelectors?.(modal) ?? modal))?.setAttribute("data-ph-store-media", ""); } catch { /* Steam's buttons stay. */ }
+}
 
 function StoreMediaControls() {
   return <Focusable autoFocus flow-children="none" noFocusRing
     onMenuButton={(event: any) => { stopEvent(event); return true; }} onMenuActionDescription="">
     <style>{((DFL as any).coreClassSelectors?.(STORE_MEDIA_STYLE) ?? STORE_MEDIA_STYLE)}</style>
-    <span className="ph-store-native-media-controls" />
+    <span className="ph-store-native-media-controls" ref={markStoreMediaModal} />
   </Focusable>;
 }
 

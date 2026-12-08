@@ -34,7 +34,7 @@ test("the generated marks are up to date with the brand masters", () => {
 
 test("the family: six branches, the locked hexes, four-value hearts, six variants each", () => {
   assert.deepEqual([...art.FAMILY_BRANCHES], ["eternal", "core", "aincrad", "log-pose", "netrunner", "jarvis"]);
-  assert.deepEqual(geometry.FAMILY_COLOURS, { eternal: "#FF4FB4", core: "#E0314A", aincrad: "#3E8BFF", "log-pose": "#FF8A1F", netrunner: "#D9F23A", jarvis: "#39D0FF" });
+  assert.deepEqual(geometry.FAMILY_COLOURS, { eternal: "#FF4FB4", core: "#E0314A", aincrad: "#B44CFF", "log-pose": "#FF8A1F", netrunner: "#D9F23A", jarvis: "#39D0FF" });
   assert.equal(art.FAMILY_INFO.eternal.world, false, "Eternal has no world");
   for (const branch of art.FAMILY_BRANCHES) {
     const e = art.FAMILY_EMBLEMS[branch];
@@ -220,7 +220,7 @@ test("the player: one overlay with the master's stage, frames drawn, the sound's
   assert.equal(p.doc.getElementById(player.BOOT_OVERLAY_ID), null);
   assert.equal(p.doc.querySelector("[data-core-home-one]").style.transform, "", "Home is left where it belongs");
   const other = player.bootSceneMarkup("aincrad");
-  assert.match(other, /#12285C/, "another branch can play"); assert.match(other, /id="cb-heroBezelRim"[^>]*stroke="#3E8BFF"/);
+  assert.match(other, /#3D125C/, "another branch can play"); assert.match(other, /id="cb-heroBezelRim"[^>]*stroke="#B44CFF"/);
 });
 
 test("any button skips: a short fade, the sound stops, then the overlay is gone", async () => {
@@ -292,7 +292,7 @@ test("bounce physics: the emblem stays inside, reflects off walls, and each hit 
     if (hit.hit) colours.push(hit.colour);
   }
   assert.ok(colours.length > 50);
-  assert.deepEqual(colours.slice(0, 5), ["#3E8BFF", "#FF8A1F", "#D9F23A", "#39D0FF", "#E0314A"], "crimson, blue, tangerine, acid green, cyan, round again");
+  assert.deepEqual(colours.slice(0, 5), ["#B44CFF", "#FF8A1F", "#D9F23A", "#39D0FF", "#E0314A"], "crimson, purple, tangerine, acid green, cyan, round again");
   const wall = { x: 500, y: 500, vx: -1, vy: 0.2, width: 1000, height: 1000, hx: 100, hy: 70, colour: 0, corners: 0 };
   L.stepBounce(wall, 1, 1000);
   assert.ok(wall.vx > 0 && wall.x === 100, "reflects off the left wall");
@@ -326,7 +326,7 @@ test("cards: none at first, one at a time with fades, in turn; Orbit's worlds ci
   assert.equal(L.cardAt(L.CARD.FIRST + L.CARD.SHOW + L.CARD.GAP + 4000, list).card.title, "B");
   assert.equal(L.cardAt(L.CARD.FIRST + 4000, []), null);
   const worlds = L.orbitWorlds(0, 42);
-  assert.equal(JSON.stringify(worlds.map(w => w.colour)), JSON.stringify(["#E0314A", "#3E8BFF", "#FF8A1F", "#D9F23A", "#39D0FF"]));
+  assert.equal(JSON.stringify(worlds.map(w => w.colour)), JSON.stringify(["#E0314A", "#B44CFF", "#FF8A1F", "#D9F23A", "#39D0FF"]));
   assert.ok(worlds[0].front, "Core's world starts in front");
   assert.notEqual(L.orbitWorlds(10, 42)[0].t, worlds[0].t);
   assert.equal(L.mode("orbit"), "orbit"); assert.equal(L.mode("dvd"), "bounce");

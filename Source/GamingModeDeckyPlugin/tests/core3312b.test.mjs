@@ -27,7 +27,7 @@ const stubs = {
   "react-icons/tb": () => ({ TbStar: "TbStar", TbStarFilled: "TbStarFilled" }),
   "./coreUiSetting": () => ({ coreUiSetting: { get: () => true, subscribe: () => () => {} } }),
 };
-const files = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHltb": "coreHltb.ts", "./coreGameView": "coreGameView.ts",
+const files = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreHltb": "coreHltb.ts", "./coreGameView": "coreGameView.ts",
   "./coreHomeTabs": "coreHomeTabs.ts" };
 const cache = new Map();
 function load(file) {
@@ -277,7 +277,7 @@ const gameMaps = () => ({
 });
 
 test("styles: plain transparent icon buttons, Play without a ring (3.4.10: the crimson fill and the white line underneath), no badges or chips", () => {
-  const sheet = styles.buildCoreUiCss(gameMaps(), {});
+  const sheet = styles.buildCoreUiCssSource(gameMaps(), {});
   const actions = part(sheet.css, "game-actions");
   assert.match(actions, /_AB\._AB:not\(#core-ui-boost\) > \*,[^{]*\{width:48px !important;min-width:48px !important;height:48px !important;padding:0 !important;background-color:transparent !important/);
   assert.doesNotMatch(actions, /background-color:#000000/, "no black boxes behind the icons");
@@ -304,7 +304,7 @@ test("styles: notifications and toasts per the Notifications board", () => {
     StandardNotificationDescription: "_SND", NewIndicator: "_NI", StandardLogoDimensions: "_LG", Icon: "_IC" };
   assert.equal(styles.matchesSignature(templates, styles.CORE_UI_MAP_SIGNATURES.toasttemplates), true);
   assert.equal(styles.matchesSignature({ ShortTemplate: "_x" }, styles.CORE_UI_MAP_SIGNATURES.toasttemplates), false);
-  const sheet = styles.buildCoreUiCss({ ...gameMaps(), toasttemplates: templates }, {});
+  const sheet = styles.buildCoreUiCssSource({ ...gameMaps(), toasttemplates: templates }, {});
   const rows = part(sheet.css, "notifications");
   // 3.4.8 (queue 62): Steam's own look for every entry; Core keeps only the crimson unread dot (core348ui).
   // 3.4.20 (X22): Option B rows on the starfield: still no Core card (no gunmetal), the row focus only while focused.
@@ -314,7 +314,7 @@ test("styles: notifications and toasts per the Notifications board", () => {
   // 3.4.5: 92% over a blur. 3.4.20 (X22): frosted obsidian, 16 px blur, 7 px corners, the crimson left bar.
   assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:rgba\(12, 14, 18, 0\.92\) !important;backdrop-filter:blur\(16px\) !important;-webkit-backdrop-filter:blur\(16px\) !important;border-radius:7px !important;background-image:linear-gradient\(#E0314A, #E0314A\)/);
   assert.match(toast, /_HD\._HD:not\(#core-ui-boost\)\{color:#EA5A68 !important/, "the tag in crimson text");
-  assert.ok(!part(styles.buildCoreUiCss(gameMaps(), {}).css, "notifications"), "no templates module: nothing");
+  assert.ok(!part(styles.buildCoreUiCssSource(gameMaps(), {}).css, "notifications"), "no templates module: nothing");
 });
 
 test("hosts: the Discord plugin's page takes the Starfield", () => {
@@ -322,7 +322,7 @@ test("hosts: the Discord plugin's page takes the Starfield", () => {
   assert.deepEqual(plain(host), { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true }, "3.3.15: never nested");
   const ids = styles.CORE_UI_HOSTS.map(entry => entry.id);
   assert.equal(ids.indexOf("assemble-page"), ids.indexOf("awesome-mix-page") + 1, "next to Awesome Mix's");
-  const sheet = styles.buildCoreUiCss(gameMaps(), {});
+  const sheet = styles.buildCoreUiCssSource(gameMaps(), {});
   assert.ok(sheet.hosts.some(entry => entry.id === "assemble-page" && entry.source === "plugin" && entry.page));
 });
 

@@ -20,7 +20,7 @@ const React = { createElement: (type, props, ...children) => ({ type, props: { .
 const clear = loadTs("coreNotificationsClear.tsx", { "./decky": { DFL: { Focusable: "Focusable" }, SP_REACT: React }, "react-dom": { createPortal: (node) => node } }, new Map());
 
 test("Y14: one unread dot: Steam's indicator box is the dot, the circle under it is not drawn", () => {
-  const css = part(styles.buildCoreUiCss({ toasttemplates: { StandardTemplate: "_STD", StandardTemplateContainer: "_STC", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css, "notifications")
+  const css = part(styles.buildCoreUiCssSource({ toasttemplates: { StandardTemplate: "_STD", StandardTemplateContainer: "_STC", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css, "notifications")
     .replace(/(\.[A-Za-z0-9_-]+)\1/g, "$1");
   assert.match(css, /\._STC \._NI \*,html\[data-core-ui\] \._STD \._NI \*\{display:none !important\}/);
   assert.match(css, /\._STC \._NI,html\[data-core-ui\] \._STD \._NI\{overflow:hidden !important;line-height:0 !important;font-size:0 !important\}/);
@@ -29,7 +29,7 @@ test("Y14: one unread dot: Steam's indicator box is the dot, the circle under it
 });
 
 test("Y14: the row holding Core's icon is a flex row: the icon inline, left of the text, as Download Complete's art", () => {
-  const css = part(styles.buildCoreUiCss({ toasttemplates: { StandardTemplate: "_STD", StandardTemplateContainer: "_STC", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css, "notifications");
+  const css = part(styles.buildCoreUiCssSource({ toasttemplates: { StandardTemplate: "_STD", StandardTemplateContainer: "_STC", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css, "notifications");
   assert.match(css, /\[data-core-notif\]:has\(> \[data-core-notif-icon\]\),html\[data-core-ui\] \[data-core-notif\] :has\(> \[data-core-notif-icon\]\)\{display:flex !important;flex-direction:row !important;align-items:center !important/);
   assert.match(css, /:has\(> \[data-core-notif-icon\]\) > :not\(\[data-core-notif-icon\]\),[^{]*\{flex:1 1 auto !important;min-width:0 !important\}/);
   assert.match(css, /html\[data-core-ui\] \[data-core-notif\]\{padding-left:\d+px !important;padding-right:12px !important/, "the text starts at one place, at rest and focused");
@@ -76,7 +76,7 @@ test("Y14: Clear all wired through Core's tabs hook, worded in every language, s
   for (const language of ["en", "it", "es", "fr", "de", "pt", "uk", "ru", "zh", "ja", "ko", "hi"]) assert.ok(clear.notifClearLabel(language), language);
   assert.equal(clear.notifClearLabel("it-IT"), "Cancella tutto");
   assert.equal(clear.notifClearLabel("xx"), "Clear all");
-  const css = part(styles.buildCoreUiCss({ toasttemplates: { StandardTemplate: "_STD", StandardTemplateContainer: "_STC", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css, "notifications");
+  const css = part(styles.buildCoreUiCssSource({ toasttemplates: { StandardTemplate: "_STD", StandardTemplateContainer: "_STC", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css, "notifications");
   assert.match(css, /\[data-core-notif-clear\]\{display:inline-flex !important;align-items:center !important;margin-left:auto !important/, "the header's right end");
   assert.match(css, /\[data-core-notif-clear\]:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/, "the compact item's line underneath");
   assert.match(source("coreNotificationsClear.tsx"), /closest\?\.\("\.tab_Notifications"\)\?\.previousElementSibling/, "the header found from the tab's own scroller");
