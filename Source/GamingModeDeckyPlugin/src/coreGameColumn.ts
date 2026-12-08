@@ -84,17 +84,33 @@ export function collectorAchievementsOpener(win: any): ((appId: number) => Promi
 
 // Steam's game entry list: an array of elements, at least two keyed like Steam's game entries, each with a text and an
 // onActivate.
+// 3.4.24 (AD15): a row's action may be any of Steam's row handlers (onActivate on the December 2026 client; onClick or
+// onOKButton on others): the row counts when it carries one of them.
+export const GAME_ROW_HANDLERS = ["onActivate", "onClick", "onOKButton"];
+const hasHandler = (item: any) => GAME_ROW_HANDLERS.some(name => typeof read(() => item.props[name]) === "function");
 export function isGameEntryList(value: any): boolean {
   if (!Array.isArray(value)) return false;
-  const rows = value.filter(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && typeof read(() => item.props.onActivate) === "function");
+  const rows = value.filter(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item));
   return rows.length >= 2;
+}
+// 3.4.24 (AD15): Core's row as a copy of Steam's own row element (its type and every prop it has), with Core's label in
+// the prop that holds the template's label (text, label or title) and Core's action in each handler the template has.
+export function coreRowProps(template: any, key: string, label: string, action: () => void): any {
+  const props = { ...(read(() => template.props) ?? {}) };
+  delete props.children; delete props.className;
+  const textKey = ["text", "label", "title"].find(name => typeof props[name] === "string") ?? "text";
+  const run = () => { try { action(); } catch { /* Steam's menu stays. */ } };
+  const handlers = GAME_ROW_HANDLERS.filter(name => typeof props[name] === "function");
+  for (const name of handlers.length ? handlers : ["onActivate"]) props[name] = run;
+  return { ...props, key, [textKey]: label, disabled: false, active: false };
 }
 
 // The list with Core's entries placed after their first present anchor, as Steam's own row component. Answers undefined
 // when there is nothing to add (already there, no anchor, no template).
 export function insertGameEntries(items: any[], entries: GameColumnEntry[], createElement: (type: any, props: any) => any): any[] | undefined {
   if (!isGameEntryList(items) || !entries.length) return undefined;
-  const template = items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && typeof read(() => item.props.onActivate) === "function");
+  const template = items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item) && keyOf(item) !== "controller-settings")
+    ?? items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item));
   if (typeof read(() => template.type) !== "function" && typeof read(() => template.type) !== "object") return undefined;
   const out = items.slice();
   let added = 0;
@@ -106,7 +122,7 @@ export function insertGameEntries(items: any[], entries: GameColumnEntry[], crea
     if (at < 0) continue;
     // After the anchor and after Core entries already placed behind it.
     while (at + 1 < out.length && keyOf(out[at + 1]).startsWith(GAME_ENTRY_PREFIX)) at++;
-    out.splice(at + 1, 0, createElement(template.type, { key, text: entry.label, disabled: false, active: false, onActivate: () => { try { entry.action(); } catch { /* Steam's menu stays. */ } } }));
+    out.splice(at + 1, 0, createElement(template.type, coreRowProps(template, key, entry.label, entry.action)));
     added++;
   }
   return added ? out : undefined;
@@ -165,6 +181,8 @@ export type GameColumnHook = {
   // 3.4.23 (AC14, Vonn and Gemini 01:21): an element drawn after Steam's entries (the compact controller layout card,
   // shown while Controller settings has the focus; coreUiStyles.ts ingame-menu-3423).
   extra?(app: any, instance: any): any;
+  // 3.4.24 (AD15): the running game, for a list owner hooked from its fiber that carries no app prop.
+  app?(): any;
 };
 export const CORE_INSTANCE_PROP = "coreInstance";
 
@@ -196,6 +214,7 @@ export function outline(tree: any): string {
 // The patcher the registry runs on the main menu's output. Wrappers are made once per Steam component.
 export function createGameColumnPatcher(createElement: (type: any, props: any) => any, hook: GameColumnHook) {
   const columns = new WeakMap<Function, Function>(), panels = new WeakMap<Function, Function>(), lists = new WeakMap<Function, Function>();
+  const owners = new WeakMap<Function, Function>(), wrappedOwners = new WeakSet<Function>();
   let armed = false, failed = false;
   // 3.4.22 (Z31, Z34): the entries merged into Steam's list wherever it is found (the list's owner, or a panel or column
   // that renders the list itself, as the game overlay's menu may). Answers the output (changed or not) and whether a list
@@ -270,7 +289,41 @@ export function createGameColumnPatcher(createElement: (type: any, props: any) =
     columns.set(native, wrapped);
     return wrapped;
   };
+  // 3.4.24 (AD15, Vonn's test of 3.4.23 in Persona 3 Reload: no Walkthrough, and no "game column" line in the log at all):
+  // the overlay's menu never ran through the registry's patch with a running app, so nothing was hooked. The list's own
+  // owner is now found from the rows on screen (findListOwner: a row's fiber, keyed like Steam's game entries, up to the
+  // component that renders them) and that one fiber (and its alternate) is given the list wrapper, the way the registry
+  // patches the menu's own fiber. React keeps a fiber's type when it reuses it, so the wrapper stays for as long as the
+  // menu is mounted; a remount is found again on the next look. `app` is the owner's own prop when it has one, else the
+  // running game (hook.app).
+  const wrapOwner = (native: Function): Function => {
+    let wrapped = owners.get(native); if (wrapped) return wrapped;
+    wrapped = function (this: any, props: any, ...rest: any[]) {
+      const output = native.call(this, props, ...rest);
+      let app = props?.app;
+      if (!(Number(read(() => app?.appid)) > 0)) { try { app = hook.app?.(); } catch { app = undefined; } }
+      const { next, found } = merge(output, app, props?.[CORE_INSTANCE_PROP] ?? props?.instance);
+      if (!found) { miss("list", output); return output; }
+      return next;
+    };
+    owners.set(native, wrapped);
+    wrappedOwners.add(wrapped);
+    return wrapped;
+  };
+  const patchFiber = (fiber: any): "patched" | "already" | "refused" => {
+    const type = read(() => fiber?.type);
+    if (typeof type !== "function" || read(() => type.prototype?.isReactComponent)) return "refused";
+    if (wrappedOwners.has(type)) return "already";
+    const wrapped = wrapOwner(type);
+    try {
+      fiber.type = wrapped;
+      if (fiber.alternate && fiber.alternate.type === type) fiber.alternate.type = wrapped;
+    } catch { return "refused"; }
+    armed = true;
+    return "patched";
+  };
   return {
+    patchFiber,
     // The main menu's output with the game column's component wrapped (undefined children: unchanged).
     patch(output: any): any {
       try {
@@ -293,4 +346,43 @@ export function createGameColumnPatcher(createElement: (type: any, props: any) =
     // navigation column.
     ready: () => armed && !failed,
   };
+}
+
+// ---- 3.4.24 (AD15): the game list's rows found on screen, through their React fibers ----
+// A DOM node's fiber (React's own expando on the node).
+export function fiberOf(node: any): any {
+  try { const key = Object.keys(node ?? {}).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$")); return key ? node[key] : undefined; } catch { return undefined; }
+}
+const rowKey = (key: unknown) => typeof key === "string" && (GAME_ITEM_KEYS.includes(key) || key.startsWith(GAME_ENTRY_PREFIX));
+// The game row a node belongs to: the first fiber up from it (at most `depth`) keyed like a game entry; "" when none.
+export function rowKeyOf(node: any, depth = 10): string {
+  let fiber = fiberOf(node);
+  for (let i = 0; fiber && i < depth; i++, fiber = fiber.return) { const key = read(() => fiber.key); if (rowKey(key)) return String(key); }
+  return "";
+}
+// The fiber keyed like a game entry above a row's node, and the component that renders it: the first function
+// component up from that fiber (the element list sits in its output).
+export function findListOwner(node: any, depth = 10): { row?: any; owner?: any } {
+  let fiber = fiberOf(node), row: any;
+  for (let i = 0; fiber && i < depth; i++, fiber = fiber.return) if (rowKey(read(() => fiber.key))) { row = fiber; break; }
+  if (!row) return {};
+  for (let up = row.return, i = 0; up && i < 12; up = up.return, i++) {
+    const type = read(() => up.type);
+    if (typeof type === "function" && !read(() => type.prototype?.isReactComponent)) return { row, owner: up };
+  }
+  return { row };
+}
+// The keys and prop names of the rows' fibers under a list owner, for the log when the list was not recognised (names
+// only, never values).
+export function ownerShape(owner: any): string {
+  const out: string[] = [];
+  const visit = (fiber: any, depth: number) => {
+    for (let child = read(() => fiber?.child), n = 0; child && n < 40 && out.length < 10; child = child.sibling, n++) {
+      const key = read(() => child.key);
+      if (key !== null && key !== undefined) out.push(`${String(key).slice(0, 24)}(${Object.keys(read(() => child.memoizedProps) ?? {}).filter(name => name !== "children").slice(0, 6).join(",")})`);
+      else if (depth < 4) visit(child, depth + 1);
+    }
+  };
+  try { visit(owner, 0); } catch { /* Partial. */ }
+  return out.join(" ").slice(0, 400);
 }

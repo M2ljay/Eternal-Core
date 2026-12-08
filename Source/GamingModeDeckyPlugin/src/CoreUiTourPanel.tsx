@@ -28,7 +28,8 @@ import { currentCoreQamTabId, currentJarvisTabId, setDeckyTabTourReveal } from "
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { getQamLayoutPreferences } from "./qamLayoutRuntime";
-import { readLaunchProbe } from "./coreLaunchScreen";
+import { readLaunchProbe, readWarpReport, LAUNCH_ROOT_ID } from "./coreLaunchScreen";
+import { inGameTourWords, pickRecentInstalled, INGAME_TOUR_CONTROL_KEY, type InGameTour } from "./coreUiTour";
 import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, collectorTabModel, COLLECTOR_TAB_BAR, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
@@ -54,6 +55,10 @@ export function UiTourRow({ locale }: { locale: string }) {
       </PanelSectionRow> : null}
       <PanelSectionRow>
         <ButtonItem bottomSeparator="none" layout="below" description={text.runHint} onClick={() => void startUiTour(locale)}>{text.run}</ButtonItem>
+      </PanelSectionRow>
+      {/* 3.4.24 (AD17): the in-game pass, only on request (it launches a game and leaves it running). */}
+      <PanelSectionRow>
+        <ButtonItem bottomSeparator="none" layout="below" description={inGameTourWords(locale).hint} onClick={() => void startUiTour(locale, undefined, { inGame: true })}>{inGameTourWords(locale).run}</ButtonItem>
       </PanelSectionRow>
     </>
   );
@@ -939,7 +944,32 @@ function installCancel(onCancel: () => void): () => void {
 
 // ---- The run ----
 
-export async function startUiTour(locale: string, resumeRun?: string): Promise<TourSummary | undefined> {
+// 3.4.24 (AD17): the in-game pass's Steam half. The game launched the way Big Picture's Play does (SteamClient.Apps.RunGame,
+// so Warp sees Steam's own launch steps); the overlay's menu through the in-game runtime (coreInGameRuntime.ts
+// inGameTourControl). Undefined when the runtime is not there (Core's Steam menu entries are off).
+function inGameTourDeps(): InGameTour | undefined {
+  const control = (globalThis as any)[INGAME_TOUR_CONTROL_KEY];
+  if (!control) return undefined;
+  const running = () => { const id = Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any)?.Router?.MainRunningAppID ?? 0); return Number.isFinite(id) ? id : 0; };
+  return {
+    launch: () => {
+      const pick = pickRecentInstalled(overviews());
+      if (!pick) return undefined;
+      try { (window as any).SteamClient.Apps.RunGame(String(pick.appid), "", -1, 100); } catch { return undefined; }
+      return pick;
+    },
+    runningApp: running,
+    warp: () => readWarpReport(),
+    // Warp is drawn in Big Picture's own window (coreFoldRuntime.ts mainDoc), looked for in every document the tour reads.
+    warpVisible: () => lookupDocs().some(doc => { try { const el = doc.getElementById(LAUNCH_ROOT_ID); return !!el && !el.classList.contains("core-ls-aside"); } catch { return false; } }),
+    openMenu: () => control.openMenu(),
+    focusRow: key => control.focusRow(key),
+    state: () => control.state(),
+    closeMenu: () => control.closeMenu(),
+  };
+}
+
+export async function startUiTour(locale: string, resumeRun?: string, options?: { inGame?: boolean }): Promise<TourSummary | undefined> {
   const text = coreUiTourCopy(locale);
   if (running) { toaster?.toast?.({ title: "Core", body: text.busy }); return undefined; }
   running = true;
@@ -1009,6 +1039,9 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       pluginTab,
     };
     const stamp = new Date().toTimeString().slice(0, 8);
+    // 3.4.24 (AD17): the in-game pass (never on a resume: a resumed run is the full tour).
+    const inGame = options?.inGame && !resumeRun ? inGameTourDeps() : undefined;
+    if (options?.inGame && !inGame) { toaster?.toast?.({ title: "Core", body: text.failedStart }); return undefined; }
     const summary = await runTour({
       now: () => Date.now(),
       wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
@@ -1041,7 +1074,9 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         headerSearchInput,
         settingsSidebarSync,
       },
-      capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
+      // 3.4.24 (AD17): the in-game pass reads the game overlay's menu windows too.
+      capture: reason => coreUiSnapshotControl.captureNow(reason, inGame ? (globalThis as any)[INGAME_TOUR_CONTROL_KEY]?.docs?.() : undefined) ?? "",
+      ...(inGame ? { inGame } : {}),
       perf: { start: startTourPerf },
       // 3.4.23 (AB1): the style A/B in the window that shows the Library (Big Picture's).
       styleAb: {

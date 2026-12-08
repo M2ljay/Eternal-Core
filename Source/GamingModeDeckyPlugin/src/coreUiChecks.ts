@@ -550,6 +550,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
     // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3), then agent m4/3423-qam (AC9, AC12, AC14, AB5, AB6, AB10).
     ...checks3423(doc, dom), ...checksPages3423(doc, dom), ...checksQam3423(doc, dom as Checks3423Dom),
+    // 3.4.24 (agent m4/3424-ingame: AD15, AD16): the game overlay's Steam menu.
+    ...checks3424InGame(doc, dom as Checks3424InGameDom),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2077,4 +2079,68 @@ export function checksQam3423(doc: any, dom: Checks3423Dom = {}): CheckResult[] 
     try { out.push(...check()); } catch { /* The next check. */ }
   }
   return out;
+}
+
+// ---- 3.4.24 (agent m4/3424-ingame: AD15, AD16; the tour's in-game pass, AD17) ----
+// Run on the game overlay's menu window while the game's list is on screen (the root's data-core-ingame-rail="collapsed",
+// set by coreInGameLayout.ts applyInGame; nowhere else):
+//   ingameRail         the rail is at most 58 px wide (56 px wanted; it stayed 240 px open on 3.4.23).
+//   ingameListBeside   the game's list (data-core-ingame-list) starts at or right of the rail's edge.
+//   ingameWalkthrough  Walkthrough is in the game's list, right under Guides (a ROM: under Core's Guides, else
+//                      Achievements), read from the rows' React keys (3.4.23 looked for "Guides" in the wrong column).
+//   ingamePreview      the controller layout card shows exactly while Controller settings has the focus.
+//   ingameRightClear   with the focus outside the right column, nothing Core keeps clear paints an opaque fill there.
+export type Checks3424InGameDom = { menu?: string };
+export const INGAME_CHECK_KEYS = ["resume", "controller-settings", "details", "achievements", "guides", "notes", "recording", "exit"];
+// The React key of the game row a node belongs to ("" when none): its fiber, then up to 10 parents.
+export function ingameRowKey(node: any): string {
+  try {
+    const name = Object.keys(node ?? {}).find(key => key.startsWith("__reactFiber$") || key.startsWith("__reactInternalInstance$"));
+    let fiber = name ? node[name] : undefined;
+    for (let i = 0; fiber && i < 10; i++, fiber = fiber.return) {
+      const key = fiber.key;
+      if (typeof key === "string" && (INGAME_CHECK_KEYS.includes(key) || key.startsWith("core-game:"))) return key;
+    }
+  } catch { /* No key. */ }
+  return "";
+}
+// Pure: Walkthrough's place among the list's keys.
+export function ingameWalkthroughVerdict(keys: string[]): CheckResult {
+  const at = keys.indexOf("core-game:walkthrough");
+  const anchor = ["guides", "core-game:guides", "core-game:achievements", "achievements", "controller-settings", "resume"].find(key => keys.includes(key)) ?? "";
+  if (at < 0) return { id: "ingameWalkthrough", ok: false, why: `Walkthrough missing from the game's list (rows: ${keys.join(",") || "none"})` };
+  return keys[at - 1] === anchor ? { id: "ingameWalkthrough", ok: true } : { id: "ingameWalkthrough", ok: false, why: `Walkthrough not right under ${anchor || "Guides"} (rows: ${keys.join(",")})` };
+}
+export function checks3424InGame(doc: any, dom: Checks3424InGameDom = {}): CheckResult[] {
+  try {
+    const root = doc?.documentElement, view = doc?.defaultView;
+    if (!root || !view || root.getAttribute?.("data-core-ingame-rail") !== "collapsed") return [];
+    const out: CheckResult[] = [];
+    const menu = dom.menu ? all(doc, dom.menu).find(node => !!shownRect(node)) : undefined;
+    const rail = menu ? shownRect(menu) : undefined;
+    if (rail) out.push(rail.right - rail.left <= 58 ? { id: "ingameRail", ok: true } : { id: "ingameRail", ok: false, why: `the rail is ${Math.round(rail.right - rail.left)} px with the game's list open (56 px wanted)`, where: label(menu) });
+    const list = all(doc, "[data-core-ingame-list]").find(node => !!shownRect(node));
+    const box = list ? shownRect(list) : undefined;
+    if (box && rail) out.push(box.left >= rail.right - 1 ? { id: "ingameListBeside", ok: true } : { id: "ingameListBeside", ok: false, why: `the game's list covers the rail by ${Math.round(rail.right - box.left)} px`, where: label(list) });
+    if (list) {
+      const keys: string[] = [];
+      for (const node of all(list, ".Focusable,[tabindex]").slice(0, 120)) {
+        const key = ingameRowKey(node);
+        if (key && !keys.includes(key)) keys.push(key);
+      }
+      if (keys.length >= 2) out.push(ingameWalkthroughVerdict(keys));
+    }
+    const focus = root.getAttribute?.("data-core-ingame-focus") ?? "";
+    const card = all(doc, ".core-ingame-preview[data-core-ingame-preview]")[0];
+    if (card) {
+      const shown = !!shownRect(card) && view.getComputedStyle(card)?.display !== "none";
+      out.push(shown === (focus === "controller") ? { id: "ingamePreview", ok: true }
+        : { id: "ingamePreview", ok: false, why: shown ? "the controller layout card shows without Controller settings focused" : "the controller layout card is hidden with Controller settings focused" });
+    }
+    if (focus !== "pane") {
+      const painted = all(doc, "[data-core-ingame-clear]").slice(0, 20).find(node => { try { return !!shownRect(node) && alphaOf(view.getComputedStyle(node).backgroundColor) > 0.5; } catch { return false; } });
+      out.push(painted ? { id: "ingameRightClear", ok: false, why: "the right side over the paused game is painted", where: label(painted) } : { id: "ingameRightClear", ok: true });
+    }
+    return out;
+  } catch { return []; }
 }

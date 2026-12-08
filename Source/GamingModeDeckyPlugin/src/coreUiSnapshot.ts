@@ -81,6 +81,11 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   // 3.4.12: Search's result tiles one by one (the first 4 and the focused one; never labels: game names).
   { id: "search-result", targets: ["searchResult"], labels: false, multi: 4 },
   { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
+  // 3.4.24 (AD15, AD16): the game overlay's menu as Core found it (coreInGameLayout.ts applyInGame marks the game's list),
+  // with its ancestors (the panel, the right column's holders), and Core's controller layout card. 3.4.23's in-game
+  // snapshot held neither, so the Guides row could not be checked against it. Labels: the rows' own words only.
+  { id: "ingame-list", targets: [], plain: ["[data-core-ingame-list]"], labels: true },
+  { id: "ingame-preview", targets: [], plain: [".core-ingame-preview[data-core-ingame-preview]"], labels: false },
 ];
 
 export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePixelRatio?: number; getComputedStyle?: (element: any, pseudo?: any) => any; screen?: any };
@@ -876,12 +881,20 @@ export function createSnapshotProbe(deps: ProbeDeps) {
 
 // ---- The Look section's button ----
 
-type Control = { available(): boolean; saveNow(): Promise<{ ok?: boolean; path?: string; error?: string } | undefined>; captureNow(reason: string): string | undefined };
-let control: { saveNow: () => Promise<any>; captureNow?: (reason: string) => string } | undefined;
-export function setCoreUiSnapshotControl(next: { saveNow: () => Promise<any>; captureNow?: (reason: string) => string } | undefined) { control = next; }
+// 3.4.24 (AD15, AD17): `extra`, more documents to read with Big Picture's own (the game overlay's menu windows, which the
+// in-game snapshot of 3.4.23 left out: its menu was not in the file).
+type Control = { available(): boolean; saveNow(extra?: any[]): Promise<{ ok?: boolean; path?: string; error?: string } | undefined>; captureNow(reason: string, extra?: any[]): string | undefined };
+let control: { saveNow: (extra?: any[]) => Promise<any>; captureNow?: (reason: string, extra?: any[]) => string } | undefined;
+export function setCoreUiSnapshotControl(next: { saveNow: (extra?: any[]) => Promise<any>; captureNow?: (reason: string, extra?: any[]) => string } | undefined) { control = next; }
 export const coreUiSnapshotControl: Control = {
   available: () => !!control,
-  saveNow: () => control ? control.saveNow() : Promise.resolve({ ok: false, error: "unavailable" }),
+  saveNow: (extra?: any[]) => control ? control.saveNow(extra) : Promise.resolve({ ok: false, error: "unavailable" }),
   // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
-  captureNow: (reason: string) => control?.captureNow ? control.captureNow(reason) : undefined,
+  captureNow: (reason: string, extra?: any[]) => control?.captureNow ? control.captureNow(reason, extra) : undefined,
 };
+// The documents of a capture: Big Picture's, then any extra one not already among them.
+export function withExtraDocs(base: any[], extra?: any[]): any[] {
+  const out = [...base];
+  for (const doc of extra ?? []) if (doc && !out.includes(doc)) out.push(doc);
+  return out;
+}

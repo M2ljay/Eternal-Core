@@ -2950,6 +2950,45 @@ function rules(mark: string | undefined): Rule[] {
         `${rail}::before{${imp({ background: `url(${JSON.stringify(INGAME_RAIL_EMBLEM)}) center ${Math.round((CORE_MENU_LOGO_BAND - INGAME_RAIL_EMBLEM_PX) / 2)}px / ${INGAME_RAIL_EMBLEM_PX}px ${INGAME_RAIL_EMBLEM_PX}px no-repeat` })}}` +
         (app ? `${ROOT} ${app}${collapsed}${z}{${imp({ "margin-left": `var(${INGAME_SHIFT_VAR}, 0px)` })}}` : "");
     } },
+    // ---- 3.4.24 (AD15, AD16, Vonn's in-game test of 3.4.23, Persona 3 Reload: the rail stayed 240 px open beside the
+    // game's list, the right side was a black page over the paused game, the layout card never showed) ----
+    // No :has() (AD1): every state is a marker coreInGameLayout.ts sets on the overlay's menu window (applyInGame).
+    // 1. While the game's list is on screen (INGAME_RAIL_ATTRIBUTE "collapsed") the rail is INGAME_RAIL_PX exactly, in
+    //    both of Steam's states (its 240 px menu and its own 44 px strip); ingame-menu-3423 hides its labels and draws the
+    //    emblem. The game's panel is the rail's flex sibling, so the list starts at the rail's edge.
+    // 2. The right side clear over the paused game: the right column, its content and every ancestor of it (marked
+    //    INGAME_CLEAR_ATTRIBUTE) draw no fill and no stars, unless the focus is in that column (Steam's full controller
+    //    pages, "pane"). The list (INGAME_LIST_ATTRIBUTE) keeps its black so its rows read.
+    // 3. Steam's controller diagram hidden unless the focus is in the right column; the compact layout card (Core's own
+    //    element, coreInGameRuntime.ts ensurePreviewCard) only while Controller settings has the focus.
+    { id: "ingame-menu-3424", needs: [["mainmenu", "Menu"]], css: s => {
+      const z = ":not(#core-ad16)";
+      // The window root's markers as a scope of the target itself (every selector starts with Core UI's root).
+      const collapsed = `:is(html[${INGAME_RAIL_ATTRIBUTE}="collapsed"] *)`;
+      const clear = `:is(html[${INGAME_RAIL_ATTRIBUTE}="collapsed"]:not([${INGAME_FOCUS_ATTRIBUTE}="pane"]) *)`;
+      const resting = `:is(html[${INGAME_RAIL_ATTRIBUTE}]:not([${INGAME_FOCUS_ATTRIBUTE}="pane"]) *)`;
+      const previewing = `:is(html[${INGAME_FOCUS_ATTRIBUTE}="controller"] *)`;
+      const px = `${INGAME_RAIL_PX}px`;
+      const content = ["AppColumn", "AppColumnContent", "ActiveContent", "FocusedColumn", "ControllerColumnFocused"].map(key => s("mainmenu", key)).filter(Boolean);
+      const app = s("mainmenu", "AppColumn");
+      const panes = [s("configsummary", "ControllerConfiguratorSummary"), s("configurator", "ControllerConfiguratorMain"), s("overlay", "ControllerConfiguratorWrapper")].filter(Boolean);
+      const none = imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" });
+      const card = `.${INGAME_PREVIEW_CLASS}`;
+      return `${ROOT} ${s("mainmenu", "Menu")}${collapsed}${z}{${imp({ width: px, "min-width": px, "max-width": px, flex: `0 0 ${px}`, "overflow-x": "hidden" })}}` +
+        `${ROOT} [${INGAME_CLEAR_ATTRIBUTE}]${clear}${z}{${none}}` +
+        `${ROOT} [${INGAME_CLEAR_ATTRIBUTE}]${clear} > canvas[data-core-ui-stars]${z}{${imp({ display: "none" })}}` +
+        (app ? `${content.map(sel => `${ROOT} ${app}${clear}${z}${sel === app ? "" : ` ${sel}`}`).join(",")}{${none}}` : "") +
+        `${ROOT} [${INGAME_LIST_ATTRIBUTE}]${collapsed}${z}{${imp({ "background-color": C.black })}}` +
+        (panes.length ? `${panes.map(pane => `${ROOT} ${pane}${resting}${z}`).join(",")}{${imp({ visibility: "hidden", "pointer-events": "none" })}}` : "") +
+        `${ROOT} ${card}${previewing}${z}:not(#core-ad16-card){${imp({ display: "flex", "flex-direction": "column", gap: "8px", position: "fixed", right: "4vw", top: "30vh",
+          width: "min(30vw, 420px)", "box-sizing": "border-box", padding: "18px 20px", "border-radius": FLOAT, "background-color": "rgba(8,10,14,0.86)", border: `1px solid ${SETTINGS_HAIRLINE_3420}`,
+          "box-shadow": "none", "pointer-events": "none", "z-index": "20", animation: "core-ingame-preview-in 220ms cubic-bezier(.22,1,.36,1) both" })}}` +
+        `${ROOT} ${card}-kicker${z}{${imp({ "font-size": "11px", "font-weight": "700", "letter-spacing": "0.12em", color: C.hint })}}` +
+        `${ROOT} ${card}-name${z}{${imp({ "font-size": "17px", "font-weight": "700", color: C.white, "line-height": "1.25" })}}` +
+        `${ROOT} ${card}-binds${z}{${imp({ display: "flex", "flex-wrap": "wrap", gap: "6px" })}}` +
+        `${ROOT} ${card}-binds > span${z}{${imp({ padding: "3px 8px", "border-radius": CONTROL, "background-color": FIELD_FILL, color: C.steel, "font-size": "12px" })}}` +
+        `${ROOT} ${card}-hint${z}{${imp({ "margin-top": "4px", "font-size": "12px", color: C.hint })}}`;
+    } },
     // ---- 3.4.23 (AC14, Vonn's photos b1102918 / 40478e76: Controller settings and Community Layouts all Steam blue) ----
     // A game's controller configurator pages (coreChromeState.ts routePage "controller-config") in Core's Option B look:
     // the page black (the stars of the fallback layer), Steam's blue panels and cards clear with a hairline under each
@@ -3406,6 +3445,12 @@ export const INGAME_RAIL_EMBLEM_PX = 30;
 // PREVIEW_CLASS (a test keeps them equal).
 export const INGAME_ROW_CONTROLLER_CLASS = "core-game-row-controller";
 export const INGAME_PREVIEW_CLASS = "core-ingame-preview";
+// 3.4.24 (AD16): the overlay's menu window root's focus state ("controller": Controller settings focused; "pane": the
+// focus in the right column, Steam's full controller pages), the elements to keep clear over the paused game and the
+// game's list (equal to coreInGameLayout.ts's own; a test keeps them equal).
+export const INGAME_FOCUS_ATTRIBUTE = "data-core-ingame-focus";
+export const INGAME_CLEAR_ATTRIBUTE = "data-core-ingame-clear";
+export const INGAME_LIST_ATTRIBUTE = "data-core-ingame-list";
 export const INGAME_RAIL_EMBLEM = "data:image/svg+xml," + encodeURIComponent(CORE_EMBLEM_SVG);
 export const AC12_SLIDER = { bandPx: 16, trackPx: 4, knobPx: 15 } as const;
 

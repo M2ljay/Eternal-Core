@@ -100,7 +100,7 @@ import { setLibraryStripTitle } from "./coreLibraryStrip";
 import { STEAM_MENU_ITEMS_KEY } from "./steamMenuRegistry";
 import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID, targetSelectors } from "./coreUiStyles";
-import { createSnapshotProbe, setCoreUiSnapshotControl } from "./coreUiSnapshot";
+import { createSnapshotProbe, setCoreUiSnapshotControl, withExtraDocs } from "./coreUiSnapshot";
 import { createLegacyThemeGuard, cssLoaderName } from "./coreCssLoader";
 import { coreUiSetting, storeThemeSetting } from "./coreUiSetting";
 import { installStoreThemeSync } from "./coreStoreTheme";
@@ -1293,8 +1293,9 @@ export default definePlugin(() => {
       write: json => controlCall<[string], any>("save_core_ui_snapshot", json),
       log: message => console.info(message),
     });
-    setCoreUiSnapshotControl({ saveNow: () => probe.saveNow(steamUiDocuments(window, (DFL as any).Router)),
-      captureNow: reason => probe.captureNow(steamUiDocuments(window, (DFL as any).Router), reason) });
+    // 3.4.24 (AD15, AD17): plus the documents handed in (the game overlay's menu windows).
+    setCoreUiSnapshotControl({ saveNow: extra => probe.saveNow(withExtraDocs(steamUiDocuments(window, (DFL as any).Router), extra)),
+      captureNow: (reason, extra) => probe.captureNow(withExtraDocs(steamUiDocuments(window, (DFL as any).Router), extra), reason) });
     const stopLook = installCoreUi({ ui: DFL, decorate: library.decorate, undecorate: library.undecorate, probe, onRuntime: value => { runtime = value; }, orb: {
     state: () => {
       const live = jarvisLive?.snapshot();
