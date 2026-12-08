@@ -14,13 +14,13 @@ const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.t
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
-  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8"), { compilerOptions }).outputText;
+  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n"), { compilerOptions }).outputText;
   cache.set(file, exports);
   vm.runInNewContext(code, { exports, require: name => local[name] ? load(local[name]) : {}, Map, Set, WeakMap, Array, Object, JSON, Math, Number, String, RegExp, Date, Promise, Symbol, Error, TypeError,
     setTimeout, clearTimeout, console: { ...console, info: () => {} }, globalThis: {}, document: {} });
   return exports;
 }
-const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const plain = value => JSON.parse(JSON.stringify(value));
 const styles = load("coreUiStyles.ts");
 const sheet = maps => styles.buildCoreUiCssSource(maps, {});

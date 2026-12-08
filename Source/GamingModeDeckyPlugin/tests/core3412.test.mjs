@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { loadTs } from "./coreTsLoader.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const source = (file) => readFileSync(join(here, "..", "src", file), "utf8");
+const source = (file) => readFileSync(join(here, "..", "src", file), "utf8").replace(/\r\n/g, "\n");
 const styles = loadTs("coreUiStyles.ts");
 const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "";
 const searchMaps = { searchresults: { GamepadSearch: "_GS", ResultTemplate: "_RT", ResultTemplateImage: "_RTI", Title: "_TI", Description: "_DE", LibraryImageWithName: "_LIN" },

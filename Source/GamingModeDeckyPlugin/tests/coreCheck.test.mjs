@@ -14,7 +14,7 @@ const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
-  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8"), { compilerOptions }).outputText;
+  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n"), { compilerOptions }).outputText;
   const require = name => local[name] ? load(local[name]) : {};
   vm.runInNewContext(code, { exports, require, Map, Set, WeakMap, WeakSet, Array, Object, JSON, Math, Number, String, Date, Intl, Promise, console, Symbol, URL, RegExp, Error, Proxy, isFinite: Number.isFinite });
   cache.set(file, exports);
@@ -232,7 +232,7 @@ test("3.4.13 polish: the scheduler logs when it is scheduled, owed, deferred (on
   assert.match(lines[5], /passed/);
   assert.equal(runs, 1);
   stop();
-  const wiring = readFileSync(new URL("../src/CoreCheckPanel.tsx", import.meta.url), "utf8");
+  const wiring = readFileSync(new URL("../src/CoreCheckPanel.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.match(wiring, /log: checkLog,\n  \}\);/, "the scheduler's lines reach agent.log");
   assert.match(wiring, /function checkLog\(line: string\) \{[\s\S]*?logToAgent\(line\);/);
 });
@@ -260,7 +260,7 @@ test("words: the notification, the Health row and going back with the settings, 
 });
 
 test("wiring: installed at Core's start, a row in Dashboard > System > Advanced, the Updates page offers going back with the settings", () => {
-  const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+  const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.match(source("index.tsx"), /installOptionalHook\("Core check", \(\) => installCoreCheck\(/);
   // 3.4.16 (G8): System > Advanced is a page of Steam Settings > Core (CoreSystemPage.tsx).
   assert.match(source("CoreSystemPage.tsx"), /<CoreCheckRow locale=\{locale\} \/>/);
@@ -268,7 +268,7 @@ test("wiring: installed at Core's start, a row in Dashboard > System > Advanced,
   const panel = source("CoreCheckPanel.tsx");
   assert.match(panel, /event\.preventDefault\(\); event\.stopPropagation\(\);\s*onInput\(\);/, "the press that stops the check is swallowed");
   assert.doesNotMatch(panel, /\.click\(\)/, "the check never clicks anything");
-  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   for (const method of ["core_safety_state", "core_smoke_conditions", "core_smoke_shortcut", "core_check_start", "core_check_capture", "core_check_finish"])
     assert.match(main, new RegExp(`async def ${method}\\(`), method);
   const updates = load("coreUpdates.ts");

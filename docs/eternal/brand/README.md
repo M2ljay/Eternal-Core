@@ -48,7 +48,7 @@ orb on the TV (3.4.13 tour 55). The generator builds it from the same heart (`gl
 Access rail tab (24 px) and the Jarvis panel header (28 px) use it. At 32 px and up, Jarvis keeps the emblem alone.
 Only Jarvis has a glyph; the other branches keep the emblem alone at every small size.
 
-Colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#3E8BFF`, Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
+Colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#B44CFF` (highlight `#D46BFF`, deep `#5B1FA8`), Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
 Jarvis `#39D0FF`; platinum bevels `#FFFFFF` / `#C8D3E2` / `#69768A`, satin face `#FFFFFF` / `#E5ECF5` / `#BFCAD9` /
 `#8795AA`. Eternal's diamond has no world. The folders below are the 3.4.3 family, kept for reference.
 

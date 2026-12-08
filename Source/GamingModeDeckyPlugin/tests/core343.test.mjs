@@ -13,7 +13,7 @@ function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
   cache.set(file, exports);
-  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8"), {
+  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React },
   }).outputText;
   const require = name => {
@@ -155,10 +155,10 @@ test("A. acceptance: nothing in the update path tells anyone to go to the deskto
 });
 
 test("A. wiring: the backend relays, the agent's routes, the notice opens the Dashboard at Updates", () => {
-  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   for (const name of ["core_update_state", "core_update_check", "core_update_install", "core_update_rollback"]) assert.match(main, new RegExp(`async def ${name}\\(`), name);
   assert.match(main, /"\/core\/update\/rollback\?confirm=" \+ str\(confirm\)/);
-  const agent = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/MarkIIIHost.CoreUpdate.cs", import.meta.url), "utf8");
+  const agent = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/MarkIIIHost.CoreUpdate.cs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   for (const route of ["/core/update/state", "/core/update/check", "/core/update/install", "/core/update/rollback"]) assert.ok(agent.includes(`"${route}"`), route);
   const index = source("index.tsx");
   assert.match(index, /installUpdateNotice\(\{/);
@@ -420,9 +420,9 @@ test("E4. Jarvis is set up from the TV: a field for what is missing, hidden once
     const copy = report.jarvisCopy(language);
     for (const key of ["stNotSetUp", "eNeedsKey", "helperOff"]) assert.doesNotMatch(copy[key], DESKTOP, `${language}.${key}`);
   }
-  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.match(main, /async def core_jarvis_secret\(self, name, value\):\n\s+if name not in \("haToken", "anthropicKey"\)/);
-  const agent = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/MarkIIIHost.Jarvis.cs", import.meta.url), "utf8");
+  const agent = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/MarkIIIHost.Jarvis.cs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.match(agent, /app\.MapPost\("\/jarvis\/secret"/);
   assert.doesNotMatch(agent.slice(agent.indexOf('"/jarvis/secret"'), agent.indexOf('"/jarvis/reload"')), /value = value|text = value|Results\.Json\(new \{ ok = true, value/, "the secret is never answered back");
 });

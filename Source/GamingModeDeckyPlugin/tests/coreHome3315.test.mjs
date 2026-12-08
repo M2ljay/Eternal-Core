@@ -28,14 +28,14 @@ function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl, toaster: { toast() {} } };
   if (cache.has(file)) return cache.get(file);
   const exports = {};
-  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8"), { compilerOptions }).outputText;
+  const code = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n"), { compilerOptions }).outputText;
   cache.set(file, exports);
   vm.runInNewContext(code, { exports, require: name => local[name] ? load(local[name]) : {}, Map, Set, WeakMap, WeakSet, Array, Object, JSON, Math, Number, String, RegExp, Date, Intl,
     Promise, setTimeout, clearTimeout, setInterval: () => 1, clearInterval: () => {}, queueMicrotask, console: { ...console, info: () => {}, warn: () => {}, debug: () => {} },
     encodeURIComponent, decodeURIComponent, Symbol, Function, Error, TypeError, globalThis: sandboxWindow, window: sandboxWindow, document: { getElementById: () => null, querySelectorAll: () => [] }, localStorage: { getItem: () => null } });
   return exports;
 }
-const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const styles = load("coreUiStyles.ts");
 const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "";
 const sheet = maps => styles.buildCoreUiCssSource(maps, {});

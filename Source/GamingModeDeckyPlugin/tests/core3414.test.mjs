@@ -7,10 +7,10 @@ import { fileURLToPath } from "node:url";
 import { loadTs } from "./coreTsLoader.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const source = (file) => readFileSync(join(here, "..", "src", file), "utf8");
+const source = (file) => readFileSync(join(here, "..", "src", file), "utf8").replace(/\r\n/g, "\n");
 
 test("1. toasts clear the footer band: Core's toast window and Steam's toast window", () => {
-  const ps = readFileSync(join(here, "..", "quick_settings", "helper", "core_toast.ps1"), "utf8");
+  const ps = readFileSync(join(here, "..", "quick_settings", "helper", "core_toast.ps1"), "utf8").replace(/\r\n/g, "\n");
   assert.match(ps, /\$footerShare = 44 \/ 758/);
   assert.match(ps, /\$footer = \[int\]\[Math\]::Round\(\$footerShare \* \$workH\)\n\s+\$y = if \(\$position -like "top\*"\) \{ \$work\.Top \+ \$gap \} else \{ \$work\.Bottom - \$h - \$gap - \$footer \}/, "physical pixels, above the footer band");
   assert.match(ps, /else \{ \$work\.Right - \$w - \$gap - \$step \}/, "the right margin is unchanged");
@@ -72,7 +72,7 @@ test("3. Jarvis below 32 px: the voice core's glyph, generated from the heart, f
   const marks = source("coreMarks.tsx");
   assert.match(marks, /const glyph = size < GLYPH_BELOW_PX \? FAMILY_GLYPHS\[branch\] : undefined;/);
   assert.match(marks, /if \(!glyph\) return <CoreEmblem branch=\{branch\} variant="alone"/, "32 px and up: the emblem alone");
-  const svg = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "brand", "marks", "2.5d", "jarvis-glyph.svg"), "utf8");
+  const svg = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "brand", "marks", "2.5d", "jarvis-glyph.svg"), "utf8").replace(/\r\n/g, "\n");
   assert.equal(svg, glyph + "\n", "the export matches the code's copy");
-  assert.match(readFileSync(join(here, "..", "..", "..", "docs", "eternal", "brand", "README.md"), "utf8"), /Jarvis at small sizes \(3\.4\.14\)/);
+  assert.match(readFileSync(join(here, "..", "..", "..", "docs", "eternal", "brand", "README.md"), "utf8").replace(/\r\n/g, "\n"), /Jarvis at small sizes \(3\.4\.14\)/);
 });

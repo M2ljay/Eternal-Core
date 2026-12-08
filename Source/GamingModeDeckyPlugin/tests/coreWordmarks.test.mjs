@@ -141,7 +141,7 @@ test("the full hearts are the family sheets' own (nothing redrawn)", () => {
 });
 
 test("Phase 2 wiring, by Vonn's rule: one brand mark per screen, never a wordmark beside its own emblem", () => {
-  const marks = readFileSync(join(src, "coreMarks.tsx"), "utf8");
+  const marks = readFileSync(join(src, "coreMarks.tsx"), "utf8").replace(/\r\n/g, "\n");
   assert.match(marks, /export function FamilyWordmark\(/);
   assert.match(marks, /useId\("cwm"\)/);
   assert.match(marks, /buildFamilyWordmarkSvg\(branch, \{ height, finish, tracking, idPrefix: id \}\)/);
@@ -160,7 +160,7 @@ test("Phase 2 wiring, by Vonn's rule: one brand mark per screen, never a wordmar
   assert.ok(!existsSync(join(src, "DashboardPage.tsx")));
   // Only CORE and ETERNAL wordmarks anywhere in Core's UI, and ETERNAL only in coreMarks.tsx (About's maker line).
   for (const file of readdirSync(src).filter((f) => /\.(ts|tsx)$/.test(f))) {
-    const text = readFileSync(join(src, file), "utf8");
+    const text = readFileSync(join(src, file), "utf8").replace(/\r\n/g, "\n");
     for (const m of text.matchAll(/(?:FamilyWordmark branch=|buildFamilyWordmarkSvg\()"([a-z-]+)"/g)) {
       assert.ok(m[1] === "core" || (m[1] === "eternal" && file === "coreMarks.tsx"), `${file}: ${m[1]} wordmark`);
     }

@@ -8,8 +8,8 @@ import { loadTs } from "./coreTsLoader.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "..", "src");
-const source = (file) => readFileSync(join(src, file), "utf8");
-const agent = (file) => readFileSync(join(here, "..", "..", "GamingModeAgent", "GamingMode.Services", file), "utf8");
+const source = (file) => readFileSync(join(src, file), "utf8").replace(/\r\n/g, "\n");
+const agent = (file) => readFileSync(join(here, "..", "..", "GamingModeAgent", "GamingMode.Services", file), "utf8").replace(/\r\n/g, "\n");
 const LANGUAGES = ["en", "it", "es", "fr", "de", "pt", "uk", "ru", "zh", "ja", "ko", "hi"];
 
 const steamPages = (controller) => [
@@ -136,7 +136,7 @@ test("4. tour 66: the TV pairs from the TV (Health's fix and Settings > Power), 
   assert.match(dialog, /void runTvPairing\(method => call\(method\), words,/);
   assert.match(dialog, /void save\("tvEnabled", on\)/);
   // The backend and the agent.
-  const main = readFileSync(join(here, "..", "main.py"), "utf8");
+  const main = readFileSync(join(here, "..", "main.py"), "utf8").replace(/\r\n/g, "\n");
   assert.match(main, /async def core_tv_find\(self\):\n        return await asyncio\.to_thread\(self\._agent_local, "POST", "\/tv\/find", timeout=12\)/);
   assert.match(main, /async def core_tv_pair\(self\):\n        return await asyncio\.to_thread\(self\._agent_local, "POST", "\/tv\/pair-here", timeout=80\)/);
   assert.match(main, /_TV_SETTING = r"\(\?:[^"]*\|tvEnabled\|tvTurnOn\|tvTurnOff\|tvInput\|/);

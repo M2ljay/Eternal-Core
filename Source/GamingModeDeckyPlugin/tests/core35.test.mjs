@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { loadTs } from "./coreTsLoader.mjs";
 
 const src = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
-const source = (file) => readFileSync(join(src, file), "utf8");
+const source = (file) => readFileSync(join(src, file), "utf8").replace(/\r\n/g, "\n");
 
 test("tour 52 / 3.4.10 tour 54: the audio card holds the output picker and the volume at Steam's spacing, with nothing growing under the picker", () => {
   const center = source("ControlCenter.tsx");
@@ -49,7 +49,7 @@ test("tour 62: Core's update card shows one line after an update, not 'up to dat
 });
 
 // ---- Health hints name places that exist (tour 64: "Pair the TV in Core Dashboard > Settings > TV", no such tab) ----
-const agentFix = readFileSync(join(src, "..", "..", "GamingModeAgent", "GamingMode.Services", "HealthFix.cs"), "utf8");
+const agentFix = readFileSync(join(src, "..", "..", "GamingModeAgent", "GamingMode.Services", "HealthFix.cs"), "utf8").replace(/\r\n/g, "\n");
 const desktop = join(src, "..", "..", "Playhub");
 function hintTexts() {
   const health = loadTs("healthReport.ts", { "./decky": {} }).healthCopy("en");
@@ -65,14 +65,14 @@ export function hintPaths(text) {
   return out;
 }
 function desktopNames() {
-  const en = JSON.parse(readFileSync(join(desktop, "Assets", "Localization", "en.json"), "utf8"));
-  const loc = readFileSync(join(desktop, "Services", "LocalizationService.cs"), "utf8");
+  const en = JSON.parse(readFileSync(join(desktop, "Assets", "Localization", "en.json"), "utf8").replace(/\r\n/g, "\n"));
+  const loc = readFileSync(join(desktop, "Services", "LocalizationService.cs"), "utf8").replace(/\r\n/g, "\n");
   const english = (it) => en[it] ?? /\["([^"]+)"\] = V\("([^"]+)"/.exec(loc.split("\n").find((l) => l.includes(`["${it}"] = V(`)) ?? "")?.[2] ?? it;
-  const window = readFileSync(join(desktop, "MainWindow.xaml.cs"), "utf8");
+  const window = readFileSync(join(desktop, "MainWindow.xaml.cs"), "utf8").replace(/\r\n/g, "\n");
   const pages = [...window.matchAll(/NavItem\("([^"]+)"/g)].map((m) => english(m[1]));
   const cards = [];
   for (const file of readdirSync(desktop).filter((f) => /^MainWindow.*\.cs$/.test(f)))
-    for (const m of readFileSync(join(desktop, file), "utf8").matchAll(/IconHeader\([^,]+, "([^"]+)"/g)) cards.push(english(m[1]));
+    for (const m of readFileSync(join(desktop, file), "utf8").replace(/\r\n/g, "\n").matchAll(/IconHeader\([^,]+, "([^"]+)"/g)) cards.push(english(m[1]));
   return { pages, cards };
 }
 
@@ -136,7 +136,7 @@ test("tour 56: Settings > Power is the sleep animation, sleep after streaming, u
   assert.equal(power.POWER_LANGUAGES.length, 12);
   assert.match(power.powerWords("en").nightLine, /\{time\}/);
   assert.equal(power.UPDATE_NIGHT_HOUR, 5, "the agent's UpdateNight.RestartHour");
-  assert.match(readFileSync(join(src, "..", "..", "GamingModeAgent", "GamingMode.Services", "UpdateNight.cs"), "utf8"), /internal const int RestartHour = 5,/);
+  assert.match(readFileSync(join(src, "..", "..", "GamingModeAgent", "GamingMode.Services", "UpdateNight.cs"), "utf8").replace(/\r\n/g, "\n"), /internal const int RestartHour = 5,/);
   const center = source("ControlCenter.tsx");
   const page = center.slice(center.indexOf("function PowerPage"), center.indexOf("function ToastPositionRow"));
   assert.match(page, /<SettingToggle setting=\{sleepSequenceSetting\}/);

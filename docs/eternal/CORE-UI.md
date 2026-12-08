@@ -108,7 +108,7 @@ frames, icons and the family row from the shipped code: `docs/eternal/brand/mock
   (every branch and variant, and the 128/64/32/16 px renders). `--check` (run by `tests/coreForm.test.mjs`) fails on
   any stale copy. Every SVG is standalone (viewBox, width, height); ids carry branch and variant (`eRing-core-hero`,
   `dPlatHead-core-lock`); Flat and One colour carry no defs; orbits are native elliptical arcs.
-- Family colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#3E8BFF`, Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
+- Family colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#B44CFF` (highlight `#D46BFF`, deep `#5B1FA8`), Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
   Jarvis `#39D0FF`. The family mark is the solid platinum keyhole (never hollow) with bevels, satin face, the orbit at
   -19.5 degrees and the branch's world (Eternal has none).
 - `src/coreMarkGeometry.ts`: the family mark's orbit (centre 160,96; 98 x 29; -19.5 degrees), `familyMarkSvg` (with the
