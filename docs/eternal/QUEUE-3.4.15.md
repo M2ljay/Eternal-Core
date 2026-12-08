@@ -380,3 +380,6 @@ Library numbers: Core's own work down to 22-47 ms/s (was 70-160). Long tasks sti
 - AB6 steam-menu-down step timed out (one Down never reached). Steam menu focus itself is fixed (Home shows the plate + crimson bar).
 - AB7 Power menu: still "a black background with no stars" on ModalOverlayBackground (Z7 didn't land).
 - Good: Steam menu focus visible; Quick Access > Core header icons on the title line; notification count beside the title; Core emblem on the toast; Decky plugin captures work (CSS Loader, Forge...); Achievements headings at least render; VR tab count correct (2 GAMES).
+- AB8. (Gemini, 67) Assemble QAM header: the Online pill squeezes the title to "Ass…". Drop the pill from the title bar (the name row below already shows the status dot) so "Assemble" always fits. (Assemble 1.1.6.)
+- AB9. (Gemini, 68) Awesome Mix QAM header truncates to "Awesome …": reduce the title size (17-18 px, matching Core's other QAM titles) or otherwise make it fit beside the Expand button. (Mix 1.4.1.) Check every plugin's QAM title fits (Core, Collector, Forge, Armory too).
+- AB10. (Gemini, 56) Notifications: CLEAR ALL wraps to a second line; put it at the right end of the title row (with the count beside the title). Duplicate Core icon = AB5.
