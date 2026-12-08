@@ -18,7 +18,7 @@
 // Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
 
 import { targetSelectors, resolvedTargetTable, resolveTemplate, CORE_FOCUS_RING, CORE_TOGGLE, type CoreUiMaps } from "./coreUiStyles";
-import { checkNavRow, checkCoverUnderTabs, checkCoverClip, checkCoverOnScreen, checkFocused, pageChecks, gameGeometry, homeRowGeometry, type CheckResult, type GameGeometry, type HomeRowGeometry } from "./coreUiChecks";
+import { checkNavRow, checkCoverUnderTabs, checkCoverClip, checkCoverOnScreen, checkFocused, pageChecks, gameGeometry, homeRowGeometry, libraryChromeGeometry, type CheckResult, type GameGeometry, type HomeRowGeometry, type LibraryChrome } from "./coreUiChecks";
 
 // 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
 export const SNAPSHOT_DEPTH = 10;
@@ -735,10 +735,10 @@ export function gameGeometryPick(games: GameGeometry[]): GameGeometry | undefine
 }
 // 3.4.19 (W19): on a game page also the shell's geometry (`game`: top bar, tab row, Play), which the UI Tour's parity
 // step compares between the Steam game's captures and the ROM's.
-export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { results: CheckResult[]; verdict: Record<string, string>; game?: GameGeometry; homeRow?: HomeRowGeometry } {
+export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { results: CheckResult[]; verdict: Record<string, string>; game?: GameGeometry; homeRow?: HomeRowGeometry; libraryChrome?: LibraryChrome } {
   const maps = sheet?.maps ?? {};
   const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
-    tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true),
+    tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), tabSelected: resolveTemplate(maps, "{tabbedpage.Selected}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true),
     // 3.4.16: the toggles probe (Steam's toggle in Core's colours), from either toggle map.
     toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
     toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE,
@@ -764,7 +764,10 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
   // 3.4.19 (W20): on Home, its tab row's place, which the tour's "home-tab-row" step compares across Home's tabs.
   let homeRow: HomeRowGeometry | undefined;
   for (const doc of docs) { if (homeRow) break; try { homeRow = homeRowGeometry(doc, dom); } catch { /* Next document. */ } }
-  return { results: results.slice(0, 60), verdict, ...(game ? { game } : {}), ...(homeRow ? { homeRow } : {}) };
+  // 3.4.23 (AB2, AC2): on the Library, its strip, footer and grid top, which the tour's "library-chrome" step compares.
+  let libraryChrome: LibraryChrome | undefined;
+  for (const doc of docs) { if (libraryChrome) break; try { libraryChrome = libraryChromeGeometry(doc); } catch { /* Next document. */ } }
+  return { results: results.slice(0, 60), verdict, ...(game ? { game } : {}), ...(homeRow ? { homeRow } : {}), ...(libraryChrome ? { libraryChrome } : {}) };
 }
 function safeProbes(docs: any[], sheet: SnapshotInput["sheet"]): ProbeRecord[] {
   // With the Steam menu or Quick Access open only the probes of those menus run (the page under them is not this page).

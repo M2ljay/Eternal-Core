@@ -19,7 +19,8 @@ import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
-import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe } from "./coreUiTour";
+import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe, type WalkStep } from "./coreUiTour";
+import { AB_KIND_VARIANTS, abVerdict, applyStyleVariant, bisectNext, coreSheetText, restoreStyleVariant, sheetGroups, sheetStats } from "./coreStyleAb";
 import { attributeLongTasks, perfDelta, perfSnapshot, perfSpanList, perfSpans, type PerfCounters } from "./corePerf";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
@@ -470,11 +471,14 @@ function focusedElement(): any {
   for (const doc of lookupDocs()) { try { const found = doc.querySelector(".gpfocus"); if (found && visibleElement(found)) return found; } catch { /* Next. */ } }
   return undefined;
 }
-function pressDown(target: any) {
+function pressDown(target: any) { press(target, DIR_DOWN); }
+// 3.4.23 (AB1): the same press in any direction (the style A/B walks back up).
+export const DIR_UP = 9;
+function press(target: any, button: number) {
   const doc = target?.ownerDocument; const view = doc?.defaultView;
   if (!view) return;
   for (const type of ["vgp_onbuttondown", "vgp_onbuttonup"]) {
-    try { target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button: DIR_DOWN, source: 1, is_repeat: false } })); } catch { /* Next. */ }
+    try { target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button, source: 1, is_repeat: false } })); } catch { /* Next. */ }
   }
 }
 function itemLabel(element: any): string {
@@ -541,33 +545,36 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
     return all.filter(element => !visited.has(element) && !element.querySelector?.(".Focusable, .DialogButton, button")
       && !Array.from(visited).some((seen: any) => seen?.contains?.(element) || element.contains?.(seen)));
   };
+  // 3.4.23 (AB1): one press (Down for the walk, Up for the style A/B's way back), measured the same way.
+  const move = async (button: number): Promise<WalkStep> => {
+    const before = Number(scroller.scrollTop) || 0, began = performance.now();
+    press(current, button);
+    let next = current;
+    while (performance.now() - began < WALK_STEP_WAIT_MS) {
+      await sleep(16);
+      const now = focusedElement();
+      if (now && now !== current) { next = now; break; }
+    }
+    const ms = performance.now() - began;
+    // The scroll that follows the focus, until it holds still.
+    await scrollSettled(scroller);
+    // A focus that left the scroller (a sidebar, the top bar) ends the walk: it is not followed.
+    if (next !== current && !scroller.contains(next)) return { moved: false, ms: 0, inView: true, delta: 0, top: Number(scroller.scrollTop) || 0, atEnd: true };
+    const moved = next !== current;
+    if (moved) { visited.add(next); current = next; }
+    let r = current.getBoundingClientRect?.();
+    const seen = (box: any) => !!box && walkInView(box, viewport);
+    for (const waitedFrom = performance.now(); moved && !seen(r) && performance.now() - waitedFrom < WALK_VIEW_WAIT_MS;) { await sleep(32); r = current.getBoundingClientRect?.(); }
+    const top = Number(scroller.scrollTop) || 0;
+    const inView = seen(r);
+    return { moved, ms: moved ? ms : 0, inView, ...(!inView && r ? { side: r.top < 0 ? "above" as const : "below" as const, label: itemLabel(current) } : {}), delta: top - before, top,
+      atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
+  };
   return {
     viewport,
     top: () => Number(scroller.scrollTop) || 0,
-    step: async () => {
-      const before = Number(scroller.scrollTop) || 0, began = performance.now();
-      pressDown(current);
-      let next = current;
-      while (performance.now() - began < WALK_STEP_WAIT_MS) {
-        await sleep(16);
-        const now = focusedElement();
-        if (now && now !== current) { next = now; break; }
-      }
-      const ms = performance.now() - began;
-      // The scroll that follows the focus, until it holds still.
-      await scrollSettled(scroller);
-      // A focus that left the scroller (a sidebar, the top bar) ends the walk: it is not followed.
-      if (next !== current && !scroller.contains(next)) return { moved: false, ms: 0, inView: true, delta: 0, top: Number(scroller.scrollTop) || 0, atEnd: true };
-      const moved = next !== current;
-      if (moved) { visited.add(next); current = next; }
-      let r = current.getBoundingClientRect?.();
-      const seen = (box: any) => !!box && walkInView(box, viewport);
-      for (const waitedFrom = performance.now(); moved && !seen(r) && performance.now() - waitedFrom < WALK_VIEW_WAIT_MS;) { await sleep(32); r = current.getBoundingClientRect?.(); }
-      const top = Number(scroller.scrollTop) || 0;
-      const inView = seen(r);
-      return { moved, ms: moved ? ms : 0, inView, ...(!inView && r ? { side: r.top < 0 ? "above" as const : "below" as const, label: itemLabel(current) } : {}), delta: top - before, top,
-        atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
-    },
+    step: async () => move(DIR_DOWN),
+    stepUp: async () => move(DIR_UP),
     // 3.4.19 (W2): only items never focused AND below the last capture (an item already passed, or one beside the focus
     // in a grid, was on screen and is not unreachable). Items above where the walk began are not counted.
     unreached: () => {
@@ -589,6 +596,31 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
 // PerformanceObserver long tasks (with their attribution), the page's DOM mutations, and Core's own counters
 // (corePerf.ts). Paused while a capture is taken: the deltas, long tasks, mutations and Core's work in that time are
 // left out. Never throws; a part the window cannot give is simply empty.
+// 3.4.23 (AB1): the document whose sheet the style A/B switches: the one holding the focus (Big Picture's window).
+function abDoc(): any { return focusedElement()?.ownerDocument ?? lookupDocs().find((doc: any) => (Number(doc?.defaultView?.innerWidth) || 0) > 200) ?? lookupDocs()[0]; }
+// 3.4.23 (agent m4/3423-perf): a plugin page's own tab (Awesome Mix's full-screen tabs: role="tablist" > role="tab"), by
+// its label or its place, activated through its own handler (Steam's Focusable onActivate), never a click.
+function pluginTab(label: string, index: number): boolean {
+  for (const doc of lookupDocs()) {
+    try {
+      const tabs = Array.from(doc.querySelectorAll('[role="tablist"] [role="tab"]')).filter(visibleElement) as any[];
+      if (!tabs.length) continue;
+      const wanted = tabs.find(tab => String(tab.textContent ?? "").trim().toLowerCase() === label.toLowerCase()) ?? tabs[index];
+      if (!wanted) continue;
+      for (const props of fiberPropsChain(wanted).slice(0, 6)) {
+        if (typeof props?.onActivate === "function") { props.onActivate(); return true; }
+        if (typeof props?.onClick === "function") { props.onClick(); return true; }
+      }
+      wanted.focus?.(); press(wanted, 1);
+      return true;
+    } catch { /* Next document. */ }
+  }
+  return false;
+}
+// 3.4.23 (AC8): the top bar's own search field (off the Search page), for the magnifier check.
+function headerSearchInput(): any {
+  return first(selectors("header").map(header => `${header} input`));
+}
 export function startTourPerf(): PerfProbe | undefined {
   const doc: any = focusedElement()?.ownerDocument ?? lookupDocs()[0];
   const view: any = doc?.defaultView;
@@ -885,6 +917,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
       toast: body => toaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
       downloadState,
+      pluginTab,
     };
     const stamp = new Date().toTimeString().slice(0, 8);
     const summary = await runTour({
@@ -916,9 +949,18 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         toastDrawnByCore: coreDrawsToasts,
         qamUnread,
         focusWalker,
+        headerSearchInput,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
       perf: { start: startTourPerf },
+      // 3.4.23 (AB1): the style A/B in the window that shows the Library (Big Picture's).
+      styleAb: {
+        stats: () => { const text = coreSheetText(abDoc()); return text ? sheetStats(text) : undefined; },
+        groups: () => sheetGroups(coreSheetText(abDoc())),
+        apply: variant => applyStyleVariant(abDoc(), variant),
+        restore: () => { for (const doc of lookupDocs()) restoreStyleVariant(doc); },
+        variants: AB_KIND_VARIANTS, verdict: abVerdict, bisectNext,
+      },
       keepAlive: () => keepAlive.beat(),
       // 3.4.21 (Y9): woken the way Steam ends a screensaver (Screensaver.ForceScreensaver false), then real input.
       screensaver: { active: screensaverActive, wake: async () => { await dismissScreensaver(); return keepAlive.wake(); } },

@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { FiGrid, FiPlus, FiSearch } from "react-icons/fi";
-import { CORE, CORE_RADII, CORE_SLOT_FILL, coreAlpha, coreFocus } from "./corePalette";
+import { CORE, CORE_QAM, CORE_RADII, CORE_SLOT_FILL, coreAlpha, coreFocus } from "./corePalette";
 import { addShortcut, iconSource, launchOverlayShortcut, listPrograms, listShortcuts, removeShortcut, renameShortcut, setShortcutSdl3,
   type ProgramEntry, type ShortcutEntry } from "./api";
 import { applyShortcutOrder, moveShortcutTo, readShortcutOrder, writeShortcutOrder } from "./shortcutOrder";
@@ -25,6 +25,47 @@ export const APPS_PROGRAMS_WAIT_MS = 22000;
 
 // 3.4.19 (W20): the Add app slot's look.
 export const APPS_ADD_SLOT = { aspect: "4/3", fill: CORE_SLOT_FILL, edge: coreAlpha(CORE.white, 0.16), radiusPx: 8, liftPx: 4 } as const;
+// 3.4.23 (AC1, Vonn's TV photo 8975: the focused Add app slot drew a pale teal plate; Gemini: show the TV apps already on
+// the PC): the slot is gunmetal (Core's slate) at rest and Core's grey plate with the short crimson line when focused, with an
+// id's weight so no Steam or palette focus fill can outrank it; an empty page also shows the TV / media apps already in
+// Steam as non-Steam shortcuts (Stremio, Nuvio, ...), A opens one through Steam.
+export const APPS_ADD_GUNMETAL = CORE_QAM.slate;
+// Names that make a non-Steam shortcut a TV or media app (lower case, matched as words at the start of its name).
+export const STEAM_MEDIA_APPS = ["stremio", "nuvio", "plex", "kodi", "jellyfin", "emby", "netflix", "youtube", "disney", "prime video", "amazon prime", "hulu", "max", "hbo",
+  "crunchyroll", "twitch", "spotify", "apple tv", "apple music", "vlc", "mpv", "paramount", "peacock", "tidal", "deezer", "pluto", "tubi", "moonlight", "parsec", "infuse"];
+export const STEAM_MEDIA_MAX = 8;
+const SHORTCUT_APP_TYPE = 1073741824;
+export function isMediaAppName(name: unknown): boolean {
+  const text = String(name ?? "").toLowerCase().trim();
+  return !!text && STEAM_MEDIA_APPS.some(word => text === word || text.startsWith(`${word} `) || text.startsWith(`${word}:`) || text.startsWith(`${word}-`));
+}
+// The TV / media apps among Steam's non-Steam shortcuts, not already among Core's apps (by name). Pure on the list given.
+export function steamMediaApps(apps: any[], own: string[] = []): Array<{ appid: number; name: string }> {
+  const mine = new Set(own.map(name => String(name).toLowerCase().trim()));
+  const out: Array<{ appid: number; name: string }> = [];
+  for (const app of apps.slice(0, 5000)) {
+    try {
+      if (Number(app?.app_type) !== SHORTCUT_APP_TYPE) continue;
+      const name = String(app?.display_name ?? "").trim();
+      if (!isMediaAppName(name) || mine.has(name.toLowerCase()) || out.some(item => item.name.toLowerCase() === name.toLowerCase())) continue;
+      out.push({ appid: Number(app.appid), name });
+      if (out.length >= STEAM_MEDIA_MAX) break;
+    } catch { /* Next. */ }
+  }
+  return out;
+}
+function steamApps(): any[] {
+  try { const all = (window as any).appStore?.allApps; return Array.isArray(all) ? all : all && typeof all.values === "function" ? Array.from(all.values()) : []; } catch { return []; }
+}
+function runSteamApp(appid: number) {
+  try {
+    const overview = (window as any).appStore?.GetAppOverviewByAppID?.(appid);
+    const gameId = String(overview?.m_gameid ?? overview?.gameid ?? appid);
+    (window as any).SteamClient?.Apps?.RunGame?.(gameId, "", -1, 100);
+  } catch { /* Steam stays where it is. */ }
+}
+const IN_STEAM: Record<string, string> = { en: "Already in Steam", it: "Già in Steam", de: "Schon in Steam", fr: "Déjà dans Steam", es: "Ya en Steam" };
+export const inSteamWord = (locale?: string) => IN_STEAM[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? IN_STEAM.en;
 const css = `
 .core-apps{padding:12px 0 32px;min-width:0;color:${CORE.steel}}
 .core-apps-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -45,6 +86,11 @@ const css = `
 .core-app-tile[data-core-app-id="add"] .core-app-name{color:${CORE.steel};font-size:13.6px}
 .core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};transform:translateY(-${APPS_ADD_SLOT.liftPx}px)!important;border-color:transparent!important}
 .core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible) svg{color:${CORE.white}}
+/* 3.4.23 (AC1): gunmetal slot, Core's plate when focused (an id's weight: nothing teal or light outranks it). */
+.core-apps .core-app-tile[data-core-app-id="add"]:not(#core-apps-a):not(#core-apps-b){background:${APPS_ADD_GUNMETAL};background-image:none;border:1px solid transparent}
+.core-apps .core-app-tile:is(.gpfocus,:focus-visible):not(#core-apps-a):not(#core-apps-b){${coreFocus("under", { important: true })}}
+.core-apps .core-app-tile:is(.gpfocus,:focus-visible) *:not(svg):not(svg *):not(img){background-color:transparent!important}
+.core-apps-steam-head{margin:6px 0 8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
 .core-apps-empty{display:flex;flex-direction:column;gap:6px;max-width:640px;padding:4px 2px 14px}
 .core-apps-empty b{font-size:20px;font-weight:650;color:${CORE.white}}
 .core-apps-empty span{font-size:15px;color:${CORE.hint}}
@@ -203,8 +249,17 @@ export function AppsHomeTab({ locale }: { locale: string }) {
       </Focusable>}
   </div>;
 
-  return <div className="core-apps" data-core-apps="apps"><style>{css}</style>
+  const media = shortcuts.length ? [] : steamMediaApps(steamApps(), shortcuts.map(item => item.name));
+  return <div className="core-apps" data-core-apps="apps" data-core-apps-steam={String(media.length)}><style>{css}</style>
     {shortcuts.length ? null : <div className="core-apps-empty" role="status" data-core-apps-empty=""><b>{words.appsEmptyTitle}</b><span>{words.appsEmptyBody}</span></div>}
+    {media.length ? <>
+      <div className="core-apps-steam-head">{inSteamWord(locale)}</div>
+      <Focusable className="core-apps-grid" flow-children="grid">
+        {media.map(app => <div key={`steam-${app.appid}`} data-core-apps-steam-tile="" style={{ display: "contents" }}>
+          <AppTile id={`steam:${app.appid}`} title={app.name} words={{ open: copy.open }} onPress={() => runSteamApp(app.appid)} />
+        </div>)}
+      </Focusable>
+    </> : null}
     <Focusable ref={grid} className="core-apps-grid" flow-children="grid">
       <AppTile id="add" title={copy.addApp} Fallback={FiPlus} words={{ open: copy.addApp }} onPress={() => void openLibrary()} />
       {shortcuts.map(shortcut => <AppTile key={shortcut.id} id={shortcut.id} title={shortcut.name} icon={iconSource(shortcut.iconBase64)} moving={moving === shortcut.id}

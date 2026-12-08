@@ -535,7 +535,7 @@ export function checkSearchPill(doc: any): CheckResult[] {
   } catch { return []; }
 }
 
-export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string }): CheckResult[] {
+export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; tabSelected?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string }): CheckResult[] {
   const view = doc?.defaultView;
   const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
     // 3.4.20 (X6, X8, X9, X17).
@@ -548,6 +548,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checksPages3422(doc, dom),
     // 3.4.22 (Z19, Z32).
     ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
+    // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks).
+    ...checks3423(doc, dom),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -557,6 +559,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile,.core-home-tile")) out.push(checkCoverClip(cover ?? focused, view), checkCoverOnScreen(cover ?? focused, doc));
     // 3.4.20 (X15): a Steam cover focused under a strip (the Library's): the strip names it, on top.
     out.push(...checkFocusStrip(doc, cover));
+    // 3.4.23 (AC2): the focused Library cover's line is what paints at its place (hit test, paint chain).
+    out.push(...checkLibraryLinePaint(doc, cover));
   }
   return out;
 }
@@ -1250,4 +1254,322 @@ export function checkSearchChips(doc: any): CheckResult[] {
     if (!chips && page !== "search") return [];
     return searchChipsVerdict({ page, chips });
   } catch { return []; }
+}
+
+// ---- 3.4.23 (agent m4/3423-perf: AB1-AB3, AC1, AC2, AC7, AC8): checks that find this round's list by themselves ----
+//   libraryLinePaint  the focused Library cover's crimson line is what paints at its own place: a hit test at three points
+//                     along the line (its ::after taking pointer events for that read only) answers the cover itself; else
+//                     the element on top is named with its z-index / opacity / position chain up to the cover, and the
+//                     line's own computed box (AC2: the line "still invisible on the TV", the 3.4.22 libraryLine probe
+//                     passing on computed style alone).
+//   brandIcon         the open console tab's icon is tinted in its family's brand colour (a mask over the icon, the brand
+//                     fill), the other tabs' icons are not, and one tab only carries a marker (AC2).
+//   achievementsLoading  Home > Achievements does not sit on its "…" loading marks: a tab mounted more than
+//                     ACH_LOADING_MAX_MS ago still loading fails (AB3).
+//   achievementsArt   the Closest to 100% covers are 2:3 portrait boxes, the art drawn whole (no cover crop of art of
+//                     another shape) and no blurred fill (AC1).
+//   appsPage          the Apps page shows no teal or light plate, and an empty page shows the row of TV / media apps
+//                     already in Steam when there are any (AC1).
+//   headerDownload    while Steam downloads: Core's crimson arc around the avatar is drawn and Steam's own download icon
+//                     is not (AC7).
+//   searchIcon        the focused search field's magnifier is clear of the crimson bar (4 px air) and not clipped (AC8).
+//   truncatedTitle    no heading or tab label is cut with an ellipsis (scrollWidth over clientWidth).
+//   runawayIcon       no title or header icon (an svg, or a logo picture on a Core or plugin page) is drawn larger than
+//                     RUNAWAY_ICON_PX square (Awesome Mix's 280 px cassette, AC5).
+// And per Library capture its chrome (libraryChromeGeometry): the strip, the footer and the grid's top edge, compared
+// across captures by the tour's library-chrome step.
+
+export type Box = { top: number; height: number };
+export type LibraryChrome = { strip?: Box; footer?: Box; gridTop?: number; shown?: boolean; key?: string };
+const boxOf = (r: Rect): Box => ({ top: Math.round(r.top * 10) / 10, height: Math.round((r.bottom - r.top) * 10) / 10 });
+export function libraryChromeGeometry(doc: any): LibraryChrome | undefined {
+  const scroller = all(doc, "[data-core-library-scroller]").find(shownRect);
+  if (!scroller) return undefined;
+  const view = doc.defaultView;
+  const height = Number(view?.innerHeight) || 0;
+  const strip = all(doc, "[data-core-focus-strip]")[0];
+  const stripBox = strip && !strip.hidden ? shownRect(strip) : undefined;
+  const footer = all(doc, "[data-core-ui-chrome]:not([data-core-ui-header])").map(element => ({ element, r: shownRect(element) }))
+    .find(item => !!item.r && height > 0 && item.r.bottom >= height - 2 && item.r.top > height / 2)?.r;
+  const grid = shownRect(scroller);
+  return { ...(stripBox ? { strip: boxOf(stripBox) } : {}), ...(footer ? { footer: boxOf(footer) } : {}), ...(grid ? { gridTop: Math.round(grid.top * 10) / 10 } : {}), shown: !!stripBox || !strip };
+}
+
+// The paint chain from `node` up to (not including) `stop`: tag.class z / opacity / position, nearest first.
+export function paintChain(node: any, stop: any, view: any, depth = 8): string {
+  const parts: string[] = [];
+  try {
+    for (let current = node, n = 0; current && current !== stop && n < depth; current = current.parentElement, n++) {
+      const style = view.getComputedStyle(current);
+      parts.push(`${label(current)} z=${style.zIndex} op=${style.opacity} pos=${style.position}${style.transform && style.transform !== "none" ? " tf" : ""}${style.willChange && style.willChange !== "auto" ? ` wc=${style.willChange}` : ""}${style.isolation === "isolate" ? " iso" : ""}`);
+    }
+  } catch { /* What was read. */ }
+  return parts.join(" < ").slice(0, 300);
+}
+export const LINE_PROBE_ATTRIBUTE = "data-core-line-probe";
+// Pure: the verdict from the three hits (true: the cover itself answered) and what was on top.
+export function linePaintVerdict(seen: { hits: boolean[]; top?: string; chain?: string; line: string }): CheckResult {
+  if (seen.hits.length && seen.hits.every(Boolean)) return { id: "libraryLinePaint", ok: true };
+  if (!seen.hits.length) return { id: "libraryLinePaint", ok: true, where: "not measured" };
+  return { id: "libraryLinePaint", ok: false, why: `the line is not on top (${seen.hits.filter(Boolean).length}/${seen.hits.length} points): ${seen.top ?? "nothing"} paints over it; ${seen.line}`.slice(0, 220), where: (seen.chain ?? "").slice(0, 300) };
+}
+export function checkLibraryLinePaint(doc: any, cover: any): CheckResult[] {
+  if (!cover?.closest?.("[data-core-library-scroller]")) return [];
+  const view = doc?.defaultView;
+  const box = shownRect(cover);
+  if (!view || !box) return [];
+  let after: any;
+  try { after = view.getComputedStyle(cover, "::after"); } catch { after = undefined; }
+  if (!after || !after.content || after.content === "none") return [{ id: "libraryLinePaint", ok: false, why: "the focused cover draws no ::after line" }];
+  const blend = String(after.mixBlendMode ?? "normal"), clip = String(after.clipPath ?? "none"), mask = String(after.webkitMaskImage ?? after.maskImage ?? "none");
+  const line = `line pos=${after.position} dsp=${after.display} ${after.width}x${after.height} bottom=${after.bottom} left=${after.left} z=${after.zIndex} op=${after.opacity} vis=${after.visibility} blend=${blend}${clip !== "none" ? ` clip=${clip.slice(0, 30)}` : ""}${mask !== "none" ? " mask" : ""} tf=${String(after.transform).slice(0, 40)}`;
+  // A line blended into the art (Steam's own ::after blend mode) reads as no line on bright covers.
+  if (blend !== "normal" || clip !== "none" || mask !== "none") return [{ id: "libraryLinePaint", ok: false, why: `the line is blended or clipped into the art: ${line}`.slice(0, 220) }];
+  // The line's centre: inside the cover's bottom edge (its bottom offset and half its height, scaled with the cover).
+  const scale = (box.right - box.left) / Math.max(1, Number(cover.offsetWidth) || (box.right - box.left));
+  const bottom = (parseFloat(after.bottom) || 4) + (parseFloat(after.height) || 3) / 2;
+  const y = box.bottom - bottom * scale, mid = (box.left + box.right) / 2;
+  const style = doc.createElement("style");
+  style.textContent = `[${LINE_PROBE_ATTRIBUTE}]::after{pointer-events:auto !important}`;
+  const hits: boolean[] = [];
+  let top: any;
+  try {
+    doc.head.appendChild(style);
+    cover.setAttribute(LINE_PROBE_ATTRIBUTE, "");
+    for (const dx of [-8, 0, 8]) {
+      const hit = doc.elementFromPoint(mid + dx * scale, y);
+      const ok = hit === cover;
+      hits.push(ok);
+      if (!ok && !top) top = hit;
+    }
+  } catch { /* Not measured. */ }
+  finally { try { cover.removeAttribute(LINE_PROBE_ATTRIBUTE); style.remove(); } catch { /* Gone. */ } }
+  const chain = top ? paintChain(top, cover.contains(top) ? cover : null, view) : undefined;
+  return [linePaintVerdict({ hits, top: top ? `${label(top)}${cover.contains(top) ? " (inside the cover)" : " (outside the cover)"}` : undefined, chain, line })];
+}
+
+// AC2: the brand colours of the console tabs (equal to coreUiStyles.ts LIBRARY_BRAND_COLOURS; a test keeps them equal).
+export const BRAND_COLOURS: Record<string, string> = { playstation: "#3E8BFF", nintendo: "#E60012", sega: "#0089CF", xbox: "#107C10", retro: "#FF8A1F" };
+export function brandIconVerdict(tabs: Array<{ tone?: string; selected: boolean; fill: string; masked: boolean; lines: number }>): CheckResult[] {
+  if (!tabs.length) return [];
+  const out: CheckResult[] = [];
+  const open = tabs.find(tab => tab.selected);
+  if (open?.tone && BRAND_COLOURS[open.tone]) {
+    const want = hexKey(BRAND_COLOURS[open.tone]);
+    out.push(open.masked && open.fill === want ? { id: "brandIcon", ok: true } : { id: "brandIcon", ok: false, why: `the open ${open.tone} tab's icon is ${open.masked ? `rgb(${open.fill || "none"})` : "not tinted (no mask)"}, not ${BRAND_COLOURS[open.tone]}` });
+  }
+  const stray = tabs.find(tab => !tab.selected && tab.masked && tab.fill !== "" && tab.fill !== "0,0,0");
+  if (stray) out.push({ id: "brandIcon", ok: false, why: `a tab that is not open (${stray.tone ?? "?"}) has a tinted icon` });
+  const marked = tabs.filter(tab => tab.lines > 0).length;
+  if (marked > 1) out.push({ id: "brandIcon", ok: false, why: `${marked} tabs carry a marker (one only)` });
+  if (!out.length) out.push({ id: "brandIcon", ok: true });
+  return out;
+}
+export function checkBrandIcons(doc: any, dom: { tabTitle?: string; tabSelected?: string }): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view || !pageIs(doc, "library")) return [];
+  const tabs = all(doc, "[data-core-tab][data-core-icon]").filter(shownRect).slice(0, 14);
+  if (!tabs.length) return [];
+  const seen = tabs.map(tab => {
+    const title = dom.tabTitle ? tab.querySelector?.(dom.tabTitle) : null;
+    let fill = "", masked = false, lines = 0;
+    try {
+      const icon = view.getComputedStyle(title ?? tab, "::before");
+      const mask = String(icon.webkitMaskImage ?? icon.maskImage ?? "none");
+      masked = mask !== "none" && mask !== "";
+      fill = masked ? rgbKey(String(icon.backgroundColor ?? "")) : "";
+      const marker = view.getComputedStyle(title ?? tab, "::after");
+      if (marker && marker.content && marker.content !== "none" && Number(marker.opacity) > 0.5 && CRIMSON.test(String(marker.backgroundColor ?? ""))) lines++;
+    } catch { /* Not read. */ }
+    const selected = (dom.tabSelected ? !!tab.matches?.(dom.tabSelected) : false) || tab.getAttribute?.("aria-selected") === "true";
+    return { tone: tab.getAttribute?.("data-core-tone") ?? undefined, selected, fill, masked, lines };
+  });
+  return brandIconVerdict(seen);
+}
+
+// AB3: a tab still loading this long after it mounted is stuck (the TV filled it later; the tour must see why).
+export const ACH_LOADING_MAX_MS = 8000;
+export function achievementsLoadingVerdict(seen: { state: string; ageMs: number; marks: number }): CheckResult[] {
+  if (seen.state !== "loading" && seen.marks === 0) return [{ id: "achievementsLoading", ok: true }];
+  if (seen.ageMs < ACH_LOADING_MAX_MS) return [];
+  return [{ id: "achievementsLoading", ok: false, why: `still loading ${Math.round(seen.ageMs / 1000)} s after the tab opened (${seen.marks} "…" mark(s) on screen)` }];
+}
+export function checkAchievementsLoading(doc: any, now: number = Date.now()): CheckResult[] {
+  const root = all(doc, "[data-core-achtab-state]").find(shownRect);
+  if (!root) return [];
+  const since = Number(root.getAttribute("data-core-achtab-since")) || 0;
+  const marks = all(root, ".core-ach-quiet").filter(element => String(element.textContent ?? "").trim() === "…").length;
+  return achievementsLoadingVerdict({ state: String(root.getAttribute("data-core-achtab-state")), ageMs: since ? now - since : ACH_LOADING_MAX_MS, marks });
+}
+
+// AC1: the covers of Closest to 100%.
+export function achievementsArtVerdict(arts: Array<{ width: number; height: number; fit: string; natural?: number; blurred: boolean }>): CheckResult[] {
+  if (!arts.length) return [];
+  const notPortrait = arts.find(art => art.width > 0 && Math.abs(art.height / art.width - 1.5) > 0.05);
+  if (notPortrait) return [{ id: "achievementsArt", ok: false, why: `a cover box is ${Math.round(notPortrait.width)}x${Math.round(notPortrait.height)}, not 2:3` }];
+  const cropped = arts.find(art => art.fit === "cover" && art.natural !== undefined && Math.abs(art.natural - 1.5) > 0.05);
+  if (cropped) return [{ id: "achievementsArt", ok: false, why: `a cover of shape ${cropped.natural!.toFixed(2)}:1 is cropped (object-fit: cover)` }];
+  if (arts.some(art => art.blurred)) return [{ id: "achievementsArt", ok: false, why: "a blurred fill is drawn behind a cover" }];
+  return [{ id: "achievementsArt", ok: true }];
+}
+export function checkAchievementsArt(doc: any): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view) return [];
+  const arts = all(doc, ".core-ach-card .core-ach-art").filter(shownRect).slice(0, 8).map(art => {
+    const r = shownRect(art)!;
+    const img = art.querySelector?.("img");
+    let fit = "", natural: number | undefined, blurred = false;
+    try {
+      if (img) { fit = String(view.getComputedStyle(img).objectFit ?? ""); if (img.naturalWidth > 0) natural = img.naturalHeight / img.naturalWidth; }
+      blurred = [art, ...all(art, "*")].some(node => /blur\(/.test(String(view.getComputedStyle(node).filter ?? "")) || /blur\(/.test(String(view.getComputedStyle(node, "::before").filter ?? "")));
+    } catch { /* Not read. */ }
+    return { width: r.right - r.left, height: r.bottom - r.top, fit, natural, blurred };
+  });
+  return achievementsArtVerdict(arts);
+}
+
+// AC1: teal (green and blue both well above red) or a light plate (all channels high) is never Core's.
+export function tealOrLight(key: string, alpha: number): boolean {
+  if (!key || alpha < 0.3) return false;
+  const [r, g, b] = key.split(",").map(Number);
+  return (g > r + 40 && b > r + 40) || (r >= 170 && g >= 170 && b >= 170);
+}
+export function appsPageVerdict(seen: { teal?: string; empty: boolean; steamApps: number; row: number }): CheckResult[] {
+  if (seen.teal) return [{ id: "appsPage", ok: false, why: `a teal or light fill on the Apps page`, where: seen.teal }];
+  if (seen.empty && seen.steamApps > 0 && seen.row === 0) return [{ id: "appsPage", ok: false, why: `the empty page shows no row of the ${seen.steamApps} TV / media app(s) already in Steam` }];
+  return [{ id: "appsPage", ok: true }];
+}
+export function checkAppsPage(doc: any): CheckResult[] {
+  const view = doc?.defaultView;
+  const root = all(doc, '[data-core-apps="apps"]').find(shownRect);
+  if (!root || !view) return [];
+  let teal: string | undefined;
+  for (const node of [root, ...all(root, "*")].slice(0, 200)) {
+    try {
+      if (!shownRect(node)) continue;
+      const style = view.getComputedStyle(node);
+      if (tealOrLight(rgbKey(String(style.backgroundColor ?? "")), alphaOf(style.backgroundColor))) { teal = `${label(node)} ${style.backgroundColor}`; break; }
+    } catch { /* Next. */ }
+  }
+  return appsPageVerdict({ teal, empty: !!root.querySelector?.("[data-core-apps-empty]"), steamApps: Number(root.getAttribute("data-core-apps-steam")) || 0, row: all(root, "[data-core-apps-steam-tile]").length });
+}
+
+// AC7: while something downloads.
+export function headerDownloadVerdict(seen: { downloading: boolean; arc: boolean; steamIcon?: string }): CheckResult[] {
+  if (seen.steamIcon) return [{ id: "headerDownload", ok: false, why: "Steam's download icon is drawn in the top bar", where: seen.steamIcon }];
+  if (!seen.downloading) return [];
+  return [seen.arc ? { id: "headerDownload", ok: true } : { id: "headerDownload", ok: false, why: "a download runs and no crimson arc is drawn around the avatar" }];
+}
+export function checkHeaderDownload(doc: any, header?: string): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view || !header) return [];
+  const bar = all(doc, header).find(shownRect);
+  if (!bar) return [];
+  const downloading = !!doc.documentElement?.hasAttribute?.("data-core-dl");
+  const arcEl = all(bar, "[data-core-avatar-arc]")[0];
+  let arc = false;
+  try { arc = !!arcEl && view.getComputedStyle(arcEl).display !== "none" && !!shownRect(arcEl); } catch { arc = false; }
+  // Steam's indicator: a small top-bar item holding a picture that is not the avatar's nor Core's own.
+  const icon = all(bar, "img").find(image => {
+    if (image.closest?.(".avatarHolder") || image.closest?.('[id^="core-"],[class*="core-"],[data-core-orb]')) return false;
+    const item = image.closest?.(".Focusable,button,[role='button']") ?? image.parentElement;
+    const r = item ? shownRect(item) : undefined;
+    return !!r && r.right - r.left <= 64 && r.bottom - r.top <= 64 && !hidden(item, view);
+  });
+  return headerDownloadVerdict({ downloading, arc, steamIcon: icon ? label(icon.closest?.(".Focusable,button,[role='button']") ?? icon) : undefined });
+}
+
+// AC8: the focused search field's magnifier and the crimson bar.
+export const SEARCH_ICON_AIR_PX = 4;
+export function searchIconVerdict(field: Rect, icon: Rect, bar: boolean): CheckResult {
+  if (icon.left < field.left - 0.5 || icon.right > field.right + 0.5 || icon.top < field.top - 0.5 || icon.bottom > field.bottom + 0.5)
+    return { id: "searchIcon", ok: false, why: `the magnifier is clipped by its field (icon ${Math.round(icon.left)}-${Math.round(icon.right)}, field ${Math.round(field.left)}-${Math.round(field.right)})` };
+  const barRight = field.left + BAR_INSET_PX + BAR_WIDTH_PX;
+  if (bar && icon.left < barRight + SEARCH_ICON_AIR_PX) return { id: "searchIcon", ok: false, why: `the magnifier starts ${Math.round(icon.left - field.left)} px in, over the crimson bar (wants ${BAR_INSET_PX + BAR_WIDTH_PX + SEARCH_ICON_AIR_PX})` };
+  return { id: "searchIcon", ok: true };
+}
+export function checkSearchIcon(doc: any, header?: string): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view) return [];
+  const fields = [...all(doc, "[data-core-search-pill]"), ...(header ? all(doc, `${header} div:has(> input)`) : [])]
+    .filter(field => shownRect(field) && (field.matches?.(":focus-within") || field.querySelector?.("input.gpfocus, input:focus")));
+  const field = fields[0];
+  if (!field) return [];
+  const icon = (Array.from(field.children ?? []) as any[]).find(child => String(child.tagName).toLowerCase() === "svg" && shownRect(child) && view.getComputedStyle(child).opacity !== "0");
+  const r = shownRect(field), i = icon ? shownRect(icon) : undefined;
+  if (!r || !i) return [];
+  let bar = false;
+  try { bar = drawsLeftBar(view.getComputedStyle(field).backgroundImage); } catch { bar = false; }
+  return [searchIconVerdict(r, i, bar)];
+}
+
+// Headings and tab labels cut with an ellipsis.
+export function truncatedVerdict(cut: string[]): CheckResult[] {
+  return [cut.length ? { id: "truncatedTitle", ok: false, why: `cut with an ellipsis: ${cut.slice(0, 4).map(text => `"${text}"`).join(", ")}${cut.length > 4 ? ` (+${cut.length - 4})` : ""}` } : { id: "truncatedTitle", ok: true }];
+}
+export function checkTruncatedTitles(doc: any, dom: { tabTitle?: string } = {}): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view) return [];
+  const width = Number(view.innerWidth) || 0, height = Number(view.innerHeight) || 0;
+  const candidates = all(doc, ["h1", "h2", "h3", "h4", '[role="tab"]', ...(dom.tabTitle ? [dom.tabTitle] : [])].join(",")).slice(0, 160);
+  const cut: string[] = [];
+  for (const element of candidates) {
+    try {
+      const r = shownRect(element);
+      if (!r || r.right <= 0 || r.bottom <= 0 || (width && r.left >= width) || (height && r.top >= height)) continue;
+      const holders = [element, ...(Array.from(element.children ?? []) as any[]).slice(0, 4)];
+      const clipped = holders.find(node => { const style = view.getComputedStyle(node); return style.textOverflow === "ellipsis" && node.scrollWidth > node.clientWidth + 1; });
+      if (clipped) cut.push(String(element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 30));
+    } catch { /* Next. */ }
+  }
+  return truncatedVerdict(cut);
+}
+
+// A title or header icon that grew past its size (Awesome Mix's cassette at 280 px).
+export const RUNAWAY_ICON_PX = 48;
+const TITLE_LIKE = /(title|header|logo|brand|masthead|topbar)/i;
+export function runawayVerdict(found: Array<{ where: string; width: number; height: number }>): CheckResult[] {
+  return [found.length ? { id: "runawayIcon", ok: false, why: `an icon ${Math.round(found[0].width)}x${Math.round(found[0].height)} px in a title or header (max ${RUNAWAY_ICON_PX})`, where: found[0].where } : { id: "runawayIcon", ok: true }];
+}
+function titleLike(element: any, depth = 6): boolean {
+  for (let node = element?.parentElement, n = 0; node && n < depth; node = node.parentElement, n++) {
+    const tag = String(node.tagName ?? "").toLowerCase();
+    if (/^h[1-4]$/.test(tag) || tag === "header") return true;
+    const cls = typeof node.className === "string" ? node.className : String(node.className?.baseVal ?? "");
+    if (TITLE_LIKE.test(cls)) return true;
+  }
+  return false;
+}
+export function checkRunawayIcons(doc: any): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view) return [];
+  const page = String(doc.documentElement?.getAttribute?.("data-core-page") ?? "");
+  // Game pages and the Library draw big art on purpose (a game's logo, covers): only svgs count there.
+  const pictures = !/^(game|library|home)$/.test(page);
+  const found: Array<{ where: string; width: number; height: number }> = [];
+  for (const element of all(doc, pictures ? "svg, img" : "svg").slice(0, 400)) {
+    try {
+      if (element.closest?.("svg") && element.closest("svg") !== element) continue;
+      const r = shownRect(element);
+      if (!r) continue;
+      const w = r.right - r.left, h = r.bottom - r.top;
+      if (w <= RUNAWAY_ICON_PX || h <= RUNAWAY_ICON_PX) continue;
+      if (element.closest?.("[data-core-ui-stars],[data-core-backdrop],.avatarHolder")) continue;
+      const tag = String(element.tagName).toLowerCase();
+      if (tag === "img") { const cls = String(element.className ?? "") + " " + String(element.parentElement?.className ?? ""); if (!/(logo|icon|brand|mark)/i.test(cls)) continue; }
+      if (!titleLike(element)) continue;
+      found.push({ where: label(element.parentElement ?? element), width: w, height: h });
+      break;
+    } catch { /* Next. */ }
+  }
+  return runawayVerdict(found);
+}
+
+export function checks3423(doc: any, dom: { tabTitle?: string; tabSelected?: string; header?: string } = {}): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [() => checkBrandIcons(doc, dom), () => checkAchievementsLoading(doc), () => checkAchievementsArt(doc), () => checkAppsPage(doc),
+    () => checkHeaderDownload(doc, dom.header), () => checkSearchIcon(doc, dom.header), () => checkTruncatedTitles(doc, dom), () => checkRunawayIcons(doc)]) {
+    try { out.push(...check()); } catch { /* The next check. */ }
+  }
+  return out;
 }

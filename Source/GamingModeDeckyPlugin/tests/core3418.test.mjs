@@ -316,7 +316,7 @@ test("V23: the tour walks a scrollable page down with the controller and capture
   assert.match(engine, /scroll: "content",\r?\n\s+enter: \(\) => \{ safe\(\(\) => deps\.steam\.closeMenus\(\), undefined\); deps\.steam\.openCoreSettings!\(category\); \}/, "every Settings > Core page");
   assert.match(engine, /scroll: scope === "qam" \? false : scope === "game" \? true : "grid",/, "Home's grids, the Library and the game page's tabs");
   const panel = source("CoreUiTourPanel.tsx");
-  assert.match(panel, /new view\.CustomEvent\(type, \{ bubbles: true, cancelable: true, detail: \{ button: DIR_DOWN/, "the controller's own event, never a scrollTop");
+  assert.match(panel, /new view\.CustomEvent\(type, \{ bubbles: true, cancelable: true, detail: \{ button(?:: DIR_DOWN)?, source: 1/, "the controller's own event, never a scrollTop");
   const python = readFileSync(join(here, "..", "quick_settings", "ui_tour.py"), "utf8");
   assert.match(python, /entry\["scroll"\] = /); assert.match(python, /item\["scroll"\] = page\["scroll"\]/);
   assert.equal(python, readFileSync(join(here, "..", "..", "Playhub", "Assets", "GamingModeDeckyPlugin", "gaming-mode", "quick_settings", "ui_tour.py"), "utf8"));

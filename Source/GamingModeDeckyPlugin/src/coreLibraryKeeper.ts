@@ -23,6 +23,7 @@ export const KEEPER_BOTTOM_ROOM_PX = 41 + 10;
 // KEEPER_MAX_WAITS times.
 export const KEEPER_DELAY_MS = 120;
 export const KEEPER_MAX_WAITS = 6;
+export const KEEPER_MAX_CORRECTIONS = 2;
 
 export type Band = { top: number; bottom: number };
 // The visible band of a Library grid: from the scroller's top edge (plus the lift's room) to the footer's top edge (or
@@ -55,7 +56,11 @@ function focusedIn(doc: any): any {
 // Installs the keeper on one document; answers its remover. `count` is told every check that read the page (corePerf).
 export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: number) => void): () => void {
   const view: any = doc.defaultView;
-  let timer: any, waits = 0, lastTop = NaN;
+  // 3.4.23 (AB2, tour 3.4.22: "focus left the screen 9x" on all-games-6 and covers "cut by BasicUI" at capture time,
+  // after the keeper had run): Steam's virtualized grid can scroll back after the keeper's correction (its own row
+  // arithmetic, on the re-render the scroll causes). The keeper looks again once its own scroll has stopped and
+  // corrects up to KEEPER_MAX_CORRECTIONS times per focus move.
+  let timer: any, waits = 0, lastTop = NaN, corrections = 0;
   const check = () => {
     timer = undefined;
     const started = typeof view?.performance?.now === "function" ? view.performance.now() : Date.now();
@@ -68,14 +73,15 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
       if (top !== lastTop && waits < KEEPER_MAX_WAITS) { lastTop = top; waits++; timer = view?.setTimeout?.(check, KEEPER_DELAY_MS); return; }
       const delta = keeperDelta(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
       if (delta) {
-        try { scroller.scrollBy({ top: delta, behavior: "smooth" }); } catch { scroller.scrollTop = top + delta; }
+        try { scroller.scrollBy({ top: delta, behavior: corrections > 0 ? "auto" : "smooth" }); } catch { scroller.scrollTop = top + delta; }
         count?.("library-keeper-scroll");
+        if (corrections++ < KEEPER_MAX_CORRECTIONS - 1) { waits = 0; lastTop = NaN; timer = view?.setTimeout?.(check, KEEPER_DELAY_MS); }
       }
     } catch { /* Steam's own scrolling stands. */ }
     finally { count?.("library-keeper", (typeof view?.performance?.now === "function" ? view.performance.now() : Date.now()) - started); }
   };
   const schedule = () => {
-    waits = 0; lastTop = NaN;
+    waits = 0; lastTop = NaN; corrections = 0;
     try { if (timer !== undefined) view?.clearTimeout?.(timer); } catch { /* A new one below. */ }
     timer = view?.setTimeout?.(check, KEEPER_DELAY_MS);
   };

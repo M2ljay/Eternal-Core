@@ -168,8 +168,15 @@ export const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
 export function arcDash(progress: number | undefined): string | undefined {
   return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
 }
+// 3.4.23 (AC7, Vonn: the avatar takes the downloads, a crimson arc around it, Steam's own icon hidden): the top bar's
+// avatar first (Core marks the bar data-core-ui-header), any avatar holder only when the bar is not marked; and the arc is
+// drawn again on the ring's one-second tick while a download runs, since Steam's re-render of the account button drops
+// the svg Core appended (3.4.22 drew it once per progress change only).
+export function avatarHolderIn(doc: any): any {
+  try { return doc?.querySelector?.("[data-core-ui-header] .avatarHolder") ?? doc?.querySelector?.(".avatarHolder") ?? undefined; } catch { return undefined; }
+}
 function drawArc(root: any, progress: number | undefined) {
-  const holder = root?.ownerDocument?.querySelector?.(".avatarHolder") ?? root?.querySelector?.(".avatarHolder");
+  const holder = avatarHolderIn(root?.ownerDocument) ?? root?.querySelector?.(".avatarHolder");
   if (!holder) return;
   let svg = holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`);
   const dash = arcDash(progress);
@@ -273,7 +280,11 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
     });
     if (handle?.unregister) stops.push(() => handle.unregister());
   } catch { /* No controller list on this client. */ }
-  const hear = () => { let next = false; try { next = listening(); } catch { next = false; } if (next !== heard) { heard = next; paint(); } };
+  const hear = () => {
+    let next = false; try { next = listening(); } catch { next = false; } if (next !== heard) { heard = next; paint(); }
+    // 3.4.23 (AC7): the arc back on the avatar when Steam's re-render took it away.
+    if (progress !== undefined) each(docs, root => { const holder = avatarHolderIn(root.ownerDocument); if (holder && !holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`)) drawArc(root, progress); });
+  };
   try { if (subscribeListening) stops.push(subscribeListening(hear)); } catch { /* Polled below. */ }
   const timer = host.setInterval?.(hear, 1000);
   hear(); paint();

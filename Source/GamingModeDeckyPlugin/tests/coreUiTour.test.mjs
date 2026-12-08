@@ -509,7 +509,7 @@ test("a whole run: every group in order, tabs switched through their models, the
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
     // 3.4.19 (W19): the parity step after both game pages (recorded, never captured).
     "game-parity",
-    "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
+    "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), "search", "search-focused", "plugin-mix-home", "plugin-mix-now-playing", "plugin-collector-console", "store-front", "store-app", "steam-menu", "power-menu",
     "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, "qam-decky-awesome-mix", "qam-decky-the-collector",
     tour.DASHBOARD_REDIRECT_KEY, "toast"]);
   // 3.4.19 (W3): the retired Plugins tab is no step of its own; its plugins' panels still are.
