@@ -26,6 +26,9 @@ import { createStarfield, prepareSurface, STARFIELD_MAX_COUNT } from "./coreStar
 export type LaunchSettings = { enabled: boolean; launch_info: boolean; timeout_enabled: boolean; timeout_seconds: number; exit_delay_seconds: number; imported_from?: string };
 export const DEFAULT_LAUNCH_SETTINGS: LaunchSettings = { enabled: true, launch_info: true, timeout_enabled: false, timeout_seconds: 50, exit_delay_seconds: 3 };
 export const FAIL_OPEN_MS = 75_000;
+// 3.4.22 (Z30): on Big Picture's document while Steam launches a game (wireLaunchScreen); equal to coreUiStyles.ts
+// GAME_LAUNCHING_ATTR (a test keeps them equal).
+export const LAUNCHING_ATTRIBUTE = "data-core-game-launching";
 // After the game's process runs, the longest the screen waits for Big Picture to lose the foreground.
 export const RUNNING_GRACE_MS = 30_000;
 // The press that launched the game never closes the screen.
@@ -379,11 +382,22 @@ export function wireLaunchScreen(screen: LaunchScreen, steam: any, doc: () => Do
     releases.push(() => { try { if (typeof registration === "function") registration(); else (registration.unregister ?? registration.Unregister)?.call(registration); } catch { /* Gone. */ } });
   };
   const apps = steam?.Apps, sessions = steam?.GameSessions, input = steam?.Input;
-  try { keep(apps?.RegisterForGameActionStart?.((...args: unknown[]) => screen.start(args))); } catch { /* Not on this client. */ }
+  // 3.4.22 (Z30): while Steam launches a game (its own launch screen, whether or not Core's Warp is up), Big Picture's
+  // document carries LAUNCHING_ATTRIBUTE, event-driven, so coreUiStyles.ts (game-launch-3422) keeps Core's wide-row plate
+  // off Steam's launch status panel, which holds the focus there. Cleared on the action's end, an error, the game's own
+  // lifetime note, and at the latest after FAIL_OPEN_MS.
+  let launchingTimer: ReturnType<typeof setTimeout> | undefined;
+  const launching = (on: boolean) => {
+    if (launchingTimer) { clearTimeout(launchingTimer); launchingTimer = undefined; }
+    try { const root = doc()?.documentElement; if (root) { if (on) root.setAttribute(LAUNCHING_ATTRIBUTE, "1"); else root.removeAttribute(LAUNCHING_ATTRIBUTE); } } catch { /* Next launch. */ }
+    if (on) launchingTimer = setTimeout(() => launching(false), FAIL_OPEN_MS);
+  };
+  releases.push(() => launching(false));
+  try { keep(apps?.RegisterForGameActionStart?.((...args: unknown[]) => { launching(launchStart(args).launch); screen.start(args); })); } catch { /* Not on this client. */ }
   try { keep(apps?.RegisterForGameActionTaskChange?.((...args: unknown[]) => screen.task(args))); } catch { /* Not on this client. */ }
-  try { keep(apps?.RegisterForGameActionEnd?.((...args: unknown[]) => screen.end(args))); } catch { /* Not on this client. */ }
-  try { keep(apps?.RegisterForGameActionShowError?.(() => screen.error())); } catch { /* Not on this client. */ }
-  try { keep(sessions?.RegisterForAppLifetimeNotifications?.((note: any) => screen.lifetime(Number(note?.unAppID) || 0, !!note?.bRunning))); } catch { /* Not on this client. */ }
+  try { keep(apps?.RegisterForGameActionEnd?.((...args: unknown[]) => { launching(false); screen.end(args); })); } catch { /* Not on this client. */ }
+  try { keep(apps?.RegisterForGameActionShowError?.(() => { launching(false); screen.error(); })); } catch { /* Not on this client. */ }
+  try { keep(sessions?.RegisterForAppLifetimeNotifications?.((note: any) => { launching(false); screen.lifetime(Number(note?.unAppID) || 0, !!note?.bRunning); })); } catch { /* Not on this client. */ }
   try {
     keep(input?.RegisterForControllerInputMessages?.(() => {
       if (!screen.visible()) return;

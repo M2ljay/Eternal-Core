@@ -40,7 +40,8 @@ import { backToScreenOne } from "./coreHomePages";
 import { markManagedPluginRows, relabelContextMenus, relabelQuickAccess } from "./coreLabels";
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
 import { coreNote } from "./coreNotes";
-import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
+import { learnedRevision } from "./coreLearnedClasses";
+import { CORE_FALLBACK_ATTRIBUTE, CORE_GAME_TAB_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routeGameTab, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
 import { markSteamSegments } from "./coreSettingsSegments3421";
 import { jarvisMenuStore } from "./jarvisPresence";
 import { notifWords, syncQamNotifications } from "./coreQamNotifications";
@@ -322,6 +323,8 @@ export const PANEL_SHARE = 0.7;
 
 export function createCoreUi(deps: CoreUiDeps) {
   let sheet: CoreUiSheet | undefined, builds = 0, field: Starfield | undefined;
+  // 3.4.22 (Z22): the learned-classes revision the sheet was built with.
+  let sheetLearned = -1;
   const logged = new Set<string>();
   const styles = new Map<Document, HTMLStyleElement>();
   const surfaces = new Map<HTMLElement, Surface>();
@@ -420,6 +423,9 @@ export function createCoreUi(deps: CoreUiDeps) {
   }
 
   function stylesheet(): CoreUiSheet | undefined {
+    // 3.4.22 (Z22): a class newly learned for the stylesheet (coreLearnedClasses.ts) rebuilds it once, event-driven.
+    if (sheet && learnedRevision() !== sheetLearned) { sheet = undefined; builds = 0; }
+    sheetLearned = learnedRevision();
     // Steam builds some class maps late, and Decky 4 fills its scope lists after start: rebuild until every
     // rule applies or MAX_BUILDS tries have passed, then keep what was found.
     if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS)) return sheet;
@@ -1692,6 +1698,10 @@ export function createCoreUi(deps: CoreUiDeps) {
           const page = routePage(overlayDoc ? read(() => String(doc.location?.pathname ?? "").replace(/^\/routes(?=\/)/, "")) : read(() => deps.route?.()));
           if (page) { if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page) doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page); }
           else if (doc.documentElement.hasAttribute(CORE_PAGE_ATTRIBUTE)) doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
+          // 3.4.22 (Z24): the open game tab, beside the page (coreChromeState.ts routeGameTab).
+          const gameTab = page === "game" ? routeGameTab(overlayDoc ? "" : read(() => deps.route?.())) : "";
+          if (gameTab) { if (doc.documentElement.getAttribute(CORE_GAME_TAB_ATTRIBUTE) !== gameTab) doc.documentElement.setAttribute(CORE_GAME_TAB_ATTRIBUTE, gameTab); }
+          else if (doc.documentElement.hasAttribute(CORE_GAME_TAB_ATTRIBUTE)) doc.documentElement.removeAttribute(CORE_GAME_TAB_ATTRIBUTE);
         } catch { route = ""; }
         // 3.3.12: the full-height Steam menu and Quick Access only while their own switch is on.
         const fullPanels = fullPanelsSetting.get();

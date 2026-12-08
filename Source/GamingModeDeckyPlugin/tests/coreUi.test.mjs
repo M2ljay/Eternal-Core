@@ -18,7 +18,7 @@ function load(file, stubs = {}, globals = {}) {
   const code = ts.transpileModule(source, { compilerOptions }).outputText;
   const require = name => {
     if (name in stubs) return stubs[name];
-    const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreStarfield": "coreStarfield.ts",
+    const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
       "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts", "./corePerf": "corePerf.ts" }[name];
     if (local) return load(local);
@@ -184,7 +184,9 @@ function checkSheet(sheet) {
     // 3.4.20 (X1, X9): Settings' page list items and the game page's action row are not in these fake maps either.
     "settings-groups-3420", "game-play-flat-3420",
     // 3.4.21 (Y6): the same action row.
-    "game-play-lifted-3421"]);
+    "game-play-lifted-3421",
+    // 3.4.22 (Z25, Z8): Steam's sections and the action row again.
+    "game-activity-slabs-3422", "rom-tab-row-parity-3422"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

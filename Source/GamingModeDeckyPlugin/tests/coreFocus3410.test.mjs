@@ -137,8 +137,8 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
     if (fill === "#2A2F36") assert.ok(/_con/.test(selector) || /:is\(:hover,:active\)/.test(selector), `#2A2F36 only inside Steam's context menus (lifted by Steam), or a primary's rest under :hover: ${where}`);
     // 3.4.19 (W19): Play / Install keeps its own locked gunmetal rest (#23282E) under the parked pointer and while pressed.
     else if (fill === styles.CORE_PLAY_BUTTON.rest) assert.ok(/:is\(:hover,:active\)/.test(selector), `${fill} only as Play's rest under :hover: ${where}`);
-    // 3.4.21 (Y6): Steam's own focused Play, which Steam brightens itself, is written at the lifted crimson.
-    else if (fill === styles.CORE_LIFTED.crimson) assert.match(selector, /PlayButton|_P\b|\.DialogButton/, `${fill} only on Steam's Play: ${where}`);
+    // 3.4.22 (Z4): the 3.4.21 lifted Play crimson is withdrawn; no #8A1C2C anywhere.
+    else if (fill === "#8A1C2C") assert.fail(`the withdrawn lifted crimson: ${where}`);
     else if (fill) assert.ok(FILLS.has(fill), `fill ${fill} is the standard's: ${where}`);
     const ring = body.match(/box-shadow:([^;]*)/)?.[1];
     // 3.4.15 (items 3, 32): no ring on art and none on a control inside a focused row. What is left: the black hairline

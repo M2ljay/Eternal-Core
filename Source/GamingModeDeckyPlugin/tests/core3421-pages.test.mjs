@@ -46,10 +46,11 @@ test("Y4: the focused wrapper of an empty Media page draws nothing; the empty st
 test("Y6: Steam's focused Play is written lifted, The Collector's exact; the check knows both", () => {
   const css = part(sheet, "game-play-lifted-3421");
   assert.match(css, /\._PB\._PB:not\(\.romm-native-play,\.romm-btn-play,\.romm-native-install,\.romm-btn-download-idle\):not\(\.romm-game-view \*\):is\(\.gpfocus,:focus-visible,:focus\)/);
-  assert.match(css, /\{background-color:#8A1C2C !important\}/);
+  // 3.4.22 (Z4): the lift is withdrawn; Steam's Play is written at the true crimson.
+  assert.match(css, /\{background-color:#E0314A !important\}/);
   const checks = loadTs("coreUiChecks.ts", {}, new Map());
-  assert.equal(checks.PLAY_LIFTED_HEX, styles.CORE_LIFTED.crimson);
-  assert.equal(styles.CORE_LIFTED.fill, "#2A2F36");
+  assert.equal(styles.CORE_STEAM_FOCUS.crimson, "#E0314A");
+  assert.equal(styles.CORE_STEAM_FOCUS.fill, "#4B545D");
   // A blend mode on a holder is named.
   const holder = { tagName: "DIV", className: "holder", parentElement: null };
   const button = { tagName: "DIV", className: "play", parentElement: holder, getBoundingClientRect: () => ({ left: 0, top: 0, right: 10, bottom: 10 }) };
@@ -63,7 +64,7 @@ test("Y8, Y15: the power menu: opaque backdrop, no Steam title, a box that neith
   assert.match(css, /\.BasicUIContextMenu:has\(\[data-core-power-menu\]\) > :not\(:has\(\[data-core-power-menu\]\)\)\{display:none !important\}/, "Steam's \"Power\" header");
   assert.match(css, /\.BasicUIContextMenu:has\(\[data-core-power-menu\]\) > :has\(\[data-core-power-menu\]\)\{transform:none !important;will-change:auto !important;overflow:visible !important/);
   assert.match(css, /\.core-power-list::before\{content:"" !important;position:fixed !important;left:0 !important;top:0 !important;width:100vw !important;height:100vh !important;z-index:-1 !important;background-color:#000000/);
-  assert.match(css, /\.core-power-list \._CI\._CI:is\(\.gpfocus,:focus-visible\),[^{]*\._CI\._CI\._F\._F\{background-color:#2A2F36 !important/);
+  assert.match(css, /\.core-power-list \._CI\._CI:is\(\.gpfocus,:focus-visible\),[^{]*\._CI\._CI\._F\._F\{background-color:#4B545D !important/, "3.4.22 (Z4): the standard's plate, no lift");
   // The list draws the registered Starfield as its last child.
   const created = [];
   const React = { createElement: (type, props, ...children) => { const node = { type, props: { ...(props ?? {}), children: children.length > 1 ? children : children[0] } }; created.push(node); return node; }, cloneElement: (node, props) => ({ ...node, props: { ...node.props, ...props } }), useState: value => [value, () => {}] };

@@ -11,10 +11,11 @@ import { coreHomeCopy } from "./coreHomeLocale";
 import { gameMenuProps } from "./coreGameMenu";
 import { SiSteam } from "react-icons/si";
 import {
-  CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RA_RECENT_ASK, RECENT_LIMIT, collectorBridge, fromBridge, gamesWithUnlocks, mergeClosest, mergeUnlocks, monthUnlocks, percentOf,
-  raNearlyDone, raUnlock, rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamNextUp, steamProgress, steamUnlocks, storeRates, storedModel, uniqueClosest, whenText, withRarity, writeJson,
-  type NearlyDone, type NextUp, type RarityCache, type Unlock,
+  CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RA_RECENT_ASK, RECENT_LIMIT, collectorBridge, gamesWithUnlocks, mergeClosest, mergeUnlocks, monthUnlocks, percentOf,
+  raNearlyDone, raUnlock, rarityCache, bridgeRead, modelHasData, sourceLines, sourcesHaveData, rarityStale, ratesFrom, readJson, steamClosest, steamNextUp, steamProgress, steamUnlocks, storeRates, storedModel, uniqueClosest, whenText, withRarity, writeJson,
+  type NearlyDone, type NextUp, type RarityCache, type SourceCounts, type Unlock,
 } from "./coreAchievements";
+import { coreNote } from "./coreNotes";
 import { favoriteArt } from "./coreFavoriteArt";
 
 const { Focusable, Navigation } = DFL as any;
@@ -125,13 +126,18 @@ const subscribeRarity = (listener: () => void) => { rarityListeners.add(listener
 // unlock at all (Steam's or RetroAchievements'), the next achievement to earn in each Steam game closest to 100%.
 const FALLBACK_GAMES = 24, FALLBACK_BATCH = 8;
 const lastPlayedOf = (appid: number) => { try { return Number((window as any).appStore?.GetAppOverviewByAppID?.(appid)?.rt_last_time_played) || 0; } catch { return 0; } };
+// 3.4.22 (Z3): what each source answered on the last read (counts and fixed codes only), for the log lines and the tour.
+let lastCounts: SourceCounts | undefined;
+export const lastAchievementCounts = () => lastCounts;
 export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: NearlyDone[]; month: number; next?: NextUp[] }> {
   const apps = (window as any).SteamClient?.Apps;
   // 3.4.21 (Y3): every answer is kept (by game), so the closest-to-100% row and the next achievements to earn can come
   // from the games asked when Steam's progress cache is empty.
   const answers = new Map<number, { game: { appid: number; name: string }; answer: unknown }>();
+  let askedCount = 0;
   const ask = async (game: { appid: number; name: string }) => {
     if (typeof apps?.GetMyAchievementsForApp !== "function") return undefined;
+    askedCount++;
     const answer = await withTimeout(Promise.resolve().then(() => apps.GetMyAchievementsForApp(String(game.appid))), TIMEOUT_MS);
     if (answer !== undefined && rarityStale(rarity, game.appid, Math.floor(Date.now() / 1000))) keepRates(game.appid, ratesFrom(answer));
     if (answer !== undefined) answers.set(game.appid, { game, answer });
@@ -142,10 +148,13 @@ export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: N
   let cache: any;
   try { cache = progressSource()?.m_achievementProgress?.mapCache; } catch { cache = undefined; }
   const bridge = collectorBridge(window);
-  const [raRecent, raClosest] = await Promise.all([
-    withTimeout(fromBridge(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock), TIMEOUT_MS),
-    withTimeout(fromBridge(bridge, "getClosestToComplete", CLOSEST_LIMIT, raNearlyDone), TIMEOUT_MS),
+  // 3.4.22 (Z3): read with what happened (bridgeRead), so the log line says why RetroAchievements gave nothing.
+  const timedOut = { status: "timeout", raw: 0, items: [] as never[] };
+  const [raRecentRead, raClosestRead] = await Promise.all([
+    withTimeout(bridgeRead(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock), TIMEOUT_MS).then(read => read ?? timedOut),
+    withTimeout(bridgeRead(bridge, "getClosestToComplete", CLOSEST_LIMIT, raNearlyDone), TIMEOUT_MS).then(read => read ?? timedOut),
   ]);
+  const raRecent: Unlock[] = raRecentRead.items, raClosest: NearlyDone[] = raClosestRead.items;
   const all = [...steam.flat(), ...(raRecent ?? [])];
   if (all.length < RECENT_LIMIT) {
     // 3.4.21 (Y3): Steam's progress cache can be empty (it fills as Steam shows achievements); the most recently played
@@ -167,6 +176,18 @@ export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: N
     if (!found.some(Boolean)) for (const { game, answer } of answers.values()) found.push(steamNextUp(answer, { appid: game.appid, name: game.name || nameOf(game.appid) }));
     next = found.filter((item): item is NextUp => !!item).slice(0, RECENT_LIMIT);
   }
+  // 3.4.22 (Z3): one line per source with counts, noted when it changes (coreNotes.ts: the tour's snapshot carries it).
+  let cacheSize = 0;
+  try { cacheSize = cache && typeof cache.size === "number" ? cache.size : cache && typeof cache === "object" ? Object.keys(cache).length : 0; } catch { cacheSize = 0; }
+  const steamUnlockCount = all.filter(unlock => unlock.source === "steam").length;
+  lastCounts = {
+    steam: { games: askedCount, answered: answers.size, unlocks: steamUnlockCount,
+      progress: uniqueClosest([steamClosest(cache, nameOf), asked]).length, cache: cacheSize },
+    ra: { bridge: bridge ? `v${Number.isInteger((bridge as any).version) ? (bridge as any).version : "?"}` : "absent",
+      recent: { status: raRecentRead.status, raw: raRecentRead.raw, read: raRecent.length }, closest: { status: raClosestRead.status, raw: raClosestRead.raw, read: raClosest.length } },
+  };
+  const lines = sourceLines(lastCounts);
+  try { coreNote("home-achievements:steam", lines.steam); coreNote("home-achievements:ra", lines.ra); } catch { /* Diagnostics only. */ }
   return { recent: mergeUnlocks([all]), closest, month: monthUnlocks(all, Date.now()), ...(next?.length ? { next } : {}) };
 }
 
@@ -196,12 +217,16 @@ type Model = { recent: Unlock[]; closest: NearlyDone[]; month?: number; next?: N
 export function CoreAchievementsTab({ locale }: { locale: string }) {
   const text = coreHomeCopy(locale);
   // Drawn at once from the last model shown (never waiting on the network), then refreshed in the background.
-  const [data, setData] = React.useState<Model | null>(() => storedModel(readJson(storage(), MODEL_KEY)) ?? null);
+  let [data, setData] = React.useState<Model | null>(() => storedModel(readJson(storage(), MODEL_KEY)) ?? null);
+  // 3.4.22 (Z3): whether this mount's read has answered; until it has, a stored model with nothing in it draws the loading
+  // marks, not the empty line.
+  const [fresh, setFresh] = React.useState(false);
+  const [counts, setCounts] = React.useState<SourceCounts | undefined>(() => lastAchievementCounts());
   React.useSyncExternalStore(subscribeRarity, () => rarityRevision, () => rarityRevision);
   React.useEffect(() => {
     let alive = true;
-    const read = () => void loadAchievements().then(next => { if (alive) { setData(next); writeJson(storage(), MODEL_KEY, next); } })
-      .catch(() => { if (alive) setData(prior => prior ?? { recent: [], closest: [] }); });
+    const read = () => void loadAchievements().then(next => { if (alive) { setData(next); setFresh(true); setCounts(lastAchievementCounts()); writeJson(storage(), MODEL_KEY, next); } })
+      .catch(() => { if (alive) { setFresh(true); setData(prior => prior ?? { recent: [], closest: [] }); } });
     read();
     const timer = window.setInterval(read, REFRESH_MS);
     // The Collector's bridge may register after Core: read again when it says it is ready.
@@ -210,6 +235,10 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
     return () => { alive = false; window.clearInterval(timer); try { window.removeEventListener(COLLECTOR_ACHIEVEMENTS_READY, ready); } catch { /* Gone. */ } };
   }, []);
   const now = Date.now();
+  if (!fresh && !modelHasData(data)) data = null;
+  // 3.4.22 (Z3): the tour's achievementsData check reads these (Core's own element): how many entries are drawn, and
+  // whether any source answered something.
+  const diag = { "data-core-achtab-state": fresh ? "read" : "loading", "data-core-achtab-data": counts ? (sourcesHaveData(counts) ? "data" : "none") : "unknown" };
   const recent = (data?.recent ?? []).map(unlock => withRarity(unlock, rarity)), closest = data?.closest ?? [];
   const next = recent.length ? [] : data?.next ?? [];
   // 3.4.20 (X14): beside the heading, this month's count; with none this month but older unlocks shown, when the last
@@ -219,9 +248,10 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
     : recent.length ? <span className="core-ach-month">{text.lastUnlock.replace("{when}", whenText(recent[0].at, now, locale))}</span> : null;
   // Nothing to show at all (once read): one line of hint text where the lists would start.
   // 3.4.21 (Y3): the next achievements to earn count as something to show (3.4.20 hid them behind this line).
-  if (data && !recent.length && !closest.length && !next.length) return <div className="core-home"><style>{css}</style>
+  const shown = recent.length + closest.length + next.length;
+  if (data && !shown) return <div className="core-home" {...diag} data-core-achtab-shown="0"><style>{css}</style>
     <Focusable className="core-ach-empty" focusable={true}>{text.achievementsEmpty}</Focusable></div>;
-  return <div className="core-home"><style>{css}</style>
+  return <div className="core-home" {...diag} data-core-achtab-shown={String(shown)}><style>{css}</style>
     <Focusable className="core-ach" flow-children="column">
       <div>
         <div className="core-ach-head-row"><h3>{text.closest}</h3>

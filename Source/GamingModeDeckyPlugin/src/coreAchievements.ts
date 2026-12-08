@@ -48,10 +48,42 @@ function parse(answer: unknown): any {
   try { return JSON.parse(answer); } catch { return undefined; }
 }
 
+// ---- 3.4.22 (Z3, Home > Achievements still empty after 3.4.21's bridge fix): the real cause ----
+// Steam's GetMyAchievementsForApp answers `{ result, data: { rgAchievements: AppAchievement[] } }` (@decky/ui
+// steam-client App.d.ts AppAchievementResponse): ONE flat list, each achievement carrying bAchieved / bHidden. Core read
+// only `data.achieved` / `data.unachieved` (a shape no current Steam client sends) and a bare array, so every Steam game
+// answered with no unlock, no progress, no next achievement and no rarity, and with RetroAchievements not configured
+// the tab drew its empty line. The lists are now read from every shape Steam uses: rgAchievements (the answer),
+// achieved / unachieved / hidden (arrays or maps, older clients and the tests), vecHighlight / vecUnachieved /
+// vecAchievedHidden (appDetailsStore's AppAchievements) and a bare array. A failed answer (result other than 1) with no
+// list is no list.
+export type AchievementLists = { achieved: any[]; locked: any[] };
+const listOf = (value: unknown): any[] => Array.isArray(value) ? value : value && typeof value === "object" ? Object.values(value as object) : [];
+export function achievementLists(answer: unknown): AchievementLists | undefined {
+  const whole = parse(answer);
+  const data = whole && typeof whole === "object" && !Array.isArray(whole) && whole.data !== undefined ? parse(whole.data) : whole;
+  if (!data || typeof data !== "object") return undefined;
+  const split = (items: any[]): AchievementLists => {
+    const achieved: any[] = [], locked: any[] = [];
+    for (const item of items.slice(0, 1000)) { if (!item || typeof item !== "object") continue; (item.bAchieved === true || item.achieved === true || item.achieved === 1 ? achieved : locked).push(item); }
+    return { achieved, locked };
+  };
+  if (Array.isArray(data)) return split(data);
+  if (Array.isArray(data.rgAchievements)) return split(data.rgAchievements);
+  if (data.achieved !== undefined || data.unachieved !== undefined) {
+    const achieved = listOf(data.achieved).slice(0, 1000).filter(item => item && typeof item === "object");
+    const locked = [...listOf(data.unachieved), ...listOf(data.hidden).filter(item => item?.bAchieved !== true)].slice(0, 1000).filter(item => item && typeof item === "object");
+    return { achieved, locked };
+  }
+  if (Array.isArray(data.vecHighlight) || Array.isArray(data.vecUnachieved) || Array.isArray(data.vecAchievedHidden))
+    return split([...listOf(data.vecHighlight), ...listOf(data.vecAchievedHidden), ...listOf(data.vecUnachieved)]);
+  return undefined;
+}
+
 // Steam's unlocked achievements of one game, from GetMyAchievementsForApp's answer.
 export function steamUnlocks(answer: unknown, game: { appid: number; name: string }): Unlock[] {
-  const data = parse(answer)?.data ?? parse(answer);
-  const achieved = Array.isArray(data?.achieved) ? data.achieved : Array.isArray(data) ? data.filter((item: any) => item?.bAchieved) : [];
+  // 3.4.22 (Z3): every answer shape (achievementLists).
+  const achieved = achievementLists(answer)?.achieved ?? [];
   const out: Unlock[] = [];
   for (const item of achieved.slice(0, 500)) {
     const at = epochSeconds(item?.rtUnlocked ?? item?.unlock_time);
@@ -67,8 +99,7 @@ export function steamUnlocks(answer: unknown, game: { appid: number; name: strin
 // 3.4.20 (X14, Vonn: the tab showed nothing): the next achievement to earn in a Steam game: the locked, visible one the
 // most players hold (the likeliest next unlock), from the same GetMyAchievementsForApp answer.
 export function steamNextUp(answer: unknown, game: { appid: number; name: string }): NextUp | undefined {
-  const data = parse(answer)?.data ?? parse(answer);
-  const locked = Array.isArray(data?.unachieved) ? data.unachieved : [];
+  const locked = achievementLists(answer)?.locked ?? [];
   let best: NextUp | undefined, bestRate = -1;
   for (const item of locked.slice(0, 500)) {
     const name = text(item?.strName ?? item?.name);
@@ -94,10 +125,9 @@ export function gamesWithUnlocks(cache: unknown, lastPlayed: (appid: number) => 
 // 3.4.21 (Y3): a Steam game's progress from its own GetMyAchievementsForApp answer (achieved and unachieved lists),
 // when Steam's progress cache holds nothing for it: started and not finished, else undefined.
 export function steamProgress(answer: unknown, game: { appid: number; name: string }): NearlyDone | undefined {
-  const data = parse(answer)?.data ?? parse(answer);
-  const achieved = Array.isArray(data?.achieved) ? data.achieved.length : undefined;
-  const unachieved = Array.isArray(data?.unachieved) ? data.unachieved.length : undefined;
-  if (achieved === undefined || unachieved === undefined) return undefined;
+  const lists = achievementLists(answer);
+  if (!lists) return undefined;
+  const achieved = lists.achieved.length, unachieved = lists.locked.length;
   const total = achieved + unachieved;
   if (!game.name || achieved <= 0 || unachieved <= 0) return undefined;
   return { source: "steam", game: game.name, appId: game.appid, unlocked: achieved, total };
@@ -163,14 +193,40 @@ export function raNearlyDone(item: any): NearlyDone | undefined {
 
 // Calls one bridge method; a throw, a rejection or a non-list answer is an empty list.
 export async function fromBridge<T>(bridge: any, method: string, limit: number, map: (item: any) => T | undefined): Promise<T[]> {
-  try {
-    if (typeof bridge?.[method] !== "function") return [];
-    const answer = parse(await Promise.resolve(bridge[method](Math.max(1, Math.min(50, Math.floor(limit) || 1)))));
-    if (answer && typeof answer === "object" && !Array.isArray(answer) && answer.ok === false) return [];
-    const list = Array.isArray(answer) ? answer : Array.isArray(answer?.items) ? answer.items : [];
-    return list.slice(0, 50).map(map).filter((item: T | undefined): item is T => item !== undefined);
-  } catch { return []; }
+  return (await bridgeRead(bridge, method, limit, map)).items;
 }
+// 3.4.22 (Z3): the same read with what happened, for the tour's log line: "ok", "absent" (no bridge or no such method),
+// the bridge's own reason code (not_configured, auth_failed, ...; only a plain lower-case code, never a message) or
+// "error". `raw` is how many items the bridge answered before mapping, `items` the ones Core could read.
+export type BridgeStatus = { status: string; raw: number };
+export async function bridgeRead<T>(bridge: any, method: string, limit: number, map: (item: any) => T | undefined): Promise<BridgeStatus & { items: T[] }> {
+  try {
+    if (typeof bridge?.[method] !== "function") return { status: "absent", raw: 0, items: [] };
+    const answer = parse(await Promise.resolve(bridge[method](Math.max(1, Math.min(50, Math.floor(limit) || 1)))));
+    if (answer && typeof answer === "object" && !Array.isArray(answer) && answer.ok === false)
+      return { status: typeof answer.reason === "string" && /^[a-z_]{1,40}$/.test(answer.reason) ? answer.reason : "failed", raw: 0, items: [] };
+    const list = Array.isArray(answer) ? answer : Array.isArray(answer?.items) ? answer.items : [];
+    const items = list.slice(0, 50).map(map).filter((item: T | undefined): item is T => item !== undefined);
+    return { status: "ok", raw: list.length, items };
+  } catch { return { status: "error", raw: 0, items: [] }; }
+}
+
+// 3.4.22 (Z3): one log line per source with counts (numbers and fixed codes only: no name, key, token or URL), noted for
+// the tour's snapshot (coreNotes.ts) whenever it changes.
+export type SourceCounts = { steam: { games: number; answered: number; unlocks: number; progress: number; cache: number }; ra: { bridge: string; recent: BridgeStatus & { read: number }; closest: BridgeStatus & { read: number } } };
+export function sourceLines(counts: SourceCounts): { steam: string; ra: string } {
+  const s = counts.steam, r = counts.ra;
+  return {
+    steam: `[Core] Home achievements, Steam: ${s.games} game(s) asked, ${s.answered} answered, ${s.unlocks} unlock(s), ${s.progress} game(s) in progress, progress cache ${s.cache} game(s)`,
+    ra: `[Core] Home achievements, RetroAchievements: bridge ${r.bridge}; recent ${r.recent.status} ${r.recent.read}/${r.recent.raw}; closest ${r.closest.status} ${r.closest.read}/${r.closest.raw}`,
+  };
+}
+// Whether any source had something to show (the tour's achievementsData check fails an empty tab when this is true).
+// 3.4.22 (Z3): a stored model with nothing in it is not drawn first: the tab shows its loading marks until the read
+// answers, never the empty line left over from an earlier read that found nothing (the tour captured exactly that).
+export const modelHasData = (model: { recent?: unknown[]; closest?: unknown[]; next?: unknown[] } | undefined | null) =>
+  !!model && !!((model.recent?.length ?? 0) + (model.closest?.length ?? 0) + (model.next?.length ?? 0));
+export const sourcesHaveData = (counts: SourceCounts) => counts.steam.unlocks + counts.steam.progress + counts.ra.recent.read + counts.ra.closest.read > 0;
 
 // Both sources together: the newest unlocks first; the games nearest to 100% first (by share, then fewest left).
 export function mergeUnlocks(lists: Unlock[][], limit = RECENT_LIMIT): Unlock[] {
@@ -254,9 +310,9 @@ export const rarityStale = (cache: RarityCache, appId: number, nowSeconds: numbe
 
 // Every achievement's global percentage in one GetMyAchievementsForApp answer (achieved, unachieved and hidden alike).
 export function ratesFrom(answer: unknown): Record<string, number> {
-  const data = parse(answer)?.data ?? parse(answer);
+  const lists = achievementLists(answer);
   const out: Record<string, number> = {};
-  for (const list of [data?.achieved, data?.unachieved, data?.hidden]) {
+  for (const list of [lists?.achieved, lists?.locked]) {
     if (!Array.isArray(list)) continue;
     for (const item of list.slice(0, 500)) {
       const name = text(item?.strName ?? item?.name), pct = number(item?.flAchieved);
