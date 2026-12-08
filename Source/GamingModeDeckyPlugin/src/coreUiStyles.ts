@@ -2164,9 +2164,22 @@ function rules(mark: string | undefined): Rule[] {
     // agreement, launch options) keep their look.
     { id: "game-launch-3422", needs: [["header", "Header"]], css: () => {
       const notControl = ':not(button,.DialogButton,[role="tab"],[role="button"],input,[data-core-ui-chrome],[data-core-ui-chrome] *)';
-      const focused = `${ROOT} [data-react-nav-root]:is(html[${GAME_LAUNCHING_ATTR}] *) :is(.Focusable,[${PALETTE_SEEN_ATTR}]):is(.gpfocus,:focus-visible)${notControl}${CORE_UI_BOOST.repeat(3)}`;
+      // 3.4.22 (Z36): anywhere in Big Picture's document (Steam's launch overlay may sit outside the nav root).
+      const focused = `${ROOT} :is(.Focusable,[${PALETTE_SEEN_ATTR}]):is(html[${GAME_LAUNCHING_ATTR}] *):is(.gpfocus,:focus-visible)${notControl}${CORE_UI_BOOST.repeat(3)}`;
       return `${focused}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent", filter: "none" })}}` +
         `${focused}::before,${focused}::after{${imp({ display: "none", opacity: "0", animation: "none" })}}`;
+    } },
+    // 3.4.22 (Z36, Vonn: Steam's "This game will use the Official Layout" controls overview during a launch is not wanted;
+    // Warp is the launch look). Steam's ui.js shows that overview inside its launch overlay whenever the game has a
+    // controller config (no setting turns it off: its only switches are two debug keys hard-wired to false), so it is
+    // hidden here, while Steam launches (html[data-core-game-launching]). No class map names it (current ui.js inlines its
+    // class names), so it is found by what it holds: the overview's box directly holds a box with Steam's own controller
+    // animation (movies/controller_generic_*, steamdeck_*, steam_controller_*.webm) or still (images/controller_generic,
+    // steamdeck, steam_controller_still .png). Steam sizes its launch panel by the overview's height, which is 0 then.
+    { id: "launch-controls-overview-3422", needs: [["header", "Header"]], css: () => {
+      const media = ':is(video:has(> source:is([src*="/movies/controller_generic"],[src*="/movies/steamdeck_"],[src*="/movies/steam_controller_"])),img:is([src*="/images/controller_generic"],[src*="/images/steamdeck."],[src*="/images/steam_controller_still"]))';
+      const overview = `${ROOT} div:is(html[${GAME_LAUNCHING_ATTR}] *):has(> div > ${media})${CORE_UI_BOOST}`;
+      return `${overview}{${imp({ display: "none" })}}`;
     } },
     // 3.4.22 (Z25, Vonn's video: Activity's "Say something about this game to your friends..." bar and the GAME RELEASE
     // card drawn as bright slate slabs as the tab opened, until the palette reader marked them). Option B from frame 0, by

@@ -122,7 +122,8 @@ test("B1. Steam's launch steps map to Core's words; prompts hand the screen back
   assert.equal(launch.launchTask(["SynchronizingCloud"]), "cloud");
   assert.equal(launch.launchTask([12, "570", "VerifyingFiles"]), "files");
   assert.equal(launch.launchTask(["WaitingOnUserPrompts"]), "hand-back");
-  assert.equal(launch.launchTask(["ShowInterstitials"]), "hand-back");
+  // 3.4.22 (Z36): Warp stays up through Steam's interstitials.
+  assert.equal(launch.launchTask(["ShowInterstitials"]), "controller");
   assert.equal(launch.launchTask(["Mystery"]), undefined);
   assert.deepEqual(plain(launch.launchStart([7, "570", "LaunchApp"])), { appid: 570, launch: true });
   assert.equal(launch.launchStart([7, "570", "Uninstall"]).launch, false);

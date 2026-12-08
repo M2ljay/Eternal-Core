@@ -53,7 +53,10 @@ const TASKS: Record<string, keyof LaunchSteps | "" | "hand-back"> = {
   CheckShaderDepotManifest: "files", VerifyingFiles: "files",
   RunningInstallScript: "installing", ProcessingInstallScript: "installing", InstallingRedistributables: "installing",
   SynchronizingCloud: "cloud", SynchronizingStats: "stats", SynchronizingControllerConfig: "controller",
-  ShowInterstitials: "hand-back", WaitingOnUserPrompts: "hand-back", ShowLaunchOption: "hand-back", ShowEula: "hand-back",
+  // 3.4.22 (Z36, Vonn: Warp is the launch look, Steam's "This game will use the Official Layout" screen is not wanted):
+  // Steam's interstitials step no longer hands the screen back for good; Warp stays up through it (as the controller
+  // step) until the game's window shows, the safety timeouts still apply, and B still closes it.
+  ShowInterstitials: "controller", WaitingOnUserPrompts: "hand-back", ShowLaunchOption: "hand-back", ShowEula: "hand-back",
   WaitingForOtherOperations: "delayed", WaitingForOtherApps: "delayed", DelayLaunch: "delayed",
   WaitingGameWindow: "waitingGame", Updating: "updating",
 };
