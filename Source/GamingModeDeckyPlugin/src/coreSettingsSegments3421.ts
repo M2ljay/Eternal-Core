@@ -7,6 +7,9 @@
 // is read again only when its classes change (focus classes aside), which is when Steam moves the choice; a marked one
 // is unmarked before it is read, so Core's own paint never decides it.
 import { paletteClassKey } from "./coreUiDom";
+// 3.4.24 (AD10): Steam's blue accents that are not a segment (Game Recording's chosen-mode dot) are marked and learned.
+import { learnSettingsBlue } from "./coreLearnedClasses";
+export const STEAM_BLUE_ATTRIBUTE = "data-core-steam-blue";
 
 export const STEAM_SEGMENT_ATTRIBUTE = "data-core-steam-segment";
 export const STEAM_SEGMENT_SEEN = "data-core-steam-segment-seen";
@@ -34,6 +37,8 @@ export function isChosenSegment(seen: { blue: boolean; label: string; siblings: 
   return seen.blue && label.length > 0 && label.length <= 40 && seen.siblings >= 2 && seen.siblings <= 6 && seen.labelledSiblings >= seen.siblings - 1 && seen.height >= 20 && seen.height <= 72;
 }
 
+// 3.4.24 (AD10): a blue accent is small (a dot, a pip, a badge, a slider's fill): at most 240 x 72 px.
+export const isBlueAccent = (box: { width: number; height: number }) => box.width > 0 && box.height > 0 && box.width <= 240 && box.height <= 72;
 export function markSteamSegments(doc: any, limit = 120): number {
   let column: any;
   try { column = doc?.querySelector?.(SETTINGS_PAGE_COLUMN); } catch { column = undefined; }
@@ -54,13 +59,21 @@ export function markSteamSegments(doc: any, limit = 120): number {
       element.setAttribute(STEAM_SEGMENT_SEEN, key);
       const was = element.getAttribute(STEAM_SEGMENT_ATTRIBUTE);
       if (was) element.removeAttribute(STEAM_SEGMENT_ATTRIBUTE);
+      if (element.getAttribute(STEAM_BLUE_ATTRIBUTE) !== null) element.removeAttribute(STEAM_BLUE_ATTRIBUTE);
       const parent = element.parentElement;
       const siblings = parent ? Array.from(parent.children ?? []) as any[] : [];
       const labelled = siblings.filter(sibling => String(sibling.textContent ?? "").trim().length > 0).length;
       const rect = element.getBoundingClientRect?.();
-      const chosen = isChosenSegment({ blue: blueFill(view.getComputedStyle(element)), label: String(element.textContent ?? ""), siblings: siblings.length, labelledSiblings: labelled,
+      const blue = blueFill(view.getComputedStyle(element));
+      const chosen = isChosenSegment({ blue, label: String(element.textContent ?? ""), siblings: siblings.length, labelledSiblings: labelled,
         height: Number(rect?.height) || 0 });
       if (chosen) { element.setAttribute(STEAM_SEGMENT_ATTRIBUTE, "on"); marked++; }
+      // 3.4.24 (AD10): any other small element Steam fills with its blue (an accent, never a page-wide panel) is Core's
+      // crimson now, and, unless the focus is on it or its row, its classes are learned for the stylesheet (frame 0).
+      else if (blue && isBlueAccent({ width: Number(rect?.width) || 0, height: Number(rect?.height) || 0 })) {
+        element.setAttribute(STEAM_BLUE_ATTRIBUTE, "1"); marked++;
+        if (!element.closest?.(".gpfocus,:focus")) learnSettingsBlue(element);
+      }
     } catch { /* Left as Steam drew it. */ }
   }
   return marked;

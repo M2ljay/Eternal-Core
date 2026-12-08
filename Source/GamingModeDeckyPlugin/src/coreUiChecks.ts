@@ -373,7 +373,8 @@ export function checkToggles(doc: any, dom: { toggle?: string; toggleRail?: stri
 
 // The probe's points: a few places across the page, away from the edges' chrome.
 export const STAR_POINTS: ReadonlyArray<[number, number]> = [[0.5, 0.3], [0.12, 0.55], [0.88, 0.55], [0.5, 0.8]];
-export const isStarCanvas = (element: any) => { try { return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars")); } catch { return false; } };
+// 3.4.24 (AD9): Awesome Mix's full-screen copy of Core's Starfield (canvas[data-mix-stars], its mixStars.tsx) counts too.
+export const isStarCanvas = (element: any) => { try { return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars") || element.hasAttribute("data-mix-stars")); } catch { return false; } };
 const nearBlack = (key: string) => { const [r, g, b] = key.split(",").map(Number); return key !== "" && r <= 16 && g <= 16 && b <= 16; };
 // One point's stack (topmost first, as elementsFromPoint answers): a star canvas anywhere in it passes; else the first
 // thing that paints the point decides: art (an image, a video, another canvas) passes, an opaque near-black fill fails
@@ -395,7 +396,7 @@ export function starsAt(stack: Array<{ tag: string; star: boolean; fill: string;
 // The live star canvases drawn over a point: shown (not display: none, not hidden, not transparent) and covering it.
 export function starCanvasesAt(doc: any, view: any, x: number, y: number): any[] {
   let all: any[] = [];
-  try { all = (Array.from(doc.querySelectorAll("canvas[data-core-ui-stars], canvas[data-core-stars]")) as any[]).slice(0, 40); } catch { all = []; }
+  try { all = (Array.from(doc.querySelectorAll("canvas[data-core-ui-stars], canvas[data-core-stars], canvas[data-mix-stars]")) as any[]).slice(0, 40); } catch { all = []; }
   return all.filter(canvas => {
     try {
       const style = view.getComputedStyle(canvas);
@@ -535,7 +536,7 @@ export function checkSearchPill(doc: any): CheckResult[] {
   } catch { return []; }
 }
 
-export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; tabSelected?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string; settingsItem?: string }): CheckResult[] {
+export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; tabSelected?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string; settingsItem?: string; settingsPage?: string }): CheckResult[] {
   const view = doc?.defaultView;
   const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
     // 3.4.20 (X6, X8, X9, X17).
@@ -550,6 +551,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
     // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3), then agent m4/3423-qam (AC9, AC12, AC14, AB5, AB6, AB10).
     ...checks3423(doc, dom), ...checksPages3423(doc, dom), ...checksQam3423(doc, dom as Checks3423Dom),
+    // 3.4.24 (agent m4/3424-pages: AD3, AD6, AD9, joint list 6, 9, 11).
+    ...checks3424Pages(doc, dom),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2074,6 +2077,83 @@ export function checksQam3423(doc: any, dom: Checks3423Dom = {}): CheckResult[] 
   for (const check of [() => checkQamRailMarkers(doc, dom.qamTab), checkNotifEmblems.bind(null, doc), checkNotifClearRow.bind(null, doc), checkQuickHeader.bind(null, doc),
     () => checkQuickSliderKnob(doc, dom), checkQuickTileWhite.bind(null, doc), () => checkQamTitleFit(doc, dom.qamTitle), () => checkQamPluginPage(doc, dom.qamContent),
     () => checkSteamMenuScroll(doc, dom), checkControllerBlue.bind(null, doc)]) {
+    try { out.push(...check()); } catch { /* The next check. */ }
+  }
+  return out;
+}
+
+// ---- 3.4.24 (agent m4/3424-pages: AD3, AD6, AD10, AD12, joint list 6, 7, 9, 11, 12, 13) ----
+//   sideScroll     on a game page (Steam's or a ROM's), no scroller above the tab row or Core's Walkthrough & Guides pane
+//                  is scrolled sideways (AD3: the page's scroller at scrollLeft 485, the tab row from "ITY").
+//   settingsClip   Settings' content pane (.DialogContent) is clipped below the top bar's band (joint list 9: a row ran
+//                  under the clock).
+//   playOpaque     Steam's focused Play is the flat crimson with nothing over or blended into it: its fill #E0314A, and
+//                  neither it nor a holder up to the action row has a filter, backdrop filter, blend or opacity, and the
+//                  topmost element at its centre is Play itself (or inside it). The first culprit is named (AD6: the
+//                  capture showed #FF557F while the fill computed exact).
+// Settings' reachability (AD12) and the stars (AD9) are the walk's "unreachable" warning and the stars probe.
+export const PLAY_CRIMSON_RGB = "224,49,74";
+export function sideScrollVerdict(scrolled: Array<{ where: string; left: number }>): CheckResult {
+  const first = scrolled.find(item => item.left > 0.5);
+  return first ? { id: "sideScroll", ok: false, why: `the game page is scrolled ${Math.round(first.left)} px sideways`, where: first.where } : { id: "sideScroll", ok: true };
+}
+export function checkSideScroll(doc: any): CheckResult[] {
+  const anchor = all(doc, "[data-core-community-guides], [data-core-tab-density]").find(node => !!shownRect(node));
+  if (!anchor || !pageIs(doc, "game")) return [];
+  const scrolled: Array<{ where: string; left: number }> = [];
+  for (let node = anchor.parentElement, i = 0; node && i < 30; node = node.parentElement, i++) {
+    const left = Number(node.scrollLeft) || 0;
+    if (left > 0) scrolled.push({ where: label(node), left });
+  }
+  return [sideScrollVerdict(scrolled)];
+}
+export function checkSettingsClip(doc: any, settingsPage?: string): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!settingsPage || !view) return [];
+  const pane = all(doc, settingsPage).flatMap(page => all(page, ".DialogContent")).find(node => !!shownRect(node));
+  if (!pane) return [];
+  let clip = "";
+  try { clip = String(view.getComputedStyle(pane).clipPath ?? ""); } catch { clip = ""; }
+  return [/inset\(\s*\d/.test(clip) ? { id: "settingsClip", ok: true } : { id: "settingsClip", ok: false, why: `Settings' pane is not clipped below the top bar (clip-path ${clip || "none"})`, where: label(pane) }];
+}
+// Pure: the first thing that lifts or covers Play (undefined when there is none).
+export function playOpaqueCulprit(seen: { fill: string; layers: Array<{ where: string; filter?: string; backdrop?: string; blend?: string; opacity?: string }>; topmostInside: boolean; topmost?: string }): string | undefined {
+  if (rgbKey(seen.fill) !== PLAY_CRIMSON_RGB) return `Play's fill is ${seen.fill}, not #E0314A`;
+  for (const layer of seen.layers) {
+    if (layer.filter && layer.filter !== "none") return `${layer.where} has filter ${layer.filter}`;
+    if (layer.backdrop && layer.backdrop !== "none") return `${layer.where} has backdrop-filter ${layer.backdrop}`;
+    if (layer.blend && layer.blend !== "normal") return `${layer.where} blends (${layer.blend})`;
+    if (layer.opacity !== undefined && Number(layer.opacity) < 1) return `${layer.where} has opacity ${layer.opacity}`;
+  }
+  if (!seen.topmostInside) return `${seen.topmost ?? "something"} lies over Play`;
+  return undefined;
+}
+export function checkPlayOpaque(doc: any, play?: string): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!play || !view || !pageIs(doc, "game")) return [];
+  const button = all(doc, play).find(node => !!shownRect(node) && (node.matches?.(".gpfocus") || node.querySelector?.(".gpfocus")) && !node.closest?.(".romm-game-view"));
+  if (!button) return [];
+  try {
+    const target = button.matches?.(".gpfocus") ? button : button.querySelector(".gpfocus") ?? button;
+    const layers: Array<{ where: string; filter?: string; backdrop?: string; blend?: string; opacity?: string }> = [];
+    for (let node = target, i = 0; node && i < 5; node = node.parentElement, i++) {
+      const style = view.getComputedStyle(node);
+      layers.push({ where: label(node), filter: style.filter, backdrop: style.backdropFilter, blend: style.mixBlendMode, opacity: style.opacity });
+      for (const pseudo of ["::before", "::after"]) {
+        const p = view.getComputedStyle(node, pseudo);
+        if (!p || p.content === "none" || p.content === "normal" || p.display === "none") continue;
+        layers.push({ where: `${label(node)}${pseudo}`, filter: p.filter, backdrop: p.backdropFilter, blend: p.mixBlendMode, opacity: p.opacity });
+      }
+    }
+    const r = shownRect(target)!;
+    const top = doc.elementFromPoint?.((r.left + r.right) / 2, r.top + 3);
+    const culprit = playOpaqueCulprit({ fill: String(view.getComputedStyle(target).backgroundColor ?? ""), layers, topmostInside: !top || target.contains(top) || top === target, topmost: top ? label(top) : undefined });
+    return [culprit ? { id: "playOpaque", ok: false, why: culprit, where: label(target) } : { id: "playOpaque", ok: true }];
+  } catch { return []; }
+}
+export function checks3424Pages(doc: any, dom: { play?: string; settingsPage?: string } = {}): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [() => checkSideScroll(doc), () => checkSettingsClip(doc, dom.settingsPage), () => checkPlayOpaque(doc, dom.play)]) {
     try { out.push(...check()); } catch { /* The next check. */ }
   }
   return out;

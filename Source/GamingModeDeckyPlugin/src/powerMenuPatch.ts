@@ -363,7 +363,23 @@ export function setPowerBackdrop(component: any) { powerBackdrop = component; }
 // block, so the Starfield covered only the screen right of and below the menu's corner. coreUiStyles.ts (power-menu-3422)
 // clears what makes that box a containing block, and this ref puts the layer back on the screen's corner whatever is left:
 // it runs in React's commit, before the first paint (no flash), once per mount, and moves it by its own measured offset.
+// 3.4.24 (AD9, tour 3.4.23 81: Steam's ModalOverlayBackground painted black under the menu's own Starfield): while the
+// list is mounted its document's <html> carries POWER_OPEN_ATTRIBUTE (coreUiStyles.ts starfield-gaps-3424 clears the
+// overlay's black then, without a :has()); React calls this ref with null when the list goes, which removes it.
+export const POWER_OPEN_ATTRIBUTE = "data-core-power-open";
+let powerOpenRoot: any;
+export function markPowerOpen(node: any): void {
+  try {
+    if (node) {
+      const root = node.ownerDocument?.documentElement;
+      if (powerOpenRoot && powerOpenRoot !== root) powerOpenRoot.removeAttribute?.(POWER_OPEN_ATTRIBUTE);
+      powerOpenRoot = root;
+      root?.setAttribute?.(POWER_OPEN_ATTRIBUTE, "1");
+    } else if (powerOpenRoot) { powerOpenRoot.removeAttribute?.(POWER_OPEN_ATTRIBUTE); powerOpenRoot = undefined; }
+  } catch { /* Steam's black stays behind the menu. */ }
+}
 export function placePowerBackdrop(node: any): void {
+  markPowerOpen(node);
   try {
     if (!correctPowerBackdrop(node)) return;
     followPowerBackdrop(node);

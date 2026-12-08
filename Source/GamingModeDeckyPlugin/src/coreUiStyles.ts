@@ -21,7 +21,7 @@
 
 import { findClassModule } from "./steamModules";
 // 3.4.22 (Z22): the controller stat's own class names, learned once by coreUiDom.ts markControllerStats.
-import { learnedControllerStatClasses } from "./coreLearnedClasses";
+import { learnedControllerStatClasses, learnedSettingsBlue } from "./coreLearnedClasses";
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
@@ -2354,6 +2354,80 @@ function rules(mark: string | undefined): Rule[] {
       return `${holders}{${imp({ transform: "none", translate: "none", scale: "none", filter: "none", contain: "none", "will-change": "auto", perspective: "none", "backdrop-filter": "none", animation: "none" })}}` +
         `${ROOT} .core-power-backdrop${CORE_UI_BOOST}{${imp({ position: "fixed", left: "0", top: "0", right: "auto", bottom: "auto", width: "100vw", height: "100vh", "z-index": "-1" })}}`;
     } },
+    // ==== 3.4.24 (agent m4/3424-pages: AD3, AD6, AD9, AD10, AD12 and joint list 6, 7, 9, 11, 12, 13). Each rule names its item. ====
+    // 3.4.24 (AD3, joint list 6; tour 3.4.23 25: the Steam game page scrolled sideways on Community, the page's scroller
+    // div._3lDczhulqraStjCitLYJ1K at scrollLeft 485, the tab row from "ITY"): Steam slides a newly opened tab's content in
+    // from the side (the tabbedpage ContentTransition under TabContents, div.MGaAv8PlvR1-fOSrJ7-Hk with its transform),
+    // and while it is out at the right it reaches past the page's right edge, so the page's scroller can be scrolled
+    // sideways to it (Core's Walkthrough & Guides pane takes the focus during the slide). The tabbed page and its contents
+    // clip sideways (overflow-x: clip makes no scroller: the sticky tab row still sticks to the page's scroller); the slide
+    // is cut at the screen's edges, where it was off screen anyway. coreGamePage.tsx resetSideScroll undoes any rest.
+    { id: "game-community-scroll-3424", needs: [["appdetails", "AppDetailsContainer"]], css: s => {
+      const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
+      const parts = ["GamepadTabbedPage", "TabContents"].map(key => s("tabbedpage", key)).filter(Boolean).map(sel => `${box} ${sel}:not(.romm-game-view *)`);
+      return parts.length ? `${parts.join(",")}{${imp({ "overflow-x": "clip" })}}` : "";
+    } },
+    // 3.4.24 (joint list 9; tour 3.4.23 47-settings-core-health-2: a scrolled row's value "Unknown" ran under the clock):
+    // Settings' content pane (Steam's unhashed .DialogContent, div._16sYNwqxz6giarbVaRUl7R.DialogContent in the snapshot,
+    // the scroller at the window's top, 0 to 758) is clipped hard below the top bar's band: nothing scrolled shows under
+    // the clock, whether Steam's top bar is shown or slid away. The page's title starts 64 px down, so nothing at rest is cut.
+    { id: "settings-header-clip-3424", needs: [], needsAny: [["settings", "PagedSettingsDialog"], ["settings", "PagedSettingDialog_ContentColumn"]], css: s => {
+      const panes = ["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel} .DialogContent`);
+      return panes.length ? `${panes.join(",")}{${imp({ "clip-path": `inset(${SETTINGS_HEADER_CLIP_PX}px 0 0 0)` })}}` : "";
+    } },
+    // 3.4.24 (AD6, joint list 11; tour 3.4.23 22: Steam's focused Play computed rgb(224,49,74) but photographed
+    // #FF557F, a 1.73x lift on every channel; The Collector's Play, the same classes, photographed exact): what lifts it is
+    // not on the button's own computed style (no filter, no opacity: the snapshot records both). Whatever Steam layers over
+    // or blends into it from its holders is taken away: the holders (PlayButtonContainer, ActionButtonAndStatusPanel and
+    // its first child; never the ActionRow, whose ::before is Core's scrim) draw no pseudo-element, blend, filter or
+    // animate, and the button is its own isolated, unblended, opaque layer: gunmetal #23282E at rest, flat #E0314A focused
+    // (Core's white line stays: FOCUS_PRIMARY's own background layers). The snapshot now records mix-blend-mode and
+    // backdrop-filter, and the tour's playOpaque probe names any blend, filter or overlay left above Play.
+    { id: "game-play-opaque-3424", needs: [["appdetails", "ActionRow"]], css: s => {
+      const d = (key: string) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+      const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+      const panel = d("ActionButtonAndStatusPanel");
+      const steam = ":not(.romm-game-view *)";
+      const holders = [a("PlayButtonContainer"), panel, panel ? `${panel} > :first-child` : ""].filter(Boolean).map(sel => `${sel}${steam}${CORE_UI_BOOST.repeat(2)}`);
+      const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+        ...(a("PlayButtonContainer") ? [`${a("PlayButtonContainer")} > .DialogButton`, `${a("PlayButtonContainer")} > * > .DialogButton`] : [])].filter(Boolean)
+        .map(sel => `${sel}:not(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)${steam}${CORE_UI_BOOST.repeat(2)}`);
+      if (!play.length) return "";
+      const B = CORE_PLAY_BUTTON;
+      const flat = { filter: "none", "backdrop-filter": "none", "mix-blend-mode": "normal", opacity: "1", animation: "none" };
+      return (holders.length ? `${holders.join(",")}{${imp(flat)}}` +
+          `${holders.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ content: "none", display: "none", opacity: "0", "background-color": "transparent", "background-image": "none", "mix-blend-mode": "normal" })}}` : "") +
+        `${play.join(",")}{${imp({ ...flat, isolation: "isolate", "background-color": B.rest })}}` +
+        `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ ...flat, "background-color": B.focus })}}`;
+    } },
+    // 3.4.24 (AD9, joint list 12): black backgrounds still without the Starfield.
+    // - A game's Controller settings and Community Layouts (tour 28, 29: the fallback layers div.APY6jDS50MNUPuX38IgC0 and
+    //   div._2FqpD91Xarb7f0uIOuXFOR, data-core-fallback-layer, painted black over Big Picture's root, itself a live host
+    //   with its Starfield canvas): inside a live host a fallback layer is clear, so the host's stars show through.
+    // - Awesome Mix's Now Playing (tour 72: div.npFullscreenRoot holds Mix's own copy of Core's Starfield, canvas
+    //   [data-mix-stars], and its visual-effect layer, div.npFullscreenEffectLayer.npParticleLayer, is solid black over
+    //   it): the effect layers are clear, their particles drawn over the stars.
+    // - The power menu (tour 81: Steam's ModalOverlayContent.ModalOverlayBackground painted black under the menu, whose
+    //   own Starfield layers, fixed and screen-sized, already cover the screen): clear while Core's list is open
+    //   (powerMenuPatch.ts sets data-core-power-open on <html> in React's commit, before the first paint; no :has()).
+    //   overlay-configurator paints the configurator's own parts black too (the first layer is ControllerConfiguratorMain's):
+    //   on these pages, inside a live host, they are clear as well.
+    { id: "starfield-gaps-3424", needs: [], css: s =>
+      `${[`${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] [data-core-fallback-layer]`, ...[s("configurator", "ControllerConfiguratorBackgroundContainer"), s("configurator", "ControllerConfiguratorMain"), s("configsummary", "ControllerConfiguratorSummary")]
+        .filter(Boolean).map(sel => `${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] ${sel}`)].map(sel => `${sel}:is(html[${CORE_PAGE_ATTRIBUTE}="controller-config"] *)${CORE_UI_BOOST.repeat(3)}`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+      `${ROOT} .npFullscreenRoot .npFullscreenEffectLayer:is(.npParticleLayer,.npOceanLayer,.npReactiveParticlesLayer)${CORE_UI_BOOST}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+      `${ROOT} .FullModalOverlay:is(html[${CORE_POWER_OPEN_ATTRIBUTE}] *) > .ModalOverlayBackground${CORE_UI_BOOST.repeat(3)}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` },
+    // 3.4.24 (AD10, joint list 13; tour 3.4.23 57: Game Recording's chosen-mode dot div._2sQtvR60AbFF5UzDwY9hit.
+    // _1gKI37LOWj1Df3QSnxvKyF filled rgb(26,159,255)): no class map names it. coreSettingsSegments3421.ts marks a small
+    // Steam-blue accent on Settings' page (data-core-steam-blue) and learns its classes (coreLearnedClasses.ts); the
+    // learned compounds are Core's crimson in the stylesheet itself, inside Settings' dialog (frame 0 from then on).
+    { id: "settings-steam-blue-3424", needs: [], css: s => {
+      const dialogs = ["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
+      const learned = learnedSettingsBlue().map(compound => compound.replace(/[^\w.-]/g, "")).filter(Boolean);
+      const paint = imp({ "background-color": C.crimson, "background-image": "none", "border-color": C.crimson, "box-shadow": "none" });
+      return `${ROOT} [data-core-steam-blue]${CORE_UI_BOOST}{${paint}}` +
+        (learned.length && dialogs.length ? `${dialogs.flatMap(scope => learned.map(compound => `${scope} ${compound}${CORE_UI_BOOST}`)).join(",")}{${paint}}` : "");
+    } },
     // 3.4.21 (Y12, tour 35: "Nothing downloading · Next: ..." read as a monospace face): the line used Core's display face
     // (Rajdhani, the clock's subset), whose even figures look typed. It is Core's text face, as Media's empty title.
     { id: "downloads-font-3421", needs: [["header", "Header"]], css: () =>
@@ -3147,9 +3221,10 @@ function rules(mark: string | undefined): Rule[] {
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
 // 3.4.20: "media-empty-3420", "downloads-route-3420" and "menu-downloads-pill-3420" need no class map (route and Core's own marks).
+// 3.4.24: "starfield-gaps-3424" and "settings-steam-blue-3424" neither (Core's marks, a plugin's classes, learned classes).
 const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings", "media-empty-3420", "downloads-route-3420", "menu-downloads-pill-3420",
   // 3.4.22 (Z22): the learned controller-stat classes alone never make a stylesheet.
-  "game-controller-stat-3422"]);
+  "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -3260,6 +3335,11 @@ export const GAME_TAB_ROW_BACKING = { position: "sticky", top: `${GAME_TAB_ROW_T
 export const GAME_FOOTER_FADE = "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.92) 45%, #000 100%)";
 // 3.4.19 (W19): the Play / Install button, one size on both game pages: 126 x 42, 4 px corners, gunmetal #23282E at rest,
 // flat crimson #E0314A on focus with a 28 x 2.5 white line 4 px up inside; no gradient, no ring, no lift.
+// 3.4.24 (joint list 9): the band at the top of Settings' content pane kept clear of scrolled rows (the top bar's
+// height, 40 px at the TV's 1348 x 758; the snapshot's top bar is 0 to 40).
+export const SETTINGS_HEADER_CLIP_PX = 40;
+// 3.4.24 (AD9): set on <html> by powerMenuPatch.ts while Core's power list is mounted (equal to its POWER_OPEN_ATTRIBUTE).
+export const CORE_POWER_OPEN_ATTRIBUTE = "data-core-power-open";
 export const CORE_PLAY_BUTTON = { widthPx: 126, heightPx: 42, radiusPx: 4, rest: "#23282E", focus: "#E0314A", text: "#FFFFFF", glyphPx: 20, padXPx: 12,
   line: { lengthPx: 28, heightPx: 2.5, bottomPx: 4, color: "#FFFFFF" } } as const;
 // 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).

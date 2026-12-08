@@ -192,7 +192,9 @@ function checkSheet(sheet) {
     // 3.4.22 (Z27, Z33): Steam's slider, the game column and the controller summary are not in these fake maps.
     "quick-slider-3422", "ingame-focus-3422",
     // 3.4.23 (AC12, AC14): Steam's slider and the in-game menu's columns are not in these fake maps either.
-    "quick-slider-3423", "ingame-menu-3423"]);
+    "quick-slider-3423", "ingame-menu-3423",
+    // 3.4.24 (agent m4/3424-pages: joint list 9, 11): Settings' dialog and the action row again.
+    "settings-header-clip-3424", "game-play-opaque-3424"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

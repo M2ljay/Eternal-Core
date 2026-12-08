@@ -493,10 +493,14 @@ export function planCommunityContent(tabs: SteamTab[], make: (community: SteamTa
 export type GuideFilter = "all" | "walkthroughs" | "trophies" | "checklists";
 export const GUIDE_FILTERS: GuideFilter[] = ["all", "walkthroughs", "trophies", "checklists"];
 export type GuideRow = { id: string; filter: Exclude<GuideFilter, "all">; kind: "youtube" | "steam"; url: string };
-export function guideRows(title: unknown, appId: unknown): GuideRow[] {
+// 3.4.24 (AD3, joint list 6): `platform` is a ROM's console (The Collector's page, through core.gameView.WalkthroughGuides):
+// it goes into the YouTube searches after the title, as openWalkthrough does, and a ROM has no Steam community guides.
+export function guideRows(title: unknown, appId: unknown, platform?: unknown): GuideRow[] {
   const out: GuideRow[] = [];
-  const youtube = (words: string) => { const name = String(title ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120); return name ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} ${words}`)}` : undefined; };
-  const steam = steamGuidesUrl(appId);
+  const clean = (value: unknown) => String(value ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  const console = clean(platform).slice(0, 60);
+  const youtube = (words: string) => { const name = clean(title); return name ? `https://www.youtube.com/results?search_query=${encodeURIComponent([name, console, words].filter(Boolean).join(" "))}` : undefined; };
+  const steam = console ? undefined : steamGuidesUrl(appId);
   const push = (id: string, filter: GuideRow["filter"], kind: GuideRow["kind"], url: string | undefined) => { if (url) out.push({ id, filter, kind, url }); };
   push("walkthrough", "walkthroughs", "youtube", youtube("walkthrough"));
   push("steam-guides", "walkthroughs", "steam", steam);
