@@ -42,6 +42,8 @@ internal sealed class TvController
 	private readonly Action<string> _log;
 	// 3.4.22 (Z6): the picture read's failure is logged once per run.
 	private bool _pictureReadLogged;
+	// 3.4.24 (AD4): the brightness read on its own logged once per run.
+	private bool _brightnessReadLogged;
 	// 3.4.23 (AC12): which picture key the TV takes for its brightness: "oledLight" (webOS 3.5 to 6 OLEDs) or "backlight"
 	// (LCDs, and webOS 22 and later, where an OLED's pixel brightness is "backlight" too). Learnt from the last picture read
 	// (the key the TV answered with) or from the last set it accepted; null until then (oledLight is tried first).
@@ -312,6 +314,31 @@ internal sealed class TvController
 					_log(mode.Mode is not null
 						? $"TV: picture read answered {Safe(LgWebOsProtocol.ParseReply(reply).Error)}; the mode alone was read."
 						: $"TV: picture mode read answered {Safe(LgWebOsProtocol.ParseReply(single).Error)}.");
+				}
+			}
+			// 3.4.24 (AD4, tour 3.4.23: no TV brightness slider in Quick Access > Core): the TV that refuses the combined read
+			// (the key that is not its own: "backlight" on an older OLED, "oledLight" on an LCD or a webOS 22+ OLED) gave no
+			// brightness either, so the slider was never drawn. The brightness key is asked on its own, the key the TV took
+			// last first, then the other; the outcome logged once per run.
+			if (picture.OledLight is null && picture.Backlight is null)
+			{
+				bool oledFirst = _brightnessIsOled ?? true;
+				foreach (bool oled in new[] { oledFirst, !oledFirst })
+				{
+					string name = oled ? "oledLight" : "backlight";
+					string alone = await session.RequestJsonAsync(id => LgWebOsProtocol.GetPictureKeyMessage(id, name)!, budget, cancellation).ConfigureAwait(false);
+					LgWebOsProtocol.TvPicture level = LgWebOsProtocol.ParsePicture(alone);
+					int? found = oled ? level.OledLight : level.Backlight;
+					if (found is null) continue;
+					picture = oled ? picture with { OledLight = found } : picture with { Backlight = found };
+					break;
+				}
+				if (!_brightnessReadLogged)
+				{
+					_brightnessReadLogged = true;
+					_log(picture.OledLight is not null ? "TV: brightness read through \"oledLight\" alone."
+						: picture.Backlight is not null ? "TV: brightness read through \"backlight\" alone."
+						: "TV: the TV gave no brightness (neither \"oledLight\" nor \"backlight\").");
 				}
 			}
 			return new TvResult(picture.Mode is null && picture.OledLight is null && picture.Backlight is null ? TvOutcome.Failed : TvOutcome.Done);
