@@ -206,7 +206,7 @@ test("Z25: Activity's composer and cards carry no slab from frame 0 (class maps 
 test("Z30: while Steam launches, no focused non-control draws Core's plate; the attribute follows Steam's GameAction events", () => {
   const launch = loadTs("coreLaunchScreen.ts", {}, new Map());
   assert.equal(launch.LAUNCHING_ATTRIBUTE, styles.GAME_LAUNCHING_ATTR);
-  assert.match(part(sheet, "game-launch-3422"), /\[data-react-nav-root\]:is\(html\[data-core-game-launching\] \*\) :is\(\.Focusable,\[data-core-pal-seen\]\):is\(\.gpfocus,:focus-visible\):not\(button,\.DialogButton,\[role="tab"\],\[role="button"\],input/);
+  assert.match(part(sheet, "game-launch-3422"), /:is\(\.Focusable,\[data-core-pal-seen\]\):is\(html\[data-core-game-launching\] \*\):is\(\.gpfocus,:focus-visible\):not\(button,\.DialogButton,\[role="tab"\],\[role="button"\],input/);
   const attrs = new Map();
   const root = { setAttribute: (k, v) => attrs.set(k, v), removeAttribute: k => attrs.delete(k) };
   const handlers = {};
@@ -219,3 +219,17 @@ test("Z30: while Steam launches, no focused non-control draws Core's plate; the 
   assert.equal(attrs.has("data-core-game-launching"), false);
   undo();
 });
+
+// ---- Z36 ----
+
+test("Z36: Warp stays up through Steam's interstitials; Steam's controls overview is hidden while launching", () => {
+  const launch = loadTs("coreLaunchScreen.ts", {}, new Map());
+  assert.equal(launch.launchTask(["ShowInterstitials"]), "controller");
+  assert.equal(launch.launchTask(["ShowEula"]), "hand-back", "a real question still hands the screen back");
+  assert.equal(launch.launchTask(["ShowLaunchOption"]), "hand-back");
+  const css = part(sheet, "launch-controls-overview-3422");
+  assert.match(css, /div:is\(html\[data-core-game-launching\] \*\):has\(> div > :is\(video:has\(> source:is\(\[src\*="\/movies\/controller_generic"\]/);
+  assert.match(css, /img:is\(\[src\*="\/images\/controller_generic"\],\[src\*="\/images\/steamdeck\."\],\[src\*="\/images\/steam_controller_still"\]\)\)\)\{display:none !important\}/);
+  assert.doesNotMatch(css, /\[class\*=/);
+});
+
