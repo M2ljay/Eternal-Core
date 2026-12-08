@@ -46,8 +46,23 @@ export function coverOf(element: any, selector: string): any {
   return undefined;
 }
 
+// 3.4.24 (AD2, libraryLinePaint failing on every Library capture): the focused Library cover's grid cell is raised above
+// the cells around it (coreUiStyles.ts library-line-3424), so nothing a neighbouring cell or the next row draws (a
+// cover easing back from its own lift, Steam's row wrappers) can sit over the lifted cover or its line. Written on the
+// focus move the guard already handles (one attribute moved from the cell it left), never by a :has().
+export const COVER_CELL_ATTRIBUTE = "data-core-cover-cell";
+export const LIBRARY_SCROLLER_SELECTOR = "[data-core-library-scroller]";
+export function liftCell(tile: any, previous: any): any {
+  let cell: any;
+  try { cell = tile?.closest?.(LIBRARY_SCROLLER_SELECTOR) && tile.parentElement && !tile.parentElement.matches?.(LIBRARY_SCROLLER_SELECTOR) ? tile.parentElement : undefined; } catch { cell = undefined; }
+  if (previous && previous !== cell) { try { previous.removeAttribute(COVER_CELL_ATTRIBUTE); } catch { /* Gone. */ } }
+  if (cell && !cell.hasAttribute?.(COVER_CELL_ATTRIBUTE)) { try { cell.setAttribute(COVER_CELL_ATTRIBUTE, ""); } catch { /* Not lifted. */ } }
+  return cell;
+}
+
 export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
   const watched = new Map<Document, () => void>();
+  const lifted = new Map<Document, any>();
   // 3.4.20 (X10): Media's capture selector (a :has() pair) only on the Media page, never walked on a Library focus move.
   const selector = (doc: Document) => {
     let media = false;
@@ -99,6 +114,7 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
   const update = (doc: Document) => {
     const tile: any = coverOf(focusedElement(doc), selector(doc));
     try { deps.onFocus?.(doc, tile ?? undefined); } catch { /* The strip keeps its title. */ }
+    lifted.set(doc, liftCell(tile, lifted.get(doc)));
     if (!tile) return;
     const watch = watchOf(doc);
     if (!watch) return;
@@ -127,6 +143,8 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
       try { doc.removeEventListener("focusin", schedule, true); doc.removeEventListener("vgp_onbuttonup", schedule, true); } catch { /* Gone. */ }
       try { edgeWatch.get(doc)?.observer.disconnect(); } catch { /* Gone. */ }
       edgeWatch.delete(doc);
+      try { lifted.get(doc)?.removeAttribute?.(COVER_CELL_ATTRIBUTE); } catch { /* Gone. */ }
+      lifted.delete(doc);
       if (frame !== undefined) { try { view.cancelAnimationFrame(frame); } catch { /* Gone. */ } }
     });
   };

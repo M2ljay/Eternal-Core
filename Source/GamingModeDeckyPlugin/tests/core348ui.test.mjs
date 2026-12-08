@@ -34,7 +34,7 @@ test("screensaver date text leaves the weather out of the date line", () => {
 
 const styles = loadTs("coreUiStyles.ts", {}, new Map());
 const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
-const sheet = maps => styles.buildCoreUiCss(maps, {});
+const sheet = maps => styles.buildCoreUiCssSource(maps, {});
 
 // Item 18 / spec 1 (the lockup) is pinned in coreUiPhase2; item 58: the power menu.
 test("58. Power menu: tighter rows and padding, over the live Starfield (its own host, never nested)", () => {

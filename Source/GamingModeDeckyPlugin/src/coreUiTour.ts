@@ -349,7 +349,10 @@ export const storeAppUrl = (appid: number) => `https://store.steampowered.com/ap
 
 // ---- Settle: when a page is ready to capture ----
 
-export type SettleSample = { reached: boolean; pendingImages: number; animations: number; nodes: number };
+// 3.4.24 (AD11, step 82 "6 animation(s) still running" with nothing to say which): `running` names the animations
+// still counted (name and target, at most RUNNING_NAMES_MAX), so a timeout says what it waited for.
+export type SettleSample = { reached: boolean; pendingImages: number; animations: number; nodes: number; running?: string[] };
+export const RUNNING_NAMES_MAX = 4;
 export type SettleOptions = { timeoutMs: number; quietMs: number; minMs: number; pollMs: number };
 export const SETTLE_DEFAULT: SettleOptions = { timeoutMs: 10_000, quietMs: 700, minMs: 600, pollMs: 150 };
 export const SETTLE_SLOW: SettleOptions = { timeoutMs: 15_000, quietMs: 900, minMs: 1200, pollMs: 200 };
@@ -438,7 +441,7 @@ export function createSettle(options: SettleOptions, startedAt: number) {
 export function settleReason(sample: SettleSample | undefined): string {
   if (!sample || !sample.reached) return "timeout: page not reached";
   if (sample.pendingImages > 0) return `timeout: ${sample.pendingImages} image(s) still loading`;
-  if (sample.animations > 0) return `timeout: ${sample.animations} animation(s) still running`;
+  if (sample.animations > 0) return `timeout: ${sample.animations} animation(s) still running${sample.running?.length ? ` (${sample.running.join(", ")})` : ""}`;
   return "timeout: page still changing";
 }
 export type Clock = { now: () => number; wait: (ms: number) => Promise<void> };
@@ -482,8 +485,21 @@ function contains(roots: any[], node: any): boolean {
 // long as the toast itself (its countdown, its slide out); waiting for it would outlast the toast. On a toast only the
 // short ones count (its entrance): an animation longer than this, or one that loops, is not waited for.
 export const TOAST_ENTRANCE_MAX_MS = 1500;
+// "name on tag.class" for one animation: its animation name (or the transitioned property) and its target.
+export function animationLabel(animation: any): string {
+  let name = "";
+  try { name = String(animation?.animationName || animation?.transitionProperty || animation?.id || "animation"); } catch { name = "animation"; }
+  let target = "";
+  try {
+    const el = animation?.effect?.target;
+    const cls = String(el?.className?.baseVal ?? el?.className ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".");
+    target = el?.tagName ? `${String(el.tagName).toLowerCase()}${cls ? `.${cls}` : ""}${animation?.effect?.pseudoElement ?? ""}` : "";
+  } catch { target = ""; }
+  return `${name}${target ? ` on ${target}` : ""}`.slice(0, 80);
+}
 export function domSample(docs: any[], reached: boolean, roots: any[] = [], maxAnimationMs?: number): SettleSample {
   let pendingImages = 0, animations = 0, nodes = 0;
+  const running: string[] = [];
   const scoped = Array.isArray(roots) && roots.length > 0;
   const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
   const animationDocs: any[] = [];
@@ -510,10 +526,11 @@ export function domSample(docs: any[], reached: boolean, roots: any[] = [], maxA
           if (!Number.isFinite(iterations) || iterations > 1 || end > maxAnimationMs) continue;
         }
         animations++;
+        if (running.length < RUNNING_NAMES_MAX) running.push(animationLabel(animation));
       }
     } catch { /* No animation API. */ }
   }
-  return { reached, pendingImages, animations, nodes };
+  return { reached, pendingImages, animations, nodes, ...(running.length ? { running } : {}) };
 }
 
 // 3.4.0: a toast is on screen when its card has a box inside its window's viewport (wholly: Steam slides it in from

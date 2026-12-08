@@ -11,7 +11,7 @@ const src = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const wm = loadTs("coreWordmarks.ts");
 const art = loadTs("coreMarkArt.ts");
 const { buildFamilyWordmarkSvg, wordmarkHeart, WORDMARK_PLACEMENTS, WORDMARK_ALPHABET, WORDMARK_FINISHES } = wm;
-const COLOURS = { eternal: "#FF4FB4", core: "#E0314A", aincrad: "#3E8BFF", "log-pose": "#FF8A1F", netrunner: "#D9F23A", jarvis: "#39D0FF" };
+const COLOURS = { eternal: "#FF4FB4", core: "#E0314A", aincrad: "#B44CFF", "log-pose": "#FF8A1F", netrunner: "#D9F23A", jarvis: "#39D0FF" };
 const ids = (svg) => [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 const heartOf = (svg) => /<g data-wordmark-heart="[^"]+" transform="[^"]+">(.*)<\/g><\/svg>$/.exec(svg)?.[1] ?? "";
 
@@ -119,7 +119,7 @@ test("Aincrad keeps only the NerveGear visor inside the R: no helmet shell", () 
     assert.ok(!heart.includes("<circle"), `${style}: no helmet studs`);
   }
   const hero = wordmarkHeart("aincrad", "hero");
-  for (const colour of ["#0C2252", "#5AA0FF", "#3E8BFF", "#F0F8FF"]) assert.ok(hero.includes(colour), `hero visor: ${colour}`);
+  for (const colour of ["#350C52", "#BA5AFF", "#B44CFF", "#F0F8FF"]) assert.ok(hero.includes(colour), `hero visor: ${colour}`);
   assert.equal((hero.match(/<path /g) ?? []).length, 3, "visor, glow lens, highlight");
   // One colour: alone, the visor is the white shape (the shell was the white field round a black visor).
   assert.match(wordmarkHeart("aincrad", "mono"), /^<g><path d="M -14\.2,-6\.4[^"]*" fill="#FFFFFF"\/>/);

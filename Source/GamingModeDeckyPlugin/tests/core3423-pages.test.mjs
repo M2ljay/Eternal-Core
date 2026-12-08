@@ -289,7 +289,7 @@ test("AA1-AA3: obsidian pick pills, Recents' title and context label, the Club f
   assert.match(home, /export const HOME_RECENTS_TITLE_COLOR = "#F5F7FA";/);
   const club = source("club/ClubTab.tsx");
   assert.match(club, /export const CLUB_FIELD = \{ rest: "rgba\(35,40,46,\.62\)", gutterPx: 15 \} as const;/);
-  assert.match(club, /\.ph-club-name input:focus,\.ph-club-name \.DialogInput:focus,\.ph-club-name \.gpfocus input,\.ph-club-name \.gpfocuswithin input,\.ph-club-name input\.gpfocus\{\$\{coreFocus\("row", \{ important: true \}\)\}/);
+  assert.match(club, /\.ph-club-name input:focus,\.ph-club-name \.DialogInput:focus,\.ph-club-name \.gpfocus input,\.ph-club-name \.gpfocuswithin input,\.ph-club-name input\.gpfocus,\.ph-club-name-row>:first-child:focus-within input,\.ph-club-name-row>\.gpfocuswithin:first-child input\{\$\{coreFocus\("row", \{ important: true \}\)\}/);
   assert.match(club, /\.ph-club-card:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\) \.ph-club-art::after\{opacity:1!important/);
   assert.deepEqual(plain(checks.pickPillVerdict({ fill: "rgba(8, 10, 14, 0.82)", radius: 999, height: 20 })), { id: "consoles", ok: true });
   assert.match(plain(checks.pickPillVerdict({ fill: "rgb(143, 124, 176)", radius: 0, height: 20 })).why, /not the frosted obsidian pill/);

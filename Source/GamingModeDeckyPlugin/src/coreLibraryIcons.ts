@@ -13,6 +13,7 @@
 // Pure apart from coreArtwork.ts: tests drive it with fake DOMs.
 
 import { CORE_ORIGINAL_ICONS, svgDataUrl } from "./coreArtwork";
+import { FAMILY_HEARTS } from "./coreMarkArt";
 
 export type CoreFamily = "playstation" | "nintendo" | "sega" | "xbox" | "retro";
 export const CORE_FAMILY_TONES: Record<CoreFamily, string> = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
@@ -128,8 +129,29 @@ function lookup(map: Record<string, string> | undefined, name: string): string |
 export type IconSource = "user-name" | "user-key" | "original" | "none";
 export type IconPick = { url?: string; source: IconSource };
 
-// Order: the user's map by the exact title, then by Core's key, then Core's original drawing.
+// 3.4.24 (Vonn's TV review E): the VR tab's icon is Aincrad's own mark, the NerveGear (the brand masters' one-colour
+// heart, coreMarkArt.ts FAMILY_HEARTS.aincrad.mono, unchanged): its white shell with the visor cut out of it and the
+// visor's highlight, so it reads white at rest like the other tab icons and takes the brand tint (a mask over its
+// shape, coreUiStyles.ts libraryBrandIconCss) as one purple helmet when its tab is open. Nothing is redrawn: the three
+// paths are the master's; only the visor's black fill becomes a cut-out.
+export const NERVEGEAR_TAB_KEY = "vr";
+let nerveGearUrl: string | undefined;
+export function nerveGearIconSvg(): string {
+  const heart = String(FAMILY_HEARTS.aincrad.mono);
+  const paths = heart.match(/<path\b[^>]*\/>/g) ?? [];
+  const shell = paths.find(p => /fill="#FFFFFF"/i.test(p)), visor = paths.find(p => /fill="#000000"/i.test(p)), rest = paths.filter(p => p !== shell && p !== visor);
+  if (!shell || !visor) throw new Error("aincrad mono heart: shell or visor not found");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 44 44" width="256" height="256"><defs><mask id="core-vr-visor" maskUnits="userSpaceOnUse" x="-22" y="-22" width="44" height="44">` +
+    `<rect x="-22" y="-22" width="44" height="44" fill="#FFFFFF"/>${visor}</mask></defs><g mask="url(#core-vr-visor)">${shell}</g>${rest.join("")}</svg>`;
+}
+export function nerveGearIconUrl(): string {
+  return nerveGearUrl ??= svgDataUrl(nerveGearIconSvg());
+}
+
+// Order: the user's map by the exact title, then by Core's key, then Core's original drawing. The VR tab is Aincrad's
+// mark whatever the user's map says (3.4.24, Vonn's decision).
 export function tabIconPick(title: string, found: CoreMatch | undefined, set: CoreIconSet | undefined): IconPick {
+  if (found?.key === NERVEGEAR_TAB_KEY) { try { return { url: nerveGearIconUrl(), source: "original" }; } catch { /* The usual order. */ } }
   const byName = lookup(set?.tabs, title);
   if (byName) return { url: byName, source: "user-name" };
   const byKey = found ? lookup(set?.keys, found.key) : undefined;

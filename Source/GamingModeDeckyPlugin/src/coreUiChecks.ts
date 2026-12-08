@@ -1322,6 +1322,7 @@ export function paintChain(node: any, stop: any, view: any, depth = 8): string {
   return parts.join(" < ").slice(0, 300);
 }
 export const LINE_PROBE_ATTRIBUTE = "data-core-line-probe";
+export const LINE_PROBE_SELECTOR = `html [${LINE_PROBE_ATTRIBUTE}][${LINE_PROBE_ATTRIBUTE}]${":not(#core-line-probe)".repeat(12)}`;
 // Pure: the verdict from the three hits (true: the cover itself answered) and what was on top.
 export function linePaintVerdict(seen: { hits: boolean[]; top?: string; chain?: string; line: string }): CheckResult {
   if (seen.hits.length && seen.hits.every(Boolean)) return { id: "libraryLinePaint", ok: true };
@@ -1345,7 +1346,10 @@ export function checkLibraryLinePaint(doc: any, cover: any): CheckResult[] {
   const bottom = (parseFloat(after.bottom) || 4) + (parseFloat(after.height) || 3) / 2;
   const y = box.bottom - bottom * scale, mid = (box.left + box.right) / 2;
   const style = doc.createElement("style");
-  style.textContent = `[${LINE_PROBE_ATTRIBUTE}]::after{pointer-events:auto !important}`;
+  // 3.4.24 (AD2): the probe must out-rank Core's own line rule (pointer-events:none !important behind several id-weight
+  // boosts), or the hit test reads through the line to whatever is under it (3.4.23: tvCvy... inside the cover, the grid
+  // itself outside it, on every Library capture).
+  style.textContent = `${LINE_PROBE_SELECTOR}::after{pointer-events:auto !important}`;
   const hits: boolean[] = [];
   let top: any;
   try {
@@ -1842,7 +1846,10 @@ export function checkConsoles(doc: any): CheckResult[] {
   if (field) {
     try {
       const style = view.getComputedStyle(field);
-      const focused = field.matches?.(":focus") || !!field.closest?.(".gpfocus, .gpfocuswithin");
+      // 3.4.24 (AD13): focused means the field itself (its input, or Steam's focus on a box inside the name block), never
+      // a page or column around the whole Club that merely holds the focus somewhere else (gpfocuswithin on the tab).
+      const holder = field.closest?.(".gpfocus, .gpfocuswithin");
+      const focused = field.matches?.(":focus, .gpfocus") || !!(holder && holder.closest?.(".ph-club-name"));
       if (isSteamBlue(style.backgroundColor) || isSteamBlue(style.borderTopColor)) out.push({ id: "consoles", ok: false, why: "the Club name field is Steam's blue" });
       else if (focused && !rgbIs(style.backgroundColor, 75, 84, 93)) out.push({ id: "consoles", ok: false, why: `the focused Club name field is ${style.backgroundColor}, not #4B545D` });
       const blueHolder = field.parentElement && steamBlueSweep(field.closest?.(".ph-club-name-row") ?? field.parentElement, view, { id: "consoles" }).find(result => !result.ok);

@@ -690,7 +690,15 @@ function notificationsCss(s: (map: CoreUiMapName, key: string) => string): strin
   const inside = (key: string) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
   return (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "") +
     (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "") +
-    notificationsX22Css(inside("NewIndicator"));
+    notificationsX22Css(inside("NewIndicator")) + notifications3424Css(inside("NewIndicator"));
+}
+// 3.4.24 (AD11, tour 3.4.23 step 82: Quick Access > Notifications never settled, "6 animation(s) still running", one per
+// entry): an entry in Core's list is still. Steam's unread indicator pulses (Core draws it as a plain crimson dot, so the
+// pulse has nothing to show) and its entries carry entrance animations meant for the pop-up toast; in the list none is
+// wanted, and none runs where nobody sees it. Focus still moves the plate (transitions are untouched).
+function notifications3424Css(dot: string): string {
+  const unit = `${ROOT} [data-core-notif]`;
+  return `${unit},${unit} *,${unit}::before,${unit}::after${dot ? `,${dot},${dot.split(",").map(sel => `${sel} *`).join(",")}` : ""}{${imp({ animation: "none" })}}`;
 }
 // 3.4.20 (X22, Gemini's Notifications spec): Option B on Steam's own list. coreQamNotifications.ts marks each entry
 // (data-core-notif="new" | "earlier") and adds the kickers, the icons, the unread pill and the empty line; here is their
@@ -1067,7 +1075,13 @@ function rules(mark: string | undefined): Rule[] {
         // magnifier keeps its own place after the bar's gutter: never pulled left by Steam's offsets, never shrunk, SEARCH_ICON_GAP_PX
         // clear of the bar (the tour's searchIcon check measures it).
         `${focused.map(sel => `${sel} > svg:first-of-type`).join(",")}{${imp({ left: "auto", right: "auto", "margin-left": `${SEARCH_ICON_GAP_PX}px`, "flex-shrink": "0", "min-width": "18px", width: "18px", height: "18px", overflow: "visible" })}}` +
-        `${focused.join(",")}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, overflow: "hidden" })}}`;
+        `${focused.join(",")}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, overflow: "hidden" })}}` +
+        // 3.4.24 (AD7, json/67-home-search-field: icon 754-772, field from 760): the gutter, the magnifier and its gaps
+        // plus Steam's 300 px input are 26 px wider than the 320 px field, so focusing the input scrolled the field
+        // (overflow hidden still scrolls) and the magnifier slid 26 px out of its left edge. The input takes the room
+        // that is left (it shrinks, never the magnifier), and the field cannot be scrolled at all (overflow clip).
+        `${focused.join(",")}{${imp({ overflow: "clip" })}}` +
+        `${focused.map(sel => `${sel} > input`).join(",")}{${imp({ flex: "1 1 0", "min-width": "0", width: "auto", "max-width": "100%" })}}`;
     } },
     // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
     // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
@@ -1543,7 +1557,7 @@ function rules(mark: string | undefined): Rule[] {
       const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
       return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
         row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t) + libraryTabSwitchCss(scopes, s) +
-        libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t) + libraryBrandIconCss(scopes, t);
+        libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t) + libraryBrandIconCss(scopes, t) + libraryTabTint3424Css(scopes, t);
     } },
     // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
     // single marker as the Library, over a clear row so Home's stars show through it.
@@ -2355,6 +2369,17 @@ function rules(mark: string | undefined): Rule[] {
       const holders = `${ROOT} :is(div,body):has([data-core-power-list])${CORE_UI_BOOST}`;
       return `${holders}{${imp({ transform: "none", translate: "none", scale: "none", filter: "none", contain: "none", "will-change": "auto", perspective: "none", "backdrop-filter": "none", animation: "none" })}}` +
         `${ROOT} .core-power-backdrop${CORE_UI_BOOST}{${imp({ position: "fixed", left: "0", top: "0", right: "auto", bottom: "auto", width: "100vw", height: "100vh", "z-index": "-1" })}}`;
+    } },
+    // 3.4.24 (AD2, joint list P1 #8): the Library's crimson line paints above the cover art and every wrapper. The
+    // focused cover's grid cell (coreCoverEdge.ts liftCell, written on the focus move) is raised above the cells around it,
+    // and the line sits on the top layer of the cover's own stacking context. The focused cover never runs under the
+    // footer either (11-library-installed-2: 25 px): every Library cell keeps the footer's height plus air below it when
+    // Steam scrolls it into view (scroll-margin), as the keeper's band does (coreLibraryKeeper.ts KEEPER_BOTTOM_ROOM_PX).
+    { id: "library-line-3424", needs: [["library", "GamepadLibrary"]], css: () => {
+      const scroller = `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]`;
+      return `${scroller} [data-core-cover-cell]${CORE_UI_BOOST}{${imp({ position: "relative", "z-index": String(LIBRARY_CELL_LIFT_Z) })}}` +
+        `${scroller} .Focusable${CORE_UI_BOOST}{${imp({ "scroll-margin-bottom": `${LIBRARY_COVER_BOTTOM_ROOM_PX}px` })}}` +
+        `${scroller} .Focusable${CORE_UI_BOOST.repeat(6)}:is(.gpfocus,:focus-visible)::after{${imp({ "z-index": String(LIBRARY_LINE_Z) })}}`;
     } },
     // 3.4.21 (Y12, tour 35: "Nothing downloading · Next: ..." read as a monospace face): the line used Core's display face
     // (Rajdhani, the clock's subset), whose even figures look typed. It is Core's text face, as Media's empty title.
@@ -3266,6 +3291,11 @@ export const CORE_PLAY_BUTTON = { widthPx: 126, heightPx: 42, radiusPx: 4, rest:
   line: { lengthPx: 28, heightPx: 2.5, bottomPx: 4, color: "#FFFFFF" } } as const;
 // 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).
 export const CORE_LIBRARY_SCROLLER_ATTRIBUTE = "data-core-library-scroller";
+// 3.4.24 (AD2): the focused Library cell's layer, the line's layer inside its cover, and the room kept under a cover
+// (the footer, 41 px, and 10 px of air: coreLibraryKeeper.ts KEEPER_BOTTOM_ROOM_PX).
+export const LIBRARY_CELL_LIFT_Z = 30;
+export const LIBRARY_LINE_Z = 2147483000;
+export const LIBRARY_COVER_BOTTOM_ROOM_PX = 51;
 // 3.3.15 (Library review: one left edge): the left edge of the Library's first tile, measured by coreUi.ts while the
 // Library is shown; the footer's hints and the tab rows start there (Home's inset otherwise).
 export const CORE_EDGE_VAR = "--core-edge";
@@ -4287,6 +4317,21 @@ export function libraryLine3423Css(boxes: string[]): string {
 // becomes a mask over the brand colour (so the icon's own shape, filled with the brand), other tabs keep the icon as
 // drawn; the crimson line under the open tab stays the row's only marker (libraryTabCss).
 export const LIBRARY_BRAND_COLOURS: Record<string, string> = { playstation: "#3E8BFF", nintendo: "#E60012", sega: "#0089CF", xbox: "#107C10", retro: "#FF8A1F" };
+// ---- 3.4.24 (Vonn's TV review C and E, agreed spec 8 Dec): Completed's trophy in #F5C451 and VR's NerveGear Aincrad purple
+// when their tab is open, as the console tabs take their brand colour; white (their own drawing) at rest ----
+// These tabs have no family tone: they are told by their key (coreLibraryIcons.ts data-core-tab). Same mask as the
+// brand tint, so the icon's own shape is filled with the colour; the crimson line stays the row's one marker.
+export const LIBRARY_TAB_TINTS: Record<string, string> = { completed: "#F5C451", vr: "#B44CFF" };
+export function libraryTabTint3424Css(scopes: string[], t: (id: string) => string[]): string {
+  const selected = t("libraryTabSelected"), titles = t("libraryTabTitle");
+  if (!scopes.length || !selected.length) return "";
+  return Object.entries(LIBRARY_TAB_TINTS).map(([key, colour]) => {
+    const tabs = selected.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}="${key}"][${CORE_UI_ICON_ATTRIBUTE}]`);
+    const icons = titles.length ? tabs.flatMap(tab => titles.map(title => `${tab} ${title}::before`)) : tabs.map(tab => `${tab}::before`);
+    return `${scopes.flatMap(scope => icons.map(icon => `${scope} ${icon}`)).join(",")}{${imp({ "background-color": colour, "background-image": "none",
+      "-webkit-mask": "var(--core-icon) center / contain no-repeat", mask: "var(--core-icon) center / contain no-repeat" })}}`;
+  }).join("");
+}
 export function libraryBrandIconCss(scopes: string[], t: (id: string) => string[]): string {
   const selected = t("libraryTabSelected"), titles = t("libraryTabTitle");
   if (!scopes.length || !selected.length) return "";

@@ -344,7 +344,7 @@ test("domSample: shown images still loading, finite running animations, element 
       { playState: "finished", effect: { getComputedTiming: () => ({ endTime: 300 }) } },
     ],
   };
-  assert.deepEqual({ ...tour.domSample([doc, doc], true) }, { reached: true, pendingImages: 2, animations: 2, nodes: 84 });
+  assert.deepEqual(JSON.parse(JSON.stringify({ ...tour.domSample([doc, doc], true) })), { reached: true, pendingImages: 2, animations: 2, nodes: 84, running: ["animation", "animation"] });
   assert.deepEqual({ ...tour.domSample([{}], false) }, { reached: false, pendingImages: 0, animations: 0, nodes: 0 });
 });
 
@@ -362,7 +362,7 @@ test("domSample: an image below the fold (lazy artwork never started) does not c
   const menu = { ...surfaceRoot([]), ownerDocument: doc };
   assert.deepEqual({ ...tour.domSample([doc], true, [menu]) }, { reached: true, pendingImages: 0, animations: 0, nodes: 5 });
   const busy = { ...surfaceRoot([own]), ownerDocument: doc };
-  assert.deepEqual({ ...tour.domSample([doc], true, [busy]) }, { reached: true, pendingImages: 1, animations: 1, nodes: 5 });
+  assert.deepEqual(JSON.parse(JSON.stringify({ ...tour.domSample([doc], true, [busy]) })), { reached: true, pendingImages: 1, animations: 1, nodes: 5, running: ["animation"] });
   // No surface on screen: every document counts, as before.
   assert.equal(tour.domSample([doc], true, []).pendingImages, 1);
 });

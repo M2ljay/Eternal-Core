@@ -13,10 +13,10 @@
 // Everything drifts, the screen dims after a while, then goes black.
 (() => {
  const TAU = Math.PI * 2;
- // Crimson (Core), blue (Aincrad), tangerine (Log Pose), acid green (Netrunner), cyan (Jarvis): the locked hexes.
- const FAMILY = ["#E0314A", "#3E8BFF", "#FF8A1F", "#D9F23A", "#39D0FF"];
- const FAMILY_LIGHT = ["#FF8B9B", "#9CC4FF", "#FFC88A", "#F2FFA3", "#A8EBFF"];
- const FAMILY_DARK = ["#7F1222", "#1A4EA6", "#A84E06", "#7A8C10", "#0D79A3"];
+ // Crimson (Core), purple (Aincrad, 3.4.24), tangerine (Log Pose), acid green (Netrunner), cyan (Jarvis): the locked hexes.
+ const FAMILY = ["#E0314A", "#B44CFF", "#FF8A1F", "#D9F23A", "#39D0FF"];
+ const FAMILY_LIGHT = ["#FF8B9B", "#D46BFF", "#FFC88A", "#F2FFA3", "#A8EBFF"];
+ const FAMILY_DARK = ["#7F1222", "#5B1FA8", "#A84E06", "#7A8C10", "#0D79A3"];
  const MODES = ["bounce", "orbit"];
  // The emblem's box is 180 units (viewBox 0 0 180 180); its drawing reaches 0.46 of the box sideways (the orbit and
  // its world) and 0.34 up and down (the bezel). Walls are hit by the drawing, not by the box.

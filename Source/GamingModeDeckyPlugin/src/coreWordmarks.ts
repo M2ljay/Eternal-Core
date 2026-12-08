@@ -53,7 +53,8 @@ export const WORDMARK_PLACEMENTS: Record<FamilyBranch, WordmarkPlacement> = {
 
 const METAL_STOPS: [number, string][] = [[0, "#FFFFFF"], [38, "#E4EBF4"], [72, "#B8C4D4"], [100, "#8795A8"]];
 const FLAT_FILL = "#D6DCE4";
-const AINCRAD_VISOR_BASE = "#0C2252";
+// 3.4.24 (Vonn's TV review D): Aincrad is purple (Kirito's photon sword), not PlayStation's blue.
+const AINCRAD_VISOR_BASE = "#350C52";
 
 // The leaf elements of a heart (the sheets' hearts are one <g> of self-closing elements).
 const leaves = (heart: string): string[] => heart.match(/<[a-z]+\b[^>]*\/>/g) ?? [];
@@ -71,8 +72,8 @@ export function wordmarkHeart(branch: FamilyBranch, style: HeartStyle): string {
     const visorIndex = parts.findIndex((p) => p.includes("M -14.2,-6.4"));
     if (visorIndex < 0) throw new Error("aincrad heart: visor not found");
     const visor = parts.slice(visorIndex);
-    if (style === "hero") visor[0] = visor[0].replace(/fill="#081633"/, `fill="${AINCRAD_VISOR_BASE}"`);
-    if (style === "flat") visor[0] = visor[0].replace(/fill="#6BA8FF"/, `fill="${FAMILY_INFO.aincrad.colour}"`);
+    if (style === "hero") visor[0] = visor[0].replace(/fill="#210833"/, `fill="${AINCRAD_VISOR_BASE}"`);
+    if (style === "flat") visor[0] = visor[0].replace(/fill="#C16BFF"/, `fill="${FAMILY_INFO.aincrad.colour}"`);
     // One colour: the shell was the white field round a black visor; alone, the visor is the white shape.
     if (style === "mono") return swapMono(group(visor));
     return group(visor);

@@ -232,3 +232,118 @@ test("AD1: the style A/B step keeps reporting, and says how many :has() selector
   const noHas = ab.AB_KIND_VARIANTS.find(variant => variant.name === "no-has");
   assert.ok(noHas, "the no-has variant still runs (now the same sheet as core)");
 });
+
+// ---- AD2: the Library's crimson line on top, and no cover under the footer ----
+
+const edge = loadTs("coreCoverEdge.ts", {}, new Map());
+
+test("AD2: the focused Library cover's cell is raised above its neighbours, moved with the focus, and never outside the Library", () => {
+  const dom = new JSDOM(`<!doctype html><html><body><div data-core-library-scroller><div class="grid"><div class="cell" id="c1"><div class="cover" id="t1"></div></div><div class="cell" id="c2"><div class="cover" id="t2"></div></div></div></div><div class="row"><div class="core-tile" id="h"></div></div></body></html>`);
+  const doc = dom.window.document;
+  let lifted = edge.liftCell(doc.getElementById("t1"), undefined);
+  assert.equal(lifted, doc.getElementById("c1"));
+  assert.equal(doc.getElementById("c1").hasAttribute(edge.COVER_CELL_ATTRIBUTE), true);
+  lifted = edge.liftCell(doc.getElementById("t2"), lifted);
+  assert.equal(doc.getElementById("c1").hasAttribute(edge.COVER_CELL_ATTRIBUTE), false, "taken off the cell the focus left");
+  assert.equal(doc.getElementById("c2").hasAttribute(edge.COVER_CELL_ATTRIBUTE), true);
+  lifted = edge.liftCell(doc.getElementById("h"), lifted);
+  assert.equal(lifted, undefined, "a Home tile is not the Library's");
+  assert.equal(doc.querySelectorAll(`[${edge.COVER_CELL_ATTRIBUTE}]`).length, 0);
+  assert.match(source("coreCoverEdge.ts"), /lifted\.set\(doc, liftCell\(tile, lifted\.get\(doc\)\)\);/, "on the focus move the guard already handles");
+});
+
+test("AD2: the stylesheet raises the lifted cell, puts the line on the cover's top layer, and keeps the footer's room under every cover", () => {
+  const css = styles.buildCoreUiCss(anyMap, {}).css;
+  const rule = css.split("\n").find(line => line.startsWith("/* library-line-3424 */")) ?? "";
+  assert.match(rule, /\[data-core-library-scroller\] \[data-core-cover-cell\]:not\(#core-ui-boost\)\{position:relative !important;z-index:30 !important\}/);
+  assert.match(rule, /\[data-core-library-scroller\] \.Focusable:not\(#core-ui-boost\)\{scroll-margin-bottom:51px !important\}/);
+  assert.match(rule, /\.Focusable(:not\(#core-ui-boost\)){6}:is\(\.gpfocus,:focus-visible\)::after\{z-index:2147483000 !important\}/);
+  assert.equal(styles.LIBRARY_COVER_BOTTOM_ROOM_PX, loadTs("coreLibraryKeeper.ts", {}, new Map()).KEEPER_BOTTOM_ROOM_PX, "the same room as the keeper's band");
+});
+
+test("AD2: the line's paint probe out-ranks Core's own pointer-events:none, so the hit test reads the line", () => {
+  const css = styles.buildCoreUiCss(anyMap, {}).css;
+  const most = Math.max(...ab.splitRules(css).filter(rule => /::after/.test(rule.selector) && /pointer-events:none/.test(rule.text)).flatMap(rule => marksTs.splitList(rule.selector)).map(sel => marksTs.selectorSpecificity(sel)[0]));
+  const probe = marksTs.selectorSpecificity(`${checks.LINE_PROBE_SELECTOR}::after`);
+  assert.ok(probe[0] > most, `probe ids ${probe[0]} vs Core's ${most}`);
+  assert.match(source("coreUiChecks.ts"), /style\.textContent = `\$\{LINE_PROBE_SELECTOR\}::after\{pointer-events:auto !important\}`;/);
+});
+
+// ---- AD7, AD8, AD11, AD13 ----
+
+test("AD7: the focused top-bar search field can never scroll its magnifier out: the input shrinks, the field clips", () => {
+  const css = styles.buildCoreUiCssSource(anyMap, {}).css;
+  const rule = css.split("\n").find(line => line.startsWith("/* search-field-3422 */")) ?? "";
+  assert.match(rule, /:focus-within[^{]*\{overflow:clip !important\}/);
+  assert.match(rule, /:focus-within > input[^{]*\{flex:1 1 0 !important;min-width:0 !important;width:auto !important;max-width:100% !important\}/);
+});
+
+test("AD8: an app already in Steam shows its own icon (shortcut data, Steam's icon URL, its icon hash, its logo), the grid only without one", () => {
+  const apps = loadTs("coreApps.tsx", { "./decky": { DFL: {}, SP_REACT: {} }, "react-icons/fi": {} }, new Map());
+  const store = (overview, extra = {}) => ({ GetAppOverviewByAppID: () => overview, ...extra });
+  assert.equal(apps.steamAppIcon(1, store({ icon_data: "AAAA", icon_data_format: "png" })), "data:image/png;base64,AAAA");
+  assert.equal(apps.steamAppIcon(1, store({}, { GetIconURLForApp: () => "/customimages/1_icon.png" })), "/customimages/1_icon.png");
+  assert.equal(apps.steamAppIcon(7, store({ icon_hash: "abcdef0123" })), "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/7/abcdef0123.jpg");
+  assert.equal(apps.steamAppIcon(7, store({}, { GetCachedLogoURLForApp: () => "/assets/7/logo.png" })), "/assets/7/logo.png");
+  assert.equal(apps.steamAppIcon(7, store(undefined)), undefined);
+  assert.match(source("coreApps.tsx"), /icon=\{steamAppIcon\(app\.appid\)\}/);
+  assert.match(source("coreApps.tsx"), /onError=\{\(\) => setFailed\(true\)\}/, "a broken icon falls back to the glyph");
+});
+
+test("AD11: entries in Quick Access > Notifications run no animation; a settle timeout names what it waited for", () => {
+  const css = styles.buildCoreUiCssSource(anyMap, {}).css;
+  assert.match(css, /\[data-core-notif\],html\[data-core-ui\] \[data-core-notif\] \*,[^{]*NewIndicator[^{]*\{animation:none !important\}/);
+  const tour = loadTs("coreUiTour.ts", {}, new Map());
+  const anim = (name, endTime, target) => ({ playState: "running", animationName: name, effect: { target, getComputedTiming: () => ({ endTime, iterations: 1 }) } });
+  const el = { tagName: "DIV", className: "row new" };
+  const doc = { getAnimations: () => [anim("pulse", 4000, el), anim("glow", Infinity, el)] };
+  const sample = tour.domSample([doc], true);
+  assert.equal(sample.animations, 1, "an endless one is never waited for");
+  assert.deepEqual(plain(sample.running), ["pulse on div.row.new"]);
+  assert.equal(tour.settleReason(sample), "timeout: 1 animation(s) still running (pulse on div.row.new)");
+});
+
+test("AD13: the Club name field is grey #4B545D when it holds the focus; the check no longer counts focus elsewhere in the Club", () => {
+  assert.match(source("club/ClubTab.tsx"), /\.ph-club-name-row>:first-child:focus-within input,\.ph-club-name-row>\.gpfocuswithin:first-child input\{\$\{coreFocus\("row"/);
+  const doc = new JSDOM(`<!doctype html><html><body><div class="gpfocuswithin"><div class="ph-club-name"><div class="ph-club-name-row"><div><input></div></div></div><button class="gpfocus">Save</button></div></body></html>`).window.document;
+  const view = doc.defaultView;
+  const input = doc.querySelector("input");
+  input.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 40, width: 100, height: 40 });
+  const results = checks.pageChecks(doc, {}).filter(r => r.id === "consoles" && /Club name field is rgba/.test(r.why ?? ""));
+  assert.deepEqual(results, [], "focus on the Save button is not the field's");
+  void view;
+});
+
+// ---- Vonn's TV review C, D, E ----
+
+test("C, E: the open Completed tab's trophy is gold #F5C451, the open VR tab's icon Aincrad purple #B44CFF", () => {
+  assert.deepEqual(plain(styles.LIBRARY_TAB_TINTS), { completed: "#F5C451", vr: "#B44CFF" });
+  const css = styles.buildCoreUiCssSource(anyMap, {}).css;
+  assert.match(css, /\[data-core-tab="completed"\]\[data-core-icon\][^{]*::before\{background-color:#F5C451 !important;background-image:none !important;-webkit-mask:var\(--core-icon\)/);
+  assert.match(css, /\[data-core-tab="vr"\]\[data-core-icon\][^{]*::before\{background-color:#B44CFF !important/);
+});
+
+test("E: the VR tab's icon is Aincrad's NerveGear (the master's one-colour heart, visor cut out), whatever the user's icon map says", () => {
+  const icons = loadTs("coreLibraryIcons.ts", {}, new Map());
+  const art = loadTs("coreMarkArt.ts", {}, new Map());
+  const svg = icons.nerveGearIconSvg();
+  const paths = art.FAMILY_HEARTS.aincrad.mono.match(/<path\b[^>]*\/>/g);
+  for (const path of paths) assert.ok(svg.includes(path), "every path is the master's own");
+  assert.match(svg, /<mask id="core-vr-visor"[^>]*><rect [^>]*fill="#FFFFFF"\/><path [^>]*fill="#000000"\/><\/mask>/);
+  const pick = icons.tabIconPick("VR", icons.matchTab("VR"), { tabs: { VR: "data:image/png;base64,AAAA" } });
+  assert.equal(pick.url, icons.nerveGearIconUrl());
+  assert.notEqual(icons.tabIconPick("Installed", icons.matchTab("Installed"), undefined).url, icons.nerveGearIconUrl());
+});
+
+test("D: every Aincrad mark is purple (#B44CFF, light #D46BFF, deep #5B1FA8); PlayStation keeps its blue", () => {
+  const art = loadTs("coreMarkArt.ts", {}, new Map());
+  assert.deepEqual([art.FAMILY_INFO.aincrad.colour, art.FAMILY_INFO.aincrad.light, art.FAMILY_INFO.aincrad.dark], ["#B44CFF", "#D46BFF", "#5B1FA8"]);
+  const old = /#(3E8BFF|9CC4FF|1A4EA6|12285C|2357B8|6BA8FF|0B193D|081633|5AA0FF|1E4AA8|9CE5FF|0C2252)\b/i;
+  const aincrad = [JSON.stringify(art.FAMILY_HEARTS.aincrad), JSON.stringify(art.FAMILY_EMBLEMS.aincrad), art.FAMILY_LOCKS.aincrad, JSON.stringify(art.FAMILY_LOCK_PARTS.aincrad)].join("");
+  assert.doesNotMatch(aincrad, old);
+  assert.match(aincrad, /#B44CFF/);
+  for (const file of ["coreMarkArt.ts", "coreWordmarks.ts"]) assert.doesNotMatch(source(file), old, file);
+  for (const file of ["../screensaver/logic.js", "../screensaver/marks.js"]) assert.doesNotMatch(source(file), old, file);
+  assert.match(source("../screensaver/logic.js"), /const FAMILY = \["#E0314A", "#B44CFF",/);
+  assert.equal(styles.LIBRARY_BRAND_COLOURS.playstation, "#3E8BFF");
+});
