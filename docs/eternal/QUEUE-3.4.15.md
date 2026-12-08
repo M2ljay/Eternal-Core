@@ -423,3 +423,11 @@ Decisions: console tab icons tinted in brand colour on the active tab (PlayStati
 - AD11 Quick Access Notifications: 6 animations never finish (capture timed out); find the endless one.
 - AD12 Core Settings: Notifications and Updates have 12 rows the controller cannot reach.
 - AD13 Consoles Club: the focused name field is rgba(35,40,46,.62), not #4B545D.
+- AD14 Warp never showed: Steam's `ShowLaunchOption` step (empty, no dialog for Persona 3 Reload) was read as "Steam asks
+  the user", so Warp closed after 7 ms and nothing re-showed it for the rest of the launch. A hand-back must re-show Warp
+  at the next step unless a launch-option dialog actually appears.
+- AD15 In-game Walkthrough still missing: the menu has a Guides row on screen, but the hook logs "no Guides row", so the
+  Guides selector is wrong and Walkthrough is never added. Prove the selector against core-ui-snapshot-20261208-022139.json.
+- AD16 In-game rail: stays fully open (ends at 240 px) while the game menu is up; it only narrows (44 px, not 56) in
+  some frames. The game column and the empty right side leave no view of the game.
+- AD17 Tour: run an in-game pass (launch, Steam button, Controller settings) so AD14-AD16 are caught without a manual test.
