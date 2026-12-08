@@ -535,7 +535,7 @@ export function checkSearchPill(doc: any): CheckResult[] {
   } catch { return []; }
 }
 
-export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; tabSelected?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string }): CheckResult[] {
+export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; tabSelected?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string; settingsItem?: string }): CheckResult[] {
   const view = doc?.defaultView;
   const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
     // 3.4.20 (X6, X8, X9, X17).
@@ -548,8 +548,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checksPages3422(doc, dom),
     // 3.4.22 (Z19, Z32).
     ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
-    // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks).
-    ...checks3423(doc, dom),
+    // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3).
+    ...checks3423(doc, dom), ...checksPages3423(doc, dom),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -615,7 +615,10 @@ export function checkPlumbing(doc: any, steamContainer?: string): CheckResult[] 
 export type GameGeometry = { rom: boolean; topBar: boolean; tabRowTop?: number; play?: { left: number; top: number; width: number; height: number }; key?: string;
   // 3.4.20 (X5): how many tab rows and Play buttons the probe found in the document (on screen or not), so a capture
   // where one is "not measured" says whether it was absent, off screen or never matched.
-  seen?: { rows: number; plays: number } };
+  seen?: { rows: number; plays: number };
+  // 3.4.23 (AC4, AB4): how far the tab row's top sits below the play bar's bottom (CSS px), on screen or not: the parity
+  // the tour compares (Steam's tab row header sits 8 px under its play section on both screens).
+  rowBelowPlay?: number };
 export const ROM_TAB_ROW = ":is(.romm-game-view,.romm-core-page) .romm-tab-bar";
 export const ROM_PLAY = ":is(.romm-game-view,.romm-core-page) :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
 function onScreen(element: any, viewport: { width: number; height: number }): Rect | undefined {
@@ -635,7 +638,7 @@ export function descendantList(scope: string | undefined, target: string | undef
 // libraryTabRow target), Play as Core's play rule styles it (PlayButton, the button in PlayButtonContainer, the first
 // button of ActionButtonAndStatusPanel), The Collector's row and Play inside its page root (.romm-game-view or
 // .romm-core-page), and a sticky row sitting a pixel above 0 still counts. `dom.tabRow` and `dom.play` may be lists.
-export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; steamContainer?: string; play?: string }): GameGeometry | undefined {
+export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; steamContainer?: string; play?: string; playSection?: string }): GameGeometry | undefined {
   if (!isGamePage(doc)) return undefined;
   const view = doc.defaultView;
   if (!view) return undefined;
@@ -661,6 +664,13 @@ export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; 
   const play = plays.map(element => onScreen(element, viewport)).find(r => !!r && r.right - r.left > 20 && r.bottom - r.top > 10);
   const out: GameGeometry = { rom, topBar: !!header, seen: { rows: rows.length, plays: plays.length } };
   if (row) out.tabRowTop = Math.round(Math.max(0, row.top) * 10) / 10;
+  // 3.4.23 (AC4): the row's place under the play bar (the topmost row and the page's play section, either screen).
+  try {
+    const sectionSelector = rom ? ".romm-game-view .romm-play-section-row" : dom.playSection;
+    const section = all(sectionSelector, 4).map(element => rect(element)).find(r => !!r && r.bottom > r.top);
+    const top = rows.map(element => rect(element)).filter((r): r is Rect => !!r && r.bottom > r.top).sort((a, b) => a.top - b.top)[0];
+    if (section && top) out.rowBelowPlay = Math.round((top.top - section.bottom) * 10) / 10;
+  } catch { /* Not measured. */ }
   if (play) out.play = { left: Math.round(play.left), top: Math.round(play.top), width: Math.round((play.right - play.left) * 10) / 10, height: Math.round((play.bottom - play.top) * 10) / 10 };
   return out;
 }
@@ -1569,6 +1579,281 @@ export function checks3423(doc: any, dom: { tabTitle?: string; tabSelected?: str
   const out: CheckResult[] = [];
   for (const check of [() => checkBrandIcons(doc, dom), () => checkAchievementsLoading(doc), () => checkAchievementsArt(doc), () => checkAppsPage(doc),
     () => checkHeaderDownload(doc, dom.header), () => checkSearchIcon(doc, dom.header), () => checkTruncatedTitles(doc, dom), () => checkRunawayIcons(doc)]) {
+    try { out.push(...check()); } catch { /* The next check. */ }
+  }
+  return out;
+}
+
+// ---- 3.4.23 (QUEUE-3.4.15 AC3, AC4, AC6, AB4, AB7, AA1-AA3; agent m4/3423-pages): this round's probes ----
+//   playStop         a game page's Play / Resume is gunmetal #23282E at rest and #E0314A focused; the X stop button beside
+//                    Resume has Resume's height (within 1.5 px), sits 8 px after it (within 1.5 px) and has the same colours;
+//   gameTabs         a Steam game's tab row keeps Community, and Community shows Core's Walkthrough & Guides pane: its
+//                    Walkthrough strip and at least one guide row (AC3);
+//   modsTab          the Mods tab (Forge's content) draws no box at rest, whoever paints it (AC3: Core's generic rules must
+//                    not paint slabs into it);
+//   romTabRow        the ROM page's tab row sits STEAM_TAB_ROW_GAP_PX (+-8) under its play bar, as Steam's, and draws no
+//                    black band of its own (not sticky, no opaque fill, no black shadow) (AC4, AB4);
+//   settingsSync     with the focus in Steam Settings' sidebar, the focused row names the page shown (AC6);
+//   steamBlue        no focused row, button or toggle on a Settings page is filled or edged in Steam's blue rgb(26,159,255) (AC6;
+//                    steamBlueSweep is exported for other pages, e.g. the controller configurator);
+//   healthTabs       Health shows its four sub-pages: Status, Task manager, Tools, Advanced; Status its four-column strip
+//                    and Run quick check, Task manager its three filters (AC6);
+//   powerStars       the power menu's Starfield covers the whole screen from its corner (AB7);
+//   consoles         the club picks' tags are frosted obsidian pills, a focused tile shows its crimson line, Recents names
+//                    the focused game in #F5F7FA with the console's context label, the Club field is Core's (AA1-AA3).
+const rgbaOf = (value: unknown): { r: number; g: number; b: number; a: number } | undefined => {
+  const match = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/.exec(String(value ?? ""));
+  return match ? { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] === undefined ? 1 : Number(match[4]) } : undefined;
+};
+// Steam's blue (rgb(26,159,255), rgb 26 159 255), within `tolerance` on each channel, not (nearly) transparent.
+export const STEAM_BLUE = { r: 26, g: 159, b: 255 } as const;
+export function isSteamBlue(value: unknown, tolerance = 40): boolean {
+  const c = rgbaOf(value);
+  return !!c && c.a > 0.3 && Math.abs(c.r - STEAM_BLUE.r) <= tolerance && Math.abs(c.g - STEAM_BLUE.g) <= tolerance && Math.abs(c.b - STEAM_BLUE.b) <= tolerance;
+}
+const gradientStops = (image: unknown): string[] => String(image ?? "").match(/rgba?\([^)]*\)/g) ?? [];
+// Pure: what one element's computed style shows of Steam's blue: its fill, a gradient stop, or an edge drawn (width > 0).
+export function steamBlueIn(style: any): string | undefined {
+  if (!style) return undefined;
+  if (isSteamBlue(style.backgroundColor)) return "fill";
+  if (gradientStops(style.backgroundImage).some(stop => isSteamBlue(stop))) return "gradient";
+  for (const side of ["Top", "Right", "Bottom", "Left"]) if (parseFloat(String(style[`border${side}Width`] ?? "0")) > 0 && isSteamBlue(style[`border${side}Color`])) return "border";
+  return undefined;
+}
+export const STEAM_BLUE_CANDIDATES = '.gpfocus, .gpfocuswithin, .DialogButton, button, [role="button"], [role="switch"], [role="checkbox"], [aria-pressed]';
+// The sweep: every focused row, button and toggle under `root` (and `extra`, e.g. Steam's toggle rails or Settings'
+// sidebar rows), shown on screen, read for Steam's blue. One failure names the first element found.
+export function steamBlueSweep(root: any, view: any, options: { extra?: string; limit?: number; id?: string } = {}): CheckResult[] {
+  const id = options.id ?? "steamBlue";
+  if (!root || !view) return [];
+  let elements: any[] = [];
+  try { elements = (Array.from(root.querySelectorAll(options.extra ? `${STEAM_BLUE_CANDIDATES}, ${options.extra}` : STEAM_BLUE_CANDIDATES)) as any[]).slice(0, options.limit ?? 600); } catch { elements = []; }
+  for (const element of elements) {
+    try {
+      if (!shownRect(element)) continue;
+      const what = steamBlueIn(view.getComputedStyle(element));
+      if (what) return [{ id, ok: false, why: `Steam's blue ${what} on ${element.classList?.contains("gpfocus") ? "a focused" : "an"} element`, where: `${label(element)} "${String(element.textContent ?? "").trim().slice(0, 24)}"` }];
+    } catch { /* Next. */ }
+  }
+  return elements.length ? [{ id, ok: true }] : [];
+}
+
+// playStop
+export const PLAY_STOP = { gapPx: 8, slackPx: 1.5, rest: [35, 40, 46] as const, focus: [224, 49, 74] as const } as const;
+export type PlayStopSeen = { play: { box: Rect; fill: string; focused: boolean }; stop?: { box: Rect; fill: string; focused: boolean } };
+export function playStopVerdict(seen: PlayStopSeen): CheckResult[] {
+  const out: CheckResult[] = [];
+  const colour = (part: { fill: string; focused: boolean }, name: string) => {
+    const want = part.focused ? PLAY_STOP.focus : PLAY_STOP.rest;
+    if (!rgbIs(part.fill, want[0], want[1], want[2])) out.push({ id: "playStop", ok: false, why: `${name} is ${part.fill} ${part.focused ? "focused, not #E0314A" : "at rest, not #23282E"}` });
+  };
+  colour(seen.play, "Play");
+  if (seen.stop) {
+    colour(seen.stop, "the X stop button");
+    const ph = seen.play.box.bottom - seen.play.box.top, sh = seen.stop.box.bottom - seen.stop.box.top;
+    if (Math.abs(ph - sh) > PLAY_STOP.slackPx) out.push({ id: "playStop", ok: false, why: `the X stop button is ${Math.round(sh)} px tall, Resume ${Math.round(ph)} px` });
+    const gap = seen.stop.box.left - seen.play.box.right;
+    if (Math.abs(gap - PLAY_STOP.gapPx) > PLAY_STOP.slackPx) out.push({ id: "playStop", ok: false, why: `the X stop button sits ${Math.round(gap)} px after Resume, not ${PLAY_STOP.gapPx} px` });
+  }
+  return out.length ? out.slice(0, 1) : [{ id: "playStop", ok: true }];
+}
+export function checkPlayStop(doc: any, play?: string): CheckResult[] {
+  if (!isGamePage(doc) || !play) return [];
+  try { if (doc.querySelector(ROM_VIEW)) return []; } catch { return []; }
+  const view = doc.defaultView;
+  const button = all(doc, play).find(shownRect);
+  if (!button || !view) return [];
+  const focusedOf = (element: any) => { try { return element.classList?.contains("gpfocus") || element.matches?.(":focus-visible") === true; } catch { return false; } };
+  const read = (element: any) => ({ box: shownRect(element)!, fill: String(view.getComputedStyle(element).backgroundColor ?? ""), focused: focusedOf(element) });
+  const holder = button.parentElement;
+  const siblings = holder ? (Array.from(holder.children) as any[]).filter(child => child !== button) : [];
+  const control = (element: any) => { try { return element.matches?.('.Focusable, .DialogButton, button, [role="button"]') ? element : element.children?.length === 1 && element.firstElementChild?.matches?.('.Focusable, .DialogButton, button, [role="button"]') ? element.firstElementChild : undefined; } catch { return undefined; } };
+  const stop = siblings.map(control).find(element => element && shownRect(element));
+  try { return playStopVerdict({ play: read(button), ...(stop ? { stop: read(stop) } : {}) }); } catch { return []; }
+}
+
+// gameTabs (3.4.23, Vonn and Gemini 01:21: the tab keeps its name "Community", its content is Core's Walkthrough &
+// Guides). Community's words are coreGameView.ts isCommunityTab's (a test keeps them equal).
+export const COMMUNITY_TAB = /community|communaut|comunidad|comunit|gemeinschaft|сообществ|спільнот|社区|コミュニティ|커뮤니티|समुदाय/i;
+export function gameTabsVerdict(seen: { titles: string[]; communityOpen: boolean; pane: boolean; strip: boolean; rows: number }): CheckResult[] {
+  const clean = seen.titles.map(title => title.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (clean.length < 3) return [];
+  if (!clean.some(title => COMMUNITY_TAB.test(title))) return [{ id: "gameTabs", ok: false, why: "no Community tab on the Steam game page (it keeps its name and holds Walkthrough & Guides)" }];
+  if (!seen.communityOpen) return [{ id: "gameTabs", ok: true }];
+  if (!seen.pane) return [{ id: "gameTabs", ok: false, why: "Community shows Steam's hub, not Core's Walkthrough & Guides" }];
+  if (!seen.strip) return [{ id: "gameTabs", ok: false, why: "Walkthrough & Guides has no Walkthrough strip" }];
+  return [seen.rows > 0 ? { id: "gameTabs", ok: true } : { id: "gameTabs", ok: false, why: "Walkthrough & Guides lists no guide" }];
+}
+export function checkGameTabs(doc: any, dom: { tabRow?: string; tab?: string }): CheckResult[] {
+  if (!isGamePage(doc) || !dom.tabRow || !dom.tab) return [];
+  try { if (doc.querySelector(ROM_VIEW)) return []; } catch { return []; }
+  const row = all(doc, dom.tabRow).find(shownRect);
+  if (!row) return [];
+  let communityOpen = false;
+  try { communityOpen = doc.documentElement.getAttribute("data-core-game-tab") === "community"; } catch { communityOpen = false; }
+  const pane = all(doc, "[data-core-community-guides]").find(shownRect);
+  return gameTabsVerdict({ titles: all(row, dom.tab).map(tab => String(tab.textContent ?? "")), communityOpen, pane: !!pane,
+    strip: !!(pane && all(pane, "[data-core-walkthrough-strip]").find(shownRect)), rows: pane ? all(pane, "[data-core-guide-row]").filter(shownRect).length : 0 });
+}
+
+// modsTab
+export function checkModsTab(doc: any): CheckResult[] {
+  const pane = all(doc, ".forge-mods").find(shownRect);
+  const view = doc?.defaultView;
+  if (!pane || !view) return [];
+  const out: CheckResult[] = [];
+  const boxed = all(pane, "*").slice(0, 400).find(element => {
+    try {
+      if (!shownRect(element) || element.matches?.('img, svg, svg *, canvas, video, .DialogButton, button, [role="button"], [role="switch"], [class*="Toggle"], .gpfocus, .gpfocuswithin')) return false;
+      return alphaOf(view.getComputedStyle(element).backgroundColor) > 0.12;
+    } catch { return false; }
+  });
+  if (boxed) out.push({ id: "modsTab", ok: false, why: `the Mods tab draws a box at rest (${view.getComputedStyle(boxed).backgroundColor})`, where: label(boxed) });
+  return out.length ? out : [{ id: "modsTab", ok: true }];
+}
+
+// romTabRow (equal to coreUiStyles.ts STEAM_TAB_ROW_GAP_PX; a test keeps them equal)
+export const ROM_TAB_ROW_GAP = { gapPx: 8, slackPx: 8 } as const;
+export function romTabRowVerdict(seen: { gap?: number; position: string; fill: string; shadow: string }): CheckResult[] {
+  const out: CheckResult[] = [];
+  if (seen.position === "sticky") out.push({ id: "romTabRow", ok: false, why: "the ROM tab row is sticky (it should sit under the play bar, in the page)" });
+  const fill = rgbaOf(seen.fill);
+  if (fill && fill.a > 0.5 && fill.r <= 16 && fill.g <= 16 && fill.b <= 16) out.push({ id: "romTabRow", ok: false, why: "the ROM tab row draws a black band over the stars" });
+  if (/rgb\(0, 0, 0\)[^,]*-\d/.test(seen.shadow) || /-\d+px[^,]*rgb\(0, 0, 0\)/.test(seen.shadow)) out.push({ id: "romTabRow", ok: false, why: "the ROM tab row casts a black band above it" });
+  if (seen.gap !== undefined && Math.abs(seen.gap - ROM_TAB_ROW_GAP.gapPx) > ROM_TAB_ROW_GAP.slackPx) out.push({ id: "romTabRow", ok: false, why: `the ROM tab row sits ${Math.round(seen.gap)} px under its play bar, not ${ROM_TAB_ROW_GAP.gapPx} px (Steam's)` });
+  return out.length ? out.slice(0, 1) : [{ id: "romTabRow", ok: true }];
+}
+export function checkRomTabRow(doc: any): CheckResult[] {
+  const row = all(doc, ".romm-game-view .romm-tab-bar").find(shownRect);
+  const view = doc?.defaultView;
+  if (!row || !view) return [];
+  try {
+    const style = view.getComputedStyle(row);
+    const bar = all(doc, ".romm-game-view .romm-play-section-row")[0];
+    const barBox = bar ? rect(bar) : undefined, rowBox = rect(row)!;
+    return romTabRowVerdict({ gap: barBox && barBox.bottom > barBox.top ? rowBox.top - barBox.bottom : undefined, position: String(style.position ?? ""), fill: String(style.backgroundColor ?? ""), shadow: String(style.boxShadow ?? "none") });
+  } catch { return []; }
+}
+
+// settingsSync
+export const normalLabel = (text: unknown) => String(text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export function settingsSyncVerdict(seen: { focused: string; heading: string }): CheckResult[] {
+  const a = normalLabel(seen.focused), b = normalLabel(seen.heading);
+  if (!a || !b) return [];
+  return [a === b || a.includes(b) || b.includes(a) ? { id: "settingsSync", ok: true } : { id: "settingsSync", ok: false, why: `the sidebar's focused "${seen.focused.trim().slice(0, 24)}" while the page shows "${seen.heading.trim().slice(0, 24)}"` }];
+}
+export function settingsSidebarFocused(doc: any, item?: string): string | undefined {
+  const rows = item ? all(doc, item) : [];
+  const focused = rows.find(row => { try { return row.classList.contains("gpfocus") || !!row.querySelector(".gpfocus"); } catch { return false; } });
+  return focused ? String(focused.textContent ?? "") : undefined;
+}
+export function settingsHeading(doc: any): string | undefined {
+  const header = all(doc, ".DialogContent_InnerWidth .DialogHeader, .DialogHeader").find(shownRect);
+  return header ? String(header.textContent ?? "") : undefined;
+}
+export function checkSettingsSync(doc: any, item?: string): CheckResult[] {
+  if (!routeIs(doc, "settings")) return [];
+  const focused = settingsSidebarFocused(doc, item), heading = settingsHeading(doc);
+  return focused !== undefined && heading !== undefined ? settingsSyncVerdict({ focused, heading }) : [];
+}
+export function checkSettingsSteamBlue(doc: any, dom: { toggleRail?: string; settingsItem?: string }): CheckResult[] {
+  if (!routeIs(doc, "settings")) return [];
+  return steamBlueSweep(doc.body ?? doc, doc.defaultView, { extra: [dom.toggleRail, dom.settingsItem].filter(Boolean).join(", ") || undefined, id: "steamBlue" });
+}
+
+// healthTabs (equal to CoreSettings3420.tsx HEALTH_SUB_PAGES)
+export const HEALTH_TABS = ["status", "tasks", "tools", "advanced"] as const;
+export function healthTabsVerdict(tabs: string[] | undefined): CheckResult[] {
+  if (!tabs) return [{ id: "healthTabs", ok: false, why: "Health shows no sub-pages (Status, Task manager, Tools, Advanced)" }];
+  const missing = HEALTH_TABS.filter(tab => !tabs.includes(tab));
+  return [missing.length ? { id: "healthTabs", ok: false, why: `Health has no ${missing.join(", ")} sub-page` } : { id: "healthTabs", ok: true }];
+}
+// 3.4.23 (01:21): Status shows its four-column strip (Core services, Display output, Game storage, Thermals) and Run quick
+// check; Task manager its three filter pills.
+export const HEALTH_STRIP_CELLS = ["core", "display", "storage", "thermals"] as const;
+export function healthPagesVerdict(seen: { open?: string; cells?: string[]; check?: boolean; filters?: string[] }): CheckResult[] {
+  if (seen.open === "status") {
+    const missing = HEALTH_STRIP_CELLS.filter(cell => !(seen.cells ?? []).includes(cell));
+    if (!seen.cells || missing.length) return [{ id: "healthTabs", ok: false, why: `Health > Status's strip has no ${(seen.cells ? missing : HEALTH_STRIP_CELLS).join(", ")} column` }];
+    if (!seen.check) return [{ id: "healthTabs", ok: false, why: "Health > Status has no Run quick check" }];
+  }
+  if (seen.open === "tasks") {
+    const missing = ["all", "games", "background"].filter(filter => !(seen.filters ?? []).includes(filter));
+    if (missing.length) return [{ id: "healthTabs", ok: false, why: `Task manager has no ${missing.join(", ")} filter` }];
+  }
+  return [];
+}
+export function checkHealthTabs(doc: any): CheckResult[] {
+  const page = all(doc, '[data-core-settings-section="health"]').find(shownRect);
+  if (!page) return [];
+  const row = all(page, "[data-core-health-tabs]").find(shownRect);
+  const tabs = healthTabsVerdict(row ? all(row, "[data-core-health-tab]").map(tab => String(tab.getAttribute("data-core-health-tab"))) : undefined);
+  if (!tabs[0]?.ok || !row) return tabs;
+  const open = String(row.getAttribute("data-core-health-tabs") ?? "");
+  const strip = all(page, "[data-core-health-strip]").find(shownRect);
+  const filters = all(page, "[data-core-task-filters]").find(shownRect);
+  const pages = healthPagesVerdict({ open, cells: strip ? all(strip, "[data-core-health-cell]").map(cell => String(cell.getAttribute("data-core-health-cell"))) : undefined,
+    check: !!all(page, "[data-core-health-check]").find(shownRect), filters: filters ? all(filters, "[data-core-task-filter]").map(pill => String(pill.getAttribute("data-core-task-filter"))) : undefined });
+  return pages.length ? pages : tabs;
+}
+
+// powerStars
+export function checkPowerStars(doc: any): CheckResult[] {
+  const list = all(doc, "[data-core-power-list]").find(shownRect);
+  const view = doc?.defaultView;
+  if (!list || !view) return [];
+  const backdrop = all(doc, "[data-core-power-backdrop]")[0];
+  if (!backdrop) return [{ id: "powerStars", ok: false, why: "the power menu has no Starfield behind it" }];
+  const box = rect(backdrop);
+  const width = Number(view.innerWidth) || 0, height = Number(view.innerHeight) || 0;
+  if (!box || !coversViewport(box, width, height, 2)) return [{ id: "powerStars", ok: false, why: `the power menu's Starfield covers ${box ? `${Math.round(box.left)},${Math.round(box.top)} to ${Math.round(box.right)},${Math.round(box.bottom)}` : "nothing"}, not the ${width}x${height} screen` }];
+  return [all(backdrop, "canvas").length ? { id: "powerStars", ok: true } : { id: "powerStars", ok: false, why: "the power menu's Starfield holds no star canvas" }];
+}
+
+// consoles
+export function pickPillVerdict(seen: { fill: string; radius: number; height: number }): CheckResult {
+  const fill = rgbaOf(seen.fill);
+  if (!fill || fill.r > 30 || fill.g > 30 || fill.b > 30 || fill.a < 0.6) return { id: "consoles", ok: false, why: `a club pick's tag is ${seen.fill}, not the frosted obsidian pill` };
+  if (seen.radius < seen.height / 2 - 1) return { id: "consoles", ok: false, why: "a club pick's tag is not a pill" };
+  return { id: "consoles", ok: true };
+}
+export function checkConsoles(doc: any): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view) return [];
+  const out: CheckResult[] = [];
+  for (const tag of all(doc, "[data-core-home-one] .core-tile-tag").filter(shownRect).slice(0, 4)) {
+    try { const style = view.getComputedStyle(tag); const box = rect(tag)!; const verdict = pickPillVerdict({ fill: String(style.backgroundColor), radius: parseFloat(String(style.borderTopLeftRadius)) || 0, height: box.bottom - box.top }); if (!verdict.ok) { out.push(verdict); break; } } catch { /* Next. */ }
+  }
+  const tile = all(doc, ".core-row .core-tile.gpfocus, .core-two-row .core-tile.gpfocus").find(shownRect);
+  if (tile) { try { const after = view.getComputedStyle(tile, "::after"); if (!(Number(after.opacity) > 0.5) || after.content === "none" || after.display === "none") out.push({ id: "consoles", ok: false, why: "the focused tile shows no crimson line", where: label(tile) }); } catch { /* Not read. */ } }
+  const recents = all(doc, "[data-core-console-recents]").find(shownRect);
+  if (recents) {
+    const context = all(recents, "[data-core-recents-context]").find(shownRect);
+    if (!context || !String(context.textContent ?? "").trim()) out.push({ id: "consoles", ok: false, why: "Recents has no context label (console · Recents)" });
+    const title = all(recents, ".core-hero-title-text.core-title-in").find(shownRect);
+    try { if (title && !rgbIs(view.getComputedStyle(title).color, 245, 247, 250)) out.push({ id: "consoles", ok: false, why: `Recents' title is ${view.getComputedStyle(title).color}, not #F5F7FA` }); } catch { /* Not read. */ }
+  }
+  const field = all(doc, ".ph-club-name input").find(shownRect);
+  if (field) {
+    try {
+      const style = view.getComputedStyle(field);
+      const focused = field.matches?.(":focus") || !!field.closest?.(".gpfocus, .gpfocuswithin");
+      if (isSteamBlue(style.backgroundColor) || isSteamBlue(style.borderTopColor)) out.push({ id: "consoles", ok: false, why: "the Club name field is Steam's blue" });
+      else if (focused && !rgbIs(style.backgroundColor, 75, 84, 93)) out.push({ id: "consoles", ok: false, why: `the focused Club name field is ${style.backgroundColor}, not #4B545D` });
+      const blueHolder = field.parentElement && steamBlueSweep(field.closest?.(".ph-club-name-row") ?? field.parentElement, view, { id: "consoles" }).find(result => !result.ok);
+      if (blueHolder) out.push({ ...blueHolder, why: "Steam's blue around the Club name field" });
+    } catch { /* Not read. */ }
+  }
+  const card = all(doc, ".ph-club-card.gpfocus .ph-club-art").find(shownRect);
+  if (card) { try { if (!(Number(view.getComputedStyle(card, "::after").opacity) > 0.5)) out.push({ id: "consoles", ok: false, why: "the focused Club pick shows no crimson line" }); } catch { /* Not read. */ } }
+  if (!out.length && (tile || recents || field || card || all(doc, "[data-core-home-one] .core-tile-tag").some(shownRect))) out.push({ id: "consoles", ok: true });
+  return out.slice(0, 2);
+}
+
+export function checksPages3423(doc: any, dom: { play?: string; tabRow?: string; tab?: string; toggleRail?: string; settingsItem?: string } = {}): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [() => checkPlayStop(doc, dom.play), () => checkGameTabs(doc, dom), () => checkModsTab(doc), () => checkRomTabRow(doc), () => checkSettingsSync(doc, dom.settingsItem),
+    () => checkSettingsSteamBlue(doc, dom), () => checkHealthTabs(doc), () => checkPowerStars(doc), () => checkConsoles(doc)]) {
     try { out.push(...check()); } catch { /* The next check. */ }
   }
   return out;

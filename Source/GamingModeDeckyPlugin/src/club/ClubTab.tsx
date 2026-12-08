@@ -61,6 +61,8 @@ export const CLUB_PICK = { artRatio: "16/10", radiusPx: 6, shadow: "0 12px 24px 
   // Colours from Core's palette (this file holds no literals): the spec's greys are Core's hint grey (the status line at
   // 70%), its near-white is Core's white.
   bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) } as const;
+// 3.4.23 (AA3): the club name field at rest (Core's input), with the row gutter its focus bar needs.
+export const CLUB_FIELD = { rest: "rgba(35,40,46,.62)", gutterPx: 15 } as const;
 export const CLUB_COLUMNS = { hairline: "rgba(255,255,255,.08)", padTopPx: 16, gapPx: 24, headingPx: 10, headingTracking: ".11em", heading: CORE.hint,
   fieldFill: "rgba(24,28,34,.85)", fieldEdge: "rgba(255,255,255,.1)" } as const;
 // Every category draws the same accent (the board: one accent for all; was a colour per category).
@@ -159,6 +161,14 @@ const css = `
 .ph-club-box h3{font-size:${CLUB_COLUMNS.headingPx}px;letter-spacing:${CLUB_COLUMNS.headingTracking};text-transform:uppercase;color:${CLUB_COLUMNS.heading}}
 .ph-club-name input{background:${CLUB_COLUMNS.fieldFill}!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important}
 ${corePrimaryCss(".ph-club-name .DialogButton", [".ph-club-name .DialogButton.gpfocus", ".ph-club-name .DialogButton:focus-visible"])}
+/* 3.4.23 (AA3, Gemini on photo 8969: ENTER YOUR CLUB NAME drawn in Steam's blue box): the field is Core's input, from frame
+   0: every layer of Steam's text field around the input is clear (whichever of them Steam focuses), the input itself
+   ${CLUB_FIELD.rest} at rest and the standard's row focus (the grey plate, the 3 px crimson bar in its gutter) once focused. */
+.ph-club-name-row>:first-child,.ph-club-name-row>:first-child :not(input):not(textarea){background-color:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important;border-color:transparent!important}
+.ph-club-name input,.ph-club-name .DialogInput{background:${CLUB_FIELD.rest}!important;background-image:none!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
+.ph-club-name input:focus,.ph-club-name .DialogInput:focus,.ph-club-name .gpfocus input,.ph-club-name .gpfocuswithin input,.ph-club-name input.gpfocus{${coreFocus("row", { important: true })};border-color:transparent!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
+/* 3.4.23 (AA3): the focused pick's 28 x 3 crimson line, above every layer of its art. */
+.ph-club-card:is(.gpfocus,:focus-visible,:has(.gpfocus)) .ph-club-art::after{opacity:1!important;display:block!important;z-index:6!important;box-shadow:0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.45)!important}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 

@@ -13,7 +13,7 @@
 
 import { SP_REACT as React, DFL } from "./decky";
 import { coreUiSetting } from "./coreUiSetting";
-import { coreHomeCopy } from "./coreHomeLocale";
+import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { favoriteArt, favoriteLayers } from "./coreFavoriteArt";
 import {
   HERO_DELAY_MS, HERO_FADE_MS, HOME_CUT_CSS, HOME_ROW, HOME_ROW_BOTTOM_CSS, HOME_SCREEN_CUT_PX, consolePicks, homeGames, homeIconSet, homePage, neighbours, pageForButton, setFocusedConsole, setHomePage,
@@ -35,6 +35,9 @@ import { matchPick } from "./club/clubMatch";
 import { readLibrary } from "./club/clubLibrary";
 import { timeLeft } from "./club/clubTime";
 import { consoleHero, consolePack, loadConsolePack, subscribeConsoleHeroes, subscribeConsolePack, wantConsoleHeroes } from "./coreConsolePack";
+// 3.4.23 (AA1): a club pick's tag on the Consoles row, a frosted obsidian pill; (AA2) Recents' title colour.
+export const HOME_PICK_PILL = { fill: "rgba(8,10,14,.82)", dotPx: 5, insetPx: 8 } as const;
+export const HOME_RECENTS_TITLE_COLOR = "#F5F7FA";
 
 const { Focusable, Navigation } = DFL as any;
 
@@ -181,6 +184,17 @@ ${shelfOriginCss(".core-row .core-tile")}
 .core-tile.core-plain{background:#1A1D21}
 .core-tile .core-tile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:15px;font-weight:700;color:#FFFFFF}
 .core-tile .core-tile-tag{position:absolute;left:0;top:0;z-index:2;padding:4px 8px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#000000;border-radius:0}
+/* 3.4.23 (AA1, Gemini on photo 8972: the pink and purple GAME OF THE WEEK / MONTH strips overpowered the console art):
+   a frosted obsidian pill at the tile's top left, a small crimson dot, white caps. */
+.core-tile .core-tile-tag{left:${HOME_PICK_PILL.insetPx}px;top:${HOME_PICK_PILL.insetPx}px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;
+  background:${HOME_PICK_PILL.fill}!important;backdrop-filter:blur(6px);color:#FFFFFF;font-size:9.5px;font-weight:700;letter-spacing:.12em;line-height:1.2;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.core-tile .core-tile-tag::before{content:"";width:${HOME_PICK_PILL.dotPx}px;height:${HOME_PICK_PILL.dotPx}px;border-radius:50%;background:#E0314A;flex:none}
+/* 3.4.23 (AA2, Gemini on photo 8970): the Consoles page's Recents: the focused game's title in #F5F7FA at the left above
+   the covers, the console and the tab named at the right ("PLAYSTATION 2 · RECENTS"). */
+.core-two .core-recents-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-width:0}
+.core-two .core-recents-head .core-hero-title{flex:1 1 auto;min-width:0}
+.core-two .core-hero-title-text{color:${HOME_RECENTS_TITLE_COLOR};text-shadow:none;background:none;-webkit-text-fill-color:${HOME_RECENTS_TITLE_COLOR}}
+.core-two .core-recents-context{flex:0 0 auto;margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9AA4AE;font-variant-numeric:tabular-nums;white-space:nowrap}
 .core-two{position:relative;box-sizing:border-box;padding:${R.footerPx + 28}px ${R.insetVw}vw 64px;min-height:100vh}
 .core-two .core-two-label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D6DCE4;margin:0 0 14px}
 .core-two .core-two-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:${R.liftPx + HOME_RING_PX + 4}px ${HOME_RING_PX + 1}px 14px;scrollbar-width:none}
@@ -266,7 +280,7 @@ function ConsoleTile({ card, logo, hero, tag, autoFocus, onFocus }: { card: Cons
     {hero && <img alt="" src={hero} />}
     {hero && <span className="core-tile-shade" />}
     {mark ? <img className="core-tile-logo" alt="" src={mark} onError={() => setLogoFailed(true)} /> : <span className="core-tile-name">{card.name}</span>}
-    {tag && <span className="core-tile-tag" style={{ background: tag.tone }}>{tag.label}</span>}
+    {tag && <span className="core-tile-tag" data-core-pick-tag={tag.event}>{tag.label}</span>}
   </Focusable>;
 }
 
@@ -278,7 +292,7 @@ function PickTile({ pick, autoFocus, onFocus }: { pick: ConsolePick; autoFocus?:
     onActivate={() => openGame(pick.appId)} onClick={() => openGame(pick.appId)} onGamepadFocus={onFocus} onFocus={onFocus} {...gameMenuProps(pick.appId)}>
     <Art sources={[...art.hero, ...art.portrait]} />
     <span className="core-tile-shade" />
-    <span className="core-tile-tag" style={{ background: pick.tone }}>{pick.label}</span>
+    <span className="core-tile-tag" data-core-pick-tag={pick.event}>{pick.label}</span>
   </Focusable>;
 }
 
@@ -456,7 +470,10 @@ export function ConsoleScreenTwo({ getLocale, asTab = false }: { getLocale: () =
   return <div className={`core-two${asTab ? " core-two-tab" : ""}`} data-core-home-two={asTab ? undefined : "consoles"} data-core-console-recents={asTab ? "true" : undefined}>
     <style>{homeScreenCss}</style>
     {asTab ? null : <p className="core-two-label">{text.recentlyPlayed}</p>}
-    {games.length ? <HeroTitle title={title} /> : null}
+    {games.length ? <div className="core-recents-head" data-core-recents-head="">
+      <HeroTitle title={title} />
+      {card ? <span className="core-recents-context" data-core-recents-context="">{`${card.name} · ${recentsLabel(getLocale())}`}</span> : null}
+    </div> : null}
     {games.length ? <Focusable className="core-two-row" flow-children="row">
       {games.map(game => <GameTile key={game.appid} appid={game.appid} onFocus={() => setFocusedGame(game.appid)} />)}
       {card ? <Focusable className="core-tile core-plain core-all" focusable={true} noFocusRing={true} aria-label={text.all}

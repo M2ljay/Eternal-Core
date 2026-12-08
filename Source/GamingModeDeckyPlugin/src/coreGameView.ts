@@ -474,3 +474,48 @@ export function nonSteamNoticePatterns(tokens: Iterable<[string, unknown]> | und
   }
   return out;
 }
+
+// ---- 3.4.23 (AC3; Vonn's decision 23:48, refined 01:21): Community holds Walkthrough & Guides ----
+// The tab keeps its name and place (Activity · Your Stuff · Community · Game Info · Mods on both pages); on a Steam game's
+// page its content is Core's Walkthrough & Guides pane instead of Steam's community hub. A row without a Community tab is
+// left as it is (undefined); a tab whose content is already Core's is never wrapped twice (`isCore`).
+export function planCommunityContent(tabs: SteamTab[], make: (community: SteamTab) => unknown, isCore: (content: unknown) => boolean = () => false): SteamTab[] | undefined {
+  if (!Array.isArray(tabs)) return undefined;
+  const at = tabs.findIndex(tab => tab && isCommunityTab(tab));
+  if (at < 0 || isCore(tabs[at].content)) return undefined;
+  const out = tabs.slice();
+  out[at] = { ...tabs[at], content: make(tabs[at]) };
+  return out;
+}
+// The guide rows the pane offers, by filter, from what Core can open (no guide list is fetched): Core's Walkthrough (a
+// YouTube search for the game, openWalkthrough) for walkthroughs and for trophies and bosses, Steam's community guides
+// for the game (its guides page, all of them or searched for checklists). Pure: the URLs carry only the game's title or id.
+export type GuideFilter = "all" | "walkthroughs" | "trophies" | "checklists";
+export const GUIDE_FILTERS: GuideFilter[] = ["all", "walkthroughs", "trophies", "checklists"];
+export type GuideRow = { id: string; filter: Exclude<GuideFilter, "all">; kind: "youtube" | "steam"; url: string };
+export function guideRows(title: unknown, appId: unknown): GuideRow[] {
+  const out: GuideRow[] = [];
+  const youtube = (words: string) => { const name = String(title ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120); return name ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} ${words}`)}` : undefined; };
+  const steam = steamGuidesUrl(appId);
+  const push = (id: string, filter: GuideRow["filter"], kind: GuideRow["kind"], url: string | undefined) => { if (url) out.push({ id, filter, kind, url }); };
+  push("walkthrough", "walkthroughs", "youtube", youtube("walkthrough"));
+  push("steam-guides", "walkthroughs", "steam", steam);
+  push("achievements", "trophies", "youtube", youtube("all achievements guide"));
+  push("bosses", "trophies", "youtube", youtube("all bosses guide"));
+  push("steam-checklists", "checklists", "steam", steam ? `${steam}?searchText=${encodeURIComponent("checklist")}` : undefined);
+  return out;
+}
+// The filters shown: All, then only the ones with a row.
+export const shownGuideFilters = (rows: GuideRow[]): GuideFilter[] => GUIDE_FILTERS.filter(filter => filter === "all" || rows.some(row => row.filter === filter));
+// The Continue Walkthrough strip: Core remembers when the game's walkthrough was last opened (Core's Walkthrough keeps no
+// progress of its own); never opened: "Start", else "Continue" with the day it was last opened.
+export function walkthroughStripState(lastOpened: unknown, now: number): { state: "start" } | { state: "continue"; days: number } {
+  const at = Number(lastOpened);
+  if (!Number.isFinite(at) || at <= 0 || at > now + 60_000) return { state: "start" };
+  return { state: "continue", days: Math.max(0, Math.floor((now - at) / 86_400_000)) };
+}
+// Steam's community guides for a game (its app id only goes into the URL).
+export function steamGuidesUrl(appId: unknown): string | undefined {
+  const id = Number(appId);
+  return Number.isInteger(id) && id > 0 && id < 0x80000000 ? `https://steamcommunity.com/app/${id}/guides/` : undefined;
+}

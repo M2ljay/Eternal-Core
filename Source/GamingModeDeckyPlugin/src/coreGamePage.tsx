@@ -20,7 +20,11 @@ import {
   appIdFromPath, placeInRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp, drawFunction, isForwardRef, wrapForwardRef, unwrapForwardRef,
   innermost, sourceOf, unwrapMemo, walkthroughUrl, wrapMemo, CORE_PLAY_BAR, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN, CORE_GAME_VIEW_STYLE,
   isShortcutApp, planShortcutTabs, shortcutActivityLines, CORE_GAME_PARITY,
+  planCommunityContent, guideRows, shownGuideFilters, walkthroughStripState, type GuideFilter, type GuideRow,
 } from "./coreGameView";
+// 3.4.23 (AC3): Community's Walkthrough & Guides pane.
+import { core3423Copy, fill3423 } from "./core3423Locale";
+import { focusCssText, primaryCss } from "./coreFocus";
 import { core345Copy } from "./core345Locale";
 
 const { Focusable, DialogButton } = DFL as any;
@@ -129,6 +133,85 @@ export function CoreShortcutActivity({ appId }: { appId: number }) {
   </Focusable>;
 }
 
+// ---- 3.4.23 (AC3; Vonn and Gemini 01:21): Community holds Walkthrough & Guides ----
+// The tab keeps its name and place; its content on a Steam game's page is this pane (Steam's community hub is not drawn):
+// a subtle crimson-tinted Walkthrough strip (Continue / Resume when Core's Walkthrough was opened for the game before,
+// Start otherwise: Core remembers only when it was last opened, it keeps no progress), filter pills for the kinds Core
+// can offer, and hairline guide rows: Core's Walkthrough (YouTube searches for the game: the walkthrough, achievements,
+// bosses) and Steam's community guides for the game (all, or searched for checklists). Each row opens in Steam's own
+// browser (Core has no inline reader). The Mods tab is Forge's, Steam and ROM pages alike: Core adds nothing to it.
+export const CORE_COMMUNITY_CSS = `
+.core-community-guides{display:flex;flex-direction:column;gap:14px;padding:6px 0 28px;background:transparent}
+.core-walkthrough-strip{display:flex;align-items:center;gap:18px;padding:14px 16px 14px 18px;border-radius:6px;background:rgba(224,49,74,.09);border:1px solid rgba(224,49,74,.24)}
+.core-walkthrough-strip .core-walkthrough-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.core-walkthrough-strip .core-walkthrough-kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#EA5A68}
+.core-walkthrough-strip b{font-size:18px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-walkthrough-strip small{font-size:13px;color:#9AA4AE}
+.core-walkthrough-strip .DialogButton{flex:0 0 auto;width:auto!important;min-width:190px!important;height:42px!important;min-height:42px!important;padding:0 18px!important;border-radius:4px!important;border:0!important}
+${primaryCss(".core-walkthrough-strip .DialogButton", [".core-walkthrough-strip .DialogButton.gpfocus", ".core-walkthrough-strip .DialogButton:focus-visible"])}
+.core-walkthrough-strip .DialogButton{background-color:#23282E!important}
+.core-walkthrough-strip .DialogButton.gpfocus,.core-walkthrough-strip .DialogButton:focus-visible{background-color:#E0314A!important}
+.core-guide-filters{display:flex;flex-wrap:wrap;gap:8px}
+.core-guide-filters .DialogButton.core-guide-pill{width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 16px!important;border-radius:999px!important;border:0!important;
+  background:rgba(255,255,255,.06)!important;background-image:none!important;color:#D6DCE4!important;font-size:14px!important;font-weight:600;box-shadow:none!important}
+.core-guide-filters .DialogButton.core-guide-pill[aria-pressed="true"]{color:#FFFFFF!important;${focusCssText("under", { important: true })}}
+.core-guide-filters .DialogButton.core-guide-pill:is(.gpfocus,:focus-visible){${focusCssText("under", { important: true })}}
+.core-guide-rows{display:flex;flex-direction:column}
+.core-guide-rows .DialogButton.core-guide-row{width:100%!important;min-width:0!important;height:auto!important;min-height:52px!important;padding:10px 16px 10px 18px!important;display:flex!important;align-items:center;justify-content:space-between;gap:16px;
+  border-radius:5px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:#FFFFFF!important;font-size:16px!important;font-weight:500}
+.core-guide-rows .DialogButton.core-guide-row .core-guide-source{font-size:13px;color:#9AA4AE;white-space:nowrap}
+.core-guide-rows .DialogButton.core-guide-row:is(.gpfocus,:focus-visible){${focusCssText("row", { important: true })};border-bottom-color:transparent!important}
+`;
+const gameLocale = () => String(host().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
+export const WALKTHROUGH_OPENED_KEY = "core.walkthrough.opened.";
+function readWalkthroughOpened(appId: number): number {
+  try { return Number(host().localStorage?.getItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`)) || 0; } catch { return 0; }
+}
+function markWalkthroughOpened(appId: number): number {
+  const now = Date.now();
+  try { host().localStorage?.setItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`, String(now)); } catch { /* Not remembered. */ }
+  return now;
+}
+function openGuideUrl(row: GuideRow) {
+  const nav = (DFL as any).Navigation;
+  try { if (row.kind === "steam" && typeof nav?.NavigateToSteamWeb === "function") nav.NavigateToSteamWeb(row.url); else nav?.NavigateToExternalWeb?.(row.url); } catch { /* Stays. */ }
+}
+export function CoreCommunityGuides({ appId }: { appId: number }) {
+  const words = core3423Copy(gameLocale());
+  const name = String(overviewOf(appId)?.display_name ?? "").trim();
+  const rows = guideRows(name, appId);
+  const filters = shownGuideFilters(rows);
+  const [filter, setFilter] = React.useState<GuideFilter>("all");
+  const [opened, setOpened] = React.useState<number>(() => readWalkthroughOpened(appId));
+  React.useEffect(() => { setOpened(readWalkthroughOpened(appId)); setFilter("all"); }, [appId]);
+  const strip = walkthroughStripState(opened, Date.now());
+  const resume = () => { if (openWalkthrough(name)) setOpened(markWalkthroughOpened(appId)); };
+  const label: Record<GuideFilter, string> = { all: words.fAll, walkthroughs: words.fWalkthroughs, trophies: words.fTrophies, checklists: words.fChecklists };
+  const title: Record<string, string> = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
+  const open = (row: GuideRow) => { openGuideUrl(row); if (row.id === "walkthrough") setOpened(markWalkthroughOpened(appId)); };
+  return <Focusable className="core-community-guides" data-core-community-guides="" flow-children="column">
+    <style>{CORE_COMMUNITY_CSS}</style>
+    {name ? <Focusable className="core-walkthrough-strip" data-core-walkthrough-strip={strip.state} flow-children="row">
+      <div className="core-walkthrough-text">
+        <span className="core-walkthrough-kicker">{strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip}</span>
+        <b>{name}</b>
+        <small>{strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube}</small>
+      </div>
+      <DialogButton onClick={resume}>{strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough}</DialogButton>
+    </Focusable> : null}
+    {filters.length > 2 ? <Focusable className="core-guide-filters" data-core-guide-filters={filter} flow-children="row">
+      {filters.map(id => <DialogButton key={id} className="core-guide-pill" data-core-guide-filter={id} aria-pressed={filter === id}
+        onClick={() => setFilter(id)} onGamepadFocus={() => setFilter(id)}>{label[id]}</DialogButton>)}
+    </Focusable> : null}
+    <Focusable className="core-guide-rows" data-core-guide-rows="" flow-children="column">
+      {rows.filter(row => filter === "all" || row.filter === filter).map(row => <DialogButton key={row.id} className="core-guide-row" data-core-guide-row={row.id} onClick={() => open(row)}>
+        <span>{title[row.id] ?? row.id}</span><span className="core-guide-source">{row.kind === "youtube" ? words.sYoutube : words.sSteam}</span>
+      </DialogButton>)}
+    </Focusable>
+  </Focusable>;
+}
+const isCoreCommunity = (content: unknown) => { try { return (content as any)?.type === CoreCommunityGuides; } catch { return false; } };
+
 // ---- The Favorite star ----
 
 function favorites(): { store: any; collection: any } {
@@ -190,12 +273,16 @@ function tabbedWrapper(original: (...args: any[]) => any) {
         // Core's summary of what Steam knows.
         const shortcut = isShortcut(appId);
         const tabs = (shortcut ? planShortcutTabs(props.tabs) : undefined) ?? props.tabs;
-        const next = planGameTabs(tabs, {
+        // 3.4.23 (AC3): a Steam game's Community tab keeps its name and holds Core's Walkthrough & Guides (Forge's Mods tab is
+        // left as Forge draws it).
+        const swapped = shortcut ? undefined : planCommunityContent(tabs, () => <CoreCommunityGuides key="core-community-guides" appId={appId} />, isCoreCommunity);
+        const shown = swapped ?? tabs;
+        const next = planGameTabs(shown, {
           activity: content => shortcut
             ? <>{<CoreShortcutActivity key="core-activity" appId={appId} />}{<CoreHltbCard key="core-hltb-activity" appId={appId} placement="activity" />}{content as any}</>
             : <>{<CoreHltbCard key="core-hltb-activity" appId={appId} placement="activity" />}{content as any}</>,
           info: content => <>{content as any}{<CoreHltbCard key="core-hltb-info" appId={appId} placement="info" />}</>,
-        }) ?? (tabs !== props.tabs ? tabs : undefined);
+        }) ?? (shown !== props.tabs ? shown : undefined);
         if (next) return original.call(this, { ...props, tabs: next }, ...rest);
       }
     } catch (error) { logOnce("tabs", `[Core] game view: Steam's tabs left as they are (${String(error)})`); }

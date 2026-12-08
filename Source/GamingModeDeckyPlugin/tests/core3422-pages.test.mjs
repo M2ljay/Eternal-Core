@@ -98,9 +98,10 @@ test("Z7: the power menu's Starfield is put on the screen's corner: the containi
 
 // ---- Z8 ----
 
-test("Z8: the ROM page's tab row is sticky at Steam's offset with the same black band", () => {
-  assert.equal(styles.GAME_TAB_ROW_STEAM_TOP_PX, 74);
-  assert.match(part(sheet, "rom-tab-row-parity-3422"), /\.romm-game-view \.romm-tab-bar\{position:sticky !important;top:74px !important;border-top:40px solid #000000 !important;margin-top:-40px !important;box-shadow:0 -74px 0 0 #000000 !important/);
+test("Z8 (withdrawn by 3.4.23 AC4 / AB4): the ROM page's tab row is no longer sticky on a black band", () => {
+  assert.equal(styles.GAME_TAB_ROW_STEAM_TOP_PX, undefined);
+  assert.equal(part(sheet, "rom-tab-row-parity-3422"), "");
+  assert.match(part(sheet, "rom-tab-row-3423"), /\.romm-game-view \.romm-tab-bar\{position:relative !important;top:auto !important;border-top:0 !important;margin-top:0 !important;box-shadow:none !important;background-color:transparent !important/);
 });
 
 // ---- Z10 ----

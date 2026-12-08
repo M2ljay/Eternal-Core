@@ -229,7 +229,8 @@ test("5, 10. Task manager: apps by their window's name, helpers under Background
   assert.doesNotMatch(page, /\{copy\.restartDecky\}/);
   assert.match(page, /<span>\{words\.restartPlugins\}<\/span>/);
   assert.doesNotMatch(source("coreTasksLocale.ts"), /Decky/);
-  assert.match(page, /onClick=\{\(\) => owner \? switchToWindow\(owner\) : processOptions\(process, title\)\}/);
+  // 3.4.23 (AC6): a row without a window asks to end in the row itself.
+  assert.match(page, /onClick=\{\(\) => owner \? switchToWindow\(owner\) : setEnding\(process\.id\)\}/);
 });
 
 test("5, 27. the task cards fit the rail beside the section column; the rail fades at its right edge while it overflows", () => {

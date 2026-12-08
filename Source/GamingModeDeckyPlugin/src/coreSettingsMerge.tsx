@@ -39,7 +39,7 @@ export const SETTINGS_SEARCH_DEPTH = 6;
 
 // Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session. 3.4.11: also what
 // the merge saw in Steam's list (the Core UI snapshot's `settingsMerge`), so a tour shows Steam's real routes.
-export const settingsMergeStatus: { active: boolean; route?: string; pages?: PageSummary[]; group?: string[]; at?: number } = { active: false };
+export const settingsMergeStatus: { active: boolean; route?: string; pages?: PageSummary[]; group?: string[]; at?: number; follows?: number } = { active: false };
 
 // The titles Core gives its merged categories, in the user's language and in English: the last way a Steam page is
 // recognised as one of them (coreSettingsMergeModel.ts matchesPage).
@@ -272,15 +272,41 @@ function markSettingsGroups(language: string) {
 // "/settings/home". 3.4.10 put Core's error boundary exactly there, and the boundary's props held no pages. The boundary
 // now carries the merged list as `pages` too (it ignores them; Steam's page objects in it are unchanged), so a patch
 // that reads the list where Steam had it finds Steam's Home page.
+// 3.4.23 (AC6, Vonn's video 8986: the sidebar and the page fell out of step on a fast scroll): Steam's Settings dialog
+// draws again on every focus move in its sidebar, and Core rebuilt its seven pages (new page objects, new content
+// elements) and every merged page's wrapper each time, so each step re-rendered Core's pages and Steam's own slowed the
+// page switch behind the focus. The pages Core adds are kept per language and route, the merged wrapper per Steam
+// content element, and the whole list per Steam list: an unchanged list hands Steam the same objects as before.
+const corePageCache = new Map<string, ReturnType<typeof corePage>>();
+const mergedContentCache = new WeakMap<object, { key: string; element: any }>();
+const mergedListCache = new WeakMap<object, { language: string; merged: SettingsEntry[] | undefined }>();
+function cachedCorePage(id: string, route: string | undefined, language: string) {
+  const key = `${id}|${route ?? ""}|${language}`;
+  let page = corePageCache.get(key);
+  if (!page) { page = corePage(id, route, language); corePageCache.set(key, page); }
+  return page;
+}
+function cachedMergedContent(category: string, steam: unknown, language: string) {
+  const key = `${category}|${language}`;
+  if (!steam || typeof steam !== "object") return mergedContent(category, steam, language);
+  const hit = mergedContentCache.get(steam as object);
+  if (hit && hit.key === key) return hit.element;
+  const element = mergedContent(category, steam, language);
+  mergedContentCache.set(steam as object, { key, element });
+  return element;
+}
 function mergedSidebar(native: any, language: string) {
   const steamPages = native.props.pages as SettingsEntry[];
-  const merged = mergeSettingsPages<SettingsEntry>(steamPages, {
-    corePage: (id, route) => corePage(id, route, language),
-    mergedContent: (category, steam) => mergedContent(category, steam, language),
+  const listHit = steamPages && typeof steamPages === "object" ? mergedListCache.get(steamPages as any) : undefined;
+  const merged = listHit && listHit.language === language ? listHit.merged : mergeSettingsPages<SettingsEntry>(steamPages, {
+    corePage: (id, route) => cachedCorePage(id, route, language),
+    mergedContent: (category, steam) => cachedMergedContent(category, steam, language),
     titles: categoryTitles(language),
     onPlan: plan => { settingsMergeStatus.pages = summarizePages(steamPages, plan); settingsMergeStatus.group = plan.group.slice(); settingsMergeStatus.at = Date.now(); },
   });
+  if (steamPages && typeof steamPages === "object" && !(listHit && listHit.language === language)) mergedListCache.set(steamPages as any, { language, merged });
   if (!merged) return native;
+  scheduleSidebarFollow();
   markSettingsGroups(language);
   const first = merged.find(entry => typeof entry === "object" && typeof (entry as any).identifier === "string" && (entry as any).identifier.startsWith(CORE_PAGE_PREFIX)) as any;
   settingsMergeStatus.active = true;
@@ -467,4 +493,59 @@ export function installSettingsMerge(locale: () => string): () => void {
     settingsMergeStatus.active = false;
     for (const [path, patch] of patches.splice(0)) { try { routerHook?.removePatch?.(path, patch); } catch { /* Gone. */ } }
   };
+}
+
+// ---- 3.4.23 (AC6): the page follows the sidebar's focus ----
+// Steam switches the page when its sidebar's focus moves (the row's own focus handler). In Vonn's video a fast scroll
+// left the focus on one row and the page on another (Audio focused, Display shown; System focused, Health shown). Once
+// the sidebar's focus has rested SIDEBAR_FOLLOW_SETTLE_MS on a row that is not the open one, that row's own focus handler
+// (onGamepadFocus / onFocus, never onActivate or a click, which would move the focus into the page) is called again,
+// so the page catches up. Event-driven: a MutationObserver on the sidebar's class changes, attached once per sidebar.
+export const SIDEBAR_FOLLOW_SETTLE_MS = 260;
+export function sidebarFollowNeeded(focused: number, active: number): boolean {
+  return focused >= 0 && focused !== active;
+}
+const followedSidebars = new WeakSet<object>();
+let followScheduled = false;
+function scheduleSidebarFollow() {
+  if (followScheduled) return;
+  followScheduled = true;
+  setTimeout(() => { followScheduled = false; try { attachSidebarFollow(settingsDocument()); } catch { /* No follow. */ } }, 0);
+}
+function rowFocusHandler(row: HTMLElement): ((event: any) => void) | undefined {
+  try {
+    for (let node: any = row, depth = 0; node && depth < 3; node = node.parentElement, depth++) {
+      const key = Object.keys(node).find(name => name.startsWith("__reactProps$"));
+      const props = key ? node[key] : undefined;
+      const handler = props?.onGamepadFocus ?? props?.onFocus;
+      if (typeof handler === "function") return handler;
+    }
+  } catch { /* None. */ }
+  return undefined;
+}
+function attachSidebarFollow(doc: Document) {
+  const rows = sidebarRows(doc);
+  const list = rows[0]?.parentElement;
+  if (!list || followedSidebars.has(list)) return;
+  const view: any = doc.defaultView;
+  const Observer = view?.MutationObserver;
+  if (!Observer) return;
+  followedSidebars.add(list);
+  let timer: any;
+  const check = () => {
+    timer = undefined;
+    try {
+      const all = sidebarRows(doc);
+      const focused = all.findIndex(row => row.classList.contains("gpfocus") || !!row.querySelector(".gpfocus"));
+      const open = activeSidebarRow(doc);
+      const active = open ? all.indexOf(open) : -1;
+      if (!sidebarFollowNeeded(focused, active)) return;
+      const handler = rowFocusHandler(all[focused]);
+      if (!handler) return;
+      handler({ currentTarget: all[focused], target: all[focused], preventDefault() {}, stopPropagation() {} });
+      settingsMergeStatus.follows = (settingsMergeStatus.follows ?? 0) + 1;
+    } catch { /* Steam's page stays. */ }
+  };
+  const observer = new Observer(() => { if (timer !== undefined) view.clearTimeout(timer); timer = view.setTimeout(check, SIDEBAR_FOLLOW_SETTLE_MS); });
+  observer.observe(list, { subtree: true, attributes: true, attributeFilter: ["class"] });
 }

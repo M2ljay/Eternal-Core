@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { FiRefreshCw } from "react-icons/fi";
-import { TbAdjustments, TbChevronRight, TbRestore } from "react-icons/tb";
+import { TbRestore } from "react-icons/tb";
 import { CORE, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy } from "./dashboardSections";
 import { dash348Copy } from "./core348DashLocale";
@@ -19,6 +19,12 @@ import { core3420Copy, fill3420 } from "./core3420Locale";
 // 3.4.22 (Z13): "1 needs attention", the plural form per count in each language.
 import { attentionText } from "./coreAttentionPlural";
 import { API_BASE } from "./api";
+// 3.4.23 (AC6): Health's sub-pages.
+import { core3423Copy } from "./core3423Locale";
+import { healthStrip, type StripCell } from "./coreHealthStrip";
+import { healthLines } from "./healthReport";
+import { readUsage } from "./api";
+import { temperature } from "./dashboardTasks";
 
 // Eternal Core 3.4.20 (QUEUE-3.4.15 X1, Gemini's Settings restructure; X18, Vonn's decisions): the pages of Steam
 // Settings > Core that the restructure makes or reshapes, drawn by coreSettingsMerge.tsx.
@@ -52,6 +58,22 @@ export const css3420 = `
 .core-segmented .DialogButton.core-segment[aria-pressed="true"]{background-color:#4B545D!important;color:${CORE.white}!important;
   background-image:linear-gradient(${CORE.crimson},${CORE.crimson})!important;background-size:28px 3px!important;background-position:50% calc(100% - 4px)!important;background-repeat:no-repeat!important}
 .core-segmented .DialogButton.core-segment:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+/* 3.4.23 (AC6): Health's four sub-pages on one segmented row; the header state as a pill; Status's strip (four columns
+   under one hairline, no boxes) and Run quick check. */
+.core-page-head-state{padding:4px 12px;border-radius:999px;background:${HAIRLINE}}
+.core-health-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid ${HAIRLINE};border-bottom:1px solid ${HAIRLINE};margin:4px 0 6px}
+.core-health-cell{display:flex;flex-direction:column;gap:4px;padding:12px 14px;min-width:0}
+.core-health-cell+.core-health-cell{border-left:1px solid ${HAIRLINE}}
+.core-health-cell-name{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+.core-health-cell-state{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:${CORE.white};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-health-cell-state::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:${STATUS_DOT.idle}}
+.core-health-cell[data-core-state="ok"] .core-health-cell-state::before{background:${STATUS_DOT.ok}}
+.core-health-cell[data-core-state="attention"] .core-health-cell-state::before{background:${STATUS_DOT.attention}}
+.core-health-check{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.core-health-check .DialogButton.core-segment{width:auto!important;min-width:200px!important;height:40px!important;border-radius:4px!important;background:#23282E!important;color:${CORE.steel}!important}
+.core-health-check .DialogButton.core-segment:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+.core-health-check span{font-size:13px;color:${CORE.hint}}
+.core-segmented.core-health-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 10px}
 .core-about-row{display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .core-about-row b{font-size:15px;color:${CORE.white};letter-spacing:.08em}
 .core-about-row span,.core-about-row p{margin:0;font-size:13px;color:${CORE.hint}}
@@ -112,16 +134,25 @@ export function healthHeaderState(answer: unknown, locale: string): { state: str
   if (!answer || typeof answer !== "object") return undefined;
   const words = core3420Copy(locale);
   const summary = healthSummary(answer as any, locale);
-  return summary.attention > 0 ? { state: attentionText(locale, summary.attention), kind: "attention" } : { state: words.allGood, kind: "ok" };
+  // 3.4.23 (AC6): the header pill says "All systems healthy" when nothing needs attention.
+  return summary.attention > 0 ? { state: attentionText(locale, summary.attention), kind: "attention" } : { state: core3423Copy(locale).allHealthy, kind: "ok" };
 }
 export function HealthPage({ locale }: { locale: string }) {
   const words = core3420Copy(locale), hub = hubCopy(locale), more = dash348Copy(locale);
   const [head, setHead] = useState<{ state: string; kind: "ok" | "attention" } | undefined>(undefined);
   const [note, setNote] = useState("");
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  // 3.4.23 (AC6): the Status strip reads the same answer (and the PC's temperatures); Run quick check reads both again.
+  const [answer, setAnswer] = useState<any>(undefined);
+  const [temps, setTemps] = useState<{ cpu?: number; gpu?: number }>({});
+  const [checkedAt, setCheckedAt] = useState(0);
+  const loadRef = React.useRef<() => void>(() => {});
   useEffect(() => {
     let alive = true;
-    const load = () => void backendCall<[], unknown>("core_health").then(answer => { if (alive) setHead(healthHeaderState(answer, locale)); }).catch(() => {});
+    const load = () => {
+      void backendCall<[], unknown>("core_health").then(value => { if (alive) { setHead(healthHeaderState(value, locale)); setAnswer(value && typeof value === "object" ? value : null); } }).catch(() => { if (alive) setAnswer(null); });
+      void readUsage().then(usage => { if (alive && usage) setTemps({ cpu: temperature((usage as any).cpuTemperatureC), gpu: temperature((usage as any).gpuTemperatureC) }); }).catch(() => {});
+    };
+    loadRef.current = load;
     load();
     const timer = window.setInterval(load, 30_000);
     return () => { alive = false; window.clearInterval(timer); };
@@ -130,30 +161,55 @@ export function HealthPage({ locale }: { locale: string }) {
   const restartPlugins = () => confirm(hub.restartPlugins, hub.restartPluginsHint, () => {
     void backendCall<[], any>("core_repair_restart_plugins").then(answer => setNote(answer?.ok === false ? "" : hub.restartPluginsHint)).catch(() => {});
   });
+  // 3.4.23 (AC6, Vonn: "Task manager is buried in Health"): Health is four sub-pages, Status | Task manager | Tools |
+  // Advanced, chosen on a segmented row at the top (focus or A picks one), so Task manager is one move away.
+  const sub = core3423Copy(locale);
+  const tabs: Array<{ id: HealthSubPage; label: string }> = [{ id: "status", label: sub.healthStatus }, { id: "tasks", label: sub.healthTasks }, { id: "tools", label: sub.healthTools }, { id: "advanced", label: sub.healthAdvanced }];
+  const [page, setPage] = useState<HealthSubPage>("status");
   return <>
     <style>{css3420}</style>
     <PageHeader title={hub.health} state={head?.state} kind={head?.kind} />
-    <div data-core-health-status="">{(dashboardPanes().health?.({ locale }) ?? null) as any}</div>
+    <Focusable className="core-segmented core-health-tabs" flow-children="row" data-core-health-tabs={page}>
+      {tabs.map(tab => <DialogButton key={tab.id} className="core-segment" data-core-health-tab={tab.id} aria-pressed={page === tab.id}
+        onClick={() => setPage(tab.id)} onGamepadFocus={() => setPage(tab.id)} onFocus={() => setPage(tab.id)}>{tab.label}</DialogButton>)}
+    </Focusable>
+    {page === "status" ? <>
+      <HealthStrip cells={healthStrip(answer ? healthLines(answer, locale) as any : undefined, temps, { ok: sub.stOk, attention: sub.stAttention, unknown: sub.stUnknown }, answer === null)}
+        labels={{ core: sub.coreServices, display: sub.displayOutput, storage: sub.gameStorage, thermals: sub.thermals }} />
+      <Focusable className="core-health-check" flow-children="row" data-core-health-check="">
+        <DialogButton className="core-segment" onClick={() => { loadRef.current(); setCheckedAt(Date.now()); }}>{sub.quickCheck}</DialogButton>
+        {checkedAt ? <span>{sub.checked}</span> : null}
+      </Focusable>
+      <div data-core-health-status="">{(dashboardPanes().health?.({ locale }) ?? null) as any}</div>
+    </> : null}
     {/* X18: Task manager lives in Health. */}
-    <div className="core-group-head" data-core-health-tasks="">{words.taskManagerNow}</div>
-    <CoreTaskManager locale={locale} />
-    <Focusable className="core-health-tools" flow-children="column" data-core-health-tools="">
+    {page === "tasks" ? <><div className="core-group-head" data-core-health-tasks="">{words.taskManagerNow}</div><CoreTaskManager locale={locale} /></> : null}
+    {page === "tools" ? <Focusable className="core-health-tools" flow-children="column" data-core-health-tools="">
       <div className="core-group-head">{hub.repair}</div>
       <DialogButton className="core-system-action" onClick={restartPlugins}><FiRefreshCw /><span>{hub.restartPlugins}</span></DialogButton>
       <p>{note || hub.restartPluginsHint}</p>
       <DialogButton className="core-system-action" onClick={() => replayPlayhubOnboarding()}><TbRestore /><span>{getOnboardingExtraCopy(locale).replay}</span></DialogButton>
-      <DialogButton className="core-system-action" data-core-system="advanced" aria-expanded={advancedOpen} onClick={() => setAdvancedOpen(open => !open)}>
-        <TbAdjustments /><span style={{ display: "flex", flexDirection: "column", gap: 2, flex: "1 1 auto" }}><span>{more.advanced}</span><small>{more.advancedHint}</small></span>
-        <TbChevronRight style={{ transform: advancedOpen ? "rotate(90deg)" : "none", transition: "transform 120ms ease-out" }} />
-      </DialogButton>
-      {advancedOpen ? <>
-        <div data-core-system="advanced-settings">{settings("system-advanced")}</div>
-        <div data-core-system="tour"><UiTourRow locale={locale} /></div>
-        <div data-core-system="core-check"><CoreCheckRow locale={locale} /></div>
-      </> : null}
-    </Focusable>
+    </Focusable> : null}
+    {page === "advanced" ? <Focusable className="core-health-tools" flow-children="column" data-core-health-advanced="">
+      <div className="core-group-head">{more.advanced}</div>
+      <p>{more.advancedHint}</p>
+      <div data-core-system="advanced-settings">{settings("system-advanced")}</div>
+      <div data-core-system="tour"><UiTourRow locale={locale} /></div>
+      <div data-core-system="core-check"><CoreCheckRow locale={locale} /></div>
+    </Focusable> : null}
   </>;
 }
+export type HealthSubPage = "status" | "tasks" | "tools" | "advanced";
+// 3.4.23 (AC6): Status's strip: four columns on one hairline, each its name, a state dot and a word or reading.
+function HealthStrip({ cells, labels }: { cells: StripCell[]; labels: Record<StripCell["id"], string> }) {
+  return <div className="core-health-strip" data-core-health-strip="">
+    {cells.map(cell => <div key={cell.id} className="core-health-cell" data-core-health-cell={cell.id} data-core-state={cell.state}>
+      <span className="core-health-cell-name">{labels[cell.id]}</span>
+      <span className="core-health-cell-state">{cell.detail}</span>
+    </div>)}
+  </div>;
+}
+export const HEALTH_SUB_PAGES: HealthSubPage[] = ["status", "tasks", "tools", "advanced"];
 
 // X18: Core's part of Steam's System page.
 export function SystemUpdatesCard({ locale, boundary }: { locale: string; boundary: (child: any) => any }) {

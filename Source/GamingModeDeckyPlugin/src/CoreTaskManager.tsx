@@ -9,6 +9,8 @@ import { isCoreProcess, railOverflowsRight, splitProcesses } from "./dashboardTa
 import { core345Copy } from "./core345Locale";
 import { detectSteamLocale, openNowWord, tasksCopy } from "./coreTasksLocale";
 import { windowCloseCopy } from "./windowCloseCopy";
+// 3.4.23 (AC6, Vonn and Gemini 01:21): the filter pills and the inline confirm.
+import { core3423Copy, fill3423 } from "./core3423Locale";
 
 // Eternal Core 3.4.17 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Task manager, a page of Steam Settings > Core
 // (coreSettingsMerge.tsx SectionPage). Everything the Dashboard's Task manager did (DashboardPage.tsx TaskSwitcher and
@@ -26,6 +28,15 @@ const { useCallback, useEffect, useMemo, useRef, useState } = React;
 export const TASKS_WINDOWS_POLL_MS = 3500;
 export const TASKS_PROCESS_POLL_MS = 8000;
 export const TASKS_ROWS_MAX = 40;
+// 3.4.23 (AC6): the list's filters. Games & emulators: what owns a window (a game, an emulator, an app); Background: the
+// helpers without one; All: both.
+export type TaskFilter = "all" | "games" | "background";
+export const TASK_FILTERS: TaskFilter[] = ["all", "games", "background"];
+export type TaskRow = { process: ProcessEntry; title: string; window?: WindowEntry; background?: boolean };
+export function taskRows(split: { apps: TaskRow[]; background: ProcessEntry[] }, filter: TaskFilter): TaskRow[] {
+  const background = split.background.map(process => ({ process, title: process.name, background: true }));
+  return filter === "games" ? split.apps : filter === "background" ? background : [...split.apps, ...background];
+}
 
 const css = `
 .core-tasks{display:flex;flex-direction:column;gap:10px;min-width:0;color:${CORE.steel}}
@@ -63,6 +74,16 @@ ${coreFocusMark([".core-task-card.gpfocus .core-task-art", ".core-task-card:focu
 .core-task-name span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-task-name img,.core-task-name svg{flex:none;width:22px;height:22px;object-fit:contain}
 .core-task-stat{text-align:right;color:${CORE.steel};font-variant-numeric:tabular-nums}
+/* 3.4.23 (AC6): filter pills (All | Games & emulators | Background) and the inline confirm in a row's place. */
+.core-tasks-filters{display:flex;gap:8px;flex-wrap:wrap}
+.core-tasks .DialogButton.core-tasks-pill{width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 16px!important;border-radius:999px!important;border:0!important;
+  background:${coreAlpha(CORE.white, 0.06)}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;font-weight:600}
+.core-tasks .DialogButton.core-tasks-pill[aria-pressed="true"]{color:${CORE.white}!important;${coreFocus("under", { important: true })}}
+.core-tasks .DialogButton.core-tasks-pill:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+.core-task-confirm{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px 0 18px;border-bottom:1px solid ${coreAlpha(CORE.white, 0.07)}}
+.core-task-confirm>span{flex:1 1 auto;min-width:0;color:${CORE.white};font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-tasks .core-task-confirm .DialogButton{width:auto!important;min-width:0!important;height:38px!important;min-height:38px!important;padding:0 14px!important;border-radius:4px!important;background:${CORE.gunmetal}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important}
+.core-tasks .core-task-confirm .DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 @keyframes coreTasksSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.core-tasks *{animation:none!important}}
 `;
@@ -133,7 +154,10 @@ export function CoreTaskManager({ locale }: { locale: string }) {
   const [windows, setWindows] = useState<WindowEntry[]>([]);
   const [art, setArt] = useState<Record<string, string>>({});
   const [processes, setProcesses] = useState<ProcessEntry[]>([]);
-  const [showBackground, setShowBackground] = useState(false);
+  // 3.4.23 (AC6): which processes the list shows (was a Show / Hide background apps button), and the row asking to end.
+  const [filter, setFilter] = useState<TaskFilter>("games");
+  const [ending, setEnding] = useState<number | null>(null);
+  const more = core3423Copy(locale || detectSteamLocale());
   const [notice, setNotice] = useState<{ handle: string; text: string; failed: boolean } | null>(null);
   const [restarting, setRestarting] = useState(false);
   const closing = useRef(new Set<string>());
@@ -201,9 +225,11 @@ export function CoreTaskManager({ locale }: { locale: string }) {
     finally { closing.current.delete(entry.handle); }
   }, [locale, readWindows]);
 
-  const processOptions = (process: ProcessEntry, title: string) => confirm(title, `PID ${process.id}`, copy.close,
-    () => { void closeProcess(process.id).then(() => window.setTimeout(readProcesses, 450)); },
-    { text: copy.forceClose, action: () => { void killProcess(process.id).then(() => window.setTimeout(readProcesses, 450)); } });
+  // 3.4.23 (AC6): End task asks in the row itself (End task, Force close, Cancel), no dialog.
+  const endTask = (process: ProcessEntry, force: boolean) => {
+    setEnding(null);
+    void (force ? killProcess(process.id) : closeProcess(process.id)).then(() => window.setTimeout(readProcesses, 450));
+  };
   const restartPlugins = () => {
     if (restarting) return;
     confirm(copy.confirmAction, words.restartPlugins, copy.continue, () => {
@@ -214,9 +240,7 @@ export function CoreTaskManager({ locale }: { locale: string }) {
   };
 
   const split = useMemo(() => splitProcesses(processes, windows), [processes, windows]);
-  const rows: Array<{ process: ProcessEntry; title: string; window?: WindowEntry; background?: boolean }> = [
-    ...split.apps, ...(showBackground ? split.background.map(process => ({ process, title: process.name, background: true })) : [])];
-
+  const rows = taskRows(split, filter);
   return <Focusable className="core-tasks" flow-children="column" data-core-task-manager="">
     <style>{css}</style>
     <h3><span>{openNowWord(locale || detectSteamLocale())}</span></h3>
@@ -225,19 +249,25 @@ export function CoreTaskManager({ locale }: { locale: string }) {
       {windows.map(entry => <WindowCard key={entry.handle} entry={entry} art={art[entry.handle] ?? ""} words={words} minimized={copy.minimized} onClose={() => void closeEntry(entry)} />)}
     </Focusable> : <div className="core-tasks-empty" role="status">{copy.noWindows}. {copy.noWindowsBody}</div>}
     <h3><span>{words.running}</span></h3>
-    <Focusable className="core-tasks-actions" flow-children="row" style={{ display: "flex", gap: 10 }}>
-      <DialogButton className="core-tasks-button" data-core-task-background={showBackground ? "shown" : "hidden"} onClick={() => setShowBackground(value => !value)}>
-        <span>{showBackground ? words.hideBackground : words.showBackground}</span><span className="core-tasks-count">{split.background.length}</span>
-      </DialogButton>
+    <Focusable className="core-tasks-filters" flow-children="row" data-core-task-filters={filter}>
+      {TASK_FILTERS.map(id => <DialogButton key={id} className="core-tasks-pill" data-core-task-filter={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+        <span>{id === "all" ? more.tmAll : id === "games" ? more.tmGames : more.tmBackground}</span>{id === "background" ? <span className="core-tasks-count">{split.background.length}</span> : null}
+      </DialogButton>)}
       <DialogButton className={`core-tasks-button${restarting ? " busy" : ""}`} data-core-task-restart="" aria-busy={restarting ? "true" : "false"} onClick={restartPlugins}>
         <FiRefreshCw /><span>{words.restartPlugins}</span>
       </DialogButton>
     </Focusable>
     <Focusable className="core-tasks-list" flow-children="column" data-core-task-list="">
-      {rows.slice(0, TASKS_ROWS_MAX).map(({ process, title, window: owner, background }) =>
-        <DialogButton key={process.id} className={`core-task-row${background ? " background" : ""}`} data-core-task-process={background ? "background" : "app"}
-          onClick={() => owner ? switchToWindow(owner) : processOptions(process, title)}
-          onSecondaryButton={() => processOptions(process, title)} onOKActionDescription={owner ? words.switchTo : copy.open} onSecondaryActionDescription={words.closeApp}>
+      {rows.slice(0, TASKS_ROWS_MAX).map(({ process, title, window: owner, background }) => ending === process.id
+        ? <Focusable key={process.id} className="core-task-confirm" data-core-task-confirm={process.id} flow-children="row" onCancelButton={() => setEnding(null)}>
+          <span>{fill3423(more.endTaskAsk, { name: title })}</span>
+          <DialogButton data-core-task-end="close" onClick={() => endTask(process, false)}>{more.endTask}</DialogButton>
+          <DialogButton data-core-task-end="force" onClick={() => endTask(process, true)}>{more.forceClose}</DialogButton>
+          <DialogButton data-core-task-end="cancel" autoFocus={true} onClick={() => setEnding(null)}>{more.cancel}</DialogButton>
+        </Focusable>
+        : <DialogButton key={process.id} className={`core-task-row${background ? " background" : ""}`} data-core-task-process={background ? "background" : "app"}
+          onClick={() => owner ? switchToWindow(owner) : setEnding(process.id)}
+          onSecondaryButton={() => setEnding(process.id)} onOKActionDescription={owner ? words.switchTo : more.endTask} onSecondaryActionDescription={more.endTask}>
           <span className="core-task-name">{owner ? (iconSource(owner.iconBase64) ? <img src={iconSource(owner.iconBase64)} alt="" /> : <FiMonitor />) : null}<span>{title}</span></span>
           <span className="core-task-stat">{process.cpuPercent}%</span><span className="core-task-stat">{Math.round(process.memoryMb)} MB</span>
         </DialogButton>)}

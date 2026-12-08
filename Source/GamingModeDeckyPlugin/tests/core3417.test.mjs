@@ -71,7 +71,7 @@ test("G8: Task manager is a page of Steam Settings > Core with every function; t
   hub.openDashboardAt("switcher");
   assert.deepEqual(links, ["task-manager"]);
   const page = source("CoreTaskManager.tsx");
-  for (const piece of ["onActivate={() => switchToWindow(entry)}", "onSecondaryButton={onClose}", "data-core-task-background=", "data-core-task-restart=", "strMiddleButtonText: middle.text"]) assert.ok(page.includes(piece), piece);
+  for (const piece of ["onActivate={() => switchToWindow(entry)}", "onSecondaryButton={onClose}", "data-core-task-filter=", "data-core-task-restart=", "data-core-task-end=\"force\""] /* 3.4.23 (AC6): filter pills and the inline confirm replaced the background button and the dialog */) assert.ok(page.includes(piece), piece);
   // Design rules: no box, caps headings; a wide row the left bar, a compact button the line underneath, art its mark.
   assert.match(page, /\.core-tasks h3\{[^}]*font-size:12px;font-weight:600;letter-spacing:\.14em;text-transform:uppercase;color:\$\{CORE\.hint\}/);
   assert.match(page, /\.DialogButton\.core-task-row:is\(\.gpfocus,:focus-visible\)\{\$\{coreFocus\("row", \{ important: true \}\)\}\}/);
