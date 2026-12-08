@@ -36,6 +36,8 @@ import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSe
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
 import { installQamRail, installWrapNav, measureQamVisible, qamVisibleOrDefault, widenQamPlaceholder } from "./coreQamRail";
+// 3.4.24 (AD12): Down / Up past the last row Steam reaches in Settings (coreSettingsNav3424.ts).
+import { installSettingsNav } from "./coreSettingsNav3424";
 import { backToScreenOne } from "./coreHomePages";
 import { markManagedPluginRows, relabelContextMenus, relabelQuickAccess } from "./coreLabels";
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
@@ -1198,6 +1200,13 @@ export function createCoreUi(deps: CoreUiDeps) {
     } catch { wrapWatch.set(doc, () => {}); }
   }
 
+  // 3.4.24 (AD12, joint list 7): Settings' rows the controller could not reach (coreSettingsNav3424.ts).
+  const settingsNavWatch = new Map<Document, () => void>();
+  function watchSettingsNav(doc: Document) {
+    if (settingsNavWatch.has(doc)) return;
+    try { settingsNavWatch.set(doc, installSettingsNav(doc, () => sheet?.dom?.settingsPage)); } catch { settingsNavWatch.set(doc, () => {}); }
+  }
+
   function watchQamRail(doc: Document) {
     if (railWatch.has(doc)) return;
     try {
@@ -1753,6 +1762,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         phase("fallback", () => { fallbackLook(doc, route, screenWidth); });
         watchQamRail(doc);
         watchWrap(doc);
+        watchSettingsNav(doc);
         reserveLogo(doc, dom);
         phase("decorate", () => { try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ } });
         phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
@@ -1794,6 +1804,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     railWatch.clear();
     for (const stop of wrapWatch.values()) stop();
     wrapWatch.clear();
+    for (const stop of settingsNavWatch.values()) stop();
+    settingsNavWatch.clear();
     for (const stop of homeWatch.values()) { try { stop(); } catch {} }
     homeWatch.clear();
     for (const stop of edgeWatch.values()) { try { stop(); } catch {} }

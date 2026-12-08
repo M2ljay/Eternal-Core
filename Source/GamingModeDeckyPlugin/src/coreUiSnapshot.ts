@@ -118,6 +118,9 @@ const STYLE_KEYS: Array<[string, string, string[]]> = [
   // 3.3.14: how focus lifts (transform, filter) and the border colour, so a lift and a ring can be told apart.
   ["tf", "transform", ["none"]],
   ["fl", "filter", ["none"]],
+  // 3.4.24 (AD6: Steam's Play photographed 1.73x brighter than its computed fill): blends and backdrop filters.
+  ["mb", "mixBlendMode", ["normal"]],
+  ["bf", "backdropFilter", ["none"]],
   ["bc", "borderTopColor", ["rgba(0, 0, 0, 0)", "transparent"]],
   // 3.3.15: whether an element is drawn at all (a hidden indicator, a hint faded out).
   ["vis", "visibility", ["visible"]],
@@ -760,6 +763,8 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
     qamContent: anyOf(maps, ["{quickaccess.TabContentColumn}", "{quickaccess.AllTabContents}", "{quickaccess.ContentTransition}"]),
     sliderTrack: resolveTemplate(maps, "{slider.SliderTrack}", true), sliderHandle: resolveTemplate(maps, "{slider.SliderHandle}", true),
     menu: resolveTemplate(maps, "{mainmenu.Menu}", true), menuItem: resolveTemplate(maps, "{mainmenu.Item}", true) });
+  // 3.4.24 (agent m4/3424-pages): Settings' dialog, for the settingsClip probe (coreUiChecks.ts checks3424Pages).
+  Object.assign(dom, { settingsPage: anyOf(maps, ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}"]) });
   const results: CheckResult[] = [];
   for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }
   const verdict: Record<string, string> = {};

@@ -473,6 +473,6 @@ test("the game view contract (version 3): one look for Steam's page and The Coll
   assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#E0314A", 3]);
   assert.deepEqual([S.hltb.activity, S.hltb.info, S.hltb.hideWhenEmpty], ["first", "last", true]);
   assert.deepEqual([S.text.large, S.text.medium, S.text.small], [16, 13.6, 12]);
-  assert.match(source("coreGamePage.tsx"), /version: 2, style: CORE_GAME_VIEW_STYLE,\s*tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/,
+  assert.match(source("coreGamePage.tsx"), /version: 3, style: CORE_GAME_VIEW_STYLE,\s*tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/,
     "version 1's fields stay for The Collector win.38");
 });

@@ -164,32 +164,82 @@ ${primaryCss(".core-walkthrough-strip .DialogButton", [".core-walkthrough-strip 
 `;
 const gameLocale = () => String(host().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
 export const WALKTHROUGH_OPENED_KEY = "core.walkthrough.opened.";
-function readWalkthroughOpened(appId: number): number {
-  try { return Number(host().localStorage?.getItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`)) || 0; } catch { return 0; }
+// 3.4.24 (AD3): a ROM drawn through core.gameView.WalkthroughGuides may have no app id: its title (and console) keys it.
+export function walkthroughKey(appId: unknown, title?: unknown, platform?: unknown): string {
+  const id = Number(appId);
+  if (Number.isFinite(id) && id > 0) return `${WALKTHROUGH_OPENED_KEY}${Math.trunc(id)}`;
+  const words = [title, platform].map(value => String(value ?? "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean);
+  return words.length ? `${WALKTHROUGH_OPENED_KEY}t:${words.join("|")}` : "";
 }
-function markWalkthroughOpened(appId: number): number {
+function readWalkthroughOpened(key: string): number {
+  if (!key) return 0;
+  try { return Number(host().localStorage?.getItem?.(key)) || 0; } catch { return 0; }
+}
+function markWalkthroughOpened(key: string): number {
   const now = Date.now();
-  try { host().localStorage?.setItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`, String(now)); } catch { /* Not remembered. */ }
+  if (key) { try { host().localStorage?.setItem?.(key, String(now)); } catch { /* Not remembered. */ } }
   return now;
 }
 function openGuideUrl(row: GuideRow) {
   const nav = (DFL as any).Navigation;
   try { if (row.kind === "steam" && typeof nav?.NavigateToSteamWeb === "function") nav.NavigateToSteamWeb(row.url); else nav?.NavigateToExternalWeb?.(row.url); } catch { /* Stays. */ }
 }
-export function CoreCommunityGuides({ appId }: { appId: number }) {
+// 3.4.24 (AD3, tour 3.4.23 25: the Steam page scrolled sideways, the tab row from "ITY", guide titles off-screen left):
+// Steam slides a newly opened tab's content in from the side (tabbedpage ContentTransition, a transform) and Core's pane
+// takes the focus while it is still out at the right; Steam then scrolls every scroller above the focus sideways to
+// bring it in, the page's own scroller (overflow-x hidden, but scrollable by script) included, and nothing scrolls it
+// back. The stylesheet clips the slide (game-community-scroll-3424); this keeps any scroller above the pane that never
+// shows a horizontal scroll at scrollLeft 0, on the scroll itself (before the frame is painted) and whenever the pane
+// takes the focus. Same on The Collector's ROM page.
+export function resetSideScroll(pane: any): number {
+  let reset = 0;
+  try {
+    const view = pane?.ownerDocument?.defaultView;
+    for (let node = pane?.parentElement; node && node !== pane.ownerDocument?.body; node = node.parentElement) {
+      if (!(Number(node.scrollLeft) > 0)) continue;
+      const style = view?.getComputedStyle?.(node);
+      if (/auto|scroll/.test(String(style?.overflowX ?? ""))) continue;
+      node.scrollLeft = 0; reset++;
+    }
+  } catch { /* Left where it is. */ }
+  return reset;
+}
+function useNoSideScroll(ref: { current: any }) {
+  React.useEffect(() => {
+    const pane = ref.current;
+    const doc = pane?.ownerDocument;
+    if (!pane || !doc) return;
+    const onScroll = (event: any) => { try { const target = event?.target; if (target && target !== doc && target.contains?.(pane) && Number(target.scrollLeft) > 0) resetSideScroll(pane); } catch { /* Stays. */ } };
+    const onFocus = () => { try { doc.defaultView?.requestAnimationFrame?.(() => resetSideScroll(pane)); } catch { resetSideScroll(pane); } };
+    resetSideScroll(pane);
+    try { doc.addEventListener("scroll", onScroll, true); pane.addEventListener("focusin", onFocus); } catch { /* No events. */ }
+    return () => { try { doc.removeEventListener("scroll", onScroll, true); pane.removeEventListener("focusin", onFocus); } catch { /* Gone. */ } };
+  }, [ref.current]);
+}
+// 3.4.24 (AD3, joint list 6): the pane itself, for a Steam game (CoreCommunityGuides) and, published on core.gameView as
+// WalkthroughGuides, for The Collector's ROM page: { title, appId?, platform? }. Without a title and without Steam's
+// guides (a ROM, a shortcut) there is nothing to offer and nothing is drawn.
+// The Collector passes { appId, name, platform, rom: true }; `title` is accepted for `name` too. rom: true (or a platform)
+// means a ROM: no Steam-only rows (Steam's guides, its checklists).
+export function CoreWalkthroughGuides({ name: given, title, appId, platform, rom }: { name?: string; title?: string; appId?: number; platform?: string; rom?: boolean }) {
   const words = core3423Copy(gameLocale());
-  const name = String(overviewOf(appId)?.display_name ?? "").trim();
-  const rows = guideRows(name, appId);
+  const name = String(given ?? title ?? "").trim();
+  const console = String(platform ?? "").trim();
+  const rows = guideRows(name, rom ? 0 : appId, console);
   const filters = shownGuideFilters(rows);
+  const key = walkthroughKey(appId, name, console);
+  const ref = React.useRef<any>(null);
   const [filter, setFilter] = React.useState<GuideFilter>("all");
-  const [opened, setOpened] = React.useState<number>(() => readWalkthroughOpened(appId));
-  React.useEffect(() => { setOpened(readWalkthroughOpened(appId)); setFilter("all"); }, [appId]);
+  const [opened, setOpened] = React.useState<number>(() => readWalkthroughOpened(key));
+  React.useEffect(() => { setOpened(readWalkthroughOpened(key)); setFilter("all"); }, [key]);
+  useNoSideScroll(ref);
+  if (!rows.length) return null;
   const strip = walkthroughStripState(opened, Date.now());
-  const resume = () => { if (openWalkthrough(name)) setOpened(markWalkthroughOpened(appId)); };
+  const resume = () => { if (openWalkthrough(name, console || undefined)) setOpened(markWalkthroughOpened(key)); };
   const label: Record<GuideFilter, string> = { all: words.fAll, walkthroughs: words.fWalkthroughs, trophies: words.fTrophies, checklists: words.fChecklists };
-  const title: Record<string, string> = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
-  const open = (row: GuideRow) => { openGuideUrl(row); if (row.id === "walkthrough") setOpened(markWalkthroughOpened(appId)); };
-  return <Focusable className="core-community-guides" data-core-community-guides="" flow-children="column">
+  const heading: Record<string, string> = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
+  const open = (row: GuideRow) => { openGuideUrl(row); if (row.id === "walkthrough") setOpened(markWalkthroughOpened(key)); };
+  return <Focusable ref={ref} className="core-community-guides" data-core-community-guides={rom || console ? "rom" : "steam"} flow-children="column">
     <style>{CORE_COMMUNITY_CSS}</style>
     {name ? <Focusable className="core-walkthrough-strip" data-core-walkthrough-strip={strip.state} flow-children="row">
       <div className="core-walkthrough-text">
@@ -205,10 +255,15 @@ export function CoreCommunityGuides({ appId }: { appId: number }) {
     </Focusable> : null}
     <Focusable className="core-guide-rows" data-core-guide-rows="" flow-children="column">
       {rows.filter(row => filter === "all" || row.filter === filter).map(row => <DialogButton key={row.id} className="core-guide-row" data-core-guide-row={row.id} onClick={() => open(row)}>
-        <span>{title[row.id] ?? row.id}</span><span className="core-guide-source">{row.kind === "youtube" ? words.sYoutube : words.sSteam}</span>
+        <span>{heading[row.id] ?? row.id}</span><span className="core-guide-source">{row.kind === "youtube" ? words.sYoutube : words.sSteam}</span>
       </DialogButton>)}
     </Focusable>
   </Focusable>;
+}
+// A Steam game's Community tab: the pane for the game Steam shows.
+export function CoreCommunityGuides({ appId }: { appId: number }) {
+  const name = String(overviewOf(appId)?.display_name ?? "").trim();
+  return <CoreWalkthroughGuides name={name} appId={appId} />;
 }
 const isCoreCommunity = (content: unknown) => { try { return (content as any)?.type === CoreCommunityGuides; } catch { return false; } };
 
@@ -406,8 +461,9 @@ export function openWalkthrough(title: string, platform?: string): boolean {
 function publishGameView() {
   try {
     host()[Symbol.for("core.gameView")] = Object.freeze({
-      // 3.3.15: version 2 adds `style` (CORE_GAME_VIEW_STYLE, the whole look); every version 1 field stays.
-      version: 2, style: CORE_GAME_VIEW_STYLE,
+      // 3.3.15: version 2 adds `style` (CORE_GAME_VIEW_STYLE, the whole look); every version 1 field stays. 3.4.24: version 3
+      // adds WalkthroughGuides; every earlier field stays.
+      version: 3, style: CORE_GAME_VIEW_STYLE,
       tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
       HowLongToBeat: CoreHltbCard, FavoriteButton: CoreFavoriteButton,
       lookup: (game: { name: string; appId?: number; rom?: boolean }) => hltbClient().lookup(game),
@@ -415,6 +471,12 @@ function publishGameView() {
       openWalkthrough,
       // 3.4.19 (W19): the game view parity rules (CORE_GAME_PARITY) The Collector and Forge follow.
       parity: CORE_GAME_PARITY,
+      // 3.4.24 (AD3, joint list 6; version 3): Community's Walkthrough & Guides pane, the one a Steam game's Community tab
+      // shows, for The Collector's ROM page: <WalkthroughGuides title="…" platform="…" appId={…} />. title: the game's
+      // name (required for the strip and the YouTube rows); platform: the ROM's console, added to every YouTube search
+      // (and no Steam guide rows then); appId: the Steam app id (a Steam game's Steam guide rows) or the ROM's shortcut id
+      // (only remembers when its walkthrough was last opened). Draws nothing when it has nothing to offer.
+      WalkthroughGuides: CoreWalkthroughGuides,
     });
   } catch { /* Optional. */ }
 }

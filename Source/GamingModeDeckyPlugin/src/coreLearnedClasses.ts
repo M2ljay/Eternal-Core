@@ -50,3 +50,42 @@ export function learnControllerStat(element: any, store: Store = storage()): boo
 }
 
 export function resetLearnedClasses(): void { learned = undefined; revision++; }
+
+// ---- 3.4.24 (AD10, joint list 13; tour 3.4.23 57: Steam Settings > Game Recording, the chosen recording mode's dot
+// div._2sQtvR60AbFF5UzDwY9hit._1gKI37LOWj1Df3QSnxvKyF still filled rgb(26,159,255)) ----
+// No class map Core reads names that dot (nor the other small accents Steam fills with its blue on its own Settings
+// pages). The first time coreSettingsSegments3421.ts finds such an element filled with Steam's blue (never while it or
+// its row holds the focus: a focus-only blue must not become a resting crimson), its full set of hashed classes is kept
+// here as one compound (".a.b"), across restarts; coreUiStyles.ts (settings-steam-blue-3424) paints those compounds
+// Core's crimson inside Steam Settings' dialog, in the stylesheet itself: frame 0 from then on. Bounded; class names only.
+export const LEARNED_BLUE_KEY = "core.ui.learnedSettingsBlue.v1";
+export const LEARNED_BLUE_MAX = 12;
+const COMPOUND = /^(\.[A-Za-z_][\w-]{5,63}){1,4}$/;
+let learnedBlue: string[] | undefined;
+export function learnedSettingsBlue(store: Store = storage()): string[] {
+  if (!learnedBlue) {
+    try { const raw = JSON.parse(store?.getItem(LEARNED_BLUE_KEY) ?? "[]"); learnedBlue = Array.isArray(raw) ? raw.filter((value: unknown) => typeof value === "string" && COMPOUND.test(value)).slice(0, LEARNED_BLUE_MAX) : []; }
+    catch { learnedBlue = []; }
+  }
+  return learnedBlue.slice();
+}
+// The element's hashed classes as one compound selector, or "" (no hashed class, or more than four).
+export function blueCompound(element: any): string {
+  try {
+    const mine: string[] = Array.from(element?.classList ?? []).map(String).filter(name => CLASS.test(name) && !SHARED.has(name) && !name.startsWith("core-") && !name.startsWith("ph-"));
+    const compound = mine.length ? `.${mine.join(".")}` : "";
+    return COMPOUND.test(compound) ? compound : "";
+  } catch { return ""; }
+}
+export function learnSettingsBlue(element: any, store: Store = storage()): boolean {
+  const compound = blueCompound(element);
+  if (!compound) return false;
+  const known = learnedSettingsBlue(store);
+  if (known.includes(compound)) return false;
+  const next = [compound, ...known].slice(0, LEARNED_BLUE_MAX);
+  learnedBlue = next;
+  revision++;
+  try { store?.setItem(LEARNED_BLUE_KEY, JSON.stringify(next)); } catch { /* Kept for this session. */ }
+  return true;
+}
+export function resetLearnedSettingsBlue(): void { learnedBlue = undefined; revision++; }

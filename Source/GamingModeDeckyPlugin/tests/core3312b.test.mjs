@@ -253,7 +253,7 @@ test("game view: installCoreGamePage wraps Steam's tabbed page and play section,
     assert.equal(bar.props.children.props.children[0].props.appId, 42);
     const published = sandboxWindow[Symbol.for("core.gameView")];
     // 3.3.15: version 2 adds the style contract; version 1's fields stay.
-    assert.equal(published.version, 2);
+    assert.equal(published.version, 3, "3.4.24 (AD3): version 3 adds WalkthroughGuides");
     // 3.4.15: version 3 of the style contract (the short line, no ring on art, no large boxes).
     assert.equal(published.style.version, 3);
     assert.equal(typeof published.FavoriteButton, "function"); assert.equal(typeof published.HowLongToBeat, "function");
