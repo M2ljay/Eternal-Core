@@ -84,7 +84,9 @@ test("the game's name: Steam's display name; a shortcut's platform suffix droppe
 
 test("wired: the label in every language Core ships, the row from the portal's refresh, the watch from index", () => {
   const portal = source("coreSteamMenu.tsx");
-  assert.match(portal, /coreSteamMenuEntries\(state,coreUi,game\?\{appId:game\.appId,label:walkthroughLabel\(locale\(\)\)\}:undefined\)/);
+  // 3.4.22 (Z31): no navigation-column Walkthrough (it lives in the game's column only).
+  assert.match(portal, /syncCoreSteamMenu\(menu,coreSteamMenuEntries\(state,coreUi\),register\);/);
+  assert.doesNotMatch(portal, /coreSteamMenuEntries\(state,coreUi,game/);
   assert.match(source("index.tsx"), /installWalkthroughMenu\(\(\) => steamUiDocuments\(window, \(DFL as any\)\.Router, popups\), window\)/);
   const words = source("coreGuides.tsx");
   for (const lang of ["en", "it", "es", "fr", "de", "pt", "ru", "uk", "zh", "ja", "ko", "hi"]) assert.match(words, new RegExp(`\\b${lang}: "`), lang);

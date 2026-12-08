@@ -222,7 +222,8 @@ test("the registry draws the game column hook and honours an entry's `when`", ()
   assert.match(registry, /if \(!gameColumn\) return menu;\r?\n\s+try \{ return gameColumn\(menu\); \} catch \{ return menu; \}/);
   assert.match(registry, /const entries = all\.filter\(entry => typeof entry\.hide !== "function"\)\.filter\(drawnNow\)/);
   const menu = source("coreSteamMenu.tsx");
-  assert.match(menu, /entry\.after\?\{when:\(\)=>!gameColumnReady\(\)\}/, "the navigation-column Walkthrough is only the fallback");
+  assert.match(menu, /entry\.after\?\{when:\(\)=>!gameColumnReady\(\)\}/, "an anchored entry still waits for the game column");
+  assert.match(menu, /syncCoreSteamMenu\(menu,coreSteamMenuEntries\(state,coreUi\),register\)/, "3.4.22 (Z31): no navigation-column Walkthrough");
   assert.match(menu, /stopInGame=installCoreInGame\(locale\);/, "installed with Core's Steam menu entries");
 });
 

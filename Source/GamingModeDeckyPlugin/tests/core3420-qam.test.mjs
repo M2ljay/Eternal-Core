@@ -82,11 +82,17 @@ test("X23 §1: Settings, Power and Jarvis on the title row", () => {
   const index = source("index.tsx");
   assert.match(index, /const header = React\.useSyncExternalStore\(coreQamHeader\.subscribe, coreQamHeader\.get, coreQamHeader\.get\)/);
   assert.match(index, /<SmallFamilyMark branch="core" size=\{22\} \/>Core<\/span>/, "the mini Core emblem, 22 px");
-  assert.match(index, /<Focusable className="core-qam-title-buttons" data-core-qam-title-buttons="core" flow-children="row" style=\{\{ marginLeft: "auto"/, "right-aligned");
+  // 3.4.22 (Z17): the title holds an empty slot; the panel portals its own Focusable row into it (in the panel's focus tree).
+  assert.match(index, /<span className="core-qam-title-slot" \{\.\.\.\{ \[QAM_TITLE_SLOT_ATTRIBUTE\]: "core" \}\} style=\{\{ marginLeft: "auto"/, "right-aligned slot");
   const center = source("ControlCenter.tsx");
-  assert.match(center, /const headerButtons = pane === "main" \? <>/, "only the main view hands its buttons to the title");
-  assert.match(center, /React\.useLayoutEffect\(\(\) => \{ coreQamHeader\.set\(headerButtons\); \}\);/);
-  assert.match(center, /React\.useEffect\(\(\) => \(\) => coreQamHeader\.set\(null\), \[\]\);/, "and takes them back when it goes");
+  assert.match(center, /const headerButtons = pane === "main" \? <>/, "only the main view draws its buttons");
+  assert.match(center, /\{headerButtons \? <QuickHeaderRow>\{headerButtons\}<\/QuickHeaderRow> : null\}/, "the panel's own row, first");
+  assert.match(center, /<Focusable className="core-qam-title-buttons ph-quick-header-row" data-core-qam-title-buttons="core" data-core-qam-header-at=\{at \? "title" : "panel"\} flow-children="horizontal">/);
+  assert.match(center, /at \? createPortal\(row, at\) : row/, "on the title line through a portal, else the panel's first row");
+  assert.match(center, /React\.useLayoutEffect\(\(\) => \{ coreQamHeader\.set\(null\); \}\);/, "the title store stays empty");
+  assert.equal(header.QAM_TITLE_SLOT_ATTRIBUTE, "data-core-qam-title-slot");
+  assert.equal(header.findQamTitleSlot({ querySelector: sel => sel === '[data-core-qam-title-slot="core"]' ? "slot" : null }), "slot");
+  assert.equal(header.findQamTitleSlot(undefined), null);
   for (const icon of ["settings", "power", "jarvis", "updates", "alerts"]) assert.match(center, new RegExp(`data-core-quick-icon="${icon}"`), icon);
   assert.match(center, /iconPx: 34, iconRadius: 8, iconRest: coreAlpha\(CORE_QAM\.slate, 0\.56\)/);
   assert.match(center, /\[data-core-quick-icon="jarvis"\]\{color:\$\{X23\.jarvis\}!important\}/, "Jarvis's mic in cyan");

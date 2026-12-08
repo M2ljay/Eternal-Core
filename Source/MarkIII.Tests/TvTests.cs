@@ -78,6 +78,12 @@ static class TvTests
 			Check(LgWebOsProtocol.ParseVolume("{\"type\":\"response\",\"id\":\"a\",\"payload\":{\"returnValue\":true,\"volume\":-3}}").Volume == 0
 				&& LgWebOsProtocol.ParseVolume("{\"payload\":{\"returnValue\":true,\"scenario\":\"external\"}}").Volume is null && LgWebOsProtocol.ParseVolume("nope").Volume is null, "volume replies: clamped, missing and unreadable");
 			Check(LgWebOsProtocol.ParsePicture("{\"payload\":{\"settings\":{\"pictureMode\":\"game\",\"backlight\":\"60\"}}}") is { Mode: "game", Backlight: 60, OledLight: null }, "picture replies: an LCD's backlight");
+			// 3.4.22 (Z6): the picture mode asked on its own, after a combined read with no mode.
+			using (var single = JsonDocument.Parse(LgWebOsProtocol.GetPictureModeMessage("p2")))
+				Check(single.RootElement.GetProperty("uri").GetString() == "ssap://settings/getSystemSettings"
+					&& single.RootElement.GetProperty("payload").GetProperty("keys").GetArrayLength() == 1
+					&& single.RootElement.GetProperty("payload").GetProperty("keys")[0].GetString() == "pictureMode", "picture mode read: the mode key alone");
+			Check(LgWebOsProtocol.ParsePicture("{\"payload\":{\"returnValue\":false,\"errorText\":\"Some keys are not allowed\"}}").Mode is null, "a refused read has no mode");
 
 			var registered = LgWebOsProtocol.ParseReply("""{"type":"registered","id":"register_0","payload":{"client-key":"abc123"}}""");
 			var prompt = LgWebOsProtocol.ParseReply("""{"type":"response","id":"register_0","payload":{"pairingType":"PROMPT","returnValue":true}}""");

@@ -546,6 +546,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3421(doc),
     // 3.4.22 (agent m4/3422-pages: Z3, Z21, ...).
     ...checksPages3422(doc, dom),
+    // 3.4.22 (Z19, Z32).
+    ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -947,7 +949,7 @@ const all = (root: any, selector: string): any[] => { try { return Array.from(ro
 
 // Pure: Quick Access > Core's main view on one screen. `bottom`: the panel's last row; `footerTop`: Steam's footer (or the
 // window's bottom); `overflow`: how far its scroller can still scroll.
-export function quickCoreVerdict(seen: { bottom: number; footerTop: number; overflow: number; tiles: number; captions: number; output?: string; titleButtons: boolean }): CheckResult[] {
+export function quickCoreVerdict(seen: { bottom: number; footerTop: number; overflow: number; tiles: number; captions: number; output?: string; titleButtons: boolean; headerReach?: boolean }): CheckResult[] {
   const out: CheckResult[] = [];
   out.push(seen.bottom <= seen.footerTop + 0.5 && seen.overflow <= 1
     ? { id: "quickCore", ok: true }
@@ -955,6 +957,9 @@ export function quickCoreVerdict(seen: { bottom: number; footerTop: number; over
   if (seen.tiles && seen.captions < seen.tiles) out.push({ id: "quickCore", ok: false, why: `${seen.tiles - seen.captions} of ${seen.tiles} tiles have no caption` });
   if (seen.output && /^\d+\s*-\s*/.test(seen.output)) out.push({ id: "quickCore", ok: false, why: `the audio output shows Windows' number ("${seen.output.slice(0, 40)}")` });
   if (!seen.titleButtons) out.push({ id: "quickCore", ok: false, why: "Settings and Power are not on the title row" });
+  // 3.4.22 (Z17): the buttons must be the panel's own Focusable row (QuickHeaderRow, data-core-qam-header-at), never a
+  // group drawn by the tab title alone (outside the panel's focus tree: the controller cannot reach it).
+  if (seen.titleButtons && seen.headerReach === false) out.push({ id: "quickCore", ok: false, why: "the header buttons are outside the panel's focus tree (not reachable with the controller)" });
   return out;
 }
 export function checkQuickCore(doc: any): CheckResult[] {
@@ -974,7 +979,8 @@ export function checkQuickCore(doc: any): CheckResult[] {
   let output: string | undefined;
   try { output = String(panel.querySelector('[data-core-quick-value="audio-output"]')?.textContent ?? "").trim() || undefined; } catch { output = undefined; }
   const titleButtons = !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="settings"]').find(shownRect) && !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="power"]').find(shownRect);
-  return quickCoreVerdict({ bottom, footerTop, overflow, tiles: tiles.length, captions, output, titleButtons });
+  const headerReach = !!all(doc, '[data-core-qam-header-at] [data-core-quick-icon="settings"]').find(shownRect);
+  return quickCoreVerdict({ bottom, footerTop, overflow, tiles: tiles.length, captions, output, titleButtons, headerReach });
 }
 
 // Pure: Jarvis's tab as one screen. `buttons`: the DialogButtons outside the Setup fields; `animatedAtRest`: bars that
@@ -1207,4 +1213,41 @@ export function checksPages3422(doc: any, dom: { toggle?: string; toggleRail?: s
     try { out.push(...check()); } catch { /* The next check. */ }
   }
   return out;
+}
+
+// ---- 3.4.22 (Z19, Z32, Vonn's videos: the Steam menu showed no focus while moving, at home and in a game's overlay) ----
+// In a Steam menu window (MainMenu_uid*), the focused row must carry Core's row focus: the #4B545D plate and the crimson
+// left bar (a background layer). `where` names the focused element's classes either way, so the tour logs which element
+// carries .gpfocus there. Pure verdict; checkSteamMenuFocus reads the window.
+export function steamMenuFocusVerdict(seen: { classes: string; background: string; image: string }): CheckResult {
+  const plate = /rgb\(\s*75,\s*84,\s*93\s*\)|#4B545D/i.test(seen.background);
+  const bar = CRIMSON.test(seen.image);
+  const where = seen.classes.slice(0, 120);
+  if (plate && bar) return { id: "steamMenuFocus", ok: true, where };
+  return { id: "steamMenuFocus", ok: false, why: !plate && !bar ? "the focused Steam menu row shows no focus (no plate, no left bar)" : !plate ? "the focused Steam menu row has no #4B545D plate" : "the focused Steam menu row has no crimson left bar", where };
+}
+export function checkSteamMenuFocus(doc: any): CheckResult[] {
+  try {
+    if (!/^MainMenu/i.test(String(doc?.title ?? ""))) return [];
+    const view = doc.defaultView;
+    const focused = all(doc, ".gpfocus").filter(node => !!shownRect(node)).pop();
+    if (!focused || !view) return [];
+    // The row: the focused element, or the nearest focusable row around a focused child (a row wraps its label).
+    const style = view.getComputedStyle(focused);
+    return [steamMenuFocusVerdict({ classes: String(focused.className?.baseVal ?? focused.className ?? ""), background: String(style?.backgroundColor ?? ""), image: String(style?.backgroundImage ?? "") })];
+  } catch { return []; }
+}
+
+// 3.4.22 (Z20): off the Search page no clear or voice chip of Core's is drawn in Steam's top-bar field (the stray "--").
+export function searchChipsVerdict(seen: { page: string; chips: number }): CheckResult[] {
+  if (seen.page === "search") return [];
+  return [seen.chips > 0 ? { id: "searchChips", ok: false, why: `${seen.chips} search chip(s) drawn off the Search page` } : { id: "searchChips", ok: true }];
+}
+export function checkSearchChips(doc: any): CheckResult[] {
+  try {
+    const page = String(doc?.documentElement?.getAttribute?.("data-core-page") ?? "");
+    const chips = all(doc, "[data-core-search-clear],[data-core-search-voice]").filter(node => !!shownRect(node)).length;
+    if (!chips && page !== "search") return [];
+    return searchChipsVerdict({ page, chips });
+  } catch { return []; }
 }

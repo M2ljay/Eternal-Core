@@ -538,6 +538,9 @@ export type TourDeps = Clock & {
     qamTab: () => number | undefined;
     openSteamMenu?: () => void;
     openPowerMenu?: () => void;
+    // 3.4.22 (Z19): one gamepad Down in the open Steam menu (after its entry has the focus), and whether it was sent.
+    menuDown?: () => void;
+    menuDownDone?: () => boolean;
     openQam?: (tab?: number) => void;
     closeMenus: () => void;
     escape: () => void;
@@ -1219,6 +1222,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // The Steam menu and the power menu.
     if (deps.steam.openSteamMenu) await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, surface: "menu", enter: () => { deps.steam.openSteamMenu!(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
     else await missing("steam-menu", t.steamMenu, "unavailable");
+    // 3.4.22 (Z19, Vonn's video: moving up and down the Steam menu showed no focus at all): the menu again, with an entry
+    // focused after one Down; its capture's checks include steamMenuFocus (the plate and the crimson left bar, and the
+    // focused element's classes in MainMenu_uid*).
+    if (deps.steam.openSteamMenu && deps.steam.menuDown) await runStep({ key: STEAM_MENU_DOWN_KEY, title: `${t.steamMenu}: ${STEAM_MENU_DOWN_TITLE}`, settle: SETTLE_MENU, surface: "menu",
+      enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu!(); deps.steam.menuDown!(); },
+      expect: { sideMenu: 1, selected: () => safe(() => deps.steam.menuDownDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
     if (deps.steam.openPowerMenu) await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu!(); }, expect: { visible: ["context"] },
       after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
     else await missing("power-menu", t.powerMenu, "unavailable");
@@ -1344,11 +1353,14 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     // asked back for these captures (and retired again after them, whatever happens), the plugin is chosen before the
     // tab opens, and the step is reached only once Quick Access shows neither Core's nor Jarvis's page.
     safe(() => deps.steam.revealDeckyTab?.(true), undefined);
+    // 3.4.22 (Z9): Quick Access renders its tabs again on the reveal (qam.ts); give the rail that render before the first
+    // plugin opens, and open a step once more if Steam dropped the switch to Decky's tab.
+    if (!deps.cancelled()) await deps.wait(DECKY_REVEAL_WAIT_MS);
     try {
       for (const name of plugins) {
         if (deps.cancelled()) return;
         const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-        await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam",
+        await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", retryMs: DECKY_RETRY_MS,
           enter: () => { deps.steam.openDeckyPlugin!(name); deps.steam.openQam?.(DECKY_QAM_TAB); },
           expect: { sideMenu: 2, qamTab: DECKY_QAM_TAB, deckyPlugin: name, selected: () => isPage(DECKY_QAM_TAB) },
           after: () => deps.steam.closeDeckyPlugin?.() });
@@ -1416,6 +1428,12 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   safe(() => deps.steam.closeMenus(), undefined);
 }
 
+// 3.4.22 (Z19): the Steam menu's capture after one Down.
+export const STEAM_MENU_DOWN_KEY = "steam-menu-down";
+export const STEAM_MENU_DOWN_TITLE = "one Down";
+// 3.4.22 (Z9): the wait after Decky's tab is asked back, and when a plugin step opens its tab once more.
+export const DECKY_REVEAL_WAIT_MS = 600;
+export const DECKY_RETRY_MS = 2500;
 // 3.4.20: Quick Access > Notifications' tab id, and how long the seeded test toast is given to reach Steam's list.
 export const NOTIFICATIONS_QAM_TAB = 0;
 export const NOTIFICATION_SEED_MS = 1200;

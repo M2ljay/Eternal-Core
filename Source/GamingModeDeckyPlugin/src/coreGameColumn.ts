@@ -33,8 +33,13 @@ export function isShortcutApp(app: any): boolean {
 // The entries for a game. A Steam game: Walkthrough under Guides. A shortcut: Walkthrough where Guides would be.
 // 3.4.19: a ROM (The Collector's shortcut) also gets Achievements, when The Collector can open that ROM's achievements
 // (its bridge's openRomAchievements, bridge version 2): after Controller settings, with Walkthrough right below it.
-export function gameColumnEntries(app: any, words: { walkthrough: string; achievements?: string },
-  actions: { walkthrough: () => void; achievements?: () => void }): GameColumnEntry[] {
+// 3.4.22 (Z34, Vonn with SoulCalibur III running: the ROM's column showed neither Achievements nor Walkthrough): a ROM's
+// list is Resume game, Controller settings, Achievements, Guides, Walkthrough, Notes, Game Recording, Exit game.
+// Achievements no longer waits for the bridge to be there when the column renders (the runtime's action opens the ROM's
+// page when the bridge is missing at that moment); Guides (Vonn's decision) is a guide search for the game in Big
+// Picture's browser. All three follow Controller settings, in that order.
+export function gameColumnEntries(app: any, words: { walkthrough: string; achievements?: string; guides?: string },
+  actions: { walkthrough: () => void; achievements?: () => void; guides?: () => void }): GameColumnEntry[] {
   const id = Number(read(() => app?.appid));
   const label = String(words?.walkthrough ?? "").trim();
   if (!(id > 0) || !label) return [];
@@ -44,8 +49,30 @@ export function gameColumnEntries(app: any, words: { walkthrough: string; achiev
   const achievements = String(words?.achievements ?? "").trim();
   if (shortcut && achievements && typeof actions.achievements === "function")
     out.push({ id: "achievements", label: achievements, after: ["controller-settings", "resume"], action: actions.achievements });
+  const guides = String(words?.guides ?? "").trim();
+  if (shortcut && guides && typeof actions.guides === "function")
+    out.push({ id: "guides", label: guides, after: ["achievements", "controller-settings", "resume"], action: actions.guides });
   out.push({ id: "walkthrough", label, after, action: actions.walkthrough });
   return out;
+}
+
+// 3.4.22 (Z34): a ROM shortcut's name split into the game and its console ("Persona 4 (PS2)" -> "Persona 4", "PS2"):
+// `title` is the name without its platform suffix (coreWalkthroughMenu.ts walkthroughGameName, handed in), the console
+// the trailing part that was dropped, without its brackets or dash.
+export function romTitleAndConsole(name: unknown, strip: (name: string) => string): { title: string; console: string } {
+  const whole = String(name ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
+  const title = String(read(() => strip(whole)) ?? whole).trim() || whole;
+  const rest = whole.startsWith(title) ? whole.slice(title.length) : "";
+  const platform = rest.replace(/^[\s\-\u2013\u2014|]+/, "").replace(/[()[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  return { title, console: platform };
+}
+// The guide search a ROM's Guides row opens: "<title> <console> guide" (only the game's title and console, never
+// anything about the user).
+export function romGuideSearchUrl(title: unknown, platform?: unknown): string | undefined {
+  const clean = (value: unknown) => String(value ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  const name = clean(title);
+  if (!name) return undefined;
+  return `https://www.google.com/search?q=${encodeURIComponent([name, clean(platform), "guide"].filter(Boolean).join(" "))}`;
 }
 
 // The Collector's opener for one ROM's achievements (bridge version 2), when it is loaded.
@@ -105,7 +132,10 @@ export function replaceIn(tree: any, predicate: (item: any) => boolean, change: 
 // panel's output (props: the app, navRef, collapsible).
 const fn = (item: any) => typeof read(() => item?.type) === "function";
 const hasApp = (item: any) => Number(read(() => item?.props?.app?.appid)) > 0;
-export const isGameColumnElement = (item: any) => isElement(item) && fn(item) && hasApp(item) && "visible" in item.props && !("stream" in item.props) && !("instance" in item.props);
+// 3.4.22 (Z31, Z34: in the game overlay's menu Core's entries never reached the column): the column element may carry
+// its window instance there; it is told from the panel by the panel's own props (collapsible, focusedColumn).
+export const isGameColumnElement = (item: any) => isElement(item) && fn(item) && hasApp(item) && "visible" in item.props && !("stream" in item.props)
+  && !("collapsible" in item.props && "focusedColumn" in item.props) && !("navRef" in item.props);
 export const isGamePanelElement = (item: any) => isElement(item) && fn(item) && hasApp(item) && "instance" in item.props && "collapsible" in item.props && "focusedColumn" in item.props;
 export const isGameEntriesElement = (item: any) => isElement(item) && fn(item) && hasApp(item) && "navRef" in item.props && "collapsible" in item.props && !("instance" in item.props);
 
@@ -113,30 +143,60 @@ export type GameColumnHook = {
   entries(app: any, instance: any): GameColumnEntry[];
   // The structure was found and the entries drawn (count), or a step found nothing.
   drawn?(app: any, count: number): void;
-  missing?(stage: "panel" | "entries" | "list"): void;
+  // 3.4.22: `shape`, what the step saw instead (outline: the first elements' prop names), for the log.
+  missing?(stage: "panel" | "entries" | "list", shape?: string): void;
 };
 export const CORE_INSTANCE_PROP = "coreInstance";
+
+// 3.4.22: a short outline of a React output for the "not hooked" log line: up to six elements, each its type's name and
+// its prop names ("Fn(app,visible,instance)"). Never a prop's value.
+export function outline(tree: any): string {
+  const out: string[] = [];
+  const visit = (node: any, depth: number) => {
+    if (out.length >= 6 || depth > 6 || !node || typeof node !== "object") return;
+    if (Array.isArray(node)) { for (const item of node) visit(item, depth + 1); return; }
+    if (!isElement(node)) return;
+    const type = node.type, name = typeof type === "string" ? type : String(read(() => type?.displayName || type?.name) || "Fn");
+    const keys = Object.keys(read(() => node.props) ?? {}).filter(key => key !== "children").slice(0, 8);
+    out.push(`${name.slice(0, 24)}(${keys.join(",")})`);
+    visit(read(() => node.props?.children), depth + 1);
+  };
+  try { visit(tree, 0); } catch { /* Partial. */ }
+  return out.join(" ").slice(0, 400);
+}
 
 // The patcher the registry runs on the main menu's output. Wrappers are made once per Steam component.
 export function createGameColumnPatcher(createElement: (type: any, props: any) => any, hook: GameColumnHook) {
   const columns = new WeakMap<Function, Function>(), panels = new WeakMap<Function, Function>(), lists = new WeakMap<Function, Function>();
   let armed = false, failed = false;
+  // 3.4.22 (Z31, Z34): the entries merged into Steam's list wherever it is found (the list's owner, or a panel or column
+  // that renders the list itself, as the game overlay's menu may). Answers the output (changed or not) and whether a list
+  // was found. A step that finds its target clears an earlier failure (3.4.19 kept the first miss for good, so one
+  // collapsed render left the column "not ready" for the rest of the session).
+  const merge = (output: any, app: any, instance: any): { next: any; found: boolean } => {
+    let entries: GameColumnEntry[] = [];
+    try { entries = hook.entries(app, instance) ?? []; } catch { entries = []; }
+    if (!entries.length) return { next: output, found: true };
+    let drawn = 0, found = false;
+    const next = replaceIn(output, isGameEntryList, items => {
+      found = true;
+      const merged = insertGameEntries(items, entries, createElement);
+      drawn = merged ? merged.length - items.length : items.filter((item: any) => keyOf(item).startsWith(GAME_ENTRY_PREFIX)).length;
+      return merged ?? items;
+    });
+    if (found) { failed = false; try { hook.drawn?.(app, drawn); } catch { /* Diagnostics only. */ } }
+    return { next, found };
+  };
+  const miss = (stage: "panel" | "entries" | "list", output: any) => {
+    failed = true;
+    try { hook.missing?.(stage, outline(output)); } catch { /* Diagnostics only. */ }
+  };
   const wrapList = (native: Function): Function => {
     let wrapped = lists.get(native); if (wrapped) return wrapped;
     wrapped = function (this: any, props: any, ...rest: any[]) {
       const output = native.call(this, props, ...rest);
-      let entries: GameColumnEntry[] = [];
-      try { entries = hook.entries(props?.app, props?.[CORE_INSTANCE_PROP]) ?? []; } catch { entries = []; }
-      if (!entries.length) return output;
-      let drawn = 0, found = false;
-      const next = replaceIn(output, isGameEntryList, items => {
-        found = true;
-        const merged = insertGameEntries(items, entries, createElement);
-        drawn = merged ? merged.length - items.length : items.filter((item: any) => keyOf(item).startsWith(GAME_ENTRY_PREFIX)).length;
-        return merged ?? items;
-      });
-      if (!found) { failed = true; try { hook.missing?.("list"); } catch { /* Diagnostics only. */ } return output; }
-      try { hook.drawn?.(props?.app, drawn); } catch { /* Diagnostics only. */ }
+      const { next, found } = merge(output, props?.app, props?.[CORE_INSTANCE_PROP]);
+      if (!found) { miss("list", output); return output; }
       return next;
     };
     lists.set(native, wrapped);
@@ -149,8 +209,12 @@ export function createGameColumnPatcher(createElement: (type: any, props: any) =
       if (output === null || output === undefined) return output;
       let found = false;
       const next = replaceIn(output, isGameEntriesElement, item => { found = true; return { ...item, type: wrapList(item.type), props: { ...item.props, [CORE_INSTANCE_PROP]: props?.instance } }; });
-      if (!found) { failed = true; try { hook.missing?.("entries"); } catch { /* Diagnostics only. */ } }
-      return next;
+      if (found) { failed = false; return next; }
+      // The panel drawing the list itself.
+      const direct = merge(output, props?.app, props?.instance);
+      if (direct.found) return direct.next;
+      miss("entries", output);
+      return output;
     };
     panels.set(native, wrapped);
     return wrapped;
@@ -159,10 +223,18 @@ export function createGameColumnPatcher(createElement: (type: any, props: any) =
     let wrapped = columns.get(native); if (wrapped) return wrapped;
     wrapped = function (this: any, ...args: any[]) {
       const output = native.apply(this, args);
+      if (output === null || output === undefined) return output;
       let found = false;
-      const next = replaceIn(output, isGamePanelElement, item => { found = true; return { ...item, type: wrapPanel(item.type) }; });
-      if (!found && output) { failed = true; try { hook.missing?.("panel"); } catch { /* Diagnostics only. */ } }
-      return next;
+      let next = replaceIn(output, isGamePanelElement, item => { found = true; return { ...item, type: wrapPanel(item.type) }; });
+      if (found) return next;
+      // A column that renders the list's owner, or the list, without a panel between.
+      const props = args[0];
+      next = replaceIn(output, isGameEntriesElement, item => { found = true; return { ...item, type: wrapList(item.type), props: { ...item.props, [CORE_INSTANCE_PROP]: props?.instance } }; });
+      if (found) { failed = false; return next; }
+      const direct = merge(output, props?.app, props?.instance);
+      if (direct.found) return direct.next;
+      miss("panel", output);
+      return output;
     };
     columns.set(native, wrapped);
     return wrapped;

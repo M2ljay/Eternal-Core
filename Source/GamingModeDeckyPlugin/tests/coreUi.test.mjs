@@ -186,7 +186,9 @@ function checkSheet(sheet) {
     // 3.4.21 (Y6): the same action row.
     "game-play-lifted-3421",
     // 3.4.22 (Z25, Z8): Steam's sections and the action row again.
-    "game-activity-slabs-3422", "rom-tab-row-parity-3422"]);
+    "game-activity-slabs-3422", "rom-tab-row-parity-3422",
+    // 3.4.22 (Z27, Z33): Steam's slider, the game column and the controller summary are not in these fake maps.
+    "quick-slider-3422", "ingame-focus-3422"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 
