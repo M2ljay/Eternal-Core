@@ -3,17 +3,19 @@
 Items: queue sections AG (signed-off joint list) and AH (prep additions) in `QUEUE-3.4.15.md`. Common rules for every
 agent: `AGENT-BRIEF.md` (incl. its addendum). This file adds the split, the evidence and the launch prompts.
 
-## Why three agents, not four
+## Why these agents
 
 3.4.24 had four parallel Core agents plus a plugin agent and every merge conflicted in the same four files
 (`coreUiChecks.ts`, `coreUiStyles.ts`, `CoreUiTourPanel.tsx`, `coreUiTour.ts`). This list is smaller and its items
-group by file, so three agents cover it with one Core-UI owner, one motion owner and one plugin owner:
+group by file, so three agents cover Core and the plugin fixes. Awesome Mix's Uploads feature (AI) is big enough for its own agent; it
+works only in the Mix repo, so it adds no merge work:
 
 | Agent | Branch / worktree | Items | Main files |
 |---|---|---|---|
 | core | `m4/3425-core` in `/home/claude/wt/core` | AF2, AF3, AF4, AF5, AF7, AH4 | coreUiStyles, game page, Settings, Library mark writer |
 | motion | `m4/3425-motion` in `/home/claude/wt/motion` | AE1-AE7 | new `coreMotion3425.ts`, Warp, toasts, Jarvis, tab marker |
-| plugins | `eternal/3425` in each plugin repo | AF1, AF6, Forge QAM boxes, Mix podcast art, AH1 brand sources | Collector, Assemble, Forge, Mix, `docs/eternal/brand` |
+| plugins | `eternal/3425` in each plugin repo | AF1, AF6, Forge QAM boxes, AH1 brand sources | Collector, Assemble, Forge, `docs/eternal/brand` |
+| mix | `eternal/3425` in eternal-mix | Mix podcast art (P1), AI1-AI7 Uploads + Liked Uploads | ytmusic_service.py, mix_backend.py, youtubeMusic.tsx |
 
 The motion agent puts its CSS in its own injected sheet (`core-motion-3425`) and its tour checks in its own aggregator,
 so the only shared file it touches is the one line wiring the sheet in; that removes most merge work.
@@ -44,8 +46,11 @@ When done, report back and wait for shutdown. Do NOT pick up other tasks from th
 - motion: also "Transform and opacity only, no layout reads in animation frames, nothing on page or tab load (X12);
   AE4 and AE6 run during Library navigation, so prove they add no long tasks (perf A/B step)."
 - plugins: also "Each plugin: bump its own version, changelog, its repo's tests and checks (Collector: mise run gate or
-  its CI battery; Mix: npm run build, npm test, check:python). AF1: no `:has()` in any injected sheet; mark the
+  its CI battery). AF1: no `:has()` in any injected sheet; mark the
   elements instead, as Core did in 3.4.24."
+
+- mix: also "Mix 1.5.0: bump package.json, CHANGELOG_1.5.0.md; npm run build, npm test, npm run check:python,
+  validate-steam-bundle; new Python modules go into runtime_names, package-win.ps1 and check:python."
 
 ## After the agents
 

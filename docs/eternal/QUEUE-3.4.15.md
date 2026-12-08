@@ -513,3 +513,28 @@ Plugin versions installed on the TV at the 3.4.24 tour: Collector 0.34.10, Forge
   #D9F23A. Ask Vonn which stands.
 - Note: on a CRLF checkout rollup copies CRLF into template strings, so a fresh build and the shipped copy differ
   byte-wise but are identical with CR stripped (and Git stores the same blob). Compare them with CR stripped.
+
+## AI: Awesome Mix, YouTube Music Uploads + custom-playlist Likes (Gemini spec, sent by Vonn 15:52; into 3.4.25)
+
+Every call below exists in the vendored ytmusicapi (mixins/uploads.py, playlists.py; search's `scope="uploads"`).
+- AI1 Library: sections `uploaded_tracks`, `uploaded_albums`, `uploaded_artists` from `get_library_upload_songs /
+  _albums / _artists(limit)` through the existing library cache (`get_library`); signed-out answers stay empty.
+- AI2 Detail: `get_detail` routes private upload browse ids (`FEmusic_library_privately_owned_...`) to
+  `get_library_upload_album` / `get_library_upload_artist`.
+- AI3 Normalise (`_normalize_many`): `isUpload: true` on uploads, tolerate missing public artist/album ids, keep
+  `entityId` beside `videoId`.
+- AI4 Playback: an upload skips the cookie-less yt-dlp fast path and resolves through the authenticated path first, so
+  it plays on the first try. Up Next for an upload = the rest of its album or of the Uploads list (no Radio mix).
+- AI5 Likes: ♥ on an upload adds/removes it in a private "Liked Uploads" playlist (created once with
+  `create_playlist` on the first upload like; its id cached, found by id, never adopted by title alone if the user has
+  their own playlist of that name), with `add_playlist_items` / `remove_playlist_items` (setVideoId), never
+  `rate_song`. The ♥ state reads that playlist in Now Playing, the mini player and Quick Access; Liked Music in Mix
+  shows Liked Uploads items with Liked Music so all likes play from one place.
+- AI6 Search: uploads appear in Mix search (`client.search(query, scope="uploads")` in parallel, or the cached
+  uploaded_tracks matched locally).
+- AI7 UI: an Uploads pill in Library after Artists, full screen and Quick Access > Library (Podcasts stays its own
+  top-level tab), with a Songs | Albums | Artists sub-switch on Core's starfield hairline rows (one short bar per tab
+  row, icons without labels only where they speak for themselves); an empty state when the account has no uploads.
+- Tests: backend unit tests for each section, routing, normalisation, the like path (create once, add, remove, no
+  rate_song for uploads) and the playback order; callable parity; frozen-runtime check. No credential, cookie or
+  playlist id in any log line.
