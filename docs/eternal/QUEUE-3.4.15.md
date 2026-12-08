@@ -431,3 +431,8 @@ Decisions: console tab icons tinted in brand colour on the active tab (PlayStati
 - AD16 In-game rail: stays fully open (ends at 240 px) while the game menu is up; it only narrows (44 px, not 56) in
   some frames. The game column and the empty right side leave no view of the game.
 - AD17 Tour: run an in-game pass (launch, Steam button, Controller settings) so AD14-AD16 are caught without a manual test.
+- AD18 Joint list (Vonn + Gemini, signed off 02:26; full text in the 3.4.24 brief) adds: Assemble's expanded view stays
+  mounted over other routes (74-76); Settings rows scroll behind the clock (47-health-2); ROM Community gets the same
+  Walkthrough & Guides pane (Core publishes it on core.gameView); the bottom-row focused cover runs 25 px under the footer;
+  Forge's Quick Access drops its grey boxes; Awesome Mix podcast tiles fall back to the placeholder.
+- Rule from AD1: no `:has()` in any stylesheet Core injects; Core sets its own markers instead.
