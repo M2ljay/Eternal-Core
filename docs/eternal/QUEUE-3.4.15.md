@@ -383,3 +383,21 @@ Library numbers: Core's own work down to 22-47 ms/s (was 70-160). Long tasks sti
 - AB8. (Gemini, 67) Assemble QAM header: the Online pill squeezes the title to "Ass…". Drop the pill from the title bar (the name row below already shows the status dot) so "Assemble" always fits. (Assemble 1.1.6.)
 - AB9. (Gemini, 68) Awesome Mix QAM header truncates to "Awesome …": reduce the title size (17-18 px, matching Core's other QAM titles) or otherwise make it fit beside the Expand button. (Mix 1.4.1.) Check every plugin's QAM title fits (Core, Collector, Forge, Armory too).
 - AB10. (Gemini, 56) Notifications: CLEAR ALL wraps to a second line; put it at the right end of the title row (with the count beside the title). Duplicate Core icon = AB5.
+
+## Vonn's TV review of 3.4.22 (7 Dec 23:40) — agreed fix list for 3.4.23 (decisions 23:45)
+Photos/video: /home/claude/work/feedback-3423/ (27 jpgs + 8986_1.mp4); Gemini's diagnosis and decisions: gemini-diagnosis.txt, gemini-decisions.txt there.
+Decisions: console tab icons tinted in brand colour on the active tab (PlayStation #3E8BFF, Nintendo #E60012, Sega #0089CF, Xbox #107C10, Retro #FF8A1F), single crimson line stays; Play/Resume gunmetal #23282E at rest -> flat crimson + white short line on focus, X stop button same height, 8 px gap; Community tab hidden; header = crimson progress arc around the avatar during downloads, Steam's download icon hidden; Core QAM top-right keeps only the alert and Jarvis; Core QAM adds FPS limit (Off|30|60|90|120), controller battery % on the Controller layout row (with reconnect), TV brightness, Quick audio mixer (Game/Music/Voice), "Per-game set…" -> "Game profile"; Health split into Status | Task manager | Tools | Advanced; in-game controller diagram hidden until Controller settings is opened.
+- AC1 Home Achievements: native 2:3 portrait art, no crop, no blur. Apps: row of installed TV/media apps (Stremio, Nuvio, …) + gunmetal "Add app" tile; no teal.
+- AC2 Library: brand-colour active console icon; fixed-height title/count strip and footer from first paint (no jumping), stable gutter; the crimson cover line (measure in the tour what paints over it, fix); AB1 A/B styling-off test; AB2.
+- AC3 Steam game page: Play/Resume/X per decision; Community hidden; Mods new layout (installed mods count, Open in Forge / Browse mods first, Option B rows, pill toggles).
+- AC4 ROM game page (Core + Collector): tabs back under the play bar at Steam's offset (undo Z8's band, AB4); Play/Resume polish; Mods same layout as Steam's.
+- AC5 Full-screen Awesome Mix: cassette logo clamped (~20 px) and "AWESOME MIX" separated from the tabs; smaller grids (5-6 per row); real podcast show art; no grey box in Settings; Like (ytmusicapi rate_song) in Now Playing, mini player, QAM.
+- AC6 Settings: sidebar/page desync on fast scroll (Core entries above Steam's list); Steam's own pages still Steam blue (Internet, Display, Customization, Cloud, Game Recording, Library, Interface, Home, In Game, Keyboard, System: focused rows, buttons, toggles) on frame 0; Health sub-pages.
+- AC7 Header: avatar progress arc during downloads; hide Steam's download icon.
+- AC8 Search: lag (same cover costs as Library); magnifier clipped by the crimson bar: own gutter + padding.
+- AC9 QAM rail: one marker under each icon (double lines under Notifications and Mix). Notifications: AB5, AB10.
+- AC10 Assemble QAM: AB8 + strip boxes from VOICE|TEXT|CONFIG, Servers|DMs, server rows.
+- AC11 Awesome Mix QAM: lag (mount only the active tab); tabs switch on focus; no big grey card, no outlined pills; Speed Dial without the extra rows; Search + Library merged (4 tabs: Up Next, Speed Dial, Library, Podcasts); no double-lit tabs; AB9.
+- AC12 Core QAM: per decisions; TV volume slider knob on the track (measured); focused Mic tile not white (#4B545D + line).
+- AC13 Game launch: Warp plays for the whole launch (log each launch step to see why it closed on 3.4.22).
+- AC14 In game: Steam menu scrolls; Walkthrough back under Guides (lost in 3.4.22's Z31) + ROM Achievements/Guides/Walkthrough; game list sits beside the icon rail (rail fixed width, emblem only when collapsed); controller diagram hidden until Controller settings; Controller settings and Community Layouts pages in Core's look; game page Resume/X per AC3.
