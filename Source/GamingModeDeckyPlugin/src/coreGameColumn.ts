@@ -112,6 +112,23 @@ export function insertGameEntries(items: any[], entries: GameColumnEntry[], crea
   return added ? out : undefined;
 }
 
+// 3.4.23 (AC14): Steam's Controller settings row carries GAME_ROW_CONTROLLER_CLASS (Steam's row component adds its
+// className prop to its own classes, steamui ui.js dai), so the stylesheet knows when that row has the focus (the compact
+// controller card shows then) with nothing stamped after mount. Answers the same array when nothing changed.
+export const GAME_ROW_CONTROLLER_CLASS = "core-game-row-controller";
+export const GAME_EXTRA_KEY = "core-game:extra";
+export function tagGameRows(items: any[]): any[] {
+  let changed = false;
+  const out = items.map(item => {
+    if (!isElement(item) || keyOf(item) !== "controller-settings") return item;
+    const className = String(read(() => item.props.className) ?? "");
+    if (className.split(/\s+/).includes(GAME_ROW_CONTROLLER_CLASS)) return item;
+    changed = true;
+    return { ...item, props: { ...item.props, className: `${className} ${GAME_ROW_CONTROLLER_CLASS}`.trim() } };
+  });
+  return changed ? out : items;
+}
+
 // Copies only the changed branch of a React element tree (the registry's replace, kept here so tests load this alone).
 export function replaceIn(tree: any, predicate: (item: any) => boolean, change: (item: any) => any, depth = 0): any {
   if (!tree || typeof tree !== "object" || depth > 40) return tree;
@@ -144,9 +161,20 @@ export type GameColumnHook = {
   // The structure was found and the entries drawn (count), or a step found nothing.
   drawn?(app: any, count: number): void;
   // 3.4.22: `shape`, what the step saw instead (outline: the first elements' prop names), for the log.
-  missing?(stage: "panel" | "entries" | "list", shape?: string): void;
+  missing?(stage: "column" | "panel" | "entries" | "list", shape?: string): void;
+  // 3.4.23 (AC14, Vonn and Gemini 01:21): an element drawn after Steam's entries (the compact controller layout card,
+  // shown while Controller settings has the focus; coreUiStyles.ts ingame-menu-3423).
+  extra?(app: any, instance: any): any;
 };
 export const CORE_INSTANCE_PROP = "coreInstance";
+
+// 3.4.23 (AC14): whether a React output holds an element whose props carry a running app (an appid above 0).
+export function containsApp(tree: any, depth = 0): boolean {
+  if (!tree || typeof tree !== "object" || depth > 30) return false;
+  if (Array.isArray(tree)) return tree.some(item => containsApp(item, depth + 1));
+  if (isElement(tree) && hasApp(tree)) return true;
+  return containsApp(read(() => tree.props?.children), depth + 1);
+}
 
 // 3.4.22: a short outline of a React output for the "not hooked" log line: up to six elements, each its type's name and
 // its prop names ("Fn(app,visible,instance)"). Never a prop's value.
@@ -182,7 +210,10 @@ export function createGameColumnPatcher(createElement: (type: any, props: any) =
       found = true;
       const merged = insertGameEntries(items, entries, createElement);
       drawn = merged ? merged.length - items.length : items.filter((item: any) => keyOf(item).startsWith(GAME_ENTRY_PREFIX)).length;
-      return merged ?? items;
+      const tagged = tagGameRows(merged ?? items);
+      let extra: any;
+      try { extra = hook.extra?.(app, instance); } catch { extra = undefined; }
+      return extra && !tagged.some((item: any) => keyOf(item) === GAME_EXTRA_KEY) ? [...tagged, { ...extra, key: GAME_EXTRA_KEY }] : tagged;
     });
     if (found) { failed = false; try { hook.drawn?.(app, drawn); } catch { /* Diagnostics only. */ } }
     return { next, found };
@@ -243,7 +274,19 @@ export function createGameColumnPatcher(createElement: (type: any, props: any) =
     // The main menu's output with the game column's component wrapped (undefined children: unchanged).
     patch(output: any): any {
       try {
-        return replaceIn(output, isGameColumnElement, item => { armed = true; return { ...item, type: wrapColumn(item.type) }; });
+        let found = false;
+        const next = replaceIn(output, isGameColumnElement, item => { found = true; armed = true; return { ...item, type: wrapColumn(item.type) }; });
+        if (found) return next;
+        // 3.4.23 (AC14, Vonn: Walkthrough missing under Guides in game on 3.4.22): a menu that renders the game's panel (or
+        // its entry list's owner) without the column element between (the game overlay's menu on some clients) is hooked
+        // at that level instead; and a menu output that holds a running app but none of these shapes is reported once
+        // with its outline, so the next session's log names the shape that was there (until now that case was silent).
+        const panel = replaceIn(output, isGamePanelElement, item => { found = true; armed = true; return { ...item, type: wrapPanel(item.type) }; });
+        if (found) return panel;
+        const list = replaceIn(output, isGameEntriesElement, item => { found = true; armed = true; return { ...item, type: wrapList(item.type) }; });
+        if (found) return list;
+        if (containsApp(output)) { failed = true; try { hook.missing?.("column", outline(output)); } catch { /* Diagnostics only. */ } }
+        return output;
       } catch { return output; }
     },
     // The game column has been found once and no step has failed since: Core's entries live there, not in the

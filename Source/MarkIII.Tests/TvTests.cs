@@ -181,6 +181,15 @@ static class TvTests
 			Check(picture.Outcome == TvOutcome.Failed && fake.PictureMode == before, "quick access: an unknown picture mode is refused before the TV is asked");
 			picture = await controller.SetOledLightAsync(45, TimeSpan.FromSeconds(10), CancellationToken.None);
 			Check(picture is { Outcome: TvOutcome.Done, OledLight: 45 } && fake.OledLight == "45", "quick access: OLED light is set");
+			// 3.4.23 (AC12): a webOS 22+ OLED refuses "oledLight" (its pixel brightness is "backlight"): the brightness is set
+			// through "backlight" instead, and that key is used first from then on.
+			fake.RefuseOledLight = true;
+			picture = await controller.SetOledLightAsync(30, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Backlight: 30, OledLight: null } && fake.Backlight == "30" && fake.OledLight == "45", "quick access: brightness falls back to backlight on a TV that refuses oledLight");
+			int refusedBefore = fake.OledLightRefusals;
+			picture = await controller.SetOledLightAsync(35, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Backlight: 35 } && fake.OledLightRefusals == refusedBefore, "quick access: the learnt brightness key is tried first");
+			fake.RefuseOledLight = false;
 
 			pairing.Clear();
 			Check((await controller.GetAudioAsync(TimeSpan.FromSeconds(5), CancellationToken.None)).Outcome == TvOutcome.NotPaired, "quick access: unpaired, the TV's volume is not asked");
@@ -220,6 +229,10 @@ internal sealed class FakeTv : IAsyncDisposable
 	internal volatile bool VolumeStatusShape = true;
 	internal volatile string PictureMode = "cinema";
 	internal volatile string OledLight = "80";
+	// 3.4.23 (AC12): a newer model that takes only "backlight" for its brightness.
+	internal volatile bool RefuseOledLight;
+	internal volatile string Backlight = "50";
+	internal volatile int OledLightRefusals;
 
 	internal FakeTv()
 	{
@@ -292,7 +305,17 @@ internal sealed class FakeTv : IAsyncDisposable
 				{
 					JsonObject wanted = message["payload"]!["settings"]!.AsObject();
 					if (wanted["pictureMode"] is JsonNode mode) PictureMode = mode.GetValue<string>();
-					if (wanted["oledLight"] is JsonNode light) OledLight = light.GetValue<string>();
+					if (wanted["oledLight"] is JsonNode light)
+					{
+						if (RefuseOledLight)
+						{
+							OledLightRefusals++;
+							await Send(socket, new JsonObject { ["type"] = "response", ["id"] = id, ["payload"] = new JsonObject { ["returnValue"] = false, ["errorText"] = "Some keys are not allowed" } });
+							continue;
+						}
+						OledLight = light.GetValue<string>();
+					}
+					if (wanted["backlight"] is JsonNode back) Backlight = back.GetValue<string>();
 				}
 				await Send(socket, new JsonObject { ["type"] = "response", ["id"] = id, ["payload"] = payload });
 			}

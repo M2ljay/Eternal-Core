@@ -213,8 +213,9 @@ test("B3b. Close is Core's four-dot diamond: the right dot lit #E8EEF5, the othe
   screen.start(["570"]);
   const html = root().html;
   assert.match(html, /core-ls-hint"><svg class="core-ls-glyph"/);
-  assert.match(html, /<span>Close<\/span>/);
-  assert.doesNotMatch(html, /core-ls-b|>B</);
+  // 3.4.23 (AC13, Vonn and Gemini 01:21): the muted hint reads "B · Cancel launch" beside the diamond.
+  assert.match(html, /<span>B · Cancel launch<\/span>/);
+  assert.doesNotMatch(html, /core-ls-b/);
   const dots = [...launch.CLOSE_GLYPH_SVG.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="3" fill="([^"]+)"\/>/g)].map(m => ({ x: +m[1], y: +m[2], fill: m[3] }));
   assert.equal(dots.length, 4);
   const right = dots.reduce((a, b) => (b.x > a.x ? b : a));

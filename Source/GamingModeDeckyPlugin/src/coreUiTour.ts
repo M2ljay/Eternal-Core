@@ -541,6 +541,12 @@ export type TourDeps = Clock & {
     // 3.4.22 (Z19): one gamepad Down in the open Steam menu (after its entry has the focus), and whether it was sent.
     menuDown?: () => void;
     menuDownDone?: () => boolean;
+    // 3.4.23 (AC14): the focus moved to the open Steam menu's last row (Downs from the focused one), and whether it got
+    // there; the capture's steamMenuScroll check then measures that row against the window.
+    menuLast?: () => void;
+    menuLastDone?: () => boolean;
+    // 3.4.23 (AC13): the launch screen's wiring (coreLaunchScreen.ts readLaunchProbe), for the launch-probe page.
+    launchProbe?: () => { hooks: Record<string, boolean>; wiredAt: string } | undefined;
     openQam?: (tab?: number) => void;
     closeMenus: () => void;
     escape: () => void;
@@ -1160,6 +1166,10 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
       await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
       steamGameTabs = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
+      // 3.4.23 (AC14, Vonn's photos 8999/9000): the game's Controller settings and Community Layouts pages, which the tour
+      // never visited (no game needs to run); their captures run controllerBlue (no Steam blue there).
+      await runStep({ key: "game-steam-controller", title: `${deps.words.steamGame}: ${CONTROLLER_SETTINGS_TITLE}`, settle: SETTLE_SLOW, enter: navigate(controllerSettingsRoute(steamGame)), expect: { route: /controllerconfigurator\/main/ }, scroll: "content" });
+      await runStep({ key: "game-steam-layouts", title: `${deps.words.steamGame}: ${COMMUNITY_LAYOUTS_TITLE}`, settle: SETTLE_SLOW, enter: navigate(communityLayoutsRoute(steamGame)), expect: { route: /chooseconfiguration\/community/ } });
     }
     const romGame = safe(() => deps.steam.romGame?.(), undefined);
     // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
@@ -1228,6 +1238,16 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     if (deps.steam.openSteamMenu && deps.steam.menuDown) await runStep({ key: STEAM_MENU_DOWN_KEY, title: `${t.steamMenu}: ${STEAM_MENU_DOWN_TITLE}`, settle: SETTLE_MENU, surface: "menu",
       enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu!(); deps.steam.menuDown!(); },
       expect: { sideMenu: 1, selected: () => safe(() => deps.steam.menuDownDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+    // 3.4.23 (AC14, AB6): the Steam menu with its last row focused (the menu must scroll it into view).
+    if (deps.steam.openSteamMenu && deps.steam.menuLast) await runStep({ key: STEAM_MENU_LAST_KEY, title: `${t.steamMenu}: ${STEAM_MENU_LAST_TITLE}`, settle: SETTLE_MENU, surface: "menu",
+      enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu!(); deps.steam.menuLast!(); },
+      expect: { sideMenu: 1, selected: () => safe(() => deps.steam.menuLastDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+    // 3.4.23 (AC13): Warp's launch hooks, checked without starting a game (a hook Steam did not take means Warp never
+    // sees a launch); recorded as a page of its own, no capture.
+    if (deps.steam.launchProbe && !deps.cancelled() && await begin(LAUNCH_PROBE_KEY, LAUNCH_PROBE_TITLE)) {
+      const outcome = launchProbeOutcome(safe(() => deps.steam.launchProbe!(), undefined));
+      await record(LAUNCH_PROBE_KEY, LAUNCH_PROBE_TITLE, outcome.failure, false, outcome.warning);
+    }
     if (deps.steam.openPowerMenu) await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu!(); }, expect: { visible: ["context"] },
       after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
     else await missing("power-menu", t.powerMenu, "unavailable");
@@ -1428,6 +1448,26 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   safe(() => deps.steam.closeMenus(), undefined);
 }
 
+// 3.4.23 (AC14, AB6): the Steam menu with its last row focused.
+export const STEAM_MENU_LAST_KEY = "steam-menu-last";
+export const STEAM_MENU_LAST_TITLE = "last row";
+// 3.4.23 (AC14): a game's controller configurator pages (Steam's routes: /app/<id>/controllerconfigurator/main and
+// .../chooseconfiguration/community).
+export const CONTROLLER_SETTINGS_TITLE = "Controller settings";
+export const COMMUNITY_LAYOUTS_TITLE = "Community Layouts";
+export const controllerSettingsRoute = (appId: number) => `/app/${Math.trunc(appId)}/controllerconfigurator/main`;
+export const communityLayoutsRoute = (appId: number) => `/app/${Math.trunc(appId)}/controllerconfigurator/chooseconfiguration/community`;
+// 3.4.23 (AC13): the launch probe's page. A failure when Warp's wiring is missing or one of the hooks a launch needs
+// (start, step, end, the app's lifetime) did not register; the hooks as the warning line either way.
+export const LAUNCH_PROBE_KEY = "launch-probe";
+export const LAUNCH_PROBE_TITLE = "Launch screen (Warp) hooks";
+export const LAUNCH_HOOKS_NEEDED = ["GameActionStart", "GameActionTaskChange", "GameActionEnd", "AppLifetime"] as const;
+export function launchProbeOutcome(probe: { hooks: Record<string, boolean>; wiredAt: string } | undefined): { failure: string | null; warning: string | null } {
+  if (!probe || !probe.hooks) return { failure: "Warp is not wired (the launch screen never registered its hooks)", warning: null };
+  const missing = LAUNCH_HOOKS_NEEDED.filter(name => probe.hooks[name] !== true);
+  const line = `hooks: ${Object.entries(probe.hooks).map(([name, on]) => `${name} ${on ? "on" : "missing"}`).join(", ")} (wired ${probe.wiredAt})`;
+  return missing.length ? { failure: `Warp's ${missing.join(", ")} hook${missing.length > 1 ? "s" : ""} did not register: Warp cannot follow a launch`, warning: line } : { failure: null, warning: line };
+}
 // 3.4.22 (Z19): the Steam menu's capture after one Down.
 export const STEAM_MENU_DOWN_KEY = "steam-menu-down";
 export const STEAM_MENU_DOWN_TITLE = "one Down";

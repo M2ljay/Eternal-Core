@@ -7,7 +7,10 @@ import { refreshSteamMenu, setSteamMenuGameColumn } from "./steamMenuRegistry";
 import { walkthroughGameName } from "./coreWalkthroughMenu";
 import { romAchievementsLabel, romGuidesLabel, walkthroughLabel } from "./coreGuides";
 import { openWalkthrough } from "./coreGamePage";
-import { popupDocuments, steamUiDocuments } from "./coreUi";
+import { CORE_UI_CLASS_MAPS_KEY, popupDocuments, steamUiDocuments } from "./coreUi";
+import { plainSelector } from "./coreUiStyles";
+import { applyRail, clearRail, inGameLine, INGAME_LAYOUT_MS, leafTexts, measureInGameMenu, PREVIEW_CLASS, previewFromTexts, previewWords, type InGameSelectors } from "./coreInGameLayout";
+import { coreUiSnapshotControl } from "./coreUiSnapshot";
 
 const EWindowBringToFront_AndForceOS = 1;
 const windowStore = () => (window as any).SteamUIStore?.WindowStore ?? (DFL as any)?.Router?.WindowStore;
@@ -71,6 +74,36 @@ function guidesFromColumn(app: any, instance: any) {
   if (overlay) void bringBigPictureForward().then(front => log(`${IN_GAME_LOG}: hand-off taken for Guides, Big Picture ${front ? "in front" : "front not confirmed"}`));
 }
 
+// 3.4.23 (AC14, Vonn and Gemini 01:21): the card itself. It reads Steam's own layout summary (kept in the page, hidden by
+// coreUiStyles.ts ingame-menu-3423 until Controller settings is chosen) once a second while it is drawn, so it names the
+// layout the game uses now. Not focusable: the row keeps the focus, A opens Steam's full layout.
+// The card's slide-in (Core UI's sheet holds no at-rules; the card brings its own).
+export const PREVIEW_KEYFRAMES = "@keyframes core-ingame-preview-in{from{opacity:0;translate:24px 0}to{opacity:1;translate:0 0}}";
+function ControllerPreviewCard({ appId, locale }: { appId: number; locale: string }) {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  const [seen, setSeen] = React.useState<{ name: string; bindings: string[] }>({ name: "", bindings: [] });
+  React.useEffect(() => {
+    const read = () => {
+      const doc = ref.current?.ownerDocument;
+      if (!doc) return;
+      const panes = inGameSelectors().panes ?? [];
+      const pane = panes.map(selector => { try { return doc.querySelector(selector); } catch { return null; } }).find(Boolean);
+      const next = pane ? previewFromTexts(leafTexts(pane)) : { name: "", bindings: [] };
+      setSeen(current => current.name === next.name && current.bindings.join("|") === next.bindings.join("|") ? current : next);
+    };
+    read();
+    const timer = setInterval(read, 1000);
+    return () => clearInterval(timer);
+  }, [appId]);
+  const words = previewWords(locale);
+  return React.createElement("div", { ref, className: PREVIEW_CLASS, "data-core-ingame-preview": appId, "aria-hidden": "true", style: { display: "none" } },
+    React.createElement("style", null, PREVIEW_KEYFRAMES),
+    React.createElement("div", { className: `${PREVIEW_CLASS}-kicker` }, words.kicker.toLocaleUpperCase()),
+    React.createElement("div", { className: `${PREVIEW_CLASS}-name` }, seen.name || "Steam Input"),
+    seen.bindings.length ? React.createElement("div", { className: `${PREVIEW_CLASS}-binds` }, ...seen.bindings.map(text => React.createElement("span", { key: text }, text))) : null,
+    React.createElement("div", { className: `${PREVIEW_CLASS}-hint` }, `A · ${words.open}`));
+}
+
 export function installCoreInGame(locale: () => string): () => void {
   let wasReady = false, lastDrawn = "", lastMissing = "";
   const patcher = createGameColumnPatcher(React.createElement as any, {
@@ -81,6 +114,9 @@ export function installCoreInGame(locale: () => string): () => void {
       if (key !== lastDrawn) { lastDrawn = key; log(`${IN_GAME_LOG}: game column entries drawn (${count}) for app ${Number(app?.appid) || 0}`); }
       if (!wasReady && patcher.ready()) { wasReady = true; setTimeout(refreshSteamMenu, 0); }
     },
+    // 3.4.23 (AC14): the compact controller layout card after Steam's entries (shown by CSS while Controller settings has
+    // the focus).
+    extra: app => React.createElement(ControllerPreviewCard, { appId: Number(app?.appid) || 0, locale: locale() }),
     // 3.4.22: what the step saw instead goes into the line, once per stage and shape.
     missing: (stage, shape) => { const key = `${stage}:${shape ?? ""}`; if (key !== lastMissing) { lastMissing = key; log(`${IN_GAME_LOG}: game column not hooked (${stage} not found; saw ${shape || "nothing"})`); } setTimeout(refreshSteamMenu, 0); },
   });
@@ -100,7 +136,45 @@ export function installCoreInGame(locale: () => string): () => void {
       where: () => qamFocusWhere(focusedQuickAccessDocument(steamUiDocuments(window, (DFL as any).Router, popups))),
     },
   });
-  return () => { stop(); setSteamMenuGameColumn(undefined); gameColumnReady = () => false; };
+  const stopLayout = installInGameLayout(popups);
+  return () => { stop(); stopLayout(); setSteamMenuGameColumn(undefined); gameColumnReady = () => false; };
+}
+
+// 3.4.23 (AC14): while a game runs, the game overlay's Steam menu is measured every INGAME_LAYOUT_MS (coreInGameLayout.ts):
+// the collapsed rail's attribute and the list's shift on that window's root, one "Core in-game:" line to the agent's log
+// whenever what it measured changes, and one Core UI snapshot (with its screenshot) the first time the menu is opened over
+// each game, so the next session's files show the in-game menu the UI Tour cannot reach. Nothing runs without a game.
+export const INGAME_SNAPSHOT_DELAY_MS = 1500;
+function inGameSelectors(): InGameSelectors {
+  const maps = (() => { try { return (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; } catch { return {}; } })();
+  return {
+    menu: plainSelector(maps.mainmenu, "Menu"), app: plainSelector(maps.mainmenu, "AppColumn"), item: plainSelector(maps.mainmenu, "Item"),
+    panes: [plainSelector(maps.configsummary, "ControllerConfiguratorSummary"), plainSelector(maps.configurator, "ControllerConfiguratorMain"), plainSelector(maps.overlay, "ControllerConfiguratorWrapper")].filter(Boolean) as string[],
+  };
+}
+function installInGameLayout(popups: (main: Document) => Document[]): () => void {
+  let lastLine = "", touched = new Set<Document>();
+  const snapshotFor = new Set<number>();
+  const timer = setInterval(() => {
+    const app = runningApp();
+    let docs: Document[] = [];
+    if (app) { try { docs = steamUiDocuments(window, (DFL as any).Router, popups).filter(doc => /^MainMenu/i.test(String(doc.title ?? ""))); } catch { docs = []; } }
+    if (!app) { for (const doc of touched) clearRail(doc); touched = new Set(); return; }
+    const sel = inGameSelectors();
+    for (const doc of docs) {
+      const measured = measureInGameMenu(doc, sel);
+      if (!measured) continue;
+      applyRail(doc, measured);
+      touched.add(doc);
+      const line = inGameLine(app, measured);
+      if (line !== lastLine) { lastLine = line; log(line); }
+      if (!snapshotFor.has(app) && coreUiSnapshotControl.available()) {
+        snapshotFor.add(app);
+        setTimeout(() => { void coreUiSnapshotControl.saveNow().then(answer => log(`${IN_GAME_LOG}: snapshot of the in-game menu ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`)).catch(() => log(`${IN_GAME_LOG}: snapshot of the in-game menu failed`)); }, INGAME_SNAPSHOT_DELAY_MS);
+      }
+    }
+  }, INGAME_LAYOUT_MS);
+  return () => { clearInterval(timer); for (const doc of touched) clearRail(doc); };
 }
 
 // Whether the game column carries Core's game entries (the navigation-column Walkthrough is then left out).

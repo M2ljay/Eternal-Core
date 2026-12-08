@@ -238,7 +238,8 @@ test("G. the Quick panel fits on one screen at 1080p and at 4K; Settings, Health
     assert.ok(quick.fitsOnScreen(tallest, height, scale), `${height}: ${quick.quickPanelHeight(tallest)} <= ${quick.quickAccessContentHeight(height, scale)}`);
   assert.deepEqual(plain(quick.quickRows({ updates: false, jarvis: false, toggles: false, overlay: false, perGame: false })), ["header", "audio", "usage", "controller"]);
   const center = source("ControlCenter.tsx");
-  assert.match(center, /data-core-quick-icon="settings"[^\n]*onClick=\{openCoreSettings\}/);
+  // 3.4.23 (AC12): no Settings icon on Quick Access > Core's title line any more (the Steam menu has Settings).
+  assert.doesNotMatch(center, /data-core-quick-icon="settings"/);
   assert.match(source("coreSettingsMerge.tsx"), /go\("\/settings"\);/);
   assert.doesNotMatch(source("coreSettingsMerge.tsx"), /openDashboardAt\("settings"\)/);
   assert.match(center, /data-core-quick-icon="alerts"[^\n]*onClick=\{\(\) => openDashboardAt\("health"\)\}/);

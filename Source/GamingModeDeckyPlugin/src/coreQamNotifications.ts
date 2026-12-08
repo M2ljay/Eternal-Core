@@ -28,6 +28,8 @@ export const NOTIF_ICON_ATTRIBUTE = "data-core-notif-icon";
 export const NOTIF_PILL_ATTRIBUTE = "data-core-notif-pill";
 export const NOTIF_EMPTY_ATTRIBUTE = "data-core-notif-empty";
 export const NOTIFICATIONS_TAB = 0;
+// 3.4.23 (AB5): the mark Core's own toasts carry in Steam's template (coreToasts / the toast renderer set it).
+export const TOAST_LOGO_ATTRIBUTE = "data-core-toast-logo";
 
 export type NotifKind = "core" | "download" | "achievement" | "assemble" | "steam";
 export type NotifWords = { fresh: string; earlier: string; empty: string; unread: string };
@@ -115,7 +117,10 @@ export function syncQamNotifications(doc: Document, sel: NotifSelectors, words: 
     if (unit.getAttribute(NOTIF_KIND_ATTRIBUTE) !== kind) unit.setAttribute(NOTIF_KIND_ATTRIBUTE, kind);
     // The contextual icon, only where Steam drew no art (an avatar, a game's icon) of its own.
     const icon = safe(() => row.querySelector(`[${NOTIF_ICON_ATTRIBUTE}]`), null);
-    const hasArt = safe(() => !!row.querySelector(`img:not([${NOTIF_ICON_ATTRIBUTE}] img)`), false);
+    // 3.4.23 (AB5, tour 3.4.22 56: Core's rows showed two Core marks, Core's 28 px tile and the toast's own 44 px emblem):
+    // the art Steam's template already draws counts, an <img> or Core's toast logo ([data-core-toast-logo], an inline SVG
+    // inside the template's logo box), so a Core row keeps its one emblem and gets no tile.
+    const hasArt = safe(() => !!row.querySelector(`img:not([${NOTIF_ICON_ATTRIBUTE}] img), [${TOAST_LOGO_ATTRIBUTE}]:not([${NOTIF_ICON_ATTRIBUTE}] *)`), false);
     if (!hasArt && (!icon || icon.getAttribute(NOTIF_ICON_ATTRIBUTE) !== kind)) {
       icon?.remove?.();
       const tile = doc.createElement("span");

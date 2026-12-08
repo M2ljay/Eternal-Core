@@ -22,16 +22,17 @@
 // counted 322 rows that were never there, and Steam's toggle rows drew 72 px, not 44. Now: the four quick toggles are a
 // 2 x 2 grid (two 52 px rows), and the update notice and Talk to Jarvis are icon buttons in the header (beside Settings,
 // Power and the alert count) instead of rows of their own.
-export type QuickRow = "header" | "updates" | "audio" | "toggles" | "display" | "tv" | "overlay" | "per-game" | "usage" | "controller" | "jarvis";
+export type QuickRow = "header" | "updates" | "audio" | "brightness" | "toggles" | "display" | "tv" | "overlay" | "per-game" | "usage" | "controller" | "jarvis";
 // The rows, top to bottom ("updates" and "jarvis" are header buttons now, never rows).
-export const QUICK_ROWS: QuickRow[] = ["header", "audio", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"];
-// Header buttons that come and go (Settings and Power are always there).
+// 3.4.23 (AC12): "brightness", the paired TV's brightness slider under TV volume (only while the TV is paired).
+export const QUICK_ROWS: QuickRow[] = ["header", "audio", "brightness", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"];
+// Header buttons that come and go. 3.4.23 (AC12): Settings and Power are gone from the title line (coreQamAc12.ts).
 export const QUICK_HEADER_BUTTONS = ["updates", "jarvis", "alerts"] as const;
 
 export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean; display?: boolean; tv?: boolean };
 export function quickRows(state: QuickState): QuickRow[] {
   return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame
-    : row === "display" ? state.display === true : row === "tv" ? state.tv === true : true);
+    : row === "display" ? state.display === true : row === "tv" || row === "brightness" ? state.tv === true : true);
 }
 
 // Heights in Big Picture's logical pixels, as the 3.4.16 tour's capture of Quick Access > Core shows them (66-qam-core:
@@ -69,7 +70,7 @@ export function quickTileCaption(focused: { name: string; on: boolean } | undefi
 // row of the content; the audio block is the Audio output row (44) and the volume row (52); the overlay is its 16 px
 // heading and the 42 px segmented strip.
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  header: 0, updates: 0, audio: 44 + 52, toggles: QUICK_TILE_ROW_PX, display: 44, tv: 44, overlay: 16 + 42, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
+  header: 0, updates: 0, audio: 44 + 52, toggles: QUICK_TILE_ROW_PX, display: 44, tv: 44, brightness: 52, overlay: 16 + 42, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
 };
 export const ROW_GAP = 2;
 // The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.
