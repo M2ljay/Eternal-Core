@@ -491,3 +491,21 @@ P1: Forge QAM still grey boxes with 1.22.6 installed (93-qam-decky-forge); Aweso
 use the placeholder with 1.4.2 installed (70-plugin-mix-podcasts).
 P2: motion AE1-AE7 (above).
 Plugin versions installed on the TV at the 3.4.24 tour: Collector 0.34.10, Forge 1.22.6, Mix 1.4.2, Assemble 1.1.7.
+
+## AH: 3.4.25 prep (new session, 8 Dec 10:30; nothing built, waiting on Vonn's go)
+
+- Done on m4/3425: ten test files read sources line-ending agnostic (13 tests failed on a CRLF checkout, the one CI
+  and packaging use); the full plugin suite passes 2431/2431 on CRLF. CORE-UI.md and the brand README list Aincrad
+  as #B44CFF / #D46BFF / #5B1FA8.
+- AH1 (Vonn, 10:38) Aincrad's family colour: in Core it is already the photon-sword purple (coreMarkArt.ts, the
+  screensaver's FAMILY, the boot worlds). Still old in the brand sources, which would bring it back on the next mark
+  export: docs/eternal/brand/marks/family/aincrad*.svg, marks/emblems/aincrad-emblem*.svg (#8B6CFF) and the
+  generators source/anim.py, family.py, six.py, sheet.py. Redraw in #B44CFF / #D46BFF / #5B1FA8 and re-export.
+- AH2 To confirm against the 3.4.24 tour before the build (not in AG, not listed as fixed in AF): AD9 stars behind
+  controller settings and layouts, full-screen Awesome Mix and the power menu overlay; AD10 Game Recording blue;
+  AD12's Updates rows (AF5 names only Notifications); AD19's shadow over Home > Consoles covers. Any still failing
+  joins 3.4.25.
+- AH3 Guide vs code: the guide's family rule gives Netrunner acid green #8CE43A; Core and the locked 2.5D spec use
+  #D9F23A. Ask Vonn which stands.
+- Note: on a CRLF checkout rollup copies CRLF into template strings, so a fresh build and the shipped copy differ
+  byte-wise but are identical with CR stripped (and Git stores the same blob). Compare them with CR stripped.
