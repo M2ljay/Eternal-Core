@@ -436,3 +436,8 @@ Decisions: console tab icons tinted in brand colour on the active tab (PlayStati
   Walkthrough & Guides pane (Core publishes it on core.gameView); the bottom-row focused cover runs 25 px under the footer;
   Forge's Quick Access drops its grey boxes; Awesome Mix podcast tiles fall back to the placeholder.
 - Rule from AD1: no `:has()` in any stylesheet Core injects; Core sets its own markers instead.
+- AD19 Vonn 03:13 (TV photos + video): Consoles Club art drawn whole like Achievements (no blurred sides); ROM Community
+  matches the new Steam style (in The Collector 0.34.10); Completed tab trophy gold #F5C542 when active; the Aincrad mark
+  turns purple to match Kirito's photon sword (#9B4DFF / light #D2A8FF / dark #5B1FA8) everywhere, and the Library VR tab
+  icon becomes the Aincrad NerveGear mark; full-screen Awesome Mix gets a Now Playing button; Awesome Mix Quick Access
+  still lags (video); remove the shadow across the top of console covers on Home > Consoles.
