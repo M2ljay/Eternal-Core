@@ -23,7 +23,7 @@ const MAPS = { searchbar: { SearchFieldBackground: "_SFB", SearchBox: "_SB" },
   suggestions: { Suggestions: "_SG", Suggestion: "_SGI" }, tabbedpage: { Tab: "_T", TabTitle: "_TT", Selected: "_S", TabRow: "_TR", TabCount: "_TC" } };
 const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
 // Classes are written doubled for weight (._RT._RT); the tests read them single.
-const css = part(styles.buildCoreUiCss(MAPS, {}).css, "search-pages").replace(/(\._[A-Za-z]+)\1/g, "$1");
+const css = part(styles.buildCoreUiCssSource(MAPS, {}).css, "search-pages").replace(/(\._[A-Za-z]+)\1/g, "$1");
 
 test("X24: the search pill: centred, 560 x 44, 10 px corners, translucent at rest; the plate and left bar focused", () => {
   assert.ok(css.length > 0);

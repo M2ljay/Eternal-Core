@@ -167,8 +167,8 @@ ${corePrimaryCss(".ph-club-name .DialogButton", [".ph-club-name .DialogButton.gp
 .ph-club-name-row>:first-child,.ph-club-name-row>:first-child :not(input):not(textarea){background-color:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important;border-color:transparent!important}
 .ph-club-name input,.ph-club-name .DialogInput{background:${CLUB_FIELD.rest}!important;background-image:none!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
 .ph-club-name input:focus,.ph-club-name .DialogInput:focus,.ph-club-name .gpfocus input,.ph-club-name .gpfocuswithin input,.ph-club-name input.gpfocus{${coreFocus("row", { important: true })};border-color:transparent!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
-/* 3.4.23 (AA3): the focused pick's 28 x 3 crimson line, above every layer of its art. */
-.ph-club-card:is(.gpfocus,:focus-visible,:has(.gpfocus)) .ph-club-art::after{opacity:1!important;display:block!important;z-index:6!important;box-shadow:0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.45)!important}
+/* 3.4.23 (AA3): the focused pick's 28 x 3 crimson line, above every layer of its art (3.4.24 AD1: Steam's gpfocuswithin, not :has). */
+.ph-club-card:is(.gpfocus,.gpfocuswithin,:focus-visible) .ph-club-art::after{opacity:1!important;display:block!important;z-index:6!important;box-shadow:0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.45)!important}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 

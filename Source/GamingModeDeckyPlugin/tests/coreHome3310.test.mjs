@@ -10,7 +10,7 @@ import ts from "typescript";
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
 const cache = new Map();
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts" };
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts" };
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
@@ -242,7 +242,7 @@ test("Quick Access's rail on the right: the row reversed, the D-pad true to the 
   assert.equal(rail.railMove(11, { inRail: false, rightOfFocus: false, takesSides: false }), "steam");
   assert.equal(rail.railMove(9, { inRail: true, rightOfFocus: false, takesSides: false }), "steam", "up and down are Steam's");
   const maps = { quickaccess: { Menu: "_QaMenu", Tabs: "_QaTabs", Tab: "_QaTab", Selected: "_QaSel" } };
-  const sheet = styles.buildCoreUiCss(maps);
+  const sheet = styles.buildCoreUiCssSource(maps);
   assert.match(sheet.css, /\/\* qam-rail-right \*\/html\[data-core-ui\] \._QaMenu\._QaMenu:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{display:flex !important;flex-direction:row-reverse !important\}/);
   // 3.4.8 (queue 59): no divider beside the rail any more.
   assert.match(sheet.css, /\._QaTabs\._QaTabs:not\(#core-ui-boost\)[^{]*\{[^}]*box-shadow:none !important;border:0/, "no divider on the rail's left edge");
@@ -283,7 +283,7 @@ test("Quick Access's rail on the right: the row reversed, the D-pad true to the 
 });
 
 test("Home's own rules: the clock back right and (3.3.15) the search as everywhere; nothing left for The Collector's old shelf", () => {
-  const sheet = styles.buildCoreUiCss({ header: { Header: "_HdHeader", HeaderOpaque: "_HdOpaque" } });
+  const sheet = styles.buildCoreUiCssSource({ header: { Header: "_HdHeader", HeaderOpaque: "_HdOpaque" } });
   const part = sheet.css.split("\n").find(line => line.startsWith("/* home-pages */"));
   assert.match(part, /html\[data-core-ui\] body:has\(\[data-core-home-one\]\) \._HdHeader\._HdHeader:not\(#core-ui-boost\) \[data-playhub-clock-left\]\{order:0 !important\}/);
   assert.doesNotMatch(sheet.css, /data-collector-shelf/, "The Collector no longer patches Home (win.36)");

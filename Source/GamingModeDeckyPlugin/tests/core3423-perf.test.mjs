@@ -22,7 +22,7 @@ const tour = loadTs("coreUiTour.ts", {}, cache);
 const keeper = loadTs("coreLibraryKeeper.ts", {}, new Map());
 
 const anyMap = new Proxy({}, { get: (_, map) => typeof map === "string" ? new Proxy({}, { get: (_, key) => typeof key === "string" ? `M_${map}_${key}` : undefined, has: () => true }) : undefined, has: () => true });
-const fullCss = styles.buildCoreUiCss(anyMap, {}).css;
+const fullCss = styles.buildCoreUiCssSource(anyMap, {}).css;
 
 // ---- AB1: the stylesheet A/B ----
 

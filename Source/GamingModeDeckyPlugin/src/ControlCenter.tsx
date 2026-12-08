@@ -237,7 +237,8 @@ const css = `
 .ph-controls [data-ph-available-row]{margin-bottom:4px!important}
 .ph-controls [data-ph-available-row] [class*="FieldLabelRow"]{display:none!important}
 .ph-controls [data-ph-available-row] [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important}
-.ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
+/* 3.4.24 (AD1): the row's host is marked by the row itself as it mounts (QamShortcutsView.tsx), never found by :has. */
+.ph-controls [data-ph-available-host]{padding-top:0!important;padding-bottom:0!important;margin:0!important}
 /* 3.4.3 (coreQuickPanel.ts): the Quick panel's control blocks (sound output and volume, the performance profile) on
    the rows' gunmetal, so the panel reads as one column of Core rows. */
 .ph-quick-controls{background:transparent;border-radius:${CORE_RADII.panel}px;padding:4px 14px}
@@ -338,7 +339,8 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-quick-off .ph-quick-slider{opacity:.45}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
    scroller by the padding alone (coreQamScroll.ts holdTopWhileFits holds it at its top). */
-.ph-controls:has([data-core-quick-panel]){padding-bottom:0}
+/* 3.4.24 (AD1): ph-controls-quick is set by ControlCenter (a layout effect, before paint), never found by :has. */
+.ph-controls.ph-controls-quick{padding-bottom:0}
 .ph-controls [data-core-quick-panel]{margin-bottom:0}
 /* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
 .ph-controls-page .ph-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:10px 0 14px}
@@ -399,7 +401,8 @@ html .ph-controls-page .ph-mode-actions .ph-mode-action.DialogButton:is(.gpfocus
 .ph-power-info{display:flex;flex-direction:column;gap:3px;padding:6px 0 2px;font-size:14px;line-height:1.45;color:${CORE.hint}}
 .ph-power-info b{font-size:15px;font-weight:600;color:${CORE.steel}}
 .ph-controls-page .ph-control-section-title{min-height:52px!important}
-[${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
+/* 3.4.24 (AD1): only the scroller above .ph-controls is ever marked (watchTopFade), so no :has is needed. */
+[${SCROLLED_ATTRIBUTE}]{-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
 /* ---- 3.4.20 (X23, Gemini's Quick Access > Core spec): Option B polish, the whole main view on one screen ---- */
 /* §1: Settings, Power and Jarvis on the title row (index.tsx CoreTitle): 34 px, 8 px radius, a faint gunmetal at rest,
    steel icons (Jarvis's mic cyan); focus is the grey plate and an 18 x 2.5 line 3 px up (crimson; cyan for Jarvis). */
@@ -1043,6 +1046,14 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
       return ()=>{stopFade();stopHold();stopPin();stopVisibility();stopOnboarding();};
     }
   }, [origin]);
+  // 3.4.24 (AD1): the column says it holds a Quick panel by a class, written before the frame paints (no :has).
+  React.useLayoutEffect(() => {
+    const root = onboardingRoot.current;
+    if (!root) return;
+    let quick = false;
+    try { quick = !!root.querySelector("[data-core-quick-panel]"); } catch { quick = false; }
+    if (quick !== root.classList.contains("ph-controls-quick")) root.classList.toggle("ph-controls-quick", quick);
+  });
   const [ready, setReady] = React.useState(loaded);
   const copy = controlLocale(locale);
   const text = coreQamCopy(locale);

@@ -48,7 +48,7 @@ const beats = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
 test("Z19, Z32: the focused Steam menu row's plate and bar outrank menu-rows' transparent row; the wrapper path matches", () => {
   const maps = { mainmenu: { Menu: "_MM", Item: "_MI", ItemOuter: "_MO", ItemIcon: "_II", ItemLabel: "_IL", NavigationColumn: "_NC", NavigationBox: "_NB" } };
-  const css = styles.buildCoreUiCss(maps, {}).css;
+  const css = styles.buildCoreUiCssSource(maps, {}).css;
   const rows = part(css, "menu-rows"), focus = part(css, "menu-focus");
   const rowSel = /(html\[data-core-ui\] \._MM[^{,]*\._MI\._MI:not\(#core-ui-boost\):not\(:is\([^{]*?\) \*\))\{display:flex/.exec(rows)[1];
   const focusRule = /([^}]*)\{background-color:#4B545D !important;background-image:radial-gradient/.exec(focus)[1];
@@ -79,7 +79,7 @@ test("Z19: the tour captures the Steam menu after one Down and checks the plate 
 
 test("Z33: the game column's rows and the overlay's Controller settings button take Core's look", () => {
   const maps = { mainmenu: { Menu: "_MM", Item: "_MI", AppColumn: "_AC", NavigationColumn: "_NC" }, configsummary: { ControllerConfiguratorSummary: "_CS", ControllerLayout: "_CL" } };
-  const css = part(styles.buildCoreUiCss(maps, {}).css, "ingame-focus-3422");
+  const css = part(styles.buildCoreUiCssSource(maps, {}).css, "ingame-focus-3422");
   assert.match(css, /\._AC\._AC:not\(#core-ui-boost\):not\(#core-z33\):not\(#core-z33b\):not\(#core-z33c\):not\(#core-z33d\) \.Panel\.Focusable:not\(:has\(\.Panel\.Focusable\)\):is\(\.gpfocus,:focus-visible\)/);
   assert.match(css, /\{background-color:#4B545D !important;background-image:radial-gradient/, "the row look");
   assert.match(css, /\._CS\._CS[^{]* \.Panel\.Focusable > \.Panel\.Focusable:last-child:not\(:has\(\*\)\)\{[^}]*background-color:#23282E !important/, "gunmetal at rest");
@@ -88,7 +88,7 @@ test("Z33: the game column's rows and the overlay's Controller settings button t
 
 test("Z27: Core's slider in Quick Access > Core's rows, rest and focused, from the slider class map", () => {
   const maps = { slider: { SliderControl: "_SC", SliderTrack: "_ST", SliderHandle: "_SH", SliderNotchContainer: "_SN" }, gamepaddialog: { Field: "_F", FieldLabel: "_FL" } };
-  const css = part(styles.buildCoreUiCss(maps, {}).css, "quick-slider-3422");
+  const css = part(styles.buildCoreUiCssSource(maps, {}).css, "quick-slider-3422");
   assert.match(css, /\.ph-controls \.ph-quick-slider:not\(#core-z27\) \._ST\._ST[^{]*\{height:4px !important;border-radius:2px[^}]*linear-gradient\(90deg, #E0314A 0%, #E0314A calc\(var\(--normalized-slider-value, 0\) \* 100%\)/);
   assert.match(css, /\._SN\._SN:not\(#core-ui-boost\)\{display:none !important\}/, "no notches");
   assert.match(css, /\._SH\._SH[^{]*\{width:15px !important;height:15px !important;[^}]*border-radius:50% !important;background-color:#FFFFFF !important/, "round 15 px white knob");
@@ -107,7 +107,7 @@ test("Z17: Quick Access > Core's icons are the panel's own Focusable row, one Up
 });
 
 test("Z5: Notifications' title on one line: pill after the text, Clear all at the right end", () => {
-  const css = styles.buildCoreUiCss({ toasttemplates: { StandardTemplate: "_S" } }, {}).css;
+  const css = styles.buildCoreUiCssSource({ toasttemplates: { StandardTemplate: "_S" } }, {}).css;
   const notif = part(css, "notifications");
   assert.match(notif, /:has\(> \[data-core-notif-pill\]\),html\[data-core-ui\] :has\(> \[data-core-notif-clear="header"\]\)\{flex-wrap:nowrap !important/);
   assert.match(notif, /\[data-core-notif-pill\]\{order:1 !important;flex:none !important;margin-left:8px !important\}/);
@@ -115,7 +115,7 @@ test("Z5: Notifications' title on one line: pill after the text, Clear all at th
 });
 
 test("Z20, Z11: the top-bar field off Search: no chips, Core's row focus; the Search pill centred without a transform", () => {
-  const css = styles.buildCoreUiCss({ header: { Header: "_H" } }, {}).css;
+  const css = styles.buildCoreUiCssSource({ header: { Header: "_H" } }, {}).css;
   const field = part(css, "search-field-3422");
   assert.match(field, /html\[data-core-ui\] :is\(\[data-core-search-clear\],\[data-core-search-voice\]\):not\(html\[data-core-page="search"\] \*\)\{display:none !important\}/);
   assert.match(field, /:focus-within[^{]*\{background-color:#4B545D !important;background-image:radial-gradient/, "the wide-row focus");

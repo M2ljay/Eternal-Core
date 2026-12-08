@@ -1467,7 +1467,9 @@ function AvailableRow({ entry, runtime, rowIndex, selectedCount, totalRows }) {
                     minWidth: 0,
                     marginBottom: 4,
                     overflow: "hidden"
-                }
+                },
+                // 3.4.24 (AD1): marks Steam's row around it as it mounts (ControlCenter.tsx styles that host; no :has).
+                ref: (element) => { try { element?.parentElement?.setAttribute("data-ph-available-host", ""); } catch { /* Steam's padding stays. */ } }
             },
             h(
                 DFL.ButtonItem,

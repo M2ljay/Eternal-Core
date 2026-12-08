@@ -22,7 +22,7 @@ const fakeReact = {
 const sandboxWindow = {};
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts", "./coreGuides": "coreGuides.tsx", "./coreQamRail": "coreQamRail.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts", "./coreGuides": "coreGuides.tsx", "./coreQamRail": "coreQamRail.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (cache.has(file)) return cache.get(file);
@@ -39,7 +39,7 @@ const styles = load("coreUiStyles.ts");
 const chrome = load("coreChromeState.ts");
 const notes = load("coreNotes.ts");
 const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "";
-const fullSheet = maps => styles.buildCoreUiCss(maps, {});
+const fullSheet = maps => styles.buildCoreUiCssSource(maps, {});
 
 
 // ---- I3: Quick Access over a running game ----

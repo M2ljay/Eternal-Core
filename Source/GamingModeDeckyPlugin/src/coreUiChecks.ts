@@ -550,6 +550,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
     // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3), then agent m4/3423-qam (AC9, AC12, AC14, AB5, AB6, AB10).
     ...checks3423(doc, dom), ...checksPages3423(doc, dom), ...checksQam3423(doc, dom as Checks3423Dom),
+    // 3.4.24 (agent m4/3424-perf: AD1 :has(), AD2 Library line, AD7 search, AD8 Apps icons, AD11 animations, AD13 Club).
+    ...checks3424Perf(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2075,6 +2077,52 @@ export function checksQam3423(doc: any, dom: Checks3423Dom = {}): CheckResult[] 
     () => checkQuickSliderKnob(doc, dom), checkQuickTileWhite.bind(null, doc), () => checkQamTitleFit(doc, dom.qamTitle), () => checkQamPluginPage(doc, dom.qamContent),
     () => checkSteamMenuScroll(doc, dom), checkControllerBlue.bind(null, doc)]) {
     try { out.push(...check()); } catch { /* The next check. */ }
+  }
+  return out;
+}
+
+// ---- 3.4.24 (agent m4/3424-perf: AD1, AD2, AD7, AD8, AD11, AD13) ----
+//   hasRule    no stylesheet of Core's holds a :has() (3.4.23 style A/B: Core's :has() rules alone cost Steam 466 ms/s
+//              of long tasks on a Library scroll; every one is now a Core-set attribute, coreHasMarks.ts). Core's sheet
+//              is #core-ui-style; any other <style> whose text names Core's own classes or attributes counts too. A
+//              :has() in a sheet that is not Core's (a CSS Loader theme) is only noted.
+export function hasRuleVerdict(sheets: Array<{ id: string; core: boolean; selectors: string[] }>): CheckResult {
+  const bad = sheets.filter(sheet => sheet.core && sheet.selectors.length);
+  const other = sheets.filter(sheet => !sheet.core && sheet.selectors.length);
+  if (bad.length) return { id: "hasRule", ok: false, why: `Core's stylesheet still holds :has(): ${bad.map(sheet => `${sheet.id} (${sheet.selectors.length}): ${sheet.selectors[0]}`).join("; ")}`.slice(0, 220),
+    where: bad.flatMap(sheet => sheet.selectors.slice(0, 3)).join(" | ").slice(0, 300) };
+  return { id: "hasRule", ok: true, ...(other.length ? { where: `not Core's: ${other.map(sheet => `${sheet.id} (${sheet.selectors.length})`).join(", ")}`.slice(0, 200) } : {}) };
+}
+const CORE_SHEET_TEXT = /\.ph-|\.core-|data-core-|data-ph-|\.romm-core|\.assemble-core/;
+export function sheetHasSelectors(text: string, limit = 6): string[] {
+  const out: string[] = [];
+  const css = String(text ?? "");
+  let i = 0;
+  while ((i = css.indexOf(":has(", i)) >= 0 && out.length < limit) {
+    const comment = css.lastIndexOf("*/", i);
+    const from = Math.max(css.lastIndexOf("}", i), css.lastIndexOf("{", i), comment < 0 ? -1 : comment + 1) + 1;
+    const open = css.indexOf("{", i);
+    out.push(css.slice(from, open < 0 ? Math.min(css.length, i + 160) : Math.min(open, from + 160)).trim());
+    i += 5;
+  }
+  return out;
+}
+export function checkHasRules(doc: any): CheckResult[] {
+  const sheets: Array<{ id: string; core: boolean; selectors: string[] }> = [];
+  let styles: any[] = [];
+  try { styles = Array.from(doc.querySelectorAll("style")); } catch { styles = []; }
+  styles.forEach((style: any, index: number) => {
+    const text = String(style?.textContent ?? "");
+    if (!text.includes(":has(")) return;
+    const id = String(style.id || "") || `style#${index}`;
+    sheets.push({ id, core: id.startsWith("core-ui-style") || CORE_SHEET_TEXT.test(text), selectors: sheetHasSelectors(text) });
+  });
+  return [hasRuleVerdict(sheets)];
+}
+export function checks3424Perf(doc: any): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [checkHasRules]) {
+    try { out.push(...check(doc)); } catch { /* The next check. */ }
   }
   return out;
 }

@@ -19,7 +19,7 @@ const maps = { header: { Header: "_H" }, tabbedpage: { Tab: "_T", TabRow: "_TR",
   appdetails: { AppDetailsContainer: "_ADC", ActionRow: "_AR", ActionButtonAndStatusPanel: "_P" }, appsection: { AppDetailsSectionContainer: "_AS", AppDetailsSection: "_ASX" },
   actionbutton: { PlayButton: "_PB" }, contextmenu: { contextMenuContents: "_CM", contextMenuItem: "_CI", Focused: "_F" },
   gamepaddialog: { Field: "_GF", Toggle: "_TG", ToggleRail: "_TGR", ToggleSwitch: "_TGS", On: "_ON" }, playsection: { StatusAndStats: "_SS", CloudStatusLabel: "_CL" } };
-const sheet = styles.buildCoreUiCss(maps, {}).css;
+const sheet = styles.buildCoreUiCssSource(maps, {}).css;
 const ach = loadTs("coreAchievements.ts", {}, new Map());
 const checks = loadTs("coreUiChecks.ts", {}, new Map());
 
@@ -177,7 +177,7 @@ test("Z22: the controller stat's own classes are learned once and hidden by the 
   const cache = new Map();
   const shared = loadTs("coreLearnedClasses.ts", {}, cache);
   shared.learnControllerStat(stat, storage);
-  const built = loadTs("coreUiStyles.ts", {}, cache).buildCoreUiCss(maps, {}).css;
+  const built = loadTs("coreUiStyles.ts", {}, cache).buildCoreUiCssSource(maps, {}).css;
   assert.match(part(built, "game-controller-stat-3422"), /\._SS\._SS :is\(\._2YTg3hVVde1EN1A4QVkvAE,\._38kosHRlxdvgwsxUEc7ubJ\)\{display:none !important\}/);
   assert.match(source("coreUiDom.ts"), /learnControllerStat\(stat\);/);
   assert.match(source("coreUi.ts"), /if \(sheet && learnedRevision\(\) !== sheetLearned\) \{ sheet = undefined; builds = 0; \}/);

@@ -25,7 +25,7 @@ const fakeReact = {
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const sandboxWindow = {};
 const cache = new Map();
-const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./decky": "__decky", "@decky/ui": "__ui",
+const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./decky": "__decky", "@decky/ui": "__ui",
   "./coreNotes": "coreNotes.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreLibraryIcons": "coreLibraryIcons.ts", "./coreChromeState": "coreChromeState.ts", "./corePalette": "corePalette.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
@@ -148,7 +148,7 @@ test("2. Quick Access is 32 px wider: the placeholder grows to the left, or noth
 });
 
 test("2. switches are crimson when on through either map's On class, never Steam's blue", () => {
-  const css = part(styles.buildCoreUiCss({ gamepaddialog: { Field: "_F", FieldLabel: "_FL", ToggleRail: "_GR", Toggle: "_GT", On: "_GOn" }, toggle: { ToggleRail: "_TR", Toggle: "_TT", On: "_TOn" } }, {}).css, "toggles");
+  const css = part(styles.buildCoreUiCssSource({ gamepaddialog: { Field: "_F", FieldLabel: "_FL", ToggleRail: "_GR", Toggle: "_GT", On: "_GOn" }, toggle: { ToggleRail: "_TR", Toggle: "_TT", On: "_TOn" } }, {}).css, "toggles");
   assert.match(css, /_TT\._TT:not\(#core-ui-boost\)\._TOn\._TOn:not\(#core-ui-boost\) \._TR\._TR:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/);
   assert.match(css, /_GT\._GT:not\(#core-ui-boost\)\._GOn\._GOn:not\(#core-ui-boost\) \._GR\._GR:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/);
   assert.doesNotMatch(css, /#1a9fff|76, ?180, ?255/i);
@@ -157,7 +157,7 @@ test("2. switches are crimson when on through either map's On class, never Steam
 // ---- 3. The Steam menu's line ----
 
 test("3. Steam's ActiveDot (the stretched crimson line) is not drawn; the focused row keeps its bar", () => {
-  const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", ActiveDot: "_AD", Active: "_MA", mainMenuCloseDurationMS: "1" } }, {}).css;
+  const css = styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", ActiveDot: "_AD", Active: "_MA", mainMenuCloseDurationMS: "1" } }, {}).css;
   assert.match(part(css, "menu-active"), /_AD\._AD:not\(#core-ui-boost\)\{display:none !important/);
   assert.match(part(css, "menu-focus"), /background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
 });
@@ -218,7 +218,7 @@ test("5. Home's cut is measured from the footer's geometry (the TV: tab names 31
 // ---- 6. Full height, footer hints hidden while a panel is open ----
 
 test("6. the panels reach the bottom edge; the footer's hints hide while the Steam menu or Quick Access is open", () => {
-  const css = part(styles.buildCoreUiCss({ footer: { BasicFooter: "_FtB", Opaque: "_FtO" }, quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" },
+  const css = part(styles.buildCoreUiCssSource({ footer: { BasicFooter: "_FtB", Opaque: "_FtO" }, quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" },
     mainmenu: { Menu: "_MM", Item: "_MI", ViewPlaceholder: "_MVP" } }, {}).css, "panels-full-height");
   assert.match(css, /\{top:0 !important;bottom:0 !important;max-height:none !important\}/);
   // 3.3.14: the hints only (the footer's children), never the footer band (core3314.test.mjs).
@@ -286,12 +286,12 @@ test("8. a console opens Core's collection page while TabMaster replaces the Lib
 // ---- 10. No focus ring ----
 
 test("10. focus is a lift with no ring, everywhere Core UI is on", () => {
-  const css = part(styles.buildCoreUiCss({ footer: { BasicFooter: "_F", Opaque: "_O" }, focusring: { FocusRing: "_FR" } }, {}).css, "focus-no-ring");
+  const css = part(styles.buildCoreUiCssSource({ footer: { BasicFooter: "_F", Opaque: "_O" }, focusring: { FocusRing: "_FR" } }, {}).css, "focus-no-ring");
   assert.match(css, /^\/\* focus-no-ring \*\/html\[data-core-ui\] :is\(\.gpfocus,:focus-visible\)\{outline:none !important;outline-offset:0 !important\}/);
   assert.match(css, /::after\{outline:none !important;border-radius:inherit !important\}/, "a ring Steam still draws follows the element's radius");
   assert.match(css, /\.core-tile,\.core-ctile/);
   assert.match(css, /_FR\._FR:not\(#core-ui-boost\)\{display:none !important\}/, "Steam's focus-ring element, where this client has one");
-  assert.equal(styles.buildCoreUiCss({}).css, "", "alone it never makes a stylesheet");
+  assert.equal(styles.buildCoreUiCssSource({}).css, "", "alone it never makes a stylesheet");
 });
 
 // ---- 12. Settings ----
@@ -309,7 +309,7 @@ test("12. Settings: the guard reads beta pickers by their options, searches by t
   const snapshot = source("coreUiSnapshot.ts");
   assert.match(snapshot, /\{ id: "settings", targets: \["settingsPage", "settingsRoute"\], labels: true \}/);
   assert.match(snapshot, /\["ol", "outlineStyle", \["none"\]\]/, "the snapshot records outlines and box shadows (item 10)");
-  const css = part(styles.buildCoreUiCss({ footer: { BasicFooter: "_F", Opaque: "_O" } }, {}).css, "settings-route");
+  const css = part(styles.buildCoreUiCssSource({ footer: { BasicFooter: "_F", Opaque: "_O" } }, {}).css, "settings-route");
   assert.match(css, /html\[data-core-ui\] :where\(\[data-core-route="settings"\] \.DialogContent\)/);
 });
 
@@ -339,7 +339,7 @@ test("14. Steam's game menu opens for a Steam game, a shortcut and a Call of Dut
 // ---- 16. The play bar ----
 
 test("16. the play bar: compact Play, a quiet stats line, the icons at the far right; the rule is published for The Collector", () => {
-  const css = part(styles.buildCoreUiCss({ appdetails: { AppDetailsContainer: "_AC", PlaySection: "_PS", ActionRow: "_AR", AppButtons: "_AB", ActionButtonAndStatusPanel: "_P" },
+  const css = part(styles.buildCoreUiCssSource({ appdetails: { AppDetailsContainer: "_AC", PlaySection: "_PS", ActionRow: "_AR", AppButtons: "_AB", ActionButtonAndStatusPanel: "_P" },
     playsection: { StatusAndStats: "_SS", CloudStatusLabel: "_CL" }, actionbutton: { PlayButtonContainer: "_PBC", PlayButton: "_PB" } }, {}).css, "game-actions");
   // 3.4.19 (W19): one locked Play (126 x 42, 12 px each side), see core3419parity.test.mjs.
   assert.match(css, /min-width:126px !important;width:auto !important;max-width:126px !important;padding-left:12px !important;padding-right:12px !important;flex:0 0 auto/);
@@ -365,7 +365,7 @@ test("16. the play bar: compact Play, a quiet stats line, the icons at the far r
 // ---- 19. Plugin icons in the Steam menu ----
 
 test("19. every Steam menu icon, Steam's or a plugin's, renders in Steam's 24 px box", () => {
-  const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", mainMenuCloseDurationMS: "1" } }, {}).css, "menu-rows");
+  const css = part(styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", mainMenuCloseDurationMS: "1" } }, {}).css, "menu-rows");
   assert.match(css, /_MIc\._MIc:not\(#core-ui-boost\) > :is\(span,div\)\{width:24px !important;height:24px !important;min-width:24px !important;min-height:24px !important;max-width:24px !important;max-height:24px !important;display:flex/);
   assert.match(css, /_MIc\._MIc:not\(#core-ui-boost\) > :is\(span,div\) :is\(svg,img\)\{width:100% !important;height:100% !important;object-fit:contain/);
 });
@@ -394,7 +394,7 @@ test("21. a panel wrapper spanning the overlay is left as Steam draws it; Big Pi
   assert.equal(styles.isWideWrapper(1348, 1348), true, "the overlay's full-screen wrapper");
   assert.equal(styles.isWideWrapper(855, 1348), false, "Quick Access's own popup window");
   assert.equal(styles.isWideWrapper(240, 1348), false, "the Steam menu's own popup window");
-  const css = styles.buildCoreUiCss({ quickaccess: { Menu: "_QM", Tab: "_QT", Tabs: "_QTs", TabGroupPanel: "_QG", Title: "_QTi", AllTabContents: "_QA", QuickAccessMenu: "_QQ" },
+  const css = styles.buildCoreUiCssSource({ quickaccess: { Menu: "_QM", Tab: "_QT", Tabs: "_QTs", TabGroupPanel: "_QG", Title: "_QTi", AllTabContents: "_QA", QuickAccessMenu: "_QQ" },
     mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", Container: "_MC", mainMenuCloseDurationMS: "1" } }, {}).css;
   assert.match(part(css, "qam-panel"), /_QM\._QM:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{background-color:#000000/);
   assert.match(part(css, "qam-rail-right"), /_QM\._QM:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{display:flex !important;flex-direction:row-reverse/);
@@ -404,7 +404,7 @@ test("21. a panel wrapper spanning the overlay is left as Steam draws it; Big Pi
 });
 
 test("22. in a game the Steam menu's icon column keeps Steam's geometry; edges gunmetal; no stretched dot", () => {
-  const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", ActiveDot: "_AD", NavigationColumn: "_NC", AppColumn: "_APC", mainMenuCloseDurationMS: "1" } }, {}).css;
+  const css = styles.buildCoreUiCssSource({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", ActiveDot: "_AD", NavigationColumn: "_NC", AppColumn: "_APC", mainMenuCloseDurationMS: "1" } }, {}).css;
   const ingame = part(css, "ingame-menu");
   // 3.3.15 (I2, second pass, TV 001527/001544/001553): no geometry of Core's in the icon column at all; Core's row
   // rules (menu-rows) stop at the navigation column.
@@ -426,7 +426,7 @@ test("23. Steam's game-menu pages and Settings get the base look; plugin pages n
   for (const path of ["/routes/library/home", "/library/app/2161700", "/library/app/2161700/tab/details", "/routes/library/collection/uc-1", "/awesome-mix/youtube-music-big-picture", "/discord", "/core/collection/uc-1", "/routes/downloads"])
     assert.equal(chrome.needsFallback(path), false, path);
   assert.equal(chrome.routeName("/routes/library/app/2161700/achievements"), "/library/app/<id>/achievements");
-  const css = part(styles.buildCoreUiCss({ footer: { BasicFooter: "_F", Opaque: "_O" } }, {}).css, "fallback-pages");
+  const css = part(styles.buildCoreUiCssSource({ footer: { BasicFooter: "_F", Opaque: "_O" } }, {}).css, "fallback-pages");
   assert.match(css, /html\[data-core-ui\] \[data-core-fallback-layer\]\{background-color:#000000 !important;background-image:none !important/);
   assert.match(css, /:where\(\[data-core-fallback\] \.DialogInput\)/);
   assert.doesNotMatch(css, /#1a9fff/i);
@@ -463,7 +463,7 @@ test("13. Steam's channel beside the update card: Stable recommended, a beta not
   assert.equal(main, readFileSync(new URL("../../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/main.py", import.meta.url), "utf8"), "main.py mirrored");
   assert.match(source("SteamChannelCard.tsx"), /call<\[string, number\], any>\("core_steam_channel_set", target, confirmations\)/);
   assert.match(source("index.tsx"), /<SteamChannelCard locale=\{locale\} \/>/);
-  assert.match(part(styles.buildCoreUiCss({ footer: { BasicFooter: "_F", Opaque: "_O" } }, {}).css, "steam-updater-hidden"), /\[data-core-steam-updater\]\{display:none/, "Steam's own picker stays hidden");
+  assert.match(part(styles.buildCoreUiCssSource({ footer: { BasicFooter: "_F", Opaque: "_O" } }, {}).css, "steam-updater-hidden"), /\[data-core-steam-updater\]\{display:none/, "Steam's own picker stays hidden");
 });
 
 // ---- 11. The avatar ring ----
@@ -492,7 +492,7 @@ test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and
   assert.equal(root.getAttribute("data-core-battery-low"), "1");
   stop();
   assert.equal(root.hasAttribute("data-core-dl"), false); assert.equal(root.hasAttribute("data-core-battery-low"), false);
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H", HeaderOpaque: "_HO" } }, {}).css, "avatar-ring");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H", HeaderOpaque: "_HO" } }, {}).css, "avatar-ring");
   // 3.3.14: a fixed 32 px circle. 3.3.15 (Home review F3): the ring is the box's own 2 px border (core3315 tests).
   assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;width:32px !important;[^}]*border-radius:50% !important;[^}]*border:2px solid var\(--core-event-ring, #1A1D21\) !important;outline:none/);
   assert.match(css, /:where\(\[data-core-dl\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\) \[data-core-avatar-arc\]\{display:block/);

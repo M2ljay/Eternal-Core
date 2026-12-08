@@ -17,7 +17,7 @@ const focus = loadTs("coreFocus.ts", {}, cache);
 const fit = loadTs("coreUiTourFit.ts", {}, cache);
 const tour = loadTs("coreUiTour.ts", {}, cache);
 const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
-const sheet = maps => styles.buildCoreUiCss(maps, {}).css;
+const sheet = maps => styles.buildCoreUiCssSource(maps, {}).css;
 
 // ---- W13 (URGENT): Home > Favorites' second row ----
 

@@ -17,7 +17,7 @@ const TABS = { library: { GamepadLibrary: "_L" }, tabbedpage: { Tab: "_T", TabTi
 
 test("W21: the tab row's spacing (12 px names: Core's smallest size, nine still fit), no L1 / R1, one marker", () => {
   assert.deepEqual(plain(styles.LIBRARY_TAB_ROW), { padding: "24px 28px 8px", gap: "clamp(6px,1.35vw,16px)", fontPx: 12, letterSpacing: "0.06em" });
-  const css = part(styles.buildCoreUiCss(TABS, {}).css, "library-tabs");
+  const css = part(styles.buildCoreUiCssSource(TABS, {}).css, "library-tabs");
   assert.match(css, /\._L\._L \._TR\._TR\{padding:24px 28px 8px !important;box-sizing:border-box !important\}/);
   assert.match(css, /\._L\._L :has\(> \._T\._T\)\{gap:clamp\(6px,1\.35vw,16px\) !important;justify-content:center !important\}/);
   assert.match(css, /\._T\._T \._TT\._TT\{font-size:12px !important;letter-spacing:0\.06em !important;white-space:nowrap !important\}/);
@@ -50,7 +50,7 @@ test("W21: the strip between the tab row and the grid: the focused title, the ta
 
 test("W21: the grid is padded the same on both sides (W14d) and the Library's footer takes the game pages' fade", () => {
   assert.equal(styles.LIBRARY_GRID_SIDE_PX, 36);
-  const css = styles.buildCoreUiCss(TABS, {}).css;
+  const css = styles.buildCoreUiCssSource(TABS, {}).css;
   assert.match(part(css, "chrome-backing"), /\[data-core-library-scroller\]\{padding-left:36px !important;padding-right:36px !important;scroll-padding-inline:36px !important\}/);
   assert.match(part(css, "game-footer-fade"), /body:has\(\._L\._L\) \._F\._F::before\{content:""/);
   assert.doesNotMatch(part(css, "chrome-backing"), /body:has\(\._L\._L\) \._F\._F::before/, "the old band is gone");

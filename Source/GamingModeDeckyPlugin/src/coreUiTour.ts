@@ -1714,7 +1714,11 @@ async function styleAbStep(deps: TourDeps, h: AbHelpers) {
     // The full sheet once more at the end: the first walk may have been the first to load some covers.
     await measure({ name: "core" });
   } finally { safe(() => ab.restore(), undefined); }
-  const verdict = safe(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+  const measured = safe(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+  // 3.4.24 (AD1): the sheet holds no :has() any more (coreHasMarks.ts), so the no-has variant measures the same sheet as
+  // core; the line says how many :has() selectors the live sheet holds, so a regression shows at once.
+  const hasCount = (stats as any)?.kinds?.has;
+  const verdict = { ...measured, line: typeof hasCount === "number" ? measured.line.replace(/^style A\/B/, `style A/B (${hasCount} :has() in the sheet)`) : measured.line };
   h.log(verdict.line);
   await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, verdict.line.slice(0, 200), undefined, { styleAb: { stats, results, verdict: verdict.line, steams: verdict.steams } });
 }

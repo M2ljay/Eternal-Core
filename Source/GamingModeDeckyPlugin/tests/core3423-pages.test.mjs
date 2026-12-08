@@ -26,7 +26,7 @@ const maps = {
   settings: { PagedSettingsDialog: "_33vqr13-jdnjTkKKTh414f", PagedSettingsDialog_PageListColumn: "_1d6VIquCc410kNE7rDAje6", PagedSettingsDialog_PageListItem: "_2mL2HfT5AkDXRi1YBnRWKa", Active: "_1ELdDY5kb5jxjXe-FpWBo5", PagedSettingDialog_ContentColumn: "_CC" },
   gamepaddialog: { Field: "_GF", Toggle: "_TG", ToggleRail: "_2bl0iQ9xigbq4Zd1NI6NZl", ToggleSwitch: "_TGS", On: "_ON" },
 };
-const sheet = styles.buildCoreUiCss(maps, {}).css;
+const sheet = styles.buildCoreUiCssSource(maps, {}).css;
 
 // ---- AC4 / AB4: the ROM tab row ----
 
@@ -290,7 +290,7 @@ test("AA1-AA3: obsidian pick pills, Recents' title and context label, the Club f
   const club = source("club/ClubTab.tsx");
   assert.match(club, /export const CLUB_FIELD = \{ rest: "rgba\(35,40,46,\.62\)", gutterPx: 15 \} as const;/);
   assert.match(club, /\.ph-club-name input:focus,\.ph-club-name \.DialogInput:focus,\.ph-club-name \.gpfocus input,\.ph-club-name \.gpfocuswithin input,\.ph-club-name input\.gpfocus\{\$\{coreFocus\("row", \{ important: true \}\)\}/);
-  assert.match(club, /\.ph-club-card:is\(\.gpfocus,:focus-visible,:has\(\.gpfocus\)\) \.ph-club-art::after\{opacity:1!important/);
+  assert.match(club, /\.ph-club-card:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\) \.ph-club-art::after\{opacity:1!important/);
   assert.deepEqual(plain(checks.pickPillVerdict({ fill: "rgba(8, 10, 14, 0.82)", radius: 999, height: 20 })), { id: "consoles", ok: true });
   assert.match(plain(checks.pickPillVerdict({ fill: "rgb(143, 124, 176)", radius: 0, height: 20 })).why, /not the frosted obsidian pill/);
   assert.match(plain(checks.pickPillVerdict({ fill: "rgba(8, 10, 14, 0.82)", radius: 0, height: 20 })).why, /not a pill/);

@@ -11,7 +11,7 @@ const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarge
 const cache = new Map();
 const created = [];
 const fakeReact = { createElement: (type, props) => { const element = { type, props }; created.push(element); return element; } };
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./decky": "__decky" };
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./decky": "__decky" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: {} };
   if (cache.has(file)) return cache.get(file);
@@ -128,7 +128,7 @@ test("the game view: one set of rules for Steam's page and The Collector's (Stea
     appheader: { TopCapsule: "_AhTop", ImgSrc: "_AhImg", BoxSizer: "_AhBox" },
     tabbedpage: { TabRow: "_TpRow", Tab: "_TpTab", TabTitle: "_TpTitle", GamepadTabbedPage: "_TpPage", TabContents: "_TpContents" },
   };
-  const sheet = styles.buildCoreUiCss(maps, {});
+  const sheet = styles.buildCoreUiCssSource(maps, {});
   for (const id of ["game-view-clear", "game-info-cards", "game-actions", "game-still-art", "rom-screen-two"]) assert.ok(sheet.applied.includes(id), id);
   const rule = id => sheet.css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "";
   assert.match(rule("game-view-clear"), /_AvGlass[^{]*\{[^}]*background-color:transparent/, "Steam's tinted panel is clear");
@@ -167,7 +167,7 @@ test("Steam menu: Friends & Chat is left out by its route or key, never its labe
 });
 
 test("the Steam menu and Quick Access reach the top edge: their placeholders lose the top bar's inset, never the footer band (3.3.12)", () => {
-  const sheet = styles.buildCoreUiCss({ quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" }, mainmenu: { Menu: "_MM", Item: "_MI", ViewPlaceholder: "_MVP" } }, {});
+  const sheet = styles.buildCoreUiCssSource({ quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" }, mainmenu: { Menu: "_MM", Item: "_MI", ViewPlaceholder: "_MVP" } }, {});
   const rule = sheet.css.split("\n").find(line => line.startsWith("/* panels-full-height */")) ?? "";
   // 3.3.12: only while its own switch is on (the html attribute coreUi.ts sets from fullPanelsSetting, off by default).
   // 3.3.12: the top edge only; the footer band below stays free (Steam's own bottom inset is kept).

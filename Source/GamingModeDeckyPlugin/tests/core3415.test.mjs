@@ -13,7 +13,7 @@ const cache = new Map();
 const focus = loadTs("coreFocus.ts", {}, cache);
 const styles = loadTs("coreUiStyles.ts", {}, cache);
 const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
-const sheet = maps => styles.buildCoreUiCss(maps, {});
+const sheet = maps => styles.buildCoreUiCssSource(maps, {});
 
 test("items 3, 12, 22, 23: one short line, 28 x 3, centred, 4 px up inside the box; art takes the same line, no ring", () => {
   const line = plain(focus.focusLineLayers());

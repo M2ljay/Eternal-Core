@@ -19,7 +19,7 @@ const tour = loadTs("coreUiTour.ts", {}, cache);
 const view = loadTs("coreGameView.ts", {}, cache);
 const ui = loadTs("coreUi.ts", {}, new Map());
 const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
-const sheet = maps => styles.buildCoreUiCss(maps, {}).css;
+const sheet = maps => styles.buildCoreUiCssSource(maps, {}).css;
 
 const GAME = { appdetails: { AppDetailsContainer: "_ADC", ActionRow: "_AR", ActionButtonAndStatusPanel: "_AP", PlaySection: "_PS", AppButtons: "_AB" },
   actionbutton: { PlayButton: "_PB", PlayButtonContainer: "_PBC", Green: "_G" }, playsection: { StatusAndStats: "_SS" },

@@ -80,7 +80,7 @@ test("X1: the Voice line names the controller way, no keyboard shortcut", () => 
 
 test("X1: Steam Settings' sidebar: CORE and SYSTEM group headers, hairlines, the open page a focused row", () => {
   const maps = { settings: { PagedSettingsDialog_PageListItem: "_LI", PagedSettingsDialog_PageListColumn: "_LC", PageListSeparator: "_SEP", Active: "_ACT" } };
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H" }, ...maps }, {}).css, "settings-groups-3420");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H" }, ...maps }, {}).css, "settings-groups-3420");
   assert.match(css, /content:var\(--core-settings-group-core, "Core"\) !important/);
   assert.match(css, /content:var\(--core-settings-group-system, "System"\) !important/);
   assert.match(css, /\._LI\._LI:has\(\[data-core-settings-icon\]\) \+ \._SEP\._SEP \+ \._LI\._LI/, "the first Steam row after the separator");
@@ -176,7 +176,7 @@ test("X2: Core UI off keeps Steam's menu; Desktop runs at once only with Core UI
   const index = source("index.tsx");
   assert.match(index, /if \(mode === "desktop" && coreUiSetting\.get\(\)\) \{ go\(\); return; \}/);
   assert.match(index, /starfield: core3420Copy\(currentLocale\) \} : undefined\)/);
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H" }, contextmenu: { contextMenuContents: "_CM", contextMenuItem: "_CI", Focused: "_F" } }, {}).css, "power-menu-3420");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H" }, contextmenu: { contextMenuContents: "_CM", contextMenuItem: "_CI", Focused: "_F" } }, {}).css, "power-menu-3420");
   assert.match(css, /_CM:has\(\[data-core-power-list\]\)\{background-color:transparent !important;background-image:none !important;border:0 !important;box-shadow:none !important/, "no box");
   assert.match(css, /\.core-power-kicker\{font-size:11px !important;font-weight:800 !important;letter-spacing:0\.18em !important;text-transform:uppercase !important;color:#9AA3AE/);
   assert.match(css, /max-width:440px !important;box-sizing:border-box !important;padding:13px 18px !important;[^}]*border-radius:5px !important/);
@@ -190,7 +190,7 @@ test("X2: Core UI off keeps Steam's menu; Desktop runs at once only with Core UI
 // ---- X6: Media's empty state ----
 
 test("X6: on an empty Media page no wrapper or false capture draws the plate or the line", () => {
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H" } }, {}).css, "media-empty-3420");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H" } }, {}).css, "media-empty-3420");
   assert.match(css, /\[data-react-nav-root\]:is\(html\[data-core-page="media"\]:has\(\.core-media-empty\) \*\) \.Focusable:has\(\.core-media-empty\)/);
   assert.match(css, /\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;outline:none !important;filter:none !important;transform:none !important/);
   assert.match(css, /::after\{display:none !important;opacity:0 !important;animation:none !important\}/);
@@ -217,7 +217,7 @@ test("X8: the tab row sticks at the top with its band as its border; scrollers k
   assert.equal(styles.GAME_TABS_CONTENT_GAP_PX, 16);
   assert.match(ui, /try \{ markGameTabsClear\(doc, dom\); \} catch/);
   assert.match(ui, /const offset = anchor\.getBoundingClientRect\(\)\.top - scroller\.getBoundingClientRect\(\)\.top \+ band;/, "Core's own scroll keeps the names where they were");
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H" }, appdetails: { AppDetailsContainer: "_ADC" }, appview: { ScrollContainer: "_SC" }, tabbedpage: { TabRow: "_TR", Tab: "_T", TabTitle: "_TT" } }, {}).css, "game-tabs-clear-3420");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H" }, appdetails: { AppDetailsContainer: "_ADC" }, appview: { ScrollContainer: "_SC" }, tabbedpage: { TabRow: "_TR", Tab: "_T", TabTitle: "_TT" } }, {}).css, "game-tabs-clear-3420");
   assert.match(css, /\._ADC\._ADC \._TR\._TR:not\(:is\([^)]*\) \*\)\{top:0 !important;border-top:40px solid #000000 !important;margin-top:-40px !important;box-shadow:none !important\}/);
   assert.match(css, /\._SC\._SC\[style\*="--core-game-tabs-clear"\][^{]*\{scroll-padding-top:calc\(var\(--core-game-tabs-clear\) \+ 16px\) !important\}/);
   const checks = loadTs("coreUiChecks.ts", {}, new Map());
@@ -230,7 +230,7 @@ test("X8: the tab row sticks at the top with its band as its border; scrollers k
 // ---- X9: Play's crimson ----
 
 test("X9: a focused Steam Play is the crimson fill alone: no shine layers, no inner fills, no animation", () => {
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H" }, appdetails: { ActionRow: "_AR", ActionButtonAndStatusPanel: "_P" }, actionbutton: { PlayButton: "_PB" } }, {}).css, "game-play-flat-3420");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H" }, appdetails: { ActionRow: "_AR", ActionButtonAndStatusPanel: "_P" }, actionbutton: { PlayButton: "_PB" } }, {}).css, "game-play-flat-3420");
   assert.match(css, /\._PB\._PB:is\(\.gpfocus,:focus-visible,:focus\)::before[^{]*\{display:none !important;content:none !important;opacity:0 !important/);
   assert.match(css, /\._PB\._PB:is\(\.gpfocus,:focus-visible,:focus\) :not\(svg\):not\(svg \*\)[^{]*\{background-color:transparent !important;background-image:none !important/);
   assert.match(css, /\._PB\._PB,[^{]*\{animation:none !important/);
@@ -294,7 +294,7 @@ test("X17: the Downloads page's parts are read by what they are; the route's emp
 });
 
 test("X17: the route's stylesheet: blue variables crimson, primary buttons, the graph, the banner, pills, the top bar's indicator gone", () => {
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H", HeaderDownloadContainer: "_HD" } }, {}).css, "downloads-route-3420");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H", HeaderDownloadContainer: "_HD" } }, {}).css, "downloads-route-3420");
   assert.match(css, /^\/\* downloads-route-3420 \*\/html\[data-core-ui\] \[data-react-nav-root\]:is\(html\[data-core-page="downloads"\] \*\)\{--gpSystemLightBlue:#E0314A !important;--gpColor-Blue:#E0314A !important;--gpStoreBlue:#E0314A !important\}/);
   assert.match(css, /:is\(button,\.DialogButton,\[role="button"\]\):not\(\[data-core-ui-chrome\]\):not\(\[data-core-ui-chrome\] \*\)\{background-color:#2A2F36 !important;background-image:none !important;color:#FFFFFF/, "Core's primary rest form");
   assert.match(css, /\[data-core-dl-part="graph"\][^{]*:is\(canvas\)\{filter:hue-rotate\(146deg\) saturate\(0\.85\) !important\}/);
@@ -302,7 +302,7 @@ test("X17: the route's stylesheet: blue variables crimson, primary buttons, the 
   assert.match(css, /\[data-core-dl-part="pill"\][^{]*\{background-color:#1A1D21 !important/);
   assert.match(css, /\[data-core-dl-part="status"\][^{]*\{overflow:visible !important;text-overflow:clip !important;white-space:normal/);
   assert.match(css, /html\[data-core-ui\] \._H\._H\{display:none !important\}|html\[data-core-ui\] \._HD\._HD\{display:none !important\}/, "Steam's indicator in the top bar");
-  assert.ok(styles.buildCoreUiCss({ header: { Header: "_H" } }, {}).applied.includes("downloads-route-3420"));
+  assert.ok(styles.buildCoreUiCssSource({ header: { Header: "_H" } }, {}).applied.includes("downloads-route-3420"));
   const checks = loadTs("coreUiChecks.ts", {}, new Map());
   const page = fill => ({ documentElement: { getAttribute: () => "downloads" }, querySelector: () => ({ querySelectorAll: () => [{ closest: () => null, tagName: "DIV", className: "x" }] }),
     defaultView: { getComputedStyle: () => ({ backgroundColor: fill }) } });
@@ -339,7 +339,7 @@ test("X20: a live crimson percentage pill on the Steam menu's Downloads row, gon
   assert.equal(ring.markMenuDownloadsRow(doc, "._Item", [{ key: "media", label: "Media" }, { key: "downloads", route: "/library/downloads", label: "Downloads" }]), true);
   assert.deepEqual(rows.map(item => item.a.has("data-core-menu-downloads")), [false, true, false]);
   assert.match(source("coreUi.ts"), /markMenuDownloadsRow\(doc, dom\.menuItem, \(window as any\)\[Symbol\.for\("core\.ui\.steamMenuItems"\)\]\)/);
-  const css = part(styles.buildCoreUiCss({ header: { Header: "_H" } }, {}).css, "menu-downloads-pill-3420");
+  const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H" } }, {}).css, "menu-downloads-pill-3420");
   assert.match(css, /\[data-core-menu-downloads\]:is\(html\[data-core-dl\] \*\)::after\{content:var\(--core-dl-label, ""\) !important;margin-left:auto !important;padding:2px 7px !important;border-radius:999px !important;background-color:#E0314A !important;color:#FFFFFF !important;font-size:10px !important;font-weight:800 !important;font-variant-numeric:tabular-nums/);
   assert.match(css, /\[data-core-menu-downloads\]:not\(:is\(html\[style\*="--core-dl-label"\] \*\)\)::after\{display:none !important\}/);
 });

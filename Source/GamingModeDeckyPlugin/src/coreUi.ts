@@ -49,6 +49,8 @@ import { avatarBatteryReport, markMenuDownloadsRow } from "./coreAvatarRing";
 // 3.4.21 (Y0): Core's own work, counted for the UI Tour (corePerf.ts).
 import { perfCount, perfTime } from "./corePerf";
 import { installLibraryKeeper } from "./coreLibraryKeeper";
+// 3.4.24 (AD1): the attributes that stand for the sheet's former :has() rules.
+import { applyHasMarks, clearHasMarks, newHasMarkState, type HasMark, type HasMarkState } from "./coreHasMarks";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
@@ -342,6 +344,12 @@ export function createCoreUi(deps: CoreUiDeps) {
   const writtenCss = new WeakMap<object, string>();
   let lastDom: CoreUiSheet["dom"] = {};
   const focusWatch = new Map<Document, (event: any) => void>();
+  // 3.4.24 (AD1): per document, the elements carrying each :has() mark (coreHasMarks.ts), the marks they were written
+  // for, the focus watch that re-marks the focus-state marks, and a frame already asked for.
+  const hasState = new Map<Document, { state: HasMarkState; marks?: HasMark[]; focus?: (event: any) => void; frame?: any; frameFocusOnly?: boolean }>();
+  // At most HAS_BUDGET_MS of mutation- and focus-driven re-marking a second (a pass always re-marks).
+  const HAS_BUDGET_MS = 24;
+  let hasWindowStart = 0, hasSpent = 0;
   // 3.3.10: per document, the scroll listener and the page scroller it last saw (the top bar hides past screen one).
   const scrollWatch = new Map<Document, { handler: (event: any) => void; scroller?: Element; hidden: boolean; home?: Element }>();
   // 3.3.10: per document, Quick Access's flipped rail (coreQamRail.ts) and Home's screen jumps.
@@ -973,6 +981,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         markHeaderDownload(element);
       } catch { /* The bar stays as it is. */ }
     }
+    // 3.4.24 (AD1): the footer's stars follow the bar's "backed" state (a focus-state :has() mark).
+    if (hasState.has(doc)) markHasSoon(doc, "focus");
   }
   function headerHeight(doc: Document, dom: CoreUiSheet["dom"]): number {
     try { const bar = dom.header ? doc.querySelector(dom.header) : null; return bar ? Math.round(bar.getBoundingClientRect().height) || 0 : 0; } catch { return 0; }
@@ -1256,6 +1266,54 @@ export function createCoreUi(deps: CoreUiDeps) {
   }
 
   // Removals (a route change, a page closing) are swept at once instead of on the next one-second sync.
+  // 3.4.24 (AD1): writes the :has() marks in one document (all of them, or the focus-state ones only). A new sheet (new
+  // marks) takes the old marks off first. Answers the time it took.
+  function markHas(doc: Document, only?: "focus"): number {
+    const marks = sheet?.hasMarks;
+    let entry = hasState.get(doc);
+    if (!entry) { entry = { state: newHasMarkState() }; hasState.set(doc, entry); }
+    if (entry.marks !== marks) { try { clearHasMarks(doc, entry.state); } catch { /* Gone. */ } entry.state = newHasMarkState(); entry.marks = marks; only = undefined; }
+    if (!marks?.length) return 0;
+    const start = deps.now();
+    perfTime(only ? "has-marks-focus" : "has-marks", () => { try { applyHasMarks(doc, marks, entry!.state, only); } catch { /* The next pass marks. */ } });
+    return Math.max(0, deps.now() - start);
+  }
+  // Re-marks before the next frame paints (one frame asked for at a time), within the budget; a pass catches up anything
+  // the budget left.
+  function markHasSoon(doc: Document, only?: "focus") {
+    const entry = hasState.get(doc);
+    if (!entry || !sheet?.hasMarks?.length) return;
+    if (entry.frame !== undefined) { if (!only) entry.frameFocusOnly = false; return; }
+    const now = deps.now();
+    if (now - hasWindowStart > 1000) { hasWindowStart = now; hasSpent = 0; }
+    if (hasSpent > HAS_BUDGET_MS) { if (!only) requestPass("has-budget"); return; }
+    entry.frameFocusOnly = only === "focus";
+    const run = () => {
+      entry.frame = undefined;
+      if (disposed || !styles.has(doc)) return;
+      hasSpent += markHas(doc, entry.frameFocusOnly ? "focus" : undefined);
+    };
+    try {
+      const view: any = doc.defaultView;
+      entry.frame = typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(run) : undefined;
+    } catch { entry.frame = undefined; }
+    if (entry.frame === undefined) run();
+  }
+  function watchHasFocus(doc: Document) {
+    const entry = hasState.get(doc);
+    if (!entry || entry.focus || !sheet?.hasMarks?.some(mark => mark.focus)) return;
+    const handler = () => markHasSoon(doc, "focus");
+    try { doc.addEventListener("focusin", handler, true); entry.focus = handler; } catch { /* Marked on passes. */ }
+  }
+  function unmarkHas(doc: Document) {
+    const entry = hasState.get(doc);
+    if (!entry) return;
+    if (entry.focus) { try { doc.removeEventListener("focusin", entry.focus, true); } catch { /* Gone. */ } }
+    if (entry.frame !== undefined) { try { (doc.defaultView as any)?.cancelAnimationFrame?.(entry.frame); } catch { /* Gone. */ } }
+    try { clearHasMarks(doc, entry.state); } catch { /* Gone. */ }
+    hasState.delete(doc);
+  }
+
   function observe(doc: Document) {
     if (observers.has(doc)) return;
     const Observer = (doc.defaultView as any)?.MutationObserver;
@@ -1285,7 +1343,11 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.4.22 (Z23): the first DOM change of a new route (React committing the new page) runs the pass right here,
         // before that frame paints, so the page's marks (tab icons, the strip, the grid's place) are there on frame 0.
         if (routeChanged()) { passNow("route", true); return; }
-        if (!pagePending) { for (const record of records) { if (pageChange(record)) { pagePending = true; requestPass("mutation"); break; } } }
+        // 3.4.24 (AD1): a new element outside the Library's grid also gets its :has() marks before this frame paints.
+        let fresh = false;
+        for (const record of records) { if (pageChange(record)) { fresh = true; break; } }
+        if (fresh && !pagePending) { pagePending = true; requestPass("mutation"); }
+        if (fresh) markHasSoon(doc);
         // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
         // what it scanned), at most once a second, never the whole pass.
         if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => (scroller as any).contains?.(record.target)))) {
@@ -1643,6 +1705,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     let screenWidth = 0;
     for (const doc of docs) { try { screenWidth = Math.max(screenWidth, Number(doc.defaultView?.innerWidth) || 0); } catch {} }
     for (const [doc, observer] of observers) if (!docs.includes(doc)) { try { observer.disconnect(); } catch {} observers.delete(doc); }
+    for (const doc of [...hasState.keys()]) if (!docs.includes(doc)) hasState.delete(doc);
     for (const [doc, handler] of focusWatch) if (!docs.includes(doc)) { try { doc.removeEventListener("focusin", handler, true); } catch {} focusWatch.delete(doc); }
     for (const [doc, watch] of scrollWatch) if (!docs.includes(doc)) { try { doc.removeEventListener("scroll", watch.handler, true); } catch {} scrollWatch.delete(doc); }
     for (const [doc, stop] of railWatch) if (!docs.includes(doc)) { stop(); railWatch.delete(doc); }
@@ -1708,6 +1771,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
         if (fullPanels && !fullNow) doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
         if (!fullPanels && fullNow) doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
+        // 3.4.24 (AD1): the sheet's :has() marks, after the page's own attributes (the marks' queries read them).
+        markHas(doc);
         phase("attach", () => { attach(doc, current.hosts, screenWidth); });
         observe(doc);
         watchGameView(doc, current.dom ?? {});
@@ -1757,6 +1822,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         phase("decorate", () => { try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ } });
         phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
         noteTopBar(doc, current.maps);
+        // 3.4.24 (AD1): focus-state :has() marks follow the focus (after the page's own focus watches).
+        watchHasFocus(doc);
       } catch { /* A Steam popup may close while it is being styled. */ }
     }
     noteSettingsGuard(guardSeen);
@@ -1788,6 +1855,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     observers.clear();
     for (const [doc, handler] of focusWatch) { try { doc.removeEventListener("focusin", handler, true); } catch {} }
     focusWatch.clear();
+    for (const doc of [...hasState.keys()]) unmarkHas(doc);
     for (const [doc, watch] of scrollWatch) { try { doc.removeEventListener("scroll", watch.handler, true); } catch {} }
     scrollWatch.clear();
     for (const stop of railWatch.values()) stop();

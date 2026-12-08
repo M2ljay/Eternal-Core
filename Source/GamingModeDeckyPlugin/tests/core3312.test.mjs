@@ -23,7 +23,7 @@ const fakeReact = {
 };
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const cache = new Map();
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./decky": "__decky", "@decky/ui": "__ui" };
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./decky": "__decky", "@decky/ui": "__ui" };
 const sandboxWindow = {};
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
@@ -48,7 +48,7 @@ const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id}
 // ---- 1. The footer ----
 
 test("1. the footer has no edge line, and the full-height panels stop at the footer band", () => {
-  const sheet = styles.buildCoreUiCss({ footer: { BasicFooter: "_FtB", Opaque: "_FtO" },
+  const sheet = styles.buildCoreUiCssSource({ footer: { BasicFooter: "_FtB", Opaque: "_FtO" },
     quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" }, mainmenu: { Menu: "_MM", Item: "_MI", ViewPlaceholder: "_MVP" } }, {});
   const footer = part(sheet.css, "chrome-footer");
   assert.match(footer, /_FtB\._FtB:not\(#core-ui-boost\) > \*::after\{border-top:0 !important;border-bottom:0 !important;border-image:none !important;outline:none !important;box-shadow:none !important\}/,
@@ -151,7 +151,7 @@ test("3. the trim follows Core UI (index.tsx) and both of Steam's render paths g
 });
 
 test("3. the power menu's look (3.3.15): a floating gunmetal panel, gunmetal edge, steel rows and icons, raised focus with the crimson bar, Cancel hidden", () => {
-  const sheet = styles.buildCoreUiCss({ contextmenu: { contextMenuContents: "_CmC", contextMenuItem: "_CmI", BasicContextMenuHeader: "_CmH", Focused: "_CmF", Destructive: "_CmD", ContextMenuSeparator: "_CmS" } }, {});
+  const sheet = styles.buildCoreUiCssSource({ contextmenu: { contextMenuContents: "_CmC", contextMenuItem: "_CmI", BasicContextMenuHeader: "_CmH", Focused: "_CmF", Destructive: "_CmD", ContextMenuSeparator: "_CmS" } }, {});
   const rule = part(sheet.css, "power-menu");
   assert.match(rule, /_CmC\._CmC:not\(#core-ui-boost\):has\(\[data-core-power-menu\]\)\{background-color:#000000 !important;[^}]*border:1px solid #1A1D21 !important;outline:none !important;border-radius:var\(--core-radius-float, 8px\)/);
   assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\)\._CmD\._CmD:not\(#core-ui-boost\)\{color:#D6DCE4/, "no danger red in the power menu");
@@ -221,7 +221,7 @@ test("4. Steam's Check For Updates and client beta rows are found by what they c
 });
 
 test("4. the stylesheet hides marked rows; Core UI off removes the marks; Core's own update card is never looked at", () => {
-  const sheet = styles.buildCoreUiCss({ settings: fake("S", fixtures.settings.keys), gamepaddialog: { Field: "_GdField", FieldLabel: "_GdLabel" } }, {});
+  const sheet = styles.buildCoreUiCssSource({ settings: fake("S", fixtures.settings.keys), gamepaddialog: { Field: "_GdField", FieldLabel: "_GdLabel" } }, {});
   assert.match(part(sheet.css, "steam-updater-hidden"), /html\[data-core-ui\] \[data-core-steam-updater\]\{display:none !important\}/);
   assert.equal(sheet.dom.field, "._GdField");
   assert.equal(sheet.dom.settingsPage, "._SPagedSettingDialog_ContentColumn,._SPagedSettingsDialog_PageContent,._SResponsiveActivePage,._SPagedSettingsDialog");
@@ -236,7 +236,7 @@ test("4. the stylesheet hides marked rows; Core UI off removes the marks; Core's
 
 test("5. Settings and Downloads are Starfield hosts; their inner layers are clear; Downloads in Core's colours", () => {
   const maps = { settings: fake("S", fixtures.settings.keys), downloads: fake("D", fixtures.downloads.keys), gamepaddialog: { Field: "_GdField", FieldLabel: "_GdLabel" } };
-  const sheet = styles.buildCoreUiCss(maps, {});
+  const sheet = styles.buildCoreUiCssSource(maps, {});
   const hosts = plain(sheet.hosts);
   const steam = hosts.filter(host => host.source === "steam");
   assert.deepEqual(steam.map(host => host.id), ["settings", "settings-list", "settings-content", "downloads"]);

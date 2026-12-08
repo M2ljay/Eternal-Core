@@ -20,6 +20,8 @@
 // all pure): tests run it against fake Decky 3 and Decky 4 libraries.
 
 import { findClassModule } from "./steamModules";
+// 3.4.24 (AD1): the built sheet holds no :has(); each one becomes a Core-set attribute (coreHasMarks.ts).
+import { expandHas, stripHas, type HasMark } from "./coreHasMarks";
 // 3.4.22 (Z22): the controller stat's own class names, learned once by coreUiDom.ts markControllerStats.
 import { learnedControllerStatClasses } from "./coreLearnedClasses";
 
@@ -4023,6 +4025,8 @@ export type CoreUiSheet = {
   css: string; applied: string[]; skipped: string[]; hosts: CoreUiHost[]; clock?: string;
   // 3.3.4, for the snapshot: the maps found, how each was found, and per rule the plain selectors it targets.
   maps?: CoreUiMaps; routes?: Record<string, CoreUiMapRoute>; ruleTargets?: Record<string, string>;
+  // 3.4.24 (AD1): the marks that stand for the sheet's former :has() rules (coreHasMarks.ts; coreUi.ts writes them).
+  hasMarks?: HasMark[];
   // 3.3.8: per missing map, the closest class map's key names (closestCoreUiCandidates).
   candidates?: Partial<Record<CoreUiMapName, CoreUiMapCandidate>>;
   // 3.3.10: per map that more than one module matched, which was taken (findCoreUiMapsDetailed).
@@ -4166,8 +4170,24 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     panelWrappers: [plainSelector(maps.quickaccess, "Menu"), plainSelector(maps.quickaccess, "Container"), plainSelector(maps.quickaccess, "QuickAccessMenu"),
       plainSelector(maps.mainmenu, "Menu"), plainSelector(maps.mainmenu, "Container"), plainSelector(maps.mainmenu, "MainMenuEmbedded")].filter(Boolean).join(",") || undefined,
   };
-  const css = parts.join("\n");
-  return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(css) };
+  // 3.4.24 (AD1, the Library's long tasks: 466 ms/s with the sheet's :has() rules, 0 without): every :has() in the
+  // sheet becomes a Core-set attribute (coreHasMarks.ts); the in-game menu's focus-state classes are named so a mark that
+  // tests one is also re-marked on focus moves.
+  const stateClasses = ["FocusedColumn", "NavColumnFocused", "ControllerColumnFocused", "ActiveContent"]
+    .flatMap(key => classAlternatives(has(maps.mainmenu, key) ? maps.mainmenu![key] : "") ?? []).flat();
+  const source = parts.join("\n");
+  const stripped = stripHas(source, { stateClasses });
+  const css = stripped.css;
+  // The snapshot's per-rule targets stay the rules as written (it matches them with a one-shot query).
+  return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(source), hasMarks: stripped.marks };
+}
+
+// 3.4.24 (AD1): the sheet as its rules write it, every :has() in place (coreHasMarks.ts expandHas; a test proves that
+// stripping and expanding Core's whole sheet gives it back unchanged). For tests that read rule shapes; Steam gets
+// buildCoreUiCss's sheet, which holds no :has().
+export function buildCoreUiCssSource(maps: CoreUiMaps, options: { mark?: string; wordmark?: string } = {}): CoreUiSheet {
+  const sheet = buildCoreUiCss(maps, options);
+  return { ...sheet, css: expandHas(sheet.css, sheet.hasMarks ?? []) };
 }
 
 const STATE = /^(\.gpfocus|\.gpfocuswithin|:hover|:focus|:focus-visible|:focus-within)$/;
