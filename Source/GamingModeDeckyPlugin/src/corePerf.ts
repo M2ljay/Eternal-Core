@@ -31,9 +31,62 @@ export function perfCount(name: string, ms = 0): void {
 }
 
 // Runs `work`, counted and timed under `name`; answers what it answers (and throws what it throws).
+// 3.4.22 (Z1): while the UI Tour measures (perfSpans(true)), each run is also kept as a span (absolute time, so a long
+// task reported to another window of the same thread can be matched to it) and written to the window's User Timing as
+// a `core:<name>` measure, so DevTools and the tour can tell Core's part of a long task from Steam's.
 export function perfTime<T>(name: string, work: () => T): T {
   const started = clock();
-  try { return work(); } finally { perfCount(name, clock() - started); }
+  try { return work(); } finally { const ended = clock(); perfCount(name, ended - started); if (spans().on) perfSpan(name, started, ended); }
+}
+
+// ---- 3.4.22 (Z1): spans, for attributing long tasks ----
+export type PerfSpan = { name: string; start: number; end: number };
+export const PERF_SPAN_LIMIT = 4000;
+const SPAN_KEY = Symbol.for("core.perf.spans");
+type SpanStore = { on: boolean; list: PerfSpan[] };
+function spans(): SpanStore {
+  const host = globalThis as any;
+  let value = host[SPAN_KEY] as SpanStore | undefined;
+  if (!value || typeof value !== "object") { value = { on: false, list: [] }; try { host[SPAN_KEY] = value; } catch { /* A plain object then. */ } }
+  return value;
+}
+const origin = (): number => { try { return typeof performance !== "undefined" && Number.isFinite(performance.timeOrigin) ? performance.timeOrigin : 0; } catch { return 0; } };
+// Spans are kept (and measures written) only while on: off by default, so nothing grows outside a tour.
+export function perfSpans(on: boolean): void {
+  const store = spans();
+  store.on = !!on;
+  if (!on) {
+    store.list.length = 0;
+    try { for (const name of new Set(((performance as any).getEntriesByType?.("measure") ?? []).map((entry: any) => String(entry.name)).filter((name: string) => name.startsWith("core:")))) performance.clearMeasures(name as string); } catch { /* No User Timing. */ }
+  }
+}
+// One span of `name` from `start` to `end` (this window's performance.now() clock), kept in absolute time.
+export function perfSpan(name: string, start: number, end: number): void {
+  const store = spans();
+  if (!store.on || !(end >= start)) return;
+  const base = origin();
+  store.list.push({ name, start: base + start, end: base + end });
+  if (store.list.length > PERF_SPAN_LIMIT) store.list.splice(0, store.list.length - PERF_SPAN_LIMIT);
+  try { (performance as any).measure?.(`core:${name}`, { start, end }); } catch { /* No User Timing L3. */ }
+}
+// The spans kept so far (absolute ms).
+export function perfSpanList(): PerfSpan[] { return spans().list.slice(); }
+// How much of each long task (absolute start, duration) Core's spans cover, per handler. Pure.
+export function attributeLongTasks(tasks: Array<{ start: number; duration: number }>, list: PerfSpan[]): { coreMs: number; otherMs: number; by: Record<string, number> } {
+  const by: Record<string, number> = {};
+  let coreMs = 0, total = 0;
+  for (const task of tasks ?? []) {
+    const from = Number(task?.start), to = from + (Number(task?.duration) || 0);
+    if (!Number.isFinite(from) || !(to > from)) continue;
+    total += to - from;
+    let inTask = 0;
+    for (const span of list ?? []) {
+      const overlap = Math.min(to, span.end) - Math.max(from, span.start);
+      if (overlap > 0) { by[span.name] = (by[span.name] ?? 0) + overlap; inTask += overlap; }
+    }
+    coreMs += Math.min(inTask, to - from);
+  }
+  return { coreMs, otherMs: Math.max(0, total - coreMs), by };
 }
 
 // A copy of every counter now.

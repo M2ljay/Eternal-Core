@@ -20,7 +20,7 @@ import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
 import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe } from "./coreUiTour";
-import { perfDelta, perfSnapshot, type PerfCounters } from "./corePerf";
+import { attributeLongTasks, perfDelta, perfSnapshot, perfSpanList, perfSpans, type PerfCounters } from "./corePerf";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId, setDeckyTabTourReveal } from "./deckyNativeTabPreference";
@@ -571,7 +571,10 @@ export function startTourPerf(): PerfProbe | undefined {
   const view: any = doc?.defaultView;
   if (!view || typeof view.requestAnimationFrame !== "function") return undefined;
   const now = () => Number(view.performance?.now?.() ?? performance.now());
-  const deltas: number[] = [], tasks: Array<{ duration: number; by?: string; start: number }> = [];
+  const deltas: number[] = [], tasks: Array<{ duration: number; by?: string; start: number; abs: number }> = [];
+  // 3.4.22 (Z1): Core's handlers are kept as spans while the walk runs (corePerf.ts), so each long task can be split
+  // into Core's part and the rest (Steam's own work).
+  try { perfSpans(true); } catch { /* No attribution. */ }
   const mutations = { records: 0, added: 0, classes: 0, styles: 0 };
   let paused = false, done = false, last: number | undefined, frame: any, elapsed = 0, since = now();
   let core: PerfCounters = {}, coreFrom = perfSnapshot();
@@ -591,7 +594,8 @@ export function startTourPerf(): PerfProbe | undefined {
         for (const entry of list.getEntries()) {
           const by = (entry.attribution ?? []).map((item: any) => [item?.containerType, item?.containerName || item?.containerSrc || item?.containerId, item?.name].filter(Boolean).join(":")).filter(Boolean)[0] || String(entry.name ?? "");
           // The same task can be reported to two windows of one thread: counted once.
-          if (!tasks.some(task => Math.abs(task.start - entry.startTime) < 1 && Math.abs(task.duration - entry.duration) < 1)) tasks.push({ duration: Number(entry.duration) || 0, by, start: Number(entry.startTime) || 0 });
+          const abs = (Number(host.performance?.timeOrigin) || 0) + (Number(entry.startTime) || 0);
+          if (!tasks.some(task => Math.abs(task.abs - abs) < 1 && Math.abs(task.duration - entry.duration) < 1)) tasks.push({ duration: Number(entry.duration) || 0, by, start: Number(entry.startTime) || 0, abs });
         }
       });
       observer.observe({ entryTypes: ["longtask"] });
@@ -616,7 +620,10 @@ export function startTourPerf(): PerfProbe | undefined {
   const read = () => {
     const running = paused ? 0 : now() - since;
     if (!paused) { addCore(); coreFrom = perfSnapshot(); }
-    return perfSummary({ elapsedMs: elapsed + running, deltas, longTasks: tasks.filter(task => !inGap(task.start)), mutations, core });
+    const kept = tasks.filter(task => !inGap(task.start));
+    let split: ReturnType<typeof attributeLongTasks> | undefined;
+    try { split = attributeLongTasks(kept.map(task => ({ start: task.abs, duration: task.duration })), perfSpanList()); } catch { split = undefined; }
+    return perfSummary({ elapsedMs: elapsed + running, deltas, longTasks: kept, mutations, core, longTaskSplit: split });
   };
   return {
     read,
@@ -629,6 +636,7 @@ export function startTourPerf(): PerfProbe | undefined {
       try { view.cancelAnimationFrame(frame); } catch { /* Gone. */ }
       for (const { observer } of observers) { try { observer.disconnect(); } catch { /* Gone. */ } }
       try { mutationObserver?.disconnect(); } catch { /* Gone. */ }
+      try { perfSpans(false); } catch { /* Nothing kept. */ }
       return result;
     },
   };

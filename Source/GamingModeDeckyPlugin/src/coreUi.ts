@@ -12,11 +12,11 @@
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
 import { installTabFollow } from "./coreTabFollow";
-import { LIBRARY_STRIP, removeLibraryStrip, setLibraryStripTitle, syncLibraryStrip } from "./coreLibraryStrip";
-import { FOCUS_STRIP_TITLE_CLASS } from "./coreFocusStrip";
+import { LIBRARY_STRIP, openTabCount, removeLibraryStrip, setLibraryStripTitle, syncLibraryStrip } from "./coreLibraryStrip";
+import { FOCUS_STRIP_ATTRIBUTE, FOCUS_STRIP_TITLE_CLASS } from "./coreFocusStrip";
 import { coverOf, focusedElement } from "./coreCoverEdge";
 import {
-  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_HOME_ONE_OFF_ATTRIBUTE, homeRowOff, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, CORE_LIBRARY_TOP_VAR, LIBRARY_TOP_CLEAR_PX, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
+  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_HOME_ONE_OFF_ATTRIBUTE, homeRowOff, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, CORE_LIBRARY_TOP_VAR, CORE_LIBRARY_TOP_ROOT_VAR, TABS_FIT_ATTRIBUTE, LIBRARY_TOP_CLEAR_PX, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHiddenOnPage, CORE_HOME_PAGE_ATTRIBUTE, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
@@ -200,6 +200,16 @@ export const STAR_SCROLL_HOLD_MS = 180;
 // clearance, so a lower tab row moves the grid down with it. Pure.
 // 3.4.21 (Y0c): pages whose long grid holds the stars still (drawn once). The Library is found by its marked grid.
 export const STARS_HELD_PAGES = ["media", "search"] as const;
+// 3.4.22 (Z1): when the DOM pass runs (createCoreUi: the one-second loop carries data only). A route is read every
+// ROUTE_WATCH_MS; after a change the pass runs on the next frame and again at PASS_SETTLE_MS; a page change seen by the
+// mutation observer waits PASS_DEBOUNCE_MS and keeps PASS_SPACING_MS from the previous pass.
+export const ROUTE_WATCH_MS = 100;
+export const PASS_SETTLE_MS = [150, 450, 1100, 2400] as const;
+export const PASS_DEBOUNCE_MS = 120;
+export const PASS_SPACING_MS = 900;
+// 3.4.22 (Z29): the backend's top-bar badge (main.py _TOPBAR_DATE_BADGE_ID) and the marks its script puts on the clock.
+export const TOPBAR_BADGE_ID = "playhub-topbar-date";
+export const TOPBAR_CLOCK_MARKS = ["data-core-clock", "data-core-clock-weather", "data-playhub-clock-left", "data-core-clock-time-only"] as const;
 export function starsHeldOnPage(page: string): boolean { return (STARS_HELD_PAGES as readonly string[]).includes(page); }
 // 3.4.21 (Y1): a grid scroller Steam positions absolutely (the Library's _TabContentsScroll, top 0 under the tab row in
 // every 3.4.20 snapshot) has its top edge moved under the strip instead of a padding: the covers can no longer scroll up
@@ -324,7 +334,9 @@ export function createCoreUi(deps: CoreUiDeps) {
   const edits = new InlineEdits();
   const fullHeight = createFullHeight(edits);
   const chromes = new Set<Element>();
-  const observers = new Map<Document, { disconnect(): void }>();
+  const observers = new Map<Document, { disconnect(): void; takeRecords?: () => any[] }>();
+  // 3.4.22 (Z1): the sheet text each style element was given last.
+  const writtenCss = new WeakMap<object, string>();
   let lastDom: CoreUiSheet["dom"] = {};
   const focusWatch = new Map<Document, (event: any) => void>();
   // 3.3.10: per document, the scroll listener and the page scroller it last saw (the top bar hides past screen one).
@@ -343,6 +355,46 @@ export function createCoreUi(deps: CoreUiDeps) {
       if (!orb.isConnected) { orbs.delete(orb); continue; }
       if (orb.getAttribute("data-state") !== state) orb.setAttribute("data-state", state);
     }
+  }
+  // ---- 3.4.22 (Z29, Vonn's video 8933: back on Home, the weather popped into the top bar ~1 s after it painted and
+  // shifted the status cluster) ----
+  // The badge (the date and the weather, TOPBAR_BADGE_ID, drawn by the plugin backend's top-bar script) and its marks on
+  // the clock are kept in memory on every pass; when Steam rebuilds the top bar, the mutation observer (which runs
+  // before the frame paints) puts the same badge, the clock's marks and Jarvis's orb on the new clock at once. The
+  // backend's script then finds everything already in place and changes nothing. Nothing here runs on a timer.
+  type KeptTopBar = { badge?: Element; owner?: Element; marks: Array<[string, string]>; clock?: string };
+  const topBarKept = new Map<Document, KeptTopBar>();
+  function keepTopBar(doc: Document, clockSelector: string | undefined) {
+    if (!clockSelector) return;
+    try {
+      const badge = doc.getElementById(TOPBAR_BADGE_ID);
+      const clock = badge?.parentElement;
+      if (!badge || !clock || !clock.matches?.(clockSelector)) { if (!topBarKept.has(doc)) topBarKept.set(doc, { marks: [], clock: clockSelector }); else topBarKept.get(doc)!.clock = clockSelector; return; }
+      const marks: Array<[string, string]> = [];
+      for (const name of TOPBAR_CLOCK_MARKS) { const value = clock.getAttribute(name); if (value !== null) marks.push([name, value]); }
+      topBarKept.set(doc, { badge, owner: clock, marks, clock: clockSelector });
+    } catch { /* Kept as it was. */ }
+  }
+  function rehomeTopBar(doc: Document) {
+    const kept = topBarKept.get(doc);
+    if (!kept?.clock) return;
+    const orbGone = !!deps.orb && [...orbs].some(orb => (orb as any).ownerDocument === doc && !orb.isConnected);
+    // Only a rebuilt top bar (the clock the badge sat in is gone too): a badge the backend's script took away itself (a
+    // game started, the date switched off) stays away.
+    const badgeGone = !!kept.badge && !kept.badge.isConnected && !!kept.owner && !kept.owner.isConnected && !kept.marks.some(([name]) => name === "data-core-clock-time-only");
+    if (!orbGone && !badgeGone) return;
+    perfTime("top-bar-rehome", () => {
+      let clock: Element | null = null;
+      try { clock = doc.querySelector(kept.clock!); } catch { clock = null; }
+      if (!clock) return;
+      if (badgeGone && kept.badge && !doc.getElementById(TOPBAR_BADGE_ID)) {
+        try {
+          for (const [name, value] of kept.marks) if (clock.getAttribute(name) !== value) clock.setAttribute(name, value);
+          clock.insertBefore(kept.badge, clock.querySelector("#decky-weather-topbar-badge"));
+        } catch { /* The backend's script puts it back. */ }
+      }
+      if (orbGone) placeOrb(doc, kept.clock);
+    });
   }
   // The orb sits right after Steam's clock; put back if Steam re-renders the top bar.
   function placeOrb(doc: Document, clockSelector: string | undefined) {
@@ -450,15 +502,16 @@ export function createCoreUi(deps: CoreUiDeps) {
       const host = route === "library" && dom.library && scroller ? (scroller.closest?.(dom.library) ?? doc.querySelector(dom.library)) : null;
       row = host && dom.tabRow ? host.querySelector(dom.tabRow) : null;
       // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
-      const shown = syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host });
+      const shown = syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host, count: openTabCount(row, dom.tab, dom.tabSelected, dom.tabCount) });
       // 3.4.21 (Y2, tour 3.4.20 09 / 10: "the strip does not name the focused cover"): the focus a page lands with comes
       // before the strip exists (no focus move names it); an empty strip is named from the focused cover on the sync.
+      // 3.4.22 (Z2, Z15: "Among Us 3D: VR" over the focused "Among Us VR" after L1 / R1): the pass that follows a tab
+      // switch (a route change, coreUi's passNow) names the cover that holds the focus in this tab's grid, whatever the
+      // strip said, since the edge guard's read at the button's release may have come before the new tab rendered.
       if (shown && dom.capsule) {
         const title = doc.querySelector(`#${LIBRARY_STRIP.id} .${FOCUS_STRIP_TITLE_CLASS}`);
-        if (title && !String(title.textContent ?? "").trim()) {
-          const tile = coverOf(focusedElement(doc), dom.capsule);
-          if (tile && scroller?.contains?.(tile)) setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } });
-        }
+        const tile = title ? coverOf(focusedElement(doc), dom.capsule) : undefined;
+        if (tile && scroller?.contains?.(tile)) setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } });
       }
     } catch { /* No strip. */ }
     try {
@@ -475,10 +528,16 @@ export function createCoreUi(deps: CoreUiDeps) {
         // (Steam's, read once) is where it would sit, so the offset does not feed on itself.
         let mode = "";
         try { if (String(doc.defaultView?.getComputedStyle?.(el)?.position) === "absolute") mode = LIBRARY_SCROLLER_TOP_MODE; } catch { mode = ""; }
-        if (mode && !libraryOwnPlace.has(el)) libraryOwnPlace.set(el, (top ?? 0) - (el.getAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE) === LIBRARY_SCROLLER_TOP_MODE ? parseFloat(String(el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR))) || 0 : 0));
+        // 3.4.22 (Z15): Steam's own place for it is its box's top less the `top` it is drawn with now (Steam's own is 0),
+        // whoever set that top (Core's mark on this element, or the document-wide rule a new tab's scroller takes on
+        // its first frame), so the offset never feeds on itself.
+        if (mode) { let drawn = 0; try { drawn = parseFloat(String(doc.defaultView?.getComputedStyle?.(el)?.top ?? "0")) || 0; } catch { drawn = 0; } libraryOwnPlace.set(el, (top ?? 0) - drawn); }
         const value = mode ? `${libraryTopOffset(rowBottom, libraryOwnPlace.get(el))}px` : `${libraryTopPad(libraryOwnTop.get(el) ?? 0, rowBottom, top)}px`;
         if (el.getAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE) !== mode) el.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, mode);
         if (el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR) !== value) el.style.setProperty(CORE_LIBRARY_TOP_VAR, value);
+        // 3.4.22 (Z15, Z23): the same top for the whole document, so the next tab's grid scroller starts in the same place
+        // on its first frame (coreUiStyles.ts library-grid-start-3422), not at Steam's 0 until a pass marks it.
+        if (mode && rowBottom !== undefined && root.style.getPropertyValue(CORE_LIBRARY_TOP_ROOT_VAR) !== value) root.style.setProperty(CORE_LIBRARY_TOP_ROOT_VAR, value);
       }
     } catch { /* Steam's padding stays. */ }
   }
@@ -662,6 +721,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         // tab's name plate bleeds past it, so a row whose tabs all fit read as overflowing whenever the last tab was picked.
         const spans = own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left + scroller.scrollLeft, right: r.right + scroller.scrollLeft }; });
         const overflowing = tabsOverflow(view, spans);
+        // 3.4.22 (Z14): a row whose tabs all fit clips instead of scrolling (coreUiStyles.ts library3422Css).
+        if (!overflowing !== scroller.hasAttribute(TABS_FIT_ATTRIBUTE)) scroller.toggleAttribute(TABS_FIT_ATTRIBUTE, !overflowing);
         // A row that fits is never left scrolled (a bleed-driven scroll, or Steam's own, cut ALL GAMES at the left edge).
         let focusedRow = false;
         try { focusedRow = !!row.querySelector(".gpfocus, :focus-visible") || row.matches(".gpfocuswithin, :focus-within"); } catch { focusedRow = false; }
@@ -1209,6 +1270,22 @@ export function createCoreUi(deps: CoreUiDeps) {
       });
       const observer = new Observer((records: any[]) => {
         perfCount("ui-observer");
+        // 3.4.22 (Z1, Z23, Z29): something new on the page (a dialog, a menu, a page's late part) asks for a DOM pass,
+        // event-driven instead of the one-second loop. The Library grid's own churn (virtualized covers added and
+        // removed on every scroll step) never does: nothing in the pass is needed for a cover scrolled in.
+        // 3.4.22 (Z29): before this frame paints, a top bar Steam rebuilt (back on Home) gets the date and weather
+        // badge and Jarvis's orb back at once, from what Core kept of them, instead of on a later pass.
+        if (topBarKept.has(doc)) rehomeTopBar(doc);
+        // 3.4.22 (Z23): the first DOM change of a new route (React committing the new page) runs the pass right here,
+        // before that frame paints, so the page's marks (tab icons, the strip, the grid's place) are there on frame 0.
+        if (routeChanged()) { passNow("route", true); return; }
+        if (!pagePending) { for (const record of records) { if (pageChange(record)) { pagePending = true; requestPass("mutation"); break; } } }
+        // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
+        // what it scanned), at most once a second, never the whole pass.
+        if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => (scroller as any).contains?.(record.target)))) {
+          badgesPending = true;
+          later(() => { badgesPending = false; perfTime("library-badges", () => { try { markCoverBadges(Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${lastDom.capsule}`)).slice(0, 120)); } catch { /* Steam's badges stay. */ } }); }, 1000);
+        }
         // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
         if (!added && lastDom.contextMenu && records.some(record => record?.addedNodes?.length)) added = true;
         if (!removed && surfaces.size && records.some(record => record?.removedNodes?.length)) removed = true;
@@ -1218,6 +1295,8 @@ export function createCoreUi(deps: CoreUiDeps) {
       });
       observer.observe(doc.body, { childList: true, subtree: true });
       observers.set(doc, observer);
+      // 3.4.22 (Z1): a window resized asks for a pass (the one-second loop no longer reads sizes).
+      try { view?.addEventListener?.("resize", () => requestPass("resize"), { passive: true }); } catch { /* The route watch still passes. */ }
     } catch { /* The one-second sync still sweeps. */ }
   }
 
@@ -1543,6 +1622,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     }
   }
 
+  // 3.4.22 (Z1): each part of the DOM pass is timed on its own ("pass-library", ...), so the tour names the costly one.
+  const phase = (name: string, work: () => void) => { try { perfTime(`pass-${name}`, work); } catch { /* The part keeps Steam's look. */ } };
   function sync() {
     if (disposed) return;
     if (!deps.setting.get()) { teardown(); return; }
@@ -1574,7 +1655,8 @@ export function createCoreUi(deps: CoreUiDeps) {
           doc.head.appendChild(style);
           styles.set(doc, style);
         }
-        if (style.textContent !== current.css) style.textContent = current.css;
+        // 3.4.22 (Z1): the sheet (hundreds of KB) is compared with what Core wrote last, not read back from the DOM.
+        if (writtenCss.get(style) !== current.css) { if (style.textContent !== current.css) style.textContent = current.css; writtenCss.set(style, current.css); }
         // 3.3.15 (top bar variant A): Core's display face and --core-font-display (coreFonts.ts), once per document.
         if (!doc.getElementById(CORE_FONTS_STYLE_ID)) {
           const fonts = doc.createElement("style");
@@ -1616,7 +1698,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
         if (fullPanels && !fullNow) doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
         if (!fullPanels && fullNow) doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
-        attach(doc, current.hosts, screenWidth);
+        phase("attach", () => { attach(doc, current.hosts, screenWidth); });
         observe(doc);
         watchGameView(doc, current.dom ?? {});
         const dom = current.dom ?? {};
@@ -1642,9 +1724,9 @@ export function createCoreUi(deps: CoreUiDeps) {
         try { if (!keeperWatch.has(doc)) keeperWatch.set(doc, installLibraryKeeper(doc, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
-        markLibrary(doc, dom, route);
-        markGamePage(doc, dom, route);
-        markTabRows(doc, dom);
+        phase("library", () => { markLibrary(doc, dom, route); });
+        phase("game", () => { markGamePage(doc, dom, route); });
+        phase("tabs", () => { markTabRows(doc, dom); });
         if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
         if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
         if (route === "library") markStatsRow(doc, dom);
@@ -1655,15 +1737,15 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (route === "settings") { try { markSteamSegments(doc); } catch { /* Steam's blue stays. */ } }
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
-        markDownloadsIdle(doc, dom);
+        phase("downloads", () => { markDownloadsIdle(doc, dom); });
         // 3.4.20 (X20): the Steam menu's Downloads row, for its percentage pill.
         try { markMenuDownloadsRow(doc, dom.menuItem, (window as any)[Symbol.for("core.ui.steamMenuItems")]); } catch { /* No pill. */ }
-        fallbackLook(doc, route, screenWidth);
+        phase("fallback", () => { fallbackLook(doc, route, screenWidth); });
         watchQamRail(doc);
         watchWrap(doc);
         reserveLogo(doc, dom);
-        try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ }
-        placeOrb(doc, current.clock);
+        phase("decorate", () => { try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ } });
+        phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
         noteTopBar(doc, current.maps);
       } catch { /* A Steam popup may close while it is being styled. */ }
     }
@@ -1687,6 +1769,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     if (loop !== undefined) { try { deps.frame.cancel(loop); } catch {} loop = undefined; }
     if (unpin) { try { unpin(); } catch {} unpin = undefined; }
     pinTries = 0;
+    topBarKept.clear();
     for (const orb of orbs) { try { orb.remove(); } catch {} }
     orbs.clear();
     last = undefined;
@@ -1737,11 +1820,13 @@ export function createCoreUi(deps: CoreUiDeps) {
         doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
         for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`))) element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
-        try { doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR); doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR); } catch { /* No inline style. */ }
+        try { doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR); doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR); doc.documentElement.style?.removeProperty?.(CORE_LIBRARY_TOP_ROOT_VAR); } catch { /* No inline style. */ }
         for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,
           CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }
+        // 3.4.22 (Z14): a tab row's fit mark.
+        for (const element of Array.from(doc.querySelectorAll(`[${TABS_FIT_ATTRIBUTE}]`))) element.removeAttribute(TABS_FIT_ATTRIBUTE);
         for (const attribute of [PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, SEARCH_BADGE_ATTRIBUTE]) for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         doc.documentElement.removeAttribute(SEARCH_STORE_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_PAGE_SCROLLED_ATTRIBUTE);
@@ -1753,10 +1838,115 @@ export function createCoreUi(deps: CoreUiDeps) {
     diagnostics.hosts = {};
   }
 
-  const unsubscribe = deps.setting.subscribe(sync);
-  timer = deps.every.start(() => perfTime("ui-sync", sync), 1000);
+  // ---- 3.4.22 (Z1, Z23, Z29: the 1 s loop carries data only) ----
+  // The tour of 3.4.21 measured the one-second sync at 30-60 ms per run on long Library tabs: every second it re-read the
+  // whole page (document queries, the grid's and the tab row's boxes, computed styles) and wrote whatever had drifted,
+  // and every restyle it did showed late (a "flash then fix"). The DOM pass (sync) now runs only when something it
+  // depends on changed:
+  // - a route change (watched every ROUTE_WATCH_MS by reading the path, no DOM): a pass on the next frame, then the
+  //   PASS_SETTLE_MS passes that catch the parts a page mounts late;
+  // - Core's documents, a window title, the running game, the sheet (a class map Steam registered late), the online
+  //   state or Core's settings changed (the one-second loop compares one string, no DOM);
+  // - an element added to a page outside the Library's grid (the mutation observer), or a window resized: one pass,
+  //   at least PASS_SPACING_MS after the previous one.
+  // Records the pass's own writes cause are dropped (takeRecords), so a pass never asks for the next one.
+  let lastSignature = "", lastRoute = "", lastPassAt = Number.NEGATIVE_INFINITY, passTimer: any, pagePending = false, badgesPending = false;
+  const settleTimers: any[] = [];
+  const docIds = new WeakMap<object, number>();
+  let nextDocId = 1, sheetVersion = 0, lastSheet: any;
+  const later = (run: () => void, ms: number): any => { try { return (globalThis as any).setTimeout(run, ms); } catch { return undefined; } };
+  const cancelLater = (handle: any) => { try { (globalThis as any).clearTimeout(handle); } catch { /* Gone. */ } };
+  function pageChange(record: any): boolean {
+    const nodes = record?.addedNodes;
+    if (!nodes?.length) return false;
+    let element = false;
+    for (let i = 0; i < nodes.length && i < 16; i++) if (nodes[i]?.nodeType === 1) { element = true; break; }
+    if (!element) return false;
+    const target = record.target;
+    for (const scroller of libraryScrollers) { try { if (scroller === target || (scroller as any).contains?.(target)) return false; } catch { /* Next. */ } }
+    try { if (target?.closest?.(`[${FOCUS_STRIP_ATTRIBUTE}]`)) return false; } catch { /* Counted. */ }
+    return true;
+  }
+  function pass(reason: string) {
+    if (disposed) return;
+    passTimer = undefined;
+    pagePending = false;
+    lastPassAt = deps.now();
+    try { perfTime("ui-pass", sync); } finally {
+      perfCount(`ui-pass:${reason}`);
+      for (const observer of observers.values()) { try { observer.takeRecords?.(); } catch { /* Gone. */ } }
+    }
+  }
+  function requestPass(reason: string) {
+    if (disposed || passTimer !== undefined) return;
+    const wait = Math.max(PASS_DEBOUNCE_MS, lastPassAt + PASS_SPACING_MS - deps.now());
+    passTimer = later(() => pass(reason), wait);
+    if (passTimer === undefined) pass(reason);
+  }
+  function passNow(reason: string, now = false) {
+    for (const handle of settleTimers.splice(0)) cancelLater(handle);
+    if (passTimer !== undefined) { cancelLater(passTimer); passTimer = undefined; }
+    let first: any;
+    if (now) pass(reason);
+    else {
+      try { first = deps.frame.request(() => pass(reason)); } catch { first = undefined; }
+      if (first === undefined) pass(reason);
+    }
+    for (const ms of PASS_SETTLE_MS) { const handle = later(() => pass(`${reason}-settle`), ms); if (handle !== undefined) settleTimers.push(handle); }
+  }
+  // What the DOM pass depends on, as one string read without touching the DOM's layout.
+  function signature(): string {
+    const parts: string[] = [];
+    const current = stylesheet();
+    if (current !== lastSheet) { lastSheet = current; sheetVersion++; }
+    parts.push(`s${sheetVersion}`, `f${fullPanelsSetting.get() ? 1 : 0}`, `r${read(() => deps.route?.()) ?? ""}`);
+    let running = false;
+    try { running = deps.running(); } catch { running = false; }
+    parts.push(`g${running ? 1 : 0}`);
+    try { parts.push(`o${(globalThis as any).navigator?.onLine === false ? 0 : 1}`); } catch { /* Unknown. */ }
+    let docs: Document[] = [];
+    try { docs = deps.documents(); } catch { docs = []; }
+    for (const doc of docs) {
+      let id = docIds.get(doc);
+      if (!id) { id = nextDocId++; docIds.set(doc, id); }
+      let title = "";
+      try { title = String(doc.title ?? ""); } catch { title = ""; }
+      parts.push(`${id}:${title}`);
+    }
+    return parts.join("|");
+  }
+  // The one-second loop: data only (the signature, the snapshot probe's own tick, the prompt pin, the stars' wake).
+  function tick() {
+    if (disposed) return;
+    if (!deps.setting.get()) { if (styles.size) teardown(); lastSignature = ""; return; }
+    const now = signature();
+    if (now !== lastSignature) { lastSignature = now; passNow("change"); return; }
+    let docs: Document[] = [];
+    try { docs = [...styles.keys()]; } catch { docs = []; }
+    try { deps.probe?.tick(docs); } catch { /* The snapshot is diagnostics only. */ }
+    if (!unpin && deps.pinPrompts && pinTries < 120) {
+      pinTries++;
+      try { unpin = deps.pinPrompts(); } catch { unpin = undefined; }
+    }
+    wake();
+  }
+  function routeChanged(): boolean {
+    if (disposed || !deps.setting.get()) return false;
+    const route = String(read(() => deps.route?.()) ?? "");
+    if (route === lastRoute) return false;
+    lastRoute = route;
+    perfCount("ui-route");
+    return true;
+  }
+  function watchRoute() { if (routeChanged()) passNow("route"); }
+
+  const unsubscribe = deps.setting.subscribe(() => { lastSignature = ""; sync(); });
+  timer = deps.every.start(() => perfTime("ui-sync", tick), 1000);
   const sideTimer = deps.every.start(watchSideMenu, 150);
+  const routeTimer = deps.every.start(watchRoute, ROUTE_WATCH_MS);
+  lastRoute = String(read(() => deps.route?.()) ?? "");
   sync();
+  lastPassAt = deps.now();
   return {
     sync,
     frame: (time: number) => frame(time),
@@ -1769,6 +1959,9 @@ export function createCoreUi(deps: CoreUiDeps) {
       unsubscribeOrb();
       try { deps.every.stop(timer); } catch {}
       try { deps.every.stop(sideTimer); } catch {}
+      try { deps.every.stop(routeTimer); } catch {}
+      if (passTimer !== undefined) cancelLater(passTimer);
+      for (const handle of settleTimers.splice(0)) cancelLater(handle);
       teardown();
       disposed = true;
     },

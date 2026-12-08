@@ -805,11 +805,15 @@ export function walkSummary(steps: WalkStep[], viewport: number, unreached: stri
 export const PERF_SLOW_FRAME_MS = 33;
 export type TourPerf = { ms: number; frames: number; medianMs: number; p95Ms: number; over33: number; longestMs: number;
   longTasks: number; longTaskMs: number; longTaskBy?: string[];
+  // 3.4.22 (Z1): how much of the long tasks' time Core's own handlers account for, the rest (Steam's), and Core's top
+  // handlers inside long tasks ("cover-edge 120 ms").
+  longTaskCoreMs?: number; longTaskOtherMs?: number; longTaskCoreBy?: string[];
   mutationsPerS: number; addedPerS: number; classPerS: number; stylePerS: number;
   coreMsPerS: number; core: Record<string, { perS: number; msPerS: number }> };
 export type PerfProbe = { read: () => TourPerf | undefined; pause: () => void; resume: () => void; stop: () => TourPerf | undefined };
 export type PerfInput = { elapsedMs: number; deltas: number[]; longTasks: Array<{ duration: number; by?: string }>;
-  mutations: { records: number; added: number; classes: number; styles: number }; core: Record<string, { n: number; ms: number }> };
+  mutations: { records: number; added: number; classes: number; styles: number }; core: Record<string, { n: number; ms: number }>;
+  longTaskSplit?: { coreMs: number; otherMs: number; by: Record<string, number> } };
 const round1 = (value: number) => Math.round(value * 10) / 10;
 function quantile(sorted: number[], share: number): number {
   if (!sorted.length) return 0;
@@ -836,6 +840,8 @@ export function perfSummary(input: PerfInput): TourPerf {
     over33: deltas.filter(value => value > PERF_SLOW_FRAME_MS).length, longestMs: round1(sorted.length ? sorted[sorted.length - 1] : 0),
     longTasks: tasks.length, longTaskMs: Math.round(tasks.reduce((sum, task) => sum + task.duration, 0)),
     ...(by.size ? { longTaskBy: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, ms]) => `${name.slice(0, 60)} ${Math.round(ms)} ms`) } : {}),
+    ...(input.longTaskSplit && tasks.length ? { longTaskCoreMs: Math.round(Number(input.longTaskSplit.coreMs) || 0), longTaskOtherMs: Math.round(Number(input.longTaskSplit.otherMs) || 0),
+      longTaskCoreBy: Object.entries(input.longTaskSplit.by ?? {}).filter(([, ms]) => ms >= 1).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, ms]) => `${name.slice(0, 40)} ${Math.round(ms)} ms`) } : {}),
     mutationsPerS: round1((Number(m.records) || 0) / seconds), addedPerS: round1((Number(m.added) || 0) / seconds), classPerS: round1((Number(m.classes) || 0) / seconds), stylePerS: round1((Number(m.styles) || 0) / seconds),
     coreMsPerS: round1(coreMs / seconds), core };
 }
@@ -844,7 +850,7 @@ export function perfSummary(input: PerfInput): TourPerf {
 export function perfLine(perf: TourPerf | undefined): string {
   if (!perf || !perf.frames) return "";
   return `${perf.frames} frames: median ${perf.medianMs} ms, p95 ${perf.p95Ms} ms, ${perf.over33} over ${PERF_SLOW_FRAME_MS} ms, longest ${perf.longestMs} ms; ` +
-    `${perf.longTasks} long tasks (${perf.longTaskMs} ms); ${perf.mutationsPerS} mutations/s; Core ${perf.coreMsPerS} ms/s`;
+    `${perf.longTasks} long tasks (${perf.longTaskMs} ms${perf.longTaskCoreMs !== undefined ? `, Core ${perf.longTaskCoreMs} ms` : ""}); ${perf.mutationsPerS} mutations/s; Core ${perf.coreMsPerS} ms/s`;
 }
 
 // The walk's problems as one warning line, or null when the walk was clean.
