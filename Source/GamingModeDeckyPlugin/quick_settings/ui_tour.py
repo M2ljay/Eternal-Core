@@ -72,7 +72,7 @@ def folder_name(version, now=None):
 SCROLL_KEYS = ("steps", "avgMs", "maxMs", "slow", "outOfView", "jumps", "unreached", "unreachedLabels", "captures", "reachedEnd")
 # 3.4.21 (Y0): the frame timing a walk measured (coreUiTour.ts TourPerf), kept per page and summed up for the Library.
 PERF_NUMBERS = ("ms", "frames", "medianMs", "p95Ms", "over33", "longestMs", "longTasks", "longTaskMs", "mutationsPerS", "addedPerS",
-                "classPerS", "stylePerS", "coreMsPerS")
+                "classPerS", "stylePerS", "coreMsPerS", "longTaskCoreMs", "longTaskOtherMs")
 
 
 def _number(value):
@@ -88,6 +88,10 @@ def clean_perf(value):
     by = value.get("longTaskBy")
     if isinstance(by, list):
         out["longTaskBy"] = [str(item)[:80] for item in by[:3]]
+    # 3.4.22 (Z1): Core's handlers inside the long tasks ("cover-edge 120 ms").
+    core_by = value.get("longTaskCoreBy")
+    if isinstance(core_by, list):
+        out["longTaskCoreBy"] = [str(item)[:60] for item in core_by[:4]]
     core = value.get("core")
     if isinstance(core, dict):
         kept = {}

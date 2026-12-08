@@ -1432,7 +1432,8 @@ function rules(mark: string | undefined): Rule[] {
           // matched against every cell on every grid mutation). The focused Focusables in the Library (the cell and its
           // focus-within ancestors) lose only Steam's scale property; Core's own rules never use it there.
           `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:is(.gpfocus,.gpfocuswithin)`).join(",")}{${imp({ scale: "none" })}}` +
-          coverFocusCss([...lib, ...searchCovers], [...libFocused, ...searchCovers.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)]) : "") +
+          coverFocusCss([...lib, ...searchCovers], [...libFocused, ...searchCovers.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)]) +
+          libraryLineCss(lib) : "") +
         (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
     } },
     // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
@@ -1443,7 +1444,7 @@ function rules(mark: string | undefined): Rule[] {
       const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
       return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
         row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t) + libraryTabSwitchCss(scopes, s) +
-        libraryTabRowCss(scopes, t);
+        libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t);
     } },
     // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
     // single marker as the Library, over a clear row so Home's stars show through it.
@@ -2967,6 +2968,9 @@ export const SEARCH_ROW_LIFT_ROOM_PX = 12;
 // 3.4.12: set by coreUi.ts on the Library's scroller (its own top padding plus LIBRARY_TOP_CLEAR_PX: the lift, the ring's
 // 5 px and the tab row's fade), applied by chrome-backing only while it is set.
 export const CORE_LIBRARY_TOP_VAR = "--core-library-top";
+// 3.4.22 (Z15): the Library grid scroller's top for the whole document (coreUi.ts markLibrary), read by
+// libraryGridStartCss.
+export const CORE_LIBRARY_TOP_ROOT_VAR = "--core-library-top-doc";
 // 3.4.12: how much lower Steam Settings' page list starts (its first row on the page title's line).
 export const SETTINGS_LIST_TOP_PX = 17;
 // 3.4.18 (V10): the room at the end of every Settings pane: Steam's footer and a gap.
@@ -3104,6 +3108,57 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
     `{${imp({ content: '""', display: "inline-block", flex: `0 0 ${CORE_TAB_ICON_PX}px`, width: `${CORE_TAB_ICON_PX}px`, height: `${CORE_TAB_ICON_PX}px`, margin: "0", position: "static",
       background: "var(--core-icon) center / contain no-repeat" })}}` +
     (parts.count ? `${each([parts.count])}{${imp({ display: "none" })}}` : "");
+}
+
+// ---- 3.4.22 (Z18, Vonn and the 3.4.21 tour: no crimson line on Library covers, Cool Boarders Pocket and Sega's Batman
+// none at all (black pixels where it belongs on the 15-library-sega capture), Among Us VR a faint sliver) ----
+// The line is the focused cover's ::after (coverFocusCss, z-index 5 inside the cover's own stacking context). Steam's
+// portrait box holds its art in an absolute child (json/10-library-all-games-3.json and 12-library-vr.json: the box
+// .WYgDg9NyCcMIVuMyZ_NBC = portrait.LibraryItemBox, its art ._1R9r2OBCxAmtuUVrgBEUBw > img, then the badge row
+// .tvCvyQrDNndbXWp_b5__b), whose own layers (a bottom shade over the art, the badge row) can stack above z-index 5: a
+// dimmed line on bright art, none on dark art, as captured. In the Library the box is isolated (its own stacking
+// context at rest too) and its line sits above every layer of the art (LIBRARY_LINE_LAYER), with a dark edge so it reads
+// on white and red covers. Favorites, Home and Search keep coverFocusCss exactly; the settle guard still gates only the
+// transition.
+export const LIBRARY_LINE_LAYER = 60;
+export const LIBRARY_LINE_EDGE = "0 1px 6px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.45)";
+export function libraryLineCss(boxes: string[]): string {
+  if (!boxes.length) return "";
+  return `${boxes.join(",")}{${imp({ isolation: "isolate" })}}` +
+    `${boxes.map(sel => `${sel}::after`).join(",")}{${imp({ "z-index": String(LIBRARY_LINE_LAYER), "box-shadow": LIBRARY_LINE_EDGE })}}`;
+}
+
+// ---- 3.4.22 (Z12, Z14, Z15): the Library's tab row and grid start, as static CSS (applies on the first frame) ----
+// Z12 (Vonn's photos: a coloured dash under the PlayStation, Nintendo, Sega, Xbox and Retro icons, in exactly the family
+// tones): Core draws no tone on a tab since 3.4.16, so the dash is the bottom band of the user's own tab icons (map.json,
+// get_core_icons: the family icons carry a tone bar under the glyph, measured at ~88% of the 24 px box on the 3.4.21
+// capture, the glyph ending at ~66%). A family tab's icon is drawn without its bottom LIBRARY_TAB_ICON_CUT_PCT.
+// Z14 (Vonn's video: the row lurched sideways on every L1 / R1 although all nine tabs fit): a row whose tabs all fit
+// (coreUi.ts markTabRows writes TABS_FIT_ATTRIBUTE on its scroller) clips instead of scrolling, so Steam's
+// scroll-into-view of the new tab cannot move it; only the marker moves. A row that overflows still scrolls.
+// Z15 (Vonn's video: 1-game and multi-row tabs started the grid in different places): the grid scroller of every tab
+// takes the document's measured top (CORE_LIBRARY_TOP_ROOT_VAR, coreUi.ts markLibrary) and Core's paddings from its first
+// frame, through Steam's class (tabbedpage.TabContentsScroll inside the Library), with a stable scrollbar gutter; the
+// art box of a cover still loading is black, not Steam's slate.
+export const TABS_FIT_ATTRIBUTE = "data-core-tabs-fit";
+export const LIBRARY_TAB_ICON_CUT_PCT = 22;
+export function library3422Css(scopes: string[], s: (map: CoreUiMapName, key: string) => string, t: (id: string) => string[]): string {
+  const each = (list: string[], tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
+  const tabs = t("libraryTab"), titles = t("libraryTabTitle");
+  if (!scopes.length) return "";
+  const toned = tabs.map(tab => `${tab}[${CORE_UI_TAB_ATTRIBUTE}][${CORE_UI_TONE_ATTRIBUTE}][${CORE_UI_ICON_ATTRIBUTE}]`);
+  const icons = titles.length ? toned.flatMap(tab => titles.map(title => `${tab} ${title}::before`)) : toned.map(tab => `${tab}::before`);
+  const scroll = s("tabbedpage", "TabContentsScroll");
+  const box = s("portrait", "LibraryItemBox");
+  const lib = s("library", "GamepadLibrary");
+  const b = CORE_BACKING;
+  return (tabs.length ? `${each(icons)}{${imp({ "clip-path": `inset(0 0 ${LIBRARY_TAB_ICON_CUT_PCT}% 0)` })}}` +
+      `${each(tabs.map(tab => `:has(> ${tab})[${TABS_FIT_ATTRIBUTE}]`))}{${imp({ "overflow-x": "clip", "overflow-y": "clip", "scroll-behavior": "auto", transform: "none", translate: "none", transition: "none" })}}` : "") +
+    (scroll && lib ? `${ROOT}[style*="${CORE_LIBRARY_TOP_ROOT_VAR}"] ${lib} ${scroll}{${imp({ top: `var(${CORE_LIBRARY_TOP_ROOT_VAR})`, "padding-top": `${LIBRARY_TOP_CLEAR_PX}px`, "scroll-padding-top": `${LIBRARY_TOP_CLEAR_PX}px`,
+      "padding-left": `${LIBRARY_GRID_SIDE_PX}px`, "padding-right": `${LIBRARY_GRID_SIDE_PX}px`, "scroll-padding-inline": `${LIBRARY_GRID_SIDE_PX}px`,
+      "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box", "scrollbar-gutter": "stable" })}}` : "") +
+    (lib ? `${ROOT} ${lib} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "scrollbar-gutter": "stable" })}}` : "") +
+    (box && lib ? `${ROOT} ${lib} ${box} > div:first-child{${imp({ "background-color": C.black })}}` : "");
 }
 
 // 3.4.19 (W14c, Vonn's video: rapid L1 / R1 caught Steam's sideways tab slide mid-way: black frames, clipped columns and
@@ -3529,7 +3584,7 @@ export type CoreUiSheet = {
   // 3.3.10: per map that more than one module matched, which was taken (findCoreUiMapsDetailed).
   ambiguous?: Partial<Record<CoreUiMapName, CoreUiMapAmbiguity>>;
   // Selectors the runtime needs (plain, no specificity repeat).
-  dom: { header?: string; footer?: string; contextMenu?: string; qamPlaceholder?: string; menu?: string; menuItem?: string; qamTab?: string; tab?: string; tabTitle?: string; tabSelected?: string; library?: string; tabbedPage?: string;
+  dom: { header?: string; footer?: string; contextMenu?: string; qamPlaceholder?: string; menu?: string; menuItem?: string; qamTab?: string; tab?: string; tabTitle?: string; tabSelected?: string; tabCount?: string; library?: string; tabbedPage?: string;
     // 3.3.9: the game view's two screens (coreUi.ts, gameViewScroll).
     playSection?: string; appContainer?: string; tabRow?: string;
     // 3.4.18 (V12): the play bar's stats row (coreUi.ts marks its controller-type stat).
@@ -3646,7 +3701,7 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
   const dom: CoreUiSheet["dom"] = {
     header: plainSelector(maps.header, "Header"), footer: plainSelector(maps.footer, "BasicFooter"),
     menu: plainSelector(maps.mainmenu, "Menu"), menuItem: plainSelector(maps.mainmenu, "Item"), qamTab: plainSelector(maps.quickaccess, "Tab"),
-    tab: plainSelector(maps.tabbedpage, "Tab"), tabTitle: plainSelector(maps.tabbedpage, "TabTitle"), tabSelected: plainSelector(maps.tabbedpage, "Selected"),
+    tab: plainSelector(maps.tabbedpage, "Tab"), tabTitle: plainSelector(maps.tabbedpage, "TabTitle"), tabSelected: plainSelector(maps.tabbedpage, "Selected"), tabCount: plainSelector(maps.tabbedpage, "TabCount"),
     library: plainSelector(maps.library, "GamepadLibrary"), tabbedPage: plainSelector(maps.tabbedpage, "GamepadTabbedPage"),
     stats: [plainSelector(maps.playsection, "GameStatsSection"), plainSelector(maps.playsection, "StatusAndStats")].filter(Boolean).join(",") || undefined,
     playSection: plainSelector(maps.appdetails, "PlaySection"), appContainer: plainSelector(maps.appdetails, "AppDetailsContainer"), tabRow: plainSelector(maps.tabbedpage, "TabRow"),

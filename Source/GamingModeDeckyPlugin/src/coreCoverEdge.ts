@@ -7,7 +7,8 @@
 // so both marks are written here, on focus: COVER_EDGE_ATTRIBUTE on the focused cover ("bottom", "left", "right"), and
 // COVER_GRID_ATTRIBUTE on its grid (the nearest ancestor holding another cover), taken off the grid it left.
 // One listener per Big Picture document (focusin, plus Steam's gamepad button-up, since Steam may move its focus class
-// without a DOM focus); the work is one querySelector and two rects per focus move, in the next frame.
+// without a DOM focus); the work is one class lookup per focus move, in the next frame; the boxes come from an
+// IntersectionObserver (3.4.22, Z1), never from a layout read in the handler.
 
 import { coverEdges, COVER_EDGE_ATTRIBUTE } from "./coreFocus";
 import { perfTime } from "./corePerf";
@@ -53,22 +54,62 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
     try { media = doc.documentElement.getAttribute("data-core-page") === "media"; } catch { media = false; }
     return [...CORE_COVER_SELECTORS.filter(sel => media || sel !== MEDIA_CAPTURE_SELECTOR), ...safeList(deps.steamCovers)].join(",");
   };
-  const update = (doc: Document) => {
+  // 3.4.22 (Z1, tour 3.4.21: cover-edge ~50 ms per call, each call a long task): the edge is no longer measured with
+  // getBoundingClientRect inside the focus handler, which forced a synchronous layout of the whole 1,652-cover grid right
+  // after Steam had moved its focus class (and the attribute written next invalidated it again). The focused cover and
+  // the footer are handed to an IntersectionObserver instead: the browser reports their boxes after its own layout of
+  // the frame (no forced layout), and the edge is written from that report. The footer's top is kept until the footer
+  // element changes. The handler itself reads no geometry at all: a class lookup, a short ancestor walk, the strip title.
+  type EdgeWatch = { observer: any; tile?: any; footer?: any; footerTop?: number };
+  const edgeWatch = new Map<Document, EdgeWatch>();
+  const writeEdges = (doc: Document, tile: any, rect: any, root: any) => {
     const view: any = doc.defaultView;
+    const watch = edgeWatch.get(doc);
+    const width = Number(root?.width) || Number(view?.innerWidth) || 0, height = Number(root?.height) || Number(view?.innerHeight) || 0;
+    const edges = coverEdges(rect, { width, height }, watch?.footerTop).join(" ");
+    if (edges) { if (tile.getAttribute(COVER_EDGE_ATTRIBUTE) !== edges) tile.setAttribute(COVER_EDGE_ATTRIBUTE, edges); }
+    else if (tile.getAttribute(COVER_EDGE_ATTRIBUTE) !== null) tile.removeAttribute(COVER_EDGE_ATTRIBUTE);
+  };
+  const watchOf = (doc: Document): EdgeWatch | undefined => {
+    let watch = edgeWatch.get(doc);
+    if (watch) return watch;
+    const Observer = (doc.defaultView as any)?.IntersectionObserver;
+    if (typeof Observer !== "function") return undefined;
+    try {
+      const observer = new Observer((entries: any[]) => perfTime("cover-edge-io", () => {
+        const current = edgeWatch.get(doc);
+        if (!current) return;
+        for (const entry of entries) if (entry.target === current.footer) {
+          const r = entry.boundingClientRect;
+          if (r && r.height > 0) current.footerTop = r.top;
+          try { observer.unobserve(entry.target); } catch { /* Gone. */ }
+        }
+        for (const entry of entries) {
+          if (entry.target === current.footer) continue;
+          try { observer.unobserve(entry.target); } catch { /* Gone. */ }
+          if (entry.target !== current.tile) continue;
+          try { writeEdges(doc, entry.target, entry.boundingClientRect, entry.rootBounds); } catch { /* The centre origin. */ }
+        }
+      }));
+      watch = { observer };
+      edgeWatch.set(doc, watch);
+      return watch;
+    } catch { return undefined; }
+  };
+  const update = (doc: Document) => {
     const tile: any = coverOf(focusedElement(doc), selector(doc));
     try { deps.onFocus?.(doc, tile ?? undefined); } catch { /* The strip keeps its title. */ }
     if (!tile) return;
+    const watch = watchOf(doc);
+    if (!watch) return;
     try {
-      const rect = tile.getBoundingClientRect();
-      let footerTop: number | undefined;
-      for (const sel of safeList(deps.footer)) {
-        const footer = doc.querySelector(sel);
-        const r = footer?.getBoundingClientRect();
-        if (r && r.height > 0) { footerTop = r.top; break; }
-      }
-      const edges = coverEdges(rect, { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, footerTop).join(" ");
-      if (edges) { if (tile.getAttribute(COVER_EDGE_ATTRIBUTE) !== edges) tile.setAttribute(COVER_EDGE_ATTRIBUTE, edges); }
-      else if (tile.getAttribute(COVER_EDGE_ATTRIBUTE) !== null) tile.removeAttribute(COVER_EDGE_ATTRIBUTE);
+      // The footer (a querySelector, no layout): measured again only when Steam rebuilt it.
+      let footer: any;
+      for (const sel of safeList(deps.footer)) { try { footer = doc.querySelector(sel); } catch { footer = undefined; } if (footer) break; }
+      if (footer && footer !== watch.footer) { watch.footer = footer; watch.footerTop = undefined; watch.observer.observe(footer); }
+      if (watch.tile && watch.tile !== tile) { try { watch.observer.unobserve(watch.tile); } catch { /* Gone. */ } }
+      watch.tile = tile;
+      watch.observer.observe(tile);
     } catch { /* The centre origin. */ }
   };
   const attach = (doc: Document) => {
@@ -84,6 +125,8 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
     } catch { return; }
     watched.set(doc, () => {
       try { doc.removeEventListener("focusin", schedule, true); doc.removeEventListener("vgp_onbuttonup", schedule, true); } catch { /* Gone. */ }
+      try { edgeWatch.get(doc)?.observer.disconnect(); } catch { /* Gone. */ }
+      edgeWatch.delete(doc);
       if (frame !== undefined) { try { view.cancelAnimationFrame(frame); } catch { /* Gone. */ } }
     });
   };

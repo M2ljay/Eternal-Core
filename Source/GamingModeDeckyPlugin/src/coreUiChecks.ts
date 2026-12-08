@@ -737,6 +737,13 @@ export function checkFocusStrip(doc: any, cover: any): CheckResult[] {
   let title = "";
   try { title = String(strip.querySelector(".core-strip-title")?.textContent ?? ""); } catch { title = ""; }
   const out = [focusStripVerdict({ shown, title, top })];
+  // 3.4.22 (Z18): the focused Library cover's crimson line is drawn above the art.
+  try {
+    if (cover.closest?.("[data-core-library-scroller]")) {
+      const after = doc.defaultView?.getComputedStyle?.(cover, "::after");
+      if (after) out.push(libraryLineVerdict({ content: String(after.content ?? ""), opacity: Number(after.opacity), z: String(after.zIndex ?? ""), color: String(after.backgroundColor ?? "") }));
+    }
+  } catch { /* Not measured. */ }
   // 3.4.21 (Y1): the grid the strip sits over starts under it (nothing scrolls under the strip or the tab row).
   try {
     const scroller = cover.closest?.("[data-core-library-scroller]");
@@ -744,6 +751,17 @@ export function checkFocusStrip(doc: any, cover: any): CheckResult[] {
     if (grid && box && shown) out.push(gridUnderStripVerdict(grid.top, box.bottom));
   } catch { /* Not measured. */ }
   return out;
+}
+// 3.4.22 (Z18, tour 3.4.21: no line on Sega's Batman, a faint one on Among Us VR): the focused Library cover's ::after is
+// drawn (content, opacity 1), crimson, and layered at least LIBRARY_LINE_MIN_LAYER (above every layer of Steam's art).
+export const LIBRARY_LINE_MIN_LAYER = 60;
+export function libraryLineVerdict(line: { content: string; opacity: number; z: string; color: string }): CheckResult {
+  if (!line.content || line.content === "none" || line.content === "normal") return { id: "libraryLine", ok: false, why: "the focused cover draws no line" };
+  if (!(line.opacity >= 0.99)) return { id: "libraryLine", ok: false, why: `the focused cover's line is at opacity ${line.opacity}` };
+  const z = Number(line.z);
+  if (!(z >= LIBRARY_LINE_MIN_LAYER)) return { id: "libraryLine", ok: false, why: `the line sits at z-index ${line.z || "auto"}, under the art's layers (wants ${LIBRARY_LINE_MIN_LAYER})` };
+  if (!/224,\s*49,\s*74/.test(line.color)) return { id: "libraryLine", ok: false, why: `the line is ${line.color}, not crimson` };
+  return { id: "libraryLine", ok: true };
 }
 // 3.4.21 (Y1): a Library grid's scroller whose top edge is above the strip's bottom lets covers scroll under it. Pure.
 export function gridUnderStripVerdict(gridTop: number, stripBottom: number): CheckResult {

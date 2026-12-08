@@ -87,6 +87,20 @@ export function tabState(chain: any[]): { count?: number; sort?: SortKey } {
   return out;
 }
 
+// 3.4.22 (Z2, Z15): the open tab's count from the tab itself: the selected tab's count element (Steam's TabCount, hidden
+// by Core's sheet but kept in the DOM), "1,652" read as 1652. Undefined when the row has no selected tab or no count.
+export function countText(text: unknown): number | undefined {
+  const digits = String(text ?? "").replace(/[\s.,'\u00a0\u202f]/g, "");
+  return /^\d{1,6}$/.test(digits) ? Number(digits) : undefined;
+}
+export function openTabCount(row: Element | null | undefined, tab?: string, selected?: string, count?: string): number | undefined {
+  if (!row || !tab || !selected || !count) return undefined;
+  try {
+    const open = row.querySelector(`${tab}${selected}`) ?? row.querySelector(`${tab}[aria-selected="true"]`);
+    return countText(open?.querySelector(count)?.textContent);
+  } catch { return undefined; }
+}
+
 // The focused capsule's game name (the shared strip's rule).
 export const titleOf = stripTitleOf;
 
@@ -96,9 +110,12 @@ export const LIBRARY_STRIP_CSS = FOCUS_STRIP_CSS;
 
 // Every sync: on the Library, the strip sits under the tab row (its bottom edge), inside the Library's page element
 // (`host`), as wide as the grid, with the open tab's count and sort; elsewhere it is hidden. Answers whether it is shown.
-export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; host?: Element | null; locale?: string }): boolean {
+// 3.4.22 (Z2, Z15, tour 3.4.21 12-library-vr: "58 GAMES" on VR, whose own tab says 2): `count`, when given, is the open
+// tab's own count as Steam draws it on the tab (openTabCount), which changes in the same frame as the tab; the props'
+// collection (tabState) only answers the sort, and the count when the tab carries none.
+export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; host?: Element | null; locale?: string; count?: number }): boolean {
   let meta: string | undefined;
-  if (options.library && options.tabRow) { try { const state = tabState(propsChain(options.tabRow, 40)); meta = stripMeta(state.count, state.sort, stripWords(options.locale)); } catch { meta = ""; } }
+  if (options.library && options.tabRow) { try { const state = tabState(propsChain(options.tabRow, 40)); meta = stripMeta(options.count ?? state.count, state.sort, stripWords(options.locale)); } catch { meta = ""; } }
   return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta });
 }
 // On a focus move (coreCoverEdge.ts): every strip of the document (the Library's, Search's) names the focused cover.

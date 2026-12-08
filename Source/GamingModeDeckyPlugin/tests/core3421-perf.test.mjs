@@ -177,7 +177,8 @@ test("Y2: a tab that does not scroll still has its grid found (VR, Xbox, Complet
   assert.equal(coreUi.scrollParent(tile, doc), undefined, "nothing overflows");
   assert.equal(coreUi.libraryScroller(tile, doc, "._L"), scroller);
   assert.match(source("coreUi.ts"), /const scroller = tiles\.length \? libraryScroller\(tiles\[0\], doc, dom\.library\) : undefined;/);
-  assert.match(source("coreUi.ts"), /if \(title && !String\(title\.textContent \?\? ""\)\.trim\(\)\) \{/, "an empty strip is named from the landing cover");
+  // 3.4.22 (Z2, Z15): every pass after a tab switch names the landing cover, empty strip or not.
+  assert.match(source("coreUi.ts"), /const tile = title \? coverOf\(focusedElement\(doc\), dom\.capsule\) : undefined;/, "the strip is named from the landing cover");
 });
 
 test("Y2: the settle guard holds only transitions and animations, never the focused end state; a focus with no direction settles", () => {
