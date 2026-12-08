@@ -441,3 +441,22 @@ Decisions: console tab icons tinted in brand colour on the active tab (PlayStati
   turns purple to match Kirito's photon sword (#9B4DFF / light #D2A8FF / dark #5B1FA8) everywhere, and the Library VR tab
   icon becomes the Aincrad NerveGear mark; full-screen Awesome Mix gets a Now Playing button; Awesome Mix Quick Access
   still lags (video); remove the shadow across the top of console covers on Home > Consoles.
+
+## AE: approved motion polish (Gemini, sent by Vonn 04:04; for the build after 3.4.24's tour)
+
+GPU-composited transform/opacity or light canvas draws only; no `:has()`, no layout reads in animation frames; 120 Hz.
+Nothing plays on page or tab load (X12); motion follows user actions or real events.
+- AE1 Wake Bloom: on wake from sleep, a ~1.2 s crimson centre spark expanding into the black starfield. The sleep
+  "To Be Continued" stays untouched.
+- AE2 VR launch ("Aincrad Link Start"): Warp for VR titles with streaks and the centre ring in Aincrad purple (#D46BFF /
+  #B44CFF / #5B1FA8) plus a faint visor-grid sweep rgba(180,76,255,0.08).
+- AE3 Gold Nova: on 100% game completion or a RetroAchievements Mastery, the achievement toast's accent is gold #F5C451
+  with a short radial gold shimmer behind the icon; ordinary achievements keep the crimson sweep.
+- AE4 Magnetic tab marker: the 28x3 crimson marker slides between tabs (translateX, 160 ms, cubic-bezier(0.22,1,0.36,1))
+  stretching to 42 px for ~85 ms mid-flight, instead of jumping.
+- AE5 Download ring completion: at 100% the avatar ring flashes crimson to white (300 ms) and sends one radar ripple
+  (650 ms, scale 1 -> 2.4, opacity 0.95 -> 0).
+- AE6 Console tab parallax: switching Library console tabs drifts the starfield ~28 px in the direction of travel with a
+  250-380 ms faint brand-colour bloom at the top edge (Completed gold, VR purple).
+- AE7 Jarvis halo: while Jarvis listens or speaks, the cyan #39D0FF bars and a halo ring follow voice amplitude, tinting
+  stars within ~220 px cyan; back to rest when idle.
