@@ -182,6 +182,8 @@ ${shelfOriginCss(".core-row .core-tile")}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
 .core-tile img.core-tile-logo{inset:0;margin:auto;width:auto;height:auto;max-width:70%;max-height:46%;object-fit:contain}
 .core-tile.core-plain{background:#1A1D21}
+/* 3.4.24 (TV review 487c78c1): portrait art carries no backing of its own (GameTile, letterboxBars). */
+.core-tile.core-tile-art,.core-tile.core-tile-art.gpfocus,.core-tile.core-tile-art:focus-visible,.core-tile.core-tile-art:focus{background:transparent!important;background-image:none!important}
 .core-tile .core-tile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:15px;font-weight:700;color:#FFFFFF}
 .core-tile .core-tile-tag{position:absolute;left:0;top:0;z-index:2;padding:4px 8px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#000000;border-radius:0}
 /* 3.4.23 (AA1, Gemini on photo 8972: the pink and purple GAME OF THE WEEK / MONTH strips overpowered the console art):
@@ -248,17 +250,60 @@ function Art({ sources, className, soften }: { sources: string[]; className?: st
   return src ? <img key={src} className={classes} alt="" src={src} onLoad={loaded} onError={() => { setSoft(false); setFailed(n => n + 1); }} /> : null;
 }
 
+// 3.4.24 (Vonn's TV review, photos 487c78c1 / 046dd86f: a dark band across the top of Recents' console covers, e.g.
+// Shadow of the Colossus): The Collector stores a ROM's case art letterboxed into a 600 x 900 PNG on opaque black
+// (its caseArt.ts letterboxToPng), centred, so a case a little wider than 2:3 carries equal black bars top and bottom.
+// Once such a cover has loaded, its rows are read (scaled down) and, when both its top and bottom are pure black rows of
+// about the same height (the letterbox's signature; dark art is never this exact), the tile shows the art without them
+// (object-view-box, the cover then fills the tile). Anything else is drawn as it is.
+export const LETTERBOX_ART = { width: 600, height: 900, sampleW: 60, sampleH: 90, black: 6, minRows: 1, maxShare: 0.3, slackRows: 1 } as const;
+// Pure: the bars from a column of rows read top to bottom (`dark[i]`: row i is pure black across), or undefined.
+export function letterboxBars(dark: boolean[]): { top: number; bottom: number } | undefined {
+  const n = dark.length;
+  if (!n) return undefined;
+  let top = 0; while (top < n && dark[top]) top++;
+  let bottom = 0; while (bottom < n - top && dark[n - 1 - bottom]) bottom++;
+  const L = LETTERBOX_ART;
+  if (top < L.minRows || bottom < L.minRows || top + bottom >= n * L.maxShare * 2 || Math.abs(top - bottom) > L.slackRows) return undefined;
+  return { top: top / n, bottom: bottom / n };
+}
+function readLetterbox(img: any): { top: number; bottom: number } | undefined {
+  try {
+    const L = LETTERBOX_ART;
+    if (img?.naturalWidth !== L.width || img?.naturalHeight !== L.height) return undefined;
+    const canvas = img.ownerDocument.createElement("canvas");
+    canvas.width = L.sampleW; canvas.height = L.sampleH;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return undefined;
+    context.drawImage(img, 0, 0, L.sampleW, L.sampleH);
+    const data = context.getImageData(0, 0, L.sampleW, L.sampleH).data;
+    const dark: boolean[] = [];
+    for (let y = 0; y < L.sampleH; y++) {
+      let black = true;
+      for (let x = 0; x < L.sampleW && black; x++) { const i = (y * L.sampleW + x) * 4; if (data[i] > L.black || data[i + 1] > L.black || data[i + 2] > L.black) black = false; }
+      dark.push(black);
+    }
+    return letterboxBars(dark);
+  } catch { return undefined; }
+}
+const pct = (share: number) => `${(share * 100).toFixed(2)}%`;
 function GameTile({ appid, autoFocus, onFocus }: { appid: number; autoFocus?: boolean; onFocus: () => void }) {
   const art = React.useMemo(() => favoriteArt(appid, steamWindow().appStore), [appid]);
   const [failed, setFailed] = React.useState({ portrait: 0, hero: 0, logo: 0 });
   const layers = favoriteLayers(art, failed);
   const fail = (kind: "portrait" | "hero" | "logo") => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
+  const [trim, setTrim] = React.useState<{ src: string; top: number; bottom: number } | undefined>(undefined);
+  const bars = layers.kind === "portrait" && trim?.src === layers.src ? trim : undefined;
   // The name is drawn only in place of art, never beside it (the name tile, 3.4.0).
   const fallbackName = tileShowsName(layers) ? appName(appid) : "";
-  return <Focusable className="core-tile" focusable={true} noFocusRing={true} aria-label={appName(appid)} autoFocus={autoFocus}
+  // 3.4.24 (TV review 487c78c1): a tile drawn from portrait art has no backing of its own (letterboxBars above crops the
+  // case's bars; nothing gunmetal shows around or under the art either).
+  return <Focusable className={layers.kind === "portrait" ? "core-tile core-tile-art" : "core-tile"} focusable={true} noFocusRing={true} aria-label={appName(appid)} autoFocus={autoFocus}
     onActivate={() => openGame(appid)} onClick={() => openGame(appid)} onGamepadFocus={onFocus} onFocus={onFocus} {...gameMenuProps(appid)}>
     {layers.kind === "portrait"
-      ? <img key={layers.src} alt="" loading="lazy" src={layers.src} onError={fail("portrait")} />
+      ? <img key={layers.src} alt="" loading="lazy" src={layers.src} onError={fail("portrait")}
+          style={bars ? { objectViewBox: `inset(${pct(bars.top)} 0 ${pct(bars.bottom)} 0)` } as any : undefined}
+          onLoad={(event: any) => { const found = readLetterbox(event?.currentTarget); if (found) setTrim({ src: layers.src, ...found }); }} />
       : tileShowsName(layers)
         // 3.4.0 (TV: Nuvio HTPC, a shortcut with no art at all, was a bare grey box): Core's name tile.
         ? <div className={NAME_TILE_CLASS}><span>{fallbackName}</span></div>

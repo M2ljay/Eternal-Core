@@ -223,3 +223,30 @@ function fakeDoc(nodes) {
   const page = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1348, bottom: 758 }), querySelectorAll: sel => sel === ".DialogContent" ? [pane] : [] };
   return { defaultView: { getComputedStyle: node => node.spec?.style ?? {} }, querySelectorAll: () => [page] };
 }
+
+// ---- Coordinator items F and G (Vonn's TV review) ----
+
+test("F: Club picks are portrait 2:3 art drawn whole on black, no blurred fill (as Home > Achievements)", () => {
+  const club = source("club/ClubTab.tsx");
+  assert.match(club, /export const CLUB_PICK_PORTRAIT = \{ cardVw: 13\.5, aspect: "2\/3" \} as const;/);
+  assert.match(source("CoreAchievementsTab.tsx"), /export const CORE_ACH_PORTRAIT = \{ cardVw: 13\.5, aspect: "2\/3" \} as const;/, "the same scale as Achievements");
+  assert.match(club, /\.ph-club-picks\{grid-auto-columns:\$\{CLUB_PICK_PORTRAIT\.cardVw\}vw;justify-content:start\}/);
+  assert.match(club, /\.ph-club-card \.ph-club-art,\.ph-club-asks \.ph-club-card \.ph-club-art\{aspect-ratio:\$\{CLUB_PICK_PORTRAIT\.aspect\};background:\$\{CORE\.black\}\}/);
+  assert.match(club, /\.ph-club-card \.ph-club-card-art\{object-fit:contain;object-position:center;filter:none\}/);
+  assert.doesNotMatch(club, /<img className="ph-club-art-fill"/, "no blurred copy is drawn");
+});
+
+test("G: Recents' letterboxed case art is shown without its black bars; portrait tiles have no backing", () => {
+  const src = source("coreHomeScreen.tsx");
+  const constant = /export const LETTERBOX_ART = [^;]+;/.exec(src)[0].replace("export const", "const").replace(" as const", "");
+  const fn = /export function letterboxBars\([\s\S]*?\r?\n\}/.exec(src)[0].replace("export function letterboxBars(dark: boolean[]): { top: number; bottom: number } | undefined", "function letterboxBars(dark)");
+  const letterboxBars = new Function(`${constant}; ${fn}; return letterboxBars;`)();
+  const rows = (top, middle, bottom) => [...Array(top).fill(true), ...Array(middle).fill(false), ...Array(bottom).fill(true)];
+  assert.deepEqual(letterboxBars(rows(4, 82, 4)), { top: 4 / 90, bottom: 4 / 90 }, "a PS2 case's equal bars");
+  assert.equal(letterboxBars(rows(5, 85, 0)), undefined, "dark art at the top only: drawn as it is");
+  assert.equal(letterboxBars(rows(2, 80, 8)), undefined, "unequal: not a letterbox");
+  assert.equal(letterboxBars(rows(0, 90, 0)), undefined);
+  assert.match(src, /objectViewBox: `inset\(\$\{pct\(bars\.top\)\} 0 \$\{pct\(bars\.bottom\)\} 0\)`/);
+  assert.match(src, /if \(img\?\.naturalWidth !== L\.width \|\| img\?\.naturalHeight !== L\.height\) return undefined;/, "only The Collector's 600 x 900 case art");
+  assert.match(src, /\.core-tile\.core-tile-art,[^{]*\{background:transparent!important;background-image:none!important\}/);
+});

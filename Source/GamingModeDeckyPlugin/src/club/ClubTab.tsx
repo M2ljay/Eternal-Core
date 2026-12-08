@@ -61,6 +61,10 @@ export const CLUB_PICK = { artRatio: "16/10", radiusPx: 6, shadow: "0 12px 24px 
   // Colours from Core's palette (this file holds no literals): the spec's greys are Core's hint grey (the status line at
   // 70%), its near-white is Core's white.
   bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) } as const;
+// 3.4.24 (Vonn's TV review, photo 858c53fd: the 2:3 box art in the middle of a wide 16:10 card with blurred copies on
+// both sides): the picks' art is scaled the way Home > Achievements draws its covers (3.4.23 AC1, CORE_ACH_PORTRAIT):
+// native 2:3 portrait art drawn whole (contain, on black), no blurred fill, each pick a fixed portrait column.
+export const CLUB_PICK_PORTRAIT = { cardVw: 13.5, aspect: "2/3" } as const;
 // 3.4.23 (AA3): the club name field at rest (Core's input), with the row gutter its focus bar needs.
 export const CLUB_FIELD = { rest: "rgba(35,40,46,.62)", gutterPx: 15 } as const;
 export const CLUB_COLUMNS = { hairline: "rgba(255,255,255,.08)", padTopPx: 16, gapPx: 24, headingPx: 10, headingTracking: ".11em", heading: CORE.hint,
@@ -169,6 +173,11 @@ ${corePrimaryCss(".ph-club-name .DialogButton", [".ph-club-name .DialogButton.gp
 .ph-club-name input:focus,.ph-club-name .DialogInput:focus,.ph-club-name .gpfocus input,.ph-club-name .gpfocuswithin input,.ph-club-name input.gpfocus{${coreFocus("row", { important: true })};border-color:transparent!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
 /* 3.4.23 (AA3): the focused pick's 28 x 3 crimson line, above every layer of its art. */
 .ph-club-card:is(.gpfocus,:focus-visible,:has(.gpfocus)) .ph-club-art::after{opacity:1!important;display:block!important;z-index:6!important;box-shadow:0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.45)!important}
+/* 3.4.24 (TV review 858c53fd): portrait picks (CLUB_PICK_PORTRAIT), the art whole on black, never a blurred fill. */
+.ph-club-picks{grid-auto-columns:${CLUB_PICK_PORTRAIT.cardVw}vw;justify-content:start}
+.ph-club-card .ph-club-art,.ph-club-asks .ph-club-card .ph-club-art{aspect-ratio:${CLUB_PICK_PORTRAIT.aspect};background:${CORE.black}}
+.ph-club-card .ph-club-art-fill{display:none}
+.ph-club-card .ph-club-card-art{object-fit:contain;object-position:center;filter:none}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 
@@ -214,8 +223,8 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
     onOptionsButton={match ? (event: any) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined}
     onOptionsActionDescription={match ? copy.openInLibrary : undefined}>
     <div className="ph-club-art">
-      {image ? <><img className="ph-club-art-fill" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" />
-        <img className="ph-club-card-art" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(image)} /></>
+      {/* 3.4.24: the art alone, drawn whole (no blurred copy behind it). */}
+      {image ? <img className="ph-club-card-art" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(image)} />
         : <span className="ph-club-badge">{pick.platform || "?"}</span>}
     </div>
     <div className="ph-club-details">
