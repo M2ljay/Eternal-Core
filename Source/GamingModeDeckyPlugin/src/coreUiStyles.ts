@@ -1044,7 +1044,12 @@ function rules(mark: string | undefined): Rule[] {
         `${focused.join(",")}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL, "padding-left": `${ROW_GUTTER_PX}px`, "box-sizing": "border-box" })}}` +
         `${field}::after,${focused.map(sel => `${sel}::after`).join(",")}{${imp({ content: "none", display: "none", "background-image": "none" })}}` +
         `${focused.map(sel => `${sel} > svg:first-of-type`).join(",")}{${imp({ position: "static", transform: "none", translate: "none", opacity: "1", flex: "none", "margin-right": "8px" })}}` +
-        `${focused.map(sel => `${sel} > svg:not(:first-of-type)`).join(",")}{${imp({ display: "none" })}}`;
+        `${focused.map(sel => `${sel} > svg:not(:first-of-type)`).join(",")}{${imp({ display: "none" })}}` +
+        // 3.4.23 (AC8, Vonn's photo 9002: the magnifier clipped at the field's left edge, the crimson bar through it): the
+        // magnifier keeps its own place after the bar's gutter: never pulled left by Steam's offsets, never shrunk, SEARCH_ICON_GAP_PX
+        // clear of the bar (the tour's searchIcon check measures it).
+        `${focused.map(sel => `${sel} > svg:first-of-type`).join(",")}{${imp({ left: "auto", right: "auto", "margin-left": `${SEARCH_ICON_GAP_PX}px`, "flex-shrink": "0", "min-width": "18px", width: "18px", height: "18px", overflow: "visible" })}}` +
+        `${focused.join(",")}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, overflow: "hidden" })}}`;
     } },
     // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
     // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
@@ -1509,7 +1514,7 @@ function rules(mark: string | undefined): Rule[] {
           // focus-within ancestors) lose only Steam's scale property; Core's own rules never use it there.
           `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:is(.gpfocus,.gpfocuswithin)`).join(",")}{${imp({ scale: "none" })}}` +
           coverFocusCss([...lib, ...searchCovers], [...libFocused, ...searchCovers.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)]) +
-          libraryLineCss(lib) : "") +
+          libraryLineCss(lib) + libraryLine3423Css(lib) : "") +
         (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
     } },
     // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
@@ -1520,7 +1525,7 @@ function rules(mark: string | undefined): Rule[] {
       const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
       return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
         row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t) + libraryTabSwitchCss(scopes, s) +
-        libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t);
+        libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t) + libraryBrandIconCss(scopes, t);
     } },
     // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
     // single marker as the Library, over a clear row so Home's stars show through it.
@@ -3078,6 +3083,8 @@ export const CORE_SEARCH_MAX_PX = 320;
 // only while it holds the focus.
 export const CORE_SEARCH_ICON_PX = 40;
 export const CORE_SEARCH_OPEN_MS = 120;
+// 3.4.23 (AC8): the air between the focused field's crimson bar gutter and its magnifier.
+export const SEARCH_ICON_GAP_PX = 4;
 // 3.4.0 (UI Tour: the top bar differed by page): one top bar everywhere. The clock group keeps Steam's own place at the
 // right on every page (the date script's "Clock on the left" order is overridden while Core UI is on: on the Library
 // it put the clock before a full-width search field, near the middle of the screen), and the search field is the
@@ -4017,4 +4024,33 @@ export function mergeMaps(maps: Array<Record<string, string>>): Record<string, s
     }
   }
   return out;
+}
+
+// ---- 3.4.23 (agent m4/3423-perf, AC2: the crimson line on Library covers still invisible on the TV and in the 3.4.22
+// tour's own capture, 10-library-all-games: 100% Orange Juice lifted, no line, while the libraryLine probe passed on
+// computed content / opacity / z-index alone) ----
+// Steam draws its own focus glow on the portrait box's ::after; every property Core's line does not set is Steam's.
+// Within the box's isolated stacking context a blend mode, a clip or a mask left from Steam's glow mixes the line into
+// the art (a faint sliver on dark covers, nothing on bright ones, exactly as captured). The line is drawn plain: normal
+// blending, no clip, no mask, no backdrop filter, visible, absolutely placed. The tour's libraryLinePaint check
+// (coreUiChecks.ts) hit-tests the line and names what paints over it, so the next build is decided by evidence.
+export function libraryLine3423Css(boxes: string[]): string {
+  if (!boxes.length) return "";
+  return `${boxes.map(sel => `${sel}::after`).join(",")}{${imp({ "mix-blend-mode": "normal", "clip-path": "none", mask: "none", "-webkit-mask": "none", "backdrop-filter": "none",
+    visibility: "visible", position: "absolute", display: "block", "background-image": "none" })}}`;
+}
+// ---- 3.4.23 (AC2, decision 7 Dec 23:45): the open console tab's icon in its brand colour, one crimson line only ----
+// The icon is the tab's --core-icon (coreLibraryIcons.ts), drawn by the tab title's ::before. On the open family tab it
+// becomes a mask over the brand colour (so the icon's own shape, filled with the brand), other tabs keep the icon as
+// drawn; the crimson line under the open tab stays the row's only marker (libraryTabCss).
+export const LIBRARY_BRAND_COLOURS: Record<string, string> = { playstation: "#3E8BFF", nintendo: "#E60012", sega: "#0089CF", xbox: "#107C10", retro: "#FF8A1F" };
+export function libraryBrandIconCss(scopes: string[], t: (id: string) => string[]): string {
+  const selected = t("libraryTabSelected"), titles = t("libraryTabTitle");
+  if (!scopes.length || !selected.length) return "";
+  return Object.entries(LIBRARY_BRAND_COLOURS).map(([family, colour]) => {
+    const tabs = selected.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}][${CORE_UI_TONE_ATTRIBUTE}="${family}"][${CORE_UI_ICON_ATTRIBUTE}]`);
+    const icons = titles.length ? tabs.flatMap(tab => titles.map(title => `${tab} ${title}::before`)) : tabs.map(tab => `${tab}::before`);
+    return `${scopes.flatMap(scope => icons.map(icon => `${scope} ${icon}`)).join(",")}{${imp({ "background-color": colour, "background-image": "none",
+      "-webkit-mask": "var(--core-icon) center / contain no-repeat", mask: "var(--core-icon) center / contain no-repeat" })}}`;
+  }).join("");
 }

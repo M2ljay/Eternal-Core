@@ -20,7 +20,8 @@
 //
 // Pure apart from TourDeps: tests/coreUiTour.test.mjs drives the planner, the settle logic, the guard and the whole run
 // with fakes. The Steam wiring is CoreUiTour.tsx.
-import type { GameGeometry, HomeRowGeometry } from "./coreUiChecks";
+import type { GameGeometry, HomeRowGeometry, LibraryChrome } from "./coreUiChecks";
+import type { AbResult, SheetStats, StyleVariant } from "./coreStyleAb";
 
 export const CORE_QAM_TAB = 0x50484B;
 export const JARVIS_QAM_TAB = 0x4A5256;
@@ -568,6 +569,8 @@ export type TourDeps = Clock & {
     toast?: (body: string) => void;
     // 3.4.20: what Steam's downloads are doing now: one downloading, one paused, queued only, or nothing.
     downloadState?: () => DownloadState | undefined;
+    // 3.4.23 (agent m4/3423-perf): activates a plugin page's own tab (by its label, else its place); true when one was.
+    pluginTab?: (label: string, index: number) => boolean;
   };
   dom: {
     docs: () => any[];
@@ -610,8 +613,14 @@ export type TourDeps = Clock & {
     // 3.4.18 (V23): the page's controller walk (CoreUiTourPanel.tsx focusWalker); undefined when nothing scrolls.
     // 3.4.19 (W2): `mode` "content" walks the page's content pane (Settings), never its sidebar.
     focusWalker?: (mode?: WalkMode) => FocusWalker | undefined | Promise<FocusWalker | undefined>;
+    // 3.4.23 (AC8): the top bar's own search field (off the Search page).
+    headerSearchInput?: () => any;
   };
   capture: (reason: string) => string;
+  // 3.4.23 (AB1): the Library's stylesheet A/B (coreStyleAb.ts, wired in CoreUiTourPanel.tsx): Core's sheet switched off
+  // or filtered while the same tab is walked, then restored. Absent: the A/B step is skipped.
+  styleAb?: { stats: () => SheetStats | undefined; groups: () => string[]; apply: (variant: StyleVariant) => boolean; restore: () => void;
+    variants: StyleVariant[]; verdict: (results: AbResult[]) => { line: string; steams: boolean }; bisectNext: (groups: string[], left?: AbResult, right?: AbResult) => string[] | undefined };
   // 3.4.21 (Y0): a frame-timing probe started for each walk (CoreUiTourPanel.tsx startTourPerf); none when unavailable.
   perf?: { start: () => PerfProbe | undefined };
   // 3.4.20 (X4): the keep-alive for Steam's idle timer, on every step (coreTourGuard.ts createKeepAlive: beats the
@@ -766,7 +775,9 @@ export function walkInView(r: { top: number; bottom: number }, viewport: number)
 // unreached(): the items the walk never focused that sit below what the last capture showed (3.4.19 W2: items already
 // passed, or beside the focus in a grid, were reported as "unreachable" and buried the real ones). lower(): how many
 // focusable items lie below the row the walk stopped on (3.4.19 W13: Favorites' second row, never reached).
-export type FocusWalker = { viewport: number; top: () => number; step: () => Promise<WalkStep>; unreached: () => string[]; lower?: () => number };
+export type FocusWalker = { viewport: number; top: () => number; step: () => Promise<WalkStep>; unreached: () => string[]; lower?: () => number;
+  // 3.4.23 (AB1): one press Up (the A/B walks back to where it began, so every variant scrolls the same rows).
+  stepUp?: () => Promise<WalkStep> };
 export type WalkMode = "page" | "content" | "grid";
 // 3.4.19 (W2): an item the walk never focused counts as unreachable only when it sits below the last capture: its top at
 // or past the bottom of what was on screen (`bottom`, the scroller's visible bottom clipped to the window).
@@ -930,7 +941,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   const gameShots: { steam: GameGeometry[]; rom: GameGeometry[] } = { steam: [], rom: [] };
   // 3.4.19 (W20): Home's tab captures' tab row, compared by the home-tab-row step.
   const homeShots: HomeRowGeometry[] = [];
-  const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean, warning: string | null = null, scroll?: WalkSummary): Promise<string> => {
+  // 3.4.23 (AB2, AC2): the Library captures' strip, footer and grid top, compared by the library-chrome step.
+  const libraryShots: LibraryChrome[] = [];
+  const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean, warning: string | null = null, scroll?: WalkSummary, extra?: Record<string, unknown>): Promise<string> => {
     const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
     const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
     index = stepNo;
@@ -945,6 +958,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     try {
       if (capture) { try { snapshot = deps.capture(`tour: ${finalKey}`); } catch (error) { failure = failure ?? `snapshot: ${String((error as any)?.message ?? error).slice(0, 80)}`; } }
       if (scroll && snapshot) { try { const parsed = JSON.parse(snapshot); parsed.scroll = scroll; snapshot = JSON.stringify(parsed); } catch { /* The snapshot as captured. */ } }
+      // 3.4.23 (AB1): a step's own block (the style A/B's numbers) beside the snapshot's.
+      if (extra && snapshot) { try { const parsed = JSON.parse(snapshot); Object.assign(parsed, extra); snapshot = JSON.stringify(parsed); } catch { /* The snapshot as captured. */ } }
       // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
       // container focused) is the page's warning, so the results page names it.
       // 3.4.19 (W19): plumbing on a game page fails it; the game captures' shell geometry is kept for the parity step.
@@ -954,6 +969,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       if (geometry) (finalKey.startsWith("game-rom") ? gameShots.rom : finalKey.startsWith("game-steam") ? gameShots.steam : [] as GameGeometry[]).push(geometry);
       const homeRow = snapshot && isHomeTabCapture(finalKey) ? homeRowOf(snapshot, finalKey) : undefined;
       if (homeRow) homeShots.push(homeRow);
+      // 3.4.23 (AB2, AC2): the Library's strip, footer and grid top on every Library capture, compared at the end.
+      const chrome = snapshot && /^library-/.test(finalKey) && finalKey !== LIBRARY_TOGGLE_KEY ? libraryChromeOf(snapshot, finalKey) : undefined;
+      if (chrome) libraryShots.push(chrome);
       const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
       if (!answer?.ok) log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
     } finally { deps.overlay.show(); }
@@ -1152,6 +1170,13 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // tabs switched back and forth LIBRARY_TOGGLES times, then the row and the footer captured right after the last
     // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
     await libraryToggleStep(deps, runStep, missing, t);
+    // 3.4.23 (AB2, AC2): the strip, the footer and the grid's top edge in one place on every Library capture.
+    if (libraryShots.length > 1 && !deps.cancelled() && await begin(LIBRARY_CHROME_KEY, LIBRARY_CHROME_TITLE)) {
+      const verdict = libraryChromeStability(libraryShots);
+      await record(LIBRARY_CHROME_KEY, LIBRARY_CHROME_TITLE, verdict.ok ? null : `library chrome: ${verdict.failures.join("; ")}`.slice(0, 240), false);
+    }
+    // 3.4.23 (AB1): the same Library tab walked with Core's sheet, without it and with rule groups taken out.
+    if (deps.styleAb && deps.dom.focusWalker && deps.perf) await styleAbStep(deps, { begin, record, log, t });
 
     // A Steam game's page and a ROM's (non-Steam) page, each tab.
     const steamGame = safe(() => deps.steam.steamGame?.(), undefined);
@@ -1194,7 +1219,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     await coreSettingsSteps(deps, runStep, missing, t);
 
     // Search, idle and with its field focused (focus only: nothing is typed or submitted).
-    await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
+    // 3.4.23 (AC8: "Search lag, the same costs as the Library"): the results walked like a Library tab, with its perf.
+    await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ }, scroll: "grid" });
     let searchField: any;
     await runStep({ key: "search-focused", title: t.searchFocused, settle: SETTLE_MENU,
       enter: () => {
@@ -1204,6 +1230,18 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       },
       expect: { route: /^\/search/, selected: () => !!searchField && searchField.ownerDocument?.activeElement === searchField },
       after: () => { try { searchField?.blur?.(); } catch { /* Gone. */ } } });
+    // 3.4.23 (AC8, Vonn's photo 9002: the magnifier clipped by the crimson bar in the top bar's field): the top bar's own
+    // field focused on Home (the searchIcon check measures the magnifier against the bar).
+    if (deps.dom.headerSearchInput) {
+      let headerField: any;
+      await runStep({ key: HEADER_SEARCH_KEY, title: `${t.home}: ${t.searchFocused}`, settle: SETTLE_MENU,
+        enter: () => { deps.steam.closeMenus(); deps.steam.navigate("/library/home"); return { ok: true }; },
+        expect: { route: /^\/library\/home/, selected: () => { headerField = headerField ?? safe(() => deps.dom.headerSearchInput!(), undefined); if (headerField && headerField.ownerDocument?.activeElement !== headerField) safeFocus(headerField); return !!headerField && headerField.ownerDocument?.activeElement === headerField; } },
+        after: () => { try { headerField?.blur?.(); } catch { /* Gone. */ } } });
+    }
+    // 3.4.23 (agent m4/3423-perf, Gemini: runaway icons on plugin pages): the plugins' full-screen pages, so every check
+    // (runawayIcon, truncatedTitle, stars, toggles) runs there too.
+    await pluginPageSteps(deps, runStep, t);
 
     // The store: its front page and one app page (the Steam game's), allowlisted.
     if (deps.steam.steamWeb) {
@@ -1483,3 +1521,150 @@ export function switchTab(model: TourTabModel | undefined, id: string): GuardVer
 }
 
 function safe<T>(run: () => T, fallback: T): T { try { const value = run(); return value === undefined ? fallback : value; } catch { return fallback; } }
+
+// ---- 3.4.23 (AB2, AC2: "covers scroll under the title strip again", the strip and footer jumping on the TV) ----
+// Every Library capture keeps its focus strip, its footer and its grid's top edge in one place (within
+// LIBRARY_CHROME_SLACK_PX), and no grid starts above the strip's bottom. A walk's later screenfuls count too: the strip and
+// the footer never scroll. Pure: tests/core3423-tour.test.mjs.
+export const LIBRARY_CHROME_KEY = "library-chrome";
+export const LIBRARY_CHROME_TITLE = "Library: strip and footer in one place";
+export const LIBRARY_CHROME_SLACK_PX = 1;
+export function libraryChromeOf(snapshot: string, key: string): LibraryChrome | undefined {
+  try {
+    const chrome = JSON.parse(snapshot)?.checks?.libraryChrome;
+    return chrome && typeof chrome === "object" ? { ...chrome, key } : undefined;
+  } catch { return undefined; }
+}
+const boxText = (box?: { top: number; height: number }) => box ? `${Math.round(box.top * 10) / 10}+${Math.round(box.height * 10) / 10}` : "none";
+export function libraryChromeStability(shots: LibraryChrome[]): { ok: boolean; failures: string[] } {
+  const failures: string[] = [];
+  const near = (a?: { top: number; height: number }, b?: { top: number; height: number }) => !!a && !!b && Math.abs(a.top - b.top) <= LIBRARY_CHROME_SLACK_PX && Math.abs(a.height - b.height) <= LIBRARY_CHROME_SLACK_PX;
+  const first = { strip: shots.find(shot => shot.strip), footer: shots.find(shot => shot.footer), grid: shots.find(shot => typeof shot.gridTop === "number") };
+  for (const shot of shots) {
+    if (shot.strip && first.strip && !near(shot.strip, first.strip.strip)) failures.push(`strip at ${boxText(shot.strip)} on ${shot.key ?? "?"}, ${boxText(first.strip.strip)} on ${first.strip.key ?? "?"}`);
+    if (shot.footer && first.footer && !near(shot.footer, first.footer.footer)) failures.push(`footer at ${boxText(shot.footer)} on ${shot.key ?? "?"}, ${boxText(first.footer.footer)} on ${first.footer.key ?? "?"}`);
+    if (typeof shot.gridTop === "number" && first.grid && Math.abs(shot.gridTop - first.grid.gridTop!) > LIBRARY_CHROME_SLACK_PX) failures.push(`grid top ${Math.round(shot.gridTop)} px on ${shot.key ?? "?"}, ${Math.round(first.grid.gridTop!)} px on ${first.grid.key ?? "?"}`);
+    if (shot.strip && typeof shot.gridTop === "number" && shot.gridTop < shot.strip.top + shot.strip.height - LIBRARY_CHROME_SLACK_PX) failures.push(`covers scroll under the strip on ${shot.key ?? "?"} (grid top ${Math.round(shot.gridTop)} px, strip bottom ${Math.round(shot.strip.top + shot.strip.height)} px)`);
+    if (shot.strip && shot.shown === false) failures.push(`no strip drawn on ${shot.key ?? "?"}`);
+  }
+  return { ok: failures.length === 0, failures: [...new Set(failures)].slice(0, 6) };
+}
+
+// ---- 3.4.23 (AB1, TOP PRIORITY: does Core's stylesheet make Steam's own work expensive?) ----
+// On the Library's first tab: for each variant (Core's sheet as shipped, off, without :has(), without [class*=], without
+// universal descendants, then halves of the named groups while one half is clearly cheaper), the sheet is switched,
+// left to settle, and the grid walked AB_STEPS down and back up under the frame-timing probe. Each variant is a capture
+// of its own ("styleab-<name>", the screenshot shows the page in that variant; index.json carries its perf), and the
+// "styleab" page holds the verdict line and every number (snapshot `styleAb`). The sheet is always restored, even when
+// the tour is cancelled mid-way.
+export const STYLE_AB_KEY = "styleab";
+export const STYLE_AB_TITLE = "Library: style A/B";
+export const STYLE_AB_STEPS = 10;
+export const STYLE_AB_SETTLE_MS = 900;
+export const STYLE_AB_BISECT_DEPTH = 3;
+type AbHelpers = { begin: (key: string, title: string) => Promise<boolean>; record: (key: string, title: string, failure: string | null, capture: boolean, warning?: string | null, scroll?: WalkSummary, extra?: Record<string, unknown>) => Promise<string>;
+  log: (line: string) => void; t: typeof PAGE_TITLES };
+export function abResultOf(name: string, perf: TourPerf | undefined, groups?: string[]): AbResult {
+  return { name, ms: perf?.ms ?? 0, frames: perf?.frames ?? 0, p95Ms: perf?.p95Ms ?? 0, over33: perf?.over33 ?? 0, longTasks: perf?.longTasks ?? 0, longTaskMs: perf?.longTaskMs ?? 0,
+    ...(perf?.longTaskCoreMs !== undefined ? { longTaskCoreMs: perf.longTaskCoreMs } : {}), ...(groups?.length ? { groups } : {}) };
+}
+async function styleAbStep(deps: TourDeps, h: AbHelpers) {
+  const ab = deps.styleAb!;
+  if (deps.cancelled() || !(await h.begin(STYLE_AB_KEY, STYLE_AB_TITLE))) return;
+  const tabs = safe(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+  if (tabs.length) {
+    safe(() => switchTab(deps.dom.tabModel("library"), tabs[0].id), undefined);
+    await deps.wait(1200);
+  }
+  const stats = safe(() => ab.stats(), undefined);
+  const results: AbResult[] = [];
+  const measure = async (variant: StyleVariant) => {
+    if (deps.cancelled()) return undefined;
+    if (!safe(() => ab.apply(variant), false)) { h.log(`styleab: ${variant.name} not applied`); return undefined; }
+    try {
+      await deps.wait(STYLE_AB_SETTLE_MS);
+      let walker: FocusWalker | undefined;
+      try { walker = await deps.dom.focusWalker!("grid"); } catch { walker = undefined; }
+      if (!walker) { h.log(`styleab: ${variant.name}: no walk`); return undefined; }
+      const probe = safe(() => deps.perf!.start(), undefined);
+      const steps: WalkStep[] = [];
+      let down = 0;
+      for (let i = 0; i < STYLE_AB_STEPS && !deps.cancelled(); i++) {
+        safe(() => deps.keepAlive?.(), undefined);
+        let step: WalkStep;
+        try { step = await walker.step(); } catch { break; }
+        steps.push(step);
+        if (!step.moved) break;
+        down++;
+      }
+      for (let i = 0; i < down && walker.stepUp && !deps.cancelled(); i++) {
+        try { const step = await walker.stepUp(); steps.push(step); if (!step.moved) break; } catch { break; }
+      }
+      const perf = safe(() => probe?.stop(), undefined);
+      const result = abResultOf(variant.name, perf, variant.groups);
+      results.push(result);
+      h.log(`styleab: ${variant.name}: ${perfLine(perf)}`);
+      const summary = { ...walkSummary(steps, walker.viewport, [], 1), ...(perf ? { perf } : {}) };
+      await h.record(`${STYLE_AB_KEY}-${variant.name}`, `${STYLE_AB_TITLE}: ${variant.name}`, null, true, perf ? `${variant.name}: ${perfLine(perf)}`.slice(0, 200) : null, summary,
+        { styleAbVariant: { ...variant, ...(variant.groups ? { groups: variant.groups.slice(0, 60) } : {}) } });
+      return result;
+    } finally { safe(() => ab.restore(), undefined); }
+  };
+  try {
+    for (const variant of ab.variants) await measure(variant);
+    // The halves of the named groups, while one half is clearly the cheaper one to take out.
+    let pool = safe(() => ab.groups(), [] as string[]);
+    const off = results.find(r => r.name === "off"), core = results.find(r => r.name === "core");
+    const worth = !!off && !!core && core.ms > 0 && off.ms > 0 && (off.longTaskMs / off.ms) < (core.longTaskMs / core.ms) * 0.7;
+    for (let depth = 0; worth && depth < STYLE_AB_BISECT_DEPTH && pool.length >= 2 && !deps.cancelled(); depth++) {
+      const half = Math.ceil(pool.length / 2);
+      const left = await measure({ name: `groups-${depth + 1}a`, groups: pool.slice(0, half) });
+      const right = await measure({ name: `groups-${depth + 1}b`, groups: pool.slice(half) });
+      const next = safe(() => ab.bisectNext(pool, left, right), undefined);
+      if (!next) break;
+      pool = next;
+    }
+    // The full sheet once more at the end: the first walk may have been the first to load some covers.
+    await measure({ name: "core" });
+  } finally { safe(() => ab.restore(), undefined); }
+  const verdict = safe(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+  h.log(verdict.line);
+  await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, verdict.line.slice(0, 200), undefined, { styleAb: { stats, results, verdict: verdict.line, steams: verdict.steams } });
+}
+
+// ---- 3.4.23 (agent m4/3423-perf): the plugins' full-screen pages ----
+// Awesome Mix's full-screen pages (its YouTube Music page on Home, Library, Podcasts and Settings, and Now Playing),
+// Assemble's expanded view (its /discord route opens it) and The Collector's console page. Only for the plugins that are
+// installed (Decky's list); a tab not found is recorded as failed with its reason.
+export const HEADER_SEARCH_KEY = "home-search-field";
+export const PLUGIN_PAGES = {
+  mix: { plugin: /awesome mix|eternal-mix|now playing/i, page: "/awesome-mix/youtube-music-big-picture", nowPlaying: "/awesome-mix/fullscreen", tabs: [["library", 1], ["podcasts", 2], ["settings", 3]] as Array<[string, number]> },
+  assemble: { plugin: /assemble|discord/i, page: "/discord" },
+  collector: { plugin: /collector|romm/i, page: "/the-collector/console/ps2" },
+} as const;
+async function pluginPageSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, t: typeof PAGE_TITLES) {
+  const plugins = safe(() => deps.steam.deckyPlugins?.() ?? [], [] as string[]);
+  const has = (pattern: RegExp) => plugins.some(name => pattern.test(name));
+  const P = PLUGIN_PAGES;
+  if (has(P.mix.plugin)) {
+    const route = /^\/awesome-mix\/youtube-music-big-picture/;
+    await runStep({ key: "plugin-mix-home", title: "Awesome Mix: Home", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.mix.page); return { ok: true }; }, expect: { route } });
+    for (const [label, index] of deps.steam.pluginTab ? P.mix.tabs : []) {
+      let switched = false;
+      await runStep({ key: `plugin-mix-${label}`, title: `Awesome Mix: ${label[0].toUpperCase()}${label.slice(1)}`, settle: SETTLE_CONTENT,
+        enter: () => { if (!deps.steam.pluginTab) return { ok: false, reason: "plugin tabs unavailable" }; switched = safe(() => deps.steam.pluginTab!(label, index), false); return switched ? { ok: true } : { ok: false, reason: `${label} tab not found on screen` }; },
+        expect: { route, selected: () => switched } });
+    }
+    await runStep({ key: "plugin-mix-now-playing", title: "Awesome Mix: Now Playing", settle: SETTLE_CONTENT, enter: () => { deps.steam.navigate(P.mix.nowPlaying); return { ok: true }; }, expect: { route: /^\/awesome-mix\/fullscreen/ } });
+  }
+  if (has(P.assemble.plugin)) {
+    await runStep({ key: "plugin-assemble-expanded", title: "Assemble: expanded view", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.assemble.page); return { ok: true }; }, expect: {},
+      after: () => { safe(() => deps.steam.escape(), undefined); } });
+  }
+  if (has(P.collector.plugin)) {
+    await runStep({ key: "plugin-collector-console", title: "The Collector: console page", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.collector.page); return { ok: true }; },
+      expect: { route: /^\/the-collector\/console\// } });
+  }
+  void t;
+  if (!deps.cancelled()) safe(() => deps.steam.navigate("/library/home"), undefined);
+}

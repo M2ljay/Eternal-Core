@@ -36,6 +36,8 @@ const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achieveme
 // focused card shows Core's short crimson line inside the cover (no plate: a plate would be the slab again).
 export const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, liftPx: 7, barPx: 4, trackPx: 8 } as const;
 export const CORE_ACH_CLOSEST = { coverRadiusPx: 6, hairlinePx: 3, hairline: "#E0314A", track: "rgba(255,255,255,.14)", gapPx: 10 } as const;
+// 3.4.23 (AC1): each Closest to 100% card's width (its 2:3 cover is 1.5 times as tall).
+export const CORE_ACH_PORTRAIT = { cardVw: 13.5, aspect: "2/3" } as const;
 const K = CORE_ACH_CLOSEST;
 const L = CORE_ACH_LAYOUT;
 const css = `
@@ -66,6 +68,11 @@ const css = `
 .core-ach-card::after{content:none;display:none}
 .core-ach-card .core-ach-art{height:auto;aspect-ratio:1/1;border-radius:${K.coverRadiusPx}px;background:#14171B}
 .core-ach-card .core-ach-art img{object-position:center}
+/* 3.4.23 (AC1, Vonn and Gemini on 8974: square covers cropped the box art): native 2:3 portrait covers, the art drawn
+   whole (contain, on black), no crop and no blurred fill; the row of five keeps to the board's width. */
+.core-ach-cards{grid-template-columns:repeat(${CLOSEST_LIMIT},${CORE_ACH_PORTRAIT.cardVw}vw);justify-content:start}
+.core-ach-card .core-ach-art{aspect-ratio:2/3;background:#000000;filter:none}
+.core-ach-card .core-ach-art img{object-fit:contain;object-position:center;filter:none}
 .core-ach-card .core-ach-art::after{content:"";position:absolute;left:50%;bottom:4px;width:28px;height:3px;margin-left:-14px;border-radius:999px;background:#E0314A;box-shadow:0 0 0 1px rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:2}
 .core-ach-card.gpfocus .core-ach-art::after,.core-ach-card:focus-visible .core-ach-art::after{opacity:1}
 .core-ach-card .core-ach-body{padding:${K.gapPx}px 0 0}
@@ -129,7 +136,13 @@ const lastPlayedOf = (appid: number) => { try { return Number((window as any).ap
 // 3.4.22 (Z3): what each source answered on the last read (counts and fixed codes only), for the log lines and the tour.
 let lastCounts: SourceCounts | undefined;
 export const lastAchievementCounts = () => lastCounts;
-export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: NearlyDone[]; month: number; next?: NextUp[] }> {
+// 3.4.23 (AB3, tour 3.4.22 03: CLOSEST TO 100% and RECENT UNLOCKS kept their "…" marks for the whole capture, while on
+// the TV they filled in much later): the read waited for every source before drawing anything: up to eight Steam games
+// and both RetroAchievements reads (5 s each at worst), then up to three batches of eight more games, then the next
+// achievement of each game. `partial` hands the model over as soon as the first round has answered (and after each
+// further batch), so the tab draws what it has at once and fills in as the rest arrives.
+export type AchievementsModel = { recent: Unlock[]; closest: NearlyDone[]; month: number; next?: NextUp[] };
+export async function loadAchievements(partial?: (model: AchievementsModel) => void): Promise<AchievementsModel> {
   const apps = (window as any).SteamClient?.Apps;
   // 3.4.21 (Y3): every answer is kept (by game), so the closest-to-100% row and the next achievements to earn can come
   // from the games asked when Steam's progress cache is empty.
@@ -156,6 +169,9 @@ export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: N
   ]);
   const raRecent: Unlock[] = raRecentRead.items, raClosest: NearlyDone[] = raClosestRead.items;
   const all = [...steam.flat(), ...(raRecent ?? [])];
+  const progressSoFar = () => [...answers.values()].map(({ game, answer }) => steamProgress(answer, { appid: game.appid, name: game.name || nameOf(game.appid) })).filter((entry): entry is NearlyDone => !!entry);
+  const report = () => { try { partial?.({ recent: mergeUnlocks([all]), closest: mergeClosest([uniqueClosest([steamClosest(cache, nameOf), progressSoFar(), raClosest ?? []])]), month: monthUnlocks(all, Date.now()) }); } catch { /* The final model still comes. */ } };
+  report();
   if (all.length < RECENT_LIMIT) {
     // 3.4.21 (Y3): Steam's progress cache can be empty (it fills as Steam shows achievements); the most recently played
     // Steam games after the first STEAM_GAMES are asked too.
@@ -165,6 +181,7 @@ export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: N
     for (let at = 0; at < more.length && all.length < RECENT_LIMIT; at += FALLBACK_BATCH) {
       const batch = await Promise.all(more.slice(at, at + FALLBACK_BATCH).map(async appid => { const game = { appid, name: nameOf(appid) }; return steamUnlocks(await ask(game), game); }));
       all.push(...batch.flat());
+      report();
     }
   }
   const asked = [...answers.values()].map(({ game, answer }) => steamProgress(answer, { appid: game.appid, name: game.name || nameOf(game.appid) })).filter((entry): entry is NearlyDone => !!entry);
@@ -222,10 +239,14 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
   // marks, not the empty line.
   const [fresh, setFresh] = React.useState(false);
   const [counts, setCounts] = React.useState<SourceCounts | undefined>(() => lastAchievementCounts());
+  // 3.4.23 (AB3): what the first round has already answered (drawn while the rest is read), and when this tab mounted
+  // (the tour's achievementsLoading check reads it: still loading long after is a stuck tab, not a slow one).
+  const [early, setEarly] = React.useState<Model | null>(null);
+  const [since] = React.useState(() => Date.now());
   React.useSyncExternalStore(subscribeRarity, () => rarityRevision, () => rarityRevision);
   React.useEffect(() => {
     let alive = true;
-    const read = () => void loadAchievements().then(next => { if (alive) { setData(next); setFresh(true); setCounts(lastAchievementCounts()); writeJson(storage(), MODEL_KEY, next); } })
+    const read = () => void loadAchievements(model => { if (alive && modelHasData(model)) setEarly(model); }).then(next => { if (alive) { setData(next); setFresh(true); setEarly(null); setCounts(lastAchievementCounts()); writeJson(storage(), MODEL_KEY, next); } })
       .catch(() => { if (alive) { setFresh(true); setData(prior => prior ?? { recent: [], closest: [] }); } });
     read();
     const timer = window.setInterval(read, REFRESH_MS);
@@ -236,9 +257,15 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
   }, []);
   const now = Date.now();
   if (!fresh && !modelHasData(data)) data = null;
+  // 3.4.23 (AB3): until this mount's read is complete, what has answered so far is drawn (never the "…" marks while the
+  // first round already gave entries); an empty section still shows its mark until the read is done.
+  const partialOnly = !fresh && !!early;
+  if (partialOnly) data = early;
   // 3.4.22 (Z3): the tour's achievementsData check reads these (Core's own element): how many entries are drawn, and
   // whether any source answered something.
-  const diag = { "data-core-achtab-state": fresh ? "read" : "loading", "data-core-achtab-data": counts ? (sourcesHaveData(counts) ? "data" : "none") : "unknown" };
+  const diag = { "data-core-achtab-state": fresh ? "read" : partialOnly ? "partial" : "loading", "data-core-achtab-data": counts ? (sourcesHaveData(counts) ? "data" : "none") : "unknown", "data-core-achtab-since": String(since) };
+  // An empty section of a partial model still waits for the rest of the read.
+  const settled = fresh;
   const recent = (data?.recent ?? []).map(unlock => withRarity(unlock, rarity)), closest = data?.closest ?? [];
   const next = recent.length ? [] : data?.next ?? [];
   // 3.4.20 (X14): beside the heading, this month's count; with none this month but older unlocks shown, when the last
@@ -249,14 +276,14 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
   // Nothing to show at all (once read): one line of hint text where the lists would start.
   // 3.4.21 (Y3): the next achievements to earn count as something to show (3.4.20 hid them behind this line).
   const shown = recent.length + closest.length + next.length;
-  if (data && !shown) return <div className="core-home" {...diag} data-core-achtab-shown="0"><style>{css}</style>
+  if (data && !shown && settled) return <div className="core-home" {...diag} data-core-achtab-shown="0"><style>{css}</style>
     <Focusable className="core-ach-empty" focusable={true}>{text.achievementsEmpty}</Focusable></div>;
   return <div className="core-home" {...diag} data-core-achtab-shown={String(shown)}><style>{css}</style>
     <Focusable className="core-ach" flow-children="column">
       <div>
         <div className="core-ach-head-row"><h3>{text.closest}</h3>
           {monthLine}</div>
-        {!closest.length ? <p className="core-ach-quiet">{data ? text.achievementsEmpty : "…"}</p> : <Focusable className="core-ach-cards" flow-children="row">{closest.map((entry, i) => {
+        {!closest.length ? <p className="core-ach-quiet">{data && settled ? text.achievementsEmpty : "…"}</p> : <Focusable className="core-ach-cards" flow-children="row">{closest.map((entry, i) => {
           const pct = percentOf(entry);
           return <Focusable key={`${entry.source}-${entry.appId ?? entry.game}-${i}`} className="core-ach-card" focusable={true} aria-label={`${entry.game}, ${pct}%`}
             onActivate={() => openAchievements(entry.appId)} onClick={() => openAchievements(entry.appId)} {...gameMenuProps(entry.appId)}>
@@ -285,7 +312,7 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
               <div className="core-ach-text"><div className="core-ach-unlock">{entry.name}</div>
                 <div className="core-ach-sub"><SourceChip source={entry.source} />{[entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")}</div></div>
             </Focusable>)}</Focusable>
-          : <p className="core-ach-quiet">{data ? (closest.length ? text.noUnlocksClosest : text.noUnlocks) : "…"}</p>}
+          : <p className="core-ach-quiet">{data && settled ? (closest.length ? text.noUnlocksClosest : text.noUnlocks) : "…"}</p>}
       </div>
     </Focusable>
   </div>;

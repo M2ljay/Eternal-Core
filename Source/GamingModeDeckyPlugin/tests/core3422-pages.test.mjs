@@ -60,7 +60,7 @@ test("Z3: one log line per source with counts and codes only; the bridge's reaso
   const tab = source("CoreAchievementsTab.tsx");
   assert.match(tab, /coreNote\("home-achievements:steam", lines\.steam\); coreNote\("home-achievements:ra", lines\.ra\);/);
   assert.match(tab, /if \(!fresh && !modelHasData\(data\)\) data = null;/);
-  assert.match(tab, /"data-core-achtab-state": fresh \? "read" : "loading", "data-core-achtab-data":/);
+  assert.match(tab, /"data-core-achtab-state": fresh \? "read" : (?:partialOnly \? "partial" : )?"loading", "data-core-achtab-data":/);
 });
 
 test("Z3: the tour's achievementsData check fails an empty tab while a source answered", () => {
