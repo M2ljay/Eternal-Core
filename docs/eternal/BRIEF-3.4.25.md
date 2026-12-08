@@ -11,7 +11,7 @@ group by file, so three agents cover it with one Core-UI owner, one motion owner
 
 | Agent | Branch / worktree | Items | Main files |
 |---|---|---|---|
-| core | `m4/3425-core` in `/home/claude/wt/core` | AF2, AF3, AF4, AF5, AF7 + AH2 leftovers that are Core's | coreUiStyles, game page, Settings, Library mark writer |
+| core | `m4/3425-core` in `/home/claude/wt/core` | AF2, AF3, AF4, AF5, AF7, AH4 | coreUiStyles, game page, Settings, Library mark writer |
 | motion | `m4/3425-motion` in `/home/claude/wt/motion` | AE1-AE7 | new `coreMotion3425.ts`, Warp, toasts, Jarvis, tab marker |
 | plugins | `eternal/3425` in each plugin repo | AF1, AF6, Forge QAM boxes, Mix podcast art, AH1 brand sources | Collector, Assemble, Forge, Mix, `docs/eternal/brand` |
 

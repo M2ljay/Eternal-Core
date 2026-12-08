@@ -501,10 +501,14 @@ Plugin versions installed on the TV at the 3.4.24 tour: Collector 0.34.10, Forge
   screensaver's FAMILY, the boot worlds). Still old in the brand sources, which would bring it back on the next mark
   export: docs/eternal/brand/marks/family/aincrad*.svg, marks/emblems/aincrad-emblem*.svg (#8B6CFF) and the
   generators source/anim.py, family.py, six.py, sheet.py. Redraw in #B44CFF / #D46BFF / #5B1FA8 and re-export.
-- AH2 To confirm against the 3.4.24 tour before the build (not in AG, not listed as fixed in AF): AD9 stars behind
-  controller settings and layouts, full-screen Awesome Mix and the power menu overlay; AD10 Game Recording blue;
-  AD12's Updates rows (AF5 names only Notifications); AD19's shadow over Home > Consoles covers. Any still failing
-  joins 3.4.25.
+- AH2 Checked against the 3.4.24 tour (compact zip, now in /home/claude/work/tour3424): no warning on Controller
+  settings, Power menu, full-screen Awesome Mix (68-72), Game Recording (57) or Updates (52, all four captures), and
+  Home > Consoles (05) shows clean covers. All closed; nothing to add from them.
+- AH4 (new, from the same tour; not in AF or AG) Library focus still leaves the screen while scrolling down: 5x on
+  all-games-6 (and "end not reached"), 3x on playstation-6, 8x on nintendo-6, plus 3x on game-steam-activity-2 and 1x
+  on game-steam-your-stuff-3, all below (under the footer). AD18's bottom-row item is not fully fixed: the scroller
+  must keep the focused item above the footer band on every grid and game-page tab. Goes to the core agent with AF7
+  (same scroll path; one slow step each on all-games-6, 396 ms, and installed-5, 353 ms).
 - AH3 Guide vs code: the guide's family rule gives Netrunner acid green #8CE43A; Core and the locked 2.5D spec use
   #D9F23A. Ask Vonn which stands.
 - Note: on a CRLF checkout rollup copies CRLF into template strings, so a fresh build and the shipped copy differ
