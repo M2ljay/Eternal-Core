@@ -226,7 +226,9 @@ test("B3b. Close is Core's four-dot diamond: the right dot lit #E8EEF5, the othe
 });
 
 test("B4. Steam asking the user, a cancel, the game stopping, the timeout and B all close it; the launching press does not", () => {
-  let s = screenWith(); s.screen.start(["570", "LaunchApp"]); s.screen.task(["WaitingOnUserPrompts"]); assert.equal(s.screen.visible(), false);
+  // 3.4.24 (AD14): Steam's ask-the-user step takes Warp down only while one of its dialogs is on screen
+  // (tests/core3424-ingame.test.mjs); with no way to see one it stays up.
+  let s = screenWith(); s.screen.start(["570", "LaunchApp"]); s.screen.task(["WaitingOnUserPrompts"]); assert.equal(s.screen.visible(), true);
   s = screenWith(); s.screen.start(["570"]); s.screen.end(["Cancelled"]); assert.equal(s.screen.visible(), false);
   s = screenWith(); s.screen.start(["570"]); s.screen.lifetime(570, false); assert.equal(s.screen.visible(), false);
   s = screenWith({ timeout_enabled: true, timeout_seconds: 10 }); s.screen.start(["570"]); s.c.advance(9999); assert.equal(s.screen.visible(), true); s.c.advance(2); assert.equal(s.screen.visible(), false);

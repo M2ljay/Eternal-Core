@@ -7,7 +7,7 @@ import { call } from "./controlBackend";
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { foldState } from "./coreFoldState";
 import { installNotifyHook, reclaimStandaloneHook, standaloneNotifyRunning } from "./coreNotify";
-import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain } from "./coreLaunchScreen";
+import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain, launchDialogVisible } from "./coreLaunchScreen";
 import { launchCopy } from "./coreFoldLocale";
 import { favoriteArt } from "./coreFavoriteArt";
 import { coreNote } from "./coreNotes";
@@ -96,6 +96,8 @@ export function installCoreFold(locale: () => string): () => void {
     log: launchLogAll,
     // 3.4.23 (AC13): a blur before the game runs does not end Warp (coreLaunchScreen.ts blur / lifetime).
     focused: () => { const doc = mainDoc(); try { return doc ? doc.hasFocus() && doc.visibilityState !== "hidden" : true; } catch { return true; } },
+    // 3.4.24 (AD14): Warp steps aside only while one of Steam's dialogs is on screen in Big Picture.
+    dialog: () => { const doc = mainDoc(); return !!doc && launchDialogVisible(doc); },
   });
   const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; } }, launchLogAll);
 

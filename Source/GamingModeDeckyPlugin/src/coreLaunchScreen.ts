@@ -136,8 +136,12 @@ export type LaunchScreenDeps = {
   focused?: () => boolean;
   // 3.4.23 (AC13): the UI language, for Warp's cancel hint and its "Taking longer than usual" line.
   locale?: () => string;
+  // 3.4.24 (AD14): whether one of Steam's own dialogs is on screen in Big Picture now (launchDialogVisible: the launch
+  // options, an agreement, an interstitial). Warp steps aside only while one is; absent, Steam's "ask the user" steps
+  // never take Warp down.
+  dialog?: () => boolean;
 };
-export type LaunchPhase = "" | "showing" | "ready" | "warp" | "cut";
+export type LaunchPhase = "" | "showing" | "aside" | "ready" | "warp" | "cut";
 export type LaunchScreen = {
   start(args: unknown[]): void; task(args: unknown[]): void; end(args: unknown[]): void; error(): void;
   lifetime(appid: number, running: boolean): void; blur(): void; close(reason: string): void;
@@ -145,6 +149,42 @@ export type LaunchScreen = {
 };
 
 export const LAUNCH_ROOT_ID = "core-launch-screen";
+
+// ---- 3.4.24 (AD14, Vonn's in-game test, Persona 3 Reload: Warp closed after 7 ms and never came back) ----
+// Steam sends its "ask the user" steps (ShowLaunchOption, WaitingOnUserPrompts, ShowEula) for every launch, also when it
+// has nothing to ask (no launch options, no agreement: ShowLaunchOption arrived empty and Steam went straight on). Until
+// 3.4.23 such a step closed Warp for good. Now Warp steps aside only while one of Steam's dialogs is actually on screen
+// (launchDialogVisible), watched for HANDBACK_WINDOW_MS after the step; it comes back when the dialog is gone or at the
+// next launch step, whichever is first. With no dialog it simply stays up.
+export const HANDBACK_WINDOW_MS = 2000;
+export const HANDBACK_POLL_MS = 250;
+export const ASIDE_POLL_MS = 400;
+// Steam's modal layer (unhashed classes, Steam's ui.js): the active overlay that holds a modal, the modal's frame and
+// Steam's generic dialog base (the launch options' chooser, an agreement, a confirmation are all drawn through it). Proven
+// against tour 3.4.23 75-store-front.json (div.ModalOverlayContent.active > ... > div.GenericDialogBase.GenericConfirmDialog
+// at 344,64 660x664, gpfocuswithin).
+export const LAUNCH_DIALOG_SELECTORS = [".ModalOverlayContent.active .GenericDialogBase", ".ModalOverlayContent.active .ModalPosition_Content",
+  ".ModalOverlayContent.active [role=\"dialog\"]", ".GenericConfirmDialog", ".ModalPosition_Content"];
+// Whether a document shows one of those, on screen (a closed modal can stay in the page, laid out at zero size). Core's own
+// dialogs (the UI Tour's results) and Warp itself never count.
+export function launchDialogVisible(doc: any): boolean {
+  try {
+    const view = doc?.defaultView;
+    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
+    for (const selector of LAUNCH_DIALOG_SELECTORS) {
+      for (const node of Array.from(doc.querySelectorAll(selector) ?? []).slice(0, 8) as any[]) {
+        if (node.closest?.(`#${LAUNCH_ROOT_ID},[data-core-own-dialog]`) || node.querySelector?.("[data-core-own-dialog]")) continue;
+        const r = node.getBoundingClientRect?.();
+        if (!r || r.width < 40 || r.height < 40) continue;
+        if ((width && (r.right <= 0 || r.left >= width)) || (height && (r.bottom <= 0 || r.top >= height))) continue;
+        const style = view?.getComputedStyle?.(node);
+        if (style && (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0)) continue;
+        return true;
+      }
+    }
+  } catch { /* No dialog seen. */ }
+  return false;
+}
 // 3.4.23 (AC13, Vonn and Gemini 01:21): the fade-through once the game's window is live (~0.4 s), the ring's size, how
 // long a step may stand before the rail turns to an indeterminate sweep, and when "Taking longer than usual" shows.
 export const WARP_FADE_MS = 400;
@@ -230,6 +270,8 @@ export const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-line,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-step,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-hint{opacity:0;transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .33) cubic-bezier(.65,0,.35,1)}
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-center{opacity:0;transform:translate(-50%,-50%) scale(1.06);transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .6) cubic-bezier(.65,0,.35,1) calc(var(--core-ls-warp,${WARP_MS}ms) * .28),transform var(--core-ls-warp,${WARP_MS}ms) cubic-bezier(.55,.055,.675,.19)}
 #${LAUNCH_ROOT_ID}.core-ls-cutting .core-ls-cut{opacity:1}
+/* 3.4.24 (AD14): stepped aside while one of Steam's dialogs asks the user something (launch options, an agreement). */
+#${LAUNCH_ROOT_ID}.core-ls-aside{opacity:0!important;pointer-events:none!important;transition:opacity 150ms ease-out!important}
 /* 3.4.23 (AC13): the pulsing crimson Core ring around the game's icon, the title's subtitle, the stalled sweep, the
    "Taking longer than usual" line and the occasional crimson streak over the white warp. */
 #${LAUNCH_ROOT_ID} .core-ls-ring{position:relative;width:${WARP_RING_PX}px;height:${WARP_RING_PX}px;margin-bottom:3vh;border-radius:50%;border:3px solid #E0314A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;animation:core-ls-pulse 1.8s ease-in-out infinite}
@@ -265,6 +307,8 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
   // 3.4.23 (AC13, Vonn: Warp did not play on the TV at all on 3.4.22): every launch step Core sees, as "Core launch:" lines
   // (coreFoldRuntime.ts keeps them in Core's notes, so the next Core UI snapshot carries them, and across a reload).
   let blurredEarly = false;
+  // 3.4.24 (AD14): Warp stands aside for one of Steam's dialogs (the screen kept, only hidden), and why.
+  let aside = false;
   const trace = (line: string) => { try { deps.log?.(`${LAUNCH_LOG_PREFIX} ${line}`); } catch { /* Diagnostics only. */ } };
   const arm = (name: string, ms: number, fn: () => void) => { if (handles[name] !== undefined) timers.clear(handles[name]); handles[name] = timers.set(() => { handles[name] = undefined; fn(); }, Math.max(0, ms)); };
   const disarm = () => { for (const name of Object.keys(handles)) { if (handles[name] !== undefined) timers.clear(handles[name]); handles[name] = undefined; } };
@@ -380,9 +424,10 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     root = undefined; sky = undefined;
     const was = appid;
     appid = 0; step = ""; running = false; ready = false; progress = 0; phase = "";
-    blurredEarly = false;
+    blurredEarly = false; aside = false;
     if (!el) { stars?.stop(); return; }
     trace(`Warp closed (${reason}, app ${was}, shown ${Math.round(now() - shownAt)} ms)`);
+    if (readWarpReport()?.appid === was && readWarpReport()?.closedAt === undefined) patchWarpReport({ closedAt: Date.now(), reason, ready: reason === "game ready" });
     // The hand-off after the warp: a cut to black, then gone. Anything else fades.
     if (warped || (reason === "game ready" && warpPlan(0, reducedNow(rootDoc)))) {
       phase = "";
@@ -408,10 +453,41 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     trace(`Warp shown (app ${id}, exit delay ${settings.exit_delay_seconds} s${settings.timeout_enabled ? `, timeout ${settings.timeout_seconds} s` : ""})`);
     try { sky = startSky(doc, root, reducedNow(doc)); } catch { sky = undefined; }
     appid = id; shownAt = now(); running = false; ready = false; progress = 0; phase = "showing";
+    setWarpReport({ appid: id, shownAt: Date.now(), aside: 0 });
     setStep("starting");
     arm("slow", WARP_SLOW_MS, () => { try { root?.classList.add("core-ls-slow"); } catch { /* Still runs. */ } trace("taking longer than usual (hint shown)"); });
     arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
     if (settings.timeout_enabled) arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
+  };
+
+  // 3.4.24 (AD14): one of Steam's dialogs on screen now (false when Core cannot tell).
+  const dialogShown = () => { try { return deps.dialog?.() === true; } catch { return false; } };
+  const stepAside = (why: string) => {
+    if (!root || aside) return;
+    aside = true;
+    phase = "aside";
+    patchWarpReport({ aside: (readWarpReport()?.aside ?? 0) + 1 });
+    try { root.classList.add("core-ls-aside"); } catch { /* Hidden by the next frame. */ }
+    if (handles.handback !== undefined) { timers.clear(handles.handback); handles.handback = undefined; }
+    trace(`Warp steps aside (${why}: a Steam dialog is on screen)`);
+    const watch = () => arm("aside", ASIDE_POLL_MS, () => { if (!root || !aside) return; if (dialogShown()) watch(); else comeBack("the dialog closed"); });
+    watch();
+  };
+  const comeBack = (why: string) => {
+    if (!root || !aside) return;
+    aside = false;
+    phase = ready ? "ready" : "showing";
+    if (handles.aside !== undefined) { timers.clear(handles.aside); handles.aside = undefined; }
+    try { root.classList.remove("core-ls-aside"); } catch { /* Shown by the next frame. */ }
+    trace(`Warp back (${why})`);
+  };
+  // Steam's "ask the user" step: aside at once when its dialog is up, else watched for HANDBACK_WINDOW_MS; Warp stays.
+  const handBack = (args: unknown[]) => {
+    if (dialogShown()) { stepAside(String(args.find(value => typeof value === "string" && /^[A-Z]/.test(value) && value !== "LaunchApp") ?? "Steam asks")); return; }
+    trace("Steam's ask-the-user step with no dialog on screen: Warp stays (watching for one)");
+    const until = now() + HANDBACK_WINDOW_MS;
+    const poll = () => arm("handback", HANDBACK_POLL_MS, () => { if (!root || aside) return; if (dialogShown()) stepAside("a dialog came up"); else if (now() < until) poll(); });
+    poll();
   };
 
   // The game is up: the exit delay runs (again from here, on every later blur, as before), its last stretch the warp.
@@ -434,7 +510,8 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
   };
 
   return {
-    visible: () => !!root,
+    // 3.4.24 (AD14): stepped aside counts as not visible (B then belongs to Steam's dialog).
+    visible: () => !!root && !aside,
     state: () => ({ appid, step, running, ready, phase, progress }),
     start(args) { const { appid: id, launch } = launchStart(args); trace(`start ${describeArgs(args)} -> app ${id}${launch ? "" : " (not a launch)"}`); if (launch) show(id); },
     task(args) {
@@ -442,8 +519,9 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
       trace(`step ${describeArgs(args)} -> ${key === undefined ? "unknown" : key || "none"}${root ? "" : " (Warp not up)"}`);
       if (!root) return;
       if (isCancelled(args)) { close("cancelled"); return; }
-      if (key === "hand-back") close("Steam asks the user");
-      else if (key !== undefined) setStep(key);
+      // 3.4.24 (AD14): a hand-back only while a dialog is actually up; any later step brings Warp back.
+      if (key === "hand-back") handBack(args);
+      else if (key !== undefined) { comeBack(`step ${key || "none"}`); setStep(key); }
     },
     end(args) {
       trace(`end ${describeArgs(args)}${root ? "" : " (Warp not up)"}`);
@@ -455,6 +533,8 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
       if (!root || (id && appid && id !== appid)) return;
       if (!isRunning) { close("game stopped"); return; }
       running = true;
+      if (readWarpReport()?.runningAt === undefined) patchWarpReport({ runningAt: Date.now() });
+      comeBack("the game runs");
       setStep("waitingGame");
       arm("grace", RUNNING_GRACE_MS, () => close("no window"));
       // 3.4.23 (AC13): Big Picture already lost the foreground before the game ran (and has not had it back): the game's
@@ -473,6 +553,14 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     close(reason) { if (reason === "B" && now() - shownAt < CLOSE_IGNORE_MS) return; close(reason); },
   };
 }
+
+// 3.4.24 (AD17): the last launch as Warp saw it, for the UI Tour's in-game pass (coreUiTour.ts inGameSteps): whether Warp
+// showed, how often it stepped aside, when the game's process ran, and when and why Warp closed. Times are Date.now().
+export type WarpReport = { appid: number; shownAt: number; aside: number; runningAt?: number; closedAt?: number; reason?: string; ready?: boolean };
+const REPORT_KEY = Symbol.for("core.launch.warpReport.v1");
+export function setWarpReport(report: WarpReport | undefined): void { try { (globalThis as any)[REPORT_KEY] = report; } catch { /* Diagnostics only. */ } }
+export function readWarpReport(): WarpReport | undefined { try { return (globalThis as any)[REPORT_KEY]; } catch { return undefined; } }
+const patchWarpReport = (patch: Partial<WarpReport>) => { const current = readWarpReport(); if (current) setWarpReport({ ...current, ...patch }); };
 
 // 3.4.23 (AC13): the launch screen's wiring as the UI Tour reads it (coreUiTour.ts "launch-probe" step logs it).
 export type LaunchProbe = { hooks: Record<string, boolean>; wiredAt: string };
