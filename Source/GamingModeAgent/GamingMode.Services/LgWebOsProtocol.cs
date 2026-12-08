@@ -156,6 +156,11 @@ internal static class LgWebOsProtocol
 	internal static string GetPictureModeMessage(string id) =>
 		RequestMessage(id, GetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["keys"] = new JsonArray("pictureMode") });
 
+	// 3.4.24 (AD4, tour 3.4.23: Quick Access > Core showed TV volume but no TV brightness): the brightness key alone
+	// ("oledLight" or "backlight"). A TV that refuses the combined read for the key that is not its own answers this one.
+	internal static string? GetPictureKeyMessage(string id, string key) =>
+		key is "oledLight" or "backlight" ? RequestMessage(id, GetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["keys"] = new JsonArray(key) }) : null;
+
 	// Picture mode: only one of PictureModes. Null for anything else (the caller answers "invalid" and sends nothing).
 	internal static string? SetPictureModeMessage(string id, string? mode) =>
 		NormalizePictureMode(mode) is { } known ? RequestMessage(id, SetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["settings"] = new JsonObject { ["pictureMode"] = known } }) : null;

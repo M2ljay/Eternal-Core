@@ -645,7 +645,9 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       const next = parseTvPicture(value);
       const level = tvBrightnessLevel(next);
       if (level !== null && tvBrightnessWriter.current.accepts()) setTvLevel(level);
-      if (next?.ok && next.mode) { setPictureMode(next.mode); rememberPictureMode(next.mode); return; }
+      // 3.4.24 (AD4): a read that gave the mode but no brightness (the TV busy with the volume read) is asked again too,
+      // so the TV brightness slider is not left out for the panel's whole visit.
+      if (next?.ok && next.mode) { setPictureMode(next.mode); rememberPictureMode(next.mode); if (level !== null) return; }
       if (++tries <= 2) timer = window.setTimeout(read, 1500);
     }).catch(() => {});
     setPictureMode(current => current ?? lastPictureMode());

@@ -654,6 +654,9 @@ export type TourDeps = Clock & {
     variants: StyleVariant[]; verdict: (results: AbResult[]) => { line: string; steams: boolean }; bisectNext: (groups: string[], left?: AbResult, right?: AbResult) => string[] | undefined };
   // 3.4.21 (Y0): a frame-timing probe started for each walk (CoreUiTourPanel.tsx startTourPerf); none when unavailable.
   perf?: { start: () => PerfProbe | undefined };
+  // 3.4.24 (AD17): the in-game pass (only when the user starts it: it launches a game). When set, the run holds the in-game
+  // steps alone (inGameSteps).
+  inGame?: InGameTour;
   // 3.4.20 (X4): the keep-alive for Steam's idle timer, on every step (coreTourGuard.ts createKeepAlive: beats the
   // tour-running flag, nudges real input at most every 20 s), and the screensaver probe before every capture.
   keepAlive?: () => void;
@@ -1177,6 +1180,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   };
 
   try {
+    // 3.4.24 (AD17): the in-game pass is a run of its own (the user starts it; it launches a game and leaves it running).
+    if (deps.inGame) { await inGameSteps(deps, { begin, record, log, until }); throw IN_GAME_DONE; }
     // Home: each tab of screen two, then Consoles.
     await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
     // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
@@ -1365,7 +1370,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
         soft: () => toastNotObservable(safe(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
     }
   } catch (error) {
-    log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);
+    if (error !== IN_GAME_DONE) log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);
   } finally {
     // Back where the user was.
     safe(() => deps.steam.closeDeckyPlugin?.(), undefined);
@@ -1755,3 +1760,163 @@ async function pluginPageSteps(deps: TourDeps, runStep: (step: Step) => Promise<
   void t;
   if (!deps.cancelled()) safe(() => deps.steam.navigate("/library/home"), undefined);
 }
+
+// ---- 3.4.24 (AD17, joint list P0 #4: "the tour must catch AD14-AD16 itself") ----
+// The UI Tour's in-game pass, a run of its own that only the user starts (Quick Access > Core > System > "In-game pass"),
+// because it launches a game: the most recently played installed Steam game. Its pages:
+//   ingame-warp        Warp on screen a moment after the launch (a capture of Warp itself);
+//   ingame-running     the game ran with Warp up until its window took over (warpVerdict: Warp never closed before the
+//                      game's process ran, and closed by the hand-off, not by Steam's empty ask-the-user step, AD14);
+//   ingame-menu        the game overlay's Steam menu opened, the focus in the game's list: the rail 56 px, the list
+//                      beside it, Walkthrough right under Guides (menuVerdict, AD15, AD16), captured with the overlay's
+//                      own windows so checks3424InGame runs there too;
+//   ingame-controller  Controller settings focused: the compact layout card on screen (controllerVerdict, AD16);
+//   ingame-close       the menu closed again. The game is left running (exiting it is not reversible: unsaved progress),
+//                      and the page says so.
+export const IN_GAME_DONE = Symbol.for("core.tour.inGameDone");
+export const INGAME_KEYS = { warp: "ingame-warp", running: "ingame-running", menu: "ingame-menu", controller: "ingame-controller", close: "ingame-close" } as const;
+export const INGAME_WARP_WAIT_MS = 6000;
+export const INGAME_WARP_CAPTURE_MS = 1500;
+export const INGAME_LAUNCH_MAX_MS = 120_000;
+export const INGAME_SETTLE_MS = 5000;
+export const INGAME_MENU_WAIT_MS = 8000;
+export const INGAME_WALKTHROUGH_WAIT_MS = 4000;
+export const INGAME_RAIL_MAX_PX = 58;
+export type WarpSeen = { appid: number; shownAt: number; aside: number; runningAt?: number; closedAt?: number; reason?: string; ready?: boolean };
+export type InGameSeen = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean };
+export type InGameTour = {
+  launch: () => { appid: number; name: string } | undefined;
+  runningApp: () => number;
+  warp: () => WarpSeen | undefined;
+  warpVisible: () => boolean;
+  openMenu: () => boolean;
+  focusRow: (key: string) => boolean;
+  state: () => InGameSeen | undefined;
+  closeMenu: () => void;
+};
+type Verdict = { failure: string | null; warning: string | null };
+// Warp over one launch.
+export function warpVerdict(report: WarpSeen | undefined, appid: number, ran: boolean): Verdict {
+  if (!report || report.appid !== appid) return { failure: "Warp never showed for the launch", warning: null };
+  const after = (at?: number) => (at === undefined ? "?" : `${Math.max(0, Math.round(at - report.shownAt))} ms`);
+  const line = `Warp up ${report.closedAt === undefined ? "still" : after(report.closedAt)}; the game ran after ${after(report.runningAt)}; stepped aside ${report.aside}x${report.reason ? `; closed: ${report.reason}` : ""}`;
+  if (report.closedAt !== undefined && (report.runningAt === undefined || report.closedAt < report.runningAt))
+    return { failure: `Warp closed before the game ran (${report.reason ?? "?"}, after ${after(report.closedAt)})`, warning: line };
+  if (!ran) return { failure: `the game did not run within ${Math.round(INGAME_LAUNCH_MAX_MS / 1000)} s`, warning: line };
+  if (report.reason && report.reason !== "game ready") return { failure: null, warning: `Warp ended by "${report.reason}", not by the game's window; ${line}` };
+  return { failure: null, warning: line };
+}
+// The menu with the game's list open.
+export function menuVerdict(state: InGameSeen | undefined): Verdict {
+  if (!state) return { failure: "the game overlay's Steam menu is not on screen", warning: null };
+  const line = `rail ${state.railWidth} px, list from ${state.listLeft} px; rows ${state.rows.join(",") || "none"}`;
+  if (!state.open) return { failure: "the game's list is not on screen in the Steam menu", warning: line };
+  const problems: string[] = [];
+  if (state.railWidth > INGAME_RAIL_MAX_PX) problems.push(`rail ${state.railWidth} px with the game's list open (56 px wanted)`);
+  if (state.listLeft >= 0 && state.listLeft < state.railRight - 1) problems.push(`the list covers the rail by ${state.railRight - state.listLeft} px`);
+  if (!state.walkthrough.present) problems.push(`Walkthrough missing (anchor ${state.walkthrough.anchor || "none"})`);
+  else if (!state.walkthrough.afterGuides) problems.push(`Walkthrough not right under ${state.walkthrough.anchor || "Guides"}`);
+  return { failure: problems.length ? problems.join("; ") : null, warning: line };
+}
+// Controller settings focused.
+export function controllerVerdict(state: InGameSeen | undefined): Verdict {
+  if (!state) return { failure: "the game overlay's Steam menu is not on screen", warning: null };
+  if (state.focus !== "controller") return { failure: `Controller settings did not take the focus (focus: ${state.focus || "list"})`, warning: null };
+  return state.cardShown ? { failure: null, warning: null } : { failure: "the controller layout card did not show with Controller settings focused", warning: null };
+}
+type InGameHelpers = {
+  begin: (key: string, title: string) => Promise<boolean>;
+  record: (key: string, title: string, failure: string | null, capture: boolean, warning?: string | null) => Promise<string>;
+  log: (line: string) => void;
+  until: (test: () => boolean, ms: number) => Promise<void>;
+};
+export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<void> {
+  const game = deps.inGame!;
+  const page = async (key: string, title: string, run: () => Promise<Verdict & { capture: boolean }>) => {
+    if (deps.cancelled() || !(await h.begin(key, title))) return;
+    safe(() => deps.keepAlive?.(), undefined);
+    let outcome: Verdict & { capture: boolean };
+    try { outcome = await run(); } catch (error) { outcome = { failure: `step failed: ${String((error as any)?.message ?? error).slice(0, 80)}`, warning: null, capture: false }; }
+    await h.record(key, title, outcome.failure, outcome.capture, outcome.failure ? null : outcome.warning);
+  };
+  safe(() => deps.steam.closeMenus(), undefined);
+  let launched: { appid: number; name: string } | undefined;
+  let ran = false;
+  await page(INGAME_KEYS.warp, "In game: Warp (launch)", async () => {
+    if (safe(() => game.runningApp(), 0)) return { failure: "a game is already running: exit it first (the pass launches one itself)", warning: null, capture: false };
+    launched = safe(() => game.launch(), undefined);
+    if (!launched) return { failure: "no installed Steam game to launch", warning: null, capture: false };
+    h.log(`in-game pass: launching app ${launched.appid}`);
+    await h.until(() => safe(() => game.warp()?.appid === launched!.appid && game.warpVisible(), false), INGAME_WARP_WAIT_MS);
+    const shown = safe(() => game.warp()?.appid === launched!.appid, false);
+    if (shown) await deps.wait(INGAME_WARP_CAPTURE_MS);
+    return { failure: shown ? null : "Warp never showed for the launch", warning: `app ${launched.appid}`, capture: true };
+  });
+  if (!launched) return;
+  await page(INGAME_KEYS.running, "In game: the game runs (Warp held)", async () => {
+    await h.until(() => safe(() => game.runningApp() === launched!.appid && game.warp()?.closedAt !== undefined, false), INGAME_LAUNCH_MAX_MS);
+    ran = safe(() => game.runningApp() === launched!.appid, false);
+    if (ran) await deps.wait(INGAME_SETTLE_MS);
+    return { ...warpVerdict(safe(() => game.warp(), undefined), launched!.appid, ran), capture: true };
+  });
+  if (!ran) return;
+  await page(INGAME_KEYS.menu, "In game: Steam menu (rail, Walkthrough)", async () => {
+    if (!safe(() => game.openMenu(), false)) return { failure: "the game overlay's Steam menu could not be opened (no overlay window)", warning: null, capture: false };
+    await h.until(() => safe(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
+    // The focus into the game's list (Resume game), as the controller puts it there; Core's rows draw on that render.
+    safe(() => game.focusRow("resume"), false);
+    await h.until(() => safe(() => game.state()?.walkthrough.present === true, false), INGAME_WALKTHROUGH_WAIT_MS);
+    return { ...menuVerdict(safe(() => game.state(), undefined)), capture: true };
+  });
+  await page(INGAME_KEYS.controller, "In game: Controller settings (layout card)", async () => {
+    if (!safe(() => game.focusRow("controller-settings"), false)) return { failure: "no Controller settings row in the game's list", warning: null, capture: true };
+    await h.until(() => safe(() => game.state()?.cardShown === true, false), 2500);
+    return { ...controllerVerdict(safe(() => game.state(), undefined)), capture: true };
+  });
+  await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {
+    safe(() => game.closeMenu(), undefined);
+    await deps.wait(600);
+    const open = safe(() => game.state()?.open === true, false);
+    return { failure: open ? "the Steam menu stayed open" : null, warning: `the game (app ${launched!.appid}) is left running: exit it from the Steam menu when done`, capture: false };
+  });
+}
+// The game the in-game pass launches: the most recently played Steam game (app type 1, not a shortcut) that is installed.
+export function overviewInstalled(app: any): boolean {
+  if (typeof app?.installed === "boolean") return app.installed;
+  const local = app?.local_per_client_data;
+  if (local && typeof local.installed === "boolean") return local.installed;
+  const list = app?.per_client_data;
+  return Array.isArray(list) && list.some((entry: any) => entry?.installed === true);
+}
+export function pickRecentInstalled(apps: any[]): { appid: number; name: string } | undefined {
+  let best: { appid: number; name: string; played: number } | undefined;
+  for (const app of (Array.isArray(apps) ? apps : []).slice(0, 20000)) {
+    const appid = Number(app?.appid), played = Number(app?.rt_last_time_played ?? 0) || 0;
+    if (!Number.isFinite(appid) || appid <= 0 || appid > 0x7fffffff || app?.app_type !== 1 || played <= 0 || !overviewInstalled(app)) continue;
+    if (!best || played > best.played) best = { appid, name: String(app?.display_name ?? ""), played };
+  }
+  return best ? { appid: best.appid, name: best.name } : undefined;
+}
+// The pass's words (Quick Access > Core > System), Core's 12 languages.
+export type InGameTourWords = { run: string; hint: string };
+const INGAME_TOUR_WORDS: Record<string, InGameTourWords> = {
+  en: { run: "Run in-game pass", hint: "Launches your most recent installed game, checks Warp and the in-game Steam menu, and leaves the game running." },
+  it: { run: "Esegui passaggio in gioco", hint: "Avvia il gioco installato più recente, controlla Warp e il menu Steam in gioco e lascia il gioco aperto." },
+  es: { run: "Ejecutar pasada en juego", hint: "Inicia tu juego instalado más reciente, revisa Warp y el menú de Steam en el juego y deja el juego abierto." },
+  fr: { run: "Lancer la passe en jeu", hint: "Lance votre jeu installé le plus récent, vérifie Warp et le menu Steam en jeu, et laisse le jeu ouvert." },
+  de: { run: "In-Game-Durchlauf starten", hint: "Startet dein zuletzt gespieltes installiertes Spiel, prüft Warp und das Steam-Menü im Spiel und lässt das Spiel laufen." },
+  pt: { run: "Executar passagem no jogo", hint: "Inicia o seu jogo instalado mais recente, verifica o Warp e o menu Steam no jogo e deixa o jogo aberto." },
+  uk: { run: "Запустити перевірку в грі", hint: "Запускає останню встановлену гру, перевіряє Warp і меню Steam у грі та залишає гру запущеною." },
+  ru: { run: "Запустить проверку в игре", hint: "Запускает последнюю установленную игру, проверяет Warp и меню Steam в игре и оставляет игру запущенной." },
+  zh: { run: "运行游戏内检查", hint: "启动你最近玩过的已安装游戏，检查 Warp 和游戏内 Steam 菜单，并让游戏保持运行。" },
+  ja: { run: "ゲーム内パスを実行", hint: "最近プレイしたインストール済みのゲームを起動し、Warp とゲーム内の Steam メニューを確認して、ゲームは起動したままにします。" },
+  ko: { run: "게임 내 점검 실행", hint: "최근에 플레이한 설치된 게임을 실행해 Warp와 게임 내 Steam 메뉴를 확인하고 게임은 계속 실행해 둡니다." },
+  hi: { run: "इन-गेम जाँच चलाएँ", hint: "आपका हाल का इंस्टॉल किया गेम चलाता है, Warp और गेम के अंदर Steam मेनू जाँचता है, और गेम चलता छोड़ देता है।" },
+};
+export const inGameTourLanguages = Object.keys(INGAME_TOUR_WORDS);
+export function inGameTourWords(locale: string): InGameTourWords {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return INGAME_TOUR_WORDS[language === "ua" ? "uk" : language] ?? INGAME_TOUR_WORDS.en;
+}
+// The in-game half the runtime publishes (coreInGameRuntime.ts inGameTourControl), read without an import.
+export const INGAME_TOUR_CONTROL_KEY = Symbol.for("core.inGame.tour.v1");

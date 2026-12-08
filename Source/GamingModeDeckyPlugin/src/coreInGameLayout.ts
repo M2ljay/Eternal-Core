@@ -151,3 +151,155 @@ export function leafTexts(root: any): string[] {
   try { walk(root); } catch { /* Partial. */ }
   return out;
 }
+
+// ---- 3.4.24 (AD15, AD16, Vonn's in-game test of 3.4.23, Persona 3 Reload, log tour-3423/ingame-log.txt) ----
+// What 3.4.23 measured was the wrong column. The game overlay's menu is [rail (Menu), the game's panel
+// (AppRunningControls: the game's logo over its list, NavigationColumn), the content column on the right (AppColumn:
+// the controller summary, the achievements or guides preview)]. 3.4.23 took AppColumn for the game's list, so it
+// read the list at 544 px (the right column's edge) and never saw a Guides row in it ("Walkthrough missing (no Guides
+// row)", while the screenshot shows Guides), and its "collapsed" test (list within 160 px of the menu's edge) never held
+// (the rail stayed 240 px open). Now:
+// - the game's list is found by its rows' own React keys (resume, controller-settings, details, achievements, guides,
+//   notes, recording, exit, and Core's core-game:*), read through the rows' fibers (`keyOf`, handed in), so neither a
+//   class nor the language decides; Walkthrough's place is checked by key (right after Guides; a ROM: after Core's
+//   Guides, else Achievements);
+// - the rail is collapsed (INGAME_RAIL_PX, icons and the emblem) whenever the game's list is on screen, in both of
+//   Steam's own states (its 240 px menu and its 44 px strip): the panel is the rail's flex sibling, so it starts at the
+//   rail's right edge with no shift (INGAME_SHIFT_VAR stays 0);
+// - the window's root carries INGAME_FOCUS_ATTRIBUTE: "controller" while Controller settings has the focus (the compact
+//   layout card shows, nothing else on the right), "pane" while the focus is inside the right column (Steam's full
+//   controller pages: drawn as before, dark), "" otherwise (the diagram hidden, the right side clear over the paused
+//   game: the content column and its ancestors carry INGAME_CLEAR_ATTRIBUTE, the list INGAME_LIST_ATTRIBUTE).
+export const INGAME_FOCUS_ATTRIBUTE = "data-core-ingame-focus";
+export const INGAME_CLEAR_ATTRIBUTE = "data-core-ingame-clear";
+export const INGAME_LIST_ATTRIBUTE = "data-core-ingame-list";
+export const GAME_ROW_KEYS = ["resume", "controller-settings", "details", "achievements", "guides", "notes", "recording", "exit"];
+export const CORE_ROW_PREFIX = "core-game:";
+export type InGameSelectors3424 = InGameSelectors & { nav?: string; running?: string; navItem?: string; label?: string };
+export type InGameRow = { key: string; text: string; node: any; rect?: Rect; focused: boolean };
+export type InGameFocus = "" | "controller" | "pane";
+export type InGameMeasure3424 = {
+  railRight: number; railWidth: number; listLeft: number; listRight: number; open: boolean; rows: InGameRow[]; list?: any; content?: any;
+  walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: InGameFocus;
+  scroll: { height: number; client: number; overflowY: string }; diagram: "shown" | "hidden" | "none"; rightAlpha: number | null;
+};
+
+const isRowKey = (key: string) => GAME_ROW_KEYS.includes(key) || key.startsWith(CORE_ROW_PREFIX);
+// Walkthrough's place in the list's keys: right after Guides on a Steam game; a ROM (no Steam Guides row): after Core's
+// Guides, else Core's Achievements, else Controller settings.
+export function walkthroughPlacement(keys: string[]): { present: boolean; afterGuides: boolean; anchor: string } {
+  const at = keys.indexOf(`${CORE_ROW_PREFIX}walkthrough`);
+  const anchors = ["guides", `${CORE_ROW_PREFIX}guides`, `${CORE_ROW_PREFIX}achievements`, "achievements", "controller-settings", "resume"];
+  const anchor = anchors.find(key => keys.includes(key)) ?? "";
+  if (at < 0) return { present: false, afterGuides: false, anchor };
+  return { present: true, afterGuides: !!anchor && keys[at - 1] === anchor, anchor };
+}
+
+// The rows of the game's list in a document: the first candidates (NavigationMenuItem, the menu's Item, then any focusable
+// in the running game's panel) whose React key is a game row's. At most `limit` nodes are read.
+export function gameRows(doc: any, sel: InGameSelectors3424, keyOf: (node: any) => string, limit = 120): InGameRow[] {
+  const seen = new Set<any>(), out: InGameRow[] = [];
+  const scope = [sel.running, sel.nav].filter(Boolean).flatMap(selector => safe(() => Array.from(doc.querySelectorAll(selector)), [] as any[])).find(node => rectOf(node));
+  const pools = [sel.navItem, sel.item].filter(Boolean).map(selector => safe(() => Array.from((scope ?? doc).querySelectorAll(selector)), [] as any[]));
+  if (scope) pools.push(safe(() => Array.from(scope.querySelectorAll(".Focusable")), [] as any[]));
+  let read = 0;
+  for (const pool of pools) {
+    for (const node of pool) {
+      if (read++ >= limit) break;
+      if (seen.has(node)) continue;
+      const key = safe(() => keyOf(node), "");
+      if (!key || !isRowKey(key) || out.some(row => row.key === key)) continue;
+      // The outermost node for a key (a row's inner label can carry the same fiber chain).
+      if (out.some(row => safe(() => row.node.contains(node), false))) continue;
+      seen.add(node);
+      const focused = safe(() => !!(node.matches?.(".gpfocus,:focus") || node.querySelector?.(".gpfocus") || node.contains?.(doc.activeElement)), false);
+      out.push({ key, text: String(safe(() => node.textContent, "") ?? "").replace(/\s+/g, " ").trim().slice(0, 40), node, rect: rectOf(node), focused });
+    }
+    if (out.length >= 2) break;
+  }
+  // Reading order.
+  return out.sort((a, b) => (a.rect?.top ?? 0) - (b.rect?.top ?? 0));
+}
+
+// The smallest element that holds every row (the list), from the first row up.
+export function commonList(rows: InGameRow[]): any {
+  if (!rows.length) return undefined;
+  let node = rows[0].node?.parentElement;
+  while (node && !rows.every(row => safe(() => node.contains(row.node), false))) node = node.parentElement;
+  return node;
+}
+
+// One look at the overlay's menu document. Undefined when no menu is on screen.
+export function measureInGameMenu3424(doc: any, sel: InGameSelectors3424, keyOf: (node: any) => string): InGameMeasure3424 | undefined {
+  if (!sel.menu) return undefined;
+  const menu = safe(() => Array.from(doc.querySelectorAll(sel.menu!)).find(node => rectOf(node)), undefined) as any;
+  const m = rectOf(menu);
+  if (!m || m.right <= 0) return undefined;
+  const view = doc.defaultView;
+  const viewWidth = Number(view?.innerWidth) || 0;
+  const rows = gameRows(doc, sel, keyOf);
+  const list = commonList(rows);
+  const l = rectOf(list) ?? (rows.length ? rows.map(row => row.rect).filter(Boolean).reduce((a: any, r: any) => ({ left: Math.min(a.left, r.left), right: Math.max(a.right, r.right) }), { left: Infinity, right: -Infinity }) : undefined);
+  const shown = (node: any) => safe(() => { const style = view.getComputedStyle(node); return style.visibility !== "hidden" && style.display !== "none" && Number(style.opacity) > 0.05; }, true);
+  const open = !!l && rows.length >= 2 && l.right > 0 && (!viewWidth || l.left < viewWidth) && (l.right - l.left) >= 80 && shown(list ?? rows[0].node);
+  const content: any = sel.app ? safe(() => (Array.from(doc.querySelectorAll(sel.app!)) as any[]).find(node => rectOf(node) && !(list && safe(() => node.contains(list), false))), undefined) : undefined;
+  const active = safe(() => doc.querySelector(".gpfocus") ?? doc.activeElement, undefined) as any;
+  const controllerRow = rows.find(row => row.key === "controller-settings");
+  const focus: InGameFocus = content && active && safe(() => content.contains(active), false) ? "pane"
+    : controllerRow?.focused || safe(() => !!active?.closest?.(`.${PREVIEW_ROW_CLASS}`), false) ? "controller" : "";
+  const panes: any[] = (sel.panes ?? []).flatMap(selector => safe(() => Array.from(doc.querySelectorAll(selector)), [] as any[]));
+  const shownPane = panes.find(node => rectOf(node) && shown(node));
+  const overflowY = safe(() => String(view.getComputedStyle(menu).overflowY), "");
+  const rightAlpha = content ? safe(() => alphaOfColour(String(view.getComputedStyle(content).backgroundColor)), null) : null;
+  return {
+    railRight: Math.round(m.right), railWidth: Math.round(m.width), listLeft: l ? Math.round(l.left) : -1, listRight: l ? Math.round(l.right) : -1, open, rows, list, content,
+    walkthrough: walkthroughPlacement(rows.map(row => row.key)), focus,
+    scroll: { height: Math.round(Number(menu.scrollHeight) || 0), client: Math.round(Number(menu.clientHeight) || 0), overflowY },
+    diagram: panes.length === 0 ? "none" : shownPane ? "shown" : "hidden", rightAlpha,
+  };
+}
+// The row class coreGameColumn.ts gives Controller settings (equal to its GAME_ROW_CONTROLLER_CLASS; a test keeps them equal).
+export const PREVIEW_ROW_CLASS = "core-game-row-controller";
+export function alphaOfColour(value: string): number {
+  const match = /rgba?\(([^)]+)\)/.exec(value);
+  if (!match) return value === "transparent" ? 0 : 1;
+  const parts = match[1].split(",").map(part => parseFloat(part));
+  return parts.length >= 4 && Number.isFinite(parts[3]) ? parts[3] : 1;
+}
+
+// The rail and focus state on the window's root, the content column's ancestors marked clear and the list marked (only
+// when they change). Answers whether it wrote.
+export function applyInGame(doc: any, m: { open: boolean; focus: InGameFocus; list?: any; content?: any }): boolean {
+  const root = doc?.documentElement;
+  if (!root) return false;
+  let wrote = false;
+  const set = (node: any, name: string, value: string | null) => {
+    const now = safe(() => node.getAttribute(name), null);
+    if (now === value) return;
+    safe(() => value === null ? node.removeAttribute(name) : node.setAttribute(name, value), undefined);
+    wrote = true;
+  };
+  set(root, INGAME_RAIL_ATTRIBUTE, m.open ? "collapsed" : "open");
+  set(root, INGAME_FOCUS_ATTRIBUTE, m.focus || null);
+  if (safe(() => root.style.getPropertyValue(INGAME_SHIFT_VAR), "") !== "0px") { safe(() => root.style.setProperty(INGAME_SHIFT_VAR, "0px"), undefined); wrote = true; }
+  if (m.open && m.list) set(m.list, INGAME_LIST_ATTRIBUTE, "1");
+  // The content column and every ancestor up to the body (the list's own ancestors among them: the list paints itself).
+  if (m.open && m.content) for (let node = m.content; node && node !== root && node !== doc.body; node = node.parentElement) set(node, INGAME_CLEAR_ATTRIBUTE, "1");
+  return wrote;
+}
+export function clearInGame(doc: any): void {
+  clearRail(doc);
+  const root = doc?.documentElement;
+  safe(() => root.removeAttribute(INGAME_FOCUS_ATTRIBUTE), undefined);
+}
+
+// The diagnostic line (positions, counts, keys and yes/no only).
+export function inGameLine3424(app: number, m: InGameMeasure3424): string {
+  const keys = m.rows.map(row => row.key.replace(CORE_ROW_PREFIX, "+")).join(",");
+  const beside = m.listLeft < 0 ? "no list" : m.listLeft < m.railRight - 1 ? `covers the rail by ${m.railRight - m.listLeft} px` : "beside the rail";
+  const scrolls = m.scroll.height > m.scroll.client + 1 ? (/(auto|scroll)/.test(m.scroll.overflowY) ? "scrolls" : "cannot scroll") : "fits";
+  const walk = m.walkthrough.present ? (m.walkthrough.afterGuides ? `Walkthrough under ${m.walkthrough.anchor}` : `Walkthrough misplaced (anchor ${m.walkthrough.anchor || "none"})`)
+    : `Walkthrough missing (anchor ${m.walkthrough.anchor || "none"})`;
+  return `${INGAME_LOG_PREFIX} menu over app ${app}: game list ${m.open ? "open" : "closed"} (${m.rows.length} rows: ${keys || "none"}); rail ${m.railWidth} px, ends at ${m.railRight} px; `
+    + `list ${m.listLeft}-${m.listRight} px (${beside}); left menu ${scrolls}; ${walk}; focus ${m.focus || "list"}; controller diagram ${m.diagram}; right side ${m.rightAlpha === null ? "?" : m.rightAlpha < 0.05 ? "clear" : `painted (${m.rightAlpha.toFixed(2)})`}`;
+}

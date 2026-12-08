@@ -190,6 +190,17 @@ static class TvTests
 			picture = await controller.SetOledLightAsync(35, TimeSpan.FromSeconds(10), CancellationToken.None);
 			Check(picture is { Outcome: TvOutcome.Done, Backlight: 35 } && fake.OledLightRefusals == refusedBefore, "quick access: the learnt brightness key is tried first");
 			fake.RefuseOledLight = false;
+			// 3.4.24 (AD4, tour 3.4.23: no TV brightness slider): a TV that refuses the combined read (here a backlight model
+			// refusing "oledLight") still reports its brightness: the key is asked on its own.
+			fake.PictureKeys = new[] { "pictureMode", "backlight" };
+			fake.Backlight = "64";
+			picture = await controller.GetPictureAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Mode: "game", Backlight: 64, OledLight: null }, "quick access: brightness read alone when the TV refuses the combined read (backlight)");
+			fake.PictureKeys = new[] { "pictureMode", "oledLight" };
+			picture = await controller.GetPictureAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, OledLight: 45, Backlight: null }, "quick access: brightness read alone when the TV refuses the combined read (oledLight)");
+			fake.PictureKeys = null;
+			Check(LgWebOsProtocol.GetPictureKeyMessage("p3", "pictureMode") is null && LgWebOsProtocol.GetPictureKeyMessage("p3", "backlight") is { } alone && alone.Contains("\"backlight\""), "picture replies: only a brightness key is asked alone");
 
 			pairing.Clear();
 			Check((await controller.GetAudioAsync(TimeSpan.FromSeconds(5), CancellationToken.None)).Outcome == TvOutcome.NotPaired, "quick access: unpaired, the TV's volume is not asked");
@@ -233,6 +244,9 @@ internal sealed class FakeTv : IAsyncDisposable
 	internal volatile bool RefuseOledLight;
 	internal volatile string Backlight = "50";
 	internal volatile int OledLightRefusals;
+	// 3.4.24 (AD4): a TV that refuses a picture read naming a key that is not its own (the whole read, as webOS does);
+	// null: every key is answered.
+	internal volatile string[]? PictureKeys;
 
 	internal FakeTv()
 	{
@@ -300,7 +314,19 @@ internal sealed class FakeTv : IAsyncDisposable
 					else { payload["volume"] = Volume; payload["muted"] = Muted; }
 				}
 				else if (uri == "ssap://audio/setVolume") Volume = message["payload"]!["volume"]!.GetValue<int>();
-				else if (uri == "ssap://settings/getSystemSettings") payload["settings"] = new JsonObject { ["pictureMode"] = PictureMode, ["oledLight"] = OledLight };
+				else if (uri == "ssap://settings/getSystemSettings")
+				{
+					string[] asked = (message["payload"]?["keys"]?.AsArray() ?? new JsonArray()).Select(node => node?.GetValue<string>() ?? "").ToArray();
+					if (PictureKeys is { } own && asked.Any(key => !own.Contains(key)))
+					{
+						await Send(socket, new JsonObject { ["type"] = "response", ["id"] = id, ["payload"] = new JsonObject { ["returnValue"] = false, ["errorText"] = "Some keys are not allowed" } });
+						continue;
+					}
+					var values = new JsonObject();
+					foreach (string key in asked.Length > 0 ? asked : new[] { "pictureMode", "oledLight" })
+						if (key == "pictureMode") values["pictureMode"] = PictureMode; else if (key == "oledLight") values["oledLight"] = OledLight; else if (key == "backlight") values["backlight"] = Backlight;
+					payload["settings"] = values;
+				}
 				else if (uri == "ssap://settings/setSystemSettings")
 				{
 					JsonObject wanted = message["payload"]!["settings"]!.AsObject();

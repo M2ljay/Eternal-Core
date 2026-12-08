@@ -44,8 +44,9 @@ test("AC14: the diagram stays hidden until Controller settings is the focused co
     { name: "Official Layout for Persona 3 Reload - Gamepad", bindings: ["Left Bumper", "Select", "DPad Up", "DPad Down"] });
   for (const language of layout.previewLanguages) assert.ok(layout.previewWords(language).kicker && layout.previewWords(language).open, language);
   const runtime = source("coreInGameRuntime.ts");
-  assert.match(runtime, /extra: app => React\.createElement\(ControllerPreviewCard,/);
-  assert.match(runtime, /style: \{ display: "none" \}/, "hidden without Core UI's sheet");
+  // 3.4.24 (AD16): the card is Core's own element in the overlay's window (tests/core3424-ingame.test.mjs).
+  assert.match(runtime, /ensurePreviewCard\(doc, app, locale\(\), sel\.panes \?\? \[\], measured\.focus === "controller"\)/);
+  assert.match(runtime, /card\.style\.display = "none";/, "hidden without Core UI's sheet");
 });
 
 test("AC14: Steam's Controller settings row is tagged so the stylesheet sees its focus (no stamping after mount)", () => {
@@ -116,7 +117,8 @@ test("AC14: the \"Core in-game:\" line names the rail, the list, the scroll, Wal
   assert.match(line, /^Core in-game: menu over app 2161700: rail collapsed, ends at 56 px; game list from 40 px \(covers the rail by 16 px, shift 16 px\); left menu cannot scroll \(overflow-y hidden\)/);
   assert.match(line, /last row off screen; Walkthrough missing; controller diagram shown$/);
   const runtime = source("coreInGameRuntime.ts");
-  assert.match(runtime, /coreUiSnapshotControl\.saveNow\(\)/, "one snapshot (and screenshot) the first time the menu opens over a game");
+  // 3.4.24 (AD15): with the overlay's own windows.
+  assert.match(runtime, /coreUiSnapshotControl\.saveNow\(docs\)/, "one snapshot (and screenshot) the first time the menu opens over a game");
   assert.match(runtime, /filter\(doc => \/\^MainMenu\/i\.test\(String\(doc\.title \?\? ""\)\)\)/);
 });
 
