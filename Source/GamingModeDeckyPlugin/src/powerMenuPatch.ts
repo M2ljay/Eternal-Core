@@ -365,13 +365,43 @@ export function setPowerBackdrop(component: any) { powerBackdrop = component; }
 // it runs in React's commit, before the first paint (no flash), once per mount, and moves it by its own measured offset.
 export function placePowerBackdrop(node: any): void {
   try {
-    if (!node?.getBoundingClientRect || !node.style) return;
-    const r = node.getBoundingClientRect();
-    if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5) return;
-    const left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
-    node.style.setProperty("left", `${left - r.left}px`, "important");
-    node.style.setProperty("top", `${top - r.top}px`, "important");
+    if (!correctPowerBackdrop(node)) return;
+    followPowerBackdrop(node);
   } catch { /* The opaque black stays behind the menu. */ }
+}
+// 3.4.23 (AB7, tour 3.4.22 55: the stars probe still failed at 12%,55% on ModalOverlayBackground, Z7 did not land): the
+// ref measured once, in the commit, while Steam's menu was still opening (its open animation transforms an ancestor, so
+// the fixed layer's box moved with it and settled elsewhere), and a correction made against that moving box was wrong
+// once the animation ended. The layer is now measured and moved back onto the screen's corner on every frame until it
+// has held still on the corner for POWER_BACKDROP_STILL_FRAMES frames (at most POWER_BACKDROP_MAX_FRAMES).
+export const POWER_BACKDROP_STILL_FRAMES = 6;
+export const POWER_BACKDROP_MAX_FRAMES = 120;
+// Moves the layer by its own measured offset; answers whether it can be measured at all.
+export function correctPowerBackdrop(node: any): boolean {
+  if (!node?.getBoundingClientRect || !node.style) return false;
+  const r = node.getBoundingClientRect();
+  if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5) return true;
+  const left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
+  node.style.setProperty("left", `${left - r.left}px`, "important");
+  node.style.setProperty("top", `${top - r.top}px`, "important");
+  return true;
+}
+const followed = new WeakSet<object>();
+export function followPowerBackdrop(node: any, frame: (run: () => void) => unknown = run => (node?.ownerDocument?.defaultView ?? globalThis as any).requestAnimationFrame?.(run)): void {
+  if (!node || followed.has(node)) return;
+  followed.add(node);
+  let frames = 0, still = 0;
+  const tick = () => {
+    try {
+      if (!node.isConnected && node.isConnected !== undefined) return;
+      const r = node.getBoundingClientRect();
+      if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5) still++;
+      else { still = 0; correctPowerBackdrop(node); }
+      if (still >= POWER_BACKDROP_STILL_FRAMES || ++frames >= POWER_BACKDROP_MAX_FRAMES) return;
+      frame(tick);
+    } catch { /* Stops. */ }
+  };
+  try { frame(tick); } catch { /* One correction only. */ }
 }
 export function StarfieldPowerList({ rows, words, menuItem }: { rows: StarfieldRow[]; words: StarfieldWords; menuItem: any }) {
   const [confirming, setConfirming] = (React as any).useState(undefined as StarfieldRow["kind"] | undefined);

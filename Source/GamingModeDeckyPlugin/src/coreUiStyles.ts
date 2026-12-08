@@ -2206,16 +2206,97 @@ function rules(mark: string | undefined): Rule[] {
       const blocks = scrollers.map(sel => `${sel} div:empty:not([style*="background-image"]):not([class*="core-"])`);
       return `${blocks.join(",")}{${imp({ "background-color": COMMUNITY_SKELETON.fill, "background-image": "none", "box-shadow": "none", outline: `1px solid ${COMMUNITY_SKELETON.edge}`, "outline-offset": "-1px", animation: "none", opacity: "1" })}}`;
     } },
-    // 3.4.22 (Z8, tour 3.4.21 game-parity: "tab row at 73.65 px on Steam, 25.9 px on the ROM page"). Steam's row is sticky
-    // (game-tabs-clear-3420: top 0, a 40 px black top border pulled up by a -40 px margin) and stops under Steam's own
-    // compact play strip, which Steam keeps at the top of screen two; that strip carries Play, so Steam's row stays where
-    // it is (the design's reference). The ROM page's row (.romm-game-view .romm-tab-bar, 26-game-rom.json) was only
-    // relative, so it sat wherever the page was scrolled. It is now sticky the same way at Steam's measured offset
-    // (GAME_TAB_ROW_STEAM_TOP_PX), with the same 40 px black band above its tabs and the black reaching up to the top bar.
-    { id: "rom-tab-row-parity-3422", needs: [["appdetails", "ActionRow"]], css: () => {
+    // 3.4.23 (AC4 / AB4, Vonn's TV photo and tour 3.4.22 27-31: the ROM tab row sat halfway down screen two on a black band
+    // over the stars, 253.9 px down on Activity). 3.4.22's Z8 made the row sticky at a fixed 74 px with a 40 px black top
+    // border and a black shadow reaching 74 px up; The Collector's screen two keeps its play bar at the top and scrolls its
+    // page (.romm-core-page) below it, so that sticky offset counted from the page, not the screen. Withdrawn: the row is
+    // back in the page's flow right under the play bar, 8 px below the play section as Steam's tab row header sits under
+    // Steam's (tour 3.4.22 20: PlaySection bottom 756, TabHeaderRowWrapper top 764; 3.4.21 26 ROM: 758 / 766), and it draws
+    // no black of its own (W19's backing and its 40 px shadow came off too), so the stars show above and behind its tabs.
+    { id: "rom-tab-row-3423", needs: [["header", "Header"]], css: () => {
       const row = `${ROOT} .romm-game-view .romm-tab-bar${CORE_UI_BOOST.repeat(2)}`;
-      return `${row}{${imp({ position: "sticky", top: `${GAME_TAB_ROW_STEAM_TOP_PX}px`, "border-top": `${GAME_TAB_ROW_TOP_PX}px solid #000000`, "margin-top": `-${GAME_TAB_ROW_TOP_PX}px`,
-        "box-shadow": `0 -${GAME_TAB_ROW_STEAM_TOP_PX}px 0 0 #000000`, "z-index": GAME_TAB_ROW_BACKING["z-index"], "box-sizing": "content-box" })}}`;
+      return `${row}{${imp({ position: "relative", top: "auto", "border-top": "0", "margin-top": "0", "box-shadow": "none", "background-color": "transparent", "background-image": "none", "z-index": "auto" })}}`;
+    } },
+    // 3.4.23 (AC3, Vonn's TV photo: Resume slate grey and the X beside it a translucent box of another height and colour).
+    // A running game's play holder (actionbutton PlayButtonContainer, or the first child of appdetails
+    // ActionButtonAndStatusPanel; tour 3.4.22 20: div.QsZdWtHTlIK9KIKbscNTt holds Play, div._3ydigb6zZAjJ0JCDgHwSYA) holds
+    // Resume (Steam's PlayButton, already the locked 126 x 42 gunmetal / crimson button) and Steam's stop button after it.
+    // No class map names the stop button, so it is the holder's later focusable child (never Play itself). It is a square
+    // of Play's height, 8 px after Resume, gunmetal #23282E at rest and flat crimson with the white short line on focus,
+    // exactly Play's look. The Collector's ROM page draws its own (not touched here).
+    { id: "game-resume-stop-3423", needs: [["appdetails", "ActionRow"]], css: s => {
+      const B = CORE_PLAY_BUTTON;
+      const d = (key: string) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+      const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+      const panel = d("ActionButtonAndStatusPanel");
+      const steam = ":not(.romm-game-view *)";
+      const holders = [a("PlayButtonContainer"), panel ? `${panel} > :first-child` : ""].filter(Boolean).map(sel => `${sel}${steam}`);
+      if (!holders.length) return "";
+      const play = s("actionbutton", "PlayButton");
+      const notPlay = play ? `:not(${play})` : "";
+      const control = ':is(.Focusable,.DialogButton,button,[role="button"])';
+      const stop = holders.flatMap(holder => [`${holder} > ${control}:not(:first-child)${notPlay}`, `${holder} > :not(:first-child)${notPlay} > ${control}:only-child`])
+        .map(sel => `${sel}${CORE_UI_BOOST.repeat(3)}`);
+      const focused = stop.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`);
+      const line = focusLineLayers(B.line.color, { heightPx: B.line.heightPx, bottomPx: B.line.bottomPx, lengthPx: B.line.lengthPx });
+      return `${[...holders, ...(panel ? [`${panel}${steam}`] : [])].map(sel => `${sel}${CORE_UI_BOOST}`).join(",")}{${imp({ display: "flex", "flex-direction": "row", "align-items": "center", gap: `${PLAY_STOP_GAP_PX}px`, width: "auto", "max-width": "none", overflow: "visible", "flex-wrap": "nowrap" })}}` +
+        `${stop.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", width: `${B.heightPx}px`, "min-width": `${B.heightPx}px`, "max-width": `${B.heightPx}px`,
+          height: `${B.heightPx}px`, "min-height": `${B.heightPx}px`, "max-height": `${B.heightPx}px`, padding: "0", margin: "0", "box-sizing": "border-box", "border-radius": `${B.radiusPx}px`,
+          "background-color": B.rest, "background-image": "none", color: B.text, border: "0", outline: "none", "box-shadow": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal",
+          "backdrop-filter": "none", transform: "none", translate: "none", scale: "none", flex: "0 0 auto", "align-self": "center", animation: "none" })}}` +
+        `${stop.map(sel => `${sel}:is(:hover,:active)`).join(",")}{${imp({ "background-color": B.rest, "background-image": "none", filter: "none", opacity: "1" })}}` +
+        `${focused.join(",")}{${imp({ "background-color": B.focus, ...line, color: B.text, outline: "none", "box-shadow": "none", filter: "none", opacity: "1", transform: "none" })}}` +
+        `${stop.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ display: "none", content: "none", opacity: "0" })}}` +
+        `${stop.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", opacity: "1", color: B.text })}}` +
+        `${stop.map(sel => `${sel} svg`).join(",")}{${imp({ width: "18px", height: "18px", flex: "none" })}}`;
+    } },
+    // 3.4.23 (AC6, Vonn's video 8986: while the sidebar is moved fast, the focused row and the buttons on Steam's own pages
+    // (Internet, Display, Customization, Cloud, Game Recording, Library, Interface, Home, In Game, Keyboard, System) and on
+    // Core's newly opened pages showed Steam's blue rgb(26,159,255) until a later pass). Frame 0, by the settings class maps alone
+    // (tour 3.4.22 36: the dialog div._33vqr13-jdnjTkKKTh414f, the sidebar row div._2mL2HfT5AkDXRi1YBnRWKa, the page in
+    // div.DialogContent_InnerWidth), never by data-core-route (written by a pass) or a reader's marks:
+    // - Steam's blue variables inside the dialog are Core's crimson (as Downloads, X17);
+    // - a focused sidebar row is the standard's row (#4B545D plate, 3 px crimson bar), its children clear;
+    // - a Steam button on a page is gunmetal #23282E at rest and flat crimson with the white short line focused; a dropdown
+    //   gunmetal, focused the grey plate with the crimson line; Core's own controls (class core-* / ph-*) keep their own look;
+    // - a toggle's rail is Core's (crimson on, gunmetal off) whatever Steam's rule order.
+    { id: "settings-frame0-3423", needs: [], needsAny: [["settings", "PagedSettingsDialog"], ["settings", "PagedSettingsDialog_PageListColumn"], ["settings", "PageListColumn"]], css: s => {
+      const dialogs = ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PageListColumn", "PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent"]
+        .map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
+      const pages = ["PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent", "PagedSettingsDialog"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
+      const item = s("settings", "PagedSettingsDialog_PageListItem") || s("settings", "PageListItem");
+      const boost = CORE_UI_BOOST.repeat(2);
+      const own = ':not([class*="core-"]):not([class*="ph-"]):not([class*="core-"] *):not([class*="ph-"] *)';
+      const focus = ":is(.gpfocus,:focus-visible,:focus)";
+      const rows = item ? [`${ROOT} ${item}${boost}${focus}`, `${ROOT} ${item}${boost}:has(.gpfocus)`] : [];
+      const buttons = pages.map(page => `${page} .DialogButton${own}:not(.DialogDropDown)${boost}`);
+      const drops = pages.map(page => `${page} .DialogDropDown${own}${boost}`);
+      const out: string[] = [];
+      if (dialogs.length) out.push(`${dialogs.join(",")}{${imp({ "--gpSystemLightBlue": C.crimson, "--gpColor-Blue": C.crimson, "--gpStoreBlue": C.crimson, "--gpColor-BlueHi": C.crimson })}}`);
+      if (rows.length) {
+        out.push(`${rows.join(",")}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}`);
+        out.push(`${rows.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}`);
+        out.push(`${rows.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", color: C.white })}}`);
+      }
+      if (buttons.length) {
+        out.push(`${buttons.join(",")}{${imp({ "background-color": SETTINGS_BUTTON_REST, "background-image": "none", color: C.steel, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}`);
+        out.push(`${buttons.map(sel => `${sel}${focus}`).join(",")}{${imp(FOCUS_PRIMARY)}}`);
+        out.push(`${buttons.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`);
+      }
+      if (drops.length) {
+        out.push(`${drops.join(",")}{${imp({ "background-color": SETTINGS_BUTTON_REST, "background-image": "none", color: C.steel, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}`);
+        out.push(`${drops.map(sel => `${sel}${focus}`).join(",")}{${imp(FOCUS_UNDER)}}`);
+      }
+      for (const map of ["gamepaddialog", "toggle"] as CoreUiMapName[]) {
+        if (!s(map, "ToggleRail")) continue;
+        const rails = dialogs.map(scope => `${scope} ${s(map, "ToggleRail")}${boost}`);
+        out.push(`${rails.join(",")}{${imp({ "background-color": CORE_TOGGLE.offTrack, "background-image": "none", "box-shadow": "none" })}}`);
+        for (const on of [...new Set([s("gamepaddialog", "On"), s(map, "On")].filter(Boolean))]) {
+          const lit = dialogs.flatMap(scope => [`${scope} ${s(map, "ToggleRail")}${on}${boost}`, ...(s(map, "Toggle") ? [`${scope} ${s(map, "Toggle")}${on} ${s(map, "ToggleRail")}${boost}`] : [])]);
+          out.push(`${lit.join(",")}{${imp({ "background-color": CORE_TOGGLE.onTrack, "background-image": "none", "border-color": CORE_TOGGLE.onTrack })}}`);
+        }
+      }
+      return out.join("");
     } },
     // 3.4.22 (Z22, Vonn's video: the controller stat flashed as a game page opened, then went): W16's shape selector never
     // matched Steam's stat (tour 20: div._2YTg3hVVde1EN1A4QVkvAE._38kosHRlxdvgwsxUEc7ubJ, hidden only by the script's
@@ -2237,6 +2318,16 @@ function rules(mark: string | undefined): Rule[] {
     // layer inside it is placed on the screen (powerMenuPatch.ts placePowerBackdrop corrects whatever remains).
     { id: "power-menu-3422", needs: [["contextmenu", "contextMenuContents"]], css: s =>
       `${ROOT} ${s("contextmenu", "contextMenuContents")}:has([data-core-power-list])${CORE_UI_BOOST},${ROOT} .BasicUIContextMenu:has([data-core-power-list])${CORE_UI_BOOST}{${imp({ transform: "none", "will-change": "auto", contain: "none", filter: "none", "backdrop-filter": "none", perspective: "none" })}}` },
+    // 3.4.23 (AB7, tour 3.4.22 55: the stars probe still failed on ModalOverlayBackground at 12%,55%): Z7 cleared the
+    // containing block on contextMenuContents and BasicUIContextMenu only, and Steam's opening animation transforms other
+    // layers between the overlay and the list. Every box that holds Core's power list, up to the document, neither
+    // transforms, filters, contains nor animates while it does, so the list's fixed Starfield (.core-power-backdrop)
+    // covers the screen from its corner (powerMenuPatch.ts followPowerBackdrop corrects whatever is left, frame by frame).
+    { id: "power-menu-3423", needs: [["contextmenu", "contextMenuContents"]], css: () => {
+      const holders = `${ROOT} :is(div,body):has([data-core-power-list])${CORE_UI_BOOST}`;
+      return `${holders}{${imp({ transform: "none", translate: "none", scale: "none", filter: "none", contain: "none", "will-change": "auto", perspective: "none", "backdrop-filter": "none", animation: "none" })}}` +
+        `${ROOT} .core-power-backdrop${CORE_UI_BOOST}{${imp({ position: "fixed", left: "0", top: "0", right: "auto", bottom: "auto", width: "100vw", height: "100vh", "z-index": "-1" })}}`;
+    } },
     // 3.4.21 (Y12, tour 35: "Nothing downloading · Next: ..." read as a monospace face): the line used Core's display face
     // (Rajdhani, the clock's subset), whose even figures look typed. It is Core's text face, as Media's empty title.
     { id: "downloads-font-3421", needs: [["header", "Header"]], css: () =>
@@ -3448,9 +3539,13 @@ export const GAME_LAUNCHING_ATTR = "data-core-game-launching";
 // 3.4.22 (Z25): the Activity composer's hairline at rest. (Z24): Community's loading skeletons, near-invisible.
 export const ACTIVITY_HAIRLINE = "rgba(255,255,255,0.12)";
 export const COMMUNITY_SKELETON = { fill: "rgba(255,255,255,0.03)", edge: "rgba(255,255,255,0.06)" } as const;
-// 3.4.22 (Z8): where Steam's sticky game tab row stops on screen two (its box top under Steam's compact play strip, tour
-// 3.4.21 game-parity 73.65 px), which the ROM page's row now matches.
-export const GAME_TAB_ROW_STEAM_TOP_PX = 74;
+// 3.4.23 (AC4): Steam's tab row header sits this far under its play section (tour 3.4.22 20: 756 -> 764; 25 scrolled:
+// 66 -> 74); the ROM page's row matches it, and the tour's parity compares this gap (coreUiTour.ts gameParity).
+export const STEAM_TAB_ROW_GAP_PX = 8;
+// 3.4.23 (AC3, Vonn's decision): the X stop button sits this far after Resume, at Play's height.
+export const PLAY_STOP_GAP_PX = 8;
+// 3.4.23 (AC6): a Steam button on a Settings page at rest (the primary buttons' gunmetal).
+export const SETTINGS_BUTTON_REST = "#23282E";
 // 3.4.22 (Z4): withdrawn. The 3.4.21 tour captured both written values unchanged (Play #8B1C2C, the power menu's rows
 // #2A2F35): no brightening exists now, so Steam's focused Play and power-menu rows take the true colours.
 export const CORE_STEAM_FOCUS = { fill: CORE_FOCUS.fill, crimson: "#E0314A" } as const;

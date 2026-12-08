@@ -66,6 +66,27 @@ export const QAM_USAGE_KEY = "qam-core-usage";
 export const DASHBOARD_REDIRECT_KEY = "dashboard-redirect";
 export const DASHBOARD_OLD_ROUTE = "/playhub-dashboard";
 function CORE_SETTINGS_TOUR_KEYS(): string[] { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
+// 3.4.23 (AC6, Vonn's video: Steam's own Settings pages in Steam's blue): every Steam page Vonn listed, by its route (the
+// settings merge's own routes, tour 3.4.22 36 settingsMerge), captured with the steamBlue and settingsSync probes.
+export const STEAM_SETTINGS_TOUR: readonly string[] = ["internet", "display", "customization", "cloud", "gamerecording", "library", "interface", "home", "ingame", "keyboard", "system"];
+export const steamSettingsKey = (page: string) => `settings-steam-${page}`;
+function STEAM_SETTINGS_TOUR_KEYS(): string[] { return STEAM_SETTINGS_TOUR.map(steamSettingsKey); }
+// 3.4.23 (AC6): the sidebar walked fast, the focused row against the page shown at each step (recorded, never captured).
+export const SETTINGS_SYNC_KEY = "settings-sync";
+export const SETTINGS_SYNC_TITLE = "Settings: the page follows the sidebar";
+export const SETTINGS_SYNC = { steps: 14, stepWaitMs: 650, burst: 8, burstIntervalMs: 90, burstSettleMs: 1200 } as const;
+export type SettingsSyncSample = { phase: "step" | "burst"; focused: string; heading: string };
+const syncLabel = (text: unknown) => String(text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+// Pure: every step's (and the burst's settled) focused row names the page shown. A sample without both names is not
+// counted; none at all is a warning (not measured).
+export function settingsSyncOutcome(samples: SettingsSyncSample[]): { failure: string | null; warning: string | null } {
+  const read = samples.filter(sample => syncLabel(sample.focused) && syncLabel(sample.heading));
+  if (!read.length) return { failure: null, warning: "settings sync: not measured (no sidebar focus and page heading read)" };
+  const off = read.filter(sample => { const a = syncLabel(sample.focused), b = syncLabel(sample.heading); return !(a === b || a.includes(b) || b.includes(a)); });
+  if (!off.length) return { failure: null, warning: null };
+  const first = off[0];
+  return { failure: `settings sync: ${off.length} of ${read.length} ${first.phase === "burst" ? "after the fast scroll" : "steps"}: "${first.focused.trim().slice(0, 24)}" focused, "${first.heading.trim().slice(0, 24)}" shown`.slice(0, 240), warning: null };
+}
 
 export type PageGroup = "home" | "library" | "game-steam" | "game-rom" | "media" | "downloads" | "settings" | "search" | "store" | "steam-menu" | "power-menu" | "qam" | "dashboard" | "toast";
 export const TOUR_GROUPS: PageGroup[] = ["home", "library", "game-steam", "game-rom", "media", "downloads", "settings", "search", "store", "steam-menu", "power-menu", "qam", "dashboard", "toast"];
@@ -80,7 +101,7 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   media: ["media"],
   downloads: ["downloads"],
   // 3.4.16 (tour 3.4.15 T1): Steam Settings > Core and each of its pages (the Dashboard's Settings pages are gone).
-  settings: ["settings", ...CORE_SETTINGS_TOUR_KEYS()],
+  settings: ["settings", ...CORE_SETTINGS_TOUR_KEYS(), ...STEAM_SETTINGS_TOUR_KEYS(), SETTINGS_SYNC_KEY],
   search: ["search", "search-focused"],
   store: ["store-front", "store-app"],
   "steam-menu": ["steam-menu"],
@@ -596,6 +617,10 @@ export type TourDeps = Clock & {
     // 3.4.16 (T1, G4): Steam Settings shows Core's page for `category` (its card or link); no category: any page of
     // Core's group.
     coreSettingsShows?: (category?: string) => boolean;
+    // 3.4.23 (AC6): walks Steam Settings' sidebar down `steps` rows (waiting up to `stepWaitMs` for the page to follow
+    // each), then presses down `burst` times `burstIntervalMs` apart and waits `burstSettleMs`; answers the focused row and
+    // the page heading at each step and after the burst. Undefined when the sidebar cannot be driven.
+    settingsSidebarSync?: (plan: typeof SETTINGS_SYNC) => Promise<SettingsSyncSample[] | undefined>;
     // 3.4.0 (UI Tour 57-toast.png showed Home): whether the toast carrying `text` is on screen in its own window.
     toastShown?: (text: string) => boolean;
     // 3.4.2 (3.4.1 TV: still "page not reached"): why a toast was not seen. "hidden": Steam's toast card carries it but
@@ -629,6 +654,8 @@ export type TourDeps = Clock & {
 // (medians within PARITY_SLACK_PX); Play is the same box on both, the locked 126 x 42. `missing` names what could not be
 // measured (no failure on its own).
 export const PARITY_SLACK_PX = 2;
+// 3.4.23 (AC4): the tab row's place under the play bar, Steam's against the ROM page's.
+export const TAB_ROW_PARITY_SLACK_PX = 8;
 export const PARITY_PLAY = { widthPx: 126, heightPx: 42, slackPx: 1.5 } as const;
 const median = (values: number[]) => { const sorted = [...values].sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; };
 // 3.4.20 (X5): which page left a part unmeasured and why: no capture of that page carried its shell ("not read"), the
@@ -646,7 +673,15 @@ export function gameParity(steam: GameGeometry[], rom: GameGeometry[]): { ok: bo
   }
   const rows = (shots: GameGeometry[]) => shots.map(shot => shot.tabRowTop).filter((top): top is number => typeof top === "number");
   const steamRows = rows(steam), romRows = rows(rom);
-  if (steamRows.length && romRows.length) {
+  // 3.4.23 (AC4, AB4): the ROM page keeps its play bar at the top of screen two and scrolls its page below it, Steam's
+  // scrolls the play bar away, so the row is compared where it sits under the play bar (rowBelowPlay), within
+  // TAB_ROW_PARITY_SLACK_PX; only when that is not measured on both pages, by its place on screen as before.
+  const below = (shots: GameGeometry[]) => shots.map(shot => shot.rowBelowPlay).filter((gap): gap is number => typeof gap === "number");
+  const steamBelow = below(steam), romBelow = below(rom);
+  if (steamBelow.length && romBelow.length) {
+    const a = median(steamBelow), b = median(romBelow);
+    if (Math.abs(a - b) > TAB_ROW_PARITY_SLACK_PX) failures.push(`tab row ${a} px under the play bar on Steam, ${b} px on the ROM page`);
+  } else if (steamRows.length && romRows.length) {
     const a = median(steamRows), b = median(romRows);
     if (Math.abs(a - b) > PARITY_SLACK_PX) failures.push(`tab row at ${a} px on Steam, ${b} px on the ROM page`);
   } else missing.push(`tab row${unmeasured(steamRows.length, romRows.length, steam, rom, "rows")}`);
@@ -1192,6 +1227,18 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       note: () => downloadsNote(safe(() => deps.steam.downloadState?.(), undefined)) });
     await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: "content" });
     await coreSettingsSteps(deps, runStep, missing, t);
+    // 3.4.23 (AC6): Steam's own Settings pages Vonn listed, then the sidebar walked step by step and fast.
+    for (const page of STEAM_SETTINGS_TOUR) {
+      if (deps.cancelled()) break;
+      await runStep({ key: steamSettingsKey(page), title: `${t.settings}: ${readableName(page)}`, settle: SETTLE_SLOW, retryMs: 3000,
+        enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(`/settings/${page}`); }, expect: { route: new RegExp(`^/settings/${page}(?:/|$)`) } });
+    }
+    if (!deps.cancelled() && await begin(SETTINGS_SYNC_KEY, SETTINGS_SYNC_TITLE)) {
+      let samples: SettingsSyncSample[] | undefined;
+      try { deps.steam.navigate("/settings"); await deps.wait(1200); samples = deps.dom.settingsSidebarSync ? await deps.dom.settingsSidebarSync(SETTINGS_SYNC) : undefined; } catch { samples = undefined; }
+      const outcome = samples ? settingsSyncOutcome(samples) : { failure: null, warning: "settings sync: unavailable" };
+      await record(SETTINGS_SYNC_KEY, SETTINGS_SYNC_TITLE, outcome.failure, false, outcome.warning);
+    }
 
     // Search, idle and with its field focused (focus only: nothing is typed or submitted).
     await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });

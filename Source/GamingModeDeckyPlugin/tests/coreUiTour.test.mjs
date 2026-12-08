@@ -509,7 +509,9 @@ test("a whole run: every group in order, tabs switched through their models, the
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
     // 3.4.19 (W19): the parity step after both game pages (recorded, never captured).
     "game-parity",
-    "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
+    "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey),
+    // 3.4.23 (AC6): Steam's own Settings pages, then the sidebar sync (recorded, never captured).
+    ...tour.STEAM_SETTINGS_TOUR.map(tour.steamSettingsKey), tour.SETTINGS_SYNC_KEY, "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
     "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, "qam-decky-awesome-mix", "qam-decky-the-collector",
     tour.DASHBOARD_REDIRECT_KEY, "toast"]);
   // 3.4.19 (W3): the retired Plugins tab is no step of its own; its plugins' panels still are.
@@ -586,7 +588,9 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   const lazy = fakeSteam({ behind: [stuckImage(2400)] });
   await tour.runTour(lazy.deps);
   // 3.4.19 (W19): the fake pages carry no game geometry, so the parity step says what it could not measure.
-  const quiet = lazy.pages.filter(page => page.key !== "game-parity");
+  // 3.4.23 (AC6): the fake has no Settings sidebar to drive, so the sync step says it was unavailable.
+  const quiet = lazy.pages.filter(page => page.key !== "game-parity" && page.key !== tour.SETTINGS_SYNC_KEY);
+  assert.equal(lazy.pages.find(page => page.key === tour.SETTINGS_SYNC_KEY).warning, "settings sync: unavailable");
   assert.ok(quiet.every(page => page.failure === null && page.warning === null), JSON.stringify(quiet.filter(page => page.failure || page.warning).map(page => page.key)));
   assert.match(lazy.pages.find(page => page.key === "game-parity").warning, /^parity: not measured: tab row \(Steam: not read, ROM: not read\), Play \(Steam: not read, ROM: not read\)$/);
 });
@@ -723,7 +727,7 @@ test("3.4.16: Steam Settings > Core's pages replace the removed Dashboard Settin
   assert.ok(!pages.some(item => /^dashboard-settings-/.test(item.key)), "no removed Dashboard Settings page is visited");
   for (const key of tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey)) assert.equal(pages.find(item => item.key === key)?.failure, null, key);
   assert.equal(pages.find(item => item.key === "dashboard-redirect")?.failure, null, "the old Dashboard route lands in Steam Settings > Core");
-  assert.deepEqual([...tour.FALLBACK_PAGES.settings], ["settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey)]);
+  assert.deepEqual([...tour.FALLBACK_PAGES.settings], ["settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), ...tour.STEAM_SETTINGS_TOUR.map(tour.steamSettingsKey), tour.SETTINGS_SYNC_KEY]);
   // Every page of Core's group and every merged category (coreSettingsMergeModel.ts) is in the list.
   const model = readFileSync(new URL("../src/coreSettingsMergeModel.ts", import.meta.url), "utf8");
   const group = JSON.parse(model.match(/export const CORE_GROUP: readonly string\[\] = (\[[^\]]*\])/)[1]);

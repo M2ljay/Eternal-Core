@@ -202,7 +202,7 @@ test("G (3.4.17). every Dashboard section opens in its own home: Settings pages,
 test("G (3.4.17). every function of the retired Dashboard lives on: Task manager, Apps, Usage, Updates, Plugins, Health, System", () => {
   assert.ok(!existsSync(new URL("../src/DashboardPage.tsx", import.meta.url)), "the Dashboard is gone");
   const tasks = source("CoreTaskManager.tsx"), apps = source("coreApps.tsx"), usage = source("CoreUsage.tsx");
-  for (const piece of ["switchOverlayWindow", "closeWindow(", "closeProcess(", "killProcess(", "restartDecky()", "words.showBackground", "words.hideBackground", "splitProcesses("]) assert.ok(tasks.includes(piece), piece);
+  for (const piece of ["switchOverlayWindow", "closeWindow(", "closeProcess(", "killProcess(", "restartDecky()", "more.tmBackground", "more.tmGames", "splitProcesses("] /* 3.4.23 (AC6): the filter pills */) assert.ok(tasks.includes(piece), piece);
   for (const piece of ["listShortcuts()", "listPrograms()", "addShortcut(", "removeShortcut(", "renameShortcut(", "setShortcutSdl3(", "launchOverlayShortcut(", "moveShortcutTo(", "writeShortcutOrder(", "copy.addApp"]) assert.ok(apps.includes(piece), piece);
   for (const piece of ["readUsage()", "pushSamples(", "copy.cpu", "copy.gpu", "copy.memory", "copy.disk", "copy.network"]) assert.ok(usage.includes(piece), piece);
   const merge = source("coreSettingsMerge.tsx"), system = source("CoreSystemPage.tsx");

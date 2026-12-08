@@ -19,7 +19,7 @@ import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
-import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe } from "./coreUiTour";
+import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe, type SettingsSyncSample, type SETTINGS_SYNC } from "./coreUiTour";
 import { attributeLongTasks, perfDelta, perfSnapshot, perfSpanList, perfSpans, type PerfCounters } from "./corePerf";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
@@ -584,6 +584,52 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
   };
 }
 
+// ---- 3.4.23 (AC6): Steam Settings' sidebar walked step by step, then fast (coreUiTour.ts settingsSyncOutcome) ----
+// The focus moves the way a controller moves it (Steam's gamepad DIR_DOWN event on the focused row, pressDown); the
+// focused row's words and the page's heading (DialogHeader) are read after each step, once the page names the row or
+// `stepWaitMs` passed, and once after the fast burst has settled.
+function settingsSidebarRows(): any[] {
+  const value = (maps() as any)?.settings;
+  const item = value?.PagedSettingsDialog_PageListItem ?? value?.PageListItem;
+  if (typeof item !== "string" || !item) return [];
+  const selector = item.split("|").map((part: string) => "." + part.trim().split(/\s+/).join(".")).join(",");
+  for (const doc of lookupDocs()) { try { const rows = Array.from(doc.querySelectorAll(selector)).filter(visibleElement); if (rows.length) return rows; } catch { /* Next. */ } }
+  return [];
+}
+function settingsSyncRead(phase: SettingsSyncSample["phase"]): SettingsSyncSample {
+  const rows = settingsSidebarRows();
+  const focused = rows.find((row: any) => row.classList?.contains("gpfocus") || row.querySelector?.(".gpfocus"));
+  let heading = "";
+  for (const doc of lookupDocs()) { try { const found = Array.from(doc.querySelectorAll(".DialogContent_InnerWidth .DialogHeader, .DialogHeader")).find(visibleElement) as any; if (found) { heading = String(found.textContent ?? ""); break; } } catch { /* Next. */ } }
+  return { phase, focused: String(focused?.textContent ?? ""), heading };
+}
+const syncWords = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+async function settingsSidebarSync(plan: typeof SETTINGS_SYNC): Promise<SettingsSyncSample[] | undefined> {
+  const rows = settingsSidebarRows();
+  if (!rows.length) return undefined;
+  let focused = rows.find((row: any) => row.classList?.contains("gpfocus") || row.querySelector?.(".gpfocus"));
+  if (!focused) { try { (rows[0] as any).focus?.(); } catch { return undefined; } await sleep(200); focused = settingsSidebarRows().find((row: any) => row.classList?.contains("gpfocus")); }
+  if (!focused) return undefined;
+  const out: SettingsSyncSample[] = [];
+  for (let i = 0; i < plan.steps; i++) {
+    const target = focusedElement() ?? focused;
+    pressDown(target);
+    const began = performance.now();
+    let sample = settingsSyncRead("step");
+    while (performance.now() - began < plan.stepWaitMs) {
+      await sleep(50);
+      sample = settingsSyncRead("step");
+      const a = syncWords(sample.focused), b = syncWords(sample.heading);
+      if (a && b && (a === b || a.includes(b) || b.includes(a))) break;
+    }
+    out.push(sample);
+  }
+  for (let i = 0; i < plan.burst; i++) { pressDown(focusedElement() ?? focused); await sleep(plan.burstIntervalMs); }
+  await sleep(plan.burstSettleMs);
+  out.push(settingsSyncRead("burst"));
+  return out;
+}
+
 // ---- 3.4.21 (Y0): the frame-timing probe of a walk (coreUiTour.ts perfSummary) ----
 // In the window that shows the focused page (Big Picture's, not the plugin's hidden one): requestAnimationFrame deltas,
 // PerformanceObserver long tasks (with their attribution), the page's DOM mutations, and Core's own counters
@@ -916,6 +962,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         toastDrawnByCore: coreDrawsToasts,
         qamUnread,
         focusWalker,
+        settingsSidebarSync,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
       perf: { start: startTourPerf },

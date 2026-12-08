@@ -106,7 +106,8 @@ test("W23: the top bar on Recents and Club; no tab row draws L1 / R1, one shared
 test("W23: Recents shows the focused game's title above its shelf (Home's title, title only, 24 px) on the shared Kinetic Dock", () => {
   const home = source("coreHomeScreen.tsx");
   assert.match(home, /export const HOME_RECENTS_TITLE_PX = 24;/);
-  assert.match(home, /\{games\.length \? <HeroTitle title=\{title\} \/> : null\}/);
+  // 3.4.23 (AA2): the title sits in Recents' head, beside the context label.
+  assert.match(home, /\{games\.length \? <div className="core-recents-head" data-core-recents-head="">\r?\n\s*<HeroTitle title=\{title\} \/>/);
   assert.match(home, /onFocus=\{\(\) => setFocusedGame\(game\.appid\)\}/);
   assert.match(home, /\.core-two \.core-hero-title\{position:relative;left:auto;right:auto;bottom:auto;/);
   assert.match(home, /\$\{coverFocusCss\("\.core-two \.core-two-row \.core-tile"/, "the shared rule on the shelf");
