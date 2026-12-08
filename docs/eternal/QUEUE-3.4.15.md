@@ -478,3 +478,16 @@ VR tab purple NerveGear; Completed gold; Club portrait art; Recents covers witho
 - AF7 Watch: Core's own scripting during the Library scroll rose to 45-76 ms/s (was 17-22) with the :has() marks; frames
   are fine, but the mark writer is the place to trim if anything stutters.
 - AF8 The in-game pass was not run yet; Walkthrough under Guides, the rail and Warp remain unverified.
+
+## AG: signed-off joint 3.4.25 list (Vonn + Gemini, 10:15)
+
+P0: AF1 Collector `:has()` (6 in romm-core-page-styles + `.romm-ext-card:has(> .forge-card)`); AF2 ROM Play up 24 px
+(664 -> 640); AF3 Steam Play pink over bright art (check opacity, rgba alpha, filter brightness, a .gpfocus
+::before/::after sheen on Play or its action bar; ROM Play over dark art reads true #E0314A); AF4 ROM Community rows as
+plain hairline rows on the stars like Steam's; AF5 Notifications' 12 unreachable rows; AF6 stars behind
+div.assemble-core-frame and div.tc-page; AF7 trim Core's Library-scroll mark work (index.json shows Core up to
+321 ms/s at peak; avoid re-marking per scroll tick).
+P1: Forge QAM still grey boxes with 1.22.6 installed (93-qam-decky-forge); Awesome Mix podcasts: 8 of 12 tiles still
+use the placeholder with 1.4.2 installed (70-plugin-mix-podcasts).
+P2: motion AE1-AE7 (above).
+Plugin versions installed on the TV at the 3.4.24 tour: Collector 0.34.10, Forge 1.22.6, Mix 1.4.2, Assemble 1.1.7.
