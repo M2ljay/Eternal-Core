@@ -460,3 +460,21 @@ Nothing plays on page or tab load (X12); motion follows user actions or real eve
   250-380 ms faint brand-colour bloom at the top edge (Completed gold, VR purple).
 - AE7 Jarvis halo: while Jarvis listens or speaks, the cyan #39D0FF bars and a halo ring follow voice amplitude, tinting
   stars within ~220 px cyan; back to rest when idle.
+
+## AF: tour 3.4.24 findings (ui-tour-3.4.24-20261208-041503)
+
+Fixed and confirmed by the tour: Library long tasks (style A/B: p95 8.4-8.5 ms, 0-3 long tasks, verdict "the long tasks
+are Steam's own"); Library line and footer room checks pass; Community no longer scrolls sideways; Settings clip;
+search icon; Apps icons; Notifications settles; Club field; TV brightness slider (agent: read through "backlight");
+VR tab purple NerveGear; Completed gold; Club portrait art; Recents covers without the band.
+- AF1 The Collector still injects `:has()`: romm-core-page-styles (6 rules, `._1SvpjsckP9cPRxO6gCBHrw:has(> .romm-game-view)`)
+  and `.romm-ext-card:has(> .forge-card)` (on game pages with Forge's card). Replace with markers like Core did.
+- AF2 ROM Play still sits 24 px lower than Steam's (parity: 38,640 vs 38,664).
+- AF3 Steam's focused Play still photographs pink over bright art (22-game-steam); the playOpaque probe found nothing.
+- AF4 ROM Community draws the guide rows on grey slabs and Start Walkthrough in gunmetal; Steam's draws plain rows on
+  the stars. Make the ROM tab render Core's pane (or match it exactly).
+- AF5 Core Settings > Notifications: the same 12 rows are still unreachable (the 3.4.24 fallback did not help).
+- AF6 No stars behind Assemble's expanded view (div.assemble-core-frame) and The Collector's console page (div.tc-page).
+- AF7 Watch: Core's own scripting during the Library scroll rose to 45-76 ms/s (was 17-22) with the :has() marks; frames
+  are fine, but the mark writer is the place to trim if anything stutters.
+- AF8 The in-game pass was not run yet; Walkthrough under Guides, the rail and Warp remain unverified.
