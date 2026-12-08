@@ -1,6 +1,6 @@
 # 3.4.25 build brief (prepared 8 Dec; launch only on Vonn's go)
 
-Items: queue sections AG (signed-off joint list) and AH (prep additions) in `QUEUE-3.4.15.md`. Common rules for every
+Items: queue sections AG (signed-off joint list), AH (prep additions) and AI (Awesome Mix Uploads) in `QUEUE-3.4.15.md`. Common rules for every
 agent: `AGENT-BRIEF.md` (incl. its addendum). This file adds the split, the evidence and the launch prompts.
 
 ## Why these agents
