@@ -548,8 +548,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checksPages3422(doc, dom),
     // 3.4.22 (Z19, Z32).
     ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
-    // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3).
-    ...checks3423(doc, dom), ...checksPages3423(doc, dom),
+    // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3), then agent m4/3423-qam (AC9, AC12, AC14, AB5, AB6, AB10).
+    ...checks3423(doc, dom), ...checksPages3423(doc, dom), ...checksQam3423(doc, dom as Checks3423Dom),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -970,7 +970,7 @@ export function quickCoreVerdict(seen: { bottom: number; footerTop: number; over
     : { id: "quickCore", ok: false, why: seen.overflow > 1 ? `the main view scrolls (${Math.round(seen.overflow)} px more)` : `the last row ends ${Math.round(seen.bottom - seen.footerTop)} px under the footer` });
   if (seen.tiles && seen.captions < seen.tiles) out.push({ id: "quickCore", ok: false, why: `${seen.tiles - seen.captions} of ${seen.tiles} tiles have no caption` });
   if (seen.output && /^\d+\s*-\s*/.test(seen.output)) out.push({ id: "quickCore", ok: false, why: `the audio output shows Windows' number ("${seen.output.slice(0, 40)}")` });
-  if (!seen.titleButtons) out.push({ id: "quickCore", ok: false, why: "Settings and Power are not on the title row" });
+  if (!seen.titleButtons) out.push({ id: "quickCore", ok: false, why: "the alert and Jarvis are not on the title row" });
   // 3.4.22 (Z17): the buttons must be the panel's own Focusable row (QuickHeaderRow, data-core-qam-header-at), never a
   // group drawn by the tab title alone (outside the panel's focus tree: the controller cannot reach it).
   if (seen.titleButtons && seen.headerReach === false) out.push({ id: "quickCore", ok: false, why: "the header buttons are outside the panel's focus tree (not reachable with the controller)" });
@@ -992,8 +992,11 @@ export function checkQuickCore(doc: any): CheckResult[] {
   const captions = tiles.filter(tile => { try { return !!String(tile.querySelector(".ph-quick-tile-label")?.textContent ?? "").trim(); } catch { return false; } }).length;
   let output: string | undefined;
   try { output = String(panel.querySelector('[data-core-quick-value="audio-output"]')?.textContent ?? "").trim() || undefined; } catch { output = undefined; }
-  const titleButtons = !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="settings"]').find(shownRect) && !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="power"]').find(shownRect);
-  const headerReach = !!all(doc, '[data-core-qam-header-at] [data-core-quick-icon="settings"]').find(shownRect);
+  // 3.4.23 (AC12, decision 23:45): the title line holds only the alert and Jarvis (and the update count): those icons, when
+  // any is drawn, must sit in the title-row group and in the panel's own focus tree (quickHeader fails Settings or Power).
+  const icons = all(panel.ownerDocument ?? doc, '[data-core-quick-icon]:is([data-core-quick-icon="jarvis"],[data-core-quick-icon="alerts"],[data-core-quick-icon="updates"])').filter(node => !!shownRect(node));
+  const titleButtons = icons.every(icon => { try { return !!icon.closest("[data-core-qam-title-buttons]"); } catch { return false; } });
+  const headerReach = icons.length === 0 || icons.some(icon => { try { return !!icon.closest("[data-core-qam-header-at]"); } catch { return false; } });
   return quickCoreVerdict({ bottom, footerTop, overflow, tiles: tiles.length, captions, output, titleButtons, headerReach });
 }
 
@@ -1854,6 +1857,223 @@ export function checksPages3423(doc: any, dom: { play?: string; tabRow?: string;
   const out: CheckResult[] = [];
   for (const check of [() => checkPlayStop(doc, dom.play), () => checkGameTabs(doc, dom), () => checkModsTab(doc), () => checkRomTabRow(doc), () => checkSettingsSync(doc, dom.settingsItem),
     () => checkSettingsSteamBlue(doc, dom), () => checkHealthTabs(doc), () => checkPowerStars(doc), () => checkConsoles(doc)]) {
+    try { out.push(...check()); } catch { /* The next check. */ }
+  }
+  return out;
+}
+
+// ---- 3.4.23 (agent m4/3423-qam: AC9, AC12, AC14, AB5, AB6, AB10; Vonn: the tour must spot this round's list itself) ----
+//   qamRailMarkers   no Quick Access rail icon draws more than one crimson marker (AC9: two lines under Notifications and
+//                    Awesome Mix): the tab's own background layers, its ::before and its ::after each count once.
+//   notifEmblems     a Core notification row shows one Core mark (AB5: Core's tile and the toast's own emblem side by side).
+//   notifClearRow    Clear all stands on the title row, at its right end (AB10: it wrapped under the title).
+//   quickHeader      Quick Access > Core's title line holds no Settings or Power button (AC12, decision 23:45).
+//   quickSliderKnob  a Core Quick Access slider's knob is centred on its track: knob centre within 2 px of the track's
+//                    midline (AC12: the TV volume knob sat ~4 px above the track).
+//   quickTileWhite   no focused quick tile is drawn white (AC12: the focused Mic tile).
+//   qamTitleFit      no Quick Access title is cut (scrollWidth > clientWidth: "Assem...", "Awesome ..."; AB8, AB9).
+//   qamTabsLit       one lit tab per tab row in a plugin's Quick Access page (AC11's "double-lit tabs").
+//   qamSlab          no large boxed slab in a Quick Access page (Option B: rows on the starfield; AC10, AC11).
+//   steamMenuScroll  with the Steam menu's last row focused, that row is on screen (AC14: the menu could not scroll).
+//   controllerBlue   no Steam blue on a game's Controller settings / Community Layouts pages (AC14).
+const CRIMSON_RGB = /224,\s*49,\s*74/;
+const isCrimsonFill = (value: unknown) => CRIMSON_RGB.test(String(value ?? "")) && alphaOf(value) > 0.3;
+// How many crimson markers one element draws: its own background image (Core's line or bar layers), and each pseudo-element
+// that shows a crimson fill or crimson layers.
+export function markerCount(styles: Array<{ backgroundImage?: string; backgroundColor?: string; content?: string; display?: string; opacity?: string } | undefined>): number {
+  let count = 0;
+  styles.forEach((style, index) => {
+    if (!style) return;
+    if (index > 0 && (style.content === "none" || style.content === "normal" || style.display === "none" || Number(style.opacity ?? 1) === 0)) return;
+    if (CRIMSON.test(String(style.backgroundImage ?? ""))) count++;
+    else if (index > 0 && isCrimsonFill(style.backgroundColor)) count++;
+  });
+  return count;
+}
+export function checkQamRailMarkers(doc: any, tabSelector?: string): CheckResult[] {
+  if (!tabSelector) return [];
+  const view = doc?.defaultView;
+  if (!view) return [];
+  const tabs = all(doc, tabSelector).filter(tab => !!shownRect(tab));
+  if (!tabs.length) return [];
+  for (const tab of tabs) {
+    const styles = [undefined, "::before", "::after"].map(pseudo => { try { return view.getComputedStyle(tab, pseudo as any); } catch { return undefined; } });
+    const count = markerCount(styles as any);
+    if (count > 1) return [{ id: "qamRailMarkers", ok: false, why: `${count} crimson markers under one Quick Access rail icon`, where: label(tab) }];
+  }
+  return [{ id: "qamRailMarkers", ok: true }];
+}
+
+export function checkNotifEmblems(doc: any): CheckResult[] {
+  const rows = all(doc, '[data-core-notif-kind="core"]').filter(row => !!shownRect(row));
+  if (!rows.length) return [];
+  const doubled = rows.find(row => all(row, "[data-core-notif-icon], [data-core-toast-logo]").filter(mark => !!shownRect(mark)).length > 1);
+  return [doubled ? { id: "notifEmblems", ok: false, why: "a Core notification row shows two Core marks", where: label(doubled) } : { id: "notifEmblems", ok: true }];
+}
+// Pure: Clear all against the title it sits in.
+export function notifClearVerdict(seen: { at: string; clear?: Rect; title?: Rect; pill?: Rect }): CheckResult {
+  if (seen.at === "list") return { id: "notifClearRow", ok: false, why: "Clear all stands in the list, not on the title row" };
+  if (!seen.clear || !seen.title) return { id: "notifClearRow", ok: false, why: "Clear all not found on the title row" };
+  const line = seen.pill ?? { top: seen.title.top, bottom: seen.title.top + 30, left: seen.title.left, right: seen.title.right };
+  const middle = (seen.clear.top + seen.clear.bottom) / 2;
+  if (middle < line.top - 2 || middle > line.bottom + 8) return { id: "notifClearRow", ok: false, why: `Clear all wrapped off the title line (${Math.round(seen.clear.top - seen.title.top)} px down)` };
+  if (seen.clear.right < seen.title.right - 40) return { id: "notifClearRow", ok: false, why: `Clear all is not at the title row's right end (${Math.round(seen.title.right - seen.clear.right)} px short)` };
+  return { id: "notifClearRow", ok: true };
+}
+export function checkNotifClearRow(doc: any): CheckResult[] {
+  const clear = all(doc, "[data-core-notif-clear]").find(node => !!shownRect(node));
+  if (!clear) return [];
+  const at = String(clear.getAttribute?.("data-core-notif-clear") ?? "");
+  const title = clear.parentElement;
+  const pill = title ? all(title, ":scope > [data-core-notif-pill]").map(shownRect).find(Boolean) : undefined;
+  return [notifClearVerdict({ at, clear: shownRect(clear), title: title ? shownRect(title) : undefined, pill })];
+}
+
+export function checkQuickHeader(doc: any): CheckResult[] {
+  if (!all(doc, '[data-core-quick-layout="x23"]').find(shownRect)) return [];
+  const extra = all(doc, '[data-core-qam-title-buttons] :is([data-core-quick-icon="settings"],[data-core-quick-icon="power"])').find(node => !!shownRect(node));
+  return [extra ? { id: "quickHeader", ok: false, why: `Quick Access > Core's title line still shows ${extra.getAttribute?.("data-core-quick-icon") === "power" ? "Power" : "Settings"}` } : { id: "quickHeader", ok: true }];
+}
+
+// Pure: the knob's centre against the track's midline.
+export const KNOB_SLACK_PX = 2;
+export function sliderKnobVerdict(track: Rect, knob: Rect): CheckResult {
+  const off = (knob.top + knob.bottom) / 2 - (track.top + track.bottom) / 2;
+  return Math.abs(off) <= KNOB_SLACK_PX ? { id: "quickSliderKnob", ok: true }
+    : { id: "quickSliderKnob", ok: false, why: `the slider knob sits ${Math.abs(Math.round(off * 10) / 10)} px ${off < 0 ? "above" : "below"} its track` };
+}
+export function checkQuickSliderKnob(doc: any, dom: { sliderTrack?: string; sliderHandle?: string }): CheckResult[] {
+  if (!dom.sliderTrack || !dom.sliderHandle) return [];
+  const out: CheckResult[] = [];
+  for (const slider of all(doc, ".ph-quick-slider").filter(node => !!shownRect(node))) {
+    const track = all(slider, dom.sliderTrack).map(shownRect).find(Boolean), knob = all(slider, dom.sliderHandle).map(shownRect).find(Boolean);
+    if (!track || !knob) continue;
+    const verdict = sliderKnobVerdict(track, knob);
+    out.push(verdict.ok ? verdict : { ...verdict, where: String(slider.getAttribute?.("data-core-quick-toggle") ?? "slider") });
+    if (!verdict.ok) break;
+  }
+  return out.length ? [out.find(result => !result.ok) ?? out[0]] : [];
+}
+
+export function isWhiteFill(value: unknown): boolean {
+  const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(String(value ?? ""));
+  if (!match) return false;
+  const [r, g, b, a] = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
+  return a >= 0.5 && r >= 220 && g >= 220 && b >= 220;
+}
+export function checkQuickTileWhite(doc: any): CheckResult[] {
+  const view = doc?.defaultView;
+  const tile = all(doc, ".ph-quick-tile:is(.gpfocus,:focus-visible)").find(node => !!shownRect(node));
+  if (!tile || !view) return [];
+  let fill = "";
+  try { fill = String(view.getComputedStyle(tile).backgroundColor ?? ""); } catch { fill = ""; }
+  return [isWhiteFill(fill) ? { id: "quickTileWhite", ok: false, why: `the focused quick tile is white (${fill})`, where: String(tile.getAttribute?.("data-core-quick-toggle") ?? "tile") } : { id: "quickTileWhite", ok: true }];
+}
+
+// Pure: a box is cut when its content is wider than it and it hides the rest.
+export const cutBox = (seen: { scrollWidth: number; clientWidth: number; overflowX?: string; textOverflow?: string }) =>
+  seen.clientWidth > 0 && seen.scrollWidth > seen.clientWidth + 1 && (/hidden|clip/.test(String(seen.overflowX ?? "")) || /ellipsis/.test(String(seen.textOverflow ?? "")));
+export function checkQamTitleFit(doc: any, titleSelector?: string): CheckResult[] {
+  if (!titleSelector) return [];
+  const view = doc?.defaultView;
+  const titles = all(doc, titleSelector).filter(node => !!shownRect(node));
+  if (!titles.length || !view) return [];
+  for (const title of titles) {
+    for (const node of [title, ...all(title, "*").slice(0, 40)]) {
+      try {
+        if (!shownRect(node)) continue;
+        const style = view.getComputedStyle(node);
+        if (cutBox({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, overflowX: style.overflowX, textOverflow: style.textOverflow }))
+          return [{ id: "qamTitleFit", ok: false, why: `a Quick Access title is cut ("${String(title.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 30)}")`, where: label(node) }];
+      } catch { /* Next. */ }
+    }
+  }
+  return [{ id: "qamTitleFit", ok: true }];
+}
+
+// A plugin's Quick Access page: its tab rows (role="tab", or a plugin's own unhashed "tab" classes) with more than one tab
+// lit (a fill or a crimson marker), and large boxed slabs (an opaque, non-black box most of the column wide and tall).
+export const SLAB_MIN = { share: 0.8, heightPx: 120, alpha: 0.35 } as const;
+export function slabVerdict(box: { width: number; height: number; alpha: number; dark: boolean }, columnWidth: number): boolean {
+  return columnWidth > 0 && box.width >= columnWidth * SLAB_MIN.share && box.height >= SLAB_MIN.heightPx && box.alpha >= SLAB_MIN.alpha && !box.dark;
+}
+export function checkQamPluginPage(doc: any, contentSelector?: string): CheckResult[] {
+  if (!contentSelector) return [];
+  const view = doc?.defaultView;
+  const column = all(doc, contentSelector).find(node => !!shownRect(node));
+  if (!column || !view) return [];
+  const out: CheckResult[] = [];
+  const width = shownRect(column)!.right - shownRect(column)!.left;
+  const tabs = all(column, '[role="tab"], [class*="tab" i]:is(button,.DialogButton,[role="button"])').filter(node => !!shownRect(node)).slice(0, 60);
+  const rows = new Map<any, number>();
+  for (const tab of tabs) {
+    try {
+      const style = view.getComputedStyle(tab);
+      const lit = (alphaOf(style.backgroundColor) > 0.15 && !nearBlack(rgbKey(style.backgroundColor))) || CRIMSON.test(String(style.backgroundImage ?? ""));
+      if (lit) rows.set(tab.parentElement, (rows.get(tab.parentElement) ?? 0) + 1);
+    } catch { /* Next. */ }
+  }
+  const doubled = [...rows.entries()].find(([, count]) => count > 1);
+  out.push(doubled ? { id: "qamTabsLit", ok: false, why: `${doubled[1]} tabs lit in one tab row`, where: label(doubled[0]) } : { id: "qamTabsLit", ok: true });
+  const slab = all(column, "div,section").slice(0, 400).find(node => {
+    try {
+      const r = shownRect(node); if (!r) return false;
+      const style = view.getComputedStyle(node);
+      return slabVerdict({ width: r.right - r.left, height: r.bottom - r.top, alpha: alphaOf(style.backgroundColor), dark: nearBlack(rgbKey(style.backgroundColor)) }, width);
+    } catch { return false; }
+  });
+  out.push(slab ? { id: "qamSlab", ok: false, why: "a large boxed slab in a Quick Access page", where: label(slab) } : { id: "qamSlab", ok: true });
+  return out;
+}
+
+// Pure: the focused last row of the Steam menu against the window (and the menu's own box).
+export function menuLastVerdict(row: Rect, viewHeight: number, menu?: Rect): CheckResult {
+  const bottom = Math.min(viewHeight, menu?.bottom ?? viewHeight);
+  return row.bottom <= bottom + 1 && row.top >= (menu?.top ?? 0) - 1 ? { id: "steamMenuScroll", ok: true }
+    : { id: "steamMenuScroll", ok: false, why: `the Steam menu's last row is off screen when focused (${Math.round(row.bottom - bottom)} px below): the menu does not scroll` };
+}
+export function checkSteamMenuScroll(doc: any, dom: { menu?: string; menuItem?: string }): CheckResult[] {
+  try {
+    if (!/^MainMenu/i.test(String(doc?.title ?? "")) || !dom.menu || !dom.menuItem) return [];
+    const view = doc.defaultView;
+    const menu = all(doc, dom.menu).find(node => !!shownRect(node));
+    if (!menu || !view) return [];
+    const items = all(menu, dom.menuItem);
+    const last = items[items.length - 1];
+    if (!last || !(last.matches?.(".gpfocus") || last.querySelector?.(".gpfocus") || last.closest?.(".gpfocus"))) return [];
+    const r = rect(last);
+    return r ? [menuLastVerdict(r, Number(view.innerHeight) || r.bottom, shownRect(menu))] : [];
+  } catch { return []; }
+}
+
+// A small Steam-blue sweep (the same reading as Downloads' and Settings' probes: a fill or a gradient stop in Steam's
+// blue) for one page kind; the coordinator may fold it into the shared sweep.
+export function firstSteamBlue(root: any, view: any, limit = 900): any {
+  return all(root, "*").slice(0, limit).find(element => {
+    try {
+      if (!shownRect(element) || element.closest?.("[data-core-ui-chrome]")) return false;
+      const style = view.getComputedStyle(element);
+      const stops = String(style.backgroundImage ?? "").match(/rgba?\([^)]*\)/g) ?? [];
+      return steamBlueFill(style.backgroundColor) || stops.some(steamBlueFill) || steamBlueFill(style.borderTopColor) && parseFloat(style.borderTopWidth) >= 2;
+    } catch { return false; }
+  });
+}
+export function checkControllerBlue(doc: any): CheckResult[] {
+  if (!pageIs(doc, "controller-config")) return [];
+  const view = doc.defaultView;
+  let root: any;
+  try { root = doc.querySelector("[data-react-nav-root]") ?? doc.body; } catch { root = undefined; }
+  if (!root || !view) return [];
+  const blue = firstSteamBlue(root, view);
+  return [blue ? { id: "controllerBlue", ok: false, why: "Steam's blue is still drawn on the controller pages", where: `${label(blue)} "${String(blue.textContent ?? "").trim().slice(0, 24)}"` } : { id: "controllerBlue", ok: true }];
+}
+
+export type Checks3423Dom = { qamTab?: string; qamTitle?: string; qamContent?: string; sliderTrack?: string; sliderHandle?: string; menu?: string; menuItem?: string };
+export function checksQam3423(doc: any, dom: Checks3423Dom = {}): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [() => checkQamRailMarkers(doc, dom.qamTab), checkNotifEmblems.bind(null, doc), checkNotifClearRow.bind(null, doc), checkQuickHeader.bind(null, doc),
+    () => checkQuickSliderKnob(doc, dom), checkQuickTileWhite.bind(null, doc), () => checkQamTitleFit(doc, dom.qamTitle), () => checkQamPluginPage(doc, dom.qamContent),
+    () => checkSteamMenuScroll(doc, dom), checkControllerBlue.bind(null, doc)]) {
     try { out.push(...check()); } catch { /* The next check. */ }
   }
   return out;

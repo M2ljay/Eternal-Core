@@ -190,7 +190,9 @@ function checkSheet(sheet) {
     // 3.4.23 (AC3, AC6): the action row and Settings' maps are not in these fake maps either.
     "game-resume-stop-3423", "settings-frame0-3423",
     // 3.4.22 (Z27, Z33): Steam's slider, the game column and the controller summary are not in these fake maps.
-    "quick-slider-3422", "ingame-focus-3422"]);
+    "quick-slider-3422", "ingame-focus-3422",
+    // 3.4.23 (AC12, AC14): Steam's slider and the in-game menu's columns are not in these fake maps either.
+    "quick-slider-3423", "ingame-menu-3423"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

@@ -38,6 +38,10 @@ export function routePage(path: unknown): string {
   // reader and every route rule stood down.
   if (/^(\/library)?\/downloads(\/|$)/i.test(text)) return "downloads";
   // 3.4.3 (E1): Search, and a game's own page (its tabs: Activity, Your stuff, Community, Game info), read for Core's palette.
+  // 3.4.23 (AC14, Vonn's photos 8999/9000: Controller settings and Community Layouts still all Steam blue): a game's
+  // controller configurator (/app/<id>/controllerconfigurator/main, .../chooseconfiguration/community, every page under it)
+  // and the standalone one, for Core's look on those pages (coreUiStyles.ts controller-config-3423).
+  if (/^\/app\/\d+\/controllerconfigurator(\/|$)|^\/standalonecontrollerconfigurator(\/|$)/i.test(text)) return "controller-config";
   if (/^\/search(\/|$)/i.test(text)) return "search";
   // 3.4.21 (Y5, tour 3.4.20 24/25: Game Info and Mods were never "game"): a tab Steam opens by route is
   // /library/app/<id>/tab/<Tab>, two segments, which the one-segment pattern missed, so every game page rule and the

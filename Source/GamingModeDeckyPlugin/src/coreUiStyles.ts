@@ -748,7 +748,23 @@ function notificationsZ5Css(): string {
   const title = [`${ROOT} :has(> [data-core-notif-pill])`, `${ROOT} :has(> [data-core-notif-clear="header"])`];
   return `${title.join(",")}{${imp({ "flex-wrap": "nowrap", "align-items": "center", "padding-right": "12px", "min-width": "0", "white-space": "nowrap" })}}` +
     `${ROOT} [data-core-notif-pill]{${imp({ order: "1", flex: "none", "margin-left": "8px" })}}` +
-    `${ROOT} [data-core-notif-clear="header"]${CORE_UI_BOOST}{${imp({ order: "2", flex: "0 1 auto", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", padding: "0 8px", "margin-right": "0" })}}`;
+    `${ROOT} [data-core-notif-clear="header"]${CORE_UI_BOOST}{${imp({ order: "2", flex: "0 1 auto", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", padding: "0 8px", "margin-right": "0" })}}` +
+    notificationsAb10Css();
+}
+// 3.4.23 (AB10, tour 3.4.22 56 and Vonn's photo: CLEAR ALL still wrapped under the title). The 3.4.22 snapshot shows why
+// Z5 lost: Steam's title (_34nl5vUoFCDYYnmHNL7axB) kept qam-title's "flex-wrap: wrap" (the same specificity, a later rule),
+// so the pill stayed on the line and Clear all dropped to x 16, y 92. Here the title that holds Core's Clear all or pill
+// is one line at id strength (CORE_UI_BOOST twice): 20 px title, the pill after the text, Clear all at the right end
+// (margin-left auto), compact enough that "Notifications", the pill and the button fit Quick Access's 300 px column.
+export const NOTIF_AB10 = { titlePx: 20, clearPadPx: 6, gapPx: 8 } as const;
+function notificationsAb10Css(): string {
+  const boost = CORE_UI_BOOST.repeat(2);
+  const title = [`${ROOT} :has(> [data-core-notif-pill])${boost}`, `${ROOT} :has(> [data-core-notif-clear="header"])${boost}`];
+  return `${title.join(",")}{${imp({ display: "flex", "flex-wrap": "nowrap", "flex-direction": "row", "align-items": "center", gap: `${NOTIF_AB10.gapPx}px`, "white-space": "nowrap",
+      "min-width": "0", "font-size": `${NOTIF_AB10.titlePx}px`, "padding-right": "8px", "box-sizing": "border-box" })}}` +
+    `${ROOT} [data-core-notif-pill]${boost}{${imp({ order: "1", flex: "none", "margin-left": "0" })}}` +
+    `${ROOT} [data-core-notif-clear="header"]${boost}{${imp({ order: "2", flex: "0 0 auto", "margin-left": "auto", "margin-right": "0", padding: `0 ${NOTIF_AB10.clearPadPx}px`,
+      "letter-spacing": "0.04em", "max-width": "none", overflow: "visible" })}}`;
 }
 
 // 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it.
@@ -1693,7 +1709,12 @@ function rules(mark: string | undefined): Rule[] {
       // 3.4.19 (W5, W8: the open tab on Community and Mods wore a grey pill plate and a second line): a tab the palette
       // reader marked is never given a focus look here; a tab row's only marker is libraryTabCss's.
       const tabSel = s("tabbedpage", "Tab");
-      const notTab = tabSel ? `:not(${tabSel}):not(${tabSel} *)` : "";
+      // 3.4.23 (AC9, Vonn's photo 66e26d30: two crimson lines under the focused Notifications and Awesome Mix rail icons):
+      // Quick Access's rail tab (quickaccess Tab, _1S76C3gQf4oOTbLdTMVH0m in the 3.4.22 snapshot, read by the palette as
+      // compact) drew this rule's short line on its own box while qam-tabs drew the plate and line on its inset ::before:
+      // one line inside the plate and a second at the tab's bottom edge. A rail tab is never given a focus look here.
+      const qamTabSel = s("quickaccess", "Tab");
+      const notTab = [tabSel, qamTabSel].filter(Boolean).map(sel => `:not(${sel}):not(${sel} *)`).join("");
       const accentButton = `${at(CORE_PAL_ATTRIBUTE, "accent")}:is(.DialogButton,button,[role="button"])`;
       return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
         // 3.4.16 (G2): an accent that is a button (Steam's blue primary buttons) is a primary button: gunmetal at rest,
@@ -2645,6 +2666,22 @@ function rules(mark: string | undefined): Rule[] {
         `${focused.join(",")}{${imp({ ...FOCUS_ROW, "border-bottom-color": "transparent" })}}` +
         (s("gamepaddialog", "Field") ? `${rows.map(row => `${row} ${s("gamepaddialog", "Field")}`).join(",")},${rows.map(row => `${row} ${s("gamepaddialog", "Field")}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "padding-left": "0" })}}` : "");
     } },
+    // ---- 3.4.23 (AC12, Vonn's photo 7094646c: Quick Access > Core's TV volume knob sat ~4 px above the track) ----
+    // quick-slider-3422 made the track 4 px and the knob 15 px, but Steam keeps placing the knob for its own sizes (the
+    // handle top-anchored in a container sized for Steam's knob), so its centre rose off the track's midline. In Core's
+    // Quick Access sliders the control is a 16 px band with the track on its midline (6 px down, 4 px tall), the handle's
+    // container spans the band and centres the knob vertically; nothing horizontal (Steam's own value position) changes.
+    // The tour measures it (coreUiChecks.ts quickSliderKnob: knob centre within 2 px of the track's midline).
+    { id: "quick-slider-3423", needs: [["slider", "SliderTrack"], ["slider", "SliderHandle"]], css: s => {
+      const z = ":not(#core-ac12)";
+      const scope = `${ROOT} .ph-controls .ph-quick-slider${z}`;
+      const at = (key: string) => s("slider", key) ? `${scope} ${s("slider", key)}` : "";
+      const control = at("SliderControl"), track = at("SliderTrack"), holder = at("SliderHandleContainer"), handle = at("SliderHandle");
+      return (control ? `${control}{${imp({ position: "relative", height: `${AC12_SLIDER.bandPx}px`, "min-height": `${AC12_SLIDER.bandPx}px`, "padding-top": "0", "padding-bottom": "0" })}}` : "") +
+        `${track}{${imp({ position: "absolute", left: "0", right: "0", width: "auto", top: `${(AC12_SLIDER.bandPx - AC12_SLIDER.trackPx) / 2}px`, bottom: "auto", height: `${AC12_SLIDER.trackPx}px`, margin: "0" })}}` +
+        (holder ? `${holder}{${imp({ top: "0", bottom: "0", height: "auto", "margin-top": "0", "margin-bottom": "0", display: "flex", "align-items": "center" })}}` : "") +
+        `${handle}{${imp({ top: "auto", bottom: "auto", "margin-top": "0", "margin-bottom": "0", "align-self": "center", translate: "none" })}}`;
+    } },
     // 3.4.5 (approved): one checkbox everywhere Core styles (Steam Settings' boxes such as 24-hour clock, Core's pages,
     // plugin pages): square, raised, crimson with a white tick when on, the crimson bar on focus. A toggle (its rail) is
     // never taken for a checkbox.
@@ -2860,6 +2897,84 @@ function rules(mark: string | undefined): Rule[] {
           `${black.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
         (m("AppRunningControls") ? `${m("AppRunningControls")} :is([class*="Separator"],[class*="Divider"],[class*="Underline"],hr){${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
         (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER })}}` : "");
+    } },
+    // ---- 3.4.23 (AC14, Vonn's in-game photos 4f66845a / 6607b117, Persona 3 Reload) ----
+    // 1. The left menu could not scroll in a game. In the game overlay's MainMenu window the nav list (Menu) is the same
+    //    element as in Big Picture's 240 px menu window, but sits inside a full-screen wrapper (data-core-wide); here it is
+    //    a column of its own height that starts at the top under the logo band and scrolls (no scrollbar), so Steam's
+    //    focus can bring every row into view.
+    // 2. The big controller diagram on the right of the in-game menu: Steam opens the game's panel on its Controller page
+    //    (AppOverlay Root redirects there), so the layout filled the right half before anyone asked. It is hidden until the
+    //    controller column is the focused one (Controller settings chosen: ControllerColumnFocused on the game's column, or
+    //    Steam's FocusedColumn on the pane), so the paused game shows on the right.
+    // 3. The collapsed icon rail: with the game's list focused the rail is INGAME_RAIL_PX wide, shows only the icons and
+    //    Core's emblem (the CORE / by Eternal lockup was cut to "C / by"), and the game's list starts at its right edge
+    //    instead of covering it. Steam's collapsed state is not in any class Core reads, so coreInGameLayout.ts measures the
+    //    overlay's menu (the game column's left edge against the rail) and sets INGAME_RAIL_ATTRIBUTE and INGAME_SHIFT_VAR on
+    //    that window's root; these rules only apply while it is set.
+    { id: "ingame-menu-3423", needs: [["mainmenu", "Menu"]], needsAny: [["mainmenu", "AppColumn"], ["mainmenu", "NavigationColumn"]], css: s => {
+      const z = ":not(#core-ac14)";
+      const menu = `${ROOT} ${s("mainmenu", "Menu")}:is([${CORE_WIDE_ATTRIBUTE}] *)${z}`;
+      const app = s("mainmenu", "AppColumn"), focusedCtl = s("mainmenu", "ControllerColumnFocused");
+      const panes = [s("configsummary", "ControllerConfiguratorSummary"), s("configurator", "ControllerConfiguratorMain"), s("overlay", "ControllerConfiguratorWrapper")].filter(Boolean);
+      const resting = app && focusedCtl ? `${ROOT} ${app}:not(${focusedCtl}):not(:has(${focusedCtl})):not(:has(.FocusedColumn))${z}` : "";
+      // 3.4.23 (Vonn and Gemini 01:21): with Controller settings focused (coreGameColumn.ts tags that row), Core's compact
+      // layout card (coreInGameRuntime.ts ControllerPreviewCard) slides in on the right; otherwise it is not drawn.
+      const previewing = app ? `${ROOT} ${app}:has(.${INGAME_ROW_CONTROLLER_CLASS}:is(.gpfocus,:focus-visible))${z}` : "";
+      const card = `${ROOT} .${INGAME_PREVIEW_CLASS}${z}`;
+      const keep = [app, s("mainmenu", "AppColumnContent")].filter(Boolean).map(sel => `:not(${sel})`).join("");
+      const diagram = resting && panes.length ? panes.flatMap(pane => [pane, `div:has(> ${pane})`, `div:has(> * > ${pane})`, `div:has(> * > * > ${pane})`, `div:has(> * > * > * > ${pane})`])
+        .map(sel => `${resting} ${sel}${keep}`) : [];
+      const collapsed = `:is(html[${INGAME_RAIL_ATTRIBUTE}="collapsed"] *)`;
+      const rail = `${ROOT} ${s("mainmenu", "Menu")}${collapsed}${z}`;
+      const label = s("mainmenu", "ItemLabel");
+      const px = `${INGAME_RAIL_PX}px`;
+      return `${menu}{${imp({ "justify-content": "flex-start", "overflow-y": "auto", "overflow-x": "hidden", "min-height": "0", "max-height": "100%", height: "100%", "box-sizing": "border-box",
+          "padding-bottom": "24px", "scrollbar-width": "none", "scroll-padding-top": `${CORE_MENU_LOGO_BAND}px`, "scroll-padding-bottom": "24px", "overscroll-behavior": "contain" })}}` +
+        `${menu}::-webkit-scrollbar{${imp({ display: "none", width: "0", height: "0" })}}` +
+        (diagram.length ? `${diagram.join(",")}{${imp({ visibility: "hidden", "pointer-events": "none" })}}` : "") +
+        `${card}{${imp({ display: "none" })}}` +
+        (previewing ? `${previewing} .${INGAME_PREVIEW_CLASS}{${imp({ display: "flex", "flex-direction": "column", gap: "8px", position: "fixed", right: "4vw", top: "30vh", width: "min(30vw, 420px)",
+          "box-sizing": "border-box", padding: "18px 20px", "border-radius": "12px", "background-color": "rgba(8,10,14,0.86)", border: `1px solid ${SETTINGS_HAIRLINE_3420}`, "box-shadow": "none",
+          "pointer-events": "none", "z-index": "20", animation: "core-ingame-preview-in 220ms cubic-bezier(.22,1,.36,1) both" })}}` +
+          `${previewing} .${INGAME_PREVIEW_CLASS}-kicker{${imp({ "font-size": "11px", "font-weight": "700", "letter-spacing": "0.12em", color: C.hint })}}` +
+          `${previewing} .${INGAME_PREVIEW_CLASS}-name{${imp({ "font-size": "17px", "font-weight": "700", color: C.white, "line-height": "1.25" })}}` +
+          `${previewing} .${INGAME_PREVIEW_CLASS}-binds{${imp({ display: "flex", "flex-wrap": "wrap", gap: "6px" })}}` +
+          `${previewing} .${INGAME_PREVIEW_CLASS}-binds > span{${imp({ padding: "3px 8px", "border-radius": "6px", "background-color": FIELD_FILL, color: C.steel, "font-size": "12px" })}}` +
+          `${previewing} .${INGAME_PREVIEW_CLASS}-hint{${imp({ "margin-top": "4px", "font-size": "12px", color: C.hint })}}` : "") +
+        `${rail}{${imp({ width: px, "min-width": px, "max-width": px, "overflow-x": "hidden" })}}` +
+        (label ? `${rail} ${label}{${imp({ opacity: "0", "max-width": "0", overflow: "hidden" })}}` : "") +
+        // The icons centred in the 56 px rail.
+        (s("mainmenu", "Item") ? `${rail} ${s("mainmenu", "Item")}{${imp({ "justify-content": "center", "padding-left": "0", "padding-right": "0", "margin-left": "0" })}}` : "") +
+        (s("mainmenu", "ItemIcon") ? `${rail} ${s("mainmenu", "ItemIcon")}{${imp({ margin: "0", flex: "0 0 32px" })}}` : "") +
+        `${rail}::before{${imp({ background: `url(${JSON.stringify(INGAME_RAIL_EMBLEM)}) center ${Math.round((CORE_MENU_LOGO_BAND - INGAME_RAIL_EMBLEM_PX) / 2)}px / ${INGAME_RAIL_EMBLEM_PX}px ${INGAME_RAIL_EMBLEM_PX}px no-repeat` })}}` +
+        (app ? `${ROOT} ${app}${collapsed}${z}{${imp({ "margin-left": `var(${INGAME_SHIFT_VAR}, 0px)` })}}` : "");
+    } },
+    // ---- 3.4.23 (AC14, Vonn's photos b1102918 / 40478e76: Controller settings and Community Layouts all Steam blue) ----
+    // A game's controller configurator pages (coreChromeState.ts routePage "controller-config") in Core's Option B look:
+    // the page black (the stars of the fallback layer), Steam's blue panels and cards clear with a hairline under each
+    // row, a focused row the #4B545D plate with the crimson bar in its gutter, every button gunmetal at rest and flat
+    // crimson with the short white line when focused, fields the subtle translucent fill. No class map names these pages'
+    // parts, so they are reached by the route and by Steam's own unhashed classes (.Panel, .Focusable, .DialogButton,
+    // .DialogDropDown, input). The in-game overlay's configurator keeps overlay-configurator and ingame-focus-3422.
+    { id: "controller-config-3423", needs: [["header", "Header"]], css: s => {
+      const z = ":not(#core-ac14-config)";
+      const toggleParts = (["gamepaddialog", "toggle"] as CoreUiMapName[]).flatMap(map => ["Toggle", "ToggleRail", "ToggleSwitch"].map(key => s(map, key))).filter(Boolean);
+      const notToggle = toggleParts.length ? `:not(:is(${toggleParts.join(",")}))` : "";
+      const page = `${ROOT} [data-react-nav-root]:is(html[${CORE_PAGE_ATTRIBUTE}="controller-config"] *)`;
+      const leaf = `.Panel.Focusable:not(:has(.Panel.Focusable)):not(.DialogButton):not(button)`;
+      const button = `:is(.DialogButton,button):not([role="switch"]):not([role="checkbox"])`;
+      return `${page}${z}{${imp({ "background-color": C.black, "background-image": "none" })}}` +
+        `${page} :is(.Panel,div:has(> .Panel)):not(.gpfocus):not(.gpfocuswithin):not(:focus-visible):not(${button}):not(.DialogDropDown)${notToggle}${z}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+        `${page} ${leaf}${z}{${imp({ "border-radius": CONTROL, "border-bottom": `1px solid ${SETTINGS_HAIRLINE_3420}`, outline: "none" })}}` +
+        `${page} ${leaf}:is(.gpfocus,:focus-visible)${z}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL, "border-bottom-color": "transparent" })}}` +
+        `${page} ${leaf}:is(.gpfocus,:focus-visible)${z} *{${imp({ color: C.white })}}` +
+        `${page} ${button}${z}{${imp({ ...PRIMARY_REST, "background-color": Z33_BUTTON_REST, "border-radius": CONTROL, border: "0" })}}` +
+        `${page} ${button}:is(.gpfocus,:focus-visible)${z}{${imp({ ...FOCUS_PRIMARY, "border-radius": CONTROL })}}` +
+        `${page} .DialogDropDown${z}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
+        `${page} .DialogDropDown:is(.gpfocus,:focus-visible)${z}{${imp({ ...FOCUS_UNDER, "border-radius": CONTROL })}}` +
+        `${page} :is(input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),textarea,.DialogInput)${z}{${imp({ "background-color": FIELD_FILL, "background-image": "none", color: C.white, border: "0", "box-shadow": "none", "border-radius": CONTROL })}}` +
+        `${page} :is(input,textarea,.DialogInput):is(:focus,.gpfocus)${z}{${imp({ "background-color": CORE_FOCUS.fill, ...focusEdgeLayers(C.crimson) })}}`;
     } },
     { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
       const k = (map: CoreUiMapName, key: string) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
@@ -3280,6 +3395,19 @@ export const CORE_HOME_CAPSULE_SCALE = 0.8;
 // 3.4.18 (V17): how much a focused Library cover grows: the shared cover-focus amount (coreFocus.ts).
 export const LIBRARY_FOCUS_SCALE = COVER_FOCUS_SCALE;
 export const CORE_TAB_ICON_PX = 24;
+// 3.4.23 (AC12): Core's Quick Access slider band: 16 px tall, the 4 px track on its midline, the 15 px knob centred on it.
+// 3.4.23 (AC14): the in-game rail's state and the game list's shift, set by coreInGameLayout.ts on the overlay's menu
+// window root (equal to coreInGameLayout.ts's own constants; a test keeps them equal); the collapsed rail's width and emblem.
+export const INGAME_RAIL_ATTRIBUTE = "data-core-ingame-rail";
+export const INGAME_SHIFT_VAR = "--core-ingame-shift";
+export const INGAME_RAIL_PX = 56;
+export const INGAME_RAIL_EMBLEM_PX = 30;
+// 3.4.23 (Vonn and Gemini 01:21): equal to coreGameColumn.ts GAME_ROW_CONTROLLER_CLASS and coreInGameLayout.ts
+// PREVIEW_CLASS (a test keeps them equal).
+export const INGAME_ROW_CONTROLLER_CLASS = "core-game-row-controller";
+export const INGAME_PREVIEW_CLASS = "core-ingame-preview";
+export const INGAME_RAIL_EMBLEM = "data:image/svg+xml," + encodeURIComponent(CORE_EMBLEM_SVG);
+export const AC12_SLIDER = { bandPx: 16, trackPx: 4, knobPx: 15 } as const;
 
 // 3.4.18 (V13, V15, Vonn: the Steam menu and the Settings sidebar still showed Steam's highlight, the focused entry only
 // turning white; the Power menu is the reference): one rule for every navigation list, so the three cannot drift apart.

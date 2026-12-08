@@ -213,7 +213,8 @@ test("a whole run over the fake React: every Library and game tab is reached (wa
   assert.ok(before.filter(page => page.failure).every(page => page.failure === "timeout: page not reached"));
   const after = await run(tree => tour.fiberPropsChain(tree.element));
   // 3.4.10: plus the Retro / Completed toggle page (library-tabs-toggle).
-  assert.equal(after.length, library.length + 1 + 2 * game.length);
+  // 3.4.23 (AC14): plus the Steam game's Controller settings and Community Layouts pages.
+  assert.equal(after.length, library.length + 1 + 2 * game.length + 2);
   assert.deepEqual(after.filter(page => page.failure || page.warning).map(page => page.key), []);
 });
 
@@ -506,6 +507,8 @@ test("a whole run: every group in order, tabs switched through their models, the
     "home", "home-favorites", "home-achievements", "home-consoles", "consoles-recents", "consoles-club",
     "library", "library-all-games", "library-installed", "library-collections", "library-playstation-2", "library-play-next", "library-tabs-toggle",
     "game-steam", "game-steam-activity", "game-steam-your-stuff", "game-steam-game-info",
+    // 3.4.23 (AC14): the Steam game's Controller settings and Community Layouts pages.
+    "game-steam-controller", "game-steam-layouts",
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
     // 3.4.19 (W19): the parity step after both game pages (recorded, never captured).
     "game-parity",

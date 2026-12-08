@@ -42,6 +42,10 @@ internal sealed class TvController
 	private readonly Action<string> _log;
 	// 3.4.22 (Z6): the picture read's failure is logged once per run.
 	private bool _pictureReadLogged;
+	// 3.4.23 (AC12): which picture key the TV takes for its brightness: "oledLight" (webOS 3.5 to 6 OLEDs) or "backlight"
+	// (LCDs, and webOS 22 and later, where an OLED's pixel brightness is "backlight" too). Learnt from the last picture read
+	// (the key the TV answered with) or from the last set it accepted; null until then (oledLight is tried first).
+	private bool? _brightnessIsOled;
 	private readonly Func<string, byte[]?> _resolveMac;
 	private readonly int _plainPort;
 	private readonly Func<string?> _hold;
@@ -312,6 +316,8 @@ internal sealed class TvController
 			}
 			return new TvResult(picture.Mode is null && picture.OledLight is null && picture.Backlight is null ? TvOutcome.Failed : TvOutcome.Done);
 		}).ConfigureAwait(false);
+		if (picture.OledLight is not null) _brightnessIsOled = true;
+		else if (picture.Backlight is not null) _brightnessIsOled = false;
 		return new(result.Outcome, picture.Mode, picture.OledLight, picture.Backlight);
 	}
 
@@ -335,12 +341,26 @@ internal sealed class TvController
 		var (settings, key, stop) = Ready("OLED light change");
 		if (stop is { } outcome) return new(outcome);
 		int wanted = LgWebOsProtocol.ClampPercent(level);
+		// 3.4.23 (AC12, Quick Access > Core's TV brightness): the key the TV is known to take first; when the TV refuses it
+		// (a webOS 22+ OLED answers "oledLight" with an error, an older one "backlight"), the other key once.
+		bool oled = _brightnessIsOled ?? true;
+		bool? taken = null;
 		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
 		{
-			var set = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted), budget, cancellation).ConfigureAwait(false);
-			return new TvResult(set.ReturnValue == true ? TvOutcome.Done : TvOutcome.Failed, set.Error);
+			var set = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted, oled), budget, cancellation).ConfigureAwait(false);
+			if (set.ReturnValue == true) { taken = oled; return new TvResult(TvOutcome.Done); }
+			var other = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted, !oled), budget, cancellation).ConfigureAwait(false);
+			if (other.ReturnValue == true) { taken = !oled; return new TvResult(TvOutcome.Done); }
+			_log($"TV: brightness change answered {Safe(set.Error)} (oledLight) and {Safe(other.Error)} (backlight).");
+			return new TvResult(TvOutcome.Failed, other.Error ?? set.Error);
 		}).ConfigureAwait(false);
-		return new(result.Outcome, null, result.Outcome == TvOutcome.Done ? wanted : null);
+		if (taken is bool used)
+		{
+			if (_brightnessIsOled != used) _log($"TV: brightness is set through \"{(used ? "oledLight" : "backlight")}\".");
+			_brightnessIsOled = used;
+		}
+		bool done = result.Outcome == TvOutcome.Done;
+		return new(result.Outcome, null, done && taken == true ? wanted : null, done && taken == false ? wanted : null);
 	}
 
 	internal Task<IReadOnlyList<LgWebOsProtocol.DiscoveredTv>> DiscoverAsync(CancellationToken cancellation) =>

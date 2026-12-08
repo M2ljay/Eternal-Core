@@ -754,6 +754,12 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
     playSection: resolveTemplate(maps, "{appdetails.PlaySection}", true) };
   // 3.4.20 (X9): the play colour probe reads the same Play selector.
   Object.assign(dom, { play: shell.play });
+  // 3.4.23 (agent m4/3423-qam): the Quick Access rail tab, title and content column, Core's slider parts and the Steam
+  // menu's list and rows, for coreUiChecks.ts checks3423.
+  Object.assign(dom, { qamTab: resolveTemplate(maps, "{quickaccess.Tab}", true), qamTitle: anyOf(maps, ["{quickaccess.Title}"]),
+    qamContent: anyOf(maps, ["{quickaccess.TabContentColumn}", "{quickaccess.AllTabContents}", "{quickaccess.ContentTransition}"]),
+    sliderTrack: resolveTemplate(maps, "{slider.SliderTrack}", true), sliderHandle: resolveTemplate(maps, "{slider.SliderHandle}", true),
+    menu: resolveTemplate(maps, "{mainmenu.Menu}", true), menuItem: resolveTemplate(maps, "{mainmenu.Item}", true) });
   const results: CheckResult[] = [];
   for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }
   const verdict: Record<string, string> = {};

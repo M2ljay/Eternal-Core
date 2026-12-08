@@ -10,8 +10,26 @@ import { installNotifyHook, reclaimStandaloneHook, standaloneNotifyRunning } fro
 import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain } from "./coreLaunchScreen";
 import { launchCopy } from "./coreFoldLocale";
 import { favoriteArt } from "./coreFavoriteArt";
+import { coreNote } from "./coreNotes";
+import { createLaunchLogger } from "./coreLaunchLog";
+import { logToAgent } from "./api";
 
 const STAND_DOWN_POLL_MS = 4000;
+
+// 3.4.23 (AC13): Warp's ring icon and subtitle for an app. A Steam game: its library icon on Steam's CDN (the same image
+// Steam's own library draws) and "Steam"; a non-Steam shortcut (a ROM from The Collector, "<title> (<console>)"): no
+// icon of its own (Core's emblem stays in the ring) and its console. Nothing about the user.
+export const STEAM_APP_ICON_URL = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps";
+export function launchArtExtras(appid: number, overview: any): { icon: string[]; subtitle: string } {
+  const shortcut = appid >= 0x80000000 || (() => { try { return overview?.BIsShortcut?.() === true; } catch { return false; } })();
+  if (shortcut) {
+    const name = String(overview?.display_name ?? "");
+    const match = /\(([^()]{1,40})\)\s*$/.exec(name);
+    return { icon: [], subtitle: match ? match[1].trim() : "" };
+  }
+  const hash = String(overview?.icon_hash ?? "");
+  return { icon: /^[0-9a-f]{40}$/i.test(hash) && appid > 0 ? [`${STEAM_APP_ICON_URL}/${Math.trunc(appid)}/${hash}.jpg`] : [], subtitle: "Steam" };
+}
 
 // Big Picture's open side menu (MenuStore.GetOpenSideMenu: 1 the Steam menu, 2 Quick Access) as the side it covers.
 export function sideFor(open: unknown): "left" | "right" | "" {
@@ -53,6 +71,9 @@ export function installCoreFold(locale: () => string): () => void {
   hook.install();
 
   // ---- launch screen ----
+  const launchLog = createLaunchLogger((key, text) => coreNote(key, text), () => { try { return window.localStorage; } catch { return undefined; } });
+  // 3.4.23 (AC13): every "Core launch:" line also to the agent's log (a file on the PC).
+  const launchLogAll = (line: string) => { launchLog(line); logToAgent(line); };
   const mainDoc = () => { try { return host.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined; } catch { return undefined; } };
   const screen = installLaunchScreen({
     settings: () => foldState.get().launch,
@@ -63,12 +84,20 @@ export function installCoreFold(locale: () => string): () => void {
       let name = "";
       try { name = String(host.appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? ""); } catch { name = ""; }
       // 3.4.18 (Warp): the logo or the name only; no hero art on the launch screen.
-      return { logo: art.logo, name };
+      // 3.4.23 (AC13): plus the game's icon for the crimson ring and the platform line (launchArtExtras).
+      let overview: any;
+      try { overview = host.appStore?.GetAppOverviewByAppID?.(appid); } catch { overview = undefined; }
+      return { logo: art.logo, name, ...launchArtExtras(appid, overview) };
     },
+    locale,
     doc: mainDoc,
-    log: line => console.info(line),
+    // 3.4.23 (AC13): every launch step as "Core launch:" lines in Core's notes (the next snapshot carries them) and a
+    // localStorage ring that survives a reload (coreLaunchLog.ts).
+    log: launchLogAll,
+    // 3.4.23 (AC13): a blur before the game runs does not end Warp (coreLaunchScreen.ts blur / lifetime).
+    focused: () => { const doc = mainDoc(); try { return doc ? doc.hasFocus() && doc.visibilityState !== "hidden" : true; } catch { return true; } },
   });
-  const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; } });
+  const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; } }, launchLogAll);
 
   // ---- standing down, and telling the backend whether Core draws notifications now ----
   let lastActive: boolean | undefined;

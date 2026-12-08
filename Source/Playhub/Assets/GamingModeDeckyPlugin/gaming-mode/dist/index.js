@@ -1220,7 +1220,7 @@ function readCardSources(host = globalThis) {
 // the Playhub credit stay as they are in every language. Self-contained: tests/coreForm.test.mjs loads it alone.
 // The Playhub credit must stay (Andrea Sgarro's work, MIT): only "Based on" is translated.
 const CREDIT = "Playhub · Andrea Sgarro (LoZazaMastro)";
-const en$n = {
+const en$o = {
     saverStyle: "Screensaver style", saverStyleHint: "Bounce: Core's reactor bounces round the stars and changes colour at every wall. Orbit: Eternal's lock with the family's worlds circling.",
     bounce: "Bounce", orbit: "Orbit", corners: "Corners",
     bootPreview: "Play the boot sequence", bootPreviewHint: "Eternal, the family, then Core, as at power-on. Any button skips.",
@@ -1229,7 +1229,7 @@ const en$n = {
     nowPlaying: "Now playing", jarvis: "Jarvis", recentGame: "Recently played",
 };
 const copy$w = {
-    en: en$n,
+    en: en$o,
     it: { saverStyle: "Stile del salvaschermo", saverStyleHint: "Rimbalzo: il reattore di Core rimbalza tra le stelle e cambia colore a ogni parete. Orbita: il lucchetto di Eternal con i mondi della famiglia in orbita.", bounce: "Rimbalzo", orbit: "Orbita", corners: "Angoli", bootPreview: "Riproduci la sequenza di avvio", bootPreviewHint: "Eternal, la famiglia, poi Core, come all'accensione. Qualsiasi tasto la salta.", about: "Informazioni su Core", aboutHint: "Versione, riconoscimenti e la famiglia Eternal.", maker: "by Eternal", tagline: "La tua console, fatta per il divano.", credit: `Basato su ${CREDIT}.`, family: "LA FAMIGLIA", update: "Aggiornamento {n}", nowPlaying: "In riproduzione", jarvis: "Jarvis", recentGame: "Giocato di recente" },
     es: { saverStyle: "Estilo del salvapantallas", saverStyleHint: "Rebote: el reactor de Core rebota entre las estrellas y cambia de color en cada borde. Órbita: el candado de Eternal con los mundos de la familia girando.", bounce: "Rebote", orbit: "Órbita", corners: "Esquinas", bootPreview: "Reproducir la secuencia de inicio", bootPreviewHint: "Eternal, la familia y luego Core, como al encender. Cualquier botón la salta.", about: "Acerca de Core", aboutHint: "Versión, créditos y la familia Eternal.", maker: "by Eternal", tagline: "Tu consola, hecha para el sofá.", credit: `Basado en ${CREDIT}.`, family: "LA FAMILIA", update: "Actualización {n}", nowPlaying: "Sonando", jarvis: "Jarvis", recentGame: "Jugado recientemente" },
     fr: { saverStyle: "Style de l'économiseur", saverStyleHint: "Rebond : le réacteur de Core rebondit parmi les étoiles et change de couleur à chaque bord. Orbite : le cadenas d'Eternal avec les mondes de la famille en orbite.", bounce: "Rebond", orbit: "Orbite", corners: "Coins", bootPreview: "Lire la séquence de démarrage", bootPreviewHint: "Eternal, la famille, puis Core, comme à l'allumage. N'importe quel bouton la passe.", about: "À propos de Core", aboutHint: "Version, crédits et la famille Eternal.", maker: "by Eternal", tagline: "Votre console, faite pour le canapé.", credit: `D'après ${CREDIT}.`, family: "LA FAMILLE", update: "Mise à jour {n}", nowPlaying: "En lecture", jarvis: "Jarvis", recentGame: "Joué récemment" },
@@ -1244,7 +1244,7 @@ const copy$w = {
 };
 function coreLookCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$w[language === "ua" ? "uk" : language] ?? en$n;
+    return copy$w[language === "ua" ? "uk" : language] ?? en$o;
 }
 
 // Eternal Core 3.4.20 (X4, tour 3.4.19: from capture 49 every capture was Core's starfield screensaver). 3.4.19's hold
@@ -3306,10 +3306,11 @@ function installSteamModeCommands(host, deps) {
 //
 // Pure: tests/core343.test.mjs checks the rows and that the tallest panel fits at 1080p and at 4K.
 // The rows, top to bottom ("updates" and "jarvis" are header buttons now, never rows).
-const QUICK_ROWS = ["header", "audio", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"];
+// 3.4.23 (AC12): "brightness", the paired TV's brightness slider under TV volume (only while the TV is paired).
+const QUICK_ROWS = ["header", "audio", "brightness", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"];
 function quickRows(state) {
     return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame
-        : row === "display" ? state.display === true : row === "tv" ? state.tv === true : true);
+        : row === "display" ? state.display === true : row === "tv" || row === "brightness" ? state.tv === true : true);
 }
 // 3.4.18 (V19, replacing the 3.4.17 2 x 2 grid of switches whose names were cut: "Mute mic", "HDR outp", ...; Vonn: symbols,
 // like a console's quick settings): Mute microphone, HDR output, Stream mode and Do not disturb are one row of four square
@@ -3372,10 +3373,10 @@ function quickFeatures(state) {
         perGame: !!game && game.appId !== null && Object.values(game.supported).some(Boolean),
     };
 }
-const en$m = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
+const en$n = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
     controllerLayout: "Controller layout", jarvisTalk: "Talk to Jarvis", jarvisListening: "Jarvis is listening…" };
 const copy$v = {
-    en: en$m,
+    en: en$n,
     it: { quick: "Rapide", allSettings: "Tutte le impostazioni", allSettingsHint: "Tutte le impostazioni, gli aggiornamenti e i plugin, nel Dashboard di Core.", health: "Stato",
         controllerLayout: "Configurazione controller", jarvisTalk: "Parla con Jarvis", jarvisListening: "Jarvis ti ascolta…" },
     es: { quick: "Rápido", allSettings: "Todos los ajustes", allSettingsHint: "Todos los ajustes, las actualizaciones y los plugins, en el Dashboard de Core.", health: "Estado",
@@ -3401,7 +3402,7 @@ const copy$v = {
 };
 function quickCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$m, ...(copy$v[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$n, ...(copy$v[language === "ua" ? "uk" : language] ?? {}) };
 }
 let requestedPane;
 const paneListeners = new Set();
@@ -4359,6 +4360,24 @@ function insertGameEntries(items, entries, createElement) {
     }
     return added ? out : undefined;
 }
+// 3.4.23 (AC14): Steam's Controller settings row carries GAME_ROW_CONTROLLER_CLASS (Steam's row component adds its
+// className prop to its own classes, steamui ui.js dai), so the stylesheet knows when that row has the focus (the compact
+// controller card shows then) with nothing stamped after mount. Answers the same array when nothing changed.
+const GAME_ROW_CONTROLLER_CLASS = "core-game-row-controller";
+const GAME_EXTRA_KEY = "core-game:extra";
+function tagGameRows(items) {
+    let changed = false;
+    const out = items.map(item => {
+        if (!isElement(item) || keyOf(item) !== "controller-settings")
+            return item;
+        const className = String(read$4(() => item.props.className) ?? "");
+        if (className.split(/\s+/).includes(GAME_ROW_CONTROLLER_CLASS))
+            return item;
+        changed = true;
+        return { ...item, props: { ...item.props, className: `${className} ${GAME_ROW_CONTROLLER_CLASS}`.trim() } };
+    });
+    return changed ? out : items;
+}
 // Copies only the changed branch of a React element tree (the registry's replace, kept here so tests load this alone).
 function replaceIn(tree, predicate, change, depth = 0) {
     if (!tree || typeof tree !== "object" || depth > 40)
@@ -4387,6 +4406,16 @@ const isGameColumnElement = (item) => isElement(item) && fn(item) && hasApp(item
 const isGamePanelElement = (item) => isElement(item) && fn(item) && hasApp(item) && "instance" in item.props && "collapsible" in item.props && "focusedColumn" in item.props;
 const isGameEntriesElement = (item) => isElement(item) && fn(item) && hasApp(item) && "navRef" in item.props && "collapsible" in item.props && !("instance" in item.props);
 const CORE_INSTANCE_PROP = "coreInstance";
+// 3.4.23 (AC14): whether a React output holds an element whose props carry a running app (an appid above 0).
+function containsApp(tree, depth = 0) {
+    if (!tree || typeof tree !== "object" || depth > 30)
+        return false;
+    if (Array.isArray(tree))
+        return tree.some(item => containsApp(item, depth + 1));
+    if (isElement(tree) && hasApp(tree))
+        return true;
+    return containsApp(read$4(() => tree.props?.children), depth + 1);
+}
 // 3.4.22: a short outline of a React output for the "not hooked" log line: up to six elements, each its type's name and
 // its prop names ("Fn(app,visible,instance)"). Never a prop's value.
 function outline(tree) {
@@ -4435,7 +4464,15 @@ function createGameColumnPatcher(createElement, hook) {
             found = true;
             const merged = insertGameEntries(items, entries, createElement);
             drawn = merged ? merged.length - items.length : items.filter((item) => keyOf(item).startsWith(GAME_ENTRY_PREFIX)).length;
-            return merged ?? items;
+            const tagged = tagGameRows(merged ?? items);
+            let extra;
+            try {
+                extra = hook.extra?.(app, instance);
+            }
+            catch {
+                extra = undefined;
+            }
+            return extra && !tagged.some((item) => keyOf(item) === GAME_EXTRA_KEY) ? [...tagged, { ...extra, key: GAME_EXTRA_KEY }] : tagged;
         });
         if (found) {
             failed = false;
@@ -4525,7 +4562,28 @@ function createGameColumnPatcher(createElement, hook) {
         // The main menu's output with the game column's component wrapped (undefined children: unchanged).
         patch(output) {
             try {
-                return replaceIn(output, isGameColumnElement, item => { armed = true; return { ...item, type: wrapColumn(item.type) }; });
+                let found = false;
+                const next = replaceIn(output, isGameColumnElement, item => { found = true; armed = true; return { ...item, type: wrapColumn(item.type) }; });
+                if (found)
+                    return next;
+                // 3.4.23 (AC14, Vonn: Walkthrough missing under Guides in game on 3.4.22): a menu that renders the game's panel (or
+                // its entry list's owner) without the column element between (the game overlay's menu on some clients) is hooked
+                // at that level instead; and a menu output that holds a running app but none of these shapes is reported once
+                // with its outline, so the next session's log names the shape that was there (until now that case was silent).
+                const panel = replaceIn(output, isGamePanelElement, item => { found = true; armed = true; return { ...item, type: wrapPanel(item.type) }; });
+                if (found)
+                    return panel;
+                const list = replaceIn(output, isGameEntriesElement, item => { found = true; armed = true; return { ...item, type: wrapList(item.type) }; });
+                if (found)
+                    return list;
+                if (containsApp(output)) {
+                    failed = true;
+                    try {
+                        hook.missing?.("column", outline(output));
+                    }
+                    catch { /* Diagnostics only. */ }
+                }
+                return output;
             }
             catch {
                 return output;
@@ -5711,8 +5769,8 @@ const CORE_PLAY_BAR = Object.freeze({
 });
 // ---- 3.4.5: a non-Steam game's page (a shortcut Steam draws itself: an app, a ROM outside The Collector's page) ----
 // Steam's shortcut ids (non-Steam games and apps) have the top bit set; Steam's app_type for a shortcut is 1 << 30.
-const SHORTCUT_APP_TYPE$1 = 1073741824;
-const isShortcutApp = (appId, overview) => appId >= 0x80000000 || overview?.app_type === SHORTCUT_APP_TYPE$1;
+const SHORTCUT_APP_TYPE$2 = 1073741824;
+const isShortcutApp = (appId, overview) => appId >= 0x80000000 || overview?.app_type === SHORTCUT_APP_TYPE$2;
 // The tabs Steam draws empty for a non-Steam game: Community has no hub, no guides, no reviews for a shortcut (the
 // 3.4.4 tour: Nuvio's Community was a blank page). Dropped from a shortcut's tab row; a Steam game keeps every tab.
 const isCommunityTab = (tab) => /community|communaut|comunidad|comunit|gemeinschaft|сообществ|спільнот|社区|コミュニティ|커뮤니티|समुदाय/i.test(tabText(tab));
@@ -5753,6 +5811,361 @@ function nonSteamNoticePatterns(tokens) {
             out.push(new RegExp(longest.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"), "i"));
     }
     return out;
+}
+// ---- 3.4.23 (AC3; Vonn's decision 23:48, refined 01:21): Community holds Walkthrough & Guides ----
+// The tab keeps its name and place (Activity · Your Stuff · Community · Game Info · Mods on both pages); on a Steam game's
+// page its content is Core's Walkthrough & Guides pane instead of Steam's community hub. A row without a Community tab is
+// left as it is (undefined); a tab whose content is already Core's is never wrapped twice (`isCore`).
+function planCommunityContent(tabs, make, isCore = () => false) {
+    if (!Array.isArray(tabs))
+        return undefined;
+    const at = tabs.findIndex(tab => tab && isCommunityTab(tab));
+    if (at < 0 || isCore(tabs[at].content))
+        return undefined;
+    const out = tabs.slice();
+    out[at] = { ...tabs[at], content: make(tabs[at]) };
+    return out;
+}
+const GUIDE_FILTERS = ["all", "walkthroughs", "trophies", "checklists"];
+function guideRows(title, appId) {
+    const out = [];
+    const youtube = (words) => { const name = String(title ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120); return name ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} ${words}`)}` : undefined; };
+    const steam = steamGuidesUrl(appId);
+    const push = (id, filter, kind, url) => { if (url)
+        out.push({ id, filter, kind, url }); };
+    push("walkthrough", "walkthroughs", "youtube", youtube("walkthrough"));
+    push("steam-guides", "walkthroughs", "steam", steam);
+    push("achievements", "trophies", "youtube", youtube("all achievements guide"));
+    push("bosses", "trophies", "youtube", youtube("all bosses guide"));
+    push("steam-checklists", "checklists", "steam", steam ? `${steam}?searchText=${encodeURIComponent("checklist")}` : undefined);
+    return out;
+}
+// The filters shown: All, then only the ones with a row.
+const shownGuideFilters = (rows) => GUIDE_FILTERS.filter(filter => filter === "all" || rows.some(row => row.filter === filter));
+// The Continue Walkthrough strip: Core remembers when the game's walkthrough was last opened (Core's Walkthrough keeps no
+// progress of its own); never opened: "Start", else "Continue" with the day it was last opened.
+function walkthroughStripState(lastOpened, now) {
+    const at = Number(lastOpened);
+    if (!Number.isFinite(at) || at <= 0 || at > now + 60000)
+        return { state: "start" };
+    return { state: "continue", days: Math.max(0, Math.floor((now - at) / 86400000)) };
+}
+// Steam's community guides for a game (its app id only goes into the URL).
+function steamGuidesUrl(appId) {
+    const id = Number(appId);
+    return Number.isInteger(id) && id > 0 && id < 0x80000000 ? `https://steamcommunity.com/app/${id}/guides/` : undefined;
+}
+
+// Eternal Core 3.4.23 (QUEUE-3.4.15 AC3, AC6; Vonn and Gemini 01:21): the words of the game page's Community tab (its
+// Walkthrough & Guides pane), Health's sub-pages, its Status strip and Task manager's filters and inline confirm, in
+// Core's 12 languages. English is the fallback for a missing word.
+const en$m = {
+    continueWalkthrough: "Continue Walkthrough", walkthroughStrip: "Walkthrough", resumeWalkthrough: "Resume Walkthrough", startWalkthrough: "Start Walkthrough",
+    lastOpenedToday: "Last opened today", lastOpenedDays: "Last opened {n} days ago",
+    fAll: "All", fWalkthroughs: "Walkthroughs", fTrophies: "Trophies & Bosses", fChecklists: "Checklists",
+    gWalkthrough: "Full walkthrough", gSteamGuides: "Steam Community guides", gAchievements: "Achievement guide", gBosses: "Boss guide", gChecklists: "100% checklists",
+    sYoutube: "Video · YouTube", sSteam: "Steam Community",
+    healthStatus: "Status", healthTasks: "Task manager", healthTools: "Tools", healthAdvanced: "Advanced",
+    allHealthy: "All systems healthy", coreServices: "Core services", displayOutput: "Display output", gameStorage: "Game storage", thermals: "Thermals",
+    stOk: "OK", stAttention: "Needs attention", stUnknown: "Unknown", quickCheck: "Run quick check", checked: "Checked just now",
+    tmAll: "All", tmGames: "Games & emulators", tmBackground: "Background", endTask: "End task", endTaskAsk: "End {name}?", forceClose: "Force close", cancel: "Cancel",
+};
+const COPY$1 = {
+    en: en$m,
+    it: { continueWalkthrough: "Continua la soluzione", walkthroughStrip: "Soluzione", resumeWalkthrough: "Riprendi la soluzione", startWalkthrough: "Inizia la soluzione", lastOpenedToday: "Aperta oggi", lastOpenedDays: "Aperta {n} giorni fa",
+        fAll: "Tutto", fWalkthroughs: "Soluzioni", fTrophies: "Trofei e boss", fChecklists: "Liste", gWalkthrough: "Soluzione completa", gSteamGuides: "Guide della Comunità di Steam", gAchievements: "Guida agli obiettivi", gBosses: "Guida ai boss", gChecklists: "Liste per il 100%",
+        sYoutube: "Video · YouTube", sSteam: "Comunità di Steam", healthStatus: "Stato", healthTasks: "Gestione attività", healthTools: "Strumenti", healthAdvanced: "Avanzate",
+        allHealthy: "Tutti i sistemi funzionano", coreServices: "Servizi di Core", displayOutput: "Uscita video", gameStorage: "Spazio giochi", thermals: "Temperature", stOk: "OK", stAttention: "Da controllare", stUnknown: "Sconosciuto", quickCheck: "Controllo rapido", checked: "Controllato ora",
+        tmAll: "Tutto", tmGames: "Giochi ed emulatori", tmBackground: "In background", endTask: "Termina", endTaskAsk: "Terminare {name}?", forceClose: "Chiudi forzatamente", cancel: "Annulla" },
+    es: { continueWalkthrough: "Continuar la guía", walkthroughStrip: "Guía", resumeWalkthrough: "Reanudar la guía", startWalkthrough: "Empezar la guía", lastOpenedToday: "Abierta hoy", lastOpenedDays: "Abierta hace {n} días",
+        fAll: "Todo", fWalkthroughs: "Guías completas", fTrophies: "Trofeos y jefes", fChecklists: "Listas", gWalkthrough: "Guía completa", gSteamGuides: "Guías de la Comunidad de Steam", gAchievements: "Guía de logros", gBosses: "Guía de jefes", gChecklists: "Listas para el 100%",
+        sYoutube: "Vídeo · YouTube", sSteam: "Comunidad de Steam", healthStatus: "Estado", healthTasks: "Administrador de tareas", healthTools: "Herramientas", healthAdvanced: "Avanzado",
+        allHealthy: "Todos los sistemas bien", coreServices: "Servicios de Core", displayOutput: "Salida de vídeo", gameStorage: "Almacenamiento", thermals: "Temperaturas", stOk: "OK", stAttention: "Requiere atención", stUnknown: "Desconocido", quickCheck: "Comprobación rápida", checked: "Comprobado ahora",
+        tmAll: "Todo", tmGames: "Juegos y emuladores", tmBackground: "En segundo plano", endTask: "Finalizar", endTaskAsk: "¿Finalizar {name}?", forceClose: "Forzar cierre", cancel: "Cancelar" },
+    fr: { continueWalkthrough: "Reprendre la soluce", walkthroughStrip: "Soluce", resumeWalkthrough: "Reprendre la soluce", startWalkthrough: "Commencer la soluce", lastOpenedToday: "Ouverte aujourd'hui", lastOpenedDays: "Ouverte il y a {n} jours",
+        fAll: "Tout", fWalkthroughs: "Soluces", fTrophies: "Trophées et boss", fChecklists: "Listes", gWalkthrough: "Soluce complète", gSteamGuides: "Guides de la communauté Steam", gAchievements: "Guide des succès", gBosses: "Guide des boss", gChecklists: "Listes pour 100 %",
+        sYoutube: "Vidéo · YouTube", sSteam: "Communauté Steam", healthStatus: "État", healthTasks: "Gestionnaire de tâches", healthTools: "Outils", healthAdvanced: "Avancé",
+        allHealthy: "Tous les systèmes vont bien", coreServices: "Services de Core", displayOutput: "Sortie vidéo", gameStorage: "Stockage des jeux", thermals: "Températures", stOk: "OK", stAttention: "À vérifier", stUnknown: "Inconnu", quickCheck: "Vérification rapide", checked: "Vérifié à l'instant",
+        tmAll: "Tout", tmGames: "Jeux et émulateurs", tmBackground: "Arrière-plan", endTask: "Fin de tâche", endTaskAsk: "Arrêter {name} ?", forceClose: "Forcer la fermeture", cancel: "Annuler" },
+    de: { continueWalkthrough: "Komplettlösung fortsetzen", walkthroughStrip: "Komplettlösung", resumeWalkthrough: "Komplettlösung fortsetzen", startWalkthrough: "Komplettlösung starten", lastOpenedToday: "Heute geöffnet", lastOpenedDays: "Vor {n} Tagen geöffnet",
+        fAll: "Alle", fWalkthroughs: "Komplettlösungen", fTrophies: "Trophäen & Bosse", fChecklists: "Checklisten", gWalkthrough: "Komplette Lösung", gSteamGuides: "Anleitungen der Steam-Community", gAchievements: "Errungenschaften-Guide", gBosses: "Boss-Guide", gChecklists: "100-%-Checklisten",
+        sYoutube: "Video · YouTube", sSteam: "Steam-Community", healthStatus: "Status", healthTasks: "Task-Manager", healthTools: "Werkzeuge", healthAdvanced: "Erweitert",
+        allHealthy: "Alle Systeme in Ordnung", coreServices: "Core-Dienste", displayOutput: "Bildausgabe", gameStorage: "Spielspeicher", thermals: "Temperaturen", stOk: "OK", stAttention: "Prüfen", stUnknown: "Unbekannt", quickCheck: "Schnellprüfung", checked: "Gerade geprüft",
+        tmAll: "Alle", tmGames: "Spiele & Emulatoren", tmBackground: "Hintergrund", endTask: "Task beenden", endTaskAsk: "{name} beenden?", forceClose: "Erzwingen", cancel: "Abbrechen" },
+    pt: { continueWalkthrough: "Continuar o detonado", walkthroughStrip: "Detonado", resumeWalkthrough: "Retomar o detonado", startWalkthrough: "Começar o detonado", lastOpenedToday: "Aberto hoje", lastOpenedDays: "Aberto há {n} dias",
+        fAll: "Tudo", fWalkthroughs: "Detonados", fTrophies: "Troféus e chefes", fChecklists: "Listas", gWalkthrough: "Detonado completo", gSteamGuides: "Guias da Comunidade Steam", gAchievements: "Guia de conquistas", gBosses: "Guia de chefes", gChecklists: "Listas para 100%",
+        sYoutube: "Vídeo · YouTube", sSteam: "Comunidade Steam", healthStatus: "Estado", healthTasks: "Gestor de tarefas", healthTools: "Ferramentas", healthAdvanced: "Avançado",
+        allHealthy: "Todos os sistemas bem", coreServices: "Serviços do Core", displayOutput: "Saída de vídeo", gameStorage: "Armazenamento", thermals: "Temperaturas", stOk: "OK", stAttention: "Requer atenção", stUnknown: "Desconhecido", quickCheck: "Verificação rápida", checked: "Verificado agora",
+        tmAll: "Tudo", tmGames: "Jogos e emuladores", tmBackground: "Em segundo plano", endTask: "Terminar", endTaskAsk: "Terminar {name}?", forceClose: "Forçar fecho", cancel: "Cancelar" },
+    uk: { continueWalkthrough: "Продовжити проходження", walkthroughStrip: "Проходження", resumeWalkthrough: "Продовжити проходження", startWalkthrough: "Почати проходження", lastOpenedToday: "Відкрито сьогодні", lastOpenedDays: "Відкрито {n} дн. тому",
+        fAll: "Усе", fWalkthroughs: "Проходження", fTrophies: "Трофеї та боси", fChecklists: "Списки", gWalkthrough: "Повне проходження", gSteamGuides: "Посібники спільноти Steam", gAchievements: "Посібник із досягнень", gBosses: "Посібник із босів", gChecklists: "Списки на 100%",
+        sYoutube: "Відео · YouTube", sSteam: "Спільнота Steam", healthStatus: "Стан", healthTasks: "Диспетчер завдань", healthTools: "Інструменти", healthAdvanced: "Додатково",
+        allHealthy: "Усі системи справні", coreServices: "Служби Core", displayOutput: "Вивід зображення", gameStorage: "Сховище ігор", thermals: "Температури", stOk: "OK", stAttention: "Потребує уваги", stUnknown: "Невідомо", quickCheck: "Швидка перевірка", checked: "Щойно перевірено",
+        tmAll: "Усе", tmGames: "Ігри та емулятори", tmBackground: "Фонові", endTask: "Завершити", endTaskAsk: "Завершити {name}?", forceClose: "Примусово закрити", cancel: "Скасувати" },
+    ru: { continueWalkthrough: "Продолжить прохождение", walkthroughStrip: "Прохождение", resumeWalkthrough: "Продолжить прохождение", startWalkthrough: "Начать прохождение", lastOpenedToday: "Открыто сегодня", lastOpenedDays: "Открыто {n} дн. назад",
+        fAll: "Все", fWalkthroughs: "Прохождения", fTrophies: "Трофеи и боссы", fChecklists: "Списки", gWalkthrough: "Полное прохождение", gSteamGuides: "Руководства сообщества Steam", gAchievements: "Руководство по достижениям", gBosses: "Руководство по боссам", gChecklists: "Списки на 100%",
+        sYoutube: "Видео · YouTube", sSteam: "Сообщество Steam", healthStatus: "Состояние", healthTasks: "Диспетчер задач", healthTools: "Инструменты", healthAdvanced: "Дополнительно",
+        allHealthy: "Все системы в порядке", coreServices: "Службы Core", displayOutput: "Вывод изображения", gameStorage: "Хранилище игр", thermals: "Температуры", stOk: "OK", stAttention: "Требует внимания", stUnknown: "Неизвестно", quickCheck: "Быстрая проверка", checked: "Только что проверено",
+        tmAll: "Все", tmGames: "Игры и эмуляторы", tmBackground: "Фоновые", endTask: "Снять задачу", endTaskAsk: "Завершить {name}?", forceClose: "Закрыть принудительно", cancel: "Отмена" },
+    zh: { continueWalkthrough: "继续攻略", walkthroughStrip: "攻略", resumeWalkthrough: "继续攻略", startWalkthrough: "开始攻略", lastOpenedToday: "今天打开过", lastOpenedDays: "{n} 天前打开过",
+        fAll: "全部", fWalkthroughs: "攻略", fTrophies: "奖杯与首领", fChecklists: "清单", gWalkthrough: "完整攻略", gSteamGuides: "Steam 社区指南", gAchievements: "成就指南", gBosses: "首领指南", gChecklists: "100% 清单",
+        sYoutube: "视频 · YouTube", sSteam: "Steam 社区", healthStatus: "状态", healthTasks: "任务管理器", healthTools: "工具", healthAdvanced: "高级",
+        allHealthy: "所有系统正常", coreServices: "Core 服务", displayOutput: "显示输出", gameStorage: "游戏存储", thermals: "温度", stOk: "正常", stAttention: "需要注意", stUnknown: "未知", quickCheck: "快速检查", checked: "刚刚检查",
+        tmAll: "全部", tmGames: "游戏和模拟器", tmBackground: "后台", endTask: "结束任务", endTaskAsk: "结束 {name}？", forceClose: "强制关闭", cancel: "取消" },
+    ja: { continueWalkthrough: "攻略の続き", walkthroughStrip: "攻略", resumeWalkthrough: "攻略を再開", startWalkthrough: "攻略を始める", lastOpenedToday: "今日開きました", lastOpenedDays: "{n} 日前に開きました",
+        fAll: "すべて", fWalkthroughs: "攻略", fTrophies: "トロフィーとボス", fChecklists: "チェックリスト", gWalkthrough: "完全攻略", gSteamGuides: "Steam コミュニティのガイド", gAchievements: "実績ガイド", gBosses: "ボスガイド", gChecklists: "100% チェックリスト",
+        sYoutube: "動画 · YouTube", sSteam: "Steam コミュニティ", healthStatus: "ステータス", healthTasks: "タスクマネージャー", healthTools: "ツール", healthAdvanced: "詳細設定",
+        allHealthy: "すべて正常です", coreServices: "Core サービス", displayOutput: "映像出力", gameStorage: "ゲームの保存先", thermals: "温度", stOk: "正常", stAttention: "要確認", stUnknown: "不明", quickCheck: "クイックチェック", checked: "たった今確認",
+        tmAll: "すべて", tmGames: "ゲームとエミュレーター", tmBackground: "バックグラウンド", endTask: "タスクの終了", endTaskAsk: "{name} を終了しますか？", forceClose: "強制終了", cancel: "キャンセル" },
+    ko: { continueWalkthrough: "공략 이어 보기", walkthroughStrip: "공략", resumeWalkthrough: "공략 다시 보기", startWalkthrough: "공략 시작", lastOpenedToday: "오늘 열었음", lastOpenedDays: "{n}일 전에 열었음",
+        fAll: "전체", fWalkthroughs: "공략", fTrophies: "트로피와 보스", fChecklists: "체크리스트", gWalkthrough: "전체 공략", gSteamGuides: "Steam 커뮤니티 가이드", gAchievements: "도전 과제 가이드", gBosses: "보스 가이드", gChecklists: "100% 체크리스트",
+        sYoutube: "영상 · YouTube", sSteam: "Steam 커뮤니티", healthStatus: "상태", healthTasks: "작업 관리자", healthTools: "도구", healthAdvanced: "고급",
+        allHealthy: "모든 시스템 정상", coreServices: "Core 서비스", displayOutput: "디스플레이 출력", gameStorage: "게임 저장소", thermals: "온도", stOk: "정상", stAttention: "확인 필요", stUnknown: "알 수 없음", quickCheck: "빠른 점검", checked: "방금 점검함",
+        tmAll: "전체", tmGames: "게임 및 에뮬레이터", tmBackground: "백그라운드", endTask: "작업 끝내기", endTaskAsk: "{name}을(를) 끝낼까요?", forceClose: "강제 종료", cancel: "취소" },
+    hi: { continueWalkthrough: "वॉकथ्रू जारी रखें", walkthroughStrip: "वॉकथ्रू", resumeWalkthrough: "वॉकथ्रू फिर शुरू करें", startWalkthrough: "वॉकथ्रू शुरू करें", lastOpenedToday: "आज खोला", lastOpenedDays: "{n} दिन पहले खोला",
+        fAll: "सभी", fWalkthroughs: "वॉकथ्रू", fTrophies: "ट्रॉफ़ी और बॉस", fChecklists: "चेकलिस्ट", gWalkthrough: "पूरा वॉकथ्रू", gSteamGuides: "Steam समुदाय की गाइड", gAchievements: "उपलब्धि गाइड", gBosses: "बॉस गाइड", gChecklists: "100% चेकलिस्ट",
+        sYoutube: "वीडियो · YouTube", sSteam: "Steam समुदाय", healthStatus: "स्थिति", healthTasks: "टास्क मैनेजर", healthTools: "टूल्स", healthAdvanced: "उन्नत",
+        allHealthy: "सभी सिस्टम ठीक हैं", coreServices: "Core सेवाएँ", displayOutput: "डिस्प्ले आउटपुट", gameStorage: "गेम स्टोरेज", thermals: "तापमान", stOk: "ठीक", stAttention: "ध्यान दें", stUnknown: "अज्ञात", quickCheck: "त्वरित जाँच", checked: "अभी जाँचा",
+        tmAll: "सभी", tmGames: "गेम और एमुलेटर", tmBackground: "बैकग्राउंड", endTask: "टास्क बंद करें", endTaskAsk: "{name} बंद करें?", forceClose: "ज़बरदस्ती बंद करें", cancel: "रद्द करें" },
+};
+function core3423Copy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return { ...en$m, ...(COPY$1[language === "ua" ? "uk" : language] ?? {}) };
+}
+function fill3423(text, values) {
+    return text.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
+}
+
+// Eternal Core 3.4.10: the one focus and hover standard (docs/eternal/CORE-UI.md, "One focus standard (3.4.10)").
+//
+// Vonn: "The way the power menu looks should be the standard and that design pattern should be used throughout. Black
+// starfield background with crimson bar and gray highlights on hover." And: "If it can't do a left bar it should be a
+// crimson line underneath."
+//
+// 3.4.15 (Vonn's photo feedback, items 3, 12, 22, 23): "We should always be choosing positions that look the best." The
+// left bar is for wide, text-led list rows only. Everything compact, short or square (tabs, Quick Access rail icons,
+// icon buttons, small buttons, tiles, game art) takes a SHORT crimson line underneath, inside its box. A tab row shows one
+// bar only (the open tab's marker and the focus line are the same short line in the same place). No ring on art.
+//
+// Every focused or hovered thing Core styles takes its look from here, in one of three forms:
+//   row   : wide list rows (menu rows, settings rows, toggle and slider rows, list buttons): the soft grey fill, the
+//           crimson bar inside the left edge (in a reserved gutter: text never sits under it), white text. Nothing else:
+//           no ring, no lift, no glow, no underline, no inset shadow, no outline on a control inside the row.
+//   under : compact things (tabs, rail icons, segmented controls, buttons, icon buttons, top-bar items, fields): the same
+//           grey fill and a short crimson line centred along the bottom, inside the box.
+//   tile  : art (game covers, collection tiles, app icons, window previews): never a fill, never a ring; the same short
+//           crimson line, drawn by the tile's ::after inside the bottom of the art (focusMarkDeclarations).
+//
+// Pure and import-free on purpose: coreUiStyles.ts (Steam's windows) and corePalette.ts (Core's own pages) both build
+// on it, and tests load it alone.
+// The power menu's focused row as the TV shows it (3.4.9 UI Tour, 37-power-menu.jpg, a capture of Big Picture's frame):
+// rgb(75, 84, 93). Inside Steam's context menus Core writes `liftedFill` instead: Steam brightens a focused context-menu
+// item on its own (the same tour frame shows every colour in that row lifted about 1.75x: #2A2F36 becomes #4B545D, the
+// bar's #E0314A becomes about #FF567D), so writing the target there would land far lighter than the power menu.
+const CORE_FOCUS = {
+    fill: "#4B545D",
+    liftedFill: "#2A2F36",
+    bar: "#E0314A",
+    text: "#FFFFFF",
+    // The left bar: 3 px wide, 6 px in from the left edge, clear of the top and bottom by 8 px, rounded ends.
+    edge: { widthPx: 3, insetPx: 6, endPx: 8 },
+    // The line underneath: 3 px tall, 4 px up from the bottom edge, 28 px long and centred, rounded ends (3.4.15: short, the
+    // open-tab marker's length, never the box's full width).
+    line: { heightPx: 3, bottomPx: 4, lengthPx: 28 },
+    // 3.4.15: art's mark is the same short line (28 x 3, centred, 4 px up inside the art), with a hairline of black so it reads on bright art.
+    // 3.4.18 (V16, TV photo: the line seemed to sit behind a purple cover and blend in): drawn above every layer of the
+    // tile (MARK_LAYER), solid, never blended or filtered, with a thin dark backing (keyline) so it reads on any art.
+    mark: { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "rgba(0, 0, 0, 0.55)" },
+    // The ring is retired on art (3.4.15, item 3). Kept for the few non-art callers that still name it (a checkbox).
+    ring: { offsetPx: 2, widthPx: 3 },
+    // The text gutter a row reserves for its bar (inset + width + a 6 px gap): a row's own left padding never goes below it.
+    gutterPx: 15,
+};
+// The left bar as background layers (two round caps and the bar between them): no pseudo-element, survives any corner.
+function focusEdgeLayers(color = CORE_FOCUS.bar, bar = CORE_FOCUS.edge) {
+    const r = bar.widthPx / 2, x = bar.insetPx + r, y = bar.endPx + r;
+    const cap = (at) => `radial-gradient(circle at ${x}px ${at}, ${color} ${r}px, transparent ${r + 0.1}px)`;
+    return {
+        "background-image": `${cap(`${y}px`)}, ${cap(`calc(100% - ${y}px)`)}, linear-gradient(${color}, ${color})`,
+        "background-size": `100% 100%, 100% 100%, ${bar.widthPx}px calc(100% - ${2 * y}px)`,
+        "background-position": `0 0, 0 0, ${bar.insetPx}px 50%`,
+        "background-repeat": "no-repeat",
+        "box-shadow": "none",
+    };
+}
+// The line underneath, the same way (round caps, a bar between them), so a rounded corner never bends it (3.4.9: the
+// inset-shadow underline bent at the corners of rounded tabs). 3.4.15: short and centred (lengthPx), whatever the box's width.
+function focusLineLayers(color = CORE_FOCUS.bar, line = CORE_FOCUS.line) {
+    const r = line.heightPx / 2, half = line.lengthPx / 2 - r, y = line.bottomPx + r;
+    const cap = (at) => `radial-gradient(circle at ${at} calc(100% - ${y}px), ${color} ${r}px, transparent ${r + 0.1}px)`;
+    return {
+        "background-image": `${cap(`calc(50% - ${half}px)`)}, ${cap(`calc(50% + ${half}px)`)}, linear-gradient(${color}, ${color})`,
+        "background-size": `100% 100%, 100% 100%, ${line.lengthPx - line.heightPx}px ${line.heightPx}px`,
+        "background-position": `0 0, 0 0, 50% calc(100% - ${line.bottomPx}px)`,
+        "background-repeat": "no-repeat",
+        "box-shadow": "none",
+    };
+}
+// The tile mark's stacking layer: above the cover's image, its overlays and Steam's badges inside the tile.
+const MARK_LAYER = 50;
+// 3.4.15: art's short line as the declarations of a pseudo-element (the tile's ::after): art covers its own background, so
+// the line is a small box of its own over the bottom of the art, centred. The tile must be positioned (relative or absolute).
+function focusMarkDeclarations(color = CORE_FOCUS.bar, mark = CORE_FOCUS.mark) {
+    return {
+        content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${mark.bottomPx}px`,
+        width: `${mark.lengthPx}px`, height: `${mark.heightPx}px`, "margin-left": `-${mark.lengthPx / 2}px`, "border-radius": "999px",
+        "background-color": color, "background-image": "none", "box-shadow": `0 0 0 1px ${mark.keyline}`, opacity: "1", "pointer-events": "none", "z-index": String(MARK_LAYER),
+        outline: "none", transform: "none", "mix-blend-mode": "normal", filter: "none",
+    };
+}
+// The ring as a box-shadow value.
+function focusRingValue(color = CORE_FOCUS.bar, ring = CORE_FOCUS.ring) {
+    return `0 0 0 ${ring.offsetPx}px #000000, 0 0 0 ${ring.offsetPx + ring.widthPx}px ${color}`;
+}
+// What every form clears: whatever another rule (Steam's, a plugin's, an older one of Core's) drew for focus.
+const CLEARED = { outline: "none", "outline-offset": "0", filter: "none", animation: "none", transform: "none", translate: "none", scale: "none", "text-shadow": "none" };
+// The declarations of one form. `fill`, `bar` and `text` change the colours only (a crimson primary button keeps its
+// crimson fill and takes a white line; Steam's context menus take liftedFill).
+function focusDeclarations(kind, options = {}) {
+    const fill = options.fill ?? CORE_FOCUS.fill, bar = options.bar ?? CORE_FOCUS.bar, text = options.text ?? CORE_FOCUS.text;
+    if (kind === "tile")
+        return { outline: "none", "outline-offset": "0", filter: "none", animation: "none", "box-shadow": "none" };
+    const layers = kind === "row" ? focusEdgeLayers(bar) : focusLineLayers(bar);
+    return { "background-color": fill, ...layers, color: text, ...CLEARED };
+}
+// The same as CSS text ("a:b;c:d"), for Core's own pages (style elements in the components).
+function focusCssText(kind, options = {}) {
+    const bang = options.important ? " !important" : "";
+    return Object.entries(focusDeclarations(kind, options)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+}
+// The tile's mark alone, as CSS: `a::after,b::after{...}` (Core's own pages, beside a coreFocus("tile") body).
+function focusMarkRule(selectors, options = {}) {
+    const list = (Array.isArray(selectors) ? selectors : [selectors]).filter(Boolean);
+    if (!list.length)
+        return "";
+    const bang = options.important ? " !important" : "";
+    const body = Object.entries(focusMarkDeclarations(options.bar ?? CORE_FOCUS.bar)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+    return `${list.map(sel => `${sel}::after`).join(",")}{${body}}`;
+}
+// 3.4.16 (G2, Vonn's decision 6 Dec 01:02): a primary button (Play, Install, every other primary button of Core's) is
+// gunmetal at rest, like any other button, and crimson only while it has focus, with the short white line underneath.
+// No gradient, no outer ring, no lift. `rest` is the button's resting fill; `focus` its focused fill and line.
+const CORE_PRIMARY = { rest: "#2A2F36", text: "#FFFFFF", focus: "#E0314A", line: "#FFFFFF" };
+function primaryRestDeclarations() {
+    return { "background-color": CORE_PRIMARY.rest, "background-image": "none", color: CORE_PRIMARY.text, "box-shadow": "none", outline: "none", filter: "none" };
+}
+function primaryFocusDeclarations() {
+    return focusDeclarations("under", { fill: CORE_PRIMARY.focus, bar: CORE_PRIMARY.line, text: CORE_PRIMARY.text });
+}
+// Both as one CSS text: `rest{...}focused{...}` for Core's own pages.
+function primaryCss(rest, focused, important = true) {
+    const bang = important ? " !important" : "";
+    const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+    const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean).join(",");
+    return `${list(rest)}{${text(primaryRestDeclarations())}}${list(focused)}{${text(primaryFocusDeclarations())}}`;
+}
+// 3.4.18 (V16, V17, V18): one cover-focus rule for every cover grid. 3.4.19 (W12, Vonn's locked decision 6 Dec: Gemini's
+// "Kinetic Dock · Smooth" with Neighbor Dim, Glass Sheen and Edge Guard; it replaces 3.4.18's 1.15x growth from the top
+// edge and W4's anchor-by-position): the focused cover lifts CORE_COVER_FOCUS.liftPx and scales by CORE_COVER_FOCUS.scale
+// (one transform: Steam's own scale and translate on the same element are cleared, so only one scale ever applies),
+// brightens a touch and drops a shadow; a one-shot glass sheen crosses it (its ::before); the 28 x 3 crimson bar scales in
+// 4 px up inside the art over a dark scrim (its ::after). The other covers of the grid or row holding the focus dim
+// (the grid is marked by the edge guard, coreCoverEdge.ts: no :has() across a long Library, which brought back item
+// 33's scroll lag). The origin follows the cover's place on screen (COVER_EDGE_ATTRIBUTE, written by the edge guard on
+// focus, since Steam's grids are virtualized): a cover in the bottom row grows up and away from the footer, one at the
+// left or right edge grows inwards. Reduced motion: no motion and no sheen.
+// One deviation from the spec, from Vonn's guide (no rings on art): the focused shadow has no 1 px white ring.
+// 3.4.20 (X19, Vonn's decision 18:59): no neighbour dim on any cover grid (Favorites, Library, Consoles, Media): the
+// hover is the same everywhere. 3.4.20 (X10, the Library's heavy slowdown): nothing is promoted or filtered at rest;
+// `will-change` and the filter are on the one focused cover only (every resting cover in a long Library carried
+// `will-change: transform, filter, box-shadow` and the dim's filter: dozens of promoted, filtered layers).
+const CORE_COVER_FOCUS = {
+    liftPx: 8,
+    scale: 1.022,
+    durInMs: 222,
+    durOutMs: 190,
+    easeIn: "cubic-bezier(0.2, 1.15, 0.35, 1)",
+    easeOut: "cubic-bezier(0.25, 0.9, 0.3, 1)",
+    focusedFilter: "brightness(1.07) contrast(1.04)",
+    focusedShadow: "0 16px 26px -6px rgba(0, 0, 0, 0.9)",
+    sheenDurMs: 420,
+    sheenEase: "cubic-bezier(0.22, 0.85, 0.32, 1)",
+    barWidthPx: 28,
+    barHeightPx: 3,
+    barBottomPx: 4,
+    barScrim: "0 2px 10px 4px rgba(0, 0, 0, 0.65)",
+};
+const COVER_FOCUS_SCALE = CORE_COVER_FOCUS.scale;
+const CORE_MEDIA_COVER_FOCUS = { liftPx: 6, scale: 1.026 };
+// The edge guard's mark on a cover: the edges of the screen it sits at ("bottom", "left", "right", space separated).
+// 3.4.20 (X19): the grid mark (COVER_GRID_ATTRIBUTE, the neighbour dim's scope) is no longer written.
+const COVER_EDGE_ATTRIBUTE = "data-core-edge";
+const COVER_EDGE_ORIGINS = { "": "50% 50%", bottom: "50% 88%", left: "24% 50%", right: "76% 50%", "bottom left": "24% 88%", "bottom right": "76% 88%" };
+// 3.4.19 (W20): Home's Recent shelf grows from 86% of its height (the shelf sits on the footer, so every cover is a
+// bottom-edge cover); the edge guard's left and right x origins stay. Written after coverFocusCss, at its specificity.
+const SHELF_ORIGIN_Y_PCT = 86;
+function shelfOriginCss(tiles) {
+    const x = (edges) => (COVER_EDGE_ORIGINS[edges] ?? "50% 50%").split(" ")[0];
+    const at = (edges) => edges ? `${tiles}${edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join("")}` : tiles;
+    return Object.keys(COVER_EDGE_ORIGINS).map(edges => `${at(edges)}{transform-origin:${x(edges)} ${SHELF_ORIGIN_Y_PCT}% !important}`).join("");
+}
+// How near an edge counts: a cover within EDGE_SIDE_PX of the left or right side, or whose bottom is within EDGE_BOTTOM_PX
+// of the footer's top (or the window's bottom when there is no footer).
+const COVER_EDGE_SIDE_PX = 64;
+const COVER_EDGE_BOTTOM_PX = 28;
+const COVER_EDGE_FOOTER_PX = 64;
+// The edges a cover at `rect` sits at, in the window (`width` x `height`), with the footer's top at `footerTop`. Pure.
+function coverEdges(rect, view, footerTop) {
+    const height = Number(view.height) || 1080, width = Number(view.width) || 1920;
+    const floor = Number.isFinite(footerTop) && footerTop > 0 && footerTop <= height ? footerTop : height - COVER_EDGE_FOOTER_PX;
+    const edges = [];
+    if (rect.bottom >= floor - COVER_EDGE_BOTTOM_PX)
+        edges.push("bottom");
+    if (rect.left <= COVER_EDGE_SIDE_PX)
+        edges.push("left");
+    else if (rect.right >= width - COVER_EDGE_SIDE_PX)
+        edges.push("right");
+    return edges;
+}
+function coverFocusDeclarations(tokens) {
+    const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
+    return {
+        rest: { position: "relative", overflow: "hidden", "transform-origin": COVER_EDGE_ORIGINS[""], "will-change": "auto", outline: "none", "box-shadow": "none",
+            scale: "none", translate: "none", transform: "none", filter: "none",
+            transition: `transform ${k.durOutMs}ms ${k.easeOut}, filter ${k.durOutMs}ms ease-out, box-shadow ${k.durOutMs}ms ease-out` },
+        focused: { "z-index": "20", scale: "none", translate: "none", transform: `translate3d(0, -${k.liftPx}px, 0) scale(${k.scale})`, filter: k.focusedFilter, "box-shadow": k.focusedShadow, outline: "none", "will-change": "transform",
+            transition: `transform ${k.durInMs}ms ${k.easeIn}, filter 120ms ease-out, box-shadow 140ms ease-out` },
+    };
+}
+const COVER_SHEEN_KEYFRAMES = "coreCoverSheen";
+// The room a scroller of covers keeps under and beside them: the lift above, the growth below and beside a cover of
+// `heightCss` / `widthCss` (CSS lengths).
+const coverGrowthBelow = (heightCss) => `calc(${heightCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
+const coverGrowthBeside = (widthCss) => `calc(${widthCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
+// The whole rule for the covers `rest` (and `focused`: the same covers with the focus): see CORE_COVER_FOCUS.
+function coverFocusCss(rest, focused, important = true, tokens) {
+    const bang = important ? " !important" : "";
+    const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
+    const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
+    const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean);
+    const tiles = list(rest), on = list(focused);
+    if (!tiles.length)
+        return "";
+    const { rest: at, focused: lifted } = coverFocusDeclarations(tokens);
+    const join = (tail, from = tiles) => from.map(sel => `${sel}${tail}`).join(",");
+    const origins = Object.entries(COVER_EDGE_ORIGINS).filter(([edges]) => edges).map(([edges, origin]) => `${join(edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join(""))}{transform-origin:${origin}${bang}}`).join("");
+    const sheen = `${join("::before")}{${text({ content: '""', display: "block", position: "absolute", inset: "-20%",
+        background: "linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.06) 54%, rgba(255, 255, 255, 0) 64%)",
+        transform: "translateX(-110%) skewX(-12deg)", opacity: "0", "pointer-events": "none", "z-index": "4", "box-shadow": "none", outline: "none" })}}` +
+        (on.length ? `${join("::before", on)}{animation:${COVER_SHEEN_KEYFRAMES} ${k.sheenDurMs}ms ${k.sheenEase} forwards${bang}}` : "") +
+        `@keyframes ${COVER_SHEEN_KEYFRAMES}{0%{transform:translateX(-110%) skewX(-12deg);opacity:0}18%{opacity:1}100%{transform:translateX(115%) skewX(-12deg);opacity:0}}`;
+    const bar = `${join("::after")}{${text({ content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${k.barBottomPx}px`,
+        width: `${k.barWidthPx}px`, height: `${k.barHeightPx}px`, margin: "0", "border-radius": `${k.barHeightPx / 2}px`, background: CORE_FOCUS.bar, "box-shadow": k.barScrim,
+        transform: "translateX(-50%) scaleX(0.25)", opacity: "0", "pointer-events": "none", "z-index": "5", outline: "none", filter: "none",
+        transition: "transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1), opacity 130ms ease-out" })}}` +
+        (on.length ? `${join("::after", on)}{${text({ transform: "translateX(-50%) scaleX(1)", opacity: "1" })}}` : "");
+    return `${tiles.join(",")}{${text(at)}}` + origins + (on.length ? `${on.join(",")}{${text(lifted)}}` : "") + sheen + bar +
+        `@media (prefers-reduced-motion: reduce){${tiles.join(",")},${join("::after")}{transition:none${bang}}${join("::before")}{animation:none${bang};display:none${bang}}}`;
 }
 
 // Eternal Core 3.4.5 (docs/eternal/CORE-UI.md, "3.4.5"): the words the 3.4.5 pass adds, in Core's 12 languages
@@ -5924,6 +6337,86 @@ function CoreShortcutActivity({ appId }) {
     const lines = shortcutActivityLines(overview, words, when, minutes => formatHours(minutes / 60));
     return SP_JSX.jsxs(Focusable$C, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
 }
+// ---- 3.4.23 (AC3; Vonn and Gemini 01:21): Community holds Walkthrough & Guides ----
+// The tab keeps its name and place; its content on a Steam game's page is this pane (Steam's community hub is not drawn):
+// a subtle crimson-tinted Walkthrough strip (Continue / Resume when Core's Walkthrough was opened for the game before,
+// Start otherwise: Core remembers only when it was last opened, it keeps no progress), filter pills for the kinds Core
+// can offer, and hairline guide rows: Core's Walkthrough (YouTube searches for the game: the walkthrough, achievements,
+// bosses) and Steam's community guides for the game (all, or searched for checklists). Each row opens in Steam's own
+// browser (Core has no inline reader). The Mods tab is Forge's, Steam and ROM pages alike: Core adds nothing to it.
+const CORE_COMMUNITY_CSS = `
+.core-community-guides{display:flex;flex-direction:column;gap:14px;padding:6px 0 28px;background:transparent}
+.core-walkthrough-strip{display:flex;align-items:center;gap:18px;padding:14px 16px 14px 18px;border-radius:6px;background:rgba(224,49,74,.09);border:1px solid rgba(224,49,74,.24)}
+.core-walkthrough-strip .core-walkthrough-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.core-walkthrough-strip .core-walkthrough-kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#EA5A68}
+.core-walkthrough-strip b{font-size:18px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-walkthrough-strip small{font-size:13px;color:#9AA4AE}
+.core-walkthrough-strip .DialogButton{flex:0 0 auto;width:auto!important;min-width:190px!important;height:42px!important;min-height:42px!important;padding:0 18px!important;border-radius:4px!important;border:0!important}
+${primaryCss(".core-walkthrough-strip .DialogButton", [".core-walkthrough-strip .DialogButton.gpfocus", ".core-walkthrough-strip .DialogButton:focus-visible"])}
+.core-walkthrough-strip .DialogButton{background-color:#23282E!important}
+.core-walkthrough-strip .DialogButton.gpfocus,.core-walkthrough-strip .DialogButton:focus-visible{background-color:#E0314A!important}
+.core-guide-filters{display:flex;flex-wrap:wrap;gap:8px}
+.core-guide-filters .DialogButton.core-guide-pill{width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 16px!important;border-radius:999px!important;border:0!important;
+  background:rgba(255,255,255,.06)!important;background-image:none!important;color:#D6DCE4!important;font-size:14px!important;font-weight:600;box-shadow:none!important}
+.core-guide-filters .DialogButton.core-guide-pill[aria-pressed="true"]{color:#FFFFFF!important;${focusCssText("under", { important: true })}}
+.core-guide-filters .DialogButton.core-guide-pill:is(.gpfocus,:focus-visible){${focusCssText("under", { important: true })}}
+.core-guide-rows{display:flex;flex-direction:column}
+.core-guide-rows .DialogButton.core-guide-row{width:100%!important;min-width:0!important;height:auto!important;min-height:52px!important;padding:10px 16px 10px 18px!important;display:flex!important;align-items:center;justify-content:space-between;gap:16px;
+  border-radius:5px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:#FFFFFF!important;font-size:16px!important;font-weight:500}
+.core-guide-rows .DialogButton.core-guide-row .core-guide-source{font-size:13px;color:#9AA4AE;white-space:nowrap}
+.core-guide-rows .DialogButton.core-guide-row:is(.gpfocus,:focus-visible){${focusCssText("row", { important: true })};border-bottom-color:transparent!important}
+`;
+const gameLocale = () => String(host$5().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
+const WALKTHROUGH_OPENED_KEY = "core.walkthrough.opened.";
+function readWalkthroughOpened(appId) {
+    try {
+        return Number(host$5().localStorage?.getItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`)) || 0;
+    }
+    catch {
+        return 0;
+    }
+}
+function markWalkthroughOpened(appId) {
+    const now = Date.now();
+    try {
+        host$5().localStorage?.setItem?.(`${WALKTHROUGH_OPENED_KEY}${appId}`, String(now));
+    }
+    catch { /* Not remembered. */ }
+    return now;
+}
+function openGuideUrl(row) {
+    const nav = CompatUI.Navigation;
+    try {
+        if (row.kind === "steam" && typeof nav?.NavigateToSteamWeb === "function")
+            nav.NavigateToSteamWeb(row.url);
+        else
+            nav?.NavigateToExternalWeb?.(row.url);
+    }
+    catch { /* Stays. */ }
+}
+function CoreCommunityGuides({ appId }) {
+    const words = core3423Copy(gameLocale());
+    const name = String(overviewOf(appId)?.display_name ?? "").trim();
+    const rows = guideRows(name, appId);
+    const filters = shownGuideFilters(rows);
+    const [filter, setFilter] = _global_SP_REACT.useState("all");
+    const [opened, setOpened] = _global_SP_REACT.useState(() => readWalkthroughOpened(appId));
+    _global_SP_REACT.useEffect(() => { setOpened(readWalkthroughOpened(appId)); setFilter("all"); }, [appId]);
+    const strip = walkthroughStripState(opened, Date.now());
+    const resume = () => { if (openWalkthrough(name))
+        setOpened(markWalkthroughOpened(appId)); };
+    const label = { all: words.fAll, walkthroughs: words.fWalkthroughs, trophies: words.fTrophies, checklists: words.fChecklists };
+    const title = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
+    const open = (row) => { openGuideUrl(row); if (row.id === "walkthrough")
+        setOpened(markWalkthroughOpened(appId)); };
+    return SP_JSX.jsxs(Focusable$C, { className: "core-community-guides", "data-core-community-guides": "", "flow-children": "column", children: [SP_JSX.jsx("style", { children: CORE_COMMUNITY_CSS }), name ? SP_JSX.jsxs(Focusable$C, { className: "core-walkthrough-strip", "data-core-walkthrough-strip": strip.state, "flow-children": "row", children: [SP_JSX.jsxs("div", { className: "core-walkthrough-text", children: [SP_JSX.jsx("span", { className: "core-walkthrough-kicker", children: strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip }), SP_JSX.jsx("b", { children: name }), SP_JSX.jsx("small", { children: strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube })] }), SP_JSX.jsx(DialogButton$r, { onClick: resume, children: strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough })] }) : null, filters.length > 2 ? SP_JSX.jsx(Focusable$C, { className: "core-guide-filters", "data-core-guide-filters": filter, "flow-children": "row", children: filters.map(id => SP_JSX.jsx(DialogButton$r, { className: "core-guide-pill", "data-core-guide-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), onGamepadFocus: () => setFilter(id), children: label[id] }, id)) }) : null, SP_JSX.jsx(Focusable$C, { className: "core-guide-rows", "data-core-guide-rows": "", "flow-children": "column", children: rows.filter(row => filter === "all" || row.filter === filter).map(row => SP_JSX.jsxs(DialogButton$r, { className: "core-guide-row", "data-core-guide-row": row.id, onClick: () => open(row), children: [SP_JSX.jsx("span", { children: title[row.id] ?? row.id }), SP_JSX.jsx("span", { className: "core-guide-source", children: row.kind === "youtube" ? words.sYoutube : words.sSteam })] }, row.id)) })] });
+}
+const isCoreCommunity = (content) => { try {
+    return content?.type === CoreCommunityGuides;
+}
+catch {
+    return false;
+} };
 // ---- The Favorite star ----
 function favorites() {
     const store = host$5().collectionStore;
@@ -5987,12 +6480,16 @@ function tabbedWrapper(original) {
                 // Core's summary of what Steam knows.
                 const shortcut = isShortcut(appId);
                 const tabs = (shortcut ? planShortcutTabs(props.tabs) : undefined) ?? props.tabs;
-                const next = planGameTabs(tabs, {
+                // 3.4.23 (AC3): a Steam game's Community tab keeps its name and holds Core's Walkthrough & Guides (Forge's Mods tab is
+                // left as Forge draws it).
+                const swapped = shortcut ? undefined : planCommunityContent(tabs, () => SP_JSX.jsx(CoreCommunityGuides, { appId: appId }, "core-community-guides"), isCoreCommunity);
+                const shown = swapped ?? tabs;
+                const next = planGameTabs(shown, {
                     activity: content => shortcut
                         ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreShortcutActivity, { appId: appId }, "core-activity"), SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "activity" }, "core-hltb-activity"), content] })
                         : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "activity" }, "core-hltb-activity"), content] }),
                     info: content => SP_JSX.jsxs(SP_JSX.Fragment, { children: [content, SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "info" }, "core-hltb-info")] }),
-                }) ?? (tabs !== props.tabs ? tabs : undefined);
+                }) ?? (shown !== props.tabs ? shown : undefined);
                 if (next)
                     return original.call(this, { ...props, tabs: next }, ...rest);
             }
@@ -6199,14 +6696,14 @@ const { Focusable: Focusable$B, DialogButton: DialogButton$q } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
 // 3.4.18 (V25, Vonn): one word, "Walkthrough", in every language (the menu row and the Guides page's button).
-const WORDS$6 = {
+const WORDS$7 = {
     en: "Walkthrough", it: "Soluzione", es: "Solución", fr: "Soluce", de: "Komplettlösung",
     pt: "Detonado", ru: "Прохождение", uk: "Проходження", zh: "攻略", ja: "攻略",
     ko: "공략", hi: "वॉकथ्रू",
 };
 function walkthroughLabel(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$6[language === "ua" ? "uk" : language] ?? WORDS$6.en;
+    return WORDS$7[language === "ua" ? "uk" : language] ?? WORDS$7.en;
 }
 // The game a Guides page is for: the route's app id, else the running game.
 function guidesAppId(params, running) {
@@ -6361,13 +6858,35 @@ const QAM_USAGE_KEY = "qam-core-usage";
 const DASHBOARD_REDIRECT_KEY = "dashboard-redirect";
 const DASHBOARD_OLD_ROUTE = "/playhub-dashboard";
 function CORE_SETTINGS_TOUR_KEYS() { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
+// 3.4.23 (AC6, Vonn's video: Steam's own Settings pages in Steam's blue): every Steam page Vonn listed, by its route (the
+// settings merge's own routes, tour 3.4.22 36 settingsMerge), captured with the steamBlue and settingsSync probes.
+const STEAM_SETTINGS_TOUR = ["internet", "display", "customization", "cloud", "gamerecording", "library", "interface", "home", "ingame", "keyboard", "system"];
+const steamSettingsKey = (page) => `settings-steam-${page}`;
+function STEAM_SETTINGS_TOUR_KEYS() { return STEAM_SETTINGS_TOUR.map(steamSettingsKey); }
+// 3.4.23 (AC6): the sidebar walked fast, the focused row against the page shown at each step (recorded, never captured).
+const SETTINGS_SYNC_KEY = "settings-sync";
+const SETTINGS_SYNC_TITLE = "Settings: the page follows the sidebar";
+const SETTINGS_SYNC = { steps: 14, stepWaitMs: 650, burst: 8, burstIntervalMs: 90, burstSettleMs: 1200 };
+const syncLabel = (text) => String(text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+// Pure: every step's (and the burst's settled) focused row names the page shown. A sample without both names is not
+// counted; none at all is a warning (not measured).
+function settingsSyncOutcome(samples) {
+    const read = samples.filter(sample => syncLabel(sample.focused) && syncLabel(sample.heading));
+    if (!read.length)
+        return { failure: null, warning: "settings sync: not measured (no sidebar focus and page heading read)" };
+    const off = read.filter(sample => { const a = syncLabel(sample.focused), b = syncLabel(sample.heading); return !(a === b || a.includes(b) || b.includes(a)); });
+    if (!off.length)
+        return { failure: null, warning: null };
+    const first = off[0];
+    return { failure: `settings sync: ${off.length} of ${read.length} ${first.phase === "burst" ? "after the fast scroll" : "steps"}: "${first.focused.trim().slice(0, 24)}" focused, "${first.heading.trim().slice(0, 24)}" shown`.slice(0, 240), warning: null };
+}
 // Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
 const FALLBACK_PAGES = {
     // 3.4.3: Home and Consoles share one shape: each page's row, then its two tabs on screen two.
     // 3.4.17 (G8): Apps, a Home tab now.
     home: ["home-favorites", "home-achievements", "home-apps", "home-consoles", "consoles-recents", "consoles-club"],
     // 3.4.16 (tour 3.4.15 T1): Steam Settings > Core and each of its pages (the Dashboard's Settings pages are gone).
-    settings: ["settings", ...CORE_SETTINGS_TOUR_KEYS()]};
+    settings: ["settings", ...CORE_SETTINGS_TOUR_KEYS(), ...STEAM_SETTINGS_TOUR_KEYS(), SETTINGS_SYNC_KEY]};
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
 const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
     6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
@@ -6926,6 +7445,8 @@ function toastOnScreen(box, view, visible, docHidden = false) {
 // (medians within PARITY_SLACK_PX); Play is the same box on both, the locked 126 x 42. `missing` names what could not be
 // measured (no failure on its own).
 const PARITY_SLACK_PX = 2;
+// 3.4.23 (AC4): the tab row's place under the play bar, Steam's against the ROM page's.
+const TAB_ROW_PARITY_SLACK_PX = 8;
 const PARITY_PLAY = { widthPx: 126, heightPx: 42, slackPx: 1.5 };
 const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2; };
 // 3.4.20 (X5): which page left a part unmeasured and why: no capture of that page carried its shell ("not read"), the
@@ -6944,7 +7465,17 @@ function gameParity(steam, rom) {
     }
     const rows = (shots) => shots.map(shot => shot.tabRowTop).filter((top) => typeof top === "number");
     const steamRows = rows(steam), romRows = rows(rom);
-    if (steamRows.length && romRows.length) {
+    // 3.4.23 (AC4, AB4): the ROM page keeps its play bar at the top of screen two and scrolls its page below it, Steam's
+    // scrolls the play bar away, so the row is compared where it sits under the play bar (rowBelowPlay), within
+    // TAB_ROW_PARITY_SLACK_PX; only when that is not measured on both pages, by its place on screen as before.
+    const below = (shots) => shots.map(shot => shot.rowBelowPlay).filter((gap) => typeof gap === "number");
+    const steamBelow = below(steam), romBelow = below(rom);
+    if (steamBelow.length && romBelow.length) {
+        const a = median(steamBelow), b = median(romBelow);
+        if (Math.abs(a - b) > TAB_ROW_PARITY_SLACK_PX)
+            failures.push(`tab row ${a} px under the play bar on Steam, ${b} px on the ROM page`);
+    }
+    else if (steamRows.length && romRows.length) {
         const a = median(steamRows), b = median(romRows);
         if (Math.abs(a - b) > PARITY_SLACK_PX)
             failures.push(`tab row at ${a} px on Steam, ${b} px on the ROM page`);
@@ -7211,9 +7742,9 @@ async function runTour(deps) {
     const resumeAfter = Math.max(0, Math.floor(Number(deps.resume?.after) || 0));
     // Steps are numbered in the order they come; a page's number is its step's, so a resumed run numbers on.
     let stepNo = 0;
-    const startRoute = safe$3(() => deps.steam.route(), "");
-    const startHome = safe$3(() => deps.steam.homePage?.(), undefined);
-    const startPlugin = safe$3(() => deps.steam.deckyActive?.(), undefined);
+    const startRoute = safe$4(() => deps.steam.route(), "");
+    const startHome = safe$4(() => deps.steam.homePage?.(), undefined);
+    const startPlugin = safe$4(() => deps.steam.deckyActive?.(), undefined);
     let index = resumeAfter;
     // The Steam game's tabs (ids and titles), the ROM page's fallback.
     let steamGameTabs = [];
@@ -7250,8 +7781,10 @@ async function runTour(deps) {
     const gameShots = { steam: [], rom: [] };
     // 3.4.19 (W20): Home's tab captures' tab row, compared by the home-tab-row step.
     const homeShots = [];
-    const record = async (wanted, title, failure, capture, warning = null, scroll) => {
-        const key = typeof wanted === "function" ? safe$3(wanted, "page") : wanted;
+    // 3.4.23 (AB2, AC2): the Library captures' strip, footer and grid top, compared by the library-chrome step.
+    const libraryShots = [];
+    const record = async (wanted, title, failure, capture, warning = null, scroll, extra) => {
+        const key = typeof wanted === "function" ? safe$4(wanted, "page") : wanted;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
         let snapshot = "";
@@ -7283,6 +7816,15 @@ async function runTour(deps) {
                 }
                 catch { /* The snapshot as captured. */ }
             }
+            // 3.4.23 (AB1): a step's own block (the style A/B's numbers) beside the snapshot's.
+            if (extra && snapshot) {
+                try {
+                    const parsed = JSON.parse(snapshot);
+                    Object.assign(parsed, extra);
+                    snapshot = JSON.stringify(parsed);
+                }
+                catch { /* The snapshot as captured. */ }
+            }
             // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
             // container focused) is the page's warning, so the results page names it.
             // 3.4.19 (W19): plumbing on a game page fails it; the game captures' shell geometry is kept for the parity step.
@@ -7296,7 +7838,11 @@ async function runTour(deps) {
             const homeRow = snapshot && isHomeTabCapture(finalKey) ? homeRowOf(snapshot, finalKey) : undefined;
             if (homeRow)
                 homeShots.push(homeRow);
-            const answer = await deps.backend.page(run, index, finalKey, title, safe$3(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
+            // 3.4.23 (AB2, AC2): the Library's strip, footer and grid top on every Library capture, compared at the end.
+            const chrome = snapshot && /^library-/.test(finalKey) && finalKey !== LIBRARY_TOGGLE_KEY ? libraryChromeOf(snapshot, finalKey) : undefined;
+            if (chrome)
+                libraryShots.push(chrome);
+            const answer = await deps.backend.page(run, index, finalKey, title, safe$4(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
             if (!answer?.ok)
                 log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         }
@@ -7323,7 +7869,7 @@ async function runTour(deps) {
             return;
         if (!(await begin(step.key, step.title)))
             return;
-        safe$3(() => deps.keepAlive?.(), undefined);
+        safe$4(() => deps.keepAlive?.(), undefined);
         deps.overlay.progress(index, step.title);
         let entered;
         try {
@@ -7338,7 +7884,7 @@ async function runTour(deps) {
         }
         const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
         if (settled.cancelled) {
-            safe$3(() => step.after?.(), undefined);
+            safe$4(() => step.after?.(), undefined);
             return;
         }
         // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
@@ -7346,10 +7892,10 @@ async function runTour(deps) {
         // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
         const arrived = reached(step.expect);
         const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
-        const noted = arrived && step.note ? safe$3(step.note, null) : null;
+        const noted = arrived && step.note ? safe$4(step.note, null) : null;
         if (noted)
             notes.push(noted);
-        const softly = !settled.ok && !arrived && step.soft ? safe$3(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
+        const softly = !settled.ok && !arrived && step.soft ? safe$4(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
         if (!settled.ok && arrived && settled.imagesOnly) {
             notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
             await record(step.key, step.title, null, true, notes.join("; "));
@@ -7363,7 +7909,7 @@ async function runTour(deps) {
             if (settled.ok && arrived && step.scroll)
                 await scrollWalk(saved, step.title, step.scroll === true ? "page" : step.scroll);
         }
-        safe$3(() => step.after?.(), undefined);
+        safe$4(() => step.after?.(), undefined);
     };
     // 3.4.18 (V23): walks the page down (see SCROLL_MAX_CAPTURES) and captures it screenful by screenful.
     const scrollWalk = async (key, title, mode = "page") => {
@@ -7377,15 +7923,15 @@ async function runTour(deps) {
         if (!walker)
             return;
         // 3.4.19 (W2: the Settings walk went down Steam's sidebar, page by page, to Interface): a walk never changes the page.
-        const route = safe$3(() => deps.steam.route(), "");
+        const route = safe$4(() => deps.steam.route(), "");
         const steps = [];
         // 3.4.21 (Y0): frame timing while the walk scrolls; paused while a capture is taken.
-        const probe = safe$3(() => deps.perf?.start(), undefined);
-        const measured = (summary) => { const perf = safe$3(() => probe?.read(), undefined); return perf ? { ...summary, perf } : summary; };
-        let last = safe$3(() => walker.top(), 0), captures = 1, n = 1;
+        const probe = safe$4(() => deps.perf?.start(), undefined);
+        const measured = (summary) => { const perf = safe$4(() => probe?.read(), undefined); return perf ? { ...summary, perf } : summary; };
+        let last = safe$4(() => walker.top(), 0), captures = 1, n = 1;
         for (let i = 0; i < SCROLL_MAX_STEPS && !deps.cancelled(); i++) {
             let step;
-            safe$3(() => deps.keepAlive?.(), undefined);
+            safe$4(() => deps.keepAlive?.(), undefined);
             try {
                 step = await walker.step();
             }
@@ -7393,7 +7939,7 @@ async function runTour(deps) {
                 break;
             }
             steps.push(step);
-            if (safe$3(() => deps.steam.route(), route) !== route) {
+            if (safe$4(() => deps.steam.route(), route) !== route) {
                 log(`${key}: the walk left the page, stopped`);
                 break;
             }
@@ -7404,12 +7950,12 @@ async function runTour(deps) {
                 captures++;
                 last = step.top;
                 const summary = measured(walkSummary(steps, walker.viewport, [], captures));
-                safe$3(() => probe?.pause(), undefined);
+                safe$4(() => probe?.pause(), undefined);
                 await record(`${key}-${n}`, `${title} (${n})`, null, true, null, summary);
-                safe$3(() => probe?.resume(), undefined);
+                safe$4(() => probe?.resume(), undefined);
             }
         }
-        const perf = safe$3(() => probe?.stop(), undefined);
+        const perf = safe$4(() => probe?.stop(), undefined);
         if (perf)
             log(`${key}: ${perfLine(perf)}`);
         if (deps.cancelled())
@@ -7417,8 +7963,8 @@ async function runTour(deps) {
         // The last screenful is always captured, with the whole walk's numbers and what it never reached.
         // What the walk never reached is read only when it reached the page's end (a walk cut at SCROLL_MAX_STEPS names nothing).
         const ended = steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved);
-        const unreached = ended ? safe$3(() => walker.unreached(), []) : [];
-        const lower = ended ? safe$3(() => walker.lower?.() ?? 0, 0) : 0;
+        const unreached = ended ? safe$4(() => walker.unreached(), []) : [];
+        const lower = ended ? safe$4(() => walker.lower?.() ?? 0, 0) : 0;
         const failure = gridWalkFailure(mode, ended, lower);
         const moved = steps.some(step => step.moved);
         if (!moved && !unreached.length && !failure)
@@ -7442,7 +7988,7 @@ async function runTour(deps) {
                 }
                 catch { /* The settle decides. */ }
             }
-            const roots = step.surface ? safe$3(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
+            const roots = step.surface ? safe$4(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
             return domSample(deps.dom.docs(), now, roots, step.surface === "toast" ? TOAST_ENTRANCE_MAX_MS : undefined);
         };
     };
@@ -7454,7 +8000,7 @@ async function runTour(deps) {
             return;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
-        const answer = await deps.backend.page(run, index, finalKey, title, safe$3(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
+        const answer = await deps.backend.page(run, index, finalKey, title, safe$4(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
         if (!answer?.ok)
             log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         log(`${finalKey}: skipped (${why})`);
@@ -7471,35 +8017,35 @@ async function runTour(deps) {
         catch {
             return;
         }
-        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe$3(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
+        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe$4(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
     };
     const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
     // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
     const until = async (test, ms) => {
         const started = deps.now();
-        while (!deps.cancelled() && !safe$3(test, false) && deps.now() - started < ms)
+        while (!deps.cancelled() && !safe$4(test, false) && deps.now() - started < ms)
             await deps.wait(150);
     };
     const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
         // 3.4.3 (3.4.2 TV: the ROM page's Activity, Your stuff, Community and Game info were no longer captured): a game
         // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
         if (scope === "game") {
-            safe$3(() => deps.dom.revealTabs?.("game"), undefined);
+            safe$4(() => deps.dom.revealTabs?.("game"), undefined);
             // 3.4.6 (queue 6): revealed again on every look until a row is read (a ROM page draws screen two once in view).
             await until(() => {
-                const found = (safe$3(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
+                const found = (safe$4(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
                 if (!found)
-                    safe$3(() => deps.dom.revealTabs?.("game"), undefined);
+                    safe$4(() => deps.dom.revealTabs?.("game"), undefined);
                 return found;
             }, GAME_TABS_WAIT_MS);
         }
-        const plan = planTabs(prefix, safe$3(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
+        const plan = planTabs(prefix, safe$4(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
         for (const tab of plan) {
             if (deps.cancelled())
                 return;
             // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
             // TAB_RETRY_MS, before it is Failed.
-            const lookUp = () => (safe$3(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
+            const lookUp = () => (safe$4(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
                 .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
             if (tab.missing)
                 await until(() => !!lookUp(), TAB_RETRY_MS);
@@ -7514,12 +8060,12 @@ async function runTour(deps) {
             // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
             // 3.4.3 (3.4.2 TV: Home's tab captures showed screen one): Home's and the Consoles page's tabs too.
             const revealScope = scope === "game" || scope === "home" ? scope : undefined;
-            const reveal = revealScope && deps.dom.revealTabs ? () => safe$3(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
-            const inView = revealScope && deps.dom.tabsInView ? () => safe$3(() => deps.dom.tabsInView(revealScope), false) : () => true;
+            const reveal = revealScope && deps.dom.revealTabs ? () => safe$4(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
+            const inView = revealScope && deps.dom.tabsInView ? () => safe$4(() => deps.dom.tabsInView(revealScope), false) : () => true;
             await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, scroll: scope === "qam" ? false : scope === "game" ? true : "grid",
                 enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok)
                     reveal?.(); return verdict; },
-                expect: { ...expectBase, selected: () => String(safe$3(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
+                expect: { ...expectBase, selected: () => String(safe$4(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
         }
     };
     try {
@@ -7528,8 +8074,8 @@ async function runTour(deps) {
         // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
         // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
         // Achievements. The model is waited for (bounded) before the tabs are planned.
-        await until(() => (safe$3(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
-        const pageFallback = (page) => (safe$3(() => deps.steam.homeTabs?.(page), undefined) ?? [])
+        await until(() => (safe$4(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
+        const pageFallback = (page) => (safe$4(() => deps.steam.homeTabs?.(page), undefined) ?? [])
             .map(tab => ({ key: prefixed(page, tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
         const homeFallback = pageFallback("home");
         await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("home-") && key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "home" });
@@ -7538,11 +8084,11 @@ async function runTour(deps) {
             await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/, homePage: "consoles" } });
             // A resumed run may have skipped that step: the Consoles page is on screen before its tabs are planned.
             if (!deps.cancelled())
-                safe$3(() => deps.steam.setHomePage("consoles"), undefined);
-            await until(() => (safe$3(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
+                safe$4(() => deps.steam.setHomePage("consoles"), undefined);
+            await until(() => (safe$4(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
             const consolesFallback = pageFallback("consoles");
             await tabSteps("home", "consoles", consolesFallback.length ? consolesFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("consoles-")).map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "consoles" });
-            safe$3(() => deps.steam.setHomePage("home"), undefined);
+            safe$4(() => deps.steam.setHomePage("home"), undefined);
         }
         // 3.4.19 (W20): Home's tab row in one place on every tab (recorded, never captured), once Home's tabs were captured.
         if (homeShots.length > 1 && !deps.cancelled() && await begin("home-tab-row", HOME_ROW_TITLE)) {
@@ -7556,15 +8102,27 @@ async function runTour(deps) {
         // tabs switched back and forth LIBRARY_TOGGLES times, then the row and the footer captured right after the last
         // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
         await libraryToggleStep(deps, runStep, missing, t);
+        // 3.4.23 (AB2, AC2): the strip, the footer and the grid's top edge in one place on every Library capture.
+        if (libraryShots.length > 1 && !deps.cancelled() && await begin(LIBRARY_CHROME_KEY, LIBRARY_CHROME_TITLE)) {
+            const verdict = libraryChromeStability(libraryShots);
+            await record(LIBRARY_CHROME_KEY, LIBRARY_CHROME_TITLE, verdict.ok ? null : `library chrome: ${verdict.failures.join("; ")}`.slice(0, 240), false);
+        }
+        // 3.4.23 (AB1): the same Library tab walked with Core's sheet, without it and with rule groups taken out.
+        if (deps.styleAb && deps.dom.focusWalker && deps.perf)
+            await styleAbStep(deps, { begin, record, log, t });
         // A Steam game's page and a ROM's (non-Steam) page, each tab.
-        const steamGame = safe$3(() => deps.steam.steamGame?.(), undefined);
+        const steamGame = safe$4(() => deps.steam.steamGame?.(), undefined);
         if (steamGame) {
             const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
             await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
             await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
-            steamGameTabs = (safe$3(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
+            steamGameTabs = (safe$4(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
+            // 3.4.23 (AC14, Vonn's photos 8999/9000): the game's Controller settings and Community Layouts pages, which the tour
+            // never visited (no game needs to run); their captures run controllerBlue (no Steam blue there).
+            await runStep({ key: "game-steam-controller", title: `${deps.words.steamGame}: ${CONTROLLER_SETTINGS_TITLE}`, settle: SETTLE_SLOW, enter: navigate(controllerSettingsRoute$1(steamGame)), expect: { route: /controllerconfigurator\/main/ }, scroll: "content" });
+            await runStep({ key: "game-steam-layouts", title: `${deps.words.steamGame}: ${COMMUNITY_LAYOUTS_TITLE}`, settle: SETTLE_SLOW, enter: navigate(communityLayoutsRoute(steamGame)), expect: { route: /chooseconfiguration\/community/ } });
         }
-        const romGame = safe$3(() => deps.steam.romGame?.(), undefined);
+        const romGame = safe$4(() => deps.steam.romGame?.(), undefined);
         // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
         // Skipped with the reason, never captured on some other non-Steam shortcut.
         if (!romGame && deps.steam.romGame)
@@ -7585,7 +8143,7 @@ async function runTour(deps) {
             await record("game-parity", GAME_PARITY_TITLE, outcome.failure, false, outcome.warning);
         }
         // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
-        const ready = (page) => () => !deps.dom.pageReady || safe$3(() => deps.dom.pageReady(page), false);
+        const ready = (page) => () => !deps.dom.pageReady || safe$4(() => deps.dom.pageReady(page), false);
         await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
         // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
         if (deps.steam.openSteamMenu)
@@ -7593,11 +8151,32 @@ async function runTour(deps) {
                 enter: () => { deps.steam.openSteamMenu(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
         // 3.4.20 (X17): Downloads where the Steam menu opens it (/library/downloads); with an active download when one runs; otherwise the capture records that it was idle.
         await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate(DOWNLOADS_ROUTE), expect: { route: /^(\/library)?\/downloads/, selected: ready("downloads") }, scroll: true,
-            note: () => downloadsNote(safe$3(() => deps.steam.downloadState?.(), undefined)) });
+            note: () => downloadsNote(safe$4(() => deps.steam.downloadState?.(), undefined)) });
         await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: "content" });
         await coreSettingsSteps(deps, runStep, missing, t);
+        // 3.4.23 (AC6): Steam's own Settings pages Vonn listed, then the sidebar walked step by step and fast.
+        for (const page of STEAM_SETTINGS_TOUR) {
+            if (deps.cancelled())
+                break;
+            await runStep({ key: steamSettingsKey(page), title: `${t.settings}: ${readableName(page)}`, settle: SETTLE_SLOW, retryMs: 3000,
+                enter: () => { safe$4(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(`/settings/${page}`); }, expect: { route: new RegExp(`^/settings/${page}(?:/|$)`) } });
+        }
+        if (!deps.cancelled() && await begin(SETTINGS_SYNC_KEY, SETTINGS_SYNC_TITLE)) {
+            let samples;
+            try {
+                deps.steam.navigate("/settings");
+                await deps.wait(1200);
+                samples = deps.dom.settingsSidebarSync ? await deps.dom.settingsSidebarSync(SETTINGS_SYNC) : undefined;
+            }
+            catch {
+                samples = undefined;
+            }
+            const outcome = samples ? settingsSyncOutcome(samples) : { failure: null, warning: "settings sync: unavailable" };
+            await record(SETTINGS_SYNC_KEY, SETTINGS_SYNC_TITLE, outcome.failure, false, outcome.warning);
+        }
         // Search, idle and with its field focused (focus only: nothing is typed or submitted).
-        await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
+        // 3.4.23 (AC8: "Search lag, the same costs as the Library"): the results walked like a Library tab, with its perf.
+        await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ }, scroll: "grid" });
         let searchField;
         await runStep({ key: "search-focused", title: t.searchFocused, settle: SETTLE_MENU,
             enter: () => {
@@ -7611,11 +8190,27 @@ async function runTour(deps) {
                 searchField?.blur?.();
             }
             catch { /* Gone. */ } } });
+        // 3.4.23 (AC8, Vonn's photo 9002: the magnifier clipped by the crimson bar in the top bar's field): the top bar's own
+        // field focused on Home (the searchIcon check measures the magnifier against the bar).
+        if (deps.dom.headerSearchInput) {
+            let headerField;
+            await runStep({ key: HEADER_SEARCH_KEY, title: `${t.home}: ${t.searchFocused}`, settle: SETTLE_MENU,
+                enter: () => { deps.steam.closeMenus(); deps.steam.navigate("/library/home"); return { ok: true }; },
+                expect: { route: /^\/library\/home/, selected: () => { headerField = headerField ?? safe$4(() => deps.dom.headerSearchInput(), undefined); if (headerField && headerField.ownerDocument?.activeElement !== headerField)
+                        safeFocus(headerField); return !!headerField && headerField.ownerDocument?.activeElement === headerField; } },
+                after: () => { try {
+                    headerField?.blur?.();
+                }
+                catch { /* Gone. */ } } });
+        }
+        // 3.4.23 (agent m4/3423-perf, Gemini: runaway icons on plugin pages): the plugins' full-screen pages, so every check
+        // (runawayIcon, truncatedTitle, stars, toggles) runs there too.
+        await pluginPageSteps(deps, runStep);
         // The store: its front page and one app page (the Steam game's), allowlisted.
         if (deps.steam.steamWeb) {
             // The store is a web view of its own: Big Picture's route leaves the page it was on, and stays on the web route
             // from one store page to the next, so both steps compare with the route before the store.
-            const before = safe$3(() => deps.steam.route(), "");
+            const before = safe$4(() => deps.steam.route(), "");
             const storeStep = (key, title, url) => {
                 return runStep({ key, title, settle: SETTLE_STORE, enter: () => { if (!storeUrlAllowed(url))
                         return { ok: false, reason: "store page not on the allowlist" }; deps.steam.steamWeb(url); return { ok: true }; },
@@ -7639,7 +8234,18 @@ async function runTour(deps) {
         if (deps.steam.openSteamMenu && deps.steam.menuDown)
             await runStep({ key: STEAM_MENU_DOWN_KEY, title: `${t.steamMenu}: ${STEAM_MENU_DOWN_TITLE}`, settle: SETTLE_MENU, surface: "menu",
                 enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu(); deps.steam.menuDown(); },
-                expect: { sideMenu: 1, selected: () => safe$3(() => deps.steam.menuDownDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+                expect: { sideMenu: 1, selected: () => safe$4(() => deps.steam.menuDownDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+        // 3.4.23 (AC14, AB6): the Steam menu with its last row focused (the menu must scroll it into view).
+        if (deps.steam.openSteamMenu && deps.steam.menuLast)
+            await runStep({ key: STEAM_MENU_LAST_KEY, title: `${t.steamMenu}: ${STEAM_MENU_LAST_TITLE}`, settle: SETTLE_MENU, surface: "menu",
+                enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu(); deps.steam.menuLast(); },
+                expect: { sideMenu: 1, selected: () => safe$4(() => deps.steam.menuLastDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+        // 3.4.23 (AC13): Warp's launch hooks, checked without starting a game (a hook Steam did not take means Warp never
+        // sees a launch); recorded as a page of its own, no capture.
+        if (deps.steam.launchProbe && !deps.cancelled() && await begin(LAUNCH_PROBE_KEY, LAUNCH_PROBE_TITLE)) {
+            const outcome = launchProbeOutcome(safe$4(() => deps.steam.launchProbe(), undefined));
+            await record(LAUNCH_PROBE_KEY, LAUNCH_PROBE_TITLE, outcome.failure, false, outcome.warning);
+        }
         if (deps.steam.openPowerMenu)
             await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
                 after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
@@ -7665,15 +8271,15 @@ async function runTour(deps) {
             // 3.4.9 (N5): when Core draws toasts (its own window, which the screenshot sees but no document holds), the page is
             // captured CORE_TOAST_CAPTURE_MS after the toast is sent, inside its shortest time on screen. 3.4.8 waited the whole
             // 6 s settle for a Steam card that never came, and Core's toast (5 s by default) was gone by then.
-            if (safe$3(() => deps.dom.toastDrawnByCore?.() === true, false)) {
+            if (safe$4(() => deps.dom.toastDrawnByCore?.() === true, false)) {
                 let sentAt = 0;
                 await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_CORE_TOAST, enter: () => { deps.steam.closeMenus(); sentAt = deps.now(); deps.steam.toast(deps.words.toast); },
                     expect: { selected: () => sentAt > 0 && deps.now() - sentAt >= CORE_TOAST_CAPTURE_MS } });
             }
             else
                 await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
-                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe$3(() => shown(deps.words.toast), false) } : {}) },
-                    soft: () => toastNotObservable(safe$3(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
+                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe$4(() => shown(deps.words.toast), false) } : {}) },
+                    soft: () => toastNotObservable(safe$4(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
         }
     }
     catch (error) {
@@ -7681,13 +8287,13 @@ async function runTour(deps) {
     }
     finally {
         // Back where the user was.
-        safe$3(() => deps.steam.closeDeckyPlugin?.(), undefined);
+        safe$4(() => deps.steam.closeDeckyPlugin?.(), undefined);
         if (startPlugin)
-            safe$3(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
-        safe$3(() => deps.steam.closeMenus(), undefined);
+            safe$4(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+        safe$4(() => deps.steam.closeMenus(), undefined);
         if (startHome && deps.steam.setHomePage)
-            safe$3(() => deps.steam.setHomePage(startHome), undefined);
-        safe$3(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+            safe$4(() => deps.steam.setHomePage(startHome), undefined);
+        safe$4(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
     }
     const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
     return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
@@ -7700,7 +8306,7 @@ const LIBRARY_TOGGLE_KEY = "library-tabs-toggle";
 async function libraryToggleStep(deps, runStep, missing, t) {
     if (deps.cancelled())
         return;
-    const tabs = safe$3(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+    const tabs = safe$4(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
     const title = `${t.library}: ${tabs.length >= 2 ? `${tabTitle(tabs[tabs.length - 2].title, tabs[tabs.length - 2].id)} / ${tabTitle(tabs[tabs.length - 1].title, tabs[tabs.length - 1].id)}` : "last two tabs"}`;
     if (tabs.length < 2) {
         await missing(LIBRARY_TOGGLE_KEY, title, "fewer than two Library tabs");
@@ -7708,11 +8314,11 @@ async function libraryToggleStep(deps, runStep, missing, t) {
     }
     const before = tabs[tabs.length - 2].id, last = tabs[tabs.length - 1].id;
     for (let i = 0; i < LIBRARY_TOGGLES && !deps.cancelled(); i++) {
-        safe$3(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
+        safe$4(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
         await deps.wait(LIBRARY_TOGGLE_GAP_MS);
     }
     await runStep({ key: LIBRARY_TOGGLE_KEY, title, settle: SETTLE_MENU, enter: () => switchTab(deps.dom.tabModel("library"), last),
-        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe$3(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
+        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe$4(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
 }
 // 3.4.2: the warning a toast that was not seen leaves on its page.
 function toastNotObservable(state) {
@@ -7733,8 +8339,8 @@ async function dashboardRedirectStep(deps, runStep, t) {
     if (deps.cancelled())
         return;
     await runStep({ key: DASHBOARD_REDIRECT_KEY, title: `${t.dashboard}: ${t.settingsCore}`, settle: SETTLE_SLOW, retryMs: 3000,
-        enter: () => { safe$3(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(DASHBOARD_OLD_ROUTE); },
-        expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$3(() => deps.dom.coreSettingsShows(), false) } });
+        enter: () => { safe$4(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(DASHBOARD_OLD_ROUTE); },
+        expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$4(() => deps.dom.coreSettingsShows(), false) } });
 }
 // 3.4.16 (T1): Steam Settings > Core, each page through Core's own opener (never a click on the sidebar). A page is
 // reached when Steam Settings is the route and Core's card (or link) for that category is drawn.
@@ -7748,8 +8354,8 @@ async function coreSettingsSteps(deps, runStep, missing, t) {
             break;
         const label = deps.words.dashboard?.[category] ?? readableName(category);
         await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000, scroll: "content",
-            enter: () => { safe$3(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings(category); },
-            expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$3(() => deps.dom.coreSettingsShows(category), false) } });
+            enter: () => { safe$4(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings(category); },
+            expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$4(() => deps.dom.coreSettingsShows(category), false) } });
     }
 }
 async function qamSteps(deps, runStep, missing, skip, move, t) {
@@ -7758,21 +8364,21 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         return;
     }
     // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
-    const own = safe$3(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
+    const own = safe$4(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
     const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
     const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
     const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
     // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
     // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
     // never counts as reached and nothing wrong is saved.
-    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$3(() => deps.steam.qamTabShown?.(id), undefined) !== false;
-    const isPage = (id) => safe$3(() => deps.dom.qamPageIs?.(id), undefined) !== false;
+    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$4(() => deps.steam.qamTabShown?.(id), undefined) !== false;
+    const isPage = (id) => safe$4(() => deps.dom.qamPageIs?.(id), undefined) !== false;
     let deckyDone = false;
     const decky = async () => {
         if (deckyDone)
             return;
         deckyDone = true;
-        const plugins = (safe$3(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
+        const plugins = (safe$4(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
         if (!deps.steam.openDeckyPlugin)
             return;
         const taken = new Set();
@@ -7780,7 +8386,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         // left Quick Access where it was, and the step read as reached because Decky's own state named the plugin. Its tab is
         // asked back for these captures (and retired again after them, whatever happens), the plugin is chosen before the
         // tab opens, and the step is reached only once Quick Access shows neither Core's nor Jarvis's page.
-        safe$3(() => deps.steam.revealDeckyTab?.(true), undefined);
+        safe$4(() => deps.steam.revealDeckyTab?.(true), undefined);
         // 3.4.22 (Z9): Quick Access renders its tabs again on the reveal (qam.ts); give the rail that render before the first
         // plugin opens, and open a step once more if Steam dropped the switch to Decky's tab.
         if (!deps.cancelled())
@@ -7797,7 +8403,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
             }
         }
         finally {
-            safe$3(() => deps.steam.revealDeckyTab?.(false), undefined);
+            safe$4(() => deps.steam.revealDeckyTab?.(false), undefined);
         }
     };
     // 3.4.17 (G8): Quick Access > Core's Usage pane (the retired Dashboard's Usage), then back to the Core tab's main panel.
@@ -7811,7 +8417,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         }
         await runStep({ key: QAM_USAGE_KEY, title, settle: SETTLE_MENU, surface: "qam",
             enter: () => { deps.steam.openQuickPane("usage"); deps.steam.openQam(coreId); },
-            expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe$3(() => deps.dom.quickPaneShows("usage"), false) },
+            expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe$4(() => deps.dom.quickPaneShows("usage"), false) },
             after: () => deps.steam.openQuickPane("main") });
     };
     // 3.4.20 (X22 tour check): Quick Access > Notifications is captured with at least one unread entry and a live toast:
@@ -7822,14 +8428,14 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         if (seeded || !deps.steam.toast || deps.cancelled())
             return;
         seeded = true;
-        safe$3(() => deps.steam.toast(deps.words.notification ?? `${deps.words.toast} · 1`), undefined);
+        safe$4(() => deps.steam.toast(deps.words.notification ?? `${deps.words.toast} · 1`), undefined);
         await deps.wait(NOTIFICATION_SEED_MS);
     };
-    const unreadNote = () => unreadVerdict(safe$3(() => deps.dom.qamUnread?.(), undefined));
+    const unreadNote = () => unreadVerdict(safe$4(() => deps.dom.qamUnread?.(), undefined));
     // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
     // (a rail tab is often an icon without a label), else by its label.
     await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
-    const rail = safe$3(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
+    const rail = safe$4(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
     if (rail.length) {
         for (let i = 0; i < rail.length && i < 24; i++) {
             if (deps.cancelled())
@@ -7883,7 +8489,28 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
                 await usage();
         }
     }
-    safe$3(() => deps.steam.closeMenus(), undefined);
+    safe$4(() => deps.steam.closeMenus(), undefined);
+}
+// 3.4.23 (AC14, AB6): the Steam menu with its last row focused.
+const STEAM_MENU_LAST_KEY = "steam-menu-last";
+const STEAM_MENU_LAST_TITLE = "last row";
+// 3.4.23 (AC14): a game's controller configurator pages (Steam's routes: /app/<id>/controllerconfigurator/main and
+// .../chooseconfiguration/community).
+const CONTROLLER_SETTINGS_TITLE = "Controller settings";
+const COMMUNITY_LAYOUTS_TITLE = "Community Layouts";
+const controllerSettingsRoute$1 = (appId) => `/app/${Math.trunc(appId)}/controllerconfigurator/main`;
+const communityLayoutsRoute = (appId) => `/app/${Math.trunc(appId)}/controllerconfigurator/chooseconfiguration/community`;
+// 3.4.23 (AC13): the launch probe's page. A failure when Warp's wiring is missing or one of the hooks a launch needs
+// (start, step, end, the app's lifetime) did not register; the hooks as the warning line either way.
+const LAUNCH_PROBE_KEY = "launch-probe";
+const LAUNCH_PROBE_TITLE = "Launch screen (Warp) hooks";
+const LAUNCH_HOOKS_NEEDED = ["GameActionStart", "GameActionTaskChange", "GameActionEnd", "AppLifetime"];
+function launchProbeOutcome(probe) {
+    if (!probe || !probe.hooks)
+        return { failure: "Warp is not wired (the launch screen never registered its hooks)", warning: null };
+    const missing = LAUNCH_HOOKS_NEEDED.filter(name => probe.hooks[name] !== true);
+    const line = `hooks: ${Object.entries(probe.hooks).map(([name, on]) => `${name} ${on ? "on" : "missing"}`).join(", ")} (wired ${probe.wiredAt})`;
+    return missing.length ? { failure: `Warp's ${missing.join(", ")} hook${missing.length > 1 ? "s" : ""} did not register: Warp cannot follow a launch`, warning: line } : { failure: null, warning: line };
 }
 // 3.4.22 (Z19): the Steam menu's capture after one Down.
 const STEAM_MENU_DOWN_KEY = "steam-menu-down";
@@ -7959,13 +8586,198 @@ function switchTab(model, id) {
         return { ok: false, reason: `tab not switched: ${String(error?.message ?? error).slice(0, 60)}` };
     }
 }
-function safe$3(run, fallback) { try {
+function safe$4(run, fallback) { try {
     const value = run();
     return value === undefined ? fallback : value;
 }
 catch {
     return fallback;
 } }
+// ---- 3.4.23 (AB2, AC2: "covers scroll under the title strip again", the strip and footer jumping on the TV) ----
+// Every Library capture keeps its focus strip, its footer and its grid's top edge in one place (within
+// LIBRARY_CHROME_SLACK_PX), and no grid starts above the strip's bottom. A walk's later screenfuls count too: the strip and
+// the footer never scroll. Pure: tests/core3423-tour.test.mjs.
+const LIBRARY_CHROME_KEY = "library-chrome";
+const LIBRARY_CHROME_TITLE = "Library: strip and footer in one place";
+const LIBRARY_CHROME_SLACK_PX = 1;
+function libraryChromeOf(snapshot, key) {
+    try {
+        const chrome = JSON.parse(snapshot)?.checks?.libraryChrome;
+        return chrome && typeof chrome === "object" ? { ...chrome, key } : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+const boxText = (box) => box ? `${Math.round(box.top * 10) / 10}+${Math.round(box.height * 10) / 10}` : "none";
+function libraryChromeStability(shots) {
+    const failures = [];
+    const near = (a, b) => !!a && !!b && Math.abs(a.top - b.top) <= LIBRARY_CHROME_SLACK_PX && Math.abs(a.height - b.height) <= LIBRARY_CHROME_SLACK_PX;
+    const first = { strip: shots.find(shot => shot.strip), footer: shots.find(shot => shot.footer), grid: shots.find(shot => typeof shot.gridTop === "number") };
+    for (const shot of shots) {
+        if (shot.strip && first.strip && !near(shot.strip, first.strip.strip))
+            failures.push(`strip at ${boxText(shot.strip)} on ${shot.key ?? "?"}, ${boxText(first.strip.strip)} on ${first.strip.key ?? "?"}`);
+        if (shot.footer && first.footer && !near(shot.footer, first.footer.footer))
+            failures.push(`footer at ${boxText(shot.footer)} on ${shot.key ?? "?"}, ${boxText(first.footer.footer)} on ${first.footer.key ?? "?"}`);
+        if (typeof shot.gridTop === "number" && first.grid && Math.abs(shot.gridTop - first.grid.gridTop) > LIBRARY_CHROME_SLACK_PX)
+            failures.push(`grid top ${Math.round(shot.gridTop)} px on ${shot.key ?? "?"}, ${Math.round(first.grid.gridTop)} px on ${first.grid.key ?? "?"}`);
+        if (shot.strip && typeof shot.gridTop === "number" && shot.gridTop < shot.strip.top + shot.strip.height - LIBRARY_CHROME_SLACK_PX)
+            failures.push(`covers scroll under the strip on ${shot.key ?? "?"} (grid top ${Math.round(shot.gridTop)} px, strip bottom ${Math.round(shot.strip.top + shot.strip.height)} px)`);
+        if (shot.strip && shot.shown === false)
+            failures.push(`no strip drawn on ${shot.key ?? "?"}`);
+    }
+    return { ok: failures.length === 0, failures: [...new Set(failures)].slice(0, 6) };
+}
+// ---- 3.4.23 (AB1, TOP PRIORITY: does Core's stylesheet make Steam's own work expensive?) ----
+// On the Library's first tab: for each variant (Core's sheet as shipped, off, without :has(), without [class*=], without
+// universal descendants, then halves of the named groups while one half is clearly cheaper), the sheet is switched,
+// left to settle, and the grid walked AB_STEPS down and back up under the frame-timing probe. Each variant is a capture
+// of its own ("styleab-<name>", the screenshot shows the page in that variant; index.json carries its perf), and the
+// "styleab" page holds the verdict line and every number (snapshot `styleAb`). The sheet is always restored, even when
+// the tour is cancelled mid-way.
+const STYLE_AB_KEY = "styleab";
+const STYLE_AB_TITLE = "Library: style A/B";
+const STYLE_AB_STEPS = 10;
+const STYLE_AB_SETTLE_MS = 900;
+const STYLE_AB_BISECT_DEPTH = 3;
+function abResultOf(name, perf, groups) {
+    return { name, ms: perf?.ms ?? 0, frames: perf?.frames ?? 0, p95Ms: perf?.p95Ms ?? 0, over33: perf?.over33 ?? 0, longTasks: perf?.longTasks ?? 0, longTaskMs: perf?.longTaskMs ?? 0,
+        ...(perf?.longTaskCoreMs !== undefined ? { longTaskCoreMs: perf.longTaskCoreMs } : {}), ...(groups?.length ? { groups } : {}) };
+}
+async function styleAbStep(deps, h) {
+    const ab = deps.styleAb;
+    if (deps.cancelled() || !(await h.begin(STYLE_AB_KEY, STYLE_AB_TITLE)))
+        return;
+    const tabs = safe$4(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+    if (tabs.length) {
+        safe$4(() => switchTab(deps.dom.tabModel("library"), tabs[0].id), undefined);
+        await deps.wait(1200);
+    }
+    const stats = safe$4(() => ab.stats(), undefined);
+    const results = [];
+    const measure = async (variant) => {
+        if (deps.cancelled())
+            return undefined;
+        if (!safe$4(() => ab.apply(variant), false)) {
+            h.log(`styleab: ${variant.name} not applied`);
+            return undefined;
+        }
+        try {
+            await deps.wait(STYLE_AB_SETTLE_MS);
+            let walker;
+            try {
+                walker = await deps.dom.focusWalker("grid");
+            }
+            catch {
+                walker = undefined;
+            }
+            if (!walker) {
+                h.log(`styleab: ${variant.name}: no walk`);
+                return undefined;
+            }
+            const probe = safe$4(() => deps.perf.start(), undefined);
+            const steps = [];
+            let down = 0;
+            for (let i = 0; i < STYLE_AB_STEPS && !deps.cancelled(); i++) {
+                safe$4(() => deps.keepAlive?.(), undefined);
+                let step;
+                try {
+                    step = await walker.step();
+                }
+                catch {
+                    break;
+                }
+                steps.push(step);
+                if (!step.moved)
+                    break;
+                down++;
+            }
+            for (let i = 0; i < down && walker.stepUp && !deps.cancelled(); i++) {
+                try {
+                    const step = await walker.stepUp();
+                    steps.push(step);
+                    if (!step.moved)
+                        break;
+                }
+                catch {
+                    break;
+                }
+            }
+            const perf = safe$4(() => probe?.stop(), undefined);
+            const result = abResultOf(variant.name, perf, variant.groups);
+            results.push(result);
+            h.log(`styleab: ${variant.name}: ${perfLine(perf)}`);
+            const summary = { ...walkSummary(steps, walker.viewport, [], 1), ...(perf ? { perf } : {}) };
+            await h.record(`${STYLE_AB_KEY}-${variant.name}`, `${STYLE_AB_TITLE}: ${variant.name}`, null, true, perf ? `${variant.name}: ${perfLine(perf)}`.slice(0, 200) : null, summary, { styleAbVariant: { ...variant, ...(variant.groups ? { groups: variant.groups.slice(0, 60) } : {}) } });
+            return result;
+        }
+        finally {
+            safe$4(() => ab.restore(), undefined);
+        }
+    };
+    try {
+        for (const variant of ab.variants)
+            await measure(variant);
+        // The halves of the named groups, while one half is clearly the cheaper one to take out.
+        let pool = safe$4(() => ab.groups(), []);
+        const off = results.find(r => r.name === "off"), core = results.find(r => r.name === "core");
+        const worth = !!off && !!core && core.ms > 0 && off.ms > 0 && (off.longTaskMs / off.ms) < (core.longTaskMs / core.ms) * 0.7;
+        for (let depth = 0; worth && depth < STYLE_AB_BISECT_DEPTH && pool.length >= 2 && !deps.cancelled(); depth++) {
+            const half = Math.ceil(pool.length / 2);
+            const left = await measure({ name: `groups-${depth + 1}a`, groups: pool.slice(0, half) });
+            const right = await measure({ name: `groups-${depth + 1}b`, groups: pool.slice(half) });
+            const next = safe$4(() => ab.bisectNext(pool, left, right), undefined);
+            if (!next)
+                break;
+            pool = next;
+        }
+        // The full sheet once more at the end: the first walk may have been the first to load some covers.
+        await measure({ name: "core" });
+    }
+    finally {
+        safe$4(() => ab.restore(), undefined);
+    }
+    const verdict = safe$4(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+    h.log(verdict.line);
+    await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, verdict.line.slice(0, 200), undefined, { styleAb: { stats, results, verdict: verdict.line, steams: verdict.steams } });
+}
+// ---- 3.4.23 (agent m4/3423-perf): the plugins' full-screen pages ----
+// Awesome Mix's full-screen pages (its YouTube Music page on Home, Library, Podcasts and Settings, and Now Playing),
+// Assemble's expanded view (its /discord route opens it) and The Collector's console page. Only for the plugins that are
+// installed (Decky's list); a tab not found is recorded as failed with its reason.
+const HEADER_SEARCH_KEY = "home-search-field";
+const PLUGIN_PAGES = {
+    mix: { plugin: /awesome mix|eternal-mix|now playing/i, page: "/awesome-mix/youtube-music-big-picture", nowPlaying: "/awesome-mix/fullscreen", tabs: [["library", 1], ["podcasts", 2], ["settings", 3]] },
+    assemble: { plugin: /assemble|discord/i, page: "/discord" },
+    collector: { plugin: /collector|romm/i, page: "/the-collector/console/ps2" },
+};
+async function pluginPageSteps(deps, runStep, t) {
+    const plugins = safe$4(() => deps.steam.deckyPlugins?.() ?? [], []);
+    const has = (pattern) => plugins.some(name => pattern.test(name));
+    const P = PLUGIN_PAGES;
+    if (has(P.mix.plugin)) {
+        const route = /^\/awesome-mix\/youtube-music-big-picture/;
+        await runStep({ key: "plugin-mix-home", title: "Awesome Mix: Home", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.mix.page); return { ok: true }; }, expect: { route } });
+        for (const [label, index] of deps.steam.pluginTab ? P.mix.tabs : []) {
+            let switched = false;
+            await runStep({ key: `plugin-mix-${label}`, title: `Awesome Mix: ${label[0].toUpperCase()}${label.slice(1)}`, settle: SETTLE_CONTENT,
+                enter: () => { if (!deps.steam.pluginTab)
+                    return { ok: false, reason: "plugin tabs unavailable" }; switched = safe$4(() => deps.steam.pluginTab(label, index), false); return switched ? { ok: true } : { ok: false, reason: `${label} tab not found on screen` }; },
+                expect: { route, selected: () => switched } });
+        }
+        await runStep({ key: "plugin-mix-now-playing", title: "Awesome Mix: Now Playing", settle: SETTLE_CONTENT, enter: () => { deps.steam.navigate(P.mix.nowPlaying); return { ok: true }; }, expect: { route: /^\/awesome-mix\/fullscreen/ } });
+    }
+    if (has(P.assemble.plugin)) {
+        await runStep({ key: "plugin-assemble-expanded", title: "Assemble: expanded view", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.assemble.page); return { ok: true }; }, expect: {},
+            after: () => { safe$4(() => deps.steam.escape(), undefined); } });
+    }
+    if (has(P.collector.plugin)) {
+        await runStep({ key: "plugin-collector-console", title: "The Collector: console page", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.collector.page); return { ok: true }; },
+            expect: { route: /^\/the-collector\/console\// } });
+    }
+    if (!deps.cancelled())
+        safe$4(() => deps.steam.navigate("/library/home"), undefined);
+}
 
 // Eternal Core 3.4.21 (Y0, Vonn: "the Library is still sluggish, just not as bad"): Core's own work, counted. Every hot
 // path Core runs while a page is open (the one-second sync, its mutation observer and the flush it schedules, a starfield
@@ -8464,14 +9276,14 @@ catch { /* Gone. */ } }
 // the open tab's count and sort.
 const LIBRARY_STRIP = { id: "core-library-strip", ...FOCUS_STRIP };
 const EN = { games: n => `${n} ${n === 1 ? "game" : "games"}`, sorted: { alpha: "sorted A–Z", recent: "sorted by last played", playtime: "sorted by play time", added: "sorted by date added", size: "sorted by size", release: "sorted by release date" } };
-const WORDS$5 = {
+const WORDS$6 = {
     en: EN,
     it: { games: n => `${n} ${n === 1 ? "gioco" : "giochi"}`, sorted: { alpha: "ordine A–Z", recent: "per ultima partita", playtime: "per tempo di gioco", added: "per data di aggiunta", size: "per dimensione", release: "per data di uscita" } },
     de: { games: n => `${n} ${n === 1 ? "Spiel" : "Spiele"}`, sorted: { alpha: "A–Z sortiert", recent: "nach zuletzt gespielt", playtime: "nach Spielzeit", added: "nach Hinzufügedatum", size: "nach Größe", release: "nach Erscheinungsdatum" } },
     fr: { games: n => `${n} ${n === 1 ? "jeu" : "jeux"}`, sorted: { alpha: "tri A–Z", recent: "par dernière partie", playtime: "par temps de jeu", added: "par date d'ajout", size: "par taille", release: "par date de sortie" } },
     es: { games: n => `${n} ${n === 1 ? "juego" : "juegos"}`, sorted: { alpha: "orden A–Z", recent: "por última partida", playtime: "por tiempo de juego", added: "por fecha de adición", size: "por tamaño", release: "por fecha de lanzamiento" } },
 };
-function stripWords(locale) { return WORDS$5[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? EN; }
+function stripWords(locale) { return WORDS$6[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? EN; }
 // Steam's sort, from whatever it carries: a word ("alphabetical", "LastPlayed", ...) or ELibrarySort-like numbers are
 // NOT guessed (an unknown value is no sort at all).
 function sortKeyOf(value) {
@@ -8591,238 +9403,6 @@ function syncLibraryStrip(doc, options) {
 // On a focus move (coreCoverEdge.ts): every strip of the document (the Library's, Search's) names the focused cover.
 const setLibraryStripTitle = setFocusStripTitle;
 function removeLibraryStrip(doc) { removeFocusStrip(doc, LIBRARY_STRIP.id); }
-
-// Eternal Core 3.4.10: the one focus and hover standard (docs/eternal/CORE-UI.md, "One focus standard (3.4.10)").
-//
-// Vonn: "The way the power menu looks should be the standard and that design pattern should be used throughout. Black
-// starfield background with crimson bar and gray highlights on hover." And: "If it can't do a left bar it should be a
-// crimson line underneath."
-//
-// 3.4.15 (Vonn's photo feedback, items 3, 12, 22, 23): "We should always be choosing positions that look the best." The
-// left bar is for wide, text-led list rows only. Everything compact, short or square (tabs, Quick Access rail icons,
-// icon buttons, small buttons, tiles, game art) takes a SHORT crimson line underneath, inside its box. A tab row shows one
-// bar only (the open tab's marker and the focus line are the same short line in the same place). No ring on art.
-//
-// Every focused or hovered thing Core styles takes its look from here, in one of three forms:
-//   row   : wide list rows (menu rows, settings rows, toggle and slider rows, list buttons): the soft grey fill, the
-//           crimson bar inside the left edge (in a reserved gutter: text never sits under it), white text. Nothing else:
-//           no ring, no lift, no glow, no underline, no inset shadow, no outline on a control inside the row.
-//   under : compact things (tabs, rail icons, segmented controls, buttons, icon buttons, top-bar items, fields): the same
-//           grey fill and a short crimson line centred along the bottom, inside the box.
-//   tile  : art (game covers, collection tiles, app icons, window previews): never a fill, never a ring; the same short
-//           crimson line, drawn by the tile's ::after inside the bottom of the art (focusMarkDeclarations).
-//
-// Pure and import-free on purpose: coreUiStyles.ts (Steam's windows) and corePalette.ts (Core's own pages) both build
-// on it, and tests load it alone.
-// The power menu's focused row as the TV shows it (3.4.9 UI Tour, 37-power-menu.jpg, a capture of Big Picture's frame):
-// rgb(75, 84, 93). Inside Steam's context menus Core writes `liftedFill` instead: Steam brightens a focused context-menu
-// item on its own (the same tour frame shows every colour in that row lifted about 1.75x: #2A2F36 becomes #4B545D, the
-// bar's #E0314A becomes about #FF567D), so writing the target there would land far lighter than the power menu.
-const CORE_FOCUS = {
-    fill: "#4B545D",
-    liftedFill: "#2A2F36",
-    bar: "#E0314A",
-    text: "#FFFFFF",
-    // The left bar: 3 px wide, 6 px in from the left edge, clear of the top and bottom by 8 px, rounded ends.
-    edge: { widthPx: 3, insetPx: 6, endPx: 8 },
-    // The line underneath: 3 px tall, 4 px up from the bottom edge, 28 px long and centred, rounded ends (3.4.15: short, the
-    // open-tab marker's length, never the box's full width).
-    line: { heightPx: 3, bottomPx: 4, lengthPx: 28 },
-    // 3.4.15: art's mark is the same short line (28 x 3, centred, 4 px up inside the art), with a hairline of black so it reads on bright art.
-    // 3.4.18 (V16, TV photo: the line seemed to sit behind a purple cover and blend in): drawn above every layer of the
-    // tile (MARK_LAYER), solid, never blended or filtered, with a thin dark backing (keyline) so it reads on any art.
-    mark: { heightPx: 3, bottomPx: 4, lengthPx: 28, keyline: "rgba(0, 0, 0, 0.55)" },
-    // The ring is retired on art (3.4.15, item 3). Kept for the few non-art callers that still name it (a checkbox).
-    ring: { offsetPx: 2, widthPx: 3 },
-    // The text gutter a row reserves for its bar (inset + width + a 6 px gap): a row's own left padding never goes below it.
-    gutterPx: 15,
-};
-// The left bar as background layers (two round caps and the bar between them): no pseudo-element, survives any corner.
-function focusEdgeLayers(color = CORE_FOCUS.bar, bar = CORE_FOCUS.edge) {
-    const r = bar.widthPx / 2, x = bar.insetPx + r, y = bar.endPx + r;
-    const cap = (at) => `radial-gradient(circle at ${x}px ${at}, ${color} ${r}px, transparent ${r + 0.1}px)`;
-    return {
-        "background-image": `${cap(`${y}px`)}, ${cap(`calc(100% - ${y}px)`)}, linear-gradient(${color}, ${color})`,
-        "background-size": `100% 100%, 100% 100%, ${bar.widthPx}px calc(100% - ${2 * y}px)`,
-        "background-position": `0 0, 0 0, ${bar.insetPx}px 50%`,
-        "background-repeat": "no-repeat",
-        "box-shadow": "none",
-    };
-}
-// The line underneath, the same way (round caps, a bar between them), so a rounded corner never bends it (3.4.9: the
-// inset-shadow underline bent at the corners of rounded tabs). 3.4.15: short and centred (lengthPx), whatever the box's width.
-function focusLineLayers(color = CORE_FOCUS.bar, line = CORE_FOCUS.line) {
-    const r = line.heightPx / 2, half = line.lengthPx / 2 - r, y = line.bottomPx + r;
-    const cap = (at) => `radial-gradient(circle at ${at} calc(100% - ${y}px), ${color} ${r}px, transparent ${r + 0.1}px)`;
-    return {
-        "background-image": `${cap(`calc(50% - ${half}px)`)}, ${cap(`calc(50% + ${half}px)`)}, linear-gradient(${color}, ${color})`,
-        "background-size": `100% 100%, 100% 100%, ${line.lengthPx - line.heightPx}px ${line.heightPx}px`,
-        "background-position": `0 0, 0 0, 50% calc(100% - ${line.bottomPx}px)`,
-        "background-repeat": "no-repeat",
-        "box-shadow": "none",
-    };
-}
-// The tile mark's stacking layer: above the cover's image, its overlays and Steam's badges inside the tile.
-const MARK_LAYER = 50;
-// 3.4.15: art's short line as the declarations of a pseudo-element (the tile's ::after): art covers its own background, so
-// the line is a small box of its own over the bottom of the art, centred. The tile must be positioned (relative or absolute).
-function focusMarkDeclarations(color = CORE_FOCUS.bar, mark = CORE_FOCUS.mark) {
-    return {
-        content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${mark.bottomPx}px`,
-        width: `${mark.lengthPx}px`, height: `${mark.heightPx}px`, "margin-left": `-${mark.lengthPx / 2}px`, "border-radius": "999px",
-        "background-color": color, "background-image": "none", "box-shadow": `0 0 0 1px ${mark.keyline}`, opacity: "1", "pointer-events": "none", "z-index": String(MARK_LAYER),
-        outline: "none", transform: "none", "mix-blend-mode": "normal", filter: "none",
-    };
-}
-// The ring as a box-shadow value.
-function focusRingValue(color = CORE_FOCUS.bar, ring = CORE_FOCUS.ring) {
-    return `0 0 0 ${ring.offsetPx}px #000000, 0 0 0 ${ring.offsetPx + ring.widthPx}px ${color}`;
-}
-// What every form clears: whatever another rule (Steam's, a plugin's, an older one of Core's) drew for focus.
-const CLEARED = { outline: "none", "outline-offset": "0", filter: "none", animation: "none", transform: "none", translate: "none", scale: "none", "text-shadow": "none" };
-// The declarations of one form. `fill`, `bar` and `text` change the colours only (a crimson primary button keeps its
-// crimson fill and takes a white line; Steam's context menus take liftedFill).
-function focusDeclarations(kind, options = {}) {
-    const fill = options.fill ?? CORE_FOCUS.fill, bar = options.bar ?? CORE_FOCUS.bar, text = options.text ?? CORE_FOCUS.text;
-    if (kind === "tile")
-        return { outline: "none", "outline-offset": "0", filter: "none", animation: "none", "box-shadow": "none" };
-    const layers = kind === "row" ? focusEdgeLayers(bar) : focusLineLayers(bar);
-    return { "background-color": fill, ...layers, color: text, ...CLEARED };
-}
-// The same as CSS text ("a:b;c:d"), for Core's own pages (style elements in the components).
-function focusCssText(kind, options = {}) {
-    const bang = options.important ? " !important" : "";
-    return Object.entries(focusDeclarations(kind, options)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
-}
-// The tile's mark alone, as CSS: `a::after,b::after{...}` (Core's own pages, beside a coreFocus("tile") body).
-function focusMarkRule(selectors, options = {}) {
-    const list = (Array.isArray(selectors) ? selectors : [selectors]).filter(Boolean);
-    if (!list.length)
-        return "";
-    const bang = options.important ? " !important" : "";
-    const body = Object.entries(focusMarkDeclarations(options.bar ?? CORE_FOCUS.bar)).map(([key, value]) => `${key}:${value}${bang}`).join(";");
-    return `${list.map(sel => `${sel}::after`).join(",")}{${body}}`;
-}
-// 3.4.16 (G2, Vonn's decision 6 Dec 01:02): a primary button (Play, Install, every other primary button of Core's) is
-// gunmetal at rest, like any other button, and crimson only while it has focus, with the short white line underneath.
-// No gradient, no outer ring, no lift. `rest` is the button's resting fill; `focus` its focused fill and line.
-const CORE_PRIMARY = { rest: "#2A2F36", text: "#FFFFFF", focus: "#E0314A", line: "#FFFFFF" };
-function primaryRestDeclarations() {
-    return { "background-color": CORE_PRIMARY.rest, "background-image": "none", color: CORE_PRIMARY.text, "box-shadow": "none", outline: "none", filter: "none" };
-}
-function primaryFocusDeclarations() {
-    return focusDeclarations("under", { fill: CORE_PRIMARY.focus, bar: CORE_PRIMARY.line, text: CORE_PRIMARY.text });
-}
-// Both as one CSS text: `rest{...}focused{...}` for Core's own pages.
-function primaryCss(rest, focused, important = true) {
-    const bang = important ? " !important" : "";
-    const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
-    const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean).join(",");
-    return `${list(rest)}{${text(primaryRestDeclarations())}}${list(focused)}{${text(primaryFocusDeclarations())}}`;
-}
-// 3.4.18 (V16, V17, V18): one cover-focus rule for every cover grid. 3.4.19 (W12, Vonn's locked decision 6 Dec: Gemini's
-// "Kinetic Dock · Smooth" with Neighbor Dim, Glass Sheen and Edge Guard; it replaces 3.4.18's 1.15x growth from the top
-// edge and W4's anchor-by-position): the focused cover lifts CORE_COVER_FOCUS.liftPx and scales by CORE_COVER_FOCUS.scale
-// (one transform: Steam's own scale and translate on the same element are cleared, so only one scale ever applies),
-// brightens a touch and drops a shadow; a one-shot glass sheen crosses it (its ::before); the 28 x 3 crimson bar scales in
-// 4 px up inside the art over a dark scrim (its ::after). The other covers of the grid or row holding the focus dim
-// (the grid is marked by the edge guard, coreCoverEdge.ts: no :has() across a long Library, which brought back item
-// 33's scroll lag). The origin follows the cover's place on screen (COVER_EDGE_ATTRIBUTE, written by the edge guard on
-// focus, since Steam's grids are virtualized): a cover in the bottom row grows up and away from the footer, one at the
-// left or right edge grows inwards. Reduced motion: no motion and no sheen.
-// One deviation from the spec, from Vonn's guide (no rings on art): the focused shadow has no 1 px white ring.
-// 3.4.20 (X19, Vonn's decision 18:59): no neighbour dim on any cover grid (Favorites, Library, Consoles, Media): the
-// hover is the same everywhere. 3.4.20 (X10, the Library's heavy slowdown): nothing is promoted or filtered at rest;
-// `will-change` and the filter are on the one focused cover only (every resting cover in a long Library carried
-// `will-change: transform, filter, box-shadow` and the dim's filter: dozens of promoted, filtered layers).
-const CORE_COVER_FOCUS = {
-    liftPx: 8,
-    scale: 1.022,
-    durInMs: 222,
-    durOutMs: 190,
-    easeIn: "cubic-bezier(0.2, 1.15, 0.35, 1)",
-    easeOut: "cubic-bezier(0.25, 0.9, 0.3, 1)",
-    focusedFilter: "brightness(1.07) contrast(1.04)",
-    focusedShadow: "0 16px 26px -6px rgba(0, 0, 0, 0.9)",
-    sheenDurMs: 420,
-    sheenEase: "cubic-bezier(0.22, 0.85, 0.32, 1)",
-    barWidthPx: 28,
-    barHeightPx: 3,
-    barBottomPx: 4,
-    barScrim: "0 2px 10px 4px rgba(0, 0, 0, 0.65)",
-};
-const COVER_FOCUS_SCALE = CORE_COVER_FOCUS.scale;
-const CORE_MEDIA_COVER_FOCUS = { liftPx: 6, scale: 1.026 };
-// The edge guard's mark on a cover: the edges of the screen it sits at ("bottom", "left", "right", space separated).
-// 3.4.20 (X19): the grid mark (COVER_GRID_ATTRIBUTE, the neighbour dim's scope) is no longer written.
-const COVER_EDGE_ATTRIBUTE = "data-core-edge";
-const COVER_EDGE_ORIGINS = { "": "50% 50%", bottom: "50% 88%", left: "24% 50%", right: "76% 50%", "bottom left": "24% 88%", "bottom right": "76% 88%" };
-// 3.4.19 (W20): Home's Recent shelf grows from 86% of its height (the shelf sits on the footer, so every cover is a
-// bottom-edge cover); the edge guard's left and right x origins stay. Written after coverFocusCss, at its specificity.
-const SHELF_ORIGIN_Y_PCT = 86;
-function shelfOriginCss(tiles) {
-    const x = (edges) => (COVER_EDGE_ORIGINS[edges] ?? "50% 50%").split(" ")[0];
-    const at = (edges) => edges ? `${tiles}${edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join("")}` : tiles;
-    return Object.keys(COVER_EDGE_ORIGINS).map(edges => `${at(edges)}{transform-origin:${x(edges)} ${SHELF_ORIGIN_Y_PCT}% !important}`).join("");
-}
-// How near an edge counts: a cover within EDGE_SIDE_PX of the left or right side, or whose bottom is within EDGE_BOTTOM_PX
-// of the footer's top (or the window's bottom when there is no footer).
-const COVER_EDGE_SIDE_PX = 64;
-const COVER_EDGE_BOTTOM_PX = 28;
-const COVER_EDGE_FOOTER_PX = 64;
-// The edges a cover at `rect` sits at, in the window (`width` x `height`), with the footer's top at `footerTop`. Pure.
-function coverEdges(rect, view, footerTop) {
-    const height = Number(view.height) || 1080, width = Number(view.width) || 1920;
-    const floor = Number.isFinite(footerTop) && footerTop > 0 && footerTop <= height ? footerTop : height - COVER_EDGE_FOOTER_PX;
-    const edges = [];
-    if (rect.bottom >= floor - COVER_EDGE_BOTTOM_PX)
-        edges.push("bottom");
-    if (rect.left <= COVER_EDGE_SIDE_PX)
-        edges.push("left");
-    else if (rect.right >= width - COVER_EDGE_SIDE_PX)
-        edges.push("right");
-    return edges;
-}
-function coverFocusDeclarations(tokens) {
-    const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
-    return {
-        rest: { position: "relative", overflow: "hidden", "transform-origin": COVER_EDGE_ORIGINS[""], "will-change": "auto", outline: "none", "box-shadow": "none",
-            scale: "none", translate: "none", transform: "none", filter: "none",
-            transition: `transform ${k.durOutMs}ms ${k.easeOut}, filter ${k.durOutMs}ms ease-out, box-shadow ${k.durOutMs}ms ease-out` },
-        focused: { "z-index": "20", scale: "none", translate: "none", transform: `translate3d(0, -${k.liftPx}px, 0) scale(${k.scale})`, filter: k.focusedFilter, "box-shadow": k.focusedShadow, outline: "none", "will-change": "transform",
-            transition: `transform ${k.durInMs}ms ${k.easeIn}, filter 120ms ease-out, box-shadow 140ms ease-out` },
-    };
-}
-const COVER_SHEEN_KEYFRAMES = "coreCoverSheen";
-// The room a scroller of covers keeps under and beside them: the lift above, the growth below and beside a cover of
-// `heightCss` / `widthCss` (CSS lengths).
-const coverGrowthBelow = (heightCss) => `calc(${heightCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
-const coverGrowthBeside = (widthCss) => `calc(${widthCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
-// The whole rule for the covers `rest` (and `focused`: the same covers with the focus): see CORE_COVER_FOCUS.
-function coverFocusCss(rest, focused, important = true, tokens) {
-    const bang = important ? " !important" : "";
-    const k = { ...CORE_COVER_FOCUS, ...(tokens ?? {}) };
-    const text = (declarations) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
-    const list = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean);
-    const tiles = list(rest), on = list(focused);
-    if (!tiles.length)
-        return "";
-    const { rest: at, focused: lifted } = coverFocusDeclarations(tokens);
-    const join = (tail, from = tiles) => from.map(sel => `${sel}${tail}`).join(",");
-    const origins = Object.entries(COVER_EDGE_ORIGINS).filter(([edges]) => edges).map(([edges, origin]) => `${join(edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join(""))}{transform-origin:${origin}${bang}}`).join("");
-    const sheen = `${join("::before")}{${text({ content: '""', display: "block", position: "absolute", inset: "-20%",
-        background: "linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.06) 54%, rgba(255, 255, 255, 0) 64%)",
-        transform: "translateX(-110%) skewX(-12deg)", opacity: "0", "pointer-events": "none", "z-index": "4", "box-shadow": "none", outline: "none" })}}` +
-        (on.length ? `${join("::before", on)}{animation:${COVER_SHEEN_KEYFRAMES} ${k.sheenDurMs}ms ${k.sheenEase} forwards${bang}}` : "") +
-        `@keyframes ${COVER_SHEEN_KEYFRAMES}{0%{transform:translateX(-110%) skewX(-12deg);opacity:0}18%{opacity:1}100%{transform:translateX(115%) skewX(-12deg);opacity:0}}`;
-    const bar = `${join("::after")}{${text({ content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${k.barBottomPx}px`,
-        width: `${k.barWidthPx}px`, height: `${k.barHeightPx}px`, margin: "0", "border-radius": `${k.barHeightPx / 2}px`, background: CORE_FOCUS.bar, "box-shadow": k.barScrim,
-        transform: "translateX(-50%) scaleX(0.25)", opacity: "0", "pointer-events": "none", "z-index": "5", outline: "none", filter: "none",
-        transition: "transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1), opacity 130ms ease-out" })}}` +
-        (on.length ? `${join("::after", on)}{${text({ transform: "translateX(-50%) scaleX(1)", opacity: "1" })}}` : "");
-    return `${tiles.join(",")}{${text(at)}}` + origins + (on.length ? `${on.join(",")}{${text(lifted)}}` : "") + sheen + bar +
-        `@media (prefers-reduced-motion: reduce){${tiles.join(",")},${join("::after")}{transition:none${bang}}${join("::before")}{animation:none${bang};display:none${bang}}}`;
-}
 
 // 3.4.20 (X19): the neighbour dim is gone, so the grid mark is no longer written; (X10) the focused cover is found from
 // Steam's focused element (focusedElement, coverOf), not by running every cover selector over the document.
@@ -9883,7 +10463,23 @@ function notificationsZ5Css() {
     const title = [`${ROOT} :has(> [data-core-notif-pill])`, `${ROOT} :has(> [data-core-notif-clear="header"])`];
     return `${title.join(",")}{${imp({ "flex-wrap": "nowrap", "align-items": "center", "padding-right": "12px", "min-width": "0", "white-space": "nowrap" })}}` +
         `${ROOT} [data-core-notif-pill]{${imp({ order: "1", flex: "none", "margin-left": "8px" })}}` +
-        `${ROOT} [data-core-notif-clear="header"]${CORE_UI_BOOST}{${imp({ order: "2", flex: "0 1 auto", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", padding: "0 8px", "margin-right": "0" })}}`;
+        `${ROOT} [data-core-notif-clear="header"]${CORE_UI_BOOST}{${imp({ order: "2", flex: "0 1 auto", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", padding: "0 8px", "margin-right": "0" })}}` +
+        notificationsAb10Css();
+}
+// 3.4.23 (AB10, tour 3.4.22 56 and Vonn's photo: CLEAR ALL still wrapped under the title). The 3.4.22 snapshot shows why
+// Z5 lost: Steam's title (_34nl5vUoFCDYYnmHNL7axB) kept qam-title's "flex-wrap: wrap" (the same specificity, a later rule),
+// so the pill stayed on the line and Clear all dropped to x 16, y 92. Here the title that holds Core's Clear all or pill
+// is one line at id strength (CORE_UI_BOOST twice): 20 px title, the pill after the text, Clear all at the right end
+// (margin-left auto), compact enough that "Notifications", the pill and the button fit Quick Access's 300 px column.
+const NOTIF_AB10 = { titlePx: 20, clearPadPx: 6, gapPx: 8 };
+function notificationsAb10Css() {
+    const boost = CORE_UI_BOOST.repeat(2);
+    const title = [`${ROOT} :has(> [data-core-notif-pill])${boost}`, `${ROOT} :has(> [data-core-notif-clear="header"])${boost}`];
+    return `${title.join(",")}{${imp({ display: "flex", "flex-wrap": "nowrap", "flex-direction": "row", "align-items": "center", gap: `${NOTIF_AB10.gapPx}px`, "white-space": "nowrap",
+        "min-width": "0", "font-size": `${NOTIF_AB10.titlePx}px`, "padding-right": "8px", "box-sizing": "border-box" })}}` +
+        `${ROOT} [data-core-notif-pill]${boost}{${imp({ order: "1", flex: "none", "margin-left": "0" })}}` +
+        `${ROOT} [data-core-notif-clear="header"]${boost}{${imp({ order: "2", flex: "0 0 auto", "margin-left": "auto", "margin-right": "0", padding: `0 ${NOTIF_AB10.clearPadPx}px`,
+            "letter-spacing": "0.04em", "max-width": "none", overflow: "visible" })}}`;
 }
 // 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it.
 // 3.4.13 polish (tour 71, Vonn: a crimson left bar means focus only, and a toast is never focused): the toast's crimson
@@ -10163,7 +10759,12 @@ function rules(mark) {
                     `${focused.join(",")}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL, "padding-left": `${ROW_GUTTER_PX}px`, "box-sizing": "border-box" })}}` +
                     `${field}::after,${focused.map(sel => `${sel}::after`).join(",")}{${imp({ content: "none", display: "none", "background-image": "none" })}}` +
                     `${focused.map(sel => `${sel} > svg:first-of-type`).join(",")}{${imp({ position: "static", transform: "none", translate: "none", opacity: "1", flex: "none", "margin-right": "8px" })}}` +
-                    `${focused.map(sel => `${sel} > svg:not(:first-of-type)`).join(",")}{${imp({ display: "none" })}}`;
+                    `${focused.map(sel => `${sel} > svg:not(:first-of-type)`).join(",")}{${imp({ display: "none" })}}` +
+                    // 3.4.23 (AC8, Vonn's photo 9002: the magnifier clipped at the field's left edge, the crimson bar through it): the
+                    // magnifier keeps its own place after the bar's gutter: never pulled left by Steam's offsets, never shrunk, SEARCH_ICON_GAP_PX
+                    // clear of the bar (the tour's searchIcon check measures it).
+                    `${focused.map(sel => `${sel} > svg:first-of-type`).join(",")}{${imp({ left: "auto", right: "auto", "margin-left": `${SEARCH_ICON_GAP_PX}px`, "flex-shrink": "0", "min-width": "18px", width: "18px", height: "18px", overflow: "visible" })}}` +
+                    `${focused.join(",")}{${imp({ "padding-left": `${ROW_GUTTER_PX}px`, overflow: "hidden" })}}`;
             } },
         // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
         // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
@@ -10612,7 +11213,7 @@ function rules(mark) {
                         // focus-within ancestors) lose only Steam's scale property; Core's own rules never use it there.
                         `${libraryScopes.map(scope => `${ROOT} ${scope} .Focusable:is(.gpfocus,.gpfocuswithin)`).join(",")}{${imp({ scale: "none" })}}` +
                         coverFocusCss([...lib, ...searchCovers], [...libFocused, ...searchCovers.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`)]) +
-                        libraryLineCss(lib) : "") +
+                        libraryLineCss(lib) + libraryLine3423Css(lib) : "") +
                     (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
             } },
         // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
@@ -10623,7 +11224,7 @@ function rules(mark) {
                 const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
                 return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
                     row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t) + libraryTabSwitchCss(scopes, s) +
-                    libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t);
+                    libraryTabRowCss(scopes, t) + library3422Css(scopes, s, t) + libraryBrandIconCss(scopes, t);
             } },
         // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
         // single marker as the Library, over a clear row so Home's stars show through it.
@@ -10790,7 +11391,12 @@ function rules(mark) {
                 // 3.4.19 (W5, W8: the open tab on Community and Mods wore a grey pill plate and a second line): a tab the palette
                 // reader marked is never given a focus look here; a tab row's only marker is libraryTabCss's.
                 const tabSel = s("tabbedpage", "Tab");
-                const notTab = tabSel ? `:not(${tabSel}):not(${tabSel} *)` : "";
+                // 3.4.23 (AC9, Vonn's photo 66e26d30: two crimson lines under the focused Notifications and Awesome Mix rail icons):
+                // Quick Access's rail tab (quickaccess Tab, _1S76C3gQf4oOTbLdTMVH0m in the 3.4.22 snapshot, read by the palette as
+                // compact) drew this rule's short line on its own box while qam-tabs drew the plate and line on its inset ::before:
+                // one line inside the plate and a second at the tab's bottom edge. A rail tab is never given a focus look here.
+                const qamTabSel = s("quickaccess", "Tab");
+                const notTab = [tabSel, qamTabSel].filter(Boolean).map(sel => `:not(${sel}):not(${sel} *)`).join("");
                 const accentButton = `${at(CORE_PAL_ATTRIBUTE, "accent")}:is(.DialogButton,button,[role="button"])`;
                 return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
                     // 3.4.16 (G2): an accent that is a button (Steam's blue primary buttons) is a primary button: gunmetal at rest,
@@ -11310,16 +11916,100 @@ function rules(mark) {
                 const blocks = scrollers.map(sel => `${sel} div:empty:not([style*="background-image"]):not([class*="core-"])`);
                 return `${blocks.join(",")}{${imp({ "background-color": COMMUNITY_SKELETON.fill, "background-image": "none", "box-shadow": "none", outline: `1px solid ${COMMUNITY_SKELETON.edge}`, "outline-offset": "-1px", animation: "none", opacity: "1" })}}`;
             } },
-        // 3.4.22 (Z8, tour 3.4.21 game-parity: "tab row at 73.65 px on Steam, 25.9 px on the ROM page"). Steam's row is sticky
-        // (game-tabs-clear-3420: top 0, a 40 px black top border pulled up by a -40 px margin) and stops under Steam's own
-        // compact play strip, which Steam keeps at the top of screen two; that strip carries Play, so Steam's row stays where
-        // it is (the design's reference). The ROM page's row (.romm-game-view .romm-tab-bar, 26-game-rom.json) was only
-        // relative, so it sat wherever the page was scrolled. It is now sticky the same way at Steam's measured offset
-        // (GAME_TAB_ROW_STEAM_TOP_PX), with the same 40 px black band above its tabs and the black reaching up to the top bar.
-        { id: "rom-tab-row-parity-3422", needs: [["appdetails", "ActionRow"]], css: () => {
+        // 3.4.23 (AC4 / AB4, Vonn's TV photo and tour 3.4.22 27-31: the ROM tab row sat halfway down screen two on a black band
+        // over the stars, 253.9 px down on Activity). 3.4.22's Z8 made the row sticky at a fixed 74 px with a 40 px black top
+        // border and a black shadow reaching 74 px up; The Collector's screen two keeps its play bar at the top and scrolls its
+        // page (.romm-core-page) below it, so that sticky offset counted from the page, not the screen. Withdrawn: the row is
+        // back in the page's flow right under the play bar, 8 px below the play section as Steam's tab row header sits under
+        // Steam's (tour 3.4.22 20: PlaySection bottom 756, TabHeaderRowWrapper top 764; 3.4.21 26 ROM: 758 / 766), and it draws
+        // no black of its own (W19's backing and its 40 px shadow came off too), so the stars show above and behind its tabs.
+        { id: "rom-tab-row-3423", needs: [["header", "Header"]], css: () => {
                 const row = `${ROOT} .romm-game-view .romm-tab-bar${CORE_UI_BOOST.repeat(2)}`;
-                return `${row}{${imp({ position: "sticky", top: `${GAME_TAB_ROW_STEAM_TOP_PX}px`, "border-top": `${GAME_TAB_ROW_TOP_PX}px solid #000000`, "margin-top": `-${GAME_TAB_ROW_TOP_PX}px`,
-                    "box-shadow": `0 -${GAME_TAB_ROW_STEAM_TOP_PX}px 0 0 #000000`, "z-index": GAME_TAB_ROW_BACKING["z-index"], "box-sizing": "content-box" })}}`;
+                return `${row}{${imp({ position: "relative", top: "auto", "border-top": "0", "margin-top": "0", "box-shadow": "none", "background-color": "transparent", "background-image": "none", "z-index": "auto" })}}`;
+            } },
+        // 3.4.23 (AC3, Vonn's TV photo: Resume slate grey and the X beside it a translucent box of another height and colour).
+        // A running game's play holder (actionbutton PlayButtonContainer, or the first child of appdetails
+        // ActionButtonAndStatusPanel; tour 3.4.22 20: div.QsZdWtHTlIK9KIKbscNTt holds Play, div._3ydigb6zZAjJ0JCDgHwSYA) holds
+        // Resume (Steam's PlayButton, already the locked 126 x 42 gunmetal / crimson button) and Steam's stop button after it.
+        // No class map names the stop button, so it is the holder's later focusable child (never Play itself). It is a square
+        // of Play's height, 8 px after Resume, gunmetal #23282E at rest and flat crimson with the white short line on focus,
+        // exactly Play's look. The Collector's ROM page draws its own (not touched here).
+        { id: "game-resume-stop-3423", needs: [["appdetails", "ActionRow"]], css: s => {
+                const B = CORE_PLAY_BUTTON;
+                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+                const a = (key) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+                const panel = d("ActionButtonAndStatusPanel");
+                const steam = ":not(.romm-game-view *)";
+                const holders = [a("PlayButtonContainer"), panel ? `${panel} > :first-child` : ""].filter(Boolean).map(sel => `${sel}${steam}`);
+                if (!holders.length)
+                    return "";
+                const play = s("actionbutton", "PlayButton");
+                const notPlay = play ? `:not(${play})` : "";
+                const control = ':is(.Focusable,.DialogButton,button,[role="button"])';
+                const stop = holders.flatMap(holder => [`${holder} > ${control}:not(:first-child)${notPlay}`, `${holder} > :not(:first-child)${notPlay} > ${control}:only-child`])
+                    .map(sel => `${sel}${CORE_UI_BOOST.repeat(3)}`);
+                const focused = stop.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`);
+                const line = focusLineLayers(B.line.color, { heightPx: B.line.heightPx, bottomPx: B.line.bottomPx, lengthPx: B.line.lengthPx });
+                return `${[...holders, ...(panel ? [`${panel}${steam}`] : [])].map(sel => `${sel}${CORE_UI_BOOST}`).join(",")}{${imp({ display: "flex", "flex-direction": "row", "align-items": "center", gap: `${PLAY_STOP_GAP_PX}px`, width: "auto", "max-width": "none", overflow: "visible", "flex-wrap": "nowrap" })}}` +
+                    `${stop.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", width: `${B.heightPx}px`, "min-width": `${B.heightPx}px`, "max-width": `${B.heightPx}px`,
+                        height: `${B.heightPx}px`, "min-height": `${B.heightPx}px`, "max-height": `${B.heightPx}px`, padding: "0", margin: "0", "box-sizing": "border-box", "border-radius": `${B.radiusPx}px`,
+                        "background-color": B.rest, "background-image": "none", color: B.text, border: "0", outline: "none", "box-shadow": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal",
+                        "backdrop-filter": "none", transform: "none", translate: "none", scale: "none", flex: "0 0 auto", "align-self": "center", animation: "none" })}}` +
+                    `${stop.map(sel => `${sel}:is(:hover,:active)`).join(",")}{${imp({ "background-color": B.rest, "background-image": "none", filter: "none", opacity: "1" })}}` +
+                    `${focused.join(",")}{${imp({ "background-color": B.focus, ...line, color: B.text, outline: "none", "box-shadow": "none", filter: "none", opacity: "1", transform: "none" })}}` +
+                    `${stop.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ display: "none", content: "none", opacity: "0" })}}` +
+                    `${stop.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", opacity: "1", color: B.text })}}` +
+                    `${stop.map(sel => `${sel} svg`).join(",")}{${imp({ width: "18px", height: "18px", flex: "none" })}}`;
+            } },
+        // 3.4.23 (AC6, Vonn's video 8986: while the sidebar is moved fast, the focused row and the buttons on Steam's own pages
+        // (Internet, Display, Customization, Cloud, Game Recording, Library, Interface, Home, In Game, Keyboard, System) and on
+        // Core's newly opened pages showed Steam's blue rgb(26,159,255) until a later pass). Frame 0, by the settings class maps alone
+        // (tour 3.4.22 36: the dialog div._33vqr13-jdnjTkKKTh414f, the sidebar row div._2mL2HfT5AkDXRi1YBnRWKa, the page in
+        // div.DialogContent_InnerWidth), never by data-core-route (written by a pass) or a reader's marks:
+        // - Steam's blue variables inside the dialog are Core's crimson (as Downloads, X17);
+        // - a focused sidebar row is the standard's row (#4B545D plate, 3 px crimson bar), its children clear;
+        // - a Steam button on a page is gunmetal #23282E at rest and flat crimson with the white short line focused; a dropdown
+        //   gunmetal, focused the grey plate with the crimson line; Core's own controls (class core-* / ph-*) keep their own look;
+        // - a toggle's rail is Core's (crimson on, gunmetal off) whatever Steam's rule order.
+        { id: "settings-frame0-3423", needs: [], needsAny: [["settings", "PagedSettingsDialog"], ["settings", "PagedSettingsDialog_PageListColumn"], ["settings", "PageListColumn"]], css: s => {
+                const dialogs = ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PageListColumn", "PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent"]
+                    .map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
+                const pages = ["PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent", "PagedSettingsDialog"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
+                const item = s("settings", "PagedSettingsDialog_PageListItem") || s("settings", "PageListItem");
+                const boost = CORE_UI_BOOST.repeat(2);
+                const own = ':not([class*="core-"]):not([class*="ph-"]):not([class*="core-"] *):not([class*="ph-"] *)';
+                const focus = ":is(.gpfocus,:focus-visible,:focus)";
+                const rows = item ? [`${ROOT} ${item}${boost}${focus}`, `${ROOT} ${item}${boost}:has(.gpfocus)`] : [];
+                const buttons = pages.map(page => `${page} .DialogButton${own}:not(.DialogDropDown)${boost}`);
+                const drops = pages.map(page => `${page} .DialogDropDown${own}${boost}`);
+                const out = [];
+                if (dialogs.length)
+                    out.push(`${dialogs.join(",")}{${imp({ "--gpSystemLightBlue": C.crimson, "--gpColor-Blue": C.crimson, "--gpStoreBlue": C.crimson, "--gpColor-BlueHi": C.crimson })}}`);
+                if (rows.length) {
+                    out.push(`${rows.join(",")}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL })}}`);
+                    out.push(`${rows.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}`);
+                    out.push(`${rows.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", color: C.white })}}`);
+                }
+                if (buttons.length) {
+                    out.push(`${buttons.join(",")}{${imp({ "background-color": SETTINGS_BUTTON_REST, "background-image": "none", color: C.steel, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}`);
+                    out.push(`${buttons.map(sel => `${sel}${focus}`).join(",")}{${imp(FOCUS_PRIMARY)}}`);
+                    out.push(`${buttons.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`);
+                }
+                if (drops.length) {
+                    out.push(`${drops.join(",")}{${imp({ "background-color": SETTINGS_BUTTON_REST, "background-image": "none", color: C.steel, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}`);
+                    out.push(`${drops.map(sel => `${sel}${focus}`).join(",")}{${imp(FOCUS_UNDER)}}`);
+                }
+                for (const map of ["gamepaddialog", "toggle"]) {
+                    if (!s(map, "ToggleRail"))
+                        continue;
+                    const rails = dialogs.map(scope => `${scope} ${s(map, "ToggleRail")}${boost}`);
+                    out.push(`${rails.join(",")}{${imp({ "background-color": CORE_TOGGLE.offTrack, "background-image": "none", "box-shadow": "none" })}}`);
+                    for (const on of [...new Set([s("gamepaddialog", "On"), s(map, "On")].filter(Boolean))]) {
+                        const lit = dialogs.flatMap(scope => [`${scope} ${s(map, "ToggleRail")}${on}${boost}`, ...(s(map, "Toggle") ? [`${scope} ${s(map, "Toggle")}${on} ${s(map, "ToggleRail")}${boost}`] : [])]);
+                        out.push(`${lit.join(",")}{${imp({ "background-color": CORE_TOGGLE.onTrack, "background-image": "none", "border-color": CORE_TOGGLE.onTrack })}}`);
+                    }
+                }
+                return out.join("");
             } },
         // 3.4.22 (Z22, Vonn's video: the controller stat flashed as a game page opened, then went): W16's shape selector never
         // matched Steam's stat (tour 20: div._2YTg3hVVde1EN1A4QVkvAE._38kosHRlxdvgwsxUEc7ubJ, hidden only by the script's
@@ -11341,6 +12031,16 @@ function rules(mark) {
         // the overlay's bare black. That box, while it holds Core's list, neither transforms, filters nor contains, so a fixed
         // layer inside it is placed on the screen (powerMenuPatch.ts placePowerBackdrop corrects whatever remains).
         { id: "power-menu-3422", needs: [["contextmenu", "contextMenuContents"]], css: s => `${ROOT} ${s("contextmenu", "contextMenuContents")}:has([data-core-power-list])${CORE_UI_BOOST},${ROOT} .BasicUIContextMenu:has([data-core-power-list])${CORE_UI_BOOST}{${imp({ transform: "none", "will-change": "auto", contain: "none", filter: "none", "backdrop-filter": "none", perspective: "none" })}}` },
+        // 3.4.23 (AB7, tour 3.4.22 55: the stars probe still failed on ModalOverlayBackground at 12%,55%): Z7 cleared the
+        // containing block on contextMenuContents and BasicUIContextMenu only, and Steam's opening animation transforms other
+        // layers between the overlay and the list. Every box that holds Core's power list, up to the document, neither
+        // transforms, filters, contains nor animates while it does, so the list's fixed Starfield (.core-power-backdrop)
+        // covers the screen from its corner (powerMenuPatch.ts followPowerBackdrop corrects whatever is left, frame by frame).
+        { id: "power-menu-3423", needs: [["contextmenu", "contextMenuContents"]], css: () => {
+                const holders = `${ROOT} :is(div,body):has([data-core-power-list])${CORE_UI_BOOST}`;
+                return `${holders}{${imp({ transform: "none", translate: "none", scale: "none", filter: "none", contain: "none", "will-change": "auto", perspective: "none", "backdrop-filter": "none", animation: "none" })}}` +
+                    `${ROOT} .core-power-backdrop${CORE_UI_BOOST}{${imp({ position: "fixed", left: "0", top: "0", right: "auto", bottom: "auto", width: "100vw", height: "100vh", "z-index": "-1" })}}`;
+            } },
         // 3.4.21 (Y12, tour 35: "Nothing downloading · Next: ..." read as a monospace face): the line used Core's display face
         // (Rajdhani, the clock's subset), whose even figures look typed. It is Core's text face, as Media's empty title.
         { id: "downloads-font-3421", needs: [["header", "Header"]], css: () => `${ROOT} .core-downloads-line.core-downloads-line${CORE_UI_BOOST.repeat(2)}{${imp({ "font-family": CORE_TEXT_FONT, "font-size": "20px", "font-weight": "700", "letter-spacing": "0" })}}` },
@@ -11657,6 +12357,22 @@ function rules(mark) {
                     `${focused.join(",")}{${imp({ ...FOCUS_ROW, "border-bottom-color": "transparent" })}}` +
                     (s("gamepaddialog", "Field") ? `${rows.map(row => `${row} ${s("gamepaddialog", "Field")}`).join(",")},${rows.map(row => `${row} ${s("gamepaddialog", "Field")}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "padding-left": "0" })}}` : "");
             } },
+        // ---- 3.4.23 (AC12, Vonn's photo 7094646c: Quick Access > Core's TV volume knob sat ~4 px above the track) ----
+        // quick-slider-3422 made the track 4 px and the knob 15 px, but Steam keeps placing the knob for its own sizes (the
+        // handle top-anchored in a container sized for Steam's knob), so its centre rose off the track's midline. In Core's
+        // Quick Access sliders the control is a 16 px band with the track on its midline (6 px down, 4 px tall), the handle's
+        // container spans the band and centres the knob vertically; nothing horizontal (Steam's own value position) changes.
+        // The tour measures it (coreUiChecks.ts quickSliderKnob: knob centre within 2 px of the track's midline).
+        { id: "quick-slider-3423", needs: [["slider", "SliderTrack"], ["slider", "SliderHandle"]], css: s => {
+                const z = ":not(#core-ac12)";
+                const scope = `${ROOT} .ph-controls .ph-quick-slider${z}`;
+                const at = (key) => s("slider", key) ? `${scope} ${s("slider", key)}` : "";
+                const control = at("SliderControl"), track = at("SliderTrack"), holder = at("SliderHandleContainer"), handle = at("SliderHandle");
+                return (control ? `${control}{${imp({ position: "relative", height: `${AC12_SLIDER.bandPx}px`, "min-height": `${AC12_SLIDER.bandPx}px`, "padding-top": "0", "padding-bottom": "0" })}}` : "") +
+                    `${track}{${imp({ position: "absolute", left: "0", right: "0", width: "auto", top: `${(AC12_SLIDER.bandPx - AC12_SLIDER.trackPx) / 2}px`, bottom: "auto", height: `${AC12_SLIDER.trackPx}px`, margin: "0" })}}` +
+                    (holder ? `${holder}{${imp({ top: "0", bottom: "0", height: "auto", "margin-top": "0", "margin-bottom": "0", display: "flex", "align-items": "center" })}}` : "") +
+                    `${handle}{${imp({ top: "auto", bottom: "auto", "margin-top": "0", "margin-bottom": "0", "align-self": "center", translate: "none" })}}`;
+            } },
         // 3.4.5 (approved): one checkbox everywhere Core styles (Steam Settings' boxes such as 24-hour clock, Core's pages,
         // plugin pages): square, raised, crimson with a white tick when on, the crimson bar on focus. A toggle (its rail) is
         // never taken for a checkbox.
@@ -11872,6 +12588,84 @@ function rules(mark) {
                         `${black.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
                     (m("AppRunningControls") ? `${m("AppRunningControls")} :is([class*="Separator"],[class*="Divider"],[class*="Underline"],hr){${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER, "box-shadow": "none" })}}` : "") +
                     (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": NAV_DIVIDER, "background-image": "none", "border-color": NAV_DIVIDER })}}` : "");
+            } },
+        // ---- 3.4.23 (AC14, Vonn's in-game photos 4f66845a / 6607b117, Persona 3 Reload) ----
+        // 1. The left menu could not scroll in a game. In the game overlay's MainMenu window the nav list (Menu) is the same
+        //    element as in Big Picture's 240 px menu window, but sits inside a full-screen wrapper (data-core-wide); here it is
+        //    a column of its own height that starts at the top under the logo band and scrolls (no scrollbar), so Steam's
+        //    focus can bring every row into view.
+        // 2. The big controller diagram on the right of the in-game menu: Steam opens the game's panel on its Controller page
+        //    (AppOverlay Root redirects there), so the layout filled the right half before anyone asked. It is hidden until the
+        //    controller column is the focused one (Controller settings chosen: ControllerColumnFocused on the game's column, or
+        //    Steam's FocusedColumn on the pane), so the paused game shows on the right.
+        // 3. The collapsed icon rail: with the game's list focused the rail is INGAME_RAIL_PX wide, shows only the icons and
+        //    Core's emblem (the CORE / by Eternal lockup was cut to "C / by"), and the game's list starts at its right edge
+        //    instead of covering it. Steam's collapsed state is not in any class Core reads, so coreInGameLayout.ts measures the
+        //    overlay's menu (the game column's left edge against the rail) and sets INGAME_RAIL_ATTRIBUTE and INGAME_SHIFT_VAR on
+        //    that window's root; these rules only apply while it is set.
+        { id: "ingame-menu-3423", needs: [["mainmenu", "Menu"]], needsAny: [["mainmenu", "AppColumn"], ["mainmenu", "NavigationColumn"]], css: s => {
+                const z = ":not(#core-ac14)";
+                const menu = `${ROOT} ${s("mainmenu", "Menu")}:is([${CORE_WIDE_ATTRIBUTE}] *)${z}`;
+                const app = s("mainmenu", "AppColumn"), focusedCtl = s("mainmenu", "ControllerColumnFocused");
+                const panes = [s("configsummary", "ControllerConfiguratorSummary"), s("configurator", "ControllerConfiguratorMain"), s("overlay", "ControllerConfiguratorWrapper")].filter(Boolean);
+                const resting = app && focusedCtl ? `${ROOT} ${app}:not(${focusedCtl}):not(:has(${focusedCtl})):not(:has(.FocusedColumn))${z}` : "";
+                // 3.4.23 (Vonn and Gemini 01:21): with Controller settings focused (coreGameColumn.ts tags that row), Core's compact
+                // layout card (coreInGameRuntime.ts ControllerPreviewCard) slides in on the right; otherwise it is not drawn.
+                const previewing = app ? `${ROOT} ${app}:has(.${INGAME_ROW_CONTROLLER_CLASS}:is(.gpfocus,:focus-visible))${z}` : "";
+                const card = `${ROOT} .${INGAME_PREVIEW_CLASS}${z}`;
+                const keep = [app, s("mainmenu", "AppColumnContent")].filter(Boolean).map(sel => `:not(${sel})`).join("");
+                const diagram = resting && panes.length ? panes.flatMap(pane => [pane, `div:has(> ${pane})`, `div:has(> * > ${pane})`, `div:has(> * > * > ${pane})`, `div:has(> * > * > * > ${pane})`])
+                    .map(sel => `${resting} ${sel}${keep}`) : [];
+                const collapsed = `:is(html[${INGAME_RAIL_ATTRIBUTE$1}="collapsed"] *)`;
+                const rail = `${ROOT} ${s("mainmenu", "Menu")}${collapsed}${z}`;
+                const label = s("mainmenu", "ItemLabel");
+                const px = `${INGAME_RAIL_PX$1}px`;
+                return `${menu}{${imp({ "justify-content": "flex-start", "overflow-y": "auto", "overflow-x": "hidden", "min-height": "0", "max-height": "100%", height: "100%", "box-sizing": "border-box",
+                    "padding-bottom": "24px", "scrollbar-width": "none", "scroll-padding-top": `${CORE_MENU_LOGO_BAND}px`, "scroll-padding-bottom": "24px", "overscroll-behavior": "contain" })}}` +
+                    `${menu}::-webkit-scrollbar{${imp({ display: "none", width: "0", height: "0" })}}` +
+                    (diagram.length ? `${diagram.join(",")}{${imp({ visibility: "hidden", "pointer-events": "none" })}}` : "") +
+                    `${card}{${imp({ display: "none" })}}` +
+                    (previewing ? `${previewing} .${INGAME_PREVIEW_CLASS}{${imp({ display: "flex", "flex-direction": "column", gap: "8px", position: "fixed", right: "4vw", top: "30vh", width: "min(30vw, 420px)",
+                        "box-sizing": "border-box", padding: "18px 20px", "border-radius": "12px", "background-color": "rgba(8,10,14,0.86)", border: `1px solid ${SETTINGS_HAIRLINE_3420}`, "box-shadow": "none",
+                        "pointer-events": "none", "z-index": "20", animation: "core-ingame-preview-in 220ms cubic-bezier(.22,1,.36,1) both" })}}` +
+                        `${previewing} .${INGAME_PREVIEW_CLASS}-kicker{${imp({ "font-size": "11px", "font-weight": "700", "letter-spacing": "0.12em", color: C.hint })}}` +
+                        `${previewing} .${INGAME_PREVIEW_CLASS}-name{${imp({ "font-size": "17px", "font-weight": "700", color: C.white, "line-height": "1.25" })}}` +
+                        `${previewing} .${INGAME_PREVIEW_CLASS}-binds{${imp({ display: "flex", "flex-wrap": "wrap", gap: "6px" })}}` +
+                        `${previewing} .${INGAME_PREVIEW_CLASS}-binds > span{${imp({ padding: "3px 8px", "border-radius": "6px", "background-color": FIELD_FILL, color: C.steel, "font-size": "12px" })}}` +
+                        `${previewing} .${INGAME_PREVIEW_CLASS}-hint{${imp({ "margin-top": "4px", "font-size": "12px", color: C.hint })}}` : "") +
+                    `${rail}{${imp({ width: px, "min-width": px, "max-width": px, "overflow-x": "hidden" })}}` +
+                    (label ? `${rail} ${label}{${imp({ opacity: "0", "max-width": "0", overflow: "hidden" })}}` : "") +
+                    // The icons centred in the 56 px rail.
+                    (s("mainmenu", "Item") ? `${rail} ${s("mainmenu", "Item")}{${imp({ "justify-content": "center", "padding-left": "0", "padding-right": "0", "margin-left": "0" })}}` : "") +
+                    (s("mainmenu", "ItemIcon") ? `${rail} ${s("mainmenu", "ItemIcon")}{${imp({ margin: "0", flex: "0 0 32px" })}}` : "") +
+                    `${rail}::before{${imp({ background: `url(${JSON.stringify(INGAME_RAIL_EMBLEM)}) center ${Math.round((CORE_MENU_LOGO_BAND - INGAME_RAIL_EMBLEM_PX) / 2)}px / ${INGAME_RAIL_EMBLEM_PX}px ${INGAME_RAIL_EMBLEM_PX}px no-repeat` })}}` +
+                    (app ? `${ROOT} ${app}${collapsed}${z}{${imp({ "margin-left": `var(${INGAME_SHIFT_VAR$1}, 0px)` })}}` : "");
+            } },
+        // ---- 3.4.23 (AC14, Vonn's photos b1102918 / 40478e76: Controller settings and Community Layouts all Steam blue) ----
+        // A game's controller configurator pages (coreChromeState.ts routePage "controller-config") in Core's Option B look:
+        // the page black (the stars of the fallback layer), Steam's blue panels and cards clear with a hairline under each
+        // row, a focused row the #4B545D plate with the crimson bar in its gutter, every button gunmetal at rest and flat
+        // crimson with the short white line when focused, fields the subtle translucent fill. No class map names these pages'
+        // parts, so they are reached by the route and by Steam's own unhashed classes (.Panel, .Focusable, .DialogButton,
+        // .DialogDropDown, input). The in-game overlay's configurator keeps overlay-configurator and ingame-focus-3422.
+        { id: "controller-config-3423", needs: [["header", "Header"]], css: s => {
+                const z = ":not(#core-ac14-config)";
+                const toggleParts = ["gamepaddialog", "toggle"].flatMap(map => ["Toggle", "ToggleRail", "ToggleSwitch"].map(key => s(map, key))).filter(Boolean);
+                const notToggle = toggleParts.length ? `:not(:is(${toggleParts.join(",")}))` : "";
+                const page = `${ROOT} [data-react-nav-root]:is(html[${CORE_PAGE_ATTRIBUTE$1}="controller-config"] *)`;
+                const leaf = `.Panel.Focusable:not(:has(.Panel.Focusable)):not(.DialogButton):not(button)`;
+                const button = `:is(.DialogButton,button):not([role="switch"]):not([role="checkbox"])`;
+                return `${page}${z}{${imp({ "background-color": C.black, "background-image": "none" })}}` +
+                    `${page} :is(.Panel,div:has(> .Panel)):not(.gpfocus):not(.gpfocuswithin):not(:focus-visible):not(${button}):not(.DialogDropDown)${notToggle}${z}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                    `${page} ${leaf}${z}{${imp({ "border-radius": CONTROL, "border-bottom": `1px solid ${SETTINGS_HAIRLINE_3420}`, outline: "none" })}}` +
+                    `${page} ${leaf}:is(.gpfocus,:focus-visible)${z}{${imp({ ...FOCUS_ROW, "border-radius": CONTROL, "border-bottom-color": "transparent" })}}` +
+                    `${page} ${leaf}:is(.gpfocus,:focus-visible)${z} *{${imp({ color: C.white })}}` +
+                    `${page} ${button}${z}{${imp({ ...PRIMARY_REST, "background-color": Z33_BUTTON_REST, "border-radius": CONTROL, border: "0" })}}` +
+                    `${page} ${button}:is(.gpfocus,:focus-visible)${z}{${imp({ ...FOCUS_PRIMARY, "border-radius": CONTROL })}}` +
+                    `${page} .DialogDropDown${z}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
+                    `${page} .DialogDropDown:is(.gpfocus,:focus-visible)${z}{${imp({ ...FOCUS_UNDER, "border-radius": CONTROL })}}` +
+                    `${page} :is(input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),textarea,.DialogInput)${z}{${imp({ "background-color": FIELD_FILL, "background-image": "none", color: C.white, border: "0", "box-shadow": "none", "border-radius": CONTROL })}}` +
+                    `${page} :is(input,textarea,.DialogInput):is(:focus,.gpfocus)${z}{${imp({ "background-color": CORE_FOCUS.fill, ...focusEdgeLayers(C.crimson) })}}`;
             } },
         { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
                 const k = (map, key) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
@@ -12179,6 +12973,8 @@ const CORE_SEARCH_MAX_PX = 320;
 // only while it holds the focus.
 const CORE_SEARCH_ICON_PX = 40;
 const CORE_SEARCH_OPEN_MS = 120;
+// 3.4.23 (AC8): the air between the focused field's crimson bar gutter and its magnifier.
+const SEARCH_ICON_GAP_PX = 4;
 // 3.4.0 (UI Tour: the top bar differed by page): one top bar everywhere. The clock group keeps Steam's own place at the
 // right on every page (the date script's "Clock on the left" order is overridden while Core UI is on: on the Library
 // it put the clock before a full-width search field, near the middle of the screen), and the search field is the
@@ -12274,6 +13070,19 @@ const LIBRARY_TOP_CLEAR_PX = 16;
 // Home's capsules (3.3.8): smaller at the TV's 1348 x 758 viewport, so Steam's focus growth stays inside the row.
 const CORE_HOME_CAPSULE_SCALE = 0.8;
 const CORE_TAB_ICON_PX = 24;
+// 3.4.23 (AC12): Core's Quick Access slider band: 16 px tall, the 4 px track on its midline, the 15 px knob centred on it.
+// 3.4.23 (AC14): the in-game rail's state and the game list's shift, set by coreInGameLayout.ts on the overlay's menu
+// window root (equal to coreInGameLayout.ts's own constants; a test keeps them equal); the collapsed rail's width and emblem.
+const INGAME_RAIL_ATTRIBUTE$1 = "data-core-ingame-rail";
+const INGAME_SHIFT_VAR$1 = "--core-ingame-shift";
+const INGAME_RAIL_PX$1 = 56;
+const INGAME_RAIL_EMBLEM_PX = 30;
+// 3.4.23 (Vonn and Gemini 01:21): equal to coreGameColumn.ts GAME_ROW_CONTROLLER_CLASS and coreInGameLayout.ts
+// PREVIEW_CLASS (a test keeps them equal).
+const INGAME_ROW_CONTROLLER_CLASS = "core-game-row-controller";
+const INGAME_PREVIEW_CLASS = "core-ingame-preview";
+const INGAME_RAIL_EMBLEM = "data:image/svg+xml," + encodeURIComponent(CORE_EMBLEM_SVG);
+const AC12_SLIDER = { bandPx: 16, trackPx: 4};
 // 3.4.18 (V13, V15, Vonn: the Steam menu and the Settings sidebar still showed Steam's highlight, the focused entry only
 // turning white; the Power menu is the reference): one rule for every navigation list, so the three cannot drift apart.
 // The focused entry is the grey plate (CORE_FOCUS.fill, or `fill` where Steam lifts what is written: its context menus)
@@ -12526,9 +13335,10 @@ const GAME_LAUNCHING_ATTR = "data-core-game-launching";
 // 3.4.22 (Z25): the Activity composer's hairline at rest. (Z24): Community's loading skeletons, near-invisible.
 const ACTIVITY_HAIRLINE = "rgba(255,255,255,0.12)";
 const COMMUNITY_SKELETON = { fill: "rgba(255,255,255,0.03)", edge: "rgba(255,255,255,0.06)" };
-// 3.4.22 (Z8): where Steam's sticky game tab row stops on screen two (its box top under Steam's compact play strip, tour
-// 3.4.21 game-parity 73.65 px), which the ROM page's row now matches.
-const GAME_TAB_ROW_STEAM_TOP_PX = 74;
+// 3.4.23 (AC3, Vonn's decision): the X stop button sits this far after Resume, at Play's height.
+const PLAY_STOP_GAP_PX = 8;
+// 3.4.23 (AC6): a Steam button on a Settings page at rest (the primary buttons' gunmetal).
+const SETTINGS_BUTTON_REST = "#23282E";
 // 3.4.22 (Z4): withdrawn. The 3.4.21 tour captured both written values unchanged (Play #8B1C2C, the power menu's rows
 // #2A2F35): no brightening exists now, so Steam's focused Play and power-menu rows take the true colours.
 const CORE_STEAM_FOCUS = { fill: CORE_FOCUS.fill, crimson: "#E0314A" };
@@ -13043,6 +13853,36 @@ function mergeMaps(maps) {
     }
     return out;
 }
+// ---- 3.4.23 (agent m4/3423-perf, AC2: the crimson line on Library covers still invisible on the TV and in the 3.4.22
+// tour's own capture, 10-library-all-games: 100% Orange Juice lifted, no line, while the libraryLine probe passed on
+// computed content / opacity / z-index alone) ----
+// Steam draws its own focus glow on the portrait box's ::after; every property Core's line does not set is Steam's.
+// Within the box's isolated stacking context a blend mode, a clip or a mask left from Steam's glow mixes the line into
+// the art (a faint sliver on dark covers, nothing on bright ones, exactly as captured). The line is drawn plain: normal
+// blending, no clip, no mask, no backdrop filter, visible, absolutely placed. The tour's libraryLinePaint check
+// (coreUiChecks.ts) hit-tests the line and names what paints over it, so the next build is decided by evidence.
+function libraryLine3423Css(boxes) {
+    if (!boxes.length)
+        return "";
+    return `${boxes.map(sel => `${sel}::after`).join(",")}{${imp({ "mix-blend-mode": "normal", "clip-path": "none", mask: "none", "-webkit-mask": "none", "backdrop-filter": "none",
+        visibility: "visible", position: "absolute", display: "block", "background-image": "none" })}}`;
+}
+// ---- 3.4.23 (AC2, decision 7 Dec 23:45): the open console tab's icon in its brand colour, one crimson line only ----
+// The icon is the tab's --core-icon (coreLibraryIcons.ts), drawn by the tab title's ::before. On the open family tab it
+// becomes a mask over the brand colour (so the icon's own shape, filled with the brand), other tabs keep the icon as
+// drawn; the crimson line under the open tab stays the row's only marker (libraryTabCss).
+const LIBRARY_BRAND_COLOURS = { playstation: "#3E8BFF", nintendo: "#E60012", sega: "#0089CF", xbox: "#107C10", retro: "#FF8A1F" };
+function libraryBrandIconCss(scopes, t) {
+    const selected = t("libraryTabSelected"), titles = t("libraryTabTitle");
+    if (!scopes.length || !selected.length)
+        return "";
+    return Object.entries(LIBRARY_BRAND_COLOURS).map(([family, colour]) => {
+        const tabs = selected.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}][${CORE_UI_TONE_ATTRIBUTE}="${family}"][${CORE_UI_ICON_ATTRIBUTE}]`);
+        const icons = titles.length ? tabs.flatMap(tab => titles.map(title => `${tab} ${title}::before`)) : tabs.map(tab => `${tab}::before`);
+        return `${scopes.flatMap(scope => icons.map(icon => `${scope} ${icon}`)).join(",")}{${imp({ "background-color": colour, "background-image": "none",
+            "-webkit-mask": "var(--core-icon) center / contain no-repeat", mask: "var(--core-icon) center / contain no-repeat" })}}`;
+    }).join("");
+}
 
 // Eternal Core 3.4.3 (docs/eternal/CORE-UI.md, "The Core Dashboard: one system hub") made the Core Dashboard Core's one
 // full-screen system hub. 3.4.15-3.4.17 (QUEUE-3.4.15 item 20 and G8, Vonn: retire the Core Dashboard) moved every part of
@@ -13282,7 +14122,7 @@ function style$a(view, element) {
         return undefined;
     }
 }
-function rectOf$2(element) {
+function rectOf$3(element) {
     try {
         const r = element.getBoundingClientRect();
         return { left: r.left, top: r.top, width: r.width, height: r.height, right: r.left + r.width, bottom: r.top + r.height };
@@ -13299,7 +14139,7 @@ const CLEAR_ATTRIBUTE = "data-core-ui-clear";
 // translucent colour (no picture) so the stylesheet makes it clear. Buttons, inputs, sliders and pictures are never
 // touched. Bounded: at most `limit` elements are looked at, `depth` levels down. Answers how many were tagged.
 function clearOpaqueLayers(host, view, options = {}) {
-    const hostRect = rectOf$2(host);
+    const hostRect = rectOf$3(host);
     if (!hostRect || hostRect.width <= 0 || hostRect.height <= 0)
         return 0;
     const share = options.share ?? 0.3, limit = options.limit ?? 600, maxDepth = options.depth ?? 10;
@@ -13336,7 +14176,7 @@ function clearOpaqueLayers(host, view, options = {}) {
         catch {
             already = false;
         }
-        const rect = rectOf$2(element);
+        const rect = rectOf$3(element);
         if (rect && rect.width * rect.height >= area * share && !already) {
             const computed = style$a(view, element);
             const colour = parseColor(computed?.backgroundColor ?? computed?.["background-color"]);
@@ -13363,7 +14203,7 @@ function clearOpaqueLayers(host, view, options = {}) {
 // What is behind the top bar or the button-hint bar: game art (a picture, a video, an image background) keeps it
 // clear; a plain page makes it pure black. Three points along it are checked; any art among them wins.
 function chromeState(element, doc, view, starsAttribute = "data-core-ui-stars") {
-    const rect = rectOf$2(element);
+    const rect = rectOf$3(element);
     if (!rect || rect.width <= 0 || rect.height <= 0 || typeof doc?.elementsFromPoint !== "function")
         return undefined;
     const y = Math.min(view.innerHeight - 1, Math.max(0, rect.top + rect.height / 2));
@@ -13429,7 +14269,7 @@ function settleChrome(memory, next, now) {
 function keepBelowLogo(menu, itemSelector, band, view, edits) {
     if (!itemSelector)
         return undefined;
-    const menuRect = rectOf$2(menu);
+    const menuRect = rectOf$3(menu);
     if (!menuRect || menuRect.height <= 0)
         return undefined;
     let first;
@@ -13439,7 +14279,7 @@ function keepBelowLogo(menu, itemSelector, band, view, edits) {
     catch {
         first = undefined;
     }
-    const itemRect = first ? rectOf$2(first) : undefined;
+    const itemRect = first ? rectOf$3(first) : undefined;
     if (!first || !itemRect || itemRect.height <= 0)
         return undefined;
     const padding = px$1(style$a(view, menu)?.paddingTop);
@@ -14390,7 +15230,7 @@ function coreFontsCss() {
 // downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
 const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
 const DOWNLOADS_LINE_CLASS = "core-downloads-line";
-const WORDS$4 = {
+const WORDS$5 = {
     en: { idle: "Nothing downloading", next: "Next" },
     it: { idle: "Nessun download in corso", next: "Prossimo" },
     es: { idle: "No se descarga nada", next: "Siguiente" },
@@ -14406,7 +15246,7 @@ const WORDS$4 = {
 };
 function coreDownloadsWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$4[language] ?? WORDS$4.en;
+    return WORDS$5[language] ?? WORDS$5.en;
 }
 const clean$4 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 // The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
@@ -15429,7 +16269,7 @@ function railMove(button, where) {
         return "into-rail";
     return "steam";
 }
-const rectOf$1 = (element) => { try {
+const rectOf$2 = (element) => { try {
     return element.getBoundingClientRect();
 }
 catch {
@@ -15478,14 +16318,14 @@ function installQamRail(doc, select) {
             if (!rail)
                 return;
             const inRail = rail.contains(focused);
-            const content = Array.from(menu.children).find((child) => child !== rail && !child.contains(rail) && visible$2(rectOf$1(child)));
+            const content = Array.from(menu.children).find((child) => child !== rail && !child.contains(rail) && visible$2(rectOf$2(child)));
             if (!inRail)
                 lastContent = focused;
-            const here = rectOf$1(focused);
+            const here = rectOf$2(focused);
             const rightOfFocus = !inRail && !!here && leaves(content ?? menu).some(node => {
                 if (node === focused || rail.contains(node))
                     return false;
-                const r = rectOf$1(node);
+                const r = rectOf$2(node);
                 return visible$2(r) && r.left >= here.right - 1 && r.top < here.bottom && r.bottom > here.top;
             });
             const move = railMove(button, { inRail, rightOfFocus, takesSides: !inRail && takesSides(focused) });
@@ -15501,14 +16341,14 @@ function installQamRail(doc, select) {
                 return;
             }
             // Into the content: where focus last was there, else the item nearest the open tab's height.
-            if (lastContent?.isConnected && content?.contains(lastContent) && visible$2(rectOf$1(lastContent))) {
+            if (lastContent?.isConnected && content?.contains(lastContent) && visible$2(rectOf$2(lastContent))) {
                 lastContent.focus?.();
                 return;
             }
-            const from = rectOf$1(focused);
-            const targets = leaves(content ?? menu).filter(node => !rail.contains(node) && visible$2(rectOf$1(node)));
-            const best = targets.sort((a, b) => Math.abs((rectOf$1(a).top + rectOf$1(a).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2)
-                - Math.abs((rectOf$1(b).top + rectOf$1(b).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2))[0];
+            const from = rectOf$2(focused);
+            const targets = leaves(content ?? menu).filter(node => !rail.contains(node) && visible$2(rectOf$2(node)));
+            const best = targets.sort((a, b) => Math.abs((rectOf$2(a).top + rectOf$2(a).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2)
+                - Math.abs((rectOf$2(b).top + rectOf$2(b).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2))[0];
             best?.focus?.();
         }
         catch { /* Steam's own navigation stands. */ }
@@ -15600,14 +16440,14 @@ function widenQamPlaceholder(holder, edits, extra = CORE_QAM_EXTRA_PX) {
 // collapsed one): down on the last item goes to the first, up on the first to the last. Everywhere else Steam's own
 // navigation stands. A move is a DOM focus() on Steam's own Focusable after preventDefault / stopPropagation, the same
 // as the rail's left and right above (Steam follows DOM focus), so nothing is remounted and focus never leaves the list.
-const DIR_UP = 9;
+const DIR_UP$1 = 9;
 const DIR_DOWN$1 = 10;
 function wrapIndex(index, count, button) {
     if (count < 2 || index < 0 || index >= count)
         return undefined;
     if (button === DIR_DOWN$1 && index === count - 1)
         return 0;
-    if (button === DIR_UP && index === 0)
+    if (button === DIR_UP$1 && index === 0)
         return count - 1;
     return undefined;
 }
@@ -15615,7 +16455,7 @@ function installWrapNav(doc, lists) {
     const handler = (event) => {
         try {
             const button = event?.detail?.button;
-            if (button !== DIR_UP && button !== DIR_DOWN$1)
+            if (button !== DIR_UP$1 && button !== DIR_DOWN$1)
                 return;
             const focused = doc.activeElement ?? event.target;
             for (const { list, item } of lists()) {
@@ -15624,7 +16464,7 @@ function installWrapNav(doc, lists) {
                 const container = focused?.closest?.(list);
                 if (!container)
                     continue;
-                const items = Array.from(container.querySelectorAll(item)).filter(node => visible$2(rectOf$1(node)));
+                const items = Array.from(container.querySelectorAll(item)).filter(node => visible$2(rectOf$2(node)));
                 const index = items.findIndex(node => node === focused || node.contains?.(focused));
                 const next = wrapIndex(index, items.length, button);
                 if (next === undefined)
@@ -16254,6 +17094,11 @@ function routePage(path) {
     if (/^(\/library)?\/downloads(\/|$)/i.test(text))
         return "downloads";
     // 3.4.3 (E1): Search, and a game's own page (its tabs: Activity, Your stuff, Community, Game info), read for Core's palette.
+    // 3.4.23 (AC14, Vonn's photos 8999/9000: Controller settings and Community Layouts still all Steam blue): a game's
+    // controller configurator (/app/<id>/controllerconfigurator/main, .../chooseconfiguration/community, every page under it)
+    // and the standalone one, for Core's look on those pages (coreUiStyles.ts controller-config-3423).
+    if (/^\/app\/\d+\/controllerconfigurator(\/|$)|^\/standalonecontrollerconfigurator(\/|$)/i.test(text))
+        return "controller-config";
     if (/^\/search(\/|$)/i.test(text))
         return "search";
     // 3.4.21 (Y5, tour 3.4.20 24/25: Game Info and Mods were never "game"): a tab Steam opens by route is
@@ -16351,11 +17196,11 @@ function colours(value) {
     return out;
 }
 // Steam's blue (its accent fill and its gradient partners), the same test the palette reader uses.
-const isSteamBlue = (c) => c.a > 0.4 && c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
+const isSteamBlue$1 = (c) => c.a > 0.4 && c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 function blueFill(style) {
     if (!style)
         return false;
-    return colours(style.backgroundColor).some(isSteamBlue) || (/gradient/i.test(String(style.backgroundImage ?? "")) && colours(style.backgroundImage).some(isSteamBlue));
+    return colours(style.backgroundColor).some(isSteamBlue$1) || (/gradient/i.test(String(style.backgroundImage ?? "")) && colours(style.backgroundImage).some(isSteamBlue$1));
 }
 // Pure: whether an element read as below is the chosen segment of a segmented control.
 function isChosenSegment(seen) {
@@ -16583,7 +17428,9 @@ const NOTIF_ICON_ATTRIBUTE = "data-core-notif-icon";
 const NOTIF_PILL_ATTRIBUTE = "data-core-notif-pill";
 const NOTIF_EMPTY_ATTRIBUTE = "data-core-notif-empty";
 const NOTIFICATIONS_TAB = 0;
-const WORDS$3 = {
+// 3.4.23 (AB5): the mark Core's own toasts carry in Steam's template (coreToasts / the toast renderer set it).
+const TOAST_LOGO_ATTRIBUTE = "data-core-toast-logo";
+const WORDS$4 = {
     en: { fresh: "New", earlier: "Earlier", empty: "All caught up", unread: "{n} unread" },
     it: { fresh: "Nuove", earlier: "Precedenti", empty: "Tutto letto", unread: "{n} da leggere" },
     es: { fresh: "Nuevas", earlier: "Anteriores", empty: "Todo al día", unread: "{n} sin leer" },
@@ -16599,7 +17446,7 @@ const WORDS$3 = {
 };
 function notifWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$3[language === "ua" ? "uk" : language] ?? WORDS$3.en;
+    return WORDS$4[language === "ua" ? "uk" : language] ?? WORDS$4.en;
 }
 // The entry's category from its words (Steam's own English headers and Core's names; anything else is Steam's).
 function notifKind(text) {
@@ -16628,18 +17475,18 @@ const NOTIF_ICONS = {
     assemble: SVG(`<path d="M9 4L7 20"/><path d="M17 4l-2 16"/><path d="M4 9h16"/><path d="M3 15h16"/>`),
     steam: SVG(`<circle cx="15.5" cy="8.5" r="3.5"/><circle cx="8" cy="16" r="3"/><path d="M10.6 14.6l2.6-3.4"/>`),
 };
-const safe$2 = (run, fallback) => { try {
+const safe$3 = (run, fallback) => { try {
     return run();
 }
 catch {
     return fallback;
 } };
-const visible$1 = (node) => safe$2(() => { const rect = node.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }, true);
+const visible$1 = (node) => safe$3(() => { const rect = node.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }, true);
 // An entry's box: the nearest Focusable around Steam's template (what the D-pad lands on), else the template itself.
 function unitOf(row, root) {
     let node = row;
     for (let depth = 0; node && node !== root && depth < 4; depth++, node = node.parentElement) {
-        if (safe$2(() => node.classList?.contains("Focusable"), false))
+        if (safe$3(() => node.classList?.contains("Focusable"), false))
             return node;
     }
     return row;
@@ -16649,36 +17496,39 @@ function syncQamNotifications(doc, sel, words, tab) {
     const result = { rows: 0, unread: 0, grouped: false, empty: false };
     if (!sel.row)
         return result;
-    const menu = sel.menu ? safe$2(() => doc.querySelector(sel.menu), null) : doc.body;
+    const menu = sel.menu ? safe$3(() => doc.querySelector(sel.menu), null) : doc.body;
     if (!menu)
         return result;
-    const rows = safe$2(() => Array.from(menu.querySelectorAll(sel.row)).slice(0, 200), []);
+    const rows = safe$3(() => Array.from(menu.querySelectorAll(sel.row)).slice(0, 200), []);
     // Nested template classes (StandardTemplate inside StandardTemplateContainer) count once: the outermost.
-    const outer = rows.filter(row => !rows.some(other => other !== row && safe$2(() => other.contains(row), false)));
+    const outer = rows.filter(row => !rows.some(other => other !== row && safe$3(() => other.contains(row), false)));
     const units = [];
     for (const row of outer) {
         const unit = unitOf(row, menu);
         if (units.includes(unit))
             continue;
         units.push(unit);
-        const unread = !!sel.newIndicator && safe$2(() => !!unit.querySelector(sel.newIndicator), false);
+        const unread = !!sel.newIndicator && safe$3(() => !!unit.querySelector(sel.newIndicator), false);
         if (unit.getAttribute(NOTIF_ATTRIBUTE) !== (unread ? "new" : "earlier"))
             unit.setAttribute(NOTIF_ATTRIBUTE, unread ? "new" : "earlier");
         if (unread)
             result.unread++;
-        const kind = notifKind(String(safe$2(() => (sel.title ? unit.querySelector(sel.title)?.textContent : null) ?? unit.textContent, "") ?? "").slice(0, 120));
+        const kind = notifKind(String(safe$3(() => (sel.title ? unit.querySelector(sel.title)?.textContent : null) ?? unit.textContent, "") ?? "").slice(0, 120));
         if (unit.getAttribute(NOTIF_KIND_ATTRIBUTE) !== kind)
             unit.setAttribute(NOTIF_KIND_ATTRIBUTE, kind);
         // The contextual icon, only where Steam drew no art (an avatar, a game's icon) of its own.
-        const icon = safe$2(() => row.querySelector(`[${NOTIF_ICON_ATTRIBUTE}]`), null);
-        const hasArt = safe$2(() => !!row.querySelector(`img:not([${NOTIF_ICON_ATTRIBUTE}] img)`), false);
+        const icon = safe$3(() => row.querySelector(`[${NOTIF_ICON_ATTRIBUTE}]`), null);
+        // 3.4.23 (AB5, tour 3.4.22 56: Core's rows showed two Core marks, Core's 28 px tile and the toast's own 44 px emblem):
+        // the art Steam's template already draws counts, an <img> or Core's toast logo ([data-core-toast-logo], an inline SVG
+        // inside the template's logo box), so a Core row keeps its one emblem and gets no tile.
+        const hasArt = safe$3(() => !!row.querySelector(`img:not([${NOTIF_ICON_ATTRIBUTE}] img), [${TOAST_LOGO_ATTRIBUTE}]:not([${NOTIF_ICON_ATTRIBUTE}] *)`), false);
         if (!hasArt && (!icon || icon.getAttribute(NOTIF_ICON_ATTRIBUTE) !== kind)) {
             icon?.remove?.();
             const tile = doc.createElement("span");
             tile.setAttribute(NOTIF_ICON_ATTRIBUTE, kind);
             tile.setAttribute("aria-hidden", "true");
             tile.innerHTML = NOTIF_ICONS[kind];
-            safe$2(() => row.insertBefore(tile, row.firstChild), undefined);
+            safe$3(() => row.insertBefore(tile, row.firstChild), undefined);
         }
         else if (hasArt && icon)
             icon.remove?.();
@@ -16689,7 +17539,7 @@ function syncQamNotifications(doc, sel, words, tab) {
     const lastNew = units.map(unit => unit.getAttribute(NOTIF_ATTRIBUTE)).lastIndexOf("new");
     const parent = units[0]?.parentElement;
     result.grouped = units.length > 0 && (firstEarlier < 0 || lastNew < firstEarlier) && units.every(unit => unit.parentElement === parent);
-    const kickers = safe$2(() => Array.from(menu.querySelectorAll(`[${NOTIF_KICKER_ATTRIBUTE}]`)), []);
+    const kickers = safe$3(() => Array.from(menu.querySelectorAll(`[${NOTIF_KICKER_ATTRIBUTE}]`)), []);
     const place = (which, before) => {
         let kicker = kickers.find(node => node.getAttribute(NOTIF_KICKER_ATTRIBUTE) === which);
         if (!result.grouped || !before) {
@@ -16704,31 +17554,31 @@ function syncQamNotifications(doc, sel, words, tab) {
         if (kicker.textContent !== text)
             kicker.textContent = text;
         if (before.previousSibling !== kicker)
-            safe$2(() => before.parentElement.insertBefore(kicker, before), undefined);
+            safe$3(() => before.parentElement.insertBefore(kicker, before), undefined);
     };
     place("new", result.unread ? units.find(unit => unit.getAttribute(NOTIF_ATTRIBUTE) === "new") : undefined);
     place("earlier", firstEarlier >= 0 ? units[firstEarlier] : undefined);
     // The unread count after the tab's title (the title above the list's own column).
-    const titles = sel.qamTitle ? safe$2(() => Array.from(menu.querySelectorAll(sel.qamTitle)), []) : [];
+    const titles = sel.qamTitle ? safe$3(() => Array.from(menu.querySelectorAll(sel.qamTitle)), []) : [];
     const titleFor = (unit) => {
         for (let node = unit?.parentElement, depth = 0; node && depth < 12; node = node.parentElement, depth++) {
-            const found = titles.find(title => safe$2(() => node.contains(title), false));
+            const found = titles.find(title => safe$3(() => node.contains(title), false));
             if (found)
                 return found;
         }
         return undefined;
     };
     const title = units.length ? titleFor(units[0]) : undefined;
-    for (const pill of safe$2(() => Array.from(menu.querySelectorAll(`[${NOTIF_PILL_ATTRIBUTE}]`)), [])) {
+    for (const pill of safe$3(() => Array.from(menu.querySelectorAll(`[${NOTIF_PILL_ATTRIBUTE}]`)), [])) {
         if (!title || pill.parentElement !== title || result.unread === 0)
             pill.remove?.();
     }
     if (title && result.unread > 0) {
-        let pill = safe$2(() => title.querySelector(`[${NOTIF_PILL_ATTRIBUTE}]`), null);
+        let pill = safe$3(() => title.querySelector(`[${NOTIF_PILL_ATTRIBUTE}]`), null);
         if (!pill) {
             pill = doc.createElement("span");
             pill.setAttribute(NOTIF_PILL_ATTRIBUTE, "true");
-            safe$2(() => title.appendChild(pill), undefined);
+            safe$3(() => title.appendChild(pill), undefined);
         }
         const count = String(Math.min(99, result.unread));
         if (pill.textContent !== count)
@@ -16738,20 +17588,20 @@ function syncQamNotifications(doc, sel, words, tab) {
             pill.setAttribute("aria-label", label);
     }
     // "All caught up": the Notifications tab is open, and its column holds no entry.
-    const columns = sel.content ? safe$2(() => Array.from(menu.querySelectorAll(sel.content)), []) : [];
+    const columns = sel.content ? safe$3(() => Array.from(menu.querySelectorAll(sel.content)), []) : [];
     const open = columns.find(column => visible$1(column));
     // Steam's inventory and support summaries are focusable rows too: with any of them, the tab is not empty.
-    result.empty = tab === NOTIFICATIONS_TAB && units.length === 0 && !!open && !safe$2(() => open.querySelector(".Focusable"), null);
-    for (const node of safe$2(() => Array.from(menu.querySelectorAll(`[${NOTIF_EMPTY_ATTRIBUTE}]`)), [])) {
+    result.empty = tab === NOTIFICATIONS_TAB && units.length === 0 && !!open && !safe$3(() => open.querySelector(".Focusable"), null);
+    for (const node of safe$3(() => Array.from(menu.querySelectorAll(`[${NOTIF_EMPTY_ATTRIBUTE}]`)), [])) {
         if (!result.empty || node.parentElement !== open)
             node.remove?.();
     }
-    if (result.empty && open && !safe$2(() => open.querySelector(`:scope > [${NOTIF_EMPTY_ATTRIBUTE}]`), null)) {
+    if (result.empty && open && !safe$3(() => open.querySelector(`:scope > [${NOTIF_EMPTY_ATTRIBUTE}]`), null)) {
         const empty = doc.createElement("div");
         empty.setAttribute(NOTIF_EMPTY_ATTRIBUTE, "true");
         empty.setAttribute("role", "status");
         empty.textContent = words.empty;
-        safe$2(() => open.appendChild(empty), undefined);
+        safe$3(() => open.appendChild(empty), undefined);
     }
     return result;
 }
@@ -16948,8 +17798,20 @@ const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
 function arcDash(progress) {
     return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
 }
+// 3.4.23 (AC7, Vonn: the avatar takes the downloads, a crimson arc around it, Steam's own icon hidden): the top bar's
+// avatar first (Core marks the bar data-core-ui-header), any avatar holder only when the bar is not marked; and the arc is
+// drawn again on the ring's one-second tick while a download runs, since Steam's re-render of the account button drops
+// the svg Core appended (3.4.22 drew it once per progress change only).
+function avatarHolderIn(doc) {
+    try {
+        return doc?.querySelector?.("[data-core-ui-header] .avatarHolder") ?? doc?.querySelector?.(".avatarHolder") ?? undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
 function drawArc(root, progress) {
-    const holder = root?.ownerDocument?.querySelector?.(".avatarHolder") ?? root?.querySelector?.(".avatarHolder");
+    const holder = avatarHolderIn(root?.ownerDocument) ?? root?.querySelector?.(".avatarHolder");
     if (!holder)
         return;
     let svg = holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`);
@@ -17135,15 +17997,23 @@ function installAvatarRing(host, docs, listening, subscribeListening) {
             stops.push(() => handle.unregister());
     }
     catch { /* No controller list on this client. */ }
-    const hear = () => { let next = false; try {
-        next = listening();
-    }
-    catch {
-        next = false;
-    } if (next !== heard) {
-        heard = next;
-        paint();
-    } };
+    const hear = () => {
+        let next = false;
+        try {
+            next = listening();
+        }
+        catch {
+            next = false;
+        }
+        if (next !== heard) {
+            heard = next;
+            paint();
+        }
+        // 3.4.23 (AC7): the arc back on the avatar when Steam's re-render took it away.
+        if (progress !== undefined)
+            each(docs, root => { const holder = avatarHolderIn(root.ownerDocument); if (holder && !holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`))
+                drawArc(root, progress); });
+    };
     const timer = host.setInterval?.(hear, 1000);
     hear();
     paint();
@@ -17198,6 +18068,7 @@ const KEEPER_BOTTOM_ROOM_PX = 41 + 10;
 // KEEPER_MAX_WAITS times.
 const KEEPER_DELAY_MS = 120;
 const KEEPER_MAX_WAITS = 6;
+const KEEPER_MAX_CORRECTIONS = 2;
 // The visible band of a Library grid: from the scroller's top edge (plus the lift's room) to the footer's top edge (or
 // the scroller's bottom, whichever is higher). Pure.
 function keeperBand(scroller, viewportHeight) {
@@ -17232,7 +18103,11 @@ function focusedIn(doc) {
 // Installs the keeper on one document; answers its remover. `count` is told every check that read the page (corePerf).
 function installLibraryKeeper(doc, count) {
     const view = doc.defaultView;
-    let timer, waits = 0, lastTop = NaN;
+    // 3.4.23 (AB2, tour 3.4.22: "focus left the screen 9x" on all-games-6 and covers "cut by BasicUI" at capture time,
+    // after the keeper had run): Steam's virtualized grid can scroll back after the keeper's correction (its own row
+    // arithmetic, on the re-render the scroll causes). The keeper looks again once its own scroll has stopped and
+    // corrects up to KEEPER_MAX_CORRECTIONS times per focus move.
+    let timer, waits = 0, lastTop = NaN, corrections = 0;
     const check = () => {
         timer = undefined;
         const started = typeof view?.performance?.now === "function" ? view.performance.now() : Date.now();
@@ -17252,12 +18127,17 @@ function installLibraryKeeper(doc, count) {
             const delta = keeperDelta(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
             if (delta) {
                 try {
-                    scroller.scrollBy({ top: delta, behavior: "smooth" });
+                    scroller.scrollBy({ top: delta, behavior: corrections > 0 ? "auto" : "smooth" });
                 }
                 catch {
                     scroller.scrollTop = top + delta;
                 }
                 count?.("library-keeper-scroll");
+                if (corrections++ < KEEPER_MAX_CORRECTIONS - 1) {
+                    waits = 0;
+                    lastTop = NaN;
+                    timer = view?.setTimeout?.(check, KEEPER_DELAY_MS);
+                }
             }
         }
         catch { /* Steam's own scrolling stands. */ }
@@ -17268,6 +18148,7 @@ function installLibraryKeeper(doc, count) {
     const schedule = () => {
         waits = 0;
         lastTop = NaN;
+        corrections = 0;
         try {
             if (timer !== undefined)
                 view?.clearTimeout?.(timer);
@@ -20439,6 +21320,4190 @@ function publicClassMaps(maps) {
     return Object.keys(out).length ? out : undefined;
 }
 
+// Eternal Core 3.4.23 (AC14, Vonn's in-game photos of Persona 3 Reload): the game overlay's Steam menu, measured.
+//
+// - The collapsed icon rail. With the running game's list focused, Steam slides that list left over the menu's icon
+//   column (its soft edge was see-through; Core paints it black), so it covered half of every icon and cut the CORE
+//   lockup to "C / by". Steam's collapsed state is in no class Core reads, so it is measured here: the game column's left
+//   edge (before Core's shift) against the menu's. While the list sits within RAIL_COLLAPSED_PX of the menu's left edge
+//   the rail is "collapsed": the window's root gets INGAME_RAIL_ATTRIBUTE="collapsed" and INGAME_SHIFT_VAR (how far the
+//   list must move right to start at the rail's edge), and coreUiStyles.ts ingame-menu-3423 draws the rail INGAME_RAIL_PX
+//   wide with the emblem alone and shifts the list. One attribute and one variable on Core's own root, from measurement:
+//   nothing static can tell the two states apart.
+// - "Core in-game:" diagnostics (logged by the runtime to the agent's log): where the rail ends and the list starts,
+//   whether the left menu can scroll and its last row is reachable, whether Walkthrough is in the game's list, and whether
+//   the controller diagram is showing. In-game checks cannot run in the UI Tour (no game runs), so the next real game
+//   session writes these lines instead, and saves one Core UI snapshot (with a screenshot) the first time the menu is
+//   opened over each game.
+//
+// No imports: tests/core3423-ingame.test.mjs loads it alone and hands it fake documents.
+const INGAME_RAIL_ATTRIBUTE = "data-core-ingame-rail";
+const INGAME_SHIFT_VAR = "--core-ingame-shift";
+const INGAME_RAIL_PX = 56;
+// The game list counts as collapsed over the rail while its left edge is this close to the menu's left edge (Steam's
+// expanded menu is 240 px wide; the collapsed list starts some 40-60 px in).
+const RAIL_COLLAPSED_PX = 160;
+const INGAME_LAYOUT_MS = 400;
+const INGAME_LOG_PREFIX = "Core in-game:";
+const rectOf$1 = (node) => { try {
+    const r = node?.getBoundingClientRect?.();
+    return r && r.width > 0 && r.height > 0 ? r : undefined;
+}
+catch {
+    return undefined;
+} };
+const safe$2 = (run, fallback) => { try {
+    return run();
+}
+catch {
+    return fallback;
+} };
+// The plan for one measurement. `appLeftRaw`: the game column's left edge without Core's shift.
+function railPlan(input) {
+    const rail = input.rail ?? INGAME_RAIL_PX;
+    if (!Number.isFinite(input.menuLeft) || input.appLeftRaw === undefined || !Number.isFinite(input.appLeftRaw))
+        return { collapsed: false, shift: 0 };
+    const collapsed = input.appLeftRaw < input.menuLeft + RAIL_COLLAPSED_PX;
+    return { collapsed, shift: collapsed ? Math.max(0, Math.round(input.menuLeft + rail - input.appLeftRaw)) : 0 };
+}
+const shiftOf = (doc) => {
+    const text = safe$2(() => String(doc.documentElement.style.getPropertyValue(INGAME_SHIFT_VAR) || ""), "");
+    const value = parseFloat(text);
+    return Number.isFinite(value) ? value : 0;
+};
+// One look at an overlay menu document. Undefined when it holds no visible menu with a game column.
+function measureInGameMenu(doc, sel) {
+    if (!sel.menu || !sel.app)
+        return undefined;
+    const menu = safe$2(() => Array.from(doc.querySelectorAll(sel.menu)).find(node => rectOf$1(node)), undefined);
+    const app = safe$2(() => Array.from(doc.querySelectorAll(sel.app)).find(node => rectOf$1(node)), undefined);
+    const m = rectOf$1(menu), a = rectOf$1(app);
+    // The menu on screen (Steam slides a closed menu out to the left, still laid out).
+    if (!m || !a || m.right <= 0 || a.right <= 0)
+        return undefined;
+    const shift = shiftOf(doc);
+    const appLeftRaw = a.left - shift;
+    const plan = railPlan({ menuLeft: m.left, appLeftRaw });
+    const view = doc.defaultView;
+    const overflowY = safe$2(() => String(view.getComputedStyle(menu).overflowY), "");
+    const rows = sel.item ? safe$2(() => Array.from(menu.querySelectorAll(sel.item)), []) : [];
+    const last = rows.length ? rectOf$1(rows[rows.length - 1]) : undefined;
+    const viewHeight = Number(view?.innerHeight) || m.bottom;
+    const text = String(safe$2(() => app.textContent, "") ?? "");
+    const panes = (sel.panes ?? []).flatMap(selector => safe$2(() => Array.from(app.querySelectorAll(selector)), []));
+    const shownPane = panes.find(node => rectOf$1(node) && safe$2(() => view.getComputedStyle(node).visibility !== "hidden", true));
+    return {
+        railRight: Math.round(m.left + (plan.collapsed ? INGAME_RAIL_PX : m.width)), appLeft: Math.round(a.left), appLeftRaw: Math.round(appLeftRaw), shift: plan.shift, collapsed: plan.collapsed,
+        scroll: { height: Math.round(Number(menu.scrollHeight) || 0), client: Math.round(Number(menu.clientHeight) || 0), overflowY },
+        lastRowVisible: last ? last.bottom <= Math.min(viewHeight, m.bottom) + 1 && last.top >= m.top - 1 : null,
+        walkthrough: /Walkthrough|Procedura|Soluci|Soluce|Komplettl|Detonado|Проходж|Прохожд|攻略|공략|वॉकथ्रू/i.test(text),
+        guides: /\bGuides?\b|Guide|Guías|Anleitungen/i.test(text),
+        diagram: panes.length === 0 ? "none" : shownPane ? "shown" : "hidden",
+    };
+}
+// Sets the rail's attribute and the shift on the document's root, only when they change. Answers whether it wrote.
+function applyRail(doc, plan) {
+    const root = doc?.documentElement;
+    if (!root)
+        return false;
+    let wrote = false;
+    const want = plan.collapsed ? "collapsed" : "open";
+    if (safe$2(() => root.getAttribute(INGAME_RAIL_ATTRIBUTE), null) !== want) {
+        safe$2(() => root.setAttribute(INGAME_RAIL_ATTRIBUTE, want), undefined);
+        wrote = true;
+    }
+    const value = `${plan.collapsed ? plan.shift : 0}px`;
+    if (safe$2(() => root.style.getPropertyValue(INGAME_SHIFT_VAR), "") !== value) {
+        safe$2(() => root.style.setProperty(INGAME_SHIFT_VAR, value), undefined);
+        wrote = true;
+    }
+    return wrote;
+}
+function clearRail(doc) {
+    const root = doc?.documentElement;
+    safe$2(() => root.removeAttribute(INGAME_RAIL_ATTRIBUTE), undefined);
+    safe$2(() => root.style.removeProperty(INGAME_SHIFT_VAR), undefined);
+}
+// The diagnostic line for one measurement (no user data: positions, counts and yes/no only).
+function inGameLine(app, m) {
+    const cover = m.appLeft < m.railRight - 1 ? `covers the rail by ${m.railRight - m.appLeft} px` : "beside the rail";
+    const scrolls = m.scroll.height > m.scroll.client + 1 ? (/(auto|scroll)/.test(m.scroll.overflowY) ? "scrolls" : `cannot scroll (overflow-y ${m.scroll.overflowY || "?"})`) : "fits";
+    return `${INGAME_LOG_PREFIX} menu over app ${app}: rail ${m.collapsed ? "collapsed" : "open"}, ends at ${m.railRight} px; game list from ${m.appLeft} px (${cover}, shift ${m.shift} px); `
+        + `left menu ${scrolls} (${m.scroll.height}/${m.scroll.client} px), last row ${m.lastRowVisible === null ? "unknown" : m.lastRowVisible ? "on screen" : "off screen"}; `
+        + `Walkthrough ${m.walkthrough ? "present" : "missing"}${m.guides ? "" : " (no Guides row)"}; controller diagram ${m.diagram}`;
+}
+// ---- 3.4.23 (AC14, Vonn and Gemini 01:21): the compact controller layout card ----
+// While Controller settings has the focus in the game's list, a small card slides in on the right instead of Steam's full
+// diagram: "Controller layout", the active layout's name and a few of its bindings, read from Steam's own (hidden)
+// layout summary; A on the row opens Steam's full layout as before. Pure reading here; the runtime draws it.
+const PREVIEW_CLASS = "core-ingame-preview";
+const PREVIEW_BINDINGS = 4;
+const PREVIEW_WORDS = {
+    en: { kicker: "Controller layout", open: "Open controller settings" }, it: { kicker: "Schema controller", open: "Apri impostazioni controller" },
+    es: { kicker: "Esquema del mando", open: "Abrir ajustes del mando" }, fr: { kicker: "Configuration de la manette", open: "Ouvrir les réglages de la manette" },
+    de: { kicker: "Controller-Layout", open: "Controller-Einstellungen öffnen" }, pt: { kicker: "Esquema do comando", open: "Abrir definições do comando" },
+    uk: { kicker: "Схема контролера", open: "Відкрити налаштування контролера" }, ru: { kicker: "Схема контроллера", open: "Открыть настройки контроллера" },
+    zh: { kicker: "控制器布局", open: "打开控制器设置" }, ja: { kicker: "コントローラー配置", open: "コントローラー設定を開く" },
+    ko: { kicker: "컨트롤러 레이아웃", open: "컨트롤러 설정 열기" }, hi: { kicker: "कंट्रोलर लेआउट", open: "कंट्रोलर सेटिंग्स खोलें" },
+};
+function previewWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return PREVIEW_WORDS[language === "ua" ? "uk" : language] ?? PREVIEW_WORDS.en;
+}
+// The layout's name (the summary's first line) and up to PREVIEW_BINDINGS short binding labels after it, from the texts
+// of Steam's summary in reading order. "--" (unbound) and repeats are skipped.
+function previewFromTexts(texts) {
+    const clean = texts.map(text => String(text ?? "").replace(/\s+/g, " ").trim()).filter(Boolean);
+    const name = clean.find(text => text.length >= 6 && text.length <= 90) ?? "";
+    const bindings = [];
+    for (const text of clean) {
+        if (text === name || text === "--" || text.length < 2 || text.length > 24 || bindings.includes(text))
+            continue;
+        bindings.push(text);
+        if (bindings.length >= PREVIEW_BINDINGS)
+            break;
+    }
+    return { name, bindings };
+}
+// The leaf texts of a summary element, in reading order (at most 200 nodes).
+function leafTexts(root) {
+    const out = [];
+    const walk = (node) => {
+        if (out.length >= 200 || !node)
+            return;
+        const kids = Array.from(node.children ?? []);
+        if (!kids.length) {
+            const text = String(node.textContent ?? "").trim();
+            if (text)
+                out.push(text);
+            return;
+        }
+        for (const kid of kids)
+            walk(kid);
+    };
+    try {
+        walk(root);
+    }
+    catch { /* Partial. */ }
+    return out;
+}
+
+// Eternal Core 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the UI Tour's pass/fail probes, recorded with every tour
+// page and manual snapshot (coreUiSnapshot.ts, `checks`). Each check names what it looked at and why it failed:
+//   backdrop     every backdrop layer (BACKDROP_ATTRIBUTE) covers the whole viewport (item 30);
+//   barText      a focused row's crimson left bar never crosses its text (item 32: the bar sat on the "F" of AFMF);
+//   childRing    a focused row draws no outline or ring on a control inside it (item 32: the ring around the toggle);
+//   tabMarkers   a tab row marks exactly one tab (line or plate), and no tab shows more than one line (items 6, 12; G1);
+//   coverClip    a focused cover is fully visible, nothing clips it (item 7: the lifted cover cut flat at the top);
+//   wideFocus    no container wider than about 60% of the viewport takes focus styling (item 18);
+//   toggles      every toggle is Steam's own (its class), one size, and in Core's colours: on crimson, off gunmetal (3.4.16);
+//   stars        a page's black background has a Core star canvas behind it (3.4.16, "every black background has stars").
+//   footerClear  a Core page in Steam Settings ends above Steam's footer when scrolled to its end (3.4.17, U12).
+//   plumbing     a game page (Steam's or a ROM's) shows no emulator, server or plugin name, file type or Windows path
+//                on its main view or tabs (3.4.19, W19); the tour fails the page on it.
+// And per game capture, the geometry the tour's "parity" step compares between the Steam and the ROM page (gameGeometry).
+//   heroTitle    Home's screen one names the focused Recent game above the shelf, clear of its covers (3.4.19, W20);
+//   homeTopBar   Home's screen two (Favorites, Achievements, Apps) still shows the top bar (W20);
+// and per Home capture the tab row's place (homeRowGeometry), which the tour's "home-tab-row" step compares (W20).
+//   mediaEmpty   Media shows its captures, or the whole empty state: icon, title, body and both shortcut pills (W22).
+//   mediaEmptyPlate, tabsClear, playColour, downloadsBlue: 3.4.20 (X6, X8, X9, X17), at the end of this file.
+//   quickCore    Quick Access > Core's main view (X23) fits above the footer without scrolling, every tile has its caption,
+//                the audio output shows no Windows "3 - " number, and Settings / Power sit on the title row (3.4.20).
+//   jarvisQam    Jarvis's tab (X21) is one screen: the voice core, at most two rows and three footer buttons (no 8-button
+//                wall), and its bars move only while it listens (3.4.20).
+//   mediaEmptyCentred, powerMenu, quickCoreRows, usageBars, downloadsFont, settingsHeading, settingsBlue, healthPlumbing:
+//                3.4.21 (Y4, Y8, Y11, Y12, Y15, Y16, Y17), at the end of this file.
+//   notifications Quick Access > Notifications (X22): no green unread dot, the NEW / EARLIER kickers around the groups,
+//                the unread pill while anything is unread (3.4.20).
+// The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
+const WIDE_FOCUS_SHARE = 0.6;
+const CRIMSON$5 = /(224,\s*49,\s*74|#E0314A)/i;
+// The left bar's place inside a row (coreFocus.ts CORE_FOCUS.edge: 6 px in, 3 px wide).
+const BAR_INSET_PX = 6, BAR_WIDTH_PX = 3;
+const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+function barRect(row) {
+    return { left: row.left + BAR_INSET_PX, right: row.left + BAR_INSET_PX + BAR_WIDTH_PX, top: row.top, bottom: row.bottom };
+}
+// The bar crosses text when any text box overlaps it.
+function barCrossesText(row, texts) {
+    const bar = barRect(row);
+    return texts.some(text => text.right > text.left && intersects(bar, text));
+}
+function coversViewport(rect, width, height, slack = 1) {
+    return rect.left <= slack && rect.top <= slack && rect.right >= width - slack && rect.bottom >= height - slack;
+}
+// A row's own background draws the left bar (the standard's radial caps at x 7.5 px), not the line underneath.
+const drawsLeftBar = (backgroundImage) => typeof backgroundImage === "string" && CRIMSON$5.test(backgroundImage) && /circle at 7\.5px/.test(backgroundImage);
+const drawsLine = (backgroundImage) => typeof backgroundImage === "string" && CRIMSON$5.test(backgroundImage) && /calc\(100% - 5\.5px\)/.test(backgroundImage);
+const ringed = (style) => !!style && ((style.outlineStyle && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || CRIMSON$5.test(String(style.boxShadow ?? "")));
+// Takes focus styling: a fill other than clear, or Core's bar or line.
+const showsFocus = (style) => !!style && (drawsLeftBar(style.backgroundImage) || drawsLine(style.backgroundImage) || /75,\s*84,\s*93/.test(String(style.backgroundColor ?? "")));
+const rect = (element) => { try {
+    const r = element.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+}
+catch {
+    return undefined;
+} };
+const label$1 = (element) => { try {
+    return `${String(element.tagName ?? "").toLowerCase()}${element.className && typeof element.className === "string" ? "." + element.className.split(/\s+/).slice(0, 2).join(".") : ""}`.slice(0, 80);
+}
+catch {
+    return "?";
+} };
+function textRects(element) {
+    const out = [];
+    try {
+        const doc = element.ownerDocument;
+        const walker = doc.createTreeWalker(element, 4 /* SHOW_TEXT */);
+        for (let node = walker.nextNode(), n = 0; node && n < 40; node = walker.nextNode(), n++) {
+            if (!String(node.textContent ?? "").trim())
+                continue;
+            const range = doc.createRange();
+            range.selectNodeContents(node);
+            for (const r of Array.from(range.getClientRects()))
+                out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+        }
+    }
+    catch { /* No text read. */ }
+    return out;
+}
+// The checks on one element drawn focused (a probe, or the element that has Steam's focus now).
+function checkFocused(element, view) {
+    const out = [];
+    const style = (() => { try {
+        return view.getComputedStyle(element);
+    }
+    catch {
+        return undefined;
+    } })();
+    const box = rect(element);
+    if (!style || !box)
+        return out;
+    const width = Number(view.innerWidth) || 0;
+    // 3.4.22 (Z10, tour 21 game-steam-activity-2: "a container 1227 px wide takes focus styling", Steam's "Say something
+    // about this game" composer, div.QCKBqF2k_sRLcXJ5qQIEl.Panel, the focused item itself, holding only its small emoji
+    // button, 52 x 36): a wide focused element is a container only when what it holds is a row of its own (a focusable at
+    // least half its width) or several items; a single wide item with a small control inside is a wide row, whose plate and
+    // left bar are the design (wideRowItem).
+    if (width > 0 && box.right - box.left > width * WIDE_FOCUS_SHARE && showsFocus(style) && element.querySelector?.(".Focusable,button,[tabindex]") && !wideRowItem(box, focusableRects(element)))
+        out.push({ id: "wideFocus", ok: false, why: `a container ${Math.round(box.right - box.left)} px wide takes focus styling`, where: label$1(element) });
+    else
+        out.push({ id: "wideFocus", ok: true });
+    if (drawsLeftBar(style.backgroundImage)) {
+        const crossed = barCrossesText(box, textRects(element));
+        out.push(crossed ? { id: "barText", ok: false, why: "the left bar crosses the row's text", where: label$1(element) } : { id: "barText", ok: true });
+        let ring;
+        try {
+            ring = Array.from(element.querySelectorAll("*")).slice(0, 80).find(child => { try {
+                return ringed(view.getComputedStyle(child));
+            }
+            catch {
+                return false;
+            } });
+        }
+        catch {
+            ring = undefined;
+        }
+        out.push(ring ? { id: "childRing", ok: false, why: "a control inside the focused row draws a ring", where: label$1(ring) } : { id: "childRing", ok: true });
+    }
+    return out;
+}
+// 3.4.22 (Z10): pure. A wide focused element holding exactly one focusable shown, and that one under half its width, is
+// one item (an activity entry with its avatar, a field), not a container of items.
+function wideRowItem(box, inside) {
+    const shown = inside.filter(r => r.right > r.left && r.bottom > r.top);
+    if (shown.length !== 1)
+        return false;
+    return shown.every(r => (r.right - r.left) < (box.right - box.left) / 2);
+}
+function focusableRects(element) {
+    try {
+        return (Array.from(element.querySelectorAll(".Focusable,button,[tabindex]"))).slice(0, 12).map(rect).filter((r) => !!r);
+    }
+    catch {
+        return [];
+    }
+}
+// 3.4.16 (tour 3.4.15 T2: "rect -1,-670 to 1349,89" on Home's screen two): how far the scrolling boxes around an element
+// have moved it (their scrollTop / scrollLeft added up). A backdrop that belongs to a page scrolls with it.
+function scrollOffset(element, depth = 40) {
+    let x = 0, y = 0;
+    try {
+        for (let node = element?.parentElement, n = 0; node && n < depth; node = node.parentElement, n++) {
+            x += Number(node.scrollLeft) || 0;
+            y += Number(node.scrollTop) || 0;
+        }
+    }
+    catch { /* What was added up so far. */ }
+    return { x, y };
+}
+// A backdrop layer is measured where it sits with its page at the top: the layer that scrolls with its page (Home's hero
+// on screen two) is the page's own backdrop, put back to scroll 0, not the scrolled rect a tour capture happens to see.
+function backdropRect(r, offset) {
+    return { left: r.left + offset.x, right: r.right + offset.x, top: r.top + offset.y, bottom: r.bottom + offset.y };
+}
+// Every backdrop layer on screen covers the viewport.
+function checkBackdrops(doc, attribute = "data-core-backdrop") {
+    const view = doc?.defaultView;
+    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
+    const out = [];
+    let layers = [];
+    try {
+        layers = Array.from(doc.querySelectorAll(`[${attribute}]`)).slice(0, 12);
+    }
+    catch {
+        layers = [];
+    }
+    for (const layer of layers) {
+        const seen = rect(layer);
+        if (!seen || seen.right - seen.left <= 0)
+            continue;
+        // A fixed layer does not scroll with anything: measured as it is.
+        let fixed = false;
+        try {
+            fixed = view?.getComputedStyle?.(layer)?.position === "fixed";
+        }
+        catch {
+            fixed = false;
+        }
+        const r = fixed ? seen : backdropRect(seen, scrollOffset(layer));
+        out.push(coversViewport(r, width, height) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
+            : { id: "backdrop", ok: false, why: `rect ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} is not the ${width}x${height} viewport`, where: layer.getAttribute(attribute) });
+    }
+    return out;
+}
+// How many crimson markers a tab shows: its plate's line, its label's ::after marker.
+function tabMarkerCount(tab, view, title) {
+    let count = 0;
+    const parts = [tab, ...(title ? Array.from(tab.querySelectorAll?.(title) ?? []) : [])];
+    for (const part of parts) {
+        try {
+            if (drawsLine(view.getComputedStyle(part).backgroundImage))
+                count++;
+        }
+        catch { /* Next. */ }
+        try {
+            const after = view.getComputedStyle(part, "::after");
+            if (after && after.content !== "none" && Number(after.opacity) > 0 && after.display !== "none" && CRIMSON$5.test(String(after.backgroundColor)))
+                count++;
+        }
+        catch { /* Next. */ }
+    }
+    return count;
+}
+// 3.4.16 (tour 3.4.15 G1: ALL GAMES' line with INSTALLED's plate passed as "one marker"): the focus plate marks a tab
+// too. A tab drawn with Core's grey plate (#4B545D, its own box or its ::before) counts, whether or not it has a line.
+// 3.4.17 (tour 3.4.16 U4: the Library's ALL GAMES plate beside INSTALLED's line passed again): on a row with titles the
+// plate is drawn on the tab's title (libraryTabCss puts FOCUS_UNDER on the label), not on the tab, so the title counts too.
+function tabHasPlate(tab, view, title) {
+    const parts = [tab, ...(title ? Array.from(tab.querySelectorAll?.(title) ?? []) : [])];
+    for (const part of parts)
+        for (const pseudo of [undefined, "::before"]) {
+            try {
+                const style = view.getComputedStyle(part, pseudo);
+                if (/75,\s*84,\s*93/.test(String(style?.backgroundColor ?? "")))
+                    return true;
+            }
+            catch { /* Next. */ }
+        }
+    return false;
+}
+// The row's verdict from each tab's lines and plate: exactly one tab is marked (the focused tab is the open tab, G1),
+// and no tab shows more than one line. Pure: tests/core3416.test.mjs.
+function tabRowVerdict(tabs) {
+    const marked = tabs.filter(tab => tab.lines > 0 || tab.plate).length;
+    const lines = tabs.reduce((sum, tab) => sum + tab.lines, 0);
+    if (marked === 1 && tabs.every(tab => tab.lines <= 1))
+        return { ok: true };
+    return { ok: false, why: `${marked} tabs marked, ${lines} lines (per tab: ${tabs.map(tab => `${tab.lines}${tab.plate ? "p" : ""}`).join(" ")})` };
+}
+function checkTabRows(doc, rowSelector, tabSelector, title) {
+    if (!rowSelector || !tabSelector)
+        return [];
+    const view = doc?.defaultView;
+    const out = [];
+    let rows = [];
+    try {
+        rows = Array.from(doc.querySelectorAll(rowSelector)).slice(0, 4);
+    }
+    catch {
+        rows = [];
+    }
+    for (const row of rows) {
+        const tabs = Array.from(row.querySelectorAll(tabSelector)).slice(0, 30).map(tab => ({ lines: tabMarkerCount(tab, view, title), plate: tabHasPlate(tab, view, title) }));
+        if (!tabs.length)
+            continue;
+        const verdict = tabRowVerdict(tabs);
+        out.push(verdict.ok ? { id: "tabMarkers", ok: true } : { id: "tabMarkers", ok: false, why: verdict.why, where: label$1(row) });
+    }
+    return out;
+}
+function clipSides(box, clip, scroll) {
+    const cut = { top: Math.max(0, clip.top - box.top), bottom: Math.max(0, box.bottom - clip.bottom), left: Math.max(0, clip.left - box.left), right: Math.max(0, box.right - clip.right) };
+    if (scroll) {
+        const atTop = scroll.scrollTop <= 0.5, atBottom = scroll.scrollTop >= scroll.scrollHeight - scroll.clientHeight - 0.5;
+        const atLeft = scroll.scrollLeft <= 0.5, atRight = scroll.scrollLeft >= scroll.scrollWidth - scroll.clientWidth - 0.5;
+        if (scroll.scrollsY && !atTop)
+            cut.top = 0;
+        if (scroll.scrollsY && !atBottom)
+            cut.bottom = 0;
+        if (scroll.scrollsX && !atLeft)
+            cut.left = 0;
+        if (scroll.scrollsX && !atRight)
+            cut.right = 0;
+    }
+    return cut;
+}
+// Wholly outside its box (scrolled out of view) or not drawn (opacity 0, as screen one's row on screen two): not a cut.
+const outside = (box, clip) => box.bottom <= clip.top || box.top >= clip.bottom || box.right <= clip.left || box.left >= clip.right;
+function hidden$1(element, view, depth = 30) {
+    try {
+        for (let node = element, n = 0; node && n < depth; node = node.parentElement, n++) {
+            const style = view.getComputedStyle(node);
+            if (style && (Number(style.opacity) === 0 || style.visibility === "hidden" || style.display === "none"))
+                return true;
+        }
+    }
+    catch { /* Shown. */ }
+    return false;
+}
+const NAV_FILLS = ["75,84,93", "42,47,54"];
+function navRowVerdict(seen) {
+    if (!NAV_FILLS.includes(seen.fill))
+        return { id: "navFocus", ok: false, why: `focused entry fill rgb(${seen.fill || "none"}), not Core's plate` };
+    if (!seen.leftBar)
+        return { id: "navFocus", ok: false, why: "focused entry has no crimson left bar" };
+    if (seen.lightLayer)
+        return { id: "navFocus", ok: false, why: "a light layer covers the plate", where: seen.lightLayer };
+    const [r, g, b] = seen.text.split(",").map(Number);
+    if (!(r >= 235 && g >= 235 && b >= 235))
+        return { id: "navFocus", ok: false, why: `focused entry text rgb(${seen.text}), not white` };
+    return { id: "navFocus", ok: true };
+}
+function checkNavRow(element, view) {
+    try {
+        const style = view.getComputedStyle(element);
+        let lightLayer;
+        const layers = [[element, "::before"], [element, "::after"], ...Array.from(element.querySelectorAll("*")).slice(0, 30).map(child => [child, undefined])];
+        for (const [node, pseudo] of layers) {
+            const layer = view.getComputedStyle(node, pseudo);
+            const key = rgbKey(String(layer?.backgroundColor ?? ""));
+            const alpha = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(String(layer?.backgroundColor ?? ""));
+            const [r, g, b] = key.split(",").map(Number);
+            if (key && (alpha ? Number(alpha[1]) : 1) > 0.3 && r >= 150 && g >= 150 && b >= 150) {
+                lightLayer = `${label$1(node)}${pseudo ?? ""}`;
+                break;
+            }
+        }
+        return navRowVerdict({ fill: rgbKey(String(style.backgroundColor ?? "")), leftBar: drawsLeftBar(style.backgroundImage), text: rgbKey(String(style.color ?? "")), lightLayer });
+    }
+    catch {
+        return { id: "navFocus", ok: true };
+    }
+}
+// 3.4.18 (V17: the focused Library cover grows again): a grown cover never reaches over the tab row above it. Pure.
+function coverUnderTabs(cover, tabRow, slack = 0.5) {
+    if (!tabRow || tabRow.bottom <= tabRow.top)
+        return { id: "coverClip", ok: true };
+    const overlapsX = cover.left < tabRow.right && tabRow.left < cover.right;
+    if (overlapsX && cover.top < tabRow.bottom - slack && cover.bottom > tabRow.top)
+        return { id: "coverClip", ok: false, why: `the focused cover reaches ${Math.round(tabRow.bottom - cover.top)} px over the tab row` };
+    return { id: "coverClip", ok: true, where: "below the tab row" };
+}
+function checkCoverUnderTabs(cover, tabRow) {
+    const a = rect(cover), b = tabRow ? rect(tabRow) : undefined;
+    return a ? coverUnderTabs(a, b) : { id: "coverClip", ok: true };
+}
+// 3.4.19 (W12, W4: the focused cover in the Library's last visible row ran under the footer and hid its line): the whole
+// focused cover, its bar inside it, is on screen and above the footer. Pure: `footerTop` undefined means no footer.
+function coverOnScreen(cover, viewport, footerTop, slack = 0.5) {
+    const floor = Number.isFinite(footerTop) && footerTop > 0 ? Math.min(footerTop, viewport.height || Infinity) : viewport.height || Infinity;
+    if (cover.bottom <= 0 || cover.top >= floor && cover.top >= (viewport.height || Infinity))
+        return { id: "coverClip", ok: true, where: "scrolled out of view" };
+    if (cover.bottom > floor + slack)
+        return { id: "coverClip", ok: false, why: `the focused cover runs ${Math.round(cover.bottom - floor)} px under the footer` };
+    if (cover.top < -slack)
+        return { id: "coverClip", ok: false, why: `the focused cover is cut ${Math.round(-cover.top)} px at the top of the screen` };
+    if (viewport.width > 0 && (cover.left < -slack || cover.right > viewport.width + slack))
+        return { id: "coverClip", ok: false, why: "the focused cover runs off the side of the screen" };
+    return { id: "coverClip", ok: true, where: "on screen" };
+}
+function checkCoverOnScreen(cover, doc) {
+    const box = rect(cover);
+    const view = doc?.defaultView;
+    if (!box || !view)
+        return { id: "coverClip", ok: true };
+    // 3.4.20 (X5, tour 3.4.19 home-favorites: "cut 180 px at the top" with no cover focused on screen): Home's screen one
+    // stays mounted, at opacity 0, while screen two shows; its Recent shelf keeps Steam's focus mark on the cover last
+    // focused there, scrolled up under the top bar. A cover that is not drawn is no clip (the capture shows the Favorites
+    // grid well below the tab row: the layout was right, the probe measured a hidden cover).
+    if (hidden$1(cover, view))
+        return { id: "coverClip", ok: true, where: "not drawn" };
+    let footerTop;
+    try {
+        const footer = Array.from(doc.querySelectorAll(FOOTER_SELECTOR)).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; });
+        footerTop = footer ? rect(footer)?.top : undefined;
+    }
+    catch {
+        footerTop = undefined;
+    }
+    return coverOnScreen(box, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }, footerTop);
+}
+// A focused cover is fully visible: no ancestor clips it.
+function checkCoverClip(cover, view) {
+    const box = rect(cover);
+    if (!box || hidden$1(cover, view))
+        return { id: "coverClip", ok: true };
+    for (let current = cover.parentElement, depth = 0; current && depth < 30; current = current.parentElement, depth++) {
+        let computed;
+        try {
+            computed = view.getComputedStyle(current);
+        }
+        catch {
+            computed = undefined;
+        }
+        const ox = String(computed?.overflowX ?? "visible"), oy = String(computed?.overflowY ?? "visible");
+        if (ox === "visible" && oy === "visible")
+            continue;
+        const clip = rect(current);
+        if (!clip)
+            continue;
+        if (outside(box, clip))
+            return { id: "coverClip", ok: true, where: "scrolled out of view" };
+        const scrolls = (overflow) => /(auto|scroll)/.test(overflow);
+        const scroll = { scrollTop: Number(current.scrollTop) || 0, scrollLeft: Number(current.scrollLeft) || 0, scrollHeight: Number(current.scrollHeight) || 0,
+            scrollWidth: Number(current.scrollWidth) || 0, clientHeight: Number(current.clientHeight) || 0, clientWidth: Number(current.clientWidth) || 0, scrollsX: scrolls(ox), scrollsY: scrolls(oy) };
+        const cut = clipSides(box, clip, scroll);
+        if (cut.top > 0.5 || cut.bottom > 0.5 || cut.left > 0.5 || cut.right > 0.5)
+            return { id: "coverClip", ok: false, why: `cut by ${label$1(current)} (${Math.round(cut.top)} px at the top)`, where: label$1(cover) };
+    }
+    return { id: "coverClip", ok: true };
+}
+// ---- 3.4.16: toggles (Steam's shape, Core's colours) ----
+// A colour as "r,g,b" (alpha dropped), or "" when it is not a plain rgb()/rgba() value.
+function rgbKey(value) {
+    const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(String(value ?? ""));
+    return m ? `${m[1]},${m[2]},${m[3]}` : "";
+}
+const hexKey = (hex) => { const n = parseInt(hex.replace("#", ""), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; };
+// The verdict over a page's toggles: each is Steam's (its class), on ones crimson and off ones gunmetal, and all of one
+// size (within a pixel) with Steam's proportions (wider than tall). Pure: tests/core3416.test.mjs.
+function toggleVerdict(toggles, colours) {
+    if (!toggles.length)
+        return [];
+    const on = hexKey(colours.onTrack), off = hexKey(colours.offTrack);
+    const foreign = toggles.find(item => !item.steam);
+    if (foreign)
+        return [{ id: "toggles", ok: false, why: "a toggle that is not Steam's own", where: foreign.where }];
+    const wrong = toggles.find(item => item.track && item.track !== (item.on ? on : off));
+    if (wrong)
+        return [{ id: "toggles", ok: false, why: `${wrong.on ? "on" : "off"} track rgb(${wrong.track}), not Core's ${wrong.on ? "crimson" : "gunmetal"}`, where: wrong.where }];
+    const sized = toggles.filter(item => item.width > 0 && item.height > 0);
+    const odd = sized.find(item => item.width <= item.height || Math.abs(item.width - sized[0].width) > 1 || Math.abs(item.height - sized[0].height) > 1);
+    if (odd)
+        return [{ id: "toggles", ok: false, why: `a toggle ${Math.round(odd.width)}x${Math.round(odd.height)} beside ${Math.round(sized[0].width)}x${Math.round(sized[0].height)}`, where: odd.where }];
+    // 3.4.18 (V14): the on and off tracks are one shape: the same size and the same corner radius.
+    const shaped = sized.filter(item => typeof item.radius === "number" && Number.isFinite(item.radius));
+    const onTrack = shaped.find(item => item.on), offTrack = shaped.find(item => !item.on);
+    if (onTrack && offTrack && (Math.abs(onTrack.radius - offTrack.radius) > 0.5 || Math.abs(onTrack.width - offTrack.width) > 1 || Math.abs(onTrack.height - offTrack.height) > 1))
+        return [{ id: "toggles", ok: false, why: `on track ${Math.round(onTrack.width)}x${Math.round(onTrack.height)} r${Math.round(onTrack.radius)} beside off ${Math.round(offTrack.width)}x${Math.round(offTrack.height)} r${Math.round(offTrack.radius)}`, where: onTrack.where }];
+    return [{ id: "toggles", ok: true }];
+}
+// Reads the page's toggles: Steam's (the toggle map's Toggle class, its rail and On) and anything else that acts as a
+// switch (role="switch", Core's retired pill classes).
+// A corner radius in px: "12px", or a share of the height ("50%"), capped at half the height (what is drawn).
+function trackRadius(value, height) {
+    const text = String(value ?? "").trim().split(/\s+/)[0];
+    const n = parseFloat(text);
+    if (!Number.isFinite(n))
+        return undefined;
+    const px = text.endsWith("%") ? (n / 100) * height : n;
+    return height > 0 ? Math.min(px, height / 2) : px;
+}
+function checkToggles(doc, dom, colours) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const seen = [];
+    let steam = [];
+    try {
+        steam = dom.toggle ? Array.from(doc.querySelectorAll(dom.toggle)).slice(0, 24) : [];
+    }
+    catch {
+        steam = [];
+    }
+    for (const toggle of steam) {
+        try {
+            const rail = dom.toggleRail ? toggle.querySelector(dom.toggleRail) ?? (toggle.matches(dom.toggleRail) ? toggle : null) : null;
+            const r = rect(rail ?? toggle);
+            if (!r || r.right - r.left <= 0)
+                continue;
+            const on = !!dom.toggleOn && (toggle.matches(dom.toggleOn) || !!rail?.matches?.(dom.toggleOn));
+            const computed = view.getComputedStyle(rail ?? toggle);
+            const radius = trackRadius(computed?.borderTopLeftRadius, r.bottom - r.top);
+            seen.push({ steam: true, on, track: rgbKey(computed.backgroundColor), width: r.right - r.left, height: r.bottom - r.top, ...(radius !== undefined ? { radius } : {}), where: label$1(toggle) });
+        }
+        catch { /* Next. */ }
+    }
+    let others = [];
+    try {
+        others = Array.from(doc.querySelectorAll('[role="switch"],.ph-switch,.ph-quick-toggle')).slice(0, 12);
+    }
+    catch {
+        others = [];
+    }
+    for (const other of others) {
+        try {
+            if (dom.toggle && (other.closest(dom.toggle) || other.querySelector(dom.toggle)))
+                continue;
+        }
+        catch { /* Counted. */ }
+        const r = rect(other);
+        if (r && r.right - r.left > 0)
+            seen.push({ steam: false, on: false, track: "", width: r.right - r.left, height: r.bottom - r.top, where: label$1(other) });
+    }
+    return toggleVerdict(seen, colours);
+}
+// ---- 3.4.16: every black background has stars ----
+// The probe's points: a few places across the page, away from the edges' chrome.
+const STAR_POINTS = [[0.5, 0.3], [0.12, 0.55], [0.88, 0.55], [0.5, 0.8]];
+const isStarCanvas = (element) => { try {
+    return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars"));
+}
+catch {
+    return false;
+} };
+const nearBlack = (key) => { const [r, g, b] = key.split(",").map(Number); return key !== "" && r <= 16 && g <= 16 && b <= 16; };
+// One point's stack (topmost first, as elementsFromPoint answers): a star canvas anywhere in it passes; else the first
+// thing that paints the point decides: art (an image, a video, another canvas) passes, an opaque near-black fill fails
+// unless it holds a live star canvas over the point (`holdsStars`).
+// 3.4.17 (tour 3.4.16 U1: the probe fired on about 50 pages, the Dashboard's own CoreStars included): every star canvas
+// is pointer-events: none, and elementsFromPoint leaves such elements out, so no stack ever held one and every host's
+// own black (which the canvas paints over, at z-index -1 inside it) read as "no stars". The canvases are now found by
+// themselves (starCanvasesAt); a black fill that contains one passes, and one that does not (a black layer stacked above
+// the stars) still fails.
+function starsAt(stack) {
+    if (stack.some(item => item.star))
+        return { ok: true };
+    for (const item of stack) {
+        if (item.tag === "img" || item.tag === "video" || item.tag === "canvas" || item.tag === "svg")
+            return { ok: true };
+        if (item.fill && item.alpha >= 0.95)
+            return !nearBlack(item.fill) || item.holdsStars ? { ok: true } : { ok: false, where: item.where };
+    }
+    // Nothing paints the point: a transparent window (a toast's, a menu's) over whatever is behind it.
+    return { ok: true };
+}
+// The live star canvases drawn over a point: shown (not display: none, not hidden, not transparent) and covering it.
+function starCanvasesAt(doc, view, x, y) {
+    let all = [];
+    try {
+        all = Array.from(doc.querySelectorAll("canvas[data-core-ui-stars], canvas[data-core-stars]")).slice(0, 40);
+    }
+    catch {
+        all = [];
+    }
+    return all.filter(canvas => {
+        try {
+            const style = view.getComputedStyle(canvas);
+            if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0)
+                return false;
+            const box = canvas.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+        }
+        catch {
+            return false;
+        }
+    });
+}
+function checkStars(doc) {
+    const view = doc?.defaultView;
+    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
+    if (!view || !(width > 0) || !(height > 0) || typeof doc.elementsFromPoint !== "function")
+        return [];
+    for (const [fx, fy] of STAR_POINTS) {
+        let elements = [];
+        try {
+            elements = Array.from(doc.elementsFromPoint(width * fx, height * fy)).slice(0, 40);
+        }
+        catch {
+            elements = [];
+        }
+        const canvases = starCanvasesAt(doc, view, width * fx, height * fy);
+        const stack = elements.map(element => {
+            let fill = "", alpha = 0;
+            try {
+                const background = String(view.getComputedStyle(element).backgroundColor ?? "");
+                fill = rgbKey(background);
+                const a = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(background);
+                alpha = fill ? (a ? Number(a[1]) : 1) : 0;
+            }
+            catch { /* Clear. */ }
+            let holdsStars = false;
+            try {
+                holdsStars = canvases.some(canvas => element !== canvas && element.contains(canvas));
+            }
+            catch {
+                holdsStars = false;
+            }
+            return { tag: String(element?.tagName ?? "").toLowerCase(), star: isStarCanvas(element), fill, alpha, where: label$1(element), holdsStars };
+        });
+        const verdict = starsAt(stack);
+        if (!verdict.ok)
+            return [{ id: "stars", ok: false, why: `a black background with no stars at ${Math.round(fx * 100)}%,${Math.round(fy * 100)}%`, where: verdict.where }];
+    }
+    return [{ id: "stars", ok: true }];
+}
+// One page's checks: the backdrops, the tab rows, and the element with Steam's focus now (and, if it is a cover, its clip).
+// ---- 3.4.17 (tour 3.4.16 U12): a Core page's last row clears Steam's footer ----
+// The footer's band: Steam's footer bar (the hints at the bottom), from its top edge to the screen's bottom.
+const FOOTER_SELECTOR = '#Footer, [class*="BasicFooter"], [class*="FooterLegend"]';
+// Pure: the last row's bottom edge when the page is scrolled to its end must sit above the footer's top edge. `scrollRoom`
+// is how far the page can still scroll down; the row moves up by that much at the end.
+function clearsFooter(rowBottom, scrollRoom, footerTop) {
+    return rowBottom - Math.max(0, scrollRoom) <= footerTop + 0.5;
+}
+function scrollerOf(element, view) {
+    for (let node = element?.parentElement; node; node = node.parentElement) {
+        try {
+            const style = view.getComputedStyle(node);
+            if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1)
+                return node;
+        }
+        catch {
+            return undefined;
+        }
+    }
+    return undefined;
+}
+// The lowest line of visible text inside `root` (its text nodes' line boxes), or undefined when it holds none.
+function lastTextLine(root, limit = 4000) {
+    let best;
+    try {
+        const doc = root.ownerDocument;
+        const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
+        for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
+            if (!String(node.textContent ?? "").trim())
+                continue;
+            const range = doc.createRange();
+            range.selectNodeContents(node);
+            for (const r of Array.from(range.getClientRects())) {
+                if (r.bottom - r.top <= 0 || r.right - r.left <= 0)
+                    continue;
+                if (!best || r.bottom > best.bottom)
+                    best = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+            }
+        }
+    }
+    catch { /* What was read. */ }
+    return best;
+}
+function checkFooterClear(doc) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    let pages = [];
+    try {
+        pages = Array.from(doc.querySelectorAll(".core-settings-merged")).filter(page => rect(page));
+    }
+    catch {
+        pages = [];
+    }
+    const page = pages.find(item => { const r = rect(item); return !!r && r.right - r.left > 0; });
+    if (!page)
+        return [];
+    let footer;
+    try {
+        footer = Array.from(doc.querySelectorAll(FOOTER_SELECTOR)).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; });
+    }
+    catch {
+        footer = undefined;
+    }
+    const footerBox = footer ? rect(footer) : undefined;
+    if (!footerBox)
+        return [];
+    // 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer while the probe passed):
+    // the last line of text on the page, not the last row's box (a credit or a hint is text outside every row).
+    const last = lastTextLine(page);
+    if (!last)
+        return [];
+    const scroller = scrollerOf(page, view);
+    const room = scroller ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop : 0;
+    return [clearsFooter(last.bottom, room, footerBox.top) ? { id: "footerClear", ok: true }
+            : { id: "footerClear", ok: false, why: `the last line of text ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label$1(page) }];
+}
+function searchPillVerdict(seen) {
+    if (seen.width > 560.5)
+        return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.width)} px wide (560 at most)` };
+    if (seen.top !== undefined && seen.width < 300)
+        return { id: "searchPill", ok: false, why: `the search pill is collapsed (${Math.round(seen.width)} px wide)` };
+    if (seen.top !== undefined && seen.barBottom !== undefined && seen.top < seen.barBottom - 0.5)
+        return { id: "searchPill", ok: false, why: "the search pill sits in the top bar, not under it" };
+    if (seen.top !== undefined && seen.tabsTop !== undefined && seen.top + seen.height > seen.tabsTop + 0.5)
+        return { id: "searchPill", ok: false, why: "the search pill overlaps the tabs" };
+    if (seen.centreOffset !== undefined && Math.abs(seen.centreOffset) > 24)
+        return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.centreOffset)} px off centre` };
+    if (seen.iconTabs)
+        return { id: "searchPill", ok: false, why: `${seen.iconTabs} search tab(s) draw an icon` };
+    if (seen.tickedCovers)
+        return { id: "searchPill", ok: false, why: `${seen.tickedCovers} result(s) with a cover carry the coverless gradient or tick` };
+    if (Math.abs(seen.height - 44) > 1.5)
+        return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.height)} px tall, not 44` };
+    if (seen.innerPaint.length)
+        return { id: "searchPill", ok: false, why: `${seen.innerPaint[0]} inside the pill draws its own line or fill` };
+    return { id: "searchPill", ok: true };
+}
+function checkSearchPill(doc) {
+    try {
+        if (doc?.documentElement?.getAttribute?.("data-core-page") !== "search")
+            return [];
+        const pill = doc.querySelector("[data-core-search-pill]");
+        const view = doc.defaultView;
+        const box = pill ? rect(pill) : undefined;
+        if (!pill || !view || !box || box.right <= box.left)
+            return [];
+        const innerPaint = [];
+        for (const node of Array.from(pill.querySelectorAll("input, div, span, label")).slice(0, 30)) {
+            if (node.matches?.("[data-core-search-voice], [data-core-search-voice] *, [data-core-search-clear], [data-core-search-clear] *"))
+                continue;
+            const style = view.getComputedStyle(node), after = view.getComputedStyle(node, "::after");
+            const image = String(style?.backgroundImage ?? "none"), drawn = String(after?.content ?? "none");
+            if ((image && image !== "none") || (drawn && drawn !== "none" && drawn !== "normal"))
+                innerPaint.push(label$1(node));
+        }
+        // 3.4.21 (Y7, Y13): the pill's place (the top bar is its parent: header > pill), the tabs under it, the tab icons and
+        // the results' coverless marks.
+        const bar = pill.parentElement ? rect(pill.parentElement) : undefined;
+        let tabsTop;
+        try {
+            const tagged = Array.from(doc.querySelectorAll("[data-core-tab-density]")).map((node) => rect(node)).filter((r) => r && r.bottom > r.top);
+            tabsTop = tagged.length ? Math.min(...tagged.map(r => r.top)) : undefined;
+        }
+        catch {
+            tabsTop = undefined;
+        }
+        let iconTabs = 0, tickedCovers = 0;
+        try {
+            iconTabs = doc.querySelectorAll("[data-core-tab-density] [data-core-icon]").length;
+        }
+        catch {
+            iconTabs = 0;
+        }
+        try {
+            for (const art of Array.from(doc.querySelectorAll("[data-core-search-art]:not([data-core-search-coverless])")).slice(0, 40))
+                if (String(view.getComputedStyle(art)?.backgroundImage ?? "").includes("gradient"))
+                    tickedCovers++;
+        }
+        catch {
+            tickedCovers = 0;
+        }
+        const width = Number(view.innerWidth) || 0;
+        return [searchPillVerdict({ width: box.right - box.left, height: box.bottom - box.top, innerPaint, top: box.top, barBottom: bar && bar.bottom > bar.top && bar.bottom < box.bottom + 200 ? Math.min(bar.bottom, 80) : undefined,
+                tabsTop, centreOffset: width ? (box.left + box.right) / 2 - width / 2 : undefined, iconTabs, tickedCovers })];
+    }
+    catch {
+        return [];
+    }
+}
+function pageChecks(doc, dom) {
+    const view = doc?.defaultView;
+    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
+        // 3.4.20 (X6, X8, X9, X17).
+        ...checkMediaEmptyPlate(doc), ...checkTabsClear(doc, dom), ...checkPlayColour(doc, dom.play), ...checkDownloadsBlue(doc),
+        // 3.4.20 (X21, X22, X23): Quick Access's Jarvis, Notifications and Core panels.
+        ...checkQuickCore(doc), ...checkJarvisQam(doc), ...checkQamNotifications(doc),
+        // 3.4.21 (Y4, Y8, Y11, Y12, Y15, Y16, Y17).
+        ...checks3421(doc),
+        // 3.4.22 (agent m4/3422-pages: Z3, Z21, ...).
+        ...checksPages3422(doc, dom),
+        // 3.4.22 (Z19, Z32).
+        ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
+        // 3.4.23 (agent m4/3423-perf: AB3, AC1, AC2, AC7, AC8, and the generic title and icon checks), then agent m4/3423-pages (AC3, AC4, AC6, AB4, AB7, AA1-AA3), then agent m4/3423-qam (AC9, AC12, AC14, AB5, AB6, AB10).
+        ...checks3423(doc, dom), ...checksPages3423(doc, dom), ...checksQam3423(doc, dom),
+        ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
+    let focused;
+    try {
+        focused = Array.from(doc.querySelectorAll(".gpfocus")).pop();
+    }
+    catch {
+        focused = undefined;
+    }
+    if (focused && view) {
+        out.push(...checkFocused(focused, view));
+        const cover = dom.capsule ? (focused.matches?.(dom.capsule) ? focused : focused.querySelector?.(dom.capsule)) : undefined;
+        if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile,.core-home-tile"))
+            out.push(checkCoverClip(cover ?? focused, view), checkCoverOnScreen(cover ?? focused, doc));
+        // 3.4.20 (X15): a Steam cover focused under a strip (the Library's): the strip names it, on top.
+        out.push(...checkFocusStrip(doc, cover));
+        // 3.4.23 (AC2): the focused Library cover's line is what paints at its place (hit test, paint chain).
+        out.push(...checkLibraryLinePaint(doc, cover));
+    }
+    return out;
+}
+// ---- 3.4.19 (W19, game view parity): the plumbing probe and the game page's geometry ----
+// What no main game tab may show (equal to coreGameView.ts CORE_GAME_PARITY.plumbing; a test keeps them equal): the
+// emulator, the ROM server, the mods plugin, ROM and patch file types, a Windows path. They belong in Properties.
+const PLUMBING_WORDS = ["PCSX2", "RomM", "Forge", ".chd", ".pnach", "C:\\"];
+const PLUMBING_PATTERN = /\bPCSX2\b|\bRomM\b|\bForge\b|\.chd\b|\.pnach\b|C:\\/g;
+// The plumbing words found in a text, once each, in the order of PLUMBING_WORDS.
+function plumbingIn(text) {
+    const found = new Set();
+    for (const match of String(text ?? "").matchAll(PLUMBING_PATTERN))
+        found.add(match[0]);
+    return PLUMBING_WORDS.filter(word => found.has(word));
+}
+const isGamePage = (doc) => { try {
+    return doc?.documentElement?.getAttribute?.("data-core-page") === "game";
+}
+catch {
+    return false;
+} };
+const ROM_VIEW = ".romm-game-view";
+// The game view's root on this document: The Collector's ROM view, else Steam's app details container.
+function gameRoot(doc, steamContainer) {
+    try {
+        const rom = doc.querySelector(ROM_VIEW);
+        if (rom)
+            return rom;
+    }
+    catch { /* Steam's below. */ }
+    try {
+        return steamContainer ? doc.querySelector(steamContainer) : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+// The text on screen inside `root`: text nodes with a line box inside the viewport (a tab's hidden panes and scrolled-away
+// parts are not shown, so they do not count). Properties is a dialog outside the game view and never read.
+function visibleText(root, viewport, limit = 4000) {
+    const parts = [];
+    try {
+        const doc = root.ownerDocument;
+        const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
+        for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
+            const text = String(node.textContent ?? "").trim();
+            if (!text)
+                continue;
+            const range = doc.createRange();
+            range.selectNodeContents(node);
+            const shown = Array.from(range.getClientRects()).some(r => r.right > r.left && r.bottom > r.top && r.right > 0 && r.bottom > 0 && r.left < viewport.width && r.top < viewport.height);
+            if (shown)
+                parts.push(text);
+        }
+    }
+    catch { /* What was read. */ }
+    return parts.join("\n");
+}
+function checkPlumbing(doc, steamContainer) {
+    if (!isGamePage(doc))
+        return [];
+    const view = doc.defaultView;
+    const root = gameRoot(doc, steamContainer);
+    if (!root || !view)
+        return [];
+    const words = plumbingIn(visibleText(root, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }));
+    return [words.length ? { id: "plumbing", ok: false, why: `shows ${words.join(", ")}`, where: label$1(root) } : { id: "plumbing", ok: true }];
+}
+const ROM_TAB_ROW = ":is(.romm-game-view,.romm-core-page) .romm-tab-bar";
+const ROM_PLAY = ":is(.romm-game-view,.romm-core-page) :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
+function onScreen$1(element, viewport) {
+    const r = element ? rect(element) : undefined;
+    return r && r.right > r.left && r.bottom > r.top && r.bottom > 0 && r.top < viewport.height && r.right > 0 && r.left < viewport.width ? r : undefined;
+}
+// "a,b" x "c,d" -> "a c,a d,b c,b d" (a scope and a target that may each be a list).
+function descendantList(scope, target) {
+    if (!target)
+        return undefined;
+    const split = (value) => value.split(",").map(part => part.trim()).filter(Boolean);
+    if (!scope)
+        return split(target).join(",");
+    return split(scope).flatMap(a => split(target).map(b => `${a} ${b}`)).join(",") || undefined;
+}
+// 3.4.20 (X5, tour 3.4.19 game-parity: "not measured: tab row, Play"): the probe read Steam's tab row only as
+// {tabbedpage.TabRow} inside {appdetails.AppDetailsContainer} and Play only as {actionbutton.PlayButton}, and wanted the
+// row's top at 0 or more. It now reads the row as the tour itself finds it (TabRow or TabHeaderRowWrapper, the
+// libraryTabRow target), Play as Core's play rule styles it (PlayButton, the button in PlayButtonContainer, the first
+// button of ActionButtonAndStatusPanel), The Collector's row and Play inside its page root (.romm-game-view or
+// .romm-core-page), and a sticky row sitting a pixel above 0 still counts. `dom.tabRow` and `dom.play` may be lists.
+function gameGeometry(doc, dom) {
+    if (!isGamePage(doc))
+        return undefined;
+    const view = doc.defaultView;
+    if (!view)
+        return undefined;
+    const viewport = { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 };
+    // 3.4.21 (Y10): a document with no screen to speak of (Steam's 1 x 1 SharedJSContext, a 65 x 160 menu window) shows no
+    // game page, whatever its route says.
+    if (viewport.width < GAME_DOC_MIN.widthPx || viewport.height < GAME_DOC_MIN.heightPx)
+        return undefined;
+    let rom = false;
+    try {
+        rom = !!doc.querySelector(":is(.romm-game-view,.romm-core-page)");
+    }
+    catch {
+        rom = false;
+    }
+    const all = (selector, limit = 8) => { try {
+        return selector ? Array.from(doc.querySelectorAll(selector)).slice(0, limit) : [];
+    }
+    catch {
+        return [];
+    } };
+    const header = all(dom.header).find(element => {
+        const r = onScreen$1(element, viewport);
+        if (!r)
+            return false;
+        try {
+            if (element.getAttribute("data-core-ui-header") === "hidden")
+                return false;
+            const style = view.getComputedStyle(element);
+            return Number(style.opacity) > 0.1 && style.visibility !== "hidden" && style.display !== "none";
+        }
+        catch {
+            return true;
+        }
+    });
+    const rowSelector = rom ? ROM_TAB_ROW : descendantList(dom.steamContainer, dom.tabRow);
+    // 3.4.21 (Y10): Steam's row read inside its details container first, else anywhere on the page.
+    let rows = all(rowSelector, 12);
+    if (!rows.length && !rom && dom.tabRow && rowSelector !== dom.tabRow)
+        rows = all(dom.tabRow, 12);
+    const row = rows.map(element => onScreen$1(element, viewport)).filter((r) => !!r && r.top >= -2 && r.top < viewport.height * 0.6).sort((a, b) => a.top - b.top)[0];
+    const playSelector = rom ? ROM_PLAY : dom.play;
+    const plays = all(playSelector, 12);
+    const play = plays.map(element => onScreen$1(element, viewport)).find(r => !!r && r.right - r.left > 20 && r.bottom - r.top > 10);
+    const out = { rom, topBar: !!header, seen: { rows: rows.length, plays: plays.length } };
+    if (row)
+        out.tabRowTop = Math.round(Math.max(0, row.top) * 10) / 10;
+    // 3.4.23 (AC4): the row's place under the play bar (the topmost row and the page's play section, either screen).
+    try {
+        const sectionSelector = rom ? ".romm-game-view .romm-play-section-row" : dom.playSection;
+        const section = all(sectionSelector, 4).map(element => rect(element)).find(r => !!r && r.bottom > r.top);
+        const top = rows.map(element => rect(element)).filter((r) => !!r && r.bottom > r.top).sort((a, b) => a.top - b.top)[0];
+        if (section && top)
+            out.rowBelowPlay = Math.round((top.top - section.bottom) * 10) / 10;
+    }
+    catch { /* Not measured. */ }
+    if (play)
+        out.play = { left: Math.round(play.left), top: Math.round(play.top), width: Math.round((play.right - play.left) * 10) / 10, height: Math.round((play.bottom - play.top) * 10) / 10 };
+    return out;
+}
+// The parity verdict between the two pages is coreUiTour.ts gameParity (the tour compares the captures).
+// 3.4.21 (Y10): the smallest window that can show a game page.
+const GAME_DOC_MIN = { widthPx: 320, heightPx: 240 };
+// ---- 3.4.19 (W20, Home polish): the hero title, the top bar on screen two, the tab row's place ----
+const HOME_ONE = "[data-core-home-one]";
+const homeOneOff = (doc) => { try {
+    return doc.documentElement.hasAttribute("data-core-home-one-off");
+}
+catch {
+    return false;
+} };
+// Pure: the title is shown (words in it) and ends above the shelf's covers.
+function heroTitleVerdict(title, rowTop) {
+    if (!title || !title.text.trim())
+        return { id: "heroTitle", ok: false, why: "no title above the shelf for the focused game" };
+    if (rowTop !== undefined && title.bottom > rowTop + 0.5)
+        return { id: "heroTitle", ok: false, why: `the title runs ${Math.round(title.bottom - rowTop)} px into the shelf` };
+    return { id: "heroTitle", ok: true };
+}
+// Home's screen one on screen (3.4.20, X13: either page, Home's Recent games or Consoles), an item focused: the newest
+// title layer and the covers' top.
+function checkHeroTitle(doc) {
+    let one;
+    try {
+        one = doc.querySelector('[data-core-home-one="home"], [data-core-home-one="consoles"]');
+    }
+    catch {
+        one = undefined;
+    }
+    if (!one || homeOneOff(doc))
+        return [];
+    let focused;
+    try {
+        focused = one.querySelector(".core-row .core-tile.gpfocus, .core-row .core-tile:focus");
+    }
+    catch {
+        focused = undefined;
+    }
+    if (!focused || String(focused.className).includes("core-plain"))
+        return [];
+    let layer;
+    try {
+        layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in")).pop();
+    }
+    catch {
+        layer = undefined;
+    }
+    let box = layer ? rect(layer) : undefined;
+    // 3.4.20 (X13): the text's box, without the padding its clip box keeps for the shadow (coreHomeScreen.tsx clipPadPx).
+    if (box) {
+        try {
+            const pad = parseFloat(String(doc.defaultView?.getComputedStyle?.(layer)?.paddingBottom ?? "0")) || 0;
+            box = { ...box, bottom: box.bottom - pad };
+        }
+        catch { /* As measured. */ }
+    }
+    let rowTop;
+    try {
+        const tops = (Array.from(one.querySelectorAll(".core-row .core-tile")).map(tile => rect(tile)?.top).filter((top) => typeof top === "number"));
+        rowTop = tops.length ? Math.min(...tops) : undefined;
+    }
+    catch {
+        rowTop = undefined;
+    }
+    return [heroTitleVerdict(layer && box ? { text: String(layer.textContent ?? ""), bottom: box.bottom } : undefined, rowTop)];
+}
+// Home's screen two (its screen one scrolled away): the top bar is on screen, not hidden.
+function checkHomeTopBar(doc, header) {
+    if (!header || !homeOneOff(doc))
+        return [];
+    let present = false;
+    try {
+        present = !!doc.querySelector(HOME_ONE);
+    }
+    catch {
+        present = false;
+    }
+    if (!present)
+        return [];
+    const view = doc.defaultView;
+    let bars = [];
+    try {
+        bars = Array.from(doc.querySelectorAll(header)).slice(0, 4);
+    }
+    catch {
+        bars = [];
+    }
+    const shown = bars.some(bar => {
+        const r = rect(bar);
+        if (!r || r.bottom <= 0 || r.bottom - r.top <= 0)
+            return false;
+        try {
+            if (bar.getAttribute("data-core-ui-header") === "hidden")
+                return false;
+            return Number(view?.getComputedStyle?.(bar)?.opacity ?? 1) > 0.1;
+        }
+        catch {
+            return true;
+        }
+    });
+    return [shown ? { id: "homeTopBar", ok: true } : { id: "homeTopBar", ok: false, why: "the top bar is hidden on Home's screen two" }];
+}
+function homeRowGeometry(doc, dom) {
+    if (!dom.tabRow || !dom.tab)
+        return undefined;
+    let page = "";
+    try {
+        page = doc.querySelector(HOME_ONE)?.getAttribute("data-core-home-one") ?? "";
+    }
+    catch {
+        page = "";
+    }
+    if (!page)
+        return undefined;
+    const view = doc.defaultView;
+    const height = Number(view?.innerHeight) || 0;
+    let rows = [];
+    try {
+        rows = Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 4);
+    }
+    catch {
+        rows = [];
+    }
+    const row = rows.find(item => { const r = rect(item); return !!r && r.bottom > 0 && r.top < height && r.right > r.left; });
+    const box = row ? rect(row) : undefined;
+    if (!row || !box)
+        return undefined;
+    const tabs = Array.from(row.querySelectorAll(dom.tab)).slice(0, 12).map(tab => rect(tab)?.left).filter((left) => typeof left === "number").map(left => Math.round(left * 10) / 10);
+    return { page, top: Math.round(box.top * 10) / 10, tabs };
+}
+// ---- 3.4.20 (X15): the focus strip above a grid (the Library's, Search's) ----
+// Pure: a strip is on screen, names the focused cover, and nothing covers it (`top`: what the page shows at its middle is
+// the strip itself or inside it).
+function focusStripVerdict(strip) {
+    if (!strip || !strip.shown)
+        return { id: "focusStrip", ok: false, why: "no strip above the grid for the focused cover" };
+    if (!strip.title.trim())
+        return { id: "focusStrip", ok: false, why: "the strip does not name the focused cover" };
+    if (!strip.top)
+        return { id: "focusStrip", ok: false, why: "the strip is covered by the page" };
+    return { id: "focusStrip", ok: true };
+}
+// A cover focused (`cover`) on a page that keeps a strip ([data-core-focus-strip], coreFocusStrip.ts).
+function checkFocusStrip(doc, cover) {
+    if (!cover)
+        return [];
+    let strips = [];
+    try {
+        strips = Array.from(doc.querySelectorAll("[data-core-focus-strip]"));
+    }
+    catch {
+        strips = [];
+    }
+    if (!strips.length)
+        return [];
+    const strip = strips.find(item => !item.hidden) ?? strips[0];
+    const box = rect(strip);
+    const shown = !strip.hidden && !!box && box.bottom > box.top && box.right > box.left;
+    let top = false;
+    // The strip takes no pointer events (it never blocks a click): for the hit test only, it does.
+    const prior = strip.getAttribute?.("style");
+    try {
+        strip.style.pointerEvents = "auto";
+        const hit = box ? doc.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2) : null;
+        top = !!hit && (hit === strip || strip.contains(hit));
+    }
+    catch {
+        top = false;
+    }
+    try {
+        if (prior === null || prior === undefined)
+            strip.removeAttribute("style");
+        else
+            strip.setAttribute("style", prior);
+    }
+    catch { /* The next sync rewrites it. */ }
+    let title = "";
+    try {
+        title = String(strip.querySelector(".core-strip-title")?.textContent ?? "");
+    }
+    catch {
+        title = "";
+    }
+    const out = [focusStripVerdict({ shown, title, top })];
+    // 3.4.22 (Z18): the focused Library cover's crimson line is drawn above the art.
+    try {
+        if (cover.closest?.("[data-core-library-scroller]")) {
+            const after = doc.defaultView?.getComputedStyle?.(cover, "::after");
+            if (after)
+                out.push(libraryLineVerdict({ content: String(after.content ?? ""), opacity: Number(after.opacity), z: String(after.zIndex ?? ""), color: String(after.backgroundColor ?? "") }));
+        }
+    }
+    catch { /* Not measured. */ }
+    // 3.4.21 (Y1): the grid the strip sits over starts under it (nothing scrolls under the strip or the tab row).
+    try {
+        const scroller = cover.closest?.("[data-core-library-scroller]");
+        const grid = scroller ? rect(scroller) : undefined;
+        if (grid && box && shown)
+            out.push(gridUnderStripVerdict(grid.top, box.bottom));
+    }
+    catch { /* Not measured. */ }
+    return out;
+}
+// 3.4.22 (Z18, tour 3.4.21: no line on Sega's Batman, a faint one on Among Us VR): the focused Library cover's ::after is
+// drawn (content, opacity 1), crimson, and layered at least LIBRARY_LINE_MIN_LAYER (above every layer of Steam's art).
+const LIBRARY_LINE_MIN_LAYER = 60;
+function libraryLineVerdict(line) {
+    if (!line.content || line.content === "none" || line.content === "normal")
+        return { id: "libraryLine", ok: false, why: "the focused cover draws no line" };
+    if (!(line.opacity >= 0.99))
+        return { id: "libraryLine", ok: false, why: `the focused cover's line is at opacity ${line.opacity}` };
+    const z = Number(line.z);
+    if (!(z >= LIBRARY_LINE_MIN_LAYER))
+        return { id: "libraryLine", ok: false, why: `the line sits at z-index ${line.z || "auto"}, under the art's layers (wants ${LIBRARY_LINE_MIN_LAYER})` };
+    if (!/224,\s*49,\s*74/.test(line.color))
+        return { id: "libraryLine", ok: false, why: `the line is ${line.color}, not crimson` };
+    return { id: "libraryLine", ok: true };
+}
+// 3.4.21 (Y1): a Library grid's scroller whose top edge is above the strip's bottom lets covers scroll under it. Pure.
+function gridUnderStripVerdict(gridTop, stripBottom) {
+    return gridTop >= stripBottom - 1 ? { id: "gridUnderStrip", ok: true }
+        : { id: "gridUnderStrip", ok: false, why: `the grid starts ${Math.round(stripBottom - gridTop)} px above the strip's bottom (covers scroll under it)` };
+}
+// ---- 3.4.19 (W22, Media polish): the empty state the tour can always see ----
+// Pure: what an empty Media page must hold. `parts` counts what was found on screen.
+function mediaEmptyVerdict(parts) {
+    if (parts.captures > 0)
+        return undefined;
+    if (!parts.box)
+        return { id: "mediaEmpty", ok: false, why: "no captures and no empty state" };
+    const missing = [!parts.icon && "icon", !parts.title && "title", !parts.body && "body", parts.pills < 2 && `pills (${parts.pills} of 2)`].filter(Boolean);
+    return missing.length ? { id: "mediaEmpty", ok: false, why: `the empty state lacks ${missing.join(", ")}` } : { id: "mediaEmpty", ok: true };
+}
+function checkMediaEmpty(doc) {
+    let page = "";
+    try {
+        page = doc.documentElement.getAttribute("data-core-page") ?? "";
+    }
+    catch {
+        page = "";
+    }
+    if (page !== "media")
+        return [];
+    const shown = (element) => { const r = element ? rect(element) : undefined; return !!r && r.right > r.left && r.bottom > r.top; };
+    const one = (selector) => { try {
+        return shown(doc.querySelector(selector));
+    }
+    catch {
+        return false;
+    } };
+    let captures = 0, pills = 0;
+    try {
+        captures = Array.from(doc.querySelectorAll("[data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img))")).filter(shown).length;
+    }
+    catch {
+        captures = 0;
+    }
+    try {
+        pills = Array.from(doc.querySelectorAll(".core-media-empty .core-media-pill")).filter(shown).length;
+    }
+    catch {
+        pills = 0;
+    }
+    const verdict = mediaEmptyVerdict({ captures, box: one(".core-media-empty"), icon: one(".core-media-empty .core-media-empty-icon"), title: one(".core-media-empty .core-media-empty-title"),
+        body: one(".core-media-empty .core-media-empty-body"), pills });
+    return verdict ? [verdict] : [];
+}
+// ---- 3.4.20 (QUEUE-3.4.15 X6, X8, X16, X9, X17): the tour's probes for this release's fixes ----
+//   mediaEmptyPlate  an empty Media page has no wrapper or false capture drawing focus (X6: one #4B545D plate, a line);
+//   tabsClear        no line of a game tab's content sits half under its sticky tab row (X8, X16: Game Info, Mods);
+//   playColour       a focused Play is exactly #E0314A with no overlay or filter on it (X9: Steam's read #FF567D);
+//   downloadsBlue    nothing on the Downloads page is filled with Steam's blue (X17).
+const PLAY_FOCUS = /^rgba?\(\s*224,\s*49,\s*74(\s*,\s*1)?\s*\)$/;
+// 3.4.22 (Z4): the 3.4.21 "lifted" Play value (#8A1C2C) is withdrawn; every focused Play is #E0314A (PLAY_FOCUS).
+// 3.4.21 (Y6): what composites a focused button with something else and no computed colour shows: a blend mode or a
+// backdrop filter on it or on any of its holders (14 up), or a holder's own ::before / ::after painted over it. Names
+// the first one, so a tour says where a lift comes from instead of only that the colour is off.
+function blendCulprit(element, view) {
+    try {
+        const box = rect(element);
+        let child = undefined;
+        for (let node = element, depth = 0; node && depth < 14 && node.tagName; child = node, node = node.parentElement, depth++) {
+            const style = view.getComputedStyle(node);
+            const blend = String(style.mixBlendMode ?? "normal"), backdrop = String(style.backdropFilter ?? style.webkitBackdropFilter ?? "none");
+            if (blend && blend !== "normal")
+                return { why: `mix-blend-mode ${blend} ${depth ? "on a holder" : "on it"}`, where: label$1(node) };
+            if (backdrop && backdrop !== "none")
+                return { why: `backdrop-filter ${backdrop} ${depth ? "on a holder" : "on it"}`, where: label$1(node) };
+            if (depth === 0)
+                continue;
+            for (const pseudo of ["::before", "::after"]) {
+                const layer = view.getComputedStyle(node, pseudo);
+                if (!layer || !layer.content || layer.content === "none" || layer.display === "none" || Number(layer.opacity ?? 1) === 0)
+                    continue;
+                const painted = String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none" || String(layer.backdropFilter ?? "none") !== "none";
+                const z = Number(layer.zIndex);
+                // 3.4.22 (Z10, tour 26 / 27: "a holder's ::before is painted over it (div.romm-game-view)" while the ROM page's
+                // Play photographed exactly #E0314A): a positioned ::before comes first in its holder's tree order, so a later
+                // positioned (or stacking) child paints over it unless the ::before has a z-index above 0. Only a ::before over
+                // a plain static child, one with a positive z-index, or an ::after counts.
+                if (!(painted && (layer.position === "absolute" || layer.position === "fixed") && (!Number.isFinite(z) || z >= 0) && box))
+                    continue;
+                if (pseudo === "::before" && !(Number.isFinite(z) && z > 0) && child && pathChildAbove(view, child))
+                    continue;
+                return { why: `a holder's ${pseudo} is painted over it`, where: label$1(node) };
+            }
+        }
+    }
+    catch { /* Nothing named. */ }
+    return undefined;
+}
+// 3.4.22 (Z10): whether a holder's child (on the path to the button) paints after the holder's ::before: it is positioned
+// or starts a stacking context of its own.
+function pathChildAbove(view, child) {
+    try {
+        const style = view.getComputedStyle(child);
+        return (style.position && style.position !== "static") || (style.transform && style.transform !== "none") || Number(style.opacity ?? 1) < 1
+            || (style.filter && style.filter !== "none") || (style.isolation === "isolate") || (style.willChange && /transform|opacity/.test(String(style.willChange)));
+    }
+    catch {
+        return false;
+    }
+}
+const steamBlueFill = (value) => {
+    const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(String(value ?? ""));
+    if (!match)
+        return false;
+    const [r, g, b, a] = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
+    return a > 0.05 && b >= 200 && r <= 120 && g >= 120 && b - r >= 100;
+};
+const pageIs = (doc, name) => { try {
+    return doc?.documentElement?.getAttribute?.("data-core-page") === name;
+}
+catch {
+    return false;
+} };
+function checkMediaEmptyPlate(doc) {
+    if (!pageIs(doc, "media"))
+        return [];
+    const view = doc.defaultView;
+    let empty;
+    try {
+        empty = doc.querySelector(".core-media-empty");
+    }
+    catch {
+        empty = undefined;
+    }
+    if (!empty || !view)
+        return [];
+    const suspects = [];
+    for (let node = empty; node && node !== doc.body && suspects.length < 12; node = node.parentElement)
+        suspects.push(node);
+    try {
+        suspects.push(...Array.from(doc.querySelectorAll("[data-react-nav-root] .gpfocus")).filter((element) => !element.closest?.("[data-core-ui-chrome]") && !element.matches?.("button, .DialogButton, [role='tab'], [role='button']")).slice(0, 8));
+    }
+    catch { /* None. */ }
+    for (const element of suspects) {
+        let style, after;
+        try {
+            style = view.getComputedStyle(element);
+            after = view.getComputedStyle(element, "::after");
+        }
+        catch {
+            continue;
+        }
+        const line = after && after.content && after.content !== "none" && CRIMSON$5.test(String(after.backgroundColor ?? "") + String(after.background ?? ""));
+        if (showsFocus(style) || line)
+            return [{ id: "mediaEmptyPlate", ok: false, why: "a wrapper of the empty state draws a focus plate or line", where: label$1(element) }];
+    }
+    return [{ id: "mediaEmptyPlate", ok: true }];
+}
+// Pure: a text box cut by the row's bottom edge (part above it, part below), within the row's width.
+function cutByRow(text, row, slack = 0.5) {
+    return text.top < row.bottom - slack && text.bottom > row.bottom + slack && text.right > row.left && text.left < row.right;
+}
+function checkTabsClear(doc, dom) {
+    if (!isGamePage(doc))
+        return [];
+    let rom = false;
+    try {
+        rom = !!doc.querySelector(ROM_VIEW);
+    }
+    catch {
+        rom = false;
+    }
+    const selector = rom ? ROM_TAB_ROW : dom.tabRow && dom.steamContainer ? `${dom.steamContainer} ${dom.tabRow}` : undefined;
+    let row;
+    try {
+        row = selector ? doc.querySelector(selector) : undefined;
+    }
+    catch {
+        row = undefined;
+    }
+    const box = row ? rect(row) : undefined;
+    if (!row || !box || box.bottom <= 0)
+        return [];
+    const content = rom ? doc.querySelector(ROM_VIEW) : doc.querySelector(dom.steamContainer);
+    if (!content)
+        return [];
+    // The row's own names end above its bottom edge, so only content lines can be cut by it.
+    let cut;
+    try {
+        const walker = doc.createTreeWalker(content, 4 /* SHOW_TEXT */);
+        for (let node = walker.nextNode(), n = 0; node && n < 600 && !cut; node = walker.nextNode(), n++) {
+            if (!String(node.textContent ?? "").trim())
+                continue;
+            const range = doc.createRange();
+            range.selectNodeContents(node);
+            for (const r of Array.from(range.getClientRects())) {
+                const text = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+                if (cutByRow(text, box)) {
+                    cut = text;
+                    break;
+                }
+            }
+        }
+    }
+    catch {
+        cut = undefined;
+    }
+    return [cut ? { id: "tabsClear", ok: false, why: `a line of the tab's content runs ${Math.round(box.bottom - cut.top)} px under the tab row` } : { id: "tabsClear", ok: true }];
+}
+function checkPlayColour(doc, play) {
+    if (!isGamePage(doc))
+        return [];
+    const view = doc.defaultView;
+    let rom = false;
+    try {
+        rom = !!doc.querySelector(ROM_VIEW);
+    }
+    catch {
+        rom = false;
+    }
+    const selector = rom ? ROM_PLAY : play;
+    let button;
+    try {
+        button = selector ? Array.from(doc.querySelectorAll(selector)).find((element) => element.classList?.contains("gpfocus") || element.matches?.(":focus")) : undefined;
+    }
+    catch {
+        button = undefined;
+    }
+    if (!button || !view)
+        return [];
+    let style, before, after;
+    try {
+        style = view.getComputedStyle(button);
+        before = view.getComputedStyle(button, "::before");
+        after = view.getComputedStyle(button, "::after");
+    }
+    catch {
+        return [];
+    }
+    const overlay = [before, after].some(layer => layer && layer.content && layer.content !== "none" && layer.display !== "none" && Number(layer.opacity ?? 1) > 0
+        && (String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none"));
+    const filtered = String(style.filter ?? "none") !== "none" || Number(style.opacity ?? 1) < 1;
+    // 3.4.22 (Z4): Steam's and The Collector's focused Play are both written and seen at #E0314A (no brightening).
+    if (!PLAY_FOCUS.test(String(style.backgroundColor ?? "")))
+        return [{ id: "playColour", ok: false, why: `focused Play is ${style.backgroundColor}, not #E0314A${rom ? "" : " (Steam's)"}`, where: label$1(button) }];
+    const blend = blendCulprit(button, view);
+    if (blend)
+        return [{ id: "playColour", ok: false, why: blend.why, where: blend.where }];
+    if (overlay || filtered)
+        return [{ id: "playColour", ok: false, why: overlay ? "a layer is drawn over the focused Play" : "focused Play is filtered or translucent", where: label$1(button) }];
+    return [{ id: "playColour", ok: true }];
+}
+function checkDownloadsBlue(doc, limit = 400) {
+    if (!pageIs(doc, "downloads"))
+        return [];
+    const view = doc.defaultView;
+    let root;
+    try {
+        root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+    }
+    catch {
+        root = undefined;
+    }
+    if (!root || !view)
+        return [];
+    let elements = [];
+    try {
+        elements = (Array.from(root.querySelectorAll("*"))).slice(0, limit);
+    }
+    catch {
+        elements = [];
+    }
+    const blue = elements.find(element => { try {
+        return !element.closest?.("[data-core-ui-chrome]") && steamBlueFill(view.getComputedStyle(element).backgroundColor);
+    }
+    catch {
+        return false;
+    } });
+    return [blue ? { id: "downloadsBlue", ok: false, why: "Steam's blue is still drawn on Downloads", where: label$1(blue) } : { id: "downloadsBlue", ok: true }];
+}
+// ---- 3.4.20 (X21, X22, X23): Quick Access ----
+const shownRect = (element) => { const r = element ? rect(element) : undefined; return r && r.right > r.left && r.bottom > r.top ? r : undefined; };
+const all = (root, selector) => { try {
+    return Array.from(root.querySelectorAll(selector));
+}
+catch {
+    return [];
+} };
+// Pure: Quick Access > Core's main view on one screen. `bottom`: the panel's last row; `footerTop`: Steam's footer (or the
+// window's bottom); `overflow`: how far its scroller can still scroll.
+function quickCoreVerdict(seen) {
+    const out = [];
+    out.push(seen.bottom <= seen.footerTop + 0.5 && seen.overflow <= 1
+        ? { id: "quickCore", ok: true }
+        : { id: "quickCore", ok: false, why: seen.overflow > 1 ? `the main view scrolls (${Math.round(seen.overflow)} px more)` : `the last row ends ${Math.round(seen.bottom - seen.footerTop)} px under the footer` });
+    if (seen.tiles && seen.captions < seen.tiles)
+        out.push({ id: "quickCore", ok: false, why: `${seen.tiles - seen.captions} of ${seen.tiles} tiles have no caption` });
+    if (seen.output && /^\d+\s*-\s*/.test(seen.output))
+        out.push({ id: "quickCore", ok: false, why: `the audio output shows Windows' number ("${seen.output.slice(0, 40)}")` });
+    if (!seen.titleButtons)
+        out.push({ id: "quickCore", ok: false, why: "the alert and Jarvis are not on the title row" });
+    // 3.4.22 (Z17): the buttons must be the panel's own Focusable row (QuickHeaderRow, data-core-qam-header-at), never a
+    // group drawn by the tab title alone (outside the panel's focus tree: the controller cannot reach it).
+    if (seen.titleButtons && seen.headerReach === false)
+        out.push({ id: "quickCore", ok: false, why: "the header buttons are outside the panel's focus tree (not reachable with the controller)" });
+    return out;
+}
+function checkQuickCore(doc) {
+    const panel = all(doc, '[data-core-quick-layout="x23"]').find(shownRect);
+    if (!panel)
+        return [];
+    const view = doc.defaultView;
+    const height = Number(view?.innerHeight) || 0;
+    let footerTop = height;
+    for (const footer of all(doc, '[class*="Footer"]')) {
+        const r = shownRect(footer);
+        if (r && r.top > height / 2)
+            footerTop = Math.min(footerTop, r.top);
+    }
+    const rows = all(panel, ":scope > *").map(shownRect).filter((r) => !!r);
+    const bottom = rows.length ? Math.max(...rows.map(r => r.bottom)) : (shownRect(panel)?.bottom ?? 0);
+    let overflow = 0;
+    try {
+        for (let node = panel.parentElement, depth = 0; node && depth < 12; node = node.parentElement, depth++) {
+            const style = view?.getComputedStyle?.(node);
+            if (style && /auto|scroll/.test(style.overflowY) && node.scrollHeight > node.clientHeight) {
+                overflow = node.scrollHeight - node.clientHeight;
+                break;
+            }
+        }
+    }
+    catch {
+        overflow = 0;
+    }
+    const tiles = all(panel, ".ph-quick-tile");
+    const captions = tiles.filter(tile => { try {
+        return !!String(tile.querySelector(".ph-quick-tile-label")?.textContent ?? "").trim();
+    }
+    catch {
+        return false;
+    } }).length;
+    let output;
+    try {
+        output = String(panel.querySelector('[data-core-quick-value="audio-output"]')?.textContent ?? "").trim() || undefined;
+    }
+    catch {
+        output = undefined;
+    }
+    // 3.4.23 (AC12, decision 23:45): the title line holds only the alert and Jarvis (and the update count): those icons, when
+    // any is drawn, must sit in the title-row group and in the panel's own focus tree (quickHeader fails Settings or Power).
+    const icons = all(panel.ownerDocument ?? doc, '[data-core-quick-icon]:is([data-core-quick-icon="jarvis"],[data-core-quick-icon="alerts"],[data-core-quick-icon="updates"])').filter(node => !!shownRect(node));
+    const titleButtons = icons.every(icon => { try {
+        return !!icon.closest("[data-core-qam-title-buttons]");
+    }
+    catch {
+        return false;
+    } });
+    const headerReach = icons.length === 0 || icons.some(icon => { try {
+        return !!icon.closest("[data-core-qam-header-at]");
+    }
+    catch {
+        return false;
+    } });
+    return quickCoreVerdict({ bottom, footerTop, overflow, tiles: tiles.length, captions, output, titleButtons, headerReach });
+}
+// Pure: Jarvis's tab as one screen. `buttons`: the DialogButtons outside the Setup fields; `animatedAtRest`: bars that
+// animate while Jarvis is not listening.
+function jarvisQamVerdict(seen) {
+    if (!seen.core)
+        return { id: "jarvisQam", ok: false, why: "no voice core" };
+    if (seen.buttons > 6)
+        return { id: "jarvisQam", ok: false, why: `${seen.buttons} buttons (the wall is back)` };
+    if (seen.animatedAtRest > 0)
+        return { id: "jarvisQam", ok: false, why: "the bars move while Jarvis is not listening" };
+    if (seen.input && !seen.typing)
+        return { id: "jarvisQam", ok: false, why: "an input box stays on screen" };
+    return { id: "jarvisQam", ok: true };
+}
+function checkJarvisQam(doc) {
+    const tab = all(doc, '[data-core-jarvis-layout="x21"]').find(shownRect);
+    if (!tab)
+        return [];
+    const view = doc.defaultView;
+    const buttons = all(tab, ".DialogButton").filter(button => { try {
+        return !button.closest(".core-jarvis-setup-drawer") && !!shownRect(button);
+    }
+    catch {
+        return true;
+    } }).length;
+    const animatedAtRest = all(tab, '.core-jarvis-orb[data-listening="false"] .core-jarvis-orb-bar').filter(bar => { try {
+        return String(view?.getComputedStyle?.(bar).animationName ?? "none") !== "none";
+    }
+    catch {
+        return false;
+    } }).length;
+    const typing = all(tab, "[data-core-jarvis-typing]").length > 0;
+    const input = all(tab, "input").filter(input => { try {
+        return !input.closest(".core-jarvis-setup-drawer");
+    }
+    catch {
+        return true;
+    } }).some(shownRect);
+    return [jarvisQamVerdict({ core: !!all(tab, "[data-core-jarvis-core]").find(shownRect), buttons, animatedAtRest, input, typing })];
+}
+// A green unread dot (Steam's own), as a colour: clearly more green than red or blue.
+function isGreen(value) {
+    const match = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(String(value ?? ""));
+    if (!match)
+        return false;
+    const [r, g, b] = [Number(match[1]), Number(match[2]), Number(match[3])], alpha = match[4] === undefined ? 1 : Number(match[4]);
+    return alpha > 0.2 && g >= 120 && g - r >= 50 && g - b >= 40;
+}
+function notificationsVerdict(seen) {
+    if (!seen.rows)
+        return [];
+    const out = [seen.green ? { id: "notifications", ok: false, why: `${seen.green} green dot(s): Steam's unread mark` } : { id: "notifications", ok: true }];
+    if (seen.unread && !seen.pill)
+        out.push({ id: "notifications", ok: false, why: "unread entries but no unread pill" });
+    if (seen.grouped) {
+        const want = [seen.unread ? "new" : "", seen.rows > seen.unread ? "earlier" : ""].filter(Boolean);
+        if (want.join(" ") !== seen.kickers.join(" "))
+            out.push({ id: "notifications", ok: false, why: `kickers ${seen.kickers.join(" ") || "none"}, wanted ${want.join(" ")}` });
+    }
+    return out;
+}
+function checkQamNotifications(doc) {
+    const rows = all(doc, "[data-core-notif]").filter(shownRect);
+    if (!rows.length)
+        return [];
+    const view = doc.defaultView;
+    const unread = rows.filter(row => row.getAttribute("data-core-notif") === "new").length;
+    let green = 0;
+    for (const row of rows.slice(0, 40))
+        for (const node of all(row, "*").slice(0, 60)) {
+            try {
+                const style = view?.getComputedStyle?.(node);
+                if (style && shownRect(node) && (isGreen(style.backgroundColor) || (isGreen(style.fill) && /svg|circle|path/i.test(node.tagName))))
+                    green++;
+            }
+            catch { /* Next node. */ }
+        }
+    const kickers = all(doc, "[data-core-notif-kicker]").filter(shownRect).map(node => String(node.getAttribute("data-core-notif-kicker")));
+    const first = rows[0]?.parentElement;
+    const states = rows.map(row => row.getAttribute("data-core-notif"));
+    const grouped = rows.every(row => row.parentElement === first) && (states.indexOf("earlier") < 0 || states.lastIndexOf("new") < states.indexOf("earlier"));
+    return notificationsVerdict({ rows: rows.length, unread, green, kickers, grouped, pill: !!all(doc, "[data-core-notif-pill]").find(shownRect) });
+}
+// ---- 3.4.21 (QUEUE-3.4.15 Y4, Y8, Y11, Y12, Y15, Y16, Y17): the agent m4/3421-pages probes ----
+// Each selector below is one the 3.4.20 tour's snapshots show (named per check), unless said otherwise.
+//   mediaEmptyCentred  the empty Media state is centred on the page (tour 33: .core-media-empty's left edge sat at the
+//                      page's centre, X6 having cleared its centring);
+//   powerMenu          the power menu is on an opaque backdrop, Steam's "Power" title is not drawn, Steam's focused row is
+//                      written lifted (tour 54: .FullModalOverlay > .ModalOverlayBackground, .BasicUIContextMenu > the
+//                      header beside the box holding [data-core-power-menu], .contextMenuItem);
+//   quickCoreRows      Quick Access > Core's rows sit on the Starfield with no box, and TV picture shows its mode
+//                      ([data-core-quick-layout="x23"] .ph-quick-row: Core's own marks; the tour's Quick Access window
+//                      was not captured in 3.4.20, so these are proven against ControlCenter.tsx, not a snapshot);
+//   usageBars          Usage's storage and network bars are near empty while idle (data-core-usage, CoreUsage.tsx);
+//   downloadsFont      Downloads' idle line is in Core's text face (tour 35: .core-downloads-line, "Core Display");
+//   settingsHeading    a Core page in Steam Settings names itself once (tour 41-43: .DialogHeader and
+//                      [data-core-page-head] h2 both "Streaming" / "Plugins" / "Health");
+//   settingsBlue       nothing in Steam Settings' page column is filled with Steam's blue (.DialogContent_InnerWidth);
+//   healthPlumbing     Health's status shows no Windows path and no "RomM" (tour 43: [data-core-health-status]).
+const routeIs = (doc, name) => { try {
+    return doc?.documentElement?.getAttribute?.("data-core-route") === name;
+}
+catch {
+    return false;
+} };
+const alphaOf = (value) => { const match = /rgba?\(\s*\d+[,\s]+\d+[,\s]+\d+(?:[,\s/]+([\d.]+))?/.exec(String(value ?? "")); return match ? (match[1] === undefined ? 1 : Number(match[1])) : 0; };
+const rgbIs = (value, r, g, b) => new RegExp(`^rgba?\\(\\s*${r},\\s*${g},\\s*${b}(\\s*,\\s*1)?\\s*\\)$`).test(String(value ?? "").trim());
+// Pure: whether a box is centred on the page across (within `share` of the page's width).
+function centredVerdict(box, width, share = 0.08) {
+    const off = (box.left + box.right) / 2 - width / 2;
+    return Math.abs(off) <= width * share ? { id: "mediaEmptyCentred", ok: true } : { id: "mediaEmptyCentred", ok: false, why: `the empty state sits ${Math.round(off)} px ${off > 0 ? "right" : "left"} of the centre` };
+}
+function checkMediaEmptyCentred(doc) {
+    if (!pageIs(doc, "media"))
+        return [];
+    const box = shownRect(all(doc, ".core-media-empty")[0]);
+    const width = Number(doc.defaultView?.innerWidth) || 0;
+    return box && width ? [centredVerdict(box, width)] : [];
+}
+function checkPowerMenu(doc) {
+    const list = all(doc, "[data-core-power-list]").find(shownRect);
+    if (!list)
+        return [];
+    const view = doc.defaultView;
+    const out = [];
+    const dim = all(doc, ".FullModalOverlay:has([data-core-power-menu]) > .ModalOverlayBackground")[0];
+    try {
+        const fill = dim ? view.getComputedStyle(dim) : undefined;
+        out.push(!fill || (alphaOf(fill.backgroundColor) >= 0.99 && String(fill.backdropFilter ?? "none") === "none")
+            ? { id: "powerMenu", ok: true } : { id: "powerMenu", ok: false, why: `the screen behind the menu shows through (${fill.backgroundColor}${String(fill.backdropFilter ?? "none") !== "none" ? `, ${fill.backdropFilter}` : ""})`, where: label$1(dim) });
+    }
+    catch { /* Not read. */ }
+    const title = all(doc, ".BasicUIContextMenu:has([data-core-power-menu]) > :not(:has([data-core-power-menu]))").find(element => shownRect(element) && String(element.textContent ?? "").trim());
+    if (title)
+        out.push({ id: "powerMenu", ok: false, why: `Steam's title "${String(title.textContent).trim().slice(0, 20)}" is drawn above the menu`, where: label$1(title) });
+    const focused = all(list, ".contextMenuItem").find(element => element.classList?.contains("gpfocus"));
+    // 3.4.22 (Z4): Steam's focused row is the standard's #4B545D plate (the 3.4.21 "lifted" #2A2F36 showed as written).
+    try {
+        if (focused && !rgbIs(view.getComputedStyle(focused).backgroundColor, 75, 84, 93))
+            out.push({ id: "powerMenu", ok: false, why: `Steam's focused row is ${view.getComputedStyle(focused).backgroundColor}, not #4B545D`, where: label$1(focused) });
+    }
+    catch { /* Not read. */ }
+    return out;
+}
+function checkQuickCoreRows(doc) {
+    const panel = all(doc, '[data-core-quick-layout="x23"]').find(shownRect);
+    if (!panel)
+        return [];
+    const view = doc.defaultView;
+    const out = [];
+    const boxed = all(panel, ".ph-quick-row").find(row => { try {
+        return shownRect(row) && !row.classList.contains("gpfocus") && alphaOf(view.getComputedStyle(row).backgroundColor) > 0.1;
+    }
+    catch {
+        return false;
+    } });
+    out.push(boxed ? { id: "quickCoreRows", ok: false, why: `a row sits in a box (${view.getComputedStyle(boxed).backgroundColor})`, where: String(boxed.getAttribute("data-core-quick") ?? label$1(boxed)) } : { id: "quickCoreRows", ok: true });
+    const tv = all(panel, '[data-core-quick-value="tv"]')[0];
+    if (tv && !String(tv.textContent ?? "").trim())
+        out.push({ id: "quickCoreRows", ok: false, why: "TV picture shows no value" });
+    return out;
+}
+// Pure: an idle reading ("0 B/s" to "999 KB/s") whose bar is drawn more than a quarter full.
+function idleBarVerdict(lines) {
+    const full = lines.find(line => /^\d+(\.\d+)?\s*(B|KB)\/s$/.test(line.value.trim()) && line.fill > 0.25);
+    return lines.length ? [full ? { id: "usageBars", ok: false, why: `${full.key} is idle (${full.value}) but its bar is ${Math.round(full.fill * 100)}% full` } : { id: "usageBars", ok: true }] : [];
+}
+function checkUsageBars(doc) {
+    const lines = all(doc, '[data-core-quick-panel="usage"] :is([data-core-usage^="disk:"],[data-core-usage="network"])').filter(shownRect).map(line => {
+        const value = String(line.querySelector(".core-usage-value")?.textContent ?? "");
+        const bar = line.querySelector(".core-usage-bar"), inner = bar?.firstElementChild;
+        const outer = shownRect(bar), fill = inner ? rect(inner) : undefined;
+        return { key: String(line.getAttribute("data-core-usage")), value, fill: outer && fill ? Math.max(0, fill.right - fill.left) / Math.max(1, outer.right - outer.left) : 0 };
+    });
+    return idleBarVerdict(lines);
+}
+function checkDownloadsFont(doc) {
+    const line = all(doc, ".core-downloads-line").find(shownRect);
+    if (!line)
+        return [];
+    let family = "";
+    try {
+        family = String(doc.defaultView.getComputedStyle(line).fontFamily ?? "");
+    }
+    catch {
+        family = "";
+    }
+    return [/^\s*"?(Core Display|Rajdhani)/i.test(family) ? { id: "downloadsFont", ok: false, why: `the idle line is in the display face (${family.slice(0, 40)})`, where: label$1(line) } : { id: "downloadsFont", ok: true }];
+}
+function checkSettingsHeading(doc) {
+    if (!routeIs(doc, "settings"))
+        return [];
+    const header = all(doc, ".DialogHeader").find(shownRect);
+    if (!header)
+        return [];
+    const name = String(header.textContent ?? "").trim().toLowerCase();
+    const twin = all(doc, "[data-core-page-head] h2, [data-core-settings-section] h2").find(element => shownRect(element) && String(element.textContent ?? "").trim().toLowerCase() === name);
+    return [twin ? { id: "settingsHeading", ok: false, why: `"${name}" is named twice (Steam's header and Core's page head)`, where: label$1(twin) } : { id: "settingsHeading", ok: true }];
+}
+function checkSettingsBlue(doc, limit = 900) {
+    if (!routeIs(doc, "settings"))
+        return [];
+    const column = all(doc, ".DialogContent_InnerWidth")[0];
+    const view = doc.defaultView;
+    if (!column || !view)
+        return [];
+    const blue = all(column, "*").slice(0, limit).find(element => {
+        try {
+            if (!shownRect(element))
+                return false;
+            const style = view.getComputedStyle(element);
+            return steamBlueFill(style.backgroundColor) || (/gradient/i.test(String(style.backgroundImage)) && /rgba?\([^)]*\)/.test(String(style.backgroundImage)) && String(style.backgroundImage).match(/rgba?\([^)]*\)/g).some(steamBlueFill));
+        }
+        catch {
+            return false;
+        }
+    });
+    return [blue ? { id: "settingsBlue", ok: false, why: "Steam's blue is drawn in Settings", where: `${label$1(blue)} "${String(blue.textContent ?? "").trim().slice(0, 24)}"` } : { id: "settingsBlue", ok: true }];
+}
+const HEALTH_PLUMBING = /\bRomM\b|\b[A-Za-z]:\\/;
+function checkHealthPlumbing(doc) {
+    const status = all(doc, "[data-core-health-status]")[0];
+    const view = doc.defaultView;
+    if (!status || !view)
+        return [];
+    const text = visibleText(status, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 });
+    const found = HEALTH_PLUMBING.exec(text);
+    return [found ? { id: "healthPlumbing", ok: false, why: `Health shows "${found[0]}"` } : { id: "healthPlumbing", ok: true }];
+}
+function checks3421(doc) {
+    const out = [];
+    for (const check of [checkMediaEmptyCentred, checkPowerMenu, checkQuickCoreRows, checkUsageBars, checkDownloadsFont, checkSettingsHeading, checkSettingsBlue, checkHealthPlumbing]) {
+        try {
+            out.push(...check(doc));
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+// ---- 3.4.22 (QUEUE-3.4.15 Z3, Z21, ...): the agent m4/3422-pages probes ----
+//   achievementsData  Home > Achievements is never empty while a source answered something (Z3: the tab drew "Unlock an
+//                     achievement..." after every Steam answer had been misread). CoreAchievementsTab.tsx marks its own
+//                     root: data-core-achtab-state (loading | read), data-core-achtab-data (data | none | unknown),
+//                     data-core-achtab-shown (entries drawn).
+function achievementsVerdict(seen) {
+    if (seen.state !== "read")
+        return [];
+    if (seen.data === "data" && seen.shown <= 0)
+        return [{ id: "achievementsData", ok: false, why: "the tab is empty while a source answered achievements (see the home-achievements notes)" }];
+    return [{ id: "achievementsData", ok: true }];
+}
+function checkAchievementsData(doc) {
+    const root = all(doc, "[data-core-achtab-state]").find(shownRect);
+    if (!root)
+        return [];
+    return achievementsVerdict({ state: String(root.getAttribute("data-core-achtab-state")), data: String(root.getAttribute("data-core-achtab-data")), shown: Number(root.getAttribute("data-core-achtab-shown")) || 0 });
+}
+function toggleShapeVerdict(toggles) {
+    const sized = toggles.filter(item => item.railWidth > 0 && item.railHeight > 0);
+    if (!sized.length)
+        return [];
+    const square = sized.find(item => item.railRadius !== undefined && item.railRadius < item.railHeight / 2 - 1);
+    if (square)
+        return [{ id: "toggleShape", ok: false, why: `a square rail: radius ${Math.round(square.railRadius)} px on a ${Math.round(square.railHeight)} px rail`, where: square.where }];
+    const boxed = sized.find(item => item.holderFill > 0.05 && (item.holderRadius ?? 0) < item.railHeight / 2 - 1);
+    if (boxed)
+        return [{ id: "toggleShape", ok: false, why: `the toggle around the rail paints a box (radius ${Math.round(boxed.holderRadius ?? 0)} px)`, where: boxed.where }];
+    return [{ id: "toggleShape", ok: true }];
+}
+function checkToggleShape(doc, dom) {
+    const view = doc?.defaultView;
+    if (!view || !dom.toggleRail)
+        return [];
+    const seen = [];
+    for (const rail of all(doc, dom.toggleRail).slice(0, 24)) {
+        try {
+            const r = shownRect(rail);
+            if (!r)
+                continue;
+            const height = r.bottom - r.top, style = view.getComputedStyle(rail);
+            const holder = (dom.toggle ? rail.closest?.(dom.toggle) : null) ?? rail.parentElement;
+            const held = holder && holder !== rail ? view.getComputedStyle(holder) : undefined;
+            seen.push({ railWidth: r.right - r.left, railHeight: height, railRadius: trackRadius(style.borderTopLeftRadius, height),
+                holderFill: held ? alphaOf(held.backgroundColor) : 0, holderRadius: held ? trackRadius(held.borderTopLeftRadius, height) : undefined, where: label$1(holder ?? rail) });
+        }
+        catch { /* Next. */ }
+    }
+    return toggleShapeVerdict(seen);
+}
+function checksPages3422(doc, dom = {}) {
+    const out = [];
+    for (const check of [() => checkAchievementsData(doc), () => checkToggleShape(doc, dom)]) {
+        try {
+            out.push(...check());
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+// ---- 3.4.22 (Z19, Z32, Vonn's videos: the Steam menu showed no focus while moving, at home and in a game's overlay) ----
+// In a Steam menu window (MainMenu_uid*), the focused row must carry Core's row focus: the #4B545D plate and the crimson
+// left bar (a background layer). `where` names the focused element's classes either way, so the tour logs which element
+// carries .gpfocus there. Pure verdict; checkSteamMenuFocus reads the window.
+function steamMenuFocusVerdict(seen) {
+    const plate = /rgb\(\s*75,\s*84,\s*93\s*\)|#4B545D/i.test(seen.background);
+    const bar = CRIMSON$5.test(seen.image);
+    const where = seen.classes.slice(0, 120);
+    if (plate && bar)
+        return { id: "steamMenuFocus", ok: true, where };
+    return { id: "steamMenuFocus", ok: false, why: !plate && !bar ? "the focused Steam menu row shows no focus (no plate, no left bar)" : !plate ? "the focused Steam menu row has no #4B545D plate" : "the focused Steam menu row has no crimson left bar", where };
+}
+function checkSteamMenuFocus(doc) {
+    try {
+        if (!/^MainMenu/i.test(String(doc?.title ?? "")))
+            return [];
+        const view = doc.defaultView;
+        const focused = all(doc, ".gpfocus").filter(node => !!shownRect(node)).pop();
+        if (!focused || !view)
+            return [];
+        // The row: the focused element, or the nearest focusable row around a focused child (a row wraps its label).
+        const style = view.getComputedStyle(focused);
+        return [steamMenuFocusVerdict({ classes: String(focused.className?.baseVal ?? focused.className ?? ""), background: String(style?.backgroundColor ?? ""), image: String(style?.backgroundImage ?? "") })];
+    }
+    catch {
+        return [];
+    }
+}
+// 3.4.22 (Z20): off the Search page no clear or voice chip of Core's is drawn in Steam's top-bar field (the stray "--").
+function searchChipsVerdict(seen) {
+    if (seen.page === "search")
+        return [];
+    return [seen.chips > 0 ? { id: "searchChips", ok: false, why: `${seen.chips} search chip(s) drawn off the Search page` } : { id: "searchChips", ok: true }];
+}
+function checkSearchChips(doc) {
+    try {
+        const page = String(doc?.documentElement?.getAttribute?.("data-core-page") ?? "");
+        const chips = all(doc, "[data-core-search-clear],[data-core-search-voice]").filter(node => !!shownRect(node)).length;
+        if (!chips && page !== "search")
+            return [];
+        return searchChipsVerdict({ page, chips });
+    }
+    catch {
+        return [];
+    }
+}
+const boxOf = (r) => ({ top: Math.round(r.top * 10) / 10, height: Math.round((r.bottom - r.top) * 10) / 10 });
+function libraryChromeGeometry(doc) {
+    const scroller = all(doc, "[data-core-library-scroller]").find(shownRect);
+    if (!scroller)
+        return undefined;
+    const view = doc.defaultView;
+    const height = Number(view?.innerHeight) || 0;
+    const strip = all(doc, "[data-core-focus-strip]")[0];
+    const stripBox = strip && !strip.hidden ? shownRect(strip) : undefined;
+    const footer = all(doc, "[data-core-ui-chrome]:not([data-core-ui-header])").map(element => ({ element, r: shownRect(element) }))
+        .find(item => !!item.r && height > 0 && item.r.bottom >= height - 2 && item.r.top > height / 2)?.r;
+    const grid = shownRect(scroller);
+    return { ...(stripBox ? { strip: boxOf(stripBox) } : {}), ...(footer ? { footer: boxOf(footer) } : {}), ...(grid ? { gridTop: Math.round(grid.top * 10) / 10 } : {}), shown: !!stripBox || !strip };
+}
+// The paint chain from `node` up to (not including) `stop`: tag.class z / opacity / position, nearest first.
+function paintChain(node, stop, view, depth = 8) {
+    const parts = [];
+    try {
+        for (let current = node, n = 0; current && current !== stop && n < depth; current = current.parentElement, n++) {
+            const style = view.getComputedStyle(current);
+            parts.push(`${label$1(current)} z=${style.zIndex} op=${style.opacity} pos=${style.position}${style.transform && style.transform !== "none" ? " tf" : ""}${style.willChange && style.willChange !== "auto" ? ` wc=${style.willChange}` : ""}${style.isolation === "isolate" ? " iso" : ""}`);
+        }
+    }
+    catch { /* What was read. */ }
+    return parts.join(" < ").slice(0, 300);
+}
+const LINE_PROBE_ATTRIBUTE = "data-core-line-probe";
+// Pure: the verdict from the three hits (true: the cover itself answered) and what was on top.
+function linePaintVerdict(seen) {
+    if (seen.hits.length && seen.hits.every(Boolean))
+        return { id: "libraryLinePaint", ok: true };
+    if (!seen.hits.length)
+        return { id: "libraryLinePaint", ok: true, where: "not measured" };
+    return { id: "libraryLinePaint", ok: false, why: `the line is not on top (${seen.hits.filter(Boolean).length}/${seen.hits.length} points): ${seen.top ?? "nothing"} paints over it; ${seen.line}`.slice(0, 220), where: (seen.chain ?? "").slice(0, 300) };
+}
+function checkLibraryLinePaint(doc, cover) {
+    if (!cover?.closest?.("[data-core-library-scroller]"))
+        return [];
+    const view = doc?.defaultView;
+    const box = shownRect(cover);
+    if (!view || !box)
+        return [];
+    let after;
+    try {
+        after = view.getComputedStyle(cover, "::after");
+    }
+    catch {
+        after = undefined;
+    }
+    if (!after || !after.content || after.content === "none")
+        return [{ id: "libraryLinePaint", ok: false, why: "the focused cover draws no ::after line" }];
+    const blend = String(after.mixBlendMode ?? "normal"), clip = String(after.clipPath ?? "none"), mask = String(after.webkitMaskImage ?? after.maskImage ?? "none");
+    const line = `line pos=${after.position} dsp=${after.display} ${after.width}x${after.height} bottom=${after.bottom} left=${after.left} z=${after.zIndex} op=${after.opacity} vis=${after.visibility} blend=${blend}${clip !== "none" ? ` clip=${clip.slice(0, 30)}` : ""}${mask !== "none" ? " mask" : ""} tf=${String(after.transform).slice(0, 40)}`;
+    // A line blended into the art (Steam's own ::after blend mode) reads as no line on bright covers.
+    if (blend !== "normal" || clip !== "none" || mask !== "none")
+        return [{ id: "libraryLinePaint", ok: false, why: `the line is blended or clipped into the art: ${line}`.slice(0, 220) }];
+    // The line's centre: inside the cover's bottom edge (its bottom offset and half its height, scaled with the cover).
+    const scale = (box.right - box.left) / Math.max(1, Number(cover.offsetWidth) || (box.right - box.left));
+    const bottom = (parseFloat(after.bottom) || 4) + (parseFloat(after.height) || 3) / 2;
+    const y = box.bottom - bottom * scale, mid = (box.left + box.right) / 2;
+    const style = doc.createElement("style");
+    style.textContent = `[${LINE_PROBE_ATTRIBUTE}]::after{pointer-events:auto !important}`;
+    const hits = [];
+    let top;
+    try {
+        doc.head.appendChild(style);
+        cover.setAttribute(LINE_PROBE_ATTRIBUTE, "");
+        for (const dx of [-8, 0, 8]) {
+            const hit = doc.elementFromPoint(mid + dx * scale, y);
+            const ok = hit === cover;
+            hits.push(ok);
+            if (!ok && !top)
+                top = hit;
+        }
+    }
+    catch { /* Not measured. */ }
+    finally {
+        try {
+            cover.removeAttribute(LINE_PROBE_ATTRIBUTE);
+            style.remove();
+        }
+        catch { /* Gone. */ }
+    }
+    const chain = top ? paintChain(top, cover.contains(top) ? cover : null, view) : undefined;
+    return [linePaintVerdict({ hits, top: top ? `${label$1(top)}${cover.contains(top) ? " (inside the cover)" : " (outside the cover)"}` : undefined, chain, line })];
+}
+// AC2: the brand colours of the console tabs (equal to coreUiStyles.ts LIBRARY_BRAND_COLOURS; a test keeps them equal).
+const BRAND_COLOURS = { playstation: "#3E8BFF", nintendo: "#E60012", sega: "#0089CF", xbox: "#107C10", retro: "#FF8A1F" };
+function brandIconVerdict(tabs) {
+    if (!tabs.length)
+        return [];
+    const out = [];
+    const open = tabs.find(tab => tab.selected);
+    if (open?.tone && BRAND_COLOURS[open.tone]) {
+        const want = hexKey(BRAND_COLOURS[open.tone]);
+        out.push(open.masked && open.fill === want ? { id: "brandIcon", ok: true } : { id: "brandIcon", ok: false, why: `the open ${open.tone} tab's icon is ${open.masked ? `rgb(${open.fill || "none"})` : "not tinted (no mask)"}, not ${BRAND_COLOURS[open.tone]}` });
+    }
+    const stray = tabs.find(tab => !tab.selected && tab.masked && tab.fill !== "" && tab.fill !== "0,0,0");
+    if (stray)
+        out.push({ id: "brandIcon", ok: false, why: `a tab that is not open (${stray.tone ?? "?"}) has a tinted icon` });
+    const marked = tabs.filter(tab => tab.lines > 0).length;
+    if (marked > 1)
+        out.push({ id: "brandIcon", ok: false, why: `${marked} tabs carry a marker (one only)` });
+    if (!out.length)
+        out.push({ id: "brandIcon", ok: true });
+    return out;
+}
+function checkBrandIcons(doc, dom) {
+    const view = doc?.defaultView;
+    if (!view || !pageIs(doc, "library"))
+        return [];
+    const tabs = all(doc, "[data-core-tab][data-core-icon]").filter(shownRect).slice(0, 14);
+    if (!tabs.length)
+        return [];
+    const seen = tabs.map(tab => {
+        const title = dom.tabTitle ? tab.querySelector?.(dom.tabTitle) : null;
+        let fill = "", masked = false, lines = 0;
+        try {
+            const icon = view.getComputedStyle(title ?? tab, "::before");
+            const mask = String(icon.webkitMaskImage ?? icon.maskImage ?? "none");
+            masked = mask !== "none" && mask !== "";
+            fill = masked ? rgbKey(String(icon.backgroundColor ?? "")) : "";
+            const marker = view.getComputedStyle(title ?? tab, "::after");
+            if (marker && marker.content && marker.content !== "none" && Number(marker.opacity) > 0.5 && CRIMSON$5.test(String(marker.backgroundColor ?? "")))
+                lines++;
+        }
+        catch { /* Not read. */ }
+        const selected = (dom.tabSelected ? !!tab.matches?.(dom.tabSelected) : false) || tab.getAttribute?.("aria-selected") === "true";
+        return { tone: tab.getAttribute?.("data-core-tone") ?? undefined, selected, fill, masked, lines };
+    });
+    return brandIconVerdict(seen);
+}
+// AB3: a tab still loading this long after it mounted is stuck (the TV filled it later; the tour must see why).
+const ACH_LOADING_MAX_MS = 8000;
+function achievementsLoadingVerdict(seen) {
+    if (seen.state !== "loading" && seen.marks === 0)
+        return [{ id: "achievementsLoading", ok: true }];
+    if (seen.ageMs < ACH_LOADING_MAX_MS)
+        return [];
+    return [{ id: "achievementsLoading", ok: false, why: `still loading ${Math.round(seen.ageMs / 1000)} s after the tab opened (${seen.marks} "…" mark(s) on screen)` }];
+}
+function checkAchievementsLoading(doc, now = Date.now()) {
+    const root = all(doc, "[data-core-achtab-state]").find(shownRect);
+    if (!root)
+        return [];
+    const since = Number(root.getAttribute("data-core-achtab-since")) || 0;
+    const marks = all(root, ".core-ach-quiet").filter(element => String(element.textContent ?? "").trim() === "…").length;
+    return achievementsLoadingVerdict({ state: String(root.getAttribute("data-core-achtab-state")), ageMs: since ? now - since : ACH_LOADING_MAX_MS, marks });
+}
+// AC1: the covers of Closest to 100%.
+function achievementsArtVerdict(arts) {
+    if (!arts.length)
+        return [];
+    const notPortrait = arts.find(art => art.width > 0 && Math.abs(art.height / art.width - 1.5) > 0.05);
+    if (notPortrait)
+        return [{ id: "achievementsArt", ok: false, why: `a cover box is ${Math.round(notPortrait.width)}x${Math.round(notPortrait.height)}, not 2:3` }];
+    const cropped = arts.find(art => art.fit === "cover" && art.natural !== undefined && Math.abs(art.natural - 1.5) > 0.05);
+    if (cropped)
+        return [{ id: "achievementsArt", ok: false, why: `a cover of shape ${cropped.natural.toFixed(2)}:1 is cropped (object-fit: cover)` }];
+    if (arts.some(art => art.blurred))
+        return [{ id: "achievementsArt", ok: false, why: "a blurred fill is drawn behind a cover" }];
+    return [{ id: "achievementsArt", ok: true }];
+}
+function checkAchievementsArt(doc) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const arts = all(doc, ".core-ach-card .core-ach-art").filter(shownRect).slice(0, 8).map(art => {
+        const r = shownRect(art);
+        const img = art.querySelector?.("img");
+        let fit = "", natural, blurred = false;
+        try {
+            if (img) {
+                fit = String(view.getComputedStyle(img).objectFit ?? "");
+                if (img.naturalWidth > 0)
+                    natural = img.naturalHeight / img.naturalWidth;
+            }
+            blurred = [art, ...all(art, "*")].some(node => /blur\(/.test(String(view.getComputedStyle(node).filter ?? "")) || /blur\(/.test(String(view.getComputedStyle(node, "::before").filter ?? "")));
+        }
+        catch { /* Not read. */ }
+        return { width: r.right - r.left, height: r.bottom - r.top, fit, natural, blurred };
+    });
+    return achievementsArtVerdict(arts);
+}
+// AC1: teal (green and blue both well above red) or a light plate (all channels high) is never Core's.
+function tealOrLight(key, alpha) {
+    if (!key || alpha < 0.3)
+        return false;
+    const [r, g, b] = key.split(",").map(Number);
+    return (g > r + 40 && b > r + 40) || (r >= 170 && g >= 170 && b >= 170);
+}
+function appsPageVerdict(seen) {
+    if (seen.teal)
+        return [{ id: "appsPage", ok: false, why: `a teal or light fill on the Apps page`, where: seen.teal }];
+    if (seen.empty && seen.steamApps > 0 && seen.row === 0)
+        return [{ id: "appsPage", ok: false, why: `the empty page shows no row of the ${seen.steamApps} TV / media app(s) already in Steam` }];
+    return [{ id: "appsPage", ok: true }];
+}
+function checkAppsPage(doc) {
+    const view = doc?.defaultView;
+    const root = all(doc, '[data-core-apps="apps"]').find(shownRect);
+    if (!root || !view)
+        return [];
+    let teal;
+    for (const node of [root, ...all(root, "*")].slice(0, 200)) {
+        try {
+            if (!shownRect(node))
+                continue;
+            const style = view.getComputedStyle(node);
+            if (tealOrLight(rgbKey(String(style.backgroundColor ?? "")), alphaOf(style.backgroundColor))) {
+                teal = `${label$1(node)} ${style.backgroundColor}`;
+                break;
+            }
+        }
+        catch { /* Next. */ }
+    }
+    return appsPageVerdict({ teal, empty: !!root.querySelector?.("[data-core-apps-empty]"), steamApps: Number(root.getAttribute("data-core-apps-steam")) || 0, row: all(root, "[data-core-apps-steam-tile]").length });
+}
+// AC7: while something downloads.
+function headerDownloadVerdict(seen) {
+    if (seen.steamIcon)
+        return [{ id: "headerDownload", ok: false, why: "Steam's download icon is drawn in the top bar", where: seen.steamIcon }];
+    if (!seen.downloading)
+        return [];
+    return [seen.arc ? { id: "headerDownload", ok: true } : { id: "headerDownload", ok: false, why: "a download runs and no crimson arc is drawn around the avatar" }];
+}
+function checkHeaderDownload(doc, header) {
+    const view = doc?.defaultView;
+    if (!view || !header)
+        return [];
+    const bar = all(doc, header).find(shownRect);
+    if (!bar)
+        return [];
+    const downloading = !!doc.documentElement?.hasAttribute?.("data-core-dl");
+    const arcEl = all(bar, "[data-core-avatar-arc]")[0];
+    let arc = false;
+    try {
+        arc = !!arcEl && view.getComputedStyle(arcEl).display !== "none" && !!shownRect(arcEl);
+    }
+    catch {
+        arc = false;
+    }
+    // Steam's indicator: a small top-bar item holding a picture that is not the avatar's nor Core's own.
+    const icon = all(bar, "img").find(image => {
+        if (image.closest?.(".avatarHolder") || image.closest?.('[id^="core-"],[class*="core-"],[data-core-orb]'))
+            return false;
+        const item = image.closest?.(".Focusable,button,[role='button']") ?? image.parentElement;
+        const r = item ? shownRect(item) : undefined;
+        return !!r && r.right - r.left <= 64 && r.bottom - r.top <= 64 && !hidden$1(item, view);
+    });
+    return headerDownloadVerdict({ downloading, arc, steamIcon: icon ? label$1(icon.closest?.(".Focusable,button,[role='button']") ?? icon) : undefined });
+}
+// AC8: the focused search field's magnifier and the crimson bar.
+const SEARCH_ICON_AIR_PX = 4;
+function searchIconVerdict(field, icon, bar) {
+    if (icon.left < field.left - 0.5 || icon.right > field.right + 0.5 || icon.top < field.top - 0.5 || icon.bottom > field.bottom + 0.5)
+        return { id: "searchIcon", ok: false, why: `the magnifier is clipped by its field (icon ${Math.round(icon.left)}-${Math.round(icon.right)}, field ${Math.round(field.left)}-${Math.round(field.right)})` };
+    const barRight = field.left + BAR_INSET_PX + BAR_WIDTH_PX;
+    if (bar && icon.left < barRight + SEARCH_ICON_AIR_PX)
+        return { id: "searchIcon", ok: false, why: `the magnifier starts ${Math.round(icon.left - field.left)} px in, over the crimson bar (wants ${BAR_INSET_PX + BAR_WIDTH_PX + SEARCH_ICON_AIR_PX})` };
+    return { id: "searchIcon", ok: true };
+}
+function checkSearchIcon(doc, header) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const fields = [...all(doc, "[data-core-search-pill]"), ...(header ? all(doc, `${header} div:has(> input)`) : [])]
+        .filter(field => shownRect(field) && (field.matches?.(":focus-within") || field.querySelector?.("input.gpfocus, input:focus")));
+    const field = fields[0];
+    if (!field)
+        return [];
+    const icon = Array.from(field.children ?? []).find(child => String(child.tagName).toLowerCase() === "svg" && shownRect(child) && view.getComputedStyle(child).opacity !== "0");
+    const r = shownRect(field), i = icon ? shownRect(icon) : undefined;
+    if (!r || !i)
+        return [];
+    let bar = false;
+    try {
+        bar = drawsLeftBar(view.getComputedStyle(field).backgroundImage);
+    }
+    catch {
+        bar = false;
+    }
+    return [searchIconVerdict(r, i, bar)];
+}
+// Headings and tab labels cut with an ellipsis.
+function truncatedVerdict(cut) {
+    return [cut.length ? { id: "truncatedTitle", ok: false, why: `cut with an ellipsis: ${cut.slice(0, 4).map(text => `"${text}"`).join(", ")}${cut.length > 4 ? ` (+${cut.length - 4})` : ""}` } : { id: "truncatedTitle", ok: true }];
+}
+function checkTruncatedTitles(doc, dom = {}) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const width = Number(view.innerWidth) || 0, height = Number(view.innerHeight) || 0;
+    const candidates = all(doc, ["h1", "h2", "h3", "h4", '[role="tab"]', ...(dom.tabTitle ? [dom.tabTitle] : [])].join(",")).slice(0, 160);
+    const cut = [];
+    for (const element of candidates) {
+        try {
+            const r = shownRect(element);
+            if (!r || r.right <= 0 || r.bottom <= 0 || (width && r.left >= width) || (height && r.top >= height))
+                continue;
+            const holders = [element, ...Array.from(element.children ?? []).slice(0, 4)];
+            const clipped = holders.find(node => { const style = view.getComputedStyle(node); return style.textOverflow === "ellipsis" && node.scrollWidth > node.clientWidth + 1; });
+            if (clipped)
+                cut.push(String(element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 30));
+        }
+        catch { /* Next. */ }
+    }
+    return truncatedVerdict(cut);
+}
+// A title or header icon that grew past its size (Awesome Mix's cassette at 280 px).
+const RUNAWAY_ICON_PX = 48;
+const TITLE_LIKE = /(title|header|logo|brand|masthead|topbar)/i;
+function runawayVerdict(found) {
+    return [found.length ? { id: "runawayIcon", ok: false, why: `an icon ${Math.round(found[0].width)}x${Math.round(found[0].height)} px in a title or header (max ${RUNAWAY_ICON_PX})`, where: found[0].where } : { id: "runawayIcon", ok: true }];
+}
+function titleLike(element, depth = 6) {
+    for (let node = element?.parentElement, n = 0; node && n < depth; node = node.parentElement, n++) {
+        const tag = String(node.tagName ?? "").toLowerCase();
+        if (/^h[1-4]$/.test(tag) || tag === "header")
+            return true;
+        const cls = typeof node.className === "string" ? node.className : String(node.className?.baseVal ?? "");
+        if (TITLE_LIKE.test(cls))
+            return true;
+    }
+    return false;
+}
+function checkRunawayIcons(doc) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const page = String(doc.documentElement?.getAttribute?.("data-core-page") ?? "");
+    // Game pages and the Library draw big art on purpose (a game's logo, covers): only svgs count there.
+    const pictures = !/^(game|library|home)$/.test(page);
+    const found = [];
+    for (const element of all(doc, pictures ? "svg, img" : "svg").slice(0, 400)) {
+        try {
+            if (element.closest?.("svg") && element.closest("svg") !== element)
+                continue;
+            const r = shownRect(element);
+            if (!r)
+                continue;
+            const w = r.right - r.left, h = r.bottom - r.top;
+            if (w <= RUNAWAY_ICON_PX || h <= RUNAWAY_ICON_PX)
+                continue;
+            if (element.closest?.("[data-core-ui-stars],[data-core-backdrop],.avatarHolder"))
+                continue;
+            const tag = String(element.tagName).toLowerCase();
+            if (tag === "img") {
+                const cls = String(element.className ?? "") + " " + String(element.parentElement?.className ?? "");
+                if (!/(logo|icon|brand|mark)/i.test(cls))
+                    continue;
+            }
+            if (!titleLike(element))
+                continue;
+            found.push({ where: label$1(element.parentElement ?? element), width: w, height: h });
+            break;
+        }
+        catch { /* Next. */ }
+    }
+    return runawayVerdict(found);
+}
+function checks3423(doc, dom = {}) {
+    const out = [];
+    for (const check of [() => checkBrandIcons(doc, dom), () => checkAchievementsLoading(doc), () => checkAchievementsArt(doc), () => checkAppsPage(doc),
+        () => checkHeaderDownload(doc, dom.header), () => checkSearchIcon(doc, dom.header), () => checkTruncatedTitles(doc, dom), () => checkRunawayIcons(doc)]) {
+        try {
+            out.push(...check());
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+// ---- 3.4.23 (QUEUE-3.4.15 AC3, AC4, AC6, AB4, AB7, AA1-AA3; agent m4/3423-pages): this round's probes ----
+//   playStop         a game page's Play / Resume is gunmetal #23282E at rest and #E0314A focused; the X stop button beside
+//                    Resume has Resume's height (within 1.5 px), sits 8 px after it (within 1.5 px) and has the same colours;
+//   gameTabs         a Steam game's tab row keeps Community, and Community shows Core's Walkthrough & Guides pane: its
+//                    Walkthrough strip and at least one guide row (AC3);
+//   modsTab          the Mods tab (Forge's content) draws no box at rest, whoever paints it (AC3: Core's generic rules must
+//                    not paint slabs into it);
+//   romTabRow        the ROM page's tab row sits STEAM_TAB_ROW_GAP_PX (+-8) under its play bar, as Steam's, and draws no
+//                    black band of its own (not sticky, no opaque fill, no black shadow) (AC4, AB4);
+//   settingsSync     with the focus in Steam Settings' sidebar, the focused row names the page shown (AC6);
+//   steamBlue        no focused row, button or toggle on a Settings page is filled or edged in Steam's blue rgb(26,159,255) (AC6;
+//                    steamBlueSweep is exported for other pages, e.g. the controller configurator);
+//   healthTabs       Health shows its four sub-pages: Status, Task manager, Tools, Advanced; Status its four-column strip
+//                    and Run quick check, Task manager its three filters (AC6);
+//   powerStars       the power menu's Starfield covers the whole screen from its corner (AB7);
+//   consoles         the club picks' tags are frosted obsidian pills, a focused tile shows its crimson line, Recents names
+//                    the focused game in #F5F7FA with the console's context label, the Club field is Core's (AA1-AA3).
+const rgbaOf = (value) => {
+    const match = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/.exec(String(value ?? ""));
+    return match ? { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] === undefined ? 1 : Number(match[4]) } : undefined;
+};
+// Steam's blue (rgb(26,159,255), rgb 26 159 255), within `tolerance` on each channel, not (nearly) transparent.
+const STEAM_BLUE = { r: 26, g: 159, b: 255 };
+function isSteamBlue(value, tolerance = 40) {
+    const c = rgbaOf(value);
+    return !!c && c.a > 0.3 && Math.abs(c.r - STEAM_BLUE.r) <= tolerance && Math.abs(c.g - STEAM_BLUE.g) <= tolerance && Math.abs(c.b - STEAM_BLUE.b) <= tolerance;
+}
+const gradientStops = (image) => String(image ?? "").match(/rgba?\([^)]*\)/g) ?? [];
+// Pure: what one element's computed style shows of Steam's blue: its fill, a gradient stop, or an edge drawn (width > 0).
+function steamBlueIn(style) {
+    if (!style)
+        return undefined;
+    if (isSteamBlue(style.backgroundColor))
+        return "fill";
+    if (gradientStops(style.backgroundImage).some(stop => isSteamBlue(stop)))
+        return "gradient";
+    for (const side of ["Top", "Right", "Bottom", "Left"])
+        if (parseFloat(String(style[`border${side}Width`] ?? "0")) > 0 && isSteamBlue(style[`border${side}Color`]))
+            return "border";
+    return undefined;
+}
+const STEAM_BLUE_CANDIDATES = '.gpfocus, .gpfocuswithin, .DialogButton, button, [role="button"], [role="switch"], [role="checkbox"], [aria-pressed]';
+// The sweep: every focused row, button and toggle under `root` (and `extra`, e.g. Steam's toggle rails or Settings'
+// sidebar rows), shown on screen, read for Steam's blue. One failure names the first element found.
+function steamBlueSweep(root, view, options = {}) {
+    const id = options.id ?? "steamBlue";
+    if (!root || !view)
+        return [];
+    let elements = [];
+    try {
+        elements = Array.from(root.querySelectorAll(options.extra ? `${STEAM_BLUE_CANDIDATES}, ${options.extra}` : STEAM_BLUE_CANDIDATES)).slice(0, options.limit ?? 600);
+    }
+    catch {
+        elements = [];
+    }
+    for (const element of elements) {
+        try {
+            if (!shownRect(element))
+                continue;
+            const what = steamBlueIn(view.getComputedStyle(element));
+            if (what)
+                return [{ id, ok: false, why: `Steam's blue ${what} on ${element.classList?.contains("gpfocus") ? "a focused" : "an"} element`, where: `${label$1(element)} "${String(element.textContent ?? "").trim().slice(0, 24)}"` }];
+        }
+        catch { /* Next. */ }
+    }
+    return elements.length ? [{ id, ok: true }] : [];
+}
+// playStop
+const PLAY_STOP = { gapPx: 8, slackPx: 1.5, rest: [35, 40, 46], focus: [224, 49, 74] };
+function playStopVerdict(seen) {
+    const out = [];
+    const colour = (part, name) => {
+        const want = part.focused ? PLAY_STOP.focus : PLAY_STOP.rest;
+        if (!rgbIs(part.fill, want[0], want[1], want[2]))
+            out.push({ id: "playStop", ok: false, why: `${name} is ${part.fill} ${part.focused ? "focused, not #E0314A" : "at rest, not #23282E"}` });
+    };
+    colour(seen.play, "Play");
+    if (seen.stop) {
+        colour(seen.stop, "the X stop button");
+        const ph = seen.play.box.bottom - seen.play.box.top, sh = seen.stop.box.bottom - seen.stop.box.top;
+        if (Math.abs(ph - sh) > PLAY_STOP.slackPx)
+            out.push({ id: "playStop", ok: false, why: `the X stop button is ${Math.round(sh)} px tall, Resume ${Math.round(ph)} px` });
+        const gap = seen.stop.box.left - seen.play.box.right;
+        if (Math.abs(gap - PLAY_STOP.gapPx) > PLAY_STOP.slackPx)
+            out.push({ id: "playStop", ok: false, why: `the X stop button sits ${Math.round(gap)} px after Resume, not ${PLAY_STOP.gapPx} px` });
+    }
+    return out.length ? out.slice(0, 1) : [{ id: "playStop", ok: true }];
+}
+function checkPlayStop(doc, play) {
+    if (!isGamePage(doc) || !play)
+        return [];
+    try {
+        if (doc.querySelector(ROM_VIEW))
+            return [];
+    }
+    catch {
+        return [];
+    }
+    const view = doc.defaultView;
+    const button = all(doc, play).find(shownRect);
+    if (!button || !view)
+        return [];
+    const focusedOf = (element) => { try {
+        return element.classList?.contains("gpfocus") || element.matches?.(":focus-visible") === true;
+    }
+    catch {
+        return false;
+    } };
+    const read = (element) => ({ box: shownRect(element), fill: String(view.getComputedStyle(element).backgroundColor ?? ""), focused: focusedOf(element) });
+    const holder = button.parentElement;
+    const siblings = holder ? Array.from(holder.children).filter(child => child !== button) : [];
+    const control = (element) => { try {
+        return element.matches?.('.Focusable, .DialogButton, button, [role="button"]') ? element : element.children?.length === 1 && element.firstElementChild?.matches?.('.Focusable, .DialogButton, button, [role="button"]') ? element.firstElementChild : undefined;
+    }
+    catch {
+        return undefined;
+    } };
+    const stop = siblings.map(control).find(element => element && shownRect(element));
+    try {
+        return playStopVerdict({ play: read(button), ...(stop ? { stop: read(stop) } : {}) });
+    }
+    catch {
+        return [];
+    }
+}
+// gameTabs (3.4.23, Vonn and Gemini 01:21: the tab keeps its name "Community", its content is Core's Walkthrough &
+// Guides). Community's words are coreGameView.ts isCommunityTab's (a test keeps them equal).
+const COMMUNITY_TAB = /community|communaut|comunidad|comunit|gemeinschaft|сообществ|спільнот|社区|コミュニティ|커뮤니티|समुदाय/i;
+function gameTabsVerdict(seen) {
+    const clean = seen.titles.map(title => title.replace(/\s+/g, " ").trim()).filter(Boolean);
+    if (clean.length < 3)
+        return [];
+    if (!clean.some(title => COMMUNITY_TAB.test(title)))
+        return [{ id: "gameTabs", ok: false, why: "no Community tab on the Steam game page (it keeps its name and holds Walkthrough & Guides)" }];
+    if (!seen.communityOpen)
+        return [{ id: "gameTabs", ok: true }];
+    if (!seen.pane)
+        return [{ id: "gameTabs", ok: false, why: "Community shows Steam's hub, not Core's Walkthrough & Guides" }];
+    if (!seen.strip)
+        return [{ id: "gameTabs", ok: false, why: "Walkthrough & Guides has no Walkthrough strip" }];
+    return [seen.rows > 0 ? { id: "gameTabs", ok: true } : { id: "gameTabs", ok: false, why: "Walkthrough & Guides lists no guide" }];
+}
+function checkGameTabs(doc, dom) {
+    if (!isGamePage(doc) || !dom.tabRow || !dom.tab)
+        return [];
+    try {
+        if (doc.querySelector(ROM_VIEW))
+            return [];
+    }
+    catch {
+        return [];
+    }
+    const row = all(doc, dom.tabRow).find(shownRect);
+    if (!row)
+        return [];
+    let communityOpen = false;
+    try {
+        communityOpen = doc.documentElement.getAttribute("data-core-game-tab") === "community";
+    }
+    catch {
+        communityOpen = false;
+    }
+    const pane = all(doc, "[data-core-community-guides]").find(shownRect);
+    return gameTabsVerdict({ titles: all(row, dom.tab).map(tab => String(tab.textContent ?? "")), communityOpen, pane: !!pane,
+        strip: !!(pane && all(pane, "[data-core-walkthrough-strip]").find(shownRect)), rows: pane ? all(pane, "[data-core-guide-row]").filter(shownRect).length : 0 });
+}
+// modsTab
+function checkModsTab(doc) {
+    const pane = all(doc, ".forge-mods").find(shownRect);
+    const view = doc?.defaultView;
+    if (!pane || !view)
+        return [];
+    const out = [];
+    const boxed = all(pane, "*").slice(0, 400).find(element => {
+        try {
+            if (!shownRect(element) || element.matches?.('img, svg, svg *, canvas, video, .DialogButton, button, [role="button"], [role="switch"], [class*="Toggle"], .gpfocus, .gpfocuswithin'))
+                return false;
+            return alphaOf(view.getComputedStyle(element).backgroundColor) > 0.12;
+        }
+        catch {
+            return false;
+        }
+    });
+    if (boxed)
+        out.push({ id: "modsTab", ok: false, why: `the Mods tab draws a box at rest (${view.getComputedStyle(boxed).backgroundColor})`, where: label$1(boxed) });
+    return out.length ? out : [{ id: "modsTab", ok: true }];
+}
+// romTabRow (equal to coreUiStyles.ts STEAM_TAB_ROW_GAP_PX; a test keeps them equal)
+const ROM_TAB_ROW_GAP = { gapPx: 8, slackPx: 8 };
+function romTabRowVerdict(seen) {
+    const out = [];
+    if (seen.position === "sticky")
+        out.push({ id: "romTabRow", ok: false, why: "the ROM tab row is sticky (it should sit under the play bar, in the page)" });
+    const fill = rgbaOf(seen.fill);
+    if (fill && fill.a > 0.5 && fill.r <= 16 && fill.g <= 16 && fill.b <= 16)
+        out.push({ id: "romTabRow", ok: false, why: "the ROM tab row draws a black band over the stars" });
+    if (/rgb\(0, 0, 0\)[^,]*-\d/.test(seen.shadow) || /-\d+px[^,]*rgb\(0, 0, 0\)/.test(seen.shadow))
+        out.push({ id: "romTabRow", ok: false, why: "the ROM tab row casts a black band above it" });
+    if (seen.gap !== undefined && Math.abs(seen.gap - ROM_TAB_ROW_GAP.gapPx) > ROM_TAB_ROW_GAP.slackPx)
+        out.push({ id: "romTabRow", ok: false, why: `the ROM tab row sits ${Math.round(seen.gap)} px under its play bar, not ${ROM_TAB_ROW_GAP.gapPx} px (Steam's)` });
+    return out.length ? out.slice(0, 1) : [{ id: "romTabRow", ok: true }];
+}
+function checkRomTabRow(doc) {
+    const row = all(doc, ".romm-game-view .romm-tab-bar").find(shownRect);
+    const view = doc?.defaultView;
+    if (!row || !view)
+        return [];
+    try {
+        const style = view.getComputedStyle(row);
+        const bar = all(doc, ".romm-game-view .romm-play-section-row")[0];
+        const barBox = bar ? rect(bar) : undefined, rowBox = rect(row);
+        return romTabRowVerdict({ gap: barBox && barBox.bottom > barBox.top ? rowBox.top - barBox.bottom : undefined, position: String(style.position ?? ""), fill: String(style.backgroundColor ?? ""), shadow: String(style.boxShadow ?? "none") });
+    }
+    catch {
+        return [];
+    }
+}
+// settingsSync
+const normalLabel = (text) => String(text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+function settingsSyncVerdict(seen) {
+    const a = normalLabel(seen.focused), b = normalLabel(seen.heading);
+    if (!a || !b)
+        return [];
+    return [a === b || a.includes(b) || b.includes(a) ? { id: "settingsSync", ok: true } : { id: "settingsSync", ok: false, why: `the sidebar's focused "${seen.focused.trim().slice(0, 24)}" while the page shows "${seen.heading.trim().slice(0, 24)}"` }];
+}
+function settingsSidebarFocused(doc, item) {
+    const rows = item ? all(doc, item) : [];
+    const focused = rows.find(row => { try {
+        return row.classList.contains("gpfocus") || !!row.querySelector(".gpfocus");
+    }
+    catch {
+        return false;
+    } });
+    return focused ? String(focused.textContent ?? "") : undefined;
+}
+function settingsHeading(doc) {
+    const header = all(doc, ".DialogContent_InnerWidth .DialogHeader, .DialogHeader").find(shownRect);
+    return header ? String(header.textContent ?? "") : undefined;
+}
+function checkSettingsSync(doc, item) {
+    if (!routeIs(doc, "settings"))
+        return [];
+    const focused = settingsSidebarFocused(doc, item), heading = settingsHeading(doc);
+    return focused !== undefined && heading !== undefined ? settingsSyncVerdict({ focused, heading }) : [];
+}
+function checkSettingsSteamBlue(doc, dom) {
+    if (!routeIs(doc, "settings"))
+        return [];
+    return steamBlueSweep(doc.body ?? doc, doc.defaultView, { extra: [dom.toggleRail, dom.settingsItem].filter(Boolean).join(", ") || undefined, id: "steamBlue" });
+}
+// healthTabs (equal to CoreSettings3420.tsx HEALTH_SUB_PAGES)
+const HEALTH_TABS = ["status", "tasks", "tools", "advanced"];
+function healthTabsVerdict(tabs) {
+    if (!tabs)
+        return [{ id: "healthTabs", ok: false, why: "Health shows no sub-pages (Status, Task manager, Tools, Advanced)" }];
+    const missing = HEALTH_TABS.filter(tab => !tabs.includes(tab));
+    return [missing.length ? { id: "healthTabs", ok: false, why: `Health has no ${missing.join(", ")} sub-page` } : { id: "healthTabs", ok: true }];
+}
+// 3.4.23 (01:21): Status shows its four-column strip (Core services, Display output, Game storage, Thermals) and Run quick
+// check; Task manager its three filter pills.
+const HEALTH_STRIP_CELLS = ["core", "display", "storage", "thermals"];
+function healthPagesVerdict(seen) {
+    if (seen.open === "status") {
+        const missing = HEALTH_STRIP_CELLS.filter(cell => !(seen.cells ?? []).includes(cell));
+        if (!seen.cells || missing.length)
+            return [{ id: "healthTabs", ok: false, why: `Health > Status's strip has no ${(seen.cells ? missing : HEALTH_STRIP_CELLS).join(", ")} column` }];
+        if (!seen.check)
+            return [{ id: "healthTabs", ok: false, why: "Health > Status has no Run quick check" }];
+    }
+    if (seen.open === "tasks") {
+        const missing = ["all", "games", "background"].filter(filter => !(seen.filters ?? []).includes(filter));
+        if (missing.length)
+            return [{ id: "healthTabs", ok: false, why: `Task manager has no ${missing.join(", ")} filter` }];
+    }
+    return [];
+}
+function checkHealthTabs(doc) {
+    const page = all(doc, '[data-core-settings-section="health"]').find(shownRect);
+    if (!page)
+        return [];
+    const row = all(page, "[data-core-health-tabs]").find(shownRect);
+    const tabs = healthTabsVerdict(row ? all(row, "[data-core-health-tab]").map(tab => String(tab.getAttribute("data-core-health-tab"))) : undefined);
+    if (!tabs[0]?.ok || !row)
+        return tabs;
+    const open = String(row.getAttribute("data-core-health-tabs") ?? "");
+    const strip = all(page, "[data-core-health-strip]").find(shownRect);
+    const filters = all(page, "[data-core-task-filters]").find(shownRect);
+    const pages = healthPagesVerdict({ open, cells: strip ? all(strip, "[data-core-health-cell]").map(cell => String(cell.getAttribute("data-core-health-cell"))) : undefined,
+        check: !!all(page, "[data-core-health-check]").find(shownRect), filters: filters ? all(filters, "[data-core-task-filter]").map(pill => String(pill.getAttribute("data-core-task-filter"))) : undefined });
+    return pages.length ? pages : tabs;
+}
+// powerStars
+function checkPowerStars(doc) {
+    const list = all(doc, "[data-core-power-list]").find(shownRect);
+    const view = doc?.defaultView;
+    if (!list || !view)
+        return [];
+    const backdrop = all(doc, "[data-core-power-backdrop]")[0];
+    if (!backdrop)
+        return [{ id: "powerStars", ok: false, why: "the power menu has no Starfield behind it" }];
+    const box = rect(backdrop);
+    const width = Number(view.innerWidth) || 0, height = Number(view.innerHeight) || 0;
+    if (!box || !coversViewport(box, width, height, 2))
+        return [{ id: "powerStars", ok: false, why: `the power menu's Starfield covers ${box ? `${Math.round(box.left)},${Math.round(box.top)} to ${Math.round(box.right)},${Math.round(box.bottom)}` : "nothing"}, not the ${width}x${height} screen` }];
+    return [all(backdrop, "canvas").length ? { id: "powerStars", ok: true } : { id: "powerStars", ok: false, why: "the power menu's Starfield holds no star canvas" }];
+}
+// consoles
+function pickPillVerdict(seen) {
+    const fill = rgbaOf(seen.fill);
+    if (!fill || fill.r > 30 || fill.g > 30 || fill.b > 30 || fill.a < 0.6)
+        return { id: "consoles", ok: false, why: `a club pick's tag is ${seen.fill}, not the frosted obsidian pill` };
+    if (seen.radius < seen.height / 2 - 1)
+        return { id: "consoles", ok: false, why: "a club pick's tag is not a pill" };
+    return { id: "consoles", ok: true };
+}
+function checkConsoles(doc) {
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const out = [];
+    for (const tag of all(doc, "[data-core-home-one] .core-tile-tag").filter(shownRect).slice(0, 4)) {
+        try {
+            const style = view.getComputedStyle(tag);
+            const box = rect(tag);
+            const verdict = pickPillVerdict({ fill: String(style.backgroundColor), radius: parseFloat(String(style.borderTopLeftRadius)) || 0, height: box.bottom - box.top });
+            if (!verdict.ok) {
+                out.push(verdict);
+                break;
+            }
+        }
+        catch { /* Next. */ }
+    }
+    const tile = all(doc, ".core-row .core-tile.gpfocus, .core-two-row .core-tile.gpfocus").find(shownRect);
+    if (tile) {
+        try {
+            const after = view.getComputedStyle(tile, "::after");
+            if (!(Number(after.opacity) > 0.5) || after.content === "none" || after.display === "none")
+                out.push({ id: "consoles", ok: false, why: "the focused tile shows no crimson line", where: label$1(tile) });
+        }
+        catch { /* Not read. */ }
+    }
+    const recents = all(doc, "[data-core-console-recents]").find(shownRect);
+    if (recents) {
+        const context = all(recents, "[data-core-recents-context]").find(shownRect);
+        if (!context || !String(context.textContent ?? "").trim())
+            out.push({ id: "consoles", ok: false, why: "Recents has no context label (console · Recents)" });
+        const title = all(recents, ".core-hero-title-text.core-title-in").find(shownRect);
+        try {
+            if (title && !rgbIs(view.getComputedStyle(title).color, 245, 247, 250))
+                out.push({ id: "consoles", ok: false, why: `Recents' title is ${view.getComputedStyle(title).color}, not #F5F7FA` });
+        }
+        catch { /* Not read. */ }
+    }
+    const field = all(doc, ".ph-club-name input").find(shownRect);
+    if (field) {
+        try {
+            const style = view.getComputedStyle(field);
+            const focused = field.matches?.(":focus") || !!field.closest?.(".gpfocus, .gpfocuswithin");
+            if (isSteamBlue(style.backgroundColor) || isSteamBlue(style.borderTopColor))
+                out.push({ id: "consoles", ok: false, why: "the Club name field is Steam's blue" });
+            else if (focused && !rgbIs(style.backgroundColor, 75, 84, 93))
+                out.push({ id: "consoles", ok: false, why: `the focused Club name field is ${style.backgroundColor}, not #4B545D` });
+            const blueHolder = field.parentElement && steamBlueSweep(field.closest?.(".ph-club-name-row") ?? field.parentElement, view, { id: "consoles" }).find(result => !result.ok);
+            if (blueHolder)
+                out.push({ ...blueHolder, why: "Steam's blue around the Club name field" });
+        }
+        catch { /* Not read. */ }
+    }
+    const card = all(doc, ".ph-club-card.gpfocus .ph-club-art").find(shownRect);
+    if (card) {
+        try {
+            if (!(Number(view.getComputedStyle(card, "::after").opacity) > 0.5))
+                out.push({ id: "consoles", ok: false, why: "the focused Club pick shows no crimson line" });
+        }
+        catch { /* Not read. */ }
+    }
+    if (!out.length && (tile || recents || field || card || all(doc, "[data-core-home-one] .core-tile-tag").some(shownRect)))
+        out.push({ id: "consoles", ok: true });
+    return out.slice(0, 2);
+}
+function checksPages3423(doc, dom = {}) {
+    const out = [];
+    for (const check of [() => checkPlayStop(doc, dom.play), () => checkGameTabs(doc, dom), () => checkModsTab(doc), () => checkRomTabRow(doc), () => checkSettingsSync(doc, dom.settingsItem),
+        () => checkSettingsSteamBlue(doc, dom), () => checkHealthTabs(doc), () => checkPowerStars(doc), () => checkConsoles(doc)]) {
+        try {
+            out.push(...check());
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+// ---- 3.4.23 (agent m4/3423-qam: AC9, AC12, AC14, AB5, AB6, AB10; Vonn: the tour must spot this round's list itself) ----
+//   qamRailMarkers   no Quick Access rail icon draws more than one crimson marker (AC9: two lines under Notifications and
+//                    Awesome Mix): the tab's own background layers, its ::before and its ::after each count once.
+//   notifEmblems     a Core notification row shows one Core mark (AB5: Core's tile and the toast's own emblem side by side).
+//   notifClearRow    Clear all stands on the title row, at its right end (AB10: it wrapped under the title).
+//   quickHeader      Quick Access > Core's title line holds no Settings or Power button (AC12, decision 23:45).
+//   quickSliderKnob  a Core Quick Access slider's knob is centred on its track: knob centre within 2 px of the track's
+//                    midline (AC12: the TV volume knob sat ~4 px above the track).
+//   quickTileWhite   no focused quick tile is drawn white (AC12: the focused Mic tile).
+//   qamTitleFit      no Quick Access title is cut (scrollWidth > clientWidth: "Assem...", "Awesome ..."; AB8, AB9).
+//   qamTabsLit       one lit tab per tab row in a plugin's Quick Access page (AC11's "double-lit tabs").
+//   qamSlab          no large boxed slab in a Quick Access page (Option B: rows on the starfield; AC10, AC11).
+//   steamMenuScroll  with the Steam menu's last row focused, that row is on screen (AC14: the menu could not scroll).
+//   controllerBlue   no Steam blue on a game's Controller settings / Community Layouts pages (AC14).
+const CRIMSON_RGB = /224,\s*49,\s*74/;
+const isCrimsonFill = (value) => CRIMSON_RGB.test(String(value ?? "")) && alphaOf(value) > 0.3;
+// How many crimson markers one element draws: its own background image (Core's line or bar layers), and each pseudo-element
+// that shows a crimson fill or crimson layers.
+function markerCount(styles) {
+    let count = 0;
+    styles.forEach((style, index) => {
+        if (!style)
+            return;
+        if (index > 0 && (style.content === "none" || style.content === "normal" || style.display === "none" || Number(style.opacity ?? 1) === 0))
+            return;
+        if (CRIMSON$5.test(String(style.backgroundImage ?? "")))
+            count++;
+        else if (index > 0 && isCrimsonFill(style.backgroundColor))
+            count++;
+    });
+    return count;
+}
+function checkQamRailMarkers(doc, tabSelector) {
+    if (!tabSelector)
+        return [];
+    const view = doc?.defaultView;
+    if (!view)
+        return [];
+    const tabs = all(doc, tabSelector).filter(tab => !!shownRect(tab));
+    if (!tabs.length)
+        return [];
+    for (const tab of tabs) {
+        const styles = [undefined, "::before", "::after"].map(pseudo => { try {
+            return view.getComputedStyle(tab, pseudo);
+        }
+        catch {
+            return undefined;
+        } });
+        const count = markerCount(styles);
+        if (count > 1)
+            return [{ id: "qamRailMarkers", ok: false, why: `${count} crimson markers under one Quick Access rail icon`, where: label$1(tab) }];
+    }
+    return [{ id: "qamRailMarkers", ok: true }];
+}
+function checkNotifEmblems(doc) {
+    const rows = all(doc, '[data-core-notif-kind="core"]').filter(row => !!shownRect(row));
+    if (!rows.length)
+        return [];
+    const doubled = rows.find(row => all(row, "[data-core-notif-icon], [data-core-toast-logo]").filter(mark => !!shownRect(mark)).length > 1);
+    return [doubled ? { id: "notifEmblems", ok: false, why: "a Core notification row shows two Core marks", where: label$1(doubled) } : { id: "notifEmblems", ok: true }];
+}
+// Pure: Clear all against the title it sits in.
+function notifClearVerdict(seen) {
+    if (seen.at === "list")
+        return { id: "notifClearRow", ok: false, why: "Clear all stands in the list, not on the title row" };
+    if (!seen.clear || !seen.title)
+        return { id: "notifClearRow", ok: false, why: "Clear all not found on the title row" };
+    const line = seen.pill ?? { top: seen.title.top, bottom: seen.title.top + 30};
+    const middle = (seen.clear.top + seen.clear.bottom) / 2;
+    if (middle < line.top - 2 || middle > line.bottom + 8)
+        return { id: "notifClearRow", ok: false, why: `Clear all wrapped off the title line (${Math.round(seen.clear.top - seen.title.top)} px down)` };
+    if (seen.clear.right < seen.title.right - 40)
+        return { id: "notifClearRow", ok: false, why: `Clear all is not at the title row's right end (${Math.round(seen.title.right - seen.clear.right)} px short)` };
+    return { id: "notifClearRow", ok: true };
+}
+function checkNotifClearRow(doc) {
+    const clear = all(doc, "[data-core-notif-clear]").find(node => !!shownRect(node));
+    if (!clear)
+        return [];
+    const at = String(clear.getAttribute?.("data-core-notif-clear") ?? "");
+    const title = clear.parentElement;
+    const pill = title ? all(title, ":scope > [data-core-notif-pill]").map(shownRect).find(Boolean) : undefined;
+    return [notifClearVerdict({ at, clear: shownRect(clear), title: title ? shownRect(title) : undefined, pill })];
+}
+function checkQuickHeader(doc) {
+    if (!all(doc, '[data-core-quick-layout="x23"]').find(shownRect))
+        return [];
+    const extra = all(doc, '[data-core-qam-title-buttons] :is([data-core-quick-icon="settings"],[data-core-quick-icon="power"])').find(node => !!shownRect(node));
+    return [extra ? { id: "quickHeader", ok: false, why: `Quick Access > Core's title line still shows ${extra.getAttribute?.("data-core-quick-icon") === "power" ? "Power" : "Settings"}` } : { id: "quickHeader", ok: true }];
+}
+// Pure: the knob's centre against the track's midline.
+const KNOB_SLACK_PX = 2;
+function sliderKnobVerdict(track, knob) {
+    const off = (knob.top + knob.bottom) / 2 - (track.top + track.bottom) / 2;
+    return Math.abs(off) <= KNOB_SLACK_PX ? { id: "quickSliderKnob", ok: true }
+        : { id: "quickSliderKnob", ok: false, why: `the slider knob sits ${Math.abs(Math.round(off * 10) / 10)} px ${off < 0 ? "above" : "below"} its track` };
+}
+function checkQuickSliderKnob(doc, dom) {
+    if (!dom.sliderTrack || !dom.sliderHandle)
+        return [];
+    const out = [];
+    for (const slider of all(doc, ".ph-quick-slider").filter(node => !!shownRect(node))) {
+        const track = all(slider, dom.sliderTrack).map(shownRect).find(Boolean), knob = all(slider, dom.sliderHandle).map(shownRect).find(Boolean);
+        if (!track || !knob)
+            continue;
+        const verdict = sliderKnobVerdict(track, knob);
+        out.push(verdict.ok ? verdict : { ...verdict, where: String(slider.getAttribute?.("data-core-quick-toggle") ?? "slider") });
+        if (!verdict.ok)
+            break;
+    }
+    return out.length ? [out.find(result => !result.ok) ?? out[0]] : [];
+}
+function isWhiteFill(value) {
+    const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(String(value ?? ""));
+    if (!match)
+        return false;
+    const [r, g, b, a] = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
+    return a >= 0.5 && r >= 220 && g >= 220 && b >= 220;
+}
+function checkQuickTileWhite(doc) {
+    const view = doc?.defaultView;
+    const tile = all(doc, ".ph-quick-tile:is(.gpfocus,:focus-visible)").find(node => !!shownRect(node));
+    if (!tile || !view)
+        return [];
+    let fill = "";
+    try {
+        fill = String(view.getComputedStyle(tile).backgroundColor ?? "");
+    }
+    catch {
+        fill = "";
+    }
+    return [isWhiteFill(fill) ? { id: "quickTileWhite", ok: false, why: `the focused quick tile is white (${fill})`, where: String(tile.getAttribute?.("data-core-quick-toggle") ?? "tile") } : { id: "quickTileWhite", ok: true }];
+}
+// Pure: a box is cut when its content is wider than it and it hides the rest.
+const cutBox = (seen) => seen.clientWidth > 0 && seen.scrollWidth > seen.clientWidth + 1 && (/hidden|clip/.test(String(seen.overflowX ?? "")) || /ellipsis/.test(String(seen.textOverflow ?? "")));
+function checkQamTitleFit(doc, titleSelector) {
+    if (!titleSelector)
+        return [];
+    const view = doc?.defaultView;
+    const titles = all(doc, titleSelector).filter(node => !!shownRect(node));
+    if (!titles.length || !view)
+        return [];
+    for (const title of titles) {
+        for (const node of [title, ...all(title, "*").slice(0, 40)]) {
+            try {
+                if (!shownRect(node))
+                    continue;
+                const style = view.getComputedStyle(node);
+                if (cutBox({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, overflowX: style.overflowX, textOverflow: style.textOverflow }))
+                    return [{ id: "qamTitleFit", ok: false, why: `a Quick Access title is cut ("${String(title.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 30)}")`, where: label$1(node) }];
+            }
+            catch { /* Next. */ }
+        }
+    }
+    return [{ id: "qamTitleFit", ok: true }];
+}
+// A plugin's Quick Access page: its tab rows (role="tab", or a plugin's own unhashed "tab" classes) with more than one tab
+// lit (a fill or a crimson marker), and large boxed slabs (an opaque, non-black box most of the column wide and tall).
+const SLAB_MIN = { share: 0.8, heightPx: 120, alpha: 0.35 };
+function slabVerdict(box, columnWidth) {
+    return columnWidth > 0 && box.width >= columnWidth * SLAB_MIN.share && box.height >= SLAB_MIN.heightPx && box.alpha >= SLAB_MIN.alpha && !box.dark;
+}
+function checkQamPluginPage(doc, contentSelector) {
+    if (!contentSelector)
+        return [];
+    const view = doc?.defaultView;
+    const column = all(doc, contentSelector).find(node => !!shownRect(node));
+    if (!column || !view)
+        return [];
+    const out = [];
+    const width = shownRect(column).right - shownRect(column).left;
+    const tabs = all(column, '[role="tab"], [class*="tab" i]:is(button,.DialogButton,[role="button"])').filter(node => !!shownRect(node)).slice(0, 60);
+    const rows = new Map();
+    for (const tab of tabs) {
+        try {
+            const style = view.getComputedStyle(tab);
+            const lit = (alphaOf(style.backgroundColor) > 0.15 && !nearBlack(rgbKey(style.backgroundColor))) || CRIMSON$5.test(String(style.backgroundImage ?? ""));
+            if (lit)
+                rows.set(tab.parentElement, (rows.get(tab.parentElement) ?? 0) + 1);
+        }
+        catch { /* Next. */ }
+    }
+    const doubled = [...rows.entries()].find(([, count]) => count > 1);
+    out.push(doubled ? { id: "qamTabsLit", ok: false, why: `${doubled[1]} tabs lit in one tab row`, where: label$1(doubled[0]) } : { id: "qamTabsLit", ok: true });
+    const slab = all(column, "div,section").slice(0, 400).find(node => {
+        try {
+            const r = shownRect(node);
+            if (!r)
+                return false;
+            const style = view.getComputedStyle(node);
+            return slabVerdict({ width: r.right - r.left, height: r.bottom - r.top, alpha: alphaOf(style.backgroundColor), dark: nearBlack(rgbKey(style.backgroundColor)) }, width);
+        }
+        catch {
+            return false;
+        }
+    });
+    out.push(slab ? { id: "qamSlab", ok: false, why: "a large boxed slab in a Quick Access page", where: label$1(slab) } : { id: "qamSlab", ok: true });
+    return out;
+}
+// Pure: the focused last row of the Steam menu against the window (and the menu's own box).
+function menuLastVerdict(row, viewHeight, menu) {
+    const bottom = Math.min(viewHeight, menu?.bottom ?? viewHeight);
+    return row.bottom <= bottom + 1 && row.top >= (menu?.top ?? 0) - 1 ? { id: "steamMenuScroll", ok: true }
+        : { id: "steamMenuScroll", ok: false, why: `the Steam menu's last row is off screen when focused (${Math.round(row.bottom - bottom)} px below): the menu does not scroll` };
+}
+function checkSteamMenuScroll(doc, dom) {
+    try {
+        if (!/^MainMenu/i.test(String(doc?.title ?? "")) || !dom.menu || !dom.menuItem)
+            return [];
+        const view = doc.defaultView;
+        const menu = all(doc, dom.menu).find(node => !!shownRect(node));
+        if (!menu || !view)
+            return [];
+        const items = all(menu, dom.menuItem);
+        const last = items[items.length - 1];
+        if (!last || !(last.matches?.(".gpfocus") || last.querySelector?.(".gpfocus") || last.closest?.(".gpfocus")))
+            return [];
+        const r = rect(last);
+        return r ? [menuLastVerdict(r, Number(view.innerHeight) || r.bottom, shownRect(menu))] : [];
+    }
+    catch {
+        return [];
+    }
+}
+// A small Steam-blue sweep (the same reading as Downloads' and Settings' probes: a fill or a gradient stop in Steam's
+// blue) for one page kind; the coordinator may fold it into the shared sweep.
+function firstSteamBlue(root, view, limit = 900) {
+    return all(root, "*").slice(0, limit).find(element => {
+        try {
+            if (!shownRect(element) || element.closest?.("[data-core-ui-chrome]"))
+                return false;
+            const style = view.getComputedStyle(element);
+            const stops = String(style.backgroundImage ?? "").match(/rgba?\([^)]*\)/g) ?? [];
+            return steamBlueFill(style.backgroundColor) || stops.some(steamBlueFill) || steamBlueFill(style.borderTopColor) && parseFloat(style.borderTopWidth) >= 2;
+        }
+        catch {
+            return false;
+        }
+    });
+}
+function checkControllerBlue(doc) {
+    if (!pageIs(doc, "controller-config"))
+        return [];
+    const view = doc.defaultView;
+    let root;
+    try {
+        root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+    }
+    catch {
+        root = undefined;
+    }
+    if (!root || !view)
+        return [];
+    const blue = firstSteamBlue(root, view);
+    return [blue ? { id: "controllerBlue", ok: false, why: "Steam's blue is still drawn on the controller pages", where: `${label$1(blue)} "${String(blue.textContent ?? "").trim().slice(0, 24)}"` } : { id: "controllerBlue", ok: true }];
+}
+function checksQam3423(doc, dom = {}) {
+    const out = [];
+    for (const check of [() => checkQamRailMarkers(doc, dom.qamTab), checkNotifEmblems.bind(null, doc), checkNotifClearRow.bind(null, doc), checkQuickHeader.bind(null, doc),
+        () => checkQuickSliderKnob(doc, dom), checkQuickTileWhite.bind(null, doc), () => checkQamTitleFit(doc, dom.qamTitle), () => checkQamPluginPage(doc, dom.qamContent),
+        () => checkSteamMenuScroll(doc, dom), checkControllerBlue.bind(null, doc)]) {
+        try {
+            out.push(...check());
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+
+// Eternal Core: the Core UI snapshot (docs/eternal/CORE-UI.md, "The snapshot", 3.3.4). Ground truth for Core UI's
+// selectors: every selector up to 3.3.3 was inferred from Steam's readable class-map names, never observed, and the TV
+// showed most of them missing. The snapshot records how each surface is really built, so the next fixes are exact.
+//
+// - When: a few seconds after Core UI applies, then the first time each surface opens (the Steam menu, Quick Access and
+//   each of its tabs, a context menu, the Library's tab bar, a collection tile and the grid, Home, the footer and the
+//   top bar), and on demand (Quick Access > Core > Look > Save Core UI snapshot).
+// - What: per surface a pruned tree (at most SNAPSHOT_DEPTH levels and SNAPSHOT_NODES nodes): tag, classes, data-*
+//   attribute names, the box, a few computed styles, which Core UI rule matched, and a flag on opaque layers that cover
+//   more than 30% of the surface. Plus which class maps resolved and how, the selector table, the documents (main
+//   window or popup), the screen size and DPR, icon sources and the CSS Loader state.
+// - Never: text beyond short labels (at most 30 characters, and none at all on the grid and Home, where they would be
+//   game names), input values, URLs with queries, or anything the user typed.
+// - Where: the plugin backend writes it (main.py, save_core_ui_snapshot) to
+//   %APPDATA%\GamingMode\diagnostics\core-ui-snapshot-YYYYMMDD-HHMMSS.json, one file per capture (3.3.11; the newest
+//   20 kept), at most SNAPSHOT_MAX_BYTES each.
+//
+// Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
+// 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
+const SNAPSHOT_DEPTH = 10;
+const SNAPSHOT_NODES = 600;
+const SNAPSHOT_MAX_BYTES = 2 * 1024 * 1024;
+const SNAPSHOT_LABEL = 30;
+const SNAPSHOT_COVER_SHARE = 0.3;
+// How long after Core UI applies the first capture runs, and how long a newly opened surface settles before capture.
+const SNAPSHOT_FIRST_MS = 5000;
+const SNAPSHOT_SETTLE_MS = 1500;
+const SNAPSHOT_MIN_GAP_MS = 3000;
+const SNAPSHOT_SURFACES = [
+    { id: "steam-menu", targets: ["menu"], labels: true },
+    { id: "qam", targets: ["qamPanel", "qamMenu"], labels: true },
+    { id: "qam-rail", targets: ["qamRail"], labels: true },
+    { id: "qam-title", targets: ["qamTitle"], labels: true },
+    { id: "qam-content", targets: ["qamContent"], labels: true, perTab: true },
+    { id: "context-menu", targets: ["context"], labels: true },
+    { id: "library-tabs", targets: ["libraryTabRow"], labels: true },
+    { id: "library-collection-tile", targets: ["collectionTile"], labels: true },
+    { id: "library-grid", targets: ["libraryGrid"], labels: false },
+    // 3.3.15: the Library's game tiles themselves (the first 12 and the focused one; never labels).
+    { id: "library-tile", targets: ["libraryCapsule"], labels: false, multi: 12 },
+    { id: "home", targets: ["home"], labels: false },
+    { id: "footer", targets: ["footer"], labels: true },
+    { id: "top-bar", targets: ["header"], labels: false },
+    // 3.3.11: Steam's game page (no labels: game names and the user's activity).
+    { id: "game-hero", targets: ["gameHeader"], labels: false },
+    { id: "game-playbar", targets: ["gamePlayBar"], labels: false },
+    { id: "game-screen-two", targets: ["gameScreenTwo"], labels: false },
+    { id: "game-section", targets: ["gameSection"], labels: false },
+    // 3.3.7, a host from another plugin: The Collector's ROM game page (no labels: game names).
+    { id: "collector-rom-page", targets: ["collectorRomPage"], labels: false },
+    // 3.3.13 (TV: Settings still Steam's blue and no snapshot showed it): Steam's Settings page, by its class map and, when
+    // that finds nothing, by the route (settingsRoute).
+    { id: "settings", targets: ["settingsPage", "settingsRoute"], labels: true },
+    // 3.3.13 (item 17): Steam's controller configurator (opened from a game page's controller icon).
+    { id: "controller-configurator", targets: ["configurator"], labels: true },
+    // 3.3.13 (item 23): any Steam page Core gives only its fallback look (its route is in "documents" and the notes).
+    { id: "unrecognised-page", targets: ["fallbackPage"], labels: true },
+    // 3.3.15 (rest-of-pages review): no snapshot held a switch, a Settings row's inside, Downloads or Media.
+    { id: "toggle", targets: ["toggleRail"], labels: false, multi: 4 },
+    { id: "settings-row", targets: ["settingsRow"], labels: true, multi: 12 },
+    { id: "downloads", targets: ["downloadsPage"], labels: true },
+    { id: "media", targets: ["mediaPage"], labels: false },
+    // 3.3.15 (K5: Media's tiles still Steam's grey frames and blue REC badges): the tiles themselves, with their ancestors.
+    { id: "media-tile", targets: ["mediaTile"], labels: false, multi: 4 },
+    // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
+    { id: "toast", targets: ["toast"], labels: true },
+    // 3.4.17 (G8): the Core Dashboard is retired; Task manager is a Steam Settings page and Usage a Quick Access pane.
+    { id: "task-manager", targets: [], plain: ["[data-core-task-manager]"], labels: false },
+    { id: "usage", targets: [], plain: ['[data-core-quick-panel="usage"]'], labels: true },
+    // 3.4.12: Search's result tiles one by one (the first 4 and the focused one; never labels: game names).
+    { id: "search-result", targets: ["searchResult"], labels: false, multi: 4 },
+    { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
+];
+const STYLE_KEYS = [
+    // [short key, computed property, defaults left out]
+    ["bg", "backgroundColor", ["rgba(0, 0, 0, 0)", "transparent"]],
+    ["img", "backgroundImage", ["none"]],
+    ["op", "opacity", ["1"]],
+    ["pos", "position", ["static"]],
+    ["top", "top", ["auto"]],
+    ["bot", "bottom", ["auto"]],
+    ["mh", "maxHeight", ["none"]],
+    ["ov", "overflow", ["visible"]],
+    ["z", "zIndex", ["auto"]],
+    ["br", "borderRadius", ["0px"]],
+    // 3.3.13 (TV: a square focus outline around rounded tiles): what draws a ring, so a snapshot can name it.
+    ["ol", "outlineStyle", ["none"]],
+    ["bs", "boxShadow", ["none"]],
+    ["bd", "borderTopStyle", ["none"]],
+    // 3.3.14: how focus lifts (transform, filter) and the border colour, so a lift and a ring can be told apart.
+    ["tf", "transform", ["none"]],
+    ["fl", "filter", ["none"]],
+    ["bc", "borderTopColor", ["rgba(0, 0, 0, 0)", "transparent"]],
+    // 3.3.15: whether an element is drawn at all (a hidden indicator, a hint faded out).
+    ["vis", "visibility", ["visible"]],
+    ["dsp", "display", ["block"]],
+];
+// 3.3.14: text styles, recorded only on elements with their own text (the UI review needs fonts, sizes and colours).
+const TEXT_KEYS = [
+    ["fc", "color"], ["ff", "fontFamily"], ["fs", "fontSize"], ["fw", "fontWeight"], ["ls", "letterSpacing"],
+    ["lh", "lineHeight"], ["tt", "textTransform"], ["ta", "textAlign"], ["to", "textOverflow"], ["ws", "whiteSpace"],
+];
+const TEXT_DEFAULTS = { ls: ["normal"], tt: ["none"], ta: ["start"], to: ["clip"], ws: ["normal"] };
+function ownTextLength(element) {
+    try {
+        let own = "";
+        for (const node of Array.from(element.childNodes ?? []))
+            if (node?.nodeType === 3)
+                own += node.textContent ?? "";
+        return own.replace(/\s+/g, " ").trim().length;
+    }
+    catch {
+        return 0;
+    }
+}
+function textStylesOf(view, element) {
+    let computed;
+    try {
+        computed = view.getComputedStyle?.(element);
+    }
+    catch {
+        computed = undefined;
+    }
+    if (!computed)
+        return undefined;
+    const out = {};
+    for (const [key, prop] of TEXT_KEYS) {
+        const value = String(computed[prop] ?? computed[prop.replace(/[A-Z]/g, c => "-" + c.toLowerCase())] ?? "");
+        if (value && !(TEXT_DEFAULTS[key] ?? []).includes(value))
+            out[key] = clip(value, key === "ff" ? 48 : 40);
+    }
+    return Object.keys(out).length ? out : undefined;
+}
+function isFocused(element) {
+    try {
+        const list = element.classList;
+        if (typeof list?.contains === "function" ? list.contains("gpfocus") : Array.from(list ?? []).includes("gpfocus"))
+            return true;
+        const active = element.ownerDocument?.activeElement;
+        return !!active && active === element && active !== element.ownerDocument?.body;
+    }
+    catch {
+        return false;
+    }
+}
+// 3.3.13: for the focused element, the same ring properties of its ::before and ::after (Steam draws focus rings there).
+const RING_KEYS = [["ol", "outlineStyle"], ["bs", "boxShadow"], ["bd", "borderTopStyle"], ["br", "borderRadius"], ["bg", "backgroundColor"]];
+function ringOf(view, element, pseudo) {
+    let computed;
+    try {
+        computed = view.getComputedStyle?.(element, pseudo);
+    }
+    catch {
+        computed = undefined;
+    }
+    if (!computed || String(computed.content ?? "none") === "none")
+        return undefined;
+    const parts = RING_KEYS.map(([key, prop]) => [key, String(computed[prop] ?? "")]).filter(([, value]) => value && !["none", "0px", "rgba(0, 0, 0, 0)"].includes(value));
+    return parts.length ? parts.map(([key, value]) => `${key}=${value}`).join(";").slice(0, 160) : undefined;
+}
+// "url(...)" -> "url", "linear-gradient(...)" -> "linear-gradient": the type only, never the address.
+function imageType(value) {
+    const text = String(value ?? "").trim();
+    if (!text || text === "none")
+        return "none";
+    const kinds = new Set();
+    for (const match of text.matchAll(/(url|(?:repeating-)?(?:linear|radial|conic)-gradient|image-set|-webkit-image-set|cross-fade)\(/gi))
+        kinds.add(match[1].toLowerCase());
+    return kinds.size ? [...kinds].join("+") : "other";
+}
+const clip = (value, max = SNAPSHOT_LABEL) => {
+    const text = String(value ?? "").replace(/\s+/g, " ").trim();
+    return text.length > max ? text.slice(0, max) : text;
+};
+// A short label: aria-label, title, or the element's own text (its direct text nodes only), at most 30 characters.
+function shortLabel(element) {
+    try {
+        const aria = element.getAttribute?.("aria-label") || element.getAttribute?.("title");
+        if (aria)
+            return clip(aria) || undefined;
+        let own = "";
+        for (const node of Array.from(element.childNodes ?? []))
+            if (node?.nodeType === 3)
+                own += node.textContent ?? "";
+        return clip(own) || undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function parseAlpha(colour) {
+    const text = colour.trim().toLowerCase();
+    if (!text || text === "transparent")
+        return 0;
+    const fn = /^rgba?\(([^)]*)\)$/.exec(text);
+    if (fn) {
+        const parts = fn[1].split(/[\s,/]+/).filter(Boolean);
+        if (parts.length >= 4) {
+            const a = parts[3];
+            return a.endsWith("%") ? Number.parseFloat(a) / 100 : Number.parseFloat(a);
+        }
+        return 1;
+    }
+    return text.startsWith("#") ? 1 : 0;
+}
+function rectOf(element) {
+    try {
+        const r = element.getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
+    }
+    catch {
+        return [0, 0, 0, 0];
+    }
+}
+function classesOf(element) {
+    try {
+        const list = element.classList ? Array.from(element.classList) : String(element.className?.baseVal ?? element.className ?? "").split(/\s+/);
+        return list.filter(Boolean).slice(0, 12).map(name => clip(name, 60));
+    }
+    catch {
+        return [];
+    }
+}
+function dataNames(element) {
+    try {
+        const names = [];
+        for (const attribute of Array.from(element.attributes ?? []))
+            if (/^data-/.test(attribute?.name ?? ""))
+                names.push(String(attribute.name).slice(0, 40));
+        if (!element.attributes && element.dataset)
+            for (const key of Object.keys(element.dataset))
+                names.push("data-" + key.replace(/[A-Z]/g, c => "-" + c.toLowerCase()));
+        return names.slice(0, 12);
+    }
+    catch {
+        return [];
+    }
+}
+// 3.4.10: scroll metrics, only for a box that is scrolled or has more than it shows.
+function scrollOf(element) {
+    try {
+        const n = (value) => { const v = Number(value); return Number.isFinite(v) ? Math.round(v) : 0; };
+        const [left, top, sw, sh, cw, ch] = [element.scrollLeft, element.scrollTop, element.scrollWidth, element.scrollHeight, element.clientWidth, element.clientHeight].map(n);
+        if (!left && !top && sw <= cw + 1 && sh <= ch + 1)
+            return undefined;
+        if (!sw && !sh && !cw && !ch)
+            return undefined;
+        return [left, top, sw, sh, cw, ch];
+    }
+    catch {
+        return undefined;
+    }
+}
+// 3.4.10: Core's own attributes with their values (at most 12, 24 characters each; never Steam's or a plugin's).
+function coreDataValues(element) {
+    try {
+        const out = {};
+        let count = 0;
+        for (const attribute of Array.from(element.attributes ?? [])) {
+            const name = String(attribute?.name ?? "");
+            if (!/^data-core-/.test(name) || count >= 12)
+                continue;
+            const value = String(attribute?.value ?? "");
+            if (value) {
+                out[name.slice(10, 40)] = clip(value, 24);
+                count++;
+            }
+        }
+        return count ? out : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function stylesOf(view, element) {
+    let computed;
+    try {
+        computed = view.getComputedStyle?.(element);
+    }
+    catch {
+        computed = undefined;
+    }
+    if (!computed)
+        return { opaque: false };
+    const out = {};
+    for (const [key, prop, defaults] of STYLE_KEYS) {
+        let value = String(computed[prop] ?? computed[prop.replace(/[A-Z]/g, c => "-" + c.toLowerCase())] ?? "");
+        if (key === "img")
+            value = imageType(value);
+        if (value && !defaults.includes(value))
+            out[key] = clip(value, 60);
+    }
+    try {
+        if (element.classList?.contains?.("gpfocus")) {
+            const before = ringOf(view, element, "::before"), after = ringOf(view, element, "::after");
+            if (before)
+                out.pb = before;
+            if (after)
+                out.pa = after;
+        }
+    }
+    catch { /* Diagnostics only. */ }
+    const alpha = parseAlpha(String(computed.backgroundColor ?? ""));
+    const image = imageType(computed.backgroundImage);
+    const opacity = Number.parseFloat(String(computed.opacity ?? "1"));
+    const opaque = (alpha >= 0.9 || /gradient|url/.test(image)) && (!Number.isFinite(opacity) || opacity >= 0.9);
+    return { s: Object.keys(out).length ? out : undefined, opaque };
+}
+function matchedRules(element, rules) {
+    const hits = [];
+    for (const [id, selector] of Object.entries(rules)) {
+        try {
+            if (element.matches?.(selector))
+                hits.push(id);
+        }
+        catch { /* A selector this engine cannot read. */ }
+    }
+    return hits.length ? hits : undefined;
+}
+// One surface as a pruned tree: breadth-first, so a cut keeps the outer structure (where the panels and their
+// backgrounds are) rather than one deep branch. `more` on a node says how many children were left out.
+function captureTree(root, view, options = {}) {
+    const maxDepth = options.depth ?? SNAPSHOT_DEPTH, maxNodes = Math.max(1, options.nodes ?? SNAPSHOT_NODES);
+    const rules = options.rules ?? {};
+    const rootRect = rectOf(root);
+    const area = Math.max(1, rootRect[2] * rootRect[3]);
+    let count = 0, truncated = false;
+    const make = (element) => {
+        count++;
+        const node = { t: String(element?.tagName ?? "?").toLowerCase(), r: rectOf(element) };
+        const c = classesOf(element);
+        if (c.length)
+            node.c = c;
+        const d = dataNames(element);
+        if (d.length)
+            node.d = d;
+        const { s, opaque } = stylesOf(view, element);
+        if (s)
+            node.s = s;
+        if (opaque && node.r[2] * node.r[3] > area * SNAPSHOT_COVER_SHARE)
+            node.cover = 1;
+        const m = matchedRules(element, rules);
+        if (m)
+            node.m = m;
+        if (options.labels) {
+            const l = shortLabel(element);
+            if (l)
+                node.l = l;
+        }
+        const tx = ownTextLength(element);
+        if (tx) {
+            node.tx = tx;
+            const x = textStylesOf(view, element);
+            if (x)
+                node.x = x;
+        }
+        if (isFocused(element))
+            node.f = 1;
+        const sc = scrollOf(element);
+        if (sc)
+            node.sc = sc;
+        const dv = coreDataValues(element);
+        if (dv)
+            node.dv = dv;
+        return node;
+    };
+    const tree = make(root);
+    const queue = [[root, tree, 0]];
+    while (queue.length) {
+        const [element, node, depth] = queue.shift();
+        let children = [];
+        try {
+            children = Array.from(element.children ?? []);
+        }
+        catch {
+            children = [];
+        }
+        if (!children.length)
+            continue;
+        if (depth + 1 >= maxDepth) {
+            node.more = children.length;
+            truncated = true;
+            continue;
+        }
+        const kids = [];
+        for (const child of children) {
+            if (count >= maxNodes) {
+                node.more = (node.more ?? 0) + 1;
+                truncated = true;
+                continue;
+            }
+            const kid = make(child);
+            kids.push(kid);
+            // 3.3.17 (QAM Core tab, 114209 to 115118): Quick Access keeps every tab mounted and hides the others with
+            // display: none; their insides used the whole node budget, so the open tab was never recorded. What is not
+            // displayed is recorded without its inside (`more` counts its children).
+            if (kid.s?.dsp === "none") {
+                let hidden = 0;
+                try {
+                    hidden = child.children?.length ?? 0;
+                }
+                catch {
+                    hidden = 0;
+                }
+                if (hidden)
+                    kid.more = hidden;
+                continue;
+            }
+            queue.push([child, kid, depth + 1]);
+        }
+        if (kids.length)
+            node.k = kids;
+    }
+    return { tree, nodes: count, truncated };
+}
+// Up to six ancestors of a surface's root (nearest first): enough to see what clips, scrolls or paints behind it.
+function ancestorsOf(element, view, limit = 8) {
+    const out = [];
+    let current = element?.parentElement;
+    while (current && out.length < limit) {
+        const node = { t: String(current.tagName ?? "?").toLowerCase(), r: rectOf(current) };
+        const c = classesOf(current);
+        if (c.length)
+            node.c = c;
+        const d = dataNames(current);
+        if (d.length)
+            node.d = d;
+        const { s } = stylesOf(view, current);
+        if (s)
+            node.s = s;
+        const sc = scrollOf(current);
+        if (sc)
+            node.sc = sc;
+        const dv = coreDataValues(current);
+        if (dv)
+            node.dv = dv;
+        out.push(node);
+        current = current.parentElement;
+    }
+    return out;
+}
+function visible(element) {
+    try {
+        const r = element.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+    }
+    catch {
+        return false;
+    }
+}
+function findSurfaces(docs, maps, surfaces = SNAPSHOT_SURFACES, missed = {}) {
+    const found = [];
+    for (const surface of surfaces) {
+        if (surface.multi) {
+            found.push(...findMany(docs, maps, surface));
+            continue;
+        }
+        let hit;
+        const ways = [...surface.targets.flatMap(target => targetSelectors(maps, target, true).map(selector => [target, selector])),
+            ...(surface.plain ?? []).map(selector => ["plain", selector])];
+        for (const [target, selector] of ways) {
+            for (let index = 0; index < docs.length && !hit; index++) {
+                let list = [];
+                try {
+                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 12);
+                }
+                catch {
+                    list = [];
+                }
+                const element = list.find(visible);
+                if (element)
+                    hit = { id: surface.id, key: surface.id, surface, element, doc: docs[index], docIndex: index, via: `${target}: ${selector}` };
+                // 3.4.10 (3.4.9 tour 36: the open Steam menu was not recorded): a surface whose selector matched only boxes with
+                // no size is named in `missed`, with the first box, so a missing capture can be told from a missing element.
+                else if (list.length && !missed[surface.id])
+                    missed[surface.id] = { doc: index, via: `${target}: ${selector}`, matches: list.length, rect: rectOf(list[0]) };
+            }
+            if (hit)
+                break;
+        }
+        if (!hit)
+            continue;
+        if (surface.perTab)
+            hit.key = `${surface.id}:${selectedQamTab(hit.doc, maps)}`;
+        found.push(hit);
+    }
+    return found;
+}
+// 3.3.15: up to `multi` visible elements of the first selector that finds any, plus the focused one.
+const FOCUSED_TILE = ".gpfocus,.gpfocuswithin,:focus-within";
+function findMany(docs, maps, surface) {
+    for (const target of surface.targets) {
+        for (const selector of targetSelectors(maps, target, true)) {
+            for (let index = 0; index < docs.length; index++) {
+                let list = [];
+                try {
+                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 400).filter(visible);
+                }
+                catch {
+                    list = [];
+                }
+                if (!list.length)
+                    continue;
+                const via = `${target}: ${selector}`;
+                const out = list.slice(0, surface.multi).map((element, i) => ({ id: surface.id, key: `${surface.id}:${i}`, surface, element, doc: docs[index], docIndex: index, via }));
+                const focused = list.find(element => { try {
+                    return element.matches?.(FOCUSED_TILE) === true;
+                }
+                catch {
+                    return false;
+                } });
+                if (focused)
+                    out.push({ id: surface.id, key: `${surface.id}:focused`, surface, element: focused, doc: docs[index], docIndex: index, via });
+                return out;
+            }
+        }
+    }
+    return [];
+}
+// The open Quick Access tab, as "<index>:<label>" (label at most 30 characters; index alone when it has none).
+function selectedQamTab(doc, maps) {
+    const tabs = [];
+    for (const selector of targetSelectors(maps, "qamTab", true)) {
+        try {
+            tabs.push(...Array.from(doc.querySelectorAll(selector)));
+        }
+        catch { /* Next. */ }
+        if (tabs.length)
+            break;
+    }
+    const selected = new Set();
+    for (const selector of targetSelectors(maps, "qamTabSelected", true)) {
+        try {
+            for (const tab of Array.from(doc.querySelectorAll(selector)))
+                selected.add(tab);
+        }
+        catch { /* Next. */ }
+    }
+    const index = tabs.findIndex(tab => selected.has(tab));
+    if (index < 0)
+        return "unknown";
+    const label = shortLabel(tabs[index]);
+    return label ? `${index}:${label}` : String(index);
+}
+// ---- 3.4.10: focus probes ----
+//
+// Hover and focus never reach a still: the 3.4.9 tour could not show whether a Home tab's name gets its plate, whether
+// Play or the icons are clipped when they lift, or the ROM tab's look when the stick (not L1 / R1) puts focus on it. A
+// probe draws one element as focused for the length of one synchronous read: Steam's focus class on it (and a
+// transitions-off sheet, so the computed styles are the end state, not a transition's first frame), its pruned tree,
+// its ancestors and the first ancestor that clips it, then everything is put back before the browser paints. Nothing
+// is focused, clicked or navigated, and Steam's focus never moves. Ancestors do not get Steam's gpfocuswithin.
+const PROBE_ATTRIBUTE = "data-core-probe";
+// 3.4.12 (3.4.11 captures: the Home and Library tab probes read the label's resting fill and colour under the focus
+// line): Core's tab label rule carries `transition` at id-level specificity (the sheet's boost), which outranked this
+// sheet's plain attribute selectors, so the probe read a transition's first frame. Four id-level :not()s outrank any
+// rule of Core's sheet (its boost is one id).
+const PROBE_BOOST = ":not(#core-probe-a):not(#core-probe-b):not(#core-probe-c):not(#core-probe-d)";
+const PROBE_CSS = ["", " *"].flatMap(tail => ["", "::before", "::after"].map(pseudo => `html [${PROBE_ATTRIBUTE}]${PROBE_BOOST}${tail}${tail ? PROBE_BOOST : ""}${pseudo}`)).join(",") +
+    "{transition:none !important;animation:none !important}";
+const NOT_SELECTED = ["{tabbedpage.Selected}", '[aria-selected="true"]'];
+const FOCUS_PROBES = [
+    // Queue 2: a Home tab's name on its plate.
+    { id: "home-tab", templates: ["{tabbedpage.GamepadTabbedPage}:has([data-core-home-tab]) {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+    { id: "library-tab", templates: ["{library.GamepadLibrary} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+    { id: "game-tab", templates: ["{appdetails.AppDetailsContainer} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+    // Queue 15: the open ROM tab as the stick leaves it (focused and open at once).
+    { id: "rom-tab-active", templates: [".romm-game-view .romm-tab.romm-tab-active"], labels: true },
+    // Queue 8, 12: Play / Install lifted with its ring, and what clips it.
+    { id: "game-play", templates: ["{actionbutton.PlayButton}", "{appdetails.AppActionButton}", "{appdetails.ActionButtonAndStatusPanel} > .DialogButton:first-child",
+            "{appdetails.ActionButtonAndStatusPanel} > :first-child .DialogButton", ".romm-game-view .romm-native-play", ".romm-game-view .romm-btn-play"] },
+    // Queue 9: the controller and cog icons focused.
+    { id: "game-icon", templates: ["{appdetails.AppButtons} .Focusable", "{playsection.ControllerConfigButton}", ".romm-game-view .romm-core-playbar .romm-native-menu-btn"] },
+    // Queue 10, 11: a game page card focused (radius, padding, what it holds at its corners).
+    { id: "game-card", templates: ["{appsection.AppDetailsSectionContainer}", ".romm-game-view .romm-core-card", ".romm-game-view .romm-ext-card > .forge-card"] },
+    // 3.4.15 (items 3, 7, 32): a settings row (the bar's gutter, no ring on its toggle) and a Library cover (its line, no clip).
+    { id: "settings-row", templates: ["{gamepaddialog.Field}"] },
+    { id: "library-cover", templates: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"] },
+    // 3.4.18 (V13, V15): a Steam menu entry and a Settings sidebar entry drawn focused (the shared nav rule: plate, bar,
+    // white text, no light layer of Steam's over it). The menu's probe also runs while the menu is open (sideMenu).
+    { id: "menu-row", templates: ["{mainmenu.Menu} {mainmenu.Item}"], sideMenu: true },
+    { id: "settings-sidebar-row", templates: ["{settings.PagedSettingsDialog_PageListItem}", "{settings.PageListItem}"] },
+];
+const NAV_PROBES = new Set(["menu-row", "settings-sidebar-row"]);
+function clipOf(element, view, pad = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx) {
+    const [x, y, w, h] = rectOf(element);
+    const box = { top: y - pad, left: x - pad, right: x + w + pad, bottom: y + h + pad };
+    let current = element?.parentElement;
+    for (let depth = 0; current && depth < 40; depth++, current = current.parentElement) {
+        let computed;
+        try {
+            computed = view.getComputedStyle?.(current);
+        }
+        catch {
+            computed = undefined;
+        }
+        const ox = String(computed?.overflowX ?? computed?.overflow ?? "visible"), oy = String(computed?.overflowY ?? computed?.overflow ?? "visible");
+        if (ox === "visible" && oy === "visible")
+            continue;
+        const r = rectOf(current);
+        const cut = [Math.max(0, r[1] - box.top), Math.max(0, box.right - (r[0] + r[2])), Math.max(0, box.bottom - (r[1] + r[3])), Math.max(0, r[0] - box.left)];
+        const node = { t: String(current.tagName ?? "?").toLowerCase(), r, ov: `${ox} ${oy}`, cut };
+        const c = classesOf(current);
+        if (cut.some(value => value > 0))
+            return c.length ? { ...node, c } : node;
+    }
+    return undefined;
+}
+function probeFocus(element, view, rules, labels = false) {
+    const doc = element?.ownerDocument;
+    let sheet;
+    const had = (() => { try {
+        return !!element.classList?.contains?.("gpfocus");
+    }
+    catch {
+        return false;
+    } })();
+    try {
+        sheet = doc?.createElement?.("style");
+        if (sheet) {
+            sheet.textContent = PROBE_CSS;
+            (doc.head ?? doc.documentElement)?.appendChild?.(sheet);
+        }
+        element.setAttribute?.(PROBE_ATTRIBUTE, "");
+        if (!had)
+            element.classList?.add?.("gpfocus");
+        const { tree } = captureTree(element, view, { depth: 4, nodes: 40, labels, rules });
+        let checks = [];
+        try {
+            checks = checkFocused(element, view);
+        }
+        catch {
+            checks = [];
+        }
+        return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view), ...(checks.length ? { checks } : {}) };
+    }
+    catch {
+        return undefined;
+    }
+    finally {
+        try {
+            if (!had)
+                element.classList?.remove?.("gpfocus");
+        }
+        catch { /* Put back below or not at all. */ }
+        // 3.4.13 polish (tour 04, 06, 07: a grey plate, without its line, on the one tab the probe had drawn focused, in the
+        // screenshot the agent takes right after the snapshot): the read above left the focused look as the element's last
+        // computed style. Dropping the focus class and the transitions-off sheet in the same breath made the next style pass
+        // run Core's 120 ms fill and colour transitions from the focused look back to rest, so the screenshot caught the
+        // plate at its first frame (the line, a background image, does not transition and was gone). The rest look is now
+        // computed while transitions are still off, so taking the sheet away changes no value and starts no transition.
+        settleProbe(element, view);
+        // 3.4.18 (tour 3.4.17 V1: the plate stayed on the probed tab in the page's checks and screenshot on every tab row):
+        // reading the rest look did not, on Steam's client, become the style a transition starts from, so taking the
+        // transitions-off sheet away here still faded the probed element from its focused look. The sheet and the attribute
+        // now stay until a later task (PROBE_RELEASE_MS), after the browser's own style pass has made the rest look the
+        // element's style; taking them away then changes no value and starts nothing.
+        releaseProbeLater(element, sheet, view);
+    }
+}
+const PROBE_RELEASE_MS = 250;
+function releaseProbeLater(element, sheet, view) {
+    const release = () => {
+        try {
+            element.removeAttribute?.(PROBE_ATTRIBUTE);
+        }
+        catch { /* Gone. */ }
+        try {
+            sheet?.remove?.();
+        }
+        catch { /* Gone. */ }
+    };
+    const timer = view?.setTimeout ?? globalThis.setTimeout;
+    try {
+        if (typeof timer === "function") {
+            timer.call(view ?? globalThis, release, PROBE_RELEASE_MS);
+            return;
+        }
+    }
+    catch { /* Released now. */ }
+    release();
+}
+// Reads the element's and its subtree's computed fill and colour (and the label pseudo-elements'), which makes the
+// browser compute their current style now. Bounded: the probed tree is small (a tab, a button, a card).
+function settleProbe(element, view, limit = 60) {
+    let read = 0;
+    const visit = (node) => {
+        if (!node || read >= limit)
+            return;
+        read++;
+        for (const pseudo of [null, "::before", "::after"]) {
+            try {
+                view.getComputedStyle?.(node, pseudo);
+            }
+            catch { /* Gone. */ }
+        }
+        const children = node.children ? Array.from(node.children) : [];
+        for (const child of children)
+            visit(child);
+    };
+    visit(element);
+    return read;
+}
+function captureProbes(docs, maps, rules, probes = FOCUS_PROBES) {
+    const out = [];
+    for (const probe of probes) {
+        const avoid = (probe.avoid ?? []).map(template => resolveTemplate(maps, template, true)).filter((value) => !!value);
+        let done = false;
+        for (const template of probe.templates) {
+            const selector = resolveTemplate(maps, template, true);
+            if (!selector)
+                continue;
+            for (let index = 0; index < docs.length && !done; index++) {
+                let list = [];
+                // 3.4.12 (3.4.11 capture 01: the Home tab probed while Home's tab row was hidden at the page's top): an element
+                // drawn hidden is not probed.
+                const shown = (element) => { try {
+                    return docs[index]?.defaultView?.getComputedStyle?.(element)?.visibility !== "hidden";
+                }
+                catch {
+                    return true;
+                } };
+                try {
+                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible).filter(shown);
+                }
+                catch {
+                    list = [];
+                }
+                if (!list.length)
+                    continue;
+                const pick = list.find(element => !avoid.some(sel => { try {
+                    return element.matches?.(sel) === true;
+                }
+                catch {
+                    return false;
+                } })) ?? list[0];
+                const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
+                if (record && NAV_PROBES.has(probe.id)) {
+                    const view = docs[index]?.defaultView ?? {};
+                    const had = (() => { try {
+                        return !!pick.classList?.contains?.("gpfocus");
+                    }
+                    catch {
+                        return false;
+                    } })();
+                    try {
+                        if (!had)
+                            pick.classList?.add?.("gpfocus");
+                        record.checks = [...(record.checks ?? []), checkNavRow(pick, view)];
+                    }
+                    catch { /* Recorded without. */ }
+                    finally {
+                        try {
+                            if (!had)
+                                pick.classList?.remove?.("gpfocus");
+                        }
+                        catch { /* Same. */ }
+                    }
+                }
+                if (record && probe.id === "library-cover") {
+                    // 3.4.18 (V17): read while the cover is drawn focused (grown): the probe's focus class goes on again for the read.
+                    const view = docs[index]?.defaultView ?? {};
+                    const row = (() => { const sel = resolveTemplate(maps, "{tabbedpage.TabRow}", true); try {
+                        return sel ? docs[index].querySelector(sel) : null;
+                    }
+                    catch {
+                        return null;
+                    } })();
+                    const had = (() => { try {
+                        return !!pick.classList?.contains?.("gpfocus");
+                    }
+                    catch {
+                        return false;
+                    } })();
+                    try {
+                        if (!had)
+                            pick.classList?.add?.("gpfocus");
+                        record.checks = [...(record.checks ?? []), checkCoverClip(pick, view), checkCoverUnderTabs(pick, row), checkCoverOnScreen(pick, docs[index])];
+                    }
+                    catch { /* Recorded without. */ }
+                    finally {
+                        try {
+                            if (!had)
+                                pick.classList?.remove?.("gpfocus");
+                        }
+                        catch { /* Same. */ }
+                    }
+                }
+                if (record) {
+                    out.push({ id: probe.id, doc: index, via: selector, ...record });
+                    done = true;
+                }
+            }
+            if (done)
+                break;
+        }
+    }
+    return out;
+}
+function recordSurface(found, view, rules, nodes = SNAPSHOT_NODES, at = new Date().toISOString()) {
+    const { tree, nodes: count, truncated } = captureTree(found.element, view, { nodes, labels: found.surface.labels, rules });
+    return { id: found.id, key: found.key, doc: found.docIndex, via: found.via, at, rect: tree.r, nodes: count, truncated, tree, ancestors: ancestorsOf(found.element, view) };
+}
+// What each Steam document is: the main window or a popup, its size and DPR, and where Core UI's stylesheet sits among
+// the document's stylesheets (CSS Loader appends its own to <head>; Core UI keeps itself last).
+function documentRecord(doc, index, main, styleId) {
+    const view = doc?.defaultView ?? {};
+    let path = "", title = "";
+    try {
+        path = clip(String(doc.location?.pathname ?? ""), 80);
+    }
+    catch {
+        path = "";
+    }
+    try {
+        title = clip(doc.title ?? "", 40);
+    }
+    catch {
+        title = "";
+    }
+    let styles = [];
+    try {
+        styles = Array.from(doc.head?.querySelectorAll?.("style,link[rel~='stylesheet']") ?? []);
+    }
+    catch {
+        styles = [];
+    }
+    const at = styles.findIndex(style => style?.id === styleId);
+    const place = (value) => Number.isFinite(Number(value)) ? Math.round(Number(value)) : undefined;
+    return { index, main: doc === main, path, title, width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0, dpr: Number(view.devicePixelRatio) || 1,
+        x: place(view.screenX ?? view.screenLeft), y: place(view.screenY ?? view.screenTop),
+        coreStyle: at >= 0, coreStyleLast: at >= 0 && at === styles.length - 1, stylesAfterCore: at >= 0 ? styles.length - 1 - at : 0, styles: styles.length };
+}
+// The whole snapshot, held under SNAPSHOT_MAX_BYTES: when too big, every surface is captured again with half the nodes
+// (callers pass `recapture`), then trees are dropped largest first, each drop named in `dropped`.
+function assembleSnapshot(input, recapture) {
+    const firstView = input.docs[0]?.defaultView ?? {};
+    const base = {
+        kind: "core-ui-snapshot", format: 1, core: input.version || undefined, reason: input.reason, capturedAt: input.now.toISOString(),
+        screen: { width: Number(firstView.innerWidth) || 0, height: Number(firstView.innerHeight) || 0, dpr: Number(firstView.devicePixelRatio) || 1,
+            screenWidth: Number(firstView.screen?.width) || 0, screenHeight: Number(firstView.screen?.height) || 0 },
+        coreUi: { applied: input.sheet?.applied ?? [], skipped: input.sheet?.skipped ?? [], mapRoutes: input.sheet?.routes ?? {},
+            mapCandidates: candidateList(input.sheet?.candidates),
+            mapAmbiguity: ambiguityList(input.sheet?.ambiguous),
+            selectors: input.sheet?.maps ? resolvedTargetTable(input.sheet.maps) : {},
+            // 3.3.7: every Starfield host resolved on this client (Steam's and other plugins'), with its selector.
+            hosts: hostList(input.sheet?.hosts) },
+        documents: input.docs.map((doc, index) => documentRecord(doc, index, input.main, input.styleId)),
+        ...(input.extra ?? {}),
+    };
+    let surfaces = input.surfaces, dropped = [];
+    const encode = () => {
+        const list = [...surfaces.values()].sort((a, b) => a.key.localeCompare(b.key));
+        return JSON.stringify({ ...base, surfaces: list, dropped: dropped.length ? dropped : undefined });
+    };
+    let json = encode();
+    const size = (text) => utf8Length(text);
+    for (let nodes = SNAPSHOT_NODES / 2; size(json) > SNAPSHOT_MAX_BYTES && recapture && nodes >= 25; nodes = Math.floor(nodes / 2)) {
+        surfaces = recapture(nodes);
+        json = encode();
+    }
+    while (size(json) > SNAPSHOT_MAX_BYTES && surfaces.size) {
+        const largest = [...surfaces.values()].sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)[0];
+        surfaces = new Map(surfaces);
+        surfaces.delete(largest.key);
+        dropped = [...dropped, largest.key];
+        json = encode();
+    }
+    if (size(json) > SNAPSHOT_MAX_BYTES)
+        json = JSON.stringify({ kind: "core-ui-snapshot", format: 1, core: input.version, reason: input.reason, capturedAt: input.now.toISOString(), error: "too_large" });
+    let nodes = 0;
+    for (const record of surfaces.values())
+        nodes += record.nodes;
+    return { json, bytes: size(json), nodes, dropped };
+}
+// Missing maps' closest modules as the snapshot records them: key names only, bounded.
+function candidateList(candidates) {
+    const out = {};
+    if (!candidates || typeof candidates !== "object")
+        return out;
+    const names = (list, max) => (Array.isArray(list) ? list : []).slice(0, max).map(key => String(key).slice(0, 80));
+    for (const [map, candidate] of Object.entries(candidates).slice(0, 32)) {
+        if (!candidate)
+            continue;
+        out[map] = { score: Number(candidate.score) || 0, matched: names(candidate.matched, 40), missing: names(candidate.missing, 40), keys: names(candidate.keys, 120) };
+    }
+    return out;
+}
+// 3.3.10: maps more than one module matched, as the snapshot records them: key names only, bounded.
+function ambiguityList(ambiguous) {
+    const out = {};
+    if (!ambiguous || typeof ambiguous !== "object")
+        return out;
+    const names = (list) => (Array.isArray(list) ? list : []).slice(0, 12).map(key => String(key).slice(0, 80));
+    for (const [map, seen] of Object.entries(ambiguous).slice(0, 40)) {
+        if (!seen)
+            continue;
+        out[map] = { matches: Number(seen.matches) || 0, switched: seen.switched === true, chosen: names(seen.chosen),
+            passedOver: (Array.isArray(seen.passedOver) ? seen.passedOver : []).slice(0, 8).map(names), merged: Number(seen.merged) || 1 };
+    }
+    return out;
+}
+// The host list as the snapshot records it: id, plain selector, where it came from and its kind.
+function hostList(hosts) {
+    if (!Array.isArray(hosts))
+        return [];
+    return hosts.slice(0, 64).map(host => ({ id: String(host.id), selector: String(host.selector).slice(0, 200), source: host.source === "plugin" ? "plugin" : "steam",
+        kind: host.page ? "page" : host.panel ? "panel" : "surface" }));
+}
+function utf8Length(text) {
+    let bytes = 0;
+    for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code < 0x80)
+            bytes += 1;
+        else if (code < 0x800)
+            bytes += 2;
+        else if (code >= 0xd800 && code <= 0xdbff) {
+            bytes += 4;
+            i++;
+        }
+        else
+            bytes += 3;
+    }
+    return bytes;
+}
+// 3.4.12 (3.4.11 captures 53, 54: the Home tab probed on Quick Access pages): with the Steam menu or Quick Access open,
+// the page under it is not what the tour page shows; no page probe runs then.
+function sideMenuOpen(docs) {
+    return docs.some(doc => { try {
+        return !!doc?.documentElement?.getAttribute?.("data-core-side-open");
+    }
+    catch {
+        return false;
+    } });
+}
+// 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the page's pass/fail checks (coreUiChecks.ts) on every document, and
+// a one-line verdict per check id ("ok", or the first failure) so a tour's results read at a glance.
+// The selectors of the templates that resolve on this client, as one list ("a,b"); undefined when none does.
+function anyOf(maps, templates) {
+    const found = templates.map(template => resolveTemplate(maps, template, true)).filter((value) => !!value);
+    return found.length ? [...new Set(found)].join(",") : undefined;
+}
+// 3.4.21 (Y10): of the game documents read, the one that shows the page: the most measured (row and Play on screen),
+// then the most found, then a top bar; the first on a tie.
+function gameGeometryPick(games) {
+    const score = (game) => (game.tabRowTop !== undefined ? 8 : 0) + (game.play ? 8 : 0) + ((game.seen?.rows ?? 0) > 0 ? 2 : 0) + ((game.seen?.plays ?? 0) > 0 ? 2 : 0) + (game.topBar ? 1 : 0) + (game.rom ? 1 : 0);
+    let best;
+    for (const game of games)
+        if (!best || score(game) > score(best))
+            best = game;
+    return best;
+}
+// 3.4.19 (W19): on a game page also the shell's geometry (`game`: top bar, tab row, Play), which the UI Tour's parity
+// step compares between the Steam game's captures and the ROM's.
+function safeChecks(docs, sheet) {
+    const maps = sheet?.maps ?? {};
+    const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
+        tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), tabSelected: resolveTemplate(maps, "{tabbedpage.Selected}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true),
+        // 3.4.16: the toggles probe (Steam's toggle in Core's colours), from either toggle map.
+        toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
+        toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE,
+        steamContainer: resolveTemplate(maps, "{appdetails.AppDetailsContainer}", true), header: resolveTemplate(maps, "{header.Header}", true),
+        // 3.4.23 (AC6): Settings' sidebar rows, for the settingsSync and steamBlue probes.
+        settingsItem: anyOf(maps, ["{settings.PagedSettingsDialog_PageListItem}", "{settings.PageListItem}"]) };
+    // 3.4.20 (X5): the row and Play as the tour and Core's play rule find them (coreUiChecks.ts gameGeometry).
+    const playParts = [resolveTemplate(maps, "{actionbutton.PlayButton}", true), ...["{actionbutton.PlayButtonContainer} > .DialogButton", "{actionbutton.PlayButtonContainer} > * > .DialogButton",
+            "{appdetails.ActionButtonAndStatusPanel} > .DialogButton:first-child", "{appdetails.ActionButtonAndStatusPanel} > :first-child .DialogButton"].map(template => resolveTemplate(maps, template, true))].filter((part) => !!part);
+    const shell = { header: resolveTemplate(maps, "{header.Header}", true), tabRow: anyOf(maps, ["{tabbedpage.TabRow}", "{tabbedpage.TabHeaderRowWrapper}"]),
+        steamContainer: dom.steamContainer, play: playParts.length ? [...new Set(playParts)].join(",") : undefined,
+        // 3.4.23 (AC4): the play section the tab row sits under.
+        playSection: resolveTemplate(maps, "{appdetails.PlaySection}", true) };
+    // 3.4.20 (X9): the play colour probe reads the same Play selector.
+    Object.assign(dom, { play: shell.play });
+    // 3.4.23 (agent m4/3423-qam): the Quick Access rail tab, title and content column, Core's slider parts and the Steam
+    // menu's list and rows, for coreUiChecks.ts checks3423.
+    Object.assign(dom, { qamTab: resolveTemplate(maps, "{quickaccess.Tab}", true), qamTitle: anyOf(maps, ["{quickaccess.Title}"]),
+        qamContent: anyOf(maps, ["{quickaccess.TabContentColumn}", "{quickaccess.AllTabContents}", "{quickaccess.ContentTransition}"]),
+        sliderTrack: resolveTemplate(maps, "{slider.SliderTrack}", true), sliderHandle: resolveTemplate(maps, "{slider.SliderHandle}", true),
+        menu: resolveTemplate(maps, "{mainmenu.Menu}", true), menuItem: resolveTemplate(maps, "{mainmenu.Item}", true) });
+    const results = [];
+    for (const doc of docs) {
+        try {
+            results.push(...pageChecks(doc, dom));
+        }
+        catch { /* Next document. */ }
+    }
+    const verdict = {};
+    for (const result of results)
+        if (!(result.id in verdict) || (verdict[result.id] === "ok" && !result.ok))
+            verdict[result.id] = result.ok ? "ok" : `${result.why ?? "failed"}${result.where ? ` (${result.where})` : ""}`;
+    // 3.4.21 (Y10, tour 3.4.20 20 and 26: "game": { rom: false, topBar: false, seen: { rows: 0, plays: 0 } } on BOTH pages):
+    // the first game document won, and that was Steam's SharedJSContext (1 x 1, the route's data-core-page is set on every
+    // Steam document), which holds no page: the ROM page read as Steam's and nothing was ever measured. Every document is
+    // read now and the one that shows the page wins (gameGeometryPick).
+    const games = [];
+    for (const doc of docs) {
+        try {
+            const found = gameGeometry(doc, shell);
+            if (found)
+                games.push(found);
+        }
+        catch { /* Next document. */ }
+    }
+    const game = gameGeometryPick(games);
+    // 3.4.19 (W20): on Home, its tab row's place, which the tour's "home-tab-row" step compares across Home's tabs.
+    let homeRow;
+    for (const doc of docs) {
+        if (homeRow)
+            break;
+        try {
+            homeRow = homeRowGeometry(doc, dom);
+        }
+        catch { /* Next document. */ }
+    }
+    // 3.4.23 (AB2, AC2): on the Library, its strip, footer and grid top, which the tour's "library-chrome" step compares.
+    let libraryChrome;
+    for (const doc of docs) {
+        if (libraryChrome)
+            break;
+        try {
+            libraryChrome = libraryChromeGeometry(doc);
+        }
+        catch { /* Next document. */ }
+    }
+    return { results: results.slice(0, 60), verdict, ...(game ? { game } : {}), ...(homeRow ? { homeRow } : {}), ...(libraryChrome ? { libraryChrome } : {}) };
+}
+function safeProbes(docs, sheet) {
+    // With the Steam menu or Quick Access open only the probes of those menus run (the page under them is not this page).
+    try {
+        return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}, sideMenuOpen(docs) ? FOCUS_PROBES.filter(probe => probe.sideMenu) : FOCUS_PROBES);
+    }
+    catch {
+        return [];
+    }
+}
+function createSnapshotProbe(deps) {
+    const captured = new Map();
+    const seen = new Set();
+    let docs = [], firstAt, dueAt, lastWrite = -Infinity, writing = false, reason = "start";
+    let last;
+    function captureAll(nodes = SNAPSHOT_NODES) {
+        const sheet = deps.sheet();
+        const maps = sheet?.maps ?? {};
+        const rules = sheet?.ruleTargets ?? {};
+        const at = new Date(deps.now()).toISOString();
+        const next = new Map(captured);
+        for (const found of findSurfaces(docs, maps)) {
+            try {
+                next.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, rules, nodes, at));
+            }
+            catch { /* That surface closed mid-capture. */ }
+        }
+        return next;
+    }
+    async function write(why) {
+        if (writing)
+            return last;
+        writing = true;
+        try {
+            const fresh = captureAll();
+            for (const [key, record] of fresh)
+                captured.set(key, record);
+            // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
+            const sheet = deps.sheet();
+            const probes = why === "manual" ? safeProbes(docs, sheet) : undefined;
+            const checks = why === "manual" ? safeChecks(docs, sheet) : undefined;
+            const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
+                sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}) } }, nodes => captureAll(nodes));
+            lastWrite = deps.now();
+            const answer = await deps.write(assembled.json);
+            last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
+            if (!last.ok)
+                deps.log?.(`[Core UI] snapshot not saved: ${answer?.error ?? "no answer"}`);
+            return last;
+        }
+        catch (error) {
+            last = { ok: false, error: String(error?.message ?? error).slice(0, 120) };
+            deps.log?.(`[Core UI] snapshot not saved: ${last.error}`);
+            return last;
+        }
+        finally {
+            writing = false;
+        }
+    }
+    return {
+        // Called by Core UI once a second with Steam's documents: schedules the first capture and one per newly opened surface.
+        tick(currentDocs) {
+            docs = currentDocs;
+            const now = deps.now();
+            if (firstAt === undefined) {
+                firstAt = now + SNAPSHOT_FIRST_MS;
+                dueAt = firstAt;
+                reason = "start";
+            }
+            if (now >= (firstAt ?? 0)) {
+                let fresh = [];
+                try {
+                    fresh = findSurfaces(docs, deps.sheet()?.maps ?? {}).map(found => found.key).filter(key => !seen.has(key));
+                }
+                catch {
+                    fresh = [];
+                }
+                if (fresh.length) {
+                    for (const key of fresh)
+                        seen.add(key);
+                    if (dueAt === undefined) {
+                        dueAt = now + SNAPSHOT_SETTLE_MS;
+                        reason = `opened: ${fresh.join(", ")}`;
+                    }
+                    else if (reason !== "start")
+                        reason = `${reason}, ${fresh.join(", ")}`;
+                }
+            }
+            if (dueAt !== undefined && now >= dueAt && now - lastWrite >= SNAPSHOT_MIN_GAP_MS && !writing) {
+                dueAt = undefined;
+                void write(reason);
+            }
+        },
+        saveNow: (currentDocs) => { if (currentDocs)
+            docs = currentDocs; return write("manual"); },
+        // UI Tour (coreUiTour.ts): the snapshot of what is on screen now only (no surface remembered from earlier pages),
+        // assembled but not written: the tour's backend writes it into the run's folder.
+        captureNow: (currentDocs, why) => {
+            docs = currentDocs;
+            const sheet = deps.sheet();
+            const fresh = new Map();
+            const missed = {};
+            const capture = (nodes) => {
+                const out = new Map();
+                const at = new Date(deps.now()).toISOString();
+                for (const found of findSurfaces(docs, sheet?.maps ?? {}, SNAPSHOT_SURFACES, missed)) {
+                    try {
+                        out.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, sheet?.ruleTargets ?? {}, nodes, at));
+                    }
+                    catch { /* Closed mid-capture. */ }
+                }
+                return out;
+            };
+            for (const [key, record] of capture(SNAPSHOT_NODES))
+                fresh.set(key, record);
+            // 3.4.10: the tour's pages carry the focus probes and the surfaces matched with no size (`missedSurfaces`).
+            const probes = safeProbes(docs, sheet);
+            const checks = safeChecks(docs, sheet);
+            return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
+                sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, checks, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
+        },
+        last: () => last,
+        keys: () => [...captured.keys()],
+    };
+}
+let control;
+function setCoreUiSnapshotControl(next) { control = next; }
+const coreUiSnapshotControl = {
+    available: () => !!control,
+    saveNow: () => control ? control.saveNow() : Promise.resolve({ ok: false, error: "unavailable" }),
+    // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
+    captureNow: (reason) => control?.captureNow ? control.captureNow(reason) : undefined,
+};
+
 // Eternal Core, in-game: the Steam-bound half of coreInGame.ts and coreGameColumn.ts (the pure halves are tested alone).
 const EWindowBringToFront_AndForceOS$1 = 1;
 const windowStore = () => window.SteamUIStore?.WindowStore ?? CompatUI?.Router?.WindowStore;
@@ -20562,6 +25627,36 @@ function guidesFromColumn(app, instance) {
     if (overlay)
         void bringBigPictureForward().then(front => log(`${IN_GAME_LOG}: hand-off taken for Guides, Big Picture ${front ? "in front" : "front not confirmed"}`));
 }
+// 3.4.23 (AC14, Vonn and Gemini 01:21): the card itself. It reads Steam's own layout summary (kept in the page, hidden by
+// coreUiStyles.ts ingame-menu-3423 until Controller settings is chosen) once a second while it is drawn, so it names the
+// layout the game uses now. Not focusable: the row keeps the focus, A opens Steam's full layout.
+// The card's slide-in (Core UI's sheet holds no at-rules; the card brings its own).
+const PREVIEW_KEYFRAMES = "@keyframes core-ingame-preview-in{from{opacity:0;translate:24px 0}to{opacity:1;translate:0 0}}";
+function ControllerPreviewCard({ appId, locale }) {
+    const ref = _global_SP_REACT.useRef(null);
+    const [seen, setSeen] = _global_SP_REACT.useState({ name: "", bindings: [] });
+    _global_SP_REACT.useEffect(() => {
+        const read = () => {
+            const doc = ref.current?.ownerDocument;
+            if (!doc)
+                return;
+            const panes = inGameSelectors().panes ?? [];
+            const pane = panes.map(selector => { try {
+                return doc.querySelector(selector);
+            }
+            catch {
+                return null;
+            } }).find(Boolean);
+            const next = pane ? previewFromTexts(leafTexts(pane)) : { name: "", bindings: [] };
+            setSeen(current => current.name === next.name && current.bindings.join("|") === next.bindings.join("|") ? current : next);
+        };
+        read();
+        const timer = setInterval(read, 1000);
+        return () => clearInterval(timer);
+    }, [appId]);
+    const words = previewWords(locale);
+    return _global_SP_REACT.createElement("div", { ref, className: PREVIEW_CLASS, "data-core-ingame-preview": appId, "aria-hidden": "true", style: { display: "none" } }, _global_SP_REACT.createElement("style", null, PREVIEW_KEYFRAMES), _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-kicker` }, words.kicker.toLocaleUpperCase()), _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-name` }, seen.name || "Steam Input"), seen.bindings.length ? _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-binds` }, ...seen.bindings.map(text => _global_SP_REACT.createElement("span", { key: text }, text))) : null, _global_SP_REACT.createElement("div", { className: `${PREVIEW_CLASS}-hint` }, `A · ${words.open}`));
+}
 function installCoreInGame(locale) {
     let wasReady = false, lastDrawn = "", lastMissing = "";
     const patcher = createGameColumnPatcher(_global_SP_REACT.createElement, {
@@ -20577,6 +25672,9 @@ function installCoreInGame(locale) {
                 setTimeout(refreshSteamMenu, 0);
             }
         },
+        // 3.4.23 (AC14): the compact controller layout card after Steam's entries (shown by CSS while Controller settings has
+        // the focus).
+        extra: app => _global_SP_REACT.createElement(ControllerPreviewCard, { appId: Number(app?.appid) || 0, locale: locale() }),
         // 3.4.22: what the step saw instead goes into the line, once per stage and shape.
         missing: (stage, shape) => { const key = `${stage}:${shape ?? ""}`; if (key !== lastMissing) {
             lastMissing = key;
@@ -20599,7 +25697,66 @@ function installCoreInGame(locale) {
             where: () => qamFocusWhere(focusedQuickAccessDocument(steamUiDocuments(window, CompatUI.Router, popups))),
         },
     });
-    return () => { stop(); setSteamMenuGameColumn(undefined); gameColumnReady = () => false; };
+    const stopLayout = installInGameLayout(popups);
+    return () => { stop(); stopLayout(); setSteamMenuGameColumn(undefined); gameColumnReady = () => false; };
+}
+// 3.4.23 (AC14): while a game runs, the game overlay's Steam menu is measured every INGAME_LAYOUT_MS (coreInGameLayout.ts):
+// the collapsed rail's attribute and the list's shift on that window's root, one "Core in-game:" line to the agent's log
+// whenever what it measured changes, and one Core UI snapshot (with its screenshot) the first time the menu is opened over
+// each game, so the next session's files show the in-game menu the UI Tour cannot reach. Nothing runs without a game.
+const INGAME_SNAPSHOT_DELAY_MS = 1500;
+function inGameSelectors() {
+    const maps = (() => { try {
+        return window[CORE_UI_CLASS_MAPS_KEY]?.() ?? {};
+    }
+    catch {
+        return {};
+    } })();
+    return {
+        menu: plainSelector(maps.mainmenu, "Menu"), app: plainSelector(maps.mainmenu, "AppColumn"), item: plainSelector(maps.mainmenu, "Item"),
+        panes: [plainSelector(maps.configsummary, "ControllerConfiguratorSummary"), plainSelector(maps.configurator, "ControllerConfiguratorMain"), plainSelector(maps.overlay, "ControllerConfiguratorWrapper")].filter(Boolean),
+    };
+}
+function installInGameLayout(popups) {
+    let lastLine = "", touched = new Set();
+    const snapshotFor = new Set();
+    const timer = setInterval(() => {
+        const app = runningApp$2();
+        let docs = [];
+        if (app) {
+            try {
+                docs = steamUiDocuments(window, CompatUI.Router, popups).filter(doc => /^MainMenu/i.test(String(doc.title ?? "")));
+            }
+            catch {
+                docs = [];
+            }
+        }
+        if (!app) {
+            for (const doc of touched)
+                clearRail(doc);
+            touched = new Set();
+            return;
+        }
+        const sel = inGameSelectors();
+        for (const doc of docs) {
+            const measured = measureInGameMenu(doc, sel);
+            if (!measured)
+                continue;
+            applyRail(doc, measured);
+            touched.add(doc);
+            const line = inGameLine(app, measured);
+            if (line !== lastLine) {
+                lastLine = line;
+                log(line);
+            }
+            if (!snapshotFor.has(app) && coreUiSnapshotControl.available()) {
+                snapshotFor.add(app);
+                setTimeout(() => { void coreUiSnapshotControl.saveNow().then(answer => log(`${IN_GAME_LOG}: snapshot of the in-game menu ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`)).catch(() => log(`${IN_GAME_LOG}: snapshot of the in-game menu failed`)); }, INGAME_SNAPSHOT_DELAY_MS);
+            }
+        }
+    }, INGAME_LAYOUT_MS);
+    return () => { clearInterval(timer); for (const doc of touched)
+        clearRail(doc); };
 }
 // Whether the game column carries Core's game entries (the navigation-column Walkthrough is then left out).
 let gameColumnReady = () => false;
@@ -23199,7 +28356,7 @@ function getHost() {
         return current;
     }
 }
-function label$1(host, token, fallback) {
+function label(host, token, fallback) {
     try {
         const value = host.LocalizationManager?.LocalizeString(token);
         if (typeof value === "string" && value.trim() && value !== token)
@@ -23288,13 +28445,13 @@ function SteamPerformanceSettings({ locale, appId }) {
                 setBusy(false);
         }
     }
-    const title = label$1(host, "#Settings_InGame_Overlay_PerformanceMonitor", "Steam performance monitor");
-    const overlayLabel = label$1(host, "#Settings_InGame_EnableOverlay", "Enable the Steam Overlay");
+    const title = label(host, "#Settings_InGame_Overlay_PerformanceMonitor", "Steam performance monitor");
+    const overlayLabel = label(host, "#Settings_InGame_EnableOverlay", "Enable the Steam Overlay");
     const enabled = state?.corner !== 0 && state?.overlay === true;
     return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { ref: monitorControl, children: SP_JSX.jsx(CompatUI.ToggleField, { bottomSeparator: "none", label: title, checked: enabled, disabled: busy || !state?.overlay, onChange: value => void change(monitor => monitor.setEnabled(value), result => (result.corner !== 0) === value) }) }), state?.overlay === false && SP_JSX.jsx("div", { "data-overlay-repair": true, children: SP_JSX.jsx(CompatUI.DialogButton, { disabled: busy, onClick: () => void change(monitor => monitor.enableOverlay(), result => result.overlay, true), children: overlayLabel }) }), state?.overlay === true && appId !== 0 && SP_JSX.jsx(ShortcutOverlayAction, { appId: appId, error: copy.saveError, onRepaired: returnFocus }, appId), !state && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: loading ? copy.loading : SP_JSX.jsxs(SP_JSX.Fragment, { children: [copy.unavailable, " ", SP_JSX.jsx(CompatUI.DialogButton, { onClick: () => {
                                 setLoading(true);
                                 setAttempt(value => value + 1);
-                            }, children: copy.retry })] }) }), enabled && SP_JSX.jsxs(SP_JSX.Fragment, { children: [state.backgroundOpacity !== undefined && SP_JSX.jsx(CompatUI.ToggleField, { bottomSeparator: "none", label: transparentLabels[locale.split(/[-_]/)[0]] ?? transparentLabels.en, disabled: busy, checked: state.backgroundOpacity === 0, onChange: value => void change(monitor => monitor.setTransparent(value), result => result.backgroundOpacity !== undefined && (result.backgroundOpacity === 0) === value) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label$1(host, "#Settings_InGame_PerfOverlayDetailLevel", "Detail level"), disabled: busy, rgOptions: monitorDetails.map((data, index) => ({ data, label: label$1(host, `#Settings_InGame_PerfOverlay_${detailTokens[index]}`, detailLabels[index]) })), selectedOption: state.detail, onChange: option => { const data = option.data; void change(monitor => monitor.setDetail(data), result => result.detail === data); } }) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label$1(host, "#Settings_InGame_PerformanceMonitor", "Position"), disabled: busy, rgOptions: monitorCorners.map((data, index) => ({ data, label: label$1(host, `#Corner_${cornerTokens$1[index]}`, cornerLabels[index]) })), selectedOption: state.corner, onChange: option => { const data = option.data; void change(monitor => monitor.setCorner(data), result => result.corner === data); } }) })] }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: copy.saveError })] });
+                            }, children: copy.retry })] }) }), enabled && SP_JSX.jsxs(SP_JSX.Fragment, { children: [state.backgroundOpacity !== undefined && SP_JSX.jsx(CompatUI.ToggleField, { bottomSeparator: "none", label: transparentLabels[locale.split(/[-_]/)[0]] ?? transparentLabels.en, disabled: busy, checked: state.backgroundOpacity === 0, onChange: value => void change(monitor => monitor.setTransparent(value), result => result.backgroundOpacity !== undefined && (result.backgroundOpacity === 0) === value) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label(host, "#Settings_InGame_PerfOverlayDetailLevel", "Detail level"), disabled: busy, rgOptions: monitorDetails.map((data, index) => ({ data, label: label(host, `#Settings_InGame_PerfOverlay_${detailTokens[index]}`, detailLabels[index]) })), selectedOption: state.detail, onChange: option => { const data = option.data; void change(monitor => monitor.setDetail(data), result => result.detail === data); } }) }), SP_JSX.jsx("div", { className: "qsDropdownFullWidth", children: SP_JSX.jsx(CompatUI.DropdownItem, { bottomSeparator: "none", layout: "below", label: label(host, "#Settings_InGame_PerformanceMonitor", "Position"), disabled: busy, rgOptions: monitorCorners.map((data, index) => ({ data, label: label(host, `#Corner_${cornerTokens$1[index]}`, cornerLabels[index]) })), selectedOption: state.corner, onChange: option => { const data = option.data; void change(monitor => monitor.setCorner(data), result => result.corner === data); } }) })] }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: copy.saveError })] });
 }
 function ShortcutOverlayAction({ appId, error, onRepaired }) {
     const [disabled, setDisabled] = SP_REACT.useState(false);
@@ -23338,7 +28495,7 @@ function ShortcutOverlayAction({ appId, error, onRepaired }) {
                 setBusy(false);
         }
     }
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { "data-overlay-repair": true, children: SP_JSX.jsx(CompatUI.DialogButton, { disabled: busy, onClick: () => void enable(), children: label$1(getHost(), "#AppProperties_EnableOverlay", "Enable Steam Overlay for this game") }) }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: error })] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { "data-overlay-repair": true, children: SP_JSX.jsx(CompatUI.DialogButton, { disabled: busy, onClick: () => void enable(), children: label(getHost(), "#AppProperties_EnableOverlay", "Enable Steam Overlay for this game") }) }), failed && SP_JSX.jsx("div", { role: "status", className: "qsMeta", children: error })] });
 }
 
 const labels$3 = {
@@ -35326,9 +40483,9 @@ function gameMenuClient(overview) {
     return undefined;
 }
 // Steam's shortcut app type (k_EAppType_Shortcut): its menu never reads display_status, so it opens without a record.
-const SHORTCUT_APP_TYPE = 1073741824;
+const SHORTCUT_APP_TYPE$1 = 1073741824;
 function isShortcutOverview(overview) {
-    return Number(read$2(() => overview?.app_type)) === SHORTCUT_APP_TYPE || !!read$2(() => overview?.BIsShortcut?.());
+    return Number(read$2(() => overview?.app_type)) === SHORTCUT_APP_TYPE$1 || !!read$2(() => overview?.BIsShortcut?.());
 }
 // The element Steam's menu is shown with: the props Steam's Library hands it, for one app, inside the boundary.
 function gameMenuElement(menu, overview, boundary = undefined, ownerWindow = undefined) {
@@ -36016,6 +41173,8 @@ const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achieveme
 // focused card shows Core's short crimson line inside the cover (no plate: a plate would be the slab again).
 const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, barPx: 4, trackPx: 8 };
 const CORE_ACH_CLOSEST = { coverRadiusPx: 6, hairlinePx: 3, hairline: "#E0314A", track: "rgba(255,255,255,.14)", gapPx: 10 };
+// 3.4.23 (AC1): each Closest to 100% card's width (its 2:3 cover is 1.5 times as tall).
+const CORE_ACH_PORTRAIT = { cardVw: 13.5};
 const K = CORE_ACH_CLOSEST;
 const L$1 = CORE_ACH_LAYOUT;
 const css$f = `
@@ -36046,6 +41205,11 @@ const css$f = `
 .core-ach-card::after{content:none;display:none}
 .core-ach-card .core-ach-art{height:auto;aspect-ratio:1/1;border-radius:${K.coverRadiusPx}px;background:#14171B}
 .core-ach-card .core-ach-art img{object-position:center}
+/* 3.4.23 (AC1, Vonn and Gemini on 8974: square covers cropped the box art): native 2:3 portrait covers, the art drawn
+   whole (contain, on black), no crop and no blurred fill; the row of five keeps to the board's width. */
+.core-ach-cards{grid-template-columns:repeat(${CLOSEST_LIMIT},${CORE_ACH_PORTRAIT.cardVw}vw);justify-content:start}
+.core-ach-card .core-ach-art{aspect-ratio:2/3;background:#000000;filter:none}
+.core-ach-card .core-ach-art img{object-fit:contain;object-position:center;filter:none}
 .core-ach-card .core-ach-art::after{content:"";position:absolute;left:50%;bottom:4px;width:28px;height:3px;margin-left:-14px;border-radius:999px;background:#E0314A;box-shadow:0 0 0 1px rgba(0,0,0,.55);opacity:0;pointer-events:none;z-index:2}
 .core-ach-card.gpfocus .core-ach-art::after,.core-ach-card:focus-visible .core-ach-art::after{opacity:1}
 .core-ach-card .core-ach-body{padding:${K.gapPx}px 0 0}
@@ -36129,7 +41293,7 @@ catch {
 // 3.4.22 (Z3): what each source answered on the last read (counts and fixed codes only), for the log lines and the tour.
 let lastCounts;
 const lastAchievementCounts = () => lastCounts;
-async function loadAchievements() {
+async function loadAchievements(partial) {
     const apps = window.SteamClient?.Apps;
     // 3.4.21 (Y3): every answer is kept (by game), so the closest-to-100% row and the next achievements to earn can come
     // from the games asked when Steam's progress cache is empty.
@@ -36164,6 +41328,12 @@ async function loadAchievements() {
     ]);
     const raRecent = raRecentRead.items, raClosest = raClosestRead.items;
     const all = [...steam.flat(), ...(raRecent ?? [])];
+    const progressSoFar = () => [...answers.values()].map(({ game, answer }) => steamProgress(answer, { appid: game.appid, name: game.name || nameOf(game.appid) })).filter((entry) => !!entry);
+    const report = () => { try {
+        partial?.({ recent: mergeUnlocks([all]), closest: mergeClosest([uniqueClosest([steamClosest(cache, nameOf), progressSoFar(), raClosest ?? []])]), month: monthUnlocks(all, Date.now()) });
+    }
+    catch { /* The final model still comes. */ } };
+    report();
     if (all.length < RECENT_LIMIT) {
         // 3.4.21 (Y3): Steam's progress cache can be empty (it fills as Steam shows achievements); the most recently played
         // Steam games after the first STEAM_GAMES are asked too.
@@ -36173,6 +41343,7 @@ async function loadAchievements() {
         for (let at = 0; at < more.length && all.length < RECENT_LIMIT; at += FALLBACK_BATCH) {
             const batch = await Promise.all(more.slice(at, at + FALLBACK_BATCH).map(async (appid) => { const game = { appid, name: nameOf(appid) }; return steamUnlocks(await ask(game), game); }));
             all.push(...batch.flat());
+            report();
         }
     }
     const asked = [...answers.values()].map(({ game, answer }) => steamProgress(answer, { appid: game.appid, name: game.name || nameOf(game.appid) })).filter((entry) => !!entry);
@@ -36249,12 +41420,18 @@ function CoreAchievementsTab({ locale }) {
     // marks, not the empty line.
     const [fresh, setFresh] = _global_SP_REACT.useState(false);
     const [counts, setCounts] = _global_SP_REACT.useState(() => lastAchievementCounts());
+    // 3.4.23 (AB3): what the first round has already answered (drawn while the rest is read), and when this tab mounted
+    // (the tour's achievementsLoading check reads it: still loading long after is a stuck tab, not a slow one).
+    const [early, setEarly] = _global_SP_REACT.useState(null);
+    const [since] = _global_SP_REACT.useState(() => Date.now());
     _global_SP_REACT.useSyncExternalStore(subscribeRarity, () => rarityRevision, () => rarityRevision);
     _global_SP_REACT.useEffect(() => {
         let alive = true;
-        const read = () => void loadAchievements().then(next => { if (alive) {
+        const read = () => void loadAchievements(model => { if (alive && modelHasData(model))
+            setEarly(model); }).then(next => { if (alive) {
             setData(next);
             setFresh(true);
+            setEarly(null);
             setCounts(lastAchievementCounts());
             writeJson(storage$3(), MODEL_KEY, next);
         } })
@@ -36278,9 +41455,16 @@ function CoreAchievementsTab({ locale }) {
     const now = Date.now();
     if (!fresh && !modelHasData(data))
         data = null;
+    // 3.4.23 (AB3): until this mount's read is complete, what has answered so far is drawn (never the "…" marks while the
+    // first round already gave entries); an empty section still shows its mark until the read is done.
+    const partialOnly = !fresh && !!early;
+    if (partialOnly)
+        data = early;
     // 3.4.22 (Z3): the tour's achievementsData check reads these (Core's own element): how many entries are drawn, and
     // whether any source answered something.
-    const diag = { "data-core-achtab-state": fresh ? "read" : "loading", "data-core-achtab-data": counts ? (sourcesHaveData(counts) ? "data" : "none") : "unknown" };
+    const diag = { "data-core-achtab-state": fresh ? "read" : partialOnly ? "partial" : "loading", "data-core-achtab-data": counts ? (sourcesHaveData(counts) ? "data" : "none") : "unknown", "data-core-achtab-since": String(since) };
+    // An empty section of a partial model still waits for the rest of the read.
+    const settled = fresh;
     const recent = (data?.recent ?? []).map(unlock => withRarity(unlock, rarity)), closest = data?.closest ?? [];
     const next = recent.length ? [] : data?.next ?? [];
     // 3.4.20 (X14): beside the heading, this month's count; with none this month but older unlocks shown, when the last
@@ -36291,14 +41475,14 @@ function CoreAchievementsTab({ locale }) {
     // Nothing to show at all (once read): one line of hint text where the lists would start.
     // 3.4.21 (Y3): the next achievements to earn count as something to show (3.4.20 hid them behind this line).
     const shown = recent.length + closest.length + next.length;
-    if (data && !shown)
+    if (data && !shown && settled)
         return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": "0", children: [SP_JSX.jsx("style", { children: css$f }), SP_JSX.jsx(Focusable$z, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": String(shown), children: [SP_JSX.jsx("style", { children: css$f }), SP_JSX.jsxs(Focusable$z, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), monthLine] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$z, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
+    return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": String(shown), children: [SP_JSX.jsx("style", { children: css$f }), SP_JSX.jsxs(Focusable$z, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), monthLine] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$z, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
                                     const pct = percentOf(entry);
                                     return SP_JSX.jsxs(Focusable$z, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
                                 }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: next.length ? text.nextToEarn : text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$z, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$z, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), children: [unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: unlock.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText$1(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
                                 : next.length ? SP_JSX.jsx(Focusable$z, { className: "core-ach-strip", "flow-children": "row", children: next.map((entry, i) => SP_JSX.jsxs(Focusable$z, { className: "core-ach-row core-ach-next", focusable: true, "aria-label": `${entry.name}, ${entry.game}`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [entry.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: entry.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: entry.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), [entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")] })] })] }, `next-${entry.appId ?? entry.game}-${entry.name}-${i}`)) })
-                                    : SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? (closest.length ? text.noUnlocksClosest : text.noUnlocks) : "…" })] })] })] });
+                                    : SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? (closest.length ? text.noUnlocksClosest : text.noUnlocks) : "…" })] })] })] });
 }
 
 // THIS FILE IS AUTO GENERATED
@@ -36470,6 +41654,58 @@ const APPS_PROGRAMS_MAX = 180;
 const APPS_PROGRAMS_WAIT_MS = 22000;
 // 3.4.19 (W20): the Add app slot's look.
 const APPS_ADD_SLOT = { aspect: "4/3", fill: CORE_SLOT_FILL, edge: coreAlpha(CORE.white, 0.16), radiusPx: 8, liftPx: 4 };
+// 3.4.23 (AC1, Vonn's TV photo 8975: the focused Add app slot drew a pale teal plate; Gemini: show the TV apps already on
+// the PC): the slot is gunmetal (Core's slate) at rest and Core's grey plate with the short crimson line when focused, with an
+// id's weight so no Steam or palette focus fill can outrank it; an empty page also shows the TV / media apps already in
+// Steam as non-Steam shortcuts (Stremio, Nuvio, ...), A opens one through Steam.
+const APPS_ADD_GUNMETAL = CORE_QAM.slate;
+// Names that make a non-Steam shortcut a TV or media app (lower case, matched as words at the start of its name).
+const STEAM_MEDIA_APPS = ["stremio", "nuvio", "plex", "kodi", "jellyfin", "emby", "netflix", "youtube", "disney", "prime video", "amazon prime", "hulu", "max", "hbo",
+    "crunchyroll", "twitch", "spotify", "apple tv", "apple music", "vlc", "mpv", "paramount", "peacock", "tidal", "deezer", "pluto", "tubi", "moonlight", "parsec", "infuse"];
+const STEAM_MEDIA_MAX = 8;
+const SHORTCUT_APP_TYPE = 1073741824;
+function isMediaAppName(name) {
+    const text = String(name ?? "").toLowerCase().trim();
+    return !!text && STEAM_MEDIA_APPS.some(word => text === word || text.startsWith(`${word} `) || text.startsWith(`${word}:`) || text.startsWith(`${word}-`));
+}
+// The TV / media apps among Steam's non-Steam shortcuts, not already among Core's apps (by name). Pure on the list given.
+function steamMediaApps(apps, own = []) {
+    const mine = new Set(own.map(name => String(name).toLowerCase().trim()));
+    const out = [];
+    for (const app of apps.slice(0, 5000)) {
+        try {
+            if (Number(app?.app_type) !== SHORTCUT_APP_TYPE)
+                continue;
+            const name = String(app?.display_name ?? "").trim();
+            if (!isMediaAppName(name) || mine.has(name.toLowerCase()) || out.some(item => item.name.toLowerCase() === name.toLowerCase()))
+                continue;
+            out.push({ appid: Number(app.appid), name });
+            if (out.length >= STEAM_MEDIA_MAX)
+                break;
+        }
+        catch { /* Next. */ }
+    }
+    return out;
+}
+function steamApps() {
+    try {
+        const all = window.appStore?.allApps;
+        return Array.isArray(all) ? all : all && typeof all.values === "function" ? Array.from(all.values()) : [];
+    }
+    catch {
+        return [];
+    }
+}
+function runSteamApp(appid) {
+    try {
+        const overview = window.appStore?.GetAppOverviewByAppID?.(appid);
+        const gameId = String(overview?.m_gameid ?? overview?.gameid ?? appid);
+        window.SteamClient?.Apps?.RunGame?.(gameId, "", -1, 100);
+    }
+    catch { /* Steam stays where it is. */ }
+}
+const IN_STEAM = { en: "Already in Steam", it: "Già in Steam", de: "Schon in Steam", fr: "Déjà dans Steam", es: "Ya en Steam" };
+const inSteamWord = (locale) => IN_STEAM[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? IN_STEAM.en;
 const css$e = `
 .core-apps{padding:12px 0 32px;min-width:0;color:${CORE.steel}}
 .core-apps-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -36490,6 +41726,11 @@ const css$e = `
 .core-app-tile[data-core-app-id="add"] .core-app-name{color:${CORE.steel};font-size:13.6px}
 .core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};transform:translateY(-${APPS_ADD_SLOT.liftPx}px)!important;border-color:transparent!important}
 .core-app-tile[data-core-app-id="add"]:is(.gpfocus,:focus-visible) svg{color:${CORE.white}}
+/* 3.4.23 (AC1): gunmetal slot, Core's plate when focused (an id's weight: nothing teal or light outranks it). */
+.core-apps .core-app-tile[data-core-app-id="add"]:not(#core-apps-a):not(#core-apps-b){background:${APPS_ADD_GUNMETAL};background-image:none;border:1px solid transparent}
+.core-apps .core-app-tile:is(.gpfocus,:focus-visible):not(#core-apps-a):not(#core-apps-b){${coreFocus("under", { important: true })}}
+.core-apps .core-app-tile:is(.gpfocus,:focus-visible) *:not(svg):not(svg *):not(img){background-color:transparent!important}
+.core-apps-steam-head{margin:6px 0 8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
 .core-apps-empty{display:flex;flex-direction:column;gap:6px;max-width:640px;padding:4px 2px 14px}
 .core-apps-empty b{font-size:20px;font-weight:650;color:${CORE.white}}
 .core-apps-empty span{font-size:15px;color:${CORE.hint}}
@@ -36647,7 +41888,8 @@ function AppsHomeTab({ locale }) {
         return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "library", children: [SP_JSX.jsx("style", { children: css$e }), SP_JSX.jsxs("div", { className: "core-apps-head", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }), loading ? SP_JSX.jsxs(Focusable$y, { className: "core-apps-wait", focusable: true, onCancelButton: closeLibrary, role: "status", children: [SP_JSX.jsx("i", {}), copy.loadingApps] })
                     : !programs.length ? SP_JSX.jsxs(Focusable$y, { className: "core-apps-empty", focusable: true, onCancelButton: closeLibrary, children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("b", { children: copy.noApps })] })
                         : SP_JSX.jsx(Focusable$y, { className: "core-apps-grid", "flow-children": "grid", onCancelButton: closeLibrary, onCancelActionDescription: copy.cancel, children: programs.map(program => SP_JSX.jsx(AppTile, { id: `program:${program.kind}:${program.target}`, title: program.name, icon: iconSource$1(program.iconBase64), words: { open: copy.addApp }, onPress: () => void addShortcut$1(program.target, program.name, program.kind).then(() => { void refresh(); closeLibrary(); }) }, `${program.kind}-${program.target}`)) })] });
-    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", children: [SP_JSX.jsx("style", { children: css$e }), shortcuts.length ? null : SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }), SP_JSX.jsxs(Focusable$y, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp }, onPress: () => void openLibrary() }), shortcuts.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id))] })] });
+    const media = shortcuts.length ? [] : steamMediaApps(steamApps(), shortcuts.map(item => item.name));
+    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), children: [SP_JSX.jsx("style", { children: css$e }), shortcuts.length ? null : SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }), media.length ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-apps-steam-head", children: inSteamWord(locale) }), SP_JSX.jsx(Focusable$y, { className: "core-apps-grid", "flow-children": "grid", children: media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, words: { open: copy.open }, onPress: () => runSteamApp(app.appid) }) }, `steam-${app.appid}`)) })] }) : null, SP_JSX.jsxs(Focusable$y, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp }, onPress: () => void openLibrary() }), shortcuts.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id))] })] });
 }
 
 // Eternal Core: the Library's tab icons, family tones and collection tiles (docs/eternal/CORE-UI.md, "Library icons
@@ -37915,6 +43157,9 @@ function wantConsoleHeroes(slugs) {
     void pump();
 }
 
+// 3.4.23 (AA1): a club pick's tag on the Consoles row, a frosted obsidian pill; (AA2) Recents' title colour.
+const HOME_PICK_PILL = { fill: "rgba(8,10,14,.82)", dotPx: 5, insetPx: 8 };
+const HOME_RECENTS_TITLE_COLOR = "#F5F7FA";
 const { Focusable: Focusable$x, Navigation: Navigation$e } = CompatUI;
 const steamWindow$2 = () => window;
 // 3.3.11: Steam's own route builders for a collection, looked up once in Steam's modules (route tables nest two or
@@ -38109,6 +43354,17 @@ ${shelfOriginCss(".core-row .core-tile")}
 .core-tile.core-plain{background:#1A1D21}
 .core-tile .core-tile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:15px;font-weight:700;color:#FFFFFF}
 .core-tile .core-tile-tag{position:absolute;left:0;top:0;z-index:2;padding:4px 8px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#000000;border-radius:0}
+/* 3.4.23 (AA1, Gemini on photo 8972: the pink and purple GAME OF THE WEEK / MONTH strips overpowered the console art):
+   a frosted obsidian pill at the tile's top left, a small crimson dot, white caps. */
+.core-tile .core-tile-tag{left:${HOME_PICK_PILL.insetPx}px;top:${HOME_PICK_PILL.insetPx}px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;
+  background:${HOME_PICK_PILL.fill}!important;backdrop-filter:blur(6px);color:#FFFFFF;font-size:9.5px;font-weight:700;letter-spacing:.12em;line-height:1.2;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.core-tile .core-tile-tag::before{content:"";width:${HOME_PICK_PILL.dotPx}px;height:${HOME_PICK_PILL.dotPx}px;border-radius:50%;background:#E0314A;flex:none}
+/* 3.4.23 (AA2, Gemini on photo 8970): the Consoles page's Recents: the focused game's title in #F5F7FA at the left above
+   the covers, the console and the tab named at the right ("PLAYSTATION 2 · RECENTS"). */
+.core-two .core-recents-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-width:0}
+.core-two .core-recents-head .core-hero-title{flex:1 1 auto;min-width:0}
+.core-two .core-hero-title-text{color:${HOME_RECENTS_TITLE_COLOR};text-shadow:none;background:none;-webkit-text-fill-color:${HOME_RECENTS_TITLE_COLOR}}
+.core-two .core-recents-context{flex:0 0 auto;margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9AA4AE;font-variant-numeric:tabular-nums;white-space:nowrap}
 .core-two{position:relative;box-sizing:border-box;padding:${R.footerPx + 28}px ${R.insetVw}vw 64px;min-height:100vh}
 .core-two .core-two-label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D6DCE4;margin:0 0 14px}
 .core-two .core-two-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:${R.liftPx + HOME_RING_PX + 4}px ${HOME_RING_PX + 1}px 14px;scrollbar-width:none}
@@ -38185,13 +43441,13 @@ function ConsoleTile({ card, logo, hero, tag, autoFocus, onFocus }) {
         return undefined;
     } }, [card.name]);
     const mark = !logoFailed && logo ? logo : icon;
-    return SP_JSX.jsxs(Focusable$x, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: tag.tone }, children: tag.label })] });
+    return SP_JSX.jsxs(Focusable$x, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": tag.event, children: tag.label })] });
 }
 // A club pick the user owns, leading the Consoles row: the game's hero (else its box art) at the console tiles' size,
 // the pick's tag at the top; A opens the game page.
 function PickTile({ pick, autoFocus, onFocus }) {
     const art = _global_SP_REACT.useMemo(() => favoriteArt(pick.appId, steamWindow$2().appStore), [pick.appId]);
-    return SP_JSX.jsxs(Focusable$x, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: pick.tone }, children: pick.label })] });
+    return SP_JSX.jsxs(Focusable$x, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": pick.event, children: pick.label })] });
 }
 // The club's owned picks for the Consoles row, from the Club's own data (refreshed hourly by clubStore.ts; no extra fetch).
 function useConsolePicks() {
@@ -38362,7 +43618,7 @@ function ConsoleScreenTwo({ getLocale, asTab = false }) {
     // 3.4.19 (W23): the focused game's title above the shelf (Home's hero title, title only); none before a game is focused.
     const [focusedGame, setFocusedGame] = _global_SP_REACT.useState(0);
     const title = focusedGame ? heroTitleOf(steamWindow$2().appStore?.GetAppOverviewByAppID?.(focusedGame)) : "";
-    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsx(HeroTitle, { title: title }) : null, games.length ? SP_JSX.jsxs(Focusable$x, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => setFocusedGame(game.appid) }, game.appid)), card ? SP_JSX.jsx(Focusable$x, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
+    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs("div", { className: "core-recents-head", "data-core-recents-head": "", children: [SP_JSX.jsx(HeroTitle, { title: title }), card ? SP_JSX.jsx("span", { className: "core-recents-context", "data-core-recents-context": "", children: `${card.name} · ${recentsLabel(getLocale())}` }) : null] }) : null, games.length ? SP_JSX.jsxs(Focusable$x, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => setFocusedGame(game.appid) }, game.appid)), card ? SP_JSX.jsx(Focusable$x, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
 }
 class HomeScreenBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -38643,6 +43899,8 @@ const CLUB_PICK = { artRatio: "16/10", radiusPx: 6, shadow: "0 12px 24px rgba(0,
     // Colours from Core's palette (this file holds no literals): the spec's greys are Core's hint grey (the status line at
     // 70%), its near-white is Core's white.
     bar: { widthPx: 28, heightPx: 3, bottomPx: 4 }, kickerPx: 9.5, kicker: CORE.hint, titlePx: 13, title: CORE.white, statusPx: 10.5, status: coreAlpha(CORE.hint, 0.7) };
+// 3.4.23 (AA3): the club name field at rest (Core's input), with the row gutter its focus bar needs.
+const CLUB_FIELD = { rest: "rgba(35,40,46,.62)", gutterPx: 15 };
 const CLUB_COLUMNS = { hairline: "rgba(255,255,255,.08)", padTopPx: 16, gapPx: 24, headingPx: 10, headingTracking: ".11em", heading: CORE.hint,
     fieldFill: "rgba(24,28,34,.85)", fieldEdge: "rgba(255,255,255,.1)" };
 // Days left in crimson only at one day or less (was two).
@@ -38738,6 +43996,14 @@ const css$d = `
 .ph-club-box h3{font-size:${CLUB_COLUMNS.headingPx}px;letter-spacing:${CLUB_COLUMNS.headingTracking};text-transform:uppercase;color:${CLUB_COLUMNS.heading}}
 .ph-club-name input{background:${CLUB_COLUMNS.fieldFill}!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important}
 ${primaryCss(".ph-club-name .DialogButton", [".ph-club-name .DialogButton.gpfocus", ".ph-club-name .DialogButton:focus-visible"])}
+/* 3.4.23 (AA3, Gemini on photo 8969: ENTER YOUR CLUB NAME drawn in Steam's blue box): the field is Core's input, from frame
+   0: every layer of Steam's text field around the input is clear (whichever of them Steam focuses), the input itself
+   ${CLUB_FIELD.rest} at rest and the standard's row focus (the grey plate, the 3 px crimson bar in its gutter) once focused. */
+.ph-club-name-row>:first-child,.ph-club-name-row>:first-child :not(input):not(textarea){background-color:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important;border-color:transparent!important}
+.ph-club-name input,.ph-club-name .DialogInput{background:${CLUB_FIELD.rest}!important;background-image:none!important;border:1px solid ${CLUB_COLUMNS.fieldEdge}!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
+.ph-club-name input:focus,.ph-club-name .DialogInput:focus,.ph-club-name .gpfocus input,.ph-club-name .gpfocuswithin input,.ph-club-name input.gpfocus{${coreFocus("row", { important: true })};border-color:transparent!important;padding-left:${CLUB_FIELD.gutterPx}px!important}
+/* 3.4.23 (AA3): the focused pick's 28 x 3 crimson line, above every layer of its art. */
+.ph-club-card:is(.gpfocus,:focus-visible,:has(.gpfocus)) .ph-club-art::after{opacity:1!important;display:block!important;z-index:6!important;box-shadow:0 1px 6px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.45)!important}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 const browserLocale = () => { try {
@@ -40356,7 +45622,7 @@ const PLAYHUB_TAB_ID = 0x50484B;
 const NATIVE_DECKY_KEY = "999";
 const host$2 = (typeof window === "undefined" ? globalThis : window);
 const listeners$8 = new Set();
-let hidden$1 = false;
+let hidden = false;
 // 3.4.21 (Y18, tour 3.4.20 61-67: every Decky plugin capture showed the Jarvis tab): with the Plugins tab retired, Decky's
 // tab (999) is not in Quick Access's tab list, so the tour's OpenQuickAccessMenu(999) left Quick Access on the tab it was
 // on, while Decky's own state still named the plugin the tour asked for (the step read as reached). While the tour
@@ -40378,16 +45644,16 @@ function setDeckyTabTourReveal(next) {
     catch { /* One consumer cannot block the rest. */ } });
     return true;
 }
-const isNativeDeckyHidden = () => hidden$1 && !tourReveal;
+const isNativeDeckyHidden = () => hidden && !tourReveal;
 function subscribeNativeDeckyHidden(listener) {
     listeners$8.add(listener);
     return () => { listeners$8.delete(listener); };
 }
 function setNativeDeckyHidden(next) {
     const value = next === true;
-    if (value === hidden$1)
+    if (value === hidden)
         return false;
-    hidden$1 = value;
+    hidden = value;
     listeners$8.forEach(listener => { try {
         listener();
     }
@@ -42446,16 +47712,58 @@ function setPowerBackdrop(component) { powerBackdrop = component; }
 // it runs in React's commit, before the first paint (no flash), once per mount, and moves it by its own measured offset.
 function placePowerBackdrop(node) {
     try {
-        if (!node?.getBoundingClientRect || !node.style)
+        if (!correctPowerBackdrop(node))
             return;
-        const r = node.getBoundingClientRect();
-        if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5)
-            return;
-        const left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
-        node.style.setProperty("left", `${left - r.left}px`, "important");
-        node.style.setProperty("top", `${top - r.top}px`, "important");
+        followPowerBackdrop(node);
     }
     catch { /* The opaque black stays behind the menu. */ }
+}
+// 3.4.23 (AB7, tour 3.4.22 55: the stars probe still failed at 12%,55% on ModalOverlayBackground, Z7 did not land): the
+// ref measured once, in the commit, while Steam's menu was still opening (its open animation transforms an ancestor, so
+// the fixed layer's box moved with it and settled elsewhere), and a correction made against that moving box was wrong
+// once the animation ended. The layer is now measured and moved back onto the screen's corner on every frame until it
+// has held still on the corner for POWER_BACKDROP_STILL_FRAMES frames (at most POWER_BACKDROP_MAX_FRAMES).
+const POWER_BACKDROP_STILL_FRAMES = 6;
+const POWER_BACKDROP_MAX_FRAMES = 120;
+// Moves the layer by its own measured offset; answers whether it can be measured at all.
+function correctPowerBackdrop(node) {
+    if (!node?.getBoundingClientRect || !node.style)
+        return false;
+    const r = node.getBoundingClientRect();
+    if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5)
+        return true;
+    const left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
+    node.style.setProperty("left", `${left - r.left}px`, "important");
+    node.style.setProperty("top", `${top - r.top}px`, "important");
+    return true;
+}
+const followed = new WeakSet();
+function followPowerBackdrop(node, frame = run => (node?.ownerDocument?.defaultView ?? globalThis).requestAnimationFrame?.(run)) {
+    if (!node || followed.has(node))
+        return;
+    followed.add(node);
+    let frames = 0, still = 0;
+    const tick = () => {
+        try {
+            if (!node.isConnected && node.isConnected !== undefined)
+                return;
+            const r = node.getBoundingClientRect();
+            if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5)
+                still++;
+            else {
+                still = 0;
+                correctPowerBackdrop(node);
+            }
+            if (still >= POWER_BACKDROP_STILL_FRAMES || ++frames >= POWER_BACKDROP_MAX_FRAMES)
+                return;
+            frame(tick);
+        }
+        catch { /* Stops. */ }
+    };
+    try {
+        frame(tick);
+    }
+    catch { /* One correction only. */ }
 }
 function StarfieldPowerList({ rows, words, menuItem }) {
     const [confirming, setConfirming] = _global_SP_REACT.useState(undefined);
@@ -42806,7 +48114,7 @@ function createSleepSequenceSetting(store = defaultStore$1) {
 const sleepSequenceSetting = createSleepSequenceSetting();
 // The hour the agent restarts Windows on update night (GamingMode.Services/UpdateNight.cs RestartHour).
 const UPDATE_NIGHT_HOUR = 5;
-const WORDS$2 = {
+const WORDS$3 = {
     en: { sleepAnim: "Sleep animation", sleepAnimHint: "Core's short sequence before the PC sleeps. Off: the PC sleeps at once.",
         nightTitle: "Update night", nightLine: "When Windows has updates waiting, Core offers to restart at {time}. It never restarts during a game.",
         tvTitle: "TV power" },
@@ -42846,7 +48154,7 @@ const WORDS$2 = {
 };
 function powerWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$2[language === "ua" ? "uk" : language] ?? WORDS$2.en;
+    return WORDS$3[language === "ua" ? "uk" : language] ?? WORDS$3.en;
 }
 // The update-night hour in the reader's clock ("5:00 AM", "05:00").
 function updateNightTime(locale, hour = UPDATE_NIGHT_HOUR) {
@@ -42886,7 +48194,7 @@ const SLEEP_COOLDOWN_MS = 5000;
 const SLEEP_HARD_TIMEOUT_EXTRA_MS = 2000;
 const SLEEP_FONT = (px) => `600 ${px}px "${CORE_FONT_DISPLAY_FAMILY}", "Rajdhani", "Motiva Sans", sans-serif`;
 const SLEEP_EMBLEM_URI = "data:image/svg+xml," + encodeURIComponent(FAMILY_EMBLEMS.core.hero);
-const CRIMSON$5 = "#E0314A";
+const CRIMSON$4 = "#E0314A";
 const TOP_STOPS = [[0, "#FF425C"], [0.38, "#E0314A"], [0.82, "#C21B35"], [1, "#8A0E22"]];
 const BOT_STOPS = [[0, "#FF3B56"], [0.42, "#E0314A"], [0.84, "#BA1831"], [1, "#7F0C1E"]];
 const SCALE_X = 0.86, SCALE_Y = 1.24;
@@ -43035,7 +48343,7 @@ function drawSleepFrame(ctx, scene, f) {
             const rk = clamp01(f.shock);
             ctx.save();
             ctx.globalAlpha = (1 - rk) * 0.72;
-            ctx.strokeStyle = CRIMSON$5;
+            ctx.strokeStyle = CRIMSON$4;
             ctx.lineWidth = 4 * (1 - rk * 0.55);
             ctx.beginPath();
             ctx.arc(oCX, oCY, emblemH * (0.45 + 0.95 * easeOutCubic(rk)), 0, Math.PI * 2);
@@ -43091,7 +48399,7 @@ function drawSleepFrame(ctx, scene, f) {
         ctx.save();
         ctx.globalAlpha = Math.sin(ck * Math.PI) * 0.9;
         ctx.fillStyle = "#FFFFFF";
-        ctx.shadowColor = CRIMSON$5;
+        ctx.shadowColor = CRIMSON$4;
         ctx.shadowBlur = 16;
         const beam = w * 0.42 * (1 - easeInOutCubic(ck));
         ctx.fillRect(w / 2 - beam / 2, h / 2 - 1.2, beam, 2.4);
@@ -71019,6 +76327,11 @@ const { useCallback, useEffect: useEffect$4, useMemo: useMemo$1, useRef, useStat
 const TASKS_WINDOWS_POLL_MS = 3500;
 const TASKS_PROCESS_POLL_MS = 8000;
 const TASKS_ROWS_MAX = 40;
+const TASK_FILTERS = ["all", "games", "background"];
+function taskRows(split, filter) {
+    const background = split.background.map(process => ({ process, title: process.name, background: true }));
+    return filter === "games" ? split.apps : filter === "background" ? background : [...split.apps, ...background];
+}
 const css$9 = `
 .core-tasks{display:flex;flex-direction:column;gap:10px;min-width:0;color:${CORE.steel}}
 .core-tasks h3{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
@@ -71055,6 +76368,16 @@ ${coreFocusMark([".core-task-card.gpfocus .core-task-art", ".core-task-card:focu
 .core-task-name span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-task-name img,.core-task-name svg{flex:none;width:22px;height:22px;object-fit:contain}
 .core-task-stat{text-align:right;color:${CORE.steel};font-variant-numeric:tabular-nums}
+/* 3.4.23 (AC6): filter pills (All | Games & emulators | Background) and the inline confirm in a row's place. */
+.core-tasks-filters{display:flex;gap:8px;flex-wrap:wrap}
+.core-tasks .DialogButton.core-tasks-pill{width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 16px!important;border-radius:999px!important;border:0!important;
+  background:${coreAlpha(CORE.white, 0.06)}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;font-weight:600}
+.core-tasks .DialogButton.core-tasks-pill[aria-pressed="true"]{color:${CORE.white}!important;${coreFocus("under", { important: true })}}
+.core-tasks .DialogButton.core-tasks-pill:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+.core-task-confirm{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px 0 18px;border-bottom:1px solid ${coreAlpha(CORE.white, 0.07)}}
+.core-task-confirm>span{flex:1 1 auto;min-width:0;color:${CORE.white};font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-tasks .core-task-confirm .DialogButton{width:auto!important;min-width:0!important;height:38px!important;min-height:38px!important;padding:0 14px!important;border-radius:4px!important;background:${CORE.gunmetal}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important}
+.core-tasks .core-task-confirm .DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 @keyframes coreTasksSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.core-tasks *{animation:none!important}}
 `;
@@ -71082,7 +76405,7 @@ async function windowArt(entry) {
 }
 function confirm$2(title, description, ok, action, middle) {
     if (typeof showModal$b === "function" && ConfirmModal$7) {
-        showModal$b(SP_JSX.jsx(ConfirmModal$7, { strTitle: title, strDescription: description, strOKButtonText: ok, onOK: action, ...(middle ? { strMiddleButtonText: middle.text, onMiddleButton: middle.action } : {}) }));
+        showModal$b(SP_JSX.jsx(ConfirmModal$7, { strTitle: title, strDescription: description, strOKButtonText: ok, onOK: action, ...({}) }));
         return;
     }
     action();
@@ -71124,7 +76447,10 @@ function CoreTaskManager({ locale }) {
     const [windows, setWindows] = useState$4([]);
     const [art, setArt] = useState$4({});
     const [processes, setProcesses] = useState$4([]);
-    const [showBackground, setShowBackground] = useState$4(false);
+    // 3.4.23 (AC6): which processes the list shows (was a Show / Hide background apps button), and the row asking to end.
+    const [filter, setFilter] = useState$4("games");
+    const [ending, setEnding] = useState$4(null);
+    const more = core3423Copy(locale || detectSteamLocale$1());
     const [notice, setNotice] = useState$4(null);
     const [restarting, setRestarting] = useState$4(false);
     const closing = useRef(new Set());
@@ -71201,7 +76527,11 @@ function CoreTaskManager({ locale }) {
             closing.current.delete(entry.handle);
         }
     }, [locale, readWindows]);
-    const processOptions = (process, title) => confirm$2(title, `PID ${process.id}`, copy.close, () => { void closeProcess(process.id).then(() => window.setTimeout(readProcesses, 450)); }, { text: copy.forceClose, action: () => { void killProcess(process.id).then(() => window.setTimeout(readProcesses, 450)); } });
+    // 3.4.23 (AC6): End task asks in the row itself (End task, Force close, Cancel), no dialog.
+    const endTask = (process, force) => {
+        setEnding(null);
+        void (force ? killProcess(process.id) : closeProcess(process.id)).then(() => window.setTimeout(readProcesses, 450));
+    };
     const restartPlugins = () => {
         if (restarting)
             return;
@@ -71212,10 +76542,10 @@ function CoreTaskManager({ locale }) {
         });
     };
     const split = useMemo$1(() => splitProcesses(processes, windows), [processes, windows]);
-    const rows = [
-        ...split.apps, ...(showBackground ? split.background.map(process => ({ process, title: process.name, background: true })) : [])
-    ];
-    return SP_JSX.jsxs(Focusable$q, { className: "core-tasks", "flow-children": "column", "data-core-task-manager": "", children: [SP_JSX.jsx("style", { children: css$9 }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: openNowWord(locale || detectSteamLocale$1()) }) }), notice ? SP_JSX.jsx("div", { className: `core-tasks-notice${notice.failed ? " failed" : ""}`, role: "status", "aria-live": "polite", children: notice.text }) : null, windows.length ? SP_JSX.jsx(Focusable$q, { ref: rail, className: "core-tasks-rail", "flow-children": "row", "data-core-task-rail": "", children: windows.map(entry => SP_JSX.jsx(WindowCard, { entry: entry, art: art[entry.handle] ?? "", words: words, minimized: copy.minimized, onClose: () => void closeEntry(entry) }, entry.handle)) }) : SP_JSX.jsxs("div", { className: "core-tasks-empty", role: "status", children: [copy.noWindows, ". ", copy.noWindowsBody] }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: words.running }) }), SP_JSX.jsxs(Focusable$q, { className: "core-tasks-actions", "flow-children": "row", style: { display: "flex", gap: 10 }, children: [SP_JSX.jsxs(DialogButton$k, { className: "core-tasks-button", "data-core-task-background": showBackground ? "shown" : "hidden", onClick: () => setShowBackground(value => !value), children: [SP_JSX.jsx("span", { children: showBackground ? words.hideBackground : words.showBackground }), SP_JSX.jsx("span", { className: "core-tasks-count", children: split.background.length })] }), SP_JSX.jsxs(DialogButton$k, { className: `core-tasks-button${restarting ? " busy" : ""}`, "data-core-task-restart": "", "aria-busy": restarting ? "true" : "false", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] })] }), SP_JSX.jsxs(Focusable$q, { className: "core-tasks-list", "flow-children": "column", "data-core-task-list": "", children: [rows.slice(0, TASKS_ROWS_MAX).map(({ process, title, window: owner, background }) => SP_JSX.jsxs(DialogButton$k, { className: `core-task-row${background ? " background" : ""}`, "data-core-task-process": background ? "background" : "app", onClick: () => owner ? switchToWindow(owner) : processOptions(process, title), onSecondaryButton: () => processOptions(process, title), onOKActionDescription: owner ? words.switchTo : copy.open, onSecondaryActionDescription: words.closeApp, children: [SP_JSX.jsxs("span", { className: "core-task-name", children: [owner ? (iconSource$1(owner.iconBase64) ? SP_JSX.jsx("img", { src: iconSource$1(owner.iconBase64), alt: "" }) : SP_JSX.jsx(FiMonitor, {})) : null, SP_JSX.jsx("span", { children: title })] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [process.cpuPercent, "%"] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [Math.round(process.memoryMb), " MB"] })] }, process.id)), rows.length ? null : SP_JSX.jsx("div", { className: "core-tasks-empty", children: copy.noWindows })] })] });
+    const rows = taskRows(split, filter);
+    return SP_JSX.jsxs(Focusable$q, { className: "core-tasks", "flow-children": "column", "data-core-task-manager": "", children: [SP_JSX.jsx("style", { children: css$9 }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: openNowWord(locale || detectSteamLocale$1()) }) }), notice ? SP_JSX.jsx("div", { className: `core-tasks-notice${notice.failed ? " failed" : ""}`, role: "status", "aria-live": "polite", children: notice.text }) : null, windows.length ? SP_JSX.jsx(Focusable$q, { ref: rail, className: "core-tasks-rail", "flow-children": "row", "data-core-task-rail": "", children: windows.map(entry => SP_JSX.jsx(WindowCard, { entry: entry, art: art[entry.handle] ?? "", words: words, minimized: copy.minimized, onClose: () => void closeEntry(entry) }, entry.handle)) }) : SP_JSX.jsxs("div", { className: "core-tasks-empty", role: "status", children: [copy.noWindows, ". ", copy.noWindowsBody] }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: words.running }) }), SP_JSX.jsxs(Focusable$q, { className: "core-tasks-filters", "flow-children": "row", "data-core-task-filters": filter, children: [TASK_FILTERS.map(id => SP_JSX.jsxs(DialogButton$k, { className: "core-tasks-pill", "data-core-task-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), children: [SP_JSX.jsx("span", { children: id === "all" ? more.tmAll : id === "games" ? more.tmGames : more.tmBackground }), id === "background" ? SP_JSX.jsx("span", { className: "core-tasks-count", children: split.background.length }) : null] }, id)), SP_JSX.jsxs(DialogButton$k, { className: `core-tasks-button${restarting ? " busy" : ""}`, "data-core-task-restart": "", "aria-busy": restarting ? "true" : "false", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] })] }), SP_JSX.jsxs(Focusable$q, { className: "core-tasks-list", "flow-children": "column", "data-core-task-list": "", children: [rows.slice(0, TASKS_ROWS_MAX).map(({ process, title, window: owner, background }) => ending === process.id
+                        ? SP_JSX.jsxs(Focusable$q, { className: "core-task-confirm", "data-core-task-confirm": process.id, "flow-children": "row", onCancelButton: () => setEnding(null), children: [SP_JSX.jsx("span", { children: fill3423(more.endTaskAsk, { name: title }) }), SP_JSX.jsx(DialogButton$k, { "data-core-task-end": "close", onClick: () => endTask(process, false), children: more.endTask }), SP_JSX.jsx(DialogButton$k, { "data-core-task-end": "force", onClick: () => endTask(process, true), children: more.forceClose }), SP_JSX.jsx(DialogButton$k, { "data-core-task-end": "cancel", autoFocus: true, onClick: () => setEnding(null), children: more.cancel })] }, process.id)
+                        : SP_JSX.jsxs(DialogButton$k, { className: `core-task-row${background ? " background" : ""}`, "data-core-task-process": background ? "background" : "app", onClick: () => owner ? switchToWindow(owner) : setEnding(process.id), onSecondaryButton: () => setEnding(process.id), onOKActionDescription: owner ? words.switchTo : more.endTask, onSecondaryActionDescription: more.endTask, children: [SP_JSX.jsxs("span", { className: "core-task-name", children: [owner ? (iconSource$1(owner.iconBase64) ? SP_JSX.jsx("img", { src: iconSource$1(owner.iconBase64), alt: "" }) : SP_JSX.jsx(FiMonitor, {})) : null, SP_JSX.jsx("span", { children: title })] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [process.cpuPercent, "%"] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [Math.round(process.memoryMb), " MB"] })] }, process.id)), rows.length ? null : SP_JSX.jsx("div", { className: "core-tasks-empty", children: copy.noWindows })] })] });
 }
 
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): updates from the TV, never the desktop.
@@ -73936,6 +79266,26 @@ function reclaimLaunchCurtain(host) {
     return released;
 }
 const LAUNCH_ROOT_ID = "core-launch-screen";
+// 3.4.23 (AC13, Vonn and Gemini 01:21): the fade-through once the game's window is live (~0.4 s), the ring's size, how
+// long a step may stand before the rail turns to an indeterminate sweep, and when "Taking longer than usual" shows.
+const WARP_FADE_MS = 400;
+const WARP_RING_PX = 96;
+const WARP_STALL_MS = 8000;
+const WARP_SLOW_MS = 30000;
+// The occasional crimson streak's angles (degrees); the white streaks are the starfield's own warp.
+const WARP_CRIMSON_STREAKS = [18, 152, 236, 301, 77];
+const WARP_WORDS = {
+    en: { cancel: "Cancel launch", longer: "Taking longer than usual" }, it: { cancel: "Annulla avvio", longer: "Ci vuole più del solito" },
+    es: { cancel: "Cancelar inicio", longer: "Está tardando más de lo normal" }, fr: { cancel: "Annuler le lancement", longer: "Plus long que d'habitude" },
+    de: { cancel: "Start abbrechen", longer: "Dauert länger als üblich" }, pt: { cancel: "Cancelar arranque", longer: "Está a demorar mais do que o habitual" },
+    uk: { cancel: "Скасувати запуск", longer: "Триває довше, ніж зазвичай" }, ru: { cancel: "Отменить запуск", longer: "Это дольше обычного" },
+    zh: { cancel: "取消启动", longer: "比平时花的时间更长" }, ja: { cancel: "起動をキャンセル", longer: "いつもより時間がかかっています" },
+    ko: { cancel: "실행 취소", longer: "평소보다 오래 걸리고 있습니다" }, hi: { cancel: "लॉन्च रद्द करें", longer: "सामान्य से ज़्यादा समय लग रहा है" },
+};
+function warpWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WARP_WORDS[language === "ua" ? "uk" : language] ?? WARP_WORDS.en;
+}
 // The step text's crossfade, the logo's entrance settle and the hand-off warp (the mock-up's 5.3 s to 6.2 s).
 const STEP_FADE_MS = 180;
 const LOGO_SETTLE = 0.985;
@@ -73966,11 +79316,13 @@ const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", 
 const CLOSE_GLYPH_SVG = `<svg class="core-ls-glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">`
     + `<circle cx="12" cy="4.5" r="3" fill="rgba(154,164,174,.38)"/><circle cx="4.5" cy="12" r="3" fill="rgba(154,164,174,.38)"/>`
     + `<circle cx="19.5" cy="12" r="3" fill="#E8EEF5"/><circle cx="12" cy="19.5" r="3" fill="rgba(154,164,174,.38)"/></svg>`;
+// 3.4.23 (AC13): Core's own emblem (the family's mark, never a new one) in the ring until the game's icon loads.
+const CORE_EMBLEM_MARKUP = FAMILY_EMBLEMS.core.alone;
 const DISPLAY_FONT = `var(${CORE_FONT_DISPLAY_VAR},"${CORE_FONT_DISPLAY_FAMILY}","Rajdhani","Motiva Sans",Arial,sans-serif)`;
 const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}{position:fixed;inset:0;z-index:2147483600;background:#000;color:#D6DCE4;opacity:0;transition:opacity 220ms ease-out;pointer-events:auto;overflow:hidden;font-family:inherit}
 #${LAUNCH_ROOT_ID}.core-ls-in{opacity:1}
-#${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity 450ms ease-in}
+#${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity ${WARP_FADE_MS}ms ease-in}
 #${LAUNCH_ROOT_ID} .core-ls-stars{position:absolute;inset:0;width:100%;height:100%;display:block}
 #${LAUNCH_ROOT_ID} .core-ls-center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(56vw,900px);display:flex;flex-direction:column;align-items:center}
 #${LAUNCH_ROOT_ID} .core-ls-logo{max-width:min(40vw,760px);max-height:22vh;object-fit:contain;opacity:0;transform:scale(${LOGO_SETTLE});transition:opacity 700ms cubic-bezier(.22,1,.36,1) 150ms,transform 700ms cubic-bezier(.22,1,.36,1) 150ms}
@@ -73990,8 +79342,28 @@ const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-line,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-step,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-hint{opacity:0;transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .33) cubic-bezier(.65,0,.35,1)}
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-center{opacity:0;transform:translate(-50%,-50%) scale(1.06);transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .6) cubic-bezier(.65,0,.35,1) calc(var(--core-ls-warp,${WARP_MS}ms) * .28),transform var(--core-ls-warp,${WARP_MS}ms) cubic-bezier(.55,.055,.675,.19)}
 #${LAUNCH_ROOT_ID}.core-ls-cutting .core-ls-cut{opacity:1}
+/* 3.4.23 (AC13): the pulsing crimson Core ring around the game's icon, the title's subtitle, the stalled sweep, the
+   "Taking longer than usual" line and the occasional crimson streak over the white warp. */
+#${LAUNCH_ROOT_ID} .core-ls-ring{position:relative;width:${WARP_RING_PX}px;height:${WARP_RING_PX}px;margin-bottom:3vh;border-radius:50%;border:3px solid #E0314A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;animation:core-ls-pulse 1.8s ease-in-out infinite}
+#${LAUNCH_ROOT_ID} .core-ls-ring img,#${LAUNCH_ROOT_ID} .core-ls-ring svg{width:62%;height:62%;object-fit:contain;border-radius:12px;display:block}
+@keyframes core-ls-pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,49,74,.55);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(224,49,74,0);transform:scale(1.03)}}
+#${LAUNCH_ROOT_ID} .core-ls-sub{margin-top:1.2vh;font-family:${DISPLAY_FONT};font-weight:600;font-size:1.7vh;letter-spacing:.18em;text-transform:uppercase;color:#9AA4AE;text-align:center}
+#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill{width:100%!important;background:rgba(224,49,74,.35)}
+#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill::after{width:28%;left:-28%;background:#E0314A}
+#${LAUNCH_ROOT_ID} .core-ls-longer{position:absolute;left:0;right:0;bottom:12vh;text-align:center;font-size:1.7vh;color:#6E7782;opacity:0;transition:opacity 600ms ease}
+#${LAUNCH_ROOT_ID}.core-ls-slow .core-ls-longer{opacity:1}
+#${LAUNCH_ROOT_ID} .core-ls-streak{position:absolute;left:50%;top:46%;width:9vw;height:2px;border-radius:2px;background:#E0314A;opacity:0;transform-origin:0 50%;animation:core-ls-streak 2.8s cubic-bezier(.55,.055,.675,.19) infinite}
+@keyframes core-ls-streak{0%{opacity:0;transform:rotate(var(--a)) translateX(4vw) scaleX(.2)}25%{opacity:.85}100%{opacity:0;transform:rotate(var(--a)) translateX(60vw) scaleX(1.4)}}
+@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-ring,#${LAUNCH_ROOT_ID} .core-ls-streak{animation:none}#${LAUNCH_ROOT_ID} .core-ls-streak{display:none}}
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-logo,#${LAUNCH_ROOT_ID} .core-ls-name{transform:none!important;transition:opacity 300ms}#${LAUNCH_ROOT_ID} .core-ls-fill::after{animation:none}#${LAUNCH_ROOT_ID} .core-ls-fill{transition:none}}
 `;
+// 3.4.23 (AC13): the prefix of every launch diagnostic line, and Steam's event arguments as one short readable line (strings
+// and numbers only, nothing longer than 40 characters each, at most 6).
+const LAUNCH_LOG_PREFIX = "Core launch:";
+function describeArgs(args) {
+    const parts = (Array.isArray(args) ? args : []).slice(0, 6).map(value => typeof value === "string" ? JSON.stringify(value.slice(0, 40)) : typeof value === "number" || typeof value === "boolean" ? String(value) : value == null ? String(value) : typeof value);
+    return `[${parts.join(", ")}]`;
+}
 function installLaunchScreen(deps) {
     const now = deps.now ?? (() => Date.now());
     const timers = deps.timers ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h) };
@@ -73999,12 +79371,25 @@ function installLaunchScreen(deps) {
     let appid = 0, step = "", running = false, ready = false, shownAt = 0, progress = 0, phase = "";
     let sky;
     const handles = {};
+    // 3.4.23 (AC13, Vonn: Warp did not play on the TV at all on 3.4.22): every launch step Core sees, as "Core launch:" lines
+    // (coreFoldRuntime.ts keeps them in Core's notes, so the next Core UI snapshot carries them, and across a reload).
+    let blurredEarly = false;
+    const trace = (line) => { try {
+        deps.log?.(`${LAUNCH_LOG_PREFIX} ${line}`);
+    }
+    catch { /* Diagnostics only. */ } };
     const arm = (name, ms, fn) => { if (handles[name] !== undefined)
         timers.clear(handles[name]); handles[name] = timers.set(() => { handles[name] = undefined; fn(); }, Math.max(0, ms)); };
     const disarm = () => { for (const name of Object.keys(handles)) {
         if (handles[name] !== undefined)
             timers.clear(handles[name]);
         handles[name] = undefined;
+    } };
+    const safeFocused = () => { try {
+        return deps.focused?.() !== false;
+    }
+    catch {
+        return true;
     } };
     const reducedNow = (doc) => {
         try {
@@ -74022,6 +79407,19 @@ function installLaunchScreen(deps) {
     };
     // The step: the old words fade out while the new ones fade in (STEP_FADE_MS), then the old are removed.
     const setStep = (key) => {
+        // 3.4.23 (AC13): a step that stands longer than WARP_STALL_MS turns the rail into an indeterminate sweep.
+        if (root) {
+            try {
+                root.classList.remove("core-ls-stalled");
+            }
+            catch { /* Next step. */ }
+            arm("stall", WARP_STALL_MS, () => { try {
+                root?.classList.add("core-ls-stalled");
+            }
+            catch { /* Still runs. */ } trace(`step "${step || "none"}" stalled (sweep shown)`); });
+        }
+        if (key !== step)
+            trace(`Warp shows step ${key || "none"}`);
         step = key;
         setProgress(launchProgress(progress, key));
         if (!root)
@@ -74105,7 +79503,7 @@ function installLaunchScreen(deps) {
         catch {
             return { logo: [], name: "" };
         } })();
-        const copy = deps.copy();
+        deps.copy();
         let style = doc.getElementById(`${LAUNCH_ROOT_ID}-style`);
         if (!style) {
             style = doc.createElement("style");
@@ -74118,10 +79516,19 @@ function installLaunchScreen(deps) {
         el.id = LAUNCH_ROOT_ID;
         el.setAttribute("data-core-launch-screen", String(id));
         el.setAttribute("role", "status");
+        const words = warpWords((() => { try {
+            return deps.locale?.() ?? "en";
+        }
+        catch {
+            return "en";
+        } })());
         el.innerHTML = `<canvas class="core-ls-stars" aria-hidden="true"></canvas>`
-            + `<div class="core-ls-center">${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
+            + WARP_CRIMSON_STREAKS.map((angle, i) => `<i class="core-ls-streak" aria-hidden="true" style="--a:${angle}deg;animation-delay:${(i * 0.9).toFixed(1)}s"></i>`).join("")
+            + `<div class="core-ls-center"><div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
+            + (art.subtitle ? `<div class="core-ls-sub">${esc(art.subtitle)}</div>` : "")
             + `<div class="core-ls-line"><div class="core-ls-fill"></div></div><div class="core-ls-step" aria-live="polite"></div></div>`
-            + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(copy.close)}</span></div>`
+            + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(`B · ${words.cancel}`)}</span></div>`
+            + `<div class="core-ls-longer" role="status">${esc(words.longer)}</div>`
             + `<div class="core-ls-cut"></div>`;
         (doc.body ?? doc.documentElement).appendChild(el);
         // Logo: the first source that loads; none, the game's name.
@@ -74138,6 +79545,26 @@ function installLaunchScreen(deps) {
             if (name)
                 name.hidden = false;
         }
+        // 3.4.23 (AC13): the game's icon in the ring, the first that loads; none, Core's emblem stays.
+        const ring = el.querySelector(".core-ls-ring");
+        const icons = Array.isArray(art.icon) ? art.icon.filter(Boolean) : [];
+        const tryIcon = (i) => {
+            if (!ring || i >= icons.length || !doc.createElement)
+                return;
+            const img = doc.createElement("img");
+            img.alt = "";
+            img.onload = () => { try {
+                ring.innerHTML = "";
+                ring.appendChild(img);
+            }
+            catch { /* The emblem stays. */ } };
+            img.onerror = () => tryIcon(i + 1);
+            img.src = icons[i];
+        };
+        try {
+            tryIcon(0);
+        }
+        catch { /* The emblem stays. */ }
         // Next frame: the fade in.
         (doc.defaultView?.requestAnimationFrame ?? ((fn) => timers.set(fn, 16)))(() => el.classList.add("core-ls-in"));
         return el;
@@ -74155,11 +79582,12 @@ function installLaunchScreen(deps) {
         ready = false;
         progress = 0;
         phase = "";
+        blurredEarly = false;
         if (!el) {
             stars?.stop();
             return;
         }
-        deps.log?.(`[Core] launch screen closed (${reason}, app ${was})`);
+        trace(`Warp closed (${reason}, app ${was}, shown ${Math.round(now() - shownAt)} ms)`);
         // The hand-off after the warp: a cut to black, then gone. Anything else fades.
         if (warped || (reason === "game ready" && warpPlan(0, reducedNow(rootDoc)))) {
             phase = "";
@@ -74193,11 +79621,15 @@ function installLaunchScreen(deps) {
         catch {
             standDown = true;
         }
-        if (!settings.enabled || standDown || !id)
+        if (!settings.enabled || standDown || !id) {
+            trace(`Warp not shown (app ${id}: ${!id ? "no app id" : !settings.enabled ? "launch screen off in Settings" : "standing down for the Launch Curtain plugin"})`);
             return;
+        }
         const doc = deps.doc();
-        if (!doc)
+        if (!doc) {
+            trace(`Warp not shown (app ${id}: Big Picture's document not found)`);
             return;
+        }
         if (root)
             close("next launch");
         rootDoc = doc;
@@ -74206,9 +79638,10 @@ function installLaunchScreen(deps) {
         }
         catch (error) {
             root = undefined;
-            deps.log?.(`[Core] launch screen could not be drawn`);
+            trace(`Warp could not be drawn (app ${id}: ${String(error?.message ?? error).slice(0, 120)})`);
             return;
         }
+        trace(`Warp shown (app ${id}, exit delay ${settings.exit_delay_seconds} s${settings.timeout_enabled ? `, timeout ${settings.timeout_seconds} s` : ""})`);
         try {
             sky = startSky(doc, root, reducedNow(doc));
         }
@@ -74222,6 +79655,10 @@ function installLaunchScreen(deps) {
         progress = 0;
         phase = "showing";
         setStep("starting");
+        arm("slow", WARP_SLOW_MS, () => { try {
+            root?.classList.add("core-ls-slow");
+        }
+        catch { /* Still runs. */ } trace("taking longer than usual (hint shown)"); });
         arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
         if (settings.timeout_enabled)
             arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
@@ -74234,6 +79671,14 @@ function installLaunchScreen(deps) {
         phase = "ready";
         setProgress(1);
         const delay = deps.settings().exit_delay_seconds * 1000;
+        if (handles.stall !== undefined) {
+            timers.clear(handles.stall);
+            handles.stall = undefined;
+        }
+        try {
+            root.classList.remove("core-ls-stalled");
+        }
+        catch { /* Ready anyway. */ }
         const plan = warpPlan(delay, reducedNow(rootDoc));
         if (plan && plan.lengthMs > 0)
             arm("warp", plan.startMs, () => {
@@ -74255,31 +79700,37 @@ function installLaunchScreen(deps) {
     return {
         visible: () => !!root,
         state: () => ({ appid, step, running, ready, phase, progress }),
-        start(args) { const { appid: id, launch } = launchStart(args); if (launch)
+        start(args) { const { appid: id, launch } = launchStart(args); trace(`start ${describeArgs(args)} -> app ${id}${launch ? "" : " (not a launch)"}`); if (launch)
             show(id); },
         task(args) {
+            const key = launchTask(args);
+            trace(`step ${describeArgs(args)} -> ${key === undefined ? "unknown" : key || "none"}${root ? "" : " (Warp not up)"}`);
             if (!root)
                 return;
             if (isCancelled(args)) {
                 close("cancelled");
                 return;
             }
-            const key = launchTask(args);
             if (key === "hand-back")
                 close("Steam asks the user");
             else if (key !== undefined)
                 setStep(key);
         },
-        end(args) { if (!root)
-            return; if (isCancelled(args))
-            close("cancelled");
-        else {
-            setStep("waitingGame");
-            if (running)
-                arm("grace", RUNNING_GRACE_MS, () => close("no window"));
-        } },
-        error() { close("error"); },
+        end(args) {
+            trace(`end ${describeArgs(args)}${root ? "" : " (Warp not up)"}`);
+            if (!root)
+                return;
+            if (isCancelled(args))
+                close("cancelled");
+            else {
+                setStep("waitingGame");
+                if (running)
+                    arm("grace", RUNNING_GRACE_MS, () => close("no window"));
+            }
+        },
+        error() { trace(`Steam reported an error${root ? "" : " (Warp not up)"}`); close("error"); },
         lifetime(id, isRunning) {
+            trace(`app ${id} ${isRunning ? "running" : "stopped"}${root ? "" : " (Warp not up)"}`);
             if (!root || (id && appid && id !== appid))
                 return;
             if (!isRunning) {
@@ -74289,18 +79740,64 @@ function installLaunchScreen(deps) {
             running = true;
             setStep("waitingGame");
             arm("grace", RUNNING_GRACE_MS, () => close("no window"));
+            // 3.4.23 (AC13): Big Picture already lost the foreground before the game ran (and has not had it back): the game's
+            // window is what holds it now.
+            if (blurredEarly && deps.focused && !safeFocused()) {
+                blurredEarly = false;
+                finishSoon("game ready");
+            }
         },
-        // Big Picture lost the foreground: the game's window is up.
-        blur() { if (root && now() - shownAt > CLOSE_IGNORE_MS)
-            finishSoon("game ready"); },
+        // Big Picture lost the foreground: the game's window is up. 3.4.23 (AC13): with `focused` known, only once the game's
+        // process runs; before that Warp stays (a launcher or Steam's own window took the foreground) and lifetime finishes it.
+        blur() {
+            if (!root)
+                return;
+            if (now() - shownAt <= CLOSE_IGNORE_MS) {
+                trace("Big Picture lost the foreground (ignored: the launch press)");
+                return;
+            }
+            if (deps.focused && !running) {
+                blurredEarly = true;
+                trace("Big Picture lost the foreground before the game runs (Warp stays)");
+                return;
+            }
+            if (phase !== "ready" && phase !== "warp")
+                trace("Big Picture lost the foreground: the game is up");
+            finishSoon("game ready");
+        },
         close(reason) { if (reason === "B" && now() - shownAt < CLOSE_IGNORE_MS)
             return; close(reason); },
     };
 }
+const PROBE_KEY = Symbol.for("core.launch.probe.v1");
+function setLaunchProbe(probe) { try {
+    globalThis[PROBE_KEY] = probe;
+}
+catch { /* Diagnostics only. */ } }
+function readLaunchProbe() { try {
+    return globalThis[PROBE_KEY];
+}
+catch {
+    return undefined;
+} }
+// 3.4.23 (AC13): what a controller input message means for Warp: "B" (close) or "" (nothing).
+const GAMEPAD_BUTTON_B = 1;
+function launchCloseVerdict(message, pads) {
+    const button = Array.isArray(message) ? message[1] : undefined, pressed = Array.isArray(message) ? message[2] : undefined;
+    if (typeof button === "number")
+        return button === GAMEPAD_BUTTON_B && pressed !== false ? "B" : "";
+    return pads.some(pad => pad?.buttons?.[GAMEPAD_BUTTON_B]?.pressed) ? "B" : "";
+}
 // Wires the screen to Steam: GameAction events, app lifetime, Big Picture's focus and the B button. Answers the undo.
-function wireLaunchScreen(screen, steam, doc, gamepads = () => []) {
+function wireLaunchScreen(screen, steam, doc, gamepads = () => [], log) {
     const releases = [];
+    // 3.4.23 (AC13): which of Steam's launch hooks took Core's listener, for the log and the UI Tour's launch probe
+    // (launchProbe below), so a launch Warp never saw can be told from a hook that never registered.
+    const hooks = {};
+    let current = "";
     const keep = (registration) => {
+        if (current)
+            hooks[current] = !!registration;
         if (!registration)
             return;
         releases.push(() => { try {
@@ -74337,40 +79834,52 @@ function wireLaunchScreen(screen, steam, doc, gamepads = () => []) {
     };
     releases.push(() => launching(false));
     try {
+        current = "GameActionStart";
+        hooks[current] = false;
         keep(apps?.RegisterForGameActionStart?.((...args) => { launching(launchStart(args).launch); screen.start(args); }));
     }
     catch { /* Not on this client. */ }
     try {
+        current = "GameActionTaskChange";
+        hooks[current] = false;
         keep(apps?.RegisterForGameActionTaskChange?.((...args) => screen.task(args)));
     }
     catch { /* Not on this client. */ }
     try {
+        current = "GameActionEnd";
+        hooks[current] = false;
         keep(apps?.RegisterForGameActionEnd?.((...args) => { launching(false); screen.end(args); }));
     }
     catch { /* Not on this client. */ }
     try {
+        current = "GameActionShowError";
+        hooks[current] = false;
         keep(apps?.RegisterForGameActionShowError?.(() => { launching(false); screen.error(); }));
     }
     catch { /* Not on this client. */ }
     try {
+        current = "AppLifetime";
+        hooks[current] = false;
         keep(sessions?.RegisterForAppLifetimeNotifications?.((note) => { launching(false); screen.lifetime(Number(note?.unAppID) || 0, !!note?.bRunning); }));
     }
     catch { /* Not on this client. */ }
     try {
-        keep(input?.RegisterForControllerInputMessages?.(() => {
+        current = "ControllerInput";
+        hooks[current] = false;
+        keep(input?.RegisterForControllerInputMessages?.((...message) => {
             if (!screen.visible())
                 return;
-            let pads = [];
-            try {
-                pads = gamepads().filter(Boolean);
+            // 3.4.23 (AC13): Steam calls this with (controller, button, pressed, x, y) for every controller input (steamui ui.js
+            // HandleControllerInputMessages; EGamepadButton B is 1). Until 3.4.22, with no pad the browser could see (always the
+            // case in Big Picture, where Steam Input owns the pads) ANY input closed Warp, an A release or a bumper included.
+            // Now only B pressed closes it; a call without a button number falls back to a B on a pad the browser sees.
+            const verdict = launchCloseVerdict(message, (() => { try {
+                return gamepads().filter(Boolean);
             }
             catch {
-                pads = [];
-            }
-            const b = pads.some(pad => pad?.buttons?.[1]?.pressed);
-            // Launch Curtain's rule, narrowed: B on a pad the browser sees (a stick moved there never closes); with no pad
-            // the browser can see (the Steam Controller), its input closes.
-            if (b || pads.length === 0)
+                return [];
+            } })());
+            if (verdict === "B")
                 screen.close("B");
         }));
     }
@@ -74403,8 +79912,14 @@ function wireLaunchScreen(screen, steam, doc, gamepads = () => []) {
         bound?.removeEventListener("keydown", onKey, true);
     }
     catch { /* Gone. */ } bound = undefined; };
+    current = "";
     bind();
     const rebind = setInterval(bind, 5000);
+    setLaunchProbe({ hooks: { ...hooks }, wiredAt: new Date().toISOString() });
+    try {
+        log?.(`${LAUNCH_LOG_PREFIX} hooks ${Object.entries(hooks).map(([name, on]) => `${name}=${on ? "on" : "MISSING"}`).join(" ")}`);
+    }
+    catch { /* Diagnostics only. */ }
     return () => { clearInterval(rebind); unbind(); for (const release of releases.splice(0))
         release(); screen.close("unload"); };
 }
@@ -74470,11 +79985,78 @@ function createFoldState(backend) {
 }
 const foldState = createFoldState();
 
+// Eternal Core 3.4.23 (AC13, Vonn: Warp did not play on the TV at all on 3.4.22, and nothing on the PC said why).
+// Every "Core launch:" line the launch screen writes (coreLaunchScreen.ts trace) goes to Core's notes (coreNotes.ts), so
+// the next Core UI snapshot (Settings > Core UI > Save snapshot, or the UI Tour) carries the whole launch, and to a small
+// ring in Big Picture's localStorage, so the lines of a launch survive Steam reloading its page: on the next start they
+// are noted again as "Core launch (before reload): ...". Console lines from Big Picture never reach a file on the PC on
+// their own (Decky writes only the Python backend's log), and main.py must stay byte-identical, so this is the way out.
+//
+// Self-contained apart from the store it is handed: tests/core3423-launch.test.mjs.
+const LAUNCH_LOG_KEY = "core.launch.log.v1";
+function readLaunchLog(store) {
+    try {
+        const raw = store?.getItem(LAUNCH_LOG_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.filter(line => line && typeof line.text === "string" && typeof line.at === "string").slice(-40) : [];
+    }
+    catch {
+        return [];
+    }
+}
+// Keeps a line (newest last, at most LAUNCH_LOG_MAX). Answers the list kept.
+function appendLaunchLog(store, text, now = () => new Date()) {
+    const list = [...readLaunchLog(store), { at: now().toISOString(), text: String(text).slice(0, 300) }].slice(-40);
+    try {
+        store?.setItem(LAUNCH_LOG_KEY, JSON.stringify(list));
+    }
+    catch { /* Notes only. */ }
+    return list;
+}
+// The logger the launch screen is given: each line noted under its own key (a launch's lines never replace each other),
+// kept in the ring, and on the console.
+function createLaunchLogger(note, store, now = () => new Date()) {
+    let seq = 0;
+    const previous = readLaunchLog(store());
+    // The last launch before this page started (the ring as it was), noted once, so a snapshot shows it even after a reload.
+    previous.slice(-12).forEach((line, index) => { try {
+        note(`launch-before:${index}`, `${line.text.replace(/^Core launch:/, "Core launch (before reload):")} @ ${line.at}`);
+    }
+    catch { /* Notes only. */ } });
+    return (line) => {
+        seq = (seq + 1) % 1000;
+        try {
+            note(`launch:${seq}`, `${line} @ ${now().toISOString()}`);
+        }
+        catch { /* Notes only. */ }
+        appendLaunchLog(store(), line, now);
+    };
+}
+
 // Eternal Core 3.4.5: installs Core's notifications (coreNotify.ts) and launch screen (coreLaunchScreen.ts) in Big
 // Picture, and keeps each standing down while its standalone plugin (Playhub Notifications, Launch Curtain) is still
 // loaded: re-checked every few seconds from Decky's plugin list, so putting a plugin away hands over without a restart
 // and a plugin brought back takes over again. Never two toasts for one notification, never two curtains for one launch.
 const STAND_DOWN_POLL_MS = 4000;
+// 3.4.23 (AC13): Warp's ring icon and subtitle for an app. A Steam game: its library icon on Steam's CDN (the same image
+// Steam's own library draws) and "Steam"; a non-Steam shortcut (a ROM from The Collector, "<title> (<console>)"): no
+// icon of its own (Core's emblem stays in the ring) and its console. Nothing about the user.
+const STEAM_APP_ICON_URL = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps";
+function launchArtExtras(appid, overview) {
+    const shortcut = appid >= 0x80000000 || (() => { try {
+        return overview?.BIsShortcut?.() === true;
+    }
+    catch {
+        return false;
+    } })();
+    if (shortcut) {
+        const name = String(overview?.display_name ?? "");
+        const match = /\(([^()]{1,40})\)\s*$/.exec(name);
+        return { icon: [], subtitle: match ? match[1].trim() : "" };
+    }
+    const hash = String(overview?.icon_hash ?? "");
+    return { icon: /^[0-9a-f]{40}$/i.test(hash) && appid > 0 ? [`${STEAM_APP_ICON_URL}/${Math.trunc(appid)}/${hash}.jpg`] : [], subtitle: "Steam" };
+}
 // Big Picture's open side menu (MenuStore.GetOpenSideMenu: 1 the Steam menu, 2 Quick Access) as the side it covers.
 function sideFor(open) {
     return open === 2 ? "right" : open === 1 ? "left" : "";
@@ -74516,6 +80098,14 @@ function installCoreFold(locale) {
     }, HOOK_RETRY_MS);
     hook.install();
     // ---- launch screen ----
+    const launchLog = createLaunchLogger((key, text) => coreNote(key, text), () => { try {
+        return window.localStorage;
+    }
+    catch {
+        return undefined;
+    } });
+    // 3.4.23 (AC13): every "Core launch:" line also to the agent's log (a file on the PC).
+    const launchLogAll = (line) => { launchLog(line); logToAgent(line); };
     const mainDoc = () => { try {
         return host.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
     }
@@ -74536,17 +80126,35 @@ function installCoreFold(locale) {
                 name = "";
             }
             // 3.4.18 (Warp): the logo or the name only; no hero art on the launch screen.
-            return { logo: art.logo, name };
+            // 3.4.23 (AC13): plus the game's icon for the crimson ring and the platform line (launchArtExtras).
+            let overview;
+            try {
+                overview = host.appStore?.GetAppOverviewByAppID?.(appid);
+            }
+            catch {
+                overview = undefined;
+            }
+            return { logo: art.logo, name, ...launchArtExtras(appid, overview) };
         },
+        locale,
         doc: mainDoc,
-        log: line => console.info(line),
+        // 3.4.23 (AC13): every launch step as "Core launch:" lines in Core's notes (the next snapshot carries them) and a
+        // localStorage ring that survives a reload (coreLaunchLog.ts).
+        log: launchLogAll,
+        // 3.4.23 (AC13): a blur before the game runs does not end Warp (coreLaunchScreen.ts blur / lifetime).
+        focused: () => { const doc = mainDoc(); try {
+            return doc ? doc.hasFocus() && doc.visibilityState !== "hidden" : true;
+        }
+        catch {
+            return true;
+        } },
     });
     const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try {
         return Array.from(navigator.getGamepads?.() ?? []);
     }
     catch {
         return [];
-    } });
+    } }, launchLogAll);
     // ---- standing down, and telling the backend whether Core draws notifications now ----
     let lastActive;
     const check = () => {
@@ -74624,2945 +80232,6 @@ function nextResultsMaxHeight(current, measure, floor = 160) {
 function resultsFits(measure) {
     return measure.top >= RESULTS_MARGIN_PX - 1 && measure.bottom <= measure.viewportHeight - RESULTS_MARGIN_PX + 1;
 }
-
-// Eternal Core 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the UI Tour's pass/fail probes, recorded with every tour
-// page and manual snapshot (coreUiSnapshot.ts, `checks`). Each check names what it looked at and why it failed:
-//   backdrop     every backdrop layer (BACKDROP_ATTRIBUTE) covers the whole viewport (item 30);
-//   barText      a focused row's crimson left bar never crosses its text (item 32: the bar sat on the "F" of AFMF);
-//   childRing    a focused row draws no outline or ring on a control inside it (item 32: the ring around the toggle);
-//   tabMarkers   a tab row marks exactly one tab (line or plate), and no tab shows more than one line (items 6, 12; G1);
-//   coverClip    a focused cover is fully visible, nothing clips it (item 7: the lifted cover cut flat at the top);
-//   wideFocus    no container wider than about 60% of the viewport takes focus styling (item 18);
-//   toggles      every toggle is Steam's own (its class), one size, and in Core's colours: on crimson, off gunmetal (3.4.16);
-//   stars        a page's black background has a Core star canvas behind it (3.4.16, "every black background has stars").
-//   footerClear  a Core page in Steam Settings ends above Steam's footer when scrolled to its end (3.4.17, U12).
-//   plumbing     a game page (Steam's or a ROM's) shows no emulator, server or plugin name, file type or Windows path
-//                on its main view or tabs (3.4.19, W19); the tour fails the page on it.
-// And per game capture, the geometry the tour's "parity" step compares between the Steam and the ROM page (gameGeometry).
-//   heroTitle    Home's screen one names the focused Recent game above the shelf, clear of its covers (3.4.19, W20);
-//   homeTopBar   Home's screen two (Favorites, Achievements, Apps) still shows the top bar (W20);
-// and per Home capture the tab row's place (homeRowGeometry), which the tour's "home-tab-row" step compares (W20).
-//   mediaEmpty   Media shows its captures, or the whole empty state: icon, title, body and both shortcut pills (W22).
-//   mediaEmptyPlate, tabsClear, playColour, downloadsBlue: 3.4.20 (X6, X8, X9, X17), at the end of this file.
-//   quickCore    Quick Access > Core's main view (X23) fits above the footer without scrolling, every tile has its caption,
-//                the audio output shows no Windows "3 - " number, and Settings / Power sit on the title row (3.4.20).
-//   jarvisQam    Jarvis's tab (X21) is one screen: the voice core, at most two rows and three footer buttons (no 8-button
-//                wall), and its bars move only while it listens (3.4.20).
-//   mediaEmptyCentred, powerMenu, quickCoreRows, usageBars, downloadsFont, settingsHeading, settingsBlue, healthPlumbing:
-//                3.4.21 (Y4, Y8, Y11, Y12, Y15, Y16, Y17), at the end of this file.
-//   notifications Quick Access > Notifications (X22): no green unread dot, the NEW / EARLIER kickers around the groups,
-//                the unread pill while anything is unread (3.4.20).
-// The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
-const WIDE_FOCUS_SHARE = 0.6;
-const CRIMSON$4 = /(224,\s*49,\s*74|#E0314A)/i;
-// The left bar's place inside a row (coreFocus.ts CORE_FOCUS.edge: 6 px in, 3 px wide).
-const BAR_INSET_PX = 6, BAR_WIDTH_PX = 3;
-const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-function barRect(row) {
-    return { left: row.left + BAR_INSET_PX, right: row.left + BAR_INSET_PX + BAR_WIDTH_PX, top: row.top, bottom: row.bottom };
-}
-// The bar crosses text when any text box overlaps it.
-function barCrossesText(row, texts) {
-    const bar = barRect(row);
-    return texts.some(text => text.right > text.left && intersects(bar, text));
-}
-function coversViewport(rect, width, height, slack = 1) {
-    return rect.left <= slack && rect.top <= slack && rect.right >= width - slack && rect.bottom >= height - slack;
-}
-// A row's own background draws the left bar (the standard's radial caps at x 7.5 px), not the line underneath.
-const drawsLeftBar = (backgroundImage) => typeof backgroundImage === "string" && CRIMSON$4.test(backgroundImage) && /circle at 7\.5px/.test(backgroundImage);
-const drawsLine = (backgroundImage) => typeof backgroundImage === "string" && CRIMSON$4.test(backgroundImage) && /calc\(100% - 5\.5px\)/.test(backgroundImage);
-const ringed = (style) => !!style && ((style.outlineStyle && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || CRIMSON$4.test(String(style.boxShadow ?? "")));
-// Takes focus styling: a fill other than clear, or Core's bar or line.
-const showsFocus = (style) => !!style && (drawsLeftBar(style.backgroundImage) || drawsLine(style.backgroundImage) || /75,\s*84,\s*93/.test(String(style.backgroundColor ?? "")));
-const rect = (element) => { try {
-    const r = element.getBoundingClientRect();
-    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-}
-catch {
-    return undefined;
-} };
-const label = (element) => { try {
-    return `${String(element.tagName ?? "").toLowerCase()}${element.className && typeof element.className === "string" ? "." + element.className.split(/\s+/).slice(0, 2).join(".") : ""}`.slice(0, 80);
-}
-catch {
-    return "?";
-} };
-function textRects(element) {
-    const out = [];
-    try {
-        const doc = element.ownerDocument;
-        const walker = doc.createTreeWalker(element, 4 /* SHOW_TEXT */);
-        for (let node = walker.nextNode(), n = 0; node && n < 40; node = walker.nextNode(), n++) {
-            if (!String(node.textContent ?? "").trim())
-                continue;
-            const range = doc.createRange();
-            range.selectNodeContents(node);
-            for (const r of Array.from(range.getClientRects()))
-                out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
-        }
-    }
-    catch { /* No text read. */ }
-    return out;
-}
-// The checks on one element drawn focused (a probe, or the element that has Steam's focus now).
-function checkFocused(element, view) {
-    const out = [];
-    const style = (() => { try {
-        return view.getComputedStyle(element);
-    }
-    catch {
-        return undefined;
-    } })();
-    const box = rect(element);
-    if (!style || !box)
-        return out;
-    const width = Number(view.innerWidth) || 0;
-    // 3.4.22 (Z10, tour 21 game-steam-activity-2: "a container 1227 px wide takes focus styling", Steam's "Say something
-    // about this game" composer, div.QCKBqF2k_sRLcXJ5qQIEl.Panel, the focused item itself, holding only its small emoji
-    // button, 52 x 36): a wide focused element is a container only when what it holds is a row of its own (a focusable at
-    // least half its width) or several items; a single wide item with a small control inside is a wide row, whose plate and
-    // left bar are the design (wideRowItem).
-    if (width > 0 && box.right - box.left > width * WIDE_FOCUS_SHARE && showsFocus(style) && element.querySelector?.(".Focusable,button,[tabindex]") && !wideRowItem(box, focusableRects(element)))
-        out.push({ id: "wideFocus", ok: false, why: `a container ${Math.round(box.right - box.left)} px wide takes focus styling`, where: label(element) });
-    else
-        out.push({ id: "wideFocus", ok: true });
-    if (drawsLeftBar(style.backgroundImage)) {
-        const crossed = barCrossesText(box, textRects(element));
-        out.push(crossed ? { id: "barText", ok: false, why: "the left bar crosses the row's text", where: label(element) } : { id: "barText", ok: true });
-        let ring;
-        try {
-            ring = Array.from(element.querySelectorAll("*")).slice(0, 80).find(child => { try {
-                return ringed(view.getComputedStyle(child));
-            }
-            catch {
-                return false;
-            } });
-        }
-        catch {
-            ring = undefined;
-        }
-        out.push(ring ? { id: "childRing", ok: false, why: "a control inside the focused row draws a ring", where: label(ring) } : { id: "childRing", ok: true });
-    }
-    return out;
-}
-// 3.4.22 (Z10): pure. A wide focused element holding exactly one focusable shown, and that one under half its width, is
-// one item (an activity entry with its avatar, a field), not a container of items.
-function wideRowItem(box, inside) {
-    const shown = inside.filter(r => r.right > r.left && r.bottom > r.top);
-    if (shown.length !== 1)
-        return false;
-    return shown.every(r => (r.right - r.left) < (box.right - box.left) / 2);
-}
-function focusableRects(element) {
-    try {
-        return (Array.from(element.querySelectorAll(".Focusable,button,[tabindex]"))).slice(0, 12).map(rect).filter((r) => !!r);
-    }
-    catch {
-        return [];
-    }
-}
-// 3.4.16 (tour 3.4.15 T2: "rect -1,-670 to 1349,89" on Home's screen two): how far the scrolling boxes around an element
-// have moved it (their scrollTop / scrollLeft added up). A backdrop that belongs to a page scrolls with it.
-function scrollOffset(element, depth = 40) {
-    let x = 0, y = 0;
-    try {
-        for (let node = element?.parentElement, n = 0; node && n < depth; node = node.parentElement, n++) {
-            x += Number(node.scrollLeft) || 0;
-            y += Number(node.scrollTop) || 0;
-        }
-    }
-    catch { /* What was added up so far. */ }
-    return { x, y };
-}
-// A backdrop layer is measured where it sits with its page at the top: the layer that scrolls with its page (Home's hero
-// on screen two) is the page's own backdrop, put back to scroll 0, not the scrolled rect a tour capture happens to see.
-function backdropRect(r, offset) {
-    return { left: r.left + offset.x, right: r.right + offset.x, top: r.top + offset.y, bottom: r.bottom + offset.y };
-}
-// Every backdrop layer on screen covers the viewport.
-function checkBackdrops(doc, attribute = "data-core-backdrop") {
-    const view = doc?.defaultView;
-    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
-    const out = [];
-    let layers = [];
-    try {
-        layers = Array.from(doc.querySelectorAll(`[${attribute}]`)).slice(0, 12);
-    }
-    catch {
-        layers = [];
-    }
-    for (const layer of layers) {
-        const seen = rect(layer);
-        if (!seen || seen.right - seen.left <= 0)
-            continue;
-        // A fixed layer does not scroll with anything: measured as it is.
-        let fixed = false;
-        try {
-            fixed = view?.getComputedStyle?.(layer)?.position === "fixed";
-        }
-        catch {
-            fixed = false;
-        }
-        const r = fixed ? seen : backdropRect(seen, scrollOffset(layer));
-        out.push(coversViewport(r, width, height) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
-            : { id: "backdrop", ok: false, why: `rect ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} is not the ${width}x${height} viewport`, where: layer.getAttribute(attribute) });
-    }
-    return out;
-}
-// How many crimson markers a tab shows: its plate's line, its label's ::after marker.
-function tabMarkerCount(tab, view, title) {
-    let count = 0;
-    const parts = [tab, ...(title ? Array.from(tab.querySelectorAll?.(title) ?? []) : [])];
-    for (const part of parts) {
-        try {
-            if (drawsLine(view.getComputedStyle(part).backgroundImage))
-                count++;
-        }
-        catch { /* Next. */ }
-        try {
-            const after = view.getComputedStyle(part, "::after");
-            if (after && after.content !== "none" && Number(after.opacity) > 0 && after.display !== "none" && CRIMSON$4.test(String(after.backgroundColor)))
-                count++;
-        }
-        catch { /* Next. */ }
-    }
-    return count;
-}
-// 3.4.16 (tour 3.4.15 G1: ALL GAMES' line with INSTALLED's plate passed as "one marker"): the focus plate marks a tab
-// too. A tab drawn with Core's grey plate (#4B545D, its own box or its ::before) counts, whether or not it has a line.
-// 3.4.17 (tour 3.4.16 U4: the Library's ALL GAMES plate beside INSTALLED's line passed again): on a row with titles the
-// plate is drawn on the tab's title (libraryTabCss puts FOCUS_UNDER on the label), not on the tab, so the title counts too.
-function tabHasPlate(tab, view, title) {
-    const parts = [tab, ...(title ? Array.from(tab.querySelectorAll?.(title) ?? []) : [])];
-    for (const part of parts)
-        for (const pseudo of [undefined, "::before"]) {
-            try {
-                const style = view.getComputedStyle(part, pseudo);
-                if (/75,\s*84,\s*93/.test(String(style?.backgroundColor ?? "")))
-                    return true;
-            }
-            catch { /* Next. */ }
-        }
-    return false;
-}
-// The row's verdict from each tab's lines and plate: exactly one tab is marked (the focused tab is the open tab, G1),
-// and no tab shows more than one line. Pure: tests/core3416.test.mjs.
-function tabRowVerdict(tabs) {
-    const marked = tabs.filter(tab => tab.lines > 0 || tab.plate).length;
-    const lines = tabs.reduce((sum, tab) => sum + tab.lines, 0);
-    if (marked === 1 && tabs.every(tab => tab.lines <= 1))
-        return { ok: true };
-    return { ok: false, why: `${marked} tabs marked, ${lines} lines (per tab: ${tabs.map(tab => `${tab.lines}${tab.plate ? "p" : ""}`).join(" ")})` };
-}
-function checkTabRows(doc, rowSelector, tabSelector, title) {
-    if (!rowSelector || !tabSelector)
-        return [];
-    const view = doc?.defaultView;
-    const out = [];
-    let rows = [];
-    try {
-        rows = Array.from(doc.querySelectorAll(rowSelector)).slice(0, 4);
-    }
-    catch {
-        rows = [];
-    }
-    for (const row of rows) {
-        const tabs = Array.from(row.querySelectorAll(tabSelector)).slice(0, 30).map(tab => ({ lines: tabMarkerCount(tab, view, title), plate: tabHasPlate(tab, view, title) }));
-        if (!tabs.length)
-            continue;
-        const verdict = tabRowVerdict(tabs);
-        out.push(verdict.ok ? { id: "tabMarkers", ok: true } : { id: "tabMarkers", ok: false, why: verdict.why, where: label(row) });
-    }
-    return out;
-}
-function clipSides(box, clip, scroll) {
-    const cut = { top: Math.max(0, clip.top - box.top), bottom: Math.max(0, box.bottom - clip.bottom), left: Math.max(0, clip.left - box.left), right: Math.max(0, box.right - clip.right) };
-    if (scroll) {
-        const atTop = scroll.scrollTop <= 0.5, atBottom = scroll.scrollTop >= scroll.scrollHeight - scroll.clientHeight - 0.5;
-        const atLeft = scroll.scrollLeft <= 0.5, atRight = scroll.scrollLeft >= scroll.scrollWidth - scroll.clientWidth - 0.5;
-        if (scroll.scrollsY && !atTop)
-            cut.top = 0;
-        if (scroll.scrollsY && !atBottom)
-            cut.bottom = 0;
-        if (scroll.scrollsX && !atLeft)
-            cut.left = 0;
-        if (scroll.scrollsX && !atRight)
-            cut.right = 0;
-    }
-    return cut;
-}
-// Wholly outside its box (scrolled out of view) or not drawn (opacity 0, as screen one's row on screen two): not a cut.
-const outside = (box, clip) => box.bottom <= clip.top || box.top >= clip.bottom || box.right <= clip.left || box.left >= clip.right;
-function hidden(element, view, depth = 30) {
-    try {
-        for (let node = element, n = 0; node && n < depth; node = node.parentElement, n++) {
-            const style = view.getComputedStyle(node);
-            if (style && (Number(style.opacity) === 0 || style.visibility === "hidden" || style.display === "none"))
-                return true;
-        }
-    }
-    catch { /* Shown. */ }
-    return false;
-}
-const NAV_FILLS = ["75,84,93", "42,47,54"];
-function navRowVerdict(seen) {
-    if (!NAV_FILLS.includes(seen.fill))
-        return { id: "navFocus", ok: false, why: `focused entry fill rgb(${seen.fill || "none"}), not Core's plate` };
-    if (!seen.leftBar)
-        return { id: "navFocus", ok: false, why: "focused entry has no crimson left bar" };
-    if (seen.lightLayer)
-        return { id: "navFocus", ok: false, why: "a light layer covers the plate", where: seen.lightLayer };
-    const [r, g, b] = seen.text.split(",").map(Number);
-    if (!(r >= 235 && g >= 235 && b >= 235))
-        return { id: "navFocus", ok: false, why: `focused entry text rgb(${seen.text}), not white` };
-    return { id: "navFocus", ok: true };
-}
-function checkNavRow(element, view) {
-    try {
-        const style = view.getComputedStyle(element);
-        let lightLayer;
-        const layers = [[element, "::before"], [element, "::after"], ...Array.from(element.querySelectorAll("*")).slice(0, 30).map(child => [child, undefined])];
-        for (const [node, pseudo] of layers) {
-            const layer = view.getComputedStyle(node, pseudo);
-            const key = rgbKey(String(layer?.backgroundColor ?? ""));
-            const alpha = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(String(layer?.backgroundColor ?? ""));
-            const [r, g, b] = key.split(",").map(Number);
-            if (key && (alpha ? Number(alpha[1]) : 1) > 0.3 && r >= 150 && g >= 150 && b >= 150) {
-                lightLayer = `${label(node)}${pseudo ?? ""}`;
-                break;
-            }
-        }
-        return navRowVerdict({ fill: rgbKey(String(style.backgroundColor ?? "")), leftBar: drawsLeftBar(style.backgroundImage), text: rgbKey(String(style.color ?? "")), lightLayer });
-    }
-    catch {
-        return { id: "navFocus", ok: true };
-    }
-}
-// 3.4.18 (V17: the focused Library cover grows again): a grown cover never reaches over the tab row above it. Pure.
-function coverUnderTabs(cover, tabRow, slack = 0.5) {
-    if (!tabRow || tabRow.bottom <= tabRow.top)
-        return { id: "coverClip", ok: true };
-    const overlapsX = cover.left < tabRow.right && tabRow.left < cover.right;
-    if (overlapsX && cover.top < tabRow.bottom - slack && cover.bottom > tabRow.top)
-        return { id: "coverClip", ok: false, why: `the focused cover reaches ${Math.round(tabRow.bottom - cover.top)} px over the tab row` };
-    return { id: "coverClip", ok: true, where: "below the tab row" };
-}
-function checkCoverUnderTabs(cover, tabRow) {
-    const a = rect(cover), b = tabRow ? rect(tabRow) : undefined;
-    return a ? coverUnderTabs(a, b) : { id: "coverClip", ok: true };
-}
-// 3.4.19 (W12, W4: the focused cover in the Library's last visible row ran under the footer and hid its line): the whole
-// focused cover, its bar inside it, is on screen and above the footer. Pure: `footerTop` undefined means no footer.
-function coverOnScreen(cover, viewport, footerTop, slack = 0.5) {
-    const floor = Number.isFinite(footerTop) && footerTop > 0 ? Math.min(footerTop, viewport.height || Infinity) : viewport.height || Infinity;
-    if (cover.bottom <= 0 || cover.top >= floor && cover.top >= (viewport.height || Infinity))
-        return { id: "coverClip", ok: true, where: "scrolled out of view" };
-    if (cover.bottom > floor + slack)
-        return { id: "coverClip", ok: false, why: `the focused cover runs ${Math.round(cover.bottom - floor)} px under the footer` };
-    if (cover.top < -slack)
-        return { id: "coverClip", ok: false, why: `the focused cover is cut ${Math.round(-cover.top)} px at the top of the screen` };
-    if (viewport.width > 0 && (cover.left < -slack || cover.right > viewport.width + slack))
-        return { id: "coverClip", ok: false, why: "the focused cover runs off the side of the screen" };
-    return { id: "coverClip", ok: true, where: "on screen" };
-}
-function checkCoverOnScreen(cover, doc) {
-    const box = rect(cover);
-    const view = doc?.defaultView;
-    if (!box || !view)
-        return { id: "coverClip", ok: true };
-    // 3.4.20 (X5, tour 3.4.19 home-favorites: "cut 180 px at the top" with no cover focused on screen): Home's screen one
-    // stays mounted, at opacity 0, while screen two shows; its Recent shelf keeps Steam's focus mark on the cover last
-    // focused there, scrolled up under the top bar. A cover that is not drawn is no clip (the capture shows the Favorites
-    // grid well below the tab row: the layout was right, the probe measured a hidden cover).
-    if (hidden(cover, view))
-        return { id: "coverClip", ok: true, where: "not drawn" };
-    let footerTop;
-    try {
-        const footer = Array.from(doc.querySelectorAll(FOOTER_SELECTOR)).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; });
-        footerTop = footer ? rect(footer)?.top : undefined;
-    }
-    catch {
-        footerTop = undefined;
-    }
-    return coverOnScreen(box, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }, footerTop);
-}
-// A focused cover is fully visible: no ancestor clips it.
-function checkCoverClip(cover, view) {
-    const box = rect(cover);
-    if (!box || hidden(cover, view))
-        return { id: "coverClip", ok: true };
-    for (let current = cover.parentElement, depth = 0; current && depth < 30; current = current.parentElement, depth++) {
-        let computed;
-        try {
-            computed = view.getComputedStyle(current);
-        }
-        catch {
-            computed = undefined;
-        }
-        const ox = String(computed?.overflowX ?? "visible"), oy = String(computed?.overflowY ?? "visible");
-        if (ox === "visible" && oy === "visible")
-            continue;
-        const clip = rect(current);
-        if (!clip)
-            continue;
-        if (outside(box, clip))
-            return { id: "coverClip", ok: true, where: "scrolled out of view" };
-        const scrolls = (overflow) => /(auto|scroll)/.test(overflow);
-        const scroll = { scrollTop: Number(current.scrollTop) || 0, scrollLeft: Number(current.scrollLeft) || 0, scrollHeight: Number(current.scrollHeight) || 0,
-            scrollWidth: Number(current.scrollWidth) || 0, clientHeight: Number(current.clientHeight) || 0, clientWidth: Number(current.clientWidth) || 0, scrollsX: scrolls(ox), scrollsY: scrolls(oy) };
-        const cut = clipSides(box, clip, scroll);
-        if (cut.top > 0.5 || cut.bottom > 0.5 || cut.left > 0.5 || cut.right > 0.5)
-            return { id: "coverClip", ok: false, why: `cut by ${label(current)} (${Math.round(cut.top)} px at the top)`, where: label(cover) };
-    }
-    return { id: "coverClip", ok: true };
-}
-// ---- 3.4.16: toggles (Steam's shape, Core's colours) ----
-// A colour as "r,g,b" (alpha dropped), or "" when it is not a plain rgb()/rgba() value.
-function rgbKey(value) {
-    const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(String(value ?? ""));
-    return m ? `${m[1]},${m[2]},${m[3]}` : "";
-}
-const hexKey = (hex) => { const n = parseInt(hex.replace("#", ""), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; };
-// The verdict over a page's toggles: each is Steam's (its class), on ones crimson and off ones gunmetal, and all of one
-// size (within a pixel) with Steam's proportions (wider than tall). Pure: tests/core3416.test.mjs.
-function toggleVerdict(toggles, colours) {
-    if (!toggles.length)
-        return [];
-    const on = hexKey(colours.onTrack), off = hexKey(colours.offTrack);
-    const foreign = toggles.find(item => !item.steam);
-    if (foreign)
-        return [{ id: "toggles", ok: false, why: "a toggle that is not Steam's own", where: foreign.where }];
-    const wrong = toggles.find(item => item.track && item.track !== (item.on ? on : off));
-    if (wrong)
-        return [{ id: "toggles", ok: false, why: `${wrong.on ? "on" : "off"} track rgb(${wrong.track}), not Core's ${wrong.on ? "crimson" : "gunmetal"}`, where: wrong.where }];
-    const sized = toggles.filter(item => item.width > 0 && item.height > 0);
-    const odd = sized.find(item => item.width <= item.height || Math.abs(item.width - sized[0].width) > 1 || Math.abs(item.height - sized[0].height) > 1);
-    if (odd)
-        return [{ id: "toggles", ok: false, why: `a toggle ${Math.round(odd.width)}x${Math.round(odd.height)} beside ${Math.round(sized[0].width)}x${Math.round(sized[0].height)}`, where: odd.where }];
-    // 3.4.18 (V14): the on and off tracks are one shape: the same size and the same corner radius.
-    const shaped = sized.filter(item => typeof item.radius === "number" && Number.isFinite(item.radius));
-    const onTrack = shaped.find(item => item.on), offTrack = shaped.find(item => !item.on);
-    if (onTrack && offTrack && (Math.abs(onTrack.radius - offTrack.radius) > 0.5 || Math.abs(onTrack.width - offTrack.width) > 1 || Math.abs(onTrack.height - offTrack.height) > 1))
-        return [{ id: "toggles", ok: false, why: `on track ${Math.round(onTrack.width)}x${Math.round(onTrack.height)} r${Math.round(onTrack.radius)} beside off ${Math.round(offTrack.width)}x${Math.round(offTrack.height)} r${Math.round(offTrack.radius)}`, where: onTrack.where }];
-    return [{ id: "toggles", ok: true }];
-}
-// Reads the page's toggles: Steam's (the toggle map's Toggle class, its rail and On) and anything else that acts as a
-// switch (role="switch", Core's retired pill classes).
-// A corner radius in px: "12px", or a share of the height ("50%"), capped at half the height (what is drawn).
-function trackRadius(value, height) {
-    const text = String(value ?? "").trim().split(/\s+/)[0];
-    const n = parseFloat(text);
-    if (!Number.isFinite(n))
-        return undefined;
-    const px = text.endsWith("%") ? (n / 100) * height : n;
-    return height > 0 ? Math.min(px, height / 2) : px;
-}
-function checkToggles(doc, dom, colours) {
-    const view = doc?.defaultView;
-    if (!view)
-        return [];
-    const seen = [];
-    let steam = [];
-    try {
-        steam = dom.toggle ? Array.from(doc.querySelectorAll(dom.toggle)).slice(0, 24) : [];
-    }
-    catch {
-        steam = [];
-    }
-    for (const toggle of steam) {
-        try {
-            const rail = dom.toggleRail ? toggle.querySelector(dom.toggleRail) ?? (toggle.matches(dom.toggleRail) ? toggle : null) : null;
-            const r = rect(rail ?? toggle);
-            if (!r || r.right - r.left <= 0)
-                continue;
-            const on = !!dom.toggleOn && (toggle.matches(dom.toggleOn) || !!rail?.matches?.(dom.toggleOn));
-            const computed = view.getComputedStyle(rail ?? toggle);
-            const radius = trackRadius(computed?.borderTopLeftRadius, r.bottom - r.top);
-            seen.push({ steam: true, on, track: rgbKey(computed.backgroundColor), width: r.right - r.left, height: r.bottom - r.top, ...(radius !== undefined ? { radius } : {}), where: label(toggle) });
-        }
-        catch { /* Next. */ }
-    }
-    let others = [];
-    try {
-        others = Array.from(doc.querySelectorAll('[role="switch"],.ph-switch,.ph-quick-toggle')).slice(0, 12);
-    }
-    catch {
-        others = [];
-    }
-    for (const other of others) {
-        try {
-            if (dom.toggle && (other.closest(dom.toggle) || other.querySelector(dom.toggle)))
-                continue;
-        }
-        catch { /* Counted. */ }
-        const r = rect(other);
-        if (r && r.right - r.left > 0)
-            seen.push({ steam: false, on: false, track: "", width: r.right - r.left, height: r.bottom - r.top, where: label(other) });
-    }
-    return toggleVerdict(seen, colours);
-}
-// ---- 3.4.16: every black background has stars ----
-// The probe's points: a few places across the page, away from the edges' chrome.
-const STAR_POINTS = [[0.5, 0.3], [0.12, 0.55], [0.88, 0.55], [0.5, 0.8]];
-const isStarCanvas = (element) => { try {
-    return String(element?.tagName ?? "").toLowerCase() === "canvas" && (element.hasAttribute("data-core-ui-stars") || element.hasAttribute("data-core-stars"));
-}
-catch {
-    return false;
-} };
-const nearBlack = (key) => { const [r, g, b] = key.split(",").map(Number); return key !== "" && r <= 16 && g <= 16 && b <= 16; };
-// One point's stack (topmost first, as elementsFromPoint answers): a star canvas anywhere in it passes; else the first
-// thing that paints the point decides: art (an image, a video, another canvas) passes, an opaque near-black fill fails
-// unless it holds a live star canvas over the point (`holdsStars`).
-// 3.4.17 (tour 3.4.16 U1: the probe fired on about 50 pages, the Dashboard's own CoreStars included): every star canvas
-// is pointer-events: none, and elementsFromPoint leaves such elements out, so no stack ever held one and every host's
-// own black (which the canvas paints over, at z-index -1 inside it) read as "no stars". The canvases are now found by
-// themselves (starCanvasesAt); a black fill that contains one passes, and one that does not (a black layer stacked above
-// the stars) still fails.
-function starsAt(stack) {
-    if (stack.some(item => item.star))
-        return { ok: true };
-    for (const item of stack) {
-        if (item.tag === "img" || item.tag === "video" || item.tag === "canvas" || item.tag === "svg")
-            return { ok: true };
-        if (item.fill && item.alpha >= 0.95)
-            return !nearBlack(item.fill) || item.holdsStars ? { ok: true } : { ok: false, where: item.where };
-    }
-    // Nothing paints the point: a transparent window (a toast's, a menu's) over whatever is behind it.
-    return { ok: true };
-}
-// The live star canvases drawn over a point: shown (not display: none, not hidden, not transparent) and covering it.
-function starCanvasesAt(doc, view, x, y) {
-    let all = [];
-    try {
-        all = Array.from(doc.querySelectorAll("canvas[data-core-ui-stars], canvas[data-core-stars]")).slice(0, 40);
-    }
-    catch {
-        all = [];
-    }
-    return all.filter(canvas => {
-        try {
-            const style = view.getComputedStyle(canvas);
-            if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0)
-                return false;
-            const box = canvas.getBoundingClientRect();
-            return box.width > 0 && box.height > 0 && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
-        }
-        catch {
-            return false;
-        }
-    });
-}
-function checkStars(doc) {
-    const view = doc?.defaultView;
-    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
-    if (!view || !(width > 0) || !(height > 0) || typeof doc.elementsFromPoint !== "function")
-        return [];
-    for (const [fx, fy] of STAR_POINTS) {
-        let elements = [];
-        try {
-            elements = Array.from(doc.elementsFromPoint(width * fx, height * fy)).slice(0, 40);
-        }
-        catch {
-            elements = [];
-        }
-        const canvases = starCanvasesAt(doc, view, width * fx, height * fy);
-        const stack = elements.map(element => {
-            let fill = "", alpha = 0;
-            try {
-                const background = String(view.getComputedStyle(element).backgroundColor ?? "");
-                fill = rgbKey(background);
-                const a = /rgba\([^)]*,\s*([\d.]+)\s*\)/i.exec(background);
-                alpha = fill ? (a ? Number(a[1]) : 1) : 0;
-            }
-            catch { /* Clear. */ }
-            let holdsStars = false;
-            try {
-                holdsStars = canvases.some(canvas => element !== canvas && element.contains(canvas));
-            }
-            catch {
-                holdsStars = false;
-            }
-            return { tag: String(element?.tagName ?? "").toLowerCase(), star: isStarCanvas(element), fill, alpha, where: label(element), holdsStars };
-        });
-        const verdict = starsAt(stack);
-        if (!verdict.ok)
-            return [{ id: "stars", ok: false, why: `a black background with no stars at ${Math.round(fx * 100)}%,${Math.round(fy * 100)}%`, where: verdict.where }];
-    }
-    return [{ id: "stars", ok: true }];
-}
-// One page's checks: the backdrops, the tab rows, and the element with Steam's focus now (and, if it is a cover, its clip).
-// ---- 3.4.17 (tour 3.4.16 U12): a Core page's last row clears Steam's footer ----
-// The footer's band: Steam's footer bar (the hints at the bottom), from its top edge to the screen's bottom.
-const FOOTER_SELECTOR = '#Footer, [class*="BasicFooter"], [class*="FooterLegend"]';
-// Pure: the last row's bottom edge when the page is scrolled to its end must sit above the footer's top edge. `scrollRoom`
-// is how far the page can still scroll down; the row moves up by that much at the end.
-function clearsFooter(rowBottom, scrollRoom, footerTop) {
-    return rowBottom - Math.max(0, scrollRoom) <= footerTop + 0.5;
-}
-function scrollerOf(element, view) {
-    for (let node = element?.parentElement; node; node = node.parentElement) {
-        try {
-            const style = view.getComputedStyle(node);
-            if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1)
-                return node;
-        }
-        catch {
-            return undefined;
-        }
-    }
-    return undefined;
-}
-// The lowest line of visible text inside `root` (its text nodes' line boxes), or undefined when it holds none.
-function lastTextLine(root, limit = 4000) {
-    let best;
-    try {
-        const doc = root.ownerDocument;
-        const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
-        for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
-            if (!String(node.textContent ?? "").trim())
-                continue;
-            const range = doc.createRange();
-            range.selectNodeContents(node);
-            for (const r of Array.from(range.getClientRects())) {
-                if (r.bottom - r.top <= 0 || r.right - r.left <= 0)
-                    continue;
-                if (!best || r.bottom > best.bottom)
-                    best = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-            }
-        }
-    }
-    catch { /* What was read. */ }
-    return best;
-}
-function checkFooterClear(doc) {
-    const view = doc?.defaultView;
-    if (!view)
-        return [];
-    let pages = [];
-    try {
-        pages = Array.from(doc.querySelectorAll(".core-settings-merged")).filter(page => rect(page));
-    }
-    catch {
-        pages = [];
-    }
-    const page = pages.find(item => { const r = rect(item); return !!r && r.right - r.left > 0; });
-    if (!page)
-        return [];
-    let footer;
-    try {
-        footer = Array.from(doc.querySelectorAll(FOOTER_SELECTOR)).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; });
-    }
-    catch {
-        footer = undefined;
-    }
-    const footerBox = footer ? rect(footer) : undefined;
-    if (!footerBox)
-        return [];
-    // 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer while the probe passed):
-    // the last line of text on the page, not the last row's box (a credit or a hint is text outside every row).
-    const last = lastTextLine(page);
-    if (!last)
-        return [];
-    const scroller = scrollerOf(page, view);
-    const room = scroller ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop : 0;
-    return [clearsFooter(last.bottom, room, footerBox.top) ? { id: "footerClear", ok: true }
-            : { id: "footerClear", ok: false, why: `the last line of text ends ${Math.round(last.bottom - Math.max(0, room) - footerBox.top)} px under the footer`, where: label(page) }];
-}
-function searchPillVerdict(seen) {
-    if (seen.width > 560.5)
-        return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.width)} px wide (560 at most)` };
-    if (seen.top !== undefined && seen.width < 300)
-        return { id: "searchPill", ok: false, why: `the search pill is collapsed (${Math.round(seen.width)} px wide)` };
-    if (seen.top !== undefined && seen.barBottom !== undefined && seen.top < seen.barBottom - 0.5)
-        return { id: "searchPill", ok: false, why: "the search pill sits in the top bar, not under it" };
-    if (seen.top !== undefined && seen.tabsTop !== undefined && seen.top + seen.height > seen.tabsTop + 0.5)
-        return { id: "searchPill", ok: false, why: "the search pill overlaps the tabs" };
-    if (seen.centreOffset !== undefined && Math.abs(seen.centreOffset) > 24)
-        return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.centreOffset)} px off centre` };
-    if (seen.iconTabs)
-        return { id: "searchPill", ok: false, why: `${seen.iconTabs} search tab(s) draw an icon` };
-    if (seen.tickedCovers)
-        return { id: "searchPill", ok: false, why: `${seen.tickedCovers} result(s) with a cover carry the coverless gradient or tick` };
-    if (Math.abs(seen.height - 44) > 1.5)
-        return { id: "searchPill", ok: false, why: `the search pill is ${Math.round(seen.height)} px tall, not 44` };
-    if (seen.innerPaint.length)
-        return { id: "searchPill", ok: false, why: `${seen.innerPaint[0]} inside the pill draws its own line or fill` };
-    return { id: "searchPill", ok: true };
-}
-function checkSearchPill(doc) {
-    try {
-        if (doc?.documentElement?.getAttribute?.("data-core-page") !== "search")
-            return [];
-        const pill = doc.querySelector("[data-core-search-pill]");
-        const view = doc.defaultView;
-        const box = pill ? rect(pill) : undefined;
-        if (!pill || !view || !box || box.right <= box.left)
-            return [];
-        const innerPaint = [];
-        for (const node of Array.from(pill.querySelectorAll("input, div, span, label")).slice(0, 30)) {
-            if (node.matches?.("[data-core-search-voice], [data-core-search-voice] *, [data-core-search-clear], [data-core-search-clear] *"))
-                continue;
-            const style = view.getComputedStyle(node), after = view.getComputedStyle(node, "::after");
-            const image = String(style?.backgroundImage ?? "none"), drawn = String(after?.content ?? "none");
-            if ((image && image !== "none") || (drawn && drawn !== "none" && drawn !== "normal"))
-                innerPaint.push(label(node));
-        }
-        // 3.4.21 (Y7, Y13): the pill's place (the top bar is its parent: header > pill), the tabs under it, the tab icons and
-        // the results' coverless marks.
-        const bar = pill.parentElement ? rect(pill.parentElement) : undefined;
-        let tabsTop;
-        try {
-            const tagged = Array.from(doc.querySelectorAll("[data-core-tab-density]")).map((node) => rect(node)).filter((r) => r && r.bottom > r.top);
-            tabsTop = tagged.length ? Math.min(...tagged.map(r => r.top)) : undefined;
-        }
-        catch {
-            tabsTop = undefined;
-        }
-        let iconTabs = 0, tickedCovers = 0;
-        try {
-            iconTabs = doc.querySelectorAll("[data-core-tab-density] [data-core-icon]").length;
-        }
-        catch {
-            iconTabs = 0;
-        }
-        try {
-            for (const art of Array.from(doc.querySelectorAll("[data-core-search-art]:not([data-core-search-coverless])")).slice(0, 40))
-                if (String(view.getComputedStyle(art)?.backgroundImage ?? "").includes("gradient"))
-                    tickedCovers++;
-        }
-        catch {
-            tickedCovers = 0;
-        }
-        const width = Number(view.innerWidth) || 0;
-        return [searchPillVerdict({ width: box.right - box.left, height: box.bottom - box.top, innerPaint, top: box.top, barBottom: bar && bar.bottom > bar.top && bar.bottom < box.bottom + 200 ? Math.min(bar.bottom, 80) : undefined,
-                tabsTop, centreOffset: width ? (box.left + box.right) / 2 - width / 2 : undefined, iconTabs, tickedCovers })];
-    }
-    catch {
-        return [];
-    }
-}
-function pageChecks(doc, dom) {
-    const view = doc?.defaultView;
-    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
-        // 3.4.20 (X6, X8, X9, X17).
-        ...checkMediaEmptyPlate(doc), ...checkTabsClear(doc, dom), ...checkPlayColour(doc, dom.play), ...checkDownloadsBlue(doc),
-        // 3.4.20 (X21, X22, X23): Quick Access's Jarvis, Notifications and Core panels.
-        ...checkQuickCore(doc), ...checkJarvisQam(doc), ...checkQamNotifications(doc),
-        // 3.4.21 (Y4, Y8, Y11, Y12, Y15, Y16, Y17).
-        ...checks3421(doc),
-        // 3.4.22 (agent m4/3422-pages: Z3, Z21, ...).
-        ...checksPages3422(doc, dom),
-        // 3.4.22 (Z19, Z32).
-        ...checkSteamMenuFocus(doc), ...checkSearchChips(doc),
-        ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
-    let focused;
-    try {
-        focused = Array.from(doc.querySelectorAll(".gpfocus")).pop();
-    }
-    catch {
-        focused = undefined;
-    }
-    if (focused && view) {
-        out.push(...checkFocused(focused, view));
-        const cover = dom.capsule ? (focused.matches?.(dom.capsule) ? focused : focused.querySelector?.(dom.capsule)) : undefined;
-        if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile,.core-home-tile"))
-            out.push(checkCoverClip(cover ?? focused, view), checkCoverOnScreen(cover ?? focused, doc));
-        // 3.4.20 (X15): a Steam cover focused under a strip (the Library's): the strip names it, on top.
-        out.push(...checkFocusStrip(doc, cover));
-    }
-    return out;
-}
-// ---- 3.4.19 (W19, game view parity): the plumbing probe and the game page's geometry ----
-// What no main game tab may show (equal to coreGameView.ts CORE_GAME_PARITY.plumbing; a test keeps them equal): the
-// emulator, the ROM server, the mods plugin, ROM and patch file types, a Windows path. They belong in Properties.
-const PLUMBING_WORDS = ["PCSX2", "RomM", "Forge", ".chd", ".pnach", "C:\\"];
-const PLUMBING_PATTERN = /\bPCSX2\b|\bRomM\b|\bForge\b|\.chd\b|\.pnach\b|C:\\/g;
-// The plumbing words found in a text, once each, in the order of PLUMBING_WORDS.
-function plumbingIn(text) {
-    const found = new Set();
-    for (const match of String(text ?? "").matchAll(PLUMBING_PATTERN))
-        found.add(match[0]);
-    return PLUMBING_WORDS.filter(word => found.has(word));
-}
-const isGamePage = (doc) => { try {
-    return doc?.documentElement?.getAttribute?.("data-core-page") === "game";
-}
-catch {
-    return false;
-} };
-const ROM_VIEW = ".romm-game-view";
-// The game view's root on this document: The Collector's ROM view, else Steam's app details container.
-function gameRoot(doc, steamContainer) {
-    try {
-        const rom = doc.querySelector(ROM_VIEW);
-        if (rom)
-            return rom;
-    }
-    catch { /* Steam's below. */ }
-    try {
-        return steamContainer ? doc.querySelector(steamContainer) : undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-// The text on screen inside `root`: text nodes with a line box inside the viewport (a tab's hidden panes and scrolled-away
-// parts are not shown, so they do not count). Properties is a dialog outside the game view and never read.
-function visibleText(root, viewport, limit = 4000) {
-    const parts = [];
-    try {
-        const doc = root.ownerDocument;
-        const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
-        for (let node = walker.nextNode(), n = 0; node && n < limit; node = walker.nextNode(), n++) {
-            const text = String(node.textContent ?? "").trim();
-            if (!text)
-                continue;
-            const range = doc.createRange();
-            range.selectNodeContents(node);
-            const shown = Array.from(range.getClientRects()).some(r => r.right > r.left && r.bottom > r.top && r.right > 0 && r.bottom > 0 && r.left < viewport.width && r.top < viewport.height);
-            if (shown)
-                parts.push(text);
-        }
-    }
-    catch { /* What was read. */ }
-    return parts.join("\n");
-}
-function checkPlumbing(doc, steamContainer) {
-    if (!isGamePage(doc))
-        return [];
-    const view = doc.defaultView;
-    const root = gameRoot(doc, steamContainer);
-    if (!root || !view)
-        return [];
-    const words = plumbingIn(visibleText(root, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }));
-    return [words.length ? { id: "plumbing", ok: false, why: `shows ${words.join(", ")}`, where: label(root) } : { id: "plumbing", ok: true }];
-}
-const ROM_TAB_ROW = ":is(.romm-game-view,.romm-core-page) .romm-tab-bar";
-const ROM_PLAY = ":is(.romm-game-view,.romm-core-page) :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
-function onScreen$1(element, viewport) {
-    const r = element ? rect(element) : undefined;
-    return r && r.right > r.left && r.bottom > r.top && r.bottom > 0 && r.top < viewport.height && r.right > 0 && r.left < viewport.width ? r : undefined;
-}
-// "a,b" x "c,d" -> "a c,a d,b c,b d" (a scope and a target that may each be a list).
-function descendantList(scope, target) {
-    if (!target)
-        return undefined;
-    const split = (value) => value.split(",").map(part => part.trim()).filter(Boolean);
-    if (!scope)
-        return split(target).join(",");
-    return split(scope).flatMap(a => split(target).map(b => `${a} ${b}`)).join(",") || undefined;
-}
-// 3.4.20 (X5, tour 3.4.19 game-parity: "not measured: tab row, Play"): the probe read Steam's tab row only as
-// {tabbedpage.TabRow} inside {appdetails.AppDetailsContainer} and Play only as {actionbutton.PlayButton}, and wanted the
-// row's top at 0 or more. It now reads the row as the tour itself finds it (TabRow or TabHeaderRowWrapper, the
-// libraryTabRow target), Play as Core's play rule styles it (PlayButton, the button in PlayButtonContainer, the first
-// button of ActionButtonAndStatusPanel), The Collector's row and Play inside its page root (.romm-game-view or
-// .romm-core-page), and a sticky row sitting a pixel above 0 still counts. `dom.tabRow` and `dom.play` may be lists.
-function gameGeometry(doc, dom) {
-    if (!isGamePage(doc))
-        return undefined;
-    const view = doc.defaultView;
-    if (!view)
-        return undefined;
-    const viewport = { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 };
-    // 3.4.21 (Y10): a document with no screen to speak of (Steam's 1 x 1 SharedJSContext, a 65 x 160 menu window) shows no
-    // game page, whatever its route says.
-    if (viewport.width < GAME_DOC_MIN.widthPx || viewport.height < GAME_DOC_MIN.heightPx)
-        return undefined;
-    let rom = false;
-    try {
-        rom = !!doc.querySelector(":is(.romm-game-view,.romm-core-page)");
-    }
-    catch {
-        rom = false;
-    }
-    const all = (selector, limit = 8) => { try {
-        return selector ? Array.from(doc.querySelectorAll(selector)).slice(0, limit) : [];
-    }
-    catch {
-        return [];
-    } };
-    const header = all(dom.header).find(element => {
-        const r = onScreen$1(element, viewport);
-        if (!r)
-            return false;
-        try {
-            if (element.getAttribute("data-core-ui-header") === "hidden")
-                return false;
-            const style = view.getComputedStyle(element);
-            return Number(style.opacity) > 0.1 && style.visibility !== "hidden" && style.display !== "none";
-        }
-        catch {
-            return true;
-        }
-    });
-    const rowSelector = rom ? ROM_TAB_ROW : descendantList(dom.steamContainer, dom.tabRow);
-    // 3.4.21 (Y10): Steam's row read inside its details container first, else anywhere on the page.
-    let rows = all(rowSelector, 12);
-    if (!rows.length && !rom && dom.tabRow && rowSelector !== dom.tabRow)
-        rows = all(dom.tabRow, 12);
-    const row = rows.map(element => onScreen$1(element, viewport)).filter((r) => !!r && r.top >= -2 && r.top < viewport.height * 0.6).sort((a, b) => a.top - b.top)[0];
-    const playSelector = rom ? ROM_PLAY : dom.play;
-    const plays = all(playSelector, 12);
-    const play = plays.map(element => onScreen$1(element, viewport)).find(r => !!r && r.right - r.left > 20 && r.bottom - r.top > 10);
-    const out = { rom, topBar: !!header, seen: { rows: rows.length, plays: plays.length } };
-    if (row)
-        out.tabRowTop = Math.round(Math.max(0, row.top) * 10) / 10;
-    if (play)
-        out.play = { left: Math.round(play.left), top: Math.round(play.top), width: Math.round((play.right - play.left) * 10) / 10, height: Math.round((play.bottom - play.top) * 10) / 10 };
-    return out;
-}
-// The parity verdict between the two pages is coreUiTour.ts gameParity (the tour compares the captures).
-// 3.4.21 (Y10): the smallest window that can show a game page.
-const GAME_DOC_MIN = { widthPx: 320, heightPx: 240 };
-// ---- 3.4.19 (W20, Home polish): the hero title, the top bar on screen two, the tab row's place ----
-const HOME_ONE = "[data-core-home-one]";
-const homeOneOff = (doc) => { try {
-    return doc.documentElement.hasAttribute("data-core-home-one-off");
-}
-catch {
-    return false;
-} };
-// Pure: the title is shown (words in it) and ends above the shelf's covers.
-function heroTitleVerdict(title, rowTop) {
-    if (!title || !title.text.trim())
-        return { id: "heroTitle", ok: false, why: "no title above the shelf for the focused game" };
-    if (rowTop !== undefined && title.bottom > rowTop + 0.5)
-        return { id: "heroTitle", ok: false, why: `the title runs ${Math.round(title.bottom - rowTop)} px into the shelf` };
-    return { id: "heroTitle", ok: true };
-}
-// Home's screen one on screen (3.4.20, X13: either page, Home's Recent games or Consoles), an item focused: the newest
-// title layer and the covers' top.
-function checkHeroTitle(doc) {
-    let one;
-    try {
-        one = doc.querySelector('[data-core-home-one="home"], [data-core-home-one="consoles"]');
-    }
-    catch {
-        one = undefined;
-    }
-    if (!one || homeOneOff(doc))
-        return [];
-    let focused;
-    try {
-        focused = one.querySelector(".core-row .core-tile.gpfocus, .core-row .core-tile:focus");
-    }
-    catch {
-        focused = undefined;
-    }
-    if (!focused || String(focused.className).includes("core-plain"))
-        return [];
-    let layer;
-    try {
-        layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in")).pop();
-    }
-    catch {
-        layer = undefined;
-    }
-    let box = layer ? rect(layer) : undefined;
-    // 3.4.20 (X13): the text's box, without the padding its clip box keeps for the shadow (coreHomeScreen.tsx clipPadPx).
-    if (box) {
-        try {
-            const pad = parseFloat(String(doc.defaultView?.getComputedStyle?.(layer)?.paddingBottom ?? "0")) || 0;
-            box = { ...box, bottom: box.bottom - pad };
-        }
-        catch { /* As measured. */ }
-    }
-    let rowTop;
-    try {
-        const tops = (Array.from(one.querySelectorAll(".core-row .core-tile")).map(tile => rect(tile)?.top).filter((top) => typeof top === "number"));
-        rowTop = tops.length ? Math.min(...tops) : undefined;
-    }
-    catch {
-        rowTop = undefined;
-    }
-    return [heroTitleVerdict(layer && box ? { text: String(layer.textContent ?? ""), bottom: box.bottom } : undefined, rowTop)];
-}
-// Home's screen two (its screen one scrolled away): the top bar is on screen, not hidden.
-function checkHomeTopBar(doc, header) {
-    if (!header || !homeOneOff(doc))
-        return [];
-    let present = false;
-    try {
-        present = !!doc.querySelector(HOME_ONE);
-    }
-    catch {
-        present = false;
-    }
-    if (!present)
-        return [];
-    const view = doc.defaultView;
-    let bars = [];
-    try {
-        bars = Array.from(doc.querySelectorAll(header)).slice(0, 4);
-    }
-    catch {
-        bars = [];
-    }
-    const shown = bars.some(bar => {
-        const r = rect(bar);
-        if (!r || r.bottom <= 0 || r.bottom - r.top <= 0)
-            return false;
-        try {
-            if (bar.getAttribute("data-core-ui-header") === "hidden")
-                return false;
-            return Number(view?.getComputedStyle?.(bar)?.opacity ?? 1) > 0.1;
-        }
-        catch {
-            return true;
-        }
-    });
-    return [shown ? { id: "homeTopBar", ok: true } : { id: "homeTopBar", ok: false, why: "the top bar is hidden on Home's screen two" }];
-}
-function homeRowGeometry(doc, dom) {
-    if (!dom.tabRow || !dom.tab)
-        return undefined;
-    let page = "";
-    try {
-        page = doc.querySelector(HOME_ONE)?.getAttribute("data-core-home-one") ?? "";
-    }
-    catch {
-        page = "";
-    }
-    if (!page)
-        return undefined;
-    const view = doc.defaultView;
-    const height = Number(view?.innerHeight) || 0;
-    let rows = [];
-    try {
-        rows = Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 4);
-    }
-    catch {
-        rows = [];
-    }
-    const row = rows.find(item => { const r = rect(item); return !!r && r.bottom > 0 && r.top < height && r.right > r.left; });
-    const box = row ? rect(row) : undefined;
-    if (!row || !box)
-        return undefined;
-    const tabs = Array.from(row.querySelectorAll(dom.tab)).slice(0, 12).map(tab => rect(tab)?.left).filter((left) => typeof left === "number").map(left => Math.round(left * 10) / 10);
-    return { page, top: Math.round(box.top * 10) / 10, tabs };
-}
-// ---- 3.4.20 (X15): the focus strip above a grid (the Library's, Search's) ----
-// Pure: a strip is on screen, names the focused cover, and nothing covers it (`top`: what the page shows at its middle is
-// the strip itself or inside it).
-function focusStripVerdict(strip) {
-    if (!strip || !strip.shown)
-        return { id: "focusStrip", ok: false, why: "no strip above the grid for the focused cover" };
-    if (!strip.title.trim())
-        return { id: "focusStrip", ok: false, why: "the strip does not name the focused cover" };
-    if (!strip.top)
-        return { id: "focusStrip", ok: false, why: "the strip is covered by the page" };
-    return { id: "focusStrip", ok: true };
-}
-// A cover focused (`cover`) on a page that keeps a strip ([data-core-focus-strip], coreFocusStrip.ts).
-function checkFocusStrip(doc, cover) {
-    if (!cover)
-        return [];
-    let strips = [];
-    try {
-        strips = Array.from(doc.querySelectorAll("[data-core-focus-strip]"));
-    }
-    catch {
-        strips = [];
-    }
-    if (!strips.length)
-        return [];
-    const strip = strips.find(item => !item.hidden) ?? strips[0];
-    const box = rect(strip);
-    const shown = !strip.hidden && !!box && box.bottom > box.top && box.right > box.left;
-    let top = false;
-    // The strip takes no pointer events (it never blocks a click): for the hit test only, it does.
-    const prior = strip.getAttribute?.("style");
-    try {
-        strip.style.pointerEvents = "auto";
-        const hit = box ? doc.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2) : null;
-        top = !!hit && (hit === strip || strip.contains(hit));
-    }
-    catch {
-        top = false;
-    }
-    try {
-        if (prior === null || prior === undefined)
-            strip.removeAttribute("style");
-        else
-            strip.setAttribute("style", prior);
-    }
-    catch { /* The next sync rewrites it. */ }
-    let title = "";
-    try {
-        title = String(strip.querySelector(".core-strip-title")?.textContent ?? "");
-    }
-    catch {
-        title = "";
-    }
-    const out = [focusStripVerdict({ shown, title, top })];
-    // 3.4.22 (Z18): the focused Library cover's crimson line is drawn above the art.
-    try {
-        if (cover.closest?.("[data-core-library-scroller]")) {
-            const after = doc.defaultView?.getComputedStyle?.(cover, "::after");
-            if (after)
-                out.push(libraryLineVerdict({ content: String(after.content ?? ""), opacity: Number(after.opacity), z: String(after.zIndex ?? ""), color: String(after.backgroundColor ?? "") }));
-        }
-    }
-    catch { /* Not measured. */ }
-    // 3.4.21 (Y1): the grid the strip sits over starts under it (nothing scrolls under the strip or the tab row).
-    try {
-        const scroller = cover.closest?.("[data-core-library-scroller]");
-        const grid = scroller ? rect(scroller) : undefined;
-        if (grid && box && shown)
-            out.push(gridUnderStripVerdict(grid.top, box.bottom));
-    }
-    catch { /* Not measured. */ }
-    return out;
-}
-// 3.4.22 (Z18, tour 3.4.21: no line on Sega's Batman, a faint one on Among Us VR): the focused Library cover's ::after is
-// drawn (content, opacity 1), crimson, and layered at least LIBRARY_LINE_MIN_LAYER (above every layer of Steam's art).
-const LIBRARY_LINE_MIN_LAYER = 60;
-function libraryLineVerdict(line) {
-    if (!line.content || line.content === "none" || line.content === "normal")
-        return { id: "libraryLine", ok: false, why: "the focused cover draws no line" };
-    if (!(line.opacity >= 0.99))
-        return { id: "libraryLine", ok: false, why: `the focused cover's line is at opacity ${line.opacity}` };
-    const z = Number(line.z);
-    if (!(z >= LIBRARY_LINE_MIN_LAYER))
-        return { id: "libraryLine", ok: false, why: `the line sits at z-index ${line.z || "auto"}, under the art's layers (wants ${LIBRARY_LINE_MIN_LAYER})` };
-    if (!/224,\s*49,\s*74/.test(line.color))
-        return { id: "libraryLine", ok: false, why: `the line is ${line.color}, not crimson` };
-    return { id: "libraryLine", ok: true };
-}
-// 3.4.21 (Y1): a Library grid's scroller whose top edge is above the strip's bottom lets covers scroll under it. Pure.
-function gridUnderStripVerdict(gridTop, stripBottom) {
-    return gridTop >= stripBottom - 1 ? { id: "gridUnderStrip", ok: true }
-        : { id: "gridUnderStrip", ok: false, why: `the grid starts ${Math.round(stripBottom - gridTop)} px above the strip's bottom (covers scroll under it)` };
-}
-// ---- 3.4.19 (W22, Media polish): the empty state the tour can always see ----
-// Pure: what an empty Media page must hold. `parts` counts what was found on screen.
-function mediaEmptyVerdict(parts) {
-    if (parts.captures > 0)
-        return undefined;
-    if (!parts.box)
-        return { id: "mediaEmpty", ok: false, why: "no captures and no empty state" };
-    const missing = [!parts.icon && "icon", !parts.title && "title", !parts.body && "body", parts.pills < 2 && `pills (${parts.pills} of 2)`].filter(Boolean);
-    return missing.length ? { id: "mediaEmpty", ok: false, why: `the empty state lacks ${missing.join(", ")}` } : { id: "mediaEmpty", ok: true };
-}
-function checkMediaEmpty(doc) {
-    let page = "";
-    try {
-        page = doc.documentElement.getAttribute("data-core-page") ?? "";
-    }
-    catch {
-        page = "";
-    }
-    if (page !== "media")
-        return [];
-    const shown = (element) => { const r = element ? rect(element) : undefined; return !!r && r.right > r.left && r.bottom > r.top; };
-    const one = (selector) => { try {
-        return shown(doc.querySelector(selector));
-    }
-    catch {
-        return false;
-    } };
-    let captures = 0, pills = 0;
-    try {
-        captures = Array.from(doc.querySelectorAll("[data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img))")).filter(shown).length;
-    }
-    catch {
-        captures = 0;
-    }
-    try {
-        pills = Array.from(doc.querySelectorAll(".core-media-empty .core-media-pill")).filter(shown).length;
-    }
-    catch {
-        pills = 0;
-    }
-    const verdict = mediaEmptyVerdict({ captures, box: one(".core-media-empty"), icon: one(".core-media-empty .core-media-empty-icon"), title: one(".core-media-empty .core-media-empty-title"),
-        body: one(".core-media-empty .core-media-empty-body"), pills });
-    return verdict ? [verdict] : [];
-}
-// ---- 3.4.20 (QUEUE-3.4.15 X6, X8, X16, X9, X17): the tour's probes for this release's fixes ----
-//   mediaEmptyPlate  an empty Media page has no wrapper or false capture drawing focus (X6: one #4B545D plate, a line);
-//   tabsClear        no line of a game tab's content sits half under its sticky tab row (X8, X16: Game Info, Mods);
-//   playColour       a focused Play is exactly #E0314A with no overlay or filter on it (X9: Steam's read #FF567D);
-//   downloadsBlue    nothing on the Downloads page is filled with Steam's blue (X17).
-const PLAY_FOCUS = /^rgba?\(\s*224,\s*49,\s*74(\s*,\s*1)?\s*\)$/;
-// 3.4.22 (Z4): the 3.4.21 "lifted" Play value (#8A1C2C) is withdrawn; every focused Play is #E0314A (PLAY_FOCUS).
-// 3.4.21 (Y6): what composites a focused button with something else and no computed colour shows: a blend mode or a
-// backdrop filter on it or on any of its holders (14 up), or a holder's own ::before / ::after painted over it. Names
-// the first one, so a tour says where a lift comes from instead of only that the colour is off.
-function blendCulprit(element, view) {
-    try {
-        const box = rect(element);
-        let child = undefined;
-        for (let node = element, depth = 0; node && depth < 14 && node.tagName; child = node, node = node.parentElement, depth++) {
-            const style = view.getComputedStyle(node);
-            const blend = String(style.mixBlendMode ?? "normal"), backdrop = String(style.backdropFilter ?? style.webkitBackdropFilter ?? "none");
-            if (blend && blend !== "normal")
-                return { why: `mix-blend-mode ${blend} ${depth ? "on a holder" : "on it"}`, where: label(node) };
-            if (backdrop && backdrop !== "none")
-                return { why: `backdrop-filter ${backdrop} ${depth ? "on a holder" : "on it"}`, where: label(node) };
-            if (depth === 0)
-                continue;
-            for (const pseudo of ["::before", "::after"]) {
-                const layer = view.getComputedStyle(node, pseudo);
-                if (!layer || !layer.content || layer.content === "none" || layer.display === "none" || Number(layer.opacity ?? 1) === 0)
-                    continue;
-                const painted = String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none" || String(layer.backdropFilter ?? "none") !== "none";
-                const z = Number(layer.zIndex);
-                // 3.4.22 (Z10, tour 26 / 27: "a holder's ::before is painted over it (div.romm-game-view)" while the ROM page's
-                // Play photographed exactly #E0314A): a positioned ::before comes first in its holder's tree order, so a later
-                // positioned (or stacking) child paints over it unless the ::before has a z-index above 0. Only a ::before over
-                // a plain static child, one with a positive z-index, or an ::after counts.
-                if (!(painted && (layer.position === "absolute" || layer.position === "fixed") && (!Number.isFinite(z) || z >= 0) && box))
-                    continue;
-                if (pseudo === "::before" && !(Number.isFinite(z) && z > 0) && child && pathChildAbove(view, child))
-                    continue;
-                return { why: `a holder's ${pseudo} is painted over it`, where: label(node) };
-            }
-        }
-    }
-    catch { /* Nothing named. */ }
-    return undefined;
-}
-// 3.4.22 (Z10): whether a holder's child (on the path to the button) paints after the holder's ::before: it is positioned
-// or starts a stacking context of its own.
-function pathChildAbove(view, child) {
-    try {
-        const style = view.getComputedStyle(child);
-        return (style.position && style.position !== "static") || (style.transform && style.transform !== "none") || Number(style.opacity ?? 1) < 1
-            || (style.filter && style.filter !== "none") || (style.isolation === "isolate") || (style.willChange && /transform|opacity/.test(String(style.willChange)));
-    }
-    catch {
-        return false;
-    }
-}
-const steamBlueFill = (value) => {
-    const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(String(value ?? ""));
-    if (!match)
-        return false;
-    const [r, g, b, a] = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
-    return a > 0.05 && b >= 200 && r <= 120 && g >= 120 && b - r >= 100;
-};
-const pageIs = (doc, name) => { try {
-    return doc?.documentElement?.getAttribute?.("data-core-page") === name;
-}
-catch {
-    return false;
-} };
-function checkMediaEmptyPlate(doc) {
-    if (!pageIs(doc, "media"))
-        return [];
-    const view = doc.defaultView;
-    let empty;
-    try {
-        empty = doc.querySelector(".core-media-empty");
-    }
-    catch {
-        empty = undefined;
-    }
-    if (!empty || !view)
-        return [];
-    const suspects = [];
-    for (let node = empty; node && node !== doc.body && suspects.length < 12; node = node.parentElement)
-        suspects.push(node);
-    try {
-        suspects.push(...Array.from(doc.querySelectorAll("[data-react-nav-root] .gpfocus")).filter((element) => !element.closest?.("[data-core-ui-chrome]") && !element.matches?.("button, .DialogButton, [role='tab'], [role='button']")).slice(0, 8));
-    }
-    catch { /* None. */ }
-    for (const element of suspects) {
-        let style, after;
-        try {
-            style = view.getComputedStyle(element);
-            after = view.getComputedStyle(element, "::after");
-        }
-        catch {
-            continue;
-        }
-        const line = after && after.content && after.content !== "none" && CRIMSON$4.test(String(after.backgroundColor ?? "") + String(after.background ?? ""));
-        if (showsFocus(style) || line)
-            return [{ id: "mediaEmptyPlate", ok: false, why: "a wrapper of the empty state draws a focus plate or line", where: label(element) }];
-    }
-    return [{ id: "mediaEmptyPlate", ok: true }];
-}
-// Pure: a text box cut by the row's bottom edge (part above it, part below), within the row's width.
-function cutByRow(text, row, slack = 0.5) {
-    return text.top < row.bottom - slack && text.bottom > row.bottom + slack && text.right > row.left && text.left < row.right;
-}
-function checkTabsClear(doc, dom) {
-    if (!isGamePage(doc))
-        return [];
-    let rom = false;
-    try {
-        rom = !!doc.querySelector(ROM_VIEW);
-    }
-    catch {
-        rom = false;
-    }
-    const selector = rom ? ROM_TAB_ROW : dom.tabRow && dom.steamContainer ? `${dom.steamContainer} ${dom.tabRow}` : undefined;
-    let row;
-    try {
-        row = selector ? doc.querySelector(selector) : undefined;
-    }
-    catch {
-        row = undefined;
-    }
-    const box = row ? rect(row) : undefined;
-    if (!row || !box || box.bottom <= 0)
-        return [];
-    const content = rom ? doc.querySelector(ROM_VIEW) : doc.querySelector(dom.steamContainer);
-    if (!content)
-        return [];
-    // The row's own names end above its bottom edge, so only content lines can be cut by it.
-    let cut;
-    try {
-        const walker = doc.createTreeWalker(content, 4 /* SHOW_TEXT */);
-        for (let node = walker.nextNode(), n = 0; node && n < 600 && !cut; node = walker.nextNode(), n++) {
-            if (!String(node.textContent ?? "").trim())
-                continue;
-            const range = doc.createRange();
-            range.selectNodeContents(node);
-            for (const r of Array.from(range.getClientRects())) {
-                const text = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-                if (cutByRow(text, box)) {
-                    cut = text;
-                    break;
-                }
-            }
-        }
-    }
-    catch {
-        cut = undefined;
-    }
-    return [cut ? { id: "tabsClear", ok: false, why: `a line of the tab's content runs ${Math.round(box.bottom - cut.top)} px under the tab row` } : { id: "tabsClear", ok: true }];
-}
-function checkPlayColour(doc, play) {
-    if (!isGamePage(doc))
-        return [];
-    const view = doc.defaultView;
-    let rom = false;
-    try {
-        rom = !!doc.querySelector(ROM_VIEW);
-    }
-    catch {
-        rom = false;
-    }
-    const selector = rom ? ROM_PLAY : play;
-    let button;
-    try {
-        button = selector ? Array.from(doc.querySelectorAll(selector)).find((element) => element.classList?.contains("gpfocus") || element.matches?.(":focus")) : undefined;
-    }
-    catch {
-        button = undefined;
-    }
-    if (!button || !view)
-        return [];
-    let style, before, after;
-    try {
-        style = view.getComputedStyle(button);
-        before = view.getComputedStyle(button, "::before");
-        after = view.getComputedStyle(button, "::after");
-    }
-    catch {
-        return [];
-    }
-    const overlay = [before, after].some(layer => layer && layer.content && layer.content !== "none" && layer.display !== "none" && Number(layer.opacity ?? 1) > 0
-        && (String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none"));
-    const filtered = String(style.filter ?? "none") !== "none" || Number(style.opacity ?? 1) < 1;
-    // 3.4.22 (Z4): Steam's and The Collector's focused Play are both written and seen at #E0314A (no brightening).
-    if (!PLAY_FOCUS.test(String(style.backgroundColor ?? "")))
-        return [{ id: "playColour", ok: false, why: `focused Play is ${style.backgroundColor}, not #E0314A${rom ? "" : " (Steam's)"}`, where: label(button) }];
-    const blend = blendCulprit(button, view);
-    if (blend)
-        return [{ id: "playColour", ok: false, why: blend.why, where: blend.where }];
-    if (overlay || filtered)
-        return [{ id: "playColour", ok: false, why: overlay ? "a layer is drawn over the focused Play" : "focused Play is filtered or translucent", where: label(button) }];
-    return [{ id: "playColour", ok: true }];
-}
-function checkDownloadsBlue(doc, limit = 400) {
-    if (!pageIs(doc, "downloads"))
-        return [];
-    const view = doc.defaultView;
-    let root;
-    try {
-        root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
-    }
-    catch {
-        root = undefined;
-    }
-    if (!root || !view)
-        return [];
-    let elements = [];
-    try {
-        elements = (Array.from(root.querySelectorAll("*"))).slice(0, limit);
-    }
-    catch {
-        elements = [];
-    }
-    const blue = elements.find(element => { try {
-        return !element.closest?.("[data-core-ui-chrome]") && steamBlueFill(view.getComputedStyle(element).backgroundColor);
-    }
-    catch {
-        return false;
-    } });
-    return [blue ? { id: "downloadsBlue", ok: false, why: "Steam's blue is still drawn on Downloads", where: label(blue) } : { id: "downloadsBlue", ok: true }];
-}
-// ---- 3.4.20 (X21, X22, X23): Quick Access ----
-const shownRect = (element) => { const r = element ? rect(element) : undefined; return r && r.right > r.left && r.bottom > r.top ? r : undefined; };
-const all = (root, selector) => { try {
-    return Array.from(root.querySelectorAll(selector));
-}
-catch {
-    return [];
-} };
-// Pure: Quick Access > Core's main view on one screen. `bottom`: the panel's last row; `footerTop`: Steam's footer (or the
-// window's bottom); `overflow`: how far its scroller can still scroll.
-function quickCoreVerdict(seen) {
-    const out = [];
-    out.push(seen.bottom <= seen.footerTop + 0.5 && seen.overflow <= 1
-        ? { id: "quickCore", ok: true }
-        : { id: "quickCore", ok: false, why: seen.overflow > 1 ? `the main view scrolls (${Math.round(seen.overflow)} px more)` : `the last row ends ${Math.round(seen.bottom - seen.footerTop)} px under the footer` });
-    if (seen.tiles && seen.captions < seen.tiles)
-        out.push({ id: "quickCore", ok: false, why: `${seen.tiles - seen.captions} of ${seen.tiles} tiles have no caption` });
-    if (seen.output && /^\d+\s*-\s*/.test(seen.output))
-        out.push({ id: "quickCore", ok: false, why: `the audio output shows Windows' number ("${seen.output.slice(0, 40)}")` });
-    if (!seen.titleButtons)
-        out.push({ id: "quickCore", ok: false, why: "Settings and Power are not on the title row" });
-    // 3.4.22 (Z17): the buttons must be the panel's own Focusable row (QuickHeaderRow, data-core-qam-header-at), never a
-    // group drawn by the tab title alone (outside the panel's focus tree: the controller cannot reach it).
-    if (seen.titleButtons && seen.headerReach === false)
-        out.push({ id: "quickCore", ok: false, why: "the header buttons are outside the panel's focus tree (not reachable with the controller)" });
-    return out;
-}
-function checkQuickCore(doc) {
-    const panel = all(doc, '[data-core-quick-layout="x23"]').find(shownRect);
-    if (!panel)
-        return [];
-    const view = doc.defaultView;
-    const height = Number(view?.innerHeight) || 0;
-    let footerTop = height;
-    for (const footer of all(doc, '[class*="Footer"]')) {
-        const r = shownRect(footer);
-        if (r && r.top > height / 2)
-            footerTop = Math.min(footerTop, r.top);
-    }
-    const rows = all(panel, ":scope > *").map(shownRect).filter((r) => !!r);
-    const bottom = rows.length ? Math.max(...rows.map(r => r.bottom)) : (shownRect(panel)?.bottom ?? 0);
-    let overflow = 0;
-    try {
-        for (let node = panel.parentElement, depth = 0; node && depth < 12; node = node.parentElement, depth++) {
-            const style = view?.getComputedStyle?.(node);
-            if (style && /auto|scroll/.test(style.overflowY) && node.scrollHeight > node.clientHeight) {
-                overflow = node.scrollHeight - node.clientHeight;
-                break;
-            }
-        }
-    }
-    catch {
-        overflow = 0;
-    }
-    const tiles = all(panel, ".ph-quick-tile");
-    const captions = tiles.filter(tile => { try {
-        return !!String(tile.querySelector(".ph-quick-tile-label")?.textContent ?? "").trim();
-    }
-    catch {
-        return false;
-    } }).length;
-    let output;
-    try {
-        output = String(panel.querySelector('[data-core-quick-value="audio-output"]')?.textContent ?? "").trim() || undefined;
-    }
-    catch {
-        output = undefined;
-    }
-    const titleButtons = !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="settings"]').find(shownRect) && !!all(doc, '[data-core-qam-title-buttons] [data-core-quick-icon="power"]').find(shownRect);
-    const headerReach = !!all(doc, '[data-core-qam-header-at] [data-core-quick-icon="settings"]').find(shownRect);
-    return quickCoreVerdict({ bottom, footerTop, overflow, tiles: tiles.length, captions, output, titleButtons, headerReach });
-}
-// Pure: Jarvis's tab as one screen. `buttons`: the DialogButtons outside the Setup fields; `animatedAtRest`: bars that
-// animate while Jarvis is not listening.
-function jarvisQamVerdict(seen) {
-    if (!seen.core)
-        return { id: "jarvisQam", ok: false, why: "no voice core" };
-    if (seen.buttons > 6)
-        return { id: "jarvisQam", ok: false, why: `${seen.buttons} buttons (the wall is back)` };
-    if (seen.animatedAtRest > 0)
-        return { id: "jarvisQam", ok: false, why: "the bars move while Jarvis is not listening" };
-    if (seen.input && !seen.typing)
-        return { id: "jarvisQam", ok: false, why: "an input box stays on screen" };
-    return { id: "jarvisQam", ok: true };
-}
-function checkJarvisQam(doc) {
-    const tab = all(doc, '[data-core-jarvis-layout="x21"]').find(shownRect);
-    if (!tab)
-        return [];
-    const view = doc.defaultView;
-    const buttons = all(tab, ".DialogButton").filter(button => { try {
-        return !button.closest(".core-jarvis-setup-drawer") && !!shownRect(button);
-    }
-    catch {
-        return true;
-    } }).length;
-    const animatedAtRest = all(tab, '.core-jarvis-orb[data-listening="false"] .core-jarvis-orb-bar').filter(bar => { try {
-        return String(view?.getComputedStyle?.(bar).animationName ?? "none") !== "none";
-    }
-    catch {
-        return false;
-    } }).length;
-    const typing = all(tab, "[data-core-jarvis-typing]").length > 0;
-    const input = all(tab, "input").filter(input => { try {
-        return !input.closest(".core-jarvis-setup-drawer");
-    }
-    catch {
-        return true;
-    } }).some(shownRect);
-    return [jarvisQamVerdict({ core: !!all(tab, "[data-core-jarvis-core]").find(shownRect), buttons, animatedAtRest, input, typing })];
-}
-// A green unread dot (Steam's own), as a colour: clearly more green than red or blue.
-function isGreen(value) {
-    const match = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(String(value ?? ""));
-    if (!match)
-        return false;
-    const [r, g, b] = [Number(match[1]), Number(match[2]), Number(match[3])], alpha = match[4] === undefined ? 1 : Number(match[4]);
-    return alpha > 0.2 && g >= 120 && g - r >= 50 && g - b >= 40;
-}
-function notificationsVerdict(seen) {
-    if (!seen.rows)
-        return [];
-    const out = [seen.green ? { id: "notifications", ok: false, why: `${seen.green} green dot(s): Steam's unread mark` } : { id: "notifications", ok: true }];
-    if (seen.unread && !seen.pill)
-        out.push({ id: "notifications", ok: false, why: "unread entries but no unread pill" });
-    if (seen.grouped) {
-        const want = [seen.unread ? "new" : "", seen.rows > seen.unread ? "earlier" : ""].filter(Boolean);
-        if (want.join(" ") !== seen.kickers.join(" "))
-            out.push({ id: "notifications", ok: false, why: `kickers ${seen.kickers.join(" ") || "none"}, wanted ${want.join(" ")}` });
-    }
-    return out;
-}
-function checkQamNotifications(doc) {
-    const rows = all(doc, "[data-core-notif]").filter(shownRect);
-    if (!rows.length)
-        return [];
-    const view = doc.defaultView;
-    const unread = rows.filter(row => row.getAttribute("data-core-notif") === "new").length;
-    let green = 0;
-    for (const row of rows.slice(0, 40))
-        for (const node of all(row, "*").slice(0, 60)) {
-            try {
-                const style = view?.getComputedStyle?.(node);
-                if (style && shownRect(node) && (isGreen(style.backgroundColor) || (isGreen(style.fill) && /svg|circle|path/i.test(node.tagName))))
-                    green++;
-            }
-            catch { /* Next node. */ }
-        }
-    const kickers = all(doc, "[data-core-notif-kicker]").filter(shownRect).map(node => String(node.getAttribute("data-core-notif-kicker")));
-    const first = rows[0]?.parentElement;
-    const states = rows.map(row => row.getAttribute("data-core-notif"));
-    const grouped = rows.every(row => row.parentElement === first) && (states.indexOf("earlier") < 0 || states.lastIndexOf("new") < states.indexOf("earlier"));
-    return notificationsVerdict({ rows: rows.length, unread, green, kickers, grouped, pill: !!all(doc, "[data-core-notif-pill]").find(shownRect) });
-}
-// ---- 3.4.21 (QUEUE-3.4.15 Y4, Y8, Y11, Y12, Y15, Y16, Y17): the agent m4/3421-pages probes ----
-// Each selector below is one the 3.4.20 tour's snapshots show (named per check), unless said otherwise.
-//   mediaEmptyCentred  the empty Media state is centred on the page (tour 33: .core-media-empty's left edge sat at the
-//                      page's centre, X6 having cleared its centring);
-//   powerMenu          the power menu is on an opaque backdrop, Steam's "Power" title is not drawn, Steam's focused row is
-//                      written lifted (tour 54: .FullModalOverlay > .ModalOverlayBackground, .BasicUIContextMenu > the
-//                      header beside the box holding [data-core-power-menu], .contextMenuItem);
-//   quickCoreRows      Quick Access > Core's rows sit on the Starfield with no box, and TV picture shows its mode
-//                      ([data-core-quick-layout="x23"] .ph-quick-row: Core's own marks; the tour's Quick Access window
-//                      was not captured in 3.4.20, so these are proven against ControlCenter.tsx, not a snapshot);
-//   usageBars          Usage's storage and network bars are near empty while idle (data-core-usage, CoreUsage.tsx);
-//   downloadsFont      Downloads' idle line is in Core's text face (tour 35: .core-downloads-line, "Core Display");
-//   settingsHeading    a Core page in Steam Settings names itself once (tour 41-43: .DialogHeader and
-//                      [data-core-page-head] h2 both "Streaming" / "Plugins" / "Health");
-//   settingsBlue       nothing in Steam Settings' page column is filled with Steam's blue (.DialogContent_InnerWidth);
-//   healthPlumbing     Health's status shows no Windows path and no "RomM" (tour 43: [data-core-health-status]).
-const routeIs = (doc, name) => { try {
-    return doc?.documentElement?.getAttribute?.("data-core-route") === name;
-}
-catch {
-    return false;
-} };
-const alphaOf = (value) => { const match = /rgba?\(\s*\d+[,\s]+\d+[,\s]+\d+(?:[,\s/]+([\d.]+))?/.exec(String(value ?? "")); return match ? (match[1] === undefined ? 1 : Number(match[1])) : 0; };
-const rgbIs = (value, r, g, b) => new RegExp(`^rgba?\\(\\s*${r},\\s*${g},\\s*${b}(\\s*,\\s*1)?\\s*\\)$`).test(String(value ?? "").trim());
-// Pure: whether a box is centred on the page across (within `share` of the page's width).
-function centredVerdict(box, width, share = 0.08) {
-    const off = (box.left + box.right) / 2 - width / 2;
-    return Math.abs(off) <= width * share ? { id: "mediaEmptyCentred", ok: true } : { id: "mediaEmptyCentred", ok: false, why: `the empty state sits ${Math.round(off)} px ${off > 0 ? "right" : "left"} of the centre` };
-}
-function checkMediaEmptyCentred(doc) {
-    if (!pageIs(doc, "media"))
-        return [];
-    const box = shownRect(all(doc, ".core-media-empty")[0]);
-    const width = Number(doc.defaultView?.innerWidth) || 0;
-    return box && width ? [centredVerdict(box, width)] : [];
-}
-function checkPowerMenu(doc) {
-    const list = all(doc, "[data-core-power-list]").find(shownRect);
-    if (!list)
-        return [];
-    const view = doc.defaultView;
-    const out = [];
-    const dim = all(doc, ".FullModalOverlay:has([data-core-power-menu]) > .ModalOverlayBackground")[0];
-    try {
-        const fill = dim ? view.getComputedStyle(dim) : undefined;
-        out.push(!fill || (alphaOf(fill.backgroundColor) >= 0.99 && String(fill.backdropFilter ?? "none") === "none")
-            ? { id: "powerMenu", ok: true } : { id: "powerMenu", ok: false, why: `the screen behind the menu shows through (${fill.backgroundColor}${String(fill.backdropFilter ?? "none") !== "none" ? `, ${fill.backdropFilter}` : ""})`, where: label(dim) });
-    }
-    catch { /* Not read. */ }
-    const title = all(doc, ".BasicUIContextMenu:has([data-core-power-menu]) > :not(:has([data-core-power-menu]))").find(element => shownRect(element) && String(element.textContent ?? "").trim());
-    if (title)
-        out.push({ id: "powerMenu", ok: false, why: `Steam's title "${String(title.textContent).trim().slice(0, 20)}" is drawn above the menu`, where: label(title) });
-    const focused = all(list, ".contextMenuItem").find(element => element.classList?.contains("gpfocus"));
-    // 3.4.22 (Z4): Steam's focused row is the standard's #4B545D plate (the 3.4.21 "lifted" #2A2F36 showed as written).
-    try {
-        if (focused && !rgbIs(view.getComputedStyle(focused).backgroundColor, 75, 84, 93))
-            out.push({ id: "powerMenu", ok: false, why: `Steam's focused row is ${view.getComputedStyle(focused).backgroundColor}, not #4B545D`, where: label(focused) });
-    }
-    catch { /* Not read. */ }
-    return out;
-}
-function checkQuickCoreRows(doc) {
-    const panel = all(doc, '[data-core-quick-layout="x23"]').find(shownRect);
-    if (!panel)
-        return [];
-    const view = doc.defaultView;
-    const out = [];
-    const boxed = all(panel, ".ph-quick-row").find(row => { try {
-        return shownRect(row) && !row.classList.contains("gpfocus") && alphaOf(view.getComputedStyle(row).backgroundColor) > 0.1;
-    }
-    catch {
-        return false;
-    } });
-    out.push(boxed ? { id: "quickCoreRows", ok: false, why: `a row sits in a box (${view.getComputedStyle(boxed).backgroundColor})`, where: String(boxed.getAttribute("data-core-quick") ?? label(boxed)) } : { id: "quickCoreRows", ok: true });
-    const tv = all(panel, '[data-core-quick-value="tv"]')[0];
-    if (tv && !String(tv.textContent ?? "").trim())
-        out.push({ id: "quickCoreRows", ok: false, why: "TV picture shows no value" });
-    return out;
-}
-// Pure: an idle reading ("0 B/s" to "999 KB/s") whose bar is drawn more than a quarter full.
-function idleBarVerdict(lines) {
-    const full = lines.find(line => /^\d+(\.\d+)?\s*(B|KB)\/s$/.test(line.value.trim()) && line.fill > 0.25);
-    return lines.length ? [full ? { id: "usageBars", ok: false, why: `${full.key} is idle (${full.value}) but its bar is ${Math.round(full.fill * 100)}% full` } : { id: "usageBars", ok: true }] : [];
-}
-function checkUsageBars(doc) {
-    const lines = all(doc, '[data-core-quick-panel="usage"] :is([data-core-usage^="disk:"],[data-core-usage="network"])').filter(shownRect).map(line => {
-        const value = String(line.querySelector(".core-usage-value")?.textContent ?? "");
-        const bar = line.querySelector(".core-usage-bar"), inner = bar?.firstElementChild;
-        const outer = shownRect(bar), fill = inner ? rect(inner) : undefined;
-        return { key: String(line.getAttribute("data-core-usage")), value, fill: outer && fill ? Math.max(0, fill.right - fill.left) / Math.max(1, outer.right - outer.left) : 0 };
-    });
-    return idleBarVerdict(lines);
-}
-function checkDownloadsFont(doc) {
-    const line = all(doc, ".core-downloads-line").find(shownRect);
-    if (!line)
-        return [];
-    let family = "";
-    try {
-        family = String(doc.defaultView.getComputedStyle(line).fontFamily ?? "");
-    }
-    catch {
-        family = "";
-    }
-    return [/^\s*"?(Core Display|Rajdhani)/i.test(family) ? { id: "downloadsFont", ok: false, why: `the idle line is in the display face (${family.slice(0, 40)})`, where: label(line) } : { id: "downloadsFont", ok: true }];
-}
-function checkSettingsHeading(doc) {
-    if (!routeIs(doc, "settings"))
-        return [];
-    const header = all(doc, ".DialogHeader").find(shownRect);
-    if (!header)
-        return [];
-    const name = String(header.textContent ?? "").trim().toLowerCase();
-    const twin = all(doc, "[data-core-page-head] h2, [data-core-settings-section] h2").find(element => shownRect(element) && String(element.textContent ?? "").trim().toLowerCase() === name);
-    return [twin ? { id: "settingsHeading", ok: false, why: `"${name}" is named twice (Steam's header and Core's page head)`, where: label(twin) } : { id: "settingsHeading", ok: true }];
-}
-function checkSettingsBlue(doc, limit = 900) {
-    if (!routeIs(doc, "settings"))
-        return [];
-    const column = all(doc, ".DialogContent_InnerWidth")[0];
-    const view = doc.defaultView;
-    if (!column || !view)
-        return [];
-    const blue = all(column, "*").slice(0, limit).find(element => {
-        try {
-            if (!shownRect(element))
-                return false;
-            const style = view.getComputedStyle(element);
-            return steamBlueFill(style.backgroundColor) || (/gradient/i.test(String(style.backgroundImage)) && /rgba?\([^)]*\)/.test(String(style.backgroundImage)) && String(style.backgroundImage).match(/rgba?\([^)]*\)/g).some(steamBlueFill));
-        }
-        catch {
-            return false;
-        }
-    });
-    return [blue ? { id: "settingsBlue", ok: false, why: "Steam's blue is drawn in Settings", where: `${label(blue)} "${String(blue.textContent ?? "").trim().slice(0, 24)}"` } : { id: "settingsBlue", ok: true }];
-}
-const HEALTH_PLUMBING = /\bRomM\b|\b[A-Za-z]:\\/;
-function checkHealthPlumbing(doc) {
-    const status = all(doc, "[data-core-health-status]")[0];
-    const view = doc.defaultView;
-    if (!status || !view)
-        return [];
-    const text = visibleText(status, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 });
-    const found = HEALTH_PLUMBING.exec(text);
-    return [found ? { id: "healthPlumbing", ok: false, why: `Health shows "${found[0]}"` } : { id: "healthPlumbing", ok: true }];
-}
-function checks3421(doc) {
-    const out = [];
-    for (const check of [checkMediaEmptyCentred, checkPowerMenu, checkQuickCoreRows, checkUsageBars, checkDownloadsFont, checkSettingsHeading, checkSettingsBlue, checkHealthPlumbing]) {
-        try {
-            out.push(...check(doc));
-        }
-        catch { /* The next check. */ }
-    }
-    return out;
-}
-// ---- 3.4.22 (QUEUE-3.4.15 Z3, Z21, ...): the agent m4/3422-pages probes ----
-//   achievementsData  Home > Achievements is never empty while a source answered something (Z3: the tab drew "Unlock an
-//                     achievement..." after every Steam answer had been misread). CoreAchievementsTab.tsx marks its own
-//                     root: data-core-achtab-state (loading | read), data-core-achtab-data (data | none | unknown),
-//                     data-core-achtab-shown (entries drawn).
-function achievementsVerdict(seen) {
-    if (seen.state !== "read")
-        return [];
-    if (seen.data === "data" && seen.shown <= 0)
-        return [{ id: "achievementsData", ok: false, why: "the tab is empty while a source answered achievements (see the home-achievements notes)" }];
-    return [{ id: "achievementsData", ok: true }];
-}
-function checkAchievementsData(doc) {
-    const root = all(doc, "[data-core-achtab-state]").find(shownRect);
-    if (!root)
-        return [];
-    return achievementsVerdict({ state: String(root.getAttribute("data-core-achtab-state")), data: String(root.getAttribute("data-core-achtab-data")), shown: Number(root.getAttribute("data-core-achtab-shown")) || 0 });
-}
-function toggleShapeVerdict(toggles) {
-    const sized = toggles.filter(item => item.railWidth > 0 && item.railHeight > 0);
-    if (!sized.length)
-        return [];
-    const square = sized.find(item => item.railRadius !== undefined && item.railRadius < item.railHeight / 2 - 1);
-    if (square)
-        return [{ id: "toggleShape", ok: false, why: `a square rail: radius ${Math.round(square.railRadius)} px on a ${Math.round(square.railHeight)} px rail`, where: square.where }];
-    const boxed = sized.find(item => item.holderFill > 0.05 && (item.holderRadius ?? 0) < item.railHeight / 2 - 1);
-    if (boxed)
-        return [{ id: "toggleShape", ok: false, why: `the toggle around the rail paints a box (radius ${Math.round(boxed.holderRadius ?? 0)} px)`, where: boxed.where }];
-    return [{ id: "toggleShape", ok: true }];
-}
-function checkToggleShape(doc, dom) {
-    const view = doc?.defaultView;
-    if (!view || !dom.toggleRail)
-        return [];
-    const seen = [];
-    for (const rail of all(doc, dom.toggleRail).slice(0, 24)) {
-        try {
-            const r = shownRect(rail);
-            if (!r)
-                continue;
-            const height = r.bottom - r.top, style = view.getComputedStyle(rail);
-            const holder = (dom.toggle ? rail.closest?.(dom.toggle) : null) ?? rail.parentElement;
-            const held = holder && holder !== rail ? view.getComputedStyle(holder) : undefined;
-            seen.push({ railWidth: r.right - r.left, railHeight: height, railRadius: trackRadius(style.borderTopLeftRadius, height),
-                holderFill: held ? alphaOf(held.backgroundColor) : 0, holderRadius: held ? trackRadius(held.borderTopLeftRadius, height) : undefined, where: label(holder ?? rail) });
-        }
-        catch { /* Next. */ }
-    }
-    return toggleShapeVerdict(seen);
-}
-function checksPages3422(doc, dom = {}) {
-    const out = [];
-    for (const check of [() => checkAchievementsData(doc), () => checkToggleShape(doc, dom)]) {
-        try {
-            out.push(...check());
-        }
-        catch { /* The next check. */ }
-    }
-    return out;
-}
-// ---- 3.4.22 (Z19, Z32, Vonn's videos: the Steam menu showed no focus while moving, at home and in a game's overlay) ----
-// In a Steam menu window (MainMenu_uid*), the focused row must carry Core's row focus: the #4B545D plate and the crimson
-// left bar (a background layer). `where` names the focused element's classes either way, so the tour logs which element
-// carries .gpfocus there. Pure verdict; checkSteamMenuFocus reads the window.
-function steamMenuFocusVerdict(seen) {
-    const plate = /rgb\(\s*75,\s*84,\s*93\s*\)|#4B545D/i.test(seen.background);
-    const bar = CRIMSON$4.test(seen.image);
-    const where = seen.classes.slice(0, 120);
-    if (plate && bar)
-        return { id: "steamMenuFocus", ok: true, where };
-    return { id: "steamMenuFocus", ok: false, why: !plate && !bar ? "the focused Steam menu row shows no focus (no plate, no left bar)" : !plate ? "the focused Steam menu row has no #4B545D plate" : "the focused Steam menu row has no crimson left bar", where };
-}
-function checkSteamMenuFocus(doc) {
-    try {
-        if (!/^MainMenu/i.test(String(doc?.title ?? "")))
-            return [];
-        const view = doc.defaultView;
-        const focused = all(doc, ".gpfocus").filter(node => !!shownRect(node)).pop();
-        if (!focused || !view)
-            return [];
-        // The row: the focused element, or the nearest focusable row around a focused child (a row wraps its label).
-        const style = view.getComputedStyle(focused);
-        return [steamMenuFocusVerdict({ classes: String(focused.className?.baseVal ?? focused.className ?? ""), background: String(style?.backgroundColor ?? ""), image: String(style?.backgroundImage ?? "") })];
-    }
-    catch {
-        return [];
-    }
-}
-// 3.4.22 (Z20): off the Search page no clear or voice chip of Core's is drawn in Steam's top-bar field (the stray "--").
-function searchChipsVerdict(seen) {
-    if (seen.page === "search")
-        return [];
-    return [seen.chips > 0 ? { id: "searchChips", ok: false, why: `${seen.chips} search chip(s) drawn off the Search page` } : { id: "searchChips", ok: true }];
-}
-function checkSearchChips(doc) {
-    try {
-        const page = String(doc?.documentElement?.getAttribute?.("data-core-page") ?? "");
-        const chips = all(doc, "[data-core-search-clear],[data-core-search-voice]").filter(node => !!shownRect(node)).length;
-        if (!chips && page !== "search")
-            return [];
-        return searchChipsVerdict({ page, chips });
-    }
-    catch {
-        return [];
-    }
-}
-
-// Eternal Core: the Core UI snapshot (docs/eternal/CORE-UI.md, "The snapshot", 3.3.4). Ground truth for Core UI's
-// selectors: every selector up to 3.3.3 was inferred from Steam's readable class-map names, never observed, and the TV
-// showed most of them missing. The snapshot records how each surface is really built, so the next fixes are exact.
-//
-// - When: a few seconds after Core UI applies, then the first time each surface opens (the Steam menu, Quick Access and
-//   each of its tabs, a context menu, the Library's tab bar, a collection tile and the grid, Home, the footer and the
-//   top bar), and on demand (Quick Access > Core > Look > Save Core UI snapshot).
-// - What: per surface a pruned tree (at most SNAPSHOT_DEPTH levels and SNAPSHOT_NODES nodes): tag, classes, data-*
-//   attribute names, the box, a few computed styles, which Core UI rule matched, and a flag on opaque layers that cover
-//   more than 30% of the surface. Plus which class maps resolved and how, the selector table, the documents (main
-//   window or popup), the screen size and DPR, icon sources and the CSS Loader state.
-// - Never: text beyond short labels (at most 30 characters, and none at all on the grid and Home, where they would be
-//   game names), input values, URLs with queries, or anything the user typed.
-// - Where: the plugin backend writes it (main.py, save_core_ui_snapshot) to
-//   %APPDATA%\GamingMode\diagnostics\core-ui-snapshot-YYYYMMDD-HHMMSS.json, one file per capture (3.3.11; the newest
-//   20 kept), at most SNAPSHOT_MAX_BYTES each.
-//
-// Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
-// 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
-const SNAPSHOT_DEPTH = 10;
-const SNAPSHOT_NODES = 600;
-const SNAPSHOT_MAX_BYTES = 2 * 1024 * 1024;
-const SNAPSHOT_LABEL = 30;
-const SNAPSHOT_COVER_SHARE = 0.3;
-// How long after Core UI applies the first capture runs, and how long a newly opened surface settles before capture.
-const SNAPSHOT_FIRST_MS = 5000;
-const SNAPSHOT_SETTLE_MS = 1500;
-const SNAPSHOT_MIN_GAP_MS = 3000;
-const SNAPSHOT_SURFACES = [
-    { id: "steam-menu", targets: ["menu"], labels: true },
-    { id: "qam", targets: ["qamPanel", "qamMenu"], labels: true },
-    { id: "qam-rail", targets: ["qamRail"], labels: true },
-    { id: "qam-title", targets: ["qamTitle"], labels: true },
-    { id: "qam-content", targets: ["qamContent"], labels: true, perTab: true },
-    { id: "context-menu", targets: ["context"], labels: true },
-    { id: "library-tabs", targets: ["libraryTabRow"], labels: true },
-    { id: "library-collection-tile", targets: ["collectionTile"], labels: true },
-    { id: "library-grid", targets: ["libraryGrid"], labels: false },
-    // 3.3.15: the Library's game tiles themselves (the first 12 and the focused one; never labels).
-    { id: "library-tile", targets: ["libraryCapsule"], labels: false, multi: 12 },
-    { id: "home", targets: ["home"], labels: false },
-    { id: "footer", targets: ["footer"], labels: true },
-    { id: "top-bar", targets: ["header"], labels: false },
-    // 3.3.11: Steam's game page (no labels: game names and the user's activity).
-    { id: "game-hero", targets: ["gameHeader"], labels: false },
-    { id: "game-playbar", targets: ["gamePlayBar"], labels: false },
-    { id: "game-screen-two", targets: ["gameScreenTwo"], labels: false },
-    { id: "game-section", targets: ["gameSection"], labels: false },
-    // 3.3.7, a host from another plugin: The Collector's ROM game page (no labels: game names).
-    { id: "collector-rom-page", targets: ["collectorRomPage"], labels: false },
-    // 3.3.13 (TV: Settings still Steam's blue and no snapshot showed it): Steam's Settings page, by its class map and, when
-    // that finds nothing, by the route (settingsRoute).
-    { id: "settings", targets: ["settingsPage", "settingsRoute"], labels: true },
-    // 3.3.13 (item 17): Steam's controller configurator (opened from a game page's controller icon).
-    { id: "controller-configurator", targets: ["configurator"], labels: true },
-    // 3.3.13 (item 23): any Steam page Core gives only its fallback look (its route is in "documents" and the notes).
-    { id: "unrecognised-page", targets: ["fallbackPage"], labels: true },
-    // 3.3.15 (rest-of-pages review): no snapshot held a switch, a Settings row's inside, Downloads or Media.
-    { id: "toggle", targets: ["toggleRail"], labels: false, multi: 4 },
-    { id: "settings-row", targets: ["settingsRow"], labels: true, multi: 12 },
-    { id: "downloads", targets: ["downloadsPage"], labels: true },
-    { id: "media", targets: ["mediaPage"], labels: false },
-    // 3.3.15 (K5: Media's tiles still Steam's grey frames and blue REC badges): the tiles themselves, with their ancestors.
-    { id: "media-tile", targets: ["mediaTile"], labels: false, multi: 4 },
-    // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
-    { id: "toast", targets: ["toast"], labels: true },
-    // 3.4.17 (G8): the Core Dashboard is retired; Task manager is a Steam Settings page and Usage a Quick Access pane.
-    { id: "task-manager", targets: [], plain: ["[data-core-task-manager]"], labels: false },
-    { id: "usage", targets: [], plain: ['[data-core-quick-panel="usage"]'], labels: true },
-    // 3.4.12: Search's result tiles one by one (the first 4 and the focused one; never labels: game names).
-    { id: "search-result", targets: ["searchResult"], labels: false, multi: 4 },
-    { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
-];
-const STYLE_KEYS = [
-    // [short key, computed property, defaults left out]
-    ["bg", "backgroundColor", ["rgba(0, 0, 0, 0)", "transparent"]],
-    ["img", "backgroundImage", ["none"]],
-    ["op", "opacity", ["1"]],
-    ["pos", "position", ["static"]],
-    ["top", "top", ["auto"]],
-    ["bot", "bottom", ["auto"]],
-    ["mh", "maxHeight", ["none"]],
-    ["ov", "overflow", ["visible"]],
-    ["z", "zIndex", ["auto"]],
-    ["br", "borderRadius", ["0px"]],
-    // 3.3.13 (TV: a square focus outline around rounded tiles): what draws a ring, so a snapshot can name it.
-    ["ol", "outlineStyle", ["none"]],
-    ["bs", "boxShadow", ["none"]],
-    ["bd", "borderTopStyle", ["none"]],
-    // 3.3.14: how focus lifts (transform, filter) and the border colour, so a lift and a ring can be told apart.
-    ["tf", "transform", ["none"]],
-    ["fl", "filter", ["none"]],
-    ["bc", "borderTopColor", ["rgba(0, 0, 0, 0)", "transparent"]],
-    // 3.3.15: whether an element is drawn at all (a hidden indicator, a hint faded out).
-    ["vis", "visibility", ["visible"]],
-    ["dsp", "display", ["block"]],
-];
-// 3.3.14: text styles, recorded only on elements with their own text (the UI review needs fonts, sizes and colours).
-const TEXT_KEYS = [
-    ["fc", "color"], ["ff", "fontFamily"], ["fs", "fontSize"], ["fw", "fontWeight"], ["ls", "letterSpacing"],
-    ["lh", "lineHeight"], ["tt", "textTransform"], ["ta", "textAlign"], ["to", "textOverflow"], ["ws", "whiteSpace"],
-];
-const TEXT_DEFAULTS = { ls: ["normal"], tt: ["none"], ta: ["start"], to: ["clip"], ws: ["normal"] };
-function ownTextLength(element) {
-    try {
-        let own = "";
-        for (const node of Array.from(element.childNodes ?? []))
-            if (node?.nodeType === 3)
-                own += node.textContent ?? "";
-        return own.replace(/\s+/g, " ").trim().length;
-    }
-    catch {
-        return 0;
-    }
-}
-function textStylesOf(view, element) {
-    let computed;
-    try {
-        computed = view.getComputedStyle?.(element);
-    }
-    catch {
-        computed = undefined;
-    }
-    if (!computed)
-        return undefined;
-    const out = {};
-    for (const [key, prop] of TEXT_KEYS) {
-        const value = String(computed[prop] ?? computed[prop.replace(/[A-Z]/g, c => "-" + c.toLowerCase())] ?? "");
-        if (value && !(TEXT_DEFAULTS[key] ?? []).includes(value))
-            out[key] = clip(value, key === "ff" ? 48 : 40);
-    }
-    return Object.keys(out).length ? out : undefined;
-}
-function isFocused(element) {
-    try {
-        const list = element.classList;
-        if (typeof list?.contains === "function" ? list.contains("gpfocus") : Array.from(list ?? []).includes("gpfocus"))
-            return true;
-        const active = element.ownerDocument?.activeElement;
-        return !!active && active === element && active !== element.ownerDocument?.body;
-    }
-    catch {
-        return false;
-    }
-}
-// 3.3.13: for the focused element, the same ring properties of its ::before and ::after (Steam draws focus rings there).
-const RING_KEYS = [["ol", "outlineStyle"], ["bs", "boxShadow"], ["bd", "borderTopStyle"], ["br", "borderRadius"], ["bg", "backgroundColor"]];
-function ringOf(view, element, pseudo) {
-    let computed;
-    try {
-        computed = view.getComputedStyle?.(element, pseudo);
-    }
-    catch {
-        computed = undefined;
-    }
-    if (!computed || String(computed.content ?? "none") === "none")
-        return undefined;
-    const parts = RING_KEYS.map(([key, prop]) => [key, String(computed[prop] ?? "")]).filter(([, value]) => value && !["none", "0px", "rgba(0, 0, 0, 0)"].includes(value));
-    return parts.length ? parts.map(([key, value]) => `${key}=${value}`).join(";").slice(0, 160) : undefined;
-}
-// "url(...)" -> "url", "linear-gradient(...)" -> "linear-gradient": the type only, never the address.
-function imageType(value) {
-    const text = String(value ?? "").trim();
-    if (!text || text === "none")
-        return "none";
-    const kinds = new Set();
-    for (const match of text.matchAll(/(url|(?:repeating-)?(?:linear|radial|conic)-gradient|image-set|-webkit-image-set|cross-fade)\(/gi))
-        kinds.add(match[1].toLowerCase());
-    return kinds.size ? [...kinds].join("+") : "other";
-}
-const clip = (value, max = SNAPSHOT_LABEL) => {
-    const text = String(value ?? "").replace(/\s+/g, " ").trim();
-    return text.length > max ? text.slice(0, max) : text;
-};
-// A short label: aria-label, title, or the element's own text (its direct text nodes only), at most 30 characters.
-function shortLabel(element) {
-    try {
-        const aria = element.getAttribute?.("aria-label") || element.getAttribute?.("title");
-        if (aria)
-            return clip(aria) || undefined;
-        let own = "";
-        for (const node of Array.from(element.childNodes ?? []))
-            if (node?.nodeType === 3)
-                own += node.textContent ?? "";
-        return clip(own) || undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function parseAlpha(colour) {
-    const text = colour.trim().toLowerCase();
-    if (!text || text === "transparent")
-        return 0;
-    const fn = /^rgba?\(([^)]*)\)$/.exec(text);
-    if (fn) {
-        const parts = fn[1].split(/[\s,/]+/).filter(Boolean);
-        if (parts.length >= 4) {
-            const a = parts[3];
-            return a.endsWith("%") ? Number.parseFloat(a) / 100 : Number.parseFloat(a);
-        }
-        return 1;
-    }
-    return text.startsWith("#") ? 1 : 0;
-}
-function rectOf(element) {
-    try {
-        const r = element.getBoundingClientRect();
-        return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
-    }
-    catch {
-        return [0, 0, 0, 0];
-    }
-}
-function classesOf(element) {
-    try {
-        const list = element.classList ? Array.from(element.classList) : String(element.className?.baseVal ?? element.className ?? "").split(/\s+/);
-        return list.filter(Boolean).slice(0, 12).map(name => clip(name, 60));
-    }
-    catch {
-        return [];
-    }
-}
-function dataNames(element) {
-    try {
-        const names = [];
-        for (const attribute of Array.from(element.attributes ?? []))
-            if (/^data-/.test(attribute?.name ?? ""))
-                names.push(String(attribute.name).slice(0, 40));
-        if (!element.attributes && element.dataset)
-            for (const key of Object.keys(element.dataset))
-                names.push("data-" + key.replace(/[A-Z]/g, c => "-" + c.toLowerCase()));
-        return names.slice(0, 12);
-    }
-    catch {
-        return [];
-    }
-}
-// 3.4.10: scroll metrics, only for a box that is scrolled or has more than it shows.
-function scrollOf(element) {
-    try {
-        const n = (value) => { const v = Number(value); return Number.isFinite(v) ? Math.round(v) : 0; };
-        const [left, top, sw, sh, cw, ch] = [element.scrollLeft, element.scrollTop, element.scrollWidth, element.scrollHeight, element.clientWidth, element.clientHeight].map(n);
-        if (!left && !top && sw <= cw + 1 && sh <= ch + 1)
-            return undefined;
-        if (!sw && !sh && !cw && !ch)
-            return undefined;
-        return [left, top, sw, sh, cw, ch];
-    }
-    catch {
-        return undefined;
-    }
-}
-// 3.4.10: Core's own attributes with their values (at most 12, 24 characters each; never Steam's or a plugin's).
-function coreDataValues(element) {
-    try {
-        const out = {};
-        let count = 0;
-        for (const attribute of Array.from(element.attributes ?? [])) {
-            const name = String(attribute?.name ?? "");
-            if (!/^data-core-/.test(name) || count >= 12)
-                continue;
-            const value = String(attribute?.value ?? "");
-            if (value) {
-                out[name.slice(10, 40)] = clip(value, 24);
-                count++;
-            }
-        }
-        return count ? out : undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function stylesOf(view, element) {
-    let computed;
-    try {
-        computed = view.getComputedStyle?.(element);
-    }
-    catch {
-        computed = undefined;
-    }
-    if (!computed)
-        return { opaque: false };
-    const out = {};
-    for (const [key, prop, defaults] of STYLE_KEYS) {
-        let value = String(computed[prop] ?? computed[prop.replace(/[A-Z]/g, c => "-" + c.toLowerCase())] ?? "");
-        if (key === "img")
-            value = imageType(value);
-        if (value && !defaults.includes(value))
-            out[key] = clip(value, 60);
-    }
-    try {
-        if (element.classList?.contains?.("gpfocus")) {
-            const before = ringOf(view, element, "::before"), after = ringOf(view, element, "::after");
-            if (before)
-                out.pb = before;
-            if (after)
-                out.pa = after;
-        }
-    }
-    catch { /* Diagnostics only. */ }
-    const alpha = parseAlpha(String(computed.backgroundColor ?? ""));
-    const image = imageType(computed.backgroundImage);
-    const opacity = Number.parseFloat(String(computed.opacity ?? "1"));
-    const opaque = (alpha >= 0.9 || /gradient|url/.test(image)) && (!Number.isFinite(opacity) || opacity >= 0.9);
-    return { s: Object.keys(out).length ? out : undefined, opaque };
-}
-function matchedRules(element, rules) {
-    const hits = [];
-    for (const [id, selector] of Object.entries(rules)) {
-        try {
-            if (element.matches?.(selector))
-                hits.push(id);
-        }
-        catch { /* A selector this engine cannot read. */ }
-    }
-    return hits.length ? hits : undefined;
-}
-// One surface as a pruned tree: breadth-first, so a cut keeps the outer structure (where the panels and their
-// backgrounds are) rather than one deep branch. `more` on a node says how many children were left out.
-function captureTree(root, view, options = {}) {
-    const maxDepth = options.depth ?? SNAPSHOT_DEPTH, maxNodes = Math.max(1, options.nodes ?? SNAPSHOT_NODES);
-    const rules = options.rules ?? {};
-    const rootRect = rectOf(root);
-    const area = Math.max(1, rootRect[2] * rootRect[3]);
-    let count = 0, truncated = false;
-    const make = (element) => {
-        count++;
-        const node = { t: String(element?.tagName ?? "?").toLowerCase(), r: rectOf(element) };
-        const c = classesOf(element);
-        if (c.length)
-            node.c = c;
-        const d = dataNames(element);
-        if (d.length)
-            node.d = d;
-        const { s, opaque } = stylesOf(view, element);
-        if (s)
-            node.s = s;
-        if (opaque && node.r[2] * node.r[3] > area * SNAPSHOT_COVER_SHARE)
-            node.cover = 1;
-        const m = matchedRules(element, rules);
-        if (m)
-            node.m = m;
-        if (options.labels) {
-            const l = shortLabel(element);
-            if (l)
-                node.l = l;
-        }
-        const tx = ownTextLength(element);
-        if (tx) {
-            node.tx = tx;
-            const x = textStylesOf(view, element);
-            if (x)
-                node.x = x;
-        }
-        if (isFocused(element))
-            node.f = 1;
-        const sc = scrollOf(element);
-        if (sc)
-            node.sc = sc;
-        const dv = coreDataValues(element);
-        if (dv)
-            node.dv = dv;
-        return node;
-    };
-    const tree = make(root);
-    const queue = [[root, tree, 0]];
-    while (queue.length) {
-        const [element, node, depth] = queue.shift();
-        let children = [];
-        try {
-            children = Array.from(element.children ?? []);
-        }
-        catch {
-            children = [];
-        }
-        if (!children.length)
-            continue;
-        if (depth + 1 >= maxDepth) {
-            node.more = children.length;
-            truncated = true;
-            continue;
-        }
-        const kids = [];
-        for (const child of children) {
-            if (count >= maxNodes) {
-                node.more = (node.more ?? 0) + 1;
-                truncated = true;
-                continue;
-            }
-            const kid = make(child);
-            kids.push(kid);
-            // 3.3.17 (QAM Core tab, 114209 to 115118): Quick Access keeps every tab mounted and hides the others with
-            // display: none; their insides used the whole node budget, so the open tab was never recorded. What is not
-            // displayed is recorded without its inside (`more` counts its children).
-            if (kid.s?.dsp === "none") {
-                let hidden = 0;
-                try {
-                    hidden = child.children?.length ?? 0;
-                }
-                catch {
-                    hidden = 0;
-                }
-                if (hidden)
-                    kid.more = hidden;
-                continue;
-            }
-            queue.push([child, kid, depth + 1]);
-        }
-        if (kids.length)
-            node.k = kids;
-    }
-    return { tree, nodes: count, truncated };
-}
-// Up to six ancestors of a surface's root (nearest first): enough to see what clips, scrolls or paints behind it.
-function ancestorsOf(element, view, limit = 8) {
-    const out = [];
-    let current = element?.parentElement;
-    while (current && out.length < limit) {
-        const node = { t: String(current.tagName ?? "?").toLowerCase(), r: rectOf(current) };
-        const c = classesOf(current);
-        if (c.length)
-            node.c = c;
-        const d = dataNames(current);
-        if (d.length)
-            node.d = d;
-        const { s } = stylesOf(view, current);
-        if (s)
-            node.s = s;
-        const sc = scrollOf(current);
-        if (sc)
-            node.sc = sc;
-        const dv = coreDataValues(current);
-        if (dv)
-            node.dv = dv;
-        out.push(node);
-        current = current.parentElement;
-    }
-    return out;
-}
-function visible(element) {
-    try {
-        const r = element.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
-    }
-    catch {
-        return false;
-    }
-}
-function findSurfaces(docs, maps, surfaces = SNAPSHOT_SURFACES, missed = {}) {
-    const found = [];
-    for (const surface of surfaces) {
-        if (surface.multi) {
-            found.push(...findMany(docs, maps, surface));
-            continue;
-        }
-        let hit;
-        const ways = [...surface.targets.flatMap(target => targetSelectors(maps, target, true).map(selector => [target, selector])),
-            ...(surface.plain ?? []).map(selector => ["plain", selector])];
-        for (const [target, selector] of ways) {
-            for (let index = 0; index < docs.length && !hit; index++) {
-                let list = [];
-                try {
-                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 12);
-                }
-                catch {
-                    list = [];
-                }
-                const element = list.find(visible);
-                if (element)
-                    hit = { id: surface.id, key: surface.id, surface, element, doc: docs[index], docIndex: index, via: `${target}: ${selector}` };
-                // 3.4.10 (3.4.9 tour 36: the open Steam menu was not recorded): a surface whose selector matched only boxes with
-                // no size is named in `missed`, with the first box, so a missing capture can be told from a missing element.
-                else if (list.length && !missed[surface.id])
-                    missed[surface.id] = { doc: index, via: `${target}: ${selector}`, matches: list.length, rect: rectOf(list[0]) };
-            }
-            if (hit)
-                break;
-        }
-        if (!hit)
-            continue;
-        if (surface.perTab)
-            hit.key = `${surface.id}:${selectedQamTab(hit.doc, maps)}`;
-        found.push(hit);
-    }
-    return found;
-}
-// 3.3.15: up to `multi` visible elements of the first selector that finds any, plus the focused one.
-const FOCUSED_TILE = ".gpfocus,.gpfocuswithin,:focus-within";
-function findMany(docs, maps, surface) {
-    for (const target of surface.targets) {
-        for (const selector of targetSelectors(maps, target, true)) {
-            for (let index = 0; index < docs.length; index++) {
-                let list = [];
-                try {
-                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 400).filter(visible);
-                }
-                catch {
-                    list = [];
-                }
-                if (!list.length)
-                    continue;
-                const via = `${target}: ${selector}`;
-                const out = list.slice(0, surface.multi).map((element, i) => ({ id: surface.id, key: `${surface.id}:${i}`, surface, element, doc: docs[index], docIndex: index, via }));
-                const focused = list.find(element => { try {
-                    return element.matches?.(FOCUSED_TILE) === true;
-                }
-                catch {
-                    return false;
-                } });
-                if (focused)
-                    out.push({ id: surface.id, key: `${surface.id}:focused`, surface, element: focused, doc: docs[index], docIndex: index, via });
-                return out;
-            }
-        }
-    }
-    return [];
-}
-// The open Quick Access tab, as "<index>:<label>" (label at most 30 characters; index alone when it has none).
-function selectedQamTab(doc, maps) {
-    const tabs = [];
-    for (const selector of targetSelectors(maps, "qamTab", true)) {
-        try {
-            tabs.push(...Array.from(doc.querySelectorAll(selector)));
-        }
-        catch { /* Next. */ }
-        if (tabs.length)
-            break;
-    }
-    const selected = new Set();
-    for (const selector of targetSelectors(maps, "qamTabSelected", true)) {
-        try {
-            for (const tab of Array.from(doc.querySelectorAll(selector)))
-                selected.add(tab);
-        }
-        catch { /* Next. */ }
-    }
-    const index = tabs.findIndex(tab => selected.has(tab));
-    if (index < 0)
-        return "unknown";
-    const label = shortLabel(tabs[index]);
-    return label ? `${index}:${label}` : String(index);
-}
-// ---- 3.4.10: focus probes ----
-//
-// Hover and focus never reach a still: the 3.4.9 tour could not show whether a Home tab's name gets its plate, whether
-// Play or the icons are clipped when they lift, or the ROM tab's look when the stick (not L1 / R1) puts focus on it. A
-// probe draws one element as focused for the length of one synchronous read: Steam's focus class on it (and a
-// transitions-off sheet, so the computed styles are the end state, not a transition's first frame), its pruned tree,
-// its ancestors and the first ancestor that clips it, then everything is put back before the browser paints. Nothing
-// is focused, clicked or navigated, and Steam's focus never moves. Ancestors do not get Steam's gpfocuswithin.
-const PROBE_ATTRIBUTE = "data-core-probe";
-// 3.4.12 (3.4.11 captures: the Home and Library tab probes read the label's resting fill and colour under the focus
-// line): Core's tab label rule carries `transition` at id-level specificity (the sheet's boost), which outranked this
-// sheet's plain attribute selectors, so the probe read a transition's first frame. Four id-level :not()s outrank any
-// rule of Core's sheet (its boost is one id).
-const PROBE_BOOST = ":not(#core-probe-a):not(#core-probe-b):not(#core-probe-c):not(#core-probe-d)";
-const PROBE_CSS = ["", " *"].flatMap(tail => ["", "::before", "::after"].map(pseudo => `html [${PROBE_ATTRIBUTE}]${PROBE_BOOST}${tail}${tail ? PROBE_BOOST : ""}${pseudo}`)).join(",") +
-    "{transition:none !important;animation:none !important}";
-const NOT_SELECTED = ["{tabbedpage.Selected}", '[aria-selected="true"]'];
-const FOCUS_PROBES = [
-    // Queue 2: a Home tab's name on its plate.
-    { id: "home-tab", templates: ["{tabbedpage.GamepadTabbedPage}:has([data-core-home-tab]) {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
-    { id: "library-tab", templates: ["{library.GamepadLibrary} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
-    { id: "game-tab", templates: ["{appdetails.AppDetailsContainer} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
-    // Queue 15: the open ROM tab as the stick leaves it (focused and open at once).
-    { id: "rom-tab-active", templates: [".romm-game-view .romm-tab.romm-tab-active"], labels: true },
-    // Queue 8, 12: Play / Install lifted with its ring, and what clips it.
-    { id: "game-play", templates: ["{actionbutton.PlayButton}", "{appdetails.AppActionButton}", "{appdetails.ActionButtonAndStatusPanel} > .DialogButton:first-child",
-            "{appdetails.ActionButtonAndStatusPanel} > :first-child .DialogButton", ".romm-game-view .romm-native-play", ".romm-game-view .romm-btn-play"] },
-    // Queue 9: the controller and cog icons focused.
-    { id: "game-icon", templates: ["{appdetails.AppButtons} .Focusable", "{playsection.ControllerConfigButton}", ".romm-game-view .romm-core-playbar .romm-native-menu-btn"] },
-    // Queue 10, 11: a game page card focused (radius, padding, what it holds at its corners).
-    { id: "game-card", templates: ["{appsection.AppDetailsSectionContainer}", ".romm-game-view .romm-core-card", ".romm-game-view .romm-ext-card > .forge-card"] },
-    // 3.4.15 (items 3, 7, 32): a settings row (the bar's gutter, no ring on its toggle) and a Library cover (its line, no clip).
-    { id: "settings-row", templates: ["{gamepaddialog.Field}"] },
-    { id: "library-cover", templates: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"] },
-    // 3.4.18 (V13, V15): a Steam menu entry and a Settings sidebar entry drawn focused (the shared nav rule: plate, bar,
-    // white text, no light layer of Steam's over it). The menu's probe also runs while the menu is open (sideMenu).
-    { id: "menu-row", templates: ["{mainmenu.Menu} {mainmenu.Item}"], sideMenu: true },
-    { id: "settings-sidebar-row", templates: ["{settings.PagedSettingsDialog_PageListItem}", "{settings.PageListItem}"] },
-];
-const NAV_PROBES = new Set(["menu-row", "settings-sidebar-row"]);
-function clipOf(element, view, pad = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx) {
-    const [x, y, w, h] = rectOf(element);
-    const box = { top: y - pad, left: x - pad, right: x + w + pad, bottom: y + h + pad };
-    let current = element?.parentElement;
-    for (let depth = 0; current && depth < 40; depth++, current = current.parentElement) {
-        let computed;
-        try {
-            computed = view.getComputedStyle?.(current);
-        }
-        catch {
-            computed = undefined;
-        }
-        const ox = String(computed?.overflowX ?? computed?.overflow ?? "visible"), oy = String(computed?.overflowY ?? computed?.overflow ?? "visible");
-        if (ox === "visible" && oy === "visible")
-            continue;
-        const r = rectOf(current);
-        const cut = [Math.max(0, r[1] - box.top), Math.max(0, box.right - (r[0] + r[2])), Math.max(0, box.bottom - (r[1] + r[3])), Math.max(0, r[0] - box.left)];
-        const node = { t: String(current.tagName ?? "?").toLowerCase(), r, ov: `${ox} ${oy}`, cut };
-        const c = classesOf(current);
-        if (cut.some(value => value > 0))
-            return c.length ? { ...node, c } : node;
-    }
-    return undefined;
-}
-function probeFocus(element, view, rules, labels = false) {
-    const doc = element?.ownerDocument;
-    let sheet;
-    const had = (() => { try {
-        return !!element.classList?.contains?.("gpfocus");
-    }
-    catch {
-        return false;
-    } })();
-    try {
-        sheet = doc?.createElement?.("style");
-        if (sheet) {
-            sheet.textContent = PROBE_CSS;
-            (doc.head ?? doc.documentElement)?.appendChild?.(sheet);
-        }
-        element.setAttribute?.(PROBE_ATTRIBUTE, "");
-        if (!had)
-            element.classList?.add?.("gpfocus");
-        const { tree } = captureTree(element, view, { depth: 4, nodes: 40, labels, rules });
-        let checks = [];
-        try {
-            checks = checkFocused(element, view);
-        }
-        catch {
-            checks = [];
-        }
-        return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view), ...(checks.length ? { checks } : {}) };
-    }
-    catch {
-        return undefined;
-    }
-    finally {
-        try {
-            if (!had)
-                element.classList?.remove?.("gpfocus");
-        }
-        catch { /* Put back below or not at all. */ }
-        // 3.4.13 polish (tour 04, 06, 07: a grey plate, without its line, on the one tab the probe had drawn focused, in the
-        // screenshot the agent takes right after the snapshot): the read above left the focused look as the element's last
-        // computed style. Dropping the focus class and the transitions-off sheet in the same breath made the next style pass
-        // run Core's 120 ms fill and colour transitions from the focused look back to rest, so the screenshot caught the
-        // plate at its first frame (the line, a background image, does not transition and was gone). The rest look is now
-        // computed while transitions are still off, so taking the sheet away changes no value and starts no transition.
-        settleProbe(element, view);
-        // 3.4.18 (tour 3.4.17 V1: the plate stayed on the probed tab in the page's checks and screenshot on every tab row):
-        // reading the rest look did not, on Steam's client, become the style a transition starts from, so taking the
-        // transitions-off sheet away here still faded the probed element from its focused look. The sheet and the attribute
-        // now stay until a later task (PROBE_RELEASE_MS), after the browser's own style pass has made the rest look the
-        // element's style; taking them away then changes no value and starts nothing.
-        releaseProbeLater(element, sheet, view);
-    }
-}
-const PROBE_RELEASE_MS = 250;
-function releaseProbeLater(element, sheet, view) {
-    const release = () => {
-        try {
-            element.removeAttribute?.(PROBE_ATTRIBUTE);
-        }
-        catch { /* Gone. */ }
-        try {
-            sheet?.remove?.();
-        }
-        catch { /* Gone. */ }
-    };
-    const timer = view?.setTimeout ?? globalThis.setTimeout;
-    try {
-        if (typeof timer === "function") {
-            timer.call(view ?? globalThis, release, PROBE_RELEASE_MS);
-            return;
-        }
-    }
-    catch { /* Released now. */ }
-    release();
-}
-// Reads the element's and its subtree's computed fill and colour (and the label pseudo-elements'), which makes the
-// browser compute their current style now. Bounded: the probed tree is small (a tab, a button, a card).
-function settleProbe(element, view, limit = 60) {
-    let read = 0;
-    const visit = (node) => {
-        if (!node || read >= limit)
-            return;
-        read++;
-        for (const pseudo of [null, "::before", "::after"]) {
-            try {
-                view.getComputedStyle?.(node, pseudo);
-            }
-            catch { /* Gone. */ }
-        }
-        const children = node.children ? Array.from(node.children) : [];
-        for (const child of children)
-            visit(child);
-    };
-    visit(element);
-    return read;
-}
-function captureProbes(docs, maps, rules, probes = FOCUS_PROBES) {
-    const out = [];
-    for (const probe of probes) {
-        const avoid = (probe.avoid ?? []).map(template => resolveTemplate(maps, template, true)).filter((value) => !!value);
-        let done = false;
-        for (const template of probe.templates) {
-            const selector = resolveTemplate(maps, template, true);
-            if (!selector)
-                continue;
-            for (let index = 0; index < docs.length && !done; index++) {
-                let list = [];
-                // 3.4.12 (3.4.11 capture 01: the Home tab probed while Home's tab row was hidden at the page's top): an element
-                // drawn hidden is not probed.
-                const shown = (element) => { try {
-                    return docs[index]?.defaultView?.getComputedStyle?.(element)?.visibility !== "hidden";
-                }
-                catch {
-                    return true;
-                } };
-                try {
-                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible).filter(shown);
-                }
-                catch {
-                    list = [];
-                }
-                if (!list.length)
-                    continue;
-                const pick = list.find(element => !avoid.some(sel => { try {
-                    return element.matches?.(sel) === true;
-                }
-                catch {
-                    return false;
-                } })) ?? list[0];
-                const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
-                if (record && NAV_PROBES.has(probe.id)) {
-                    const view = docs[index]?.defaultView ?? {};
-                    const had = (() => { try {
-                        return !!pick.classList?.contains?.("gpfocus");
-                    }
-                    catch {
-                        return false;
-                    } })();
-                    try {
-                        if (!had)
-                            pick.classList?.add?.("gpfocus");
-                        record.checks = [...(record.checks ?? []), checkNavRow(pick, view)];
-                    }
-                    catch { /* Recorded without. */ }
-                    finally {
-                        try {
-                            if (!had)
-                                pick.classList?.remove?.("gpfocus");
-                        }
-                        catch { /* Same. */ }
-                    }
-                }
-                if (record && probe.id === "library-cover") {
-                    // 3.4.18 (V17): read while the cover is drawn focused (grown): the probe's focus class goes on again for the read.
-                    const view = docs[index]?.defaultView ?? {};
-                    const row = (() => { const sel = resolveTemplate(maps, "{tabbedpage.TabRow}", true); try {
-                        return sel ? docs[index].querySelector(sel) : null;
-                    }
-                    catch {
-                        return null;
-                    } })();
-                    const had = (() => { try {
-                        return !!pick.classList?.contains?.("gpfocus");
-                    }
-                    catch {
-                        return false;
-                    } })();
-                    try {
-                        if (!had)
-                            pick.classList?.add?.("gpfocus");
-                        record.checks = [...(record.checks ?? []), checkCoverClip(pick, view), checkCoverUnderTabs(pick, row), checkCoverOnScreen(pick, docs[index])];
-                    }
-                    catch { /* Recorded without. */ }
-                    finally {
-                        try {
-                            if (!had)
-                                pick.classList?.remove?.("gpfocus");
-                        }
-                        catch { /* Same. */ }
-                    }
-                }
-                if (record) {
-                    out.push({ id: probe.id, doc: index, via: selector, ...record });
-                    done = true;
-                }
-            }
-            if (done)
-                break;
-        }
-    }
-    return out;
-}
-function recordSurface(found, view, rules, nodes = SNAPSHOT_NODES, at = new Date().toISOString()) {
-    const { tree, nodes: count, truncated } = captureTree(found.element, view, { nodes, labels: found.surface.labels, rules });
-    return { id: found.id, key: found.key, doc: found.docIndex, via: found.via, at, rect: tree.r, nodes: count, truncated, tree, ancestors: ancestorsOf(found.element, view) };
-}
-// What each Steam document is: the main window or a popup, its size and DPR, and where Core UI's stylesheet sits among
-// the document's stylesheets (CSS Loader appends its own to <head>; Core UI keeps itself last).
-function documentRecord(doc, index, main, styleId) {
-    const view = doc?.defaultView ?? {};
-    let path = "", title = "";
-    try {
-        path = clip(String(doc.location?.pathname ?? ""), 80);
-    }
-    catch {
-        path = "";
-    }
-    try {
-        title = clip(doc.title ?? "", 40);
-    }
-    catch {
-        title = "";
-    }
-    let styles = [];
-    try {
-        styles = Array.from(doc.head?.querySelectorAll?.("style,link[rel~='stylesheet']") ?? []);
-    }
-    catch {
-        styles = [];
-    }
-    const at = styles.findIndex(style => style?.id === styleId);
-    const place = (value) => Number.isFinite(Number(value)) ? Math.round(Number(value)) : undefined;
-    return { index, main: doc === main, path, title, width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0, dpr: Number(view.devicePixelRatio) || 1,
-        x: place(view.screenX ?? view.screenLeft), y: place(view.screenY ?? view.screenTop),
-        coreStyle: at >= 0, coreStyleLast: at >= 0 && at === styles.length - 1, stylesAfterCore: at >= 0 ? styles.length - 1 - at : 0, styles: styles.length };
-}
-// The whole snapshot, held under SNAPSHOT_MAX_BYTES: when too big, every surface is captured again with half the nodes
-// (callers pass `recapture`), then trees are dropped largest first, each drop named in `dropped`.
-function assembleSnapshot(input, recapture) {
-    const firstView = input.docs[0]?.defaultView ?? {};
-    const base = {
-        kind: "core-ui-snapshot", format: 1, core: input.version || undefined, reason: input.reason, capturedAt: input.now.toISOString(),
-        screen: { width: Number(firstView.innerWidth) || 0, height: Number(firstView.innerHeight) || 0, dpr: Number(firstView.devicePixelRatio) || 1,
-            screenWidth: Number(firstView.screen?.width) || 0, screenHeight: Number(firstView.screen?.height) || 0 },
-        coreUi: { applied: input.sheet?.applied ?? [], skipped: input.sheet?.skipped ?? [], mapRoutes: input.sheet?.routes ?? {},
-            mapCandidates: candidateList(input.sheet?.candidates),
-            mapAmbiguity: ambiguityList(input.sheet?.ambiguous),
-            selectors: input.sheet?.maps ? resolvedTargetTable(input.sheet.maps) : {},
-            // 3.3.7: every Starfield host resolved on this client (Steam's and other plugins'), with its selector.
-            hosts: hostList(input.sheet?.hosts) },
-        documents: input.docs.map((doc, index) => documentRecord(doc, index, input.main, input.styleId)),
-        ...(input.extra ?? {}),
-    };
-    let surfaces = input.surfaces, dropped = [];
-    const encode = () => {
-        const list = [...surfaces.values()].sort((a, b) => a.key.localeCompare(b.key));
-        return JSON.stringify({ ...base, surfaces: list, dropped: dropped.length ? dropped : undefined });
-    };
-    let json = encode();
-    const size = (text) => utf8Length(text);
-    for (let nodes = SNAPSHOT_NODES / 2; size(json) > SNAPSHOT_MAX_BYTES && recapture && nodes >= 25; nodes = Math.floor(nodes / 2)) {
-        surfaces = recapture(nodes);
-        json = encode();
-    }
-    while (size(json) > SNAPSHOT_MAX_BYTES && surfaces.size) {
-        const largest = [...surfaces.values()].sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)[0];
-        surfaces = new Map(surfaces);
-        surfaces.delete(largest.key);
-        dropped = [...dropped, largest.key];
-        json = encode();
-    }
-    if (size(json) > SNAPSHOT_MAX_BYTES)
-        json = JSON.stringify({ kind: "core-ui-snapshot", format: 1, core: input.version, reason: input.reason, capturedAt: input.now.toISOString(), error: "too_large" });
-    let nodes = 0;
-    for (const record of surfaces.values())
-        nodes += record.nodes;
-    return { json, bytes: size(json), nodes, dropped };
-}
-// Missing maps' closest modules as the snapshot records them: key names only, bounded.
-function candidateList(candidates) {
-    const out = {};
-    if (!candidates || typeof candidates !== "object")
-        return out;
-    const names = (list, max) => (Array.isArray(list) ? list : []).slice(0, max).map(key => String(key).slice(0, 80));
-    for (const [map, candidate] of Object.entries(candidates).slice(0, 32)) {
-        if (!candidate)
-            continue;
-        out[map] = { score: Number(candidate.score) || 0, matched: names(candidate.matched, 40), missing: names(candidate.missing, 40), keys: names(candidate.keys, 120) };
-    }
-    return out;
-}
-// 3.3.10: maps more than one module matched, as the snapshot records them: key names only, bounded.
-function ambiguityList(ambiguous) {
-    const out = {};
-    if (!ambiguous || typeof ambiguous !== "object")
-        return out;
-    const names = (list) => (Array.isArray(list) ? list : []).slice(0, 12).map(key => String(key).slice(0, 80));
-    for (const [map, seen] of Object.entries(ambiguous).slice(0, 40)) {
-        if (!seen)
-            continue;
-        out[map] = { matches: Number(seen.matches) || 0, switched: seen.switched === true, chosen: names(seen.chosen),
-            passedOver: (Array.isArray(seen.passedOver) ? seen.passedOver : []).slice(0, 8).map(names), merged: Number(seen.merged) || 1 };
-    }
-    return out;
-}
-// The host list as the snapshot records it: id, plain selector, where it came from and its kind.
-function hostList(hosts) {
-    if (!Array.isArray(hosts))
-        return [];
-    return hosts.slice(0, 64).map(host => ({ id: String(host.id), selector: String(host.selector).slice(0, 200), source: host.source === "plugin" ? "plugin" : "steam",
-        kind: host.page ? "page" : host.panel ? "panel" : "surface" }));
-}
-function utf8Length(text) {
-    let bytes = 0;
-    for (let i = 0; i < text.length; i++) {
-        const code = text.charCodeAt(i);
-        if (code < 0x80)
-            bytes += 1;
-        else if (code < 0x800)
-            bytes += 2;
-        else if (code >= 0xd800 && code <= 0xdbff) {
-            bytes += 4;
-            i++;
-        }
-        else
-            bytes += 3;
-    }
-    return bytes;
-}
-// 3.4.12 (3.4.11 captures 53, 54: the Home tab probed on Quick Access pages): with the Steam menu or Quick Access open,
-// the page under it is not what the tour page shows; no page probe runs then.
-function sideMenuOpen(docs) {
-    return docs.some(doc => { try {
-        return !!doc?.documentElement?.getAttribute?.("data-core-side-open");
-    }
-    catch {
-        return false;
-    } });
-}
-// 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the page's pass/fail checks (coreUiChecks.ts) on every document, and
-// a one-line verdict per check id ("ok", or the first failure) so a tour's results read at a glance.
-// The selectors of the templates that resolve on this client, as one list ("a,b"); undefined when none does.
-function anyOf(maps, templates) {
-    const found = templates.map(template => resolveTemplate(maps, template, true)).filter((value) => !!value);
-    return found.length ? [...new Set(found)].join(",") : undefined;
-}
-// 3.4.21 (Y10): of the game documents read, the one that shows the page: the most measured (row and Play on screen),
-// then the most found, then a top bar; the first on a tie.
-function gameGeometryPick(games) {
-    const score = (game) => (game.tabRowTop !== undefined ? 8 : 0) + (game.play ? 8 : 0) + ((game.seen?.rows ?? 0) > 0 ? 2 : 0) + ((game.seen?.plays ?? 0) > 0 ? 2 : 0) + (game.topBar ? 1 : 0) + (game.rom ? 1 : 0);
-    let best;
-    for (const game of games)
-        if (!best || score(game) > score(best))
-            best = game;
-    return best;
-}
-// 3.4.19 (W19): on a game page also the shell's geometry (`game`: top bar, tab row, Play), which the UI Tour's parity
-// step compares between the Steam game's captures and the ROM's.
-function safeChecks(docs, sheet) {
-    const maps = sheet?.maps ?? {};
-    const dom = { tabRow: resolveTemplate(maps, "{tabbedpage.TabRow}", true), tab: resolveTemplate(maps, "{tabbedpage.Tab}", true),
-        tabTitle: resolveTemplate(maps, "{tabbedpage.TabTitle}", true), capsule: resolveTemplate(maps, "{portrait.LibraryItemBox}", true),
-        // 3.4.16: the toggles probe (Steam's toggle in Core's colours), from either toggle map.
-        toggle: anyOf(maps, ["{gamepaddialog.Toggle}", "{toggle.Toggle}"]), toggleRail: anyOf(maps, ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"]),
-        toggleOn: anyOf(maps, ["{gamepaddialog.On}", "{toggle.On}"]), toggleColours: CORE_TOGGLE,
-        steamContainer: resolveTemplate(maps, "{appdetails.AppDetailsContainer}", true), header: resolveTemplate(maps, "{header.Header}", true) };
-    // 3.4.20 (X5): the row and Play as the tour and Core's play rule find them (coreUiChecks.ts gameGeometry).
-    const playParts = [resolveTemplate(maps, "{actionbutton.PlayButton}", true), ...["{actionbutton.PlayButtonContainer} > .DialogButton", "{actionbutton.PlayButtonContainer} > * > .DialogButton",
-            "{appdetails.ActionButtonAndStatusPanel} > .DialogButton:first-child", "{appdetails.ActionButtonAndStatusPanel} > :first-child .DialogButton"].map(template => resolveTemplate(maps, template, true))].filter((part) => !!part);
-    const shell = { header: resolveTemplate(maps, "{header.Header}", true), tabRow: anyOf(maps, ["{tabbedpage.TabRow}", "{tabbedpage.TabHeaderRowWrapper}"]),
-        steamContainer: dom.steamContainer, play: playParts.length ? [...new Set(playParts)].join(",") : undefined };
-    // 3.4.20 (X9): the play colour probe reads the same Play selector.
-    Object.assign(dom, { play: shell.play });
-    const results = [];
-    for (const doc of docs) {
-        try {
-            results.push(...pageChecks(doc, dom));
-        }
-        catch { /* Next document. */ }
-    }
-    const verdict = {};
-    for (const result of results)
-        if (!(result.id in verdict) || (verdict[result.id] === "ok" && !result.ok))
-            verdict[result.id] = result.ok ? "ok" : `${result.why ?? "failed"}${result.where ? ` (${result.where})` : ""}`;
-    // 3.4.21 (Y10, tour 3.4.20 20 and 26: "game": { rom: false, topBar: false, seen: { rows: 0, plays: 0 } } on BOTH pages):
-    // the first game document won, and that was Steam's SharedJSContext (1 x 1, the route's data-core-page is set on every
-    // Steam document), which holds no page: the ROM page read as Steam's and nothing was ever measured. Every document is
-    // read now and the one that shows the page wins (gameGeometryPick).
-    const games = [];
-    for (const doc of docs) {
-        try {
-            const found = gameGeometry(doc, shell);
-            if (found)
-                games.push(found);
-        }
-        catch { /* Next document. */ }
-    }
-    const game = gameGeometryPick(games);
-    // 3.4.19 (W20): on Home, its tab row's place, which the tour's "home-tab-row" step compares across Home's tabs.
-    let homeRow;
-    for (const doc of docs) {
-        if (homeRow)
-            break;
-        try {
-            homeRow = homeRowGeometry(doc, dom);
-        }
-        catch { /* Next document. */ }
-    }
-    return { results: results.slice(0, 60), verdict, ...(game ? { game } : {}), ...(homeRow ? { homeRow } : {}) };
-}
-function safeProbes(docs, sheet) {
-    // With the Steam menu or Quick Access open only the probes of those menus run (the page under them is not this page).
-    try {
-        return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}, sideMenuOpen(docs) ? FOCUS_PROBES.filter(probe => probe.sideMenu) : FOCUS_PROBES);
-    }
-    catch {
-        return [];
-    }
-}
-function createSnapshotProbe(deps) {
-    const captured = new Map();
-    const seen = new Set();
-    let docs = [], firstAt, dueAt, lastWrite = -Infinity, writing = false, reason = "start";
-    let last;
-    function captureAll(nodes = SNAPSHOT_NODES) {
-        const sheet = deps.sheet();
-        const maps = sheet?.maps ?? {};
-        const rules = sheet?.ruleTargets ?? {};
-        const at = new Date(deps.now()).toISOString();
-        const next = new Map(captured);
-        for (const found of findSurfaces(docs, maps)) {
-            try {
-                next.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, rules, nodes, at));
-            }
-            catch { /* That surface closed mid-capture. */ }
-        }
-        return next;
-    }
-    async function write(why) {
-        if (writing)
-            return last;
-        writing = true;
-        try {
-            const fresh = captureAll();
-            for (const [key, record] of fresh)
-                captured.set(key, record);
-            // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
-            const sheet = deps.sheet();
-            const probes = why === "manual" ? safeProbes(docs, sheet) : undefined;
-            const checks = why === "manual" ? safeChecks(docs, sheet) : undefined;
-            const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-                sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}) } }, nodes => captureAll(nodes));
-            lastWrite = deps.now();
-            const answer = await deps.write(assembled.json);
-            last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
-            if (!last.ok)
-                deps.log?.(`[Core UI] snapshot not saved: ${answer?.error ?? "no answer"}`);
-            return last;
-        }
-        catch (error) {
-            last = { ok: false, error: String(error?.message ?? error).slice(0, 120) };
-            deps.log?.(`[Core UI] snapshot not saved: ${last.error}`);
-            return last;
-        }
-        finally {
-            writing = false;
-        }
-    }
-    return {
-        // Called by Core UI once a second with Steam's documents: schedules the first capture and one per newly opened surface.
-        tick(currentDocs) {
-            docs = currentDocs;
-            const now = deps.now();
-            if (firstAt === undefined) {
-                firstAt = now + SNAPSHOT_FIRST_MS;
-                dueAt = firstAt;
-                reason = "start";
-            }
-            if (now >= (firstAt ?? 0)) {
-                let fresh = [];
-                try {
-                    fresh = findSurfaces(docs, deps.sheet()?.maps ?? {}).map(found => found.key).filter(key => !seen.has(key));
-                }
-                catch {
-                    fresh = [];
-                }
-                if (fresh.length) {
-                    for (const key of fresh)
-                        seen.add(key);
-                    if (dueAt === undefined) {
-                        dueAt = now + SNAPSHOT_SETTLE_MS;
-                        reason = `opened: ${fresh.join(", ")}`;
-                    }
-                    else if (reason !== "start")
-                        reason = `${reason}, ${fresh.join(", ")}`;
-                }
-            }
-            if (dueAt !== undefined && now >= dueAt && now - lastWrite >= SNAPSHOT_MIN_GAP_MS && !writing) {
-                dueAt = undefined;
-                void write(reason);
-            }
-        },
-        saveNow: (currentDocs) => { if (currentDocs)
-            docs = currentDocs; return write("manual"); },
-        // UI Tour (coreUiTour.ts): the snapshot of what is on screen now only (no surface remembered from earlier pages),
-        // assembled but not written: the tour's backend writes it into the run's folder.
-        captureNow: (currentDocs, why) => {
-            docs = currentDocs;
-            const sheet = deps.sheet();
-            const fresh = new Map();
-            const missed = {};
-            const capture = (nodes) => {
-                const out = new Map();
-                const at = new Date(deps.now()).toISOString();
-                for (const found of findSurfaces(docs, sheet?.maps ?? {}, SNAPSHOT_SURFACES, missed)) {
-                    try {
-                        out.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, sheet?.ruleTargets ?? {}, nodes, at));
-                    }
-                    catch { /* Closed mid-capture. */ }
-                }
-                return out;
-            };
-            for (const [key, record] of capture(SNAPSHOT_NODES))
-                fresh.set(key, record);
-            // 3.4.10: the tour's pages carry the focus probes and the surfaces matched with no size (`missedSurfaces`).
-            const probes = safeProbes(docs, sheet);
-            const checks = safeChecks(docs, sheet);
-            return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-                sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, checks, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
-        },
-        last: () => last,
-        keys: () => [...captured.keys()],
-    };
-}
-let control;
-function setCoreUiSnapshotControl(next) { control = next; }
-const coreUiSnapshotControl = {
-    available: () => !!control,
-    saveNow: () => control ? control.saveNow() : Promise.resolve({ ok: false, error: "unavailable" }),
-    // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
-    captureNow: (reason) => control?.captureNow ? control.captureNow(reason) : undefined,
-};
 
 // Eternal Core: the brief's data (docs/eternal/CORE-UI.md, "Phase 2: Home", 3.3.4). Dormant since 3.3.8: the brief tab
 // and its hero left Home (the user's call); kept, pure and tested, for the next Home pieces that need the same data
@@ -77786,6 +80455,229 @@ function releaseStaleHold(store, storage, writer) {
         .map(entry => ({ key: entry.key, value: Number(entry.value) })) : [];
     releaseScreensaver(store, storage, { key: hold.key, value: Number(hold.value), ...(more.length ? { more } : {}) }, writer);
     return true;
+}
+
+// Eternal Core 3.4.23 (AB1, QUEUE-3.4.15 "Tour 3.4.22": the Library's long tasks, ~350 ms/s on long tabs, 99% outside
+// Core's own handlers): does Core's STYLESHEET make Steam's own work (style recalc and layout on every focus move)
+// expensive? The UI Tour scrolls the same Library tab with Core's sheet as shipped, with it switched off, and with rule
+// groups taken out (every :has(), every [class*=] substring match, every universal descendant rule, then halves of
+// the sheet's named groups), and records frame timing and long tasks for each. This file holds the pure parts (the
+// sheet's numbers, the filtered sheets, the verdict) and the DOM glue that switches a variant on and back off.
+// Self-contained (no imports): tests load it alone.
+const CORE_SHEET_ID = "core-ui-style";
+const AB_SHEET_ID = "core-ui-style-ab";
+// The verdict's threshold: a variant whose long tasks per second fall below this share of the full sheet's is "cheaper".
+const AB_CHEAPER_SHARE = 0.7;
+// ---- Pure ----
+// Splits a stylesheet into its style rules (selector + block), each tagged with the named group it sits under (the
+// `/* id */` comment buildCoreUiCss writes before each rule group) and its @media condition. Other at-rules (@keyframes,
+// @layer, @font-face) are kept whole with an empty selector, so a filtered sheet still holds them.
+function splitRules(css) {
+    const out = [];
+    let group = "", i = 0;
+    const text = String(css ?? "");
+    const block = (from) => {
+        let depth = 0;
+        for (let j = from; j < text.length; j++) {
+            const c = text[j];
+            if (c === "/" && text[j + 1] === "*") {
+                const end = text.indexOf("*/", j + 2);
+                j = end < 0 ? text.length : end + 1;
+                continue;
+            }
+            if (c === '"' || c === "'") {
+                const end = text.indexOf(c, j + 1);
+                j = end < 0 ? text.length : end;
+                continue;
+            }
+            if (c === "{")
+                depth++;
+            else if (c === "}") {
+                depth--;
+                if (depth === 0)
+                    return j;
+            }
+        }
+        return text.length - 1;
+    };
+    const scan = (start, stop, media) => {
+        let k = start;
+        while (k < stop) {
+            while (k < stop && /\s/.test(text[k]))
+                k++;
+            if (k >= stop)
+                break;
+            if (text[k] === "/" && text[k + 1] === "*") {
+                const end = text.indexOf("*/", k + 2);
+                const body = text.slice(k + 2, end < 0 ? stop : end).trim();
+                if (!media && /^[\w-]+$/.test(body))
+                    group = body;
+                k = end < 0 ? stop : end + 2;
+                continue;
+            }
+            const open = text.indexOf("{", k);
+            if (open < 0 || open >= stop)
+                break;
+            const head = text.slice(k, open).trim();
+            const close = block(open);
+            if (/^@media/i.test(head)) {
+                scan(open + 1, close, head);
+                k = close + 1;
+                continue;
+            }
+            out.push({ text: text.slice(k, close + 1), selector: head.startsWith("@") ? "" : head, group, ...(media ? { media } : {}) });
+            k = close + 1;
+        }
+    };
+    i = 0;
+    scan(i, text.length);
+    return out;
+}
+// The kinds a selector list holds (one rule can be several kinds).
+function selectorKinds(selector) {
+    const kinds = [];
+    if (/:has\(/.test(selector))
+        kinds.push("has");
+    if (/\[class[*^$]=/.test(selector))
+        kinds.push("substring");
+    // A universal descendant: "X *", "X > *", "X *::after" (never "*" inside an attribute value).
+    if (/(^|[\s>+~,(])\*(?=$|[\s,:)>+~.[#])/.test(selector.replace(/\[[^\]]*\]/g, "[]")))
+        kinds.push("universal");
+    if (/::(before|after|placeholder|-webkit-)/.test(selector))
+        kinds.push("pseudo");
+    if (/:(is|where|not)\(/.test(selector))
+        kinds.push("is");
+    return kinds;
+}
+const countSelectors = (selector) => {
+    let depth = 0, n = selector.trim() ? 1 : 0;
+    for (const c of selector) {
+        if (c === "(" || c === "[")
+            depth++;
+        else if (c === ")" || c === "]")
+            depth--;
+        else if (c === "," && depth === 0)
+            n++;
+    }
+    return n;
+};
+// The sheet's size and its selectors by kind (a selector list counts once per selector in it).
+function sheetStats(css) {
+    const rules = splitRules(css);
+    const kinds = { has: 0, substring: 0, universal: 0, pseudo: 0, is: 0 };
+    let selectors = 0;
+    const bySize = new Map();
+    for (const rule of rules) {
+        if (!rule.selector)
+            continue;
+        const n = countSelectors(rule.selector);
+        selectors += n;
+        for (const kind of selectorKinds(rule.selector))
+            kinds[kind] += n;
+        bySize.set(rule.group || "(none)", (bySize.get(rule.group || "(none)") ?? 0) + rule.text.length);
+    }
+    return { bytes: new TextEncoder().encode(String(css ?? "")).length, rules: rules.length, selectors, groups: bySize.size, kinds,
+        topGroups: [...bySize.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, size]) => `${name} ${Math.round(size / 1024)} KB`) };
+}
+// The named groups of a sheet, in order.
+function sheetGroups(css) {
+    const seen = [];
+    for (const rule of splitRules(css))
+        if (rule.group && !seen.includes(rule.group))
+            seen.push(rule.group);
+    return seen;
+}
+// The sheet without the rules a variant drops (by kind, or by group). Kept rules keep their @media.
+function filterSheet(css, variant) {
+    const drop = new Set(variant.drop ?? []), groups = new Set(variant.groups ?? []);
+    const kept = splitRules(css).filter(rule => {
+        if (rule.group && groups.has(rule.group))
+            return false;
+        if (rule.selector && selectorKinds(rule.selector).some(kind => drop.has(kind)))
+            return false;
+        return true;
+    });
+    return kept.map(rule => rule.media ? `${rule.media}{${rule.text}}` : rule.text).join("");
+}
+const AB_KIND_VARIANTS = [
+    { name: "core" },
+    { name: "off", off: true },
+    { name: "no-has", drop: ["has"] },
+    { name: "no-substring", drop: ["substring"] },
+    { name: "no-universal", drop: ["universal"] },
+];
+// Long-task time per second of a measured variant.
+const longPerS = (r) => r.ms > 0 ? Math.round(r.longTaskMs / (r.ms / 1000)) : 0;
+// The verdict, in one plain line. `core` is the full sheet's run (the first, and the last again when measured twice).
+function abVerdict(results) {
+    const core = results.filter(r => r.name === "core" && r.frames > 0);
+    const off = results.find(r => r.name === "off" && r.frames > 0);
+    if (!core.length || !off)
+        return { line: "style A/B: not measured (no walk with and without Core's sheet)", steams: false };
+    const base = Math.round(core.reduce((sum, r) => sum + longPerS(r), 0) / core.length);
+    const offRate = longPerS(off);
+    const others = results.filter(r => r.name !== "core" && r.name !== "off" && r.frames > 0);
+    const cheapest = others.sort((a, b) => longPerS(a) - longPerS(b))[0];
+    const steams = !(offRate < base * AB_CHEAPER_SHARE);
+    const head = `style A/B: long tasks ${base} ms/s with Core's sheet, ${offRate} ms/s without (p95 ${Math.round(core[0].p95Ms)} vs ${Math.round(off.p95Ms)} ms)`;
+    if (steams)
+        return { line: `${head}: the long tasks are Steam's own (they stay with Core's sheet off)`, steams: true };
+    const named = cheapest && longPerS(cheapest) < base * AB_CHEAPER_SHARE ? `; cheapest without ${cheapest.groups?.length ? cheapest.groups.slice(0, 4).join(", ") + (cheapest.groups.length > 4 ? ` (+${cheapest.groups.length - 4})` : "") : cheapest.name}: ${longPerS(cheapest)} ms/s` : "; no single group explains it";
+    return { line: `${head}: Core's sheet makes Steam's work expensive${named}`, steams: false, cheapest: cheapest?.name };
+}
+// The next bisection: of two halves of `groups`, the one whose removal was cheaper (a lower long-task rate) is split
+// again. Pure; undefined when the halves were not both measured or differ by too little to tell.
+function bisectNext(groups, left, right) {
+    if (!left || !right || groups.length < 2)
+        return undefined;
+    const a = longPerS(left), b = longPerS(right);
+    if (Math.abs(a - b) < Math.max(10, Math.max(a, b) * 0.15))
+        return undefined;
+    return a < b ? left.groups : right.groups;
+}
+// ---- DOM ----
+// Switches a variant on in `doc`: "off" disables Core's sheet; a filtered variant disables it and puts the filtered copy
+// just before it. Answers false when Core's sheet is not in the document. `restoreStyleVariant` always undoes it.
+function applyStyleVariant(doc, variant) {
+    try {
+        const sheet = doc?.getElementById?.(CORE_SHEET_ID);
+        if (!sheet)
+            return false;
+        restoreStyleVariant(doc);
+        if (!variant.off && !variant.drop?.length && !variant.groups?.length)
+            return true;
+        sheet.media = "not all";
+        if (variant.off)
+            return true;
+        const copy = doc.createElement("style");
+        copy.id = AB_SHEET_ID;
+        copy.textContent = filterSheet(String(sheet.textContent ?? ""), variant);
+        sheet.parentNode?.insertBefore(copy, sheet);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+function restoreStyleVariant(doc) {
+    try {
+        doc?.getElementById?.(AB_SHEET_ID)?.remove?.();
+    }
+    catch { /* Gone. */ }
+    try {
+        const sheet = doc?.getElementById?.(CORE_SHEET_ID);
+        if (sheet && sheet.media)
+            sheet.media = "";
+    }
+    catch { /* Gone. */ }
+}
+function coreSheetText(doc) {
+    try {
+        return String(doc?.getElementById?.(CORE_SHEET_ID)?.textContent ?? "");
+    }
+    catch {
+        return "";
+    }
 }
 
 // Eternal Core: the UI Tour's text in Core's 12 languages (Quick Access > Core > System > Run UI Tour; coreUiTour.ts).
@@ -78040,6 +80932,16 @@ const MENU_FOCUS_DELAY_MS = 350;
 // the open page's entry (else the first), a later pass sends Steam's own gamepad Down to the menu (its navigation then
 // takes the focus, as a controller press would). MENU_FOCUS_PASSES passes, MENU_FOCUS_DELAY_MS apart.
 const MENU_FOCUS_PASSES = 4;
+// 3.4.23 (AB6, tour 3.4.22: steam-menu-down timed out, "one Down never reached"): a merged class map holds every client's
+// class for a key, "a|b" (the 3.4.22 snapshot: Menu is :is(.s1FCUcjnu-HHPONgHERgk,._23IDiI-F_FxXotrgpY71r8)); the first
+// alternative alone named a class this client does not draw, so the Menu was never found and no Down was sent. Every
+// alternative now counts.
+function menuMapSelector(value) {
+    if (typeof value !== "string" || !value.trim())
+        return undefined;
+    const list = value.split("|").map(part => part.trim().split(/\s+/).filter(Boolean)).filter(part => part.length).map(part => "." + part.join("."));
+    return list.length === 0 ? undefined : list.length === 1 ? list[0] : `:is(${list.join(",")})`;
+}
 function focusMenuEntrySoon(pass = 0) {
     window.setTimeout(() => {
         try {
@@ -78050,7 +80952,7 @@ function focusMenuEntrySoon(pass = 0) {
             catch {
                 return undefined;
             } })();
-            const cls = (key) => { const value = maps?.mainmenu?.[key]; return typeof value === "string" && value ? "." + value.split("|")[0].trim().split(/\s+/).join(".") : undefined; };
+            const cls = (key) => menuMapSelector(maps?.mainmenu?.[key]);
             const item = cls("Item");
             if (!item)
                 return;
@@ -78091,7 +80993,7 @@ function menuDownSoon() {
             catch {
                 return undefined;
             } })();
-            const cls = (key) => { const value = maps?.mainmenu?.[key]; return typeof value === "string" && value ? "." + value.split("|")[0].trim().split(/\s+/).join(".") : undefined; };
+            const cls = (key) => menuMapSelector(maps?.mainmenu?.[key]);
             const item = cls("Item");
             for (const doc of lookupDocs()) {
                 const menu = cls("Menu") ? doc.querySelector(cls("Menu")) : null;
@@ -78102,6 +81004,49 @@ function menuDownSoon() {
                     continue;
                 pressDown(focused);
                 menuDownAt = Date.now();
+                break;
+            }
+        }
+        catch { /* The menu as it is. */ }
+    }, MENU_FOCUS_DELAY_MS * (MENU_FOCUS_PASSES + 1));
+}
+// 3.4.23 (AC14, AB6): the Steam menu's last row focused the way the controller gets there: from the focused row, one
+// gamepad Down per row below it (Steam's own navigation scrolls each into view), then the check measures the last row.
+let menuLastAt = 0;
+const MENU_LAST_STEP_MS = 70;
+function menuLastSoon() {
+    menuLastAt = 0;
+    window.setTimeout(() => {
+        try {
+            const maps = (() => { try {
+                const value = window[Symbol.for("core.ui.classMaps")];
+                return typeof value === "function" ? value() : value;
+            }
+            catch {
+                return undefined;
+            } })();
+            const item = menuMapSelector(maps?.mainmenu?.Item), menuSel = menuMapSelector(maps?.mainmenu?.Menu);
+            if (!item || !menuSel)
+                return;
+            for (const doc of lookupDocs()) {
+                const menu = doc.querySelector(menuSel);
+                if (!menu || !visibleElement(menu))
+                    continue;
+                const items = Array.from(menu.querySelectorAll(item));
+                if (!items.length)
+                    continue;
+                let presses = items.length;
+                const step = () => {
+                    const focused = menu.querySelector(".gpfocus") ?? (doc.activeElement && menu.contains(doc.activeElement) ? doc.activeElement : null) ?? items[0];
+                    const last = items[items.length - 1];
+                    if (presses-- <= 0 || last === focused || last.contains(focused) || last.matches?.(".gpfocus") || last.querySelector?.(".gpfocus")) {
+                        menuLastAt = Date.now();
+                        return;
+                    }
+                    pressDown(focused);
+                    window.setTimeout(step, MENU_LAST_STEP_MS);
+                };
+                step();
                 break;
             }
         }
@@ -78622,14 +81567,17 @@ function focusedElement() {
     }
     return undefined;
 }
-function pressDown(target) {
+function pressDown(target) { press(target, DIR_DOWN); }
+// 3.4.23 (AB1): the same press in any direction (the style A/B walks back up).
+const DIR_UP = 9;
+function press(target, button) {
     const doc = target?.ownerDocument;
     const view = doc?.defaultView;
     if (!view)
         return;
     for (const type of ["vgp_onbuttondown", "vgp_onbuttonup"]) {
         try {
-            target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button: DIR_DOWN, source: 1, is_repeat: false } }));
+            target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button, source: 1, is_repeat: false } }));
         }
         catch { /* Next. */ }
     }
@@ -78729,43 +81677,46 @@ async function focusWalker(mode = "page") {
         return all.filter(element => !visited.has(element) && !element.querySelector?.(".Focusable, .DialogButton, button")
             && !Array.from(visited).some((seen) => seen?.contains?.(element) || element.contains?.(seen)));
     };
+    // 3.4.23 (AB1): one press (Down for the walk, Up for the style A/B's way back), measured the same way.
+    const move = async (button) => {
+        const before = Number(scroller.scrollTop) || 0, began = performance.now();
+        press(current, button);
+        let next = current;
+        while (performance.now() - began < WALK_STEP_WAIT_MS) {
+            await sleep$1(16);
+            const now = focusedElement();
+            if (now && now !== current) {
+                next = now;
+                break;
+            }
+        }
+        const ms = performance.now() - began;
+        // The scroll that follows the focus, until it holds still.
+        await scrollSettled(scroller);
+        // A focus that left the scroller (a sidebar, the top bar) ends the walk: it is not followed.
+        if (next !== current && !scroller.contains(next))
+            return { moved: false, ms: 0, inView: true, delta: 0, top: Number(scroller.scrollTop) || 0, atEnd: true };
+        const moved = next !== current;
+        if (moved) {
+            visited.add(next);
+            current = next;
+        }
+        let r = current.getBoundingClientRect?.();
+        const seen = (box) => !!box && walkInView(box, viewport);
+        for (const waitedFrom = performance.now(); moved && !seen(r) && performance.now() - waitedFrom < WALK_VIEW_WAIT_MS;) {
+            await sleep$1(32);
+            r = current.getBoundingClientRect?.();
+        }
+        const top = Number(scroller.scrollTop) || 0;
+        const inView = seen(r);
+        return { moved, ms: moved ? ms : 0, inView, ...(!inView && r ? { side: r.top < 0 ? "above" : "below", label: itemLabel(current) } : {}), delta: top - before, top,
+            atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
+    };
     return {
         viewport,
         top: () => Number(scroller.scrollTop) || 0,
-        step: async () => {
-            const before = Number(scroller.scrollTop) || 0, began = performance.now();
-            pressDown(current);
-            let next = current;
-            while (performance.now() - began < WALK_STEP_WAIT_MS) {
-                await sleep$1(16);
-                const now = focusedElement();
-                if (now && now !== current) {
-                    next = now;
-                    break;
-                }
-            }
-            const ms = performance.now() - began;
-            // The scroll that follows the focus, until it holds still.
-            await scrollSettled(scroller);
-            // A focus that left the scroller (a sidebar, the top bar) ends the walk: it is not followed.
-            if (next !== current && !scroller.contains(next))
-                return { moved: false, ms: 0, inView: true, delta: 0, top: Number(scroller.scrollTop) || 0, atEnd: true };
-            const moved = next !== current;
-            if (moved) {
-                visited.add(next);
-                current = next;
-            }
-            let r = current.getBoundingClientRect?.();
-            const seen = (box) => !!box && walkInView(box, viewport);
-            for (const waitedFrom = performance.now(); moved && !seen(r) && performance.now() - waitedFrom < WALK_VIEW_WAIT_MS;) {
-                await sleep$1(32);
-                r = current.getBoundingClientRect?.();
-            }
-            const top = Number(scroller.scrollTop) || 0;
-            const inView = seen(r);
-            return { moved, ms: moved ? ms : 0, inView, ...(!inView && r ? { side: r.top < 0 ? "above" : "below", label: itemLabel(current) } : {}), delta: top - before, top,
-                atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
-        },
+        step: async () => move(DIR_DOWN),
+        stepUp: async () => move(DIR_UP),
         // 3.4.19 (W2): only items never focused AND below the last capture (an item already passed, or one beside the focus
         // in a grid, was on screen and is not unreachable). Items above where the walk began are not counted.
         unreached: () => {
@@ -78798,11 +81749,123 @@ async function focusWalker(mode = "page") {
         },
     };
 }
+// ---- 3.4.23 (AC6): Steam Settings' sidebar walked step by step, then fast (coreUiTour.ts settingsSyncOutcome) ----
+// The focus moves the way a controller moves it (Steam's gamepad DIR_DOWN event on the focused row, pressDown); the
+// focused row's words and the page's heading (DialogHeader) are read after each step, once the page names the row or
+// `stepWaitMs` passed, and once after the fast burst has settled.
+function settingsSidebarRows() {
+    const value = maps()?.settings;
+    const item = value?.PagedSettingsDialog_PageListItem ?? value?.PageListItem;
+    if (typeof item !== "string" || !item)
+        return [];
+    const selector = item.split("|").map((part) => "." + part.trim().split(/\s+/).join(".")).join(",");
+    for (const doc of lookupDocs()) {
+        try {
+            const rows = Array.from(doc.querySelectorAll(selector)).filter(visibleElement);
+            if (rows.length)
+                return rows;
+        }
+        catch { /* Next. */ }
+    }
+    return [];
+}
+function settingsSyncRead(phase) {
+    const rows = settingsSidebarRows();
+    const focused = rows.find((row) => row.classList?.contains("gpfocus") || row.querySelector?.(".gpfocus"));
+    let heading = "";
+    for (const doc of lookupDocs()) {
+        try {
+            const found = Array.from(doc.querySelectorAll(".DialogContent_InnerWidth .DialogHeader, .DialogHeader")).find(visibleElement);
+            if (found) {
+                heading = String(found.textContent ?? "");
+                break;
+            }
+        }
+        catch { /* Next. */ }
+    }
+    return { phase, focused: String(focused?.textContent ?? ""), heading };
+}
+const syncWords = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+async function settingsSidebarSync(plan) {
+    const rows = settingsSidebarRows();
+    if (!rows.length)
+        return undefined;
+    let focused = rows.find((row) => row.classList?.contains("gpfocus") || row.querySelector?.(".gpfocus"));
+    if (!focused) {
+        try {
+            rows[0].focus?.();
+        }
+        catch {
+            return undefined;
+        }
+        await sleep$1(200);
+        focused = settingsSidebarRows().find((row) => row.classList?.contains("gpfocus"));
+    }
+    if (!focused)
+        return undefined;
+    const out = [];
+    for (let i = 0; i < plan.steps; i++) {
+        const target = focusedElement() ?? focused;
+        pressDown(target);
+        const began = performance.now();
+        let sample = settingsSyncRead("step");
+        while (performance.now() - began < plan.stepWaitMs) {
+            await sleep$1(50);
+            sample = settingsSyncRead("step");
+            const a = syncWords(sample.focused), b = syncWords(sample.heading);
+            if (a && b && (a === b || a.includes(b) || b.includes(a)))
+                break;
+        }
+        out.push(sample);
+    }
+    for (let i = 0; i < plan.burst; i++) {
+        pressDown(focusedElement() ?? focused);
+        await sleep$1(plan.burstIntervalMs);
+    }
+    await sleep$1(plan.burstSettleMs);
+    out.push(settingsSyncRead("burst"));
+    return out;
+}
 // ---- 3.4.21 (Y0): the frame-timing probe of a walk (coreUiTour.ts perfSummary) ----
 // In the window that shows the focused page (Big Picture's, not the plugin's hidden one): requestAnimationFrame deltas,
 // PerformanceObserver long tasks (with their attribution), the page's DOM mutations, and Core's own counters
 // (corePerf.ts). Paused while a capture is taken: the deltas, long tasks, mutations and Core's work in that time are
 // left out. Never throws; a part the window cannot give is simply empty.
+// 3.4.23 (AB1): the document whose sheet the style A/B switches: the one holding the focus (Big Picture's window).
+function abDoc() { return focusedElement()?.ownerDocument ?? lookupDocs().find((doc) => (Number(doc?.defaultView?.innerWidth) || 0) > 200) ?? lookupDocs()[0]; }
+// 3.4.23 (agent m4/3423-perf): a plugin page's own tab (Awesome Mix's full-screen tabs: role="tablist" > role="tab"), by
+// its label or its place, activated through its own handler (Steam's Focusable onActivate), never a click.
+function pluginTab(label, index) {
+    for (const doc of lookupDocs()) {
+        try {
+            const tabs = Array.from(doc.querySelectorAll('[role="tablist"] [role="tab"]')).filter(visibleElement);
+            if (!tabs.length)
+                continue;
+            const wanted = tabs.find(tab => String(tab.textContent ?? "").trim().toLowerCase() === label.toLowerCase()) ?? tabs[index];
+            if (!wanted)
+                continue;
+            for (const props of fiberPropsChain(wanted).slice(0, 6)) {
+                if (typeof props?.onActivate === "function") {
+                    props.onActivate();
+                    return true;
+                }
+                if (typeof props?.onClick === "function") {
+                    props.onClick();
+                    return true;
+                }
+            }
+            wanted.focus?.();
+            press(wanted, 1);
+            return true;
+        }
+        catch { /* Next document. */ }
+    }
+    return false;
+}
+// 3.4.23 (AC8): the top bar's own search field (off the Search page), for the magnifier check.
+function headerSearchInput() {
+    return first(selectors("header").map(header => `${header} input`));
+}
 function startTourPerf() {
     const doc = focusedElement()?.ownerDocument ?? lookupDocs()[0];
     const view = doc?.defaultView;
@@ -79224,6 +82287,9 @@ async function startUiTour(locale, resumeRun) {
                 Navigation$7.OpenMainMenu(); focusMenuEntrySoon(); },
             menuDown: () => menuDownSoon(),
             menuDownDone: () => menuDownAt > 0 && Date.now() - menuDownAt >= MENU_DOWN_SETTLE_MS,
+            menuLast: () => menuLastSoon(),
+            menuLastDone: () => menuLastAt > 0 && Date.now() - menuLastAt >= MENU_DOWN_SETTLE_MS,
+            launchProbe: () => readLaunchProbe(),
             openPowerMenu: typeof Navigation$7?.OpenPowerMenu === "function" ? () => Navigation$7.OpenPowerMenu() : undefined,
             openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
                 store.OpenQuickAccessMenu(tab);
@@ -79258,6 +82324,7 @@ async function startUiTour(locale, resumeRun) {
             // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
             toast: body => coreToaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
             downloadState,
+            pluginTab,
         };
         const stamp = new Date().toTimeString().slice(0, 8);
         const summary = await runTour({
@@ -79289,9 +82356,20 @@ async function startUiTour(locale, resumeRun) {
                 toastDrawnByCore: coreDrawsToasts,
                 qamUnread,
                 focusWalker,
+                headerSearchInput,
+                settingsSidebarSync,
             },
             capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
             perf: { start: startTourPerf },
+            // 3.4.23 (AB1): the style A/B in the window that shows the Library (Big Picture's).
+            styleAb: {
+                stats: () => { const text = coreSheetText(abDoc()); return text ? sheetStats(text) : undefined; },
+                groups: () => sheetGroups(coreSheetText(abDoc())),
+                apply: variant => applyStyleVariant(abDoc(), variant),
+                restore: () => { for (const doc of lookupDocs())
+                    restoreStyleVariant(doc); },
+                variants: AB_KIND_VARIANTS, verdict: abVerdict, bisectNext,
+            },
             keepAlive: () => keepAlive.beat(),
             // 3.4.21 (Y9): woken the way Steam ends a screensaver (Screensaver.ForceScreensaver false), then real input.
             screensaver: { active: screensaverActive, wake: async () => { await dismissScreensaver(); return keepAlive.wake(); } },
@@ -81759,6 +84837,31 @@ function pluralText(forms, locale, n) {
 }
 const attentionText = (locale, n) => pluralText(ATTENTION_FORMS, locale, n);
 
+const HEALTH_STRIP_GROUPS = {
+    core: ["core-safety", "core-update", "decky-plugins", "plugin-failures", "jarvis", "steam-update", "windows-restart", "update-night"],
+    display: ["tv", "streaming", "stream-sleep"],
+    storage: ["pc-disk", "save-backup", "server-drive", "server-backup", "restore-check", "romm"],
+};
+// Hot from here (degrees C): a CPU or GPU this warm needs attention.
+const HEALTH_HOT_C = 90;
+function healthStrip(lines, temps, words, agentDown = false) {
+    const cell = (id) => {
+        if (agentDown && id === "core")
+            return { id, state: "attention", detail: words.attention };
+        const mine = (lines ?? []).filter(line => HEALTH_STRIP_GROUPS[id].includes(line.id));
+        const bad = mine.find(line => line.level === "attention");
+        if (bad)
+            return { id, state: "attention", detail: bad.title };
+        if (mine.some(line => line.level === "ok" || line.level === "info"))
+            return { id, state: "ok", detail: words.ok };
+        return { id, state: "unknown", detail: words.unknown };
+    };
+    const reading = [temps.cpu !== undefined ? `CPU ${temps.cpu}°C` : "", temps.gpu !== undefined ? `GPU ${temps.gpu}°C` : ""].filter(Boolean).join(" · ");
+    const hot = [temps.cpu, temps.gpu].some(value => value !== undefined && value >= HEALTH_HOT_C);
+    const thermals = { id: "thermals", state: reading ? (hot ? "attention" : "ok") : "unknown", detail: reading || words.unknown };
+    return [cell("core"), cell("display"), cell("storage"), thermals];
+}
+
 // Eternal Core 3.4.20 (QUEUE-3.4.15 X1, Gemini's Settings restructure; X18, Vonn's decisions): the pages of Steam
 // Settings > Core that the restructure makes or reshapes, drawn by coreSettingsMerge.tsx.
 // - Streaming (new): its header with the live state, Stream mode and Apollo (StreamSection, the settings pane
@@ -81789,6 +84892,22 @@ const css3420 = `
 .core-segmented .DialogButton.core-segment[aria-pressed="true"]{background-color:#4B545D!important;color:${CORE.white}!important;
   background-image:linear-gradient(${CORE.crimson},${CORE.crimson})!important;background-size:28px 3px!important;background-position:50% calc(100% - 4px)!important;background-repeat:no-repeat!important}
 .core-segmented .DialogButton.core-segment:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+/* 3.4.23 (AC6): Health's four sub-pages on one segmented row; the header state as a pill; Status's strip (four columns
+   under one hairline, no boxes) and Run quick check. */
+.core-page-head-state{padding:4px 12px;border-radius:999px;background:${HAIRLINE}}
+.core-health-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid ${HAIRLINE};border-bottom:1px solid ${HAIRLINE};margin:4px 0 6px}
+.core-health-cell{display:flex;flex-direction:column;gap:4px;padding:12px 14px;min-width:0}
+.core-health-cell+.core-health-cell{border-left:1px solid ${HAIRLINE}}
+.core-health-cell-name{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+.core-health-cell-state{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:${CORE.white};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-health-cell-state::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:${STATUS_DOT.idle}}
+.core-health-cell[data-core-state="ok"] .core-health-cell-state::before{background:${STATUS_DOT.ok}}
+.core-health-cell[data-core-state="attention"] .core-health-cell-state::before{background:${STATUS_DOT.attention}}
+.core-health-check{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.core-health-check .DialogButton.core-segment{width:auto!important;min-width:200px!important;height:40px!important;border-radius:4px!important;background:#23282E!important;color:${CORE.steel}!important}
+.core-health-check .DialogButton.core-segment:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
+.core-health-check span{font-size:13px;color:${CORE.hint}}
+.core-segmented.core-health-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:4px 0 10px}
 .core-about-row{display:flex;flex-direction:column;gap:2px;padding:4px 0}
 .core-about-row b{font-size:15px;color:${CORE.white};letter-spacing:.08em}
 .core-about-row span,.core-about-row p{margin:0;font-size:13px;color:${CORE.hint}}
@@ -81839,19 +84958,32 @@ function confirm$1(title, description, action) {
 function healthHeaderState(answer, locale) {
     if (!answer || typeof answer !== "object")
         return undefined;
-    const words = core3420Copy(locale);
+    core3420Copy(locale);
     const summary = healthSummary(answer, locale);
-    return summary.attention > 0 ? { state: attentionText(locale, summary.attention), kind: "attention" } : { state: words.allGood, kind: "ok" };
+    // 3.4.23 (AC6): the header pill says "All systems healthy" when nothing needs attention.
+    return summary.attention > 0 ? { state: attentionText(locale, summary.attention), kind: "attention" } : { state: core3423Copy(locale).allHealthy, kind: "ok" };
 }
 function HealthPage({ locale }) {
     const words = core3420Copy(locale), hub = hubCopy(locale), more = dash348Copy(locale);
     const [head, setHead] = useState$3(undefined);
     const [note, setNote] = useState$3("");
-    const [advancedOpen, setAdvancedOpen] = useState$3(false);
+    // 3.4.23 (AC6): the Status strip reads the same answer (and the PC's temperatures); Run quick check reads both again.
+    const [answer, setAnswer] = useState$3(undefined);
+    const [temps, setTemps] = useState$3({});
+    const [checkedAt, setCheckedAt] = useState$3(0);
+    const loadRef = _global_SP_REACT.useRef(() => { });
     useEffect$3(() => {
         let alive = true;
-        const load = () => void call("core_health").then(answer => { if (alive)
-            setHead(healthHeaderState(answer, locale)); }).catch(() => { });
+        const load = () => {
+            void call("core_health").then(value => { if (alive) {
+                setHead(healthHeaderState(value, locale));
+                setAnswer(value && typeof value === "object" ? value : null);
+            } }).catch(() => { if (alive)
+                setAnswer(null); });
+            void readUsage().then(usage => { if (alive && usage)
+                setTemps({ cpu: temperature(usage.cpuTemperatureC), gpu: temperature(usage.gpuTemperatureC) }); }).catch(() => { });
+        };
+        loadRef.current = load;
         load();
         const timer = window.setInterval(load, 30000);
         return () => { alive = false; window.clearInterval(timer); };
@@ -81860,7 +84992,16 @@ function HealthPage({ locale }) {
     const restartPlugins = () => confirm$1(hub.restartPlugins, hub.restartPluginsHint, () => {
         void call("core_repair_restart_plugins").then(answer => setNote(answer?.ok === false ? "" : hub.restartPluginsHint)).catch(() => { });
     });
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: css3420 }), SP_JSX.jsx(PageHeader, { title: hub.health, state: head?.state, kind: head?.kind }), SP_JSX.jsx("div", { "data-core-health-status": "", children: (dashboardPanes().health?.({ locale }) ?? null) }), SP_JSX.jsx("div", { className: "core-group-head", "data-core-health-tasks": "", children: words.taskManagerNow }), SP_JSX.jsx(CoreTaskManager, { locale: locale }), SP_JSX.jsxs(Focusable$k, { className: "core-health-tools", "flow-children": "column", "data-core-health-tools": "", children: [SP_JSX.jsx("div", { className: "core-group-head", children: hub.repair }), SP_JSX.jsxs(DialogButton$e, { className: "core-system-action", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: hub.restartPlugins })] }), SP_JSX.jsx("p", { children: note || hub.restartPluginsHint }), SP_JSX.jsxs(DialogButton$e, { className: "core-system-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] }), SP_JSX.jsxs(DialogButton$e, { className: "core-system-action", "data-core-system": "advanced", "aria-expanded": advancedOpen, onClick: () => setAdvancedOpen(open => !open), children: [SP_JSX.jsx(TbAdjustments, {}), SP_JSX.jsxs("span", { style: { display: "flex", flexDirection: "column", gap: 2, flex: "1 1 auto" }, children: [SP_JSX.jsx("span", { children: more.advanced }), SP_JSX.jsx("small", { children: more.advancedHint })] }), SP_JSX.jsx(TbChevronRight, { style: { transform: advancedOpen ? "rotate(90deg)" : "none", transition: "transform 120ms ease-out" } })] }), advancedOpen ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { "data-core-system": "advanced-settings", children: settings("system-advanced") }), SP_JSX.jsx("div", { "data-core-system": "tour", children: SP_JSX.jsx(UiTourRow, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-system": "core-check", children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) })] }) : null] })] });
+    // 3.4.23 (AC6, Vonn: "Task manager is buried in Health"): Health is four sub-pages, Status | Task manager | Tools |
+    // Advanced, chosen on a segmented row at the top (focus or A picks one), so Task manager is one move away.
+    const sub = core3423Copy(locale);
+    const tabs = [{ id: "status", label: sub.healthStatus }, { id: "tasks", label: sub.healthTasks }, { id: "tools", label: sub.healthTools }, { id: "advanced", label: sub.healthAdvanced }];
+    const [page, setPage] = useState$3("status");
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: css3420 }), SP_JSX.jsx(PageHeader, { title: hub.health, state: head?.state, kind: head?.kind }), SP_JSX.jsx(Focusable$k, { className: "core-segmented core-health-tabs", "flow-children": "row", "data-core-health-tabs": page, children: tabs.map(tab => SP_JSX.jsx(DialogButton$e, { className: "core-segment", "data-core-health-tab": tab.id, "aria-pressed": page === tab.id, onClick: () => setPage(tab.id), onGamepadFocus: () => setPage(tab.id), onFocus: () => setPage(tab.id), children: tab.label }, tab.id)) }), page === "status" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(HealthStrip, { cells: healthStrip(answer ? healthLines(answer, locale) : undefined, temps, { ok: sub.stOk, attention: sub.stAttention, unknown: sub.stUnknown }, answer === null), labels: { core: sub.coreServices, display: sub.displayOutput, storage: sub.gameStorage, thermals: sub.thermals } }), SP_JSX.jsxs(Focusable$k, { className: "core-health-check", "flow-children": "row", "data-core-health-check": "", children: [SP_JSX.jsx(DialogButton$e, { className: "core-segment", onClick: () => { loadRef.current(); setCheckedAt(Date.now()); }, children: sub.quickCheck }), checkedAt ? SP_JSX.jsx("span", { children: sub.checked }) : null] }), SP_JSX.jsx("div", { "data-core-health-status": "", children: (dashboardPanes().health?.({ locale }) ?? null) })] }) : null, page === "tasks" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-group-head", "data-core-health-tasks": "", children: words.taskManagerNow }), SP_JSX.jsx(CoreTaskManager, { locale: locale })] }) : null, page === "tools" ? SP_JSX.jsxs(Focusable$k, { className: "core-health-tools", "flow-children": "column", "data-core-health-tools": "", children: [SP_JSX.jsx("div", { className: "core-group-head", children: hub.repair }), SP_JSX.jsxs(DialogButton$e, { className: "core-system-action", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: hub.restartPlugins })] }), SP_JSX.jsx("p", { children: note || hub.restartPluginsHint }), SP_JSX.jsxs(DialogButton$e, { className: "core-system-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] })] }) : null, page === "advanced" ? SP_JSX.jsxs(Focusable$k, { className: "core-health-tools", "flow-children": "column", "data-core-health-advanced": "", children: [SP_JSX.jsx("div", { className: "core-group-head", children: more.advanced }), SP_JSX.jsx("p", { children: more.advancedHint }), SP_JSX.jsx("div", { "data-core-system": "advanced-settings", children: settings("system-advanced") }), SP_JSX.jsx("div", { "data-core-system": "tour", children: SP_JSX.jsx(UiTourRow, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-system": "core-check", children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) })] }) : null] });
+}
+// 3.4.23 (AC6): Status's strip: four columns on one hairline, each its name, a state dot and a word or reading.
+function HealthStrip({ cells, labels }) {
+    return SP_JSX.jsx("div", { className: "core-health-strip", "data-core-health-strip": "", children: cells.map(cell => SP_JSX.jsxs("div", { className: "core-health-cell", "data-core-health-cell": cell.id, "data-core-state": cell.state, children: [SP_JSX.jsx("span", { className: "core-health-cell-name", children: labels[cell.id] }), SP_JSX.jsx("span", { className: "core-health-cell-state", children: cell.detail })] }, cell.id)) });
 }
 // X18: Core's part of Steam's System page.
 function SystemUpdatesCard({ locale, boundary }) {
@@ -83717,7 +86858,7 @@ function createBootSoundSetting(store = defaultStore) {
     };
 }
 const bootSoundSetting = createBootSoundSetting();
-const WORDS$1 = {
+const WORDS$2 = {
     en: { label: "Boot sound", hint: "Core's sound while it starts up." },
     it: { label: "Suono di avvio", hint: "Il suono di Core mentre si avvia." },
     es: { label: "Sonido de inicio", hint: "El sonido de Core mientras se inicia." },
@@ -83733,7 +86874,7 @@ const WORDS$1 = {
 };
 function bootSoundWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$1[language === "ua" ? "uk" : language] ?? WORDS$1.en;
+    return WORDS$2[language === "ua" ? "uk" : language] ?? WORDS$2.en;
 }
 
 // Eternal Core 3.4.11 (3.4.10 tour 66: Health's TV row said "Pair the TV on the PC: Core > Gaming Mode > LG webOS", and
@@ -83746,7 +86887,7 @@ function bootSoundWords(locale) {
 //      agent waits up to a minute for the remote's answer, saves the TV's MAC address and answers with the outcome.
 // Then one sentence: paired, declined, not accepted in time, not answering, Stream mode, or failed.
 // Self-contained: tests/coreTvPairing3411.test.mjs.
-const WORDS = {
+const WORDS$1 = {
     en: { pair: "Pair the TV", pairAgain: "Pair the TV again", close: "Close", searching: "Looking for the TV on the network…",
         prompt: "Accept the prompt on your TV with its remote.", done: "The TV is paired.",
         notFound: "Core couldn't find an LG TV on the network. Turn the TV on and try again.", rejected: "The TV declined the pairing.",
@@ -83846,7 +86987,7 @@ const WORDS = {
 };
 function tvPairCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS[language === "ua" ? "uk" : language] ?? WORDS.en;
+    return WORDS$1[language === "ua" ? "uk" : language] ?? WORDS$1.en;
 }
 // The HDMI inputs the agent accepts (LgWebOsProtocol.NormalizeInput: HDMI_1 to HDMI_4).
 const TV_INPUTS = ["HDMI_1", "HDMI_2", "HDMI_3", "HDMI_4"];
@@ -84175,998 +87316,6 @@ function createTvVolumeWriter(deps) {
     };
 }
 
-const integer$1 = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-function capabilityBits(value) {
-    try {
-        if (typeof value === "bigint")
-            return value >= 0n ? value : null;
-        if (integer$1(value))
-            return BigInt(value);
-        if (typeof value === "string" && /^\d+$/.test(value))
-            return BigInt(value);
-    }
-    catch { /* Malformed native snapshots are not evidence of support. */ }
-    return null;
-}
-function readSteamControllers(store) {
-    try {
-        const list = store?.GetControllers?.();
-        if (!Array.isArray(list))
-            return [];
-        const result = [];
-        const seen = new Set();
-        for (const item of list) {
-            if (!item || !integer$1(item.nControllerIndex) || seen.has(item.nControllerIndex))
-                continue;
-            seen.add(item.nControllerIndex);
-            const hex = (value) => integer$1(value) && value <= 0xffff ? value.toString(16).padStart(4, "0") : "????";
-            const hardware = `${hex(item.unVendorID)}:${hex(item.unProductID)}`;
-            const name = typeof item.strName === "string" ? item.strName.slice(0, 120) : "";
-            result.push({ index: item.nControllerIndex, name, hardware,
-                identity: `${item.nControllerIndex}:${hardware}:${typeof item.strSerialNumber === "string" ? item.strSerialNumber : name}`,
-                capabilities: capabilityBits(item.unCapabilities) });
-        }
-        return result;
-    }
-    catch {
-        return [];
-    }
-}
-// 3.4.19 (W15, Vonn: Quick Access > Core > Controller layout landed at the top of Steam Settings; W3: the tour's
-// settings-core-controller timed out): Steam's Controller page has only a route with parameters
-// ("/settings/controller/:type/:controllerIndex"), and its bare head ("/settings/controller") matches no page, so Steam
-// shows its first. The concrete route is the one Steam's own controller rows use: the first connected controller's.
-// Undefined with no controller connected (the caller then picks the sidebar row).
-function controllerSettingsRoute(store) {
-    const first = readSteamControllers(store)[0];
-    return first ? `/settings/controller/controller/${first.index}` : undefined;
-}
-// Where "Controller layout" goes: with a game running, Steam's configurator for that game (its own route, as Steam's
-// Quick Access opens it); with none, Steam Settings > Controller at the concrete route above.
-function controllerLayoutRoute(appId, store) {
-    if (integer$1(appId) && appId > 0 && appId <= 0xffffffff)
-        return `/app/${appId}/controllerconfigurator/main`;
-    return controllerSettingsRoute(store);
-}
-
-// Eternal Core 3.4.16 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): System, moved out of the Dashboard
-// (DashboardPage.tsx SystemPane) into its own page under Steam Settings > Core (coreSettingsMerge.tsx). Nothing it did is
-// gone: the everyday settings (stream mode, startup mode; ControlCenter's "system" pane), one Advanced row that opens the
-// rest (typing, the controller reference, stores, Quick Access shortcuts, the service controls, the UI Tour, the Core
-// check and Core Repair: restart Core's plugins, replay the introduction), and About. Rows sit on the starfield (no
-// boxes, option B); a wide row's focus is the grey fill with the crimson bar in its gutter. Restarting the plugins asks
-// first, in Steam's own confirmation dialog.
-const { Focusable: Focusable$e, DialogButton: DialogButton$9, showModal: showModal$3, ConfirmModal: ConfirmModal$3 } = CompatUI;
-const { useEffect: useEffect$2, useState: useState$2 } = _global_SP_REACT;
-const css$3 = `
-.core-system{display:flex;flex-direction:column;gap:14px;min-width:0;color:${CORE.steel}}
-.core-system-block{background:transparent;padding:4px 0 2px;min-width:0}
-.core-system-block h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
-.core-system-block p{margin:6px 0;font-size:15px;line-height:1.45;color:${CORE.steel}}
-.core-system .DialogButton.core-system-action{width:100%!important;min-width:0!important;min-height:52px!important;padding:0 16px!important;display:flex!important;align-items:center;gap:12px;text-align:left;
-  background:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:16px!important;font-weight:500}
-.core-system .DialogButton.core-system-action svg{width:20px;height:20px;flex:none}
-.core-system .DialogButton.core-system-action:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })}}
-.core-system-advanced-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
-.core-system-advanced-copy small{font-size:13px;font-weight:500;color:${CORE.hint};white-space:normal}
-.core-system-chevron{transition:transform 120ms ease-out}.core-system-chevron.open{transform:rotate(90deg)}
-`;
-function confirm(title, description, action) {
-    if (typeof showModal$3 === "function" && ConfirmModal$3) {
-        showModal$3(SP_JSX.jsx(ConfirmModal$3, { strTitle: title, strDescription: description, onOK: action }));
-        return;
-    }
-    action();
-}
-function CoreSystemPage({ locale }) {
-    const words = hubCopy(locale);
-    const more = dash348Copy(locale);
-    const [version, setVersion] = useState$2("");
-    const [note, setNote] = useState$2("");
-    const [advancedOpen, setAdvancedOpen] = useState$2(false);
-    useEffect$2(() => {
-        let alive = true;
-        void call("core_update_state").then((state) => { if (alive && typeof state?.current === "string" && /^\d+\.\d+\.\d+$/.test(state.current))
-            setVersion(state.current); }).catch(() => { });
-        return () => { alive = false; };
-    }, []);
-    const settings = (category) => (dashboardPanes().settings?.({ category, onCategory: () => { }, locale }) ?? null);
-    const restartPlugins = () => confirm(words.restartPlugins, words.restartPluginsHint, () => {
-        void call("core_repair_restart_plugins").then((answer) => setNote(answer?.ok === false ? "" : words.restartPluginsHint)).catch(() => { });
-    });
-    return (SP_JSX.jsxs(Focusable$e, { className: "core-system", "flow-children": "column", "data-core-system-page": "", children: [SP_JSX.jsx("style", { children: css$3 }), SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "settings", children: settings("system") }), SP_JSX.jsxs(DialogButton$9, { className: "core-system-action", "data-core-system": "advanced", "aria-expanded": advancedOpen, onClick: () => setAdvancedOpen(open => !open), children: [SP_JSX.jsx(TbAdjustments, {}), SP_JSX.jsxs("span", { className: "core-system-advanced-copy", children: [SP_JSX.jsx("span", { children: more.advanced }), SP_JSX.jsx("small", { children: more.advancedHint })] }), SP_JSX.jsx(TbChevronRight, { className: `core-system-chevron${advancedOpen ? " open" : ""}` })] }), advancedOpen ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "advanced-settings", children: settings("system-advanced") }), SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "tour", children: SP_JSX.jsx(UiTourRow, { locale: locale }) }), SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "core-check", children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) }), SP_JSX.jsxs("div", { className: "core-system-block", "data-core-system": "repair", children: [SP_JSX.jsx("h3", { children: words.repair }), SP_JSX.jsxs(DialogButton$9, { className: "core-system-action", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] }), SP_JSX.jsx("p", { children: note || words.restartPluginsHint }), SP_JSX.jsxs(DialogButton$9, { className: "core-system-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] })] })] }) : null, SP_JSX.jsxs("div", { className: "core-system-block", "data-core-system": "about", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx(TbInfoCircle, {}), " ", words.about] }), version ? SP_JSX.jsx("p", { children: words.version.replace("{version}", version) }) : null, SP_JSX.jsx("p", { children: words.credit }), SP_JSX.jsx("p", { "data-core-fold-credit": "", children: foldCredit(locale) })] })] }));
-}
-
-// Eternal Core 3.4.8 (QUEUE item 66, docs/eternal/SETTINGS-MERGE.md, approved by Vonn on Dec 5): Core's settings inside
-// Steam's own Settings page. The pure half: recognising Steam's settings list by its structure and composing the merged
-// list. coreSettingsMerge.tsx does the drawing and the route patch.
-//
-// Steam's Settings page is a sidebar of pages ({ title, content, route?, identifier?, icon? }, or the string
-// "separator"). It is recognised by that shape alone, never by its text (Steam runs in many languages):
-//   - an element whose props.pages is an array of at least SETTINGS_MIN_PAGES entries, every one either "separator" or
-//     an object with a title and content (or a route / link).
-// A Steam page is matched to one of Core's categories by the last part of its route or its identifier ("audio",
-// "display", "controller", "notifications"), which are route names, not words on screen.
-//
-// The merged list (Vonn's decisions):
-//   1. Core's group first: Voice, Home Assistant, Look, Power & performance, then the links Health and Updates; plus any
-//      merged category whose Steam page was not found (so nothing of Core's goes missing).
-//   2. A separator after the group, only if Steam's own list already uses separators (proof this Steam draws them).
-//   3. Steam's pages, in Steam's order; the four matching ones get Core's card above Steam's own content.
-// When no list is found the page is Steam's own (the caller leaves the tree alone).
-const SETTINGS_MIN_PAGES = 4;
-// Core's Settings categories (dashboardSections.ts SETTINGS_CATEGORIES) that join a Steam page, by the Steam page's
-// route name.
-// 3.5 (3.4.9 tour 31: "Controller" stood both in Core's group and as Steam's own row): Steam's Controller page is not
-// always routed "controller"; any route name that names a controller or gamepad joins it (`match`), so Core's
-// controller settings sit on Steam's page (the merge) and join Core's group only when Steam has no such page.
-const MERGED_CATEGORIES = [
-    { category: "sound", steam: ["audio", "sound"] },
-    { category: "display", steam: ["display"] },
-    { category: "controller", steam: ["controller", "controllers"], match: /controller|gamepad/ },
-    { category: "notifications", steam: ["notifications"] },
-    // 3.4.20 (QUEUE-3.4.15 X1, X18, Vonn's decision): the Updates page retires; Core's, Windows' and the drivers' updates
-    // (with Core's About) sit on Steam's own System page, beside Steam's updates. A link that names "updates" opens it.
-    { category: "updates", steam: ["system"] },
-];
-function matchesCategory(entry, key) {
-    return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
-}
-// 3.4.11 (3.4.10 tour 33: "Controller" still stood twice, so Steam's Controller page answered to none of 3.4.10's names:
-// the snapshot holds no route, so the real one is unknown). A page answers to a category when any of its names does:
-// every fixed part of its route and its link (not only the last, which may be a parameter such as ":section"), and its
-// identifier. Last of all, by its title: a Steam page whose title is exactly the title Core gives that category in the
-// same language (the very duplicate the user sees) is that category's page. The snapshot now records the list
-// (`settingsMerge.pages`), so the next tour shows what Steam really uses.
-function pageKeys(page) {
-    if (!isObject(page))
-        return [];
-    const keys = [];
-    const add = (value) => { const key = typeof value === "string" ? value.trim().toLowerCase() : ""; if (key && !keys.includes(key))
-        keys.push(key); };
-    add(pageKey(page));
-    for (const path of [page.route, page.link]) {
-        if (typeof path !== "string")
-            continue;
-        for (const part of path.split(/[?#]/)[0].split("/"))
-            if (part && !part.startsWith(":"))
-                add(part.replace(/\?$/, ""));
-    }
-    add(page.identifier);
-    return keys.filter(key => key !== "settings");
-}
-// A page title as plain text (Steam passes a string; a one-child element is read through), lower-case and trimmed.
-function titleText(title, depth = 0) {
-    if (typeof title === "string")
-        return title.replace(/\s+/g, " ").trim().toLowerCase();
-    if (depth < 3 && isObject(title) && isObject(title.props))
-        return titleText(title.props.children, depth + 1);
-    return "";
-}
-function matchesPage(entry, page, titles) {
-    if (pageKeys(page).some(key => matchesCategory(entry, key)))
-        return "route";
-    const title = isObject(page) ? titleText(page.title) : "";
-    const wanted = (titles?.[entry.category] ?? []).map(value => titleText(value)).filter(Boolean);
-    return title && wanted.includes(title) ? "title" : undefined;
-}
-// Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
-// monochrome sidebar style by coreSettingsMerge.tsx.
-const GROUP_ICONS = {
-    voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows",
-    streaming: "cast",
-    sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
-};
-// Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
-// 3.4.15 (item 26, Vonn's decision: the Quick Access Plugins tab is gone): the plugin store, the plugins and their updates
-// are reached from Settings (this link) and the Dashboard's Plugins page.
-// 3.4.16 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Updates, Plugins, Health and System are Core's own pages
-// here (no longer links into the Dashboard), each drawn by coreSettingsMerge.tsx corePage.
-// 3.4.17 (QUEUE-3.4.15 G8): Task manager, the last of the Dashboard's pages, joins them.
-// 3.4.17 (tour 3.4.16 U2: "Updates & plugins" and "Plugins" side by side, and two "System" entries): Plugins is part of
-// Updates & plugins (one page: what waits, then every plugin and the store), and Core's System is "Startup & streaming"
-// (hubCopy systemPage), so Steam's own System is the only System. A link that names "plugins" opens Updates & plugins.
-// 3.4.20 (QUEUE-3.4.15 X1, Gemini's restructure, and X18, Vonn's decisions): Voice, Home Assistant, Look, Power,
-// Streaming, Plugins, Health. Updates retires into Steam's System page (MERGED_CATEGORIES "updates"), Task manager into
-// Health, Startup & streaming into Power (startup mode) and Streaming; Plugins is its own page again.
-const CORE_GROUP = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health"];
-const CORE_LINKS = [];
-// The pages that draw a whole section (not a settings card): coreSettingsMerge.tsx corePage.
-const CORE_SECTION_PAGES = ["streaming", "plugins", "health"];
-// Pages folded into another: a link to the key opens the value. 3.4.20 (X1, X18): every link that opened a retired page
-// opens its new place (Task manager in Health; the old System page's streaming in Streaming).
-const CORE_PAGE_ALIASES = { "task-manager": "health", system: "streaming" };
-const corePageFor = (category) => category ? CORE_PAGE_ALIASES[category] ?? category : category;
-// Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
-const CORE_PAGE_PREFIX = "core-";
-const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-const present = (value) => value !== undefined && value !== null && value !== false && value !== "";
-function isSettingsEntry(entry) {
-    if (entry === "separator")
-        return true;
-    if (!isObject(entry))
-        return false;
-    return present(entry.title) && (present(entry.content) || typeof entry.route === "string" || typeof entry.link === "string");
-}
-function isSettingsPages(pages) {
-    if (!Array.isArray(pages))
-        return false;
-    const real = pages.filter(entry => entry !== "separator");
-    return real.length >= SETTINGS_MIN_PAGES && pages.every(isSettingsEntry);
-}
-// The route name of a page: the last part of its route, else its identifier, lower-case ("/settings/audio" -> "audio").
-function pageKey(page) {
-    if (!isObject(page))
-        return "";
-    const route = typeof page.route === "string" ? page.route.replace(/\/+$/, "").split("/").pop() ?? "" : "";
-    const value = route && !route.startsWith(":") ? route : typeof page.identifier === "string" ? page.identifier : "";
-    return value.trim().toLowerCase();
-}
-// The route prefix Steam's pages share ("/settings/"), when they have routes; Core's pages then get routes beside them.
-function routePrefix(pages) {
-    for (const page of pages) {
-        if (!isObject(page) || typeof page.route !== "string")
-            continue;
-        const match = /^(\/[^?#]*\/)[^/?#]+\/?$/.exec(page.route);
-        if (match)
-            return match[1];
-    }
-    return undefined;
-}
-const isCorePage = (page) => isObject(page) && typeof page.identifier === "string" && page.identifier.startsWith(CORE_PAGE_PREFIX);
-function planMerge(pages, titles) {
-    if (!isSettingsPages(pages) || pages.some(isCorePage))
-        return undefined;
-    const merged = {};
-    const via = {};
-    const missing = [];
-    for (const entry of MERGED_CATEGORIES) {
-        const { category } = entry;
-        // Names first over the whole list, then titles: a page found by its route always wins over one found by its words.
-        let how;
-        let index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page) === "route");
-        if (index >= 0)
-            how = "route";
-        else {
-            index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page, titles) === "title");
-            if (index >= 0)
-                how = "title";
-        }
-        if (index >= 0 && how) {
-            merged[index] = category;
-            via[category] = how;
-        }
-        else
-            missing.push(category);
-    }
-    // The settings pages first (a category with no Steam page joins them), then the section pages (3.4.16) and any link.
-    const tail = (id) => CORE_LINKS.includes(id) || CORE_SECTION_PAGES.includes(id);
-    const group = [...CORE_GROUP.filter(id => !tail(id)), ...missing, ...CORE_GROUP.filter(tail)];
-    return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages), via };
-}
-function summarizePages(pages, plan) {
-    return pages.slice(0, 60).map((page, index) => {
-        if (!isObject(page))
-            return { title: "|", keys: [] };
-        const text = (value) => typeof value === "string" ? value.slice(0, 80) : undefined;
-        const category = plan?.merged[index];
-        return { title: titleText(page.title).slice(0, 40), route: text(page.route), identifier: text(page.identifier), link: text(page.link), keys: pageKeys(page).slice(0, 8),
-            ...(category ? { merged: category, via: plan?.via[category] } : {}) };
-    });
-}
-// The merged list. `corePage` makes Core's page for a group entry; `mergedContent` wraps a Steam page's content with
-// Core's card for a category. Steam's own page objects are kept as they are except for that content.
-function mergeSettingsPages(pages, factories) {
-    const plan = planMerge(pages, factories.titles);
-    if (plan) {
-        try {
-            factories.onPlan?.(plan);
-        }
-        catch { /* Diagnostics only. */ }
-    }
-    if (!plan)
-        return undefined;
-    const group = plan.group.map(id => ({ ...factories.corePage(id, plan.prefix ? `${plan.prefix}${CORE_PAGE_PREFIX}${id}` : undefined), identifier: `${CORE_PAGE_PREFIX}${id}` }));
-    const steam = pages.map((page, index) => index in plan.merged && isObject(page)
-        ? { ...page, content: factories.mergedContent(plan.merged[index], page.content, page) } : page);
-    return [...group, ...(plan.separator ? ["separator"] : []), ...steam];
-}
-function findSettingsPages(tree, isElement, clone, depth = 0) {
-    if (depth > 40 || tree === null || tree === undefined || typeof tree !== "object")
-        return undefined;
-    if (Array.isArray(tree)) {
-        for (let index = 0; index < tree.length; index += 1) {
-            const found = findSettingsPages(tree[index], isElement, clone, depth + 1);
-            if (found)
-                return { element: found.element, replace: next => { const copy = tree.slice(); copy[index] = found.replace(next); return copy; } };
-        }
-        return undefined;
-    }
-    if (!isElement(tree))
-        return undefined;
-    if (isSettingsPages(tree.props?.pages))
-        return { element: tree, replace: next => next };
-    const children = tree.props?.children;
-    if (children === undefined)
-        return undefined;
-    const found = findSettingsPages(children, isElement, clone, depth + 1);
-    return found ? { element: found.element, replace: next => clone(tree, found.replace(next)) } : undefined;
-}
-// 3.4.8 (one control per subject): Steam's own output-device picker on its Audio page, told by what its handler does
-// (the source of its change handler sets Steam's or Windows' output device), never by its words. Hidden only while
-// Core's own Audio output picker is shown and usable on the same page.
-const STEAM_AUDIO_OUTPUT = /SetDefault\w*Output|SetAudioOutput|Output(?:Audio)?Device|AudioOutput|SetDefaultAudioDevice|SelectAudioDevice/i;
-const isAudioOutputHandler = (source) => typeof source === "string" && source.length > 0 && STEAM_AUDIO_OUTPUT.test(source);
-// A Steam dialog field row (gamepaddialog_Field_xxxx), not its children or label parts.
-const isFieldRowClass = (className) => typeof className === "string" && className.split(/\s+/).some(token => /_Field_[A-Za-z0-9_-]+$/.test(token) && !/_Field(Children|Label|Description)/.test(token));
-// 3.4.17 (tour 3.4.16 U7: settings-core-controller "page not reached", Steam showed Core's first page): a Steam page
-// whose route carries parameters and that has no concrete link cannot be reached by a route at all ("/settings/controller"
-// matches no page and Steam falls back to the first). Such a page is opened by its sidebar row instead: this answers the
-// row's title (as the plan recorded it, lower case), or undefined when the route reaches the page.
-function sidebarTitleFor(status, category) {
-    if (!category)
-        return undefined;
-    const merged = status.pages?.find(page => page.merged === category);
-    if (!merged)
-        return undefined;
-    const fixed = (path) => typeof path === "string" && path.startsWith("/") && !/\/:/.test(path);
-    if (fixed(merged.link) || fixed(merged.route))
-        return undefined;
-    return merged.title || undefined;
-}
-// 3.4.18 (tour 3.4.17 V6: settings-core-controller still "page not reached", Steam on Core's first page, Voice): the
-// sidebar row was looked for by the plan's title alone, and a title that is not the words Steam draws (a token, a title
-// element) found no row, so nothing was clicked. The row is also known by its place: Core's group rows first, then
-// Steam's own pages in their order, separators drawn as no row (summarizePages records one as "|"). This answers that
-// place among the rows, or undefined when the category is not a merged Steam page.
-function sidebarRowIndexFor(status, category) {
-    if (!category || !status.pages)
-        return undefined;
-    let row = status.group?.length ?? 0;
-    for (const page of status.pages) {
-        if (page.title === "|" && !page.route && !page.link)
-            continue;
-        if (page.merged === category)
-            return row;
-        row++;
-    }
-    return undefined;
-}
-// Whether a sidebar row's words name the page: the same words, or the title the row starts with (a row may carry a badge
-// or a count after its name). Lower case, spaces folded.
-function sidebarRowMatches(rowText, title) {
-    const fold = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
-    const row = fold(rowText), wanted = fold(title);
-    return !!wanted && (row === wanted || row.startsWith(`${wanted} `));
-}
-function coreSettingsRoute(status, category) {
-    const first = status.route;
-    const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
-    if (!category)
-        return first ?? "/settings";
-    const merged = status.pages?.find(page => page.merged === category && (typeof page.route === "string" || typeof page.link === "string"));
-    const concrete = merged ? concreteRoute(merged) : undefined;
-    if (concrete)
-        return concrete;
-    return status.group?.includes(category) || !status.active ? `${prefix}${CORE_PAGE_PREFIX}${category}` : first ?? "/settings";
-}
-// 3.4.16 (tour 3.4.15 step 59: "/settings/controller/:type/:controllerIndex", page not reached): a Steam page's route can
-// carry parameters, which Navigate takes literally. The page's link when it is concrete, else the route up to its first
-// parameter ("/settings/controller"); undefined when nothing concrete is left.
-function concreteRoute(page) {
-    const fixed = (path) => typeof path === "string" && path.startsWith("/") && !/\/:/.test(path) ? path.replace(/\/+$/, "") || "/" : undefined;
-    const direct = fixed(page.link) ?? fixed(page.route);
-    if (direct)
-        return direct;
-    if (typeof page.route !== "string")
-        return undefined;
-    const cut = page.route.split("/:")[0].replace(/\/+$/, "");
-    return cut && cut !== "/settings" && cut.startsWith("/") ? cut : undefined;
-}
-
-// Eternal Core: Steam updates in Quick Access > Core (agent SteamUpdateHold.cs, docs/eternal/STEAM-UPDATES.md).
-// One line for where Steam stands (up to date, a new version soaking, due, postponed and why, waiting after a
-// failed try) and "Update Steam now": the same backup, smoke test and rollback as the automatic update. The
-// agent's gate may ask for confirmation first: once when it cannot tell whether the new Steam works with your plugins,
-// twice when it knows it does not. Each confirmation is another press of the same button.
-const { PanelSection: PanelSection$a, PanelSectionRow: PanelSectionRow$a, ButtonItem: ButtonItem$9 } = CompatUI;
-const copy$9 = {
-    en: { title: "Steam updates", current: "Steam is up to date.", soaking: "A new Steam version is waiting: Core installs it in {n} days, at night, if it works with your plugins.", due: "Core updates Steam on the next update night, when you're not playing.", waiting: "The last Steam update failed its check and was undone. Core tries again when a fix arrives.", off: "Steam updates itself, as usual.", now: "Update Steam now", again: "Update anyway", started: "Updating Steam: Core saves a copy first and is back in a few minutes.", busy: "An update is already running.", confirmCantTell: "Core can't tell whether the new Steam works with your plugins. Press again to update anyway: Core saves a copy first and rolls back if something goes wrong.", confirmIncompatible: "The new Steam doesn't work with your plugins: they will stop loading. Press again if you want to update anyway.", confirmAgain: "Last confirmation: press once more to update Steam knowing that plugins won't work." },
-    it: { title: "Aggiornamenti di Steam", current: "Steam è aggiornato.", soaking: "C'è una nuova versione di Steam: Core la installa tra {n} giorni, di notte, se funziona con i tuoi plugin.", due: "Core aggiorna Steam la prossima notte degli aggiornamenti, quando non giochi.", waiting: "L'ultimo aggiornamento di Steam non ha superato il controllo ed è stato annullato. Core riprova quando arriva una correzione.", off: "Steam si aggiorna da solo, come al solito.", now: "Aggiorna Steam ora", again: "Aggiorna comunque", started: "Aggiornamento di Steam in corso: Core salva prima una copia e torna tra qualche minuto.", busy: "Un aggiornamento è già in corso.", confirmCantTell: "Core non sa se il nuovo Steam funziona con i tuoi plugin. Premi di nuovo per aggiornare comunque: Core salva prima una copia e torna indietro se qualcosa non va.", confirmIncompatible: "Il nuovo Steam non funziona con i tuoi plugin: smetteranno di caricarsi. Premi di nuovo se vuoi aggiornare lo stesso.", confirmAgain: "Ultima conferma: premi ancora una volta per aggiornare Steam sapendo che i plugin non funzioneranno." },
-    es: { title: "Actualizaciones de Steam", current: "Steam está actualizado.", soaking: "Hay una nueva versión de Steam: Core la instalará dentro de {n} días, de noche, si funciona con tus plugins.", due: "Core actualizará Steam la próxima noche de actualizaciones, cuando no estés jugando.", waiting: "La última actualización de Steam no pasó la comprobación y se deshizo. Core lo volverá a intentar cuando llegue una corrección.", off: "Steam se actualiza solo, como siempre.", now: "Actualizar Steam ahora", again: "Actualizar igualmente", started: "Actualizando Steam: Core guarda antes una copia y vuelve en unos minutos.", busy: "Ya hay una actualización en curso.", confirmCantTell: "Core no sabe si el nuevo Steam funciona con tus plugins. Pulsa de nuevo para actualizar igualmente: Core guarda antes una copia y vuelve atrás si algo falla.", confirmIncompatible: "El nuevo Steam no funciona con tus plugins: dejarán de cargarse. Pulsa de nuevo si quieres actualizar igualmente.", confirmAgain: "Última confirmación: pulsa una vez más para actualizar Steam sabiendo que los plugins no funcionarán." },
-    fr: { title: "Mises à jour de Steam", current: "Steam est à jour.", soaking: "Une nouvelle version de Steam attend : Core l'installera dans {n} jours, la nuit, si elle fonctionne avec tes plugins.", due: "Core mettra Steam à jour la prochaine nuit des mises à jour, quand tu ne joues pas.", waiting: "La dernière mise à jour de Steam n'a pas passé la vérification et a été annulée. Core réessaiera quand un correctif arrivera.", off: "Steam se met à jour tout seul, comme d'habitude.", now: "Mettre à jour Steam maintenant", again: "Mettre à jour quand même", started: "Mise à jour de Steam : Core fait d'abord une copie et revient dans quelques minutes.", busy: "Une mise à jour est déjà en cours.", confirmCantTell: "Core ne sait pas si le nouveau Steam fonctionne avec tes plugins. Appuie de nouveau pour mettre à jour quand même : Core fait d'abord une copie et revient en arrière si quelque chose ne va pas.", confirmIncompatible: "Le nouveau Steam ne fonctionne pas avec tes plugins : ils ne se chargeront plus. Appuie de nouveau si tu veux mettre à jour quand même.", confirmAgain: "Dernière confirmation : appuie encore une fois pour mettre Steam à jour en sachant que les plugins ne fonctionneront pas." },
-    de: { title: "Steam-Updates", current: "Steam ist aktuell.", soaking: "Eine neue Steam-Version wartet: Core installiert sie in {n} Tagen nachts, wenn sie mit deinen Plugins funktioniert.", due: "Core aktualisiert Steam in der nächsten Update-Nacht, wenn du nicht spielst.", waiting: "Das letzte Steam-Update hat die Prüfung nicht bestanden und wurde rückgängig gemacht. Core versucht es erneut, sobald es eine Korrektur gibt.", off: "Steam aktualisiert sich wie gewohnt selbst.", now: "Steam jetzt aktualisieren", again: "Trotzdem aktualisieren", started: "Steam wird aktualisiert: Core sichert vorher und ist in ein paar Minuten zurück.", busy: "Ein Update läuft bereits.", confirmCantTell: "Core weiß nicht, ob das neue Steam mit deinen Plugins funktioniert. Drücke erneut, um trotzdem zu aktualisieren: Core sichert vorher und setzt zurück, wenn etwas schiefgeht.", confirmIncompatible: "Das neue Steam funktioniert nicht mit deinen Plugins: Diese würden nicht mehr geladen. Drücke erneut, wenn du trotzdem aktualisieren willst.", confirmAgain: "Letzte Bestätigung: Drücke noch einmal, um Steam zu aktualisieren, obwohl die Plugins dann nicht funktionieren." },
-    pt: { title: "Atualizações do Steam", current: "O Steam está atualizado.", soaking: "Há uma nova versão do Steam esperando: o Core vai instalá-la em {n} dias, de noite, se funcionar com os seus plugins.", due: "O Core vai atualizar o Steam na próxima noite de atualizações, quando você não estiver jogando.", waiting: "A última atualização do Steam não passou na verificação e foi desfeita. O Core tenta de novo quando chegar uma correção.", off: "O Steam se atualiza sozinho, como de costume.", now: "Atualizar o Steam agora", again: "Atualizar mesmo assim", started: "Atualizando o Steam: o Core salva uma cópia antes e volta em alguns minutos.", busy: "Já há uma atualização em andamento.", confirmCantTell: "O Core não sabe se o novo Steam funciona com os seus plugins. Pressione de novo para atualizar mesmo assim: o Core salva uma cópia antes e volta atrás se algo der errado.", confirmIncompatible: "O novo Steam não funciona com os seus plugins: eles vão parar de carregar. Pressione de novo se quiser atualizar mesmo assim.", confirmAgain: "Última confirmação: pressione mais uma vez para atualizar o Steam sabendo que os plugins não vão funcionar." },
-    uk: { title: "Оновлення Steam", current: "Steam оновлено.", soaking: "Нова версія Steam чекає: Core встановить її через {n} дн., уночі, якщо вона працює з вашими плагінами.", due: "Core оновить Steam наступної ночі оновлень, коли ви не граєте.", waiting: "Останнє оновлення Steam не пройшло перевірку й було скасоване. Core спробує знову, коли з'явиться виправлення.", off: "Steam оновлюється сам, як зазвичай.", now: "Оновити Steam зараз", again: "Усе одно оновити", started: "Оновлення Steam: Core спершу зберігає копію й повернеться за кілька хвилин.", busy: "Оновлення вже триває.", confirmCantTell: "Core не знає, чи працює новий Steam з вашими плагінами. Натисніть ще раз, щоб усе одно оновити: Core спершу збереже копію й поверне попередню версію, якщо щось піде не так.", confirmIncompatible: "Новий Steam не працює з вашими плагінами: вони перестануть завантажуватися. Натисніть ще раз, якщо все одно хочете оновити.", confirmAgain: "Останнє підтвердження: натисніть ще раз, щоб оновити Steam, знаючи, що плагіни не працюватимуть." },
-    zh: { title: "Steam 更新", current: "Steam 已是最新版本。", soaking: "有新版 Steam 等待安装：如果与你的插件兼容，Core 会在 {n} 天后的夜里安装。", due: "Core 会在下一个更新之夜、你不玩游戏时更新 Steam。", waiting: "上一次 Steam 更新未通过检查，已被撤销。修复发布后 Core 会再试。", off: "Steam 会照常自行更新。", now: "立即更新 Steam", again: "仍然更新", started: "正在更新 Steam：Core 会先备份，几分钟后回来。", busy: "已有更新正在进行。", confirmCantTell: "Core 无法判断新版 Steam 是否能与你的插件配合使用。再按一次即可仍然更新：Core 会先备份，出问题时自动回退。", confirmIncompatible: "新版 Steam 无法与你的插件配合使用：插件将无法加载。如果仍要更新，请再按一次。", confirmAgain: "最后确认：再按一次即会更新 Steam，但插件将无法使用。" },
-    ja: { title: "Steam の更新", current: "Steam は最新です。", soaking: "新しい Steam が待機中です。プラグインで動くなら、Core が {n} 日後の夜にインストールします。", due: "プレイしていなければ、Core は次の更新の夜に Steam を更新します。", waiting: "前回の Steam の更新はチェックに通らず、元に戻されました。修正が届いたら Core がもう一度試します。", off: "Steam はいつも通り自動で更新されます。", now: "今すぐ Steam を更新", again: "それでも更新", started: "Steam を更新中：Core は先にコピーを保存し、数分で戻ります。", busy: "すでに更新が実行中です。", confirmCantTell: "新しい Steam が プラグインで動くかどうか Core にはわかりません。それでも更新するにはもう一度押してください。Core は先にコピーを保存し、問題があれば元に戻します。", confirmIncompatible: "新しい Steam はお使いのプラグインでは動作せず、プラグインが読み込まれなくなります。それでも更新する場合はもう一度押してください。", confirmAgain: "最終確認：プラグインが動かなくなることを承知で Steam を更新するには、もう一度押してください。" },
-    ko: { title: "Steam 업데이트", current: "Steam이 최신 상태입니다.", soaking: "새 Steam 버전이 대기 중입니다. 플러그인과 작동하면 Core가 {n}일 뒤 밤에 설치합니다.", due: "게임을 하고 있지 않으면 Core가 다음 업데이트 밤에 Steam을 업데이트합니다.", waiting: "마지막 Steam 업데이트가 확인을 통과하지 못해 취소되었습니다. 수정이 나오면 Core가 다시 시도합니다.", off: "Steam이 평소처럼 스스로 업데이트됩니다.", now: "지금 Steam 업데이트", again: "그래도 업데이트", started: "Steam 업데이트 중: Core가 먼저 사본을 저장하고 몇 분 뒤 돌아옵니다.", busy: "이미 업데이트가 진행 중입니다.", confirmCantTell: "Core는 새 Steam이 플러그인과 작동하는지 알 수 없습니다. 그래도 업데이트하려면 다시 누르세요. Core가 먼저 사본을 저장하고 문제가 생기면 되돌립니다.", confirmIncompatible: "새 Steam은 플러그인과 작동하지 않아 플러그인이 로드되지 않습니다. 그래도 업데이트하려면 다시 누르세요.", confirmAgain: "마지막 확인: 플러그인이 작동하지 않는다는 것을 알고도 Steam을 업데이트하려면 한 번 더 누르세요." },
-    hi: { title: "Steam अपडेट", current: "Steam अपडेट है।", soaking: "Steam का नया संस्करण इंतज़ार में है: अगर वह आपके प्लगइन के साथ काम करता है तो Core उसे {n} दिन बाद रात में इंस्टॉल करेगा।", due: "जब आप नहीं खेल रहे होंगे, Core अगली अपडेट वाली रात Steam को अपडेट करेगा।", waiting: "पिछला Steam अपडेट जाँच में पास नहीं हुआ और वापस ले लिया गया। सुधार आने पर Core फिर कोशिश करेगा।", off: "Steam हमेशा की तरह खुद अपडेट होता है।", now: "Steam अभी अपडेट करें", again: "फिर भी अपडेट करें", started: "Steam अपडेट हो रहा है: Core पहले एक कॉपी सहेजता है और कुछ मिनट में लौटता है।", busy: "एक अपडेट पहले से चल रहा है।", confirmCantTell: "Core नहीं बता सकता कि नया Steam आपके प्लगइन के साथ काम करता है या नहीं। फिर भी अपडेट करने के लिए दोबारा दबाएँ: Core पहले एक कॉपी सहेजता है और कुछ गलत हो तो वापस लौट जाता है।", confirmIncompatible: "नया Steam आपके प्लगइन के साथ काम नहीं करता: प्लगइन लोड होना बंद हो जाएँगे। फिर भी अपडेट करना हो तो दोबारा दबाएँ।", confirmAgain: "आख़िरी पुष्टि: यह जानते हुए कि प्लगइन काम नहीं करेंगे, Steam अपडेट करने के लिए एक बार और दबाएँ।" },
-    ru: { title: "Обновления Steam", current: "Steam обновлён.", soaking: "Новая версия Steam ждёт: Core установит её через {n} дн., ночью, если она работает с вашими плагинами.", due: "Core обновит Steam в следующую ночь обновлений, когда вы не играете.", waiting: "Последнее обновление Steam не прошло проверку и было отменено. Core попробует снова, когда выйдет исправление.", off: "Steam обновляется сам, как обычно.", now: "Обновить Steam сейчас", again: "Всё равно обновить", started: "Обновление Steam: Core сначала сохраняет копию и вернётся через несколько минут.", busy: "Обновление уже идёт.", confirmCantTell: "Core не знает, работает ли новый Steam с вашими плагинами. Нажмите ещё раз, чтобы всё равно обновить: Core сначала сохранит копию и вернёт прежнюю версию, если что-то пойдёт не так.", confirmIncompatible: "Новый Steam не работает с вашими плагинами: они перестанут загружаться. Нажмите ещё раз, если всё равно хотите обновить.", confirmAgain: "Последнее подтверждение: нажмите ещё раз, чтобы обновить Steam, зная, что плагины не будут работать." },
-};
-function steamUpdateCopy(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$9[language === "ua" ? "uk" : language] ?? copy$9.en;
-}
-// The status line for the agent's /steam/update/state answer.
-function steamUpdateLine(state, locale) {
-    const text = steamUpdateCopy(locale), health = healthCopy(locale);
-    switch (state?.holdPhase) {
-        case "Current": return text.current;
-        case "Soaking": return text.soaking.replace("{n}", String(Math.max(1, Number(state.daysLeft) || 1)));
-        case "Due": return text.due;
-        case "Postponed": {
-            const reasons = { "pending-unsupported": health.stUnsupported, "pending-unknown": health.stUnknown };
-            return health.stPostponed.replace("{reason}", reasons[String(state.postponedReason ?? "")] ?? health.stCantCheck);
-        }
-        case "WaitingForChange": return text.waiting;
-        default: return text.off;
-    }
-}
-// What the agent answered to "Update Steam now": a confirmation to ask for, or the job started (or busy).
-function steamUpdateAnswer(answer, locale) {
-    const text = steamUpdateCopy(locale);
-    const code = typeof answer?.confirm === "string" ? answer.confirm : "";
-    if (code === "confirm-incompatible")
-        return { message: text.confirmIncompatible, confirm: true };
-    if (code === "confirm-incompatible-again")
-        return { message: text.confirmAgain, confirm: true };
-    if (code)
-        return { message: text.confirmCantTell, confirm: true };
-    if (answer?.ok === true)
-        return { message: text.started, confirm: false };
-    return { message: text.busy, confirm: false };
-}
-function SteamUpdateCard({ locale }) {
-    const [state, setState] = _global_SP_REACT.useState();
-    const [message, setMessage] = _global_SP_REACT.useState();
-    const [confirmations, setConfirmations] = _global_SP_REACT.useState(0);
-    const [busy, setBusy] = _global_SP_REACT.useState(false);
-    const text = steamUpdateCopy(locale);
-    _global_SP_REACT.useEffect(() => {
-        let alive = true;
-        const load = () => { call("core_steam_update").then(value => { if (alive)
-            setState(value); }).catch(() => undefined); };
-        load();
-        const timer = window.setInterval(load, 60000);
-        return () => { alive = false; window.clearInterval(timer); };
-    }, []);
-    if (!state || !state.holdPhase)
-        return null;
-    const press = async () => {
-        setBusy(true);
-        try {
-            const answer = await call("core_steam_update_now", confirmations);
-            const result = steamUpdateAnswer(answer, locale);
-            setMessage(result.message);
-            setConfirmations(result.confirm ? Math.min(confirmations + 1, 2) : 0);
-        }
-        catch {
-            setMessage(text.busy);
-        }
-        finally {
-            setBusy(false);
-        }
-    };
-    const running = state.busy === true && (state.action === "update-steam" || state.action === "verify-steam");
-    return (SP_JSX.jsxs(PanelSection$a, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$a, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$a, { children: SP_JSX.jsx(ButtonItem$9, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
-}
-
-// Eternal Core 3.4.8 (QUEUE item 66; docs/eternal/SETTINGS-MERGE.md, approved by Vonn): Core's settings in Steam's own
-// Settings page. Core's group (Voice, Home Assistant, Look, Power & performance, and the links Health and Updates) sits
-// at the top of Steam's list; Core's Sound, Display & performance, Controller and Notifications cards sit above Steam's
-// matching pages. coreSettingsMergeModel.ts recognises Steam's list by its structure and composes the merged one.
-//
-// - Every Core card is ControlCenter in its page view (the Core Dashboard's settings pane, registered by index.tsx): the
-//   same controls and the same saved preferences, drawn in a second place, so no setting is written twice.
-// - Safe fallback: no list found, a list already merged, a draw error in the merged list (an error boundary around it)
-//   or a Core card that throws (its own boundary): Steam's page as it was.
-// - Controller: a merged page is one column (Core's card, then Steam's fields), so down moves from Core's last control
-//   into Steam's first; a link page is one button. B is Steam's own (content, then the sidebar, then out).
-// - 3.4.15 (item 20): this is Core's one settings menu. The Core Dashboard's Settings section is gone; its entry opens here.
-const { Focusable: Focusable$d, DialogButton: DialogButton$8, Navigation: Navigation$4 } = CompatUI;
-const { cloneElement, createElement, forwardRef, isValidElement, memo } = _global_SP_REACT;
-// The route forms Steam's Settings page may be registered under; a form Steam does not use is never rendered.
-const SETTINGS_ROUTES = ["/settings", "/settings/:category", "/settings/:page"];
-// How many component levels below the route the list is looked for.
-const SETTINGS_SEARCH_DEPTH = 6;
-// Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session. 3.4.11: also what
-// the merge saw in Steam's list (the Core UI snapshot's `settingsMerge`), so a tour shows Steam's real routes.
-const settingsMergeStatus = { active: false };
-// The titles Core gives its merged categories, in the user's language and in English: the last way a Steam page is
-// recognised as one of them (coreSettingsMergeModel.ts matchesPage).
-function categoryTitles(locale) {
-    const here = hubCopy(locale), english = hubCopy("en");
-    // 3.4.20 (X18): Core's updates sit on Steam's System page, so that page is also known by Steam's word for System.
-    const key = (category) => category === "updates" ? "system" : category;
-    return Object.fromEntries(MERGED_CATEGORIES.map(({ category }) => [category, [here[key(category)], english[key(category)]].filter((value) => typeof value === "string")]));
-}
-// 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
-// crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
-// (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
-const GROUP_ICON_COMPONENTS = {
-    mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug, chip: FaMicrochip,
-    speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell, windows: FaWindowRestore, cast: FaBroadcastTower,
-};
-const groupIcon = (id) => {
-    const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
-    return SP_JSX.jsx(Icon, { "data-core-settings-icon": GROUP_ICONS[id] ?? "house", "aria-hidden": "true", style: { width: "1em", height: "1em" } });
-};
-// 3.4.17 (tour 3.4.16 U12: Plugins' Check for updates and System's About line under the footer): every page of Core's
-// group ends with room for Steam's footer, so its last row scrolls clear of it.
-const SETTINGS_FOOTER_CLEAR_PX = 96;
-const css$2 = `
-.core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
-.core-settings-merged{padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px;scroll-padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px}
-/* 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer): a flex column inside a
-   scroller may drop its bottom padding from the scroll area, so the room is also a real box at the page's end. */
-.core-settings-merged::after{content:"";display:block;flex:0 0 ${SETTINGS_FOOTER_CLEAR_PX}px;height:${SETTINGS_FOOTER_CLEAR_PX}px;margin-top:-14px;pointer-events:none}
-/* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
-.core-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:12px 0 14px;min-width:0}
-.core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
-/* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
-   settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
-.core-settings-core{min-width:0}
-.core-settings-core>.core-settings-card-head{padding:0 18px}
-.core-settings-link p{margin:0 0 12px;font-size:15px;line-height:1.45;color:${CORE.steel}}
-.core-settings-link ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
-.core-settings-link li{font-size:15px;color:${CORE.white}}
-/* No seams: Steam's own fields sit in the same gunmetal card as Core's, on one background; the redundant output picker
-   (Core's Audio output is on the page) is hidden. */
-.core-settings-steam [class*="Field"]{background:transparent!important}
-[data-core-redundant]{display:none!important}
-.core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
-.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
-`;
-let boundaryType;
-// `pages` is not used here: it is the merged list, carried where Steam's list element had it (mergedSidebar).
-function Boundary({ fallback, pages, children }) {
-    if (!boundaryType) {
-        const Base = _global_SP_REACT.Component;
-        boundaryType = typeof Base === "function" ? class extends Base {
-            constructor() {
-                super(...arguments);
-                this.state = { failed: false };
-            }
-            static getDerivedStateFromError() { return { failed: true }; }
-            componentDidCatch(error) { console.warn("[Core] Steam Settings shown without Core's part", error); }
-            render() { return this.state.failed ? this.props.fallback ?? null : this.props.children; }
-        } : ({ children: inner }) => inner ?? null;
-    }
-    return createElement(boundaryType, pages === undefined ? { fallback } : { fallback, pages }, children);
-}
-function Pane({ category, locale }) {
-    const render = dashboardPanes().settings;
-    return render ? (render({ category: category, onCategory: () => { }, locale }) ?? null) : null;
-}
-// Core's part of a page: a plain section title (none on a page of Core's own group, whose page title says it) and the
-// category's controls, in the settings pane's own card (no second surface around it).
-function CoreCard({ category, locale, title }) {
-    return SP_JSX.jsxs("section", { className: "core-settings-core", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$2 }), title ? SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }) : null, SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(Pane, { category: category, locale: locale }) })] });
-}
-// Steam's own content on a merged page, in the same card with a plain title. On Audio, Steam's output-device picker is
-// hidden while Core's Audio output picker is on the page and usable (one control per subject); otherwise Steam's stays.
-function fiberOf(node) {
-    try {
-        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
-        return key ? node[key] : undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function setsAudioOutput(element) {
-    let fiber = fiberOf(element);
-    for (let step = 0; fiber && step < 6; step += 1, fiber = fiber.return) {
-        const props = fiber.memoizedProps;
-        if (!props || typeof props !== "object")
-            continue;
-        for (const name of ["onChange", "onSelected", "onValueChanged", "onClick", "onActivate"]) {
-            try {
-                if (typeof props[name] === "function" && isAudioOutputHandler(Function.prototype.toString.call(props[name])))
-                    return true;
-            }
-            catch { /* Next. */ }
-        }
-    }
-    return false;
-}
-function hideRedundantOutput(card, page) {
-    const core = page?.querySelector('[data-core-settings-merged="sound"] [data-core-audio-output]');
-    const picker = core?.querySelector(".DialogButton, button, [role='combobox']");
-    const usable = !!picker && !picker.hasAttribute("disabled") && picker.getAttribute("aria-disabled") !== "true" && !picker.closest("[disabled]");
-    let hidden = 0;
-    card.querySelectorAll("[data-core-redundant]").forEach(row => { if (!usable)
-        row.removeAttribute("data-core-redundant"); });
-    if (!usable)
-        return 0;
-    card.querySelectorAll(".DialogButton, button, [role='combobox']").forEach(control => {
-        if (!setsAudioOutput(control))
-            return;
-        for (let node = control.parentElement; node && node !== card; node = node.parentElement) {
-            if (isFieldRowClass(node.className)) {
-                node.setAttribute("data-core-redundant", "audio-output");
-                hidden += 1;
-                break;
-            }
-        }
-    });
-    return hidden;
-}
-function SteamCard({ category, title, children }) {
-    const ref = _global_SP_REACT.useRef(null);
-    _global_SP_REACT.useEffect(() => {
-        const card = ref.current;
-        if (category !== "sound" || !card)
-            return;
-        const view = card.ownerDocument?.defaultView;
-        let timer;
-        const scan = () => { timer = undefined; try {
-            hideRedundantOutput(card, card.closest(".core-settings-merged"));
-        }
-        catch { /* Steam's picker stays. */ } };
-        const later = () => { if (timer === undefined)
-            timer = view?.setTimeout(scan, 120); };
-        scan();
-        const Observer = view?.MutationObserver;
-        const observer = Observer ? new Observer(later) : null;
-        observer?.observe(card.closest(".core-settings-merged") ?? card, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
-        return () => { observer?.disconnect(); if (timer !== undefined)
-            view?.clearTimeout(timer); };
-    }, [category]);
-    return SP_JSX.jsxs("section", { ref: ref, className: "core-settings-card core-settings-steam", "data-core-settings-steam": category, children: [SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }), children] });
-}
-// A link of Core's group: one line and one button that opens the Core Dashboard there (focusing the row never opens it).
-// 3.4.15 (item 26): the Plugins link's line, in Core's 12 languages.
-const PLUGINS_LINE = {
-    en: "The plugin store, your plugins and their settings.", it: "Lo store dei plugin, i tuoi plugin e le loro impostazioni.",
-    es: "La tienda de plugins, tus plugins y sus ajustes.", fr: "La boutique de plugins, vos plugins et leurs réglages.",
-    de: "Der Plugin-Store, deine Plugins und ihre Einstellungen.", pt: "A loja de plugins, os teus plugins e as suas definições.",
-    uk: "Магазин плагінів, ваші плагіни та їхні налаштування.", ru: "Магазин плагинов, ваши плагины и их настройки.",
-    zh: "插件商店、你的插件及其设置。", ja: "プラグインストア、プラグインとその設定。", ko: "플러그인 스토어, 내 플러그인과 그 설정.", hi: "प्लगइन स्टोर, आपके प्लगइन और उनकी सेटिंग्स।",
-};
-function pluginsLinkLine(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return PLUGINS_LINE[language === "ua" ? "uk" : language] ?? PLUGINS_LINE.en;
-}
-function CoreLink({ id, locale }) {
-    const words = dash348Copy(locale);
-    const name = hubCopy(locale)[id];
-    // Updates & plugins: what the Dashboard's Updates page holds (Core, your plugins, Windows and drivers, and Steam's own
-    // updates, which live there now); the button opens it. Not an inline copy.
-    const parts = id === "updates" ? [coreUpdatesCopy(locale).core, forkUpdatesCopy(locale).title, windowsUpdatesCopy(locale).title, steamUpdateCopy(locale).title] : [];
-    return SP_JSX.jsxs(Focusable$d, { className: "core-settings-card core-settings-link", "flow-children": "column", "data-core-settings-link": id, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("p", { children: id === "health" ? words.linkHealth : id === "plugins" ? pluginsLinkLine(locale) : words.linkUpdates }), parts.length ? SP_JSX.jsx("ul", { "data-core-settings-updates": "", children: parts.map(part => SP_JSX.jsx("li", { children: part }, part)) }) : null, SP_JSX.jsx(DialogButton$8, { onClick: () => { openDashboardAt(id); }, children: fill348(words.open, { section: name }) })] });
-}
-// 3.4.16 (G8): a section of the retired Core Dashboard as its own page here: Updates (Core and the plugins, Windows and
-// drivers, Steam's own updates), Plugins (every plugin, the store, their settings), Health, System. The same components
-// the Dashboard drew, moved, each in its own error boundary.
-function SectionPage({ id, locale }) {
-    const body = id === "updates" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: locale, pluginList: false }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(CorePluginsSection, { locale: locale }) }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(WindowsUpdatesSection, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-steam-updates": "", children: SP_JSX.jsx(Boundary, { fallback: null, children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale }) ?? null) }) })] })
-        // 3.4.17 (tour 3.4.16 U2): Plugins is part of this page (every plugin, the store, their settings), not a page of its own.
-        : id === "plugins" ? SP_JSX.jsx(CorePluginsSection, { locale: locale })
-            // 3.4.17 (G8): Task manager, the last page of the retired Dashboard.
-            : id === "task-manager" ? SP_JSX.jsx(CoreTaskManager, { locale: locale })
-                : id === "health" ? (dashboardPanes().health?.({ locale }) ?? null)
-                    : id === "system" ? SP_JSX.jsx(CoreSystemPage, { locale: locale }) : null;
-    // 3.4.20 (X1, X18): Streaming, Plugins and Health as the restructure draws them (CoreSettings3420.tsx); the bodies above
-    // stay for the pages a link may still name before it reaches its alias.
-    const restructured = id === "streaming" ? SP_JSX.jsx(StreamingPage, { locale: locale }) : id === "plugins" ? SP_JSX.jsx(PluginsPage, { locale: locale }) : id === "health" ? SP_JSX.jsx(HealthPage, { locale: locale }) : undefined;
-    return SP_JSX.jsxs(Focusable$d, { className: "core-settings-merged core-settings-section", "flow-children": "column", "data-core-settings-merged": id, "data-core-settings-section": id, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx(Boundary, { fallback: null, children: restructured ?? body })] });
-}
-function corePage(id, route, locale) {
-    const words = hubCopy(locale);
-    const title = id === "updates" ? dash348Copy(locale).updatesTitle : id === "system" ? words.systemPage : id === "task-manager" ? words.switcher : id === "streaming" ? core3420Copy(locale).streaming : words[id] ?? id;
-    const content = CORE_SECTION_PAGES.includes(id) ? SP_JSX.jsx(SectionPage, { id: id, locale: locale })
-        : CORE_LINKS.includes(id) ? SP_JSX.jsx(CoreLink, { id: id, locale: locale })
-            : SP_JSX.jsx(Focusable$d, { className: "core-settings-merged", "flow-children": "column", children: SP_JSX.jsx(CoreCard, { category: id, locale: locale }) });
-    return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
-}
-// A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
-function mergedContent(category, steam, locale) {
-    const words = dash348Copy(locale);
-    // 3.4.20 (X18): Steam's System page: Core's updates and About first (CoreSettings3420.tsx SystemUpdatesCard), then
-    // Steam's own System content, untitled (it is Steam's page).
-    if (category === "updates")
-        return SP_JSX.jsxs(Focusable$d, { className: "core-settings-merged", "flow-children": "column", "data-core-settings-page": category, children: [SP_JSX.jsxs("section", { className: "core-settings-core", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(SystemUpdatesCard, { locale: locale, boundary: child => SP_JSX.jsx(Boundary, { fallback: null, children: child }) }) })] }), SP_JSX.jsx("section", { className: "core-settings-card core-settings-steam", "data-core-settings-steam": category, children: steam })] });
-    return SP_JSX.jsxs(Focusable$d, { className: "core-settings-merged", "flow-children": "column", "data-core-settings-page": category, children: [SP_JSX.jsx(CoreCard, { category: category, locale: locale, title: words[`${category}Core`] }), SP_JSX.jsx(SteamCard, { category: category, title: words[`${category}Steam`], children: steam })] });
-}
-// 3.4.20 (X1): the sidebar's group headers (CORE above Core's pages, SYSTEM above Steam's) are drawn by the stylesheet
-// (coreUiStyles.ts, settings-groups) from these words on Big Picture's <html>; Steam's own word for System in the user's
-// language.
-const SETTINGS_GROUP_VARS = { core: "--core-settings-group-core", system: "--core-settings-group-system" };
-function markSettingsGroups(language) {
-    try {
-        const root = settingsDocument().documentElement;
-        const words = { core: "Core", system: hubCopy(language).system };
-        for (const key of ["core", "system"]) {
-            const value = JSON.stringify(words[key]);
-            if (root.style.getPropertyValue(SETTINGS_GROUP_VARS[key]) !== value)
-                root.style.setProperty(SETTINGS_GROUP_VARS[key], value);
-        }
-    }
-    catch { /* The headers fall back to English. */ }
-}
-// Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
-// 3.5 (3.4.9 tour 64, TabMaster: "Couldn't find home element to patch in settings"): the merged sidebar is Steam's own
-// element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
-// of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
-// page in that list) still finds the list, with every Steam page object in it unchanged.
-// 3.4.11 (3.4.10 tour 66: TabMaster still "Couldn't find home element to patch in settings"): TabMaster
-// (src/patches/SettingsPatch.tsx) reads the list at `ret2.props.children.props.pages` and looks for the page routed
-// "/settings/home". 3.4.10 put Core's error boundary exactly there, and the boundary's props held no pages. The boundary
-// now carries the merged list as `pages` too (it ignores them; Steam's page objects in it are unchanged), so a patch
-// that reads the list where Steam had it finds Steam's Home page.
-function mergedSidebar(native, language) {
-    const steamPages = native.props.pages;
-    const merged = mergeSettingsPages(steamPages, {
-        corePage: (id, route) => corePage(id, route, language),
-        mergedContent: (category, steam) => mergedContent(category, steam, language),
-        titles: categoryTitles(language),
-        onPlan: plan => { settingsMergeStatus.pages = summarizePages(steamPages, plan); settingsMergeStatus.group = plan.group.slice(); settingsMergeStatus.at = Date.now(); },
-    });
-    if (!merged)
-        return native;
-    markSettingsGroups(language);
-    const first = merged.find(entry => typeof entry === "object" && typeof entry.identifier === "string" && entry.identifier.startsWith(CORE_PAGE_PREFIX));
-    settingsMergeStatus.active = true;
-    settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;
-    return SP_JSX.jsx(Boundary, { fallback: native, pages: merged, children: cloneElement(native, { pages: merged }) });
-}
-// Quick Access > Core's gear, and every "Settings" entry of Core's (3.4.15, item 20, Vonn's decision: Steam Settings with
-// the Core group is the one settings menu; the Dashboard's Settings section is gone and its entry opens here). Core's group
-// in Steam Settings, at `category` when one is named: a page of Core's group (Voice, Home Assistant, Look, Power) by its
-// own route, a merged category (Sound, Display, Controller, Notifications) by the Steam page Core's card sits on. Before
-// the merge has drawn this session the route is not known yet: Steam Settings opens, then Core's page once it has.
-// 3.4.17: `replace` (the old Dashboard route's redirect) takes the route's place in Steam's history, so Back never lands on
-// the redirect again. A page Steam reaches only from its sidebar (sidebarTitleFor, U7) is opened by its row.
-function openCoreSettings(category, options = {}) {
-    const wanted = corePageFor(typeof category === "string" && category ? category : undefined);
-    let replace = options.replace === true;
-    const go = (route) => {
-        try {
-            const history = CompatUI?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_history;
-            if (replace && typeof history?.replace === "function")
-                history.replace(route);
-            else
-                Navigation$4?.Navigate?.(route);
-        }
-        catch { /* Stays. */ }
-        replace = false;
-        // 3.4.18 (V6): a merged Steam page is checked once the route has drawn: when Core's card for it is not on screen
-        // (Steam fell back to the first page), its sidebar row is picked, by its title or by its place.
-        const index = sidebarRowIndexFor(settingsMergeStatus, wanted);
-        if (wanted && index !== undefined)
-            pickSidebarRow(sidebarTitleFor(settingsMergeStatus, wanted) ?? settingsMergeStatus.pages?.find(page => page.merged === wanted)?.title, index, wanted);
-    };
-    try {
-        Navigation$4?.CloseSideMenus?.();
-    }
-    catch { /* Already closed. */ }
-    // 3.4.19 (W3): the page already on screen is left as it is (a second open used to navigate to the Controller page's
-    // bare route, which Steam answers with Core's first page, undoing the pick).
-    if (wanted && settingsMergeStatus.active && settingsPageShown(wanted))
-        return;
-    // 3.4.19 (W3, W15): Steam's Controller page by its concrete route, the connected controller's (controllerNative.ts);
-    // with none connected, its sidebar row as before.
-    const concrete = wanted === "controller" ? controllerSettingsRoute(window.ControllerStore) : undefined;
-    if (concrete) {
-        go(concrete);
-        return;
-    }
-    if (settingsMergeStatus.active) {
-        go(coreSettingsRoute(settingsMergeStatus, wanted));
-        return;
-    }
-    go("/settings");
-    // The merge draws with Steam's page; then Core's group (or the named page) opens.
-    let tries = 0;
-    const follow = () => {
-        if (settingsMergeStatus.active) {
-            go(coreSettingsRoute(settingsMergeStatus, wanted));
-            return;
-        }
-        if (++tries < 10)
-            setTimeout(follow, 120);
-    };
-    setTimeout(follow, 120);
-}
-// 3.4.17 (tour 3.4.16 U7): Steam's Controller page has only a parameterised route, so it is opened the way Steam opens it,
-// by its own sidebar row (the row's click: Steam's handler), found by its title in Big Picture's document once Settings
-// is drawn. Tried for a second and a half; nothing found leaves Settings where it is.
-const SIDEBAR_PICK_TRIES = 18;
-const settingsDocument = () => (CompatUI?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document);
-// Activates a sidebar row the way Steam's own handler does: its React onClick / onActivate when they can be read, else a
-// DOM click.
-function activateRow(row) {
-    try {
-        for (let node = row, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
-            const key = Object.keys(node).find(name => name.startsWith("__reactProps$"));
-            const props = key ? node[key] : undefined;
-            const handler = props?.onActivate ?? props?.onClick;
-            if (typeof handler === "function") {
-                handler({ currentTarget: node, target: node, preventDefault() { }, stopPropagation() { } });
-                return;
-            }
-        }
-    }
-    catch { /* A DOM click below. */ }
-    row.click();
-}
-// 3.4.19 (W3: settings-core-controller still "page not reached"): Steam's Controller page draws no Core card (it is a
-// routed page of Steam's own), so "already there" is also the sidebar's open row naming the page; and a pick is checked
-// after it lands: a row Steam did not take (the route still settling, a click that went nowhere) is picked again, by its
-// title and then by its place, until SIDEBAR_PICK_TRIES runs out.
-const SIDEBAR_REPICK_EVERY = 3;
-function sidebarRows(doc) {
-    const maps = (() => { try {
-        const value = window[Symbol.for("core.ui.classMaps")];
-        return typeof value === "function" ? value() : value;
-    }
-    catch {
-        return undefined;
-    } })();
-    const item = maps?.settings?.PagedSettingsDialog_PageListItem ?? maps?.settings?.PageListItem;
-    const selector = typeof item === "string" && item ? "." + item.trim().split(/\s+/).join(".") : '[class*="PageListItem"]';
-    return Array.from(doc.querySelectorAll(selector));
-}
-function activeSidebarRow(doc) {
-    const maps = (() => { try {
-        const value = window[Symbol.for("core.ui.classMaps")];
-        return typeof value === "function" ? value() : value;
-    }
-    catch {
-        return undefined;
-    } })();
-    const active = typeof maps?.settings?.Active === "string" && maps.settings.Active ? "." + maps.settings.Active.trim().split(/\s+/).join(".") : undefined;
-    return sidebarRows(doc).find(row => (active && row.matches(active)) || row.getAttribute("aria-selected") === "true" || row.getAttribute("aria-current") === "page");
-}
-// Whether Steam Settings shows `category`'s page: Core's card for it, or the sidebar's open row carrying its title.
-function settingsPageShown(category, doc = settingsDocument()) {
-    try {
-        if (doc.querySelector(`[data-core-settings-merged="${category}"], [data-core-settings-link="${category}"]`))
-            return true;
-        const title = sidebarTitleFor(settingsMergeStatus, category) ?? settingsMergeStatus.pages?.find(page => page.merged === category)?.title;
-        const row = title ? activeSidebarRow(doc) : undefined;
-        return !!row && sidebarRowMatches(String(row.textContent ?? ""), title);
-    }
-    catch {
-        return false;
-    }
-}
-function pickSidebarRow(title, index, category) {
-    let tries = 0, picks = 0;
-    const attempt = () => {
-        try {
-            const doc = settingsDocument();
-            if (settingsPageShown(category, doc))
-                return;
-            if (tries % SIDEBAR_REPICK_EVERY === 0) {
-                const rows = sidebarRows(doc);
-                const byTitle = title ? rows.find(element => sidebarRowMatches(String(element.textContent ?? ""), title)) : undefined;
-                const byPlace = rows.length > index ? rows[index] : undefined;
-                const row = picks % 2 === 0 ? byTitle ?? byPlace : byPlace ?? byTitle;
-                if (row) {
-                    activateRow(row);
-                    picks++;
-                }
-            }
-        }
-        catch { /* Next try. */ }
-        if (++tries < SIDEBAR_PICK_TRIES)
-            setTimeout(attempt, 120);
-    };
-    setTimeout(attempt, 240);
-}
-function installSettingsMerge(locale) {
-    let alive = true;
-    const caches = Array.from({ length: SETTINGS_SEARCH_DEPTH }, () => new WeakMap());
-    const isElement = (node) => isValidElement(node);
-    const clone = (element, children) => cloneElement(element, {}, children);
-    // Look for the list in this output; when it is not there, wrap the components in it so their own output is looked at
-    // (at most SETTINGS_SEARCH_DEPTH levels). Steam's elements and types are never changed: wrappers are new types, made
-    // once per original type and level, so the page keeps a stable identity.
-    const transform = (tree, stage) => {
-        if (!alive)
-            return tree;
-        try {
-            const found = findSettingsPages(tree, isElement, clone);
-            if (found)
-                return found.replace(mergedSidebar(found.element, locale()));
-            return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
-        }
-        catch (error) {
-            console.warn("[Core] Steam Settings left as they are", error);
-            return tree;
-        }
-    };
-    const typeFor = (original, stage) => {
-        if (!original || (typeof original !== "function" && typeof original !== "object"))
-            return original;
-        const cache = caches[stage];
-        if (cache.has(original))
-            return cache.get(original);
-        const output = (tree) => transform(tree, stage + 1);
-        let wrapped;
-        if (typeof original === "function") {
-            wrapped = original.prototype?.isReactComponent || typeof original.prototype?.render === "function"
-                ? class extends original {
-                    render() { return output(super.render()); }
-                }
-                : function (...args) { return output(original.apply(this, args)); };
-            for (const key of ["defaultProps", "contextType", "displayName"]) {
-                try {
-                    const descriptor = Object.getOwnPropertyDescriptor(original, key);
-                    if (descriptor)
-                        Object.defineProperty(wrapped, key, descriptor);
-                }
-                catch { /* Optional. */ }
-            }
-        }
-        else if (original.$$typeof === Symbol.for("react.memo")) {
-            const inner = typeFor(original.type, stage);
-            wrapped = inner === original.type ? original : memo(inner, original.compare);
-        }
-        else if (original.$$typeof === Symbol.for("react.forward_ref") && typeof original.render === "function") {
-            wrapped = forwardRef((props, ref) => output(original.render(props, ref)));
-        }
-        else
-            return original;
-        cache.set(original, wrapped);
-        cache.set(wrapped, wrapped);
-        return wrapped;
-    };
-    const wrap = (tree, stage, depth) => {
-        if (depth > 24)
-            return tree;
-        if (Array.isArray(tree)) {
-            const result = tree.map(node => wrap(node, stage, depth + 1));
-            return result.some((node, index) => node !== tree[index]) ? result : tree;
-        }
-        if (!isValidElement(tree))
-            return tree;
-        if (typeof tree.type !== "string") {
-            const type = typeFor(tree.type, stage);
-            if (type !== tree.type) {
-                const props = { ...tree.props, key: tree.key };
-                const ref = Object.getOwnPropertyDescriptor(tree, "ref");
-                if (!("ref" in props) && ref && "value" in ref && ref.value)
-                    props.ref = ref.value;
-                return createElement(type, props);
-            }
-            return tree;
-        }
-        const children = tree.props?.children;
-        if (children === undefined)
-            return tree;
-        const result = wrap(children, stage, depth + 1);
-        return result === children ? tree : cloneElement(tree, {}, result);
-    };
-    const patches = [];
-    for (const path of SETTINGS_ROUTES) {
-        try {
-            const patch = routerHook?.addPatch?.(path, (props) => {
-                if (!alive)
-                    return props;
-                const children = transform(props.children, 0);
-                return children === props.children ? props : { ...props, children };
-            });
-            if (patch)
-                patches.push([path, patch]);
-        }
-        catch { /* That route form is not patched. */ }
-    }
-    return () => {
-        alive = false;
-        settingsMergeStatus.active = false;
-        for (const [path, patch] of patches.splice(0)) {
-            try {
-                routerHook?.removePatch?.(path, patch);
-            }
-            catch { /* Gone. */ }
-        }
-    };
-}
-
 // Eternal Core: the Voice section of Quick Access > Core. Turns the agent's GET /voice/state and
 // POST /voice/party answers (GamingMode.Services/MarkIIIHost.Voice.cs) into what VoiceSection.tsx
 // shows, in Core's 12 languages. Self-contained on purpose: tests/coreVoiceSection.test.mjs loads
@@ -85181,7 +87330,7 @@ const en$4 = {
     callsMic: "Calls mic", callsMicHint: "Windows' default microphone for calls: Xbox party, Discord.", windowsChoice: "Windows' choice", unnamed: "Microphone", tagCalls: "calls", tagApps: "games and apps", notConnected: "not connected", cmActive: "Connected and used for calls.", cmAbsent: "Not connected. Calls use Windows' default microphone.", cmChanged: "Windows uses another microphone for calls. Pick it again to use it.", cmFailed: "Windows did not let Core set the default. Pick it again, or set it in Windows' sound settings.", cmNotFound: "That microphone is no longer connected.",
     everything: "Use for everything", everythingHint: "Also the default for games and apps.", scope: "Mute", scopeAll: "Mute everything", scopeCalls: "Mute calls only", scopeAllHint: "Mutes the calls mic and the games and apps mic.", scopeCallsHint: "Mutes only the calls mic; the games and apps mic stays live. Windows mutes a microphone for every app at once, so an app that records from the calls mic itself (like OBS) is muted too.",
 };
-const copy$8 = {
+const copy$9 = {
     en: en$4,
     it: {
         title: "Voce", agentDown: "Il servizio di Core non risponde.",
@@ -85296,7 +87445,7 @@ const copy$8 = {
 };
 function voiceCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const table = copy$8[language === "ua" ? "uk" : language] ?? en$4;
+    const table = copy$9[language === "ua" ? "uk" : language] ?? en$4;
     return new Proxy(table, { get: (target, key) => target[key] ?? en$4[key] ?? key });
 }
 function micView(answer, locale) {
@@ -85368,12 +87517,66 @@ function discordInstalled(inventory) {
     return DISCORD_PLUGIN_NAMES.some(name => names.includes(name.toLowerCase()));
 }
 
+const integer$1 = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+function capabilityBits(value) {
+    try {
+        if (typeof value === "bigint")
+            return value >= 0n ? value : null;
+        if (integer$1(value))
+            return BigInt(value);
+        if (typeof value === "string" && /^\d+$/.test(value))
+            return BigInt(value);
+    }
+    catch { /* Malformed native snapshots are not evidence of support. */ }
+    return null;
+}
+function readSteamControllers(store) {
+    try {
+        const list = store?.GetControllers?.();
+        if (!Array.isArray(list))
+            return [];
+        const result = [];
+        const seen = new Set();
+        for (const item of list) {
+            if (!item || !integer$1(item.nControllerIndex) || seen.has(item.nControllerIndex))
+                continue;
+            seen.add(item.nControllerIndex);
+            const hex = (value) => integer$1(value) && value <= 0xffff ? value.toString(16).padStart(4, "0") : "????";
+            const hardware = `${hex(item.unVendorID)}:${hex(item.unProductID)}`;
+            const name = typeof item.strName === "string" ? item.strName.slice(0, 120) : "";
+            result.push({ index: item.nControllerIndex, name, hardware,
+                identity: `${item.nControllerIndex}:${hardware}:${typeof item.strSerialNumber === "string" ? item.strSerialNumber : name}`,
+                capabilities: capabilityBits(item.unCapabilities) });
+        }
+        return result;
+    }
+    catch {
+        return [];
+    }
+}
+// 3.4.19 (W15, Vonn: Quick Access > Core > Controller layout landed at the top of Steam Settings; W3: the tour's
+// settings-core-controller timed out): Steam's Controller page has only a route with parameters
+// ("/settings/controller/:type/:controllerIndex"), and its bare head ("/settings/controller") matches no page, so Steam
+// shows its first. The concrete route is the one Steam's own controller rows use: the first connected controller's.
+// Undefined with no controller connected (the caller then picks the sidebar row).
+function controllerSettingsRoute(store) {
+    const first = readSteamControllers(store)[0];
+    return first ? `/settings/controller/controller/${first.index}` : undefined;
+}
+// Where "Controller layout" goes: with a game running, Steam's configurator for that game (its own route, as Steam's
+// Quick Access opens it); with none, Steam Settings > Controller at the concrete route above.
+function controllerLayoutRoute(appId, store) {
+    if (integer$1(appId) && appId > 0 && appId <= 0xffffffff)
+        return `/app/${appId}/controllerconfigurator/main`;
+    return controllerSettingsRoute(store);
+}
+
 // Eternal Core 3.4.17 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Usage, a pane of Quick Access > Core (its
 // "Usage" row, ControlCenter.tsx QuickPanel), with what the Dashboard's Usage page showed (DashboardPage.tsx SystemTab's
 // usage half, moved here): CPU, GPU, memory, each disk and the network, live, each with its recent history. One line
 // per reading on the Starfield (no cards); nothing in it takes focus but Back, so the pane never scrolls to nothing.
-const { Focusable: Focusable$c, DialogButton: DialogButton$7 } = CompatUI;
-const { useEffect: useEffect$1, useState: useState$1 } = _global_SP_REACT;
+const { Focusable: Focusable$e, DialogButton: DialogButton$9 } = CompatUI;
+const { useEffect: useEffect$2, useState: useState$2 } = _global_SP_REACT;
 const USAGE_POLL_MS = 2500;
 // The history lives for the session: closing the pane and opening it again keeps the lines. What Steam says about the PC
 // (its CPU and GPU names) is asked once.
@@ -85468,10 +87671,10 @@ const usageCss = () => `
 function UsagePane({ locale, onBack, backLabel, title }) {
     const copy = tasksCopy(locale);
     const words = core345Copy(locale);
-    const [usage, setUsage] = useState$1(null);
-    const [history, setHistory] = useState$1(() => usageHistory);
-    const [pc, setPc] = useState$1(() => pcInfo ?? {});
-    useEffect$1(() => {
+    const [usage, setUsage] = useState$2(null);
+    const [history, setHistory] = useState$2(() => usageHistory);
+    const [pc, setPc] = useState$2(() => pcInfo ?? {});
+    useEffect$2(() => {
         let alive = true;
         void readPc().then(info => { if (alive)
             setPc(info); });
@@ -85495,7 +87698,7 @@ function UsagePane({ locale, onBack, backLabel, title }) {
     const cores = pc.cores || (typeof navigator !== "undefined" ? navigator.hardwareConcurrency : 0);
     const details = usageDetails(cores ? { ...pc, cores } : pc, words, history, temps, formatRate);
     const lines = usageLines(usage, history, details, { cpu: copy.cpu, gpu: copy.gpu, memory: copy.memory, disk: storageWord(locale, copy.disk), network: copy.network });
-    return SP_JSX.jsxs(Focusable$c, { className: "ph-quick ph-quick-usage", "flow-children": "column", "data-core-quick-panel": "usage", children: [SP_JSX.jsx("style", { children: usageCss() }), SP_JSX.jsxs(Focusable$c, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$7, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": backLabel, onOKActionDescription: backLabel, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: title })] }), SP_JSX.jsx("div", { className: "core-usage", role: "status", "aria-live": "off", children: lines.map(line => SP_JSX.jsxs("div", { className: "core-usage-line", "data-core-usage": line.key, children: [SP_JSX.jsx("span", { className: "core-usage-title", children: line.title }), SP_JSX.jsx("span", { className: `core-usage-value${line.high ? " high" : ""}`, children: line.value }), SP_JSX.jsx("span", { className: `core-usage-bar${line.tone === "steel" ? " steel" : ""}`, "aria-hidden": "true", children: SP_JSX.jsx("span", { style: { width: `${Math.round((line.fill ?? 0) * 1000) / 10}%` } }) }), line.detail ? SP_JSX.jsx("span", { className: "core-usage-detail", children: usageDetailParts(line.detail).map((part, i) => SP_JSX.jsx("span", { className: i ? "core-usage-detail-value" : "core-usage-detail-name", children: i ? ` · ${part}` : part }, i)) }) : null] }, line.key)) })] });
+    return SP_JSX.jsxs(Focusable$e, { className: "ph-quick ph-quick-usage", "flow-children": "column", "data-core-quick-panel": "usage", children: [SP_JSX.jsx("style", { children: usageCss() }), SP_JSX.jsxs(Focusable$e, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$9, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": backLabel, onOKActionDescription: backLabel, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: title })] }), SP_JSX.jsx("div", { className: "core-usage", role: "status", "aria-live": "off", children: lines.map(line => SP_JSX.jsxs("div", { className: "core-usage-line", "data-core-usage": line.key, children: [SP_JSX.jsx("span", { className: "core-usage-title", children: line.title }), SP_JSX.jsx("span", { className: `core-usage-value${line.high ? " high" : ""}`, children: line.value }), SP_JSX.jsx("span", { className: `core-usage-bar${line.tone === "steel" ? " steel" : ""}`, "aria-hidden": "true", children: SP_JSX.jsx("span", { style: { width: `${Math.round((line.fill ?? 0) * 1000) / 10}%` } }) }), line.detail ? SP_JSX.jsx("span", { className: "core-usage-detail", children: usageDetailParts(line.detail).map((part, i) => SP_JSX.jsx("span", { className: i ? "core-usage-detail-value" : "core-usage-detail-name", children: i ? ` · ${part}` : part }, i)) }) : null] }, line.key)) })] });
 }
 
 // Eternal Core: Jarvis in Quick Access (docs/eternal/JARVIS.md). The text in Core's 12 languages and the pure functions
@@ -85516,7 +87719,7 @@ const en$3 = {
     combos: "Tap {talk} to talk (it stops on a pause) · hold it to open Jarvis · dictation and the screen helper: the buttons above, or ask by voice", comboOff: "off",
     hint: "Nothing is sent until you ask. Locks, the garage and the alarm need your phone.", helperOff: "Screen helper: add your Anthropic key below to use it",
 };
-const copy$7 = {
+const copy$8 = {
     en: en$3,
     it: {
         title: "Jarvis", placeholder: "Chiedi a Jarvis…", send: "Invia", dictate: "Detta", dictateStop: "Ferma e scrivi", talk: "Parla con Jarvis", talkStop: "Ferma e invia",
@@ -85675,7 +87878,7 @@ const copy$7 = {
 };
 function jarvisCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const table = copy$7[language === "ua" ? "uk" : language] ?? en$3;
+    const table = copy$8[language === "ua" ? "uk" : language] ?? en$3;
     return new Proxy(table, { get: (target, key) => target[key] ?? en$3[key] ?? key });
 }
 function fill$2(template, values) {
@@ -85739,7 +87942,7 @@ function historyLines(state, limit = 6) {
 // Eternal Core: the text Jarvis's own Quick Access tab adds (Core UI phase 1), in Core's 12 languages. The rest of
 // Jarvis's text is jarvisReport.ts. Self-contained: tests load it alone.
 const en$2 = { tap: "Tap {talk} to talk · hold it to open or close Jarvis", tapOff: "Tap {talk} to talk · or hold it while you speak", last: "Last answer" };
-const copy$6 = {
+const copy$7 = {
     en: en$2,
     it: { tap: "Tocca {talk} per parlare · tienilo premuto per aprire o chiudere Jarvis", tapOff: "Tocca {talk} per parlare · oppure tienilo premuto mentre parli", last: "Ultima risposta" },
     es: { tap: "Toca {talk} para hablar · mantenlo para abrir o cerrar Jarvis", tapOff: "Toca {talk} para hablar · o mantenlo mientras hablas", last: "Última respuesta" },
@@ -85755,7 +87958,7 @@ const copy$6 = {
 };
 function jarvisTabCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$6[language === "ua" ? "uk" : language] ?? en$2;
+    return copy$7[language === "ua" ? "uk" : language] ?? en$2;
 }
 const x21en = {
     kickerReady: "Ready", kickerListening: "Listening…", kickerSetup: "Setup needed", kickerOffline: "Offline",
@@ -85883,7 +88086,7 @@ const jarvisKickerStore = {
 // Eternal Core: Jarvis in Quick Access > Core and on its own full page (docs/eternal/JARVIS.md). Type with Steam's
 // keyboard (swipe typing applies), dictate into the field, talk to Jarvis, or ask about the screen. The agent does the
 // work (MarkIIIHost.Jarvis.cs); the combos and push-to-talk flow are jarvisRuntime.ts. Nothing is sent until asked.
-const { PanelSection: PanelSection$9, PanelSectionRow: PanelSectionRow$9, Focusable: Focusable$b, TextField: TextField$2, DialogButton: DialogButton$6, Navigation: Navigation$3 } = CompatUI;
+const { PanelSection: PanelSection$a, PanelSectionRow: PanelSectionRow$a, Focusable: Focusable$d, TextField: TextField$2, DialogButton: DialogButton$8, Navigation: Navigation$4 } = CompatUI;
 const { black: BLACK, steel: STEEL$5, gunmetal: GUNMETAL$4, gunmetalRaised: RAISED, white: WHITE$5, crimson: CRIMSON$2, crimsonText: CRIMSON_TEXT$3, hint: HINT$2, text: TEXT } = CORE;
 const JARVIS_ROUTE = "/core-jarvis";
 let runtime$1;
@@ -86032,8 +88235,8 @@ function SetupField({ name, locale, onSaved }) {
         else
             setFailed(true);
     };
-    return SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-setup", "flow-children": "column", "data-core-jarvis-setup": name, children: [SP_JSX.jsx(TextField$2, { label: name === "haToken" ? words.token : words.key, bIsPassword: true, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 4096)), onKeyDown: (event) => { if (event?.key === "Enter")
-                    void save(); } }), SP_JSX.jsx(DialogButton$6, { disabled: busy || !value.trim(), onClick: () => void save(), children: words.save }), failed ? SP_JSX.jsx("div", { className: "core-jarvis-hint", role: "status", children: words.failed }) : null] });
+    return SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-setup", "flow-children": "column", "data-core-jarvis-setup": name, children: [SP_JSX.jsx(TextField$2, { label: name === "haToken" ? words.token : words.key, bIsPassword: true, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 4096)), onKeyDown: (event) => { if (event?.key === "Enter")
+                    void save(); } }), SP_JSX.jsx(DialogButton$8, { disabled: busy || !value.trim(), onClick: () => void save(), children: words.save }), failed ? SP_JSX.jsx("div", { className: "core-jarvis-hint", role: "status", children: words.failed }) : null] });
 }
 // 3.4.5 (approved): the secrets sit in a "Setup" drawer at the bottom, collapsed: asking and talking lead the panel. The
 // row says when something is missing; opened, it holds both fields (masked; values never kept in state after a save,
@@ -86042,7 +88245,7 @@ function SetupDrawer({ state, locale, onSaved }) {
     const words = jarvisSetupWords(locale);
     const [open, setOpen] = _global_SP_REACT.useState(false);
     const needs = jarvisSetupNeeds(state);
-    return SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": open ? "open" : "closed", children: [SP_JSX.jsx(DialogButton$6, { className: "core-jarvis-setup-row", onClick: () => setOpen(!open), "aria-expanded": open, children: needs.length ? `${words.setup} · ${words.needed}` : words.setup }), open ? SP_JSX.jsx(SetupFields, { state: state, locale: locale, onSaved: onSaved }) : null] });
+    return SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": open ? "open" : "closed", children: [SP_JSX.jsx(DialogButton$8, { className: "core-jarvis-setup-row", onClick: () => setOpen(!open), "aria-expanded": open, children: needs.length ? `${words.setup} · ${words.needed}` : words.setup }), open ? SP_JSX.jsx(SetupFields, { state: state, locale: locale, onSaved: onSaved }) : null] });
 }
 // The two masked fields (the drawer's inside; 3.4.20 (X21): the tab's Setup button and its setup row open the same).
 function SetupFields({ state, locale, onSaved }) {
@@ -86143,7 +88346,7 @@ function JarvisPanel({ locale, full = false, tab = false }) {
             return;
         // Quick Access closes first, so the screenshot shows the game rather than this panel.
         try {
-            Navigation$3?.CloseSideMenus?.();
+            Navigation$4?.CloseSideMenus?.();
         }
         catch { /* Already closed. */ }
         await new Promise(resolve => window.setTimeout(resolve, 700));
@@ -86168,8 +88371,8 @@ function JarvisPanel({ locale, full = false, tab = false }) {
     };
     const openPage = () => {
         try {
-            Navigation$3?.Navigate?.(JARVIS_ROUTE);
-            Navigation$3?.CloseSideMenus?.();
+            Navigation$4?.Navigate?.(JARVIS_ROUTE);
+            Navigation$4?.CloseSideMenus?.();
         }
         catch { /* Router unavailable. */ }
     };
@@ -86190,18 +88393,18 @@ function JarvisPanel({ locale, full = false, tab = false }) {
         const reply = screen ? screen.text : lastAnswer;
         const prompt = screen ? text.screen : lastUser;
         const orbLabel = talking ? words.orbListening : (pending || live?.working) ? text.thinking : words.orb;
-        const orb = SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-core", "data-core-jarvis-core": needsSetup ? "muted" : talking ? "listening" : "idle", role: "button", "aria-label": orbLabel, focusable: !needsSetup, noFocusRing: true, onActivate: needsSetup ? undefined : talk, onClick: needsSetup ? undefined : talk, children: [SP_JSX.jsx("span", { className: "core-jarvis-orb", "data-listening": talking ? "true" : "false", "aria-hidden": "true", children: [12, 22, 32, 22, 12].map((height, index) => SP_JSX.jsx("span", { className: "core-jarvis-orb-bar", style: { height, animationDelay: `${index * 90}ms` } }, index)) }), SP_JSX.jsx("span", { className: "core-jarvis-orb-label", children: orbLabel })] });
-        const footer = SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-footer", "flow-children": "row", "data-core-jarvis-footer": "true", children: [SP_JSX.jsx(DialogButton$6, { onClick: openPage, children: text.page }), SP_JSX.jsx(DialogButton$6, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$6, { onClick: () => setSetupOpen((open) => !open), "aria-expanded": setupOpen, children: words.setup })] });
-        const shell = (mode, children) => SP_JSX.jsxs(Focusable$b, { className: "core-jarvis tab x21", "flow-children": "column", "data-core-jarvis-layout": "x21", "data-core-jarvis-state": mode, children: [SP_JSX.jsx("style", { children: jarvisStyle() }), children] });
+        const orb = SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-core", "data-core-jarvis-core": needsSetup ? "muted" : talking ? "listening" : "idle", role: "button", "aria-label": orbLabel, focusable: !needsSetup, noFocusRing: true, onActivate: needsSetup ? undefined : talk, onClick: needsSetup ? undefined : talk, children: [SP_JSX.jsx("span", { className: "core-jarvis-orb", "data-listening": talking ? "true" : "false", "aria-hidden": "true", children: [12, 22, 32, 22, 12].map((height, index) => SP_JSX.jsx("span", { className: "core-jarvis-orb-bar", style: { height, animationDelay: `${index * 90}ms` } }, index)) }), SP_JSX.jsx("span", { className: "core-jarvis-orb-label", children: orbLabel })] });
+        const footer = SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-footer", "flow-children": "row", "data-core-jarvis-footer": "true", children: [SP_JSX.jsx(DialogButton$8, { onClick: openPage, children: text.page }), SP_JSX.jsx(DialogButton$8, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$8, { onClick: () => setSetupOpen((open) => !open), "aria-expanded": setupOpen, children: words.setup })] });
+        const shell = (mode, children) => SP_JSX.jsxs(Focusable$d, { className: "core-jarvis tab x21", "flow-children": "column", "data-core-jarvis-layout": "x21", "data-core-jarvis-state": mode, children: [SP_JSX.jsx("style", { children: jarvisStyle() }), children] });
         if (needsSetup)
-            return shell("setup", SP_JSX.jsxs(SP_JSX.Fragment, { children: [orb, SP_JSX.jsx("div", { className: "core-jarvis-privacy", children: words.privacy }), SP_JSX.jsx(DialogButton$6, { className: "core-jarvis-action core-jarvis-setup-open", "data-core-jarvis-action": "setup", onClick: () => setSetupOpen((open) => !open), "aria-expanded": setupOpen, children: SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: words.openSetup }) }), setupOpen ? SP_JSX.jsx(Focusable$b, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": "open", children: SP_JSX.jsx(SetupFields, { state: state, locale: locale, onSaved: reload }) }) : null, footer] }));
+            return shell("setup", SP_JSX.jsxs(SP_JSX.Fragment, { children: [orb, SP_JSX.jsx("div", { className: "core-jarvis-privacy", children: words.privacy }), SP_JSX.jsx(DialogButton$8, { className: "core-jarvis-action core-jarvis-setup-open", "data-core-jarvis-action": "setup", onClick: () => setSetupOpen((open) => !open), "aria-expanded": setupOpen, children: SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: words.openSetup }) }), setupOpen ? SP_JSX.jsx(Focusable$d, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": "open", children: SP_JSX.jsx(SetupFields, { state: state, locale: locale, onSaved: reload }) }) : null, footer] }));
         return shell(talking ? "listening" : "ready", SP_JSX.jsxs(SP_JSX.Fragment, { children: [orb, keys.length ? SP_JSX.jsx("div", { className: "core-jarvis-keys", "data-core-jarvis-keys": keys.join("+"), children: (state?.tapOpens === false ? words.keysOff : words.keys).split("{keys}").map((part, index) => index === 0 ? SP_JSX.jsx("span", { children: part }, index)
-                        : SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [keys.map((key, at) => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [at ? " + " : null, SP_JSX.jsx("span", { className: "core-pad-cap", children: key })] }, key)), SP_JSX.jsx("span", { children: part })] }, index)) }) : null, reply || prompt ? SP_JSX.jsxs("div", { className: "core-jarvis-transcript", "data-core-jarvis-transcript": "true", role: "status", children: [prompt ? SP_JSX.jsx("div", { className: "core-jarvis-transcript-user", children: prompt }) : null, reply ? SP_JSX.jsx("div", { className: "core-jarvis-transcript-reply", children: reply }) : null] }) : null, SP_JSX.jsxs(DialogButton$6, { className: "core-jarvis-action", "data-core-jarvis-action": "screen", onClick: askScreen, disabled: state?.screenHelper !== true, children: [SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: text.screen }), SP_JSX.jsx("span", { className: "core-jarvis-action-hint", children: words.screenHint })] }), SP_JSX.jsxs(DialogButton$6, { className: "core-jarvis-action", "data-core-jarvis-action": "type", onClick: () => { setTyping(true); setTypeAsk((value) => value + 1); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: words.type }), SP_JSX.jsx("span", { className: "core-jarvis-action-hint", children: words.typeHint })] }), typing ? SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-ask", "flow-children": "row", "data-core-jarvis-typing": "true", children: [SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField$2, { value: draft, focusOnMount: true, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)), onKeyDown: (event) => { if (event?.key === "Enter")
-                                    void send(); } }) }), SP_JSX.jsx(DialogButton$6, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }) : null, screen?.more ? SP_JSX.jsx(DialogButton$6, { className: "core-jarvis-action", "data-core-jarvis-action": "more", onClick: more, children: SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: text.more }) }) : null, footer, setupOpen ? SP_JSX.jsx(Focusable$b, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": "open", children: SP_JSX.jsx(SetupFields, { state: state, locale: locale, onSaved: reload }) }) : null] }));
+                        : SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [keys.map((key, at) => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [at ? " + " : null, SP_JSX.jsx("span", { className: "core-pad-cap", children: key })] }, key)), SP_JSX.jsx("span", { children: part })] }, index)) }) : null, reply || prompt ? SP_JSX.jsxs("div", { className: "core-jarvis-transcript", "data-core-jarvis-transcript": "true", role: "status", children: [prompt ? SP_JSX.jsx("div", { className: "core-jarvis-transcript-user", children: prompt }) : null, reply ? SP_JSX.jsx("div", { className: "core-jarvis-transcript-reply", children: reply }) : null] }) : null, SP_JSX.jsxs(DialogButton$8, { className: "core-jarvis-action", "data-core-jarvis-action": "screen", onClick: askScreen, disabled: state?.screenHelper !== true, children: [SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: text.screen }), SP_JSX.jsx("span", { className: "core-jarvis-action-hint", children: words.screenHint })] }), SP_JSX.jsxs(DialogButton$8, { className: "core-jarvis-action", "data-core-jarvis-action": "type", onClick: () => { setTyping(true); setTypeAsk((value) => value + 1); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: words.type }), SP_JSX.jsx("span", { className: "core-jarvis-action-hint", children: words.typeHint })] }), typing ? SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-ask", "flow-children": "row", "data-core-jarvis-typing": "true", children: [SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField$2, { value: draft, focusOnMount: true, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)), onKeyDown: (event) => { if (event?.key === "Enter")
+                                    void send(); } }) }), SP_JSX.jsx(DialogButton$8, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }) : null, screen?.more ? SP_JSX.jsx(DialogButton$8, { className: "core-jarvis-action", "data-core-jarvis-action": "more", onClick: more, children: SP_JSX.jsx("span", { className: "core-jarvis-action-title", children: text.more }) }) : null, footer, setupOpen ? SP_JSX.jsx(Focusable$d, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": "open", children: SP_JSX.jsx(SetupFields, { state: state, locale: locale, onSaved: reload }) }) : null] }));
     }
-    const body = (SP_JSX.jsxs(Focusable$b, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: status }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$6, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$2, color: WHITE$5 } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$6, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$2, color: WHITE$5 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$6, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$b, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
-                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsxs(Focusable$b, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$6, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$6, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$6, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$6, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
-    return full ? body : (SP_JSX.jsx(PanelSection$9, { title: text.title, children: SP_JSX.jsx(PanelSectionRow$9, { children: body }) }));
+    const body = (SP_JSX.jsxs(Focusable$d, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: status }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$8, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$8, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$2, color: WHITE$5 } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$8, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$2, color: WHITE$5 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$8, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$d, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsxs(Focusable$d, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$8, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$8, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$8, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$8, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
+    return full ? body : (SP_JSX.jsx(PanelSection$a, { title: text.title, children: SP_JSX.jsx(PanelSectionRow$a, { children: body }) }));
 }
 // 3.4.20 (X21): the status kicker on Jarvis's title row (READY / LISTENING... / SETUP NEEDED), from the tab's state.
 function JarvisTitleKicker({ locale }) {
@@ -86234,13 +88437,58 @@ function JarvisPage({ locale }) {
     return (SP_JSX.jsxs("div", { style: { background: BLACK, color: WHITE$5, minHeight: "100%", boxSizing: "border-box", padding: "56px 64px 40px", overflowY: "auto", height: "100%", position: "relative", isolation: "isolate" }, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("div", { style: { maxWidth: 900, margin: "0 auto" }, children: [SP_JSX.jsx("div", { style: { fontSize: 28, fontWeight: 700, marginBottom: 12 }, children: jarvisCopy(locale()).title }), SP_JSX.jsx(JarvisPanel, { locale: locale(), full: true })] })] }));
 }
 
+// Eternal Core 3.4.23 (AC12, Vonn's TV review of 3.4.22 and decisions 23:45): Quick Access > Core.
+// - The title line keeps only the alert and Jarvis (Settings and Power are in the Steam menu already). The update count
+//   stays beside them while updates wait (it is an alert of its own kind, and nothing else in the panel shows it).
+// - TV brightness: a slider of its own on the main view while the LG TV is paired, under TV volume. It drives the TV's
+//   picture brightness over the agent's TV connection (POST /core/tv/picture oledLight; the agent sends "oledLight" or,
+//   on webOS 22 and later and on LCDs, "backlight", whichever the TV takes: TvControl.cs SetOledLightAsync).
+// - "Per-game set…" is "Game profile" (short enough for the row beside the game's name).
+// Pure (no imports): tests/core3423-qam.test.mjs.
+// Which icons the title line draws, in order. Settings and Power never.
+function quickHeaderIcons(state) {
+    const out = [];
+    if (state.jarvis)
+        out.push("jarvis");
+    if (state.updates > 0)
+        out.push("updates");
+    if (state.alerts > 0)
+        out.push("alerts");
+    return out;
+}
+// The brightness the TV reported: OLED light on the older OLEDs, backlight on the rest. Null when the TV gave neither.
+function tvBrightnessLevel(picture) {
+    if (!picture)
+        return null;
+    const pick = typeof picture.oledLight === "number" ? picture.oledLight : typeof picture.backlight === "number" ? picture.backlight : null;
+    return pick === null || !Number.isFinite(pick) ? null : Math.max(0, Math.min(100, Math.round(pick)));
+}
+const WORDS = {
+    en: { tvBrightness: "TV brightness", gameProfile: "Game profile" },
+    it: { tvBrightness: "Luminosità TV", gameProfile: "Profilo gioco" },
+    es: { tvBrightness: "Brillo de la TV", gameProfile: "Perfil del juego" },
+    fr: { tvBrightness: "Luminosité TV", gameProfile: "Profil du jeu" },
+    de: { tvBrightness: "TV-Helligkeit", gameProfile: "Spielprofil" },
+    pt: { tvBrightness: "Brilho da TV", gameProfile: "Perfil do jogo" },
+    uk: { tvBrightness: "Яскравість ТВ", gameProfile: "Профіль гри" },
+    ru: { tvBrightness: "Яркость ТВ", gameProfile: "Профиль игры" },
+    zh: { tvBrightness: "电视亮度", gameProfile: "游戏配置" },
+    ja: { tvBrightness: "テレビの明るさ", gameProfile: "ゲームプロファイル" },
+    ko: { tvBrightness: "TV 밝기", gameProfile: "게임 프로필" },
+    hi: { tvBrightness: "टीवी चमक", gameProfile: "गेम प्रोफ़ाइल" },
+};
+function qamAc12Copy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS[language === "ua" ? "uk" : language] ?? WORDS.en;
+}
+
 // Eternal Core 3.4.5 (Settings > Sound): a volume per app, straight on the Sound page. The source is Windows' own
 // per-app mixer through Core's agent (GET /dash/mixer, POST /dash/mixer/volume and /dash/mixer/mute; AppAudioMixer.cs):
 // every app playing sound, with its icon, plus Windows' system sounds (pid 0). Where the agent does not answer, Steam's
 // own audio service (SteamClient.System.Audio: GetApps / SetAppVolume) is the fallback where this client offers it; with
 // no source nothing is drawn (never an empty heading). Slider writes are throttled (one per app every WRITE_MS, the last
 // value always sent). Pure parts exported for tests/core345.test.mjs and tests/core345fold.test.mjs.
-const { SliderField: SliderField$3, Focusable: Focusable$a, DialogButton: DialogButton$5 } = CompatUI;
+const { SliderField: SliderField$3, Focusable: Focusable$c, DialogButton: DialogButton$7 } = CompatUI;
 // Steam's answer, field by field: { apps | vecApps: [{ id | nAppID | unID, strName | name, flVolume | volume, bMuted }] }.
 function parseMixerApps(answer) {
     const list = Array.isArray(answer) ? answer : Array.isArray(answer?.apps) ? answer.apps : Array.isArray(answer?.vecApps) ? answer.vecApps : [];
@@ -86370,11 +88618,11 @@ function CoreAppMixer({ title, locale = "en" }) {
         setApps(current => current.map(item => item.id === app.id ? { ...item, muted } : item));
         void setMixerMute(Number(app.id), muted).catch(() => undefined);
     };
-    return SP_JSX.jsxs("div", { className: "ph-sound-group", "data-core-sound": "apps", children: [SP_JSX.jsx("h4", { className: "ph-sound-heading", children: title }), apps.map(app => SP_JSX.jsxs(Focusable$a, { className: "ph-mixer-row", "data-core-mixer-app": String(app.id), "flow-children": "horizontal", style: { display: "flex", alignItems: "center", gap: 10 }, children: [app.icon ? SP_JSX.jsx("img", { src: app.icon, alt: "", style: { width: 28, height: 28, flex: "0 0 28px", objectFit: "contain" } })
-                        : SP_JSX.jsx("span", { style: { width: 28, height: 28, flex: "0 0 28px", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#C9D1D9" }, children: SP_JSX.jsx(TbVolume, { size: 20 }) }), SP_JSX.jsx("div", { style: { flex: "1 1 auto", minWidth: 0, opacity: app.muted ? 0.55 : 1 }, children: SP_JSX.jsx(SliderField$3, { bottomSeparator: "none", label: app.name, value: Math.round(app.volume * 100), min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", onChange: (value) => set(app, value) }) }), app.source === "agent" && SP_JSX.jsx(DialogButton$5, { className: "ph-mixer-mute", "aria-pressed": app.muted, onClick: () => mute(app), style: { width: 44, minWidth: 44, height: 40, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", color: app.muted ? "#E0314A" : "#D6DCE4" }, children: app.muted ? SP_JSX.jsx(TbVolumeOff, { size: 20 }) : SP_JSX.jsx(TbVolume, { size: 20 }) })] }, `${app.source}:${app.id}`))] });
+    return SP_JSX.jsxs("div", { className: "ph-sound-group", "data-core-sound": "apps", children: [SP_JSX.jsx("h4", { className: "ph-sound-heading", children: title }), apps.map(app => SP_JSX.jsxs(Focusable$c, { className: "ph-mixer-row", "data-core-mixer-app": String(app.id), "flow-children": "horizontal", style: { display: "flex", alignItems: "center", gap: 10 }, children: [app.icon ? SP_JSX.jsx("img", { src: app.icon, alt: "", style: { width: 28, height: 28, flex: "0 0 28px", objectFit: "contain" } })
+                        : SP_JSX.jsx("span", { style: { width: 28, height: 28, flex: "0 0 28px", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#C9D1D9" }, children: SP_JSX.jsx(TbVolume, { size: 20 }) }), SP_JSX.jsx("div", { style: { flex: "1 1 auto", minWidth: 0, opacity: app.muted ? 0.55 : 1 }, children: SP_JSX.jsx(SliderField$3, { bottomSeparator: "none", label: app.name, value: Math.round(app.volume * 100), min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", onChange: (value) => set(app, value) }) }), app.source === "agent" && SP_JSX.jsx(DialogButton$7, { className: "ph-mixer-mute", "aria-pressed": app.muted, onClick: () => mute(app), style: { width: 44, minWidth: 44, height: 40, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", color: app.muted ? "#E0314A" : "#D6DCE4" }, children: app.muted ? SP_JSX.jsx(TbVolumeOff, { size: 20 }) : SP_JSX.jsx(TbVolume, { size: 20 }) })] }, `${app.source}:${app.id}`))] });
 }
 
-const { ToggleField: ToggleField$7, DropdownItem: DropdownItem$4, SliderField: SliderField$2, ButtonItem: ButtonItem$8 } = CompatUI;
+const { ToggleField: ToggleField$7, DropdownItem: DropdownItem$4, SliderField: SliderField$2, ButtonItem: ButtonItem$9 } = CompatUI;
 const useFold = () => _global_SP_REACT.useSyncExternalStore(foldState.subscribe, foldState.get, foldState.get);
 function Note({ text }) {
     return SP_JSX.jsx("div", { className: "ph-core-note", "data-core-fold-note": "", style: { margin: "8px 2px 12px", padding: "10px 12px", background: "#1A1D21", borderLeft: "3px solid #E0314A", color: "#C9D1D9", fontSize: 13, lineHeight: 1.4 }, children: text });
@@ -86394,7 +88642,7 @@ function NotificationsSettings({ locale }) {
         setNext(next + 1);
         void call("core_notify_emit", previewPayload(kind, { title: text.kinds[kind], body: text.sample })).catch(() => undefined);
     };
-    return SP_JSX.jsxs("div", { className: "ph-core-fold", "data-core-settings-notifications": "", children: [state.notifyStandDown && SP_JSX.jsx(Note, { text: text.standDown }), SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.on, description: text.onHint, checked: settings.enabled, onChange: (on) => void foldState.saveNotify({ enabled: on }) }), SP_JSX.jsx(DropdownItem$4, { label: text.place, layout: "below", bottomSeparator: "none", selectedOption: settings.position, disabled: !settings.enabled, rgOptions: NOTIFY_POSITIONS.map(value => ({ data: value, label: place.options[value] })), onChange: (option) => void foldState.saveNotify({ position: option.data }) }), SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.sounds, description: text.soundsHint, checked: settings.sounds, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ sounds: on }) }), SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.volume, description: text.volumeHint, checked: settings.volume_overlay, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ volume_overlay: on }) }), SP_JSX.jsx(ButtonItem$8, { layout: "below", bottomSeparator: "none", description: text.previewHint, disabled: state.notifyStandDown, onClick: preview, children: text.preview }), SP_JSX.jsx(Subhead, { text: text.durations }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.durationsHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(SliderField$2, { bottomSeparator: "none", label: text.kinds[kind], description: secondsText(text.seconds, settings.duration_by_kind[kind] / 1000), value: settings.duration_by_kind[kind], min: MIN_DURATION_MS, max: MAX_DURATION_MS, step: DURATION_STEP_MS, showValue: false, disabled: !settings.enabled, onChange: (value) => void foldState.saveNotify({ duration_by_kind: { [kind]: value } }) }, `d-${kind}`)), SP_JSX.jsx(Subhead, { text: text.show }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.showHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.kinds[kind], checked: settings.visible_kinds[kind], disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ visible_kinds: { [kind]: on } }) }, `v-${kind}`))] });
+    return SP_JSX.jsxs("div", { className: "ph-core-fold", "data-core-settings-notifications": "", children: [state.notifyStandDown && SP_JSX.jsx(Note, { text: text.standDown }), SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.on, description: text.onHint, checked: settings.enabled, onChange: (on) => void foldState.saveNotify({ enabled: on }) }), SP_JSX.jsx(DropdownItem$4, { label: text.place, layout: "below", bottomSeparator: "none", selectedOption: settings.position, disabled: !settings.enabled, rgOptions: NOTIFY_POSITIONS.map(value => ({ data: value, label: place.options[value] })), onChange: (option) => void foldState.saveNotify({ position: option.data }) }), SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.sounds, description: text.soundsHint, checked: settings.sounds, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ sounds: on }) }), SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.volume, description: text.volumeHint, checked: settings.volume_overlay, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ volume_overlay: on }) }), SP_JSX.jsx(ButtonItem$9, { layout: "below", bottomSeparator: "none", description: text.previewHint, disabled: state.notifyStandDown, onClick: preview, children: text.preview }), SP_JSX.jsx(Subhead, { text: text.durations }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.durationsHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(SliderField$2, { bottomSeparator: "none", label: text.kinds[kind], description: secondsText(text.seconds, settings.duration_by_kind[kind] / 1000), value: settings.duration_by_kind[kind], min: MIN_DURATION_MS, max: MAX_DURATION_MS, step: DURATION_STEP_MS, showValue: false, disabled: !settings.enabled, onChange: (value) => void foldState.saveNotify({ duration_by_kind: { [kind]: value } }) }, `d-${kind}`)), SP_JSX.jsx(Subhead, { text: text.show }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.showHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(ToggleField$7, { bottomSeparator: "none", label: text.kinds[kind], checked: settings.visible_kinds[kind], disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ visible_kinds: { [kind]: on } }) }, `v-${kind}`))] });
 }
 function LaunchScreenSettings({ locale }) {
     const state = useFold();
@@ -86407,7 +88655,7 @@ function LaunchScreenSettings({ locale }) {
 
 // Eternal Core 3.4.6: the words of Core's weather setting (Core Dashboard > Settings > Look > Weather), 12 languages.
 // Pure (tests/core346sys.test.mjs). Plain sentences only: no service, plugin or file names.
-const copy$5 = {
+const copy$6 = {
     en: { title: "Weather", on: "Weather in the top bar", onHint: "The temperature next to the clock, and on the screensaver.", units: "Temperature", fahrenheit: "°F (Fahrenheit)", celsius: "°C (Celsius)",
         place: "Place", noPlace: "No place chosen yet.", now: "{place} · {temp}", find: "Find a city", findHint: "Type a city name, then search.", search: "Search", searching: "Looking for places…",
         none: "No places found. Try another name.", offline: "Core couldn't reach the weather service. Try again.", tryAgain: "Try again", chosen: "Weather now follows {place}." },
@@ -86446,7 +88694,7 @@ const copy$5 = {
         none: "कोई जगह नहीं मिली। दूसरा नाम आज़माएँ।", offline: "Core मौसम सेवा तक नहीं पहुँच सका। फिर से कोशिश करें।", tryAgain: "फिर कोशिश करें", chosen: "मौसम अब {place} का है।" },
 };
 const language = (locale) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
-const weatherCopy = (locale) => copy$5[language(locale)] ?? copy$5.en;
+const weatherCopy = (locale) => copy$6[language(locale)] ?? copy$6.en;
 // "Brooklyn, New York, United States": the parts a person reads, without repeats.
 function placeLabel(place) {
     if (!place || typeof place.name !== "string")
@@ -86456,7 +88704,7 @@ function placeLabel(place) {
 }
 const fill$1 = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => key in values ? values[key] : match);
 
-const { ToggleField: ToggleField$6, DropdownItem: DropdownItem$3, ButtonItem: ButtonItem$7, TextField: TextField$1, Focusable: Focusable$9 } = CompatUI;
+const { ToggleField: ToggleField$6, DropdownItem: DropdownItem$3, ButtonItem: ButtonItem$8, TextField: TextField$1, Focusable: Focusable$b } = CompatUI;
 const okState = (value) => value && typeof value === "object" && value.settings && typeof value.settings === "object" ? value : null;
 function Line({ text, problem }) {
     return SP_JSX.jsx("div", { className: "ph-core-weather-line", "data-core-weather-line": problem ? "problem" : "", style: { margin: "6px 2px 10px", color: problem ? "#E8A0AA" : "#A9B2BC", fontSize: 13, lineHeight: 1.4 }, children: text });
@@ -86522,13 +88770,13 @@ function CoreWeatherSettings({ locale }) {
     const settings = state?.settings;
     const enabled = settings?.enabled !== false;
     const current = settings?.location ? (state?.reading ? fill$1(text.now, { place: placeLabel(settings.location), temp: `${state.reading.temp}${state.reading.unit}` }) : placeLabel(settings.location)) : text.noPlace;
-    return SP_JSX.jsxs(Focusable$9, { className: "ph-core-weather", "data-core-settings-weather": "", "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 10 }, children: [SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.on, description: text.onHint, checked: enabled, disabled: !state, onChange: (on) => void save({ enabled: on }) }), SP_JSX.jsx(DropdownItem$3, { label: text.units, layout: "below", bottomSeparator: "none", selectedOption: settings?.units ?? "fahrenheit", disabled: !state || !enabled, rgOptions: [{ data: "fahrenheit", label: text.fahrenheit }, { data: "celsius", label: text.celsius }], onChange: (option) => void save({ units: option.data }) }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.place }), SP_JSX.jsx(Line, { text: current }), SP_JSX.jsx(TextField$1, { label: text.find, description: text.findHint, value: draft, disabled: !state || busy, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 80)), onKeyDown: (event) => { if (event?.key === "Enter")
-                    void search(); } }), SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: !state || busy || draft.trim().length < 2, onClick: () => void search(), children: text.search }), busy && SP_JSX.jsx(Line, { text: text.searching }), problem === "offline" && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Line, { text: text.offline, problem: true }), SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", onClick: () => void search(), children: text.tryAgain })] }), places && places.length === 0 && SP_JSX.jsx(Line, { text: text.none }), places && places.map(place => SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", onClick: () => void choose(place), children: placeLabel(place) }, `${place.latitude},${place.longitude}`)), note && SP_JSX.jsx(Line, { text: note })] });
+    return SP_JSX.jsxs(Focusable$b, { className: "ph-core-weather", "data-core-settings-weather": "", "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 10 }, children: [SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.on, description: text.onHint, checked: enabled, disabled: !state, onChange: (on) => void save({ enabled: on }) }), SP_JSX.jsx(DropdownItem$3, { label: text.units, layout: "below", bottomSeparator: "none", selectedOption: settings?.units ?? "fahrenheit", disabled: !state || !enabled, rgOptions: [{ data: "fahrenheit", label: text.fahrenheit }, { data: "celsius", label: text.celsius }], onChange: (option) => void save({ units: option.data }) }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.place }), SP_JSX.jsx(Line, { text: current }), SP_JSX.jsx(TextField$1, { label: text.find, description: text.findHint, value: draft, disabled: !state || busy, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 80)), onKeyDown: (event) => { if (event?.key === "Enter")
+                    void search(); } }), SP_JSX.jsx(ButtonItem$8, { layout: "below", bottomSeparator: "none", disabled: !state || busy || draft.trim().length < 2, onClick: () => void search(), children: text.search }), busy && SP_JSX.jsx(Line, { text: text.searching }), problem === "offline" && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Line, { text: text.offline, problem: true }), SP_JSX.jsx(ButtonItem$8, { layout: "below", bottomSeparator: "none", onClick: () => void search(), children: text.tryAgain })] }), places && places.length === 0 && SP_JSX.jsx(Line, { text: text.none }), places && places.map(place => SP_JSX.jsx(ButtonItem$8, { layout: "below", bottomSeparator: "none", onClick: () => void choose(place), children: placeLabel(place) }, `${place.latitude},${place.longitude}`)), note && SP_JSX.jsx(Line, { text: note })] });
 }
 
 // 3.4.18 (V19): an on tile's faint crimson tint.
 const CORE_QUICK_TILE_TINT = coreAlpha(CORE.crimson, 0.14);
-const { Focusable: Focusable$8, DialogButton: DialogButton$4, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel, SliderField: SliderField$1 } = CompatUI;
+const { Focusable: Focusable$a, DialogButton: DialogButton$6, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel, SliderField: SliderField$1 } = CompatUI;
 let prefs = normalizeControlPreferences({});
 let loaded = false;
 let loading;
@@ -86537,7 +88785,7 @@ const listeners = new Set();
 const subscribe = (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 function TopbarDateSettings({ state, update, locale }) {
     const text = topbarDateCopy(locale);
-    return SP_JSX.jsxs(Focusable$8, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 10 }, children: [SP_JSX.jsx(ToggleField$5, { label: text.dateLabel, description: text.dateDescription, bottomSeparator: "none", checked: state.topbarDateEnabled, onChange: (enabled) => update({ ...state, topbarDateEnabled: enabled }, locale) }), SP_JSX.jsx(ToggleField$5, { bottomSeparator: "none", label: text.leftLabel, description: text.leftDescription, checked: state.topbarClockLeft, onChange: (enabled) => update({ ...state, topbarClockLeft: enabled }, locale) }), SP_JSX.jsx(DropdownItem$2, { label: text.formatLabel, layout: "below", bottomSeparator: "none", selectedOption: state.topbarDateFormat, disabled: !state.topbarDateEnabled, rgOptions: topbarDateOptions(locale), onChange: (option) => update({ ...state, topbarDateFormat: option.data }, locale) })] });
+    return SP_JSX.jsxs(Focusable$a, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 10 }, children: [SP_JSX.jsx(ToggleField$5, { label: text.dateLabel, description: text.dateDescription, bottomSeparator: "none", checked: state.topbarDateEnabled, onChange: (enabled) => update({ ...state, topbarDateEnabled: enabled }, locale) }), SP_JSX.jsx(ToggleField$5, { bottomSeparator: "none", label: text.leftLabel, description: text.leftDescription, checked: state.topbarClockLeft, onChange: (enabled) => update({ ...state, topbarClockLeft: enabled }, locale) }), SP_JSX.jsx(DropdownItem$2, { label: text.formatLabel, layout: "below", bottomSeparator: "none", selectedOption: state.topbarDateFormat, disabled: !state.topbarDateEnabled, rgOptions: topbarDateOptions(locale), onChange: (option) => update({ ...state, topbarDateFormat: option.data }, locale) })] });
 }
 function OnboardingInputCapture({ active }) {
     const root = _global_SP_REACT.useRef(null);
@@ -86556,7 +88804,7 @@ function OnboardingInputCapture({ active }) {
         return null;
     const consume = (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); };
     return SP_JSX.jsx("div", { ref: root, "data-playhub-onboarding-input-capture": "true", style: { position: "fixed", inset: 0,
-            overflow: "hidden", opacity: 0.001, pointerEvents: "auto", zIndex: 2147483646 }, children: SP_JSX.jsx(DialogButton$4, { tabIndex: 0, onClick: (event) => { consume(event); reportPlayhubOnboardingAction(); }, onCancelButton: consume, style: { width: "100%", height: "100%", minWidth: "100%", minHeight: "100%", padding: 0 } }) });
+            overflow: "hidden", opacity: 0.001, pointerEvents: "auto", zIndex: 2147483646 }, children: SP_JSX.jsx(DialogButton$6, { tabIndex: 0, onClick: (event) => { consume(event); reportPlayhubOnboardingAction(); }, onCancelButton: consume, style: { width: "100%", height: "100%", minWidth: "100%", minHeight: "100%", padding: 0 } }) });
 }
 // UI Tour (coreUiTour.ts): Quick Access > Core > Look opened and closed through the same section state its header
 // changes, never by touching the header.
@@ -86618,7 +88866,7 @@ const X23 = {
     segmentOn: coreAlpha(CORE.crimson, 0.22), strip: coreAlpha(CORE.white, 0.05),
 };
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
-const css$1 = `
+const css$3 = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
 .ph-sound-group{background:transparent;border-radius:${CORE_RADII.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .ph-sound-heading{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
@@ -86913,6 +89161,14 @@ html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="
    the standard row focus (grey plate, crimson bar in the gutter) when focused. */
 html .ph-controls.ph-controls .ph-quick .DialogButton:not(#core-y11):not(#core-y11-row).ph-quick-row{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important}
 html .ph-controls.ph-controls .ph-quick .DialogButton:not(#core-y11):not(#core-y11-row).ph-quick-row:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })};border-bottom-color:transparent!important}
+/* ---- 3.4.23 (AC12, Vonn's photo 7094646c: the focused Mic tile, muted, read as a white plate) ----
+   A focused tile is always the focus standard's grey plate with the 26 x 3 crimson line, whatever its state: on (muted mic, HDR on)
+   or off, and whatever paints Steam's own focused button (its white DialogButton focus, a filter or a lighter layer).
+   Three ids so nothing of Core UI's Quick Access button rules or the palette reader outranks it. The on-state dot stays. */
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-ac12):not(#core-ac12-tile):not(#core-ac12-focus).ph-quick-tile:is(.gpfocus,:focus-visible),
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-ac12):not(#core-ac12-tile):not(#core-ac12-focus).ph-quick-tile.on:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};${X23_LINE(26, 3, 4)};border-color:transparent!important;color:${CORE.white}!important;filter:none!important;opacity:1!important;box-shadow:none!important;outline:none!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .ph-quick-tile:is(.gpfocus,:focus-visible) :is(svg,.ph-quick-tile-label){color:${CORE.white}!important;filter:none!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .ph-quick-tile:is(.gpfocus,:focus-visible)::after{background:transparent!important;box-shadow:none!important}
 
 `;
 // 3.4.0 (UI Tour 54-qam-core.png: an empty gunmetal strip under the title): with Core's tab scrolled, the row above the
@@ -86969,7 +89225,7 @@ const sleepAction = (event) => {
     });
 };
 function PowerActions({ text }) {
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { onClick: sleepAction, children: text.sleep }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] });
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { onClick: sleepAction, children: text.sleep }), SP_JSX.jsx(DialogButton$6, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$6, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] });
 }
 // 3.4.15 (item 27, Vonn: "the toggles must match Steam's own toggles"): a Quick toggle in a pane (Display, the per-game
 // profile) is Steam's own ToggleField, in a wrapper that carries the toggle's id for the tour and the tests.
@@ -86978,7 +89234,7 @@ function QuickToggle({ id, label, hint, on, disabled, onChange }) {
                     onChange(value); } }), hint ? SP_JSX.jsx("span", { className: "ph-sr-only", children: hint }) : null] });
 }
 function QuickTiles({ tiles, words, labels }) {
-    return SP_JSX.jsx(Focusable$8, { className: "ph-quick-card ph-quick-tiles", "flow-children": "row", "data-core-quick": "toggles", "data-core-quick-tiles": tiles.length, children: tiles.map(tile => SP_JSX.jsxs(DialogButton$4, { className: `ph-quick-tile${tile.on ? " on" : ""}`, "data-core-quick-toggle": tile.id, "data-core-quick-tile": "true", role: "switch", "aria-checked": tile.on, "aria-label": tile.name, disabled: tile.disabled, onClick: () => { if (!tile.disabled)
+    return SP_JSX.jsx(Focusable$a, { className: "ph-quick-card ph-quick-tiles", "flow-children": "row", "data-core-quick": "toggles", "data-core-quick-tiles": tiles.length, children: tiles.map(tile => SP_JSX.jsxs(DialogButton$6, { className: `ph-quick-tile${tile.on ? " on" : ""}`, "data-core-quick-toggle": tile.id, "data-core-quick-tile": "true", role: "switch", "aria-checked": tile.on, "aria-label": tile.name, disabled: tile.disabled, onClick: () => { if (!tile.disabled)
                 tile.onChange(!tile.on); }, children: [tile.icon, SP_JSX.jsx("span", { className: "ph-quick-tile-label", "data-core-quick-tile-label": tile.id, "aria-hidden": "true", children: quickTileLabel(tile.id, tile.on, labels, words) })] }, tile.id)) });
 }
 // 3.4.20 (X23): the audio outputs as Option B rows (the device's own name, without Windows' "3 - " number); A picks one
@@ -86986,7 +89242,7 @@ function QuickTiles({ tiles, words, labels }) {
 function AudioPane({ locale, outputs, current, onPick, onBack }) {
     const more = qam348Copy(locale);
     const title = t$1(locale).audioOutput;
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-quick ph-quick-audio", "flow-children": "column", "data-core-quick-panel": "audio", children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: title })] }), outputs.map(output => SP_JSX.jsxs(DialogButton$4, { className: `ph-quick-row ph-quick-pane-row${output.id === current ? " on" : ""}`, "data-core-audio-output": output.id, role: "radio", "aria-checked": output.id === current, onClick: () => { onPick(output.id); onBack(); }, children: [SP_JSX.jsx(TbVolume, {}), SP_JSX.jsx("span", { children: cleanOutputName(output.name) || title }), output.id === current ? SP_JSX.jsx("span", { className: "ph-quick-value", children: SP_JSX.jsx(TbCheck, {}) }) : null] }, output.id))] });
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-quick ph-quick-audio", "flow-children": "column", "data-core-quick-panel": "audio", children: [SP_JSX.jsxs(Focusable$a, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: title })] }), outputs.map(output => SP_JSX.jsxs(DialogButton$6, { className: `ph-quick-row ph-quick-pane-row${output.id === current ? " on" : ""}`, "data-core-audio-output": output.id, role: "radio", "aria-checked": output.id === current, onClick: () => { onPick(output.id); onBack(); }, children: [SP_JSX.jsx(TbVolume, {}), SP_JSX.jsx("span", { children: cleanOutputName(output.name) || title }), output.id === current ? SP_JSX.jsx("span", { className: "ph-quick-value", children: SP_JSX.jsx(TbCheck, {}) }) : null] }, output.id))] });
 }
 function QuickPanel({ locale, parts, text, gameAppId }) {
     const words = quickCopy(locale);
@@ -87050,7 +89306,17 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
         setTvAudio(current => current ? { ...current, volume: level } : current);
         tvVolumeWriter.current.input(level);
     };
-    const [powerRow, setPowerRow] = _global_SP_REACT.useState(false);
+    // 3.4.23 (AC12): the paired TV's brightness on the main view (OLED light or backlight, whichever the TV reports), written
+    // coalesced like the volume (coreQuickTv.ts createTvVolumeWriter: one write in flight, the TV's echoes held off while
+    // the slider moves).
+    const ac12 = qamAc12Copy(locale);
+    const [tvLevel, setTvLevel] = _global_SP_REACT.useState(null);
+    const tvBrightnessWriter = _global_SP_REACT.useRef(createTvVolumeWriter({
+        send: level => call("core_tv_picture_set", "oledLight", level).catch(() => { }),
+        now: () => Date.now(), schedule: (run, ms) => window.setTimeout(run, ms), cancel: timer => window.clearTimeout(timer),
+    }));
+    _global_SP_REACT.useEffect(() => () => tvBrightnessWriter.current.dispose(), []);
+    const setTvBrightness = (level) => { setTvLevel(level); tvBrightnessWriter.current.input(level); };
     // 3.4.20 (X23): the live values on the rows: TV picture's mode, Usage's CPU load and temperature, the controller in use.
     const [pictureMode, setPictureMode] = _global_SP_REACT.useState(null);
     _global_SP_REACT.useEffect(() => {
@@ -87067,6 +89333,9 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
             if (!alive)
                 return;
             const next = parseTvPicture(value);
+            const level = tvBrightnessLevel(next);
+            if (level !== null && tvBrightnessWriter.current.accepts())
+                setTvLevel(level);
             if (next?.ok && next.mode) {
                 setPictureMode(next.mode);
                 rememberPictureMode(next.mode);
@@ -87167,13 +89436,15 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
     const rows = quickRows({ toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame,
         display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired });
     // 3.4.20 (X23): Option B rows on the starfield, each with its live value and a chevron.
-    const row = (key, icon, label, onClick, value) => SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-row", "data-core-quick": key, onClick: onClick, children: [icon, SP_JSX.jsx("span", { className: "ph-quick-name", children: label }), SP_JSX.jsxs("span", { className: "ph-quick-value", "data-core-quick-value": key, children: [value ? SP_JSX.jsx("span", { className: "ph-quick-value-text", children: value }) : null, SP_JSX.jsx(TbChevronRight, { className: "ph-quick-chevron", "aria-hidden": "true" })] })] }, key);
+    const row = (key, icon, label, onClick, value) => SP_JSX.jsxs(DialogButton$6, { className: "ph-quick-row", "data-core-quick": key, onClick: onClick, children: [icon, SP_JSX.jsx("span", { className: "ph-quick-name", children: label }), SP_JSX.jsxs("span", { className: "ph-quick-value", "data-core-quick-value": key, children: [value ? SP_JSX.jsx("span", { className: "ph-quick-value-text", children: value }) : null, SP_JSX.jsx(TbChevronRight, { className: "ph-quick-chevron", "aria-hidden": "true" })] })] }, key);
     const game = quick?.game;
     const outputs = Array.isArray(parts.quick.outputs) ? parts.quick.outputs : [];
     // 3.4.20 (X23, spec §1): Settings, Power and Jarvis on the title row (coreQamHeader.ts, index.tsx CoreTitle), and the
     // update count and the Health alert count beside them while there is one, so nothing the header held goes missing.
-    const headerButtons = pane === "main" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "settings", "aria-label": more.settings, onOKActionDescription: more.settings, onClick: openCoreSettings, children: SP_JSX.jsx(TbSettings, {}) }), SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "power", "aria-label": more.power, onOKActionDescription: more.power, onClick: () => { if (!openPowerMenu())
-                    setPowerRow(shown => !shown); }, children: SP_JSX.jsx(TbPower, {}) }), jarvis ? SP_JSX.jsx(DialogButton$4, { className: `ph-quick-icon${listening ? " on" : ""}`, "data-core-quick-icon": "jarvis", "aria-label": listening ? words.jarvisListening : words.jarvisTalk, onOKActionDescription: listening ? words.jarvisListening : words.jarvisTalk, onClick: () => { void (listening ? jarvis.stop() : jarvis.start("talk")); }, children: SP_JSX.jsx(TbMicrophone, {}) }) : null, waiting.length ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts ph-quick-updates", "data-core-quick-icon": "updates", "aria-label": fillCopy(updateWords.notice, { list: itemList(waiting) }), onOKActionDescription: fillCopy(updateWords.notice, { list: itemList(waiting) }), onClick: () => openDashboardAt("updates"), children: [SP_JSX.jsx(TbDownload, {}), SP_JSX.jsx("span", { children: waiting.length })] }) : null, attention ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": attentionText(locale, attention.count), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }) : null;
+    // 3.4.23 (AC12, Vonn's decision): the title line keeps only the alert and Jarvis (and the update count while updates
+    // wait); Settings and Power live in the Steam menu.
+    const headerIcons = quickHeaderIcons({ jarvis: !!jarvis, updates: waiting.length, alerts: attention ? attention.count : 0 });
+    const headerButtons = pane === "main" ? (headerIcons.length ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [jarvis ? SP_JSX.jsx(DialogButton$6, { className: `ph-quick-icon${listening ? " on" : ""}`, "data-core-quick-icon": "jarvis", "aria-label": listening ? words.jarvisListening : words.jarvisTalk, onOKActionDescription: listening ? words.jarvisListening : words.jarvisTalk, onClick: () => { void (listening ? jarvis.stop() : jarvis.start("talk")); }, children: SP_JSX.jsx(TbMicrophone, {}) }) : null, waiting.length ? SP_JSX.jsxs(DialogButton$6, { className: "ph-quick-alerts ph-quick-updates", "data-core-quick-icon": "updates", "aria-label": fillCopy(updateWords.notice, { list: itemList(waiting) }), onOKActionDescription: fillCopy(updateWords.notice, { list: itemList(waiting) }), onClick: () => openDashboardAt("updates"), children: [SP_JSX.jsx(TbDownload, {}), SP_JSX.jsx("span", { children: waiting.length })] }) : null, attention ? SP_JSX.jsxs(DialogButton$6, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": attentionText(locale, attention.count), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }) : null) : null;
     // 3.4.22 (Z17, Vonn: the title-row icons cannot be reached with the controller): the buttons are no longer handed to
     // the tab title (Steam draws it outside the panel's focus tree). The panel renders them itself (QuickHeaderRow), so they
     // are in its own focus tree, one Up from Audio output; the title store stays empty.
@@ -87192,12 +89463,12 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
             }
             catch { /* Windows keeps its output. */ } }, onBack: () => setPane("main") });
     const pictureValue = pictureMode ? (PICTURE_MODES.includes(pictureMode) ? tvWords.pictures[pictureMode] : pictureMode) : "";
-    return SP_JSX.jsxs("div", { className: "ph-quick", "data-core-quick-panel": "true", "data-core-quick-rows": rows.join(" "), "data-core-quick-layout": "x23", children: [headerButtons ? SP_JSX.jsx(QuickHeaderRow, { children: headerButtons }) : null, powerRow ? SP_JSX.jsx(PowerActions, { text: text }) : null, SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", "data-core-volume-source": tvOutput ? "tv" : "windows", children: [outputs.length ? row("audio-output", SP_JSX.jsx(TbVolume, {}), t$1(locale).audioOutput, () => setPane("audio"), cleanOutputName(parts.quick.soundLabel)) : parts.quick.sound, SP_JSX.jsx("div", { className: "ph-quick-volume-row", "data-core-quick-volume": tvOutput ? "tv" : "windows", children: tvOutput ? SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "tv-volume", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: tvWords.tvVolume, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", disabled: !tvAudio?.ok, value: tvAudio?.volume ?? 0, description: tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined, onChange: (value) => setTvVolume(value) }) }) : parts.quick.volume })] }), rows.includes("toggles") && SP_JSX.jsx(QuickTiles, { words: tileWords, labels: quickTileLabels(locale), tiles: [
+    return SP_JSX.jsxs("div", { className: "ph-quick", "data-core-quick-panel": "true", "data-core-quick-rows": rows.join(" "), "data-core-quick-layout": "x23", children: [headerButtons ? SP_JSX.jsx(QuickHeaderRow, { children: headerButtons }) : null, SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", "data-core-volume-source": tvOutput ? "tv" : "windows", children: [outputs.length ? row("audio-output", SP_JSX.jsx(TbVolume, {}), t$1(locale).audioOutput, () => setPane("audio"), cleanOutputName(parts.quick.soundLabel)) : parts.quick.sound, SP_JSX.jsx("div", { className: "ph-quick-volume-row", "data-core-quick-volume": tvOutput ? "tv" : "windows", children: tvOutput ? SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "tv-volume", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: tvWords.tvVolume, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", disabled: !tvAudio?.ok, value: tvAudio?.volume ?? 0, description: tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined, onChange: (value) => setTvVolume(value) }) }) : parts.quick.volume }), rows.includes("brightness") && tvLevel !== null ? SP_JSX.jsx("div", { className: "ph-quick-volume-row ph-quick-brightness-row", "data-core-quick-volume": "tv-brightness", children: SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "tv-brightness", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: ac12.tvBrightness, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", value: tvLevel, onChange: (value) => setTvBrightness(value) }) }) }) : null] }), rows.includes("toggles") && SP_JSX.jsx(QuickTiles, { words: tileWords, labels: quickTileLabels(locale), tiles: [
                     ...(voice ? [{ id: "mic", name: more.muteMic, on: voice.muted, icon: SP_JSX.jsx(TbMicrophoneOff, {}), onChange: toggleMic }] : []),
                     ...(hdr ? [{ id: "hdr", name: more.hdr, on: hdr.on, icon: SP_JSX.jsx(TbHdr, {}), onChange: hdr.set }] : []),
                     ...(stream ? [{ id: "stream", name: more.streamMode, on: stream.forced, icon: SP_JSX.jsx(TbCast, {}), onChange: keepTvOut }] : []),
                     { id: "dnd", name: tvWords.dnd, on: dnd, icon: SP_JSX.jsx(TbMoon, {}), onChange: (on) => doNotDisturb.set(on) },
-                ] }), rows.includes("display") && display && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayRowValue(display) || displayValue(display, tvWords)), rows.includes("tv") && row("tv", SP_JSX.jsx(TbDeviceTv, {}), tvWords.tvPicture, () => setPane("tv"), pictureValue), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption ph-quick-overlay-heading", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), more.perGame, () => setPane("game"), game.name ?? ""), row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage"), usageValue), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)] });
+                ] }), rows.includes("display") && display && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayRowValue(display) || displayValue(display, tvWords)), rows.includes("tv") && row("tv", SP_JSX.jsx(TbDeviceTv, {}), tvWords.tvPicture, () => setPane("tv"), pictureValue), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption ph-quick-overlay-heading", children: more.overlay }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$6, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), ac12.gameProfile, () => setPane("game"), game.name ?? ""), row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage"), usageValue), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)] });
 }
 // 3.4.22 (Z17): Settings, Power, Jarvis and the alert counts as a real Focusable row (flow horizontal) of the panel's
 // own focus tree. It is drawn on the Core title line (a React portal into the title's empty slot, coreQamHeader.ts
@@ -87229,7 +89500,7 @@ function QuickHeaderRow({ children }) {
         return () => { stopped = true; };
     });
     const at = slot && slot.isConnected ? slot : null;
-    const row = SP_JSX.jsx(Focusable$8, { className: "core-qam-title-buttons ph-quick-header-row", "data-core-qam-title-buttons": "core", "data-core-qam-header-at": at ? "title" : "panel", "flow-children": "horizontal", children: children });
+    const row = SP_JSX.jsx(Focusable$a, { className: "core-qam-title-buttons ph-quick-header-row", "data-core-qam-title-buttons": "core", "data-core-qam-header-at": at ? "title" : "panel", "flow-children": "horizontal", children: children });
     return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { ref: sentinel, style: { display: "none" } }), at ? SP_REACTDOM.createPortal(row, at) : row] });
 }
 // 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.
@@ -87241,7 +89512,7 @@ function DisplayPane({ locale, display, onBack, onChange }) {
             .then(value => { const next = parseQuickDisplay(value); if (next)
             onChange(next); }).catch(() => { });
     };
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-quick ph-quick-display", "flow-children": "column", "data-core-quick-panel": "display", children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: words.display })] }), display.modes.length ? SP_JSX.jsx("div", { className: "ph-quick-overlay", "data-core-quick": "display-mode", children: SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.display, children: display.modes.map(mode => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${display.mode === mode.id ? " on" : ""}`, role: "radio", "aria-checked": display.mode === mode.id, "data-core-display-mode": mode.id, onClick: () => set({ mode: mode.id }), children: words.modes[mode.id] }, mode.id)) }) }) : null, display.vrr !== null ? SP_JSX.jsx(Focusable$8, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", children: SP_JSX.jsx(QuickToggle, { id: "vrr", label: words.vrr, hint: words.vrrHint, on: display.vrr === true, onChange: on => set({ vrr: on }) }) }) : null] });
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-quick ph-quick-display", "flow-children": "column", "data-core-quick-panel": "display", children: [SP_JSX.jsxs(Focusable$a, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: words.display })] }), display.modes.length ? SP_JSX.jsx("div", { className: "ph-quick-overlay", "data-core-quick": "display-mode", children: SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.display, children: display.modes.map(mode => SP_JSX.jsx(DialogButton$6, { className: `ph-segment${display.mode === mode.id ? " on" : ""}`, role: "radio", "aria-checked": display.mode === mode.id, "data-core-display-mode": mode.id, onClick: () => set({ mode: mode.id }), children: words.modes[mode.id] }, mode.id)) }) }) : null, display.vrr !== null ? SP_JSX.jsx(Focusable$a, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", children: SP_JSX.jsx(QuickToggle, { id: "vrr", label: words.vrr, hint: words.vrrHint, on: display.vrr === true, onChange: on => set({ vrr: on }) }) }) : null] });
 }
 // 3.4.15 (item 27): the paired LG TV's picture mode and OLED brightness, over the pairing (agent /core/tv/picture).
 // 3.4.21 (Y11): the TV picture mode last read or set, so the row shows it while the TV is busy.
@@ -87284,7 +89555,7 @@ function TvPicturePane({ locale, onBack }) {
             setPicture(current => ({ ...(current ?? next), ...next, mode: next.mode ?? current?.mode ?? null, oledLight: next.oledLight ?? current?.oledLight ?? null })); }).catch(() => { });
     };
     const level = picture?.oledLight ?? picture?.backlight ?? null;
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-quick ph-quick-tv", "flow-children": "column", "data-core-quick-panel": "tv", children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: words.tvPicture })] }), picture && !picture.ok ? SP_JSX.jsx("div", { className: "ph-quick-caption", role: "status", children: words.tvBusy }) : null, SP_JSX.jsx("div", { className: "ph-quick-overlay", "data-core-quick": "tv-picture", children: SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.tvPicture, children: PICTURE_MODES.map((mode) => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${picture?.mode === mode ? " on" : ""}`, role: "radio", "aria-checked": picture?.mode === mode, "data-core-picture-mode": mode, disabled: !picture?.ok, onClick: () => set("mode", mode), children: words.pictures[mode] }, mode)) }) }), level !== null ? SP_JSX.jsx("div", { className: "ph-quick-card ph-quick-slider", "data-core-quick-toggle": "oled", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: words.oled, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", value: level, onChange: (value) => set("oledLight", value) }) }) : null] });
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-quick ph-quick-tv", "flow-children": "column", "data-core-quick-panel": "tv", children: [SP_JSX.jsxs(Focusable$a, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: words.tvPicture })] }), picture && !picture.ok ? SP_JSX.jsx("div", { className: "ph-quick-caption", role: "status", children: words.tvBusy }) : null, SP_JSX.jsx("div", { className: "ph-quick-overlay", "data-core-quick": "tv-picture", children: SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.tvPicture, children: PICTURE_MODES.map((mode) => SP_JSX.jsx(DialogButton$6, { className: `ph-segment${picture?.mode === mode ? " on" : ""}`, role: "radio", "aria-checked": picture?.mode === mode, "data-core-picture-mode": mode, disabled: !picture?.ok, onClick: () => set("mode", mode), children: words.pictures[mode] }, mode)) }) }), level !== null ? SP_JSX.jsx("div", { className: "ph-quick-card ph-quick-slider", "data-core-quick-toggle": "oled", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: words.oled, min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", value: level, onChange: (value) => set("oledLight", value) }) }) : null] });
 }
 // 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,
 // Lossless Scaling and HDR for this game, each only when the agent supports it. Changes apply through the profile.
@@ -87300,7 +89571,7 @@ function PerGamePane({ locale, game, onBack, onChange }) {
             onChange(value); });
     };
     const off = !profile.enabled;
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-quick ph-quick-game", "flow-children": "column", "data-core-quick-panel": "game", "data-core-quick-game": game.appId ?? "", children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", children: [onBack ? SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }) : null, SP_JSX.jsx("span", { className: "ph-quick-title", children: onBack ? game.name ?? more.perGame : `${more.perGame}${game.name ? ` · ${game.name}` : ""}` })] }), SP_JSX.jsx(Focusable$8, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", children: SP_JSX.jsx(QuickToggle, { id: "game-profile", label: more.profile, hint: more.profileHint, on: profile.enabled, onChange: on => change({ enabled: on }) }) }), Object.values(game.supported).some(Boolean) ? SP_JSX.jsxs(Focusable$8, { className: `ph-quick-card ph-quick-toggles${off ? " ph-quick-off" : ""}`, "flow-children": "column", children: [game.supported.frameLimit ? SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "frame-limit", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: more.frameLimit, min: FRAME_LIMIT.min, max: FRAME_LIMIT.max, step: FRAME_LIMIT.step, disabled: off, value: profile.frameLimit ?? 0, showValue: true, valueSuffix: profile.frameLimit ? " FPS" : "", description: profile.frameLimit ? undefined : more.unlimited, onChange: (value) => change({ frameLimit: frameLimitValue(value) }) }) }) : null, game.supported.antiLag ? SP_JSX.jsx(QuickToggle, { id: "anti-lag", label: more.antiLag, on: profile.antiLag, disabled: off, onChange: on => change({ antiLag: on }) }) : null, game.supported.lossless ? SP_JSX.jsx(QuickToggle, { id: "lossless", label: more.lossless, on: profile.lossless, disabled: off, onChange: on => change({ lossless: on }) }) : null, game.supported.hdr ? SP_JSX.jsx(QuickToggle, { id: "game-hdr", label: more.gameHdr, on: profile.hdr, disabled: off, onChange: on => change({ hdr: on }) }) : null] }) : null] });
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-quick ph-quick-game", "flow-children": "column", "data-core-quick-panel": "game", "data-core-quick-game": game.appId ?? "", children: [SP_JSX.jsxs(Focusable$a, { className: "ph-quick-header", "flow-children": "row", children: [onBack ? SP_JSX.jsx(DialogButton$6, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }) : null, SP_JSX.jsx("span", { className: "ph-quick-title", children: onBack ? game.name ?? more.perGame : `${more.perGame}${game.name ? ` · ${game.name}` : ""}` })] }), SP_JSX.jsx(Focusable$a, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", children: SP_JSX.jsx(QuickToggle, { id: "game-profile", label: more.profile, hint: more.profileHint, on: profile.enabled, onChange: on => change({ enabled: on }) }) }), Object.values(game.supported).some(Boolean) ? SP_JSX.jsxs(Focusable$a, { className: `ph-quick-card ph-quick-toggles${off ? " ph-quick-off" : ""}`, "flow-children": "column", children: [game.supported.frameLimit ? SP_JSX.jsx("div", { className: "ph-quick-slider", "data-core-quick-toggle": "frame-limit", children: SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: more.frameLimit, min: FRAME_LIMIT.min, max: FRAME_LIMIT.max, step: FRAME_LIMIT.step, disabled: off, value: profile.frameLimit ?? 0, showValue: true, valueSuffix: profile.frameLimit ? " FPS" : "", description: profile.frameLimit ? undefined : more.unlimited, onChange: (value) => change({ frameLimit: frameLimitValue(value) }) }) }) : null, game.supported.antiLag ? SP_JSX.jsx(QuickToggle, { id: "anti-lag", label: more.antiLag, on: profile.antiLag, disabled: off, onChange: on => change({ antiLag: on }) }) : null, game.supported.lossless ? SP_JSX.jsx(QuickToggle, { id: "lossless", label: more.lossless, on: profile.lossless, disabled: off, onChange: on => change({ lossless: on }) }) : null, game.supported.hdr ? SP_JSX.jsx(QuickToggle, { id: "game-hdr", label: more.gameHdr, on: profile.hdr, disabled: off, onChange: on => change({ hdr: on }) }) : null] }) : null] });
 }
 // 3.4.8 (Display & performance, one control per subject): the performance overlay and the running game's settings, from
 // the agent's /core/quick. Nothing shows when the agent does not support them.
@@ -87324,20 +89595,7 @@ function PerformanceExtras({ locale }) {
     };
     if (!features.overlay && !features.perGame)
         return null;
-    return SP_JSX.jsxs("div", { className: "ph-quick ph-performance-extras", "data-core-performance-extras": "true", children: [features.overlay && quick?.overlay ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }) : null, features.perGame && quick?.game ? SP_JSX.jsx(PerGamePane, { locale: locale, game: quick.game, onChange: setQuick }) : null] });
-}
-// Power: Steam's own power menu (Sleep, Restart, Shut down...), the one the Steam menu's Power entry opens.
-// False when Steam has no such call: the panel then shows Sleep, Restart and Shut down under its header.
-function openPowerMenu() {
-    const navigation = CompatUI.Navigation;
-    try {
-        if (typeof navigation?.OpenPowerMenu === "function") {
-            navigation.OpenPowerMenu();
-            return true;
-        }
-    }
-    catch { /* Core's own row. */ }
-    return false;
+    return SP_JSX.jsxs("div", { className: "ph-quick ph-performance-extras", "data-core-performance-extras": "true", children: [features.overlay && quick?.overlay ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$6, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }) : null, features.perGame && quick?.game ? SP_JSX.jsx(PerGamePane, { locale: locale, game: quick.game, onChange: setQuick }) : null] });
 }
 const noSubscribe$1 = () => () => { };
 // The controller layout: the running game's (Steam's own configurator route, as Steam's Quick Access opens it), else
@@ -87445,7 +89703,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
     const openGroup = (group) => { if (!expanded.includes(group))
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: `ph-controls${view === "page" ? " ph-controls-page" : ""}`, ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$8, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => {
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: `ph-controls${view === "page" ? " ph-controls-page" : ""}`, ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$3) ?? css$3) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$a, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => {
                                     // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
                                     // "system", the general settings the Dashboard's System page shows. Nothing changed in behaviour or keys.
                                     const micGroup = SP_JSX.jsxs("div", { className: "ph-sound-group", "data-core-sound": "input", children: [SP_JSX.jsx("h4", { className: "ph-sound-heading", children: more.input }), SP_JSX.jsxs("div", { className: "qsCardBody", children: [parts.sound.microphone, parts.sound.input] })] });
@@ -87471,7 +89729,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
                                         // 3.4.8 (queue 71): the Dashboard's System page shows the everyday settings (Stream mode, update night, the
                                         // default mode); the rarely used ones are "system-advanced", under System's Advanced row. Quick Access's tour
                                         // still shows everything in one list.
-                                        system: view === "page" ? SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$4, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }),
+                                        system: view === "page" ? SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$6, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }),
                                         "system-advanced": SP_JSX.jsxs(SP_JSX.Fragment, { children: [advanced, SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
                                                                 toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), store, SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), parts.sections.agent, SP_JSX.jsx("div", { className: "ph-core-subhead", "data-core-diagnostics-head": "", children: lookDiagnosticsWord(locale) }), SP_JSX.jsx(CoreDiagnosticsSection, { locale: locale })] }),
                                         // 3.4.8 (queue 67): Steam's update card and channel, shown on the Dashboard's Updates page.
@@ -87545,8 +89803,8 @@ function createGameFrameComparison() {
 }
 const gameFrameComparison = createGameFrameComparison();
 
-const { ButtonItem: ButtonItem$6, PanelSection: PanelSection$8, PanelSectionRow: PanelSectionRow$8 } = CompatUI;
-const copy$4 = {
+const { ButtonItem: ButtonItem$7, PanelSection: PanelSection$9, PanelSectionRow: PanelSectionRow$9 } = CompatUI;
+const copy$5 = {
     en: ["Frame timing", "Measure FPS", "Measuring…", "Four-second sample of the current game.", "Presented FPS", "Frame time", "No game frames captured. Try during play.", "Frame measurement is unavailable.", "Windows denied access to frame data."],
     it: ["Tempi dei fotogrammi", "Misura FPS", "Misurazione…", "Campione di quattro secondi del gioco in corso.", "FPS presentati", "Tempo per fotogramma", "Nessun fotogramma rilevato. Riprova durante il gioco.", "Misurazione dei fotogrammi non disponibile.", "Windows ha negato l’accesso ai dati dei fotogrammi."],
     de: ["Framezeiten", "FPS messen", "Messung läuft…", "Vier Sekunden aus dem laufenden Spiel.", "Ausgegebene FPS", "Framezeit", "Keine Frames erfasst. Versuche es im Spiel erneut.", "Frame-Messung nicht verfügbar.", "Windows hat den Zugriff auf Frame-Daten verweigert."],
@@ -87576,7 +89834,7 @@ const comparisonCopy = {
 };
 function GameFrameTiming({ appId, locale }) {
     const language = locale.split(/[-_]/)[0];
-    const [title, , measuring, , fps, frame, empty, unavailable, denied] = copy$4[language] ?? copy$4.en;
+    const [title, , measuring, , fps, frame, empty, unavailable, denied] = copy$5[language] ?? copy$5.en;
     const [measureFirst, measureSecond, repeat, clear, hint, prepare, firstLabel, secondLabel, change, returnToGame] = comparisonCopy[language] ?? comparisonCopy.en;
     const [result, setResult] = _global_SP_REACT.useState(() => gameFrameComparison.read(appId));
     _global_SP_REACT.useEffect(() => {
@@ -87597,7 +89855,7 @@ function GameFrameTiming({ appId, locale }) {
         { label: frame, before: first.medianFrameTimeMs, after: second?.medianFrameTimeMs, unit: " ms" },
         { label: "P95", before: first.p95FrameTimeMs, after: second?.p95FrameTimeMs, unit: " ms" },
     ] : [];
-    return SP_JSX.jsxs(PanelSection$8, { title: title, children: [SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx(ButtonItem$6, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => void gameFrameComparison.capture(appId, id => call("measure_game_frames", id, true)), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: busy ? measuring : measure }) }) }), SP_JSX.jsxs("div", { role: "status", style: { padding: "4px 16px 12px", fontSize: 13, lineHeight: 1.5, overflowWrap: "anywhere" }, children: [SP_JSX.jsx("div", { children: message }), !busy && !error && SP_JSX.jsx("div", { style: { opacity: .74 }, children: prepare }), first && SP_JSX.jsx("dl", { style: { display: "grid", gap: 8, margin: "12px 0 0" }, children: rows.map(({ label, before, after, unit }) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { style: { fontWeight: 650 }, children: label }), SP_JSX.jsxs("dd", { style: { margin: 0, display: "flex", flexWrap: "wrap", columnGap: 12 }, children: [SP_JSX.jsxs("span", { children: [firstLabel, " \u00B7 ", format(before), unit] }), after !== undefined && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("span", { children: [secondLabel, " \u00B7 ", format(after), unit] }), SP_JSX.jsxs("span", { children: [change, " \u00B7 ", format(Number((after - before).toFixed(2)), true), unit] })] })] })] }, label)) })] }), first && SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx(ButtonItem$6, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => gameFrameComparison.reset(appId), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: clear }) }) })] });
+    return SP_JSX.jsxs(PanelSection$9, { title: title, children: [SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => void gameFrameComparison.capture(appId, id => call("measure_game_frames", id, true)), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: busy ? measuring : measure }) }) }), SP_JSX.jsxs("div", { role: "status", style: { padding: "4px 16px 12px", fontSize: 13, lineHeight: 1.5, overflowWrap: "anywhere" }, children: [SP_JSX.jsx("div", { children: message }), !busy && !error && SP_JSX.jsx("div", { style: { opacity: .74 }, children: prepare }), first && SP_JSX.jsx("dl", { style: { display: "grid", gap: 8, margin: "12px 0 0" }, children: rows.map(({ label, before, after, unit }) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { style: { fontWeight: 650 }, children: label }), SP_JSX.jsxs("dd", { style: { margin: 0, display: "flex", flexWrap: "wrap", columnGap: 12 }, children: [SP_JSX.jsxs("span", { children: [firstLabel, " \u00B7 ", format(before), unit] }), after !== undefined && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("span", { children: [secondLabel, " \u00B7 ", format(after), unit] }), SP_JSX.jsxs("span", { children: [change, " \u00B7 ", format(Number((after - before).toFixed(2)), true), unit] })] })] })] }, label)) })] }), first && SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => gameFrameComparison.reset(appId), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: clear }) }) })] });
 }
 
 const style$5 = `
@@ -91285,8 +93543,8 @@ function installAutoCompleted(deps) {
 // while someone is signed in, so when Windows has a restart pending (or a month has
 // passed) this card offers to restart at 5:00. The agent does the restart, never during a
 // game (GamingMode.Services/UpdateNight.cs). Shown only when there is something to say.
-const { PanelSection: PanelSection$7, PanelSectionRow: PanelSectionRow$7, ButtonItem: ButtonItem$5 } = CompatUI;
-const copy$3 = {
+const { PanelSection: PanelSection$8, PanelSectionRow: PanelSectionRow$8, ButtonItem: ButtonItem$6 } = CompatUI;
+const copy$4 = {
     en: { title: "Windows updates", offer: "Windows has updates waiting. Restart tonight at {time}?", restart: "Restart at {time}", scheduled: "Core will restart at {time} for Windows updates, unless a game is running.", cancel: "Cancel" },
     it: { title: "Aggiornamenti di Windows", offer: "Windows ha degli aggiornamenti in attesa. Riavviare stanotte alle {time}?", restart: "Riavvia alle {time}", scheduled: "Core si riavvierà alle {time} per gli aggiornamenti di Windows, a meno che un gioco sia aperto.", cancel: "Annulla" },
     es: { title: "Actualizaciones de Windows", offer: "Windows tiene actualizaciones pendientes. ¿Reiniciar esta noche a las {time}?", restart: "Reiniciar a las {time}", scheduled: "Core se reiniciará a las {time} para las actualizaciones de Windows, salvo que haya un juego abierto.", cancel: "Cancelar" },
@@ -91318,7 +93576,7 @@ function nightTime(locale, state, now = new Date()) {
 function UpdateNightCard({ locale }) {
     const [state, setState] = _global_SP_REACT.useState();
     const [busy, setBusy] = _global_SP_REACT.useState(false);
-    const text = copy$3[locale] ?? copy$3.en;
+    const text = copy$4[locale] ?? copy$4.en;
     _global_SP_REACT.useEffect(() => {
         let alive = true;
         const load = () => { call("core_update_night").then(value => { if (alive)
@@ -91340,7 +93598,95 @@ function UpdateNightCard({ locale }) {
             setBusy(false);
         }
     };
-    return (SP_JSX.jsxs(PanelSection$7, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${CORE.warning}` }, children: (state.scheduledFor ? text.scheduled : text.offer).replace("{time}", time) }) }), SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx(ButtonItem$5, { layout: "below", disabled: busy, onClick: () => act(state.scheduledFor ? "core_update_night_cancel" : "core_update_night_schedule"), children: state.scheduledFor ? text.cancel : text.restart.replace("{time}", time) }) })] }));
+    return (SP_JSX.jsxs(PanelSection$8, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${CORE.warning}` }, children: (state.scheduledFor ? text.scheduled : text.offer).replace("{time}", time) }) }), SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx(ButtonItem$6, { layout: "below", disabled: busy, onClick: () => act(state.scheduledFor ? "core_update_night_cancel" : "core_update_night_schedule"), children: state.scheduledFor ? text.cancel : text.restart.replace("{time}", time) }) })] }));
+}
+
+// Eternal Core: Steam updates in Quick Access > Core (agent SteamUpdateHold.cs, docs/eternal/STEAM-UPDATES.md).
+// One line for where Steam stands (up to date, a new version soaking, due, postponed and why, waiting after a
+// failed try) and "Update Steam now": the same backup, smoke test and rollback as the automatic update. The
+// agent's gate may ask for confirmation first: once when it cannot tell whether the new Steam works with your plugins,
+// twice when it knows it does not. Each confirmation is another press of the same button.
+const { PanelSection: PanelSection$7, PanelSectionRow: PanelSectionRow$7, ButtonItem: ButtonItem$5 } = CompatUI;
+const copy$3 = {
+    en: { title: "Steam updates", current: "Steam is up to date.", soaking: "A new Steam version is waiting: Core installs it in {n} days, at night, if it works with your plugins.", due: "Core updates Steam on the next update night, when you're not playing.", waiting: "The last Steam update failed its check and was undone. Core tries again when a fix arrives.", off: "Steam updates itself, as usual.", now: "Update Steam now", again: "Update anyway", started: "Updating Steam: Core saves a copy first and is back in a few minutes.", busy: "An update is already running.", confirmCantTell: "Core can't tell whether the new Steam works with your plugins. Press again to update anyway: Core saves a copy first and rolls back if something goes wrong.", confirmIncompatible: "The new Steam doesn't work with your plugins: they will stop loading. Press again if you want to update anyway.", confirmAgain: "Last confirmation: press once more to update Steam knowing that plugins won't work." },
+    it: { title: "Aggiornamenti di Steam", current: "Steam è aggiornato.", soaking: "C'è una nuova versione di Steam: Core la installa tra {n} giorni, di notte, se funziona con i tuoi plugin.", due: "Core aggiorna Steam la prossima notte degli aggiornamenti, quando non giochi.", waiting: "L'ultimo aggiornamento di Steam non ha superato il controllo ed è stato annullato. Core riprova quando arriva una correzione.", off: "Steam si aggiorna da solo, come al solito.", now: "Aggiorna Steam ora", again: "Aggiorna comunque", started: "Aggiornamento di Steam in corso: Core salva prima una copia e torna tra qualche minuto.", busy: "Un aggiornamento è già in corso.", confirmCantTell: "Core non sa se il nuovo Steam funziona con i tuoi plugin. Premi di nuovo per aggiornare comunque: Core salva prima una copia e torna indietro se qualcosa non va.", confirmIncompatible: "Il nuovo Steam non funziona con i tuoi plugin: smetteranno di caricarsi. Premi di nuovo se vuoi aggiornare lo stesso.", confirmAgain: "Ultima conferma: premi ancora una volta per aggiornare Steam sapendo che i plugin non funzioneranno." },
+    es: { title: "Actualizaciones de Steam", current: "Steam está actualizado.", soaking: "Hay una nueva versión de Steam: Core la instalará dentro de {n} días, de noche, si funciona con tus plugins.", due: "Core actualizará Steam la próxima noche de actualizaciones, cuando no estés jugando.", waiting: "La última actualización de Steam no pasó la comprobación y se deshizo. Core lo volverá a intentar cuando llegue una corrección.", off: "Steam se actualiza solo, como siempre.", now: "Actualizar Steam ahora", again: "Actualizar igualmente", started: "Actualizando Steam: Core guarda antes una copia y vuelve en unos minutos.", busy: "Ya hay una actualización en curso.", confirmCantTell: "Core no sabe si el nuevo Steam funciona con tus plugins. Pulsa de nuevo para actualizar igualmente: Core guarda antes una copia y vuelve atrás si algo falla.", confirmIncompatible: "El nuevo Steam no funciona con tus plugins: dejarán de cargarse. Pulsa de nuevo si quieres actualizar igualmente.", confirmAgain: "Última confirmación: pulsa una vez más para actualizar Steam sabiendo que los plugins no funcionarán." },
+    fr: { title: "Mises à jour de Steam", current: "Steam est à jour.", soaking: "Une nouvelle version de Steam attend : Core l'installera dans {n} jours, la nuit, si elle fonctionne avec tes plugins.", due: "Core mettra Steam à jour la prochaine nuit des mises à jour, quand tu ne joues pas.", waiting: "La dernière mise à jour de Steam n'a pas passé la vérification et a été annulée. Core réessaiera quand un correctif arrivera.", off: "Steam se met à jour tout seul, comme d'habitude.", now: "Mettre à jour Steam maintenant", again: "Mettre à jour quand même", started: "Mise à jour de Steam : Core fait d'abord une copie et revient dans quelques minutes.", busy: "Une mise à jour est déjà en cours.", confirmCantTell: "Core ne sait pas si le nouveau Steam fonctionne avec tes plugins. Appuie de nouveau pour mettre à jour quand même : Core fait d'abord une copie et revient en arrière si quelque chose ne va pas.", confirmIncompatible: "Le nouveau Steam ne fonctionne pas avec tes plugins : ils ne se chargeront plus. Appuie de nouveau si tu veux mettre à jour quand même.", confirmAgain: "Dernière confirmation : appuie encore une fois pour mettre Steam à jour en sachant que les plugins ne fonctionneront pas." },
+    de: { title: "Steam-Updates", current: "Steam ist aktuell.", soaking: "Eine neue Steam-Version wartet: Core installiert sie in {n} Tagen nachts, wenn sie mit deinen Plugins funktioniert.", due: "Core aktualisiert Steam in der nächsten Update-Nacht, wenn du nicht spielst.", waiting: "Das letzte Steam-Update hat die Prüfung nicht bestanden und wurde rückgängig gemacht. Core versucht es erneut, sobald es eine Korrektur gibt.", off: "Steam aktualisiert sich wie gewohnt selbst.", now: "Steam jetzt aktualisieren", again: "Trotzdem aktualisieren", started: "Steam wird aktualisiert: Core sichert vorher und ist in ein paar Minuten zurück.", busy: "Ein Update läuft bereits.", confirmCantTell: "Core weiß nicht, ob das neue Steam mit deinen Plugins funktioniert. Drücke erneut, um trotzdem zu aktualisieren: Core sichert vorher und setzt zurück, wenn etwas schiefgeht.", confirmIncompatible: "Das neue Steam funktioniert nicht mit deinen Plugins: Diese würden nicht mehr geladen. Drücke erneut, wenn du trotzdem aktualisieren willst.", confirmAgain: "Letzte Bestätigung: Drücke noch einmal, um Steam zu aktualisieren, obwohl die Plugins dann nicht funktionieren." },
+    pt: { title: "Atualizações do Steam", current: "O Steam está atualizado.", soaking: "Há uma nova versão do Steam esperando: o Core vai instalá-la em {n} dias, de noite, se funcionar com os seus plugins.", due: "O Core vai atualizar o Steam na próxima noite de atualizações, quando você não estiver jogando.", waiting: "A última atualização do Steam não passou na verificação e foi desfeita. O Core tenta de novo quando chegar uma correção.", off: "O Steam se atualiza sozinho, como de costume.", now: "Atualizar o Steam agora", again: "Atualizar mesmo assim", started: "Atualizando o Steam: o Core salva uma cópia antes e volta em alguns minutos.", busy: "Já há uma atualização em andamento.", confirmCantTell: "O Core não sabe se o novo Steam funciona com os seus plugins. Pressione de novo para atualizar mesmo assim: o Core salva uma cópia antes e volta atrás se algo der errado.", confirmIncompatible: "O novo Steam não funciona com os seus plugins: eles vão parar de carregar. Pressione de novo se quiser atualizar mesmo assim.", confirmAgain: "Última confirmação: pressione mais uma vez para atualizar o Steam sabendo que os plugins não vão funcionar." },
+    uk: { title: "Оновлення Steam", current: "Steam оновлено.", soaking: "Нова версія Steam чекає: Core встановить її через {n} дн., уночі, якщо вона працює з вашими плагінами.", due: "Core оновить Steam наступної ночі оновлень, коли ви не граєте.", waiting: "Останнє оновлення Steam не пройшло перевірку й було скасоване. Core спробує знову, коли з'явиться виправлення.", off: "Steam оновлюється сам, як зазвичай.", now: "Оновити Steam зараз", again: "Усе одно оновити", started: "Оновлення Steam: Core спершу зберігає копію й повернеться за кілька хвилин.", busy: "Оновлення вже триває.", confirmCantTell: "Core не знає, чи працює новий Steam з вашими плагінами. Натисніть ще раз, щоб усе одно оновити: Core спершу збереже копію й поверне попередню версію, якщо щось піде не так.", confirmIncompatible: "Новий Steam не працює з вашими плагінами: вони перестануть завантажуватися. Натисніть ще раз, якщо все одно хочете оновити.", confirmAgain: "Останнє підтвердження: натисніть ще раз, щоб оновити Steam, знаючи, що плагіни не працюватимуть." },
+    zh: { title: "Steam 更新", current: "Steam 已是最新版本。", soaking: "有新版 Steam 等待安装：如果与你的插件兼容，Core 会在 {n} 天后的夜里安装。", due: "Core 会在下一个更新之夜、你不玩游戏时更新 Steam。", waiting: "上一次 Steam 更新未通过检查，已被撤销。修复发布后 Core 会再试。", off: "Steam 会照常自行更新。", now: "立即更新 Steam", again: "仍然更新", started: "正在更新 Steam：Core 会先备份，几分钟后回来。", busy: "已有更新正在进行。", confirmCantTell: "Core 无法判断新版 Steam 是否能与你的插件配合使用。再按一次即可仍然更新：Core 会先备份，出问题时自动回退。", confirmIncompatible: "新版 Steam 无法与你的插件配合使用：插件将无法加载。如果仍要更新，请再按一次。", confirmAgain: "最后确认：再按一次即会更新 Steam，但插件将无法使用。" },
+    ja: { title: "Steam の更新", current: "Steam は最新です。", soaking: "新しい Steam が待機中です。プラグインで動くなら、Core が {n} 日後の夜にインストールします。", due: "プレイしていなければ、Core は次の更新の夜に Steam を更新します。", waiting: "前回の Steam の更新はチェックに通らず、元に戻されました。修正が届いたら Core がもう一度試します。", off: "Steam はいつも通り自動で更新されます。", now: "今すぐ Steam を更新", again: "それでも更新", started: "Steam を更新中：Core は先にコピーを保存し、数分で戻ります。", busy: "すでに更新が実行中です。", confirmCantTell: "新しい Steam が プラグインで動くかどうか Core にはわかりません。それでも更新するにはもう一度押してください。Core は先にコピーを保存し、問題があれば元に戻します。", confirmIncompatible: "新しい Steam はお使いのプラグインでは動作せず、プラグインが読み込まれなくなります。それでも更新する場合はもう一度押してください。", confirmAgain: "最終確認：プラグインが動かなくなることを承知で Steam を更新するには、もう一度押してください。" },
+    ko: { title: "Steam 업데이트", current: "Steam이 최신 상태입니다.", soaking: "새 Steam 버전이 대기 중입니다. 플러그인과 작동하면 Core가 {n}일 뒤 밤에 설치합니다.", due: "게임을 하고 있지 않으면 Core가 다음 업데이트 밤에 Steam을 업데이트합니다.", waiting: "마지막 Steam 업데이트가 확인을 통과하지 못해 취소되었습니다. 수정이 나오면 Core가 다시 시도합니다.", off: "Steam이 평소처럼 스스로 업데이트됩니다.", now: "지금 Steam 업데이트", again: "그래도 업데이트", started: "Steam 업데이트 중: Core가 먼저 사본을 저장하고 몇 분 뒤 돌아옵니다.", busy: "이미 업데이트가 진행 중입니다.", confirmCantTell: "Core는 새 Steam이 플러그인과 작동하는지 알 수 없습니다. 그래도 업데이트하려면 다시 누르세요. Core가 먼저 사본을 저장하고 문제가 생기면 되돌립니다.", confirmIncompatible: "새 Steam은 플러그인과 작동하지 않아 플러그인이 로드되지 않습니다. 그래도 업데이트하려면 다시 누르세요.", confirmAgain: "마지막 확인: 플러그인이 작동하지 않는다는 것을 알고도 Steam을 업데이트하려면 한 번 더 누르세요." },
+    hi: { title: "Steam अपडेट", current: "Steam अपडेट है।", soaking: "Steam का नया संस्करण इंतज़ार में है: अगर वह आपके प्लगइन के साथ काम करता है तो Core उसे {n} दिन बाद रात में इंस्टॉल करेगा।", due: "जब आप नहीं खेल रहे होंगे, Core अगली अपडेट वाली रात Steam को अपडेट करेगा।", waiting: "पिछला Steam अपडेट जाँच में पास नहीं हुआ और वापस ले लिया गया। सुधार आने पर Core फिर कोशिश करेगा।", off: "Steam हमेशा की तरह खुद अपडेट होता है।", now: "Steam अभी अपडेट करें", again: "फिर भी अपडेट करें", started: "Steam अपडेट हो रहा है: Core पहले एक कॉपी सहेजता है और कुछ मिनट में लौटता है।", busy: "एक अपडेट पहले से चल रहा है।", confirmCantTell: "Core नहीं बता सकता कि नया Steam आपके प्लगइन के साथ काम करता है या नहीं। फिर भी अपडेट करने के लिए दोबारा दबाएँ: Core पहले एक कॉपी सहेजता है और कुछ गलत हो तो वापस लौट जाता है।", confirmIncompatible: "नया Steam आपके प्लगइन के साथ काम नहीं करता: प्लगइन लोड होना बंद हो जाएँगे। फिर भी अपडेट करना हो तो दोबारा दबाएँ।", confirmAgain: "आख़िरी पुष्टि: यह जानते हुए कि प्लगइन काम नहीं करेंगे, Steam अपडेट करने के लिए एक बार और दबाएँ।" },
+    ru: { title: "Обновления Steam", current: "Steam обновлён.", soaking: "Новая версия Steam ждёт: Core установит её через {n} дн., ночью, если она работает с вашими плагинами.", due: "Core обновит Steam в следующую ночь обновлений, когда вы не играете.", waiting: "Последнее обновление Steam не прошло проверку и было отменено. Core попробует снова, когда выйдет исправление.", off: "Steam обновляется сам, как обычно.", now: "Обновить Steam сейчас", again: "Всё равно обновить", started: "Обновление Steam: Core сначала сохраняет копию и вернётся через несколько минут.", busy: "Обновление уже идёт.", confirmCantTell: "Core не знает, работает ли новый Steam с вашими плагинами. Нажмите ещё раз, чтобы всё равно обновить: Core сначала сохранит копию и вернёт прежнюю версию, если что-то пойдёт не так.", confirmIncompatible: "Новый Steam не работает с вашими плагинами: они перестанут загружаться. Нажмите ещё раз, если всё равно хотите обновить.", confirmAgain: "Последнее подтверждение: нажмите ещё раз, чтобы обновить Steam, зная, что плагины не будут работать." },
+};
+function steamUpdateCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return copy$3[language === "ua" ? "uk" : language] ?? copy$3.en;
+}
+// The status line for the agent's /steam/update/state answer.
+function steamUpdateLine(state, locale) {
+    const text = steamUpdateCopy(locale), health = healthCopy(locale);
+    switch (state?.holdPhase) {
+        case "Current": return text.current;
+        case "Soaking": return text.soaking.replace("{n}", String(Math.max(1, Number(state.daysLeft) || 1)));
+        case "Due": return text.due;
+        case "Postponed": {
+            const reasons = { "pending-unsupported": health.stUnsupported, "pending-unknown": health.stUnknown };
+            return health.stPostponed.replace("{reason}", reasons[String(state.postponedReason ?? "")] ?? health.stCantCheck);
+        }
+        case "WaitingForChange": return text.waiting;
+        default: return text.off;
+    }
+}
+// What the agent answered to "Update Steam now": a confirmation to ask for, or the job started (or busy).
+function steamUpdateAnswer(answer, locale) {
+    const text = steamUpdateCopy(locale);
+    const code = typeof answer?.confirm === "string" ? answer.confirm : "";
+    if (code === "confirm-incompatible")
+        return { message: text.confirmIncompatible, confirm: true };
+    if (code === "confirm-incompatible-again")
+        return { message: text.confirmAgain, confirm: true };
+    if (code)
+        return { message: text.confirmCantTell, confirm: true };
+    if (answer?.ok === true)
+        return { message: text.started, confirm: false };
+    return { message: text.busy, confirm: false };
+}
+function SteamUpdateCard({ locale }) {
+    const [state, setState] = _global_SP_REACT.useState();
+    const [message, setMessage] = _global_SP_REACT.useState();
+    const [confirmations, setConfirmations] = _global_SP_REACT.useState(0);
+    const [busy, setBusy] = _global_SP_REACT.useState(false);
+    const text = steamUpdateCopy(locale);
+    _global_SP_REACT.useEffect(() => {
+        let alive = true;
+        const load = () => { call("core_steam_update").then(value => { if (alive)
+            setState(value); }).catch(() => undefined); };
+        load();
+        const timer = window.setInterval(load, 60000);
+        return () => { alive = false; window.clearInterval(timer); };
+    }, []);
+    if (!state || !state.holdPhase)
+        return null;
+    const press = async () => {
+        setBusy(true);
+        try {
+            const answer = await call("core_steam_update_now", confirmations);
+            const result = steamUpdateAnswer(answer, locale);
+            setMessage(result.message);
+            setConfirmations(result.confirm ? Math.min(confirmations + 1, 2) : 0);
+        }
+        catch {
+            setMessage(text.busy);
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const running = state.busy === true && (state.action === "update-steam" || state.action === "verify-steam");
+    return (SP_JSX.jsxs(PanelSection$7, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx(ButtonItem$5, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
 }
 
 // Eternal Core: Steam class-map selectors for modules that must stay pure (no loader import).
@@ -91387,6 +93733,954 @@ function checkedClassSelectors(rewrite, probe) {
             cache.set(selector, out);
         return out;
     };
+}
+
+// Eternal Core 3.4.16 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): System, moved out of the Dashboard
+// (DashboardPage.tsx SystemPane) into its own page under Steam Settings > Core (coreSettingsMerge.tsx). Nothing it did is
+// gone: the everyday settings (stream mode, startup mode; ControlCenter's "system" pane), one Advanced row that opens the
+// rest (typing, the controller reference, stores, Quick Access shortcuts, the service controls, the UI Tour, the Core
+// check and Core Repair: restart Core's plugins, replay the introduction), and About. Rows sit on the starfield (no
+// boxes, option B); a wide row's focus is the grey fill with the crimson bar in its gutter. Restarting the plugins asks
+// first, in Steam's own confirmation dialog.
+const { Focusable: Focusable$9, DialogButton: DialogButton$5, showModal: showModal$3, ConfirmModal: ConfirmModal$3 } = CompatUI;
+const { useEffect: useEffect$1, useState: useState$1 } = _global_SP_REACT;
+const css$2 = `
+.core-system{display:flex;flex-direction:column;gap:14px;min-width:0;color:${CORE.steel}}
+.core-system-block{background:transparent;padding:4px 0 2px;min-width:0}
+.core-system-block h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+.core-system-block p{margin:6px 0;font-size:15px;line-height:1.45;color:${CORE.steel}}
+.core-system .DialogButton.core-system-action{width:100%!important;min-width:0!important;min-height:52px!important;padding:0 16px!important;display:flex!important;align-items:center;gap:12px;text-align:left;
+  background:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:16px!important;font-weight:500}
+.core-system .DialogButton.core-system-action svg{width:20px;height:20px;flex:none}
+.core-system .DialogButton.core-system-action:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })}}
+.core-system-advanced-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.core-system-advanced-copy small{font-size:13px;font-weight:500;color:${CORE.hint};white-space:normal}
+.core-system-chevron{transition:transform 120ms ease-out}.core-system-chevron.open{transform:rotate(90deg)}
+`;
+function confirm(title, description, action) {
+    if (typeof showModal$3 === "function" && ConfirmModal$3) {
+        showModal$3(SP_JSX.jsx(ConfirmModal$3, { strTitle: title, strDescription: description, onOK: action }));
+        return;
+    }
+    action();
+}
+function CoreSystemPage({ locale }) {
+    const words = hubCopy(locale);
+    const more = dash348Copy(locale);
+    const [version, setVersion] = useState$1("");
+    const [note, setNote] = useState$1("");
+    const [advancedOpen, setAdvancedOpen] = useState$1(false);
+    useEffect$1(() => {
+        let alive = true;
+        void call("core_update_state").then((state) => { if (alive && typeof state?.current === "string" && /^\d+\.\d+\.\d+$/.test(state.current))
+            setVersion(state.current); }).catch(() => { });
+        return () => { alive = false; };
+    }, []);
+    const settings = (category) => (dashboardPanes().settings?.({ category, onCategory: () => { }, locale }) ?? null);
+    const restartPlugins = () => confirm(words.restartPlugins, words.restartPluginsHint, () => {
+        void call("core_repair_restart_plugins").then((answer) => setNote(answer?.ok === false ? "" : words.restartPluginsHint)).catch(() => { });
+    });
+    return (SP_JSX.jsxs(Focusable$9, { className: "core-system", "flow-children": "column", "data-core-system-page": "", children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "settings", children: settings("system") }), SP_JSX.jsxs(DialogButton$5, { className: "core-system-action", "data-core-system": "advanced", "aria-expanded": advancedOpen, onClick: () => setAdvancedOpen(open => !open), children: [SP_JSX.jsx(TbAdjustments, {}), SP_JSX.jsxs("span", { className: "core-system-advanced-copy", children: [SP_JSX.jsx("span", { children: more.advanced }), SP_JSX.jsx("small", { children: more.advancedHint })] }), SP_JSX.jsx(TbChevronRight, { className: `core-system-chevron${advancedOpen ? " open" : ""}` })] }), advancedOpen ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "advanced-settings", children: settings("system-advanced") }), SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "tour", children: SP_JSX.jsx(UiTourRow, { locale: locale }) }), SP_JSX.jsx("div", { className: "core-system-block", "data-core-system": "core-check", children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) }), SP_JSX.jsxs("div", { className: "core-system-block", "data-core-system": "repair", children: [SP_JSX.jsx("h3", { children: words.repair }), SP_JSX.jsxs(DialogButton$5, { className: "core-system-action", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] }), SP_JSX.jsx("p", { children: note || words.restartPluginsHint }), SP_JSX.jsxs(DialogButton$5, { className: "core-system-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] })] })] }) : null, SP_JSX.jsxs("div", { className: "core-system-block", "data-core-system": "about", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx(TbInfoCircle, {}), " ", words.about] }), version ? SP_JSX.jsx("p", { children: words.version.replace("{version}", version) }) : null, SP_JSX.jsx("p", { children: words.credit }), SP_JSX.jsx("p", { "data-core-fold-credit": "", children: foldCredit(locale) })] })] }));
+}
+
+// Eternal Core 3.4.8 (QUEUE item 66, docs/eternal/SETTINGS-MERGE.md, approved by Vonn on Dec 5): Core's settings inside
+// Steam's own Settings page. The pure half: recognising Steam's settings list by its structure and composing the merged
+// list. coreSettingsMerge.tsx does the drawing and the route patch.
+//
+// Steam's Settings page is a sidebar of pages ({ title, content, route?, identifier?, icon? }, or the string
+// "separator"). It is recognised by that shape alone, never by its text (Steam runs in many languages):
+//   - an element whose props.pages is an array of at least SETTINGS_MIN_PAGES entries, every one either "separator" or
+//     an object with a title and content (or a route / link).
+// A Steam page is matched to one of Core's categories by the last part of its route or its identifier ("audio",
+// "display", "controller", "notifications"), which are route names, not words on screen.
+//
+// The merged list (Vonn's decisions):
+//   1. Core's group first: Voice, Home Assistant, Look, Power & performance, then the links Health and Updates; plus any
+//      merged category whose Steam page was not found (so nothing of Core's goes missing).
+//   2. A separator after the group, only if Steam's own list already uses separators (proof this Steam draws them).
+//   3. Steam's pages, in Steam's order; the four matching ones get Core's card above Steam's own content.
+// When no list is found the page is Steam's own (the caller leaves the tree alone).
+const SETTINGS_MIN_PAGES = 4;
+// Core's Settings categories (dashboardSections.ts SETTINGS_CATEGORIES) that join a Steam page, by the Steam page's
+// route name.
+// 3.5 (3.4.9 tour 31: "Controller" stood both in Core's group and as Steam's own row): Steam's Controller page is not
+// always routed "controller"; any route name that names a controller or gamepad joins it (`match`), so Core's
+// controller settings sit on Steam's page (the merge) and join Core's group only when Steam has no such page.
+const MERGED_CATEGORIES = [
+    { category: "sound", steam: ["audio", "sound"] },
+    { category: "display", steam: ["display"] },
+    { category: "controller", steam: ["controller", "controllers"], match: /controller|gamepad/ },
+    { category: "notifications", steam: ["notifications"] },
+    // 3.4.20 (QUEUE-3.4.15 X1, X18, Vonn's decision): the Updates page retires; Core's, Windows' and the drivers' updates
+    // (with Core's About) sit on Steam's own System page, beside Steam's updates. A link that names "updates" opens it.
+    { category: "updates", steam: ["system"] },
+];
+function matchesCategory(entry, key) {
+    return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
+}
+// 3.4.11 (3.4.10 tour 33: "Controller" still stood twice, so Steam's Controller page answered to none of 3.4.10's names:
+// the snapshot holds no route, so the real one is unknown). A page answers to a category when any of its names does:
+// every fixed part of its route and its link (not only the last, which may be a parameter such as ":section"), and its
+// identifier. Last of all, by its title: a Steam page whose title is exactly the title Core gives that category in the
+// same language (the very duplicate the user sees) is that category's page. The snapshot now records the list
+// (`settingsMerge.pages`), so the next tour shows what Steam really uses.
+function pageKeys(page) {
+    if (!isObject(page))
+        return [];
+    const keys = [];
+    const add = (value) => { const key = typeof value === "string" ? value.trim().toLowerCase() : ""; if (key && !keys.includes(key))
+        keys.push(key); };
+    add(pageKey(page));
+    for (const path of [page.route, page.link]) {
+        if (typeof path !== "string")
+            continue;
+        for (const part of path.split(/[?#]/)[0].split("/"))
+            if (part && !part.startsWith(":"))
+                add(part.replace(/\?$/, ""));
+    }
+    add(page.identifier);
+    return keys.filter(key => key !== "settings");
+}
+// A page title as plain text (Steam passes a string; a one-child element is read through), lower-case and trimmed.
+function titleText(title, depth = 0) {
+    if (typeof title === "string")
+        return title.replace(/\s+/g, " ").trim().toLowerCase();
+    if (depth < 3 && isObject(title) && isObject(title.props))
+        return titleText(title.props.children, depth + 1);
+    return "";
+}
+function matchesPage(entry, page, titles) {
+    if (pageKeys(page).some(key => matchesCategory(entry, key)))
+        return "route";
+    const title = isObject(page) ? titleText(page.title) : "";
+    const wanted = (titles?.[entry.category] ?? []).map(value => titleText(value)).filter(Boolean);
+    return title && wanted.includes(title) ? "title" : undefined;
+}
+// Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
+// monochrome sidebar style by coreSettingsMerge.tsx.
+const GROUP_ICONS = {
+    voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows",
+    streaming: "cast",
+    sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
+};
+// Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
+// 3.4.15 (item 26, Vonn's decision: the Quick Access Plugins tab is gone): the plugin store, the plugins and their updates
+// are reached from Settings (this link) and the Dashboard's Plugins page.
+// 3.4.16 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Updates, Plugins, Health and System are Core's own pages
+// here (no longer links into the Dashboard), each drawn by coreSettingsMerge.tsx corePage.
+// 3.4.17 (QUEUE-3.4.15 G8): Task manager, the last of the Dashboard's pages, joins them.
+// 3.4.17 (tour 3.4.16 U2: "Updates & plugins" and "Plugins" side by side, and two "System" entries): Plugins is part of
+// Updates & plugins (one page: what waits, then every plugin and the store), and Core's System is "Startup & streaming"
+// (hubCopy systemPage), so Steam's own System is the only System. A link that names "plugins" opens Updates & plugins.
+// 3.4.20 (QUEUE-3.4.15 X1, Gemini's restructure, and X18, Vonn's decisions): Voice, Home Assistant, Look, Power,
+// Streaming, Plugins, Health. Updates retires into Steam's System page (MERGED_CATEGORIES "updates"), Task manager into
+// Health, Startup & streaming into Power (startup mode) and Streaming; Plugins is its own page again.
+const CORE_GROUP = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health"];
+const CORE_LINKS = [];
+// The pages that draw a whole section (not a settings card): coreSettingsMerge.tsx corePage.
+const CORE_SECTION_PAGES = ["streaming", "plugins", "health"];
+// Pages folded into another: a link to the key opens the value. 3.4.20 (X1, X18): every link that opened a retired page
+// opens its new place (Task manager in Health; the old System page's streaming in Streaming).
+const CORE_PAGE_ALIASES = { "task-manager": "health", system: "streaming" };
+const corePageFor = (category) => category ? CORE_PAGE_ALIASES[category] ?? category : category;
+// Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
+const CORE_PAGE_PREFIX = "core-";
+const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+const present = (value) => value !== undefined && value !== null && value !== false && value !== "";
+function isSettingsEntry(entry) {
+    if (entry === "separator")
+        return true;
+    if (!isObject(entry))
+        return false;
+    return present(entry.title) && (present(entry.content) || typeof entry.route === "string" || typeof entry.link === "string");
+}
+function isSettingsPages(pages) {
+    if (!Array.isArray(pages))
+        return false;
+    const real = pages.filter(entry => entry !== "separator");
+    return real.length >= SETTINGS_MIN_PAGES && pages.every(isSettingsEntry);
+}
+// The route name of a page: the last part of its route, else its identifier, lower-case ("/settings/audio" -> "audio").
+function pageKey(page) {
+    if (!isObject(page))
+        return "";
+    const route = typeof page.route === "string" ? page.route.replace(/\/+$/, "").split("/").pop() ?? "" : "";
+    const value = route && !route.startsWith(":") ? route : typeof page.identifier === "string" ? page.identifier : "";
+    return value.trim().toLowerCase();
+}
+// The route prefix Steam's pages share ("/settings/"), when they have routes; Core's pages then get routes beside them.
+function routePrefix(pages) {
+    for (const page of pages) {
+        if (!isObject(page) || typeof page.route !== "string")
+            continue;
+        const match = /^(\/[^?#]*\/)[^/?#]+\/?$/.exec(page.route);
+        if (match)
+            return match[1];
+    }
+    return undefined;
+}
+const isCorePage = (page) => isObject(page) && typeof page.identifier === "string" && page.identifier.startsWith(CORE_PAGE_PREFIX);
+function planMerge(pages, titles) {
+    if (!isSettingsPages(pages) || pages.some(isCorePage))
+        return undefined;
+    const merged = {};
+    const via = {};
+    const missing = [];
+    for (const entry of MERGED_CATEGORIES) {
+        const { category } = entry;
+        // Names first over the whole list, then titles: a page found by its route always wins over one found by its words.
+        let how;
+        let index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page) === "route");
+        if (index >= 0)
+            how = "route";
+        else {
+            index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page, titles) === "title");
+            if (index >= 0)
+                how = "title";
+        }
+        if (index >= 0 && how) {
+            merged[index] = category;
+            via[category] = how;
+        }
+        else
+            missing.push(category);
+    }
+    // The settings pages first (a category with no Steam page joins them), then the section pages (3.4.16) and any link.
+    const tail = (id) => CORE_LINKS.includes(id) || CORE_SECTION_PAGES.includes(id);
+    const group = [...CORE_GROUP.filter(id => !tail(id)), ...missing, ...CORE_GROUP.filter(tail)];
+    return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages), via };
+}
+function summarizePages(pages, plan) {
+    return pages.slice(0, 60).map((page, index) => {
+        if (!isObject(page))
+            return { title: "|", keys: [] };
+        const text = (value) => typeof value === "string" ? value.slice(0, 80) : undefined;
+        const category = plan?.merged[index];
+        return { title: titleText(page.title).slice(0, 40), route: text(page.route), identifier: text(page.identifier), link: text(page.link), keys: pageKeys(page).slice(0, 8),
+            ...(category ? { merged: category, via: plan?.via[category] } : {}) };
+    });
+}
+// The merged list. `corePage` makes Core's page for a group entry; `mergedContent` wraps a Steam page's content with
+// Core's card for a category. Steam's own page objects are kept as they are except for that content.
+function mergeSettingsPages(pages, factories) {
+    const plan = planMerge(pages, factories.titles);
+    if (plan) {
+        try {
+            factories.onPlan?.(plan);
+        }
+        catch { /* Diagnostics only. */ }
+    }
+    if (!plan)
+        return undefined;
+    const group = plan.group.map(id => ({ ...factories.corePage(id, plan.prefix ? `${plan.prefix}${CORE_PAGE_PREFIX}${id}` : undefined), identifier: `${CORE_PAGE_PREFIX}${id}` }));
+    const steam = pages.map((page, index) => index in plan.merged && isObject(page)
+        ? { ...page, content: factories.mergedContent(plan.merged[index], page.content, page) } : page);
+    return [...group, ...(plan.separator ? ["separator"] : []), ...steam];
+}
+function findSettingsPages(tree, isElement, clone, depth = 0) {
+    if (depth > 40 || tree === null || tree === undefined || typeof tree !== "object")
+        return undefined;
+    if (Array.isArray(tree)) {
+        for (let index = 0; index < tree.length; index += 1) {
+            const found = findSettingsPages(tree[index], isElement, clone, depth + 1);
+            if (found)
+                return { element: found.element, replace: next => { const copy = tree.slice(); copy[index] = found.replace(next); return copy; } };
+        }
+        return undefined;
+    }
+    if (!isElement(tree))
+        return undefined;
+    if (isSettingsPages(tree.props?.pages))
+        return { element: tree, replace: next => next };
+    const children = tree.props?.children;
+    if (children === undefined)
+        return undefined;
+    const found = findSettingsPages(children, isElement, clone, depth + 1);
+    return found ? { element: found.element, replace: next => clone(tree, found.replace(next)) } : undefined;
+}
+// 3.4.8 (one control per subject): Steam's own output-device picker on its Audio page, told by what its handler does
+// (the source of its change handler sets Steam's or Windows' output device), never by its words. Hidden only while
+// Core's own Audio output picker is shown and usable on the same page.
+const STEAM_AUDIO_OUTPUT = /SetDefault\w*Output|SetAudioOutput|Output(?:Audio)?Device|AudioOutput|SetDefaultAudioDevice|SelectAudioDevice/i;
+const isAudioOutputHandler = (source) => typeof source === "string" && source.length > 0 && STEAM_AUDIO_OUTPUT.test(source);
+// A Steam dialog field row (gamepaddialog_Field_xxxx), not its children or label parts.
+const isFieldRowClass = (className) => typeof className === "string" && className.split(/\s+/).some(token => /_Field_[A-Za-z0-9_-]+$/.test(token) && !/_Field(Children|Label|Description)/.test(token));
+// 3.4.17 (tour 3.4.16 U7: settings-core-controller "page not reached", Steam showed Core's first page): a Steam page
+// whose route carries parameters and that has no concrete link cannot be reached by a route at all ("/settings/controller"
+// matches no page and Steam falls back to the first). Such a page is opened by its sidebar row instead: this answers the
+// row's title (as the plan recorded it, lower case), or undefined when the route reaches the page.
+function sidebarTitleFor(status, category) {
+    if (!category)
+        return undefined;
+    const merged = status.pages?.find(page => page.merged === category);
+    if (!merged)
+        return undefined;
+    const fixed = (path) => typeof path === "string" && path.startsWith("/") && !/\/:/.test(path);
+    if (fixed(merged.link) || fixed(merged.route))
+        return undefined;
+    return merged.title || undefined;
+}
+// 3.4.18 (tour 3.4.17 V6: settings-core-controller still "page not reached", Steam on Core's first page, Voice): the
+// sidebar row was looked for by the plan's title alone, and a title that is not the words Steam draws (a token, a title
+// element) found no row, so nothing was clicked. The row is also known by its place: Core's group rows first, then
+// Steam's own pages in their order, separators drawn as no row (summarizePages records one as "|"). This answers that
+// place among the rows, or undefined when the category is not a merged Steam page.
+function sidebarRowIndexFor(status, category) {
+    if (!category || !status.pages)
+        return undefined;
+    let row = status.group?.length ?? 0;
+    for (const page of status.pages) {
+        if (page.title === "|" && !page.route && !page.link)
+            continue;
+        if (page.merged === category)
+            return row;
+        row++;
+    }
+    return undefined;
+}
+// Whether a sidebar row's words name the page: the same words, or the title the row starts with (a row may carry a badge
+// or a count after its name). Lower case, spaces folded.
+function sidebarRowMatches(rowText, title) {
+    const fold = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
+    const row = fold(rowText), wanted = fold(title);
+    return !!wanted && (row === wanted || row.startsWith(`${wanted} `));
+}
+function coreSettingsRoute(status, category) {
+    const first = status.route;
+    const prefix = first ? first.replace(/[^/]+\/?$/, "") : "/settings/";
+    if (!category)
+        return first ?? "/settings";
+    const merged = status.pages?.find(page => page.merged === category && (typeof page.route === "string" || typeof page.link === "string"));
+    const concrete = merged ? concreteRoute(merged) : undefined;
+    if (concrete)
+        return concrete;
+    return status.group?.includes(category) || !status.active ? `${prefix}${CORE_PAGE_PREFIX}${category}` : first ?? "/settings";
+}
+// 3.4.16 (tour 3.4.15 step 59: "/settings/controller/:type/:controllerIndex", page not reached): a Steam page's route can
+// carry parameters, which Navigate takes literally. The page's link when it is concrete, else the route up to its first
+// parameter ("/settings/controller"); undefined when nothing concrete is left.
+function concreteRoute(page) {
+    const fixed = (path) => typeof path === "string" && path.startsWith("/") && !/\/:/.test(path) ? path.replace(/\/+$/, "") || "/" : undefined;
+    const direct = fixed(page.link) ?? fixed(page.route);
+    if (direct)
+        return direct;
+    if (typeof page.route !== "string")
+        return undefined;
+    const cut = page.route.split("/:")[0].replace(/\/+$/, "");
+    return cut && cut !== "/settings" && cut.startsWith("/") ? cut : undefined;
+}
+
+// Eternal Core 3.4.8 (QUEUE item 66; docs/eternal/SETTINGS-MERGE.md, approved by Vonn): Core's settings in Steam's own
+// Settings page. Core's group (Voice, Home Assistant, Look, Power & performance, and the links Health and Updates) sits
+// at the top of Steam's list; Core's Sound, Display & performance, Controller and Notifications cards sit above Steam's
+// matching pages. coreSettingsMergeModel.ts recognises Steam's list by its structure and composes the merged one.
+//
+// - Every Core card is ControlCenter in its page view (the Core Dashboard's settings pane, registered by index.tsx): the
+//   same controls and the same saved preferences, drawn in a second place, so no setting is written twice.
+// - Safe fallback: no list found, a list already merged, a draw error in the merged list (an error boundary around it)
+//   or a Core card that throws (its own boundary): Steam's page as it was.
+// - Controller: a merged page is one column (Core's card, then Steam's fields), so down moves from Core's last control
+//   into Steam's first; a link page is one button. B is Steam's own (content, then the sidebar, then out).
+// - 3.4.15 (item 20): this is Core's one settings menu. The Core Dashboard's Settings section is gone; its entry opens here.
+const { Focusable: Focusable$8, DialogButton: DialogButton$4, Navigation: Navigation$3 } = CompatUI;
+const { cloneElement, createElement, forwardRef, isValidElement, memo } = _global_SP_REACT;
+// The route forms Steam's Settings page may be registered under; a form Steam does not use is never rendered.
+const SETTINGS_ROUTES = ["/settings", "/settings/:category", "/settings/:page"];
+// How many component levels below the route the list is looked for.
+const SETTINGS_SEARCH_DEPTH = 6;
+// Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session. 3.4.11: also what
+// the merge saw in Steam's list (the Core UI snapshot's `settingsMerge`), so a tour shows Steam's real routes.
+const settingsMergeStatus = { active: false };
+// The titles Core gives its merged categories, in the user's language and in English: the last way a Steam page is
+// recognised as one of them (coreSettingsMergeModel.ts matchesPage).
+function categoryTitles(locale) {
+    const here = hubCopy(locale), english = hubCopy("en");
+    // 3.4.20 (X18): Core's updates sit on Steam's System page, so that page is also known by Steam's word for System.
+    const key = (category) => category === "updates" ? "system" : category;
+    return Object.fromEntries(MERGED_CATEGORIES.map(({ category }) => [category, [here[key(category)], english[key(category)]].filter((value) => typeof value === "string")]));
+}
+// 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
+// crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
+// (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
+const GROUP_ICON_COMPONENTS = {
+    mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug, chip: FaMicrochip,
+    speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell, windows: FaWindowRestore, cast: FaBroadcastTower,
+};
+const groupIcon = (id) => {
+    const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
+    return SP_JSX.jsx(Icon, { "data-core-settings-icon": GROUP_ICONS[id] ?? "house", "aria-hidden": "true", style: { width: "1em", height: "1em" } });
+};
+// 3.4.17 (tour 3.4.16 U12: Plugins' Check for updates and System's About line under the footer): every page of Core's
+// group ends with room for Steam's footer, so its last row scrolls clear of it.
+const SETTINGS_FOOTER_CLEAR_PX = 96;
+const css$1 = `
+.core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
+.core-settings-merged{padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px;scroll-padding-bottom:${SETTINGS_FOOTER_CLEAR_PX}px}
+/* 3.4.18 (tour 3.4.17 V10: the About credit and Voice's last sub-label still under the footer): a flex column inside a
+   scroller may drop its bottom padding from the scroll area, so the room is also a real box at the page's end. */
+.core-settings-merged::after{content:"";display:block;flex:0 0 ${SETTINGS_FOOTER_CLEAR_PX}px;height:${SETTINGS_FOOTER_CLEAR_PX}px;margin-top:-14px;pointer-events:none}
+/* 3.4.15 (item 18, option B): no gunmetal box; the card's items sit on the Starfield under its heading. */
+.core-settings-card{background:transparent;border-radius:${CORE_RADII.panel}px;padding:12px 0 14px;min-width:0}
+.core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+/* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
+   settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
+.core-settings-core{min-width:0}
+.core-settings-core>.core-settings-card-head{padding:0 18px}
+.core-settings-link p{margin:0 0 12px;font-size:15px;line-height:1.45;color:${CORE.steel}}
+.core-settings-link ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+.core-settings-link li{font-size:15px;color:${CORE.white}}
+/* No seams: Steam's own fields sit in the same gunmetal card as Core's, on one background; the redundant output picker
+   (Core's Audio output is on the page) is hidden. */
+.core-settings-steam [class*="Field"]{background:transparent!important}
+[data-core-redundant]{display:none!important}
+.core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
+`;
+let boundaryType;
+// `pages` is not used here: it is the merged list, carried where Steam's list element had it (mergedSidebar).
+function Boundary({ fallback, pages, children }) {
+    if (!boundaryType) {
+        const Base = _global_SP_REACT.Component;
+        boundaryType = typeof Base === "function" ? class extends Base {
+            constructor() {
+                super(...arguments);
+                this.state = { failed: false };
+            }
+            static getDerivedStateFromError() { return { failed: true }; }
+            componentDidCatch(error) { console.warn("[Core] Steam Settings shown without Core's part", error); }
+            render() { return this.state.failed ? this.props.fallback ?? null : this.props.children; }
+        } : ({ children: inner }) => inner ?? null;
+    }
+    return createElement(boundaryType, pages === undefined ? { fallback } : { fallback, pages }, children);
+}
+function Pane({ category, locale }) {
+    const render = dashboardPanes().settings;
+    return render ? (render({ category: category, onCategory: () => { }, locale }) ?? null) : null;
+}
+// Core's part of a page: a plain section title (none on a page of Core's own group, whose page title says it) and the
+// category's controls, in the settings pane's own card (no second surface around it).
+function CoreCard({ category, locale, title }) {
+    return SP_JSX.jsxs("section", { className: "core-settings-core", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$1 }), title ? SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }) : null, SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(Pane, { category: category, locale: locale }) })] });
+}
+// Steam's own content on a merged page, in the same card with a plain title. On Audio, Steam's output-device picker is
+// hidden while Core's Audio output picker is on the page and usable (one control per subject); otherwise Steam's stays.
+function fiberOf(node) {
+    try {
+        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+        return key ? node[key] : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function setsAudioOutput(element) {
+    let fiber = fiberOf(element);
+    for (let step = 0; fiber && step < 6; step += 1, fiber = fiber.return) {
+        const props = fiber.memoizedProps;
+        if (!props || typeof props !== "object")
+            continue;
+        for (const name of ["onChange", "onSelected", "onValueChanged", "onClick", "onActivate"]) {
+            try {
+                if (typeof props[name] === "function" && isAudioOutputHandler(Function.prototype.toString.call(props[name])))
+                    return true;
+            }
+            catch { /* Next. */ }
+        }
+    }
+    return false;
+}
+function hideRedundantOutput(card, page) {
+    const core = page?.querySelector('[data-core-settings-merged="sound"] [data-core-audio-output]');
+    const picker = core?.querySelector(".DialogButton, button, [role='combobox']");
+    const usable = !!picker && !picker.hasAttribute("disabled") && picker.getAttribute("aria-disabled") !== "true" && !picker.closest("[disabled]");
+    let hidden = 0;
+    card.querySelectorAll("[data-core-redundant]").forEach(row => { if (!usable)
+        row.removeAttribute("data-core-redundant"); });
+    if (!usable)
+        return 0;
+    card.querySelectorAll(".DialogButton, button, [role='combobox']").forEach(control => {
+        if (!setsAudioOutput(control))
+            return;
+        for (let node = control.parentElement; node && node !== card; node = node.parentElement) {
+            if (isFieldRowClass(node.className)) {
+                node.setAttribute("data-core-redundant", "audio-output");
+                hidden += 1;
+                break;
+            }
+        }
+    });
+    return hidden;
+}
+function SteamCard({ category, title, children }) {
+    const ref = _global_SP_REACT.useRef(null);
+    _global_SP_REACT.useEffect(() => {
+        const card = ref.current;
+        if (category !== "sound" || !card)
+            return;
+        const view = card.ownerDocument?.defaultView;
+        let timer;
+        const scan = () => { timer = undefined; try {
+            hideRedundantOutput(card, card.closest(".core-settings-merged"));
+        }
+        catch { /* Steam's picker stays. */ } };
+        const later = () => { if (timer === undefined)
+            timer = view?.setTimeout(scan, 120); };
+        scan();
+        const Observer = view?.MutationObserver;
+        const observer = Observer ? new Observer(later) : null;
+        observer?.observe(card.closest(".core-settings-merged") ?? card, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
+        return () => { observer?.disconnect(); if (timer !== undefined)
+            view?.clearTimeout(timer); };
+    }, [category]);
+    return SP_JSX.jsxs("section", { ref: ref, className: "core-settings-card core-settings-steam", "data-core-settings-steam": category, children: [SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }), children] });
+}
+// A link of Core's group: one line and one button that opens the Core Dashboard there (focusing the row never opens it).
+// 3.4.15 (item 26): the Plugins link's line, in Core's 12 languages.
+const PLUGINS_LINE = {
+    en: "The plugin store, your plugins and their settings.", it: "Lo store dei plugin, i tuoi plugin e le loro impostazioni.",
+    es: "La tienda de plugins, tus plugins y sus ajustes.", fr: "La boutique de plugins, vos plugins et leurs réglages.",
+    de: "Der Plugin-Store, deine Plugins und ihre Einstellungen.", pt: "A loja de plugins, os teus plugins e as suas definições.",
+    uk: "Магазин плагінів, ваші плагіни та їхні налаштування.", ru: "Магазин плагинов, ваши плагины и их настройки.",
+    zh: "插件商店、你的插件及其设置。", ja: "プラグインストア、プラグインとその設定。", ko: "플러그인 스토어, 내 플러그인과 그 설정.", hi: "प्लगइन स्टोर, आपके प्लगइन और उनकी सेटिंग्स।",
+};
+function pluginsLinkLine(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return PLUGINS_LINE[language === "ua" ? "uk" : language] ?? PLUGINS_LINE.en;
+}
+function CoreLink({ id, locale }) {
+    const words = dash348Copy(locale);
+    const name = hubCopy(locale)[id];
+    // Updates & plugins: what the Dashboard's Updates page holds (Core, your plugins, Windows and drivers, and Steam's own
+    // updates, which live there now); the button opens it. Not an inline copy.
+    const parts = id === "updates" ? [coreUpdatesCopy(locale).core, forkUpdatesCopy(locale).title, windowsUpdatesCopy(locale).title, steamUpdateCopy(locale).title] : [];
+    return SP_JSX.jsxs(Focusable$8, { className: "core-settings-card core-settings-link", "flow-children": "column", "data-core-settings-link": id, children: [SP_JSX.jsx("style", { children: css$1 }), SP_JSX.jsx("p", { children: id === "health" ? words.linkHealth : id === "plugins" ? pluginsLinkLine(locale) : words.linkUpdates }), parts.length ? SP_JSX.jsx("ul", { "data-core-settings-updates": "", children: parts.map(part => SP_JSX.jsx("li", { children: part }, part)) }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => { openDashboardAt(id); }, children: fill348(words.open, { section: name }) })] });
+}
+// 3.4.16 (G8): a section of the retired Core Dashboard as its own page here: Updates (Core and the plugins, Windows and
+// drivers, Steam's own updates), Plugins (every plugin, the store, their settings), Health, System. The same components
+// the Dashboard drew, moved, each in its own error boundary.
+function SectionPage({ id, locale }) {
+    const body = id === "updates" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUpdatesPanel, { locale: locale, pluginList: false }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(CorePluginsSection, { locale: locale }) }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(WindowsUpdatesSection, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-steam-updates": "", children: SP_JSX.jsx(Boundary, { fallback: null, children: (dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => { }, locale }) ?? null) }) })] })
+        // 3.4.17 (tour 3.4.16 U2): Plugins is part of this page (every plugin, the store, their settings), not a page of its own.
+        : id === "plugins" ? SP_JSX.jsx(CorePluginsSection, { locale: locale })
+            // 3.4.17 (G8): Task manager, the last page of the retired Dashboard.
+            : id === "task-manager" ? SP_JSX.jsx(CoreTaskManager, { locale: locale })
+                : id === "health" ? (dashboardPanes().health?.({ locale }) ?? null)
+                    : id === "system" ? SP_JSX.jsx(CoreSystemPage, { locale: locale }) : null;
+    // 3.4.20 (X1, X18): Streaming, Plugins and Health as the restructure draws them (CoreSettings3420.tsx); the bodies above
+    // stay for the pages a link may still name before it reaches its alias.
+    const restructured = id === "streaming" ? SP_JSX.jsx(StreamingPage, { locale: locale }) : id === "plugins" ? SP_JSX.jsx(PluginsPage, { locale: locale }) : id === "health" ? SP_JSX.jsx(HealthPage, { locale: locale }) : undefined;
+    return SP_JSX.jsxs(Focusable$8, { className: "core-settings-merged core-settings-section", "flow-children": "column", "data-core-settings-merged": id, "data-core-settings-section": id, children: [SP_JSX.jsx("style", { children: css$1 }), SP_JSX.jsx(Boundary, { fallback: null, children: restructured ?? body })] });
+}
+function corePage(id, route, locale) {
+    const words = hubCopy(locale);
+    const title = id === "updates" ? dash348Copy(locale).updatesTitle : id === "system" ? words.systemPage : id === "task-manager" ? words.switcher : id === "streaming" ? core3420Copy(locale).streaming : words[id] ?? id;
+    const content = CORE_SECTION_PAGES.includes(id) ? SP_JSX.jsx(SectionPage, { id: id, locale: locale })
+        : CORE_LINKS.includes(id) ? SP_JSX.jsx(CoreLink, { id: id, locale: locale })
+            : SP_JSX.jsx(Focusable$8, { className: "core-settings-merged", "flow-children": "column", children: SP_JSX.jsx(CoreCard, { category: id, locale: locale }) });
+    return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
+}
+// A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
+function mergedContent(category, steam, locale) {
+    const words = dash348Copy(locale);
+    // 3.4.20 (X18): Steam's System page: Core's updates and About first (CoreSettings3420.tsx SystemUpdatesCard), then
+    // Steam's own System content, untitled (it is Steam's page).
+    if (category === "updates")
+        return SP_JSX.jsxs(Focusable$8, { className: "core-settings-merged", "flow-children": "column", "data-core-settings-page": category, children: [SP_JSX.jsxs("section", { className: "core-settings-core", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$1 }), SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(SystemUpdatesCard, { locale: locale, boundary: child => SP_JSX.jsx(Boundary, { fallback: null, children: child }) }) })] }), SP_JSX.jsx("section", { className: "core-settings-card core-settings-steam", "data-core-settings-steam": category, children: steam })] });
+    return SP_JSX.jsxs(Focusable$8, { className: "core-settings-merged", "flow-children": "column", "data-core-settings-page": category, children: [SP_JSX.jsx(CoreCard, { category: category, locale: locale, title: words[`${category}Core`] }), SP_JSX.jsx(SteamCard, { category: category, title: words[`${category}Steam`], children: steam })] });
+}
+// 3.4.20 (X1): the sidebar's group headers (CORE above Core's pages, SYSTEM above Steam's) are drawn by the stylesheet
+// (coreUiStyles.ts, settings-groups) from these words on Big Picture's <html>; Steam's own word for System in the user's
+// language.
+const SETTINGS_GROUP_VARS = { core: "--core-settings-group-core", system: "--core-settings-group-system" };
+function markSettingsGroups(language) {
+    try {
+        const root = settingsDocument().documentElement;
+        const words = { core: "Core", system: hubCopy(language).system };
+        for (const key of ["core", "system"]) {
+            const value = JSON.stringify(words[key]);
+            if (root.style.getPropertyValue(SETTINGS_GROUP_VARS[key]) !== value)
+                root.style.setProperty(SETTINGS_GROUP_VARS[key], value);
+        }
+    }
+    catch { /* The headers fall back to English. */ }
+}
+// Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
+// 3.5 (3.4.9 tour 64, TabMaster: "Couldn't find home element to patch in settings"): the merged sidebar is Steam's own
+// element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
+// of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
+// page in that list) still finds the list, with every Steam page object in it unchanged.
+// 3.4.11 (3.4.10 tour 66: TabMaster still "Couldn't find home element to patch in settings"): TabMaster
+// (src/patches/SettingsPatch.tsx) reads the list at `ret2.props.children.props.pages` and looks for the page routed
+// "/settings/home". 3.4.10 put Core's error boundary exactly there, and the boundary's props held no pages. The boundary
+// now carries the merged list as `pages` too (it ignores them; Steam's page objects in it are unchanged), so a patch
+// that reads the list where Steam had it finds Steam's Home page.
+// 3.4.23 (AC6, Vonn's video 8986: the sidebar and the page fell out of step on a fast scroll): Steam's Settings dialog
+// draws again on every focus move in its sidebar, and Core rebuilt its seven pages (new page objects, new content
+// elements) and every merged page's wrapper each time, so each step re-rendered Core's pages and Steam's own slowed the
+// page switch behind the focus. The pages Core adds are kept per language and route, the merged wrapper per Steam
+// content element, and the whole list per Steam list: an unchanged list hands Steam the same objects as before.
+const corePageCache = new Map();
+const mergedContentCache = new WeakMap();
+const mergedListCache = new WeakMap();
+function cachedCorePage(id, route, language) {
+    const key = `${id}|${route ?? ""}|${language}`;
+    let page = corePageCache.get(key);
+    if (!page) {
+        page = corePage(id, route, language);
+        corePageCache.set(key, page);
+    }
+    return page;
+}
+function cachedMergedContent(category, steam, language) {
+    const key = `${category}|${language}`;
+    if (!steam || typeof steam !== "object")
+        return mergedContent(category, steam, language);
+    const hit = mergedContentCache.get(steam);
+    if (hit && hit.key === key)
+        return hit.element;
+    const element = mergedContent(category, steam, language);
+    mergedContentCache.set(steam, { key, element });
+    return element;
+}
+function mergedSidebar(native, language) {
+    const steamPages = native.props.pages;
+    const listHit = steamPages && typeof steamPages === "object" ? mergedListCache.get(steamPages) : undefined;
+    const merged = listHit && listHit.language === language ? listHit.merged : mergeSettingsPages(steamPages, {
+        corePage: (id, route) => cachedCorePage(id, route, language),
+        mergedContent: (category, steam) => cachedMergedContent(category, steam, language),
+        titles: categoryTitles(language),
+        onPlan: plan => { settingsMergeStatus.pages = summarizePages(steamPages, plan); settingsMergeStatus.group = plan.group.slice(); settingsMergeStatus.at = Date.now(); },
+    });
+    if (steamPages && typeof steamPages === "object" && !(listHit && listHit.language === language))
+        mergedListCache.set(steamPages, { language, merged });
+    if (!merged)
+        return native;
+    scheduleSidebarFollow();
+    markSettingsGroups(language);
+    const first = merged.find(entry => typeof entry === "object" && typeof entry.identifier === "string" && entry.identifier.startsWith(CORE_PAGE_PREFIX));
+    settingsMergeStatus.active = true;
+    settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;
+    return SP_JSX.jsx(Boundary, { fallback: native, pages: merged, children: cloneElement(native, { pages: merged }) });
+}
+// Quick Access > Core's gear, and every "Settings" entry of Core's (3.4.15, item 20, Vonn's decision: Steam Settings with
+// the Core group is the one settings menu; the Dashboard's Settings section is gone and its entry opens here). Core's group
+// in Steam Settings, at `category` when one is named: a page of Core's group (Voice, Home Assistant, Look, Power) by its
+// own route, a merged category (Sound, Display, Controller, Notifications) by the Steam page Core's card sits on. Before
+// the merge has drawn this session the route is not known yet: Steam Settings opens, then Core's page once it has.
+// 3.4.17: `replace` (the old Dashboard route's redirect) takes the route's place in Steam's history, so Back never lands on
+// the redirect again. A page Steam reaches only from its sidebar (sidebarTitleFor, U7) is opened by its row.
+function openCoreSettings(category, options = {}) {
+    const wanted = corePageFor(typeof category === "string" && category ? category : undefined);
+    let replace = options.replace === true;
+    const go = (route) => {
+        try {
+            const history = CompatUI?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_history;
+            if (replace && typeof history?.replace === "function")
+                history.replace(route);
+            else
+                Navigation$3?.Navigate?.(route);
+        }
+        catch { /* Stays. */ }
+        replace = false;
+        // 3.4.18 (V6): a merged Steam page is checked once the route has drawn: when Core's card for it is not on screen
+        // (Steam fell back to the first page), its sidebar row is picked, by its title or by its place.
+        const index = sidebarRowIndexFor(settingsMergeStatus, wanted);
+        if (wanted && index !== undefined)
+            pickSidebarRow(sidebarTitleFor(settingsMergeStatus, wanted) ?? settingsMergeStatus.pages?.find(page => page.merged === wanted)?.title, index, wanted);
+    };
+    try {
+        Navigation$3?.CloseSideMenus?.();
+    }
+    catch { /* Already closed. */ }
+    // 3.4.19 (W3): the page already on screen is left as it is (a second open used to navigate to the Controller page's
+    // bare route, which Steam answers with Core's first page, undoing the pick).
+    if (wanted && settingsMergeStatus.active && settingsPageShown(wanted))
+        return;
+    // 3.4.19 (W3, W15): Steam's Controller page by its concrete route, the connected controller's (controllerNative.ts);
+    // with none connected, its sidebar row as before.
+    const concrete = wanted === "controller" ? controllerSettingsRoute(window.ControllerStore) : undefined;
+    if (concrete) {
+        go(concrete);
+        return;
+    }
+    if (settingsMergeStatus.active) {
+        go(coreSettingsRoute(settingsMergeStatus, wanted));
+        return;
+    }
+    go("/settings");
+    // The merge draws with Steam's page; then Core's group (or the named page) opens.
+    let tries = 0;
+    const follow = () => {
+        if (settingsMergeStatus.active) {
+            go(coreSettingsRoute(settingsMergeStatus, wanted));
+            return;
+        }
+        if (++tries < 10)
+            setTimeout(follow, 120);
+    };
+    setTimeout(follow, 120);
+}
+// 3.4.17 (tour 3.4.16 U7): Steam's Controller page has only a parameterised route, so it is opened the way Steam opens it,
+// by its own sidebar row (the row's click: Steam's handler), found by its title in Big Picture's document once Settings
+// is drawn. Tried for a second and a half; nothing found leaves Settings where it is.
+const SIDEBAR_PICK_TRIES = 18;
+const settingsDocument = () => (CompatUI?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document);
+// Activates a sidebar row the way Steam's own handler does: its React onClick / onActivate when they can be read, else a
+// DOM click.
+function activateRow(row) {
+    try {
+        for (let node = row, depth = 0; node && depth < 4; node = node.parentElement, depth++) {
+            const key = Object.keys(node).find(name => name.startsWith("__reactProps$"));
+            const props = key ? node[key] : undefined;
+            const handler = props?.onActivate ?? props?.onClick;
+            if (typeof handler === "function") {
+                handler({ currentTarget: node, target: node, preventDefault() { }, stopPropagation() { } });
+                return;
+            }
+        }
+    }
+    catch { /* A DOM click below. */ }
+    row.click();
+}
+// 3.4.19 (W3: settings-core-controller still "page not reached"): Steam's Controller page draws no Core card (it is a
+// routed page of Steam's own), so "already there" is also the sidebar's open row naming the page; and a pick is checked
+// after it lands: a row Steam did not take (the route still settling, a click that went nowhere) is picked again, by its
+// title and then by its place, until SIDEBAR_PICK_TRIES runs out.
+const SIDEBAR_REPICK_EVERY = 3;
+function sidebarRows(doc) {
+    const maps = (() => { try {
+        const value = window[Symbol.for("core.ui.classMaps")];
+        return typeof value === "function" ? value() : value;
+    }
+    catch {
+        return undefined;
+    } })();
+    const item = maps?.settings?.PagedSettingsDialog_PageListItem ?? maps?.settings?.PageListItem;
+    const selector = typeof item === "string" && item ? "." + item.trim().split(/\s+/).join(".") : '[class*="PageListItem"]';
+    return Array.from(doc.querySelectorAll(selector));
+}
+function activeSidebarRow(doc) {
+    const maps = (() => { try {
+        const value = window[Symbol.for("core.ui.classMaps")];
+        return typeof value === "function" ? value() : value;
+    }
+    catch {
+        return undefined;
+    } })();
+    const active = typeof maps?.settings?.Active === "string" && maps.settings.Active ? "." + maps.settings.Active.trim().split(/\s+/).join(".") : undefined;
+    return sidebarRows(doc).find(row => (active && row.matches(active)) || row.getAttribute("aria-selected") === "true" || row.getAttribute("aria-current") === "page");
+}
+// Whether Steam Settings shows `category`'s page: Core's card for it, or the sidebar's open row carrying its title.
+function settingsPageShown(category, doc = settingsDocument()) {
+    try {
+        if (doc.querySelector(`[data-core-settings-merged="${category}"], [data-core-settings-link="${category}"]`))
+            return true;
+        const title = sidebarTitleFor(settingsMergeStatus, category) ?? settingsMergeStatus.pages?.find(page => page.merged === category)?.title;
+        const row = title ? activeSidebarRow(doc) : undefined;
+        return !!row && sidebarRowMatches(String(row.textContent ?? ""), title);
+    }
+    catch {
+        return false;
+    }
+}
+function pickSidebarRow(title, index, category) {
+    let tries = 0, picks = 0;
+    const attempt = () => {
+        try {
+            const doc = settingsDocument();
+            if (settingsPageShown(category, doc))
+                return;
+            if (tries % SIDEBAR_REPICK_EVERY === 0) {
+                const rows = sidebarRows(doc);
+                const byTitle = title ? rows.find(element => sidebarRowMatches(String(element.textContent ?? ""), title)) : undefined;
+                const byPlace = rows.length > index ? rows[index] : undefined;
+                const row = picks % 2 === 0 ? byTitle ?? byPlace : byPlace ?? byTitle;
+                if (row) {
+                    activateRow(row);
+                    picks++;
+                }
+            }
+        }
+        catch { /* Next try. */ }
+        if (++tries < SIDEBAR_PICK_TRIES)
+            setTimeout(attempt, 120);
+    };
+    setTimeout(attempt, 240);
+}
+function installSettingsMerge(locale) {
+    let alive = true;
+    const caches = Array.from({ length: SETTINGS_SEARCH_DEPTH }, () => new WeakMap());
+    const isElement = (node) => isValidElement(node);
+    const clone = (element, children) => cloneElement(element, {}, children);
+    // Look for the list in this output; when it is not there, wrap the components in it so their own output is looked at
+    // (at most SETTINGS_SEARCH_DEPTH levels). Steam's elements and types are never changed: wrappers are new types, made
+    // once per original type and level, so the page keeps a stable identity.
+    const transform = (tree, stage) => {
+        if (!alive)
+            return tree;
+        try {
+            const found = findSettingsPages(tree, isElement, clone);
+            if (found)
+                return found.replace(mergedSidebar(found.element, locale()));
+            return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
+        }
+        catch (error) {
+            console.warn("[Core] Steam Settings left as they are", error);
+            return tree;
+        }
+    };
+    const typeFor = (original, stage) => {
+        if (!original || (typeof original !== "function" && typeof original !== "object"))
+            return original;
+        const cache = caches[stage];
+        if (cache.has(original))
+            return cache.get(original);
+        const output = (tree) => transform(tree, stage + 1);
+        let wrapped;
+        if (typeof original === "function") {
+            wrapped = original.prototype?.isReactComponent || typeof original.prototype?.render === "function"
+                ? class extends original {
+                    render() { return output(super.render()); }
+                }
+                : function (...args) { return output(original.apply(this, args)); };
+            for (const key of ["defaultProps", "contextType", "displayName"]) {
+                try {
+                    const descriptor = Object.getOwnPropertyDescriptor(original, key);
+                    if (descriptor)
+                        Object.defineProperty(wrapped, key, descriptor);
+                }
+                catch { /* Optional. */ }
+            }
+        }
+        else if (original.$$typeof === Symbol.for("react.memo")) {
+            const inner = typeFor(original.type, stage);
+            wrapped = inner === original.type ? original : memo(inner, original.compare);
+        }
+        else if (original.$$typeof === Symbol.for("react.forward_ref") && typeof original.render === "function") {
+            wrapped = forwardRef((props, ref) => output(original.render(props, ref)));
+        }
+        else
+            return original;
+        cache.set(original, wrapped);
+        cache.set(wrapped, wrapped);
+        return wrapped;
+    };
+    const wrap = (tree, stage, depth) => {
+        if (depth > 24)
+            return tree;
+        if (Array.isArray(tree)) {
+            const result = tree.map(node => wrap(node, stage, depth + 1));
+            return result.some((node, index) => node !== tree[index]) ? result : tree;
+        }
+        if (!isValidElement(tree))
+            return tree;
+        if (typeof tree.type !== "string") {
+            const type = typeFor(tree.type, stage);
+            if (type !== tree.type) {
+                const props = { ...tree.props, key: tree.key };
+                const ref = Object.getOwnPropertyDescriptor(tree, "ref");
+                if (!("ref" in props) && ref && "value" in ref && ref.value)
+                    props.ref = ref.value;
+                return createElement(type, props);
+            }
+            return tree;
+        }
+        const children = tree.props?.children;
+        if (children === undefined)
+            return tree;
+        const result = wrap(children, stage, depth + 1);
+        return result === children ? tree : cloneElement(tree, {}, result);
+    };
+    const patches = [];
+    for (const path of SETTINGS_ROUTES) {
+        try {
+            const patch = routerHook?.addPatch?.(path, (props) => {
+                if (!alive)
+                    return props;
+                const children = transform(props.children, 0);
+                return children === props.children ? props : { ...props, children };
+            });
+            if (patch)
+                patches.push([path, patch]);
+        }
+        catch { /* That route form is not patched. */ }
+    }
+    return () => {
+        alive = false;
+        settingsMergeStatus.active = false;
+        for (const [path, patch] of patches.splice(0)) {
+            try {
+                routerHook?.removePatch?.(path, patch);
+            }
+            catch { /* Gone. */ }
+        }
+    };
+}
+// ---- 3.4.23 (AC6): the page follows the sidebar's focus ----
+// Steam switches the page when its sidebar's focus moves (the row's own focus handler). In Vonn's video a fast scroll
+// left the focus on one row and the page on another (Audio focused, Display shown; System focused, Health shown). Once
+// the sidebar's focus has rested SIDEBAR_FOLLOW_SETTLE_MS on a row that is not the open one, that row's own focus handler
+// (onGamepadFocus / onFocus, never onActivate or a click, which would move the focus into the page) is called again,
+// so the page catches up. Event-driven: a MutationObserver on the sidebar's class changes, attached once per sidebar.
+const SIDEBAR_FOLLOW_SETTLE_MS = 260;
+function sidebarFollowNeeded(focused, active) {
+    return focused >= 0 && focused !== active;
+}
+const followedSidebars = new WeakSet();
+let followScheduled = false;
+function scheduleSidebarFollow() {
+    if (followScheduled)
+        return;
+    followScheduled = true;
+    setTimeout(() => { followScheduled = false; try {
+        attachSidebarFollow(settingsDocument());
+    }
+    catch { /* No follow. */ } }, 0);
+}
+function rowFocusHandler(row) {
+    try {
+        for (let node = row, depth = 0; node && depth < 3; node = node.parentElement, depth++) {
+            const key = Object.keys(node).find(name => name.startsWith("__reactProps$"));
+            const props = key ? node[key] : undefined;
+            const handler = props?.onGamepadFocus ?? props?.onFocus;
+            if (typeof handler === "function")
+                return handler;
+        }
+    }
+    catch { /* None. */ }
+    return undefined;
+}
+function attachSidebarFollow(doc) {
+    const rows = sidebarRows(doc);
+    const list = rows[0]?.parentElement;
+    if (!list || followedSidebars.has(list))
+        return;
+    const view = doc.defaultView;
+    const Observer = view?.MutationObserver;
+    if (!Observer)
+        return;
+    followedSidebars.add(list);
+    let timer;
+    const check = () => {
+        timer = undefined;
+        try {
+            const all = sidebarRows(doc);
+            const focused = all.findIndex(row => row.classList.contains("gpfocus") || !!row.querySelector(".gpfocus"));
+            const open = activeSidebarRow(doc);
+            const active = open ? all.indexOf(open) : -1;
+            if (!sidebarFollowNeeded(focused, active))
+                return;
+            const handler = rowFocusHandler(all[focused]);
+            if (!handler)
+                return;
+            handler({ currentTarget: all[focused], target: all[focused], preventDefault() { }, stopPropagation() { } });
+            settingsMergeStatus.follows = (settingsMergeStatus.follows ?? 0) + 1;
+        }
+        catch { /* Steam's page stays. */ }
+    };
+    const observer = new Observer(() => { if (timer !== undefined)
+        view.clearTimeout(timer); timer = view.setTimeout(check, SIDEBAR_FOLLOW_SETTLE_MS); });
+    observer.observe(list, { subtree: true, attributes: true, attributeFilter: ["class"] });
 }
 
 // Eternal Core 3.3.13 (item 13): Steam's client channel in Quick Access > Core > Power, beside Core's Steam update card

@@ -41,7 +41,6 @@ import { PICTURE_MODES, TV_AUDIO_POLL_MS, TV_SLIDER_GLIDE, createTvVolumeWriter,
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
 // 3.4.8 (item 66): the gear opens Core's group in Steam Settings (the Dashboard's Settings until the merge has drawn).
-import { openCoreSettings } from "./coreSettingsMerge";
 import { qam348Copy, fill348 } from "./core348DashLocale";
 import { micView, type VoiceAnswer } from "./voiceReport";
 import { type StreamAnswer } from "./streamReport";
@@ -57,6 +56,7 @@ import { controllerLayoutRoute } from "./controllerNative";
 import { UsagePane } from "./CoreUsage";
 import { jarvisRuntime } from "./JarvisSection";
 import { coreQamHeader, findQamTitleSlot } from "./coreQamHeader";
+import { qamAc12Copy, quickHeaderIcons, tvBrightnessLevel } from "./coreQamAc12";
 import { createPortal } from "react-dom";
 import { CORE_FOCUS, focusLineLayers } from "./coreFocus";
 import { readSteamControllers } from "./controllerNative";
@@ -469,6 +469,14 @@ html .ph-controls :is([data-core-quick-panel="display"],[data-core-quick-panel="
    the standard row focus (grey plate, crimson bar in the gutter) when focused. */
 html .ph-controls.ph-controls .ph-quick .DialogButton:not(#core-y11):not(#core-y11-row).ph-quick-row{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important}
 html .ph-controls.ph-controls .ph-quick .DialogButton:not(#core-y11):not(#core-y11-row).ph-quick-row:is(.gpfocus,:focus-visible){${coreFocus("row", { important: true })};border-bottom-color:transparent!important}
+/* ---- 3.4.23 (AC12, Vonn's photo 7094646c: the focused Mic tile, muted, read as a white plate) ----
+   A focused tile is always the focus standard's grey plate with the 26 x 3 crimson line, whatever its state: on (muted mic, HDR on)
+   or off, and whatever paints Steam's own focused button (its white DialogButton focus, a filter or a lighter layer).
+   Three ids so nothing of Core UI's Quick Access button rules or the palette reader outranks it. The on-state dot stays. */
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-ac12):not(#core-ac12-tile):not(#core-ac12-focus).ph-quick-tile:is(.gpfocus,:focus-visible),
+html .ph-controls.ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .DialogButton:not(#core-ac12):not(#core-ac12-tile):not(#core-ac12-focus).ph-quick-tile.on:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })};${X23_LINE(26, 3, 4)};border-color:transparent!important;color:${CORE.white}!important;filter:none!important;opacity:1!important;box-shadow:none!important;outline:none!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .ph-quick-tile:is(.gpfocus,:focus-visible) :is(svg,.ph-quick-tile-label){color:${CORE.white}!important;filter:none!important}
+html .ph-controls [data-core-quick-panel="true"] .ph-quick-tiles .ph-quick-tile:is(.gpfocus,:focus-visible)::after{background:transparent!important;box-shadow:none!important}
 
 `;
 
@@ -612,7 +620,17 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     setTvAudio(current => current ? { ...current, volume: level } : current);
     tvVolumeWriter.current.input(level);
   };
-  const [powerRow, setPowerRow] = React.useState(false);
+  // 3.4.23 (AC12): the paired TV's brightness on the main view (OLED light or backlight, whichever the TV reports), written
+  // coalesced like the volume (coreQuickTv.ts createTvVolumeWriter: one write in flight, the TV's echoes held off while
+  // the slider moves).
+  const ac12 = qamAc12Copy(locale);
+  const [tvLevel, setTvLevel] = React.useState<number | null>(null);
+  const tvBrightnessWriter = React.useRef(createTvVolumeWriter({
+    send: level => call<[string, number], unknown>("core_tv_picture_set", "oledLight", level).catch(() => {}),
+    now: () => Date.now(), schedule: (run, ms) => window.setTimeout(run, ms), cancel: timer => window.clearTimeout(timer as number),
+  }));
+  React.useEffect(() => () => tvBrightnessWriter.current.dispose(), []);
+  const setTvBrightness = (level: number) => { setTvLevel(level); tvBrightnessWriter.current.input(level); };
   // 3.4.20 (X23): the live values on the rows: TV picture's mode, Usage's CPU load and temperature, the controller in use.
   const [pictureMode, setPictureMode] = React.useState<string | null>(null);
   React.useEffect(() => {
@@ -625,6 +643,8 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     const read = () => void call<[], unknown>("core_tv_picture").then(value => {
       if (!alive) return;
       const next = parseTvPicture(value);
+      const level = tvBrightnessLevel(next);
+      if (level !== null && tvBrightnessWriter.current.accepts()) setTvLevel(level);
       if (next?.ok && next.mode) { setPictureMode(next.mode); rememberPictureMode(next.mode); return; }
       if (++tries <= 2) timer = window.setTimeout(read, 1500);
     }).catch(() => {});
@@ -707,16 +727,17 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   const outputs: Array<{ id: string; name: string }> = Array.isArray(parts.quick.outputs) ? parts.quick.outputs : [];
   // 3.4.20 (X23, spec §1): Settings, Power and Jarvis on the title row (coreQamHeader.ts, index.tsx CoreTitle), and the
   // update count and the Health alert count beside them while there is one, so nothing the header held goes missing.
-  const headerButtons = pane === "main" ? <>
-    <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={openCoreSettings}><TbSettings /></DialogButton>
-    <DialogButton className="ph-quick-icon" data-core-quick-icon="power" aria-label={more.power} onOKActionDescription={more.power} onClick={() => { if (!openPowerMenu()) setPowerRow(shown => !shown); }}><TbPower /></DialogButton>
+  // 3.4.23 (AC12, Vonn's decision): the title line keeps only the alert and Jarvis (and the update count while updates
+  // wait); Settings and Power live in the Steam menu.
+  const headerIcons = quickHeaderIcons({ jarvis: !!jarvis, updates: waiting.length, alerts: attention ? attention.count : 0 });
+  const headerButtons = pane === "main" ? (headerIcons.length ? <>
     {jarvis ? <DialogButton className={`ph-quick-icon${listening ? " on" : ""}`} data-core-quick-icon="jarvis" aria-label={listening ? words.jarvisListening : words.jarvisTalk}
       onOKActionDescription={listening ? words.jarvisListening : words.jarvisTalk} onClick={() => { void (listening ? jarvis.stop() : jarvis.start("talk")); }}><TbMicrophone /></DialogButton> : null}
     {waiting.length ? <DialogButton className="ph-quick-alerts ph-quick-updates" data-core-quick-icon="updates" aria-label={fillCopy(updateWords.notice, { list: itemList(waiting) })}
       onOKActionDescription={fillCopy(updateWords.notice, { list: itemList(waiting) })} onClick={() => openDashboardAt("updates")}><TbDownload /><span>{waiting.length}</span></DialogButton> : null}
     {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={attentionText(locale, attention.count)} onClick={() => openDashboardAt("health")}>
       <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
-  </> : null;
+  </> : null) : null;
   // 3.4.22 (Z17, Vonn: the title-row icons cannot be reached with the controller): the buttons are no longer handed to
   // the tab title (Steam draws it outside the panel's focus tree). The panel renders them itself (QuickHeaderRow), so they
   // are in its own focus tree, one Up from Audio output; the title store stays empty.
@@ -729,7 +750,6 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   const pictureValue = pictureMode ? ((PICTURE_MODES as readonly string[]).includes(pictureMode) ? tvWords.pictures[pictureMode as PictureModeId] : pictureMode) : "";
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")} data-core-quick-layout="x23">
     {headerButtons ? <QuickHeaderRow>{headerButtons}</QuickHeaderRow> : null}
-    {powerRow ? <PowerActions text={text} /> : null}
     {/* 3.4.20 (X23, spec §2): Audio output as a row (no dark slab): the device's own name and a chevron; A opens the
         outputs. The volume row under it keeps the TV's echo lockout and coalesced writes (coreQuickTv.ts). */}
     <div className="ph-quick-controls ph-quick-card" data-core-quick="audio" data-core-volume-source={tvOutput ? "tv" : "windows"}>
@@ -740,6 +760,12 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
             value={tvAudio?.volume ?? 0} description={tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined} onChange={(value: number) => setTvVolume(value)} />
         </div> : parts.quick.volume}
       </div>
+      {/* 3.4.23 (AC12): TV brightness, the same Core slider and row focus as TV volume (quick-slider-3422). */}
+      {rows.includes("brightness") && tvLevel !== null ? <div className="ph-quick-volume-row ph-quick-brightness-row" data-core-quick-volume="tv-brightness">
+        <div className="ph-quick-slider" data-core-quick-toggle="tv-brightness">
+          <SliderField bottomSeparator="none" label={ac12.tvBrightness} min={0} max={100} step={1} showValue valueSuffix="%" value={tvLevel} onChange={(value: number) => setTvBrightness(value)} />
+        </div>
+      </div> : null}
     </div>
     {rows.includes("toggles") && <QuickTiles words={tileWords} labels={quickTileLabels(locale)} tiles={([
       ...(voice ? [{ id: "mic", name: more.muteMic, on: voice.muted, icon: <TbMicrophoneOff />, onChange: toggleMic }] : []),
@@ -758,7 +784,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
           data-core-overlay={level} onClick={() => setOverlay(level)}>{more[level]}</DialogButton>)}
       </Focusable>
     </div>}
-    {rows.includes("per-game") && game && row("per-game", <TbAdjustments />, more.perGame, () => setPane("game"), game.name ?? "")}
+    {rows.includes("per-game") && game && row("per-game", <TbAdjustments />, ac12.gameProfile, () => setPane("game"), game.name ?? "")}
     {/* 3.4.17 (G8): Usage, moved from the retired Dashboard: a row that opens its pane. */}
     {row("usage", <TbChartLine />, hubCopy(locale).usage, () => setPane("usage"), usageValue)}
     {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)}

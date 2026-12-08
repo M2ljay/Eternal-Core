@@ -22,6 +22,7 @@
 import type { LaunchCopy, LaunchSteps } from "./coreFoldLocale";
 import { CORE_FONT_DISPLAY_FAMILY, CORE_FONT_DISPLAY_VAR, CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { createStarfield, prepareSurface, STARFIELD_MAX_COUNT } from "./coreStarfield";
+import { FAMILY_EMBLEMS } from "./coreMarkArt";
 
 export type LaunchSettings = { enabled: boolean; launch_info: boolean; timeout_enabled: boolean; timeout_seconds: number; exit_delay_seconds: number; imported_from?: string };
 export const DEFAULT_LAUNCH_SETTINGS: LaunchSettings = { enabled: true, launch_info: true, timeout_enabled: false, timeout_seconds: 50, exit_delay_seconds: 3 };
@@ -115,7 +116,9 @@ export function reclaimLaunchCurtain(host: any): number {
 // streak the stars toward the centre (the starfield's own warp) and the screen cuts to black. Reduced motion: no warp,
 // no settle, still stars; it fades. No hero art and no Core emblem: Warp is the game and the stars.
 
-export type LaunchArt = { hero?: string[]; logo: string[]; name: string };
+// 3.4.23 (AC13, Vonn and Gemini 01:21): `icon` the game's own icon inside the crimson ring (Core's emblem when none
+// loads), `subtitle` the platform (a ROM's console, else "Steam") or a mod line.
+export type LaunchArt = { hero?: string[]; logo: string[]; name: string; icon?: string[]; subtitle?: string };
 export type LaunchScreenDeps = {
   settings: () => LaunchSettings;
   standDown: () => boolean;
@@ -128,6 +131,11 @@ export type LaunchScreenDeps = {
   now?: () => number;
   timers?: { set: (fn: () => void, ms: number) => any; clear: (handle: any) => void };
   log?: (line: string) => void;
+  // 3.4.23 (AC13): whether Big Picture's window has the foreground now. When given, a blur before the game's process runs
+  // (a launcher, Steam's own window, a console flashing) does not end Warp: it waits for the game (see lifetime).
+  focused?: () => boolean;
+  // 3.4.23 (AC13): the UI language, for Warp's cancel hint and its "Taking longer than usual" line.
+  locale?: () => string;
 };
 export type LaunchPhase = "" | "showing" | "ready" | "warp" | "cut";
 export type LaunchScreen = {
@@ -137,6 +145,28 @@ export type LaunchScreen = {
 };
 
 export const LAUNCH_ROOT_ID = "core-launch-screen";
+// 3.4.23 (AC13, Vonn and Gemini 01:21): the fade-through once the game's window is live (~0.4 s), the ring's size, how
+// long a step may stand before the rail turns to an indeterminate sweep, and when "Taking longer than usual" shows.
+export const WARP_FADE_MS = 400;
+export const WARP_RING_PX = 96;
+export const WARP_STALL_MS = 8000;
+export const WARP_SLOW_MS = 30_000;
+// The occasional crimson streak's angles (degrees); the white streaks are the starfield's own warp.
+export const WARP_CRIMSON_STREAKS = [18, 152, 236, 301, 77];
+export type WarpWords = { cancel: string; longer: string };
+const WARP_WORDS: Record<string, WarpWords> = {
+  en: { cancel: "Cancel launch", longer: "Taking longer than usual" }, it: { cancel: "Annulla avvio", longer: "Ci vuole più del solito" },
+  es: { cancel: "Cancelar inicio", longer: "Está tardando más de lo normal" }, fr: { cancel: "Annuler le lancement", longer: "Plus long que d'habitude" },
+  de: { cancel: "Start abbrechen", longer: "Dauert länger als üblich" }, pt: { cancel: "Cancelar arranque", longer: "Está a demorar mais do que o habitual" },
+  uk: { cancel: "Скасувати запуск", longer: "Триває довше, ніж зазвичай" }, ru: { cancel: "Отменить запуск", longer: "Это дольше обычного" },
+  zh: { cancel: "取消启动", longer: "比平时花的时间更长" }, ja: { cancel: "起動をキャンセル", longer: "いつもより時間がかかっています" },
+  ko: { cancel: "실행 취소", longer: "평소보다 오래 걸리고 있습니다" }, hi: { cancel: "लॉन्च रद्द करें", longer: "सामान्य से ज़्यादा समय लग रहा है" },
+};
+export const warpLanguages = Object.keys(WARP_WORDS);
+export function warpWords(locale: string): WarpWords {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return WARP_WORDS[language === "ua" ? "uk" : language] ?? WARP_WORDS.en;
+}
 // The step text's crossfade, the logo's entrance settle and the hand-off warp (the mock-up's 5.3 s to 6.2 s).
 export const STEP_FADE_MS = 180;
 export const LOGO_SETTLE = 0.985;
@@ -172,12 +202,15 @@ export const CLOSE_GLYPH_SVG = `<svg class="core-ls-glyph" viewBox="0 0 24 24" w
   + `<circle cx="12" cy="4.5" r="3" fill="rgba(154,164,174,.38)"/><circle cx="4.5" cy="12" r="3" fill="rgba(154,164,174,.38)"/>`
   + `<circle cx="19.5" cy="12" r="3" fill="#E8EEF5"/><circle cx="12" cy="19.5" r="3" fill="rgba(154,164,174,.38)"/></svg>`;
 
+// 3.4.23 (AC13): Core's own emblem (the family's mark, never a new one) in the ring until the game's icon loads.
+const CORE_EMBLEM_MARKUP = FAMILY_EMBLEMS.core.alone;
+
 const DISPLAY_FONT = `var(${CORE_FONT_DISPLAY_VAR},"${CORE_FONT_DISPLAY_FAMILY}","Rajdhani","Motiva Sans",Arial,sans-serif)`;
 
 export const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}{position:fixed;inset:0;z-index:2147483600;background:#000;color:#D6DCE4;opacity:0;transition:opacity 220ms ease-out;pointer-events:auto;overflow:hidden;font-family:inherit}
 #${LAUNCH_ROOT_ID}.core-ls-in{opacity:1}
-#${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity 450ms ease-in}
+#${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity ${WARP_FADE_MS}ms ease-in}
 #${LAUNCH_ROOT_ID} .core-ls-stars{position:absolute;inset:0;width:100%;height:100%;display:block}
 #${LAUNCH_ROOT_ID} .core-ls-center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(56vw,900px);display:flex;flex-direction:column;align-items:center}
 #${LAUNCH_ROOT_ID} .core-ls-logo{max-width:min(40vw,760px);max-height:22vh;object-fit:contain;opacity:0;transform:scale(${LOGO_SETTLE});transition:opacity 700ms cubic-bezier(.22,1,.36,1) 150ms,transform 700ms cubic-bezier(.22,1,.36,1) 150ms}
@@ -197,8 +230,30 @@ export const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-line,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-step,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-hint{opacity:0;transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .33) cubic-bezier(.65,0,.35,1)}
 #${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-center{opacity:0;transform:translate(-50%,-50%) scale(1.06);transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .6) cubic-bezier(.65,0,.35,1) calc(var(--core-ls-warp,${WARP_MS}ms) * .28),transform var(--core-ls-warp,${WARP_MS}ms) cubic-bezier(.55,.055,.675,.19)}
 #${LAUNCH_ROOT_ID}.core-ls-cutting .core-ls-cut{opacity:1}
+/* 3.4.23 (AC13): the pulsing crimson Core ring around the game's icon, the title's subtitle, the stalled sweep, the
+   "Taking longer than usual" line and the occasional crimson streak over the white warp. */
+#${LAUNCH_ROOT_ID} .core-ls-ring{position:relative;width:${WARP_RING_PX}px;height:${WARP_RING_PX}px;margin-bottom:3vh;border-radius:50%;border:3px solid #E0314A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;animation:core-ls-pulse 1.8s ease-in-out infinite}
+#${LAUNCH_ROOT_ID} .core-ls-ring img,#${LAUNCH_ROOT_ID} .core-ls-ring svg{width:62%;height:62%;object-fit:contain;border-radius:12px;display:block}
+@keyframes core-ls-pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,49,74,.55);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(224,49,74,0);transform:scale(1.03)}}
+#${LAUNCH_ROOT_ID} .core-ls-sub{margin-top:1.2vh;font-family:${DISPLAY_FONT};font-weight:600;font-size:1.7vh;letter-spacing:.18em;text-transform:uppercase;color:#9AA4AE;text-align:center}
+#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill{width:100%!important;background:rgba(224,49,74,.35)}
+#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill::after{width:28%;left:-28%;background:#E0314A}
+#${LAUNCH_ROOT_ID} .core-ls-longer{position:absolute;left:0;right:0;bottom:12vh;text-align:center;font-size:1.7vh;color:#6E7782;opacity:0;transition:opacity 600ms ease}
+#${LAUNCH_ROOT_ID}.core-ls-slow .core-ls-longer{opacity:1}
+#${LAUNCH_ROOT_ID} .core-ls-streak{position:absolute;left:50%;top:46%;width:9vw;height:2px;border-radius:2px;background:#E0314A;opacity:0;transform-origin:0 50%;animation:core-ls-streak 2.8s cubic-bezier(.55,.055,.675,.19) infinite}
+@keyframes core-ls-streak{0%{opacity:0;transform:rotate(var(--a)) translateX(4vw) scaleX(.2)}25%{opacity:.85}100%{opacity:0;transform:rotate(var(--a)) translateX(60vw) scaleX(1.4)}}
+@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-ring,#${LAUNCH_ROOT_ID} .core-ls-streak{animation:none}#${LAUNCH_ROOT_ID} .core-ls-streak{display:none}}
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-logo,#${LAUNCH_ROOT_ID} .core-ls-name{transform:none!important;transition:opacity 300ms}#${LAUNCH_ROOT_ID} .core-ls-fill::after{animation:none}#${LAUNCH_ROOT_ID} .core-ls-fill{transition:none}}
 `;
+
+// 3.4.23 (AC13): the prefix of every launch diagnostic line, and Steam's event arguments as one short readable line (strings
+// and numbers only, nothing longer than 40 characters each, at most 6).
+export const LAUNCH_LOG_PREFIX = "Core launch:";
+export function describeArgs(args: unknown[]): string {
+  const parts = (Array.isArray(args) ? args : []).slice(0, 6).map(value =>
+    typeof value === "string" ? JSON.stringify(value.slice(0, 40)) : typeof value === "number" || typeof value === "boolean" ? String(value) : value == null ? String(value) : typeof value);
+  return `[${parts.join(", ")}]`;
+}
 
 export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
   const now = deps.now ?? (() => Date.now());
@@ -207,8 +262,13 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
   let appid = 0, step = "", running = false, ready = false, shownAt = 0, progress = 0, phase: LaunchPhase = "";
   let sky: { stop(): void; warp(lengthMs: number): void } | undefined;
   const handles: Record<string, any> = {};
+  // 3.4.23 (AC13, Vonn: Warp did not play on the TV at all on 3.4.22): every launch step Core sees, as "Core launch:" lines
+  // (coreFoldRuntime.ts keeps them in Core's notes, so the next Core UI snapshot carries them, and across a reload).
+  let blurredEarly = false;
+  const trace = (line: string) => { try { deps.log?.(`${LAUNCH_LOG_PREFIX} ${line}`); } catch { /* Diagnostics only. */ } };
   const arm = (name: string, ms: number, fn: () => void) => { if (handles[name] !== undefined) timers.clear(handles[name]); handles[name] = timers.set(() => { handles[name] = undefined; fn(); }, Math.max(0, ms)); };
   const disarm = () => { for (const name of Object.keys(handles)) { if (handles[name] !== undefined) timers.clear(handles[name]); handles[name] = undefined; } };
+  const safeFocused = () => { try { return deps.focused?.() !== false; } catch { return true; } };
   const reducedNow = (doc?: Document) => {
     try { return deps.reduced ? deps.reduced() === true : doc?.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true; } catch { return false; }
   };
@@ -221,6 +281,9 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
 
   // The step: the old words fade out while the new ones fade in (STEP_FADE_MS), then the old are removed.
   const setStep = (key: keyof LaunchSteps | "") => {
+    // 3.4.23 (AC13): a step that stands longer than WARP_STALL_MS turns the rail into an indeterminate sweep.
+    if (root) { try { root.classList.remove("core-ls-stalled"); } catch { /* Next step. */ } arm("stall", WARP_STALL_MS, () => { try { root?.classList.add("core-ls-stalled"); } catch { /* Still runs. */ } trace(`step "${step || "none"}" stalled (sweep shown)`); }); }
+    if (key !== step) trace(`Warp shows step ${key || "none"}`);
     step = key;
     setProgress(launchProgress(progress, key));
     if (!root) return;
@@ -281,16 +344,30 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     el.id = LAUNCH_ROOT_ID;
     el.setAttribute("data-core-launch-screen", String(id));
     el.setAttribute("role", "status");
+    const words = warpWords((() => { try { return deps.locale?.() ?? "en"; } catch { return "en"; } })());
     el.innerHTML = `<canvas class="core-ls-stars" aria-hidden="true"></canvas>`
-      + `<div class="core-ls-center">${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
+      + WARP_CRIMSON_STREAKS.map((angle, i) => `<i class="core-ls-streak" aria-hidden="true" style="--a:${angle}deg;animation-delay:${(i * 0.9).toFixed(1)}s"></i>`).join("")
+      + `<div class="core-ls-center"><div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
+      + (art.subtitle ? `<div class="core-ls-sub">${esc(art.subtitle)}</div>` : "")
       + `<div class="core-ls-line"><div class="core-ls-fill"></div></div><div class="core-ls-step" aria-live="polite"></div></div>`
-      + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(copy.close)}</span></div>`
+      + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(`B · ${words.cancel}`)}</span></div>`
+      + `<div class="core-ls-longer" role="status">${esc(words.longer)}</div>`
       + `<div class="core-ls-cut"></div>`;
+    void copy;
     (doc.body ?? doc.documentElement).appendChild(el);
     // Logo: the first source that loads; none, the game's name.
     const logo = el.querySelector(".core-ls-logo") as HTMLImageElement, name = el.querySelector(".core-ls-name") as HTMLElement | null;
     const tryLogo = (i: number) => { if (i >= art.logo.length) { if (name) name.hidden = false; return; } logo.onload = () => { logo.hidden = false; logo.classList.add("core-ls-loaded"); }; logo.onerror = () => tryLogo(i + 1); logo.src = art.logo[i]; };
     try { tryLogo(0); } catch { if (name) name.hidden = false; }
+    // 3.4.23 (AC13): the game's icon in the ring, the first that loads; none, Core's emblem stays.
+    const ring = el.querySelector(".core-ls-ring") as HTMLElement | null;
+    const icons = Array.isArray(art.icon) ? art.icon.filter(Boolean) : [];
+    const tryIcon = (i: number) => {
+      if (!ring || i >= icons.length || !doc.createElement) return;
+      const img = doc.createElement("img");
+      img.alt = ""; img.onload = () => { try { ring.innerHTML = ""; ring.appendChild(img); } catch { /* The emblem stays. */ } }; img.onerror = () => tryIcon(i + 1); img.src = icons[i];
+    };
+    try { tryIcon(0); } catch { /* The emblem stays. */ }
     // Next frame: the fade in.
     (doc.defaultView?.requestAnimationFrame ?? ((fn: () => void) => timers.set(fn, 16)))(() => el.classList.add("core-ls-in"));
     return el;
@@ -303,8 +380,9 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     root = undefined; sky = undefined;
     const was = appid;
     appid = 0; step = ""; running = false; ready = false; progress = 0; phase = "";
+    blurredEarly = false;
     if (!el) { stars?.stop(); return; }
-    deps.log?.(`[Core] launch screen closed (${reason}, app ${was})`);
+    trace(`Warp closed (${reason}, app ${was}, shown ${Math.round(now() - shownAt)} ms)`);
     // The hand-off after the warp: a cut to black, then gone. Anything else fades.
     if (warped || (reason === "game ready" && warpPlan(0, reducedNow(rootDoc)))) {
       phase = "";
@@ -321,15 +399,17 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     const settings = deps.settings();
     let standDown = false;
     try { standDown = deps.standDown(); } catch { standDown = true; }
-    if (!settings.enabled || standDown || !id) return;
+    if (!settings.enabled || standDown || !id) { trace(`Warp not shown (app ${id}: ${!id ? "no app id" : !settings.enabled ? "launch screen off in Settings" : "standing down for the Launch Curtain plugin"})`); return; }
     const doc = deps.doc();
-    if (!doc) return;
+    if (!doc) { trace(`Warp not shown (app ${id}: Big Picture's document not found)`); return; }
     if (root) close("next launch");
     rootDoc = doc;
-    try { root = render(doc, id); } catch (error) { root = undefined; deps.log?.(`[Core] launch screen could not be drawn`); return; }
+    try { root = render(doc, id); } catch (error) { root = undefined; trace(`Warp could not be drawn (app ${id}: ${String((error as any)?.message ?? error).slice(0, 120)})`); return; }
+    trace(`Warp shown (app ${id}, exit delay ${settings.exit_delay_seconds} s${settings.timeout_enabled ? `, timeout ${settings.timeout_seconds} s` : ""})`);
     try { sky = startSky(doc, root, reducedNow(doc)); } catch { sky = undefined; }
     appid = id; shownAt = now(); running = false; ready = false; progress = 0; phase = "showing";
     setStep("starting");
+    arm("slow", WARP_SLOW_MS, () => { try { root?.classList.add("core-ls-slow"); } catch { /* Still runs. */ } trace("taking longer than usual (hint shown)"); });
     arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
     if (settings.timeout_enabled) arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
   };
@@ -340,6 +420,8 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     ready = true; phase = "ready";
     setProgress(1);
     const delay = deps.settings().exit_delay_seconds * 1000;
+    if (handles.stall !== undefined) { timers.clear(handles.stall); handles.stall = undefined; }
+    try { root.classList.remove("core-ls-stalled"); } catch { /* Ready anyway. */ }
     const plan = warpPlan(delay, reducedNow(rootDoc));
     if (plan && plan.lengthMs > 0) arm("warp", plan.startMs, () => {
       if (!root) return;
@@ -354,33 +436,67 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
   return {
     visible: () => !!root,
     state: () => ({ appid, step, running, ready, phase, progress }),
-    start(args) { const { appid: id, launch } = launchStart(args); if (launch) show(id); },
+    start(args) { const { appid: id, launch } = launchStart(args); trace(`start ${describeArgs(args)} -> app ${id}${launch ? "" : " (not a launch)"}`); if (launch) show(id); },
     task(args) {
+      const key = launchTask(args);
+      trace(`step ${describeArgs(args)} -> ${key === undefined ? "unknown" : key || "none"}${root ? "" : " (Warp not up)"}`);
       if (!root) return;
       if (isCancelled(args)) { close("cancelled"); return; }
-      const key = launchTask(args);
       if (key === "hand-back") close("Steam asks the user");
       else if (key !== undefined) setStep(key);
     },
-    end(args) { if (!root) return; if (isCancelled(args)) close("cancelled"); else { setStep("waitingGame"); if (running) arm("grace", RUNNING_GRACE_MS, () => close("no window")); } },
-    error() { close("error"); },
+    end(args) {
+      trace(`end ${describeArgs(args)}${root ? "" : " (Warp not up)"}`);
+      if (!root) return; if (isCancelled(args)) close("cancelled"); else { setStep("waitingGame"); if (running) arm("grace", RUNNING_GRACE_MS, () => close("no window")); }
+    },
+    error() { trace(`Steam reported an error${root ? "" : " (Warp not up)"}`); close("error"); },
     lifetime(id, isRunning) {
+      trace(`app ${id} ${isRunning ? "running" : "stopped"}${root ? "" : " (Warp not up)"}`);
       if (!root || (id && appid && id !== appid)) return;
       if (!isRunning) { close("game stopped"); return; }
       running = true;
       setStep("waitingGame");
       arm("grace", RUNNING_GRACE_MS, () => close("no window"));
+      // 3.4.23 (AC13): Big Picture already lost the foreground before the game ran (and has not had it back): the game's
+      // window is what holds it now.
+      if (blurredEarly && deps.focused && !safeFocused()) { blurredEarly = false; finishSoon("game ready"); }
     },
-    // Big Picture lost the foreground: the game's window is up.
-    blur() { if (root && now() - shownAt > CLOSE_IGNORE_MS) finishSoon("game ready"); },
+    // Big Picture lost the foreground: the game's window is up. 3.4.23 (AC13): with `focused` known, only once the game's
+    // process runs; before that Warp stays (a launcher or Steam's own window took the foreground) and lifetime finishes it.
+    blur() {
+      if (!root) return;
+      if (now() - shownAt <= CLOSE_IGNORE_MS) { trace("Big Picture lost the foreground (ignored: the launch press)"); return; }
+      if (deps.focused && !running) { blurredEarly = true; trace("Big Picture lost the foreground before the game runs (Warp stays)"); return; }
+      if (phase !== "ready" && phase !== "warp") trace("Big Picture lost the foreground: the game is up");
+      finishSoon("game ready");
+    },
     close(reason) { if (reason === "B" && now() - shownAt < CLOSE_IGNORE_MS) return; close(reason); },
   };
 }
 
+// 3.4.23 (AC13): the launch screen's wiring as the UI Tour reads it (coreUiTour.ts "launch-probe" step logs it).
+export type LaunchProbe = { hooks: Record<string, boolean>; wiredAt: string };
+const PROBE_KEY = Symbol.for("core.launch.probe.v1");
+export function setLaunchProbe(probe: LaunchProbe | undefined): void { try { (globalThis as any)[PROBE_KEY] = probe; } catch { /* Diagnostics only. */ } }
+export function readLaunchProbe(): LaunchProbe | undefined { try { return (globalThis as any)[PROBE_KEY]; } catch { return undefined; } }
+
+// 3.4.23 (AC13): what a controller input message means for Warp: "B" (close) or "" (nothing).
+export const GAMEPAD_BUTTON_B = 1;
+export function launchCloseVerdict(message: unknown[], pads: any[]): "B" | "" {
+  const button = Array.isArray(message) ? message[1] : undefined, pressed = Array.isArray(message) ? message[2] : undefined;
+  if (typeof button === "number") return button === GAMEPAD_BUTTON_B && pressed !== false ? "B" : "";
+  return pads.some(pad => pad?.buttons?.[GAMEPAD_BUTTON_B]?.pressed) ? "B" : "";
+}
+
 // Wires the screen to Steam: GameAction events, app lifetime, Big Picture's focus and the B button. Answers the undo.
-export function wireLaunchScreen(screen: LaunchScreen, steam: any, doc: () => Document | undefined, gamepads: () => any[] = () => []): () => void {
+export function wireLaunchScreen(screen: LaunchScreen, steam: any, doc: () => Document | undefined, gamepads: () => any[] = () => [], log?: (line: string) => void): () => void {
   const releases: Array<() => void> = [];
+  // 3.4.23 (AC13): which of Steam's launch hooks took Core's listener, for the log and the UI Tour's launch probe
+  // (launchProbe below), so a launch Warp never saw can be told from a hook that never registered.
+  const hooks: Record<string, boolean> = {};
+  let current = "";
   const keep = (registration: any) => {
+    if (current) hooks[current] = !!registration;
     if (!registration) return;
     releases.push(() => { try { if (typeof registration === "function") registration(); else (registration.unregister ?? registration.Unregister)?.call(registration); } catch { /* Gone. */ } });
   };
@@ -396,20 +512,20 @@ export function wireLaunchScreen(screen: LaunchScreen, steam: any, doc: () => Do
     if (on) launchingTimer = setTimeout(() => launching(false), FAIL_OPEN_MS);
   };
   releases.push(() => launching(false));
-  try { keep(apps?.RegisterForGameActionStart?.((...args: unknown[]) => { launching(launchStart(args).launch); screen.start(args); })); } catch { /* Not on this client. */ }
-  try { keep(apps?.RegisterForGameActionTaskChange?.((...args: unknown[]) => screen.task(args))); } catch { /* Not on this client. */ }
-  try { keep(apps?.RegisterForGameActionEnd?.((...args: unknown[]) => { launching(false); screen.end(args); })); } catch { /* Not on this client. */ }
-  try { keep(apps?.RegisterForGameActionShowError?.(() => { launching(false); screen.error(); })); } catch { /* Not on this client. */ }
-  try { keep(sessions?.RegisterForAppLifetimeNotifications?.((note: any) => { launching(false); screen.lifetime(Number(note?.unAppID) || 0, !!note?.bRunning); })); } catch { /* Not on this client. */ }
+  try { current = "GameActionStart"; hooks[current] = false; keep(apps?.RegisterForGameActionStart?.((...args: unknown[]) => { launching(launchStart(args).launch); screen.start(args); })); } catch { /* Not on this client. */ }
+  try { current = "GameActionTaskChange"; hooks[current] = false; keep(apps?.RegisterForGameActionTaskChange?.((...args: unknown[]) => screen.task(args))); } catch { /* Not on this client. */ }
+  try { current = "GameActionEnd"; hooks[current] = false; keep(apps?.RegisterForGameActionEnd?.((...args: unknown[]) => { launching(false); screen.end(args); })); } catch { /* Not on this client. */ }
+  try { current = "GameActionShowError"; hooks[current] = false; keep(apps?.RegisterForGameActionShowError?.(() => { launching(false); screen.error(); })); } catch { /* Not on this client. */ }
+  try { current = "AppLifetime"; hooks[current] = false; keep(sessions?.RegisterForAppLifetimeNotifications?.((note: any) => { launching(false); screen.lifetime(Number(note?.unAppID) || 0, !!note?.bRunning); })); } catch { /* Not on this client. */ }
   try {
-    keep(input?.RegisterForControllerInputMessages?.(() => {
+    current = "ControllerInput"; hooks[current] = false; keep(input?.RegisterForControllerInputMessages?.((...message: unknown[]) => {
       if (!screen.visible()) return;
-      let pads: any[] = [];
-      try { pads = gamepads().filter(Boolean); } catch { pads = []; }
-      const b = pads.some(pad => pad?.buttons?.[1]?.pressed);
-      // Launch Curtain's rule, narrowed: B on a pad the browser sees (a stick moved there never closes); with no pad
-      // the browser can see (the Steam Controller), its input closes.
-      if (b || pads.length === 0) screen.close("B");
+      // 3.4.23 (AC13): Steam calls this with (controller, button, pressed, x, y) for every controller input (steamui ui.js
+      // HandleControllerInputMessages; EGamepadButton B is 1). Until 3.4.22, with no pad the browser could see (always the
+      // case in Big Picture, where Steam Input owns the pads) ANY input closed Warp, an A release or a bumper included.
+      // Now only B pressed closes it; a call without a button number falls back to a B on a pad the browser sees.
+      const verdict = launchCloseVerdict(message, (() => { try { return gamepads().filter(Boolean); } catch { return []; } })());
+      if (verdict === "B") screen.close("B");
     }));
   } catch { /* Not on this client. */ }
   // Big Picture's window: losing the foreground means the game is up; Escape / Backspace close from a keyboard.
@@ -425,7 +541,10 @@ export function wireLaunchScreen(screen: LaunchScreen, steam: any, doc: () => Do
     try { bound?.defaultView?.addEventListener("blur", onBlur); bound?.addEventListener("visibilitychange", onVisibility); bound?.addEventListener("keydown", onKey as any, true); } catch { /* Next pass. */ }
   };
   const unbind = () => { try { bound?.defaultView?.removeEventListener("blur", onBlur); bound?.removeEventListener("visibilitychange", onVisibility); bound?.removeEventListener("keydown", onKey as any, true); } catch { /* Gone. */ } bound = undefined; };
+  current = "";
   bind();
   const rebind = setInterval(bind, 5000);
+  setLaunchProbe({ hooks: { ...hooks }, wiredAt: new Date().toISOString() });
+  try { log?.(`${LAUNCH_LOG_PREFIX} hooks ${Object.entries(hooks).map(([name, on]) => `${name}=${on ? "on" : "MISSING"}`).join(" ")}`); } catch { /* Diagnostics only. */ }
   return () => { clearInterval(rebind); unbind(); for (const release of releases.splice(0)) release(); screen.close("unload"); };
 }

@@ -28,6 +28,7 @@ import { currentCoreQamTabId, currentJarvisTabId, setDeckyTabTourReveal } from "
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { getQamLayoutPreferences } from "./qamLayoutRuntime";
+import { readLaunchProbe } from "./coreLaunchScreen";
 import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, collectorTabModel, COLLECTOR_TAB_BAR, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
@@ -131,11 +132,20 @@ export const MENU_FOCUS_DELAY_MS = 350;
 // the open page's entry (else the first), a later pass sends Steam's own gamepad Down to the menu (its navigation then
 // takes the focus, as a controller press would). MENU_FOCUS_PASSES passes, MENU_FOCUS_DELAY_MS apart.
 export const MENU_FOCUS_PASSES = 4;
+// 3.4.23 (AB6, tour 3.4.22: steam-menu-down timed out, "one Down never reached"): a merged class map holds every client's
+// class for a key, "a|b" (the 3.4.22 snapshot: Menu is :is(.s1FCUcjnu-HHPONgHERgk,._23IDiI-F_FxXotrgpY71r8)); the first
+// alternative alone named a class this client does not draw, so the Menu was never found and no Down was sent. Every
+// alternative now counts.
+export function menuMapSelector(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  const list = value.split("|").map(part => part.trim().split(/\s+/).filter(Boolean)).filter(part => part.length).map(part => "." + part.join("."));
+  return list.length === 0 ? undefined : list.length === 1 ? list[0] : `:is(${list.join(",")})`;
+}
 function focusMenuEntrySoon(pass = 0) {
   window.setTimeout(() => {
     try {
       const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
-      const cls = (key: string) => { const value = maps?.mainmenu?.[key]; return typeof value === "string" && value ? "." + value.split("|")[0].trim().split(/\s+/).join(".") : undefined; };
+      const cls = (key: string) => menuMapSelector(maps?.mainmenu?.[key]);
       const item = cls("Item");
       if (!item) return;
       for (const doc of lookupDocs()) {
@@ -162,7 +172,7 @@ function menuDownSoon() {
   window.setTimeout(() => {
     try {
       const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
-      const cls = (key: string) => { const value = maps?.mainmenu?.[key]; return typeof value === "string" && value ? "." + value.split("|")[0].trim().split(/\s+/).join(".") : undefined; };
+      const cls = (key: string) => menuMapSelector(maps?.mainmenu?.[key]);
       const item = cls("Item");
       for (const doc of lookupDocs()) {
         const menu = cls("Menu") ? doc.querySelector(cls("Menu")!) : null;
@@ -171,6 +181,36 @@ function menuDownSoon() {
         if (!focused) continue;
         pressDown(focused);
         menuDownAt = Date.now();
+        break;
+      }
+    } catch { /* The menu as it is. */ }
+  }, MENU_FOCUS_DELAY_MS * (MENU_FOCUS_PASSES + 1));
+}
+// 3.4.23 (AC14, AB6): the Steam menu's last row focused the way the controller gets there: from the focused row, one
+// gamepad Down per row below it (Steam's own navigation scrolls each into view), then the check measures the last row.
+let menuLastAt = 0;
+export const MENU_LAST_STEP_MS = 70;
+function menuLastSoon() {
+  menuLastAt = 0;
+  window.setTimeout(() => {
+    try {
+      const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
+      const item = menuMapSelector(maps?.mainmenu?.Item), menuSel = menuMapSelector(maps?.mainmenu?.Menu);
+      if (!item || !menuSel) return;
+      for (const doc of lookupDocs()) {
+        const menu = doc.querySelector(menuSel);
+        if (!menu || !visibleElement(menu)) continue;
+        const items = Array.from(menu.querySelectorAll(item));
+        if (!items.length) continue;
+        let presses = items.length;
+        const step = () => {
+          const focused = menu.querySelector(".gpfocus") ?? (doc.activeElement && menu.contains(doc.activeElement) ? doc.activeElement : null) ?? items[0];
+          const last = items[items.length - 1];
+          if (presses-- <= 0 || last === focused || last.contains(focused) || last.matches?.(".gpfocus") || last.querySelector?.(".gpfocus")) { menuLastAt = Date.now(); return; }
+          pressDown(focused);
+          window.setTimeout(step, MENU_LAST_STEP_MS);
+        };
+        step();
         break;
       }
     } catch { /* The menu as it is. */ }
@@ -936,6 +976,9 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function") store.OpenMainMenu(); else Navigation.OpenMainMenu(); focusMenuEntrySoon(); },
       menuDown: () => menuDownSoon(),
       menuDownDone: () => menuDownAt > 0 && Date.now() - menuDownAt >= MENU_DOWN_SETTLE_MS,
+      menuLast: () => menuLastSoon(),
+      menuLastDone: () => menuLastAt > 0 && Date.now() - menuLastAt >= MENU_DOWN_SETTLE_MS,
+      launchProbe: () => readLaunchProbe(),
       openPowerMenu: typeof Navigation?.OpenPowerMenu === "function" ? () => Navigation.OpenPowerMenu() : undefined,
       openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(tab); else Navigation.OpenQuickAccessMenu(tab); },
       closeMenus: () => { try { Navigation?.CloseSideMenus?.(); } catch { /* Closed. */ } },
