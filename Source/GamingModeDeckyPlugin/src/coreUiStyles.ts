@@ -20,6 +20,8 @@
 // all pure): tests run it against fake Decky 3 and Decky 4 libraries.
 
 import { findClassModule } from "./steamModules";
+// 3.4.22 (Z22): the controller stat's own class names, learned once by coreUiDom.ts markControllerStats.
+import { learnedControllerStatClasses } from "./coreLearnedClasses";
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
@@ -2049,7 +2051,9 @@ function rules(mark: string | undefined): Rule[] {
       if (!play.length) return "";
       const steam = ":not(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle):not(.romm-game-view *)";
       const focused = play.map(sel => `${sel}${steam}:is(.gpfocus,:focus-visible,:focus)${CORE_UI_BOOST.repeat(2)}`);
-      return `${focused.join(",")}{${imp({ "background-color": CORE_LIFTED.crimson })}}`;
+      // 3.4.22 (Z4): the 3.4.21 capture measured this Play #8B1C2C: Steam does not brighten it now, so the "lifted"
+      // value showed as written. Steam's Play is written at the true crimson, as The Collector's.
+      return `${focused.join(",")}{${imp({ "background-color": CORE_STEAM_FOCUS.crimson })}}`;
     } },
     // 3.4.21 (Y8, Y15, tour 54: the power menu sat over the blurred Home, Steam's "Power" title above the emblem, the
     // focused Sleep light grey). From the snapshot: the dim is Steam's own ModalOverlayBackground (rgba(0,0,0,.85), the
@@ -2071,8 +2075,80 @@ function rules(mark: string | undefined): Rule[] {
         `${menu} > :has(${marker})${CORE_UI_BOOST}{${imp({ transform: "none", "will-change": "auto", overflow: "visible", contain: "none", filter: "none", "backdrop-filter": "none" })}}` +
         `${ROOT} .core-power-list::before{${imp({ content: '""', position: "fixed", left: "0", top: "0", width: "100vw", height: "100vh", "z-index": "-1", "background-color": C.black, "pointer-events": "none" })}}` +
         `${ROOT} .core-power-list .core-power-backdrop{${imp({ position: "fixed", left: "0", top: "0", width: "100vw", height: "100vh", "z-index": "-1", "background-color": C.black, "pointer-events": "none", overflow: "hidden" })}}` +
-        (lifted.length ? `${lifted.join(",")}{${imp({ "background-color": CORE_LIFTED.fill, ...focusEdgeLayers(C.crimson, { widthPx: 3, insetPx: 6, endPx: POWER_LIST.barEndPx }) })}}` : "");
+        // 3.4.22 (Z4): the 3.4.21 capture measured the focused Steam rows #2A2F35 (as written, no brightening): they take
+        // the standard's #4B545D plate, as Core's own rows.
+        (lifted.length ? `${lifted.join(",")}{${imp({ "background-color": CORE_STEAM_FOCUS.fill, ...focusEdgeLayers(C.crimson, { widthPx: 3, insetPx: 6, endPx: POWER_LIST.barEndPx }) })}}` : "");
     } },
+    // 3.4.22 (Z30, Vonn's photo: Steam's launch screen, "Launching executable" over the art, sat in a huge light plate with
+    // a crimson left bar). Steam's launch status panel takes the focus while it launches, and on the game page's route
+    // the palette reader's focus row (game-palette, [data-core-pal-seen]) gave it Core's wide-row plate, as Media's empty
+    // state had (Y4). No class map Core knows names that panel (no snapshot of the launch screen exists yet), so it is
+    // reached by the launch itself: while Steam launches (html[data-core-game-launching], set and cleared by Steam's
+    // GameAction events, coreLaunchScreen.ts wireLaunchScreen) no focused element that is not a real control (a button, a
+    // tab) draws a plate or a bar, so the spinner and its line float over the art. Buttons Steam shows meanwhile (an
+    // agreement, launch options) keep their look.
+    { id: "game-launch-3422", needs: [["header", "Header"]], css: () => {
+      const notControl = ':not(button,.DialogButton,[role="tab"],[role="button"],input,[data-core-ui-chrome],[data-core-ui-chrome] *)';
+      const focused = `${ROOT} [data-react-nav-root]:is(html[${GAME_LAUNCHING_ATTR}] *) :is(.Focusable,[${PALETTE_SEEN_ATTR}]):is(.gpfocus,:focus-visible)${notControl}${CORE_UI_BOOST.repeat(3)}`;
+      return `${focused}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent", filter: "none" })}}` +
+        `${focused}::before,${focused}::after{${imp({ display: "none", opacity: "0", animation: "none" })}}`;
+    } },
+    // 3.4.22 (Z25, Vonn's video: Activity's "Say something about this game to your friends..." bar and the GAME RELEASE
+    // card drawn as bright slate slabs as the tab opened, until the palette reader marked them). Option B from frame 0, by
+    // the class maps alone: inside a Steam game page's sections (appsection AppDetailsSectionContainer; tour 20: the
+    // composer is that section's textarea, div._31ptFGGMZrSQc5BCX1e5lm textarea._1JlC29Ic6L-QvL-39X_d-X, computed
+    // #2A2F36 only once marked) the composer is clear with a hairline, and a selectable card at rest has no fill of its
+    // own (its art, a background image, stays). Focus keeps the standard's look (these rules never touch a focused one).
+    { id: "game-activity-slabs-3422", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
+      const sections = [`${ROOT} ${s("appsection", "AppDetailsSectionContainer")}`, ...(s("appsection", "RightColumnSection") ? [`${ROOT} ${s("appsection", "RightColumnSection")}`] : [])].map(sel => `${sel}:not(.romm-game-view *)`);
+      const rest = ":not(.gpfocus):not(.gpfocuswithin):not(:focus):not(:focus-visible)";
+      const composer = sections.map(sel => `${sel} textarea${rest}`);
+      const cards = sections.map(sel => `${sel} .Panel.Focusable${rest}:not(button,.DialogButton,[role="button"],[role="tab"])`);
+      return `${composer.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", border: `1px solid ${ACTIVITY_HAIRLINE}`, "box-shadow": "none" })}}` +
+        `${cards.join(",")}{${imp({ "background-color": "transparent", "box-shadow": "none" })}}`;
+    } },
+    // 3.4.22 (Z24, Vonn's video: Steam's loading skeletons a wall of opaque grey blocks over the Starfield on every switch
+    // to Community). The skeletons are empty blocks Steam fills and animates while the tab loads; on Community
+    // (html[data-core-game-tab="community"], written with the route, coreChromeState.ts routeGameTab) every empty block in
+    // the tab's scroller is near-invisible: rgba(255,255,255,.03) with a 1 px rgba(255,255,255,.06) edge and no shimmer.
+    // A block whose art is set inline (style background-image) keeps it.
+    { id: "game-community-skeletons-3422", needs: [["appdetails", "AppDetailsContainer"]], css: s => {
+      const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}:is(html[data-core-game-tab="community"] *)`;
+      const scrollers = [s("tabbedpage", "TabContentsScroll"), "._TabContentsScroll"].filter(Boolean).map(sel => `${box} ${sel}:not(.romm-game-view *)`);
+      const blocks = scrollers.map(sel => `${sel} div:empty:not([style*="background-image"]):not([class*="core-"])`);
+      return `${blocks.join(",")}{${imp({ "background-color": COMMUNITY_SKELETON.fill, "background-image": "none", "box-shadow": "none", outline: `1px solid ${COMMUNITY_SKELETON.edge}`, "outline-offset": "-1px", animation: "none", opacity: "1" })}}`;
+    } },
+    // 3.4.22 (Z8, tour 3.4.21 game-parity: "tab row at 73.65 px on Steam, 25.9 px on the ROM page"). Steam's row is sticky
+    // (game-tabs-clear-3420: top 0, a 40 px black top border pulled up by a -40 px margin) and stops under Steam's own
+    // compact play strip, which Steam keeps at the top of screen two; that strip carries Play, so Steam's row stays where
+    // it is (the design's reference). The ROM page's row (.romm-game-view .romm-tab-bar, 26-game-rom.json) was only
+    // relative, so it sat wherever the page was scrolled. It is now sticky the same way at Steam's measured offset
+    // (GAME_TAB_ROW_STEAM_TOP_PX), with the same 40 px black band above its tabs and the black reaching up to the top bar.
+    { id: "rom-tab-row-parity-3422", needs: [["appdetails", "ActionRow"]], css: () => {
+      const row = `${ROOT} .romm-game-view .romm-tab-bar${CORE_UI_BOOST.repeat(2)}`;
+      return `${row}{${imp({ position: "sticky", top: `${GAME_TAB_ROW_STEAM_TOP_PX}px`, "border-top": `${GAME_TAB_ROW_TOP_PX}px solid #000000`, "margin-top": `-${GAME_TAB_ROW_TOP_PX}px`,
+        "box-shadow": `0 -${GAME_TAB_ROW_STEAM_TOP_PX}px 0 0 #000000`, "z-index": GAME_TAB_ROW_BACKING["z-index"], "box-sizing": "content-box" })}}`;
+    } },
+    // 3.4.22 (Z22, Vonn's video: the controller stat flashed as a game page opened, then went): W16's shape selector never
+    // matched Steam's stat (tour 20: div._2YTg3hVVde1EN1A4QVkvAE._38kosHRlxdvgwsxUEc7ubJ, hidden only by the script's
+    // data-core-stat-controller mark after the first paint). The classes only that stat carries, learned from the mark
+    // (coreLearnedClasses.ts) and kept across restarts, are hidden here inside the play bar's stats (playsection
+    // StatusAndStats / GameStatsSection), in the sheet itself: the stat is never drawn, from frame 0. Re-built when a new
+    // class is learned (coreUi.ts stylesheet). Nothing learned yet: a comment, so the rule never holds the rebuilds open.
+    { id: "game-controller-stat-3422", needs: [], css: s => {
+      const learned = learnedControllerStatClasses().map(name => `.${name.replace(/[^\w-]/g, "")}`);
+      if (!learned.length) return "/* no controller stat class learned yet */";
+      const stats = [s("playsection", "StatusAndStats"), s("playsection", "GameStatsSection")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
+      const scopes = stats.length ? stats : [`${ROOT} :is(html[data-core-page="game"] *)`];
+      return `${scopes.map(scope => `${scope} :is(${learned.join(",")})`).join(",")}{${imp({ display: "none" })}}`;
+    } },
+    // 3.4.22 (Z7, tour 54: the stars check failed on ModalOverlayBackground, "a black background with no stars"): the list's
+    // fixed Starfield (.core-power-backdrop) measured at 436,182, the corner of Steam's contextMenuContents
+    // (div.oZw50c4oJ6-r0HP8UWv25 in the snapshot, the backdrop's containing block), so the left and top of the screen were
+    // the overlay's bare black. That box, while it holds Core's list, neither transforms, filters nor contains, so a fixed
+    // layer inside it is placed on the screen (powerMenuPatch.ts placePowerBackdrop corrects whatever remains).
+    { id: "power-menu-3422", needs: [["contextmenu", "contextMenuContents"]], css: s =>
+      `${ROOT} ${s("contextmenu", "contextMenuContents")}:has([data-core-power-list])${CORE_UI_BOOST},${ROOT} .BasicUIContextMenu:has([data-core-power-list])${CORE_UI_BOOST}{${imp({ transform: "none", "will-change": "auto", contain: "none", filter: "none", "backdrop-filter": "none", perspective: "none" })}}` },
     // 3.4.21 (Y12, tour 35: "Nothing downloading · Next: ..." read as a monospace face): the line used Core's display face
     // (Rajdhani, the clock's subset), whose even figures look typed. It is Core's text face, as Media's empty title.
     { id: "downloads-font-3421", needs: [["header", "Header"]], css: () =>
@@ -2336,6 +2412,9 @@ function rules(mark: string | undefined): Rule[] {
           if (s(map, "Toggle") && s(map, "ToggleSwitch")) out.push(`${ROOT} ${s(map, "Toggle")}${on} ${s(map, "ToggleSwitch")}{${imp({ "background-color": CORE_TOGGLE.onKnob })}}`);
         }
         out.push(`${rail}::before,${rail}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}`);
+        // 3.4.22 (Z21): the Toggle around the rail never paints a box of its own (the 3.4.21 crimson rectangle was the
+        // Toggle filled by the checkbox look, radius 4 px): clear, whatever else reaches it; the rail stays Steam's pill.
+        if (s(map, "Toggle")) out.push(`${ROOT} ${s(map, "Toggle")}${CORE_UI_BOOST.repeat(2)},${ROOT} ${s(map, "Toggle")}${CORE_UI_BOOST.repeat(2)}:is([aria-checked],.gpfocus,:focus-visible){${imp({ "background-color": "transparent", "background-image": "none", "border-color": "transparent", "box-shadow": "none" })}}`);
       }
       return out.join("");
     } },
@@ -2363,8 +2442,15 @@ function rules(mark: string | undefined): Rule[] {
     // those are Steam's DialogCheckbox (the unhashed .DialogCheckbox, .Active when ticked, @decky/ui's DialogCheckbox),
     // neither an input nor a role="checkbox": now styled too, and the rule no longer waits for a class map (a plugin's
     // page or a dialog window may have none). Its tick is Steam's own SVG, painted white on the crimson box.
-    { id: "checkboxes", needs: [], css: () => {
-      const native = `${ROOT} input[type="checkbox"]`, role = `${ROOT} [role="checkbox"]:not(:has([class*="Toggle"])):not([class*="Toggle"])`;
+    // 3.4.22 (Z21, Vonn's photo: toggles crimson RECTANGLES with a round knob again). The 3.4.21 snapshot shows why: the
+    // rail (ToggleRail) is Steam's pill (radius 9001px) and the knob round, but the Toggle around them, role="checkbox"
+    // aria-checked="true", computed crimson with a 4 px radius: this rule's role checkbox look, whose toggle exclusion
+    // was [class*="Toggle"], a substring Steam's hashed class names never contain. The exclusion is now the class map's
+    // own Toggle, ToggleRail and ToggleSwitch (both maps), and the substring stays only for plugin markup that spells it.
+    { id: "checkboxes", needs: [], css: s => {
+      const toggleParts = (["gamepaddialog", "toggle"] as CoreUiMapName[]).flatMap(map => ["Toggle", "ToggleRail", "ToggleSwitch"].map(key => s(map, key))).filter(Boolean);
+      const notToggle = `:not(:has([class*="Toggle"])):not([class*="Toggle"])${toggleParts.length ? `:not(:is(${toggleParts.join(",")})):not(:has(${toggleParts.join(",")}))` : ""}`;
+      const native = `${ROOT} input[type="checkbox"]`, role = `${ROOT} [role="checkbox"]${notToggle}`;
       const steam = `${ROOT} .DialogCheckbox`;
       const steamOn = `${steam}:is(.Active,[aria-checked="true"])`;
       const box = { width: "22px", height: "22px", "min-width": "22px", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", outline: "none" };
@@ -2736,7 +2822,9 @@ function rules(mark: string | undefined): Rule[] {
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
 // 3.4.20: "media-empty-3420", "downloads-route-3420" and "menu-downloads-pill-3420" need no class map (route and Core's own marks).
-const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings", "media-empty-3420", "downloads-route-3420", "menu-downloads-pill-3420"]);
+const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings", "media-empty-3420", "downloads-route-3420", "menu-downloads-pill-3420",
+  // 3.4.22 (Z22): the learned controller-stat classes alone never make a stylesheet.
+  "game-controller-stat-3422"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -3187,7 +3275,17 @@ export const STEAM_TAB_HEADER_PX = 98;
 export const GAME_TAB_CONTENT_SHIFT_PX = 40 + 16;
 // Y6, Y8: what Core writes on a focused Steam component that Steam itself brightens (about 1.7x, measured on the 3.4.9
 // and 3.4.20 tours: #2A2F36 lands on #4B545D, #E0314A on #FF567D), so it lands on the standard's colours.
-export const CORE_LIFTED = { fill: CORE_FOCUS.liftedFill, crimson: "#8A1C2C" } as const;
+// 3.4.22 (Z30): equal to coreLaunchScreen.ts LAUNCHING_ATTRIBUTE.
+export const GAME_LAUNCHING_ATTR = "data-core-game-launching";
+// 3.4.22 (Z25): the Activity composer's hairline at rest. (Z24): Community's loading skeletons, near-invisible.
+export const ACTIVITY_HAIRLINE = "rgba(255,255,255,0.12)";
+export const COMMUNITY_SKELETON = { fill: "rgba(255,255,255,0.03)", edge: "rgba(255,255,255,0.06)" } as const;
+// 3.4.22 (Z8): where Steam's sticky game tab row stops on screen two (its box top under Steam's compact play strip, tour
+// 3.4.21 game-parity 73.65 px), which the ROM page's row now matches.
+export const GAME_TAB_ROW_STEAM_TOP_PX = 74;
+// 3.4.22 (Z4): withdrawn. The 3.4.21 tour captured both written values unchanged (Play #8B1C2C, the power menu's rows
+// #2A2F35): no brightening exists now, so Steam's focused Play and power-menu rows take the true colours.
+export const CORE_STEAM_FOCUS = { fill: CORE_FOCUS.fill, crimson: "#E0314A" } as const;
 // Y12: Core's text face (the one Media's empty state and Core's pages use).
 export const CORE_TEXT_FONT = '"Motiva Sans", Arial, Helvetica, sans-serif';
 // Y17: equal to coreSettingsSegments3421.ts STEAM_SEGMENT_ATTRIBUTE (a test keeps them equal).

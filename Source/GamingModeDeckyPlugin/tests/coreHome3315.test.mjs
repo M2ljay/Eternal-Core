@@ -279,7 +279,8 @@ test("Achievements v2: five closest (Steam and RetroAchievements), six recent, t
   assert.match(tab, /data-source="steam"><SiSteam aria-hidden="true" \/><\/span>/);
   assert.match(tab, /text\.leftPct\.replace\("\{n\}", String\(entry\.total - entry\.unlocked\)\)\.replace\("\{pct\}", String\(pct\)\)/, "68 left · 10%");
   assert.match(tab, /<p className="core-ach-quiet">\{data \? \(closest\.length \? text\.noUnlocksClosest : text\.noUnlocks\) : "…"\}<\/p>/, "no unlocks: one quiet line");
-  assert.match(tab, /withTimeout\(fromBridge\(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock\), TIMEOUT_MS\)/);
+  // 3.4.22 (Z3): read with its status (bridgeRead) for the per-source log line.
+  assert.match(tab, /withTimeout\(bridgeRead\(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock\), TIMEOUT_MS\)/);
   assert.doesNotMatch(tab, /`RA · /, "RetroAchievements is never \"RA\"");
 });
 

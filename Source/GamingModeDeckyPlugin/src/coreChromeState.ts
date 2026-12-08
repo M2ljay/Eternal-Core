@@ -46,6 +46,16 @@ export function routePage(path: unknown): string {
   return "";
 }
 
+// 3.4.22 (Z24): data-core-game-tab names the open tab of a Steam game page by its route ("/library/app/<id>/tab/<Tab>",
+// lower case; the bare page is Activity): one attribute on the document, written with data-core-page on a route change,
+// so a tab's static rules (Community's loading skeletons) apply from the tab's first frame. Anything else "".
+export const CORE_GAME_TAB_ATTRIBUTE = "data-core-game-tab";
+export function routeGameTab(path: unknown): string {
+  const text = String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "");
+  const match = /^\/library\/app\/\d+(?:\/tab\/([A-Za-z]{1,24}))?\/?$/.exec(text);
+  return match ? (match[1] ?? "activity").toLowerCase() : "";
+}
+
 // 3.3.14: writes data-core-side-open on one document only when it differs ("" removes it). Answers whether it wrote.
 export function syncSideOpen(root: any, value: string): boolean {
   try {

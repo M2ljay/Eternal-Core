@@ -68,6 +68,8 @@ import { launchCopy } from "./coreFoldLocale";
 import { CoreWeatherSettings } from "./CoreWeatherSettings";
 import { weatherCopy } from "./coreWeatherLocale";
 import { core345Copy } from "./core345Locale";
+// 3.4.22 (Z13): the alert icon's label in the plural form per count.
+import { attentionText } from "./coreAttentionPlural";
 
 // 3.4.18 (V19): an on tile's faint crimson tint.
 const CORE_QUICK_TILE_TINT = coreAlpha(CORE.crimson, 0.14);
@@ -707,7 +709,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       onOKActionDescription={listening ? words.jarvisListening : words.jarvisTalk} onClick={() => { void (listening ? jarvis.stop() : jarvis.start("talk")); }}><TbMicrophone /></DialogButton> : null}
     {waiting.length ? <DialogButton className="ph-quick-alerts ph-quick-updates" data-core-quick-icon="updates" aria-label={fillCopy(updateWords.notice, { list: itemList(waiting) })}
       onOKActionDescription={fillCopy(updateWords.notice, { list: itemList(waiting) })} onClick={() => openDashboardAt("updates")}><TbDownload /><span>{waiting.length}</span></DialogButton> : null}
-    {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
+    {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={attentionText(locale, attention.count)} onClick={() => openDashboardAt("health")}>
       <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
   </> : null;
   React.useLayoutEffect(() => { coreQamHeader.set(headerButtons); });

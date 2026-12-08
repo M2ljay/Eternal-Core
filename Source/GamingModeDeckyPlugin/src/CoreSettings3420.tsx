@@ -16,6 +16,8 @@ import { CoreCheckRow } from "./CoreCheckPanel";
 import { getOnboardingExtraCopy } from "./onboardingLocale";
 import { replayPlayhubOnboarding } from "./onboardingIntegration";
 import { core3420Copy, fill3420 } from "./core3420Locale";
+// 3.4.22 (Z13): "1 needs attention", the plural form per count in each language.
+import { attentionText } from "./coreAttentionPlural";
 import { API_BASE } from "./api";
 
 // Eternal Core 3.4.20 (QUEUE-3.4.15 X1, Gemini's Settings restructure; X18, Vonn's decisions): the pages of Steam
@@ -110,7 +112,7 @@ export function healthHeaderState(answer: unknown, locale: string): { state: str
   if (!answer || typeof answer !== "object") return undefined;
   const words = core3420Copy(locale);
   const summary = healthSummary(answer as any, locale);
-  return summary.attention > 0 ? { state: fill3420(words.needsAttention, { n: summary.attention }), kind: "attention" } : { state: words.allGood, kind: "ok" };
+  return summary.attention > 0 ? { state: attentionText(locale, summary.attention), kind: "attention" } : { state: words.allGood, kind: "ok" };
 }
 export function HealthPage({ locale }: { locale: string }) {
   const words = core3420Copy(locale), hub = hubCopy(locale), more = dash348Copy(locale);

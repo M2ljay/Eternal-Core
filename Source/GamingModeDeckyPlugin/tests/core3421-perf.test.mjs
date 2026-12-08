@@ -236,5 +236,6 @@ test("Y3: Steam's own answers fill the closest row and the next to earn when its
   const tab = source("CoreAchievementsTab.tsx");
   assert.match(tab, /const played = recentSteamGames\(STEAM_GAMES \+ FALLBACK_GAMES\)/, "more played games asked, not only those in the cache");
   assert.match(tab, /mergeClosest\(\[uniqueClosest\(\[steamClosest\(cache, nameOf\), asked, raClosest \?\? \[\]\]\)\]\)/);
-  assert.match(tab, /if \(data && !recent\.length && !closest\.length && !next\.length\) return/, "the next to earn is something to show");
+  // 3.4.22 (Z3): the same rule, counted once for the tour's attributes.
+  assert.match(tab, /const shown = recent\.length \+ closest\.length \+ next\.length;\r?\n\s*if \(data && !shown\) return/, "the next to earn is something to show");
 });

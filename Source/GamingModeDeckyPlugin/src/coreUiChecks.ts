@@ -78,7 +78,12 @@ export function checkFocused(element: any, view: any): CheckResult[] {
   const box = rect(element);
   if (!style || !box) return out;
   const width = Number(view.innerWidth) || 0;
-  if (width > 0 && box.right - box.left > width * WIDE_FOCUS_SHARE && showsFocus(style) && element.querySelector?.(".Focusable,button,[tabindex]"))
+  // 3.4.22 (Z10, tour 21 game-steam-activity-2: "a container 1227 px wide takes focus styling", Steam's "Say something
+  // about this game" composer, div.QCKBqF2k_sRLcXJ5qQIEl.Panel, the focused item itself, holding only its small emoji
+  // button, 52 x 36): a wide focused element is a container only when what it holds is a row of its own (a focusable at
+  // least half its width) or several items; a single wide item with a small control inside is a wide row, whose plate and
+  // left bar are the design (wideRowItem).
+  if (width > 0 && box.right - box.left > width * WIDE_FOCUS_SHARE && showsFocus(style) && element.querySelector?.(".Focusable,button,[tabindex]") && !wideRowItem(box, focusableRects(element)))
     out.push({ id: "wideFocus", ok: false, why: `a container ${Math.round(box.right - box.left)} px wide takes focus styling`, where: label(element) });
   else out.push({ id: "wideFocus", ok: true });
   if (drawsLeftBar(style.backgroundImage)) {
@@ -89,6 +94,17 @@ export function checkFocused(element: any, view: any): CheckResult[] {
     out.push(ring ? { id: "childRing", ok: false, why: "a control inside the focused row draws a ring", where: label(ring) } : { id: "childRing", ok: true });
   }
   return out;
+}
+
+// 3.4.22 (Z10): pure. A wide focused element holding exactly one focusable shown, and that one under half its width, is
+// one item (an activity entry with its avatar, a field), not a container of items.
+export function wideRowItem(box: Rect, inside: Rect[]): boolean {
+  const shown = inside.filter(r => r.right > r.left && r.bottom > r.top);
+  if (shown.length !== 1) return false;
+  return shown.every(r => (r.right - r.left) < (box.right - box.left) / 2);
+}
+function focusableRects(element: any): Rect[] {
+  try { return (Array.from(element.querySelectorAll(".Focusable,button,[tabindex]") as ArrayLike<any>)).slice(0, 12).map(rect).filter((r): r is Rect => !!r); } catch { return []; }
 }
 
 // 3.4.16 (tour 3.4.15 T2: "rect -1,-670 to 1349,89" on Home's screen two): how far the scrolling boxes around an element
@@ -528,6 +544,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checkQuickCore(doc), ...checkJarvisQam(doc), ...checkQamNotifications(doc),
     // 3.4.21 (Y4, Y8, Y11, Y12, Y15, Y16, Y17).
     ...checks3421(doc),
+    // 3.4.22 (agent m4/3422-pages: Z3, Z21, ...).
+    ...checksPages3422(doc, dom),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -780,16 +798,15 @@ export function checkMediaEmpty(doc: any): CheckResult[] {
 //   playColour       a focused Play is exactly #E0314A with no overlay or filter on it (X9: Steam's read #FF567D);
 //   downloadsBlue    nothing on the Downloads page is filled with Steam's blue (X17).
 const PLAY_FOCUS = /^rgba?\(\s*224,\s*49,\s*74(\s*,\s*1)?\s*\)$/;
-// 3.4.21 (Y6): equal to coreUiStyles.ts CORE_LIFTED.crimson (#8A1C2C).
-export const PLAY_LIFTED_HEX = "#8A1C2C";
-const PLAY_LIFTED = /^rgba?\(\s*138,\s*28,\s*44(\s*,\s*1)?\s*\)$/;
+// 3.4.22 (Z4): the 3.4.21 "lifted" Play value (#8A1C2C) is withdrawn; every focused Play is #E0314A (PLAY_FOCUS).
 // 3.4.21 (Y6): what composites a focused button with something else and no computed colour shows: a blend mode or a
 // backdrop filter on it or on any of its holders (14 up), or a holder's own ::before / ::after painted over it. Names
 // the first one, so a tour says where a lift comes from instead of only that the colour is off.
 export function blendCulprit(element: any, view: any): { why: string; where: string } | undefined {
   try {
     const box = rect(element);
-    for (let node = element, depth = 0; node && depth < 14 && node.tagName; node = node.parentElement, depth++) {
+    let child: any = undefined;
+    for (let node = element, depth = 0; node && depth < 14 && node.tagName; child = node, node = node.parentElement, depth++) {
       const style = view.getComputedStyle(node);
       const blend = String(style.mixBlendMode ?? "normal"), backdrop = String(style.backdropFilter ?? (style as any).webkitBackdropFilter ?? "none");
       if (blend && blend !== "normal") return { why: `mix-blend-mode ${blend} ${depth ? "on a holder" : "on it"}`, where: label(node) };
@@ -800,11 +817,26 @@ export function blendCulprit(element: any, view: any): { why: string; where: str
         if (!layer || !layer.content || layer.content === "none" || layer.display === "none" || Number(layer.opacity ?? 1) === 0) continue;
         const painted = String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none" || String(layer.backdropFilter ?? "none") !== "none";
         const z = Number(layer.zIndex);
-        if (painted && (layer.position === "absolute" || layer.position === "fixed") && (!Number.isFinite(z) || z >= 0) && box) return { why: `a holder's ${pseudo} is painted over it`, where: label(node) };
+        // 3.4.22 (Z10, tour 26 / 27: "a holder's ::before is painted over it (div.romm-game-view)" while the ROM page's
+        // Play photographed exactly #E0314A): a positioned ::before comes first in its holder's tree order, so a later
+        // positioned (or stacking) child paints over it unless the ::before has a z-index above 0. Only a ::before over
+        // a plain static child, one with a positive z-index, or an ::after counts.
+        if (!(painted && (layer.position === "absolute" || layer.position === "fixed") && (!Number.isFinite(z) || z >= 0) && box)) continue;
+        if (pseudo === "::before" && !(Number.isFinite(z) && z > 0) && child && pathChildAbove(view, child)) continue;
+        return { why: `a holder's ${pseudo} is painted over it`, where: label(node) };
       }
     }
   } catch { /* Nothing named. */ }
   return undefined;
+}
+// 3.4.22 (Z10): whether a holder's child (on the path to the button) paints after the holder's ::before: it is positioned
+// or starts a stacking context of its own.
+export function pathChildAbove(view: any, child: any): boolean {
+  try {
+    const style = view.getComputedStyle(child);
+    return (style.position && style.position !== "static") || (style.transform && style.transform !== "none") || Number(style.opacity ?? 1) < 1
+      || (style.filter && style.filter !== "none") || (style.isolation === "isolate") || (style.willChange && /transform|opacity/.test(String(style.willChange)));
+  } catch { return false; }
 }
 const steamBlueFill = (value: unknown) => {
   const match = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(String(value ?? ""));
@@ -871,9 +903,8 @@ export function checkPlayColour(doc: any, play?: string): CheckResult[] {
   const overlay = [before, after].some(layer => layer && layer.content && layer.content !== "none" && layer.display !== "none" && Number(layer.opacity ?? 1) > 0
     && (String(layer.backgroundColor ?? "") !== "rgba(0, 0, 0, 0)" || String(layer.backgroundImage ?? "none") !== "none"));
   const filtered = String(style.filter ?? "none") !== "none" || Number(style.opacity ?? 1) < 1;
-  // 3.4.21 (Y6): Steam brightens its own focused Play by about 1.7x where no style shows it, so Core writes Steam's Play
-  // at the lifted crimson (coreUiStyles.ts CORE_LIFTED, which a test keeps equal to PLAY_LIFTED); The Collector's is exact.
-  if (!(rom ? PLAY_FOCUS : PLAY_LIFTED).test(String(style.backgroundColor ?? ""))) return [{ id: "playColour", ok: false, why: `focused Play is ${style.backgroundColor}, not ${rom ? "#E0314A" : `${PLAY_LIFTED_HEX} (lands on #E0314A)`}`, where: label(button) }];
+  // 3.4.22 (Z4): Steam's and The Collector's focused Play are both written and seen at #E0314A (no brightening).
+  if (!PLAY_FOCUS.test(String(style.backgroundColor ?? ""))) return [{ id: "playColour", ok: false, why: `focused Play is ${style.backgroundColor}, not #E0314A${rom ? "" : " (Steam's)"}`, where: label(button) }];
   const blend = blendCulprit(button, view);
   if (blend) return [{ id: "playColour", ok: false, why: blend.why, where: blend.where }];
   if (overlay || filtered) return [{ id: "playColour", ok: false, why: overlay ? "a layer is drawn over the focused Play" : "focused Play is filtered or translucent", where: label(button) }];
@@ -1027,7 +1058,8 @@ export function checkPowerMenu(doc: any): CheckResult[] {
   const title = all(doc, ".BasicUIContextMenu:has([data-core-power-menu]) > :not(:has([data-core-power-menu]))").find(element => shownRect(element) && String(element.textContent ?? "").trim());
   if (title) out.push({ id: "powerMenu", ok: false, why: `Steam's title "${String(title.textContent).trim().slice(0, 20)}" is drawn above the menu`, where: label(title) });
   const focused = all(list, ".contextMenuItem").find(element => element.classList?.contains("gpfocus"));
-  try { if (focused && !rgbIs(view.getComputedStyle(focused).backgroundColor, 42, 47, 54)) out.push({ id: "powerMenu", ok: false, why: `Steam's focused row is written ${view.getComputedStyle(focused).backgroundColor}, not the lifted #2A2F36 (it lands far lighter than #4B545D)`, where: label(focused) }); } catch { /* Not read. */ }
+  // 3.4.22 (Z4): Steam's focused row is the standard's #4B545D plate (the 3.4.21 "lifted" #2A2F36 showed as written).
+  try { if (focused && !rgbIs(view.getComputedStyle(focused).backgroundColor, 75, 84, 93)) out.push({ id: "powerMenu", ok: false, why: `Steam's focused row is ${view.getComputedStyle(focused).backgroundColor}, not #4B545D`, where: label(focused) }); } catch { /* Not read. */ }
   return out;
 }
 
@@ -1100,6 +1132,61 @@ export function checks3421(doc: any): CheckResult[] {
   const out: CheckResult[] = [];
   for (const check of [checkMediaEmptyCentred, checkPowerMenu, checkQuickCoreRows, checkUsageBars, checkDownloadsFont, checkSettingsHeading, checkSettingsBlue, checkHealthPlumbing]) {
     try { out.push(...check(doc)); } catch { /* The next check. */ }
+  }
+  return out;
+}
+
+// ---- 3.4.22 (QUEUE-3.4.15 Z3, Z21, ...): the agent m4/3422-pages probes ----
+//   achievementsData  Home > Achievements is never empty while a source answered something (Z3: the tab drew "Unlock an
+//                     achievement..." after every Steam answer had been misread). CoreAchievementsTab.tsx marks its own
+//                     root: data-core-achtab-state (loading | read), data-core-achtab-data (data | none | unknown),
+//                     data-core-achtab-shown (entries drawn).
+export function achievementsVerdict(seen: { state: string; data: string; shown: number }): CheckResult[] {
+  if (seen.state !== "read") return [];
+  if (seen.data === "data" && seen.shown <= 0) return [{ id: "achievementsData", ok: false, why: "the tab is empty while a source answered achievements (see the home-achievements notes)" }];
+  return [{ id: "achievementsData", ok: true }];
+}
+export function checkAchievementsData(doc: any): CheckResult[] {
+  const root = all(doc, "[data-core-achtab-state]").find(shownRect);
+  if (!root) return [];
+  return achievementsVerdict({ state: String(root.getAttribute("data-core-achtab-state")), data: String(root.getAttribute("data-core-achtab-data")), shown: Number(root.getAttribute("data-core-achtab-shown")) || 0 });
+}
+
+// 3.4.22 (Z21): a toggle is a pill. Its rail's corner radius is half its height (within a pixel), and nothing around the
+// rail (the Toggle holding it) paints a box of its own: the 3.4.21 snapshot's square toggles were the Toggle filled
+// crimson at 4 px while the rail itself measured round, so the rail alone could not see it.
+export type ToggleShapeSeen = { railWidth: number; railHeight: number; railRadius?: number; holderFill: number; holderRadius?: number; where?: string };
+export function toggleShapeVerdict(toggles: ToggleShapeSeen[]): CheckResult[] {
+  const sized = toggles.filter(item => item.railWidth > 0 && item.railHeight > 0);
+  if (!sized.length) return [];
+  const square = sized.find(item => item.railRadius !== undefined && item.railRadius < item.railHeight / 2 - 1);
+  if (square) return [{ id: "toggleShape", ok: false, why: `a square rail: radius ${Math.round(square.railRadius!)} px on a ${Math.round(square.railHeight)} px rail`, where: square.where }];
+  const boxed = sized.find(item => item.holderFill > 0.05 && (item.holderRadius ?? 0) < item.railHeight / 2 - 1);
+  if (boxed) return [{ id: "toggleShape", ok: false, why: `the toggle around the rail paints a box (radius ${Math.round(boxed.holderRadius ?? 0)} px)`, where: boxed.where }];
+  return [{ id: "toggleShape", ok: true }];
+}
+export function checkToggleShape(doc: any, dom: { toggle?: string; toggleRail?: string }): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view || !dom.toggleRail) return [];
+  const seen: ToggleShapeSeen[] = [];
+  for (const rail of all(doc, dom.toggleRail).slice(0, 24)) {
+    try {
+      const r = shownRect(rail);
+      if (!r) continue;
+      const height = r.bottom - r.top, style = view.getComputedStyle(rail);
+      const holder = (dom.toggle ? rail.closest?.(dom.toggle) : null) ?? rail.parentElement;
+      const held = holder && holder !== rail ? view.getComputedStyle(holder) : undefined;
+      seen.push({ railWidth: r.right - r.left, railHeight: height, railRadius: trackRadius(style.borderTopLeftRadius, height),
+        holderFill: held ? alphaOf(held.backgroundColor) : 0, holderRadius: held ? trackRadius(held.borderTopLeftRadius, height) : undefined, where: label(holder ?? rail) });
+    } catch { /* Next. */ }
+  }
+  return toggleShapeVerdict(seen);
+}
+
+export function checksPages3422(doc: any, dom: { toggle?: string; toggleRail?: string } = {}): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [() => checkAchievementsData(doc), () => checkToggleShape(doc, dom)]) {
+    try { out.push(...check()); } catch { /* The next check. */ }
   }
   return out;
 }

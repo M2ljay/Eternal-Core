@@ -8,7 +8,9 @@
 // - keepBelowLogo: the Steam menu's first row starts below the ring mark's band, whatever Steam's row container does.
 //
 // Every write is an attribute or an inline style recorded in InlineEdits, so turning Core UI off restores
-// Steam's own values exactly. Self-contained (no imports): tests drive it with fake DOM structures.
+// Steam's own values exactly. Self-contained but for coreLearnedClasses.ts (itself import-free, 3.4.22 Z22): tests drive
+// it with fake DOM structures.
+import { learnControllerStat } from "./coreLearnedClasses";
 
 export type View = {
   innerWidth: number; innerHeight: number;
@@ -724,6 +726,8 @@ export function markControllerStats(root: any, words: ReadonlySet<string> = new 
       const rest = children.slice(1).map(child => String(child.textContent ?? "").trim()).join("");
       if (rest || !isControllerStatLabel(label, words)) continue;
       if (!stat.hasAttribute(STAT_CONTROLLER_ATTRIBUTE)) stat.setAttribute(STAT_CONTROLLER_ATTRIBUTE, "");
+      // 3.4.22 (Z22): its own class names, kept for the stylesheet (coreLearnedClasses.ts), so it is hidden on frame 0.
+      learnControllerStat(stat);
       marked++;
     } catch { /* Next stat. */ }
   }
