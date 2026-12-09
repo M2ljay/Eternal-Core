@@ -8,6 +8,8 @@ import { core345Copy } from "./core345Locale";
 import { tasksCopy } from "./coreTasksLocale";
 import { hubCopy, openSettingsLink, requestHealthSubPage } from "./dashboardSections";
 import { matchCollection, plainCollectionName } from "./coreLibraryIcons";
+// 3.4.28 (AZ1): couch apps only, and "Hide from Apps" on every tile (corePages3428.ts).
+import { appsWords3428, hideApp3428, isCouchApp3428, isUtilityApp3428, readHiddenApps3428, showApp3428, writeHiddenApps3428, type HiddenApp3428 } from "./corePages3428";
 
 // Eternal Core 3.4.17 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Apps, a Home tab beside Favorites and
 // Achievements, registered through Home's tab registry (coreHomeTabs.ts registerHomeTab, coreHome.tsx). Everything the
@@ -359,13 +361,16 @@ function focusTile(grid: Element | null, id: string) {
 }
 function stop(event: any) { try { event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.(); event?.nativeEvent?.stopImmediatePropagation?.(); } catch { /* Steam's own. */ } }
 
-function AppOptions({ shortcut, locale, onName, onSdl3 }: { shortcut: ShortcutEntry; locale: string; onName: (name: string) => void; onSdl3: (on: boolean) => void }) {
+function AppOptions({ shortcut, locale, onName, onSdl3, onHide }: { shortcut: ShortcutEntry; locale: string; onName: (name: string) => void; onSdl3: (on: boolean) => void; onHide?: (on: boolean) => void }) {
   const copy = tasksCopy(locale);
   const [name, setName] = useState(shortcut.name);
   const [sdl3, setSdl3] = useState(shortcut.sdl3NativeControllerEnabled === true);
+  const [hide, setHide] = useState(false);
   return <div className="core-app-options">
     <TextField value={name} onChange={(event: any) => { setName(event.target.value); onName(event.target.value); }} style={{ width: "100%", minWidth: 0 }} />
     <ToggleField label={copy.sdl3} description={copy.sdl3Description} checked={sdl3} onChange={(on: boolean) => { setSdl3(on); onSdl3(on); }} />
+    {/* 3.4.28 (AZ1): Hide from Apps, applied with Save. */}
+    {onHide ? <ToggleField label={appsWords3428(locale).hide} checked={hide} onChange={(on: boolean) => { setHide(on); onHide(on); }} /> : null}
   </div>;
 }
 
@@ -401,6 +406,10 @@ export function AppsHomeTab({ locale }: { locale: string }) {
   const [programs, setPrograms] = useState<ProgramEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
+  // 3.4.28 (AZ1): the tiles hidden from Apps (Steam's localStorage, core.ui.apps-hidden).
+  const [hidden, setHiddenList] = useState<HiddenApp3428[]>(() => readHiddenApps3428(storage()));
+  const keepHidden = (next: HiddenApp3428[]) => setHiddenList(writeHiddenApps3428(storage(), next));
+  const words3428 = appsWords3428(locale);
   const before = useRef<string[]>([]);
   const request = useRef(0);
   const grid = useRef<any>(null);
@@ -484,15 +493,32 @@ export function AppsHomeTab({ locale }: { locale: string }) {
   };
   const options = (shortcut: ShortcutEntry) => {
     if (typeof showModal !== "function" || !ConfirmModal) return;
-    let name = shortcut.name, sdl3 = shortcut.sdl3NativeControllerEnabled === true;
+    let name = shortcut.name, sdl3 = shortcut.sdl3NativeControllerEnabled === true, hide = false;
     showModal(<ConfirmModal strTitle={copy.options} strDescription={shortcut.name} strOKButtonText={copy.save} strMiddleButtonText={copy.remove}
-      onOK={() => { const next = name.trim(); if (!next) return; void Promise.all([renameShortcut(shortcut.id, next), setShortcutSdl3(shortcut.id, sdl3)]).then(refresh); }}
+      onOK={() => { const next = name.trim(); if (!next) return; if (hide) keepHidden(hideApp3428(hidden, { id: shortcut.id, name: next })); void Promise.all([renameShortcut(shortcut.id, next), setShortcutSdl3(shortcut.id, sdl3)]).then(refresh); }}
       onMiddleButton={() => showModal(<ConfirmModal strTitle={copy.confirmRemove} strDescription={shortcut.name} strOKButtonText={copy.remove} bDestructiveWarning={true}
         onOK={() => { void removeShortcut(shortcut.id).then(refresh); }} />)}>
-      <AppOptions shortcut={shortcut} locale={locale} onName={value => { name = value; }} onSdl3={on => { sdl3 = on; }} />
+      <AppOptions shortcut={shortcut} locale={locale} onName={value => { name = value; }} onSdl3={on => { sdl3 = on; }} onHide={on => { hide = on; }} />
     </ConfirmModal>);
   };
 
+  // 3.4.28 (AZ1): a tile's Options for an app already in Steam (A: Hide from Apps) and the list of hidden apps (A: Save;
+  // each switch on shows that app again), reached from the Add app tile's Options and from any hide dialog.
+  const showHidden = () => {
+    if (typeof showModal !== "function" || !ConfirmModal) return;
+    const shown = new Set<string>();
+    showModal(<ConfirmModal strTitle={words3428.hidden} strDescription={hidden.length ? "" : words3428.none} strOKButtonText={words3428.save}
+      onOK={() => { if (shown.size) keepHidden(hidden.filter(item => !shown.has(item.id))); }}>
+      {hidden.map(item => <ToggleField key={item.id} label={item.name} description={words3428.shown} checked={false}
+        onChange={(on: boolean) => { if (on) shown.add(item.id); else shown.delete(item.id); }} />)}
+    </ConfirmModal>);
+  };
+  const hideOptions = (app: HiddenApp3428) => {
+    if (typeof showModal !== "function" || !ConfirmModal) return;
+    showModal(<ConfirmModal strTitle={copy.options} strDescription={app.name} strOKButtonText={words3428.hide}
+      strMiddleButtonText={hidden.length ? `${words3428.hidden} (${hidden.length})` : undefined}
+      onOK={() => keepHidden(hideApp3428(hidden, app))} onMiddleButton={hidden.length ? showHidden : undefined} />);
+  };
   // 3.4.27 (AV7): readiness and the one fade-in (hooks before any early return).
   const ready = appsReady3427({ listed, asked: told.asked, told: told.told, waitedMs: waited ? APPS_READY_MAX_MS : 0 });
   useEffect(() => {
@@ -515,20 +541,26 @@ export function AppsHomeTab({ locale }: { locale: string }) {
   // 3.4.26 (AN1): every app in Steam, always (not only while Core has none of its own). 3.4.27 (AS3, AV7): the rule above
   // homeSteamApps3427; drawn once its inputs are in (appsReady3427).
   if (!ready) return <div className="core-apps" data-core-apps="apps" data-core-apps-in="0" aria-busy="true"><style>{css}</style></div>;
-  const media = homeSteamApps3427(steamApps(), { factsOf: appid => facts.current.get(appid) ?? shortcutFacts(appid), collectorIds: collectorAppIds3427(), own: shortcuts.map(item => item.name) });
-  const empty = !shortcuts.length && !media.length;
+  // 3.4.28 (AZ1): couch apps only (isCouchApp3428: no utility, Steam software only when it is a media app), never a
+  // hidden one; Core's own apps lose the utilities and the hidden ones too.
+  const hiddenIds = new Set(hidden.map(item => item.id));
+  const media = homeSteamApps3427(steamApps(), { factsOf: appid => facts.current.get(appid) ?? shortcutFacts(appid), collectorIds: collectorAppIds3427(), own: shortcuts.map(item => item.name) })
+    .filter(app => isCouchApp3428(app, isMediaAppName) && !hiddenIds.has(`steam:${app.appid}`));
+  const ownApps = shortcuts.filter(item => !isUtilityApp3428(item.name) && !hiddenIds.has(item.id));
+  const empty = !ownApps.length && !media.length;
   return <div className="core-apps" data-core-apps="apps" data-core-apps-steam={String(media.length)} data-core-apps-in={shown ? "1" : "0"}><style>{css}</style>
     {empty ? <div className="core-apps-empty" role="status" data-core-apps-empty=""><b>{words.appsEmptyTitle}</b><span>{words.appsEmptyBody}</span></div> : null}
     <Focusable ref={grid} className="core-apps-grid" flow-children="grid">
-      {shortcuts.map(shortcut => <AppTile key={shortcut.id} id={shortcut.id} title={shortcut.name} icon={iconSource(shortcut.iconBase64)} moving={moving === shortcut.id}
+      {ownApps.map(shortcut => <AppTile key={shortcut.id} id={shortcut.id} title={shortcut.name} icon={iconSource(shortcut.iconBase64)} moving={moving === shortcut.id}
         words={{ open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }}
         onPress={() => void launchOverlayShortcut(shortcut.id)} onMove={() => toggleMove(shortcut.id)} onOptions={() => options(shortcut)}
         onDirection={(_event, direction) => moveTo(shortcut.id, direction)} onCancelMove={cancelMove} />)}
       {media.map(app => <div key={`steam-${app.appid}`} data-core-apps-steam-tile="" data-core-apps-kind={app.kind} style={{ display: "contents" }}>
-        <AppTile id={`steam:${app.appid}`} title={app.name} icon={steamAppIcon(app.appid)} words={{ open: copy.open }} onPress={() => runSteamApp(app.appid)} />
+        <AppTile id={`steam:${app.appid}`} title={app.name} icon={steamAppIcon(app.appid)} words={{ open: copy.open, options: copy.options }} onPress={() => runSteamApp(app.appid)}
+          onOptions={() => hideOptions({ id: `steam:${app.appid}`, name: app.name })} />
       </div>)}
       <AppTile id="task-manager" title={hubCopy(locale).switcher} Fallback={FiActivity} words={{ open: copy.open }} onPress={() => { openTaskManager3426(); }} />
-      <AppTile id="add" title={copy.addApp} Fallback={FiPlus} words={{ open: copy.addApp }} onPress={() => void openLibrary()} />
+      <AppTile id="add" title={copy.addApp} Fallback={FiPlus} words={{ open: copy.addApp, options: words3428.hidden }} onPress={() => void openLibrary()} onOptions={showHidden} />
     </Focusable>
   </div>;
 }

@@ -30,6 +30,8 @@ import { downloadsHub } from "./coreDownloadsHub3426";
 
 // 3.4.27 (agent m4/3427-core): this round's checks live in core3427Core.ts (checks3427Core).
 import { checks3427Core, playImageVerdict3427 } from "./core3427Core";
+// 3.4.28 (agent m4/3428-pages: AW1, AW3, AW4, BA3): this round's checks live in corePages3428.ts (checks3428Pages).
+import { checks3428Pages, fellThrough3428 } from "./corePages3428";
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export type CheckResult = { id: string; ok: boolean; why?: string; where?: string };
 
@@ -573,6 +575,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3427Core(doc, dom), // 3.4.27 (agent m4/3427-core: AS1, AS2, AS3/AV7, AS7, AS12; core3427Core.ts)
     ...checks3427Qam(doc), // 3.4.27 (agent m4/3427-qam: AV1, AV11)
     ...checks3427Capture(doc), // 3.4.27 (agent m4/3427-capture: AV9, AV10)
+    ...checks3428Pages(doc, dom), // 3.4.28 (agent m4/3428-pages: AW1, AW3, AW4, BA3; corePages3428.ts)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -1401,6 +1404,10 @@ export function checkLibraryLinePaint(doc: any, cover: any): CheckResult[] {
     }
   } catch { /* Not measured. */ }
   finally { try { cover.removeAttribute(LINE_PROBE_ATTRIBUTE); style.remove(); } catch { /* Gone. */ } }
+  // 3.4.28 (AW4, 17-library-retro.json: the hit answered div._3vHkmRShhzwd67_MtEq8-n, the grid, the cover's own ancestor):
+  // an ancestor paints under the cover's positioned subtree, so its answer is the hit test falling through Steam's cover,
+  // not a paint over the line (the capture shows the line). Reported as such; the stacking itself is libraryLineStack's.
+  if (top && hits.length && fellThrough3428(top, cover)) return [{ id: "libraryLinePaint", ok: true, where: `hit test fell through to ${label(top)} (an ancestor of the cover)` }];
   const chain = top ? paintChain(top, cover.contains(top) ? cover : null, view) : undefined;
   return [linePaintVerdict({ hits, top: top ? `${label(top)}${cover.contains(top) ? " (inside the cover)" : " (outside the cover)"}` : undefined, chain, line })];
 }

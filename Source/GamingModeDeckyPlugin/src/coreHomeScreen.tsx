@@ -34,6 +34,8 @@ import { assembleEventFor } from "./club/clubAssemble";
 import { matchPick } from "./club/clubMatch";
 import { readLibrary } from "./club/clubLibrary";
 import { timeLeft } from "./club/clubTime";
+// 3.4.28 (AW6): a title change before the user moves is drawn still.
+import { titleStill3428, userMoved3428 } from "./corePages3428";
 import { consoleHero, consolePack, loadConsolePack, subscribeConsoleHeroes, subscribeConsolePack, wantConsoleHeroes } from "./coreConsolePack";
 // 3.4.23 (AA1): a club pick's tag on the Consoles row, a frosted obsidian pill; (AA2) Recents' title colour.
 export const HOME_PICK_PILL = { fill: "rgba(8,10,14,.82)", dotPx: 5, insetPx: 8 } as const;
@@ -393,17 +395,23 @@ function Hero({ sources }: { sources: string[] }) {
 // previous one fades out; an empty title (no game focused, a game without a name) draws nothing.
 // 3.4.26 (AN1): the first title is in the first render and does not fade in (only a change from one title to another
 // crossfades; a title appearing where there was none shows at once).
+// 3.4.28 (AW6, homeSettled on Consoles, Recents and Club: "Home loaded with the title fading in"): a change the user did
+// not make (the row reordering as the club's picks arrive, a Recent game's name arriving) is drawn still too; only a
+// change after the user moved the focus (<html data-core-moved>) crossfades (corePages3428.ts titleStill3428).
 export function HeroTitle({ title }: { title: string }) {
   const next = React.useRef(1);
+  const box = React.useRef<HTMLDivElement | null>(null);
   const [layers, setLayers] = React.useState<Array<{ id: number; title: string; still?: boolean }>>(() => [{ id: 1, title, still: true }]);
   const first = React.useRef(true);
   React.useEffect(() => {
     if (first.current) { first.current = false; return; }
-    setLayers(prior => [...prior.slice(-1), { id: ++next.current, title, still: !prior[prior.length - 1]?.title }]);
+    const moved = userMoved3428(box.current);
+    // Drawn still where the user did not move: the old title goes at once (no crossfade at all).
+    setLayers(prior => { const last = prior[prior.length - 1]?.title, layer = { id: ++next.current, title, still: titleStill3428(last, moved) }; return last && !moved ? [layer] : [...prior.slice(-1), layer]; });
     const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1)), T.fadeMs + 50);
     return () => window.clearTimeout(timer);
   }, [title]);
-  return <div className="core-hero-title" data-core-hero-title={title} aria-hidden="true">
+  return <div ref={box} className="core-hero-title" data-core-hero-title={title} aria-hidden="true">
     {layers.filter(layer => layer.title).map(layer => <p key={layer.id} className={`core-hero-title-text ${layer.id === next.current ? (layer.still ? "core-title-still" : "core-title-in") : "core-title-out"}`}>{layer.title}</p>)}
   </div>;
 }

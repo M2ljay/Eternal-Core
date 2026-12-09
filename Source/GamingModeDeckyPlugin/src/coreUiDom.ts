@@ -207,6 +207,15 @@ export const COMPACT_MAX_WIDTH_PX = 200;
 export function isCompactShape(width: number, height: number): boolean {
   return width > 0 && height > 0 && (width <= COMPACT_MAX_WIDTH_PX || width <= height * 2.5);
 }
+// 3.4.28 (AW1, 39-media-steam-menu.json: Media's empty div.ClipManager.Panel.Focusable, 1348 x 678, was "compact" and
+// drew the plate and line over the whole page when focused): an element covering at least half the window is "page"
+// (equal to corePages3428.ts PAGE_SHAPE_3428 / PAGE_SHARE_3428; a test keeps them equal), never "compact": a page-sized
+// focusable draws no focus at all (corePages3428.ts pagePlate3428Css).
+export const CORE_PAGE_SHAPE = "page";
+export const CORE_PAGE_SHARE = 0.5;
+export function isPageShape(width: number, height: number, viewWidth: number, viewHeight: number): boolean {
+  return viewWidth > 0 && viewHeight > 0 && width > 0 && height > 0 && width * height >= CORE_PAGE_SHARE * viewWidth * viewHeight;
+}
 // 3.4.15 (the Awesome Mix job's finding, items 24/25): in Quick Access the reader marked a plugin's own parts and the
 // palette's focus rules then drew Core's left bar over the plugin's own focus (Mix's Repeat button, its Library tab).
 // A plugin's own part is skipped with everything inside it: an element carrying a class of the plugin's own naming (no
@@ -341,7 +350,8 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
       try { role = element.getAttribute?.("role") ?? null; } catch { role = null; }
       let textOnly = false;
       try { textOnly = /\S/.test(String(element.textContent ?? "")) && !element.querySelector?.("svg,img"); } catch { textOnly = false; }
-      const marks = paletteMarks(style(view, element), { tag, classes, role, textOnly }, options);
+      const computed = style(view, element);
+      const marks = paletteMarks(computed, { tag, classes, role, textOnly }, options);
       try {
         element.setAttribute(SEEN_PALETTE, "");
         element.setAttribute(PALETTE_KEY_ATTRIBUTE, key);
@@ -350,7 +360,11 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
         if (marks.ink) element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
         if (marks.outline) element.setAttribute(CORE_RULE_ATTRIBUTE, "box");
         else if (marks.rule) element.setAttribute(CORE_RULE_ATTRIBUTE, "");
-        if (marks.compact) element.setAttribute(CORE_SHAPE_ATTRIBUTE, "compact");
+        // 3.4.28 (AW1): a page-sized element is "page" (computed size, already read; the window's size, no layout).
+        let page = false;
+        try { page = isPageShape(parseFloat(String(computed?.width ?? "0")) || 0, parseFloat(String(computed?.height ?? "0")) || 0, Number((view as any).innerWidth) || 0, Number((view as any).innerHeight) || 0); } catch { page = false; }
+        if (page) element.setAttribute(CORE_SHAPE_ATTRIBUTE, CORE_PAGE_SHAPE);
+        else if (marks.compact) element.setAttribute(CORE_SHAPE_ATTRIBUTE, "compact");
         if (marks.pal || marks.flat || marks.ink || marks.rule || marks.outline) marked++;
       } catch { /* Left as it is. */ }
     }
