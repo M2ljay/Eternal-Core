@@ -697,3 +697,10 @@ included; Mix Now Playing controls stay as built (X Up Next, Y Layout; no Just L
   for both; Steam only when the bridge is missing.
 - AP3 (pages) Hairline rows on the stars, #4B545D + crimson left bar, bottom padding + footer fade.
 - AP4 (motion) Avatar ring driven by the combined progress (window.__coreDownloadProgress), AE5 flash + ripple on 100%.
+
+## AQ: Steam menu over Media and Downloads (Vonn + Gemini 00:13, video 9051; into 3.4.26, motion agent)
+
+- AQ1 Opening/closing the Steam menu over Media and Downloads: the page and MENU footer flash and shift behind the
+  menu's edge (live repaints bleeding through). Opaque black + starfield backing on its own layer; nothing behind
+  reflows. Opened from Media, the menu shows no focused row and focus moves on the grid behind: open with the current
+  page's row focused, page behind takes no input.
