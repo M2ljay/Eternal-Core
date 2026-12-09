@@ -256,7 +256,9 @@ test("AN6: while Core's power list is mounted the overlay and the menu's layers 
   assert.ok(flat.has(doc.querySelector(".BasicUIContextMenu")) && flat.has(doc.querySelector("._3ctisZH6WXgLVlYQqADdfR")));
   assert.equal(powerMenu(false).querySelectorAll(motionRule).length, 0, "nothing applies with the menu closed");
   assert.equal(m26.POWER_OPEN_ATTRIBUTE, loadTs("powerMenuPatch.ts", { "./decky": { DFL: {}, SP_REACT: { createElement: () => ({}) } } }, new Map()).POWER_OPEN_ATTRIBUTE ?? "data-core-power-open");
-  assert.match(source("powerMenuPatch.ts"), /"data-core-power-list": "starfield", ref: markPowerOpen \}/, "the list marks <html> in React's commit");
+  // 3.4.27 (AV1): through the list's one stable ref, which also watches the first focus move.
+  assert.match(source("powerMenuPatch.ts"), /"data-core-power-list": "starfield", ref: attachList \}/, "the list marks <html> in React's commit");
+  assert.match(source("powerMenuPatch.ts"), /const attachList = hooks\.useCallback \? hooks\.useCallback\(\(node: any\) => \{\n    markPowerOpen\(node\);/);
   assert.ok(motion.MOTION_CSS.includes(m26.POWER_SETTLE_CSS), "rides in Core's motion sheet");
 });
 

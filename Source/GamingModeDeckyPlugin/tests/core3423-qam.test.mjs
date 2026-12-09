@@ -108,8 +108,9 @@ test("AC12: TV brightness on the main view (OLED light or backlight), written co
   for (const [height, scale] of [[1080, quick.TV_SCALE], [2160, 2 * quick.TV_SCALE]]) assert.ok(quick.fitsOnScreen(tallest, height, scale), `${height}`);
   const center = source("ControlCenter.tsx");
   assert.match(center, /call<\[string, number\], unknown>\("core_tv_picture_set", "oledLight", level\)/);
-  assert.match(center, /data-core-quick-toggle="tv-brightness"/);
-  assert.match(center, /label=\{ac12\.tvBrightness\}/);
+  // 3.4.27 (AV11): the one "Brightness" slider (the TV's while paired: tests/core3427-qam.test.mjs).
+  assert.match(center, /data-core-quick-toggle="brightness"/);
+  assert.match(center, /label=\{sliderWords\.brightness\}/);
   // The agent picks the key the TV takes (MarkIII.Tests TvTests: oledLight, else backlight).
   const tv = readFileSync(join(here, "..", "..", "GamingModeAgent", "GamingMode.Services", "TvControl.cs"), "utf8");
   // 3.4.26 (AN10): each route tries the read key, then the other (TvControl.cs WriteBrightnessAsync).

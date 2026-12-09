@@ -411,7 +411,10 @@ export type CoreQuickParts = {
     // paired TV's own volume.
     windowsVolume: { available: boolean; level: number; set: (level: number) => void };
     // 3.4.20 (X23): the outputs themselves, for Quick Access > Core's Audio output row and its pane.
-    outputs: Array<{ id: string; name: string }>; outputId: string; setOutput: (id: string) => void };
+    outputs: Array<{ id: string; name: string }>; outputId: string; setOutput: (id: string) => void;
+    // 3.4.27 (AV11): the software brightness (the agent's dimmer, 0..100 as brightness), the Brightness slider's path
+    // when no LG TV is paired (coreQam3427.ts quickBrightness).
+    brightness: { available: boolean; level: number; set: (level: number) => void } };
   // 3.4.5: Settings > Sound lays these out directly on its page (no "Mixer >" / "Devices >" to open first).
   sound: { volume: ReactNode; output: ReactNode; microphone: ReactNode; input: ReactNode; spatial: ReactNode };
   status: ReactNode;
@@ -1220,7 +1223,8 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
           quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick,
             hdr: { supported: hdr.available === true && hdr.supported === true, on: Boolean(hdr.enabled), set: onHdr },
             windowsVolume: { available: volume.available === true, level: volume.level, set: onVolume },
-            outputs: audio.ok ? audio.outputs.map((device) => ({ id: String(device.id), name: String(device.name || "") })) : [], outputId: String(audio.default_output_id || ""), setOutput: onOutput },
+            outputs: audio.ok ? audio.outputs.map((device) => ({ id: String(device.id), name: String(device.name || "") })) : [], outputId: String(audio.default_output_id || ""), setOutput: onOutput,
+            brightness: { available: dimmer.available === true, level: dimmerToBrightness(dimmer.level), set: onBrightness } },
           sound: { volume: volumeQuick, output: <div data-core-audio-output="">{outputControl}</div>,
             microphone: <QuickSlider label={local.microphoneVolume} value={clampPercent(audio.input_volume)} min={0} max={100} suffix="%" disabled={!audio.ok} onChange={onMicVolume} />,
             input: inputControl,

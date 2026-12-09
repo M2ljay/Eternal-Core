@@ -35,6 +35,7 @@ import { isComplete, progressFrom, type AchievementProgress } from "./autoComple
 import { prepareSurface, sharedStarfield } from "./coreStarfield";
 import { perfCount } from "./corePerf";
 import { MOTION_3426_CSS } from "./coreMotion3426"; // 3.4.26 (AN6, AM5): load-in settle rules ride in this sheet
+import { QAM_3427_CSS } from "./coreQam3427"; // 3.4.27 (AV1): the Power menu's entrance
 
 export const MOTION_SHEET_ID = "core-motion-3425";
 export const CRIMSON = "#E0314A";
@@ -119,6 +120,7 @@ export const MOTION_CSS = [
     + `background:radial-gradient(circle,${JARVIS_CYAN} 0,rgba(57,208,255,0.55) 35%,rgba(57,208,255,0) 70%);opacity:calc(var(${AMP_VAR},0) * 0.9);transition:opacity 120ms linear}`,
   `@media (prefers-reduced-motion: reduce){.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar{transform:none}.core-jarvis-orb[${AMP_ATTRIBUTE}]::before{transform:none}}`,
   MOTION_3426_CSS,
+  QAM_3427_CSS,
 ].join("\n");
 
 // Puts the sheet into `doc` once; answers the style element.

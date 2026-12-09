@@ -24,7 +24,8 @@ test("AD4: the agent asks the brightness key alone when the TV refused the combi
 test("AD4: Quick Access asks the picture again when it gave the mode but no brightness", () => {
   const panel = source("ControlCenter.tsx");
   assert.match(panel, /if \(next\?\.ok && next\.mode\) \{ setPictureMode\(next\.mode\); rememberPictureMode\(next\.mode\); if \(level !== null\) return; \}/);
-  assert.match(panel, /rows\.includes\("brightness"\) && tvLevel !== null/);
+  // 3.4.27 (AV11): the Brightness row shows once a source has a level (coreQam3427.ts quickBrightness).
+  assert.match(panel, /rows\.includes\("brightness"\) && brightness \?/);
 });
 
 // ---- AD14: Warp ----
