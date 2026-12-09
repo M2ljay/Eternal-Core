@@ -982,3 +982,24 @@ MainMenu_uid2 (87 nodes, 86 matched a Core rule), QuickAccess_uid2 (100/54), Mai
 - BB5 Launch: Warp up 9.4 s, the game ready after 3.0 s, Warp closed on "game ready" (Warp stays up ~6 s after the
   game is ready: check against the Z36 rule that Warp covers only until the game's window shows).
 - BB6 Core check (Health) at 17:32 was interrupted by the game launch (expected); no result.
+
+## BC: Gemini's live-TV addendum (sent by Vonn 17:38; Gemini calls it "Section AY", renamed here: AY is taken)
+
+Matches BA/BB item for item, plus:
+- BC1 In-game Quick Access: switching between Jarvis and Core shows both panels stacked (9088/9090, during tab
+  switches). Hide inactive tab content (display none), never by opacity or z-order alone. Verify in the overlay
+  documents.
+- BC2 In-game Steam menu: keep the collapsed icon rail visible while the game sub-panel is open (BA4).
+- BC3 In-game Quick Access: initial focus on the first item of the active panel; Left from the rail enters the tab's
+  content without A; the content scrolls with focus as outside games (BA6).
+- BC4 Overlay: no animated starfield while a game runs: plain #000 or a static star image (BA5).
+- BC5 Game page: treat the play bar as one horizontal focus row; no vertical scroll while focus moves along it (BA3).
+- BC6 Mix: Podcasts list in a focusable column like Library > Tracks (BA1); Select cycles the visual effects Mix
+  already has, with a short name indicator (Gemini's example names are not Mix's list; use Mix's own).
+- BC7 Controller layout card (BA7), Gemini's options: real Button -> Action pairs with P1-P4/battery/rumble, or drop
+  the card and open Controller settings directly. Jarvis's: show only when the layout is not the game's default.
+  Awaiting Vonn's pick.
+- BC8 Discord's desktop overlay (BA8): Gemini agrees: Vonn turns it off in Discord; Core Health flags it if it comes
+  back. Awaiting Vonn.
+- Note: Gemini's message still places AX notifications/icons/achievements in 3.4.28; Vonn moved all of that to Mark V
+  (AY/AZ). 3.4.28 stays bug fixes only.
