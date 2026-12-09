@@ -800,3 +800,30 @@ Improvements (not fixes):
 - AU5 Settings > Notifications: duration readout inline at the right of each slider label (as Voice's Microphone
   volume 100%), tighter row spacing.
 - AU6 Core chimes (system/download, trophy, mastery chord): 3.4.28 if scope allows, otherwise with lyrics in 3.4.29.
+
+## AV: Vonn's TV pass on 3.4.26 (9 Dec 14:18)
+
+- AV1 Power menu: Restart's confirmation takes only a mouse click; it must take A/B and the D-pad. Jitter on open
+  remains (AN, not fixed).
+- AV2 Boot/wake: the controller wakes the PC but not the TV. Wake the C9 when the PC resumes (Wake-on-LAN magic packet to
+  the TV, which needs "Mobile TV On" / "Turn on via Wi-Fi" enabled on the TV; then the existing ssap connection for
+  input). Open question to Vonn: is that setting on.
+- AV3 Awesome Mix podcasts: the "New episodes" auto playlist does not load, and the Episodes section of Podcasts is
+  empty.
+- AV4 Awesome Mix controls (supersedes AT2): L1/R1 change volume; the Layout button goes and Y toggles lyrics. Lyrics
+  are hidden by default: a toggle at the far right of the controls row, opposite Like on the left. Legend: X Up
+  Next, Y Lyrics.
+- AV5 Awesome Mix Quick Access: the first scroll of Library and Podcasts is smooth, every later one stutters heavily
+  (too many items mounted; window/virtualise the lists, cap what loads). Only Up Next scrolls with the controller;
+  Library and Podcasts must too.
+- AV6 Game page: D-pad Right still moves focus down (AN fix did not hold).
+- AV7 Home > Apps: shows tools and ROMs (Collector shortcuts must never count as apps; with AS3). The grid sits too
+  high, over the Home row. Load-in animation still jittery.
+- AV8 Library: switching tabs shows two crimson lines (the old position and the new one) during the move.
+- AV9 Media and Downloads under the Steam menu: pressing Steam flashes the page behind and it shows its empty state
+  ("No captures yet", "Nothing downloading") (with AQ).
+- AV10 Downloads: ROM downloads do not show, during or after (AP's unified queue; the 3.4.26 tour logged "ring source
+  none / combined value not published").
+- AV11 Core Quick Access: brightness now changes the TV (AS10 confirmed on the C9). One "Brightness" slider instead of
+  OLED brightness and TV brightness in two sections; sliders named "Volume" and "Brightness"; the panel does not
+  scroll with the controller (fix); TV picture and Display become one row/page.
