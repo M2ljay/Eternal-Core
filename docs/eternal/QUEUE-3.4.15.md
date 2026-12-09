@@ -935,3 +935,30 @@ Findings:
   Engine) and anything like them: Steam software counts as an app only if it is a media/streaming app; a non-Steam
   shortcut counts unless it is a ROM or a known utility. Add a per-tile "Hide from Apps" in Options so a stray tool can
   be removed without a build. XBPlay kept as a streaming app unless Vonn says otherwise.
+
+## BA: Vonn's TV pass on 3.4.27 (9 Dec 17:22; videos 9079-9090 and photos 9083/9086/9087 in /home/claude/work/feedback-3427)
+
+- BA1 Awesome Mix Quick Access: Podcasts does not scroll with the controller (9081: focus walks the tab icons, the
+  list never moves); Library scrolls. Fix Podcasts the same way.
+- BA2 Awesome Mix full screen: with the Layout button gone the visual effect is stuck on Starfield. Vonn: let Select
+  cycle the visual effects (legend "Select Effect").
+- BA3 Game page: D-pad Right from Play/Install still scrolls the page down to the tabs, on a ROM page (9079, 50 Cent:
+  Bulletproof, Install) and a Steam page (9080, Sword Art Online). 3.4.27's keeper fix did not hold; find the real
+  scroller (likely Steam's own scrollIntoView on the icon row) and keep the page still.
+- BA4 In game, Steam menu (9084): moving onto the game's row ("Persona 3 Reload") hides the main rail's labels (Home,
+  Library, ...) and the list swaps; focus plates are Steam's light blue-white, not Core's #4B545D; Steam's panel colours.
+- BA5 In game: laggy right after launch (Vonn suspects the starfield in the overlay): no starfield in the in-game
+  overlay, or a static one.
+- BA6 In game, Quick Access (9088/9090): on first open Down does nothing until Up is pressed; a tab's content is entered
+  only by pressing A on its rail icon; once inside, scrolling is off and some items cannot be selected. Must behave as
+  Quick Access does outside games.
+- BA7 Controller layout card at game start (photos 9083/9086, "CONTROLLER LAYOUT · Official Layout for Persona 3
+  Reload - Gamepad · Left Bumper, Select, Left Trackpad, DPad Up · A Open controller settings") is not helpful: the
+  chips mean nothing. Proposed: show it only when the layout is not the game's default (or the first time), with the
+  controller's name and battery and one useful action; otherwise no card. Awaiting Vonn.
+- BA8 Discord's own overlay popup ("Use Discord from the overlay while playing · Go Live", photo 9087) must go. It is
+  Discord's in-game overlay (Discord Settings > Game Overlay > Enable in-game overlay). Core cannot restyle it;
+  turning the overlay off in Discord removes it (and its game injection). Proposed: Core Health flags it with a one-line
+  how-to; Vonn turns it off once.
+- In-game snapshot on 3.4.27: still needed for BA4/BA6 (Save snapshot while the Steam menu or Quick Access is open in a
+  game, after the update).
