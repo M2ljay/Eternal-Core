@@ -31,6 +31,7 @@ import { controllerPage3426Css, coverless3426Css, downloads3426Css, forgeRows342
   settingsRest3426Css, settingsRows3426Css } from "./corePages3426";
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
+import { captureCss3427 } from "./coreCapture3427";
 import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
 import { CORE_COVER_FOCUS, COVER_FOCUS_SCALE, coverFocusCss, CORE_MEDIA_COVER_FOCUS, CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue, primaryFocusDeclarations, primaryRestDeclarations } from "./coreFocus";
 // 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
@@ -3334,6 +3335,8 @@ function rules(mark: string | undefined): Rule[] {
     // AS8: Steam Settings' resting row plates flat, Steam-blue status words crimson.
     { id: "settings-controller-3427", needs: [], css: s =>
       settings3427Css(["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`), ROOT) },
+    // ---- 3.4.27 (AS4; agent m4/3427-capture): Steam's hidden top-bar download indicator runs no transition (coreCapture3427.ts) ----
+    { id: "capture-3427", needs: [["header", "Header"]], css: s => captureCss3427(["HeaderDownloadContainer", "DownloadStarted", "DownloadStartedSVG", "DownloadStartedProgressBar"].map(key => s("header", key)).filter(Boolean)) },
   ];
   return list;
 }

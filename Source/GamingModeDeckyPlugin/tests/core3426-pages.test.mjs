@@ -280,8 +280,10 @@ test("AN5: the hub reads the bridge and publishes; bridge failures ({ ok: false 
   assert.equal(live.snapshot().roms.length, 1);
   assert.equal(live.snapshot().bridge, true);
   assert.deepEqual(plain(host.__coreDownloadProgress), { active: true, fraction: 0.5 });
-  assert.equal(await hub.bridgeAction(live.bridge(), "pause", "r1"), true);
-  assert.equal(await hub.bridgeAction(live.bridge(), "resume", "r1"), false);
+  // 3.4.27 (AV10): the bridge's romId is a number; the hub sends it as one (a non-numeric id never reaches the bridge).
+  assert.equal(await hub.bridgeAction(live.bridge(), "pause", "1"), true);
+  assert.equal(await hub.bridgeAction(live.bridge(), "resume", "1"), false);
+  assert.equal(await hub.bridgeAction(live.bridge(), "pause", "r1"), false);
   assert.equal(await hub.bridgeAction(undefined, "cancel", "r1"), false);
   live.stop();
 });

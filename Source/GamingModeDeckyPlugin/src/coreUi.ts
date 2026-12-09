@@ -39,6 +39,7 @@ function downloadsHeadlineNow3427(): DownloadsHeadline {
   try { roms = downloadsHub()?.snapshot().roms ?? []; } catch { roms = []; }
   return downloadsHeadline3427(steamDownloadItems3427(), roms, nameOf);
 }
+import { createEmptyHold, pageCovered } from "./coreCapture3427";
 import { clippedTabs, tabsOverflow, heroBoxArt, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
@@ -628,8 +629,13 @@ export function createCoreUi(deps: CoreUiDeps) {
   // are never read.
   // 3.3.15 (in-game review I4, I5, I9): Guides, Achievements and the account page are read the same way (Steam's panels
   // gunmetal, its blue fills crimson, switches' blue rails crimson, its greys hint grey, rounded corners square).
+  // 3.4.27 (AV9): Media's and Downloads' empty states wait for a real answer and hold still while a side menu is open
+  // (coreCapture3427.ts createEmptyHold): one hold per page, a visit being one stay on the route.
+  const mediaHold = createEmptyHold(), downloadsHold = createEmptyHold();
+  const visitOf = (page: string) => `${page}:${String(read(() => deps.route?.()) ?? "")}`;
   function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
     const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
+    if (page !== "media") mediaHold.reset();
     const settings = doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) === "settings";
     // 3.4.4 (3.4.3 tour): Media's empty state is Media's alone. It hangs off the nav root, so leaving Media took it
     // along over every page (Home, the Steam menu, toasts): any other page removes it first.
@@ -655,7 +661,11 @@ export function createCoreUi(deps: CoreUiDeps) {
           loading = Array.from(root.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"]')).some(shown);
           rendered = !!dom.tabRow && Array.from(root.querySelectorAll(dom.tabRow)).some(shown);
         } catch { tiles = true; }
-        syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
+        // 3.4.27 (AV9): pressing Steam on Media re-rendered Steam's page with no tile for a moment and the empty state
+        // ("No captures yet") went up at once behind the menu. Only a held answer changes what is shown.
+        const verdict = mediaHold.judge({ visit: visitOf(page), content: tiles, loading, ...pageCovered(doc), now: Date.now() });
+        if (verdict === "content") syncMediaEmpty(doc, true, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
+        else if (verdict === "empty") syncMediaEmpty(doc, false, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), true);
       }
       // 3.4.15 (item 19, the Downloads page's disk-usage line in mint green): Downloads is read too; a green fill there is
       // Core's accent (crimson), never Steam's green.
@@ -703,7 +713,23 @@ export function createCoreUi(deps: CoreUiDeps) {
     } catch { /* Steam's colours stay. */ }
   }
   // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
+  function downloadsHeld3427(doc: Document, dom: CoreUiSheet["dom"]): boolean {
+    // 3.4.27 (AV9): on Downloads, the idle line and the empty screens ("Nothing downloading") change only on a held answer:
+    // something listed (an item on Steam's page, or the downloads hub's Steam download or ROM rows) or nothing for long
+    // enough with no side menu over the page. While held, Core leaves the page exactly as it is.
+    if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "downloads") {
+      let content = false;
+      try { content = !!(dom.downloads?.item && doc.querySelector(dom.downloads.item)); } catch { content = false; }
+      try { const hub = downloadsHub()?.snapshot(); if (hub && (hub.steam || hub.roms.length)) content = true; } catch { /* The page alone. */ }
+      if (downloadsHold.judge({ visit: visitOf("downloads"), content, ...pageCovered(doc), now: Date.now() }) === "hold") {
+        try { markDownloadsParts(doc.querySelector("[data-react-nav-root]") ?? doc.body, doc.defaultView); } catch { /* Steam's page as it is. */ }
+        return true;
+      }
+    } else downloadsHold.reset();
+    return false;
+  }
   function markDownloadsIdle(doc: Document, dom: CoreUiSheet["dom"]) {
+    if (downloadsHeld3427(doc, dom)) return;
     // 3.4.8 (queue 8): Steam draws no Downloads page when there is nothing to show; the empty screen then hangs off the
     // route's container (coreDownloads.ts syncDownloadsRouteEmpty), and goes on any other route.
     try {

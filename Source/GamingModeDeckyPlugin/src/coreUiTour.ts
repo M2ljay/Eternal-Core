@@ -22,6 +22,7 @@
 // with fakes. The Steam wiring is CoreUiTour.tsx.
 import type { GameGeometry, HomeRowGeometry, LibraryChrome } from "./coreUiChecks";
 import type { AbResult, SheetStats, StyleVariant } from "./coreStyleAb";
+import { animationHolder, animationTargetHidden } from "./coreCapture3427";
 
 export const CORE_QAM_TAB = 0x50484B;
 export const JARVIS_QAM_TAB = 0x4A5256;
@@ -109,7 +110,8 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   "power-menu": ["power-menu"],
   // 3.4.3: Quick Access > Core is the Quick panel (no Look section there any more); tabs not on Core's rail are skipped.
   // 3.4.17 (G8): Quick Access > Core's Usage pane after the Core tab.
-  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-core", QAM_USAGE_KEY, "qam-jarvis"],
+  // 3.4.27 (AS9): Friends, Settings, Performance, Help and Music are off Core's rail by design: no steps.
+  qam: ["qam-notifications", "qam-core", QAM_USAGE_KEY, "qam-jarvis"],
   // 3.4.17 (G8): the Core Dashboard is retired: Apps is a Home tab (home-apps), Task manager a page of Steam Settings >
   // Core (settings-core-task-manager), Usage a Quick Access pane (qam-core-usage). What is left is its old route, checked
   // to land in Steam Settings > Core.
@@ -119,7 +121,11 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
 export const QAM_TAB_NAMES: Record<number, string> = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
   6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
-export const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+// 3.4.27 (AS9, tour 3.4.26 steps 84-88 "not on the rail"): Steam's Friends (3), Settings (4), Performance (5), Help (6) and
+// Music (7) tabs are off Core's rail by design (QAM_OFF_RAIL_BY_DESIGN): not a step at all, neither in the fixed list nor
+// read from the rail, unless the rail itself shows one (then it is captured as before).
+export const QAM_OFF_RAIL_BY_DESIGN: readonly number[] = [3, 4, 5, 6, 7];
+export const QAM_FALLBACK_TABS = [0, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
 // 3.4.2 (3.4.1 TV: "Quick Access: core", "Quick Access: jarvis"): a rail tab is mostly an icon without a label, so the
 // page is titled by the tab's own name, never its id. `labels` (CoreUiTour.tsx passes the user's language) wins.
 export const QAM_TAB_LABELS: Record<string, string> = { notifications: "Notifications", "remote-play-together": "Remote Play Together", "voice-chat": "Voice chat",
@@ -494,8 +500,12 @@ export function animationLabel(animation: any): string {
     const el = animation?.effect?.target;
     const cls = String(el?.className?.baseVal ?? el?.className ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join(".");
     target = el?.tagName ? `${String(el.tagName).toLowerCase()}${cls ? `.${cls}` : ""}${animation?.effect?.pseudoElement ?? ""}` : "";
+    // 3.4.27 (AS4: "stroke-dashoffset on circle" said nothing about where): a target with no class or id of its own is
+    // named with its nearest identifiable holder (coreCapture3427.ts animationHolder).
+    const holder = target ? animationHolder(el) : "";
+    if (holder) target = `${target} in ${holder}`;
   } catch { target = ""; }
-  return `${name}${target ? ` on ${target}` : ""}`.slice(0, 80);
+  return `${name}${target ? ` on ${target}` : ""}`.slice(0, 120);
 }
 export function domSample(docs: any[], reached: boolean, roots: any[] = [], maxAnimationMs?: number): SettleSample {
   let pendingImages = 0, animations = 0, nodes = 0;
@@ -516,6 +526,9 @@ export function domSample(docs: any[], reached: boolean, roots: any[] = [], maxA
       for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400) as any[]) {
         if (animation.playState !== "running") continue;
         if (scoped && !contains(roots, animation.effect?.target)) continue;
+        // 3.4.27 (AS4, tour 3.4.26 steps 1-15): an animation on something not drawn at all (display none or visibility
+        // hidden, on it or a holder: Steam's top-bar download indicator Core hides) changes nothing on screen.
+        if (animationTargetHidden(animation.effect?.target)) continue;
         let end = Infinity;
         try { end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity); } catch { end = Infinity; }
         // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
@@ -790,11 +803,19 @@ export function parityOutcome(steam: GameGeometry[], rom: GameGeometry[]): { fai
 
 // 3.4.15 (QUEUE-3.4.15: the UI Tour's probes): the first failed check in a page's snapshot (coreUiSnapshot.ts safeChecks:
 // `checks.verdict`, one line per check id), as the page's warning; null when every check passed or none ran.
+// 3.4.27 (AS9, tour 3.4.26 25-game-steam-your-stuff-2 "12 px", 27-game-steam-game-info-2 "19 px"): tabsClear is about a
+// game tab at rest (X8, X16: its first line half under the sticky tab row when the tab opens). A scroll walk's later
+// capture (the snapshot carries `scroll`) shows the tab's content scrolled under that row, which every scrolled list does
+// at its edge (the captures show the "DLC" and "Achievements" headings passing under it): not a layout fault, so not a
+// warning there. The tab's first capture still carries it.
+export const WALK_EXEMPT_CHECKS: readonly string[] = ["tabsClear"];
 export function checksWarning(snapshot: string): string | null {
   try {
-    const verdict = JSON.parse(snapshot)?.checks?.verdict;
+    const parsed = JSON.parse(snapshot);
+    const verdict = parsed?.checks?.verdict;
     if (!verdict || typeof verdict !== "object") return null;
-    const failed = Object.entries(verdict).filter(([, value]) => typeof value === "string" && value !== "ok");
+    const walk = !!parsed?.scroll;
+    const failed = Object.entries(verdict).filter(([id, value]) => typeof value === "string" && value !== "ok" && !(walk && WALK_EXEMPT_CHECKS.includes(id)));
     return failed.length ? `checks: ${failed.map(([id, value]) => `${id}: ${value}`).join("; ").slice(0, 240)}` : null;
   } catch { return null; }
 }
@@ -1544,6 +1565,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       // 3.4.19 (W3): the Plugins tab is retired (no page of its own): each plugin's panel is still captured, through
       // its own route (decky()), but the tab itself is no step.
       if (id === DECKY_QAM_TAB) { await decky(); continue; }
+      if (!onRail(id) && QAM_OFF_RAIL_BY_DESIGN.includes(id)) continue;
       if (!onRail(id)) { await skip(key, title, QAM_NOT_ON_RAIL); continue; }
       if (id === NOTIFICATIONS_QAM_TAB) await seedNotification();
       await runStep({ key, title, settle: SETTLE_MENU, surface: "qam",

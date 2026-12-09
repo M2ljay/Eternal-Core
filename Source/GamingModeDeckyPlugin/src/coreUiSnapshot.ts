@@ -860,8 +860,11 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       // 3.4.26 (AN9): an in-game snapshot (variant "ingame") carries them too, and its variant names its file (main.py).
       const probes = why === "manual" || variant ? safeProbes(docs, sheet) : undefined;
       const checks = why === "manual" || variant ? safeChecks(docs, sheet) : undefined;
+      // 3.4.27 (AS6): an in-game snapshot records the overlay's Steam menu and Quick Access documents whole.
+      let overlay: OverlayTrees | undefined;
+      if (variant) { try { overlay = captureOverlayTrees(docs, sheet?.ruleTargets ?? {}); } catch { overlay = undefined; } }
       const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-        sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}), ...(variant ? { variant } : {}) } }, nodes => captureAll(nodes));
+        sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}), ...(variant ? { variant } : {}), ...(overlay ? { overlayDocuments: overlay } : {}) } }, nodes => captureAll(nodes));
       lastWrite = deps.now();
       const answer = await deps.write(assembled.json);
       last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
@@ -922,6 +925,65 @@ export function createSnapshotProbe(deps: ProbeDeps) {
     last: () => last,
     keys: () => [...captured.keys()],
   };
+}
+
+// ---- 3.4.27 (AS6, agent m4/3427-capture; in-game snapshots core-ui-snapshot-ingame-20261209-0158{26,47}.json) ----
+// The overlay's Steam menu and Quick Access were still in Steam's look although Core's sheet was in their documents
+// (agent.log "Core installed into: SP Overlay..., MainMenu_uid253 (sheet, no stars), QuickAccess_uid253"): the rules
+// did not match the overlay's classes, and the in-game snapshot held only the surfaces Big Picture's selector table finds
+// (a closed menu at -240 px, a few Quick Access parts), so the overlay's class map could not be learned. An in-game
+// snapshot now also records each MainMenu_* and QuickAccess_* document whole (`overlayDocuments`): its body's tree in the
+// surfaces' node format (classes, box, computed background, border and colours, text styles on text, matched Core rule
+// groups, short labels), labelled per document (title, kind, focused, Core's sheet and stars in it), with per document
+// how many nodes matched a Core rule and the classes most often seen on nodes no rule matched, and one summary note.
+// Completeness over size: up to OVERLAY_TREE_3427.nodes nodes per document, OVERLAY_TREE_3427.depth levels, halved
+// until the block fits OVERLAY_TREE_3427.maxBytes (the whole file stays under SNAPSHOT_MAX_BYTES; surfaces are dropped
+// first when it would not).
+export const OVERLAY_DOC_TITLE_3427 = /^(?:MainMenu_|QuickAccess_)/;
+export const OVERLAY_TREE_3427 = { nodes: 2000, depth: 40, docs: 4, maxBytes: 1_400_000, minNodes: 60, unmatched: 40 } as const;
+export type OverlayTreeRecord = { doc: number; title: string; kind: "menu" | "qam"; focused: boolean; sheet: boolean; stars: boolean; width: number; height: number;
+  nodes: number; truncated: boolean; ruleNodes: number; rules: Record<string, number>; unmatched: Array<[string, number]>; tree: SnapshotNode };
+export type OverlayTrees = { note: string; nodesPerDoc: number; documents: OverlayTreeRecord[] };
+function overlayTally(tree: SnapshotNode, limit: number): { ruleNodes: number; rules: Record<string, number>; unmatched: Array<[string, number]> } {
+  let ruleNodes = 0;
+  const rules: Record<string, number> = {}, classes = new Map<string, number>();
+  const stack: SnapshotNode[] = [tree];
+  while (stack.length) {
+    const node = stack.pop()!;
+    if (node.m?.length) { ruleNodes++; for (const id of node.m) rules[id] = (rules[id] ?? 0) + 1; }
+    else for (const name of node.c ?? []) classes.set(name, (classes.get(name) ?? 0) + 1);
+    for (const kid of node.k ?? []) stack.push(kid);
+  }
+  const unmatched = [...classes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit);
+  return { ruleNodes, rules, unmatched };
+}
+export function captureOverlayTrees(docs: any[], rules: Record<string, string>, limits: { nodes: number; depth: number; docs: number; maxBytes: number; minNodes: number; unmatched: number } = OVERLAY_TREE_3427): OverlayTrees | undefined {
+  const picked: Array<{ doc: any; index: number; title: string }> = [];
+  docs.forEach((doc, index) => {
+    let title = "";
+    try { title = String(doc?.title ?? ""); } catch { title = ""; }
+    if (OVERLAY_DOC_TITLE_3427.test(title) && picked.length < limits.docs) picked.push({ doc, index, title: clip(title, 40) });
+  });
+  if (!picked.length) return undefined;
+  const take = (nodes: number): OverlayTreeRecord[] => picked.flatMap(({ doc, index, title }) => {
+    try {
+      const root = doc.body ?? doc.documentElement;
+      if (!root) return [];
+      const view: SnapshotView = doc.defaultView ?? {};
+      const { tree, nodes: count, truncated } = captureTree(root, view, { nodes, depth: limits.depth, labels: true, rules });
+      let focused = false, sheet = false, stars = false;
+      try { focused = doc.hasFocus?.() === true; } catch { focused = false; }
+      try { sheet = !!doc.getElementById?.("core-ui-style"); } catch { sheet = false; }
+      try { stars = !!doc.querySelector?.("canvas[data-core-ui-stars]"); } catch { stars = false; }
+      return [{ doc: index, title, kind: /^MainMenu_/.test(title) ? "menu" as const : "qam" as const, focused, sheet, stars,
+        width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0, nodes: count, truncated, ...overlayTally(tree, limits.unmatched), tree }];
+    } catch { return []; }
+  });
+  let nodes = limits.nodes, documents = take(nodes);
+  while (utf8Length(JSON.stringify(documents)) > limits.maxBytes && nodes > limits.minNodes) { nodes = Math.max(limits.minNodes, Math.floor(nodes / 2)); documents = take(nodes); }
+  const note = `overlay documents recorded: ${documents.map(d => `${d.title} (${d.kind}${d.focused ? ", focused" : ""}, ${d.sheet ? "sheet" : "no sheet"}, ${d.stars ? "stars" : "no stars"}, `
+    + `${d.nodes} nodes${d.truncated ? ", cut" : ""}, ${d.ruleNodes} matched a Core rule)`).join("; ") || "none"}; up to ${nodes} nodes each`;
+  return { note, nodesPerDoc: nodes, documents };
 }
 
 // ---- The Look section's button ----
