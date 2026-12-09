@@ -491,7 +491,9 @@ internal sealed partial class MarkIIIHost
 			if (!Local(context)) return Results.StatusCode(403);
 			bool recording, ended;
 			lock (_jarvisSync) { recording = _recorder is not null && !_recorder.Ended; ended = _recorder?.Ended == true; }
-			return Results.Json(new { recording, ended });
+			// 3.4.25 (AE7): the latest input level while recording, so Jarvis's halo in Quick Access follows the voice.
+			float level = recording ? JarvisIndicator.LastLevel : 0f;
+			return Results.Json(new { recording, ended, level });
 		}));
 		app.MapPost("/jarvis/listen/stop", (Func<HttpContext, Task<IResult>>)(async context =>
 		{

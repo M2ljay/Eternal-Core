@@ -94,6 +94,7 @@ import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
 import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
+import { installMotion3425Events, setNovaProgress3425 } from "./coreMotion3425"; // 3.4.25 (AE1, AE3, AE5, AE7)
 import { installCoverEdgeGuard } from "./coreCoverEdge";
 import { installSettleGuard } from "./coreSettleGuard";
 import { setLibraryStripTitle } from "./coreLibraryStrip";
@@ -1349,6 +1350,16 @@ export default definePlugin(() => {
     locale: () => currentLocale,
     talk: () => { const jarvis = jarvisRuntime(); return jarvis && jarvisLive?.enabled() !== false ? () => { void jarvis.start("talk"); } : undefined; } }));
   const stopAvatarRing = installOptionalHook("Avatar ring", () => installAvatarRing(window, () => steamUiDocuments(window, (DFL as any).Router), () => !!jarvisLive?.snapshot()?.listening || jarvisLive?.snapshot()?.working === true));
+  // 3.4.25 (AE1, AE3, AE5, AE7): the wake bloom, the download ring's flash, Jarvis's halo and Nova's (AE3) progress source.
+  const stopMotion3425 = installOptionalHook("Core motion", () => {
+    setNovaProgress3425({
+      cached: appId => steamStore("appAchievementProgressCache", value => !!value.m_achievementProgress)?.m_achievementProgress?.mapCache?.get?.(appId),
+      fetch: async appId => { const apps = (window as any).SteamClient?.Apps; return typeof apps?.GetMyAchievementsForApp === "function" ? apps.GetMyAchievementsForApp(String(appId)) : undefined; },
+    });
+    const stop = installMotion3425Events({ host: window, mainDoc: bigPictureDoc, listening: () => !!jarvisLive?.snapshot()?.listening,
+      listenState: () => controlCall<[], any>("core_jarvis_listen_state") });
+    return () => { stop(); setNovaProgress3425(undefined); };
+  });
   // 3.4.3 (docs/eternal/UPDATES.md, coreUpdates.ts): one notice for everything waiting (Core and the owner's plugins),
   // checked while Core runs (start, every few hours, wake, back from a game), never during a game. Pressing it opens the
   // Core Dashboard at Updates. Nothing in it sends anyone to the desktop.
@@ -1754,7 +1765,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
+        stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
