@@ -445,6 +445,42 @@ internal static class WindowsDisplays
 		catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException or IOException) { return false; }
 	}
 
+	// 3.4.25 (AL1, TvControl.cs): Settings > Display > HDR > "SDR content brightness" on the primary, as 0..100. Windows
+	// keeps it as an SDR white level in thousandths of 80 nits: the slider's 0..100 is 80..480 nits, 1000..6000. Read with
+	// DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL (documented, 11); written with the undocumented
+	// DISPLAYCONFIG_DEVICE_INFO_SET_SDR_WHITE_LEVEL (0xFFFFFFEE, { header, SDRWhiteLevel, finalValue }), the request the
+	// Settings slider itself sends, as the open HDR tools use it. Only meaningful while advanced colour is on.
+	internal static int? PrimarySdrBrightness()
+	{
+		try
+		{
+			if (PrimaryTarget() is not { } target) return null;
+			var white = new SdrWhiteLevel { header = new DeviceInfoHeader { type = DeviceInfoGetSdrWhiteLevel, size = (uint)Marshal.SizeOf<SdrWhiteLevel>(), adapterId = target.Adapter, id = target.TargetId } };
+			if (DisplayConfigGetDeviceInfo(ref white) != 0 || white.SDRWhiteLevel == 0) return null;
+			return SdrLevelFromWhite(white.SDRWhiteLevel);
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return null; }
+	}
+
+	internal static bool SetPrimarySdrBrightness(int level)
+	{
+		try
+		{
+			if (PrimaryTarget() is not { } target) return false;
+			var request = new SetSdrWhiteLevel
+			{
+				header = new DeviceInfoHeader { type = DeviceInfoSetSdrWhiteLevel, size = (uint)Marshal.SizeOf<SetSdrWhiteLevel>(), adapterId = target.Adapter, id = target.TargetId },
+				SDRWhiteLevel = SdrWhiteFromLevel(level),
+				finalValue = 1,
+			};
+			return DisplayConfigSetDeviceInfo(ref request) == 0;
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return false; }
+	}
+
+	internal static uint SdrWhiteFromLevel(int level) => 1000u + (uint)Math.Clamp(level, 0, 100) * 50u;
+	internal static int SdrLevelFromWhite(uint white) => (int)Math.Round(Math.Clamp(((double)white - 1000) / 50, 0, 100), MidpointRounding.AwayFromZero);
+
 	// Windows 11 24H2 and later; null where Windows does not know the request (older builds answer an error).
 	private static (bool Supported, bool On)? ReadHdr2(Target target)
 	{
@@ -502,6 +538,7 @@ internal static class WindowsDisplays
 	private const int ErrorInsufficientBuffer = 122;
 	private const uint DeviceInfoGetSourceName = 1, DeviceInfoGetTargetName = 2, DeviceInfoGetAdvancedColorInfo = 9, DeviceInfoSetAdvancedColorState = 10;
 	private const uint DeviceInfoGetAdvancedColorInfo2 = 15, DeviceInfoSetHdrState = 16;
+	private const uint DeviceInfoGetSdrWhiteLevel = 11, DeviceInfoSetSdrWhiteLevel = 0xFFFFFFEE;
 	private const int EnumCurrentSettings = -1;
 	private const uint DmPosition = 0x20, DmPelsWidth = 0x80000, DmPelsHeight = 0x100000, DmDisplayFrequency = 0x400000;
 	private const uint CdsUpdateRegistry = 0x1, CdsTest = 0x2, CdsSetPrimary = 0x10, CdsNoReset = 0x10000000;
@@ -534,6 +571,9 @@ internal static class WindowsDisplays
 	// DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2 and DISPLAYCONFIG_SET_HDR_STATE (wingdi.h, Windows 11 24H2).
 	[StructLayout(LayoutKind.Sequential)] private struct AdvancedColorInfo2 { public DeviceInfoHeader header; public uint value; public uint colorEncoding; public uint bitsPerColorChannel; public uint activeColorMode; }
 	[StructLayout(LayoutKind.Sequential)] private struct SetHdrState { public DeviceInfoHeader header; public uint value; }
+	// DISPLAYCONFIG_SDR_WHITE_LEVEL (wingdi.h) and the Settings slider's undocumented set request (28 bytes with padding).
+	[StructLayout(LayoutKind.Sequential)] private struct SdrWhiteLevel { public DeviceInfoHeader header; public uint SDRWhiteLevel; }
+	[StructLayout(LayoutKind.Sequential)] private struct SetSdrWhiteLevel { public DeviceInfoHeader header; public uint SDRWhiteLevel; public byte finalValue; }
 
 	// DEVMODEW, display variant (220 bytes).
 	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -558,6 +598,8 @@ internal static class WindowsDisplays
 	[DllImport("user32.dll")] private static extern int DisplayConfigGetDeviceInfo(ref AdvancedColorInfo request);
 	[DllImport("user32.dll")] private static extern int DisplayConfigSetDeviceInfo(ref SetAdvancedColorState request);
 	[DllImport("user32.dll")] private static extern int DisplayConfigGetDeviceInfo(ref AdvancedColorInfo2 request);
+	[DllImport("user32.dll")] private static extern int DisplayConfigGetDeviceInfo(ref SdrWhiteLevel request);
+	[DllImport("user32.dll")] private static extern int DisplayConfigSetDeviceInfo(ref SetSdrWhiteLevel request);
 	[DllImport("user32.dll")] private static extern int DisplayConfigSetDeviceInfo(ref SetHdrState request);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool EnumDisplaySettingsExW(string deviceName, int modeNum, ref DevMode mode, uint flags);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int ChangeDisplaySettingsExW(string deviceName, ref DevMode mode, nint window, uint flags, nint parameter);

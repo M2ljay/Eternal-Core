@@ -136,3 +136,11 @@ internal static class NetworkMac
 	[DllImport("iphlpapi.dll", ExactSpelling = true)]
 	private static extern int SendARP(uint destination, uint source, byte[] mac, ref uint length);
 }
+
+// 3.4.25 (AL1): Windows' SDR content brightness on the display Big Picture is on, the TV brightness slider's fallback
+// (TvController). Null while that display has no advanced colour (HDR) on: Windows has no such slider then.
+internal sealed class WindowsSdrBrightness : ISdrBrightness
+{
+	public int? Level() => WindowsDisplays.PrimaryHdr().On ? WindowsDisplays.PrimarySdrBrightness() : null;
+	public bool SetLevel(int level) => WindowsDisplays.PrimaryHdr().On && WindowsDisplays.SetPrimarySdrBrightness(level);
+}

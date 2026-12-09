@@ -35,6 +35,84 @@ internal readonly record struct TvResult(TvOutcome Outcome, string? Detail = nul
 	internal bool Ok => Outcome is TvOutcome.Done or TvOutcome.SkippedOtherInput or TvOutcome.LeftOnInUse or TvOutcome.StreamMode;
 }
 
+// 3.4.25 (AL1): Windows' SDR content brightness (Settings > Display > HDR > SDR content brightness), the fallback the
+// TV brightness slider drives when the TV cannot be reached or refuses every picture write. Level: null while the
+// display has no advanced colour (HDR) on, where Windows has no such slider.
+internal interface ISdrBrightness
+{
+	int? Level();
+	bool SetLevel(int level);
+}
+
+// 3.4.25 (AL1): slider writes, coalesced. One write runs at a time; values that arrive meanwhile replace each other, and
+// only the latest is written next, no sooner than Spacing after the previous write started. Every caller whose value was
+// replaced gets the answer of the write that carried the newer value, so a drag never queues a burst at the TV.
+internal sealed class LatestValueWriter<T>
+{
+	internal static readonly TimeSpan DefaultSpacing = TimeSpan.FromMilliseconds(130);
+	private readonly object _sync = new();
+	private readonly Func<int, Task<T>> _write;
+	private readonly TimeSpan _spacing;
+	private readonly Func<long> _nowMs;
+	private readonly Func<TimeSpan, Task> _delay;
+	private bool _busy, _hasNext;
+	private int _next;
+	private long _lastStart = long.MinValue / 2;
+	private List<TaskCompletionSource<T>> _waiters = new();
+
+	internal LatestValueWriter(Func<int, Task<T>> write, TimeSpan? spacing = null, Func<long>? nowMs = null, Func<TimeSpan, Task>? delay = null)
+	{
+		_write = write;
+		_spacing = spacing ?? DefaultSpacing;
+		_nowMs = nowMs ?? (() => Environment.TickCount64);
+		_delay = delay ?? (wait => Task.Delay(wait));
+	}
+
+	internal Task<T> Submit(int value)
+	{
+		var waiter = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+		lock (_sync)
+		{
+			_next = value; _hasNext = true; _waiters.Add(waiter);
+			if (_busy) return waiter.Task;
+			_busy = true;
+		}
+		_ = PumpAsync();
+		return waiter.Task;
+	}
+
+	private async Task PumpAsync()
+	{
+		while (true)
+		{
+			long wait;
+			lock (_sync)
+			{
+				if (!_hasNext) { _busy = false; return; }
+				wait = _lastStart + (long)_spacing.TotalMilliseconds - _nowMs();
+			}
+			if (wait > 0) await _delay(TimeSpan.FromMilliseconds(wait)).ConfigureAwait(false);
+			int value;
+			List<TaskCompletionSource<T>> waiters;
+			lock (_sync)
+			{
+				value = _next; _hasNext = false;
+				waiters = _waiters; _waiters = new();
+				_lastStart = _nowMs();
+			}
+			try
+			{
+				T result = await _write(value).ConfigureAwait(false);
+				foreach (var waiter in waiters) waiter.TrySetResult(result);
+			}
+			catch (Exception error)
+			{
+				foreach (var waiter in waiters) waiter.TrySetException(error);
+			}
+		}
+	}
+}
+
 internal sealed class TvController
 {
 	private readonly Func<TvSettings> _settings;
@@ -52,16 +130,56 @@ internal sealed class TvController
 	private readonly int _plainPort;
 	private readonly Func<string?> _hold;
 	private readonly SemaphoreSlim _gate = new(1, 1);
+	// 3.4.25 (AL1, agent.log 8 Dec: every slider move answered "401 insufficient permissions"): picture writes.
+	// - The direct ssap write is tried while the TV has not refused it; a 401 is remembered for this pairing (a fingerprint
+	//   of the pairing held in memory only, never the key), and writes go straight to the settings service from then on.
+	// - The settings service (luna, through the alert method: LgWebOsProtocol.LunaAlertMessage) is remembered the same
+	//   way when the TV refuses the alert itself, and the slider then drives Windows' SDR brightness.
+	// - A TV that does not answer is not asked again for TvRetryAfter; the slider drives Windows' SDR brightness meanwhile.
+	// - Each failure reason is logged once per run.
+	internal static readonly TimeSpan TvRetryAfter = TimeSpan.FromSeconds(15);
+	private int? _directRefusedFor, _lunaRefusedFor;
+	private long _unreachableUntil;
+	private string? _brightnessPath;
+	private readonly HashSet<string> _loggedReasons = new(StringComparer.Ordinal);
+	private readonly ISdrBrightness? _sdr;
+	private readonly Func<bool?> _hdr;
+	private readonly Func<long> _nowMs;
+	private readonly LatestValueWriter<TvPictureState> _brightnessWriter;
 
-	// hold: why the TV must be left alone right now (Stream mode), or null.
+	// hold: why the TV must be left alone right now (Stream mode), or null. sdr: Windows' SDR content brightness (the
+	// slider's fallback). hdr: whether the PC sends HDR now (picture modes are sent in the TV's HDR spelling).
 	internal TvController(Func<TvSettings> settings, ITvPairingStore pairing, Action<string> log,
-		Func<string, byte[]?>? resolveMac = null, int plainPort = LgWebOsProtocol.PlainPort, Func<string?>? hold = null)
+		Func<string, byte[]?>? resolveMac = null, int plainPort = LgWebOsProtocol.PlainPort, Func<string?>? hold = null,
+		ISdrBrightness? sdr = null, Func<bool?>? hdr = null, Func<long>? nowMs = null, TimeSpan? brightnessSpacing = null)
 	{
 		_settings = settings; _pairing = pairing; _log = log;
 		_resolveMac = resolveMac ?? (_ => null);
 		_plainPort = plainPort;
 		_hold = hold ?? (() => null);
+		_sdr = sdr;
+		_hdr = hdr ?? (() => null);
+		_nowMs = nowMs ?? (() => Environment.TickCount64);
+		_brightnessWriter = new LatestValueWriter<TvPictureState>(level => WriteBrightnessAsync(level, TvBrightnessBudget), brightnessSpacing);
 	}
+
+	private static readonly TimeSpan TvBrightnessBudget = TimeSpan.FromSeconds(3);
+
+	// Which path the brightness slider drives now: "tv", "windows-sdr", or null before the first read or write.
+	internal string? BrightnessPath => _brightnessPath;
+
+	private void LogOnce(string reason, string line)
+	{
+		bool first;
+		lock (_loggedReasons) first = _loggedReasons.Add(reason);
+		if (first) _log(line);
+	}
+
+	// A fingerprint of the current pairing, in memory only (string hashes are randomised per process); never logged.
+	private int? PairingFingerprint() =>
+		_pairing.ClientKey is { } key ? HashCode.Combine(StringComparer.Ordinal.GetHashCode(key), _pairing.CertificateSha256 ?? "") : null;
+	private bool DirectRefused() => _directRefusedFor is { } refused && refused == PairingFingerprint();
+	private bool LunaRefused() => _lunaRefusedFor is { } refused && refused == PairingFingerprint();
 
 	// True (and one log line) when Stream mode holds the TV; what names the action that was skipped.
 	private bool Held(string what)
@@ -174,6 +292,8 @@ internal sealed class TvController
 			{
 				case LgWebOsClient.RegisterOutcome.Registered:
 					_pairing.Save(result.ClientKey!, session.Secure ? session.CertificateSha256 : null);
+					// 3.4.25 (AL1): a new pairing may grant what the old one was refused.
+					_directRefusedFor = null; _lunaRefusedFor = null; _unreachableUntil = 0;
 					string? mac = null;
 					if (!LgWebOsProtocol.TryParseMac(settings.MacAddress, out _) && _resolveMac(settings.Address!) is { Length: 6 } found)
 						mac = LgWebOsProtocol.FormatMac(found);
@@ -252,7 +372,10 @@ internal sealed class TvController
 	// it to the TV). Stream mode holds the TV: nothing is sent, reads included. Unknown values stay null.
 
 	internal readonly record struct TvAudio(TvOutcome Outcome, int? Volume = null, bool? Muted = null);
-	internal readonly record struct TvPictureState(TvOutcome Outcome, string? Mode = null, int? OledLight = null, int? Backlight = null);
+	// 3.4.25 (AL1): Path is the path the brightness slider drives ("tv" or "windows-sdr"); SdrLevel is Windows' SDR content
+	// brightness (0..100) while that path is live.
+	internal readonly record struct TvPictureState(TvOutcome Outcome, string? Mode = null, int? OledLight = null, int? Backlight = null,
+		string? Path = null, int? SdrLevel = null);
 
 	private (TvSettings Settings, string? Key, TvOutcome? Stop) Ready(string what)
 	{
@@ -296,6 +419,8 @@ internal sealed class TvController
 	{
 		var (settings, key, stop) = Ready("picture read");
 		if (stop is { } outcome) return new(outcome);
+		// 3.4.25 (AL1): a TV that did not answer a moment ago is not waited for again; Windows' SDR brightness stands in.
+		if (_nowMs() < _unreachableUntil && SdrFallbackView() is { } waiting) return waiting;
 		LgWebOsProtocol.TvPicture picture = default;
 		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
 		{
@@ -345,49 +470,177 @@ internal sealed class TvController
 		}).ConfigureAwait(false);
 		if (picture.OledLight is not null) _brightnessIsOled = true;
 		else if (picture.Backlight is not null) _brightnessIsOled = false;
-		return new(result.Outcome, picture.Mode, picture.OledLight, picture.Backlight);
+		string? shownMode = picture.Mode is { } raw ? LgWebOsProtocol.DisplayPictureMode(raw) : null;
+		// 3.4.25 (AL1): which path the slider drives. The TV's while it answers and its writes are not known to be refused;
+		// Windows' SDR brightness when the TV did not answer or refuses every write and Windows has the slider (HDR on).
+		if (result.Outcome == TvOutcome.Unreachable) _unreachableUntil = _nowMs() + (long)TvRetryAfter.TotalMilliseconds;
+		bool tvDead = result.Outcome is TvOutcome.Unreachable or TvOutcome.CertificateChanged || (DirectRefused() && LunaRefused());
+		if (tvDead && SdrFallbackView(shownMode) is { } fallback) return fallback;
+		bool hasLevel = picture.OledLight is not null || picture.Backlight is not null;
+		if (result.Outcome == TvOutcome.Done && hasLevel) _brightnessPath = "tv";
+		return new(result.Outcome, shownMode, picture.OledLight, picture.Backlight, hasLevel && !tvDead ? "tv" : null);
+	}
+
+	// Windows' SDR content brightness as the slider's value, or null when Windows has none (HDR off, no fallback wired).
+	private TvPictureState? SdrFallbackView(string? mode = null)
+	{
+		int? level;
+		try { level = _sdr?.Level(); } catch { level = null; }
+		if (level is not int sdr) return null;
+		if (_brightnessPath != "windows-sdr") _log("TV: the brightness slider drives Windows' SDR content brightness (the TV does not take picture writes now).");
+		_brightnessPath = "windows-sdr";
+		return new(TvOutcome.Done, mode, null, null, "windows-sdr", LgWebOsProtocol.ClampPercent(sdr));
 	}
 
 	// mode: one of LgWebOsProtocol.PictureModes; anything else is refused before the TV is asked.
+	// 3.4.25 (AL1): the direct ssap write while the TV takes it, then the settings service (PictureWriteAsync); the mode in
+	// the TV's HDR spelling while the PC sends HDR (hdrGame, hdrCinema, ...).
 	internal async Task<TvPictureState> SetPictureModeAsync(string? mode, TimeSpan budget, CancellationToken cancellation)
 	{
 		if (LgWebOsProtocol.NormalizePictureMode(mode) is not { } known) return new(TvOutcome.Failed);
 		var (settings, key, stop) = Ready("picture mode change");
 		if (stop is { } outcome) return new(outcome);
-		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
-		{
-			var set = await session.RequestAsync(id => LgWebOsProtocol.SetPictureModeMessage(id, known)!, budget, cancellation).ConfigureAwait(false);
-			_log(set.ReturnValue == true ? $"TV: picture mode set to {known}." : $"TV: picture mode change answered {Safe(set.Error)}.");
-			return new TvResult(set.ReturnValue == true ? TvOutcome.Done : TvOutcome.Failed, set.Error);
-		}).ConfigureAwait(false);
+		bool hdr;
+		try { hdr = _hdr() == true; } catch { hdr = false; }
+		string tvMode = LgWebOsProtocol.PictureModeFor(known, hdr);
+		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, session =>
+			PictureWriteAsync(session, "picture mode",
+				id => LgWebOsProtocol.SetPictureModeMessage(id, known)!,
+				id => LgWebOsProtocol.LunaPictureModeMessage(id, tvMode)!, budget, cancellation)).ConfigureAwait(false);
+		if (result.Outcome == TvOutcome.Done) _log($"TV: picture mode set to {tvMode}{(result.Detail is null ? "" : " " + result.Detail)}.");
 		return new(result.Outcome, result.Outcome == TvOutcome.Done ? known : null);
 	}
 
-	internal async Task<TvPictureState> SetOledLightAsync(int level, TimeSpan budget, CancellationToken cancellation)
+	// 3.4.25 (AL1): the slider's writes are coalesced (LatestValueWriter: one in flight plus the latest value).
+	internal Task<TvPictureState> SetOledLightAsync(int level, TimeSpan budget, CancellationToken cancellation) =>
+		cancellation.CanBeCanceled ? _brightnessWriter.Submit(LgWebOsProtocol.ClampPercent(level)).WaitAsync(cancellation) : _brightnessWriter.Submit(LgWebOsProtocol.ClampPercent(level));
+
+	private async Task<TvPictureState> WriteBrightnessAsync(int wanted, TimeSpan budget)
 	{
 		var (settings, key, stop) = Ready("OLED light change");
 		if (stop is { } outcome) return new(outcome);
-		int wanted = LgWebOsProtocol.ClampPercent(level);
-		// 3.4.23 (AC12, Quick Access > Core's TV brightness): the key the TV is known to take first; when the TV refuses it
-		// (a webOS 22+ OLED answers "oledLight" with an error, an older one "backlight"), the other key once.
-		bool oled = _brightnessIsOled ?? true;
-		bool? taken = null;
-		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, cancellation, async session =>
+		if (_nowMs() < _unreachableUntil || (DirectRefused() && LunaRefused()))
 		{
-			var set = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted, oled), budget, cancellation).ConfigureAwait(false);
-			if (set.ReturnValue == true) { taken = oled; return new TvResult(TvOutcome.Done); }
-			var other = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted, !oled), budget, cancellation).ConfigureAwait(false);
-			if (other.ReturnValue == true) { taken = !oled; return new TvResult(TvOutcome.Done); }
-			_log($"TV: brightness change answered {Safe(set.Error)} (oledLight) and {Safe(other.Error)} (backlight).");
-			return new TvResult(TvOutcome.Failed, other.Error ?? set.Error);
-		}).ConfigureAwait(false);
-		if (taken is bool used)
-		{
-			if (_brightnessIsOled != used) _log($"TV: brightness is set through \"{(used ? "oledLight" : "backlight")}\".");
-			_brightnessIsOled = used;
+			// Without Windows' slider (HDR off) the TV is asked anyway: it is the only path there is.
+			if (SdrWrite(wanted) is { } quick) return quick;
 		}
-		bool done = result.Outcome == TvOutcome.Done;
-		return new(result.Outcome, null, done && taken == true ? wanted : null, done && taken == false ? wanted : null);
+		// 3.4.23 (AC12): the direct write tries the key the TV is known to take first, then the other once (a webOS 22+ OLED
+		// answers "oledLight" with an error, an older one "backlight"). 3.4.25 (AL1): the settings service takes "oledLight"
+		// unless a direct write proved the TV takes "backlight": the read key says nothing here (the C9 reads its OLED light
+		// through "backlight" but is written through "oledLight").
+		bool oled = _brightnessIsOled ?? true;
+		bool lunaOled = _writeIsOled ?? true;
+		bool? taken = null;
+		TvResult result = await WithSessionAsync(settings.Address!, key!, budget, CancellationToken.None, async session =>
+		{
+			if (!DirectRefused())
+			{
+				var set = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted, oled), budget, CancellationToken.None).ConfigureAwait(false);
+				if (set.ReturnValue == true) { taken = oled; return new TvResult(TvOutcome.Done); }
+				bool refused = LgWebOsProtocol.IsPermissionRefusal(set);
+				if (!refused)
+				{
+					var other = await session.RequestAsync(id => LgWebOsProtocol.SetOledLightMessage(id, wanted, !oled), budget, CancellationToken.None).ConfigureAwait(false);
+					if (other.ReturnValue == true) { taken = !oled; return new TvResult(TvOutcome.Done); }
+					refused = LgWebOsProtocol.IsPermissionRefusal(other);
+					if (!refused)
+					{
+						LogOnce("brightness-direct:" + Safe(set.Error) + "|" + Safe(other.Error),
+							$"TV: brightness change answered {Safe(set.Error)} (oledLight) and {Safe(other.Error)} (backlight).");
+						return new TvResult(TvOutcome.Failed, other.Error ?? set.Error);
+					}
+				}
+				RememberDirectRefused(set.Error);
+			}
+			TvResult luna = await LunaWriteAsync(session, "brightness", id => LgWebOsProtocol.LunaBrightnessMessage(id, wanted, lunaOled), budget, CancellationToken.None).ConfigureAwait(false);
+			if (luna.Outcome == TvOutcome.Done) taken = lunaOled;
+			return luna;
+		}).ConfigureAwait(false);
+		if (taken is bool used && result.Outcome == TvOutcome.Done)
+		{
+			if (_writeIsOled != used) _log($"TV: brightness is set through \"{(used ? "oledLight" : "backlight")}\"{(DirectRefused() ? " (settings service)" : "")}.");
+			_writeIsOled = used;
+			if (!DirectRefused()) _brightnessIsOled = used;
+			_brightnessPath = "tv";
+			return new(TvOutcome.Done, null, used ? wanted : null, used ? null : wanted, "tv");
+		}
+		if (result.Outcome == TvOutcome.Unreachable) _unreachableUntil = _nowMs() + (long)TvRetryAfter.TotalMilliseconds;
+		if (result.Outcome is TvOutcome.Unreachable or TvOutcome.Failed or TvOutcome.CertificateChanged && SdrWrite(wanted) is { } fallback) return fallback;
+		return new(result.Outcome);
+	}
+
+	// The key the last accepted brightness write used (null until one was accepted).
+	private bool? _writeIsOled;
+
+	private void RememberDirectRefused(string? error)
+	{
+		_directRefusedFor = PairingFingerprint();
+		LogOnce("direct-refused", $"TV: picture writes answered {Safe(error)}; they go through the TV's settings service from now on.");
+	}
+
+	// Picture mode: the direct write, then the settings service. Detail names the settings service when it was used.
+	private async Task<TvResult> PictureWriteAsync(LgWebOsClient.Session session, string what, Func<string, string> direct, Func<string, string> luna,
+		TimeSpan budget, CancellationToken cancellation)
+	{
+		if (!DirectRefused())
+		{
+			var set = await session.RequestAsync(direct, budget, cancellation).ConfigureAwait(false);
+			if (set.ReturnValue == true) return new TvResult(TvOutcome.Done);
+			if (!LgWebOsProtocol.IsPermissionRefusal(set))
+			{
+				LogOnce($"{what}-direct:{Safe(set.Error)}", $"TV: {what} change answered {Safe(set.Error)}.");
+				return new TvResult(TvOutcome.Failed, set.Error);
+			}
+			RememberDirectRefused(set.Error);
+		}
+		TvResult through = await LunaWriteAsync(session, what, luna, budget, cancellation).ConfigureAwait(false);
+		return through.Outcome == TvOutcome.Done ? through with { Detail = "(settings service)" } : through;
+	}
+
+	// The settings service through the alert method: createAlert (its handlers call luna), then closeAlert at once, which
+	// runs "onclose" and takes the alert off the screen. The luna call's own answer never comes back.
+	private async Task<TvResult> LunaWriteAsync(LgWebOsClient.Session session, string what, Func<string, string> alert, TimeSpan budget, CancellationToken cancellation)
+	{
+		if (LunaRefused()) return new TvResult(TvOutcome.Failed, "settings service refused");
+		string created = await session.RequestJsonAsync(alert, budget, cancellation).ConfigureAwait(false);
+		LgWebOsProtocol.SsapReply reply = LgWebOsProtocol.ParseReply(created);
+		if (LgWebOsProtocol.ParseAlertId(created) is not { } alertId)
+		{
+			if (LgWebOsProtocol.IsPermissionRefusal(reply)) _lunaRefusedFor = PairingFingerprint();
+			LogOnce($"luna-create:{Safe(reply.Error)}", $"TV: the settings service could not be reached for the {what} (alert answered {Safe(reply.Error)}).");
+			return new TvResult(TvOutcome.Failed, reply.Error ?? "no alert id");
+		}
+		var closed = await session.RequestAsync(id => LgWebOsProtocol.CloseAlertMessage(id, alertId), budget, cancellation).ConfigureAwait(false);
+		if (closed.ReturnValue != true)
+		{
+			LogOnce($"luna-close:{Safe(closed.Error)}", $"TV: closing the settings alert for the {what} answered {Safe(closed.Error)}.");
+			return new TvResult(TvOutcome.Failed, closed.Error ?? "alert not closed");
+		}
+		LogOnce("luna-ok:" + what, $"TV: {what} written through the TV's settings service.");
+		return new TvResult(TvOutcome.Done);
+	}
+
+	// Windows' SDR content brightness as the slider's target, or null when Windows has none (HDR off, no fallback wired).
+	private TvPictureState? SdrWrite(int wanted)
+	{
+		if (_sdr is null) return null;
+		bool done;
+		int? now;
+		try
+		{
+			if (_sdr.Level() is null) { LogOnce("sdr-off", "TV: the TV took no brightness and Windows has no SDR content brightness (HDR is off)."); return null; }
+			done = _sdr.SetLevel(wanted);
+			now = done ? _sdr.Level() : null;
+		}
+		catch (Exception error)
+		{
+			LogOnce("sdr-error", "TV: Windows' SDR content brightness could not be set: " + Safe(error.Message));
+			return null;
+		}
+		if (!done) { LogOnce("sdr-refused", "TV: Windows refused the SDR content brightness."); return null; }
+		if (_brightnessPath != "windows-sdr") _log("TV: the brightness slider drives Windows' SDR content brightness (the TV does not take picture writes now).");
+		_brightnessPath = "windows-sdr";
+		return new(TvOutcome.Done, null, null, null, "windows-sdr", LgWebOsProtocol.ClampPercent(now ?? wanted));
 	}
 
 	internal Task<IReadOnlyList<LgWebOsProtocol.DiscoveredTv>> DiscoverAsync(CancellationToken cancellation) =>
