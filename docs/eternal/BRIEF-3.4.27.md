@@ -1,16 +1,17 @@
 # 3.4.27 build brief (9 Dec)
 
-Items: queue sections AS (3.4.26 tour review) and AT (joint list, AT1 + the AT2 decision) in `QUEUE-3.4.15.md`.
+Items: queue sections AS (3.4.26 tour review), AT (AT1) and AV (Vonn's TV pass; joint list with Gemini) in `QUEUE-3.4.15.md`.
 Common rules: `AGENT-BRIEF.md` (incl. its addendum). AT3 (RetroAchievements toasts) and AU are 3.4.28, not here.
 
 | Agent | Branch / worktree | Items | Main files |
 |---|---|---|---|
-| core | `m4/3427-core` in `/home/claude/wt/core` | AS1, AS2, AS3, AS5, AS7, AS8, AS12, AS13 | coreUiStyles, coreAvatarRing, Home Apps, Downloads, Settings |
-| capture | `m4/3427-capture` in `/home/claude/wt/capture` | AS4, AS6, AS9 + tour checks for AS1/AS2 | coreUiTour, coreUiChecks, coreUiSnapshot, in-game snapshot |
-| mix | `eternal/3427` in `/home/claude/eternal-mix` | AS11 tabs, AT2 legend (X Up Next) | Mix full-screen tabs, Now Playing legend |
+| core | `m4/3427-core` in `/home/claude/wt/core` | AS1, AS2, AS3+AV7, AS5, AS7, AS8, AS12, AS13, AV6, AV8 | coreUiStyles, coreAvatarRing, Home Apps, Library, game page, Downloads wording |
+| qam | `m4/3427-qam` in `/home/claude/wt/qam` | AV1, AV2, AV11 | Core Quick Access panel, power menu, agent TV service (C#) |
+| capture | `m4/3427-capture` in `/home/claude/wt/capture` | AS4, AS6, AS9, AV9, AV10 + tour checks for AS1/AS2 | coreUiTour, coreUiChecks, coreUiSnapshot, Media/Downloads under the Steam menu, downloads bridge |
+| mix | `eternal/3427` in `/home/claude/eternal-mix` | AS11, AV3, AV4 (supersedes AT2), AV5 | Mix tabs, podcasts, Now Playing controls, Mix Quick Access |
 
-The capture agent puts its checks in its own aggregator (`checks3427Capture`) and the core agent in
-`checks3427Core`, so the shared files take one wiring line each.
+Each Core agent puts its checks in its own aggregator (`checks3427Core`, `checks3427Qam`, `checks3427Capture`) and
+its CSS in its own injected sheet where it can, so the shared files take one wiring line each.
 
 ## Evidence
 
