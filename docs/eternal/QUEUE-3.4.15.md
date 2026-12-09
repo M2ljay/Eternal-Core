@@ -581,3 +581,37 @@ ParticleVisualizerLayer (~986).
   createAlert/closeAlert method the open LG clients use; 401 remembered per pairing; slider writes debounced (one in
   flight + latest, ~120-150 ms); one log line per failure reason. Fallback when the TV refuses or is unreachable:
   Windows SDR content brightness (SET/GET_SDR_WHITE_LEVEL, HDR only), with the slider showing which path is live.
+
+## AM: tour 3.4.25 findings (ui-tour-3.4.25-20261208-230046; full polish pass of every capture)
+
+Confirmed fixed by the tour: AF5 Notifications rows (no unreachable rows); AF6 stars behind Assemble (73) and The
+Collector's console page (74); AF7 Core's Library cost (peak 321 -> 63.6 ms/s; style A/B Core 8.3 ms/s; long tasks
+47 -> 37, 16.9 -> 14.6 s); Awesome Mix podcast art (70, all real show art); Forge Quick Access rows on the stars (93);
+AK1 NerveGear sized with the other tab icons (12); focus band on playstation-6 and your-stuff-3; plugins 1.5.0 /
+1.22.7 / 0.34.11 / 1.1.8 installed 22:59.
+- AM1 Focus still leaves the screen below while scrolling: all-games-6 7x (and "end not reached"), nintendo-6 4x,
+  game-steam-activity-2 3x. AH4 only partly took.
+- AM2 Steam's focused Play still photographs pink (22, P3R). `dynamic-range-limit` likely unsupported by this Steam
+  client. Needs Vonn's eye on the TV first: is it pink on the screen or only in captures?
+- AM3 The Collector's old `:has()` sheet stays in the page after an update until the first ROM page opens (hasRule on
+  every page before 30, none after): ensureCorePageStyles must also run at plugin load.
+- AM4 Tour check playStill fires on the ROM tab captures (31-35: "scrolled 740 px"): those pages are scrolled to the
+  tabs on purpose. Run it only on screen one (30 said 2 px).
+- AM5 Quick Access > Notifications: 9 animations never finish (82 timed out, class _2PdZZCNo176UV7FcPPdqTt): AD11
+  regressed. Find the endless one (likely the unread dot).
+- AM6 Tour check powerMenu says the overlay is transparent, but 81 shows the stars behind the menu: prove which layer
+  draws them and fix the probe (or the overlay).
+- AM7 One 941 ms long task entering the Library (all-games-2); every other tab's longest is 75-250 ms.
+- AM8 The Collector's console page (74): the bottom row runs under the footer (MENU and SELECT over the covers), no
+  footer fade like the Library's.
+- AM9 Awesome Mix full screen: the tab row shows two markers (HOME's focus plate and line while PODCASTS or SETTINGS
+  is the open tab, 70/71); Home's Listen again / Forgotten favourites tiles are mostly empty art (68).
+- AM10 TabMaster's Quick Access page shows "Tab Master encountered an error" (89): raw plugin error on screen.
+- AM11 ROM page Play (30) is crimson without the white short line: either focused without its line or crimson at
+  rest; parity with Steam's Play.
+- AM12 Steam's Controller pages (50-2, 50-3) and Steam's notification table (51-5) still draw rows on grey slabs.
+- AM13 Steam game Activity (23): Forge's "Mods - No mods - Set up" card is a gunmetal box.
+- AM14 Home > Apps (04): only Claude and Add app; Nuvio and Stremio (Steam shortcuts) are not offered.
+- AM15 Library (10-2): Aliens: Fireteam Elite shows Steam's blue default capsule, not Core's coverless tile.
+- AM16 Settings pages resting with their first line cut at the top (40-2, 40-3, 41, 42-2, 43-3).
+- Not yet verified: the TV brightness slider (no slider move since the update in agent.log); the in-game pass (AF8).
