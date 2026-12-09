@@ -562,6 +562,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3425Core(doc, dom),
     // 3.4.25 (agent m4/3425-motion: AE1-AE7).
     ...checks3425Motion(doc),
+    ...checks3426Pages(doc, dom), // 3.4.26 (agent m4/3426-pages: AN1-AN5, AM11-AM18)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -1097,13 +1098,24 @@ export function checkMediaEmptyCentred(doc: any): CheckResult[] {
   return box && width ? [centredVerdict(box, width)] : [];
 }
 
+// 3.4.26 (AM6): whether the power menu's Starfield canvas covers the window with an opaque black. Pure.
+export function powerStarsCover3426(box: Rect | undefined, width: number, height: number, fill: string): boolean {
+  return !!box && width > 0 && height > 0 && box.left <= 1 && box.top <= 1 && box.right >= width - 1 && box.bottom >= height - 1 && rgbKey(fill) === "0,0,0" && alpha3426(fill) >= 0.99;
+}
+// 3.4.26 (AM4): whether Play is on screen (screen one). Pure.
+export function playOnScreen3426(box: Rect | undefined, height: number): boolean { return !!box && height > 0 && box.top >= 0 && box.bottom <= height; }
 export function checkPowerMenu(doc: any): CheckResult[] {
   const list = all(doc, "[data-core-power-list]").find(shownRect);
   if (!list) return [];
   const view = doc.defaultView;
   const out: CheckResult[] = [];
   const dim = all(doc, ".FullModalOverlay:has([data-core-power-menu]) > .ModalOverlayBackground")[0];
-  try {
+  // 3.4.26 (AM6, tour 3.4.25 81: "transparent" while the capture showed the stars behind the menu): the screen behind the
+  // menu is the power menu host's own Starfield (canvas[data-core-ui-stars="power-menu"], live, fixed, 0,0 1348x758, black,
+  // inside contextmenu.contextMenuContents div.oZw50c4oJ6-r0HP8UWv25), not the overlay, which stays clear on purpose.
+  const cover = all(doc, 'canvas[data-core-ui-stars="power-menu"][data-core-ui-live]').find(canvas => powerStarsCover3426(shownRect(canvas), Number(view?.innerWidth) || 0, Number(view?.innerHeight) || 0, String(view?.getComputedStyle?.(canvas)?.backgroundColor ?? "")));
+  if (cover) out.push({ id: "powerMenu", ok: true });
+  else try {
     const fill = dim ? view.getComputedStyle(dim) : undefined;
     out.push(!fill || (alphaOf(fill.backgroundColor) >= 0.99 && String(fill.backdropFilter ?? "none") === "none")
       ? { id: "powerMenu", ok: true } : { id: "powerMenu", ok: false, why: `the screen behind the menu shows through (${fill.backgroundColor}${String(fill.backdropFilter ?? "none") !== "none" ? `, ${fill.backdropFilter}` : ""})`, where: label(dim) });
@@ -2343,6 +2355,9 @@ export function checks3425Core(doc: any, dom: { play?: string; tab?: string; tab
       if (!dom.play || !view || !pageIs(doc, "game")) return [];
       const play = all(doc, `${dom.play}.gpfocus, ${dom.play} .gpfocus`).find(node => !!shownRect(node));
       if (!play) return [];
+      // 3.4.26 (AM4, tour 3.4.25 31-35: "scrolled 740 px" on the ROM tab captures, which are scrolled to the tabs on purpose):
+      // only on screen one, Play itself on screen; a capture scrolled away from Play is not about focusing it.
+      if (!playOnScreen3426(shownRect(play), Number(view.innerHeight) || 0)) return [];
       for (let node = play.parentElement, i = 0; node && i < 30; node = node.parentElement, i++) {
         if (node.scrollHeight > node.clientHeight + 2 && /(auto|scroll)/.test(String(style(node)?.overflowY ?? ""))) {
           const top = Number(node.scrollTop) || 0;
@@ -2435,5 +2450,179 @@ export function checks3425Motion(doc: any): CheckResult[] {
   for (const check of [checkMotionSheet3425, checkMotionAtRest3425]) {
     try { out.push(...check(doc)); } catch { /* The next check. */ }
   }
+  return out;
+}
+
+// ---- 3.4.26 (agent m4/3426-pages: AN1, AN2, AN3, AN5, AM4, AM6, AM11-AM18) ----
+//   appsTiles      Home > Apps: Task manager then Add app last; every tile one compact Core tile (gunmetal at rest,
+//                  #4B545D focused, no slab taller than APPS_TILE_MAX_PX) (AN1).
+//   tabLineGap     the open Library tab's line sits TAB_LINE_GAP 6-8 px under its icon and label, centred on them (AN2).
+//   filtersDialog  Steam's Library Filters dialog draws no Steam blue and no white row (AN2).
+//   primaryLine    a focused ROM Play and a focused View Layout carry the white short line (AM11, AM18).
+//   forgeBar       a focused Forge row carries the 3 px left bar, not the line underneath (AM17).
+//   settingsRows   Steam's Settings rows at rest draw no slab (AM12); settingsCut: no row rests across the 40 px clip (AM16).
+//   coverlessTile  a coverless Library capsule shows Core's gradient tile, never Steam's navy placeholder (AM15).
+//   dlHero / dlGraph / dlFooter / dlRoms   Downloads: the hero card's columns and lines never overlap, the speed graph sits
+//                  on no light box, the lists clear the footer, ROM items are listed whenever the bridge reports some (AN5).
+export const APPS_TILE_MAX_PX = 140;
+export const TAB_LINE_GAP_3426 = { min: 6, max: 8 } as const;
+export const SETTINGS_CLIP_3426 = 40;
+export const DL_FOOTER_PAD_MIN = 41;
+const alpha3426 = (value: unknown) => { const m = /rgba?\(([^)]*)\)/.exec(String(value ?? "")); if (!m) return 0; const parts = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return parts.length >= 4 ? parts[3] : parts.length >= 3 ? 1 : 0; };
+const light3426 = (value: unknown) => { const key = rgbKey(value); if (!key || alpha3426(value) < 0.5) return false; const [r, g, b] = key.split(",").map(Number); return r > 200 && g > 200 && b > 200; };
+const steamBlue3426 = (value: unknown) => { const key = rgbKey(value); if (!key || alpha3426(value) < 0.3) return false; const [r, g, b] = key.split(",").map(Number); return b > 150 && b > r + 60 && b > g + 20; };
+export function appsTilesVerdict(tiles: Array<{ id: string; fill: string; focused: boolean; height: number }>): CheckResult[] {
+  if (!tiles.length) return [];
+  if (tiles[tiles.length - 1].id !== "add") return [{ id: "appsTiles", ok: false, why: `Add app is not the last tile (${tiles[tiles.length - 1].id})` }];
+  if (tiles.length < 2 || tiles[tiles.length - 2].id !== "task-manager") return [{ id: "appsTiles", ok: false, why: "no Task manager tile before Add app" }];
+  const tall = tiles.find(tile => tile.height > APPS_TILE_MAX_PX);
+  if (tall) return [{ id: "appsTiles", ok: false, why: `tile ${tall.id} is ${Math.round(tall.height)} px tall (a slab)` }];
+  const rest = tiles.find(tile => !tile.focused && rgbKey(tile.fill) !== "35,40,46");
+  if (rest) return [{ id: "appsTiles", ok: false, why: `tile ${rest.id} rests ${rest.fill}, not gunmetal #23282E` }];
+  const focus = tiles.find(tile => tile.focused && rgbKey(tile.fill) !== "75,84,93");
+  if (focus) return [{ id: "appsTiles", ok: false, why: `focused tile ${focus.id} is ${focus.fill}, not #4B545D` }];
+  return [{ id: "appsTiles", ok: true }];
+}
+export function tabLineGapVerdict(seen: { gap: number; offset: number; where?: string } | undefined): CheckResult[] {
+  if (!seen) return [];
+  if (seen.gap < TAB_LINE_GAP_3426.min - 0.5 || seen.gap > TAB_LINE_GAP_3426.max + 0.5) return [{ id: "tabLineGap", ok: false, why: `the open tab's line sits ${Math.round(seen.gap * 10) / 10} px under its icon and label (6-8)`, where: seen.where }];
+  if (Math.abs(seen.offset) > 1) return [{ id: "tabLineGap", ok: false, why: `the open tab's line is ${Math.round(seen.offset * 10) / 10} px off the centre of its icon and label`, where: seen.where }];
+  return [{ id: "tabLineGap", ok: true }];
+}
+export function filtersDialogVerdict(fills: Array<{ fill: string; where: string }>): CheckResult[] {
+  if (!fills.length) return [];
+  const blue = fills.find(item => steamBlue3426(item.fill));
+  if (blue) return [{ id: "filtersDialog", ok: false, why: `Steam's blue (${blue.fill}) in the Library Filters dialog`, where: blue.where }];
+  const white = fills.find(item => light3426(item.fill));
+  if (white) return [{ id: "filtersDialog", ok: false, why: `a white row (${white.fill}) in the Library Filters dialog`, where: white.where }];
+  return [{ id: "filtersDialog", ok: true }];
+}
+export function primaryLineVerdict(buttons: Array<{ image: string; where: string }>): CheckResult[] {
+  if (!buttons.length) return [];
+  const bare = buttons.find(button => !/gradient/.test(button.image) || !/255,\s*255,\s*255/.test(button.image));
+  return [bare ? { id: "primaryLine", ok: false, why: "a focused primary button has no white short line", where: bare.where } : { id: "primaryLine", ok: true }];
+}
+export function forgeBarVerdict(rows: Array<{ size: string; where: string }>): CheckResult[] {
+  if (!rows.length) return [];
+  const under = rows.find(row => !/^3px\s/.test(String(row.size.split(",").pop() ?? "").trim()));
+  return [under ? { id: "forgeBar", ok: false, why: `a focused Forge row has no 3 px left bar (${under.size})`, where: under.where } : { id: "forgeBar", ok: true }];
+}
+export function settingsCutVerdict(rows: Array<{ top: number; bottom: number; where: string }>, clip = SETTINGS_CLIP_3426): CheckResult[] {
+  if (!rows.length) return [];
+  const cut = rows.find(row => row.top < clip - 2 && row.bottom > clip + 2);
+  return [cut ? { id: "settingsCut", ok: false, why: `a row rests across the ${clip} px clip (${Math.round(cut.top)}..${Math.round(cut.bottom)})`, where: cut.where } : { id: "settingsCut", ok: true }];
+}
+export function dlHeroVerdict(seen: { columns: Rect[]; lines: Rect[] } | undefined): CheckResult[] {
+  if (!seen || !seen.columns.length) return [];
+  const sorted = [...seen.columns].sort((a, b) => a.left - b.left);
+  for (let i = 1; i < sorted.length; i++) if (sorted[i].left < sorted[i - 1].right - 1) return [{ id: "dlHero", ok: false, why: `hero columns overlap by ${Math.round(sorted[i - 1].right - sorted[i].left)} px` }];
+  const lines = seen.lines.filter(r => r.bottom > r.top);
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const a = lines[i], b = lines[j];
+    if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) return [{ id: "dlHero", ok: false, why: "two lines of the hero card are drawn over each other" }];
+  }
+  return [{ id: "dlHero", ok: true }];
+}
+export function checks3426Pages(doc: any, dom: { tab?: string; tabTitle?: string; tabSelected?: string } = {}): CheckResult[] {
+  const out: CheckResult[] = [];
+  const view = doc?.defaultView;
+  if (!view) return out;
+  const style = (node: any, pseudo?: string) => { try { return view.getComputedStyle(node, pseudo); } catch { return undefined; } };
+  const focused = (node: any) => { try { return !!node.matches?.(".gpfocus,:focus-visible"); } catch { return false; } };
+  const steps: Array<() => CheckResult[]> = [
+    () => {
+      const root = all(doc, '[data-core-apps="apps"]').find(node => !!shownRect(node));
+      if (!root) return [];
+      const tiles = all(root, "[data-core-app-id]").filter(node => !!shownRect(node)).map(node => ({ id: String(node.getAttribute("data-core-app-id")), fill: String(style(node)?.backgroundColor ?? ""), focused: focused(node), height: (shownRect(node)!.bottom - shownRect(node)!.top) }));
+      return appsTilesVerdict(tiles);
+    },
+    () => {
+      if (!dom.tabSelected || !dom.tabTitle) return [];
+      const tab = all(doc, `${dom.tabSelected}[data-core-tab][data-core-icon]`).find(node => !!shownRect(node));
+      const title = tab?.querySelector?.(dom.tabTitle);
+      const box = shownRect(title), own = title ? style(title) : undefined, after = title ? style(title, "::after") : undefined;
+      if (!box || !own || !after || after.content === "none") return [];
+      const padBottom = Number.parseFloat(String(own.paddingBottom ?? "0")) || 0, bottom = Number.parseFloat(String(after.bottom ?? "0")) || 0, height = Number.parseFloat(String(after.height ?? "0")) || 0;
+      const lineTop = box.bottom - bottom - height, contentBottom = box.bottom - padBottom;
+      const width = Number.parseFloat(String(after.width ?? "0")) || 0, marginLeft = Number.parseFloat(String(after.marginLeft ?? "0")) || 0, left = Number.parseFloat(String(after.left ?? "0")) || 0;
+      const lineCentre = box.left + left + marginLeft + width / 2;
+      return tabLineGapVerdict({ gap: lineTop - contentBottom, offset: lineCentre - (box.left + box.right) / 2, where: label(tab) });
+    },
+    () => {
+      const dialog = all(doc, "[data-core-library-filters]").find(node => !!shownRect(node));
+      if (!dialog) return [];
+      const nodes = [dialog, ...all(dialog, "*").slice(0, 400)].filter(node => !!shownRect(node));
+      return filtersDialogVerdict(nodes.map(node => ({ fill: String(style(node)?.backgroundColor ?? ""), where: label(node) })));
+    },
+    () => {
+      const buttons = [...all(doc, ".romm-game-view :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle):is(.gpfocus,:focus-visible)"),
+        ...all(doc, 'html[data-core-fallback] [data-react-nav-root] .DialogButton.Primary:is(.gpfocus,:focus-visible)')].filter(node => !!shownRect(node));
+      return primaryLineVerdict(buttons.map(node => ({ image: String(style(node)?.backgroundImage ?? ""), where: label(node) })));
+    },
+    () => {
+      const rows = all(doc, "button.forge-row:is(.gpfocus,:focus-visible)").filter(node => !!shownRect(node));
+      return forgeBarVerdict(rows.map(node => ({ size: String(style(node)?.backgroundSize ?? ""), where: label(node) })));
+    },
+    () => {
+      if (doc.documentElement?.getAttribute?.("data-core-route") !== "settings") return [];
+      const rows = all(doc, ".DialogControlsSection > .Panel.Focusable").filter(node => !!shownRect(node));
+      const slab = rows.find(node => !node.matches?.(".gpfocus,.gpfocuswithin,:focus-visible") && alpha3426(style(node)?.backgroundColor) > 0.05);
+      const out3426: CheckResult[] = rows.length ? [slab ? { id: "settingsRows", ok: false, why: `a Settings row rests on a slab (${style(slab)?.backgroundColor})`, where: label(slab) } : { id: "settingsRows", ok: true }] : [];
+      return [...out3426, ...settingsCutVerdict(rows.map(node => ({ ...shownRect(node)!, where: label(node) })))];
+    },
+    () => {
+      const scroller = all(doc, "[data-core-library-scroller]")[0];
+      if (!scroller) return [];
+      const navy = all(scroller, "img[alt]").slice(0, 60).map(img => img.parentElement?.parentElement).filter(Boolean).find((art: any) => {
+        const text = all(art, ":scope > *").find((kid: any) => !kid.querySelector?.("img") && kid.tagName !== "IMG" && String(kid.textContent ?? "").trim().length >= 2);
+        return text && !/gradient/.test(String(style(text)?.backgroundImage ?? ""));
+      });
+      return navy ? [{ id: "coverlessTile", ok: false, why: "a coverless capsule shows Steam's placeholder, not Core's tile", where: label(navy) }] : [];
+    },
+    () => {
+      const hero = all(doc, "[data-core-dl-hero-card]").find(node => !!shownRect(node));
+      if (!hero) return [];
+      const columns = all(hero, "[data-core-dlh-col]").map(node => shownRect(node)).filter(Boolean) as Rect[];
+      const lines = all(hero, ".core-dlh-kicker,.core-dlh-title,.core-dlh-bytes,.core-dlh-stats,.core-dlh-graph,.core-dlh-bar").map(node => shownRect(node)).filter(Boolean) as Rect[];
+      const out3426 = dlHeroVerdict({ columns, lines });
+      const graph = all(hero, "[data-core-dlh-graph]")[0];
+      if (graph) {
+        let lit: any;
+        for (let node = graph; node && node !== hero.parentElement; node = node.parentElement) if (light3426(style(node)?.backgroundColor)) { lit = node; break; }
+        out3426.push(lit ? { id: "dlGraph", ok: false, why: `the speed graph sits on a light box (${style(lit)?.backgroundColor})`, where: label(lit) } : { id: "dlGraph", ok: true });
+      }
+      return out3426;
+    },
+    () => {
+      if (!pageIs(doc, "downloads")) return [];
+      const out3426: CheckResult[] = [];
+      const steamGraph = all(doc, '[data-core-dl-part="graph"]').find(node => !!shownRect(node) && light3426(style(node)?.backgroundColor));
+      if (steamGraph) out3426.push({ id: "dlGraph", ok: false, why: "Steam's speed graph sits on a light box", where: label(steamGraph) });
+      const rows = all(doc, "[data-rbd-draggable-id]").filter(node => !!shownRect(node));
+      const scroller = rows[0] ? (() => { for (let node = rows[0].parentElement; node; node = node.parentElement) { if (/(auto|scroll)/.test(String(style(node)?.overflowY ?? ""))) return node; } return undefined; })() : undefined;
+      if (scroller) {
+        const pad = Number.parseFloat(String(style(scroller)?.paddingBottom ?? "0")) || 0;
+        out3426.push(pad >= DL_FOOTER_PAD_MIN ? { id: "dlFooter", ok: true } : { id: "dlFooter", ok: false, why: `the lists keep ${Math.round(pad)} px under their last row (the footer is ${DL_FOOTER_PAD_MIN})`, where: label(scroller) });
+      }
+      const reported = Number(doc.documentElement?.getAttribute?.("data-core-dl-reported") ?? 0) || 0;
+      if (reported > 0) { const listed = all(doc, "[data-core-dl-rom]").length; out3426.push(listed > 0 ? { id: "dlRoms", ok: true } : { id: "dlRoms", ok: false, why: `The Collector reports ${reported} ROM download(s), none listed` }); }
+      return out3426;
+    },
+    // AM2 (Vonn: Steam's focused Play reads light on the TV itself; 3.4.25's dynamic-range-limit did not take): what the
+    // page's colour pipeline is, recorded on every game page capture (never a failure): whether the display is reported
+    // HDR, whether this client knows dynamic-range-limit, and the hero image's format, so the next round can tie the lift
+    // to an HDR hero (the 22-game-steam capture lifted x1.7 only while that page's hero showed).
+    () => {
+      if (!pageIs(doc, "game")) return [];
+      const media = (query: string) => { try { return !!view.matchMedia?.(query)?.matches; } catch { return false; } };
+      let limit = false;
+      try { limit = !!view.CSS?.supports?.("dynamic-range-limit", "standard"); } catch { limit = false; }
+      const hero = all(doc, "img").filter(node => !!shownRect(node)).sort((a, b) => { const ra = shownRect(a)!, rb = shownRect(b)!; return (rb.right - rb.left) * (rb.bottom - rb.top) - (ra.right - ra.left) * (ra.bottom - ra.top); })[0];
+      const src = String(hero?.currentSrc ?? hero?.src ?? "");
+      const format = /\.(avif|png|jpe?g|webp|jxl)(\?|$)/i.exec(src)?.[1]?.toLowerCase() ?? (src.startsWith("data:") ? "data" : "?");
+      return [{ id: "playHdr", ok: true, where: `display ${media("(dynamic-range: high)") ? "HDR" : "SDR"}, video ${media("(video-dynamic-range: high)") ? "HDR" : "SDR"}, dynamic-range-limit ${limit ? "known" : "unknown"}, hero ${format}` }];
+    },
+  ];
+  for (const step of steps) { try { out.push(...step()); } catch { /* The next check. */ } }
   return out;
 }

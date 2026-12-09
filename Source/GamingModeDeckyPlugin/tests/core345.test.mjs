@@ -185,7 +185,8 @@ test("3, 9. Downloads with nothing downloading or queued is Core's empty screen,
   for (const language of locale.CORE345_LANGUAGES) { const copy = locale.core345Copy(language); assert.ok(copy.downloadsEmptyBody && copy.appsEmptyTitle && copy.restartPlugins && copy.closeApp, language); }
   // 3.4.17 (G8): Apps is Home's Apps tab (coreApps.tsx).
   const apps = source("coreApps.tsx");
-  assert.match(apps, /\{shortcuts\.length \? null : <div className="core-apps-empty" role="status" data-core-apps-empty="">/);
+  // 3.4.26 (AN1): the empty line only when neither Core nor Steam has an app.
+  assert.match(apps, /\{empty \? <div className="core-apps-empty" role="status" data-core-apps-empty="">/);
   assert.ok(apps.indexOf('data-core-apps-empty=""') < apps.indexOf('<AppTile id="add" title={copy.addApp}'), "the empty line, then Add app");
 });
 

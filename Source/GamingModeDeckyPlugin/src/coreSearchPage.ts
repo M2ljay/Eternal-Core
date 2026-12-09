@@ -17,6 +17,7 @@
 
 import { SEARCH_PILL_ATTRIBUTE, SEARCH_EMPTY_ATTRIBUTE, SEARCH_VOICE_ATTRIBUTE, SEARCH_CLEAR_ATTRIBUTE, SEARCH_STRIP_ATTRIBUTE, SEARCH_SETTLED_ATTRIBUTE,
   SEARCH_ART_ATTRIBUTE, SEARCH_ART_WRAP_ATTRIBUTE, SEARCH_COVERLESS_ATTRIBUTE } from "./coreUiStyles";
+import { coverlessNameElement, learnCoverlessName } from "./coreLearnedClasses";
 export { SEARCH_PILL_ATTRIBUTE, SEARCH_EMPTY_ATTRIBUTE, SEARCH_VOICE_ATTRIBUTE, SEARCH_CLEAR_ATTRIBUTE, SEARCH_STRIP_ATTRIBUTE, SEARCH_SETTLED_ATTRIBUTE,
   SEARCH_ART_ATTRIBUTE, SEARCH_ART_WRAP_ATTRIBUTE, SEARCH_COVERLESS_ATTRIBUTE };
 
@@ -217,7 +218,10 @@ export function markSearchTiles(page: any, maps: Maps): number {
     if (!art || art === tile) continue;
     for (const old of Array.from(tile.querySelectorAll(`[${SEARCH_ART_ATTRIBUTE}]`)) as any[]) if (old !== art) { old.removeAttribute(SEARCH_ART_ATTRIBUTE); old.removeAttribute(SEARCH_COVERLESS_ATTRIBUTE); }
     set(art, SEARCH_ART_ATTRIBUTE, true);
-    set(art, SEARCH_COVERLESS_ATTRIBUTE, !!String(art.textContent ?? "").replace(/\s+/g, "").length);
+    const coverless = !!String(art.textContent ?? "").replace(/\s+/g, "").length;
+    set(art, SEARCH_COVERLESS_ATTRIBUTE, coverless);
+    // 3.4.26 (AM15): the name overlay's classes, for the Library's coverless tiles (coreLearnedClasses.ts).
+    if (coverless) { try { const overlay = coverlessNameElement(art); if (overlay) learnCoverlessName(overlay); } catch { /* Next pass. */ } }
     const wraps = new Set<any>();
     for (let at = art.parentElement; at && at !== tile; at = at.parentElement) wraps.add(at);
     for (const old of Array.from(tile.querySelectorAll(`[${SEARCH_ART_WRAP_ATTRIBUTE}]`)) as any[]) if (!wraps.has(old)) old.removeAttribute(SEARCH_ART_WRAP_ATTRIBUTE);

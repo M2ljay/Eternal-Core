@@ -23,7 +23,10 @@ import { findClassModule } from "./steamModules";
 // 3.4.24 (AD1): the built sheet holds no :has(); each one becomes a Core-set attribute (coreHasMarks.ts).
 import { expandHas, stripHas, type HasMark } from "./coreHasMarks";
 // 3.4.22 (Z22): the controller stat's own class names, learned once by coreUiDom.ts markControllerStats.
-import { learnedControllerStatClasses, learnedSettingsBlue } from "./coreLearnedClasses";
+import { learnedControllerStatClasses, learnedSettingsBlue, learnedLibraryFilters, learnedCoverlessName } from "./coreLearnedClasses";
+// 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
+import { controllerPage3426Css, coverless3426Css, downloads3426Css, forgeRows3426Css, libraryFilters3426Css, libraryTabLine3426Css, romPlayLine3426Css,
+  settingsRest3426Css, settingsRows3426Css } from "./corePages3426";
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
@@ -40,6 +43,8 @@ export const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
 export const CORE_OWN_DIALOG_ATTRIBUTE = "data-core-own-dialog";
 // 3.4.8: equal to coreLabels.ts CORE_MANAGED_PLUGIN_ATTRIBUTE (a test keeps them equal; this module has two imports).
 export const CORE_MANAGED_PLUGIN_ATTRIBUTE = "data-core-managed-plugin";
+// 3.4.26 (AN2): equal to coreLibraryFilters3426.ts LIBRARY_FILTERS_ATTRIBUTE (a test keeps them equal).
+export const LIBRARY_FILTERS_ATTRIBUTE_3426 = "data-core-library-filters";
 // 3.4.8: equal to coreDownloads.ts DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE (a test keeps them equal).
 const DOWNLOADS_ROUTE_EMPTY = "data-core-downloads-route-empty";
 // 3.3.8: set by the runtime on a Starfield canvas only while its surface is on screen; without it the canvas is hidden.
@@ -3283,6 +3288,16 @@ function rules(mark: string | undefined): Rule[] {
     } },
     // ---- 3.4.25 (AF2, AF3, AH4; agent m4/3425-core) ----
     { id: "core-frame-3425", needs: [], css: s => core3425FrameCss(s("appdetails", "PlaySection")) },
+    // ---- 3.4.26 (agent m4/3426-pages: AN2, AN3, AN5, AM11-AM17; the builders and their proof are corePages3426.ts) ----
+    { id: "library-tab-line-3426", needs: [], targets: ["libraryTab", "libraryTabTitle"], css: (_s, t) => libraryTabLine3426Css([ROOT], t("libraryTab"), t("libraryTabTitle")) },
+    { id: "library-filters-3426", needs: [], css: () => libraryFilters3426Css([`[${LIBRARY_FILTERS_ATTRIBUTE_3426}]`, ...learnedLibraryFilters().map(compound => compound.replace(/[^\w.-]/g, "")).filter(Boolean)]) },
+    { id: "library-coverless-3426", needs: [["library", "GamepadLibrary"], ["portrait", "LibraryItemBox"]], css: s => coverless3426Css(s("library", "GamepadLibrary"), s("portrait", "LibraryItemBox"), learnedCoverlessName()) },
+    { id: "game-pages-3426", needs: [], css: s => romPlayLine3426Css() + forgeRows3426Css() +
+      controllerPage3426Css([s("configurator", "ControllerConfiguratorMain")], [s("configurator", "CurrentConfigurationButton")]) },
+    { id: "settings-rows-3426", needs: [], css: s => settingsRows3426Css() +
+      settingsRest3426Css(["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key))) },
+    { id: "downloads-3426", needs: [], css: s => downloads3426Css({ top: s("downloads", "TopSection") || undefined, row: s("downloads", "SectionItem") || undefined,
+      name: s("downloads", "Name") || undefined, lists: [s("downloads", "ItemLists")] }) },
   ];
   return list;
 }
@@ -3323,7 +3338,9 @@ const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-pa
   // 3.4.22 (Z22): the learned controller-stat classes alone never make a stylesheet.
   "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424",
   // 3.4.25 (AF2, AF3, AH4): the frame clip and the standard range need no class map either.
-  "core-frame-3425"]);
+  "core-frame-3425",
+  // 3.4.26 (AN2, AN3, AN5, AM12-AM17): Core's marks, plugin classes and unhashed globals alone never make a stylesheet.
+  "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -4164,6 +4181,9 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
   // 3.3.15 (Assemble's request): never marked nested, so its full-page view always gets Core's animated Starfield.
   { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true },
+  // 3.4.26 (AN2): Steam's Library Filters dialog, as Core marks it (coreLibraryFilters3426.ts LIBRARY_FILTERS_CLASS): its
+  // own drifting Starfield behind its rows, never nested.
+  { id: "library-filters", selector: ".core-library-filters", minArea: 0, alone: true },
 ];
 
 // A plugin host's selector: one or more plain class names, nothing else (no combinators, attributes or ids).

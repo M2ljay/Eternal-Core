@@ -153,7 +153,8 @@ test("Y1: the keeper waits for Steam's scroll to stop, then scrolls once", () =>
   const listeners = {}, timers = [];
   let scrollTop = 0, scrolled = [];
   const scroller = { get scrollTop() { return scrollTop; }, getBoundingClientRect: () => ({ top: 152, bottom: 758 }), scrollBy: ({ top }) => { scrolled.push(top); } };
-  const item = { closest: () => scroller, getBoundingClientRect: () => ({ top: 835, bottom: 1099 }) };
+  // 3.4.26 (AM1): a cover partly on screen (wholly under the band, it is brought up at once: core3426-pages.test.mjs).
+  const item = { closest: () => scroller, getBoundingClientRect: () => ({ top: 600, bottom: 864 }) };
   const view = { innerHeight: 758, setTimeout: (run) => { timers.push(run); return timers.length; }, clearTimeout: () => {}, performance: { now: () => 0 } };
   const doc = { defaultView: view, getElementsByClassName: () => [item], addEventListener: (type, fn) => { listeners[type] = fn; }, removeEventListener: () => {} };
   const stop = keeper.installLibraryKeeper(doc);
@@ -163,7 +164,7 @@ test("Y1: the keeper waits for Steam's scroll to stop, then scrolls once", () =>
   timers.shift()(); // first look: the scroll position is new, look again
   scrollTop = 40; timers.shift()(); // still moving
   timers.shift()(); // still: scroll by the difference
-  assert.deepEqual(scrolled, [392]);
+  assert.deepEqual(scrolled, [157]);
   stop();
 });
 

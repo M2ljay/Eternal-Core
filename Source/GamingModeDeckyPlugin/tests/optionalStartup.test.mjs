@@ -60,7 +60,7 @@ function fixture(failing, runtime = {}) {
     './coreSleepPlayer':{bigPictureDoc:()=>undefined,triggerCoreSleep:noop,stopCoreSleep:noop},
     './deckyIpcRecovery':{installDeckyIpcRecovery:install('ipc recovery')},
     './coreUpdates':{installUpdateNotice:install('update notice'),itemList:()=>'',parseCoreUpdate:()=>undefined},
-    './dashboardSections':{openDashboardAt:noop,openSettingsLink:()=>true,hubCopy:()=>({switcher:'Task manager'}),registerSectionOpener:()=>noop,registerDashboardPanes:()=>noop,registerSettingsLink:()=>noop,registerSettingsPageShown:()=>noop},
+    './dashboardSections':{openDashboardAt:noop,openSettingsLink:()=>true,requestHealthSubPage:noop,hubCopy:()=>({switcher:'Task manager'}),registerSectionOpener:()=>noop,registerDashboardPanes:()=>noop,registerSettingsLink:()=>noop,registerSettingsPageShown:()=>noop},
     './coreHealth':{installCoreHeartbeat:install('core heartbeat'),ensureCoreRepairTile:()=>Promise.resolve('present')},
     './streamMode':{installSteamStreamWatch:install('stream watch')},
     './autoCompleted':{installAutoCompleted:install('auto completed')},
@@ -83,6 +83,9 @@ function fixture(failing, runtime = {}) {
     // 3.4.5: Core's notifications and launch screen (folded-in plugins) set up behind the same guard.
     './coreFoldRuntime':{installCoreFold:()=>noop},
     './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
+    // 3.4.26 (AN5, AN2, AM15): the downloads hub and layer, the Library Filters watch, the coverless learner.
+    './coreDownloadsHub3426':{installDownloadsHub:()=>({stop:noop})},'./CoreDownloads3426':{installDownloadsLayer:()=>noop},
+    './coreLibraryFilters3426':{watchLibraryFilters:()=>noop},'./coreLearnedClasses':{coverlessNameElement:()=>undefined,learnCoverlessName:()=>false},
     './coreSettingsMerge':{installSettingsMerge:()=>noop,openCoreSettings:noop},
     './coreStoreTheme':{installStoreThemeSync:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
@@ -120,7 +123,7 @@ function fixture(failing, runtime = {}) {
     './steamModeCommands':steamModeCommands,
     './steamConfiguratorReturn':steamConfiguratorReturn,
     // 3.3.13: back from Steam's controller configurator (coreConfiguratorReturn.ts).
-    './coreConfiguratorReturn':{installConfiguratorReturn:()=>install('configurator return')()},
+    './coreConfiguratorReturn':{installConfiguratorReturn:()=>install('configurator return')(),mainPath:()=>'/library'},
     './coreAvatarRing':{installAvatarRing:()=>install('avatar ring')()},
     // 3.4.25 (AE1, AE3, AE5, AE7): Core's motion events are an optional integration like the others.
     './coreMotion3425':{installMotion3425Events:()=>install('core motion')(),setNovaProgress3425:noop},

@@ -20,7 +20,9 @@ function load(file, stubs = {}, globals = {}) {
     if (name in stubs) return stubs[name];
     const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
-      "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts", "./corePerf": "corePerf.ts" }[name];
+      "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts", "./corePerf": "corePerf.ts",
+      // 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
+      "./corePages3426": "corePages3426.ts" }[name];
     if (local) return load(local);
     return {};
   };
@@ -160,13 +162,13 @@ function checkSheet(sheet) {
   // Full height: the menu's and Quick Access's stars reach the screen edges through the canvas only.
   assert.match(css, /canvas\[data-core-ui-stars\]\{[^}]*top:calc\(var\(--core-ui-scroll, 0px\) - var\(--core-ui-extend-top, 0px\)\)[^}]*background-color:#000000/);
   const hosts = JSON.parse(JSON.stringify(sheet.hosts));
-  assert.deepEqual(hosts.map(host => host.id), ["menu", "qam-container", "qam-panel", "qam", "menu-footer", "qam-footer", "qam-footer-shadow", "footer-opaque", "home", "library", "game-page", "power-menu", "power-menu-screen", "collector-rom-page", "awesome-mix-page", "assemble-page"]);
+  assert.deepEqual(hosts.map(host => host.id), ["menu", "qam-container", "qam-panel", "qam", "menu-footer", "qam-footer", "qam-footer-shadow", "footer-opaque", "home", "library", "game-page", "power-menu", "power-menu-screen", "collector-rom-page", "awesome-mix-page", "assemble-page", "library-filters"]);
   assert.deepEqual(hosts.filter(host => host.page).map(host => host.id), ["home", "library", "game-page", "collector-rom-page", "awesome-mix-page", "assemble-page"]);
   const game = hosts.find(host => host.id === "game-page");
   assert.equal(game.viewport, true); assert.equal(game.exclude, ".romm-core-page"); assert.equal(game.below, "._AdPlay");
   assert.deepEqual(hosts.filter(host => host.fullHeight).map(host => host.id), ["menu", "qam-container", "qam-panel", "qam"]);
   assert.deepEqual(hosts.filter(host => host.panel).map(host => host.id), ["menu", "qam-container", "qam-panel", "qam"]);
-  assert.deepEqual(hosts.filter(host => host.source === "plugin").map(host => host.id), ["collector-rom-page", "awesome-mix-page", "assemble-page"]);
+  assert.deepEqual(hosts.filter(host => host.source === "plugin").map(host => host.id), ["collector-rom-page", "awesome-mix-page", "assemble-page", "library-filters"]); // 3.4.26 (AN2)
   // 3.3.9's surfaces (the game page, Settings, Downloads...) are not in these fake maps; tests/coreUiMatchers.test.mjs
   // builds them from the live key lists.
   const later = new Set(["game-hero", "game-playbar", "game-cloud", "game-screen-two", "game-sections", "settings-pages", "toggles", "downloads-page",
@@ -194,7 +196,9 @@ function checkSheet(sheet) {
     // 3.4.23 (AC12, AC14): Steam's slider and the in-game menu's columns are not in these fake maps either.
     "quick-slider-3423", "ingame-menu-3423",
     // 3.4.24 (agent m4/3424-pages: joint list 9, 11): Settings' dialog and the action row again.
-    "settings-header-clip-3424", "game-play-opaque-3424"]);
+    "settings-header-clip-3424", "game-play-opaque-3424",
+    // 3.4.26 (AM15): the coverless tile is written only once Steam's name overlay has been learned.
+    "library-coverless-3426"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

@@ -611,6 +611,11 @@ export type TourDeps = Clock & {
     steamGame?: () => number | undefined;
     romGame?: () => number | undefined;
     toast?: (body: string) => void;
+    // 3.4.26 (AN2): Steam's Library Filters dialog opened from the Library (the footer's Filter button), whether Core
+    // marked it open (coreLibraryFilters3426.ts), and closed again.
+    openLibraryFilters?: () => void;
+    libraryFiltersOpen?: () => boolean;
+    closeLibraryFilters?: () => void;
     // 3.4.20: what Steam's downloads are doing now: one downloading, one paused, queued only, or nothing.
     downloadState?: () => DownloadState | undefined;
     // 3.4.23 (agent m4/3423-perf): activates a plugin page's own tab (by its label, else its place); true when one was.
@@ -1233,6 +1238,11 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // tabs switched back and forth LIBRARY_TOGGLES times, then the row and the footer captured right after the last
     // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
     await libraryToggleStep(deps, runStep, missing, t);
+    // 3.4.26 (AN2): no capture held Steam's Library Filters dialog; this step opens it (the footer's Filter button) so its
+    // classes and Core's look on it are recorded (the snapshot's "library-filters" surface, the filtersDialog check).
+    if (deps.steam.openLibraryFilters && !deps.cancelled()) await runStep({ key: LIBRARY_FILTERS_KEY_3426, title: LIBRARY_FILTERS_TITLE_3426, settle: SETTLE_MENU,
+      enter: () => { deps.steam.openLibraryFilters!(); }, expect: { route: /^\/library(?!\/home|\/app)/, selected: () => deps.steam.libraryFiltersOpen?.() === true },
+      after: () => deps.steam.closeLibraryFilters?.() });
     // 3.4.23 (AB2, AC2): the strip, the footer and the grid's top edge in one place on every Library capture.
     if (libraryShots.length > 1 && !deps.cancelled() && await begin(LIBRARY_CHROME_KEY, LIBRARY_CHROME_TITLE)) {
       const verdict = libraryChromeStability(libraryShots);
@@ -1405,6 +1415,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
 export const LIBRARY_TOGGLES = 5;
 export const LIBRARY_TOGGLE_GAP_MS = 450;
 export const LIBRARY_TOGGLE_KEY = "library-tabs-toggle";
+// 3.4.26 (AN2): the Library Filters step.
+export const LIBRARY_FILTERS_KEY_3426 = "library-filters";
+export const LIBRARY_FILTERS_TITLE_3426 = "Library: Filters";
 async function libraryToggleStep(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>, t: typeof PAGE_TITLES) {
   if (deps.cancelled()) return;
   const tabs = safe(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];

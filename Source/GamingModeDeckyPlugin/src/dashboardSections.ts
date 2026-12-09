@@ -67,6 +67,11 @@ export function registerSettingsPageShown(shown: (category: string) => boolean) 
 export function settingsPageShownLink(category: string): boolean {
   try { return settingsShown?.(category) === true; } catch { return false; }
 }
+// 3.4.26 (AN1, AO 3): a link may ask Health to open at one of its sub-pages (Home > Apps' Task manager tile asks for
+// "tasks"): taken once by the Health page when it mounts, then forgotten.
+let healthSubPage: string | undefined;
+export function requestHealthSubPage(page: string) { healthSubPage = page; }
+export function takeHealthSubPage(): string | undefined { const page = healthSubPage; healthSubPage = undefined; return page; }
 export function openSettingsLink(category?: unknown): boolean {
   if (!settingsLink) return false;
   try { settingsLink(isSettingsPage(category) ? String(category) : undefined); return true; } catch { return false; }

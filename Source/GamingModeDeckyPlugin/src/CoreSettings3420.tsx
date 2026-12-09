@@ -2,7 +2,7 @@ import { DFL, SP_REACT as React } from "./decky";
 import { FiRefreshCw } from "react-icons/fi";
 import { TbRestore } from "react-icons/tb";
 import { CORE, coreFocus } from "./corePalette";
-import { dashboardPanes, hubCopy } from "./dashboardSections";
+import { dashboardPanes, hubCopy, takeHealthSubPage } from "./dashboardSections";
 import { dash348Copy } from "./core348DashLocale";
 import { foldCredit } from "./coreFoldLocale";
 import { call as backendCall } from "./controlBackend";
@@ -165,12 +165,14 @@ export function HealthPage({ locale }: { locale: string }) {
   // Advanced, chosen on a segmented row at the top (focus or A picks one), so Task manager is one move away.
   const sub = core3423Copy(locale);
   const tabs: Array<{ id: HealthSubPage; label: string }> = [{ id: "status", label: sub.healthStatus }, { id: "tasks", label: sub.healthTasks }, { id: "tools", label: sub.healthTools }, { id: "advanced", label: sub.healthAdvanced }];
-  const [page, setPage] = useState<HealthSubPage>("status");
+  // 3.4.26 (AN1): a link (Home > Apps' Task manager tile) may open Health at a sub-page.
+  const [opened] = useState<HealthSubPage>(() => { const asked = takeHealthSubPage(); return (HEALTH_SUB_PAGES as string[]).includes(asked ?? "") ? asked as HealthSubPage : "status"; });
+  const [page, setPage] = useState<HealthSubPage>(opened);
   return <>
     <style>{css3420}</style>
     <PageHeader title={hub.health} state={head?.state} kind={head?.kind} />
     <Focusable className="core-segmented core-health-tabs" flow-children="row" data-core-health-tabs={page}>
-      {tabs.map(tab => <DialogButton key={tab.id} className="core-segment" data-core-health-tab={tab.id} aria-pressed={page === tab.id}
+      {tabs.map(tab => <DialogButton key={tab.id} className="core-segment" data-core-health-tab={tab.id} aria-pressed={page === tab.id} autoFocus={opened !== "status" && tab.id === opened}
         onClick={() => setPage(tab.id)} onGamepadFocus={() => setPage(tab.id)} onFocus={() => setPage(tab.id)}>{tab.label}</DialogButton>)}
     </Focusable>
     {page === "status" ? <>

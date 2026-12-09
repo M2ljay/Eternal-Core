@@ -21,6 +21,8 @@ async function run(enabled = true) {
     EWindowBringToFront_AndForceOS: 1,
     Navigation: { CloseSideMenus: () => calls.push("close-menus") },
     openSettingsLink: (page) => { calls.push(`settings:${page}`); return true; },
+    // 3.4.26 (AN1): Health opens at its Task manager sub-page.
+    requestHealthSubPage: (page) => calls.push(`health:${page}`),
     window: { SteamClient: { Window: { BringToFront: () => calls.push("bring-to-front") } } },
   };
   vm.createContext(context);
@@ -30,7 +32,7 @@ async function run(enabled = true) {
 }
 
 test("the shortcut brings Steam forward and opens Settings > Core > Task manager", async () => {
-  assert.deepEqual(await run(), ["os-focus", "bring-to-front", "close-menus", "settings:task-manager"]);
+  assert.deepEqual(await run(), ["os-focus", "bring-to-front", "close-menus", "health:tasks", "settings:task-manager"]);
 });
 test("without the agent the shortcut says so and opens nothing", async () => {
   assert.deepEqual(await run(false), ["toast"]);

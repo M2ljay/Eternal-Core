@@ -50,6 +50,10 @@ export function gamePageDelta(item: { top: number; bottom: number }, scroller: {
   if (!(band.bottom > band.top) || item.bottom - item.top > band.bottom - band.top) return 0;
   return item.bottom > band.bottom + 1 ? Math.round(item.bottom - band.bottom) : 0;
 }
+// 3.4.26 (AM1): whether the focused item lies wholly under the band (its top past the band's bottom). Pure.
+export const keeperOffBelow3426 = (item: { top: number; bottom: number }, band: Band) => band.bottom > band.top && item.top >= band.bottom;
+// 3.4.26 (AN3): whether a game page sat at its top (screen one) when the focus moved. Unknown counts as not. Pure.
+export const gamePageAtTop3426 = (startTop: number) => Number.isFinite(startTop) && startTop <= 0.5;
 function onGamePage(doc: any): boolean {
   try { return doc?.documentElement?.getAttribute?.("data-core-page") === "game"; } catch { return false; }
 }
@@ -82,7 +86,7 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
   // after the keeper had run): Steam's virtualized grid can scroll back after the keeper's correction (its own row
   // arithmetic, on the re-render the scroll causes). The keeper looks again once its own scroll has stopped and
   // corrects up to KEEPER_MAX_CORRECTIONS times per focus move.
-  let timer: any, waits = 0, lastTop = NaN, corrections = 0;
+  let timer: any, waits = 0, lastTop = NaN, corrections = 0, startTop = NaN;
   const check = () => {
     timer = undefined;
     const started = typeof view?.performance?.now === "function" ? view.performance.now() : Date.now();
@@ -93,15 +97,25 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
       const library: any = item?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`);
       const scroller: any = library ?? (onGamePage(doc) ? scrollingAncestor(item, view) : undefined);
       if (!item || !scroller || item === scroller) return;
+      // 3.4.26 (AN3, video 9032: D-pad Right from Install to the star scrolled the page down to the tabs): on a game
+      // page the keeper never starts a scroll from screen one (the page at its top when the focus moved): a 2 px
+      // correction for the play bar's icons (bottom 709 against the band's 707, json/22-game-steam) set Steam's page
+      // moving to screen two. Steam scrolls to the tabs itself; the keeper only corrects once the page has moved.
+      if (!library && gamePageAtTop3426(startTop)) return;
       const top = Number(scroller.scrollTop) || 0;
       // Steam's own smooth scroll is still running: look again once it has stopped. 3.4.25 (AH4): lastTop starts at the
       // scroll position read at the focus move, so a grid Steam did not scroll at all is corrected on the first check
       // (120 ms) instead of the second (240 ms and more): the tour counted covers still below the screen 600 ms on.
-      if (top !== lastTop && waits < KEEPER_MAX_WAITS) { lastTop = top; waits++; timer = view?.setTimeout?.(check, KEEPER_DELAY_MS); return; }
+      // 3.4.26 (AM1, tour 3.4.25: focus below the screen 7x on all-games-6, 4x on nintendo-6, 3x on
+      // game-steam-activity-2): a focused item wholly under the band (its top past the band's bottom) is not waited on:
+      // Steam's own scroll fell short of it, and waiting up to KEEPER_MAX_WAITS x KEEPER_DELAY_MS for that scroll to stop
+      // left it off screen for most of a second. It is brought up at once (no smooth scroll), then checked again.
+      const offBelow = keeperOffBelow3426(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
+      if (!offBelow && top !== lastTop && waits < KEEPER_MAX_WAITS) { lastTop = top; waits++; timer = view?.setTimeout?.(check, KEEPER_DELAY_MS); return; }
       const raw = keeperDelta(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
       const delta = library ? raw : gamePageDelta(item.getBoundingClientRect(), scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0);
       if (delta) {
-        try { scroller.scrollBy({ top: delta, behavior: corrections > 0 ? "auto" : "smooth" }); } catch { scroller.scrollTop = top + delta; }
+        try { scroller.scrollBy({ top: delta, behavior: corrections > 0 || offBelow ? "auto" : "smooth" }); } catch { scroller.scrollTop = top + delta; }
         count?.("library-keeper-scroll");
         if (corrections++ < KEEPER_MAX_CORRECTIONS - 1) { waits = 0; lastTop = NaN; timer = view?.setTimeout?.(check, KEEPER_DELAY_MS); }
       }
@@ -109,12 +123,12 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
     finally { count?.("library-keeper", (typeof view?.performance?.now === "function" ? view.performance.now() : Date.now()) - started); }
   };
   const schedule = (event?: any) => {
-    waits = 0; lastTop = NaN; corrections = 0;
+    waits = 0; lastTop = NaN; corrections = 0; startTop = NaN;
     // 3.4.25 (AH4): the scroll position at the focus move (see check).
     try {
       const target: any = event?.type === "focusin" ? event.target : focusedIn(doc);
       const found: any = target?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`) ?? (target && onGamePage(doc) ? scrollingAncestor(target, view) : undefined);
-      if (found) lastTop = Number(found.scrollTop) || 0;
+      if (found) { lastTop = Number(found.scrollTop) || 0; startTop = lastTop; }
     } catch { /* Read at the first check. */ }
     try { if (timer !== undefined) view?.clearTimeout?.(timer); } catch { /* A new one below. */ }
     timer = view?.setTimeout?.(check, KEEPER_DELAY_MS);
