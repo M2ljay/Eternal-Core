@@ -570,6 +570,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3426Motion(doc),
     ...checks3426Pages(doc, dom), // 3.4.26 (agent m4/3426-pages: AN1-AN5, AM11-AM18)
     ...checks3427Core(doc, dom), // 3.4.27 (agent m4/3427-core: AS1, AS2, AS3/AV7, AS7, AS12; core3427Core.ts)
+    ...checks3427Qam(doc), // 3.4.27 (agent m4/3427-qam: AV1, AV11)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2785,6 +2786,59 @@ export function checks3426Pages(doc: any, dom: { tab?: string; tabTitle?: string
       const src = String(hero?.currentSrc ?? hero?.src ?? "");
       const format = /\.(avif|png|jpe?g|webp|jxl)(\?|$)/i.exec(src)?.[1]?.toLowerCase() ?? (src.startsWith("data:") ? "data" : "?");
       return [{ id: "playHdr", ok: true, where: `display ${media("(dynamic-range: high)") ? "HDR" : "SDR"}, video ${media("(video-dynamic-range: high)") ? "HDR" : "SDR"}, dynamic-range-limit ${limit ? "known" : "unknown"}, hero ${format}` }];
+    },
+  ];
+  for (const step of steps) { try { out.push(...step()); } catch { /* The next check. */ } }
+  return out;
+}
+
+// ---- 3.4.27 (agent m4/3427-qam: AV1, AV11) ----
+//   powerConfirm   Power menu: while Restart's or Turn off's confirm is up, the focus is inside it and no row of the list
+//                  is drawn beside it (a dialog the controller drives, AV1).
+//   powerStars     Power menu: while Core's list is open, the host loop's Starfield canvases (power-menu, power-menu-screen)
+//                  are not drawn over the list's own (the entrance does not change the sky, AV1).
+//   quickSliders   Quick Access > Core: one "Brightness" slider (no TV brightness or OLED brightness beside it) and no
+//                  separate TV picture row (AV11).
+//   quickScroller  Quick Access > Core: no scroller of its own inside Core's tab (Steam's tab is the one the focus scrolls,
+//                  AV11).
+export function powerConfirmVerdict(seen: { open: boolean; focusInside: boolean; rowsShown: number }): CheckResult[] {
+  if (!seen.open) return [];
+  if (!seen.focusInside) return [{ id: "powerConfirm", ok: false, why: "the confirm is up and the focus is not on it (only a click could reach it)" }];
+  if (seen.rowsShown > 0) return [{ id: "powerConfirm", ok: false, why: `${seen.rowsShown} row(s) of the list are drawn beside the confirm (the D-pad can leave it)` }];
+  return [{ id: "powerConfirm", ok: true }];
+}
+export function quickSlidersVerdict(seen: { panel: boolean; brightness: number; old: string[]; tvRow: boolean }): CheckResult[] {
+  if (!seen.panel) return [];
+  if (seen.old.length) return [{ id: "quickSliders", ok: false, why: `an old brightness slider is drawn (${seen.old.join(", ")})` }];
+  if (seen.brightness > 1) return [{ id: "quickSliders", ok: false, why: `${seen.brightness} Brightness sliders` }];
+  if (seen.tvRow) return [{ id: "quickSliders", ok: false, why: "TV picture is still a row of its own (it is part of Display)" }];
+  return [{ id: "quickSliders", ok: true }];
+}
+export function checks3427Qam(doc: any): CheckResult[] {
+  const out: CheckResult[] = [];
+  const view = doc?.defaultView;
+  const steps: Array<() => CheckResult[]> = [
+    () => {
+      const confirm = all(doc, "[data-core-power-confirm]").find(shownRect);
+      const active = doc?.activeElement, focused = all(doc, ".gpfocus").pop();
+      const inside = !!confirm && ((active && confirm.contains?.(active) && active !== doc.body) || (focused && confirm.contains?.(focused)));
+      return powerConfirmVerdict({ open: !!confirm, focusInside: !!inside, rowsShown: confirm ? all(doc, "[data-core-power-list] [data-core-power-row]").filter(shownRect).length : 0 });
+    },
+    () => {
+      if (!all(doc, "[data-core-power-list]").find(shownRect) || !doc.documentElement?.hasAttribute?.("data-core-power-open")) return [];
+      const drawn = all(doc, 'canvas[data-core-ui-stars="power-menu"],canvas[data-core-ui-stars="power-menu-screen"]').filter(canvas => { try { return view.getComputedStyle(canvas).display !== "none"; } catch { return false; } });
+      return [drawn.length ? { id: "powerStars", ok: false, why: `${drawn.length} host Starfield canvas(es) drawn over the list's own` } : { id: "powerStars", ok: true }];
+    },
+    () => {
+      const panel = all(doc, '[data-core-quick-layout="x23"]').find(shownRect);
+      return quickSlidersVerdict({ panel: !!panel, brightness: panel ? all(panel, '[data-core-quick-toggle="brightness"]').length : 0,
+        old: panel ? ["tv-brightness", "oled"].filter(id => all(panel, `[data-core-quick-toggle="${id}"]`).length) : [], tvRow: panel ? all(panel, '[data-core-quick="tv"]').length > 0 : false });
+    },
+    () => {
+      const root = all(doc, ".ph-controls.ph-controls-quick").find(shownRect);
+      if (!root) return [];
+      const nested = all(root, "*").find(node => { try { return /auto|scroll/.test(view.getComputedStyle(node).overflowY); } catch { return false; } });
+      return [nested ? { id: "quickScroller", ok: false, why: "a scroller inside Core's tab takes the controller's scrolling from Steam's tab", where: label(nested) } : { id: "quickScroller", ok: true }];
     },
   ];
   for (const step of steps) { try { out.push(...step()); } catch { /* The next check. */ } }

@@ -46,6 +46,19 @@ internal static class LgWebOsClient
 		return sent;
 	}
 
+	// 3.4.27 (AV2): one magic packet to one place (TvWake.SendRoundsAsync sends the rounds). A fresh socket per packet, so a
+	// round after the adapter came back binds to it. Answers whether the packet left.
+	internal static async Task<bool> SendWakePacketAsync(byte[] packet, IPEndPoint target, CancellationToken cancellation)
+	{
+		try
+		{
+			using var udp = new UdpClient(AddressFamily.InterNetwork) { EnableBroadcast = true };
+			await udp.SendAsync(packet, target, cancellation).ConfigureAwait(false);
+			return true;
+		}
+		catch (SocketException) { return false; }
+	}
+
 	internal static async Task<IReadOnlyList<LgWebOsProtocol.DiscoveredTv>> DiscoverAsync(TimeSpan window, CancellationToken cancellation)
 	{
 		var found = new Dictionary<string, LgWebOsProtocol.DiscoveredTv>(StringComparer.OrdinalIgnoreCase);

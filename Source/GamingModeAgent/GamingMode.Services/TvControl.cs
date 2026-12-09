@@ -145,13 +145,20 @@ internal sealed class TvController
 	private readonly LatestValueWriter<TvPictureState> _brightnessWriter;
 	// 3.4.26 (AN10): the pauses of the write routes and their read-back (tests shorten them).
 	private readonly Func<TimeSpan, CancellationToken, Task> _pause;
+	// 3.4.27 (AV2, TvWake.cs): the Wake-on-LAN rounds (mac, the TV's last address, stop) and where a MAC learnt while the
+	// TV is on is saved (config.json, beside the TV's address; never tv-pairing.json).
+	private readonly Func<byte[], string?, CancellationToken, Task> _wake;
+	private readonly Action<string>? _learnMac;
+	private long _macCheckedAt = long.MinValue / 2;
+	internal static readonly TimeSpan WakeRoundsLimit = TimeSpan.FromSeconds(15);
 
 	// hold: why the TV must be left alone right now (Stream mode), or null. sdr: Windows' SDR content brightness (the
 	// slider's fallback). hdr: whether the PC sends HDR now (picture modes are sent in the TV's HDR spelling).
 	internal TvController(Func<TvSettings> settings, ITvPairingStore pairing, Action<string> log,
 		Func<string, byte[]?>? resolveMac = null, int plainPort = LgWebOsProtocol.PlainPort, Func<string?>? hold = null,
 		ISdrBrightness? sdr = null, Func<bool?>? hdr = null, Func<long>? nowMs = null, TimeSpan? brightnessSpacing = null,
-		Func<TimeSpan, CancellationToken, Task>? pause = null)
+		Func<TimeSpan, CancellationToken, Task>? pause = null,
+		Func<byte[], string?, CancellationToken, Task>? wake = null, Action<string>? learnMac = null)
 	{
 		_settings = settings; _pairing = pairing; _log = log;
 		_resolveMac = resolveMac ?? (_ => null);
@@ -161,6 +168,9 @@ internal sealed class TvController
 		_hdr = hdr ?? (() => null);
 		_nowMs = nowMs ?? (() => Environment.TickCount64);
 		_pause = pause ?? ((wait, cancellation) => Task.Delay(wait, cancellation));
+		_wake = wake ?? ((mac, address, stop) => TvWake.SendRoundsAsync(mac, TvWake.Targets(address, TvWake.LocalPrefix(address)),
+			LgWebOsClient.SendWakePacketAsync, (wait, token) => Task.Delay(wait, token), _log, stop));
+		_learnMac = learnMac;
 		_brightnessWriter = new LatestValueWriter<TvPictureState>(level => WriteBrightnessAsync(level, TvBrightnessBudget), brightnessSpacing);
 	}
 
@@ -213,21 +223,18 @@ internal sealed class TvController
 				_log("TV: already on and in use; left as it is.");
 				return new(TvOutcome.LeftOnInUse);
 			}
-			if (LgWebOsProtocol.TryParseMac(settings.MacAddress, out byte[] mac))
-			{
-				int sent = await LgWebOsClient.SendWakeAsync(mac, settings.Address, deadline.Token).ConfigureAwait(false);
-				_log($"TV: Wake-on-LAN sent ({sent} packets).");
-			}
-			else _log("TV: no valid MAC address saved; skipping Wake-on-LAN and trying the input switch only.");
+			// 3.4.27 (AV2): the magic packet in rounds over about ten seconds (TvWake.cs), beside the reconnect below,
+			// which goes on at once; the rounds stop once the TV answers.
+			CancellationTokenSource? rounds = StartWakeRounds(settings, cancellation);
 			if (string.IsNullOrWhiteSpace(settings.Address)) return new(TvOutcome.NotConfigured);
 			if (_pairing.ClientKey is null) return new(TvOutcome.NotPaired);
 			// The TV needs a few seconds after Wake-on-LAN before its websocket answers.
 			while (true)
 			{
 				// A stream that starts while the TV is waking still keeps the input where it is.
-				if (Held("input switch after wake")) return new(TvOutcome.StreamMode);
+				if (Held("input switch after wake")) { StopWakeRounds(rounds); return new(TvOutcome.StreamMode); }
 				TvResult result = await SwitchCoreInputCoreAsync(settings, TimeSpan.FromSeconds(3), deadline.Token).ConfigureAwait(false);
-				if (result.Outcome != TvOutcome.Unreachable) return result;
+				if (result.Outcome != TvOutcome.Unreachable) { StopWakeRounds(rounds); return result; }
 				await Task.Delay(1500, deadline.Token).ConfigureAwait(false);
 			}
 		}
@@ -236,6 +243,57 @@ internal sealed class TvController
 			_log("TV: did not answer before the wake deadline.");
 			return new(TvOutcome.Unreachable);
 		}
+	}
+
+	// 3.4.27 (AV2): starts the Wake-on-LAN rounds; null when no valid MAC is saved. They run on their own (at most
+	// WakeRoundsLimit), so a wake that ends early (not paired, no address) still sends every round.
+	private CancellationTokenSource? StartWakeRounds(TvSettings settings, CancellationToken cancellation)
+	{
+		if (!LgWebOsProtocol.TryParseMac(settings.MacAddress, out byte[] mac))
+		{
+			_log("TV: no valid MAC address saved; skipping Wake-on-LAN and trying the input switch only.");
+			return null;
+		}
+		var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+		stop.CancelAfter(WakeRoundsLimit);
+		Task run;
+		try { run = _wake(mac, settings.Address, stop.Token) ?? Task.CompletedTask; }
+		catch (Exception error) { _log("TV wake: Wake-on-LAN could not start (" + error.GetType().Name + ")."); run = Task.CompletedTask; }
+		_ = run.ContinueWith(done =>
+		{
+			if (done.IsFaulted) _log("TV wake: Wake-on-LAN stopped (" + (done.Exception?.InnerException?.GetType().Name ?? "error") + ").");
+			lock (stop) stop.Dispose();
+		}, TaskScheduler.Default);
+		return stop;
+	}
+
+	private static void StopWakeRounds(CancellationTokenSource? rounds)
+	{
+		if (rounds is null) return;
+		try { lock (rounds) rounds.Cancel(); } catch (ObjectDisposedException) { /* The rounds already ended. */ }
+	}
+
+	// 3.4.27 (AV2): after a session the TV accepted (so the TV is on at that address), the MAC the PC's ARP table holds for
+	// it is saved when it differs from the saved one; looked up at most every TvWake.MacRecheck, off the session's path.
+	private void LearnMacWhileOn(string address)
+	{
+		if (_learnMac is null) return;
+		long now = _nowMs();
+		lock (_loggedReasons)
+		{
+			if (now - _macCheckedAt < (long)TvWake.MacRecheck.TotalMilliseconds) return;
+			_macCheckedAt = now;
+		}
+		_ = Task.Run(() =>
+		{
+			try
+			{
+				if (TvWake.MacToLearn(_settings().MacAddress, _resolveMac(address)) is not { } mac) return;
+				_learnMac(mac);
+				_log("TV: MAC address learnt while the TV was on and saved (for Wake-on-LAN).");
+			}
+			catch (Exception error) { LogOnce("mac-learn", "TV: MAC address could not be learnt (" + error.GetType().Name + ")."); }
+		});
 	}
 
 	internal async Task<TvResult> TurnOffIfShowingCoreAsync(TimeSpan budget, CancellationToken cancellation)
@@ -923,6 +981,7 @@ internal sealed class TvController
 				_log("TV: the saved pairing was not accepted. Pair the TV again from Core's Gaming Mode page.");
 				return new(TvOutcome.NotPaired);
 			}
+			LearnMacWhileOn(address);
 			return await work(session).ConfigureAwait(false);
 		}
 		catch (TvCertificateChangedException error)

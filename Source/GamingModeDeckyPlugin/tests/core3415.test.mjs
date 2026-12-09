@@ -196,8 +196,10 @@ test("item 27: Steam's own toggles in Quick Access; Display mode and VRR, TV pic
   // 3.4.18 (V19): Do not disturb is one of the Quick icon tiles (its full name its accessible name).
   assert.match(center, /\{ id: "dnd", name: tvWords\.dnd, on: dnd, icon: <TbMoon \/>/);
   // 3.4.20 (X23): every row shows its live value (Display "4K · 120", TV picture its mode).
-  assert.match(center, /row\("display", <TbDeviceDesktop \/>, tvWords\.display, \(\) => setPane\("display"\), displayRowValue\(display\) \|\| displayValue\(display, tvWords\)\)/);
-  assert.match(center, /\{rows\.includes\("tv"\) && row\("tv", <TbDeviceTv \/>, tvWords\.tvPicture, \(\) => setPane\("tv"\), pictureValue\)\}/);
+  // 3.4.27 (AV11): the Display row's value is the display mode, then the TV's picture mode.
+  assert.match(center, /row\("display", <TbDeviceDesktop \/>, tvWords\.display, \(\) => setPane\("display"\),\s*displayAndPictureValue\(display \? displayRowValue\(display\) \|\| displayValue\(display, tvWords\) : "", tvPaired \? pictureValue : ""\)\)/);
+  // 3.4.27 (AV11): TV picture is part of the Display row and pane (tests/core3427-qam.test.mjs).
+  assert.doesNotMatch(center, /row\("tv",/);
   const quick = loadTs("coreQuickPanel.ts", {}, new Map());
   const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
   for (const [height, scale] of [[1080, 1], [2160, 2]]) assert.ok(quick.fitsOnScreen(tallest, height, scale), "still fits on one screen");

@@ -18,6 +18,8 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsProtocol.cs" Link="LgWebOsProtocol.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsClient.cs" Link="LgWebOsClient.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/TvControl.cs" Link="TvControl.cs" />
+    <!-- 3.4.27 (AV2): Wake-on-LAN rounds and the MAC learnt while the TV is on. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/TvWake.cs" Link="TvWake.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/TvPairFromTv.cs" Link="TvPairFromTv.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamUpdateHold.cs" Link="SteamUpdateHold.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamClientBackup.cs" Link="SteamClientBackup.cs" />

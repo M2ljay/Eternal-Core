@@ -144,7 +144,8 @@ test("X2: with the Starfield words the power menu is Core's list: emblem, POWER,
   const text = row => (row.props.children.find?.(child => child?.props?.className === "core-power-row-text") ?? row.props.children[1]);
   assert.deepEqual(rows.map(row => kids(text(row)).map(span => span.props.children)), [["Sleep", WORDS.sleepSub], ["Restart", WORDS.restartSub], ["Turn off", WORDS.turnOffSub], ["Switch to Desktop Mode", WORDS.desktopSub]]);
   assert.equal(rows[0].props.children[0].props.width, 20, "20 px icons");
-  // Restart: the inline confirm, focus on Cancel.
+  // Restart: the confirm. 3.4.27 (AV1): a dialog in the rows' place with the focus on its confirm button (A confirms, B
+  // cancels: tests/core3427-qam.test.mjs).
   rows[1].props.onActivate();
   tree = render(power.StarfieldPowerList, list.props);
   const confirm = kids(tree).find(child => child?.props?.className === "core-power-confirm");
@@ -152,7 +153,7 @@ test("X2: with the Starfield words the power menu is Core's list: emblem, POWER,
   const [title, go, cancel] = kids(confirm);
   assert.equal(title.props.children, "Confirm Restart?");
   assert.equal(go.props.className, "core-power-confirm-go");
-  assert.equal(cancel.props.autoFocus, true, "focus on Cancel");
+  assert.equal(go.props.autoFocus, true, "3.4.27 (AV1): focus on the confirm button");
   assert.equal(calls.length, 0, "nothing runs before the confirm");
   cancel.props.onClick();
   tree = render(power.StarfieldPowerList, list.props);

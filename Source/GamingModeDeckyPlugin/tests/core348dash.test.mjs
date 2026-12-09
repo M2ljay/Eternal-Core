@@ -67,7 +67,8 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   // 3.4.15 (item 27): Display and TV picture are rows that open a pane (so the panel still fits on one screen).
   // 3.4.17 (U10, G8): the update notice and Talk to Jarvis are header buttons; Usage is a row that opens its pane.
   // 3.4.23 (AC12): the paired TV's brightness slider under the volume.
-  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "audio", "brightness", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"]);
+  // 3.4.27 (AV11): TV picture is part of Display, no row of its own.
+  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "audio", "brightness", "toggles", "display", "overlay", "per-game", "usage", "controller"]);
   const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
   for (const [height, scale] of [[1080, quick.TV_SCALE], [2160, 2 * quick.TV_SCALE]]) {
     assert.ok(quick.fitsOnScreen(tallest, height, scale));

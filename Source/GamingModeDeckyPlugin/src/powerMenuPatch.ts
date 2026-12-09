@@ -2,6 +2,7 @@ import { DFL, SP_REACT as React } from "./decky";
 import { coreNote } from "./coreNotes";
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { perfCount } from "./corePerf";
+import { focusInside, watchPowerMoves } from "./coreQam3427"; // 3.4.27 (AV1)
 
 type Labels = { gaming: string; desktop: string };
 type RestartMode = "gaming" | "desktop";
@@ -426,22 +427,45 @@ export function StarfieldPowerList({ rows, words, menuItem }: { rows: StarfieldR
   const { Focusable, DialogButton } = DFL as any;
   const cancel = () => { const kind = confirming; setConfirming(undefined); setReturnTo(kind); setGeneration((value: number) => value + 1); };
   const open = confirming ? rows.find(row => row.kind === confirming) : undefined;
+  // ---- 3.4.27 (AV1, coreQam3427.ts): the confirm is a dialog the controller drives ----
+  // While it is up it stands in the rows' place (its two buttons are the only things to focus), the focus is put on the
+  // confirm button in React's commit and held for a few frames, D-pad Left/Right moves between the two, A presses the
+  // focused one, and B (on the dialog or on either button) cancels it and puts the focus back on its row. The list's ref
+  // is stable (one callback for the list's life), so <html>'s data-core-power-open is written once, and the first focus
+  // move inside the list switches the rows' focus transition on (watchPowerMoves, an attribute: nothing re-renders).
+  const hooks = React as any;
+  const listRef = hooks.useRef ? hooks.useRef(null) : { current: null };
+  const stopMoves = hooks.useRef ? hooks.useRef(undefined) : { current: undefined };
+  const attachList = hooks.useCallback ? hooks.useCallback((node: any) => {
+    markPowerOpen(node);
+    listRef.current = node;
+    try { stopMoves.current?.(); } catch { /* Gone. */ }
+    stopMoves.current = node ? watchPowerMoves(node) : undefined;
+  }, []) : markPowerOpen;
+  const useCommit = hooks.useLayoutEffect ?? (() => {});
+  useCommit(() => {
+    const list = listRef.current;
+    if (!list) return;
+    if (open) focusInside(list, ".core-power-confirm-go");
+    else if (returnTo) focusInside(list, `[data-core-power-row="${returnTo}"]`);
+  }, [open?.kind, returnTo, generation]);
+  const cancelButton = (event: any) => { try { event?.stopPropagation?.(); } catch { /* The menu closes instead. */ } cancel(); };
   // 3.4.26 (AN6): the list itself marks <html> (data-core-power-open) in React's commit, before the first paint, so the
   // menu is drawn settled (coreMotion3426.ts) even when no Starfield backdrop is registered.
-  return React.createElement("div", { className: "core-power-list", "data-core-power-list": "starfield", ref: markPowerOpen },
+  return React.createElement("div", { className: "core-power-list", "data-core-power-list": "starfield", ref: attachList },
     React.createElement("div", { key: "head", className: "core-power-head", "aria-hidden": "true" },
       React.createElement("img", { key: "emblem", className: "core-power-emblem", src: starfieldEmblem(), alt: "", width: 36, height: 36 }),
       React.createElement("span", { key: "kicker", className: "core-power-kicker" }, words.power)),
-    ...rows.map(row => STARFIELD_CONFIRMS.includes(row.kind) && Focusable
+    ...(open && Focusable && DialogButton ? [] : rows.map(row => STARFIELD_CONFIRMS.includes(row.kind) && Focusable
       ? React.createElement(Focusable, { key: `core-power-${row.kind}-${returnTo === row.kind ? generation : 0}`, className: "core-power-row", "data-core-power-row": row.kind,
           "aria-pressed": confirming === row.kind, autoFocus: returnTo === row.kind, focusable: true, noFocusRing: true,
           onActivate: () => { setConfirming(row.kind); setReturnTo(undefined); } }, ...starfieldRowBody(row, words))
-      : React.createElement(menuItem, { key: `core-power-${row.kind}`, onSelected: row.action, children: starfieldRowBody(row, words) })),
+      : React.createElement(menuItem, { key: `core-power-${row.kind}`, onSelected: row.action, children: starfieldRowBody(row, words) }))),
     open && Focusable && DialogButton ? React.createElement(Focusable, { key: `core-power-confirm-${open.kind}`, className: "core-power-confirm", "data-core-power-confirm": open.kind,
-      "flow-children": "row", onCancelButton: (event: any) => { try { event?.stopPropagation?.(); } catch { /* The menu closes instead. */ } cancel(); } },
+      role: "alertdialog", "aria-label": starfieldConfirmTitle(open.kind, words), "flow-children": "row", onCancelButton: cancelButton, onCancelActionDescription: words.cancel },
       React.createElement("span", { key: "title", className: "core-power-confirm-title" }, starfieldConfirmTitle(open.kind, words)),
-      React.createElement(DialogButton, { key: "go", className: "core-power-confirm-go", onClick: () => open.action() }, open.label),
-      React.createElement(DialogButton, { key: "cancel", className: "core-power-confirm-cancel", autoFocus: true, onClick: cancel }, words.cancel)) : null,
+      React.createElement(DialogButton, { key: "go", className: "core-power-confirm-go", autoFocus: true, onClick: () => open.action(), onCancelButton: cancelButton }, open.label),
+      React.createElement(DialogButton, { key: "cancel", className: "core-power-confirm-cancel", onClick: cancel, onCancelButton: cancelButton }, words.cancel)) : null,
     powerBackdrop ? React.createElement("div", { key: "backdrop", className: "core-power-backdrop", "aria-hidden": "true", "data-core-power-backdrop": "starfield", ref: placePowerBackdrop }, React.createElement(powerBackdrop)) : null);
 }
 

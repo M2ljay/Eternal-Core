@@ -73,7 +73,7 @@ export function rgba3427(value: unknown): Rgba | undefined {
   if (!match) return undefined;
   return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] === undefined ? 1 : Number(match[4]) };
 }
-// Steam's blue (#1A9FFF and its partners): the same test as coreSettingsSegments3421.ts isSteamBlue.
+// Steam's blue (the 1A9FFF family): the same test as coreSettingsSegments3421.ts isSteamBlue.
 export const isSteamBlue3427 = (c: Rgba | undefined) => !!c && c.a > 0.4 && c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 // Steam's cyan download bar on a Library cover (11-library-installed.jpg, Aliens: #34FFFD), and its blue relatives.
 export const isSteamCyan3427 = (c: Rgba | undefined) => !!c && c.a > 0.4 && c.r <= 130 && c.g >= 150 && c.b >= 180;

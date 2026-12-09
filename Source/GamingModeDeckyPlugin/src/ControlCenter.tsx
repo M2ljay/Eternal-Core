@@ -56,7 +56,8 @@ import { controllerLayoutRoute } from "./controllerNative";
 import { UsagePane } from "./CoreUsage";
 import { jarvisRuntime } from "./JarvisSection";
 import { coreQamHeader, findQamTitleSlot } from "./coreQamHeader";
-import { qamAc12Copy, quickHeaderIcons, tvBrightnessLevel } from "./coreQamAc12";
+import { qamAc12Copy, quickHeaderIcons, tvBrightnessLevel, tvBrightnessPath } from "./coreQamAc12";
+import { displayAndPictureValue, followQuickFocus, quickBrightness, quickSliderWords } from "./coreQam3427"; // 3.4.27 (AV11)
 import { createPortal } from "react-dom";
 import { CORE_FOCUS, focusLineLayers } from "./coreFocus";
 import { readSteamControllers } from "./controllerNative";
@@ -337,6 +338,9 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 .ph-quick-slider[data-core-quick-toggle="tv-volume"] :is([class*="SliderTrack"],[class*="SliderHandle"],[class*="SliderFill"],[class*="SliderNotch"]){transition:left ${TV_SLIDER_GLIDE},right ${TV_SLIDER_GLIDE},width ${TV_SLIDER_GLIDE},transform ${TV_SLIDER_GLIDE},background-size ${TV_SLIDER_GLIDE}!important}
 @media (prefers-reduced-motion: reduce){.ph-quick-slider[data-core-quick-toggle="tv-volume"] *{transition:none!important}}
 .ph-quick-off .ph-quick-slider{opacity:.45}
+/* 3.4.27 (AV11): Quick Settings' column clips sideways without becoming a scroller (overflow-x hidden made it one, a
+   scroller nearer the focus than Steam's tab). */
+.ph-controls .qsRedesign.qsRedesign{overflow-x:clip!important;overflow-y:visible!important}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
    scroller by the padding alone (coreQamScroll.ts holdTopWhileFits holds it at its top). */
 /* 3.4.24 (AD1): ph-controls-quick is set by ControlCenter (a layout effect, before paint), never found by :has. */
@@ -628,6 +632,11 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   // the slider moves).
   const ac12 = qamAc12Copy(locale);
   const [tvLevel, setTvLevel] = React.useState<number | null>(null);
+  // 3.4.27 (AV11): the path the agent answered ("tv" or "windows-sdr") and whether the TV never gave a level (then the
+  // Brightness slider is the software brightness: coreQam3427.ts quickBrightness).
+  const [tvPath, setTvPath] = React.useState<"tv" | "windows-sdr" | null>(null);
+  const [tvFailed, setTvFailed] = React.useState(false);
+  const sliderWords = quickSliderWords(locale);
   const tvBrightnessWriter = React.useRef(createTvVolumeWriter({
     send: level => call<[string, number], unknown>("core_tv_picture_set", "oledLight", level).catch(() => {}),
     now: () => Date.now(), schedule: (run, ms) => window.setTimeout(run, ms), cancel: timer => window.clearTimeout(timer as number),
@@ -647,12 +656,13 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       if (!alive) return;
       const next = parseTvPicture(value);
       const level = tvBrightnessLevel(next);
-      if (level !== null && tvBrightnessWriter.current.accepts()) setTvLevel(level);
+      if (level !== null && tvBrightnessWriter.current.accepts()) { setTvLevel(level); setTvPath(tvBrightnessPath(next)); setTvFailed(false); }
       // 3.4.24 (AD4): a read that gave the mode but no brightness (the TV busy with the volume read) is asked again too,
       // so the TV brightness slider is not left out for the panel's whole visit.
       if (next?.ok && next.mode) { setPictureMode(next.mode); rememberPictureMode(next.mode); if (level !== null) return; }
       if (++tries <= 2) timer = window.setTimeout(read, 1500);
-    }).catch(() => {});
+      else if (level === null) setTvFailed(true);
+    }).catch(() => { if (alive) setTvFailed(true); });
     setPictureMode(current => current ?? lastPictureMode());
     read();
     return () => { alive = false; if (timer !== undefined) window.clearTimeout(timer); };
@@ -722,8 +732,15 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     void setCoreQuick({ overlay: level }).then(value => { if (value) setQuick(value); });
   };
   const toggles = (voice ? 1 : 0) + (hdr ? 1 : 0) + (stream ? 1 : 0) + 1;
+  // 3.4.27 (AV11): one Brightness slider: the paired TV's, else the software brightness.
+  const brightness = quickBrightness({ tvPaired, tvLevel, tvPath, tvFailed, software: parts.quick.brightness });
+  const setBrightness = (level: number) => {
+    if (!brightness) return;
+    if (brightness.source === "software") { try { parts.quick.brightness?.set?.(level); } catch { /* The dimmer keeps its level. */ } return; }
+    setTvBrightness(level);
+  };
   const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame,
-    display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired });
+    display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired, brightness: !!brightness });
   // 3.4.20 (X23): Option B rows on the starfield, each with its live value and a chevron.
   const row = (key: string, icon: React.ReactNode, label: string, onClick: () => void, value?: string) =>
     <DialogButton key={key} className="ph-quick-row" data-core-quick={key} onClick={onClick}>{icon}<span className="ph-quick-name">{label}</span>
@@ -748,8 +765,9 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   // are in its own focus tree, one Up from Audio output; the title store stays empty.
   React.useLayoutEffect(() => { coreQamHeader.set(null); });
   if (pane === "game" && features.perGame && game) return <PerGamePane locale={locale} game={game} onBack={() => setPane("main")} onChange={setQuick} />;
-  if (pane === "display" && display) return <DisplayPane locale={locale} display={display} onBack={() => setPane("main")} onChange={setDisplay} />;
-  if (pane === "tv" && tvPaired) return <TvPicturePane locale={locale} onBack={() => setPane("main")} />;
+  // 3.4.27 (AV11): Display and TV picture are one pane (a request for "tv" opens it too).
+  if ((pane === "display" || pane === "tv") && (display || tvPaired)) return <DisplayPane locale={locale} display={display} tv={tvPaired} onBack={() => setPane("main")} onChange={setDisplay}
+    onPicture={mode => { setPictureMode(mode); rememberPictureMode(mode); }} />;
   if (pane === "usage") return <UsagePane locale={locale} title={hubCopy(locale).usage} backLabel={more.back} onBack={() => setPane("main")} />;
   if (pane === "audio" && outputs.length) return <AudioPane locale={locale} outputs={outputs} current={String(parts.quick.outputId ?? "")} onPick={id => { try { parts.quick.setOutput?.(id); } catch { /* Windows keeps its output. */ } }} onBack={() => setPane("main")} />;
   const pictureValue = pictureMode ? ((PICTURE_MODES as readonly string[]).includes(pictureMode) ? tvWords.pictures[pictureMode as PictureModeId] : pictureMode) : "";
@@ -761,14 +779,20 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       {outputs.length ? row("audio-output", <TbVolume />, quickSettingsText(locale).audioOutput, () => setPane("audio"), cleanOutputName(parts.quick.soundLabel)) : parts.quick.sound}
       <div className="ph-quick-volume-row" data-core-quick-volume={tvOutput ? "tv" : "windows"}>
         {tvOutput ? <div className="ph-quick-slider" data-core-quick-toggle="tv-volume">
-          <SliderField bottomSeparator="none" label={tvWords.tvVolume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!tvAudio?.ok}
+          <SliderField bottomSeparator="none" label={sliderWords.volume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!tvAudio?.ok}
             value={tvAudio?.volume ?? 0} description={tvAudio && !tvAudio.ok ? tvWords.tvBusy : undefined} onChange={(value: number) => setTvVolume(value)} />
+        </div> : parts.quick.windowsVolume ? <div className="ph-quick-slider" data-core-quick-toggle="windows-volume">
+          {/* 3.4.27 (AV11): "Volume", Windows' volume through Quick Settings' own debounced write. */}
+          <SliderField bottomSeparator="none" label={sliderWords.volume} min={0} max={100} step={1} showValue valueSuffix="%" disabled={!parts.quick.windowsVolume.available}
+            value={parts.quick.windowsVolume.level ?? 0} onChange={(value: number) => parts.quick.windowsVolume.set(value)} />
         </div> : parts.quick.volume}
       </div>
-      {/* 3.4.23 (AC12): TV brightness, the same Core slider and row focus as TV volume (quick-slider-3422). */}
-      {rows.includes("brightness") && tvLevel !== null ? <div className="ph-quick-volume-row ph-quick-brightness-row" data-core-quick-volume="tv-brightness">
-        <div className="ph-quick-slider" data-core-quick-toggle="tv-brightness">
-          <SliderField bottomSeparator="none" label={ac12.tvBrightness} min={0} max={100} step={1} showValue valueSuffix="%" value={tvLevel} onChange={(value: number) => setTvBrightness(value)} />
+      {/* 3.4.23 (AC12): TV brightness, the same Core slider and row focus as TV volume (quick-slider-3422).
+          3.4.27 (AV11): the one "Brightness" slider: the paired TV's (or Windows' SDR brightness when the agent says the
+          TV refuses), else the software brightness (coreQam3427.ts quickBrightness). */}
+      {rows.includes("brightness") && brightness ? <div className="ph-quick-volume-row ph-quick-brightness-row" data-core-quick-volume="brightness" data-core-brightness-source={brightness.source}>
+        <div className="ph-quick-slider" data-core-quick-toggle="brightness">
+          <SliderField bottomSeparator="none" label={sliderWords.brightness} min={0} max={100} step={1} showValue valueSuffix="%" value={brightness.level} onChange={(value: number) => setBrightness(value)} />
         </div>
       </div> : null}
     </div>
@@ -778,8 +802,9 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       ...(stream ? [{ id: "stream", name: more.streamMode, on: stream.forced, icon: <TbCast />, onChange: keepTvOut }] : []),
       { id: "dnd", name: tvWords.dnd, on: dnd, icon: <TbMoon />, onChange: (on: boolean) => doNotDisturb.set(on) },
     ] as QuickTileSpec[])} />}
-    {rows.includes("display") && display && row("display", <TbDeviceDesktop />, tvWords.display, () => setPane("display"), displayRowValue(display) || displayValue(display, tvWords))}
-    {rows.includes("tv") && row("tv", <TbDeviceTv />, tvWords.tvPicture, () => setPane("tv"), pictureValue)}
+    {/* 3.4.27 (AV11): Display and TV picture are one row: the display mode, then the TV's picture mode. */}
+    {rows.includes("display") && (display || tvPaired) && row("display", <TbDeviceDesktop />, tvWords.display, () => setPane("display"),
+      displayAndPictureValue(display ? displayRowValue(display) || displayValue(display, tvWords) : "", tvPaired ? pictureValue : ""))}
     {/* 3.4.20 (X23, spec §4): the performance overlay as a segmented strip under a small heading; the mode in use is
         always marked (crimson tint and dot), focus is the grey plate with the short line. */}
     {rows.includes("overlay") && quick?.overlay && <div className="ph-quick-overlay" data-core-quick="overlay">
@@ -824,7 +849,10 @@ function QuickHeaderRow({ children }: { children: React.ReactNode }) {
 }
 
 // 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.
-function DisplayPane({ locale, display, onBack, onChange }: { locale: string; display: QuickDisplay; onBack: () => void; onChange: (display: QuickDisplay | null) => void }) {
+// 3.4.27 (AV11): with the TV paired, its picture mode is here too (TvPictureModes, once "TV picture"'s own pane); the
+// brightness is the main view's one Brightness slider, so the pane has none.
+function DisplayPane({ locale, display, tv, onBack, onChange, onPicture }: { locale: string; display: QuickDisplay | null; tv: boolean; onBack: () => void; onChange: (display: QuickDisplay | null) => void;
+  onPicture: (mode: string) => void }) {
   const words = quickTvCopy(locale);
   const more = qam348Copy(locale);
   const set = (body: { mode?: DisplayModeId; vrr?: boolean }) => {
@@ -836,15 +864,16 @@ function DisplayPane({ locale, display, onBack, onChange }: { locale: string; di
       <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
       <span className="ph-quick-title">{words.display}</span>
     </Focusable>
-    {display.modes.length ? <div className="ph-quick-overlay" data-core-quick="display-mode">
+    {display && display.modes.length ? <div className="ph-quick-overlay" data-core-quick="display-mode">
       <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={words.display}>
         {display.modes.map(mode => <DialogButton key={mode.id} className={`ph-segment${display.mode === mode.id ? " on" : ""}`} role="radio" aria-checked={display.mode === mode.id}
           data-core-display-mode={mode.id} onClick={() => set({ mode: mode.id })}>{words.modes[mode.id]}</DialogButton>)}
       </Focusable>
     </div> : null}
-    {display.vrr !== null ? <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column">
+    {display && display.vrr !== null ? <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column">
       <QuickToggle id="vrr" label={words.vrr} hint={words.vrrHint} on={display.vrr === true} onChange={on => set({ vrr: on })} />
     </Focusable> : null}
+    {tv ? <TvPictureModes locale={locale} onPicture={onPicture} /> : null}
   </Focusable>;
 }
 
@@ -857,9 +886,10 @@ function lastPictureMode(): string | null {
 function rememberPictureMode(mode: string) {
   try { if (mode && mode.length <= 40) window.localStorage?.setItem(PICTURE_MODE_KEY, mode); } catch { /* Read again next time. */ }
 }
-function TvPicturePane({ locale, onBack }: { locale: string; onBack: () => void }) {
+// 3.4.27 (AV11): TV picture's pane became this section of Display: the picture mode under a small heading. Its OLED
+// brightness slider is gone (the main view's Brightness slider drives the TV).
+function TvPictureModes({ locale, onPicture }: { locale: string; onPicture: (mode: string) => void }) {
   const words = quickTvCopy(locale);
-  const more = qam348Copy(locale);
   const [picture, setPicture] = React.useState<TvPicture | null>(null);
   React.useEffect(() => {
     let alive = true;
@@ -870,25 +900,19 @@ function TvPicturePane({ locale, onBack }: { locale: string; onBack: () => void 
     if (name === "mode") setPicture(current => current ? { ...current, mode: String(value) } : current);
     else setPicture(current => current ? { ...current, oledLight: Number(value) } : current);
     if (name === "mode") rememberPictureMode(String(value));
+    if (name === "mode") onPicture(String(value));
     void call<[string, string | number], unknown>("core_tv_picture_set", name, value).then(answer => { const next = parseTvPicture(answer); if (next?.ok) setPicture(current => ({ ...(current ?? next), ...next, mode: next.mode ?? current?.mode ?? null, oledLight: next.oledLight ?? current?.oledLight ?? null })); }).catch(() => {});
   };
-  const level = picture?.oledLight ?? picture?.backlight ?? null;
-  return <Focusable className="ph-quick ph-quick-tv" flow-children="column" data-core-quick-panel="tv">
-    <Focusable className="ph-quick-header" flow-children="row">
-      <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
-      <span className="ph-quick-title">{words.tvPicture}</span>
-    </Focusable>
+  return <div className="ph-quick-tv" data-core-quick-section="tv">
     {picture && !picture.ok ? <div className="ph-quick-caption" role="status">{words.tvBusy}</div> : null}
     <div className="ph-quick-overlay" data-core-quick="tv-picture">
+      <div className="ph-quick-caption ph-quick-overlay-heading">{words.tvPicture}</div>
       <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={words.tvPicture}>
         {PICTURE_MODES.map((mode: PictureModeId) => <DialogButton key={mode} className={`ph-segment${picture?.mode === mode ? " on" : ""}`} role="radio" aria-checked={picture?.mode === mode}
           data-core-picture-mode={mode} disabled={!picture?.ok} onClick={() => set("mode", mode)}>{words.pictures[mode]}</DialogButton>)}
       </Focusable>
     </div>
-    {level !== null ? <div className="ph-quick-card ph-quick-slider" data-core-quick-toggle="oled">
-      <SliderField bottomSeparator="none" label={words.oled} min={0} max={100} step={1} showValue valueSuffix="%" value={level} onChange={(value: number) => set("oledLight", value)} />
-    </div> : null}
-  </Focusable>;
+  </div>;
 }
 
 // 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,
@@ -1045,7 +1069,9 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
       // 3.4.6 (queue 20): the Quick panel stays a fixed panel while it fits (coreQamScroll.ts holdTopWhileFits).
       const stopHold=holdTopWhileFits(onboardingRoot.current);
       const stopFade=watchTopFade(onboardingRoot.current);
-      return ()=>{stopFade();stopHold();stopPin();stopVisibility();stopOnboarding();};
+      // 3.4.27 (AV11): a focus that lands below (or above) what Steam's tab shows scrolls it (coreQam3427.ts).
+      const stopFollow=followQuickFocus(onboardingRoot.current);
+      return ()=>{stopFollow();stopFade();stopHold();stopPin();stopVisibility();stopOnboarding();};
     }
   }, [origin]);
   // 3.4.24 (AD1): the column says it holds a Quick panel by a class, written before the frame paints (no :has).
@@ -1099,7 +1125,9 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
     data-onboarding-content-ready={ready}>
     <OnboardingInputCapture active={origin === "qam" && showcasing} />
     <div className={`ph-controls${view === "page" ? " ph-controls-page" : ""}`} ref={onboardingRoot}><style>{((DFL as any).coreClassSelectors?.(css) ?? css)}</style>
-    <ScrollPanel><Focusable flow-children="column">
+    {/* 3.4.27 (AV11): in Quick Access the panel has no scroll panel of its own, so Steam's tab (the scroll panel around
+        it) is the one the controller's focus scrolls (coreQam3427.ts, "The panel scrolls with the controller"). */}
+    <PanelScroller quick={origin === "qam" && view === "qam"}><Focusable flow-children="column">
       {/* 3.4.8 (queue 61): no logo in the panel; the CORE by Eternal lockup lives on the Steam menu. */}
       <QuickSettingsContent page="core" locale={locale} expanded={expanded} onToggle={toggleSection} gameAppId={gameAppId} gamingMode={gamingMode}
         layout={parts => {
@@ -1225,7 +1253,12 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             {group("group/system", text.system, <TbSettings />, bodies.system, "home")}
           </>;
         }} />
-    </Focusable></ScrollPanel>
+    </Focusable></PanelScroller>
     </div>
   </Focusable>;
+}
+
+// 3.4.27 (AV11): Steam's ScrollPanel around the Dashboard's pages; none around Quick Access > Core.
+function PanelScroller({ quick, children }: { quick: boolean; children: React.ReactNode }) {
+  return quick ? <>{children}</> : <ScrollPanel>{children}</ScrollPanel>;
 }

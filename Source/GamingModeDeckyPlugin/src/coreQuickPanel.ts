@@ -25,14 +25,18 @@
 export type QuickRow = "header" | "updates" | "audio" | "brightness" | "toggles" | "display" | "tv" | "overlay" | "per-game" | "usage" | "controller" | "jarvis";
 // The rows, top to bottom ("updates" and "jarvis" are header buttons now, never rows).
 // 3.4.23 (AC12): "brightness", the paired TV's brightness slider under TV volume (only while the TV is paired).
-export const QUICK_ROWS: QuickRow[] = ["header", "audio", "brightness", "toggles", "display", "tv", "overlay", "per-game", "usage", "controller"];
+// 3.4.27 (AV11, Vonn): TV picture is part of Display (one row, one pane), so "tv" is no longer a row of its own, and
+// "brightness" is the one Brightness slider: the TV's while it is paired, else the software brightness (coreQam3427.ts).
+export const QUICK_ROWS: QuickRow[] = ["header", "audio", "brightness", "toggles", "display", "overlay", "per-game", "usage", "controller"];
 // Header buttons that come and go. 3.4.23 (AC12): Settings and Power are gone from the title line (coreQamAc12.ts).
 export const QUICK_HEADER_BUTTONS = ["updates", "jarvis", "alerts"] as const;
 
-export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean; display?: boolean; tv?: boolean };
+// 3.4.27 (AV11): brightness, whether a Brightness slider has a path (the paired TV or the software brightness); left out,
+// the paired TV alone decides, as before.
+export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean; display?: boolean; tv?: boolean; brightness?: boolean };
 export function quickRows(state: QuickState): QuickRow[] {
   return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame
-    : row === "display" ? state.display === true : row === "tv" || row === "brightness" ? state.tv === true : true);
+    : row === "display" ? state.display === true || state.tv === true : row === "brightness" ? (state.brightness ?? state.tv) === true : true);
 }
 
 // Heights in Big Picture's logical pixels, as the 3.4.16 tour's capture of Quick Access > Core shows them (66-qam-core:
