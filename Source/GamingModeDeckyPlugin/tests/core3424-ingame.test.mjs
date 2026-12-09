@@ -341,6 +341,9 @@ test("AD17: the pass launches, waits for Warp and the game, opens the overlay's 
     focusRow: key => { focus = key === "controller-settings" ? "controller" : ""; walk = true; return true; },
     state: () => menuOpen ? { open: true, railWidth: 56, railRight: 56, listLeft: 56, rows: ["resume", "controller-settings", "guides", ...(walk ? ["core-game:walkthrough"] : []), "exit"], walkthrough: { present: walk, afterGuides: walk, anchor: "guides" }, focus, cardShown: focus === "controller" } : undefined,
     closeMenu: () => { menuOpen = false; },
+    // 3.4.26 (AN9): the overlay's documents, the rail's Down and Quick Access (core3426-ingame.test.mjs covers their failures).
+    overlay: () => [{ title: "MainMenu_uid9", kind: "menu", sheet: true, stars: true, focused: true, rail: "collapsed" }, { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: true, focused: true, rail: "" }],
+    railDown: async () => ({ result: "moved", from: "Persona 3 Reload", to: "Home" }), openQuickAccess: () => true, qamScroll: async () => ({ result: "fits", focus: "row" }),
   };
   const timers = [];
   const setTimeout0 = (fn, ms) => timers.push({ at: now + ms, fn });
@@ -349,11 +352,11 @@ test("AD17: the pass launches, waits for Warp and the game, opens the overlay's 
   const helpers = { begin: async () => true, record: async (key, title, failure, capture, warning) => { pages.push({ key, failure, capture, warning }); return key; }, log: line => logs.push(line),
     until: async (test, ms) => { const started = now; while (!test() && now - started < ms) await wait(150); } };
   await tour.inGameSteps(deps, helpers);
-  assert.deepEqual(pages.map(p => p.key), ["ingame-warp", "ingame-running", "ingame-menu", "ingame-controller", "ingame-close"]);
+  assert.deepEqual(pages.map(p => p.key), ["ingame-warp", "ingame-running", "ingame-menu", "ingame-controller", "ingame-overlay", "ingame-qam", "ingame-close"]);
   assert.ok(pages.every(p => p.failure === null), JSON.stringify(pages));
   assert.ok(pages.slice(0, 4).every(p => p.capture), "each step captured");
   assert.match(pages[1].warning, /closed: game ready/);
-  assert.match(pages[4].warning, /left running/);
+  assert.match(pages[6].warning, /left running/);
   assert.equal(running, 2161700, "the game is not exited");
   assert.equal(menuOpen, false);
   // A game already running: nothing is launched.

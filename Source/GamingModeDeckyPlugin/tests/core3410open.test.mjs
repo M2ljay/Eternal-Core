@@ -153,6 +153,7 @@ test("snapshot: Core's own pages by plain selector, and surfaces matched with no
   assert.equal(found[0].via, "plain: [data-core-task-manager]");
   assert.equal(missed["steam-menu"].matches, 1);
   const src = source("coreUiSnapshot.ts");
-  assert.match(src, /const probes = why === "manual" \? safeProbes\(docs, sheet\) : undefined;/, "automatic snapshots never probe");
+  // 3.4.26 (AN9): the in-game snapshot (a variant, asked for when the overlay opens) probes too; the automatic ones never.
+  assert.match(src, /const probes = why === "manual" \|\| variant \? safeProbes\(docs, sheet\) : undefined;/, "automatic snapshots never probe");
   assert.match(src, /extra: \{ \.\.\.\(deps\.extra\?\.\(\) \?\? \{\}\), probes, checks, \.\.\.\(Object\.keys\(missed\)\.length \? \{ missedSurfaces: missed \} : \{\}\) \}/);
 });

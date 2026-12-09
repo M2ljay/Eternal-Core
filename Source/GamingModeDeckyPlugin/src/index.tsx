@@ -1296,7 +1296,9 @@ export default definePlugin(() => {
     });
     // 3.4.24 (AD15, AD17): plus the documents handed in (the game overlay's menu windows).
     setCoreUiSnapshotControl({ saveNow: extra => probe.saveNow(withExtraDocs(steamUiDocuments(window, (DFL as any).Router), extra)),
-      captureNow: (reason, extra) => probe.captureNow(withExtraDocs(steamUiDocuments(window, (DFL as any).Router), extra), reason) });
+      captureNow: (reason, extra) => probe.captureNow(withExtraDocs(steamUiDocuments(window, (DFL as any).Router), extra), reason),
+      // 3.4.26 (AN9): the game overlay's snapshot (core-ui-snapshot-ingame-<stamp>.json).
+      saveInGame: (extra, why) => probe.saveInGame(withExtraDocs(steamUiDocuments(window, (DFL as any).Router), extra), why) });
     const stopLook = installCoreUi({ ui: DFL, decorate: library.decorate, undecorate: library.undecorate, probe, onRuntime: value => { runtime = value; }, orb: {
     state: () => {
       const live = jarvisLive?.snapshot();

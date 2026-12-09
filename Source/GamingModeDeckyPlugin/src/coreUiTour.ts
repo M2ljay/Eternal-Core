@@ -1796,6 +1796,8 @@ async function pluginPageSteps(deps: TourDeps, runStep: (step: Step) => Promise<
 //                      and the page says so.
 export const IN_GAME_DONE = Symbol.for("core.tour.inGameDone");
 export const INGAME_KEYS = { warp: "ingame-warp", running: "ingame-running", menu: "ingame-menu", controller: "ingame-controller", close: "ingame-close" } as const;
+// 3.4.26 (AN9): the overlay's own documents (Core's sheet and stars there, the focus walking the rail) and its Quick Access.
+export const INGAME_KEYS_3426 = { overlay: "ingame-overlay", qam: "ingame-qam" } as const;
 export const INGAME_WARP_WAIT_MS = 6000;
 export const INGAME_WARP_CAPTURE_MS = 1500;
 export const INGAME_LAUNCH_MAX_MS = 120_000;
@@ -1814,7 +1816,15 @@ export type InGameTour = {
   focusRow: (key: string) => boolean;
   state: () => InGameSeen | undefined;
   closeMenu: () => void;
+  // 3.4.26 (AN9): optional, so a runtime without them reports its pages as not checked.
+  overlay?: () => OverlaySeen[];
+  railDown?: () => Promise<{ result: string; from: string; to: string }>;
+  openQuickAccess?: () => boolean;
+  qamScroll?: () => Promise<{ result: string; focus: string }>;
+  snapshot?: (why: string) => Promise<{ ok?: boolean; path?: string; error?: string } | undefined>;
 };
+// 3.4.26 (AN9): one overlay document as the runtime reads it (coreInGameLayout.ts overlayDocState).
+export type OverlaySeen = { title: string; kind: string; sheet: boolean; stars: boolean; focused: boolean; rail: string };
 type Verdict = { failure: string | null; warning: string | null };
 // Warp over one launch.
 export function warpVerdict(report: WarpSeen | undefined, appid: number, ran: boolean): Verdict {
@@ -1844,6 +1854,21 @@ export function controllerVerdict(state: InGameSeen | undefined): Verdict {
   if (!state) return { failure: "the game overlay's Steam menu is not on screen", warning: null };
   if (state.focus !== "controller") return { failure: `Controller settings did not take the focus (focus: ${state.focus || "list"})`, warning: null };
   return state.cardShown ? { failure: null, warning: null } : { failure: "the controller layout card did not show with Controller settings focused", warning: null };
+}
+// 3.4.26 (AN9): Core in the overlay's open panel: its document found, Core's sheet and the Starfield in it; for the Steam
+// menu also the focus walking down the rail (railDown), for Quick Access its panel scrolling (qamScroll).
+export function overlayVerdict(docs: OverlaySeen[] | undefined, kind: "menu" | "qam", live?: { result: string } | undefined): Verdict {
+  const list = Array.isArray(docs) ? docs : [];
+  const name = kind === "menu" ? "Steam menu" : "Quick Access";
+  const line = list.length ? list.map(doc => `${doc.title}${doc.sheet ? "" : " (no sheet)"}${doc.stars ? "" : " (no stars)"}${doc.focused ? " (focused)" : ""}`).join(", ") : "no overlay document";
+  const doc = list.find(item => item.kind === kind && item.focused) ?? list.find(item => item.kind === kind);
+  if (!doc) return { failure: `the overlay's ${name} document was not found (Core cannot reach it)`, warning: line };
+  const problems: string[] = [];
+  if (!doc.sheet) problems.push(`Core's sheet is not in ${doc.title}`);
+  if (!doc.stars) problems.push(`no Starfield in ${doc.title}`);
+  if (kind === "menu" && live && live.result !== "moved") problems.push(`Down on the rail: focus ${live.result}`);
+  if (kind === "qam" && live && (live.result === "stuck" || live.result === "none" || live.result === "no panel")) problems.push(`the panel does not scroll (${live.result})`);
+  return { failure: problems.length ? problems.join("; ") : null, warning: `${line}${live ? `; ${kind === "menu" ? "rail Down" : "panel"}: ${live.result}` : ""}` };
 }
 type InGameHelpers = {
   begin: (key: string, title: string) => Promise<boolean>;
@@ -1893,6 +1918,30 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     if (!safe(() => game.focusRow("controller-settings"), false)) return { failure: "no Controller settings row in the game's list", warning: null, capture: true };
     await h.until(() => safe(() => game.state()?.cardShown === true, false), 2500);
     return { ...controllerVerdict(safe(() => game.state(), undefined)), capture: true };
+  });
+  // ---- 3.4.26 (AN9): Core inside the overlay's own documents; Quick Access over the game ----
+  const snap = async (why: string) => { try { const answer = await game.snapshot?.(why); if (answer) h.log(`in-game pass: snapshot ${answer.ok ? String(answer.path ?? "").split(/[\\/]/).pop() : `not saved (${answer.error ?? "?"})`}`); } catch { /* Diagnostics only. */ } };
+  await page(INGAME_KEYS_3426.overlay, "In game: Core in the overlay (sheet, stars, rail focus)", async () => {
+    if (!game.overlay || !game.railDown) return { failure: "the in-game runtime cannot read the overlay's documents", warning: null, capture: false };
+    if (!safe(() => game.state()?.open === true, false)) { safe(() => game.openMenu(), false); await h.until(() => safe(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS); }
+    let down: { result: string; from: string; to: string } | undefined;
+    try { down = await game.railDown(); } catch { down = { result: "failed", from: "", to: "" }; }
+    h.log(`in-game pass: rail Down ${down.result} (${down.from} -> ${down.to})`);
+    await snap("tour: Steam menu");
+    return { ...overlayVerdict(safe(() => game.overlay!(), [] as OverlaySeen[]), "menu", down), capture: true };
+  });
+  await page(INGAME_KEYS_3426.qam, "In game: Quick Access (sheet, stars, panel scrolls)", async () => {
+    if (!game.overlay || !game.openQuickAccess || !game.qamScroll) return { failure: "the in-game runtime cannot open the overlay's Quick Access", warning: null, capture: false };
+    safe(() => game.closeMenu(), undefined);
+    await deps.wait(400);
+    if (!safe(() => game.openQuickAccess!(), false)) return { failure: "the overlay's Quick Access could not be opened (no overlay window)", warning: null, capture: false };
+    await h.until(() => safe(() => game.overlay!().some(doc => doc.kind === "qam" && doc.focused), false), INGAME_MENU_WAIT_MS);
+    await deps.wait(600);
+    let scroll: { result: string; focus: string } | undefined;
+    try { scroll = await game.qamScroll(); } catch { scroll = { result: "failed", focus: "" }; }
+    h.log(`in-game pass: Quick Access panel ${scroll.result} (focus ${scroll.focus || "?"})`);
+    await snap("tour: Quick Access");
+    return { ...overlayVerdict(safe(() => game.overlay!(), [] as OverlaySeen[]), "qam", scroll), capture: true };
   });
   await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {
     safe(() => game.closeMenu(), undefined);

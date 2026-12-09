@@ -562,6 +562,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3425Core(doc, dom),
     // 3.4.25 (agent m4/3425-motion: AE1-AE7).
     ...checks3425Motion(doc),
+    // 3.4.26 (agent m4/3426-ingame: AN9): Core inside the game overlay's documents (in-game pass only).
+    ...checks3426InGame(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2238,6 +2240,34 @@ export function checks3424InGame(doc: any, dom: Checks3424InGameDom = {}): Check
       const painted = all(doc, "[data-core-ingame-clear]").slice(0, 20).find(node => { try { return !!shownRect(node) && alphaOf(view.getComputedStyle(node).backgroundColor) > 0.5; } catch { return false; } });
       out.push(painted ? { id: "ingameRightClear", ok: false, why: "the right side over the paused game is painted", where: label(painted) } : { id: "ingameRightClear", ok: true });
     }
+    return out;
+  } catch { return []; }
+}
+
+// ---- 3.4.26 (agent m4/3426-ingame: AN9, Vonn's TV test of 3.4.25: the overlay's Steam menu and Quick Access unstyled) ----
+// Run only on a game overlay document the in-game pass drove (coreInGameRuntime.ts marks its root data-core-ingame-pass:
+// "menu" or "qam"), so Big Picture's own MainMenu_ / QuickAccess_ windows and every other tour page are untouched:
+//   ingameSheet      Core's sheet (#core-ui-style) is in the overlay's document (3.4.25: never reached);
+//   ingameStars      the Starfield is drawn in it (a star canvas on screen);
+//   ingameRailDown   Down from the rail's first row moved the focus (data-core-ingame-down, set by the pass's railDown);
+//   ingameQamScroll  Quick Access's panel scrolls, or fits (data-core-ingame-qam-scroll, set by the pass's qamScroll).
+// The 56 px rail and Walkthrough under Guides stay checks3424InGame's (ingameRail, ingameWalkthrough).
+export const INGAME_PASS_DOC_TITLE = /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/;
+export function checks3426InGame(doc: any): CheckResult[] {
+  try {
+    const root = doc?.documentElement;
+    const pass = root?.getAttribute?.("data-core-ingame-pass");
+    if (!pass || !INGAME_PASS_DOC_TITLE.test(String(doc?.title ?? ""))) return [];
+    const out: CheckResult[] = [];
+    const title = String(doc.title ?? "").slice(0, 32);
+    out.push(doc.getElementById?.("core-ui-style") ? { id: "ingameSheet", ok: true } : { id: "ingameSheet", ok: false, why: `Core's sheet is not in the overlay's ${pass === "qam" ? "Quick Access" : "Steam menu"} (${title})` });
+    const view = doc.defaultView;
+    const stars = all(doc, "canvas[data-core-ui-stars]").some(node => { try { return !!shownRect(node) && view?.getComputedStyle?.(node)?.display !== "none"; } catch { return false; } });
+    out.push(stars ? { id: "ingameStars", ok: true } : { id: "ingameStars", ok: false, why: `no Starfield in the overlay's ${pass === "qam" ? "Quick Access" : "Steam menu"} (${title})` });
+    const down = root.getAttribute?.("data-core-ingame-down");
+    if (down) out.push(down === "moved" ? { id: "ingameRailDown", ok: true } : { id: "ingameRailDown", ok: false, why: `Down on the in-game rail: focus ${down}` });
+    const scroll = root.getAttribute?.("data-core-ingame-qam-scroll");
+    if (scroll) out.push(scroll === "scrolls" || scroll === "fits" ? { id: "ingameQamScroll", ok: true } : { id: "ingameQamScroll", ok: false, why: `Quick Access's panel over the game does not scroll (${scroll})` });
     return out;
   } catch { return []; }
 }

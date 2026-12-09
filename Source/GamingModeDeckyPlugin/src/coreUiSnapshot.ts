@@ -812,7 +812,7 @@ export function createSnapshotProbe(deps: ProbeDeps) {
     return next;
   }
 
-  async function write(why: string) {
+  async function write(why: string, variant?: string) {
     if (writing) return last;
     writing = true;
     try {
@@ -820,10 +820,11 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       for (const [key, record] of fresh) captured.set(key, record);
       // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
       const sheet = deps.sheet();
-      const probes = why === "manual" ? safeProbes(docs, sheet) : undefined;
-      const checks = why === "manual" ? safeChecks(docs, sheet) : undefined;
+      // 3.4.26 (AN9): an in-game snapshot (variant "ingame") carries them too, and its variant names its file (main.py).
+      const probes = why === "manual" || variant ? safeProbes(docs, sheet) : undefined;
+      const checks = why === "manual" || variant ? safeChecks(docs, sheet) : undefined;
       const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-        sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}) } }, nodes => captureAll(nodes));
+        sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}), ...(checks ? { checks } : {}), ...(variant ? { variant } : {}) } }, nodes => captureAll(nodes));
       lastWrite = deps.now();
       const answer = await deps.write(assembled.json);
       last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
@@ -857,6 +858,8 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       }
     },
     saveNow: (currentDocs?: any[]) => { if (currentDocs) docs = currentDocs; return write("manual"); },
+    // 3.4.26 (AN9): the game overlay's snapshot, written as core-ui-snapshot-ingame-<stamp>.json.
+    saveInGame: (currentDocs: any[] | undefined, why: string) => { if (currentDocs) docs = currentDocs; return write(`ingame: ${String(why).slice(0, 80)}`, INGAME_SNAPSHOT_VARIANT); },
     // UI Tour (coreUiTour.ts): the snapshot of what is on screen now only (no surface remembered from earlier pages),
     // assembled but not written: the tour's backend writes it into the run's folder.
     captureNow: (currentDocs: any[], why: string): string => {
@@ -888,12 +891,17 @@ export function createSnapshotProbe(deps: ProbeDeps) {
 
 // 3.4.24 (AD15, AD17): `extra`, more documents to read with Big Picture's own (the game overlay's menu windows, which the
 // in-game snapshot of 3.4.23 left out: its menu was not in the file).
-type Control = { available(): boolean; saveNow(extra?: any[]): Promise<{ ok?: boolean; path?: string; error?: string } | undefined>; captureNow(reason: string, extra?: any[]): string | undefined };
-let control: { saveNow: (extra?: any[]) => Promise<any>; captureNow?: (reason: string, extra?: any[]) => string } | undefined;
-export function setCoreUiSnapshotControl(next: { saveNow: (extra?: any[]) => Promise<any>; captureNow?: (reason: string, extra?: any[]) => string } | undefined) { control = next; }
+// 3.4.26 (AN9): saveInGame, the game overlay's snapshot (its documents handed in, `why` in its reason).
+export const INGAME_SNAPSHOT_VARIANT = "ingame";
+type Control = { available(): boolean; saveNow(extra?: any[]): Promise<{ ok?: boolean; path?: string; error?: string } | undefined>; captureNow(reason: string, extra?: any[]): string | undefined;
+  saveInGame(extra: any[] | undefined, why: string): Promise<{ ok?: boolean; path?: string; error?: string } | undefined> };
+type ControlImpl = { saveNow: (extra?: any[]) => Promise<any>; captureNow?: (reason: string, extra?: any[]) => string; saveInGame?: (extra: any[] | undefined, why: string) => Promise<any> };
+let control: ControlImpl | undefined;
+export function setCoreUiSnapshotControl(next: ControlImpl | undefined) { control = next; }
 export const coreUiSnapshotControl: Control = {
   available: () => !!control,
   saveNow: (extra?: any[]) => control ? control.saveNow(extra) : Promise.resolve({ ok: false, error: "unavailable" }),
+  saveInGame: (extra: any[] | undefined, why: string) => control?.saveInGame ? control.saveInGame(extra, why) : Promise.resolve({ ok: false, error: "unavailable" }),
   // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
   captureNow: (reason: string, extra?: any[]) => control?.captureNow ? control.captureNow(reason, extra) : undefined,
 };

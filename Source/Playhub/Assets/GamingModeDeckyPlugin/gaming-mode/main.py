@@ -508,6 +508,8 @@ def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_h
     path = _core_ui_snapshot_path(appdata)
     if not path:
         return {"ok": False, "error": "no_appdata"}
+    # 3.4.26 (AN9): the game overlay's snapshot (variant "ingame") is core-ui-snapshot-ingame-<stamp>.json.
+    variant = _CORE_UI_SNAPSHOT_INGAME if snapshot.get("variant") == _CORE_UI_SNAPSHOT_INGAME else ""
     themes = themes_dir if themes_dir is not None else _css_themes_dir()
     icon_folder = _core_icon_folder() if appdata is None else os.path.join(appdata, "GamingMode", "icons")
     listing = _css_theme_listing(themes)
@@ -533,7 +535,7 @@ def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_h
         os.makedirs(os.path.dirname(path), exist_ok=True)
         # 3.3.11: one file per capture (core-ui-snapshot-YYYYMMDD-HHMMSS.json, local time), the newest
         # _CORE_UI_SNAPSHOT_KEEP kept; the old single core-ui-snapshot.json is left as it is.
-        target = _core_ui_snapshot_stamped(path, now)
+        target = _core_ui_snapshot_stamped(path, now, variant)
         temp = target + ".tmp"
         with open(temp, "w", encoding="utf-8") as handle:
             handle.write(data)
@@ -542,6 +544,8 @@ def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_h
     except OSError as error:
         return {"ok": False, "error": "write_failed", "detail": str(error)[:120]}
     answer = {"ok": True, "path": target, "bytes": len(data.encode("utf-8"))}
+    if variant:
+        answer["variant"] = variant
     # 3.3.12: a snapshot saved by hand also bundles the logs (core-logs-<stamp>.zip). A failure there never fails the snapshot.
     if snapshot.get("reason") == "manual":
         try:
@@ -619,16 +623,19 @@ def _store_probe_allowed(url):
 
 
 _CORE_UI_SNAPSHOT_KEEP = 20
-_CORE_UI_SNAPSHOT_NAME = re.compile(r"^core-ui-snapshot-\d{8}-\d{6}(?:-\d{1,3})?\.json$")
+_CORE_UI_SNAPSHOT_NAME = re.compile(r"^core-ui-snapshot-(?:ingame-)?\d{8}-\d{6}(?:-\d{1,3})?\.json$")
+_CORE_UI_SNAPSHOT_INGAME = "ingame"
 
 
-def _core_ui_snapshot_stamped(path, now=None):
+def _core_ui_snapshot_stamped(path, now=None, variant=""):
     folder = os.path.dirname(path)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now if now is not None else time.time()))
-    target = os.path.join(folder, "core-ui-snapshot-%s.json" % stamp)
+    # 3.4.26 (AN9): core-ui-snapshot-ingame-<stamp>.json for the game overlay's snapshot.
+    prefix = "core-ui-snapshot-ingame-" if variant == _CORE_UI_SNAPSHOT_INGAME else "core-ui-snapshot-"
+    target = os.path.join(folder, "%s%s.json" % (prefix, stamp))
     count = 2
     while os.path.exists(target) and count < 1000:
-        target = os.path.join(folder, "core-ui-snapshot-%s-%d.json" % (stamp, count))
+        target = os.path.join(folder, "%s%s-%d.json" % (prefix, stamp, count))
         count += 1
     return target
 
@@ -641,6 +648,8 @@ def _prune_core_ui_snapshots(folder, keep=None):
         return []
     def order(name):
         stem = name[len("core-ui-snapshot-"):-len(".json")]
+        if stem.startswith("ingame-"):
+            stem = stem[len("ingame-"):]
         parts = stem.split("-")
         return (parts[0], parts[1], int(parts[2]) if len(parts) > 2 else 1)
     names.sort(key=order)
@@ -2544,7 +2553,8 @@ class Plugin(QuickSettingsPlugin):
                     logging.info("Core logs bundle: %s", answer.get("logs") or answer.get("logsError"))
                 # 3.3.15: a snapshot saved by hand also gets the screen's own pixels (a PNG beside the JSON). A failure
                 # there never fails the snapshot.
-                if "logs" in answer:
+                # 3.4.26 (AN9): the game overlay's snapshot also gets one (the overlay's own pixels over the game).
+                if "logs" in answer or answer.get("variant") == _CORE_UI_SNAPSHOT_INGAME:
                     name = _core_ui_screenshot_name(answer.get("path"))
                     shot = await asyncio.to_thread(self._native_session_post, "/diagnostics/screenshot", {"name": name}, None, timeout=8, maximum=4096) if name else {}
                     answer["screenshot"] = shot.get("path") if isinstance(shot, dict) and shot.get("ok") else None

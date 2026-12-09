@@ -1738,6 +1738,11 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const doc of docs) {
       try { syncSideOpen(doc.documentElement, now); } catch { /* Next document. */ }
     }
+    // 3.4.26 (AN9): a panel opened over a game (the overlay's Steam menu or Quick Access, BrowserViews Steam may have just
+    // made): the popups are looked for at once and a new window gets its pass now, not on the next 3 s rescan.
+    if (now && read(() => deps.running()) === true) {
+      try { requestPopupRescan(); const next = signature(); if (next !== lastSignature) { lastSignature = next; passNow("overlay", true); } } catch { /* The one-second loop finds it. */ }
+    }
   }
 
   // 3.4.22 (Z1): each part of the DOM pass is timed on its own ("pass-library", ...), so the tour names the costly one.
@@ -2130,11 +2135,18 @@ export function steamUiDocuments(host: any, router: any, popups?: (main: Documen
   };
   const addWindow = (value: any) => { for (const item of [value, value?.window, value?.m_Window, value?.m_BrowserWindow, value?.BrowserWindow]) add(item); };
   add(host);
+  // 3.4.26 (AN9): a game overlay's window ("SP Overlay: <pid>") also from the store's OverlayWindows, and the BrowserViews
+  // its own instance and menu store hold (its Steam menu and Quick Access), whatever the React walk reaches.
+  const overlays: any[] = [];
   for (const store of [host?.SteamUIStore?.WindowStore, router?.WindowStore]) {
     for (const item of [store?.GamepadUIMainWindowInstance, ...values(store?.SteamUIWindows)]) addWindow(item);
+    try { for (const item of values(store?.OverlayWindows).slice(0, 8)) { if (!overlays.includes(item)) overlays.push(item); addWindow(item); } } catch {}
   }
   for (let i = 0; i < windows.length; i++) {
     try { for (const popup of values(windows[i].g_PopupManager?.m_mapPopups)) addWindow(popup); } catch {}
+  }
+  for (const overlay of overlays) {
+    for (const doc of heldBrowserViewDocuments(overlay)) { try { if (doc?.head && doc.documentElement && documents.size < 48) documents.add(doc); } catch {} }
   }
   if (popups) {
     for (const main of [...documents]) {
@@ -2146,6 +2158,43 @@ export function steamUiDocuments(host: any, router: any, popups?: (main: Documen
   return [...documents];
 }
 
+// ---- 3.4.26 (AN9): BrowserViews a window instance holds itself ----
+// The documents of the BrowserView owners (GetViewWindow + GetBrowserView) among an instance's own data properties and
+// its menu store's, one level down (a Map's or an object's values). Getters are never called (no store is computed).
+export function heldBrowserViewDocuments(instance: any): Document[] {
+  const out: Document[] = [];
+  const owner = (value: any) => { try { return typeof value?.GetViewWindow === "function" && typeof value?.GetBrowserView === "function"; } catch { return false; } };
+  const take = (value: any) => {
+    try { const view = value.GetViewWindow(); if (view && !view.closed && view.document && !out.includes(view.document)) out.push(view.document); } catch { /* A replaced view. */ }
+  };
+  const own = (object: any): any[] => {
+    const found: any[] = [];
+    try {
+      for (const name of Object.getOwnPropertyNames(object).slice(0, 96)) {
+        const descriptor = Object.getOwnPropertyDescriptor(object, name);
+        if (descriptor && "value" in descriptor && descriptor.value && typeof descriptor.value === "object") found.push(descriptor.value);
+      }
+    } catch { /* Unreadable. */ }
+    return found;
+  };
+  let store: any;
+  try { const descriptor = instance && Object.getOwnPropertyDescriptor(instance, "MenuStore"); store = descriptor && "value" in descriptor ? descriptor.value : instance?.m_MenuStore; } catch { store = undefined; }
+  for (const object of [instance, store]) {
+    if (!object || typeof object !== "object") continue;
+    for (const value of own(object)) {
+      if (owner(value)) { take(value); continue; }
+      try { if (value.window === value || typeof value.nodeType === "number") continue; } catch { continue; } // never a window's or a node's own properties
+      let inner: any[] = [];
+      try { inner = value instanceof Map ? Array.from(value.values()).slice(0, 32) : Array.isArray(value) ? value.slice(0, 32) : own(value).slice(0, 32); } catch { inner = []; }
+      for (const item of inner) if (owner(item)) take(item);
+    }
+  }
+  return out.slice(0, 8);
+}
+// A rescan asked for now (a game overlay's menu just opened): every popup finder looks again on its next call.
+let popupRescanEpoch = 0;
+export function requestPopupRescan(): void { popupRescanEpoch++; }
+
 // BrowserView popups, re-discovered every POPUP_RESCAN_MS: Steam creates them lazily and can recreate them, and the
 // owner cache only notices a closed one, never a new one.
 export const POPUP_RESCAN_MS = 3000;
@@ -2153,9 +2202,10 @@ export const POPUP_RESCAN_MS = 3000;
 export function popupDocuments(now: () => number = () => Date.now(), find: (main: Document) => Document[] = browserViewDocuments,
   invalidate: (main: Document) => void = invalidateOnboardingBrowserViewOwners, interval = POPUP_RESCAN_MS) {
   const scanned = new WeakMap<Document, number>();
+  const epochs = new WeakMap<Document, number>(); // 3.4.26 (AN9): requestPopupRescan
   return (main: Document): Document[] => {
     const at = now(), last = scanned.get(main);
-    if (last === undefined || at - last >= interval) { try { invalidate(main); } catch {} scanned.set(main, at); }
+    if (last === undefined || at - last >= interval || (epochs.has(main) && epochs.get(main) !== popupRescanEpoch)) { try { invalidate(main); } catch {} scanned.set(main, at); epochs.set(main, popupRescanEpoch); }
     try { return find(main); } catch { return []; }
   };
 }
