@@ -251,6 +251,60 @@ class CoreNotifications:
         self._ensure_worker()
         return {"ok": True, "shown": True}
 
+    # 3.4.26 (AR1): the "Screenshot saved" toast for Core's own screenshot outside games (main.py core_screenshot). The
+    # picture is the agent's small JPEG of the shot, kept in Core's toast folder (never the user's file): the four newest
+    # are kept, older ones removed. Answers "shown", "hidden" (the user hid screenshot toasts or turned them off) or
+    # "inactive" (Core does not draw toasts now; the frontend then uses Steam's toast).
+    SHOT_PREFIX = "shot-"
+    SHOT_KEEP = 4
+
+    def save_shot_thumb(self, data):
+        if not isinstance(data, (bytes, bytearray)) or not 3 < len(data) <= 96 * 1024 or data[:3] != b"\xff\xd8\xff":
+            return ""
+        try:
+            os.makedirs(self.run_dir, exist_ok=True)
+            handle, path = tempfile.mkstemp(prefix=self.SHOT_PREFIX, suffix=".jpg", dir=self.run_dir)
+            with os.fdopen(handle, "wb") as stream:
+                stream.write(data)
+            shots = sorted((entry for entry in os.scandir(self.run_dir) if entry.name.startswith(self.SHOT_PREFIX) and entry.name.endswith(".jpg")),
+                           key=lambda entry: entry.stat().st_mtime, reverse=True)
+            for old in shots[self.SHOT_KEEP:]:
+                if os.path.normcase(old.path) != os.path.normcase(path):
+                    try:
+                        os.remove(old.path)
+                    except OSError:
+                        pass
+            return path
+        except OSError:
+            return ""
+
+    def _own_shot(self, path):
+        if not isinstance(path, str) or not path:
+            return False
+        folder = os.path.normcase(os.path.realpath(self.run_dir))
+        real = os.path.normcase(os.path.realpath(path))
+        name = os.path.basename(real)
+        return os.path.dirname(real) == folder and name.startswith(self.SHOT_PREFIX) and name.endswith(".jpg") and os.path.isfile(real)
+
+    def emit_screenshot(self, title, body, image_path=""):
+        settings = self.load()
+        if not self.active:
+            return "inactive"
+        if not settings["enabled"] or not settings["visible_kinds"].get("screenshot", True):
+            return "hidden"
+        if sys.platform != "win32":
+            return "inactive"
+        item = {"kind": "screenshot", "title": clean_text(title, 140) or "Core", "body": clean_text(body, 260), "subtitle": "",
+                "image_url": "", "image_path": image_path if self._own_shot(image_path) else "",
+                "position": settings["position"], "duration_ms": settings["duration_by_kind"].get("screenshot", DEFAULT_DURATION_MS),
+                "avoid": "", "nova": False}
+        try:
+            self._queue.put_nowait(item)
+        except queue.Full:
+            return "hidden"
+        self._ensure_worker()
+        return "shown"
+
     def _ensure_worker(self):
         with self._lock:
             if self._worker is None or not self._worker.is_alive():
@@ -292,7 +346,10 @@ class CoreNotifications:
         if not os.path.isfile(script):
             return
         payload = dict(item)
-        payload["image"] = self._image(payload.pop("image_url", ""))
+        # 3.4.26 (AR1): a screenshot toast's picture is already a local file in run_dir (emit_screenshot checked it).
+        local = payload.pop("image_path", "")
+        url = payload.pop("image_url", "")
+        payload["image"] = local if local and self._own_shot(local) else self._image(url)
         os.makedirs(self.run_dir, exist_ok=True)
         handle, path = tempfile.mkstemp(prefix="toast-", suffix=".json", dir=self.run_dir)
         try:

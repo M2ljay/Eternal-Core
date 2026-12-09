@@ -95,6 +95,8 @@ import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
 import { installMotion3425Events, setNovaProgress3425 } from "./coreMotion3425"; // 3.4.25 (AE1, AE3, AE5, AE7)
+import { installCoreCapture, captureCopy, playShutter } from "./coreCapture3426"; // 3.4.26 (AR1)
+import { foldState as captureFoldState } from "./coreFoldState"; // 3.4.26 (AR1)
 import { installCoverEdgeGuard } from "./coreCoverEdge";
 import { installSettleGuard } from "./coreSettleGuard";
 import { setLibraryStripTitle } from "./coreLibraryStrip";
@@ -1503,6 +1505,23 @@ export default definePlugin(() => {
     });
     return () => { stop(); navRestore?.stop(); };
   });
+  // 3.4.26 (AR1): Steam button + R1 outside games takes Core's screenshot of Big Picture (coreCapture3426.ts); in a game
+  // Steam's own chord does it and Core stays out of the way.
+  const stopCapture3426 = installOptionalHook("Core screenshot", () => installCoreCapture({
+    input: () => (window as any).SteamClient?.Input,
+    runningAppId: () => Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0),
+    take: () => { const copy = captureCopy(currentLocale); return controlCall<[string, string], any>("core_screenshot", copy.saved, copy.where); },
+    sound: () => ({ sounds: captureFoldState.get().notify.sounds !== false, quiet: doNotDisturb.get() }),
+    now: () => Date.now(),
+    log: line => console.info(line),
+    feedback: result => {
+      if (result.shutter) playShutter(window);
+      const copy = captureCopy(currentLocale);
+      if (result.toast === "steam-saved") toaster.toast({ title: copy.saved, body: copy.where, duration: 5000, playSound: false,
+        ...(result.thumb ? { logo: <img src={`data:image/jpeg;base64,${result.thumb}`} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> } : {}) });
+      else if (result.toast === "failed") toaster.toast({ title: copy.failed, body: copy.failedBody, duration: 5000 });
+    },
+  }));
   const stopCoreHeartbeat = installOptionalHook("Core heartbeat", () => installCoreHeartbeat({
     beat: () => {
       const ago = localInput?.secondsAgo();
@@ -1769,6 +1788,7 @@ export default definePlugin(() => {
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
+        stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
         stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName, uninstallNotificationsClear,

@@ -29,6 +29,9 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/GamingTaskbar.cs" Link="GamingTaskbar.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/StartupStall.cs" Link="StartupStall.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamChannel.cs" Link="SteamChannel.cs" />
+    <!-- 3.4.26 (AR1): Core's screenshot outside games (save path, name, game gate, fake capture; CDP requests). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/CoreScreenshot.cs" Link="CoreScreenshot.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/CoreScreenshotCdp.cs" Link="CoreScreenshotCdp.cs" />
     <Compile Include="../Shared/CouchHardening.cs" Link="CouchHardening.cs" />
     <Compile Include="../Shared/SteamStartupMovie.cs" Link="SteamStartupMovie.cs" />
     <Compile Include="../Shared/DeckySteamPairing.cs" Link="DeckySteamPairing.cs" />
