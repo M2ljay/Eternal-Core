@@ -18,7 +18,9 @@ export type PictureModeId = typeof PICTURE_MODES[number];
 
 export type QuickDisplay = { modes: Array<{ id: DisplayModeId; width: number; height: number; refreshHz: number }>; mode: DisplayModeId | null; width?: number | null; height?: number | null; refreshHz?: number | null; vrr: boolean | null };
 export type TvAudio = { ok: boolean; outcome?: string; volume: number | null; muted: boolean | null };
-export type TvPicture = { ok: boolean; outcome?: string; mode: string | null; oledLight: number | null; backlight: number | null };
+export type TvPicture = { ok: boolean; outcome?: string; mode: string | null; oledLight: number | null; backlight: number | null;
+  // 3.4.25 (AL1): the path the TV brightness slider drives ("tv" | "windows-sdr") and Windows' SDR level on that path.
+  brightnessPath?: "tv" | "windows-sdr"; sdrLevel?: number | null };
 
 const percent = (value: unknown): number | null => typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : null;
 
@@ -35,8 +37,12 @@ export function parseTvAudio(raw: any): TvAudio | null {
 }
 export function parseTvPicture(raw: any): TvPicture | null {
   if (!raw || typeof raw !== "object" || typeof raw.ok !== "boolean") return null;
-  return { ok: raw.ok, outcome: typeof raw.outcome === "string" ? raw.outcome : undefined, mode: typeof raw.mode === "string" && raw.mode.length <= 40 ? raw.mode : null,
+  const picture: TvPicture = { ok: raw.ok, outcome: typeof raw.outcome === "string" ? raw.outcome : undefined, mode: typeof raw.mode === "string" && raw.mode.length <= 40 ? raw.mode : null,
     oledLight: percent(raw.oledLight), backlight: percent(raw.backlight) };
+  // ---- 3.4.25 (AL1) ----
+  if (raw.brightnessPath === "tv" || raw.brightnessPath === "windows-sdr") { picture.brightnessPath = raw.brightnessPath; picture.sdrLevel = percent(raw.sdrLevel); }
+  // ---- end 3.4.25 (AL1) ----
+  return picture;
 }
 
 // The output is the paired LG TV: Windows names an LG TV's HDMI audio endpoint after the TV ("3 - LG TV", "LG TV SSCR2",
