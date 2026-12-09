@@ -921,3 +921,17 @@ Findings:
   Vonn to correct). Mark IV keeps only bug fixes: AU4's unread dots and badge count, AU5's cut-off Notifications page.
 - Mark IV finishes by clearing bugs: AW/AX1, the in-game Steam menu and Quick Access look (needs a 3.4.27 in-game
   snapshot), AV leftovers confirmed on the TV, then stop adding and move to Mark V.
+
+## AZ: 3.4.28 is the last Mark IV build (Vonn 9 Dec 16:58)
+
+- All notification work moves to Mark V too, the bug fixes included (AU4 unread dots and badge count, AU5 Notifications
+  settings page). Mark IV no longer touches notifications.
+- 3.4.28 = the last build of Mark IV: AW/AX1 bugs, the in-game Steam menu and Quick Access look, AV leftovers Vonn
+  confirms on the TV, and the Apps list below. Nothing new after it; then Mark V.
+- AZ1 Home > Apps: "most of those apps are still tools that need to be removed". 3.4.27 lists Claude, Lossless
+  Scaling, Nuvio, OBS Studio, SAO Utils 2, Start11, Start11 v2, SteamVR, Stremio, Wallpaper Engine, XBPlay, YouTube.
+  Keep only apps you watch, play or talk to from the couch: Claude, Nuvio, Stremio, YouTube, XBPlay, plus Task manager
+  and Add app. Hide utilities and tools (Lossless Scaling, OBS Studio, SAO Utils 2, Start11 x2, SteamVR, Wallpaper
+  Engine) and anything like them: Steam software counts as an app only if it is a media/streaming app; a non-Steam
+  shortcut counts unless it is a ROM or a known utility. Add a per-tile "Hide from Apps" in Options so a stray tool can
+  be removed without a build. XBPlay kept as a streaming app unless Vonn says otherwise.
