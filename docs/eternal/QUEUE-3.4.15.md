@@ -704,3 +704,9 @@ included; Mix Now Playing controls stay as built (X Up Next, Y Layout; no Just L
   menu's edge (live repaints bleeding through). Opaque black + starfield backing on its own layer; nothing behind
   reflows. Opened from Media, the menu shows no focused row and focus moves on the grid behind: open with the current
   page's row focused, page behind takes no input.
+
+## AR: screenshots outside games (Vonn + Gemini 00:14; into 3.4.26, capture agent)
+
+- AR1 Steam/Guide + R1 outside games: Core captures the screen (Steam's own capture when a game runs, never both),
+  saves PNGs to Pictures\Core Screenshots, adds them to Steam's Media if a clean way exists, toast "Screenshot saved"
+  with a shutter sound. Doubles as a way to check the UI without phone photos.
