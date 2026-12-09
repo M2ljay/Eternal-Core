@@ -811,7 +811,7 @@ const BOOT_WORLD_START_DEG = { "core": -32, "aincrad": 75, "log-pose": 145, "net
 // sits at (251.5, 65.5); the heart's centre is (160, 81).
 const ORBIT = { cx: 160, cy: 96, rx: 98, ry: 29, rotation: -19.5 };
 const WORLD = { x: 251.5, y: 65.5 };
-const CRIMSON$6 = "#E0314A";
+const CRIMSON$7 = "#E0314A";
 // The family's colours (Vonn, Dec 4). A branch's colour lives only in its heart and its world.
 Object.fromEntries(Object.entries(FAMILY_INFO).map(([branch, info]) => [branch, info.colour]));
 const ROT = (ORBIT.rotation * Math.PI) / 180;
@@ -831,7 +831,7 @@ function orbitDash(progress) {
     const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
     return `${f(p * 100)} ${f(100 - p * 100 + 0.01)}`;
 }
-const clamp01$2 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+const clamp01$3 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 // SVG ids must be unique per document: every id (and every url(#id) that points at it) gets the prefix.
 function prefixIds(svg, prefix) {
     return svg.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
@@ -841,7 +841,7 @@ function prefixIds(svg, prefix) {
 function progressHalf(front, progress, colour, offset) {
     // Turns of the orbit each half covers, from the world: near half [0, w0) then far, then the near half's rest.
     const start = ((WORLD_T + offset * 2 * Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-    const p = clamp01$2(progress), spans = [];
+    const p = clamp01$3(progress), spans = [];
     // Arc from `start` to `start + p` turns, split at the half boundaries (0 and pi).
     let a = start, left = p * 2 * Math.PI;
     while (left > 1e-6) {
@@ -866,10 +866,10 @@ function progressHalf(front, progress, colour, offset) {
 // A family mark's SVG (the 2.5D lock, viewBox 0 0 320 230) with optional progress and without its heart or world.
 function familyMarkSvg(branch, options) {
     const p = FAMILY_LOCK_PARTS[branch];
-    const progress = options.progress, colour = options.progressColour ?? CRIMSON$6, offset = options.progressOffset ?? 0;
+    const progress = options.progress, colour = options.progressColour ?? CRIMSON$7, offset = options.progressOffset ?? 0;
     let body = p.defs + p.back;
     if (progress !== undefined)
-        body += `<g data-core-orbit-progress="${f(clamp01$2(progress))}" data-core-orbit-dash="${orbitDash(progress)}">${progressHalf(false, progress, colour, offset)}</g>`;
+        body += `<g data-core-orbit-progress="${f(clamp01$3(progress))}" data-core-orbit-dash="${orbitDash(progress)}">${progressHalf(false, progress, colour, offset)}</g>`;
     body += p.lock;
     if (options.heart !== false)
         body += p.heart;
@@ -886,7 +886,7 @@ function emblemSvg(branch, style, id, sizePx) {
     return prefixIds(FAMILY_EMBLEMS[branch][chosen], id);
 }
 // Core's hero emblem with its world in any family colour (the screensaver repaints it per wall hit).
-function coreEmblemSvg(world = CRIMSON$6, idPrefix = "ce", light, dark) {
+function coreEmblemSvg(world = CRIMSON$7, idPrefix = "ce", light, dark) {
     const info = Object.values(FAMILY_INFO).find(item => item.colour.toLowerCase() === world.toLowerCase());
     const svg = String(CORE_EMBLEM_TEMPLATE).split("{WORLD_LIGHT}").join(info?.light ?? world).split("{WORLD_DARK}").join(info?.dark ?? world).split("{WORLD}").join(world);
     return prefixIds(svg, idPrefix);
@@ -1914,8 +1914,8 @@ const REDUCED_LENGTH = 2.8, REDUCED_WAKE = 1.0;
 const SKIP_FADE = 0.25;
 // The stage: the master's 1600 x 900, the keyhole head at (800, 388) when the zoom has landed.
 const STAGE = { width: 1600, height: 900 };
-const clamp01$1 = (v) => Math.max(0, Math.min(1, v));
-const range = (t, a, b) => clamp01$1((t - a) / (b - a));
+const clamp01$2 = (v) => Math.max(0, Math.min(1, v));
+const range = (t, a, b) => clamp01$2((t - a) / (b - a));
 const easeOutExpo = (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x));
 const easeInOutCubic$1 = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const easeOutCubic$1 = (x) => 1 - Math.pow(1 - x, 3);
@@ -6499,7 +6499,36 @@ ${primaryCss(".core-walkthrough-strip .DialogButton", [".core-walkthrough-strip 
   border-radius:5px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:#FFFFFF!important;font-size:16px!important;font-weight:500}
 .core-guide-rows .DialogButton.core-guide-row .core-guide-source{font-size:13px;color:#9AA4AE;white-space:nowrap}
 .core-guide-rows .DialogButton.core-guide-row:is(.gpfocus,:focus-visible){${focusCssText("row", { important: true })};border-bottom-color:transparent!important}
+${CORE_COMMUNITY_ROM_CSS_3425()}`;
+// 3.4.25 (AF4, tour 3.4.24 33-game-rom-community): on a ROM page the same pane (div.core-community-guides
+// [data-core-community-guides="rom"]) drew its rows and pills as grey slabs (rgb(42,47,54), 9 px radius, steel 16 px / 500)
+// and Start Walkthrough in #2A2F36: The Collector's page sheet paints every plain button of its page,
+// `.romm-core-page button.DialogButton:not([class*="romm-"]):not([style*="background"])` (specificity 0,4,1), which out-ranks
+// the pane's own rules (0,3,0 and less). The pane's rules are repeated here scoped by the pane's own marks (each one is
+// proven on the snapshot: data-core-community-guides, data-core-walkthrough-strip, data-core-guide-filters,
+// data-core-guide-rows), so they rank 0,5,0 and up and the ROM pane draws exactly as Steam's: plain hairline rows on the
+// stars, pills on the faint fill, Start Walkthrough gunmetal #23282E at rest and crimson with the white line focused.
+// Nothing changes on Steam's page (the same values, now at a higher rank). No change in The Collector is needed.
+function CORE_COMMUNITY_ROM_CSS_3425() {
+    // A function, not a constant: CORE_COMMUNITY_CSS above is built at load time and calls it.
+    const P = ".core-community-guides[data-core-community-guides]";
+    const strip = `${P} .core-walkthrough-strip[data-core-walkthrough-strip] .DialogButton`;
+    const pill = `${P} .core-guide-filters[data-core-guide-filters] .DialogButton.core-guide-pill`;
+    const row = `${P} .core-guide-rows[data-core-guide-rows] .DialogButton.core-guide-row`;
+    return `/* 3.4.25 (AF4) */
+${strip}{flex:0 0 auto!important;width:auto!important;min-width:190px!important;height:42px!important;min-height:42px!important;padding:0 18px!important;border-radius:4px!important;border:0!important;font-size:16px!important;font-weight:400!important}
+${primaryCss(strip, [`${strip}.gpfocus`, `${strip}:focus-visible`])}
+${strip}{background-color:#23282E!important}
+${strip}.gpfocus,${strip}:focus-visible{background-color:#E0314A!important}
+${pill}{width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 16px!important;border-radius:999px!important;border:0!important;
+  background:rgba(255,255,255,.06)!important;background-image:none!important;color:#D6DCE4!important;font-size:14px!important;font-weight:600!important;box-shadow:none!important}
+${pill}[aria-pressed="true"]{color:#FFFFFF!important;${focusCssText("under", { important: true })}}
+${pill}:is(.gpfocus,:focus-visible){${focusCssText("under", { important: true })}}
+${row}{width:100%!important;min-width:0!important;height:auto!important;min-height:52px!important;padding:10px 16px 10px 18px!important;display:flex!important;align-items:center;justify-content:space-between;gap:16px;
+  border-radius:5px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:#FFFFFF!important;font-size:16px!important;font-weight:500!important}
+${row}:is(.gpfocus,:focus-visible){${focusCssText("row", { important: true })};border-bottom-color:transparent!important}
 `;
+}
 const gameLocale = () => String(host$5().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
 const WALKTHROUGH_OPENED_KEY = "core.walkthrough.opened.";
 // 3.4.24 (AD3): a ROM drawn through core.gameView.WalkthroughGuides may have no app id: its title (and console) keys it.
@@ -9225,7 +9254,7 @@ function store$1() {
     }
     return value;
 }
-const clock = () => { try {
+const clock$1 = () => { try {
     return typeof performance !== "undefined" ? performance.now() : Date.now();
 }
 catch {
@@ -9247,12 +9276,12 @@ function perfCount(name, ms = 0) {
 // task reported to another window of the same thread can be matched to it) and written to the window's User Timing as
 // a `core:<name>` measure, so DevTools and the tour can tell Core's part of a long task from Steam's.
 function perfTime(name, work) {
-    const started = clock();
+    const started = clock$1();
     try {
         return work();
     }
     finally {
-        const ended = clock();
+        const ended = clock$1();
         perfCount(name, ended - started);
         if (spans().on)
             perfSpan(name, started, ended);
@@ -9384,7 +9413,7 @@ function tabToOpen(model, index, count, text) {
     }
     return String(active) === tab.id ? undefined : tab.id;
 }
-const BUMPER_LEFT = 5, BUMPER_RIGHT = 6;
+const BUMPER_LEFT$1 = 5, BUMPER_RIGHT$1 = 6;
 // After L1 / R1 Steam opens the next tab; the focus follows it after this long (the row has re-rendered by then).
 const OPEN_TAB_FOCUS_DELAY_MS = 120;
 // 3.4.19 (W14a: with L1 / R1 the open tab and the focused tab traded places a step behind): for this long after a bumper
@@ -9439,7 +9468,7 @@ function installTabFollow(doc, dom) {
     } };
     const bumper = (event) => {
         const button = event?.detail?.button;
-        if (button !== BUMPER_LEFT && button !== BUMPER_RIGHT)
+        if (button !== BUMPER_LEFT$1 && button !== BUMPER_RIGHT$1)
             return;
         bumperAt = now();
         if (bumperTimer !== undefined)
@@ -10629,6 +10658,118 @@ function clearHasMarks(doc, state) {
             catch { /* Gone. */ }
         }
     }
+}
+// ---- 3.4.25 (AF7, tour 3.4.24: Core's own scripting during a Library scroll 45-77 ms/s, up from 17-22, all of the rise
+// the marks: has-marks-focus 58-81 runs a second, has-marks ~30 ms a run on every DOM change outside the grid) ----
+// A DOM change no longer re-queries every mark over the whole document. Each element is marked once, when it arrives:
+// the run looks only at the new subtrees (their elements that match a mark's subject) and at the chain of ancestors
+// above every change (whose :has() result an added or removed child can flip), each element at most once per run. A
+// mark's subject is read first with the plain selector before its :has() (cheap: no relational matching), and only
+// the elements it finds are tested with the full query. Passes (route change, a resize) still write every mark.
+// The mark's query without its trailing :has(arg) (a bare combinator gets "*"); undefined when the query does not end
+// that way (such a mark is tested on its full query). Pure.
+const prefixes = new WeakMap();
+function hasMarkPrefix(mark) {
+    const cached = prefixes.get(mark);
+    if (cached !== undefined)
+        return cached ?? undefined;
+    const tail = `:has(${mark.arg})`;
+    let out = null;
+    if (mark.query.endsWith(tail)) {
+        const head = mark.query.slice(0, mark.query.length - tail.length);
+        const trimmed = head.trimEnd();
+        out = !trimmed ? "*" : /[\s>+~]$/.test(head) ? `${trimmed} *` : trimmed;
+    }
+    prefixes.set(mark, out);
+    return out ?? undefined;
+}
+// Writes the non-focus marks on the elements inside `subtrees` (each root and everything under it) and on the ancestors
+// of `chains` and of every subtree root, each element tested once. Answers how many attributes changed. Never throws.
+function applyHasMarksIn(doc, marks, state, subtrees, chains = []) {
+    let changed = 0;
+    const roots = subtrees.filter(node => { try {
+        return node?.nodeType === 1 && node.isConnected && node.ownerDocument === doc;
+    }
+    catch {
+        return false;
+    } });
+    const ancestors = new Set();
+    for (const start of [...roots, ...chains]) {
+        let node = null;
+        try {
+            node = start?.isConnected ? (roots.includes(start) ? start.parentElement : start) : null;
+        }
+        catch {
+            node = null;
+        }
+        for (let i = 0; node && i < 64 && !ancestors.has(node); i++, node = node.parentElement)
+            ancestors.add(node);
+    }
+    for (const mark of marks) {
+        if (mark.focus)
+            continue;
+        const prefix = hasMarkPrefix(mark);
+        const seen = new Set();
+        const test = (element) => {
+            if (seen.has(element))
+                return;
+            seen.add(element);
+            let want = false;
+            try {
+                want = element.matches(mark.query);
+            }
+            catch {
+                return;
+            }
+            let was = state.marked.get(mark.attr);
+            if (!was) {
+                was = new Set();
+                state.marked.set(mark.attr, was);
+            }
+            const has = element.hasAttribute(mark.attr);
+            if (want && !has) {
+                try {
+                    element.setAttribute(mark.attr, "");
+                    changed++;
+                }
+                catch { /* Not markable. */ }
+            }
+            if (!want && has) {
+                try {
+                    element.removeAttribute(mark.attr);
+                    changed++;
+                }
+                catch { /* Gone. */ }
+            }
+            if (want)
+                was.add(element);
+            else
+                was.delete(element);
+        };
+        const subject = (element) => { try {
+            return prefix ? element.matches(prefix) : true;
+        }
+        catch {
+            return false;
+        } };
+        for (const root of roots) {
+            if (subject(root))
+                test(root);
+            let inside = [];
+            try {
+                inside = Array.from(root.querySelectorAll(prefix ?? mark.query));
+            }
+            catch {
+                inside = [];
+            }
+            for (const element of inside)
+                test(element);
+        }
+        for (const element of ancestors)
+            if (subject(element))
+                test(element);
+    }
+    return changed;
 }
 
 // Eternal Core 3.4.22 (QUEUE-3.4.15 Z22, Vonn's video: the play bar's controller stat still flashed for a moment as a
@@ -14025,15 +14166,47 @@ function rules(mark) {
                     `${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::before,${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::after{${imp({ "box-shadow": "none", border: "0" })}}` +
                     (ring ? `${ROOT} ${ring}{${imp({ display: "none" })}}` : "");
             } },
+        // ---- 3.4.25 (AF2, AF3, AH4; agent m4/3425-core) ----
+        { id: "core-frame-3425", needs: [], css: s => core3425FrameCss(s("appdetails", "PlaySection")) },
     ];
     return list;
 }
+// ---- 3.4.25 (AF2, AH4: the whole Big Picture frame scrolled up under the top bar) ----
+// Tour 3.4.24 22-game-steam: every surface sat 19 px too high (top bar at -19, footer 698..739 with a black band under
+// it) because div.BasicUI.GamepadMode (overflow: hidden, scrollHeight 788 against 758: Steam's hidden toast host
+// div._1J21tLst5SEhBPkVRT53UV, translateY(30)) was scrolled to 19 by a scroll-into-view; the page's own scroller
+// (_3lDczhulqraStjCitLYJ1K, the appview ScrollContainer) was at 5. Play measured 640 there and 664 on the ROM page, where
+// neither was scrolled: the two Play buttons lay out at the same place, the Steam page had moved. 21-styleab-core-2 shows
+// the same frame scrolled 40 px on the Library (div.ZBBhezbBR4VJYysmVhF3_ is 798 tall). `overflow: clip` clips exactly as
+// hidden does but is no scroll container, so nothing can scroll the frame (programmatic scrolls included) on the Library,
+// Home and game pages (data-core-route="library"; the on-screen keyboard's own pages are elsewhere).
+// The 5 px: Play's bottom (706) sat 5 px inside the page's GAME_FOOTER_CLEAR_PX scroll padding (57 px), so focusing Play
+// scrolled the page. The play section's controls keep only the footer's own height clear (a negative scroll margin
+// cancels the padding's 16 px of air), so Play focused on screen one moves nothing, on Steam's page and a ROM's.
+// ---- 3.4.25 (AF3: Steam's focused Play photographed #FF567D over bright art) ----
+// The 22-game-steam capture is lifted as a whole, not the button: the hint labels (#9AA4AE) and MENU (#D6DCE4) reach 255
+// there and only there, Play's fill computes exactly #E0314A, and the hero (brightness 0.6) shows undimmed: every pixel
+// x1.67-1.75 while that page's hero is on screen. That is the HDR swap chain Chromium switches to when HDR content
+// (an HDR hero) is shown: SDR content is written above SDR white and the GDI capture (and the TV's tone map) lift it.
+// Every image and video in Core's UI is held to the standard range, so the page never leaves SDR (inherited).
+const CORE_FRAME_3425 = { frame: ".BasicUI.GamepadMode", route: "library" };
+// The play section's scroll margin: minus the scroll padding's air (GAME_FOOTER_CLEAR_PX minus the footer, -16 px).
+function core3425PlayScrollMarginPx() { return -16; }
+function core3425FrameCss(playSection) {
+    const onRoute = `:is([${CORE_ROUTE_ATTRIBUTE_3425}="${CORE_FRAME_3425.route}"] *)`;
+    return `${ROOT} ${CORE_FRAME_3425.frame}${onRoute}${CORE_UI_BOOST}{${imp({ overflow: "clip" })}}` +
+        (playSection ? `${ROOT} ${playSection}:is([${CORE_PAGE_ATTRIBUTE$1}="game"] *) :is(.Focusable,.DialogButton,button)${CORE_UI_BOOST}{${imp({ "scroll-margin-bottom": `${core3425PlayScrollMarginPx()}px` })}}` : "") +
+        `${ROOT} body,${ROOT} :is(img,video){${imp({ "dynamic-range-limit": "standard" })}}`;
+}
+const CORE_ROUTE_ATTRIBUTE_3425 = "data-core-route";
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
 // 3.4.20: "media-empty-3420", "downloads-route-3420" and "menu-downloads-pill-3420" need no class map (route and Core's own marks).
 // 3.4.24: "starfield-gaps-3424" and "settings-steam-blue-3424" neither (Core's marks, a plugin's classes, learned classes).
 const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings", "media-empty-3420", "downloads-route-3420", "menu-downloads-pill-3420",
     // 3.4.22 (Z22): the learned controller-stat classes alone never make a stylesheet.
-    "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424"]);
+    "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424",
+    // 3.4.25 (AF2, AF3, AH4): the frame clip and the standard range need no class map either.
+    "core-frame-3425"]);
 const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
 // 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
 // data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
@@ -16892,6 +17065,1462 @@ function clippedTabs(view, tabs) {
     return out;
 }
 
+// Eternal Core 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring, like the Core logo's.
+// The ring says three things, all on Steam's documents' <html> (the stylesheet draws them, coreUiStyles.ts
+// "avatar-ring"):
+// - data-core-dl + --core-dl (0..100): a crimson arc that fills with the active Steam download's progress, only while
+//   something downloads (SteamClient.Downloads.RegisterForDownloadOverview, at most one write a second);
+// - data-core-listening: a soft crimson glow while Jarvis listens or answers (Core's own orb state);
+// - --core-event-ring: the colour hook for Canon Events (docs/eternal/CORE-EVENTS.md); gunmetal unless an event sets it.
+// And data-core-battery-low: a small crimson pip under the avatar when a controller's battery is low (Steam's controller
+// battery messages since 3.3.15; hidden when the level is unknown). No outline ring; focus turns the ring crimson
+// (3.3.15, coreUiStyles.ts avatar-ring).
+const AVATAR_DL_ATTRIBUTE = "data-core-dl";
+const AVATAR_DL_VAR = "--core-dl";
+const AVATAR_LISTENING_ATTRIBUTE = "data-core-listening";
+const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
+// 3.3.14 (item 12): at least one connected controller reports its level (equal to coreUiStyles.ts
+// AVATAR_BATTERY_KNOWN_ATTRIBUTE): Steam's own battery indicator in the top bar steps aside for the pip.
+const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
+// 3.4.15 (QUEUE-3.4.15 item 19, Vonn's idea): while a game downloads, its icon takes the avatar's place in the top-right
+// circle and the circle is the crimson progress ring; when nothing downloads the avatar comes back. Steam's own download
+// indicator (a square icon over a thin blue bar between search and the globe) is not drawn (coreUiStyles.ts, header-download).
+const AVATAR_DL_ICON_VAR = "--core-dl-icon";
+const AVATAR_DL_ICON_ATTRIBUTE = "data-core-dl-icon";
+// The downloading app's id, or undefined.
+function downloadAppId(overview) {
+    const app = num(overview?.update_appid ?? overview?.appid);
+    return app && app > 0 ? app : undefined;
+}
+// The icon of an app as a CSS url(), from Steam's app store (its own icon URL, else the icon hash on Steam's CDN). Only
+// http(s) and Steam's local asset URLs; anything else is no icon.
+function appIconUrl(appStore, appid) {
+    if (!appid)
+        return undefined;
+    let url;
+    try {
+        const overview = appStore?.GetAppOverviewByAppID?.(appid);
+        url = appStore?.GetIconURLForApp?.(overview) ?? (overview?.icon_hash ? `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appid}/${overview.icon_hash}.jpg` : undefined);
+    }
+    catch {
+        url = undefined;
+    }
+    const text = typeof url === "string" ? url.trim() : "";
+    if (!/^(https?:\/\/|\/assets\/|\/customimages\/)[^"'()\s\\]+$/i.test(text))
+        return undefined;
+    return `url("${text}")`;
+}
+const BATTERY_LOW_PERCENT = 20;
+const num = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
+// The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
+// 3.4.18 (tour 3.4.17 V27b, TV photo of Downloads: "Patching f…", Steam's square indicator in the bar and the avatar
+// unchanged): once every byte was downloaded, Steam still patches, stages and commits, and 3.4.15 read that as "nothing
+// downloads" (done = total). The work counts all of it: Steam's overall percent where it gives one, else the bytes
+// downloaded and processed (patched) and staged against what there is to download, process and stage. Still working at
+// 100 % reads as 99 until Steam's state says it stopped.
+const IDLE_STATES = /^(none|stopped|stopping|complete|completed|done)$/i;
+function downloadProgress(overview) {
+    if (!overview || overview.paused === true || overview.update_is_paused === true)
+        return undefined;
+    const app = num(overview.update_appid ?? overview.appid);
+    if (!app)
+        return undefined;
+    const state = typeof overview.update_state === "string" ? overview.update_state.trim() : "";
+    if (state && IDLE_STATES.test(state))
+        return undefined;
+    const parts = [[overview.update_bytes_downloaded ?? overview.bytes_downloaded, overview.update_bytes_to_download ?? overview.bytes_to_download],
+        [overview.update_bytes_processed, overview.update_bytes_to_process], [overview.update_bytes_staged, overview.update_bytes_to_stage]];
+    let done = 0, total = 0;
+    for (const [a, b] of parts) {
+        const d = num(a), t = num(b);
+        if (t !== undefined && t > 0 && d !== undefined) {
+            done += Math.min(d, t);
+            total += t;
+        }
+    }
+    const overall = num(overview.overall_percent_complete);
+    let percent = overall !== undefined && overall >= 0 && overall <= 100 ? overall : total > 0 ? (done / total) * 100 : undefined;
+    if (percent === undefined)
+        return undefined;
+    percent = Math.max(0, Math.min(100, Math.floor(percent)));
+    if (percent < 100)
+        return percent;
+    // Every byte through: still working only while Steam says so.
+    return state ? 99 : undefined;
+}
+// A controller's battery level as a percentage, or undefined when Steam does not say.
+function batteryPercent(controller) {
+    for (const key of ["nBatteryLevel", "batteryLevel", "battery_level", "flBatteryLevel", "nBatteryPercent"]) {
+        const value = num(controller?.[key]);
+        if (value === undefined || value < 0)
+            continue;
+        return value <= 1 && key.startsWith("fl") ? value * 100 : value;
+    }
+    return undefined;
+}
+// 3.3.15 (Home review F5, why the pip never started): Steam's controller list (RegisterForControllerListChanges,
+// ControllerInfo) carries no battery field at all (name, type, indexes, LED, haptics...), so batteryKnown was always
+// false: the pip never showed and Steam's own indicator, hidden only while the level was known, always stayed. Levels
+// come from SteamClient.Input.RegisterForControllerBatteryChanges (one message per controller, or a list), whose shape
+// @decky/ui leaves untyped: it is read whatever it names the controller and the level, and the keys of the first
+// message are kept for the snapshot's notes (avatarBatteryReport) so a TV snapshot shows what this client sends.
+// A level 0..1 is a fraction; anything over 100 (millivolts) or negative is not a level.
+const LEVEL_KEYS = ["nBatteryLevel", "flBatteryLevel", "nBatteryPercent", "flBatteryPercent", "batteryLevel", "battery_level", "nLevel", "flLevel", "level", "percent", "nPercent", "unBatteryLevel", "eBatteryLevel"];
+const INDEX_KEYS = ["nControllerIndex", "unControllerIndex", "controllerIndex", "nIndex", "index", "unUniqueID"];
+function batteryUpdates(message) {
+    const list = Array.isArray(message) ? message : message && typeof message === "object" && Array.isArray(message.controllers) ? message.controllers : [message];
+    const out = [];
+    for (const item of list.slice(0, 16)) {
+        if (!item || typeof item !== "object")
+            continue;
+        let level;
+        for (const key of LEVEL_KEYS) {
+            const value = num(item[key]);
+            if (value === undefined || value < 0)
+                continue;
+            const scaled = value <= 1 && (key.startsWith("fl") || !Number.isInteger(value)) ? value * 100 : value;
+            if (scaled <= 100) {
+                level = scaled;
+                break;
+            }
+        }
+        if (level === undefined)
+            continue;
+        let index = "0";
+        for (const key of INDEX_KEYS) {
+            const value = item[key];
+            if (value !== undefined && value !== null && String(value) !== "") {
+                index = String(value);
+                break;
+            }
+        }
+        out.push({ index, level: Math.round(level) });
+    }
+    return out;
+}
+// What the pip has seen, for the snapshot's notes (coreUi.ts notes it with the top bar's battery keys).
+const report = { source: "none", firstKeys: [], levels: 0, low: false, registered: false };
+function avatarBatteryReport() { return { ...report, firstKeys: report.firstKeys.slice() }; }
+// The download arc: Core's own svg inside Steam's avatar holder (not focusable, never in Steam's navigation), a crimson
+// circle stroke whose length is the progress. Removed when nothing downloads.
+// 3.4.19 (W17): a paused download keeps its ring (steel) and its dimmed icon; the icon fades out over AVATAR_DL_FADE_MS
+// (coreUiStyles.ts) before the avatar's own picture is the only one left.
+const AVATAR_DL_PAUSED_ATTRIBUTE = "data-core-dl-paused";
+const AVATAR_DL_FADING_ATTRIBUTE = "data-core-dl-fading";
+const AVATAR_DL_ICON_RELEASE_MS = 300;
+// The ring's state: the progress (as downloadProgress reads it, a pause included) and whether Steam paused it.
+function downloadRingState(overview) {
+    if (!overview)
+        return undefined;
+    const paused = overview.paused === true || overview.update_is_paused === true;
+    const percent = downloadProgress(paused ? { ...overview, paused: false, update_is_paused: false } : overview);
+    return percent === undefined ? undefined : { percent, paused };
+}
+// 3.4.20 (QUEUE-3.4.15 X20, Gemini's patch): while a download runs (0..99 %), the Steam menu's Downloads row carries a
+// crimson percentage pill. `attr()` on the row's ::after would read the row's attributes, not <html>'s, so the label is
+// an inherited custom property on <html> (--core-dl-label: "42%"), set next to data-core-dl and removed with it; the row
+// is marked by markMenuDownloadsRow (Steam's own label for its "downloads" item, read by the menu registry).
+const AVATAR_DL_LABEL_VAR = "--core-dl-label";
+const MENU_DOWNLOADS_ATTRIBUTE = "data-core-menu-downloads";
+function downloadLabel(progress) {
+    if (progress === undefined || !Number.isFinite(progress) || progress < 0 || progress >= 100)
+        return undefined;
+    return JSON.stringify(`${Math.floor(progress)}%`);
+}
+function markMenuDownloadsRow(doc, itemSelector, items) {
+    try {
+        if (!itemSelector || !Array.isArray(items))
+            return false;
+        const entry = items.find((item) => item?.key === "downloads" || (typeof item?.route === "string" && /\/downloads$/.test(item.route)));
+        const label = typeof entry?.label === "string" ? entry.label.replace(/\s+/g, " ").trim() : "";
+        if (!label)
+            return false;
+        const rows = Array.from(doc.querySelectorAll(itemSelector)).slice(0, 40);
+        let found = false;
+        for (const row of rows) {
+            const is = String(row.textContent ?? "").replace(/\s+/g, " ").trim() === label;
+            if (is) {
+                found = true;
+                if (!row.hasAttribute(MENU_DOWNLOADS_ATTRIBUTE))
+                    row.setAttribute(MENU_DOWNLOADS_ATTRIBUTE, "");
+            }
+            else if (row.hasAttribute(MENU_DOWNLOADS_ATTRIBUTE))
+                row.removeAttribute(MENU_DOWNLOADS_ATTRIBUTE);
+        }
+        return found;
+    }
+    catch {
+        return false;
+    }
+}
+const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
+function arcDash(progress) {
+    return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
+}
+// 3.4.23 (AC7, Vonn: the avatar takes the downloads, a crimson arc around it, Steam's own icon hidden): the top bar's
+// avatar first (Core marks the bar data-core-ui-header), any avatar holder only when the bar is not marked; and the arc is
+// drawn again on the ring's one-second tick while a download runs, since Steam's re-render of the account button drops
+// the svg Core appended (3.4.22 drew it once per progress change only).
+function avatarHolderIn(doc) {
+    try {
+        return doc?.querySelector?.("[data-core-ui-header] .avatarHolder") ?? doc?.querySelector?.(".avatarHolder") ?? undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function drawArc(root, progress) {
+    const holder = avatarHolderIn(root?.ownerDocument) ?? root?.querySelector?.(".avatarHolder");
+    if (!holder)
+        return;
+    let svg = holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`);
+    const dash = arcDash(progress);
+    if (!dash) {
+        svg?.remove?.();
+        return;
+    }
+    if (!svg) {
+        const doc = holder.ownerDocument;
+        svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute(AVATAR_ARC_ATTRIBUTE, "1");
+        svg.setAttribute("viewBox", "0 0 36 36");
+        svg.setAttribute("aria-hidden", "true");
+        const circle = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", "18");
+        circle.setAttribute("cy", "18");
+        circle.setAttribute("r", "17");
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", "#E0314A");
+        circle.setAttribute("stroke-width", "2");
+        circle.setAttribute("pathLength", "100");
+        circle.setAttribute("transform", "rotate(-90 18 18)");
+        svg.appendChild(circle);
+        holder.appendChild(svg);
+    }
+    const circle = svg.firstChild;
+    if (circle?.getAttribute?.("stroke-dasharray") !== dash)
+        circle?.setAttribute?.("stroke-dasharray", dash);
+}
+const each = (docs, run) => { let list = []; try {
+    list = docs();
+}
+catch {
+    list = [];
+} for (const doc of list) {
+    try {
+        run(doc.documentElement);
+    }
+    catch { /* Next document. */ }
+} };
+const flag = (root, name, on) => { if (on) {
+    if (root.getAttribute(name) !== "1")
+        root.setAttribute(name, "1");
+}
+else if (root.hasAttribute(name))
+    root.removeAttribute(name); };
+// Wires the three states to Steam's documents. Each write happens only when its value changes.
+function installAvatarRing(host, docs, listening, subscribeListening) {
+    let progress, paused = false, lastWrite = 0, low = false, known = false, heard = false, icon;
+    let release;
+    const paint = () => each(docs, root => {
+        flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
+        flag(root, AVATAR_DL_PAUSED_ATTRIBUTE, progress !== undefined && paused);
+        const showIcon = progress !== undefined && icon !== undefined;
+        const had = root.hasAttribute(AVATAR_DL_ICON_ATTRIBUTE);
+        flag(root, AVATAR_DL_ICON_ATTRIBUTE, showIcon);
+        if (showIcon) {
+            flag(root, AVATAR_DL_FADING_ATTRIBUTE, false);
+            if (root.style.getPropertyValue(AVATAR_DL_ICON_VAR) !== icon)
+                root.style.setProperty(AVATAR_DL_ICON_VAR, icon);
+        }
+        else if (had) {
+            // 3.4.19 (W17): the icon fades out first; it is let go only after the fade.
+            flag(root, AVATAR_DL_FADING_ATTRIBUTE, true);
+            try {
+                host.clearTimeout?.(release);
+            }
+            catch { /* None. */ }
+            release = host.setTimeout?.(() => each(docs, later => { if (!later.hasAttribute(AVATAR_DL_ICON_ATTRIBUTE)) {
+                later.style.removeProperty(AVATAR_DL_ICON_VAR);
+                flag(later, AVATAR_DL_FADING_ATTRIBUTE, false);
+            } }), AVATAR_DL_ICON_RELEASE_MS);
+            if (release === undefined) {
+                root.style.removeProperty(AVATAR_DL_ICON_VAR);
+                flag(root, AVATAR_DL_FADING_ATTRIBUTE, false);
+            }
+        }
+        else if (!root.hasAttribute(AVATAR_DL_FADING_ATTRIBUTE))
+            root.style.removeProperty(AVATAR_DL_ICON_VAR);
+        drawArc(root, progress);
+        if (progress !== undefined)
+            root.style.setProperty(AVATAR_DL_VAR, String(progress));
+        else
+            root.style.removeProperty(AVATAR_DL_VAR);
+        flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
+        flag(root, AVATAR_BATTERY_ATTRIBUTE, low);
+        flag(root, AVATAR_BATTERY_KNOWN_ATTRIBUTE, known);
+        // 3.4.20 (X20): the Steam menu's Downloads row shows the percentage (coreUiStyles.ts "3.4.20 (X20)").
+        const label = downloadLabel(progress);
+        const now = typeof root.style.getPropertyValue === "function" ? root.style.getPropertyValue(AVATAR_DL_LABEL_VAR) : undefined;
+        if (label !== undefined) {
+            if (now !== label)
+                root.style.setProperty(AVATAR_DL_LABEL_VAR, label);
+        }
+        else
+            root.style.removeProperty(AVATAR_DL_LABEL_VAR);
+    });
+    const stops = [];
+    try {
+        const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview) => {
+            const ring = downloadRingState(overview);
+            const next = ring?.percent;
+            const nextIcon = next === undefined ? undefined : appIconUrl(host?.appStore, downloadAppId(overview));
+            const now = Date.now();
+            if ((ring?.paused ?? false) !== paused) {
+                paused = ring?.paused ?? false;
+                if (next === progress)
+                    paint();
+            }
+            if (nextIcon !== icon) {
+                icon = nextIcon;
+                if (next === progress)
+                    paint();
+            }
+            if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000))
+                return;
+            progress = next;
+            lastWrite = now;
+            paint();
+        });
+        if (handle?.unregister)
+            stops.push(() => handle.unregister());
+    }
+    catch { /* No download progress on this client. */ }
+    // 3.3.15: levels per controller from either source; the controller list also says which controllers are gone.
+    const levels = new Map();
+    const settle = () => {
+        const values = [...levels.values()];
+        const nextKnown = values.length > 0, next = values.some(level => level <= BATTERY_LOW_PERCENT);
+        report.levels = values.length;
+        report.low = next;
+        if (next !== low || nextKnown !== known) {
+            low = next;
+            known = nextKnown;
+            paint();
+        }
+    };
+    try {
+        const handle = host?.SteamClient?.Input?.RegisterForControllerBatteryChanges?.((message) => {
+            if (!report.firstKeys.length && message && typeof message === "object") {
+                const first = Array.isArray(message) ? message[0] : message;
+                try {
+                    report.firstKeys = Object.keys(first ?? {}).slice(0, 16).sort();
+                }
+                catch {
+                    report.firstKeys = [];
+                }
+            }
+            const found = batteryUpdates(message);
+            if (!found.length)
+                return;
+            report.source = "battery-changes";
+            for (const { index, level } of found)
+                levels.set(index, level);
+            settle();
+        });
+        if (handle?.unregister) {
+            report.registered = true;
+            stops.push(() => handle.unregister());
+        }
+    }
+    catch { /* No battery messages on this client. */ }
+    try {
+        const handle = host?.SteamClient?.Input?.RegisterForControllerListChanges?.((controllers) => {
+            const list = Array.isArray(controllers) ? controllers : controllers && typeof controllers.values === "function" ? Array.from(controllers.values()) : [];
+            const present = new Set(list.map(controller => String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "")).filter(Boolean));
+            if (present.size)
+                for (const index of [...levels.keys()])
+                    if (!present.has(index))
+                        levels.delete(index);
+            // A client whose list does carry a level (none known today) still works.
+            for (const controller of list) {
+                const level = batteryPercent(controller);
+                if (level === undefined)
+                    continue;
+                report.source = report.source === "none" ? "controller-list" : report.source;
+                levels.set(String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "0"), level);
+            }
+            settle();
+        });
+        if (handle?.unregister)
+            stops.push(() => handle.unregister());
+    }
+    catch { /* No controller list on this client. */ }
+    const hear = () => {
+        let next = false;
+        try {
+            next = listening();
+        }
+        catch {
+            next = false;
+        }
+        if (next !== heard) {
+            heard = next;
+            paint();
+        }
+        // 3.4.23 (AC7): the arc back on the avatar when Steam's re-render took it away.
+        if (progress !== undefined)
+            each(docs, root => { const holder = avatarHolderIn(root.ownerDocument); if (holder && !holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`))
+                drawArc(root, progress); });
+    };
+    const timer = host.setInterval?.(hear, 1000);
+    hear();
+    paint();
+    return () => {
+        for (const stop of stops) {
+            try {
+                stop();
+            }
+            catch { /* Gone. */ }
+        }
+        try {
+            host.clearInterval?.(timer);
+        }
+        catch { /* Gone. */ }
+        try {
+            host.clearTimeout?.(release);
+        }
+        catch { /* None. */ }
+        progress = undefined;
+        paused = false;
+        icon = undefined;
+        heard = false;
+        low = false;
+        known = false;
+        levels.clear();
+        report.registered = false;
+        paint();
+    };
+}
+
+// Eternal Core batch 1 (B9): Auto-Completed. When a Steam game reaches 100% of its achievements, Core adds it to
+// the user's Steam collection named "Completed" (matched by name, ignoring case). The collection is created only
+// when "Create the Completed collection if it's missing" is on (Core > Gaming Mode > Before bed). Core never
+// removes a game from the collection and skips games with no achievements. It runs when Steam reports an
+// achievement unlock, and once a day over recently played games.
+//
+// Steam's stores are reached through the caller (index.tsx), which looks them up with the Decky 3/4 compat
+// helpers (steamModules.ts); everything here fails soft: a store or method that is not there means "not now",
+// never an error over Big Picture. Self-contained on purpose: tests/autoCompleted.test.mjs loads this file alone.
+//
+// Ideas from Completionist and Deck Progress Tracker (both BSD-3-Clause): Steam's achievement progress cache as
+// the source of "100%", and collectionStore for the collection. No code was copied from either.
+const DEFAULT_COLLECTION = "Completed";
+const GAME_TYPE = 1;
+const DAY$1 = 24 * 3600 * 1000;
+function count$1(value) {
+    if (Array.isArray(value))
+        return value.length;
+    if (value && typeof value === "object")
+        return Object.keys(value).length;
+    return 0;
+}
+function integer$2(value) {
+    const number = Number(value);
+    return Number.isInteger(number) && number >= 0 && number <= 100000 ? number : undefined;
+}
+// Achievement progress from what Steam hands out: the progress cache's entry ({ unlocked, total, all_unlocked }),
+// GetMyAchievementsForApp's answer ({ result, data: { achieved, unachieved, hidden } }, also as a JSON string),
+// or a plain list of achievements with bAchieved. Undefined when none of these.
+function progressFrom(entry) {
+    try {
+        let value = entry;
+        if (typeof value === "string")
+            value = JSON.parse(value);
+        if (!value || typeof value !== "object")
+            return undefined;
+        if (value.data && typeof value.data === "object" && !Array.isArray(value.data))
+            value = value.data;
+        if (Array.isArray(value)) {
+            const list = value.filter(item => item && typeof item === "object");
+            return { unlocked: list.filter(item => item.bAchieved === true || item.achieved === true).length, total: list.length };
+        }
+        const unlocked = integer$2(value.unlocked ?? value.nAchieved), total = integer$2(value.total ?? value.nTotal);
+        if (unlocked !== undefined && total !== undefined)
+            return { unlocked: Math.min(unlocked, total), total };
+        if ("achieved" in value || "unachieved" in value) {
+            // Hidden achievements still locked count against 100%: never call a game complete too early.
+            const achieved = count$1(value.achieved), locked = count$1(value.unachieved) + count$1(value.hidden);
+            return { unlocked: achieved, total: achieved + locked };
+        }
+    }
+    catch { /* Unreadable progress is no progress. */ }
+    return undefined;
+}
+function isComplete(progress) {
+    return !!progress && progress.total > 0 && progress.unlocked >= progress.total;
+}
+function settingsFrom(answer) {
+    const value = (answer ?? {});
+    const name = typeof value.collection === "string" ? value.collection.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64) : "";
+    return { enabled: value.enabled === true, create: value.create === true, collection: name || DEFAULT_COLLECTION };
+}
+function name(collection) {
+    try {
+        const value = collection?.displayName ?? collection?.strName ?? collection?.m_strName;
+        return typeof value === "string" ? value.trim() : "";
+    }
+    catch {
+        return "";
+    }
+}
+function collectionsOf(store) {
+    try {
+        const list = store?.userCollections;
+        if (Array.isArray(list))
+            return list;
+        if (list && typeof list.values === "function")
+            return Array.from(list.values());
+    }
+    catch { /* fall through */ }
+    return [];
+}
+// The user's collection with this name, ignoring case and surrounding spaces. Steam's own lookup by tag is the
+// fallback (it is exact, so it only adds a collection the list did not show).
+function findCollection(store, wanted) {
+    const target = wanted.trim().toLocaleLowerCase();
+    if (!target)
+        return undefined;
+    const hit = collectionsOf(store).find(collection => name(collection).toLocaleLowerCase() === target);
+    if (hit)
+        return hit;
+    try {
+        if (typeof store?.GetCollectionIDByUserTag === "function" && typeof store?.GetCollection === "function") {
+            const id = store.GetCollectionIDByUserTag(wanted);
+            const found = typeof id === "string" && id ? store.GetCollection(id) : undefined;
+            if (found && name(found).toLocaleLowerCase() === target)
+                return found;
+        }
+    }
+    catch { /* Not found. */ }
+    return undefined;
+}
+function contains$1(collection, appId) {
+    try {
+        if (typeof collection?.apps?.has === "function" && collection.apps.has(appId))
+            return true;
+        return Array.isArray(collection?.allApps) && collection.allApps.some((app) => Number(app?.appid) === appId);
+    }
+    catch {
+        return false;
+    }
+}
+// Steam games played in the last `days` days, newest first: what the daily sweep looks at.
+function recentGames(overviews, nowMs, days = 14, limit = 60) {
+    const since = nowMs / 1000 - days * 86400;
+    const list = [];
+    try {
+        for (const app of overviews ?? []) {
+            const appId = Number(app?.appid), played = Number(app?.rt_last_time_played);
+            if (!Number.isInteger(appId) || appId <= 0 || appId > 0xffffffff || app?.app_type !== GAME_TYPE)
+                continue;
+            if (Number.isFinite(played) && played >= since)
+                list.push({ appId, played });
+        }
+    }
+    catch {
+        return [];
+    }
+    return list.sort((a, b) => b.played - a.played).slice(0, limit).map(item => item.appId);
+}
+// One game: add it to "Completed" when it is a Steam game at 100%. Never removes anything.
+async function addIfCompleted(deps, appId) {
+    try {
+        if (!Number.isInteger(appId) || appId <= 0 || appId > 0xffffffff)
+            return "unavailable";
+        const settings = await deps.settings();
+        if (!settings.enabled)
+            return "off";
+        const overview = deps.overview(appId);
+        if (!overview || Number(overview.appid) !== appId || overview.app_type !== GAME_TYPE)
+            return "unavailable";
+        const progress = await deps.progress(appId);
+        if (!progress)
+            return "unavailable";
+        if (progress.total <= 0)
+            return "no-achievements";
+        if (!isComplete(progress))
+            return "incomplete";
+        const store = deps.collections();
+        if (!store)
+            return "unavailable";
+        const existing = findCollection(store, settings.collection);
+        if (existing) {
+            if (contains$1(existing, appId))
+                return "present";
+            const editable = existing.AsDragDropCollection?.();
+            if (typeof editable?.AddApps !== "function" || typeof existing.Save !== "function")
+                return "unavailable";
+            editable.AddApps([overview]);
+            await existing.Save();
+            return contains$1(existing, appId) ? "added" : "failed";
+        }
+        if (!settings.create)
+            return "missing-collection";
+        if (typeof store.NewUnsavedCollection !== "function")
+            return "unavailable";
+        const created = store.NewUnsavedCollection(settings.collection, undefined, [overview]);
+        if (!created || typeof created.Save !== "function")
+            return "unavailable";
+        await created.Save();
+        return "created";
+    }
+    catch {
+        return "failed";
+    }
+}
+// Wires it up: unlock notifications (per game, one check at a time, a moment after the unlock) and the daily sweep.
+function installAutoCompleted(deps) {
+    let disposed = false, sweepTimer, sweeping = false;
+    const pending = new Map(), busy = new Set();
+    const unlockDelay = deps.unlockDelay ?? 4000, sweepCheck = deps.sweepCheck ?? 3600000;
+    async function check(appId) {
+        if (disposed || busy.has(appId))
+            return;
+        busy.add(appId);
+        try {
+            const outcome = await addIfCompleted(deps, appId);
+            if (["added", "created", "missing-collection", "failed"].includes(outcome)) {
+                try {
+                    deps.report(appId, outcome);
+                }
+                catch { /* Logging is optional. */ }
+            }
+        }
+        finally {
+            busy.delete(appId);
+        }
+    }
+    let unregister;
+    try {
+        unregister = deps.register(notification => {
+            if (disposed)
+                return;
+            const appId = Number(notification?.unAppID ?? notification?.appid);
+            if (!Number.isInteger(appId) || appId <= 0 || appId > 0xffffffff)
+                return;
+            if (pending.has(appId))
+                deps.cancel(pending.get(appId));
+            pending.set(appId, deps.schedule(() => { pending.delete(appId); void check(appId); }, unlockDelay));
+        });
+    }
+    catch {
+        unregister = undefined;
+    }
+    async function sweep() {
+        if (disposed || sweeping)
+            return;
+        let last = 0;
+        try {
+            last = Number(deps.readSweep()) || 0;
+        }
+        catch {
+            last = 0;
+        }
+        const now = deps.now();
+        if (now - last < DAY$1 && now >= last)
+            return;
+        sweeping = true;
+        try {
+            try {
+                deps.writeSweep(now);
+            }
+            catch { /* Memory is optional. */ }
+            let apps = [];
+            try {
+                apps = deps.recent();
+            }
+            catch {
+                apps = [];
+            }
+            for (const appId of apps) {
+                if (disposed)
+                    break;
+                await check(appId);
+            }
+        }
+        finally {
+            sweeping = false;
+        }
+    }
+    function tick() {
+        if (disposed)
+            return;
+        void sweep();
+        sweepTimer = deps.schedule(tick, sweepCheck);
+    }
+    // The first sweep waits a minute: Big Picture is busy starting.
+    sweepTimer = deps.schedule(tick, Math.min(60000, sweepCheck));
+    return () => {
+        disposed = true;
+        deps.cancel(sweepTimer);
+        for (const timer of pending.values())
+            deps.cancel(timer);
+        pending.clear();
+        try {
+            unregister?.();
+        }
+        catch { /* Steam may already be gone. */ }
+    };
+}
+
+// Eternal Core 3.4.25 (queue AE1-AE7, Gemini's motion polish approved by Vonn 8 Dec 04:04): Core's motion pass.
+//
+// One rule over all of it: motion follows the user or a real event, never a page or tab load (X12). Every animation is
+// a transform or an opacity (the Web Animations API, run by the compositor) or one light canvas draw; no frame reads
+// layout, and nothing here uses the has() pseudo-class. The CSS lives in its own sheet, MOTION_SHEET_ID, injected into every document
+// Core UI styles (installCoreMotion3425, wired next to the tab follow in coreUi.ts) and into Warp's document.
+//
+// - AE1 Wake Bloom: on Steam's resume from suspend, a ~1.2 s crimson spark blooms from the centre of a black starfield
+//   and opens onto Big Picture. The sleep sequence ("To Be Continued", coreSleepPlayer.ts) is not touched.
+// - AE2 "Aincrad Link Start": Warp (coreLaunchScreen.ts) for a VR title (Steam's vr_only / vr_supported, a VR shortcut)
+//   draws its streaks, ring and line in Aincrad purple with a faint visor-grid sweep.
+// - AE3 Nova (#F5C451): a toast for a game's 100 % (its last Steam achievement) or a RetroAchievements Mastery carries
+//   `nova`; Core's toast window (quick_settings/helper/core_toast.ps1) then draws the #F5C451 accent and a short radial #F5C451
+//   shimmer behind the icon. Every other achievement keeps the crimson bar.
+// - AE4 Magnetic tab marker: when the open tab of a tab row changes after the user moved, the 28 x 3 crimson line glides
+//   from the old tab to the new one (translateX 160 ms, stretching to 42 px for ~85 ms mid-flight) instead of jumping.
+// - AE5 Download ring: when a Steam download completes, the avatar's ring flashes crimson to white and sends one ripple.
+// - AE6 Console tab parallax: switching the Library's tabs drifts its starfield ~28 px and blooms the open tab's brand
+//   colour faintly at the top edge (Completed #F5C451, VR purple, the consoles their brand tint, Core crimson otherwise).
+// - AE7 Jarvis halo: while Jarvis listens, the cyan bars and a halo ring around his orb follow the microphone's level
+//   (the agent's /jarvis/listen/state `level`), tinting the stars within ~220 px cyan; back to rest when he stops.
+//
+// Performance (AE4 and AE6 run while the user moves through the Library): the tab rows are watched by one
+// MutationObserver each (attributes "class" and "aria-selected" only, on the row's own subtree, so the grid's focus moves
+// and virtualized cells cost nothing); geometry is read once per button press, only when the focus is on a tab row or the
+// press is L1 / R1, before Steam handles the press (clean layout, ~10 label rects); the change itself costs one pass over
+// the row's tabs (selector matches, no layout) and two element.animate() calls. Nothing runs per animation frame.
+//
+// Pure helpers are exported for tests/core3425-motion.test.mjs; the DOM parts take the document they work on.
+const MOTION_SHEET_ID = "core-motion-3425";
+const CRIMSON$6 = "#E0314A";
+const AINCRAD = { main: "#B44CFF", light: "#D46BFF", deep: "#5B1FA8", grid: "rgba(180,76,255,0.08)" };
+const JARVIS_CYAN$1 = "#39D0FF";
+// A tab change counts as the user's own only this long after a button or key press (X12: never on a load).
+const INPUT_WINDOW_MS = 900;
+// AE4: the marker's glide.
+const GLIDE = { ms: 160, ease: "cubic-bezier(0.22, 1, 0.36, 1)", restPx: CORE_FOCUS.line.lengthPx, stretchPx: 42, stretchMs: 85, riseShare: 0.2,
+    heightPx: CORE_FOCUS.line.heightPx, bottomPx: CORE_FOCUS.line.bottomPx };
+const GLIDE_ATTRIBUTE = "data-core-glide";
+// AE6: the Library's parallax and bloom.
+const DRIFT = { px: 28, outMs: 380, backMs: 520, outEase: "cubic-bezier(0.22, 1, 0.36, 1)", backEase: "cubic-bezier(0.65, 0, 0.35, 1)" };
+// Stars move against the direction of travel (a camera panning to the next tab): the next tab to the right drifts them left.
+const PARALLAX_SIGN = -1;
+const BLOOM = { ms: 320, peak: 0.32, heightPx: 240 };
+// AE1.
+const WAKE = { ms: 1200, fadeFrom: 0.58 };
+const WAKE_ID = "core-wake-bloom";
+// AE5.
+const RING = { flashMs: 300, rippleMs: 650, rippleScale: 2.4, rippleFrom: 0.95, completeFrom: 95 };
+// AE7.
+const HALO = { radiusPx: 220, pollMs: 100, checkMs: 300 };
+const AMP_ATTRIBUTE = "data-core-amp";
+const AMP_VAR = "--core-amp";
+const BUMPER_LEFT = 5, BUMPER_RIGHT = 6;
+const clamp01$1 = (value) => (Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0);
+// ---- The sheet ----
+const MOTION_CSS = [
+    // AE4: the gliding marker, and the landing tab's own line held back while it flies. The id in :not() lifts the hold
+    // above every class-based marker rule (libraryTabCss), whatever their order.
+    `.core-motion-glide{position:fixed;left:0;top:0;width:${GLIDE.restPx}px;height:${GLIDE.heightPx}px;pointer-events:none;z-index:7500;opacity:0;will-change:transform,opacity;contain:strict}`,
+    `.core-motion-glide>i{display:block;width:100%;height:100%;border-radius:999px;background:${CRIMSON$6};transform-origin:50% 50%}`,
+    `[${GLIDE_ATTRIBUTE}]:not(#${MOTION_SHEET_ID}-none)::after,[${GLIDE_ATTRIBUTE}]:not(#${MOTION_SHEET_ID}-none)>*::after{opacity:0!important}`,
+    // AE6: the bloom at the top edge, behind the page's content (it sits beside the starfield canvas in the same host).
+    `.core-motion-bloom{position:fixed;left:0;top:0;width:100vw;height:${BLOOM.heightPx}px;z-index:-1;pointer-events:none;opacity:0;`
+        + `background:radial-gradient(ellipse 58% 100% at 50% 0%,var(--core-bloom,${CRIMSON$6}) 0%,rgba(0,0,0,0) 72%)}`,
+    // AE1: the wake bloom.
+    `#${WAKE_ID}{position:fixed;inset:0;z-index:2147483500;pointer-events:none;background:#000;overflow:hidden;contain:strict}`,
+    `#${WAKE_ID} canvas{position:absolute;inset:0;width:100%;height:100%;display:block}`,
+    `#${WAKE_ID} .core-wake-spark{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;`
+        + `background:radial-gradient(circle,#FFFFFF 0,${CRIMSON$6} 3%,rgba(224,49,74,0.42) 16%,rgba(224,49,74,0.12) 38%,rgba(224,49,74,0) 62%);transform:scale(0.01);opacity:0;will-change:transform,opacity}`,
+    `#${WAKE_ID} .core-wake-core{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#FFFFFF;`
+        + `box-shadow:0 0 18px 6px rgba(224,49,74,0.9);transform:scale(0);opacity:0;will-change:transform,opacity}`,
+    // AE5: the avatar ring's flash and its ripple.
+    `.core-motion-ring{position:fixed;pointer-events:none;z-index:7600;contain:layout}`,
+    `.core-motion-ring>i{position:absolute;inset:0;border-radius:50%;box-sizing:border-box;opacity:0;will-change:transform,opacity}`,
+    `.core-motion-ring>.core-ring-crimson{border:2px solid ${CRIMSON$6}}.core-motion-ring>.core-ring-white{border:2px solid #FFFFFF}.core-motion-ring>.core-ring-ripple{border:2px solid ${CRIMSON$6}}`,
+    // AE2: Warp for a VR title. Scoped to Warp's root with the VR class (one id and two classes: above Warp's own rules).
+    `#core-launch-screen.core-ls-vr .core-ls-streak{background:${AINCRAD.main}}`,
+    `#core-launch-screen.core-ls-vr .core-ls-streak:nth-of-type(even){background:${AINCRAD.light}}`,
+    `#core-launch-screen.core-ls-vr .core-ls-ring{border-color:${AINCRAD.main};background:rgba(91,31,168,0.18)}`,
+    `#core-launch-screen.core-ls-vr .core-ls-ring::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid ${AINCRAD.deep};opacity:0;pointer-events:none}`,
+    `#core-launch-screen.core-ls-vr .core-ls-fill{background:${AINCRAD.main}}`,
+    `#core-launch-screen.core-ls-vr .core-ls-fill::after{background:linear-gradient(90deg,rgba(212,107,255,0),rgba(212,107,255,.9),rgba(212,107,255,0))}`,
+    `#core-launch-screen.core-ls-vr.core-ls-stalled .core-ls-fill{background:rgba(91,31,168,.55)}`,
+    `#core-launch-screen.core-ls-vr.core-ls-stalled .core-ls-fill::after{background:${AINCRAD.light}}`,
+    `#core-launch-screen .core-ls-visor{position:absolute;left:0;right:0;top:0;height:34vh;pointer-events:none;opacity:0;`
+        + `background-image:repeating-linear-gradient(0deg,${AINCRAD.grid} 0 1px,rgba(0,0,0,0) 1px 22px),repeating-linear-gradient(90deg,${AINCRAD.grid} 0 1px,rgba(0,0,0,0) 1px 22px);`
+        + `-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 45%,#000 55%,rgba(0,0,0,0));mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 45%,#000 55%,rgba(0,0,0,0));will-change:transform,opacity}`,
+    `@media (prefers-reduced-motion: no-preference){`
+        + `#core-launch-screen.core-ls-vr .core-ls-ring{animation:core-motion-vr-ring 1.8s ease-in-out infinite}`
+        + `#core-launch-screen.core-ls-vr .core-ls-ring::before{animation:core-motion-vr-halo 1.8s ease-out infinite}`
+        + `#core-launch-screen.core-ls-vr .core-ls-visor{animation:core-motion-visor 3.6s cubic-bezier(.45,0,.55,1) infinite}}`,
+    `@keyframes core-motion-vr-ring{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}`,
+    `@keyframes core-motion-vr-halo{0%{opacity:.75;transform:scale(.92)}100%{opacity:0;transform:scale(1.22)}}`,
+    `@keyframes core-motion-visor{0%{opacity:0;transform:translate3d(0,-36vh,0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate3d(0,102vh,0)}}`,
+    // AE7: Jarvis's bars and halo follow the level the runtime writes on the orb (--core-amp, 0..1) while he listens.
+    `.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar{animation:none!important;transform:scaleY(calc(0.4 + var(${AMP_VAR},0) * var(--core-amp-k,1) * 0.95));transition:transform 90ms linear}`,
+    `.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar:nth-child(1),.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar:nth-child(5){--core-amp-k:.7}`,
+    `.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar:nth-child(2),.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar:nth-child(4){--core-amp-k:.88}`,
+    `.core-jarvis-orb[${AMP_ATTRIBUTE}]::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1.5px solid ${JARVIS_CYAN$1};pointer-events:none;`
+        + `opacity:calc(0.25 + var(${AMP_VAR},0) * 0.75);transform:scale(calc(1 + var(${AMP_VAR},0) * 0.22));transition:transform 90ms linear,opacity 90ms linear}`,
+    `.core-jarvis-orb[${AMP_ATTRIBUTE}]::after{content:"";position:absolute;left:50%;top:50%;width:${HALO.radiusPx * 2}px;height:${HALO.radiusPx * 2}px;`
+        + `margin:-${HALO.radiusPx}px 0 0 -${HALO.radiusPx}px;border-radius:50%;z-index:-1;pointer-events:none;mix-blend-mode:multiply;`
+        + `background:radial-gradient(circle,${JARVIS_CYAN$1} 0,rgba(57,208,255,0.55) 35%,rgba(57,208,255,0) 70%);opacity:calc(var(${AMP_VAR},0) * 0.9);transition:opacity 120ms linear}`,
+    `@media (prefers-reduced-motion: reduce){.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar{transform:none}.core-jarvis-orb[${AMP_ATTRIBUTE}]::before{transform:none}}`,
+].join("\n");
+// Puts the sheet into `doc` once; answers the style element.
+function ensureMotionSheet(doc) {
+    try {
+        const found = doc?.getElementById?.(MOTION_SHEET_ID);
+        if (found)
+            return found;
+        if (!doc?.createElement)
+            return undefined;
+        const style = doc.createElement("style");
+        style.id = MOTION_SHEET_ID;
+        style.textContent = MOTION_CSS;
+        (doc.head ?? doc.documentElement)?.appendChild(style);
+        return style;
+    }
+    catch {
+        return undefined;
+    }
+}
+const reducedMotion = (doc) => { try {
+    return !!doc?.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+}
+catch {
+    return false;
+} };
+const canAnimate = (el) => !!el && typeof el.animate === "function";
+const clock = (doc) => { try {
+    return Number(doc?.defaultView?.performance?.now?.() ?? Date.now());
+}
+catch {
+    return Date.now();
+} };
+// Where a tab's line sits (fixed coordinates of its centre's left edge and top) from its label's rect: centred, GLIDE.bottomPx
+// up from the label's bottom, as libraryTabCss draws it (the label's ::after).
+function markerSpot(rect) {
+    if (!rect || !(rect.width > 0) || !(rect.height > 0))
+        return undefined;
+    const bottom = Number.isFinite(rect.bottom) ? Number(rect.bottom) : rect.top + rect.height;
+    return { x: rect.left + rect.width / 2 - GLIDE.restPx / 2, y: bottom - GLIDE.bottomPx - GLIDE.heightPx };
+}
+// The glide's keyframes: the outer box moves (eased), the inner line stretches (linear time: up over riseShare, held for
+// stretchMs, back to rest by the end).
+function glideFrames(from, to) {
+    const at = (spot) => `translate3d(${Math.round(spot.x * 10) / 10}px, ${Math.round(spot.y * 10) / 10}px, 0)`;
+    const k = GLIDE.stretchPx / GLIDE.restPx, hold = GLIDE.riseShare + GLIDE.stretchMs / GLIDE.ms;
+    return {
+        move: [{ transform: at(from), opacity: 1 }, { transform: at(to), opacity: 1 }],
+        stretch: [{ transform: "scaleX(1)" }, { transform: `scaleX(${k})`, offset: GLIDE.riseShare }, { transform: `scaleX(${k})`, offset: Math.min(0.95, hold) }, { transform: "scaleX(1)" }],
+    };
+}
+// AE6: the drift's keyframes for a move to the right (dir 1) or the left (-1).
+function driftFrames(dir) {
+    const dx = PARALLAX_SIGN * Math.sign(dir || 1) * DRIFT.px, out = DRIFT.outMs / (DRIFT.outMs + DRIFT.backMs);
+    return [{ transform: "translate3d(0px, 0, 0)", easing: DRIFT.outEase }, { transform: `translate3d(${dx}px, 0, 0)`, offset: out, easing: DRIFT.backEase }, { transform: "translate3d(0px, 0, 0)" }];
+}
+// AE6: the bloom colour of a Library tab: its key's tint (Completed, VR), its console's brand colour, else Core crimson.
+function bloomColour(tab) {
+    let key = "", tone = "";
+    try {
+        key = String(tab?.getAttribute(CORE_UI_TAB_ATTRIBUTE) ?? "");
+        tone = String(tab?.getAttribute(CORE_UI_TONE_ATTRIBUTE) ?? "");
+    }
+    catch { /* Crimson. */ }
+    return LIBRARY_TAB_TINTS[key] ?? LIBRARY_BRAND_COLOURS[tone] ?? CRIMSON$6;
+}
+// Documents Core UI's motion is installed in (the events below play only there, so only while Core UI is on).
+const motionDocs = new Set();
+function motionDocuments() { return [...motionDocs].filter(doc => { try {
+    return !!doc.documentElement?.isConnected;
+}
+catch {
+    return false;
+} }); }
+function installCoreMotion3425(doc, dom) {
+    ensureMotionSheet(doc);
+    motionDocs.add(doc);
+    const rows = new Map();
+    let inputAt = -Infinity;
+    let ghost;
+    let flight = {};
+    const view = doc.defaultView;
+    const ownTabs = (row) => {
+        if (!dom.tab)
+            return [];
+        try {
+            return Array.from(row.querySelectorAll(dom.tab)).filter(tab => tab.closest(dom.tabRow) === row).slice(0, 24);
+        }
+        catch {
+            return [];
+        }
+    };
+    const isSelected = (tab) => { try {
+        return tab.getAttribute("aria-selected") === "true" || (!!dom.tabSelected && tab.matches(`${dom.tab}${dom.tabSelected}`));
+    }
+    catch {
+        return false;
+    } };
+    const selectedOf = (row) => ownTabs(row).find(isSelected) ?? null;
+    const land = () => {
+        const was = flight;
+        flight = {};
+        try {
+            if (was.timer !== undefined)
+                view?.clearTimeout(was.timer);
+        }
+        catch { /* Gone. */ }
+        try {
+            was.target?.removeAttribute(GLIDE_ATTRIBUTE);
+        }
+        catch { /* Gone. */ }
+    };
+    const glide = (from, to, target) => {
+        if (!ghost || !ghost.isConnected) {
+            try {
+                ghost = doc.createElement("div");
+                ghost.className = "core-motion-glide";
+                ghost.setAttribute("aria-hidden", "true");
+                ghost.appendChild(doc.createElement("i"));
+                (doc.body ?? doc.documentElement).appendChild(ghost);
+            }
+            catch {
+                ghost = undefined;
+                return;
+            }
+        }
+        const line = ghost.firstElementChild;
+        if (!canAnimate(ghost) || !canAnimate(line))
+            return;
+        try {
+            flight.move?.cancel();
+            flight.stretch?.cancel();
+        }
+        catch { /* Gone. */ }
+        land();
+        const frames = glideFrames(from, to);
+        try {
+            target.setAttribute(GLIDE_ATTRIBUTE, "");
+            const move = ghost.animate(frames.move, { duration: GLIDE.ms, easing: GLIDE.ease });
+            const stretch = line.animate(frames.stretch, { duration: GLIDE.ms, easing: "linear" });
+            flight = { move, stretch, target, timer: view?.setTimeout(land, GLIDE.ms + 220) };
+            move.onfinish = () => { if (flight.move === move)
+                land(); };
+            move.oncancel = () => { if (flight.move === move)
+                land(); };
+        }
+        catch {
+            land();
+        }
+    };
+    // AE6: the Library's stars drift and its open tab's colour blooms at the top edge. The canvas is the live starfield
+    // whose host holds this row (coreUi.ts puts it first in the host); the bloom goes in beside it and leaves after.
+    const parallax = (row, dir, tab) => {
+        if (!dom.library)
+            return;
+        try {
+            if (!row.closest(dom.library))
+                return;
+        }
+        catch {
+            return;
+        }
+        let canvas = null;
+        try {
+            for (const found of Array.from(doc.querySelectorAll(`canvas[${CORE_UI_STARS_ATTRIBUTE}][${CORE_UI_LIVE_ATTRIBUTE}]`)).slice(0, 8)) {
+                if (found.parentElement?.contains(row)) {
+                    canvas = found;
+                    break;
+                }
+            }
+        }
+        catch {
+            canvas = null;
+        }
+        if (!canvas || !canAnimate(canvas))
+            return;
+        try {
+            canvas.animate(driftFrames(dir), { duration: DRIFT.outMs + DRIFT.backMs, easing: "linear" });
+        }
+        catch { /* Stars stay. */ }
+        try {
+            const bloom = doc.createElement("div");
+            bloom.className = "core-motion-bloom";
+            bloom.setAttribute("aria-hidden", "true");
+            bloom.style.setProperty("--core-bloom", bloomColour(tab));
+            canvas.after(bloom);
+            const run = bloom.animate([{ opacity: 0 }, { opacity: BLOOM.peak, offset: 0.35 }, { opacity: 0 }], { duration: BLOOM.ms, easing: "ease-out" });
+            const gone = () => { try {
+                bloom.remove();
+            }
+            catch { /* Gone. */ } };
+            run.onfinish = gone;
+            run.oncancel = gone;
+            view?.setTimeout(gone, BLOOM.ms + 300);
+        }
+        catch { /* No bloom. */ }
+    };
+    const changed = (row) => {
+        perfCount("motion-3425");
+        const state = rows.get(row);
+        if (!state)
+            return;
+        const next = selectedOf(row);
+        if (next === state.selected)
+            return;
+        const prev = state.selected;
+        state.selected = next;
+        if (!prev || !next || clock(doc) - inputAt > INPUT_WINDOW_MS || reducedMotion(doc))
+            return;
+        const from = state.spots.get(prev), to = state.spots.get(next);
+        if (from && to && Math.abs(from.x - to.x) > 1)
+            glide(from, to, next);
+        const dir = from && to ? Math.sign(to.x - from.x) : (prev.compareDocumentPosition(next) & 4 ? 1 : -1);
+        if (next.hasAttribute(CORE_UI_TAB_ATTRIBUTE))
+            parallax(row, dir, next);
+    };
+    const watch = (row) => {
+        let state = rows.get(row);
+        if (state)
+            return state;
+        state = { selected: selectedOf(row), spots: new Map() };
+        try {
+            const Observer = view?.MutationObserver ?? globalThis.MutationObserver;
+            if (Observer) {
+                state.observer = new Observer(() => changed(row));
+                state.observer.observe(row, { subtree: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
+            }
+        }
+        catch {
+            state.observer = undefined;
+        }
+        rows.set(row, state);
+        return state;
+    };
+    // Reads the row's line spots now (before Steam handles the press: layout is clean). Rows that left are let go.
+    const measure = (row) => {
+        for (const [known, state] of rows)
+            if (!known.isConnected) {
+                try {
+                    state.observer?.disconnect();
+                }
+                catch { /* Gone. */ }
+                rows.delete(known);
+            }
+        const state = watch(row);
+        state.spots.clear();
+        for (const tab of ownTabs(row)) {
+            let label = tab;
+            try {
+                if (dom.tabTitle)
+                    label = tab.querySelector(dom.tabTitle) ?? tab;
+            }
+            catch {
+                label = tab;
+            }
+            try {
+                const spot = markerSpot(label.getBoundingClientRect());
+                if (spot)
+                    state.spots.set(tab, spot);
+            }
+            catch { /* Not measured. */ }
+        }
+        state.selected = selectedOf(row);
+    };
+    const pressed = (bumper) => {
+        inputAt = clock(doc);
+        if (!dom.tabRow || !dom.tab)
+            return;
+        try {
+            if (bumper) {
+                for (const row of Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 3))
+                    measure(row);
+                return;
+            }
+            const marked = doc.getElementsByClassName("gpfocus");
+            const focused = (marked.length ? marked[marked.length - 1] : doc.activeElement);
+            const row = focused?.closest?.(dom.tabRow) ?? null;
+            if (row)
+                measure(row);
+        }
+        catch { /* No glide this time. */ }
+    };
+    const onButton = (event) => { const button = event?.detail?.button; pressed(button === BUMPER_LEFT || button === BUMPER_RIGHT); };
+    const onKey = (event) => { pressed(event?.key === "PageUp" || event?.key === "PageDown"); };
+    try {
+        doc.addEventListener("vgp_onbuttondown", onButton, true);
+        doc.addEventListener("keydown", onKey, true);
+    }
+    catch { /* No glide. */ }
+    return () => {
+        try {
+            doc.removeEventListener("vgp_onbuttondown", onButton, true);
+            doc.removeEventListener("keydown", onKey, true);
+        }
+        catch { /* Gone. */ }
+        for (const state of rows.values()) {
+            try {
+                state.observer?.disconnect();
+            }
+            catch { /* Gone. */ }
+        }
+        rows.clear();
+        try {
+            flight.move?.cancel();
+            flight.stretch?.cancel();
+        }
+        catch { /* Gone. */ }
+        land();
+        try {
+            ghost?.remove();
+        }
+        catch { /* Gone. */ }
+        try {
+            doc.getElementById(MOTION_SHEET_ID)?.remove();
+        }
+        catch { /* Gone. */ }
+        motionDocs.delete(doc);
+    };
+}
+// ---- AE1: Wake Bloom ----
+function wakeFrames() {
+    return {
+        spark: [{ transform: "scale(0.01)", opacity: 0 }, { transform: "scale(0.06)", opacity: 1, offset: 0.12 }, { transform: "scale(1)", opacity: 0.85, offset: 0.62 }, { transform: "scale(1.25)", opacity: 0 }],
+        core: [{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1.2)", opacity: 1, offset: 0.1 }, { transform: "scale(0.6)", opacity: 0.6, offset: 0.4 }, { transform: "scale(0)", opacity: 0 }],
+        veil: [{ opacity: 1 }, { opacity: 1, offset: WAKE.fadeFrom }, { opacity: 0 }],
+    };
+}
+// Plays the bloom over `doc`. False when it stood down (reduced motion, a game in front, no document, no animations).
+function playWakeBloom(doc) {
+    if (!doc?.body || !doc.createElement || reducedMotion(doc))
+        return false;
+    try {
+        if (doc.documentElement?.hasAttribute?.("data-core-game-running") || doc.visibilityState === "hidden")
+            return false;
+    }
+    catch {
+        return false;
+    }
+    try {
+        doc.getElementById(WAKE_ID)?.remove();
+    }
+    catch { /* None. */ }
+    ensureMotionSheet(doc);
+    const veil = doc.createElement("div");
+    veil.id = WAKE_ID;
+    veil.setAttribute("aria-hidden", "true");
+    veil.innerHTML = `<canvas></canvas><i class="core-wake-spark"></i><i class="core-wake-core"></i>`;
+    if (!canAnimate(veil))
+        return false;
+    doc.body.appendChild(veil);
+    // One still draw of Core's sky (no loop).
+    try {
+        const view = doc.defaultView, canvas = veil.querySelector("canvas");
+        const width = view?.innerWidth || 1920, height = view?.innerHeight || 1080;
+        const context = prepareSurface(canvas, width, height, Number(view?.devicePixelRatio) || 1);
+        if (context)
+            sharedStarfield().draw(context, width, height);
+    }
+    catch { /* Black without stars. */ }
+    const frames = wakeFrames();
+    const gone = () => { try {
+        veil.remove();
+    }
+    catch { /* Gone. */ } };
+    try {
+        veil.querySelector(".core-wake-spark").animate(frames.spark, { duration: WAKE.ms * 0.9, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
+        veil.querySelector(".core-wake-core").animate(frames.core, { duration: WAKE.ms * 0.6, easing: "ease-out", fill: "forwards" });
+        const run = veil.animate(frames.veil, { duration: WAKE.ms, easing: "ease-in", fill: "forwards" });
+        run.onfinish = gone;
+        run.oncancel = gone;
+    }
+    catch {
+        gone();
+        return false;
+    }
+    try {
+        doc.defaultView?.setTimeout(gone, WAKE.ms + 600);
+    }
+    catch { /* The animation's end removes it. */ }
+    return true;
+}
+// ---- AE5: the download ring ----
+// Whether the overview means the download Core was showing at `previous` % has just completed: it was near the end, and
+// now nothing downloads (and nothing is paused) or another app has started.
+function downloadCompleted(previous, overview) {
+    if (!previous || !(previous.percent >= RING.completeFrom))
+        return false;
+    const ring = downloadRingState(overview);
+    if (!ring) {
+        const paused = overview?.paused === true || overview?.update_is_paused === true;
+        return !paused;
+    }
+    const app = downloadAppId(overview);
+    return previous.app !== undefined && app !== undefined && app !== previous.app;
+}
+function ringFrames() {
+    return {
+        crimson: [{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }],
+        white: [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }],
+        ripple: [{ transform: "scale(1)", opacity: RING.rippleFrom }, { transform: `scale(${RING.rippleScale})`, opacity: 0 }],
+    };
+}
+// Plays the flash and the ripple on the avatar of `doc` (its rect read once, at the event). False when there is none.
+function playDownloadFlash(doc) {
+    if (!doc?.body || reducedMotion(doc))
+        return false;
+    try {
+        if (doc.documentElement?.hasAttribute?.("data-core-game-running"))
+            return false;
+    }
+    catch {
+        return false;
+    }
+    const holder = avatarHolderIn(doc);
+    if (!holder)
+        return false;
+    let rect;
+    try {
+        rect = holder.getBoundingClientRect();
+    }
+    catch {
+        return false;
+    }
+    if (!rect || !(rect.width > 0))
+        return false;
+    ensureMotionSheet(doc);
+    const box = doc.createElement("div");
+    box.className = "core-motion-ring";
+    box.setAttribute("aria-hidden", "true");
+    box.style.left = `${rect.left}px`;
+    box.style.top = `${rect.top}px`;
+    box.style.width = `${rect.width}px`;
+    box.style.height = `${rect.height}px`;
+    box.innerHTML = `<i class="core-ring-crimson"></i><i class="core-ring-white"></i><i class="core-ring-ripple"></i>`;
+    doc.body.appendChild(box);
+    const frames = ringFrames();
+    const gone = () => { try {
+        box.remove();
+    }
+    catch { /* Gone. */ } };
+    try {
+        const [crimson, white, ripple] = Array.from(box.children);
+        if (!canAnimate(ripple)) {
+            gone();
+            return false;
+        }
+        crimson.animate(frames.crimson, { duration: RING.flashMs, easing: "ease-out" });
+        white.animate(frames.white, { duration: RING.flashMs, easing: "ease-in-out" });
+        const run = ripple.animate(frames.ripple, { duration: RING.rippleMs, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        run.onfinish = gone;
+        run.oncancel = gone;
+    }
+    catch {
+        gone();
+        return false;
+    }
+    try {
+        doc.defaultView?.setTimeout(gone, RING.rippleMs + 300);
+    }
+    catch { /* The ripple's end removes it. */ }
+    return true;
+}
+// ---- AE7: the Jarvis halo ----
+// The microphone's RMS level (0..1, speech around 0.02 to 0.2) as the halo's 0..1.
+function ampFromLevel(level) { const n = Number(level); return n > 0 ? clamp01$1(Math.sqrt(n) * 2.4) : 0; }
+// Quick to rise, slower to fall.
+function smoothAmp(previous, target) { const k = target > previous ? 0.6 : 0.3; return clamp01$1(previous + (target - previous) * k); }
+// Writes the level on every Jarvis orb of the documents (undefined clears it: the bars go back to their own loop).
+function applyAmp(docs, amp) {
+    for (const doc of docs) {
+        let orbs = [];
+        try {
+            orbs = Array.from(doc.getElementsByClassName("core-jarvis-orb") ?? []).slice(0, 4);
+        }
+        catch {
+            orbs = [];
+        }
+        for (const orb of orbs) {
+            try {
+                if (amp === undefined) {
+                    if (orb.hasAttribute(AMP_ATTRIBUTE)) {
+                        orb.removeAttribute(AMP_ATTRIBUTE);
+                        orb.style.removeProperty(AMP_VAR);
+                    }
+                    continue;
+                }
+                if (!orb.hasAttribute(AMP_ATTRIBUTE))
+                    orb.setAttribute(AMP_ATTRIBUTE, "");
+                orb.style.setProperty(AMP_VAR, amp.toFixed(2));
+            }
+            catch { /* Next orb. */ }
+        }
+    }
+}
+let novaSource;
+function setNovaProgress3425(source) { novaSource = source; }
+const NOVA_FETCH_MS = 700;
+const MASTERY = /\bmaster(?:ed|y)\b/i;
+const NOT_AN_UNLOCK = new Set(["message", "invite", "friend"]);
+// A RetroAchievements Mastery said in the toast's own words ("Mastered", "Mastery"), never in a chat message.
+function masteryToast(payload) {
+    if (!payload || NOT_AN_UNLOCK.has(String(payload.kind)))
+        return false;
+    return MASTERY.test(`${payload.title ?? ""} ${payload.body ?? ""} ${payload.subtitle ?? ""}`);
+}
+// The verdict from what is known: a Mastery, or a Steam achievement whose game now stands at 100 %.
+function novaVerdict(payload, progress) {
+    if (masteryToast(payload))
+        return true;
+    return payload?.kind === "achievement" && Number(payload?.appid) > 0 && isComplete(progress);
+}
+// The payload with `nova: true` when it is a 100 % or a Mastery. Steam's progress cache answers at once when it already
+// counts this unlock; when it cannot tell (no entry, or one achievement short: the unlock may not be counted yet), Steam
+// is asked once, for at most NOVA_FETCH_MS. Any failure leaves the payload as it was: the toast is never lost or held long.
+async function withNova3425(payload) {
+    try {
+        if (masteryToast(payload))
+            return { ...payload, nova: true };
+        const appid = Number(payload?.appid);
+        if (payload?.kind !== "achievement" || !(appid > 0))
+            return payload;
+        let progress;
+        try {
+            progress = progressFrom(novaSource?.cached?.(appid));
+        }
+        catch {
+            progress = undefined;
+        }
+        if (novaVerdict(payload, progress))
+            return { ...payload, nova: true };
+        const unsure = !progress || progress.total - progress.unlocked === 1;
+        if (unsure && novaSource?.fetch) {
+            let timer;
+            const late = new Promise(resolve => { timer = setTimeout(() => resolve(undefined), NOVA_FETCH_MS); });
+            const answer = await Promise.race([Promise.resolve(novaSource.fetch(appid)).catch(() => undefined), late]);
+            clearTimeout(timer);
+            if (novaVerdict(payload, progressFrom(answer)))
+                return { ...payload, nova: true };
+        }
+    }
+    catch { /* As it was. */ }
+    return payload;
+}
+// ---- AE2: VR titles ----
+// A VR title for Warp: Steam's overview says VR only or VR supported, or a non-Steam shortcut is marked VR.
+function isVrApp(overview) {
+    try {
+        return overview?.vr_only === true || overview?.vr_supported === true || overview?.bShortcutIsVR === true || overview?.shortcut_is_vr === true;
+    }
+    catch {
+        return false;
+    }
+}
+function installMotion3425Events(deps) {
+    const host = deps.host;
+    const stops = [];
+    const inMotion = (doc) => !!doc && motionDocs.has(doc);
+    // AE1: on resume, two frames after the compositor runs again (the bloom is not spent while the screen wakes).
+    try {
+        const registration = host?.SteamClient?.System?.RegisterForOnResumeFromSuspend?.(() => {
+            const doc = deps.mainDoc();
+            if (!inMotion(doc))
+                return;
+            const view = doc.defaultView;
+            const raf = (fn) => { try {
+                view?.requestAnimationFrame ? view.requestAnimationFrame(fn) : view?.setTimeout(fn, 16);
+            }
+            catch {
+                fn();
+            } };
+            raf(() => raf(() => { playWakeBloom(doc); }));
+        });
+        if (registration?.unregister)
+            stops.push(() => registration.unregister());
+    }
+    catch { /* No wake event on this client. */ }
+    // AE5: a download that completes.
+    let last;
+    try {
+        const registration = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview) => {
+            const done = downloadCompleted(last, overview);
+            const ring = downloadRingState(overview);
+            last = ring ? { percent: ring.percent, app: downloadAppId(overview) } : undefined;
+            if (!done)
+                return;
+            const main = deps.mainDoc();
+            for (const doc of inMotion(main) ? [main] : motionDocuments())
+                if (playDownloadFlash(doc))
+                    break;
+        });
+        if (registration?.unregister)
+            stops.push(() => registration.unregister());
+    }
+    catch { /* No download events on this client. */ }
+    // AE7: while Jarvis listens, the level about ten times a second (one request at a time).
+    let polling = false, amp = 0, pollTimer;
+    const stopPoll = () => { polling = false; amp = 0; try {
+        host.clearTimeout?.(pollTimer);
+    }
+    catch { /* None. */ } applyAmp(motionDocuments(), undefined); };
+    const poll = () => {
+        if (!polling || !deps.listenState)
+            return;
+        Promise.resolve(deps.listenState()).then(state => {
+            if (!polling)
+                return;
+            if (typeof state?.level !== "number") {
+                applyAmp(motionDocuments(), undefined);
+                return;
+            }
+            amp = smoothAmp(amp, ampFromLevel(state.level));
+            applyAmp(motionDocuments(), amp);
+        }, () => undefined).finally(() => { if (polling)
+            pollTimer = host.setTimeout?.(poll, HALO.pollMs); });
+    };
+    const check = () => {
+        let now = false;
+        try {
+            now = deps.listening();
+        }
+        catch {
+            now = false;
+        }
+        if (now && !polling) {
+            polling = true;
+            poll();
+        }
+        else if (!now && polling)
+            stopPoll();
+    };
+    const checkTimer = host.setInterval?.(check, HALO.checkMs);
+    stops.push(() => { try {
+        host.clearInterval?.(checkTimer);
+    }
+    catch { /* Gone. */ } stopPoll(); });
+    return () => { for (const stop of stops) {
+        try {
+            stop();
+        }
+        catch { /* Gone. */ }
+    } };
+}
+
 // Eternal Core: controller button hints, always (Core UI phase 1, docs/eternal/CORE-UI.md, "Controller prompts").
 //
 // How Steam decides: Big Picture's focus navigation controller (FocusNavController, also reached as
@@ -17812,6 +19441,59 @@ function scrollerOf$1(element) {
     }
     return undefined;
 }
+// ---- 3.4.25 (AF5, tour 3.4.24 51-settings-core-notifications-6: the same 12 rows still unreachable) ----
+// The 3.4.24 fallback read the focus from document.activeElement and focused the next row's Panel.Focusable. On
+// Notifications the last reachable row ("There's a major sale", div.eKmEXJCm_lgme24Fp_HWt...Panel.Focusable) holds its
+// focus in its dropdown (div._3AocqvUfA7f6sPEQVWiDCC..., data-has-value, no Focusable class, the snapshot's focused node),
+// and the rows below are the same shape: the Panel.Focusable has no tabindex, so focus() on it was a no-op. The pane was
+// at 2960 of 5097, with 2137 px of rows below. Now: the focus is whichever of the active element, the press's target and
+// the last .gpfocus sits inside a settings pane; the next row's focus target is the row itself when it can take the DOM
+// focus, else its first part that can (a dropdown, a button, a toggle).
+const FOCUSABLE_PART = 'button, select, input, textarea, [tabindex]:not([tabindex="-1"])';
+function canTakeFocus(element) {
+    try {
+        if (!element || element.disabled)
+            return false;
+        const tag = String(element.tagName ?? "").toLowerCase();
+        if (tag === "button" || tag === "select" || tag === "input" || tag === "textarea")
+            return true;
+        const attr = element.getAttribute?.("tabindex");
+        return attr !== null && attr !== undefined && attr !== "-1";
+    }
+    catch {
+        return false;
+    }
+}
+function focusTarget(row) {
+    if (canTakeFocus(row))
+        return row;
+    try {
+        return row.querySelector?.(FOCUSABLE_PART) ?? row;
+    }
+    catch {
+        return row;
+    }
+}
+function settingsFocus(doc, target) {
+    const inPane = (node) => { try {
+        return !!node?.closest?.(".DialogContent");
+    }
+    catch {
+        return false;
+    } };
+    const active = doc?.activeElement;
+    if (active && active !== doc.body && inPane(active))
+        return active;
+    if (inPane(target) && target?.classList?.contains?.("gpfocus"))
+        return target;
+    try {
+        const marked = Array.from(doc.querySelectorAll(".DialogContent .gpfocus"));
+        if (marked.length)
+            return marked[marked.length - 1];
+    }
+    catch { /* As below. */ }
+    return active ?? target;
+}
 // `dialog`: Steam Settings' dialog selector (coreUiStyles.ts dom.settingsPage), read on each press.
 function installSettingsNav(doc, dialog) {
     const view = doc.defaultView;
@@ -17821,7 +19503,9 @@ function installSettingsNav(doc, dialog) {
             if (button !== NAV_DIR_UP && button !== NAV_DIR_DOWN)
                 return;
             const scope = dialog();
-            const focused = doc.activeElement ?? event.target;
+            // 3.4.25 (AF5): the focus Steam moved (a row's dropdown holds the DOM focus, tour 3.4.24 51-...-6), else the press's
+            // own target, else the last gpfocus inside a settings pane.
+            const focused = settingsFocus(doc, event.target);
             const pane = focused?.closest?.(".DialogContent");
             if (!scope || !pane || !pane.closest?.(scope))
                 return;
@@ -17830,7 +19514,7 @@ function installSettingsNav(doc, dialog) {
                 return;
             view?.setTimeout?.(() => {
                 try {
-                    const now = doc.activeElement;
+                    const now = settingsFocus(doc, event.target);
                     if (now !== focused || !focused.isConnected || !pane.isConnected)
                         return;
                     const from = boxOf$1(focused);
@@ -17839,7 +19523,9 @@ function installSettingsNav(doc, dialog) {
                     const rows = rowsIn(pane).filter(node => node !== focused && !focused.contains(node) && !node.contains(focused));
                     const index = nextRowIndex(from, rows.map(node => boxOf$1(node) ?? { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }), button);
                     if (index >= 0) {
-                        const target = rows[index];
+                        // 3.4.25 (AF5): a row Steam draws as a Panel.Focusable around a dropdown has no tabindex, so focus() on it did
+                        // nothing and the walk stopped at "There's a major sale"; the row's own focusable part takes the focus.
+                        const target = focusTarget(rows[index]);
                         target.focus?.();
                         try {
                             target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -19002,444 +20688,6 @@ function syncQamNotifications(doc, sel, words, tab) {
     return result;
 }
 
-// Eternal Core 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring, like the Core logo's.
-// The ring says three things, all on Steam's documents' <html> (the stylesheet draws them, coreUiStyles.ts
-// "avatar-ring"):
-// - data-core-dl + --core-dl (0..100): a crimson arc that fills with the active Steam download's progress, only while
-//   something downloads (SteamClient.Downloads.RegisterForDownloadOverview, at most one write a second);
-// - data-core-listening: a soft crimson glow while Jarvis listens or answers (Core's own orb state);
-// - --core-event-ring: the colour hook for Canon Events (docs/eternal/CORE-EVENTS.md); gunmetal unless an event sets it.
-// And data-core-battery-low: a small crimson pip under the avatar when a controller's battery is low (Steam's controller
-// battery messages since 3.3.15; hidden when the level is unknown). No outline ring; focus turns the ring crimson
-// (3.3.15, coreUiStyles.ts avatar-ring).
-const AVATAR_DL_ATTRIBUTE = "data-core-dl";
-const AVATAR_DL_VAR = "--core-dl";
-const AVATAR_LISTENING_ATTRIBUTE = "data-core-listening";
-const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
-// 3.3.14 (item 12): at least one connected controller reports its level (equal to coreUiStyles.ts
-// AVATAR_BATTERY_KNOWN_ATTRIBUTE): Steam's own battery indicator in the top bar steps aside for the pip.
-const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
-// 3.4.15 (QUEUE-3.4.15 item 19, Vonn's idea): while a game downloads, its icon takes the avatar's place in the top-right
-// circle and the circle is the crimson progress ring; when nothing downloads the avatar comes back. Steam's own download
-// indicator (a square icon over a thin blue bar between search and the globe) is not drawn (coreUiStyles.ts, header-download).
-const AVATAR_DL_ICON_VAR = "--core-dl-icon";
-const AVATAR_DL_ICON_ATTRIBUTE = "data-core-dl-icon";
-// The downloading app's id, or undefined.
-function downloadAppId(overview) {
-    const app = num(overview?.update_appid ?? overview?.appid);
-    return app && app > 0 ? app : undefined;
-}
-// The icon of an app as a CSS url(), from Steam's app store (its own icon URL, else the icon hash on Steam's CDN). Only
-// http(s) and Steam's local asset URLs; anything else is no icon.
-function appIconUrl(appStore, appid) {
-    if (!appid)
-        return undefined;
-    let url;
-    try {
-        const overview = appStore?.GetAppOverviewByAppID?.(appid);
-        url = appStore?.GetIconURLForApp?.(overview) ?? (overview?.icon_hash ? `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appid}/${overview.icon_hash}.jpg` : undefined);
-    }
-    catch {
-        url = undefined;
-    }
-    const text = typeof url === "string" ? url.trim() : "";
-    if (!/^(https?:\/\/|\/assets\/|\/customimages\/)[^"'()\s\\]+$/i.test(text))
-        return undefined;
-    return `url("${text}")`;
-}
-const BATTERY_LOW_PERCENT = 20;
-const num = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
-// The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
-// 3.4.18 (tour 3.4.17 V27b, TV photo of Downloads: "Patching f…", Steam's square indicator in the bar and the avatar
-// unchanged): once every byte was downloaded, Steam still patches, stages and commits, and 3.4.15 read that as "nothing
-// downloads" (done = total). The work counts all of it: Steam's overall percent where it gives one, else the bytes
-// downloaded and processed (patched) and staged against what there is to download, process and stage. Still working at
-// 100 % reads as 99 until Steam's state says it stopped.
-const IDLE_STATES = /^(none|stopped|stopping|complete|completed|done)$/i;
-function downloadProgress(overview) {
-    if (!overview || overview.paused === true || overview.update_is_paused === true)
-        return undefined;
-    const app = num(overview.update_appid ?? overview.appid);
-    if (!app)
-        return undefined;
-    const state = typeof overview.update_state === "string" ? overview.update_state.trim() : "";
-    if (state && IDLE_STATES.test(state))
-        return undefined;
-    const parts = [[overview.update_bytes_downloaded ?? overview.bytes_downloaded, overview.update_bytes_to_download ?? overview.bytes_to_download],
-        [overview.update_bytes_processed, overview.update_bytes_to_process], [overview.update_bytes_staged, overview.update_bytes_to_stage]];
-    let done = 0, total = 0;
-    for (const [a, b] of parts) {
-        const d = num(a), t = num(b);
-        if (t !== undefined && t > 0 && d !== undefined) {
-            done += Math.min(d, t);
-            total += t;
-        }
-    }
-    const overall = num(overview.overall_percent_complete);
-    let percent = overall !== undefined && overall >= 0 && overall <= 100 ? overall : total > 0 ? (done / total) * 100 : undefined;
-    if (percent === undefined)
-        return undefined;
-    percent = Math.max(0, Math.min(100, Math.floor(percent)));
-    if (percent < 100)
-        return percent;
-    // Every byte through: still working only while Steam says so.
-    return state ? 99 : undefined;
-}
-// A controller's battery level as a percentage, or undefined when Steam does not say.
-function batteryPercent(controller) {
-    for (const key of ["nBatteryLevel", "batteryLevel", "battery_level", "flBatteryLevel", "nBatteryPercent"]) {
-        const value = num(controller?.[key]);
-        if (value === undefined || value < 0)
-            continue;
-        return value <= 1 && key.startsWith("fl") ? value * 100 : value;
-    }
-    return undefined;
-}
-// 3.3.15 (Home review F5, why the pip never started): Steam's controller list (RegisterForControllerListChanges,
-// ControllerInfo) carries no battery field at all (name, type, indexes, LED, haptics...), so batteryKnown was always
-// false: the pip never showed and Steam's own indicator, hidden only while the level was known, always stayed. Levels
-// come from SteamClient.Input.RegisterForControllerBatteryChanges (one message per controller, or a list), whose shape
-// @decky/ui leaves untyped: it is read whatever it names the controller and the level, and the keys of the first
-// message are kept for the snapshot's notes (avatarBatteryReport) so a TV snapshot shows what this client sends.
-// A level 0..1 is a fraction; anything over 100 (millivolts) or negative is not a level.
-const LEVEL_KEYS = ["nBatteryLevel", "flBatteryLevel", "nBatteryPercent", "flBatteryPercent", "batteryLevel", "battery_level", "nLevel", "flLevel", "level", "percent", "nPercent", "unBatteryLevel", "eBatteryLevel"];
-const INDEX_KEYS = ["nControllerIndex", "unControllerIndex", "controllerIndex", "nIndex", "index", "unUniqueID"];
-function batteryUpdates(message) {
-    const list = Array.isArray(message) ? message : message && typeof message === "object" && Array.isArray(message.controllers) ? message.controllers : [message];
-    const out = [];
-    for (const item of list.slice(0, 16)) {
-        if (!item || typeof item !== "object")
-            continue;
-        let level;
-        for (const key of LEVEL_KEYS) {
-            const value = num(item[key]);
-            if (value === undefined || value < 0)
-                continue;
-            const scaled = value <= 1 && (key.startsWith("fl") || !Number.isInteger(value)) ? value * 100 : value;
-            if (scaled <= 100) {
-                level = scaled;
-                break;
-            }
-        }
-        if (level === undefined)
-            continue;
-        let index = "0";
-        for (const key of INDEX_KEYS) {
-            const value = item[key];
-            if (value !== undefined && value !== null && String(value) !== "") {
-                index = String(value);
-                break;
-            }
-        }
-        out.push({ index, level: Math.round(level) });
-    }
-    return out;
-}
-// What the pip has seen, for the snapshot's notes (coreUi.ts notes it with the top bar's battery keys).
-const report = { source: "none", firstKeys: [], levels: 0, low: false, registered: false };
-function avatarBatteryReport() { return { ...report, firstKeys: report.firstKeys.slice() }; }
-// The download arc: Core's own svg inside Steam's avatar holder (not focusable, never in Steam's navigation), a crimson
-// circle stroke whose length is the progress. Removed when nothing downloads.
-// 3.4.19 (W17): a paused download keeps its ring (steel) and its dimmed icon; the icon fades out over AVATAR_DL_FADE_MS
-// (coreUiStyles.ts) before the avatar's own picture is the only one left.
-const AVATAR_DL_PAUSED_ATTRIBUTE = "data-core-dl-paused";
-const AVATAR_DL_FADING_ATTRIBUTE = "data-core-dl-fading";
-const AVATAR_DL_ICON_RELEASE_MS = 300;
-// The ring's state: the progress (as downloadProgress reads it, a pause included) and whether Steam paused it.
-function downloadRingState(overview) {
-    if (!overview)
-        return undefined;
-    const paused = overview.paused === true || overview.update_is_paused === true;
-    const percent = downloadProgress(paused ? { ...overview, paused: false, update_is_paused: false } : overview);
-    return percent === undefined ? undefined : { percent, paused };
-}
-// 3.4.20 (QUEUE-3.4.15 X20, Gemini's patch): while a download runs (0..99 %), the Steam menu's Downloads row carries a
-// crimson percentage pill. `attr()` on the row's ::after would read the row's attributes, not <html>'s, so the label is
-// an inherited custom property on <html> (--core-dl-label: "42%"), set next to data-core-dl and removed with it; the row
-// is marked by markMenuDownloadsRow (Steam's own label for its "downloads" item, read by the menu registry).
-const AVATAR_DL_LABEL_VAR = "--core-dl-label";
-const MENU_DOWNLOADS_ATTRIBUTE = "data-core-menu-downloads";
-function downloadLabel(progress) {
-    if (progress === undefined || !Number.isFinite(progress) || progress < 0 || progress >= 100)
-        return undefined;
-    return JSON.stringify(`${Math.floor(progress)}%`);
-}
-function markMenuDownloadsRow(doc, itemSelector, items) {
-    try {
-        if (!itemSelector || !Array.isArray(items))
-            return false;
-        const entry = items.find((item) => item?.key === "downloads" || (typeof item?.route === "string" && /\/downloads$/.test(item.route)));
-        const label = typeof entry?.label === "string" ? entry.label.replace(/\s+/g, " ").trim() : "";
-        if (!label)
-            return false;
-        const rows = Array.from(doc.querySelectorAll(itemSelector)).slice(0, 40);
-        let found = false;
-        for (const row of rows) {
-            const is = String(row.textContent ?? "").replace(/\s+/g, " ").trim() === label;
-            if (is) {
-                found = true;
-                if (!row.hasAttribute(MENU_DOWNLOADS_ATTRIBUTE))
-                    row.setAttribute(MENU_DOWNLOADS_ATTRIBUTE, "");
-            }
-            else if (row.hasAttribute(MENU_DOWNLOADS_ATTRIBUTE))
-                row.removeAttribute(MENU_DOWNLOADS_ATTRIBUTE);
-        }
-        return found;
-    }
-    catch {
-        return false;
-    }
-}
-const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
-function arcDash(progress) {
-    return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
-}
-// 3.4.23 (AC7, Vonn: the avatar takes the downloads, a crimson arc around it, Steam's own icon hidden): the top bar's
-// avatar first (Core marks the bar data-core-ui-header), any avatar holder only when the bar is not marked; and the arc is
-// drawn again on the ring's one-second tick while a download runs, since Steam's re-render of the account button drops
-// the svg Core appended (3.4.22 drew it once per progress change only).
-function avatarHolderIn(doc) {
-    try {
-        return doc?.querySelector?.("[data-core-ui-header] .avatarHolder") ?? doc?.querySelector?.(".avatarHolder") ?? undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function drawArc(root, progress) {
-    const holder = avatarHolderIn(root?.ownerDocument) ?? root?.querySelector?.(".avatarHolder");
-    if (!holder)
-        return;
-    let svg = holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`);
-    const dash = arcDash(progress);
-    if (!dash) {
-        svg?.remove?.();
-        return;
-    }
-    if (!svg) {
-        const doc = holder.ownerDocument;
-        svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute(AVATAR_ARC_ATTRIBUTE, "1");
-        svg.setAttribute("viewBox", "0 0 36 36");
-        svg.setAttribute("aria-hidden", "true");
-        const circle = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("cx", "18");
-        circle.setAttribute("cy", "18");
-        circle.setAttribute("r", "17");
-        circle.setAttribute("fill", "none");
-        circle.setAttribute("stroke", "#E0314A");
-        circle.setAttribute("stroke-width", "2");
-        circle.setAttribute("pathLength", "100");
-        circle.setAttribute("transform", "rotate(-90 18 18)");
-        svg.appendChild(circle);
-        holder.appendChild(svg);
-    }
-    const circle = svg.firstChild;
-    if (circle?.getAttribute?.("stroke-dasharray") !== dash)
-        circle?.setAttribute?.("stroke-dasharray", dash);
-}
-const each = (docs, run) => { let list = []; try {
-    list = docs();
-}
-catch {
-    list = [];
-} for (const doc of list) {
-    try {
-        run(doc.documentElement);
-    }
-    catch { /* Next document. */ }
-} };
-const flag = (root, name, on) => { if (on) {
-    if (root.getAttribute(name) !== "1")
-        root.setAttribute(name, "1");
-}
-else if (root.hasAttribute(name))
-    root.removeAttribute(name); };
-// Wires the three states to Steam's documents. Each write happens only when its value changes.
-function installAvatarRing(host, docs, listening, subscribeListening) {
-    let progress, paused = false, lastWrite = 0, low = false, known = false, heard = false, icon;
-    let release;
-    const paint = () => each(docs, root => {
-        flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
-        flag(root, AVATAR_DL_PAUSED_ATTRIBUTE, progress !== undefined && paused);
-        const showIcon = progress !== undefined && icon !== undefined;
-        const had = root.hasAttribute(AVATAR_DL_ICON_ATTRIBUTE);
-        flag(root, AVATAR_DL_ICON_ATTRIBUTE, showIcon);
-        if (showIcon) {
-            flag(root, AVATAR_DL_FADING_ATTRIBUTE, false);
-            if (root.style.getPropertyValue(AVATAR_DL_ICON_VAR) !== icon)
-                root.style.setProperty(AVATAR_DL_ICON_VAR, icon);
-        }
-        else if (had) {
-            // 3.4.19 (W17): the icon fades out first; it is let go only after the fade.
-            flag(root, AVATAR_DL_FADING_ATTRIBUTE, true);
-            try {
-                host.clearTimeout?.(release);
-            }
-            catch { /* None. */ }
-            release = host.setTimeout?.(() => each(docs, later => { if (!later.hasAttribute(AVATAR_DL_ICON_ATTRIBUTE)) {
-                later.style.removeProperty(AVATAR_DL_ICON_VAR);
-                flag(later, AVATAR_DL_FADING_ATTRIBUTE, false);
-            } }), AVATAR_DL_ICON_RELEASE_MS);
-            if (release === undefined) {
-                root.style.removeProperty(AVATAR_DL_ICON_VAR);
-                flag(root, AVATAR_DL_FADING_ATTRIBUTE, false);
-            }
-        }
-        else if (!root.hasAttribute(AVATAR_DL_FADING_ATTRIBUTE))
-            root.style.removeProperty(AVATAR_DL_ICON_VAR);
-        drawArc(root, progress);
-        if (progress !== undefined)
-            root.style.setProperty(AVATAR_DL_VAR, String(progress));
-        else
-            root.style.removeProperty(AVATAR_DL_VAR);
-        flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
-        flag(root, AVATAR_BATTERY_ATTRIBUTE, low);
-        flag(root, AVATAR_BATTERY_KNOWN_ATTRIBUTE, known);
-        // 3.4.20 (X20): the Steam menu's Downloads row shows the percentage (coreUiStyles.ts "3.4.20 (X20)").
-        const label = downloadLabel(progress);
-        const now = typeof root.style.getPropertyValue === "function" ? root.style.getPropertyValue(AVATAR_DL_LABEL_VAR) : undefined;
-        if (label !== undefined) {
-            if (now !== label)
-                root.style.setProperty(AVATAR_DL_LABEL_VAR, label);
-        }
-        else
-            root.style.removeProperty(AVATAR_DL_LABEL_VAR);
-    });
-    const stops = [];
-    try {
-        const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview) => {
-            const ring = downloadRingState(overview);
-            const next = ring?.percent;
-            const nextIcon = next === undefined ? undefined : appIconUrl(host?.appStore, downloadAppId(overview));
-            const now = Date.now();
-            if ((ring?.paused ?? false) !== paused) {
-                paused = ring?.paused ?? false;
-                if (next === progress)
-                    paint();
-            }
-            if (nextIcon !== icon) {
-                icon = nextIcon;
-                if (next === progress)
-                    paint();
-            }
-            if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000))
-                return;
-            progress = next;
-            lastWrite = now;
-            paint();
-        });
-        if (handle?.unregister)
-            stops.push(() => handle.unregister());
-    }
-    catch { /* No download progress on this client. */ }
-    // 3.3.15: levels per controller from either source; the controller list also says which controllers are gone.
-    const levels = new Map();
-    const settle = () => {
-        const values = [...levels.values()];
-        const nextKnown = values.length > 0, next = values.some(level => level <= BATTERY_LOW_PERCENT);
-        report.levels = values.length;
-        report.low = next;
-        if (next !== low || nextKnown !== known) {
-            low = next;
-            known = nextKnown;
-            paint();
-        }
-    };
-    try {
-        const handle = host?.SteamClient?.Input?.RegisterForControllerBatteryChanges?.((message) => {
-            if (!report.firstKeys.length && message && typeof message === "object") {
-                const first = Array.isArray(message) ? message[0] : message;
-                try {
-                    report.firstKeys = Object.keys(first ?? {}).slice(0, 16).sort();
-                }
-                catch {
-                    report.firstKeys = [];
-                }
-            }
-            const found = batteryUpdates(message);
-            if (!found.length)
-                return;
-            report.source = "battery-changes";
-            for (const { index, level } of found)
-                levels.set(index, level);
-            settle();
-        });
-        if (handle?.unregister) {
-            report.registered = true;
-            stops.push(() => handle.unregister());
-        }
-    }
-    catch { /* No battery messages on this client. */ }
-    try {
-        const handle = host?.SteamClient?.Input?.RegisterForControllerListChanges?.((controllers) => {
-            const list = Array.isArray(controllers) ? controllers : controllers && typeof controllers.values === "function" ? Array.from(controllers.values()) : [];
-            const present = new Set(list.map(controller => String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "")).filter(Boolean));
-            if (present.size)
-                for (const index of [...levels.keys()])
-                    if (!present.has(index))
-                        levels.delete(index);
-            // A client whose list does carry a level (none known today) still works.
-            for (const controller of list) {
-                const level = batteryPercent(controller);
-                if (level === undefined)
-                    continue;
-                report.source = report.source === "none" ? "controller-list" : report.source;
-                levels.set(String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "0"), level);
-            }
-            settle();
-        });
-        if (handle?.unregister)
-            stops.push(() => handle.unregister());
-    }
-    catch { /* No controller list on this client. */ }
-    const hear = () => {
-        let next = false;
-        try {
-            next = listening();
-        }
-        catch {
-            next = false;
-        }
-        if (next !== heard) {
-            heard = next;
-            paint();
-        }
-        // 3.4.23 (AC7): the arc back on the avatar when Steam's re-render took it away.
-        if (progress !== undefined)
-            each(docs, root => { const holder = avatarHolderIn(root.ownerDocument); if (holder && !holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`))
-                drawArc(root, progress); });
-    };
-    const timer = host.setInterval?.(hear, 1000);
-    hear();
-    paint();
-    return () => {
-        for (const stop of stops) {
-            try {
-                stop();
-            }
-            catch { /* Gone. */ }
-        }
-        try {
-            host.clearInterval?.(timer);
-        }
-        catch { /* Gone. */ }
-        try {
-            host.clearTimeout?.(release);
-        }
-        catch { /* None. */ }
-        progress = undefined;
-        paused = false;
-        icon = undefined;
-        heard = false;
-        low = false;
-        known = false;
-        levels.clear();
-        report.registered = false;
-        paint();
-    };
-}
-
 // Eternal Core 3.4.21 (Y1, tour 3.4.20: "focus left the screen 32x (32 below)" on All Games, 14x on Nintendo, 6x on
 // PlayStation; covers cut under the tab row and the strip): the Library keeps its focused cover fully on screen.
 //
@@ -19483,6 +20731,38 @@ function keeperDelta(item, band) {
         return Math.round(item.bottom - band.bottom);
     return 0;
 }
+// ---- 3.4.25 (AH4, tour 3.4.24: focus below the screen 3x on game-steam-activity-2, 1x on game-steam-your-stuff-3) ----
+// How far to scroll a game page's tab so `item` ends above the footer band: only down (positive), and only for an item
+// that fits above the band (a card taller than the screen is Steam's to place). Pure.
+function gamePageDelta(item, scroller, viewportHeight) {
+    const band = keeperBand(scroller, viewportHeight);
+    if (!(band.bottom > band.top) || item.bottom - item.top > band.bottom - band.top)
+        return 0;
+    return item.bottom > band.bottom + 1 ? Math.round(item.bottom - band.bottom) : 0;
+}
+function onGamePage(doc) {
+    try {
+        return doc?.documentElement?.getAttribute?.("data-core-page") === "game";
+    }
+    catch {
+        return false;
+    }
+}
+function scrollingAncestor(element, view) {
+    for (let node = element?.parentElement, i = 0; node && i < 40; node = node.parentElement, i++) {
+        try {
+            if (node.scrollHeight <= node.clientHeight + 2)
+                continue;
+            const overflow = String(view?.getComputedStyle?.(node)?.overflowY ?? "");
+            if (/(auto|scroll)/.test(overflow))
+                return node;
+        }
+        catch {
+            return undefined;
+        }
+    }
+    return undefined;
+}
 // ---- DOM ----
 function focusedIn(doc) {
     try {
@@ -19509,18 +20789,24 @@ function installLibraryKeeper(doc, count) {
         const started = typeof view?.performance?.now === "function" ? view.performance.now() : Date.now();
         try {
             const item = focusedIn(doc);
-            const scroller = item?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`);
+            // 3.4.25 (AH4): a game page's tabs (Activity, Your stuff, ...) are kept too: their scroller is the item's nearest
+            // scrolling ancestor, and there the keeper only ever scrolls down (the sticky tab row owns the top).
+            const library = item?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`);
+            const scroller = library ?? (onGamePage(doc) ? scrollingAncestor(item, view) : undefined);
             if (!item || !scroller || item === scroller)
                 return;
             const top = Number(scroller.scrollTop) || 0;
-            // Steam's own smooth scroll is still running: look again once it has stopped.
+            // Steam's own smooth scroll is still running: look again once it has stopped. 3.4.25 (AH4): lastTop starts at the
+            // scroll position read at the focus move, so a grid Steam did not scroll at all is corrected on the first check
+            // (120 ms) instead of the second (240 ms and more): the tour counted covers still below the screen 600 ms on.
             if (top !== lastTop && waits < KEEPER_MAX_WAITS) {
                 lastTop = top;
                 waits++;
                 timer = view?.setTimeout?.(check, KEEPER_DELAY_MS);
                 return;
             }
-            const delta = keeperDelta(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
+            const raw = keeperDelta(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
+            const delta = library ? raw : gamePageDelta(item.getBoundingClientRect(), scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0);
             if (delta) {
                 try {
                     scroller.scrollBy({ top: delta, behavior: corrections > 0 ? "auto" : "smooth" });
@@ -19541,10 +20827,18 @@ function installLibraryKeeper(doc, count) {
             count?.("library-keeper", (typeof view?.performance?.now === "function" ? view.performance.now() : Date.now()) - started);
         }
     };
-    const schedule = () => {
+    const schedule = (event) => {
         waits = 0;
         lastTop = NaN;
         corrections = 0;
+        // 3.4.25 (AH4): the scroll position at the focus move (see check).
+        try {
+            const target = event?.type === "focusin" ? event.target : focusedIn(doc);
+            const found = target?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`) ?? (target && onGamePage(doc) ? scrollingAncestor(target, view) : undefined);
+            if (found)
+                lastTop = Number(found.scrollTop) || 0;
+        }
+        catch { /* Read at the first check. */ }
         try {
             if (timer !== undefined)
                 view?.clearTimeout?.(timer);
@@ -20807,14 +22101,20 @@ function createCoreUi(deps) {
             found = [];
         }
         const state = headerState(hidden, backed);
+        // 3.4.25 (AF7): whether any bar's state changed (the focus marks follow only a change, below).
+        let headerChanged = false;
         for (const element of found) {
             try {
                 if (state) {
-                    if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state)
+                    if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state) {
                         element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state);
+                        headerChanged = true;
+                    }
                 }
-                else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null)
+                else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null) {
                     element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
+                    headerChanged = true;
+                }
                 chromes.add(element);
                 // 3.4.18 (V27b): Steam's indicator is marked and hidden whatever Core's reading of the download says (3.4.15 hid
                 // it only while Core showed a ring, so a patching download showed Steam's square icon and no ring).
@@ -20823,7 +22123,10 @@ function createCoreUi(deps) {
             catch { /* The bar stays as it is. */ }
         }
         // 3.4.24 (AD1): the footer's stars follow the bar's "backed" state (a focus-state :has() mark).
-        if (hasState.has(doc))
+        // 3.4.25 (AF7, tour 3.4.24: has-marks-focus ran 58-81 times a second during every Library scroll, 15-27 ms/s): this
+        // runs once per scroll frame (updateHeader), so it re-marked on every scroll tick though the bar's state had not
+        // changed. The focus marks are now re-written only when it changes (a focus move still re-marks: focusin).
+        if (headerChanged && hasState.has(doc))
             markHasSoon(doc, "focus");
     }
     function headerHeight(doc, dom) {
@@ -21091,6 +22394,7 @@ function createCoreUi(deps) {
     const edgeWatch = new Map();
     // 3.4.16 (G1): focus moving along a tab row opens that tab (coreTabFollow.ts).
     const tabFollowWatch = new Map();
+    const motionWatch = new Map(); // 3.4.25 (AE4, AE6)
     // 3.4.21 (Y1): the Library keeps its focused cover on screen (coreLibraryKeeper.ts).
     const keeperWatch = new Map();
     function watchScrollEdges(doc) {
@@ -21286,12 +22590,43 @@ function createCoreUi(deps) {
         catch { /* The next pass marks. */ } });
         return Math.max(0, deps.now() - start);
     }
+    // 3.4.25 (AF7): the non-focus marks on a DOM change's parts only (coreHasMarks.ts applyHasMarksIn). Answers the time.
+    function markHasIn(doc, subtrees, chains) {
+        const marks = sheet?.hasMarks;
+        const entry = hasState.get(doc);
+        if (!entry || !marks?.length)
+            return 0;
+        if (entry.marks !== marks)
+            return markHas(doc);
+        const start = deps.now();
+        perfTime("has-marks-new", () => { try {
+            applyHasMarksIn(doc, marks, entry.state, subtrees, chains);
+        }
+        catch { /* The next pass marks. */ } });
+        return Math.max(0, deps.now() - start);
+    }
     // Re-marks before the next frame paints (one frame asked for at a time), within the budget; a pass catches up anything
     // the budget left.
-    function markHasSoon(doc, only) {
+    // 3.4.25 (AF7): `scope` (a DOM change's new subtrees and changed parents) limits a non-focus run to those parts.
+    function markHasSoon(doc, only, scope) {
         const entry = hasState.get(doc);
         if (!entry || !sheet?.hasMarks?.length)
             return;
+        if (!only) {
+            if (scope && !entry.frameFull) {
+                entry.subtrees ?? (entry.subtrees = new Set());
+                entry.chains ?? (entry.chains = new Set());
+                for (const node of scope.subtrees)
+                    entry.subtrees.add(node);
+                for (const node of scope.chains)
+                    entry.chains.add(node);
+            }
+            else if (!scope) {
+                entry.frameFull = true;
+                entry.subtrees = undefined;
+                entry.chains = undefined;
+            }
+        }
         if (entry.frame !== undefined) {
             if (!only)
                 entry.frameFocusOnly = false;
@@ -21303,6 +22638,8 @@ function createCoreUi(deps) {
             hasSpent = 0;
         }
         if (hasSpent > HAS_BUDGET_MS) {
+            entry.subtrees = entry.chains = undefined;
+            entry.frameFull = false;
             if (!only)
                 requestPass("has-budget");
             return;
@@ -21310,9 +22647,16 @@ function createCoreUi(deps) {
         entry.frameFocusOnly = only === "focus";
         const run = () => {
             entry.frame = undefined;
+            const full = !!entry.frameFull, subtrees = entry.subtrees, chains = entry.chains;
+            entry.frameFull = false;
+            entry.subtrees = entry.chains = undefined;
             if (disposed || !styles.has(doc))
                 return;
-            hasSpent += markHas(doc, entry.frameFocusOnly ? "focus" : undefined);
+            if (entry.frameFocusOnly || full || !(subtrees?.size || chains?.size)) {
+                hasSpent += markHas(doc, entry.frameFocusOnly ? "focus" : undefined);
+                return;
+            }
+            hasSpent += markHasIn(doc, [...subtrees], [...(chains ?? [])]);
         };
         try {
             const view = doc.defaultView;
@@ -21399,18 +22743,25 @@ function createCoreUi(deps) {
                 }
                 // 3.4.24 (AD1): a new element outside the Library's grid also gets its :has() marks before this frame paints.
                 let fresh = false;
+                // 3.4.25 (AF7): the new elements and the changed parents, so only they are marked (each element once).
+                const subtrees = [], chains = [];
                 for (const record of records) {
-                    if (pageChange(record)) {
-                        fresh = true;
-                        break;
-                    }
+                    if (!pageChange(record))
+                        continue;
+                    fresh = true;
+                    if (record.target?.nodeType === 1)
+                        chains.push(record.target);
+                    const nodes = record.addedNodes;
+                    for (let i = 0; nodes && i < nodes.length && subtrees.length < 64; i++)
+                        if (nodes[i]?.nodeType === 1)
+                            subtrees.push(nodes[i]);
                 }
                 if (fresh && !pagePending) {
                     pagePending = true;
                     requestPass("mutation");
                 }
                 if (fresh)
-                    markHasSoon(doc);
+                    markHasSoon(doc, undefined, subtrees.length < 64 ? { subtrees, chains } : undefined);
                 // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
                 // what it scanned), at most once a second, never the whole pass.
                 if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => scroller.contains?.(record.target)))) {
@@ -22035,6 +23386,14 @@ function createCoreUi(deps) {
                 catch { }
                 tabFollowWatch.delete(doc);
             }
+        for (const [doc, stop] of motionWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    stop();
+                }
+                catch { }
+                motionWatch.delete(doc);
+            } // 3.4.25 (AE4, AE6)
         for (const [doc, stop] of keeperWatch)
             if (!docs.includes(doc)) {
                 try {
@@ -22167,6 +23526,11 @@ function createCoreUi(deps) {
                         tabFollowWatch.set(doc, installTabFollow(doc, dom));
                 }
                 catch { /* Steam's own tab rows stand. */ }
+                try {
+                    if (!motionWatch.has(doc))
+                        motionWatch.set(doc, installCoreMotion3425(doc, dom));
+                }
+                catch { /* 3.4.25 (AE4, AE6): no motion. */ }
                 try {
                     if (!keeperWatch.has(doc))
                         keeperWatch.set(doc, installLibraryKeeper(doc, perfCount));
@@ -22330,6 +23694,13 @@ function createCoreUi(deps) {
             catch { }
         }
         tabFollowWatch.clear();
+        for (const stop of motionWatch.values()) {
+            try {
+                stop();
+            }
+            catch { }
+        } // 3.4.25 (AE4, AE6)
+        motionWatch.clear();
         for (const stop of keeperWatch.values()) {
             try {
                 stop();
@@ -23845,6 +25216,10 @@ function pageChecks(doc, dom) {
         ...checks3424InGame(doc, dom),
         // 3.4.24 (agent m4/3424-perf: AD1 :has(), AD2 Library line, AD7 search, AD8 Apps icons, AD11 animations, AD13 Club).
         ...checks3424Perf(doc),
+        // 3.4.25 (agent m4/3425-core: AF2, AF3, AF4, AH4, AK1).
+        ...checks3425Core(doc, dom),
+        // 3.4.25 (agent m4/3425-motion: AE1-AE7).
+        ...checks3425Motion(doc),
         ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
     let focused;
     try {
@@ -26052,6 +27427,10 @@ function checkPlayOpaque(doc, play) {
                 const p = view.getComputedStyle(node, pseudo);
                 if (!p || p.content === "none" || p.content === "normal" || p.display === "none")
                     continue;
+                // 3.4.25 (AF3): a layer drawn under the row's content (the action row's scrim, ::before at z-index -1 inside its
+                // isolated row) cannot cover or tint Play; 3.4.24's probe named it ("ActionRow::before has opacity 0.72").
+                if (Number.parseInt(String(p.zIndex), 10) < 0)
+                    continue;
                 layers.push({ where: `${label$1(node)}${pseudo}`, filter: p.filter, backdrop: p.backdropFilter, blend: p.mixBlendMode, opacity: p.opacity });
             }
         }
@@ -26191,6 +27570,221 @@ function checkHasRules(doc) {
 function checks3424Perf(doc) {
     const out = [];
     for (const check of [checkHasRules]) {
+        try {
+            out.push(...check(doc));
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+// ---- 3.4.25 (agent m4/3425-core: AF2, AF3, AF4, AF5, AF7, AH4, AK1) ----
+//   frameScroll    on the Library, Home and game pages (data-core-route="library") Big Picture's frame
+//                  (div.BasicUI.GamepadMode) is never scrolled and is no scroll container (overflow: clip). AF2 / AH4:
+//                  22-game-steam had it at 19 px (every surface 19 px high, Play 640 against the ROM page's 664),
+//                  21-styleab-core-2 at 40 px.
+//   playStill      Steam's or a ROM's Play focused on screen one has not scrolled its page (the page's scroller at 0): the
+//                  two Play buttons then sit at the same place (AF2 parity).
+//   hdrLimit       the game page's images are held to the standard range (dynamic-range-limit: standard, where the client
+//                  knows the property): AF3, the capture lifted x1.7 while an HDR hero was on screen.
+//   romCommunity   The Collector's Community pane (Core's, data-core-community-guides="rom") draws its rows clear (no slab)
+//                  and Start Walkthrough gunmetal #23282E at rest, as Steam's (AF4).
+//   focusBand      the focused item of a Library grid or a game page's tab ends above the footer's band (AH4).
+//   tabIcons       every Library tab icon is one box size, centred on its label within 1 px (AK1).
+// AF5 (Notifications' rows) and AF7 (the marks' cost) are the walk's "unreachable" and the perf step's Core ms/s.
+const CHECK3425_FOOTER_PX = 41;
+const CHECK3425_GUNMETAL = "35,40,46";
+function frameScrollVerdict(frames) {
+    if (!frames.length)
+        return [];
+    const moved = frames.find(frame => Math.abs(frame.top) > 0.5 || Math.abs(frame.left) > 0.5);
+    if (moved)
+        return [{ id: "frameScroll", ok: false, why: `Big Picture's frame is scrolled ${Math.round(moved.top)} px (the whole screen moved up)`, where: moved.where }];
+    const open = frames.find(frame => !/clip/.test(frame.overflow));
+    return [open ? { id: "frameScroll", ok: false, why: `Big Picture's frame can still be scrolled (overflow ${open.overflow})`, where: open.where } : { id: "frameScroll", ok: true }];
+}
+function focusBandVerdict(item, viewportHeight, where = "") {
+    if (!item || !(viewportHeight > 0))
+        return [];
+    const bottom = viewportHeight - CHECK3425_FOOTER_PX;
+    if (item.bottom - item.top > bottom)
+        return [];
+    return [item.bottom > bottom + 1 ? { id: "focusBand", ok: false, why: `the focused item ends ${Math.round(item.bottom - bottom)} px under the footer's top`, where } : { id: "focusBand", ok: true }];
+}
+function tabIconsVerdict(icons) {
+    if (icons.length < 2)
+        return [];
+    const first = icons[0];
+    const odd = icons.find(icon => Math.abs(icon.width - first.width) > 0.5 || Math.abs(icon.height - first.height) > 0.5);
+    if (odd)
+        return [{ id: "tabIcons", ok: false, why: `tab icon ${odd.width}x${odd.height} beside ${first.width}x${first.height}`, where: odd.where }];
+    const off = icons.find(icon => Math.abs(icon.offset) > 1);
+    return [off ? { id: "tabIcons", ok: false, why: `tab icon ${Math.round(off.offset * 10) / 10} px off its label's centre`, where: off.where } : { id: "tabIcons", ok: true }];
+}
+function romCommunityVerdict(seen) {
+    if (!seen.rows.length && !seen.start)
+        return [];
+    const slab = seen.rows.find(fill => { const m = /rgba?\(([^)]*)\)/.exec(fill); if (!m)
+        return false; const parts = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return parts.length >= 3 && (parts.length < 4 || parts[3] > 0.01); });
+    if (slab)
+        return [{ id: "romCommunity", ok: false, why: `a guide row is drawn on a slab (${slab})` }];
+    if (seen.start && !seen.start.focused && rgbKey(seen.start.fill) !== CHECK3425_GUNMETAL)
+        return [{ id: "romCommunity", ok: false, why: `Start Walkthrough at rest is ${seen.start.fill}, not #23282E` }];
+    return [{ id: "romCommunity", ok: true }];
+}
+function checks3425Core(doc, dom = {}) {
+    const out = [];
+    const view = doc?.defaultView;
+    const route = (() => { try {
+        return doc?.documentElement?.getAttribute?.("data-core-route") ?? "";
+    }
+    catch {
+        return "";
+    } })();
+    const style = (node, pseudo) => { try {
+        return view.getComputedStyle(node, pseudo);
+    }
+    catch {
+        return undefined;
+    } };
+    const steps = [
+        () => route !== "library" || !view ? [] : frameScrollVerdict(all(doc, ".BasicUI.GamepadMode").map(node => ({ where: label$1(node), top: Number(node.scrollTop) || 0, left: Number(node.scrollLeft) || 0, overflow: String(style(node)?.overflowY ?? "") }))),
+        () => {
+            if (!dom.play || !view || !pageIs(doc, "game"))
+                return [];
+            const play = all(doc, `${dom.play}.gpfocus, ${dom.play} .gpfocus`).find(node => !!shownRect(node));
+            if (!play)
+                return [];
+            for (let node = play.parentElement, i = 0; node && i < 30; node = node.parentElement, i++) {
+                if (node.scrollHeight > node.clientHeight + 2 && /(auto|scroll)/.test(String(style(node)?.overflowY ?? ""))) {
+                    const top = Number(node.scrollTop) || 0;
+                    return [top > 0.5 ? { id: "playStill", ok: false, why: `focusing Play scrolled the page ${Math.round(top)} px`, where: label$1(node) } : { id: "playStill", ok: true }];
+                }
+            }
+            return [];
+        },
+        () => {
+            if (!view || !pageIs(doc, "game"))
+                return [];
+            let supported = false;
+            try {
+                supported = !!view.CSS?.supports?.("dynamic-range-limit", "standard");
+            }
+            catch {
+                supported = false;
+            }
+            if (!supported)
+                return [];
+            const image = all(doc, "img").find(node => !!shownRect(node));
+            if (!image)
+                return [];
+            const limit = String(style(image)?.dynamicRangeLimit ?? style(image)?.getPropertyValue?.("dynamic-range-limit") ?? "");
+            return [limit === "standard" ? { id: "hdrLimit", ok: true } : { id: "hdrLimit", ok: false, why: `images may leave SDR (dynamic-range-limit ${limit || "unset"})`, where: label$1(image) }];
+        },
+        () => {
+            const pane = all(doc, '[data-core-community-guides="rom"]').find(node => !!shownRect(node));
+            if (!pane || !view)
+                return [];
+            const rows = all(pane, "[data-core-guide-row]").filter(node => !!shownRect(node) && !node.matches?.(".gpfocus,:focus-visible")).map(node => String(style(node)?.backgroundColor ?? ""));
+            const button = all(pane, "[data-core-walkthrough-strip] .DialogButton").find(node => !!shownRect(node));
+            return romCommunityVerdict({ rows, start: button ? { fill: String(style(button)?.backgroundColor ?? ""), focused: !!button.matches?.(".gpfocus,:focus-visible") } : undefined });
+        },
+        () => {
+            if (!view || route !== "library")
+                return [];
+            const focused = (() => { try {
+                return Array.from(doc.querySelectorAll(".gpfocus")).pop();
+            }
+            catch {
+                return undefined;
+            } })();
+            if (!focused || !(focused.closest?.("[data-core-library-scroller]") || (pageIs(doc, "game") && focused.closest?.('[data-core-game-tab] *, [data-core-community-guides], .romm-tab-content'))))
+                return [];
+            return focusBandVerdict(shownRect(focused), Number(view.innerHeight) || 0, label$1(focused));
+        },
+        () => {
+            if (!view || !dom.tab || route !== "library" || pageIs(doc, "game"))
+                return [];
+            const tabs = all(doc, `${dom.tab}[data-core-tab][data-core-icon]`).filter(node => !!shownRect(node)).slice(0, 12);
+            const icons = tabs.map(tab => {
+                const host = (dom.tabTitle ? tab.querySelector(dom.tabTitle) : null) ?? tab;
+                const before = style(host, "::before");
+                const box = shownRect(host);
+                let text;
+                try {
+                    const range = doc.createRange();
+                    range.selectNodeContents(host);
+                    const r = range.getBoundingClientRect();
+                    text = r && r.height > 0 ? r : undefined;
+                }
+                catch {
+                    text = undefined;
+                }
+                const own = style(host);
+                const padTop = Number.parseFloat(String(own?.paddingTop ?? "0")) || 0, padBottom = Number.parseFloat(String(own?.paddingBottom ?? "0")) || 0;
+                const height = Number.parseFloat(String(before?.height ?? "0")) || 0, width = Number.parseFloat(String(before?.width ?? "0")) || 0;
+                // With align-items: center the icon's centre is the label's content box centre; the name's own line box is the text's.
+                const centre = box ? (box.top + padTop + (box.bottom - padBottom)) / 2 : 0;
+                const offset = text && String(own?.alignItems ?? "") === "center" ? centre - (text.top + text.bottom) / 2 : (String(own?.alignItems ?? "") === "center" ? 0 : 99);
+                return { where: label$1(tab), width, height, offset };
+            }).filter(icon => icon.width > 0);
+            return tabIconsVerdict(icons);
+        },
+    ];
+    for (const step of steps) {
+        try {
+            out.push(...step());
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+// ---- 3.4.25 (agent m4/3425-motion: AE1-AE7, Core's motion pass, coreMotion3425.ts) ----
+// The names below equal coreMotion3425.ts (MOTION_SHEET_ID, GLIDE_ATTRIBUTE, WAKE_ID, AMP_ATTRIBUTE; a test keeps them
+// equal; this file imports nothing). At rest nothing of the motion pass may be left on screen: no landing tab whose own
+// line is held back (that tab would show no marker), no gliding marker drawn, no wake veil, no ring flash, no bloom,
+// and no Jarvis level on an orb while Jarvis is not listening.
+const MOTION_3425 = { sheet: "core-motion-3425", glide: "data-core-glide", wake: "core-wake-bloom"};
+function checkMotionSheet3425(doc) {
+    if (!doc?.documentElement?.hasAttribute?.("data-core-ui"))
+        return [];
+    const sheet = doc.getElementById?.(MOTION_3425.sheet);
+    if (!sheet)
+        return [{ id: "motionSheet", ok: false, why: "Core's motion sheet (core-motion-3425) is not in this document" }];
+    const text = String(sheet.textContent ?? "");
+    if (text.includes(":has("))
+        return [{ id: "motionSheet", ok: false, why: "the motion sheet holds :has()" }];
+    return [{ id: "motionSheet", ok: true }];
+}
+function checkMotionAtRest3425(doc) {
+    if (!doc?.documentElement?.hasAttribute?.("data-core-ui") || !doc.querySelectorAll)
+        return [];
+    const left = [];
+    try {
+        const held = doc.querySelectorAll(`[${MOTION_3425.glide}]`).length;
+        if (held)
+            left.push(`${held} tab(s) with the line held back`);
+        if (doc.getElementById(MOTION_3425.wake))
+            left.push("the wake veil");
+        const rings = doc.querySelectorAll(".core-motion-ring").length, blooms = doc.querySelectorAll(".core-motion-bloom").length;
+        if (rings)
+            left.push(`${rings} ring flash(es)`);
+        if (blooms)
+            left.push(`${blooms} bloom(s)`);
+        const view = doc.defaultView;
+        for (const ghost of Array.from(doc.querySelectorAll(".core-motion-glide")).slice(0, 2)) {
+            const opacity = Number(view?.getComputedStyle?.(ghost)?.opacity ?? 0);
+            if (opacity > 0.01 && !(ghost.getAnimations?.() ?? []).length)
+                left.push("the gliding marker drawn at rest");
+        }
+    }
+    catch {
+        return [];
+    }
+    return [{ id: "motionAtRest", ok: left.length === 0, ...(left.length ? { why: `left on screen: ${left.join(", ")}` } : {}) }];
+}
+function checks3425Motion(doc) {
+    const out = [];
+    for (const check of [checkMotionSheet3425, checkMotionAtRest3425]) {
         try {
             out.push(...check(doc));
         }
@@ -32038,16 +33632,16 @@ const words$4 = {
     hi: ["निरंतर पावर", "छोटा बूस्ट", "पीक बूस्ट", "लागू करें", "पिछली सीमाएँ बहाल करें"],
 };
 const rails = ["spl", "sppt", "fppt"];
-const integer$2 = (value, minimum, maximum) => typeof value === "number" && Number.isInteger(value) && value >= minimum && value <= maximum;
+const integer$1 = (value, minimum, maximum) => typeof value === "number" && Number.isInteger(value) && value >= minimum && value <= maximum;
 const ordered = (limits) => limits.spl <= limits.sppt && limits.sppt <= limits.fppt;
-const aligned = (value, bound) => integer$2(value, bound.minimum, bound.maximum) && (value - bound.minimum) % bound.step === 0;
+const aligned = (value, bound) => integer$1(value, bound.minimum, bound.maximum) && (value - bound.minimum) % bound.step === 0;
 const sameBounds = (first, last) => first.tdpAvailable === last.tdpAvailable && (!first.tdpAvailable
     || last.tdpAvailable && rails.every(rail => ["minimum", "maximum", "step", "default"].every(key => first.boundsWatts[rail][key] === last.boundsWatts[rail][key])));
 function validLenovoPowerState(value) {
     if (value?.ok !== true || value.available !== true || value.provider !== "lenovo-other-tdp"
         || value.nativeUnit !== "W"
         || ![value.token, value.deviceToken].every(token => typeof token === "string" && /^[a-f0-9]{64}$/.test(token))
-        || !integer$2(value.mode, 1, 255) || !integer$2(value.realMode, 1, 255)
+        || !integer$1(value.mode, 1, 255) || !integer$1(value.realMode, 1, 255)
         || ![1, 2, 3, 224, 255].includes(value.mode) || ![1, 2, 3, 224, 255].includes(value.realMode)
         || ![value.writable, value.customModeAvailable, value.modeControlAvailable, value.restoreAvailable, value.manualRecoveryRequired].every(flag => typeof flag === "boolean")
         || (typeof value.externalPower !== "boolean" && value.externalPower !== null))
@@ -32062,8 +33656,8 @@ function validLenovoPowerState(value) {
         return false;
     for (const rail of rails) {
         const bound = value.boundsWatts[rail];
-        if (!bound || !integer$2(bound.minimum, 1, 255) || !integer$2(bound.maximum, bound.minimum, 255)
-            || !integer$2(bound.step, 1, 255) || !aligned(bound.default, bound) || !integer$2(value.limitsWatts[rail], 1, 255))
+        if (!bound || !integer$1(bound.minimum, 1, 255) || !integer$1(bound.maximum, bound.minimum, 255)
+            || !integer$1(bound.step, 1, 255) || !aligned(bound.default, bound) || !integer$1(value.limitsWatts[rail], 1, 255))
             return false;
     }
     return ordered(value.limitsWatts)
@@ -44109,6 +45703,12 @@ function lookup(map, name) {
 // shape, coreUiStyles.ts libraryBrandIconCss) as one purple helmet when its tab is open. Nothing is redrawn: the three
 // paths are the master's; only the visor's black fill becomes a cut-out.
 const NERVEGEAR_TAB_KEY = "vr";
+// 3.4.25 (AK1, Vonn's TV photo: the NerveGear a solid full-height silhouette overhanging the label's cap height and
+// baseline, the other tab icons lighter glyphs with their own padding; 12-library-vr capture: their glyphs 9-15 px tall
+// in the shared CORE_TAB_ICON_PX box, the helmet ~22 px). The helmet's shell spans y -21.5..19.4 (41 units, centred at
+// -1): drawn in a 66-unit box centred on it, it is 41/66 of the 24 px icon box, about 15 px tall, so its top and bottom
+// line up with INSTALLED's tray and PLAYSTATION's pad. Same box as every tab icon; only its padding grew.
+const NERVEGEAR_VIEWBOX_3425 = "-33 -34 66 66";
 let nerveGearUrl;
 function nerveGearIconSvg() {
     const heart = String(FAMILY_HEARTS.aincrad.mono);
@@ -44116,7 +45716,7 @@ function nerveGearIconSvg() {
     const shell = paths.find(p => /fill="#FFFFFF"/i.test(p)), visor = paths.find(p => /fill="#000000"/i.test(p)), rest = paths.filter(p => p !== shell && p !== visor);
     if (!shell || !visor)
         throw new Error("aincrad mono heart: shell or visor not found");
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 44 44" width="256" height="256"><defs><mask id="core-vr-visor" maskUnits="userSpaceOnUse" x="-22" y="-22" width="44" height="44">` +
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${NERVEGEAR_VIEWBOX_3425}" width="256" height="256"><defs><mask id="core-vr-visor" maskUnits="userSpaceOnUse" x="-22" y="-22" width="44" height="44">` +
         `<rect x="-22" y="-22" width="44" height="44" fill="#FFFFFF"/>${visor}</mask></defs><g mask="url(#core-vr-visor)">${shell}</g>${rest.join("")}</svg>`;
 }
 function nerveGearIconUrl() {
@@ -45146,7 +46746,7 @@ function openGamePage(appId, navigate) {
 
 // Eternal Core: the Club tab's time maths. Pure (no imports) so tests/club.test.mjs loads it alone.
 // The club's picks end at midnight UTC; the feed gives epoch seconds.
-const DAY$1 = 86400000;
+const DAY = 86400000;
 // Whole days left, as the club site leads with them ("1 day 16 hours left" is 1 day). Under a day is the last day.
 function timeLeft(endsAtSeconds, nowMs) {
     if (typeof endsAtSeconds !== "number" || !Number.isFinite(endsAtSeconds) || endsAtSeconds <= 0)
@@ -45154,9 +46754,9 @@ function timeLeft(endsAtSeconds, nowMs) {
     const remaining = endsAtSeconds * 1000 - nowMs;
     if (remaining <= 0)
         return { state: "ended" };
-    if (remaining < DAY$1)
+    if (remaining < DAY)
         return { state: "last", hours: Math.max(1, Math.ceil(remaining / 3600000)) };
-    return { state: "days", days: Math.floor(remaining / DAY$1) };
+    return { state: "days", days: Math.floor(remaining / DAY) };
 }
 // 3.3.15 (Home review P6, board HomeClubV2): the top bar's form, "11/30 · 7:00 PM" (numeric month and day, then the
 // time without a leading zero), in the user's language; was "Nov 30, 07:00 PM".
@@ -75874,7 +77474,7 @@ const svgBox = (size) => typeof size === "number" ? `${size}px` : size;
 const fill$8 = (svg) => svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 width="100%" height="100%"');
 // Below this the emblem is the heart alone (no orbit), as the sheets' 32 and 16 px renders are.
 const PLAIN_BELOW_PX = ALONE_BELOW_PX;
-function emblemMarkup(size, id, world = CRIMSON$6, branch = "core", style = "hero") {
+function emblemMarkup(size, id, world = CRIMSON$7, branch = "core", style = "hero") {
     if (branch === "core" && style === "hero" && size >= PLAIN_BELOW_PX)
         return coreEmblemSvg(world, id);
     return emblemSvg(branch, style, id, size);
@@ -80472,7 +82072,7 @@ const doNotDisturb = createDoNotDisturb(defaultStorage$1());
 // Copyright (c) 2026 LoZazaMastro, MIT licence (THIRD-PARTY-NOTICES.md, "Playhub Notifications"). Changes for Core: this
 // header only; the classification and the text extraction are upstream's.
 // Pure (no imports): tests/core345fold.test.mjs loads it alone.
-const contains$1 = (value, ...parts) => parts.some((part) => value.includes(part));
+const contains = (value, ...parts) => parts.some((part) => value.includes(part));
 const CONTROLLER_MARKERS = [
     "controller", "gamepad", "steam input", "steaminput", "steam_input",
     "input device", "input_device", "inputdevice"
@@ -80480,23 +82080,23 @@ const CONTROLLER_MARKERS = [
 const SCREENSHOT_MARKERS = ["screenshot", "mediacapture", "media_capture", "screen capture"];
 function classifyNotification(strTest, raw) {
     const name = String(strTest || "").toLowerCase();
-    if (contains$1(name, "achievement"))
+    if (contains(name, "achievement"))
         return "achievement";
-    if (contains$1(name, "friend message", "group chat", "voice chat"))
+    if (contains(name, "friend message", "group chat", "voice chat"))
         return "message";
-    if (contains$1(name, "invite", "family purchase request", "parental"))
+    if (contains(name, "invite", "family purchase request", "parental"))
         return "invite";
-    if (contains$1(name, "friend online", "friend in game"))
+    if (contains(name, "friend online", "friend in game"))
         return "friend";
-    if (contains$1(name, "download complete", "clip downloaded", "async game"))
+    if (contains(name, "download complete", "clip downloaded", "async game"))
         return "download";
-    if (contains$1(name, ...SCREENSHOT_MARKERS, "recording"))
+    if (contains(name, ...SCREENSHOT_MARKERS, "recording"))
         return "screenshot";
-    if (contains$1(name, ...CONTROLLER_MARKERS))
+    if (contains(name, ...CONTROLLER_MARKERS))
         return "controller";
-    if (contains$1(name, "failure", "conflict", "warning", "low battery", "timer expired", "moderator"))
+    if (contains(name, "failure", "conflict", "warning", "low battery", "timer expired", "moderator"))
         return "warning";
-    if (contains$1(name, "comment", "wishlist", "trade", "gift", "item announcement", "major sale", "playtest"))
+    if (contains(name, "comment", "wishlist", "trade", "gift", "item announcement", "major sale", "playtest"))
         return "community";
     let blob = "";
     try {
@@ -80505,15 +82105,15 @@ function classifyNotification(strTest, raw) {
     catch {
         blob = String(raw || "").toLowerCase();
     }
-    if (contains$1(blob, "achievement_id", "achievement_name"))
+    if (contains(blob, "achievement_id", "achievement_name"))
         return "achievement";
     // Device/media payloads can also contain a generic `message` field, so match
     // their stronger markers before the broad chat-message fallback.
-    if (contains$1(blob, ...SCREENSHOT_MARKERS))
+    if (contains(blob, ...SCREENSHOT_MARKERS))
         return "screenshot";
-    if (contains$1(blob, ...CONTROLLER_MARKERS))
+    if (contains(blob, ...CONTROLLER_MARKERS))
         return "controller";
-    if (contains$1(blob, "chat_group_id", "chat_message", "friend_message"))
+    if (contains(blob, "chat_group_id", "chat_message", "friend_message"))
         return "message";
     return "system";
 }
@@ -80625,18 +82225,18 @@ function controllerConnectionState(obj, blob) {
         const value = String(getPath(obj, path) ?? "").toLowerCase();
         if (!value)
             continue;
-        if (contains$1(value, "disconnect", "removed", "powered off", "turned off", "unplug"))
+        if (contains(value, "disconnect", "removed", "powered off", "turned off", "unplug"))
             return "disconnected";
-        if (contains$1(value, "connect", "added", "powered on", "turned on", "plugged"))
+        if (contains(value, "connect", "added", "powered on", "turned on", "plugged"))
             return "connected";
     }
     if (/"(?:connected|is_connected|bconnected)"\s*:\s*(?:false|0|"false"|"0")/i.test(blob))
         return "disconnected";
     if (/"(?:connected|is_connected|bconnected)"\s*:\s*(?:true|1|"true"|"1")/i.test(blob))
         return "connected";
-    if (contains$1(blob, "disconnected", "disconnect", "device_removed", "removed", "powered off", "turned off", "unplugged"))
+    if (contains(blob, "disconnected", "disconnect", "device_removed", "removed", "powered off", "turned off", "unplugged"))
         return "disconnected";
-    if (contains$1(blob, "connected", "device_added", "added", "powered on", "turned on", "plugged in"))
+    if (contains(blob, "connected", "device_added", "added", "powered on", "turned on", "plugged in"))
         return "connected";
     return "";
 }
@@ -80785,14 +82385,14 @@ function makeDisplayPayload(strTest, data, eventMeta) {
         const gameName = firstHumanText(merged, ["game_name", "app_name", "game.name", "app.name"]);
         image = firstText(merged, ["avatar_url", "avatarUrl", "avatar", "persona.avatar_url", "friend.avatar_url", "image_url"]);
         const friendBlob = `${String(strTest || "")} ${JSON.stringify(merged || {})}`.toLowerCase();
-        const playing = Boolean(gameName) || contains$1(friendBlob, "friend in game", "is playing", "now playing");
+        const playing = Boolean(gameName) || contains(friendBlob, "friend in game", "is playing", "now playing");
         if (friendName && playing) {
             title = `${friendName} is now playing`;
             body = gameName || firstHumanText(merged, ["body", "message", "text"]) || "Playing a game";
         }
         else if (friendName) {
             title = friendName;
-            body = firstHumanText(merged, ["body", "message", "text"]) || (contains$1(friendBlob, "online") ? "Friend is online" : "Friend status changed");
+            body = firstHumanText(merged, ["body", "message", "text"]) || (contains(friendBlob, "online") ? "Friend is online" : "Friend status changed");
         }
         else {
             title = firstHumanText(merged, ["display_name", "title"]) || (strTest || "Friend status");
@@ -81774,6 +83374,13 @@ function installLaunchScreen(deps) {
         el.id = LAUNCH_ROOT_ID;
         el.setAttribute("data-core-launch-screen", String(id));
         el.setAttribute("role", "status");
+        if (art.vr) {
+            el.classList.add("core-ls-vr");
+            try {
+                deps.motionSheet?.(doc);
+            }
+            catch { /* Crimson Warp. */ }
+        } // 3.4.25 (AE2)
         const words = warpWords((() => { try {
             return deps.locale?.() ?? "en";
         }
@@ -81781,6 +83388,7 @@ function installLaunchScreen(deps) {
             return "en";
         } })());
         el.innerHTML = `<canvas class="core-ls-stars" aria-hidden="true"></canvas>`
+            + (art.vr ? `<i class="core-ls-visor" aria-hidden="true"></i>` : "") // 3.4.25 (AE2)
             + WARP_CRIMSON_STREAKS.map((angle, i) => `<i class="core-ls-streak" aria-hidden="true" style="--a:${angle}deg;animation-delay:${(i * 0.9).toFixed(1)}s"></i>`).join("")
             + `<div class="core-ls-center"><div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
             + (art.subtitle ? `<div class="core-ls-sub">${esc(art.subtitle)}</div>` : "")
@@ -82427,7 +84035,8 @@ function installCoreFold(locale) {
         sounds: () => foldState.get().notify.sounds,
         // 3.4.6 (queue 1): the side a Steam panel covers now (Quick Access right, the Steam menu left), so the toast window
         // never draws over it (quick_settings/helper/core_toast.ps1 moves it to the middle of its edge).
-        emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
+        // 3.4.25 (AE3): a 100 % or a Mastery carries `nova` (the #F5C451 toast, AE3 Nova).
+        emit: payload => { void withNova3425(payload).then(payload => call("core_notify_emit", { ...payload, avoid: sidePanel() })).catch(() => undefined); },
         appStore: () => host.appStore,
         log: line => console.info(line),
         quiet: () => doNotDisturb.get(),
@@ -82475,10 +84084,11 @@ function installCoreFold(locale) {
             catch {
                 overview = undefined;
             }
-            return { logo: art.logo, name, ...launchArtExtras(appid, overview) };
+            return { logo: art.logo, name, ...launchArtExtras(appid, overview), vr: isVrApp(overview) }; // 3.4.25 (AE2)
         },
         locale,
         doc: mainDoc,
+        motionSheet: doc => { ensureMotionSheet(doc); }, // 3.4.25 (AE2)
         // 3.4.23 (AC13): every launch step as "Core launch:" lines in Core's notes (the next snapshot carries them) and a
         // localStorage ring that survives a reload (coreLaunchLog.ts).
         log: launchLogAll,
@@ -83910,6 +85520,21 @@ function focusedElement() {
     }
     return undefined;
 }
+// 3.4.25 (AF5): inside the walked scroller, the focus is its own last .gpfocus, or the DOM focus when that is inside it
+// (Settings' Notifications rows hold the focus in their dropdown, and Steam's sidebar keeps a .gpfocus of its own, first
+// in the document). Outside it: undefined, and the document's first .gpfocus is used as before.
+function focusedWithin3425(scroller) {
+    try {
+        const marked = Array.from(scroller.querySelectorAll(".gpfocus")).filter((node) => visibleElement(node));
+        if (marked.length)
+            return marked[marked.length - 1];
+        const active = scroller.ownerDocument?.activeElement;
+        if (active && active !== scroller && scroller.contains(active) && visibleElement(active))
+            return active;
+    }
+    catch { /* As before. */ }
+    return undefined;
+}
 function pressDown(target) { press(target, DIR_DOWN); }
 // 3.4.23 (AB1): the same press in any direction (the style A/B walks back up).
 const DIR_UP = 9;
@@ -84027,7 +85652,7 @@ async function focusWalker(mode = "page") {
         let next = current;
         while (performance.now() - began < WALK_STEP_WAIT_MS) {
             await sleep$1(16);
-            const now = focusedElement();
+            const now = focusedWithin3425(scroller) ?? focusedElement();
             if (now && now !== current) {
                 next = now;
                 break;
@@ -89599,8 +91224,15 @@ function parseTvAudio(raw) {
 function parseTvPicture(raw) {
     if (!raw || typeof raw !== "object" || typeof raw.ok !== "boolean")
         return null;
-    return { ok: raw.ok, outcome: typeof raw.outcome === "string" ? raw.outcome : undefined, mode: typeof raw.mode === "string" && raw.mode.length <= 40 ? raw.mode : null,
+    const picture = { ok: raw.ok, outcome: typeof raw.outcome === "string" ? raw.outcome : undefined, mode: typeof raw.mode === "string" && raw.mode.length <= 40 ? raw.mode : null,
         oledLight: percent(raw.oledLight), backlight: percent(raw.backlight) };
+    // ---- 3.4.25 (AL1) ----
+    if (raw.brightnessPath === "tv" || raw.brightnessPath === "windows-sdr") {
+        picture.brightnessPath = raw.brightnessPath;
+        picture.sdrLevel = percent(raw.sdrLevel);
+    }
+    // ---- end 3.4.25 (AL1) ----
+    return picture;
 }
 // The output is the paired LG TV: Windows names an LG TV's HDMI audio endpoint after the TV ("3 - LG TV", "LG TV SSCR2",
 // "OLED65C9PLA"); the TV must be paired (Core holds its key) for its volume to be Core's to drive.
@@ -89905,12 +91537,12 @@ function discordInstalled(inventory) {
     return DISCORD_PLUGIN_NAMES.some(name => names.includes(name.toLowerCase()));
 }
 
-const integer$1 = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const integer = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 function capabilityBits(value) {
     try {
         if (typeof value === "bigint")
             return value >= 0n ? value : null;
-        if (integer$1(value))
+        if (integer(value))
             return BigInt(value);
         if (typeof value === "string" && /^\d+$/.test(value))
             return BigInt(value);
@@ -89926,10 +91558,10 @@ function readSteamControllers(store) {
         const result = [];
         const seen = new Set();
         for (const item of list) {
-            if (!item || !integer$1(item.nControllerIndex) || seen.has(item.nControllerIndex))
+            if (!item || !integer(item.nControllerIndex) || seen.has(item.nControllerIndex))
                 continue;
             seen.add(item.nControllerIndex);
-            const hex = (value) => integer$1(value) && value <= 0xffff ? value.toString(16).padStart(4, "0") : "????";
+            const hex = (value) => integer(value) && value <= 0xffff ? value.toString(16).padStart(4, "0") : "????";
             const hardware = `${hex(item.unVendorID)}:${hex(item.unProductID)}`;
             const name = typeof item.strName === "string" ? item.strName.slice(0, 120) : "";
             result.push({ index: item.nControllerIndex, name, hardware,
@@ -89954,7 +91586,7 @@ function controllerSettingsRoute(store) {
 // Where "Controller layout" goes: with a game running, Steam's configurator for that game (its own route, as Steam's
 // Quick Access opens it); with none, Steam Settings > Controller at the concrete route above.
 function controllerLayoutRoute(appId, store) {
-    if (integer$1(appId) && appId > 0 && appId <= 0xffffffff)
+    if (integer(appId) && appId > 0 && appId <= 0xffffffff)
         return `/app/${appId}/controllerconfigurator/main`;
     return controllerSettingsRoute(store);
 }
@@ -90848,26 +92480,43 @@ function quickHeaderIcons(state) {
 function tvBrightnessLevel(picture) {
     if (!picture)
         return null;
+    // ---- 3.4.25 (AL1) ----
+    // The agent answers which path the slider drives (TvControl.cs): "tv", or "windows-sdr" while the TV cannot be reached or
+    // refuses every picture write and HDR is on, where the slider drives Windows' SDR content brightness (sdrLevel). The
+    // path is noted for the slider's label (qamAc12Copy), so the control says quietly what it moves instead of going dead.
+    const path = tvBrightnessPath(picture);
+    if (path)
+        lastBrightnessPath = path;
+    if (path === "windows-sdr")
+        return typeof picture.sdrLevel === "number" && Number.isFinite(picture.sdrLevel) ? Math.max(0, Math.min(100, Math.round(picture.sdrLevel))) : null;
+    // ---- end 3.4.25 (AL1) ----
     const pick = typeof picture.oledLight === "number" ? picture.oledLight : typeof picture.backlight === "number" ? picture.backlight : null;
     return pick === null || !Number.isFinite(pick) ? null : Math.max(0, Math.min(100, Math.round(pick)));
 }
+let lastBrightnessPath = "tv";
+function tvBrightnessPath(picture) {
+    const path = picture?.brightnessPath;
+    return path === "tv" || path === "windows-sdr" ? path : null;
+}
 const WORDS = {
-    en: { tvBrightness: "TV brightness", gameProfile: "Game profile" },
-    it: { tvBrightness: "Luminosità TV", gameProfile: "Profilo gioco" },
-    es: { tvBrightness: "Brillo de la TV", gameProfile: "Perfil del juego" },
-    fr: { tvBrightness: "Luminosité TV", gameProfile: "Profil du jeu" },
-    de: { tvBrightness: "TV-Helligkeit", gameProfile: "Spielprofil" },
-    pt: { tvBrightness: "Brilho da TV", gameProfile: "Perfil do jogo" },
-    uk: { tvBrightness: "Яскравість ТВ", gameProfile: "Профіль гри" },
-    ru: { tvBrightness: "Яркость ТВ", gameProfile: "Профиль игры" },
-    zh: { tvBrightness: "电视亮度", gameProfile: "游戏配置" },
-    ja: { tvBrightness: "テレビの明るさ", gameProfile: "ゲームプロファイル" },
-    ko: { tvBrightness: "TV 밝기", gameProfile: "게임 프로필" },
-    hi: { tvBrightness: "टीवी चमक", gameProfile: "गेम प्रोफ़ाइल" },
+    en: { tvBrightness: "TV brightness", gameProfile: "Game profile", sdrBrightness: "Windows SDR brightness" },
+    it: { tvBrightness: "Luminosità TV", gameProfile: "Profilo gioco", sdrBrightness: "Luminosità SDR di Windows" },
+    es: { tvBrightness: "Brillo de la TV", gameProfile: "Perfil del juego", sdrBrightness: "Brillo SDR de Windows" },
+    fr: { tvBrightness: "Luminosité TV", gameProfile: "Profil du jeu", sdrBrightness: "Luminosité SDR de Windows" },
+    de: { tvBrightness: "TV-Helligkeit", gameProfile: "Spielprofil", sdrBrightness: "Windows-SDR-Helligkeit" },
+    pt: { tvBrightness: "Brilho da TV", gameProfile: "Perfil do jogo", sdrBrightness: "Brilho SDR do Windows" },
+    uk: { tvBrightness: "Яскравість ТВ", gameProfile: "Профіль гри", sdrBrightness: "Яскравість SDR Windows" },
+    ru: { tvBrightness: "Яркость ТВ", gameProfile: "Профиль игры", sdrBrightness: "Яркость SDR Windows" },
+    zh: { tvBrightness: "电视亮度", gameProfile: "游戏配置", sdrBrightness: "Windows SDR 亮度" },
+    ja: { tvBrightness: "テレビの明るさ", gameProfile: "ゲームプロファイル", sdrBrightness: "Windows の SDR の明るさ" },
+    ko: { tvBrightness: "TV 밝기", gameProfile: "게임 프로필", sdrBrightness: "Windows SDR 밝기" },
+    hi: { tvBrightness: "टीवी चमक", gameProfile: "गेम प्रोफ़ाइल", sdrBrightness: "Windows SDR चमक" },
 };
-function qamAc12Copy(locale) {
+// 3.4.25 (AL1): tvBrightness names the path the slider drives now (the last one the agent answered; "tv" until then).
+function qamAc12Copy(locale, path = lastBrightnessPath) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS[language === "ua" ? "uk" : language] ?? WORDS.en;
+    const words = WORDS[language === "ua" ? "uk" : language] ?? WORDS.en;
+    return { tvBrightness: path === "windows-sdr" ? words.sdrBrightness : words.tvBrightness, gameProfile: words.gameProfile };
 }
 
 // Eternal Core 3.4.5 (Settings > Sound): a volume per app, straight on the Sound page. The source is Windows' own
@@ -93160,7 +94809,7 @@ function steamNativeVisibleNavigation(proof, navigation, windows, current, now) 
 
 const number64 = (v, zero = false) => typeof v === "string" && (zero ? /^(0|[1-9]\d{0,19})$/ : /^[1-9]\d{0,19}$/).test(v) && BigInt(v) <= 0xffffffffffffffffn;
 const nativePid = (v) => typeof v === "number" && Number.isInteger(v) && v > 0 && v <= 0xffffffff;
-const count$1 = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 2304;
+const count = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 2304;
 // This produces NO MirrorPresentation, input proof, navigation lease or Shown.
 function nativeVisibleRecord(reply, parent, phase = 1) {
     const n = reply?.nativeVisible;
@@ -93189,7 +94838,7 @@ function nativeVisibleRecord(reply, parent, phase = 1) {
         if (!n.valveOpen || physical <= 0n || physical > seen || read - physical > 250n || end <= read || end - physical > 250n || end > lease
             || lease <= read || lease - read > 5000n || BigInt(n.sourceFrame) <= BigInt(n.receiptFrame))
             return;
-        if (![n.baselineSamples, n.baselineMatched, n.outputSamples, n.outputMatched].every(count$1)
+        if (![n.baselineSamples, n.baselineMatched, n.outputSamples, n.outputMatched].every(count)
             || n.baselineSamples < 16 || n.outputSamples < 16 || n.baselineMatched > n.baselineSamples || n.outputMatched > n.outputSamples
             || n.baselineMatched * 100 < n.baselineSamples * 95 || n.outputMatched * 100 < n.outputSamples * 95)
             return;
@@ -95675,277 +97324,6 @@ function heartbeatToast(answer, seen) {
     catch {
         return undefined;
     }
-}
-
-// Eternal Core batch 1 (B9): Auto-Completed. When a Steam game reaches 100% of its achievements, Core adds it to
-// the user's Steam collection named "Completed" (matched by name, ignoring case). The collection is created only
-// when "Create the Completed collection if it's missing" is on (Core > Gaming Mode > Before bed). Core never
-// removes a game from the collection and skips games with no achievements. It runs when Steam reports an
-// achievement unlock, and once a day over recently played games.
-//
-// Steam's stores are reached through the caller (index.tsx), which looks them up with the Decky 3/4 compat
-// helpers (steamModules.ts); everything here fails soft: a store or method that is not there means "not now",
-// never an error over Big Picture. Self-contained on purpose: tests/autoCompleted.test.mjs loads this file alone.
-//
-// Ideas from Completionist and Deck Progress Tracker (both BSD-3-Clause): Steam's achievement progress cache as
-// the source of "100%", and collectionStore for the collection. No code was copied from either.
-const DEFAULT_COLLECTION = "Completed";
-const GAME_TYPE = 1;
-const DAY = 24 * 3600 * 1000;
-function count(value) {
-    if (Array.isArray(value))
-        return value.length;
-    if (value && typeof value === "object")
-        return Object.keys(value).length;
-    return 0;
-}
-function integer(value) {
-    const number = Number(value);
-    return Number.isInteger(number) && number >= 0 && number <= 100000 ? number : undefined;
-}
-// Achievement progress from what Steam hands out: the progress cache's entry ({ unlocked, total, all_unlocked }),
-// GetMyAchievementsForApp's answer ({ result, data: { achieved, unachieved, hidden } }, also as a JSON string),
-// or a plain list of achievements with bAchieved. Undefined when none of these.
-function progressFrom(entry) {
-    try {
-        let value = entry;
-        if (typeof value === "string")
-            value = JSON.parse(value);
-        if (!value || typeof value !== "object")
-            return undefined;
-        if (value.data && typeof value.data === "object" && !Array.isArray(value.data))
-            value = value.data;
-        if (Array.isArray(value)) {
-            const list = value.filter(item => item && typeof item === "object");
-            return { unlocked: list.filter(item => item.bAchieved === true || item.achieved === true).length, total: list.length };
-        }
-        const unlocked = integer(value.unlocked ?? value.nAchieved), total = integer(value.total ?? value.nTotal);
-        if (unlocked !== undefined && total !== undefined)
-            return { unlocked: Math.min(unlocked, total), total };
-        if ("achieved" in value || "unachieved" in value) {
-            // Hidden achievements still locked count against 100%: never call a game complete too early.
-            const achieved = count(value.achieved), locked = count(value.unachieved) + count(value.hidden);
-            return { unlocked: achieved, total: achieved + locked };
-        }
-    }
-    catch { /* Unreadable progress is no progress. */ }
-    return undefined;
-}
-function isComplete(progress) {
-    return !!progress && progress.total > 0 && progress.unlocked >= progress.total;
-}
-function settingsFrom(answer) {
-    const value = (answer ?? {});
-    const name = typeof value.collection === "string" ? value.collection.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64) : "";
-    return { enabled: value.enabled === true, create: value.create === true, collection: name || DEFAULT_COLLECTION };
-}
-function name(collection) {
-    try {
-        const value = collection?.displayName ?? collection?.strName ?? collection?.m_strName;
-        return typeof value === "string" ? value.trim() : "";
-    }
-    catch {
-        return "";
-    }
-}
-function collectionsOf(store) {
-    try {
-        const list = store?.userCollections;
-        if (Array.isArray(list))
-            return list;
-        if (list && typeof list.values === "function")
-            return Array.from(list.values());
-    }
-    catch { /* fall through */ }
-    return [];
-}
-// The user's collection with this name, ignoring case and surrounding spaces. Steam's own lookup by tag is the
-// fallback (it is exact, so it only adds a collection the list did not show).
-function findCollection(store, wanted) {
-    const target = wanted.trim().toLocaleLowerCase();
-    if (!target)
-        return undefined;
-    const hit = collectionsOf(store).find(collection => name(collection).toLocaleLowerCase() === target);
-    if (hit)
-        return hit;
-    try {
-        if (typeof store?.GetCollectionIDByUserTag === "function" && typeof store?.GetCollection === "function") {
-            const id = store.GetCollectionIDByUserTag(wanted);
-            const found = typeof id === "string" && id ? store.GetCollection(id) : undefined;
-            if (found && name(found).toLocaleLowerCase() === target)
-                return found;
-        }
-    }
-    catch { /* Not found. */ }
-    return undefined;
-}
-function contains(collection, appId) {
-    try {
-        if (typeof collection?.apps?.has === "function" && collection.apps.has(appId))
-            return true;
-        return Array.isArray(collection?.allApps) && collection.allApps.some((app) => Number(app?.appid) === appId);
-    }
-    catch {
-        return false;
-    }
-}
-// Steam games played in the last `days` days, newest first: what the daily sweep looks at.
-function recentGames(overviews, nowMs, days = 14, limit = 60) {
-    const since = nowMs / 1000 - days * 86400;
-    const list = [];
-    try {
-        for (const app of overviews ?? []) {
-            const appId = Number(app?.appid), played = Number(app?.rt_last_time_played);
-            if (!Number.isInteger(appId) || appId <= 0 || appId > 0xffffffff || app?.app_type !== GAME_TYPE)
-                continue;
-            if (Number.isFinite(played) && played >= since)
-                list.push({ appId, played });
-        }
-    }
-    catch {
-        return [];
-    }
-    return list.sort((a, b) => b.played - a.played).slice(0, limit).map(item => item.appId);
-}
-// One game: add it to "Completed" when it is a Steam game at 100%. Never removes anything.
-async function addIfCompleted(deps, appId) {
-    try {
-        if (!Number.isInteger(appId) || appId <= 0 || appId > 0xffffffff)
-            return "unavailable";
-        const settings = await deps.settings();
-        if (!settings.enabled)
-            return "off";
-        const overview = deps.overview(appId);
-        if (!overview || Number(overview.appid) !== appId || overview.app_type !== GAME_TYPE)
-            return "unavailable";
-        const progress = await deps.progress(appId);
-        if (!progress)
-            return "unavailable";
-        if (progress.total <= 0)
-            return "no-achievements";
-        if (!isComplete(progress))
-            return "incomplete";
-        const store = deps.collections();
-        if (!store)
-            return "unavailable";
-        const existing = findCollection(store, settings.collection);
-        if (existing) {
-            if (contains(existing, appId))
-                return "present";
-            const editable = existing.AsDragDropCollection?.();
-            if (typeof editable?.AddApps !== "function" || typeof existing.Save !== "function")
-                return "unavailable";
-            editable.AddApps([overview]);
-            await existing.Save();
-            return contains(existing, appId) ? "added" : "failed";
-        }
-        if (!settings.create)
-            return "missing-collection";
-        if (typeof store.NewUnsavedCollection !== "function")
-            return "unavailable";
-        const created = store.NewUnsavedCollection(settings.collection, undefined, [overview]);
-        if (!created || typeof created.Save !== "function")
-            return "unavailable";
-        await created.Save();
-        return "created";
-    }
-    catch {
-        return "failed";
-    }
-}
-// Wires it up: unlock notifications (per game, one check at a time, a moment after the unlock) and the daily sweep.
-function installAutoCompleted(deps) {
-    let disposed = false, sweepTimer, sweeping = false;
-    const pending = new Map(), busy = new Set();
-    const unlockDelay = deps.unlockDelay ?? 4000, sweepCheck = deps.sweepCheck ?? 3600000;
-    async function check(appId) {
-        if (disposed || busy.has(appId))
-            return;
-        busy.add(appId);
-        try {
-            const outcome = await addIfCompleted(deps, appId);
-            if (["added", "created", "missing-collection", "failed"].includes(outcome)) {
-                try {
-                    deps.report(appId, outcome);
-                }
-                catch { /* Logging is optional. */ }
-            }
-        }
-        finally {
-            busy.delete(appId);
-        }
-    }
-    let unregister;
-    try {
-        unregister = deps.register(notification => {
-            if (disposed)
-                return;
-            const appId = Number(notification?.unAppID ?? notification?.appid);
-            if (!Number.isInteger(appId) || appId <= 0 || appId > 0xffffffff)
-                return;
-            if (pending.has(appId))
-                deps.cancel(pending.get(appId));
-            pending.set(appId, deps.schedule(() => { pending.delete(appId); void check(appId); }, unlockDelay));
-        });
-    }
-    catch {
-        unregister = undefined;
-    }
-    async function sweep() {
-        if (disposed || sweeping)
-            return;
-        let last = 0;
-        try {
-            last = Number(deps.readSweep()) || 0;
-        }
-        catch {
-            last = 0;
-        }
-        const now = deps.now();
-        if (now - last < DAY && now >= last)
-            return;
-        sweeping = true;
-        try {
-            try {
-                deps.writeSweep(now);
-            }
-            catch { /* Memory is optional. */ }
-            let apps = [];
-            try {
-                apps = deps.recent();
-            }
-            catch {
-                apps = [];
-            }
-            for (const appId of apps) {
-                if (disposed)
-                    break;
-                await check(appId);
-            }
-        }
-        finally {
-            sweeping = false;
-        }
-    }
-    function tick() {
-        if (disposed)
-            return;
-        void sweep();
-        sweepTimer = deps.schedule(tick, sweepCheck);
-    }
-    // The first sweep waits a minute: Big Picture is busy starting.
-    sweepTimer = deps.schedule(tick, Math.min(60000, sweepCheck));
-    return () => {
-        disposed = true;
-        deps.cancel(sweepTimer);
-        for (const timer of pending.values())
-            deps.cancel(timer);
-        pending.clear();
-        try {
-            unregister?.();
-        }
-        catch { /* Steam may already be gone. */ }
-    };
 }
 
 // Eternal Core Mark III: "update night". Couch hardening holds Windows Update restarts
@@ -101316,6 +102694,16 @@ var index = definePlugin(() => {
         talk: () => { const jarvis = jarvisRuntime(); return jarvis && jarvisLive?.enabled() !== false ? () => { void jarvis.start("talk"); } : undefined; }
     }));
     const stopAvatarRing = installOptionalHook("Avatar ring", () => installAvatarRing(window, () => steamUiDocuments(window, CompatUI.Router), () => !!jarvisLive?.snapshot()?.listening || jarvisLive?.snapshot()?.working === true));
+    // 3.4.25 (AE1, AE3, AE5, AE7): the wake bloom, the download ring's flash, Jarvis's halo and Nova's (AE3) progress source.
+    const stopMotion3425 = installOptionalHook("Core motion", () => {
+        setNovaProgress3425({
+            cached: appId => steamStore("appAchievementProgressCache", value => !!value.m_achievementProgress)?.m_achievementProgress?.mapCache?.get?.(appId),
+            fetch: async (appId) => { const apps = window.SteamClient?.Apps; return typeof apps?.GetMyAchievementsForApp === "function" ? apps.GetMyAchievementsForApp(String(appId)) : undefined; },
+        });
+        const stop = installMotion3425Events({ host: window, mainDoc: bigPictureDoc, listening: () => !!jarvisLive?.snapshot()?.listening,
+            listenState: () => call("core_jarvis_listen_state") });
+        return () => { stop(); setNovaProgress3425(undefined); };
+    });
     // 3.4.3 (docs/eternal/UPDATES.md, coreUpdates.ts): one notice for everything waiting (Core and the owner's plugins),
     // checked while Core runs (start, every few hours, wake, back from a game), never during a game. Pressing it opens the
     // Core Dashboard at Updates. Nothing in it sends anyone to the desktop.
@@ -101783,7 +103171,7 @@ var index = definePlugin(() => {
         icon: SP_JSX.jsx(PlayhubIcon, {}),
         onDismount() {
             const cleanups = [
-                stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
+                stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
                 stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
                 stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,
