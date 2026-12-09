@@ -52,6 +52,9 @@ import { avatarBatteryReport, markMenuDownloadsRow } from "./coreAvatarRing";
 // 3.4.21 (Y0): Core's own work, counted for the UI Tour (corePerf.ts).
 import { perfCount, perfTime } from "./corePerf";
 import { installLibraryKeeper } from "./coreLibraryKeeper";
+// 3.4.26 (AQ1): the Steam menu opens with a row focused.
+import { MENU_FOCUS_DELAYS_MS, focusMenuRow } from "./coreMotion3426";
+import { plainSelector as menuSelector3426 } from "./coreUiStyles";
 // 3.4.24 (AD1): the attributes that stand for the sheet's former :has() rules.
 import { applyHasMarks, clearHasMarks, newHasMarkState, type HasMark, type HasMarkState } from "./coreHasMarks";
 // 3.4.25 (AF7): marks written once per element, on the parts of the page that changed.
@@ -1742,6 +1745,17 @@ export function createCoreUi(deps: CoreUiDeps) {
     // made): the popups are looked for at once and a new window gets its pass now, not on the next 3 s rescan.
     if (now && read(() => deps.running()) === true) {
       try { requestPopupRescan(); const next = signature(); if (next !== lastSignature) { lastSignature = next; passNow("overlay", true); } } catch { /* The one-second loop finds it. */ }
+    }
+    // 3.4.26 (AQ1): the Steam menu opens with a row focused (coreMotion3426.ts focusMenuRow); never moves a focus there.
+    if (now === "menu") {
+      const maps = sheet?.maps?.mainmenu as Record<string, string> | undefined;
+      const sel = { menu: menuSelector3426(maps, "Menu"), item: menuSelector3426(maps, "Item"), active: menuSelector3426(maps, "ActiveDot") };
+      for (const ms of MENU_FOCUS_DELAYS_MS) (globalThis as any).setTimeout?.(() => {
+        if (sideOpen !== "menu" || disposed) return;
+        let all: Document[] = [];
+        try { all = deps.documents(); } catch { all = []; }
+        if (focusMenuRow(all, sel)) coreNote("menu-focus", `[Core] Steam menu opened with no row focused (route ${String(read(() => deps.route?.()) ?? "")}); focused the current page's row after ${ms} ms`);
+      }, ms);
     }
   }
 

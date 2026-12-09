@@ -27,6 +27,8 @@ export const NOTIF_KICKER_ATTRIBUTE = "data-core-notif-kicker";
 export const NOTIF_ICON_ATTRIBUTE = "data-core-notif-icon";
 export const NOTIF_PILL_ATTRIBUTE = "data-core-notif-pill";
 export const NOTIF_EMPTY_ATTRIBUTE = "data-core-notif-empty";
+// 3.4.26 (AM5): equal to coreMotion3426.ts NOTIF_LIST_ATTRIBUTE (a test keeps them equal; this module stays self-contained).
+export const NOTIF_LIST_ATTRIBUTE = "data-core-notif-list";
 export const NOTIFICATIONS_TAB = 0;
 // 3.4.23 (AB5): the mark Core's own toasts carry in Steam's template (coreToasts / the toast renderer set it).
 export const TOAST_LOGO_ATTRIBUTE = "data-core-toast-logo";
@@ -131,6 +133,12 @@ export function syncQamNotifications(doc: Document, sel: NotifSelectors, words: 
     } else if (hasArt && icon) icon.remove?.();
   }
   result.rows = units.length;
+  // 3.4.26 (AM5): the list that holds the entries is marked (coreMotion3426.ts NOTIF_STILL_CSS: nothing in it animates;
+  // Steam's other rows and wrappers there replayed their toast entrance animations). Only a box that holds an entry.
+  const lists = new Set<Element>();
+  for (const unit of units) { const parent = safe(() => (unit as any).parentElement as Element | null, null); if (parent && parent !== menu) lists.add(parent); }
+  for (const old of safe(() => Array.from(menu.querySelectorAll(`[${NOTIF_LIST_ATTRIBUTE}]`)) as Element[], [] as Element[])) if (!lists.has(old)) old.removeAttribute(NOTIF_LIST_ATTRIBUTE);
+  for (const list of lists) if (!list.hasAttribute(NOTIF_LIST_ATTRIBUTE)) list.setAttribute(NOTIF_LIST_ATTRIBUTE, "");
   // Grouped only if every unread entry comes before every read one, and they share one list.
   const firstEarlier = units.findIndex(unit => unit.getAttribute(NOTIF_ATTRIBUTE) === "earlier");
   const lastNew = units.map(unit => unit.getAttribute(NOTIF_ATTRIBUTE)).lastIndexOf("new");

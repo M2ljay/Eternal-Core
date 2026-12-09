@@ -719,7 +719,24 @@ export type ProbeDeps = {
   // Writes the JSON (main.py's save_core_ui_snapshot); answers where it went.
   write: (json: string) => Promise<{ ok?: boolean; path?: string; error?: string } | undefined>;
   log?: (message: string) => void;
+  // 3.4.26 (AM7): hands the thread back between the parts of an automatic snapshot (default: an idle callback, else a
+  // timer). Tests pass their own.
+  yieldTask?: () => Promise<void>;
 };
+// 3.4.26 (AM7, tour 3.4.25 all-games-2: one 941 ms long task entering the Library, "ui-sync 946 ms"): the automatic
+// snapshot written when a surface first opens (here: the Library's) ran whole inside Core UI's one-second tick, every
+// surface's tree and computed styles read in one go. It now starts in an idle moment and gives the thread back after
+// every surface and before it is assembled, so no part of it is one long task. The manual snapshot and the UI Tour's
+// capture are unchanged (someone is waiting for them).
+export function idleYield(host: any = globalThis): Promise<void> {
+  return new Promise(resolve => {
+    try {
+      if (typeof host?.requestIdleCallback === "function") { host.requestIdleCallback(() => resolve(), { timeout: SNAPSHOT_IDLE_TIMEOUT_MS }); return; }
+    } catch { /* A timer below. */ }
+    try { host.setTimeout(resolve, 0); } catch { resolve(); }
+  });
+}
+export const SNAPSHOT_IDLE_TIMEOUT_MS = 1000;
 
 // 3.4.12 (3.4.11 captures 53, 54: the Home tab probed on Quick Access pages): with the Steam menu or Quick Access open,
 // the page under it is not what the tour page shows; no page probe runs then.
@@ -812,12 +829,30 @@ export function createSnapshotProbe(deps: ProbeDeps) {
     return next;
   }
 
+  const yieldTask = deps.yieldTask ?? (() => idleYield());
+  // 3.4.26 (AM7): an automatic capture, one surface per task.
+  async function captureSpread(): Promise<Map<string, SurfaceRecord>> {
+    const sheet = deps.sheet();
+    const maps = sheet?.maps ?? {};
+    const rules = sheet?.ruleTargets ?? {};
+    const next = new Map(captured);
+    let found: FoundSurface[] = [];
+    try { found = findSurfaces(docs, maps); } catch { found = []; }
+    for (const surface of found) {
+      await yieldTask();
+      try { next.set(surface.key, recordSurface(surface, surface.doc?.defaultView ?? {}, rules, SNAPSHOT_NODES, new Date(deps.now()).toISOString())); } catch { /* That surface closed mid-capture. */ }
+    }
+    return next;
+  }
   async function write(why: string, variant?: string) {
     if (writing) return last;
     writing = true;
     try {
-      const fresh = captureAll();
+      const manual = why === "manual";
+      if (!manual) await yieldTask();
+      const fresh = manual ? captureAll() : await captureSpread();
       for (const [key, record] of fresh) captured.set(key, record);
+      if (!manual) await yieldTask();
       // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
       const sheet = deps.sheet();
       // 3.4.26 (AN9): an in-game snapshot (variant "ingame") carries them too, and its variant names its file (main.py).

@@ -180,7 +180,7 @@ test("B3. a launch shows Warp (stars, the name when no logo loads, the diamond C
   screen.start([1, "570", "LaunchApp"]);
   assert.equal(screen.visible(), true);
   const el = root();
-  assert.match(el.html, /<canvas class="core-ls-stars"/);
+  assert.match(el.html, /<canvas class="core-ls-stars[ "]/); // 3.4.26 (AN8): the first of the sky's layers
   assert.match(el.html, /Dota 2/);
   assert.match(el.html, /core-ls-line"><div class="core-ls-fill">/);
   assert.equal(el.classList.contains("core-ls-in"), true);
@@ -250,7 +250,8 @@ test("B6. the curtain is Core's look: black, a 2 px rgba(255,255,255,.12) track,
   assert.match(css, /#core-launch-screen\{[^}]*background:#000;/);
   assert.match(css, /\.core-ls-line::before\{[^}]*height:2px;[^}]*background:rgba\(255,255,255,\.12\)\}/);
   assert.match(css, /\.core-ls-fill\{[^}]*height:3px;[^}]*background:#E0314A;/);
-  assert.match(css, /\.core-ls-fill::after\{[^}]*width:34%;[^}]*animation:core-ls-sweep /);
+  // 3.4.26 (AN8): the sweep is its own element, moved by transform.
+  assert.match(css, /\.core-ls-sweep\{[^}]*width:34%;[^}]*animation:core-ls-sweep /);
   assert.match(css, /\.core-ls-step-text\{[^}]*text-transform:uppercase;[^}]*color:#9AA4AE;/);
   assert.match(css, /#D6DCE4/);
   assert.doesNotMatch(css, /FCCC01/i);
@@ -286,10 +287,12 @@ test("B8. the line advances with Steam's steps and never goes back; the hand-off
   assert.ok(order.every(v => v > 0 && v < 1));
   const { screen, root } = screenWith();
   screen.start(["570"]);
-  const fill = root().querySelector(".core-ls-fill");
-  assert.equal(fill.style.width, "8.0%");
-  screen.task(["SynchronizingCloud"]); assert.equal(fill.style.width, "60.0%");
-  screen.task(["UpdatingAppTicket"]); assert.equal(fill.style.width, "60.0%");
+  // 3.4.26 (AN8): drawn by transforms (the fill slid in, its contents slid back), never by width.
+  const fill = root().querySelector(".core-ls-fill"), inner = root().querySelector(".core-ls-fill-in");
+  assert.equal(fill.style.transform, "translate3d(-92.0%,0,0)"); assert.equal(inner.style.transform, "translate3d(92.0%,0,0)");
+  assert.equal(fill.style.width, undefined);
+  screen.task(["SynchronizingCloud"]); assert.equal(fill.style.transform, "translate3d(-40.0%,0,0)");
+  screen.task(["UpdatingAppTicket"]); assert.equal(fill.style.transform, "translate3d(-40.0%,0,0)");
   assert.equal(screen.state().progress, 0.6);
 });
 
@@ -308,7 +311,7 @@ test("B9. at the hand-off the stars warp in the last 900 ms of the exit delay, t
   c.advance(1000); screen.blur();
   assert.equal(screen.state().phase, "ready");
   assert.equal(screen.state().progress, 1, "ready fills the line");
-  assert.equal(root().querySelector(".core-ls-fill").style.width, "100.0%");
+  assert.equal(root().querySelector(".core-ls-fill").style.transform, "translate3d(0.0%,0,0)");
   c.advance(2099);
   assert.equal(el.classList.contains("core-ls-warp"), false);
   c.advance(1);
@@ -341,10 +344,10 @@ test("B10. reduced motion: no warp and no settle; it fades", () => {
   assert.equal(launch.LOGO_SETTLE, 0.985);
   assert.match(launch.LAUNCH_CSS, /\.core-ls-logo\{[^}]*transform:scale\(0\.985\);[^}]*transition:opacity 700ms[^}]*transform 700ms/);
   assert.match(launch.LAUNCH_CSS, /\.core-ls-in \.core-ls-logo\.core-ls-loaded,[^{]*\{opacity:1;transform:scale\(1\)\}/);
-  assert.match(launch.LAUNCH_CSS, /@media \(prefers-reduced-motion: reduce\)\{[^\n]*\.core-ls-logo,[^{]*\{transform:none!important;transition:opacity 300ms\}[^\n]*\.core-ls-fill::after\{animation:none\}/);
+  assert.match(launch.LAUNCH_CSS, /@media \(prefers-reduced-motion: reduce\)\{[^\n]*\.core-ls-logo,[^{]*\{transform:none!important;transition:opacity 300ms\}[^\n]*\.core-ls-sweep\{animation:none\}/);
 });
 
-test("B11. the stars are Core's starfield (show profile) at the device pixel ratio; still under reduced motion; the warp streaks them", () => {
+test("B11. the stars are Core's starfield (show profile), drawn once at the device pixel ratio (at most 2); the motion is the compositor's (3.4.26 AN8)", () => {
   const run = reduced => {
     const calls = { arc: 0, stroke: 0, transform: [] };
     const context = { clearRect() {}, beginPath() {}, arc() { calls.arc++; }, fill() {}, moveTo() {}, lineTo() {}, stroke() { calls.stroke++; },
@@ -363,24 +366,23 @@ test("B11. the stars are Core's starfield (show profile) at the device pixel rat
   assert.equal(live.canvas.height, 1516);
   assert.deepEqual(live.calls.transform[0], [2, 0, 0, 2, 0, 0], "drawn in CSS pixels");
   assert.ok(live.calls.arc > 50, "the seeded field is drawn");
+  const drawn = live.calls.arc;
   for (let i = 0; i < 10; i++) live.step(16);
-  assert.equal(live.calls.stroke, 0, "no streaks before the hand-off");
+  assert.equal(live.calls.arc, drawn, "no frame draws: the layers move on the compositor");
   live.s.c.advance(1000); live.s.screen.blur(); live.s.c.advance(100);
   assert.equal(live.s.screen.state().phase, "warp");
   for (let i = 0; i < 40; i++) live.step(16);
-  assert.ok(live.calls.stroke > 50, "the warp streaks the stars toward the centre");
-  live.s.c.advance(1000);
-  live.step(16);
-  assert.equal(live.frames.length, 0, "the loop stops with the screen");
+  assert.equal(live.calls.stroke, 0, "the warp is CSS (core-ls-jump and the white streaks), not canvas strokes");
+  assert.equal(live.calls.arc, drawn);
   const still = run(true);
-  assert.ok(still.calls.arc > 50, "drawn once");
-  const drawn = still.calls.arc;
-  still.step(16); still.step(16);
-  assert.equal(still.frames.length, 0, "no animation loop under reduced motion");
-  assert.equal(still.calls.arc, drawn, "the stars stand still");
+  assert.ok(still.calls.arc > 50, "drawn once under reduced motion too");
+  const css = launch.LAUNCH_CSS;
+  assert.match(css, /\.core-ls-in \.core-ls-layer\{animation:core-ls-drift 9000ms linear infinite\}/);
+  assert.match(css, /\.core-ls-warp \.core-ls-sky\{animation:core-ls-jump /);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{[^\n]*\.core-ls-layer\{animation:none!important;opacity:1\}/);
   const src = source("coreLaunchScreen.ts");
   assert.match(src, /createStarfield\(STARFIELD_MAX_COUNT, "show"\)/);
-  assert.match(src, /prepareSurface\(canvas, width, height, Number\(view\.devicePixelRatio\) \|\| 1\)/);
+  assert.match(src, /prepareSurface\(canvas, width, height, dpr\)/);
 });
 
 // ---- State, words and wiring ----

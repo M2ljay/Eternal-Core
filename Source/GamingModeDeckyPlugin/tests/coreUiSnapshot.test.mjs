@@ -185,17 +185,19 @@ test("snapshot: first capture a few seconds after Core UI applies, then once per
   const writes = [];
   const tab = el("div", { cls: ["_TpRow"], rect: [0, 0, 1920, 60] });
   const docs = [docWith({})];
-  const probe = snap.createSnapshotProbe({ now: () => now, version: "", styleId: "x", main: () => docs[0], sheet: () => ({ maps, ruleTargets: {} }),
+  // 3.4.26 (AM7): the automatic capture yields between its parts (a resolved promise here; idleYield on Steam).
+  const probe = snap.createSnapshotProbe({ now: () => now, version: "", styleId: "x", main: () => docs[0], sheet: () => ({ maps, ruleTargets: {} }), yieldTask: () => Promise.resolve(),
     write: async json => { writes.push(JSON.parse(json)); return { ok: true, path: "C:/Users/u/AppData/Roaming/GamingMode/diagnostics/core-ui-snapshot.json" }; } });
+  const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
   probe.tick(docs);
   assert.equal(writes.length, 0);
-  now = 5000; probe.tick(docs); await Promise.resolve(); await Promise.resolve();
+  now = 5000; probe.tick(docs); await flush();
   assert.equal(writes.length, 1); assert.equal(writes[0].reason, "start");
   docs[0] = docWith({ "._TpRow": [tab] });
   now = 6000; probe.tick(docs);
   now = 7000; probe.tick(docs); await Promise.resolve();
   assert.equal(writes.length, 1, "settles first, and at most one write every 3 seconds");
-  now = 9000; probe.tick(docs); await Promise.resolve(); await Promise.resolve();
+  now = 9000; probe.tick(docs); await flush();
   assert.equal(writes.length, 2); assert.match(writes[1].reason, /opened: library-tabs/);
   assert.deepEqual(writes[1].surfaces.map(s => s.key), ["library-tabs"]);
   now = 20000; probe.tick(docs); await Promise.resolve();

@@ -34,6 +34,7 @@ import { avatarHolderIn, downloadAppId, downloadRingState } from "./coreAvatarRi
 import { isComplete, progressFrom, type AchievementProgress } from "./autoCompleted";
 import { prepareSurface, sharedStarfield } from "./coreStarfield";
 import { perfCount } from "./corePerf";
+import { MOTION_3426_CSS } from "./coreMotion3426"; // 3.4.26 (AN6, AM5): load-in settle rules ride in this sheet
 
 export const MOTION_SHEET_ID = "core-motion-3425";
 export const CRIMSON = "#E0314A";
@@ -92,9 +93,11 @@ export const MOTION_CSS = [
   `#core-launch-screen.core-ls-vr .core-ls-ring{border-color:${AINCRAD.main};background:rgba(91,31,168,0.18)}`,
   `#core-launch-screen.core-ls-vr .core-ls-ring::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid ${AINCRAD.deep};opacity:0;pointer-events:none}`,
   `#core-launch-screen.core-ls-vr .core-ls-fill{background:${AINCRAD.main}}`,
-  `#core-launch-screen.core-ls-vr .core-ls-fill::after{background:linear-gradient(90deg,rgba(212,107,255,0),rgba(212,107,255,.9),rgba(212,107,255,0))}`,
+  // 3.4.26 (AN8): the line's sweep is its own element (.core-ls-sweep) now, and the ring's glow its ::after.
+  `#core-launch-screen.core-ls-vr .core-ls-sweep{background:linear-gradient(90deg,rgba(212,107,255,0),rgba(212,107,255,.9),rgba(212,107,255,0))}`,
   `#core-launch-screen.core-ls-vr.core-ls-stalled .core-ls-fill{background:rgba(91,31,168,.55)}`,
-  `#core-launch-screen.core-ls-vr.core-ls-stalled .core-ls-fill::after{background:${AINCRAD.light}}`,
+  `#core-launch-screen.core-ls-vr.core-ls-stalled .core-ls-sweep{background:${AINCRAD.light}}`,
+  `#core-launch-screen.core-ls-vr .core-ls-ring::after{border-color:rgba(180,76,255,.55)}`,
   `#core-launch-screen .core-ls-visor{position:absolute;left:0;right:0;top:0;height:34vh;pointer-events:none;opacity:0;`
     + `background-image:repeating-linear-gradient(0deg,${AINCRAD.grid} 0 1px,rgba(0,0,0,0) 1px 22px),repeating-linear-gradient(90deg,${AINCRAD.grid} 0 1px,rgba(0,0,0,0) 1px 22px);`
     + `-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 45%,#000 55%,rgba(0,0,0,0));mask-image:linear-gradient(180deg,rgba(0,0,0,0),#000 45%,#000 55%,rgba(0,0,0,0));will-change:transform,opacity}`,
@@ -115,6 +118,7 @@ export const MOTION_CSS = [
     + `margin:-${HALO.radiusPx}px 0 0 -${HALO.radiusPx}px;border-radius:50%;z-index:-1;pointer-events:none;mix-blend-mode:multiply;`
     + `background:radial-gradient(circle,${JARVIS_CYAN} 0,rgba(57,208,255,0.55) 35%,rgba(57,208,255,0) 70%);opacity:calc(var(${AMP_VAR},0) * 0.9);transition:opacity 120ms linear}`,
   `@media (prefers-reduced-motion: reduce){.core-jarvis-orb[${AMP_ATTRIBUTE}] .core-jarvis-orb-bar{transform:none}.core-jarvis-orb[${AMP_ATTRIBUTE}]::before{transform:none}}`,
+  MOTION_3426_CSS,
 ].join("\n");
 
 // Puts the sheet into `doc` once; answers the style element.
@@ -476,6 +480,8 @@ export type MotionEventDeps = {
   listening: () => boolean;
   // The agent's listen state ({ recording, ended, level }), for the level.
   listenState?: () => Promise<any>;
+  // 3.4.26: Core's download source (coreDownloadSource3426.ts); its "complete" events play AE5.
+  downloads?: { subscribe(listener: (event: any) => void): () => void };
 };
 export function installMotion3425Events(deps: MotionEventDeps): () => void {
   const host = deps.host;
@@ -492,19 +498,26 @@ export function installMotion3425Events(deps: MotionEventDeps): () => void {
     });
     if (registration?.unregister) stops.push(() => registration.unregister());
   } catch { /* No wake event on this client. */ }
-  // AE5: a download that completes.
-  let last: { percent: number; app?: number } | undefined;
-  try {
-    const registration = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview: any) => {
-      const done = downloadCompleted(last, overview);
-      const ring = downloadRingState(overview);
-      last = ring ? { percent: ring.percent, app: downloadAppId(overview) } : undefined;
-      if (!done) return;
-      const main = deps.mainDoc();
-      for (const doc of inMotion(main) ? [main!] : motionDocuments()) if (playDownloadFlash(doc)) break;
-    });
-    if (registration?.unregister) stops.push(() => registration.unregister());
-  } catch { /* No download events on this client. */ }
+  // AE5: a download that completes. 3.4.26 (Vonn + Gemini 00:09): from Core's one download source
+  // (coreDownloadSource3426.ts): the combined Steam + ROM value's justCompleted, else Steam's own overview.
+  const flash = () => {
+    const main = deps.mainDoc();
+    for (const doc of inMotion(main) ? [main!] : motionDocuments()) if (playDownloadFlash(doc)) break;
+  };
+  if (deps.downloads) {
+    try { stops.push(deps.downloads.subscribe(event => { if (event?.kind === "complete") flash(); })); } catch { /* No flash. */ }
+  } else {
+    let last: { percent: number; app?: number } | undefined;
+    try {
+      const registration = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview: any) => {
+        const done = downloadCompleted(last, overview);
+        const ring = downloadRingState(overview);
+        last = ring ? { percent: ring.percent, app: downloadAppId(overview) } : undefined;
+        if (done) flash();
+      });
+      if (registration?.unregister) stops.push(() => registration.unregister());
+    } catch { /* No download events on this client. */ }
+  }
   // AE7: while Jarvis listens, the level about ten times a second (one request at a time).
   let polling = false, amp = 0, pollTimer: any;
   const stopPoll = () => { polling = false; amp = 0; try { host.clearTimeout?.(pollTimer); } catch { /* None. */ } applyAmp(motionDocuments(), undefined); };

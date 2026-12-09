@@ -121,6 +121,8 @@ export const homeScreenCss = `
 .core-screen-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .core-screen-hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
+/* 3.4.26 (AN1): art waiting for its softening decision (one load event) is not drawn yet. */
+.core-screen-hero img.core-art-wait{opacity:0}
 .core-screen-fade{position:absolute;${FULL_BLEED_CSS};z-index:1;pointer-events:none;background:${HOME_HERO_SCRIMS.join(",")}}
 /* 3.4.19 (W20): the focused Recent game's title, left at the page's inset, ${T.gapPx} px above the shelf's covers (the row's
    top padding, a cover's height, its bottom padding), crossfading over ${T.fadeMs} ms; gone with the shelf on screen two. */
@@ -238,16 +240,22 @@ function Art({ sources, className, soften }: { sources: string[]; className?: st
   const [soft, setSoft] = React.useState(false);
   React.useEffect(() => { setFailed(0); setSoft(false); }, [sources.join("|")]);
   const src = sources[failed];
+  // 3.4.26 (AN1): a softened hero is drawn softened from its first frame. Until 3.4.25 it showed sharp at full size on
+  // load and then jumped to the blurred, slightly scaled look (a visible pop as Home loaded), and the decision read the
+  // image's layout box. The hero is full-bleed, so the window's size stands for its box (no layout read), and the art
+  // waits (transparent, no transition) for that decision, which comes in the same load event.
+  const [ready, setReady] = React.useState(!soften);
+  React.useEffect(() => { setReady(!soften); }, [sources.join("|"), soften]);
   const loaded = (event: any) => {
     if (!soften) return;
     try {
       const image = event.currentTarget, view = image.ownerDocument?.defaultView;
-      const rect = image.getBoundingClientRect();
-      setSoft(artNeedsSoftening({ width: image.naturalWidth, height: image.naturalHeight }, { width: rect.width, height: rect.height }, Number(view?.devicePixelRatio) || 1));
+      setSoft(artNeedsSoftening({ width: image.naturalWidth, height: image.naturalHeight }, { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, Number(view?.devicePixelRatio) || 1));
     } catch { setSoft(false); }
+    setReady(true);
   };
-  const classes = [className, soft ? "core-art-soft" : ""].filter(Boolean).join(" ") || undefined;
-  return src ? <img key={src} className={classes} alt="" src={src} onLoad={loaded} onError={() => { setSoft(false); setFailed(n => n + 1); }} /> : null;
+  const classes = [className, soft ? "core-art-soft" : "", ready ? "" : "core-art-wait"].filter(Boolean).join(" ") || undefined;
+  return src ? <img key={src} className={classes} alt="" src={src} onLoad={loaded} onError={() => { setSoft(false); setReady(!soften); setFailed(n => n + 1); }} /> : null;
 }
 
 // 3.4.24 (Vonn's TV review, photos 487c78c1 / 046dd86f: a dark band across the top of Recents' console covers, e.g.
@@ -356,11 +364,19 @@ export function useConsolePicks(): ConsolePick[] {
 
 // The full-screen art: changes only after focus has rested HERO_DELAY_MS on a tile, crossfading over HERO_FADE_MS. No
 // art (a console without a ColorGrade hero): black with the Starfield.
+// 3.4.26 (AN1, video 9041: Home jittered as it loaded in): the first art is in the first render (it was added by an effect
+// after it, so the first frame showed the stars and then the art popped in), and only a change from one art to another
+// crossfades: the first art arriving (the row's games loading late) shows at once, never as a fade on page load (X12).
+export function heroCrossfades(prior: Array<{ sources: string[] }>, index: number, all: number): boolean {
+  return index === all - 1 && prior.length > 1 && prior[prior.length - 2]?.sources.length > 0;
+}
 function Hero({ sources }: { sources: string[] }) {
   const key = sources.join("|");
-  const [layers, setLayers] = React.useState<Array<{ id: number; sources: string[] }>>([]);
-  const next = React.useRef(0);
+  const next = React.useRef(1);
+  const [layers, setLayers] = React.useState<Array<{ id: number; sources: string[] }>>(() => [{ id: 1, sources }]);
+  const first = React.useRef(true);
   React.useEffect(() => {
+    if (first.current) { first.current = false; return; }
     setLayers(prior => [...prior.slice(-1), { id: ++next.current, sources }]);
     const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1)), HERO_FADE_MS + 50);
     return () => window.clearTimeout(timer);
@@ -368,23 +384,27 @@ function Hero({ sources }: { sources: string[] }) {
   const top = layers[layers.length - 1];
   return <div className="core-screen-hero" data-core-backdrop="home">
     {!top?.sources.length ? <CoreStars /> : null}
-    {layers.filter(layer => layer.sources.length).map((layer, i, all) => <div key={layer.id} className={`core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`}>
+    {layers.filter(layer => layer.sources.length).map((layer, i, all) => <div key={layer.id} className={`core-screen-layer${heroCrossfades(layers, layers.indexOf(layer), layers.length) && i === all.length - 1 ? " core-fade-in" : ""}`}>
       <Art sources={layer.sources} soften={true} /></div>)}
   </div>;
 }
 
 // 3.4.19 (W20): the focused game's title above the shelf. A new title fades in over HOME_HERO_TITLE.fadeMs while the
 // previous one fades out; an empty title (no game focused, a game without a name) draws nothing.
+// 3.4.26 (AN1): the first title is in the first render and does not fade in (only a change from one title to another
+// crossfades; a title appearing where there was none shows at once).
 export function HeroTitle({ title }: { title: string }) {
-  const [layers, setLayers] = React.useState<Array<{ id: number; title: string }>>([]);
-  const next = React.useRef(0);
+  const next = React.useRef(1);
+  const [layers, setLayers] = React.useState<Array<{ id: number; title: string; still?: boolean }>>(() => [{ id: 1, title, still: true }]);
+  const first = React.useRef(true);
   React.useEffect(() => {
-    setLayers(prior => [...prior.slice(-1), { id: ++next.current, title }]);
+    if (first.current) { first.current = false; return; }
+    setLayers(prior => [...prior.slice(-1), { id: ++next.current, title, still: !prior[prior.length - 1]?.title }]);
     const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1)), T.fadeMs + 50);
     return () => window.clearTimeout(timer);
   }, [title]);
   return <div className="core-hero-title" data-core-hero-title={title} aria-hidden="true">
-    {layers.filter(layer => layer.title).map(layer => <p key={layer.id} className={`core-hero-title-text ${layer.id === next.current ? "core-title-in" : "core-title-out"}`}>{layer.title}</p>)}
+    {layers.filter(layer => layer.title).map(layer => <p key={layer.id} className={`core-hero-title-text ${layer.id === next.current ? (layer.still ? "core-title-still" : "core-title-in") : "core-title-out"}`}>{layer.title}</p>)}
   </div>;
 }
 // The name a Recent game's title shows: Steam's display name for the app.

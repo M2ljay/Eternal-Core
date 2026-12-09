@@ -235,7 +235,7 @@ test("AE7: Jarvis's level drives the orb while he listens and clears after", asy
   const host3 = read("../GamingModeAgent/GamingMode.Services/MarkIIIHost.Jarvis.cs");
   assert.match(host3, /float level = recording \? JarvisIndicator\.LastLevel : 0f;\n\s+return Results\.Json\(new \{ recording, ended, level \}\);/);
   assert.match(read("../GamingModeAgent/GamingMode.Services/Jarvis.Windows.cs"), /internal static float LastLevel \{ get \{ lock \(Levels\)/);
-  assert.match(source("index.tsx"), /listenState: \(\) => controlCall<\[\], any>\("core_jarvis_listen_state"\) \}\);/);
+  assert.match(source("index.tsx"), /listenState: \(\) => controlCall<\[\], any>\("core_jarvis_listen_state"\)(?:, downloads: downloads\.source)? \}\);/);
 });
 
 // ---- AE3 ----
