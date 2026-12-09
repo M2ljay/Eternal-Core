@@ -561,3 +561,11 @@ ParticleVisualizerLayer (~986).
   so nothing overlaps.
 - Rules: transform/opacity only, no layout reads in animation frames, nothing animates on page load; tour checks for
   the idle timeout value, the drawer's focus hand-off and no-overlap (cover vs album words vs drawer).
+
+## AK: Vonn's TV photo, 20:14 (Gemini's note; into 3.4.25, core agent)
+
+- AK1 Library tab icons optically unequal: the VR NerveGear (Aincrad mark) is a solid full-height silhouette and
+  overhangs the label's cap height and baseline; INSTALLED, PLAYSTATION and NINTENDO are lighter stroke glyphs. Every
+  tab icon in the same 18x18 box, centred on its label; the NerveGear scaled ~20-25% smaller inside its box (15-16 px);
+  NINTENDO widened to ~19-20 px if it then looks lighter. Brand tints and the single crimson line unchanged. Tour check:
+  equal icon boxes, centred on the label within 1 px.
