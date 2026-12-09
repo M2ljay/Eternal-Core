@@ -1003,3 +1003,16 @@ Matches BA/BB item for item, plus:
   back. Awaiting Vonn.
 - Note: Gemini's message still places AX notifications/icons/achievements in 3.4.28; Vonn moved all of that to Mark V
   (AY/AZ). 3.4.28 stays bug fixes only.
+
+## BD: 3.4.28 decisions (Vonn 17:40) and build split
+
+- BA7/BC7 controller layout card: Mark V. BA8/BC8: Vonn switched Discord's in-game overlay off; Core Health flags it if
+  it is ever on again (small check, in 3.4.28).
+- 3.4.28, the last Mark IV build (bug fixes only), four agents:
+  - pages (m4/3428-pages): AW1 Media plate, AW2 Steam Play out of the HDR hero layer, AW3 Steam Controller rows,
+    AW4 Library line z-order, AW6 title fade, AZ1 Apps couch-only + "Hide from Apps", BA3/BC5 game page Right press.
+  - perf (m4/3428-perf): AW7/AX1 long tasks (has-marks, pass-library), AW5 Power menu backdrop, BB5 Warp timing,
+    BA8 Discord overlay Health check.
+  - ingame (m4/3428-ingame): BA4/BB1/BB2/BC2 Steam menu rail and lines, BA5/BC4 no animated starfield in game,
+    BA6/BC1/BC3 Quick Access focus, scroll and stacked panels, BB3 Controller settings focus.
+  - mix (eternal/3428, Mix 1.6.2): BA1/BC6 Podcasts scroll in Quick Access, BA2/BC6 Select cycles the effects.
