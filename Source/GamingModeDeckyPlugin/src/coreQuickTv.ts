@@ -98,6 +98,68 @@ export function displayValue(display: QuickDisplay | null, words: QuickTvCopy): 
   return display.width && display.height ? `${display.width} × ${display.height}${display.refreshHz ? ` · ${display.refreshHz} Hz` : ""}` : "";
 }
 
+// ---- 3.4.26 (AN10) ----
+// Quick Access > Core > Health's "Test TV brightness" (agent POST /core/tv/brightness-test, TvControl.cs
+// TestBrightnessAsync): the agent steps the TV's brightness by 5 and back through each write route, reads every step back
+// and answers which route moved it; the slider uses that route from then on, or Windows' SDR brightness when none did.
+export type TvBrightnessRoute = "direct" | "alert-close" | "alert-press";
+const TV_ROUTES: readonly string[] = ["direct", "alert-close", "alert-press"];
+export type TvBrightnessTest = { ok: boolean; outcome?: string; level: number | null; working: TvBrightnessRoute | null; brightnessPath: "tv" | "windows-sdr" | null;
+  routes: Array<{ route: TvBrightnessRoute; moved: boolean; restored: boolean }> };
+export function parseTvBrightnessTest(raw: any): TvBrightnessTest | null {
+  if (!raw || typeof raw !== "object" || typeof raw.ok !== "boolean") return null;
+  const routes = Array.isArray(raw.routes) ? raw.routes.filter((step: any) => TV_ROUTES.includes(step?.route))
+    .map((step: any) => ({ route: step.route as TvBrightnessRoute, moved: step.moved === true, restored: step.restored === true })) : [];
+  return { ok: raw.ok, outcome: typeof raw.outcome === "string" ? raw.outcome : undefined, level: percent(raw.level),
+    working: TV_ROUTES.includes(raw.working) ? raw.working : null,
+    brightnessPath: raw.brightnessPath === "tv" || raw.brightnessPath === "windows-sdr" ? raw.brightnessPath : null, routes };
+}
+type TvTestWords = { test: string; testing: string; works: string; none: string; noneSdr: string; routes: Record<TvBrightnessRoute, string> };
+const TV_TEST_WORDS: Record<string, TvTestWords> = {
+  en: { test: "Test TV brightness", testing: "Testing the TV's brightness…", works: "TV brightness works through {route}.", none: "Nothing changed the TV's brightness.",
+    noneSdr: "Nothing changed the TV's brightness. The slider now sets Windows SDR brightness.", routes: { direct: "the direct setting", "alert-close": "a TV notice", "alert-press": "a TV notice with OK" } },
+  it: { test: "Prova luminosità TV", testing: "Prova della luminosità della TV…", works: "La luminosità della TV funziona tramite {route}.", none: "Nulla ha cambiato la luminosità della TV.",
+    noneSdr: "Nulla ha cambiato la luminosità della TV. Ora il cursore regola la luminosità SDR di Windows.", routes: { direct: "l'impostazione diretta", "alert-close": "un avviso della TV", "alert-press": "un avviso della TV con OK" } },
+  es: { test: "Probar brillo de la TV", testing: "Probando el brillo de la TV…", works: "El brillo de la TV funciona mediante {route}.", none: "Nada cambió el brillo de la TV.",
+    noneSdr: "Nada cambió el brillo de la TV. Ahora el control ajusta el brillo SDR de Windows.", routes: { direct: "el ajuste directo", "alert-close": "un aviso de la TV", "alert-press": "un aviso de la TV con OK" } },
+  fr: { test: "Tester la luminosité TV", testing: "Test de la luminosité de la TV…", works: "La luminosité de la TV fonctionne via {route}.", none: "Rien n'a changé la luminosité de la TV.",
+    noneSdr: "Rien n'a changé la luminosité de la TV. Le curseur règle maintenant la luminosité SDR de Windows.", routes: { direct: "le réglage direct", "alert-close": "un avis de la TV", "alert-press": "un avis de la TV avec OK" } },
+  de: { test: "TV-Helligkeit testen", testing: "TV-Helligkeit wird getestet…", works: "Die TV-Helligkeit funktioniert über {route}.", none: "Nichts hat die TV-Helligkeit geändert.",
+    noneSdr: "Nichts hat die TV-Helligkeit geändert. Der Regler stellt jetzt die Windows-SDR-Helligkeit ein.", routes: { direct: "die direkte Einstellung", "alert-close": "einen TV-Hinweis", "alert-press": "einen TV-Hinweis mit OK" } },
+  pt: { test: "Testar brilho da TV", testing: "A testar o brilho da TV…", works: "O brilho da TV funciona através de {route}.", none: "Nada mudou o brilho da TV.",
+    noneSdr: "Nada mudou o brilho da TV. O controlo passa a ajustar o brilho SDR do Windows.", routes: { direct: "a definição direta", "alert-close": "um aviso da TV", "alert-press": "um aviso da TV com OK" } },
+  uk: { test: "Перевірити яскравість ТВ", testing: "Перевірка яскравості ТВ…", works: "Яскравість ТВ працює через {route}.", none: "Ніщо не змінило яскравість ТВ.",
+    noneSdr: "Ніщо не змінило яскравість ТВ. Повзунок тепер керує яскравістю SDR Windows.", routes: { direct: "пряме налаштування", "alert-close": "повідомлення ТВ", "alert-press": "повідомлення ТВ з OK" } },
+  ru: { test: "Проверить яркость ТВ", testing: "Проверка яркости ТВ…", works: "Яркость ТВ работает через {route}.", none: "Ничто не изменило яркость ТВ.",
+    noneSdr: "Ничто не изменило яркость ТВ. Ползунок теперь управляет яркостью SDR Windows.", routes: { direct: "прямую настройку", "alert-close": "уведомление ТВ", "alert-press": "уведомление ТВ с OK" } },
+  zh: { test: "测试电视亮度", testing: "正在测试电视亮度…", works: "电视亮度可通过{route}调节。", none: "没有方式能改变电视亮度。",
+    noneSdr: "没有方式能改变电视亮度。滑块现在调节 Windows SDR 亮度。", routes: { direct: "直接设置", "alert-close": "电视通知", "alert-press": "电视通知加确定键" } },
+  ja: { test: "テレビの明るさをテスト", testing: "テレビの明るさをテスト中…", works: "テレビの明るさは{route}で変更できます。", none: "テレビの明るさは変わりませんでした。",
+    noneSdr: "テレビの明るさは変わりませんでした。スライダーは Windows の SDR の明るさを調整します。", routes: { direct: "直接設定", "alert-close": "テレビの通知", "alert-press": "テレビの通知と OK" } },
+  ko: { test: "TV 밝기 테스트", testing: "TV 밝기 테스트 중…", works: "TV 밝기는 {route}(으)로 바뀝니다.", none: "TV 밝기를 바꾼 방법이 없습니다.",
+    noneSdr: "TV 밝기를 바꾼 방법이 없습니다. 이제 슬라이더는 Windows SDR 밝기를 조절합니다.", routes: { direct: "직접 설정", "alert-close": "TV 알림", "alert-press": "TV 알림과 확인 버튼" } },
+  hi: { test: "टीवी चमक जाँचें", testing: "टीवी की चमक जाँची जा रही है…", works: "टीवी की चमक {route} से बदलती है।", none: "किसी तरीके से टीवी की चमक नहीं बदली।",
+    noneSdr: "किसी तरीके से टीवी की चमक नहीं बदली। अब स्लाइडर Windows SDR चमक बदलता है।", routes: { direct: "सीधी सेटिंग", "alert-close": "टीवी सूचना", "alert-press": "टीवी सूचना और OK" } },
+};
+export const tvBrightnessTestLanguages = Object.keys(TV_TEST_WORDS);
+export function tvBrightnessTestCopy(locale: string): TvTestWords {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return TV_TEST_WORDS[language === "ua" ? "uk" : language] ?? TV_TEST_WORDS.en;
+}
+// The line Health shows after the test, and whether it is a problem. A TV that did not answer: the panel's own "isn't answering".
+export function tvBrightnessTestLine(report: TvBrightnessTest | null, locale: string): { text: string; problem: boolean } {
+  const words = tvBrightnessTestCopy(locale);
+  if (!report || !report.ok) return { text: quickTvCopy(locale).tvBusy, problem: true };
+  if (report.working) return { text: words.works.replace("{route}", words.routes[report.working]), problem: false };
+  return { text: report.brightnessPath === "windows-sdr" ? words.noneSdr : words.none, problem: true };
+}
+// Offered while the TV is paired and not held by Stream mode (Health's "tv" row).
+export function tvBrightnessTestable(answer: { rows?: Array<{ id?: unknown; state?: unknown }> } | null | undefined): boolean {
+  const row = Array.isArray(answer?.rows) ? answer!.rows!.find(item => item?.id === "tv") : undefined;
+  return !!row && !["off", "not-paired", "stream-mode"].includes(String(row.state));
+}
+// ---- end 3.4.26 (AN10) ----
+
 // 3.4.19 (W18, Vonn's video: holding the D-pad on the TV volume slider rubber-banded: the slider ran ahead, webOS lagged
 // behind, and a stale status echo pulled the slider back before it jumped on again). The slider moves at once on every
 // tick; the TV is written at most once per TV_VOLUME_WRITE_MS, leading and trailing, one write in flight at a time (the

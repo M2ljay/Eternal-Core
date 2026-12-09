@@ -112,7 +112,9 @@ test("AC12: TV brightness on the main view (OLED light or backlight), written co
   assert.match(center, /label=\{ac12\.tvBrightness\}/);
   // The agent picks the key the TV takes (MarkIII.Tests TvTests: oledLight, else backlight).
   const tv = readFileSync(join(here, "..", "..", "GamingModeAgent", "GamingMode.Services", "TvControl.cs"), "utf8");
-  assert.match(tv, /SetOledLightMessage\(id, wanted, !oled\)/);
+  // 3.4.26 (AN10): each route tries the read key, then the other (TvControl.cs WriteBrightnessAsync).
+  assert.match(tv, /foreach \(bool writeOled in new\[\] \{ firstKey, !firstKey \}\)/);
+  assert.match(tv, /SetOledLightMessage\(id, wanted, writeOled\)/);
   assert.match(tv, /_brightnessIsOled/);
 });
 

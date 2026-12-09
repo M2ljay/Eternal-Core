@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -18,6 +20,10 @@ namespace GamingMode.Services;
 //        brightness, while the TV cannot be reached or refuses every picture write and HDR is on) or null; sdrLevel is
 //        Windows' level (0..100) on that path. The same answer comes back from POST.
 //   POST /core/tv/picture      {mode?: one of LgWebOsProtocol.PictureModes, oledLight?: 0..100}
+//   POST /core/tv/brightness-test   3.4.26 (AN10): Quick Access > Core > Health's "Test TV brightness" (TvController.
+//        TestBrightnessAsync): {ok, outcome, level, readKey, routes: [{route, key, moved, restored, before, after, detail}],
+//        working, brightnessPath}. working: the route that moved the brightness ("direct" | "alert-close" | "alert-press") or
+//        null; brightnessPath: the path the slider drives after the test. Takes several seconds.
 // The TV is reached with the saved pairing (DpapiTvPairingStore: the key stays encrypted at rest and is only handed to
 // the TV over the session); Stream mode holds the TV (nothing is sent). Main.py relays them (core_quick_display,
 // core_tv_audio, core_tv_picture); the plugin decides when the slider is the TV's (the output is the paired LG TV).
@@ -34,6 +40,12 @@ internal sealed partial class MarkIIIHost
 	private static object TvPictureView(TvController.TvPictureState picture) =>
 		new { ok = picture.Outcome == TvOutcome.Done, outcome = picture.Outcome.ToString(), mode = picture.Mode, oledLight = picture.OledLight, backlight = picture.Backlight, modes = LgWebOsProtocol.PictureModes,
 			brightnessPath = picture.Path, sdrLevel = picture.SdrLevel };
+
+	// 3.4.26 (AN10)
+	private static object TvBrightnessTestView(TvController.TvBrightnessTest test) =>
+		new { ok = test.Outcome == TvOutcome.Done, outcome = test.Outcome.ToString(), level = test.Level, readKey = test.ReadKey,
+			routes = test.Steps.Select(step => new { route = step.Route, key = step.Key, moved = step.Moved, restored = step.Restored, before = step.Before, after = step.After, detail = step.Detail }).ToArray(),
+			working = test.Working, brightnessPath = test.Path };
 
 	private static int? Percent(Dictionary<string, string?> body, string name) =>
 		body.TryGetValue(name, out string? text) && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value is >= 0 and <= 100 ? value : null;
@@ -88,5 +100,8 @@ internal sealed partial class MarkIIIHost
 				return Results.Json(TvPictureView(await _tv.SetOledLightAsync(level, TvQuickBudget, context.RequestAborted).ConfigureAwait(false)));
 			return Results.Json(new { ok = false, result = "bad-request" }, statusCode: 400);
 		}));
+		// 3.4.26 (AN10): not tied to the request's abort: a test that started finishes and restores the brightness.
+		app.MapPost("/core/tv/brightness-test", (Func<HttpContext, Task<IResult>>)(async context =>
+			Local(context) ? Results.Json(TvBrightnessTestView(await _tv.TestBrightnessAsync(TvQuickBudget, CancellationToken.None).ConfigureAwait(false))) : Results.StatusCode(403)));
 	}
 }

@@ -8,6 +8,8 @@ import { serverInputOk, type TvSettingsAnswer } from "./coreTvSettings";
 import { TextEntryModal } from "./CoreTvSettingsModal";
 import { dash348Copy } from "./core348DashLocale";
 import { openTvPairing } from "./CoreTvPair";
+// 3.4.26 (AN10)
+import { parseTvBrightnessTest, tvBrightnessTestable, tvBrightnessTestCopy, tvBrightnessTestLine } from "./coreQuickTv";
 
 // 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
 function deckyLoadedPlugins(): string[] {
@@ -199,6 +201,15 @@ export function HealthSection({ locale, page = false }: { locale: string; page?:
     catch { setResult({ text: `${action.label}: ${text.aFailed}`, problem: true }); }
     finally { setBusy(false); }
   };
+  // ---- 3.4.26 (AN10): "Test TV brightness": the agent tries each write route (+5 and back) and answers which one moved it.
+  const testTvBrightness = async () => {
+    setBusy(true);
+    setResult({ text: tvBrightnessTestCopy(locale).testing, problem: false });
+    try { setResult(tvBrightnessTestLine(parseTvBrightnessTest(await call<[], unknown>("core_tv_brightness_test")), locale)); }
+    catch { setResult(tvBrightnessTestLine(null, locale)); }
+    finally { setBusy(false); }
+  };
+  // ---- end 3.4.26 (AN10) ----
   const lines = answer ? healthLines(answer, locale) : [];
   const { attention, rest } = attentionFirst(lines);
   // Below the list: fixes of the information rows, then the other actions of the open rows. A fix two rows share (the
@@ -232,6 +243,12 @@ export function HealthSection({ locale, page = false }: { locale: string; page?:
           </ButtonItem>
         </PanelSectionRow>
       ))}
+      {/* 3.4.26 (AN10) */}
+      {tvBrightnessTestable(answer) && (
+        <PanelSectionRow>
+          <ButtonItem layout="below" disabled={busy} onClick={() => { void testTvBrightness(); }}>{tvBrightnessTestCopy(locale).test}</ButtonItem>
+        </PanelSectionRow>
+      )}
       {lines.filter(line => line.alertId).map(line => (
         <PanelSectionRow key={`dismiss-${line.alertId}`}>
           <ButtonItem layout="below" disabled={busy} onClick={() => dismiss(line.alertId!)}>
