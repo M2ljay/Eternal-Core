@@ -906,3 +906,8 @@ Findings:
   a 3 px six-stone bar. Rarity for RetroAchievements comes from RA's unlock percentages (The Collector, no key leaves it).
 - Order for 3.4.28: AX1 first, then the in-game restyle (needs a 3.4.27 in-game snapshot), AU/AX3-AX5 toasts with AT3 RA
   toasts, AX6 rarity. If that is too much for one build, AX6 moves to 3.4.29.
+- AX4 update: the cutouts arrived (Vonn 16:50; kept OUTSIDE the repo at /home/claude/work/cutouts3428/, 8 x 112x112
+  RGBA). They look like manufacturer product photos (Spider-Man 2 DualSense, Starfield Xbox, LEGO Wii Remote, 8BitDo).
+  Eternal-Core is a public repo and its releases are public, so bundling them would republish other companies' images.
+  Proposed: same rule as ColorGrade: Core reads them from %APPDATA%\GamingMode\controllers\ on the PC (copied there once,
+  never committed or shipped); a generic Core-drawn controller outline is the fallback. Awaiting Vonn.
