@@ -538,3 +538,26 @@ Every call below exists in the vendored ytmusicapi (mixins/uploads.py, playlists
 - Tests: backend unit tests for each section, routing, normalisation, the like path (create once, add, remove, no
   rate_song for uploads) and the playback order; callable parity; frozen-runtime check. No credential, cookie or
   playlist id in any log line.
+
+## AJ: Awesome Mix full-screen Now Playing: Centered Stage, 12 s idle, controller Up Next (Gemini spec, sent by Vonn 20:11; into 3.4.25, mix agent)
+
+Today: src/index.tsx fades the controls after a 5 s idle timer (idleTimerRef, ~1385-1450); particle visualizer in
+ParticleVisualizerLayer (~986).
+- AJ1 Idle: 12 s (was 5 s). Reset on any controller input (D-pad, sticks, face buttons, bumpers, triggers) and on
+  pointer/scrub. Paused (no countdown) while focus is in Up Next, while seeking or changing volume, and while playback
+  is paused. On expiry ("Just Listening"): top bar, controls dock and button hints fade out; the cover stays centred in
+  the visualizer halo and scales up ~10-12% (transform only); the top-left title/artist/album stay; a 2-3 px crimson
+  progress hairline runs along the bottom edge. Any button wakes the controls at once (that press only wakes).
+- AJ2 Centered Stage: cover centred horizontally, ~41% from the top with controls (~48% in Just Listening), inside the
+  Circle visualizer halo so it wraps the art evenly. Controls stacked under the cover: progress bar with -10 s / +10 s
+  pills, transport row, volume slider. Focus per Core: Play/Pause gunmetal at rest, flat crimson #E0314A + white short
+  line underneath when focused; secondary buttons #4B545D plate + short line; no blue anywhere.
+- AJ3 Album words: NOW PLAYING, title, artist, album in the top-left under the AWESOME MIX header, max-width ~28%,
+  long text truncated so nothing reaches the visualizer or cover.
+- AJ4 Up Next drawer: a right-side drawer, black at ~translucent over the starfield (stars stay visible), opened with X
+  or D-pad Right from the rightmost transport control. Opening moves focus into the list (on the playing or next track),
+  a Focusable list: Up/Down moves rows (#4B545D plate, 3 px crimson left bar, 1 px rgba(255,255,255,.06) hairlines);
+  A plays that track; Left, B or X closes and returns focus to Play/Pause. While open, cover and controls shift to ~39%
+  so nothing overlaps.
+- Rules: transform/opacity only, no layout reads in animation frames, nothing animates on page load; tour checks for
+  the idle timeout value, the drawer's focus hand-off and no-overlap (cover vs album words vs drawer).
