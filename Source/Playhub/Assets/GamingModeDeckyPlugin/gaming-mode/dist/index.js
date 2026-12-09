@@ -4148,6 +4148,12 @@ function requestQamContentFocusOnOpen(menu, deps) {
                     menu.SetQuickAccessContentFocusRequested(false);
             }
             catch { /* Steam clears it on use. */ } }, QAM_CONTENT_FOCUS_MS);
+            if (opened && deps.opened) {
+                try {
+                    deps.opened();
+                }
+                catch { /* The open watch tries again. */ }
+            }
             if (opened && deps.where)
                 deps.schedule(() => {
                     const where = read$5(() => deps.where());
@@ -4669,7 +4675,7 @@ function createGameColumnPatcher(createElement, hook) {
 }
 // ---- 3.4.24 (AD15): the game list's rows found on screen, through their React fibers ----
 // A DOM node's fiber (React's own expando on the node).
-function fiberOf$3(node) {
+function fiberOf$4(node) {
     try {
         const key = Object.keys(node ?? {}).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
         return key ? node[key] : undefined;
@@ -4681,7 +4687,7 @@ function fiberOf$3(node) {
 const rowKey = (key) => typeof key === "string" && (GAME_ITEM_KEYS.includes(key) || key.startsWith(GAME_ENTRY_PREFIX));
 // The game row a node belongs to: the first fiber up from it (at most `depth`) keyed like a game entry; "" when none.
 function rowKeyOf(node, depth = 10) {
-    let fiber = fiberOf$3(node);
+    let fiber = fiberOf$4(node);
     for (let i = 0; fiber && i < depth; i++, fiber = fiber.return) {
         const key = read$4(() => fiber.key);
         if (rowKey(key))
@@ -4692,7 +4698,7 @@ function rowKeyOf(node, depth = 10) {
 // The fiber keyed like a game entry above a row's node, and the component that renders it: the first function
 // component up from that fiber (the element list sits in its output).
 function findListOwner(node, depth = 10) {
-    let fiber = fiberOf$3(node), row;
+    let fiber = fiberOf$4(node), row;
     for (let i = 0; fiber && i < depth; i++, fiber = fiber.return)
         if (rowKey(read$4(() => fiber.key))) {
             row = fiber;
@@ -6366,6 +6372,405 @@ function core345Copy(locale) {
     return { ...en$l, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
 }
 
+// Eternal Core 3.4.28 (agent m4/3428-pages): queue AW1, AW3, AW4, AW6, AZ1 and BA3/BC5 (QUEUE-3.4.15 sections AW, AZ,
+// BA, BC), each proved against the 3.4.27 tour (ui-tour-3.4.27-20261209-161323: 38-media.jpg, 39-media-steam-menu,
+// 17-library-retro and 51-settings-core-controller-2 json) and Vonn's TV videos 9079 / 9080. Pure helpers, stylesheet
+// builders, the play bar's still guard and this round's tour checks (checks3428Pages, wired into coreUiChecks.ts
+// pageChecks). Self-contained (no imports). No has-selector and no class-substring selector anywhere.
+const ROOT$3 = "html[data-core-ui]";
+const BOOST$4 = ":not(#core-ui-boost)";
+const imp$5 = (block) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
+// ---- AW1: Core's focus plate on a page-sized focusable ----
+// 38-media.jpg: the whole Media page one #4B545D plate (75,84,93 from y 57 to 1020 of 1080) with the short crimson line
+// centred at its foot. 39-media-steam-menu.json names the element: div._3nWSY9HJwc9HWeByKWggV6.ClipManager.Panel.Focusable
+// (0,40 1348x678), empty (no captures), read by the palette reader (coreUiDom.ts markGamePalette) with
+// data-core-pal-shape="compact": isCompactShape takes anything no more than 2.5 times as wide as it is tall, and
+// 1348 <= 678 x 2.5. Focused, game-palette's "[data-core-pal-seen][data-core-pal-shape=compact]:not([data-core-pal])
+// focused" rule drew FOCUS_UNDER on it (plate + line). Media's own 3.4.11 rule that clears a wrapper's focus fill weighs
+// (0,6,1) against that rule's (0,10,1) and lost; 3.4.26 hid it behind the empty state, which 3.4.27 (AV9) holds back.
+// Now the reader marks an element covering at least PAGE_SHARE_3428 of the window "page" (never "compact"), and a
+// focused "page" element, or Steam's unhashed ClipManager (Media's grid, before anything is read), draws no plate, no
+// line and no bar: only leaf tiles and toolbar controls show focus.
+const PAGE_SHAPE_ATTRIBUTE_3428 = "data-core-pal-shape";
+const PAGE_SHAPE_3428 = "page";
+const PAGE_SHARE_3428 = 0.5;
+function pagePlate3428Css() {
+    // The element itself focused only (as game-palette's rules): a page-sized host merely holding the focus keeps its fill.
+    const self = ":is(.gpfocus,:focus-visible)";
+    const at = [`${ROOT$3} [${PAGE_SHAPE_ATTRIBUTE_3428}="${PAGE_SHAPE_3428}"]${BOOST$4.repeat(4)}${self}`, `${ROOT$3} .ClipManager${BOOST$4.repeat(4)}${self}`];
+    const all = [...at, ...at.map(sel => `${sel}::before`), ...at.map(sel => `${sel}::after`)];
+    return `${all.join(",")}{${imp$5({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent" })}}`;
+}
+function rgba3428(value) {
+    const match = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/.exec(String(value ?? ""));
+    if (!match)
+        return undefined;
+    return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] === undefined ? 1 : Number(match[4]) };
+}
+const isPlate = (c) => !!c && c.a > 0.3 && Math.abs(c.r - 75) <= 3 && Math.abs(c.g - 84) <= 3 && Math.abs(c.b - 93) <= 3;
+// Core's line drawn as background layers: two radial caps and a linear bar (coreFocus.ts focusLineLayers).
+const isCoreLine = (image) => /radial-gradient\(/.test(String(image ?? "")) && /linear-gradient\(/.test(String(image ?? ""));
+// Pure: a focused element covering PAGE_SHARE_3428 of the window carries neither the plate nor Core's line.
+function bigPlateVerdict3428(seen) {
+    const big = seen.filter(item => item.share >= PAGE_SHARE_3428);
+    if (!big.length)
+        return [];
+    const bad = big.find(item => isPlate(rgba3428(item.fill)) || isCoreLine(item.image));
+    return [bad ? { id: "bigPlate", ok: false, why: `a focused element covering ${Math.round(bad.share * 100)}% of the screen carries Core's focus ${isPlate(rgba3428(bad.fill)) ? "plate" : "line"}`, where: bad.where }
+            : { id: "bigPlate", ok: true }];
+}
+// ---- AW3: Settings > Controller > Steam Controller ----
+// 51-settings-core-controller-2.json: Core's merged Controller page wraps Steam's page in
+// div.core-settings-merged[data-core-settings-page="controller"] > section.core-settings-card.core-settings-steam
+// [data-core-settings-steam]. 3.4.27's reader (core3427Core.ts markSettings3427) skipped everything under
+// [data-core-settings-page] as Core's own, so no Steam row there was marked (every row: data-core-3427-seen, no
+// data-core-settings-slab; "Active", div._223285Dy0k1D6k12cLntfx._1ho9h4BUEDODxwgDLQIUxv, still rgb(26, 159, 255)); the
+// reader now reads Steam's section inside Core's page. The rows themselves: "Use Nintendo Button Layout",
+// div.eKmEXJCm_lgme24Fp_HWt...Panel.Focusable (308,481 1002x64, rgb(35, 38, 46) at rest, matched only by "dialog-fields":
+// gamepaddialog Field) sits one wrapper down (div._3Q8Vc4HcvrUZVLqnC1hTXT under .DialogControlsSection), so 3.4.26's
+// settingsRows3426Css ("DialogControlsSection > .Panel.Focusable") never reached it. Every Settings field row, and every
+// row one wrapper down, is now flat at rest from the stylesheet itself (first frame, no reader); focused it keeps the
+// shared row focus (dialog-fields).
+function settingsRows3428Css(fields) {
+    const rows = [...fields.filter(Boolean), ".DialogControlsSection > .Panel.Focusable", ".DialogControlsSection > * > .Panel.Focusable"];
+    const at = rows.map(row => `${ROOT$3} ${row}:is([data-core-route="settings"] *)${BOOST$4.repeat(2)}:not(.gpfocus):not(.gpfocuswithin):not(:focus-visible)`);
+    return `${at.join(",")}{${imp$5({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`;
+}
+// Pure: a Settings row at rest is a wide, dark, opaque-ish plate (the 51-settings jpg's rgb(35, 38, 46)).
+function restingRowVerdict3428(rows) {
+    if (!rows.length)
+        return [];
+    const slab = rows.find(row => {
+        const c = rgba3428(row.fill);
+        if (!c || c.a <= 0.05)
+            return false;
+        const light = (Math.max(c.r, c.g, c.b) + Math.min(c.r, c.g, c.b)) / 510;
+        return light <= 0.45 && row.columnWidth > 0 && row.width >= row.columnWidth * 0.7 && row.height >= 30 && row.height <= 160;
+    });
+    return [slab ? { id: "settingsRowRest", ok: false, why: `a Settings row wears a plate at rest (${String(slab.fill)})`, where: slab.where } : { id: "settingsRowRest", ok: true }];
+}
+// ---- AW4: the Library's focus line under the cover ----
+// libraryLinePaint (coreUiChecks.ts) failed 0/3 on every Library capture. 17-library-retro.json names what answered its
+// hit test: div._3vHkmRShhzwd67_MtEq8-n._11p6Fm47YPaY-YjtuLYMMJ (36,164 1276x1474, display grid): the grid itself, the
+// focused cover's own ancestor, not the next row. An ancestor paints under its positioned descendants, so it cannot
+// cover the line: the hit test fell through Steam's cover (its subtree did not answer), it did not find a paint over the
+// line. 3.4.26's capture failed the same way with the line inside the art (bottom 4px), where nothing else could sit.
+// The pixels agree: 17-library-retro.jpg shows the line at y 432-433 (CSS px; rgb(240-244, 49-50, 78-83)) under the cover
+// at x 120-140. The paint order holds by the snapshot: the focused cover div.WYgDg9NyCcMIVuMyZ_NBC is positioned with
+// z-index 20 (its ::after Core's line at LIBRARY_LINE_Z), every other cover positioned with z-index auto, the next row's
+// covers starting at y 472 (the line ends at 434). libraryLineStack proves that order from computed styles (no hit test):
+// the focused cover's z above every cover below it, and no ancestor up to the scroller clipping the line vertically.
+function lineStackVerdict3428(seen) {
+    if (!Number.isFinite(seen.lineBottom))
+        return [];
+    if (seen.clip)
+        return [{ id: "libraryLineStack", ok: false, why: `an ancestor clips the line under the cover: ${seen.clip}`.slice(0, 220) }];
+    const over = seen.below.find(item => item.z >= seen.coverZ);
+    return [over ? { id: "libraryLineStack", ok: false, why: `a cover below the focused one stacks at z ${over.z} (the focused cover ${seen.coverZ})`, where: over.where } : { id: "libraryLineStack", ok: true }];
+}
+// Pure: the hit test of libraryLinePaint answered by an ancestor of the cover is a fall-through, never a paint over it.
+const fellThrough3428 = (top, cover) => { try {
+    return !!top && !!cover && top !== cover && typeof top.contains === "function" && top.contains(cover);
+}
+catch {
+    return false;
+} };
+// ---- AW6: Home's title on Consoles, Recents and Club ----
+// homeSettled warned "Home loaded with the title fading in" on all three: coreHomeScreen.tsx HeroTitle drew the first
+// title still (3.4.26 AN1) but faded in every later change, and these pages change their title without the user: the
+// Consoles row reorders when the club's picks arrive (a pick leads it), a Recent game's name arrives after the first
+// render. A change before the user has moved the focus (the settle guard's data-core-moved on <html>) is drawn still,
+// at opacity 1 from its first paint; only a move the user made crossfades. Pure.
+const MOVED_ATTRIBUTE_3428 = "data-core-moved";
+function titleStill3428(prior, moved) {
+    return !prior || !moved;
+}
+function userMoved3428(element) {
+    try {
+        return !!element?.ownerDocument?.documentElement?.hasAttribute?.(MOVED_ATTRIBUTE_3428);
+    }
+    catch {
+        return false;
+    }
+}
+// ---- AZ1: Home > Apps, couch apps only ----
+// Vonn (9 Dec 16:58): keep what is watched, played or talked to from the couch (Claude, Nuvio, Stremio, YouTube,
+// XBPlay, plus Task manager and Add app); tools go (Lossless Scaling, OBS Studio, SAO Utils 2, Start11 x2, SteamVR,
+// Wallpaper Engine and anything like them). Rule: a non-Steam shortcut counts unless it is a ROM (3.4.27's rule) or is
+// named like a utility; Steam software counts only when it is a media / streaming app (coreApps.tsx isMediaAppName, or
+// one of COUCH_APPS_3428). Any tile can also be hidden from its Options (A Options menu entry "Hide from Apps"), kept in
+// Steam's localStorage (APPS_HIDDEN_KEY_3428, as Core's other UI settings), and shown again from the Add app tile's Options.
+const COUCH_APPS_3428 = /^(?:claude|xbplay|geforce now|boosteroid|chatgpt)\b/i;
+const UTILITY_APPS_3428 = new RegExp([
+    "lossless scaling", "obs(?: studio)?", "sao utils", "start11", "startallback", "start ?is ?back", "steamvr", "wallpaper engine", "lively wallpaper",
+    "rainmeter", "fences", "windowblinds", "displayfusion", "translucenttb", "explorerpatcher", "powertoys", "autohotkey", "process lasso",
+    "msi afterburner", "rivatuner", "hwinfo", "cpu-z", "gpu-z", "hwmonitor", "ds4windows", "dsx", "dualsensex", "x360ce", "joytokey", "antimicrox",
+    "steam rom manager", "emudeck", "playnite", "launchbox", "reshade", "special k", "cheat engine", "wemod", "vortex", "mod organizer",
+    "geforce experience", "nvidia app", "amd software", "adrenalin", "armou?ry crate", "icue", "g hub", "razer synapse", "signalrgb", "openrgb",
+    "voicemeeter", "equalizer apo", "soundswitch", "sunshine", "apollo", "virtual desktop", "oculus", "meta quest link", "vr ?chat ?tools?",
+    "task manager", "control panel", "command prompt", "cmd", "powershell", "windows terminal", "file explorer", "notepad", "7-zip", "winrar", "everything", "ccleaner",
+].map(word => `(?:${word})`).join("|").replace(/^/, "^(?:").concat(")(?:\\b|$)"), "i");
+const isUtilityApp3428 = (name) => UTILITY_APPS_3428.test(String(name ?? "").trim());
+// Whether an app Steam lists (homeSteamApps3427's result) counts as a couch app. `media`: coreApps.tsx isMediaAppName. Pure.
+function isCouchApp3428(app, media) {
+    if (isUtilityApp3428(app.name))
+        return false;
+    return app.kind === "shortcut" || media(app.name) || COUCH_APPS_3428.test(app.name.trim());
+}
+const APPS_HIDDEN_KEY_3428 = "core.ui.apps-hidden";
+const APPS_HIDDEN_MAX_3428 = 200;
+function readHiddenApps3428(store) {
+    try {
+        const raw = JSON.parse(String(store?.getItem(APPS_HIDDEN_KEY_3428) ?? "[]"));
+        if (!Array.isArray(raw))
+            return [];
+        const out = [];
+        for (const item of raw.slice(0, APPS_HIDDEN_MAX_3428)) {
+            const id = String(item?.id ?? "").slice(0, 300), name = String(item?.name ?? "").slice(0, 120);
+            if (id && !out.some(other => other.id === id))
+                out.push({ id, name: name || id });
+        }
+        return out;
+    }
+    catch {
+        return [];
+    }
+}
+function writeHiddenApps3428(store, list) {
+    const clean = readHiddenApps3428({ getItem: () => JSON.stringify(list), setItem() { } });
+    try {
+        store?.setItem(APPS_HIDDEN_KEY_3428, JSON.stringify(clean));
+    }
+    catch { /* This session only. */ }
+    return clean;
+}
+const hideApp3428 = (list, app) => list.some(item => item.id === app.id) ? list : [...list, app];
+const APPS_WORDS = {
+    en: { hide: "Hide from Apps", hidden: "Hidden apps", none: "No hidden apps.", shown: "Show in Apps", save: "Save" },
+    it: { hide: "Nascondi da App", hidden: "App nascoste", none: "Nessuna app nascosta.", shown: "Mostra in App", save: "Salva" },
+    es: { hide: "Ocultar de Apps", hidden: "Apps ocultas", none: "No hay apps ocultas.", shown: "Mostrar en Apps", save: "Guardar" },
+    fr: { hide: "Masquer des Apps", hidden: "Apps masquées", none: "Aucune app masquée.", shown: "Afficher dans Apps", save: "Enregistrer" },
+    de: { hide: "Aus Apps ausblenden", hidden: "Ausgeblendete Apps", none: "Keine ausgeblendeten Apps.", shown: "In Apps zeigen", save: "Speichern" },
+    pt: { hide: "Ocultar das Apps", hidden: "Apps ocultas", none: "Nenhuma app oculta.", shown: "Mostrar nas Apps", save: "Guardar" },
+    uk: { hide: "Сховати з Програм", hidden: "Сховані програми", none: "Немає схованих програм.", shown: "Показати в Програмах", save: "Зберегти" },
+    ru: { hide: "Скрыть из Приложений", hidden: "Скрытые приложения", none: "Нет скрытых приложений.", shown: "Показать в Приложениях", save: "Сохранить" },
+    zh: { hide: "从应用中隐藏", hidden: "已隐藏的应用", none: "没有隐藏的应用。", shown: "在应用中显示", save: "保存" },
+    ja: { hide: "アプリから隠す", hidden: "非表示のアプリ", none: "非表示のアプリはありません。", shown: "アプリに表示", save: "保存" },
+    ko: { hide: "앱에서 숨기기", hidden: "숨긴 앱", none: "숨긴 앱이 없습니다.", shown: "앱에 표시", save: "저장" },
+    hi: { hide: "ऐप्स से छिपाएँ", hidden: "छिपे हुए ऐप्स", none: "कोई छिपा ऐप नहीं।", shown: "ऐप्स में दिखाएँ", save: "सहेजें" },
+};
+function appsWords3428(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return APPS_WORDS[language === "ua" ? "uk" : language] ?? APPS_WORDS.en;
+}
+// ---- BA3 / BC5: the game page holds still while the focus moves along the play bar ----
+// Videos 9079 (ROM, 50 Cent: Bulletproof, Install) and 9080 (Steam, Sword Art Online): D-pad Right from Play / Install
+// took the page down to screen two (Steam's compact header strip with the play bar at the top, the tab row under it),
+// then back. 3.4.27 (AV6) kept Core's keeper from starting that scroll; it was not the keeper. Both pages share Steam's
+// play section (23-game-steam.json and 31-game-rom.json: div._3scbHORkYB7utTUGfkMCC_, the ROM's also
+// .romm-core-playbar), whose controls Core and The Collector both treat as screen one (coreUi.ts watchGameView only
+// moves the page when the focus leaves or enters it; The Collector's holdScreens the same). What moves the page is
+// Steam's own reveal of the newly focused control: its focus navigation scrolls the page scroller a few px towards the
+// control (the icons end at 709 against a band of 701-707), and Steam's game page turns any scroll from the top into
+// its compact screen-two layout. The guard: when the focus lands on a play-bar control while the page rests at its top
+// (screen one), the bar is marked PLAYBAR_STILL_ATTRIBUTE_3428 and any scroll of the page scroller away from the top is
+// undone in the same frame (a capture listener on the document runs before Steam's own on the scroller), for as long
+// as the focus stays in the bar. A focus leaving the bar (Down to the tabs) lifts it first, so Core's and The
+// Collector's own slide to screen two run as before; Up into the bar from screen two is not held (the page is not at
+// its top) until the slide back has arrived. Published to The Collector in core.gameView (playBarStill).
+const PLAYBAR_STILL_ATTRIBUTE_3428 = "data-core-playbar-still";
+const PLAYBAR_STILL_3428 = Object.freeze({ version: 1, attribute: PLAYBAR_STILL_ATTRIBUTE_3428, holds: "the page scroller at its top while the focus moves inside the play bar on screen one",
+    rule: "a focus move between two play-bar controls never scrolls the page; leaving the bar (Down) is the plugin's own screen-two slide" });
+const PLAYBAR_TOP_SLACK_PX = 1;
+// Pure: whether a focus landing in the play bar holds the page (the page at its top).
+const holdsPlayBar3428 = (inBar, scrollTop) => Number.isFinite(scrollTop) && scrollTop <= PLAYBAR_TOP_SLACK_PX;
+function pageScrollerOf(element, view) {
+    for (let node = element?.parentElement, i = 0; node && i < 40; node = node.parentElement, i++) {
+        try {
+            const overflow = String(view?.getComputedStyle?.(node)?.overflowY ?? "");
+            if ((overflow === "auto" || overflow === "scroll" || overflow === "overlay") && node.scrollHeight > node.clientHeight)
+                return node;
+        }
+        catch {
+            return undefined;
+        }
+    }
+    return undefined;
+}
+function installPlayBarStill3428(doc, bars, count) {
+    const view = doc?.defaultView;
+    let held;
+    const scrollers = new WeakMap();
+    const release = () => { if (!held)
+        return; try {
+        held.bar.removeAttribute(PLAYBAR_STILL_ATTRIBUTE_3428);
+    }
+    catch { /* Gone. */ } held = undefined; };
+    const onFocus = (event) => {
+        try {
+            const selector = bars();
+            const target = event?.target;
+            const bar = selector && typeof target?.closest === "function" ? target.closest(selector) : null;
+            if (!bar) {
+                release();
+                return;
+            }
+            if (held?.bar === bar)
+                return;
+            release();
+            let scroller = scrollers.get(bar);
+            if (!scroller || !scroller.isConnected || !scroller.contains(bar)) {
+                scroller = pageScrollerOf(bar, view);
+                if (scroller)
+                    scrollers.set(bar, scroller);
+            }
+            if (!scroller || !holdsPlayBar3428(true, Number(scroller.scrollTop) || 0))
+                return;
+            held = { bar, scroller };
+            bar.setAttribute(PLAYBAR_STILL_ATTRIBUTE_3428, "");
+        }
+        catch {
+            release();
+        }
+    };
+    const onScroll = (event) => {
+        const current = held;
+        if (!current || event?.target !== current.scroller)
+            return;
+        try {
+            if (!current.bar.isConnected) {
+                release();
+                return;
+            }
+            if ((Number(current.scroller.scrollTop) || 0) > PLAYBAR_TOP_SLACK_PX) {
+                current.scroller.scrollTop = 0;
+                count?.("playbar-still");
+            }
+        }
+        catch { /* Steam's scroll stands. */ }
+    };
+    try {
+        doc.addEventListener("focusin", onFocus, true);
+        doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    }
+    catch {
+        return () => { };
+    }
+    return () => {
+        release();
+        try {
+            doc.removeEventListener("focusin", onFocus, true);
+            doc.removeEventListener("scroll", onScroll, true);
+        }
+        catch { /* Gone. */ }
+    };
+}
+// Pure: a held play bar's page sits at its top.
+function playBarStillVerdict3428(seen) {
+    if (!seen || !Number.isFinite(seen.scrollTop))
+        return [];
+    return [seen.scrollTop <= PLAYBAR_TOP_SLACK_PX + 1 ? { id: "playBarStill", ok: true } : { id: "playBarStill", ok: false, why: `the focus is on the play bar and the page is scrolled ${Math.round(seen.scrollTop)} px`, where: seen.where }];
+}
+// ---- This round's tour checks (coreUiChecks.ts pageChecks) ----
+//   bigPlate          no focused element covering half the screen or more carries Core's plate or line (AW1).
+//   settingsRowRest   in Settings, no row at rest wears a dark plate (AW3).
+//   libraryLineStack  the focused Library cover stacks above every cover below it and no ancestor clips its line (AW4).
+//   playBarStill      while the play bar holds the page (data-core-playbar-still), the page sits at its top (BA3).
+const all3428 = (root, selector, max = 400) => { try {
+    return Array.from(root?.querySelectorAll?.(selector) ?? []).slice(0, max);
+}
+catch {
+    return [];
+} };
+const rectOf$5 = (node) => { try {
+    const r = node?.getBoundingClientRect?.();
+    return r && r.width > 0 && r.height > 0 ? r : undefined;
+}
+catch {
+    return undefined;
+} };
+const labelOf$2 = (node) => { try {
+    return `${String(node.tagName ?? "").toLowerCase()}${Array.from(node.classList ?? []).slice(0, 2).map(name => `.${name}`).join("")}`;
+}
+catch {
+    return "?";
+} };
+const zOf = (value) => { const z = Number.parseInt(String(value ?? ""), 10); return Number.isFinite(z) ? z : 0; };
+function checks3428Pages(doc, dom = {}) {
+    const out = [];
+    const view = doc?.defaultView;
+    if (!view)
+        return out;
+    const style = (node, pseudo) => { try {
+        return view.getComputedStyle(node, pseudo);
+    }
+    catch {
+        return undefined;
+    } };
+    const vw = Number(view.innerWidth) || 0, vh = Number(view.innerHeight) || 0;
+    const steps = [
+        () => {
+            if (!(vw > 0 && vh > 0))
+                return [];
+            return bigPlateVerdict3428(all3428(doc, ".gpfocus,:focus-visible", 40).map(node => {
+                const r = rectOf$5(node);
+                const s = style(node);
+                return { share: r ? (Math.min(r.width, vw) * Math.min(r.height, vh)) / (vw * vh) : 0, fill: s?.backgroundColor, image: s?.backgroundImage, where: labelOf$2(node) };
+            }));
+        },
+        () => {
+            if (doc.documentElement?.getAttribute?.("data-core-route") !== "settings")
+                return [];
+            const column = all3428(doc, ".DialogContent_InnerWidth", 4).map(rectOf$5).find(Boolean);
+            if (!column)
+                return [];
+            const rows = all3428(doc, ".DialogControlsSection .Panel.Focusable", 120).filter(node => !node.matches?.(".gpfocus,.gpfocuswithin") && !node.closest?.(".gpfocus"));
+            return restingRowVerdict3428(rows.map(node => ({ node, r: rectOf$5(node) })).filter(item => !!item.r && item.r.bottom > 0 && item.r.top < vh)
+                .map(item => ({ fill: style(item.node)?.backgroundColor, width: item.r.width, columnWidth: column.width, height: item.r.height, where: labelOf$2(item.node) })));
+        },
+        () => {
+            if (!dom.capsule)
+                return [];
+            const cover = all3428(doc, `[data-core-library-scroller] ${dom.capsule}`).find(node => node.matches?.(".gpfocus,.gpfocuswithin"));
+            const scroller = cover?.closest?.("[data-core-library-scroller]");
+            const box = rectOf$5(cover);
+            if (!cover || !scroller || !box)
+                return [];
+            const after = style(cover, "::after");
+            if (!after || after.content === "none")
+                return [];
+            const scale = box.width / Math.max(1, Number(cover.offsetWidth) || box.width);
+            const lineBottom = box.top + ((Number.parseFloat(String(after.top)) || 0) + (Number.parseFloat(String(after.height)) || 3)) * scale;
+            let clip;
+            for (let node = cover.parentElement, i = 0; node && node !== scroller && i < 12; node = node.parentElement, i++) {
+                const s = style(node), r = rectOf$5(node);
+                const clips = /hidden|clip|scroll|auto/.test(String(s?.overflowY ?? "visible")) || /paint|strict|content/.test(String(s?.contain ?? "")) || (s?.clipPath && s.clipPath !== "none");
+                if (clips && r && r.bottom < lineBottom - 0.5) {
+                    clip = `${labelOf$2(node)} (overflow-y ${s?.overflowY}, bottom ${Math.round(r.bottom)})`;
+                    break;
+                }
+            }
+            const below = all3428(scroller, dom.capsule, 120).filter(node => node !== cover).map(node => ({ node, r: rectOf$5(node) }))
+                .filter(item => !!item.r && item.r.top >= box.bottom - 1 && item.r.top < lineBottom + 60).map(item => ({ z: zOf(style(item.node)?.zIndex), where: labelOf$2(item.node) }));
+            return lineStackVerdict3428({ coverZ: zOf(style(cover)?.zIndex), below, clip, lineBottom });
+        },
+        () => {
+            const bar = all3428(doc, `[${PLAYBAR_STILL_ATTRIBUTE_3428}]`, 2).find(rectOf$5);
+            if (!bar)
+                return [];
+            const scroller = pageScrollerOf(bar, view);
+            return scroller ? playBarStillVerdict3428({ scrollTop: Number(scroller.scrollTop) || 0, where: labelOf$2(scroller) }) : [];
+        },
+    ];
+    for (const step of steps) {
+        try {
+            out.push(...step());
+        }
+        catch { /* The next check. */ }
+    }
+    return out;
+}
+
 const { Focusable: Focusable$D, DialogButton: DialogButton$s } = CompatUI;
 const host$5 = () => (typeof window === "undefined" ? {} : window);
 const en$k = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
@@ -6936,6 +7341,10 @@ function publishGameView() {
             // (and no Steam guide rows then); appId: the Steam app id (a Steam game's Steam guide rows) or the ROM's shortcut id
             // (only remembers when its walkthrough was last opened). Draws nothing when it has nothing to offer.
             WalkthroughGuides: CoreWalkthroughGuides,
+            // 3.4.28 (BA3/BC5): Core holds the page scroller at its top while the focus moves between play-bar controls on
+            // screen one, on Steam's page and a ROM's alike (the bar carries data-core-playbar-still meanwhile). A plugin never
+            // scrolls the page for such a move; leaving the bar (Down) is its own screen-two slide, as before. Added field.
+            playBarStill: PLAYBAR_STILL_3428,
         });
     }
     catch { /* Optional. */ }
@@ -7071,8 +7480,8 @@ function romGuidesLabel(locale) {
 // imports: the tour's animation wait (AS4), the stylesheet that stops Steam's hidden top-bar download indicator (AS4), and
 // the hold that keeps Media and Downloads from flashing their empty state while the Steam menu opens over them (AV9).
 const ROOT$2 = "html[data-core-ui]";
-const BOOST$2 = ":not(#core-ui-boost)";
-const imp$3 = (block) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
+const BOOST$3 = ":not(#core-ui-boost)";
+const imp$4 = (block) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
 // ---- AS4 (tour ui-tour-3.4.26-20261209-020347, steps 1-15: "timeout: 1 animation(s) still running (stroke-dashoffset on
 // circle)" while Aliens: Fireteam Elite downloaded; step 16, once it finished, settled) ----
 // The element: Steam's own download indicator in the top bar (header.HeaderDownloadContainer with its DownloadStarted /
@@ -7087,8 +7496,8 @@ const HIDDEN_HOLDER_DEPTH = 40;
 const HEADER_DOWNLOAD_ATTRIBUTE_3427 = "data-core-header-download";
 function captureCss3427(headerParts) {
     const holders = [`[${HEADER_DOWNLOAD_ATTRIBUTE_3427}]`, ...headerParts.filter(part => !!part && !/[{};]|:has\(|\[class\*=/.test(part))];
-    const at = holders.flatMap(holder => [`${ROOT$2} ${holder}${BOOST$2}`, `${ROOT$2} ${holder}${BOOST$2} *`]);
-    return `${at.join(",")}{${imp$3({ transition: "none", animation: "none" })}}`;
+    const at = holders.flatMap(holder => [`${ROOT$2} ${holder}${BOOST$3}`, `${ROOT$2} ${holder}${BOOST$3} *`]);
+    return `${at.join(",")}{${imp$4({ transition: "none", animation: "none" })}}`;
 }
 // Whether an element is drawn at all: false when it or an ancestor is display none, or it is visibility hidden (an
 // inherited value, so its own computed style says it). checkVisibility answers both where Chromium has it; otherwise the
@@ -7235,6 +7644,184 @@ function keepLast(memory, next, now, covered, keepMs = KEEP_LAST_MS) {
     memory.value = undefined;
     memory.at = undefined;
     return undefined;
+}
+
+// Eternal Core 3.4.28 (agent m4/3428-perf): queue AW7/AX1 (Library long tasks), AW5 (Power menu backdrop), BB5 (Warp
+// after the game's window), each against the 3.4.27 tours (ui-tour-3.4.27-20261209-161323 index.json per-step perf and
+// 82-power-menu; the in-game tour 20261209-173535 index.json and its launch notes). Pure helpers, the Power menu's sheet
+// part and this round's tour checks (checks3428Perf, wired into coreUiChecks.ts pageChecks). Self-contained (no
+// imports): tests/core3428-perf.test.mjs loads it alone. No has-selector and no class-substring selector in any CSS here.
+const BOOST$2 = ":not(#core-ui-boost)";
+const imp$3 = (block) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
+// ---- AW7/AX1: Core's work during a Library scroll ----
+// What the 3.4.27 records show (index.json, library-*-2..6): every Core long task is one "change-settle" ui-pass (the
+// passes PASS_SETTLE_MS after a tab switch) that landed while the walk was scrolling the grid: ui-pass 78-95 ms =
+// pass-library 44-52 ms + has-marks 24-30 ms + the rest. The same pass in the full 3.4.26 run (ui-tour-3.4.26-...-014847:
+// 36 long tasks) cost 76-110 ms (pass-library 38-57, has-marks 27-37): it did not grow in 3.4.27. The "0 long tasks" of
+// 3.4.26 was its second, partial run (020347: two tabs, entered already settled). Nothing of AS12's cover-bar scan or
+// AS8's settings marks shows in those tasks (both run outside the timed phases, and the unattributed rest of the pass is
+// the same ~11-12 ms in both builds).
+// - pass-library reads layout (8 tiles' boxes, the grid scroller's computed style, the strip's and row's boxes, up to 120
+//   covers' corner badges): mid-scroll, with Steam's virtualized grid adding rows every frame, each read is a forced
+//   layout. A pass that is not a route change (a settle, a mutation, a resize) leaves the Library's layout work out while
+//   the page scrolled in the last LIBRARY_SCROLL_IDLE_MS, and runs it once the scrolling stops (coreUi.ts).
+// - has-marks: the marks' gates (coreHasMarks.ts hasMarkGates) leave out the relational queries of marks whose parts are
+//   not in the document.
+const LIBRARY_SCROLL_IDLE_MS = 350;
+const LIBRARY_CATCHUP_POLL_MS = 150;
+const LIBRARY_CATCHUP_MAX_MS = 10000;
+// Whether a pass leaves the Library's layout work for later. Pure.
+function deferLibraryWork3428(seen) {
+    if (seen.route !== "library" || !seen.reason || seen.reason === "route")
+        return false;
+    return Number.isFinite(seen.scrollAt) && seen.now - seen.scrollAt < LIBRARY_SCROLL_IDLE_MS;
+}
+// Whether a deferred catch-up runs now: the scrolling stopped, or it has waited LIBRARY_CATCHUP_MAX_MS. Pure.
+function libraryCatchUpDue3428(seen) {
+    return seen.now - seen.scrollAt >= LIBRARY_SCROLL_IDLE_MS || seen.now - seen.since >= LIBRARY_CATCHUP_MAX_MS;
+}
+// The tour's budget: no Core task over CORE_TASK_BUDGET_MS while a Library tab scrolls.
+const CORE_TASK_BUDGET_MS = 50;
+// The longest of Core's timed spans (corePerf.ts, absolute ms) that started at or after `from` and outside the paused
+// gaps; nested spans (a pass's phases) are inside their pass, so the longest is the outermost. Pure.
+function longestCoreSpan3428(spans, from, gaps = []) {
+    let best;
+    for (const span of spans ?? []) {
+        const start = Number(span?.start), end = Number(span?.end);
+        if (!Number.isFinite(start) || !(end >= start) || start < from)
+            continue;
+        if (gaps.some(([a, b]) => start >= a && start <= b))
+            continue;
+        const ms = end - start;
+        if (!best || ms > best.ms)
+            best = { ms, by: String(span.name) };
+    }
+    return best ? { ms: Math.round(best.ms * 10) / 10, by: best.by } : undefined;
+}
+// A Library walk's Core task over the budget. Pure.
+function coreTaskVerdict3428(key, perf) {
+    if (!/^library-/.test(String(key ?? "")) || perf?.coreTaskMaxMs === undefined)
+        return [];
+    return perf.coreTaskMaxMs > CORE_TASK_BUDGET_MS
+        ? [{ id: "libraryCoreTask", ok: false, why: `a Core task took ${Math.round(perf.coreTaskMaxMs)} ms during the Library scroll (${perf.coreTaskMaxBy ?? "?"}; budget ${CORE_TASK_BUDGET_MS} ms)` }]
+        : [{ id: "libraryCoreTask", ok: true }];
+}
+function coreTaskWarning3428(key, perf) {
+    const bad = coreTaskVerdict3428(key, perf).find(result => !result.ok);
+    return bad ? `checks: ${bad.id}: ${bad.why}` : null;
+}
+// AS12's cover-bar scan (core3427Core.ts markLibraryBars3427) runs only while something downloads and no bar is learned:
+// a cover it has read is not read again for COVER_BAR_RESCAN_MS (Steam draws the bar on the cover it downloads, so a cover
+// read without one stays without one until its download starts).
+const COVER_BAR_RESCAN_MS = 10000;
+// ---- AW5: the Power menu's own backdrop ----
+// 82-power-menu (3.4.27): powerMenu "the screen behind the menu shows through (rgba(0, 0, 0, 0))" on
+// div.ModalOverlayContent.ModalOverlayBackground. 3.4.24 (AD9) cleared that overlay while Core's list is open and left
+// the screen to the host loop's Starfield canvases, which 3.4.27 (AV1) hid; what stood behind the menu was then the list's
+// own layer (.core-power-backdrop, fixed, z-index -1), placed by a frame-by-frame correction (powerMenuPatch.ts
+// followPowerBackdrop) under transforms that a has-mark (written after the first frame) clears. Now, while <html> says
+// the list is open (data-core-power-open, written in React's commit, before the first paint):
+// - the overlay itself is opaque #000 and a stacking context (isolation), so whatever the list draws at z-index -1 is
+//   above that black and nothing of the page behind can show, from the first frame;
+// - nothing in the overlay outside the list transforms, filters, contains or animates (an attribute, not a has-mark), so
+//   the list's fixed Starfield sits on the screen's corner in the commit;
+// - the list's Starfield canvas (the one shared field, CoreStars) shows only once its layer is on the corner
+//   (POWER_PLACED_ATTRIBUTE, written by powerMenuPatch.ts placePowerBackdrop / followPowerBackdrop): the sky never
+//   slides into place; until then the screen is plain #000.
+const POWER_OPEN_3428 = "data-core-power-open";
+const POWER_PLACED_ATTRIBUTE = "data-core-power-placed";
+function power3428Css(root = "html[data-core-ui]") {
+    const open = `:is(html[${POWER_OPEN_3428}] *)`;
+    const overlay = `${root} .FullModalOverlay${open}`;
+    return `${overlay} > .ModalOverlayBackground${BOOST$2.repeat(4)}{${imp$3({ "background-color": "#000000", "background-image": "none", "backdrop-filter": "none", isolation: "isolate", opacity: "1" })}}` +
+        `${overlay}${BOOST$2},${overlay} :not(.core-power-list):not(.core-power-list *)${BOOST$2}{${imp$3({ transform: "none", translate: "none", scale: "none", rotate: "none", filter: "none", contain: "none", "will-change": "auto", perspective: "none", animation: "none" })}}` +
+        `${root} .core-power-backdrop${open}:not([${POWER_PLACED_ATTRIBUTE}]) > canvas${BOOST$2}{${imp$3({ visibility: "hidden" })}}`;
+}
+// Whether the Power menu stands on its own opaque black with the Starfield on the screen's corner. Pure.
+const rgba = (value) => {
+    const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/.exec(String(value ?? ""));
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : undefined;
+};
+function powerBackdropVerdict3428(seen) {
+    const out = [];
+    const fill = rgba(String(seen.overlayFill ?? ""));
+    if (seen.overlayFill !== undefined)
+        out.push(fill && fill[0] === 0 && fill[1] === 0 && fill[2] === 0 && fill[3] >= 0.99
+            ? { id: "powerBackdrop", ok: true } : { id: "powerBackdrop", ok: false, why: `the overlay behind the menu is ${seen.overlayFill}, not opaque #000`, where: seen.where });
+    const b = seen.backdrop;
+    if (!b)
+        out.push({ id: "powerStarfield", ok: false, why: "the menu's Starfield layer is not on screen" });
+    else if (b.left > 1 || b.top > 1 || b.right < seen.width - 1 || b.bottom < seen.height - 1)
+        out.push({ id: "powerStarfield", ok: false, why: `the menu's Starfield layer covers ${Math.round(b.left)},${Math.round(b.top)} to ${Math.round(b.right)},${Math.round(b.bottom)}, not the screen` });
+    else if (!seen.placed || !seen.starsShown)
+        out.push({ id: "powerStarfield", ok: false, why: "the menu's Starfield layer is on the corner but its stars are hidden" });
+    else
+        out.push({ id: "powerStarfield", ok: true });
+    return out;
+}
+// ---- BB5: Warp after the game's window ----
+// In-game tour 173535 (notes launch:2..30): Warp shown 22:35:35.902; the game's process ran 38.954 (+3.05 s); Big
+// Picture lost the foreground to the game's window 42.253 (+6.35 s); Warp closed 45.295 (+9.36 s), 3.04 s after the
+// window: the "Stay once the game is ready" exit delay (3 s) started at the window. The 3.3 s between the process and
+// its window is Warp doing its job (Z36: it covers until the game's window shows); the 3 s after it is not.
+// The exit delay now counts from the game's process starting: after the window, Warp holds what is left of it, and at
+// least the hand-off (the warp, `warpMs`, so it never cuts away mid-frame; reduced motion: no floor, it fades). A game
+// whose window comes quickly keeps the full delay over its first frames; one that shows its window late is not held
+// again. With no running signal, the old rule (the whole delay from the window). Pure.
+function handoffDelay3428(exitDelayMs, sinceRunningMs, reduced, warpMs) {
+    const exit = Math.max(0, Number(exitDelayMs) || 0);
+    if (sinceRunningMs === undefined || !Number.isFinite(sinceRunningMs) || sinceRunningMs < 0)
+        return exit;
+    const left = Math.max(0, exit - sinceRunningMs);
+    return Math.max(left, reduced ? 0 : Math.min(Math.max(0, warpMs), exit));
+}
+// The tour's reading: how long Warp stayed after the game's window showed, against what it meant to hold. Pure.
+const WARP_WINDOW_SLACK_MS = 750;
+function warpWindowLine3428(report) {
+    if (report.readyAt === undefined)
+        return { line: "", late: false };
+    const window = Math.max(0, Math.round(report.readyAt - report.shownAt));
+    if (report.closedAt === undefined)
+        return { line: `its window showed after ${window} ms`, late: false };
+    const after = Math.max(0, Math.round(report.closedAt - report.readyAt));
+    const late = report.holdMs !== undefined && after > report.holdMs + WARP_WINDOW_SLACK_MS;
+    return { line: `its window showed after ${window} ms; Warp stayed ${after} ms after it${report.holdMs !== undefined ? ` (hand-off ${Math.round(report.holdMs)} ms)` : ""}`, late };
+}
+// ---- This round's tour checks (coreUiChecks.ts pageChecks) ----
+//   powerBackdrop   Power menu: the overlay behind Core's list is opaque #000 (AW5).
+//   powerStarfield  Power menu: the list's Starfield layer covers the screen from its corner and shows its stars (AW5).
+// (libraryCoreTask, a Core task over 50 ms during a Library walk, is read from the walk's perf: coreUiTour.ts.)
+function checks3428Perf(doc) {
+    const out = [];
+    const view = doc?.defaultView;
+    if (!view)
+        return out;
+    try {
+        const shown = (node) => { try {
+            const r = node?.getBoundingClientRect?.();
+            return r && r.width > 0 && r.height > 0 ? r : undefined;
+        }
+        catch {
+            return undefined;
+        } };
+        const list = Array.from(doc.querySelectorAll?.("[data-core-power-list]") ?? []).find(shown);
+        if (!list || !doc.documentElement?.hasAttribute?.(POWER_OPEN_3428))
+            return out;
+        const overlay = list.closest?.(".ModalOverlayBackground");
+        const backdrop = list.querySelector?.(".core-power-backdrop");
+        const canvas = backdrop?.querySelector?.("canvas");
+        let starsShown = false;
+        try {
+            starsShown = !!canvas && view.getComputedStyle(canvas).visibility !== "hidden" && view.getComputedStyle(canvas).display !== "none";
+        }
+        catch {
+            starsShown = false;
+        }
+        out.push(...powerBackdropVerdict3428({ overlayFill: overlay ? String(view.getComputedStyle(overlay).backgroundColor) : undefined, backdrop: shown(backdrop), width: Number(view.innerWidth) || 0,
+            height: Number(view.innerHeight) || 0, placed: !!backdrop?.hasAttribute?.(POWER_PLACED_ATTRIBUTE), starsShown, where: overlay ? `div.${Array.from(overlay.classList ?? []).slice(0, 2).join(".")}` : undefined }));
+    }
+    catch { /* Not read. */ }
+    return out;
 }
 
 const CORE_QAM_TAB = 0x50484B;
@@ -8132,6 +8719,7 @@ function perfSummary(input) {
         ...(by.size ? { longTaskBy: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, ms]) => `${name.slice(0, 60)} ${Math.round(ms)} ms`) } : {}),
         ...(input.longTaskSplit && tasks.length ? { longTaskCoreMs: Math.round(Number(input.longTaskSplit.coreMs) || 0), longTaskOtherMs: Math.round(Number(input.longTaskSplit.otherMs) || 0),
             longTaskCoreBy: Object.entries(input.longTaskSplit.by ?? {}).filter(([, ms]) => ms >= 1).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, ms]) => `${name.slice(0, 40)} ${Math.round(ms)} ms`) } : {}),
+        ...(input.coreTask && Number.isFinite(input.coreTask.ms) ? { coreTaskMaxMs: round1(input.coreTask.ms), coreTaskMaxBy: String(input.coreTask.by).slice(0, 40) } : {}),
         mutationsPerS: round1((Number(m.records) || 0) / seconds), addedPerS: round1((Number(m.added) || 0) / seconds), classPerS: round1((Number(m.classes) || 0) / seconds), stylePerS: round1((Number(m.styles) || 0) / seconds),
         coreMsPerS: round1(coreMs / seconds), core };
 }
@@ -8212,9 +8800,9 @@ async function runTour(deps) {
     const resumeAfter = Math.max(0, Math.floor(Number(deps.resume?.after) || 0));
     // Steps are numbered in the order they come; a page's number is its step's, so a resumed run numbers on.
     let stepNo = 0;
-    const startRoute = safe$4(() => deps.steam.route(), "");
-    const startHome = safe$4(() => deps.steam.homePage?.(), undefined);
-    const startPlugin = safe$4(() => deps.steam.deckyActive?.(), undefined);
+    const startRoute = safe$5(() => deps.steam.route(), "");
+    const startHome = safe$5(() => deps.steam.homePage?.(), undefined);
+    const startPlugin = safe$5(() => deps.steam.deckyActive?.(), undefined);
     let index = resumeAfter;
     // The Steam game's tabs (ids and titles), the ROM page's fallback.
     let steamGameTabs = [];
@@ -8254,7 +8842,7 @@ async function runTour(deps) {
     // 3.4.23 (AB2, AC2): the Library captures' strip, footer and grid top, compared by the library-chrome step.
     const libraryShots = [];
     const record = async (wanted, title, failure, capture, warning = null, scroll, extra) => {
-        const key = typeof wanted === "function" ? safe$4(wanted, "page") : wanted;
+        const key = typeof wanted === "function" ? safe$5(wanted, "page") : wanted;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
         let snapshot = "";
@@ -8312,7 +8900,7 @@ async function runTour(deps) {
             const chrome = snapshot && /^library-/.test(finalKey) && finalKey !== LIBRARY_TOGGLE_KEY ? libraryChromeOf(snapshot, finalKey) : undefined;
             if (chrome)
                 libraryShots.push(chrome);
-            const answer = await deps.backend.page(run, index, finalKey, title, safe$4(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
+            const answer = await deps.backend.page(run, index, finalKey, title, safe$5(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
             if (!answer?.ok)
                 log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         }
@@ -8339,7 +8927,7 @@ async function runTour(deps) {
             return;
         if (!(await begin(step.key, step.title)))
             return;
-        safe$4(() => deps.keepAlive?.(), undefined);
+        safe$5(() => deps.keepAlive?.(), undefined);
         deps.overlay.progress(index, step.title);
         let entered;
         try {
@@ -8354,7 +8942,7 @@ async function runTour(deps) {
         }
         const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
         if (settled.cancelled) {
-            safe$4(() => step.after?.(), undefined);
+            safe$5(() => step.after?.(), undefined);
             return;
         }
         // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
@@ -8362,10 +8950,10 @@ async function runTour(deps) {
         // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
         const arrived = reached(step.expect);
         const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
-        const noted = arrived && step.note ? safe$4(step.note, null) : null;
+        const noted = arrived && step.note ? safe$5(step.note, null) : null;
         if (noted)
             notes.push(noted);
-        const softly = !settled.ok && !arrived && step.soft ? safe$4(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
+        const softly = !settled.ok && !arrived && step.soft ? safe$5(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
         if (!settled.ok && arrived && settled.imagesOnly) {
             notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
             await record(step.key, step.title, null, true, notes.join("; "));
@@ -8379,7 +8967,7 @@ async function runTour(deps) {
             if (settled.ok && arrived && step.scroll)
                 await scrollWalk(saved, step.title, step.scroll === true ? "page" : step.scroll);
         }
-        safe$4(() => step.after?.(), undefined);
+        safe$5(() => step.after?.(), undefined);
     };
     // 3.4.18 (V23): walks the page down (see SCROLL_MAX_CAPTURES) and captures it screenful by screenful.
     const scrollWalk = async (key, title, mode = "page") => {
@@ -8393,15 +8981,15 @@ async function runTour(deps) {
         if (!walker)
             return;
         // 3.4.19 (W2: the Settings walk went down Steam's sidebar, page by page, to Interface): a walk never changes the page.
-        const route = safe$4(() => deps.steam.route(), "");
+        const route = safe$5(() => deps.steam.route(), "");
         const steps = [];
         // 3.4.21 (Y0): frame timing while the walk scrolls; paused while a capture is taken.
-        const probe = safe$4(() => deps.perf?.start(), undefined);
-        const measured = (summary) => { const perf = safe$4(() => probe?.read(), undefined); return perf ? { ...summary, perf } : summary; };
-        let last = safe$4(() => walker.top(), 0), captures = 1, n = 1;
+        const probe = safe$5(() => deps.perf?.start(), undefined);
+        const measured = (summary) => { const perf = safe$5(() => probe?.read(), undefined); return perf ? { ...summary, perf } : summary; };
+        let last = safe$5(() => walker.top(), 0), captures = 1, n = 1;
         for (let i = 0; i < SCROLL_MAX_STEPS && !deps.cancelled(); i++) {
             let step;
-            safe$4(() => deps.keepAlive?.(), undefined);
+            safe$5(() => deps.keepAlive?.(), undefined);
             try {
                 step = await walker.step();
             }
@@ -8409,7 +8997,7 @@ async function runTour(deps) {
                 break;
             }
             steps.push(step);
-            if (safe$4(() => deps.steam.route(), route) !== route) {
+            if (safe$5(() => deps.steam.route(), route) !== route) {
                 log(`${key}: the walk left the page, stopped`);
                 break;
             }
@@ -8420,12 +9008,12 @@ async function runTour(deps) {
                 captures++;
                 last = step.top;
                 const summary = measured(walkSummary(steps, walker.viewport, [], captures));
-                safe$4(() => probe?.pause(), undefined);
+                safe$5(() => probe?.pause(), undefined);
                 await record(`${key}-${n}`, `${title} (${n})`, null, true, null, summary);
-                safe$4(() => probe?.resume(), undefined);
+                safe$5(() => probe?.resume(), undefined);
             }
         }
-        const perf = safe$4(() => probe?.stop(), undefined);
+        const perf = safe$5(() => probe?.stop(), undefined);
         if (perf)
             log(`${key}: ${perfLine(perf)}`);
         if (deps.cancelled())
@@ -8433,8 +9021,8 @@ async function runTour(deps) {
         // The last screenful is always captured, with the whole walk's numbers and what it never reached.
         // What the walk never reached is read only when it reached the page's end (a walk cut at SCROLL_MAX_STEPS names nothing).
         const ended = steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved);
-        const unreached = ended ? safe$4(() => walker.unreached(), []) : [];
-        const lower = ended ? safe$4(() => walker.lower?.() ?? 0, 0) : 0;
+        const unreached = ended ? safe$5(() => walker.unreached(), []) : [];
+        const lower = ended ? safe$5(() => walker.lower?.() ?? 0, 0) : 0;
         const failure = gridWalkFailure(mode, ended, lower);
         const moved = steps.some(step => step.moved);
         if (!moved && !unreached.length && !failure)
@@ -8442,7 +9030,9 @@ async function runTour(deps) {
         n++;
         captures++;
         const summary = { ...walkSummary(steps, walker.viewport, unreached, captures), ...(perf ? { perf } : {}) };
-        await record(`${key}-${n}`, `${title} (${n})`, failure, true, failure ? null : walkWarning(summary), summary);
+        // 3.4.28 (AW7/AX1): a Library walk with a Core task over the budget says so (core3428Perf.ts coreTaskVerdict3428).
+        const warned = failure ? null : [walkWarning(summary), coreTaskWarning3428(key, perf)].filter(Boolean).join("; ").slice(0, 300) || null;
+        await record(`${key}-${n}`, `${title} (${n})`, failure, true, warned, summary);
     };
     // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
     const retried = new WeakSet();
@@ -8458,7 +9048,7 @@ async function runTour(deps) {
                 }
                 catch { /* The settle decides. */ }
             }
-            const roots = step.surface ? safe$4(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
+            const roots = step.surface ? safe$5(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
             return domSample(deps.dom.docs(), now, roots, step.surface === "toast" ? TOAST_ENTRANCE_MAX_MS : undefined);
         };
     };
@@ -8470,7 +9060,7 @@ async function runTour(deps) {
             return;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
-        const answer = await deps.backend.page(run, index, finalKey, title, safe$4(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
+        const answer = await deps.backend.page(run, index, finalKey, title, safe$5(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
         if (!answer?.ok)
             log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         log(`${finalKey}: skipped (${why})`);
@@ -8487,35 +9077,35 @@ async function runTour(deps) {
         catch {
             return;
         }
-        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe$4(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
+        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe$5(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
     };
     const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
     // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
     const until = async (test, ms) => {
         const started = deps.now();
-        while (!deps.cancelled() && !safe$4(test, false) && deps.now() - started < ms)
+        while (!deps.cancelled() && !safe$5(test, false) && deps.now() - started < ms)
             await deps.wait(150);
     };
     const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
         // 3.4.3 (3.4.2 TV: the ROM page's Activity, Your stuff, Community and Game info were no longer captured): a game
         // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
         if (scope === "game") {
-            safe$4(() => deps.dom.revealTabs?.("game"), undefined);
+            safe$5(() => deps.dom.revealTabs?.("game"), undefined);
             // 3.4.6 (queue 6): revealed again on every look until a row is read (a ROM page draws screen two once in view).
             await until(() => {
-                const found = (safe$4(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
+                const found = (safe$5(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
                 if (!found)
-                    safe$4(() => deps.dom.revealTabs?.("game"), undefined);
+                    safe$5(() => deps.dom.revealTabs?.("game"), undefined);
                 return found;
             }, GAME_TABS_WAIT_MS);
         }
-        const plan = planTabs(prefix, safe$4(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
+        const plan = planTabs(prefix, safe$5(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
         for (const tab of plan) {
             if (deps.cancelled())
                 return;
             // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
             // TAB_RETRY_MS, before it is Failed.
-            const lookUp = () => (safe$4(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
+            const lookUp = () => (safe$5(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
                 .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
             if (tab.missing)
                 await until(() => !!lookUp(), TAB_RETRY_MS);
@@ -8530,12 +9120,12 @@ async function runTour(deps) {
             // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
             // 3.4.3 (3.4.2 TV: Home's tab captures showed screen one): Home's and the Consoles page's tabs too.
             const revealScope = scope === "game" || scope === "home" ? scope : undefined;
-            const reveal = revealScope && deps.dom.revealTabs ? () => safe$4(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
-            const inView = revealScope && deps.dom.tabsInView ? () => safe$4(() => deps.dom.tabsInView(revealScope), false) : () => true;
+            const reveal = revealScope && deps.dom.revealTabs ? () => safe$5(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
+            const inView = revealScope && deps.dom.tabsInView ? () => safe$5(() => deps.dom.tabsInView(revealScope), false) : () => true;
             await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, scroll: scope === "qam" ? false : scope === "game" ? true : "grid",
                 enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok)
                     reveal?.(); return verdict; },
-                expect: { ...expectBase, selected: () => String(safe$4(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
+                expect: { ...expectBase, selected: () => String(safe$5(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
         }
     };
     try {
@@ -8549,8 +9139,8 @@ async function runTour(deps) {
         // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
         // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
         // Achievements. The model is waited for (bounded) before the tabs are planned.
-        await until(() => (safe$4(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
-        const pageFallback = (page) => (safe$4(() => deps.steam.homeTabs?.(page), undefined) ?? [])
+        await until(() => (safe$5(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
+        const pageFallback = (page) => (safe$5(() => deps.steam.homeTabs?.(page), undefined) ?? [])
             .map(tab => ({ key: prefixed(page, tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
         const homeFallback = pageFallback("home");
         await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("home-") && key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "home" });
@@ -8559,11 +9149,11 @@ async function runTour(deps) {
             await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/, homePage: "consoles" } });
             // A resumed run may have skipped that step: the Consoles page is on screen before its tabs are planned.
             if (!deps.cancelled())
-                safe$4(() => deps.steam.setHomePage("consoles"), undefined);
-            await until(() => (safe$4(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
+                safe$5(() => deps.steam.setHomePage("consoles"), undefined);
+            await until(() => (safe$5(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
             const consolesFallback = pageFallback("consoles");
             await tabSteps("home", "consoles", consolesFallback.length ? consolesFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("consoles-")).map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "consoles" });
-            safe$4(() => deps.steam.setHomePage("home"), undefined);
+            safe$5(() => deps.steam.setHomePage("home"), undefined);
         }
         // 3.4.19 (W20): Home's tab row in one place on every tab (recorded, never captured), once Home's tabs were captured.
         if (homeShots.length > 1 && !deps.cancelled() && await begin("home-tab-row", HOME_ROW_TITLE)) {
@@ -8592,18 +9182,18 @@ async function runTour(deps) {
         if (deps.styleAb && deps.dom.focusWalker && deps.perf)
             await styleAbStep(deps, { begin, record, log, t });
         // A Steam game's page and a ROM's (non-Steam) page, each tab.
-        const steamGame = safe$4(() => deps.steam.steamGame?.(), undefined);
+        const steamGame = safe$5(() => deps.steam.steamGame?.(), undefined);
         if (steamGame) {
             const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
             await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
             await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
-            steamGameTabs = (safe$4(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
+            steamGameTabs = (safe$5(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
             // 3.4.23 (AC14, Vonn's photos 8999/9000): the game's Controller settings and Community Layouts pages, which the tour
             // never visited (no game needs to run); their captures run controllerBlue (no Steam blue there).
             await runStep({ key: "game-steam-controller", title: `${deps.words.steamGame}: ${CONTROLLER_SETTINGS_TITLE}`, settle: SETTLE_SLOW, enter: navigate(controllerSettingsRoute$1(steamGame)), expect: { route: /controllerconfigurator\/main/ }, scroll: "content" });
             await runStep({ key: "game-steam-layouts", title: `${deps.words.steamGame}: ${COMMUNITY_LAYOUTS_TITLE}`, settle: SETTLE_SLOW, enter: navigate(communityLayoutsRoute(steamGame)), expect: { route: /chooseconfiguration\/community/ } });
         }
-        const romGame = safe$4(() => deps.steam.romGame?.(), undefined);
+        const romGame = safe$5(() => deps.steam.romGame?.(), undefined);
         // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
         // Skipped with the reason, never captured on some other non-Steam shortcut.
         if (!romGame && deps.steam.romGame)
@@ -8624,7 +9214,7 @@ async function runTour(deps) {
             await record("game-parity", GAME_PARITY_TITLE, outcome.failure, false, outcome.warning);
         }
         // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
-        const ready = (page) => () => !deps.dom.pageReady || safe$4(() => deps.dom.pageReady(page), false);
+        const ready = (page) => () => !deps.dom.pageReady || safe$5(() => deps.dom.pageReady(page), false);
         await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
         // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
         if (deps.steam.openSteamMenu)
@@ -8632,7 +9222,7 @@ async function runTour(deps) {
                 enter: () => { deps.steam.openSteamMenu(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
         // 3.4.20 (X17): Downloads where the Steam menu opens it (/library/downloads); with an active download when one runs; otherwise the capture records that it was idle.
         await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate(DOWNLOADS_ROUTE), expect: { route: /^(\/library)?\/downloads/, selected: ready("downloads") }, scroll: true,
-            note: () => downloadsNote(safe$4(() => deps.steam.downloadState?.(), undefined)) });
+            note: () => downloadsNote(safe$5(() => deps.steam.downloadState?.(), undefined)) });
         await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: "content" });
         await coreSettingsSteps(deps, runStep, missing, t);
         // 3.4.23 (AC6): Steam's own Settings pages Vonn listed, then the sidebar walked step by step and fast.
@@ -8640,7 +9230,7 @@ async function runTour(deps) {
             if (deps.cancelled())
                 break;
             await runStep({ key: steamSettingsKey(page), title: `${t.settings}: ${readableName(page)}`, settle: SETTLE_SLOW, retryMs: 3000,
-                enter: () => { safe$4(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(`/settings/${page}`); }, expect: { route: new RegExp(`^/settings/${page}(?:/|$)`) } });
+                enter: () => { safe$5(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(`/settings/${page}`); }, expect: { route: new RegExp(`^/settings/${page}(?:/|$)`) } });
         }
         if (!deps.cancelled() && await begin(SETTINGS_SYNC_KEY, SETTINGS_SYNC_TITLE)) {
             let samples;
@@ -8677,7 +9267,7 @@ async function runTour(deps) {
             let headerField;
             await runStep({ key: HEADER_SEARCH_KEY, title: `${t.home}: ${t.searchFocused}`, settle: SETTLE_MENU,
                 enter: () => { deps.steam.closeMenus(); deps.steam.navigate("/library/home"); return { ok: true }; },
-                expect: { route: /^\/library\/home/, selected: () => { headerField = headerField ?? safe$4(() => deps.dom.headerSearchInput(), undefined); if (headerField && headerField.ownerDocument?.activeElement !== headerField)
+                expect: { route: /^\/library\/home/, selected: () => { headerField = headerField ?? safe$5(() => deps.dom.headerSearchInput(), undefined); if (headerField && headerField.ownerDocument?.activeElement !== headerField)
                         safeFocus(headerField); return !!headerField && headerField.ownerDocument?.activeElement === headerField; } },
                 after: () => { try {
                     headerField?.blur?.();
@@ -8691,7 +9281,7 @@ async function runTour(deps) {
         if (deps.steam.steamWeb) {
             // The store is a web view of its own: Big Picture's route leaves the page it was on, and stays on the web route
             // from one store page to the next, so both steps compare with the route before the store.
-            const before = safe$4(() => deps.steam.route(), "");
+            const before = safe$5(() => deps.steam.route(), "");
             const storeStep = (key, title, url) => {
                 return runStep({ key, title, settle: SETTLE_STORE, enter: () => { if (!storeUrlAllowed(url))
                         return { ok: false, reason: "store page not on the allowlist" }; deps.steam.steamWeb(url); return { ok: true }; },
@@ -8715,16 +9305,16 @@ async function runTour(deps) {
         if (deps.steam.openSteamMenu && deps.steam.menuDown)
             await runStep({ key: STEAM_MENU_DOWN_KEY, title: `${t.steamMenu}: ${STEAM_MENU_DOWN_TITLE}`, settle: SETTLE_MENU, surface: "menu",
                 enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu(); deps.steam.menuDown(); },
-                expect: { sideMenu: 1, selected: () => safe$4(() => deps.steam.menuDownDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+                expect: { sideMenu: 1, selected: () => safe$5(() => deps.steam.menuDownDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
         // 3.4.23 (AC14, AB6): the Steam menu with its last row focused (the menu must scroll it into view).
         if (deps.steam.openSteamMenu && deps.steam.menuLast)
             await runStep({ key: STEAM_MENU_LAST_KEY, title: `${t.steamMenu}: ${STEAM_MENU_LAST_TITLE}`, settle: SETTLE_MENU, surface: "menu",
                 enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu(); deps.steam.menuLast(); },
-                expect: { sideMenu: 1, selected: () => safe$4(() => deps.steam.menuLastDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+                expect: { sideMenu: 1, selected: () => safe$5(() => deps.steam.menuLastDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
         // 3.4.23 (AC13): Warp's launch hooks, checked without starting a game (a hook Steam did not take means Warp never
         // sees a launch); recorded as a page of its own, no capture.
         if (deps.steam.launchProbe && !deps.cancelled() && await begin(LAUNCH_PROBE_KEY, LAUNCH_PROBE_TITLE)) {
-            const outcome = launchProbeOutcome(safe$4(() => deps.steam.launchProbe(), undefined));
+            const outcome = launchProbeOutcome(safe$5(() => deps.steam.launchProbe(), undefined));
             await record(LAUNCH_PROBE_KEY, LAUNCH_PROBE_TITLE, outcome.failure, false, outcome.warning);
         }
         if (deps.steam.openPowerMenu)
@@ -8752,15 +9342,15 @@ async function runTour(deps) {
             // 3.4.9 (N5): when Core draws toasts (its own window, which the screenshot sees but no document holds), the page is
             // captured CORE_TOAST_CAPTURE_MS after the toast is sent, inside its shortest time on screen. 3.4.8 waited the whole
             // 6 s settle for a Steam card that never came, and Core's toast (5 s by default) was gone by then.
-            if (safe$4(() => deps.dom.toastDrawnByCore?.() === true, false)) {
+            if (safe$5(() => deps.dom.toastDrawnByCore?.() === true, false)) {
                 let sentAt = 0;
                 await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_CORE_TOAST, enter: () => { deps.steam.closeMenus(); sentAt = deps.now(); deps.steam.toast(deps.words.toast); },
                     expect: { selected: () => sentAt > 0 && deps.now() - sentAt >= CORE_TOAST_CAPTURE_MS } });
             }
             else
                 await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
-                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe$4(() => shown(deps.words.toast), false) } : {}) },
-                    soft: () => toastNotObservable(safe$4(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
+                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe$5(() => shown(deps.words.toast), false) } : {}) },
+                    soft: () => toastNotObservable(safe$5(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
         }
     }
     catch (error) {
@@ -8769,13 +9359,13 @@ async function runTour(deps) {
     }
     finally {
         // Back where the user was.
-        safe$4(() => deps.steam.closeDeckyPlugin?.(), undefined);
+        safe$5(() => deps.steam.closeDeckyPlugin?.(), undefined);
         if (startPlugin)
-            safe$4(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
-        safe$4(() => deps.steam.closeMenus(), undefined);
+            safe$5(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+        safe$5(() => deps.steam.closeMenus(), undefined);
         if (startHome && deps.steam.setHomePage)
-            safe$4(() => deps.steam.setHomePage(startHome), undefined);
-        safe$4(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+            safe$5(() => deps.steam.setHomePage(startHome), undefined);
+        safe$5(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
     }
     const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
     return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
@@ -8791,7 +9381,7 @@ const LIBRARY_FILTERS_TITLE_3426 = "Library: Filters";
 async function libraryToggleStep(deps, runStep, missing, t) {
     if (deps.cancelled())
         return;
-    const tabs = safe$4(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+    const tabs = safe$5(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
     const title = `${t.library}: ${tabs.length >= 2 ? `${tabTitle(tabs[tabs.length - 2].title, tabs[tabs.length - 2].id)} / ${tabTitle(tabs[tabs.length - 1].title, tabs[tabs.length - 1].id)}` : "last two tabs"}`;
     if (tabs.length < 2) {
         await missing(LIBRARY_TOGGLE_KEY, title, "fewer than two Library tabs");
@@ -8799,11 +9389,11 @@ async function libraryToggleStep(deps, runStep, missing, t) {
     }
     const before = tabs[tabs.length - 2].id, last = tabs[tabs.length - 1].id;
     for (let i = 0; i < LIBRARY_TOGGLES && !deps.cancelled(); i++) {
-        safe$4(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
+        safe$5(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
         await deps.wait(LIBRARY_TOGGLE_GAP_MS);
     }
     await runStep({ key: LIBRARY_TOGGLE_KEY, title, settle: SETTLE_MENU, enter: () => switchTab(deps.dom.tabModel("library"), last),
-        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe$4(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
+        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe$5(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
 }
 // 3.4.2: the warning a toast that was not seen leaves on its page.
 function toastNotObservable(state) {
@@ -8824,8 +9414,8 @@ async function dashboardRedirectStep(deps, runStep, t) {
     if (deps.cancelled())
         return;
     await runStep({ key: DASHBOARD_REDIRECT_KEY, title: `${t.dashboard}: ${t.settingsCore}`, settle: SETTLE_SLOW, retryMs: 3000,
-        enter: () => { safe$4(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(DASHBOARD_OLD_ROUTE); },
-        expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$4(() => deps.dom.coreSettingsShows(), false) } });
+        enter: () => { safe$5(() => deps.steam.closeMenus(), undefined); deps.steam.navigate(DASHBOARD_OLD_ROUTE); },
+        expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$5(() => deps.dom.coreSettingsShows(), false) } });
 }
 // 3.4.16 (T1): Steam Settings > Core, each page through Core's own opener (never a click on the sidebar). A page is
 // reached when Steam Settings is the route and Core's card (or link) for that category is drawn.
@@ -8839,8 +9429,8 @@ async function coreSettingsSteps(deps, runStep, missing, t) {
             break;
         const label = deps.words.dashboard?.[category] ?? readableName(category);
         await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000, scroll: "content",
-            enter: () => { safe$4(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings(category); },
-            expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$4(() => deps.dom.coreSettingsShows(category), false) } });
+            enter: () => { safe$5(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings(category); },
+            expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe$5(() => deps.dom.coreSettingsShows(category), false) } });
     }
 }
 async function qamSteps(deps, runStep, missing, skip, move, t) {
@@ -8849,21 +9439,21 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         return;
     }
     // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
-    const own = safe$4(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
+    const own = safe$5(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
     const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
     const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
     const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
     // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
     // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
     // never counts as reached and nothing wrong is saved.
-    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$4(() => deps.steam.qamTabShown?.(id), undefined) !== false;
-    const isPage = (id) => safe$4(() => deps.dom.qamPageIs?.(id), undefined) !== false;
+    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$5(() => deps.steam.qamTabShown?.(id), undefined) !== false;
+    const isPage = (id) => safe$5(() => deps.dom.qamPageIs?.(id), undefined) !== false;
     let deckyDone = false;
     const decky = async () => {
         if (deckyDone)
             return;
         deckyDone = true;
-        const plugins = (safe$4(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
+        const plugins = (safe$5(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
         if (!deps.steam.openDeckyPlugin)
             return;
         const taken = new Set();
@@ -8871,7 +9461,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         // left Quick Access where it was, and the step read as reached because Decky's own state named the plugin. Its tab is
         // asked back for these captures (and retired again after them, whatever happens), the plugin is chosen before the
         // tab opens, and the step is reached only once Quick Access shows neither Core's nor Jarvis's page.
-        safe$4(() => deps.steam.revealDeckyTab?.(true), undefined);
+        safe$5(() => deps.steam.revealDeckyTab?.(true), undefined);
         // 3.4.22 (Z9): Quick Access renders its tabs again on the reveal (qam.ts); give the rail that render before the first
         // plugin opens, and open a step once more if Steam dropped the switch to Decky's tab.
         if (!deps.cancelled())
@@ -8888,7 +9478,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
             }
         }
         finally {
-            safe$4(() => deps.steam.revealDeckyTab?.(false), undefined);
+            safe$5(() => deps.steam.revealDeckyTab?.(false), undefined);
         }
     };
     // 3.4.17 (G8): Quick Access > Core's Usage pane (the retired Dashboard's Usage), then back to the Core tab's main panel.
@@ -8902,7 +9492,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         }
         await runStep({ key: QAM_USAGE_KEY, title, settle: SETTLE_MENU, surface: "qam",
             enter: () => { deps.steam.openQuickPane("usage"); deps.steam.openQam(coreId); },
-            expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe$4(() => deps.dom.quickPaneShows("usage"), false) },
+            expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe$5(() => deps.dom.quickPaneShows("usage"), false) },
             after: () => deps.steam.openQuickPane("main") });
     };
     // 3.4.20 (X22 tour check): Quick Access > Notifications is captured with at least one unread entry and a live toast:
@@ -8913,14 +9503,14 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         if (seeded || !deps.steam.toast || deps.cancelled())
             return;
         seeded = true;
-        safe$4(() => deps.steam.toast(deps.words.notification ?? `${deps.words.toast} · 1`), undefined);
+        safe$5(() => deps.steam.toast(deps.words.notification ?? `${deps.words.toast} · 1`), undefined);
         await deps.wait(NOTIFICATION_SEED_MS);
     };
-    const unreadNote = () => unreadVerdict(safe$4(() => deps.dom.qamUnread?.(), undefined));
+    const unreadNote = () => unreadVerdict(safe$5(() => deps.dom.qamUnread?.(), undefined));
     // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
     // (a rail tab is often an icon without a label), else by its label.
     await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
-    const rail = safe$4(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
+    const rail = safe$5(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
     if (rail.length) {
         for (let i = 0; i < rail.length && i < 24; i++) {
             if (deps.cancelled())
@@ -8976,7 +9566,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
                 await usage();
         }
     }
-    safe$4(() => deps.steam.closeMenus(), undefined);
+    safe$5(() => deps.steam.closeMenus(), undefined);
 }
 // 3.4.23 (AC14, AB6): the Steam menu with its last row focused.
 const STEAM_MENU_LAST_KEY = "steam-menu-last";
@@ -9073,7 +9663,7 @@ function switchTab(model, id) {
         return { ok: false, reason: `tab not switched: ${String(error?.message ?? error).slice(0, 60)}` };
     }
 }
-function safe$4(run, fallback) { try {
+function safe$5(run, fallback) { try {
     const value = run();
     return value === undefined ? fallback : value;
 }
@@ -9135,17 +9725,17 @@ async function styleAbStep(deps, h) {
     const ab = deps.styleAb;
     if (deps.cancelled() || !(await h.begin(STYLE_AB_KEY, STYLE_AB_TITLE)))
         return;
-    const tabs = safe$4(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+    const tabs = safe$5(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
     if (tabs.length) {
-        safe$4(() => switchTab(deps.dom.tabModel("library"), tabs[0].id), undefined);
+        safe$5(() => switchTab(deps.dom.tabModel("library"), tabs[0].id), undefined);
         await deps.wait(1200);
     }
-    const stats = safe$4(() => ab.stats(), undefined);
+    const stats = safe$5(() => ab.stats(), undefined);
     const results = [];
     const measure = async (variant) => {
         if (deps.cancelled())
             return undefined;
-        if (!safe$4(() => ab.apply(variant), false)) {
+        if (!safe$5(() => ab.apply(variant), false)) {
             h.log(`styleab: ${variant.name} not applied`);
             return undefined;
         }
@@ -9162,11 +9752,11 @@ async function styleAbStep(deps, h) {
                 h.log(`styleab: ${variant.name}: no walk`);
                 return undefined;
             }
-            const probe = safe$4(() => deps.perf.start(), undefined);
+            const probe = safe$5(() => deps.perf.start(), undefined);
             const steps = [];
             let down = 0;
             for (let i = 0; i < STYLE_AB_STEPS && !deps.cancelled(); i++) {
-                safe$4(() => deps.keepAlive?.(), undefined);
+                safe$5(() => deps.keepAlive?.(), undefined);
                 let step;
                 try {
                     step = await walker.step();
@@ -9190,7 +9780,7 @@ async function styleAbStep(deps, h) {
                     break;
                 }
             }
-            const perf = safe$4(() => probe?.stop(), undefined);
+            const perf = safe$5(() => probe?.stop(), undefined);
             const result = abResultOf(variant.name, perf, variant.groups);
             results.push(result);
             h.log(`styleab: ${variant.name}: ${perfLine(perf)}`);
@@ -9199,21 +9789,21 @@ async function styleAbStep(deps, h) {
             return result;
         }
         finally {
-            safe$4(() => ab.restore(), undefined);
+            safe$5(() => ab.restore(), undefined);
         }
     };
     try {
         for (const variant of ab.variants)
             await measure(variant);
         // The halves of the named groups, while one half is clearly the cheaper one to take out.
-        let pool = safe$4(() => ab.groups(), []);
+        let pool = safe$5(() => ab.groups(), []);
         const off = results.find(r => r.name === "off"), core = results.find(r => r.name === "core");
         const worth = !!off && !!core && core.ms > 0 && off.ms > 0 && (off.longTaskMs / off.ms) < (core.longTaskMs / core.ms) * 0.7;
         for (let depth = 0; worth && depth < STYLE_AB_BISECT_DEPTH && pool.length >= 2 && !deps.cancelled(); depth++) {
             const half = Math.ceil(pool.length / 2);
             const left = await measure({ name: `groups-${depth + 1}a`, groups: pool.slice(0, half) });
             const right = await measure({ name: `groups-${depth + 1}b`, groups: pool.slice(half) });
-            const next = safe$4(() => ab.bisectNext(pool, left, right), undefined);
+            const next = safe$5(() => ab.bisectNext(pool, left, right), undefined);
             if (!next)
                 break;
             pool = next;
@@ -9222,9 +9812,9 @@ async function styleAbStep(deps, h) {
         await measure({ name: "core" });
     }
     finally {
-        safe$4(() => ab.restore(), undefined);
+        safe$5(() => ab.restore(), undefined);
     }
-    const measured = safe$4(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+    const measured = safe$5(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
     // 3.4.24 (AD1): the sheet holds no :has() any more (coreHasMarks.ts), so the no-has variant measures the same sheet as
     // core; the line says how many :has() selectors the live sheet holds, so a regression shows at once.
     const hasCount = stats?.kinds?.has;
@@ -9243,7 +9833,7 @@ const PLUGIN_PAGES = {
     collector: { plugin: /collector|romm/i, page: "/the-collector/console/ps2" },
 };
 async function pluginPageSteps(deps, runStep, t) {
-    const plugins = safe$4(() => deps.steam.deckyPlugins?.() ?? [], []);
+    const plugins = safe$5(() => deps.steam.deckyPlugins?.() ?? [], []);
     const has = (pattern) => plugins.some(name => pattern.test(name));
     const P = PLUGIN_PAGES;
     if (has(P.mix.plugin)) {
@@ -9253,21 +9843,21 @@ async function pluginPageSteps(deps, runStep, t) {
             let switched = false;
             await runStep({ key: `plugin-mix-${label}`, title: `Awesome Mix: ${label[0].toUpperCase()}${label.slice(1)}`, settle: SETTLE_CONTENT,
                 enter: () => { if (!deps.steam.pluginTab)
-                    return { ok: false, reason: "plugin tabs unavailable" }; switched = safe$4(() => deps.steam.pluginTab(label, index), false); return switched ? { ok: true } : { ok: false, reason: `${label} tab not found on screen` }; },
+                    return { ok: false, reason: "plugin tabs unavailable" }; switched = safe$5(() => deps.steam.pluginTab(label, index), false); return switched ? { ok: true } : { ok: false, reason: `${label} tab not found on screen` }; },
                 expect: { route, selected: () => switched } });
         }
         await runStep({ key: "plugin-mix-now-playing", title: "Awesome Mix: Now Playing", settle: SETTLE_CONTENT, enter: () => { deps.steam.navigate(P.mix.nowPlaying); return { ok: true }; }, expect: { route: /^\/awesome-mix\/fullscreen/ } });
     }
     if (has(P.assemble.plugin)) {
         await runStep({ key: "plugin-assemble-expanded", title: "Assemble: expanded view", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.assemble.page); return { ok: true }; }, expect: {},
-            after: () => { safe$4(() => deps.steam.escape(), undefined); } });
+            after: () => { safe$5(() => deps.steam.escape(), undefined); } });
     }
     if (has(P.collector.plugin)) {
         await runStep({ key: "plugin-collector-console", title: "The Collector: console page", settle: SETTLE_CONTENT, enter: () => { deps.steam.closeMenus(); deps.steam.navigate(P.collector.page); return { ok: true }; },
             expect: { route: /^\/the-collector\/console\// } });
     }
     if (!deps.cancelled())
-        safe$4(() => deps.steam.navigate("/library/home"), undefined);
+        safe$5(() => deps.steam.navigate("/library/home"), undefined);
 }
 // ---- 3.4.24 (AD17, joint list P0 #4: "the tour must catch AD14-AD16 itself") ----
 // The UI Tour's in-game pass, a run of its own that only the user starts (Quick Access > Core > System > "In-game pass"),
@@ -9297,13 +9887,17 @@ function warpVerdict(report, appid, ran) {
     if (!report || report.appid !== appid)
         return { failure: "Warp never showed for the launch", warning: null };
     const after = (at) => (at === undefined ? "?" : `${Math.max(0, Math.round(at - report.shownAt))} ms`);
-    const line = `Warp up ${report.closedAt === undefined ? "still" : after(report.closedAt)}; the game ran after ${after(report.runningAt)}; stepped aside ${report.aside}x${report.reason ? `; closed: ${report.reason}` : ""}`;
+    // 3.4.28 (BB5): the game's window (Big Picture losing the foreground) and how long Warp stayed after it.
+    const windowSeen = warpWindowLine3428(report);
+    const line = `Warp up ${report.closedAt === undefined ? "still" : after(report.closedAt)}; the game ran after ${after(report.runningAt)}${windowSeen.line ? `; ${windowSeen.line}` : ""}; stepped aside ${report.aside}x${report.reason ? `; closed: ${report.reason}` : ""}`;
     if (report.closedAt !== undefined && (report.runningAt === undefined || report.closedAt < report.runningAt))
         return { failure: `Warp closed before the game ran (${report.reason ?? "?"}, after ${after(report.closedAt)})`, warning: line };
     if (!ran)
         return { failure: `the game did not run within ${Math.round(INGAME_LAUNCH_MAX_MS / 1000)} s`, warning: line };
     if (report.reason && report.reason !== "game ready")
         return { failure: null, warning: `Warp ended by "${report.reason}", not by the game's window; ${line}` };
+    if (windowSeen.late)
+        return { failure: null, warning: `Warp stayed longer than its hand-off after the game's window; ${line}` };
     return { failure: null, warning: line };
 }
 // The menu with the game's list open.
@@ -9337,15 +9931,16 @@ function controllerVerdict(state) {
 function overlayVerdict(docs, kind, live) {
     const list = Array.isArray(docs) ? docs : [];
     const name = kind === "menu" ? "Steam menu" : "Quick Access";
-    const line = list.length ? list.map(doc => `${doc.title}${doc.sheet ? "" : " (no sheet)"}${doc.stars ? "" : " (no stars)"}${doc.focused ? " (focused)" : ""}`).join(", ") : "no overlay document";
+    const line = list.length ? list.map(doc => `${doc.title}${doc.sheet ? "" : " (no sheet)"}${doc.stars ? " (stars)" : ""}${doc.focused ? " (focused)" : ""}`).join(", ") : "no overlay document";
     const doc = list.find(item => item.kind === kind && item.focused) ?? list.find(item => item.kind === kind);
     if (!doc)
         return { failure: `the overlay's ${name} document was not found (Core cannot reach it)`, warning: line };
     const problems = [];
     if (!doc.sheet)
         problems.push(`Core's sheet is not in ${doc.title}`);
-    if (!doc.stars)
-        problems.push(`no Starfield in ${doc.title}`);
+    // 3.4.28 (BA5/BC4, BB3: "decide static black"): the overlay draws no Starfield while the game runs.
+    if (doc.stars)
+        problems.push(`a Starfield is drawn in ${doc.title} while the game runs`);
     if (kind === "menu" && live && live.result !== "moved")
         problems.push(`Down on the rail: focus ${live.result}`);
     if (kind === "qam" && live && (live.result === "stuck" || live.result === "none" || live.result === "no panel"))
@@ -9357,7 +9952,7 @@ async function inGameSteps(deps, h) {
     const page = async (key, title, run) => {
         if (deps.cancelled() || !(await h.begin(key, title)))
             return;
-        safe$4(() => deps.keepAlive?.(), undefined);
+        safe$5(() => deps.keepAlive?.(), undefined);
         let outcome;
         try {
             outcome = await run();
@@ -9367,18 +9962,18 @@ async function inGameSteps(deps, h) {
         }
         await h.record(key, title, outcome.failure, outcome.capture, outcome.failure ? null : outcome.warning);
     };
-    safe$4(() => deps.steam.closeMenus(), undefined);
+    safe$5(() => deps.steam.closeMenus(), undefined);
     let launched;
     let ran = false;
     await page(INGAME_KEYS.warp, "In game: Warp (launch)", async () => {
-        if (safe$4(() => game.runningApp(), 0))
+        if (safe$5(() => game.runningApp(), 0))
             return { failure: "a game is already running: exit it first (the pass launches one itself)", warning: null, capture: false };
-        launched = safe$4(() => game.launch(), undefined);
+        launched = safe$5(() => game.launch(), undefined);
         if (!launched)
             return { failure: "no installed Steam game to launch", warning: null, capture: false };
         h.log(`in-game pass: launching app ${launched.appid}`);
-        await h.until(() => safe$4(() => game.warp()?.appid === launched.appid && game.warpVisible(), false), INGAME_WARP_WAIT_MS);
-        const shown = safe$4(() => game.warp()?.appid === launched.appid, false);
+        await h.until(() => safe$5(() => game.warp()?.appid === launched.appid && game.warpVisible(), false), INGAME_WARP_WAIT_MS);
+        const shown = safe$5(() => game.warp()?.appid === launched.appid, false);
         if (shown)
             await deps.wait(INGAME_WARP_CAPTURE_MS);
         return { failure: shown ? null : "Warp never showed for the launch", warning: `app ${launched.appid}`, capture: true };
@@ -9386,28 +9981,28 @@ async function inGameSteps(deps, h) {
     if (!launched)
         return;
     await page(INGAME_KEYS.running, "In game: the game runs (Warp held)", async () => {
-        await h.until(() => safe$4(() => game.runningApp() === launched.appid && game.warp()?.closedAt !== undefined, false), INGAME_LAUNCH_MAX_MS);
-        ran = safe$4(() => game.runningApp() === launched.appid, false);
+        await h.until(() => safe$5(() => game.runningApp() === launched.appid && game.warp()?.closedAt !== undefined, false), INGAME_LAUNCH_MAX_MS);
+        ran = safe$5(() => game.runningApp() === launched.appid, false);
         if (ran)
             await deps.wait(INGAME_SETTLE_MS);
-        return { ...warpVerdict(safe$4(() => game.warp(), undefined), launched.appid, ran), capture: true };
+        return { ...warpVerdict(safe$5(() => game.warp(), undefined), launched.appid, ran), capture: true };
     });
     if (!ran)
         return;
     await page(INGAME_KEYS.menu, "In game: Steam menu (rail, Walkthrough)", async () => {
-        if (!safe$4(() => game.openMenu(), false))
+        if (!safe$5(() => game.openMenu(), false))
             return { failure: "the game overlay's Steam menu could not be opened (no overlay window)", warning: null, capture: false };
-        await h.until(() => safe$4(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
+        await h.until(() => safe$5(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
         // The focus into the game's list (Resume game), as the controller puts it there; Core's rows draw on that render.
-        safe$4(() => game.focusRow("resume"), false);
-        await h.until(() => safe$4(() => game.state()?.walkthrough.present === true, false), INGAME_WALKTHROUGH_WAIT_MS);
-        return { ...menuVerdict(safe$4(() => game.state(), undefined)), capture: true };
+        safe$5(() => game.focusRow("resume"), false);
+        await h.until(() => safe$5(() => game.state()?.walkthrough.present === true, false), INGAME_WALKTHROUGH_WAIT_MS);
+        return { ...menuVerdict(safe$5(() => game.state(), undefined)), capture: true };
     });
     await page(INGAME_KEYS.controller, "In game: Controller settings (layout card)", async () => {
-        if (!safe$4(() => game.focusRow("controller-settings"), false))
+        if (!safe$5(() => game.focusRow("controller-settings"), false))
             return { failure: "no Controller settings row in the game's list", warning: null, capture: true };
-        await h.until(() => safe$4(() => game.state()?.cardShown === true, false), 2500);
-        return { ...controllerVerdict(safe$4(() => game.state(), undefined)), capture: true };
+        await h.until(() => safe$5(() => game.state()?.cardShown === true, false), 2500);
+        return { ...controllerVerdict(safe$5(() => game.state(), undefined)), capture: true };
     });
     // ---- 3.4.26 (AN9): Core inside the overlay's own documents; Quick Access over the game ----
     const snap = async (why) => { try {
@@ -9419,9 +10014,9 @@ async function inGameSteps(deps, h) {
     await page(INGAME_KEYS_3426.overlay, "In game: Core in the overlay (sheet, stars, rail focus)", async () => {
         if (!game.overlay || !game.railDown)
             return { failure: "the in-game runtime cannot read the overlay's documents", warning: null, capture: false };
-        if (!safe$4(() => game.state()?.open === true, false)) {
-            safe$4(() => game.openMenu(), false);
-            await h.until(() => safe$4(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
+        if (!safe$5(() => game.state()?.open === true, false)) {
+            safe$5(() => game.openMenu(), false);
+            await h.until(() => safe$5(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
         }
         let down;
         try {
@@ -9432,16 +10027,16 @@ async function inGameSteps(deps, h) {
         }
         h.log(`in-game pass: rail Down ${down.result} (${down.from} -> ${down.to})`);
         await snap("tour: Steam menu");
-        return { ...overlayVerdict(safe$4(() => game.overlay(), []), "menu", down), capture: true };
+        return { ...overlayVerdict(safe$5(() => game.overlay(), []), "menu", down), capture: true };
     });
     await page(INGAME_KEYS_3426.qam, "In game: Quick Access (sheet, stars, panel scrolls)", async () => {
         if (!game.overlay || !game.openQuickAccess || !game.qamScroll)
             return { failure: "the in-game runtime cannot open the overlay's Quick Access", warning: null, capture: false };
-        safe$4(() => game.closeMenu(), undefined);
+        safe$5(() => game.closeMenu(), undefined);
         await deps.wait(400);
-        if (!safe$4(() => game.openQuickAccess(), false))
+        if (!safe$5(() => game.openQuickAccess(), false))
             return { failure: "the overlay's Quick Access could not be opened (no overlay window)", warning: null, capture: false };
-        await h.until(() => safe$4(() => game.overlay().some(doc => doc.kind === "qam" && doc.focused), false), INGAME_MENU_WAIT_MS);
+        await h.until(() => safe$5(() => game.overlay().some(doc => doc.kind === "qam" && doc.focused), false), INGAME_MENU_WAIT_MS);
         await deps.wait(600);
         let scroll;
         try {
@@ -9452,12 +10047,12 @@ async function inGameSteps(deps, h) {
         }
         h.log(`in-game pass: Quick Access panel ${scroll.result} (focus ${scroll.focus || "?"})`);
         await snap("tour: Quick Access");
-        return { ...overlayVerdict(safe$4(() => game.overlay(), []), "qam", scroll), capture: true };
+        return { ...overlayVerdict(safe$5(() => game.overlay(), []), "qam", scroll), capture: true };
     });
     await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {
-        safe$4(() => game.closeMenu(), undefined);
+        safe$5(() => game.closeMenu(), undefined);
         await deps.wait(600);
-        const open = safe$4(() => game.state()?.open === true, false);
+        const open = safe$5(() => game.state()?.open === true, false);
         return { failure: open ? "the Steam menu stayed open" : null, warning: `the game (app ${launched.appid}) is left running: exit it from the Steam menu when done`, capture: false };
     });
 }
@@ -10874,15 +11469,19 @@ function stripHas(css, options = {}) {
 function newHasMarkState() { return { marked: new Map() }; }
 function applyHasMarks(doc, marks, state, only) {
     let changed = 0;
+    const gateCache = new Map(); // 3.4.28 (AW7/AX1)
     for (const mark of marks) {
         if (only === "focus" && !mark.focus)
             continue;
         let found = [];
-        try {
-            found = Array.from(doc.querySelectorAll(mark.query));
-        }
-        catch {
-            found = [];
+        // 3.4.28 (AW7/AX1): a mark whose required parts are not in the document finds nothing; its relational query is skipped.
+        if (hasMarkGatesOpen(doc, mark, gateCache)) {
+            try {
+                found = Array.from(doc.querySelectorAll(mark.query));
+            }
+            catch {
+                found = [];
+            }
         }
         const now = new Set(found);
         let was = state.marked.get(mark.attr);
@@ -11041,6 +11640,154 @@ function applyHasMarksIn(doc, marks, state, subtrees, chains = []) {
                 test(element);
     }
     return changed;
+}
+// ---- 3.4.28 (AW7/AX1, tour 3.4.27: on every Library tab switch and settle pass a full has-marks run took 24-30 ms inside
+// one 78-95 ms ui-pass) ----
+// Of the sheet's 67 marks most name a part of a page that is not on screen (the in-game menu's AppColumn, Quick Access,
+// a game page's sections, Media's and Downloads' html[data-core-page], Settings' page list, The Collector's ROM page),
+// and Chrome still ran each relational query over the whole Library grid (hundreds of covers, every .Focusable walked up
+// to <html>). A mark's gates are the simple selectors its query cannot match without: every class, id and attribute of
+// every compound outside :not() (and inside a one-argument :is()/:where()/:has(), whose argument must match too). When
+// one gate matches nothing in the document, the query matches nothing either: it is not run, and the mark comes off
+// whatever still carries it (applyHasMarks). A gate is one plain querySelector, cached for the run.
+const gateLists = new WeakMap();
+function compoundsOf(text) {
+    const out = [];
+    let current = "";
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === "(" || c === "[" || c === '"' || c === "'") {
+            const end = skip(text, i);
+            current += text.slice(i, end);
+            i = end - 1;
+            continue;
+        }
+        if (c === "\\") {
+            current += text.slice(i, i + 2);
+            i++;
+            continue;
+        }
+        if (/\s/.test(c) || c === ">" || c === "+" || c === "~") {
+            if (current.trim())
+                out.push(current.trim());
+            current = "";
+            continue;
+        }
+        current += c;
+    }
+    if (current.trim())
+        out.push(current.trim());
+    return out;
+}
+function gatesInComplex(text, out, depth) {
+    if (depth > 6)
+        return;
+    const items = splitList(text).map(item => item.trim()).filter(Boolean);
+    if (items.length > 1) {
+        // A list (`:is(a, b)`): one gate per item is necessary for that item, so the list's gate is those gates as one
+        // selector list (it matches when any item could). An item with no gate leaves the list ungated.
+        const picks = [];
+        for (const item of items) {
+            const own = new Set();
+            gatesInComplex(item, own, depth + 1);
+            const first = [...own].find(sel => !sel.includes(","));
+            if (!first)
+                return;
+            picks.push(first);
+        }
+        out.add(picks.join(","));
+        return;
+    }
+    for (const compound of compoundsOf(text))
+        gatesInCompound(compound, out, depth);
+}
+function gatesInCompound(text, out, depth) {
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === "\\")
+            return; // An escaped name: the rest of this compound is not trusted as a gate.
+        if (c === "." || c === "#") {
+            const end = identEnd(text, i + 1);
+            if (end > i + 1)
+                out.add(text.slice(i, end));
+            i = end - 1;
+            continue;
+        }
+        if (c === "[") {
+            const end = skip(text, i);
+            out.add(text.slice(i, end));
+            i = end - 1;
+            continue;
+        }
+        if (c === '"' || c === "'") {
+            i = skip(text, i) - 1;
+            continue;
+        }
+        if (c === ":") {
+            if (text[i + 1] === ":") {
+                const end = identEnd(text, i + 2);
+                i = (text[end] === "(" ? skip(text, end) : end) - 1;
+                continue;
+            }
+            const end = identEnd(text, i + 1);
+            const name = text.slice(i + 1, end).toLowerCase();
+            if (text[end] === "(") {
+                const close = skip(text, end);
+                const inner = text.slice(end + 1, close - 1).trim();
+                if (name === "is" || name === "where" || name === "matches" || name === "-webkit-any")
+                    gatesInComplex(inner, out, depth + 1);
+                else if (name === "has")
+                    gatesInComplex(inner.replace(/^[>+~]\s*/, ""), out, depth + 1);
+                i = close - 1;
+                continue;
+            }
+            i = end - 1;
+            continue;
+        }
+        if (c === "*")
+            continue;
+        if (/[A-Za-z_-]/.test(c) || c.charCodeAt(0) > 127) {
+            i = identEnd(text, i) - 1;
+            continue;
+        }
+    }
+}
+// The gates of one mark (cached per mark). Pure.
+function hasMarkGates(mark) {
+    const cached = gateLists.get(mark);
+    if (cached)
+        return cached;
+    const found = new Set();
+    try {
+        gatesInComplex(String(mark?.query ?? ""), found, 0);
+    }
+    catch {
+        found.clear();
+    }
+    const out = [...found].filter(sel => sel !== "[data-core-ui]" && !sel.includes("\\"));
+    try {
+        gateLists.set(mark, out);
+    }
+    catch { /* Not cached. */ }
+    return out;
+}
+// Whether every gate of `mark` matches something in `doc` (`cache` shared by one run). A gate that cannot be read is open.
+function hasMarkGatesOpen(doc, mark, cache = new Map()) {
+    for (const gate of hasMarkGates(mark)) {
+        let open = cache.get(gate);
+        if (open === undefined) {
+            try {
+                open = !!doc.querySelector(gate);
+            }
+            catch {
+                open = true;
+            }
+            cache.set(gate, open);
+        }
+        if (!open)
+            return false;
+    }
+    return true;
 }
 
 // Eternal Core 3.4.22 (QUEUE-3.4.15 Z22, Vonn's video: the play bar's controller stat still flashed for a moment as a
@@ -11398,8 +12145,11 @@ const SETTINGS_BLUE_TEXT_ATTRIBUTE = "data-core-steam-blue-text";
 const SETTINGS_3427_SEEN = "data-core-3427-seen";
 const SETTINGS_COLUMN = ".DialogContent_InnerWidth";
 const SKIP_TAGS = new Set(["IMG", "SVG", "CANVAS", "VIDEO", "STYLE", "INPUT", "BUTTON", "PATH"]);
+// 3.4.28 (AW3, 51-settings-core-controller-2.json): Core's merged pages (div.core-settings-merged[data-core-settings-page])
+// hold Steam's own page in section.core-settings-steam[data-core-settings-steam]: that section is Steam's and is read;
+// before, every Steam row and word there was skipped as Core's own (no slab or blue-word mark on the controller page).
 const ownRoot = (element) => { try {
-    return !!element.closest?.(".ph-controls,[data-core-page-root],[data-core-settings-page]");
+    return !!element.closest?.(".ph-controls,[data-core-page-root],[data-core-settings-page]") && !element.closest?.("[data-core-settings-steam]");
 }
 catch {
     return false;
@@ -11487,7 +12237,10 @@ function settings3427Css(dialogs, root = "html[data-core-ui]") {
 // learned; the stylesheet then paints it crimson from the first frame. Once learned, the scan stops.
 const COVER_BAR_ATTRIBUTE = "data-core-cover-bar";
 const LIBRARY_BAR_SCAN = 48;
-function markLibraryBars3427(doc, library, box) {
+// 3.4.28 (AW7/AX1, core3428Perf.ts COVER_BAR_RESCAN_MS): a cover read without a bar is not read again for a while (each read
+// is up to 16 computed styles), so a download that never shows a bar does not rescan 48 covers on every pass.
+const coverBarSeen = new WeakMap();
+function markLibraryBars3427(doc, library, box, now = Date.now()) {
     const view = doc?.defaultView;
     if (!view || !library || !box)
         return 0;
@@ -11507,6 +12260,9 @@ function markLibraryBars3427(doc, library, box) {
         covers = [];
     }
     for (const cover of covers) {
+        const seen = cover && typeof cover === "object" ? coverBarSeen.get(cover) : undefined;
+        if (seen !== undefined && now - seen < COVER_BAR_RESCAN_MS)
+            continue;
         let parts = [];
         try {
             parts = Array.from(cover.querySelectorAll(":scope > :not(:first-child) *")).slice(0, 16);
@@ -11527,6 +12283,11 @@ function markLibraryBars3427(doc, library, box) {
             }
             catch { /* Next. */ }
         }
+        try {
+            if (cover && typeof cover === "object")
+                coverBarSeen.set(cover, now);
+        }
+        catch { /* Read again next pass. */ }
     }
     return marked;
 }
@@ -11631,6 +12392,545 @@ function checks3427Core(doc, dom = {}) {
         }
         catch { /* The next check. */ }
     }
+    return out;
+}
+
+// Eternal Core 3.4.27 (agent m4/3427-qam; QUEUE-3.4.15 AV1, AV11): the Power menu's confirm and entrance, and Quick Access
+// > Core's one Brightness slider, its Volume slider, the merged Display row and the panel's controller scrolling.
+// Pure (no imports): tests/core3427-qam.test.mjs. CSS rides in Core's motion sheet (coreMotion3425.ts MOTION_CSS), which is
+// in every document Core UI styles from its first pass; no has-selector, no substring class selectors.
+// ---- AV1: the Power menu ----
+// Vonn's TV pass on 3.4.26: Restart's confirmation took only a mouse click. It is Core's own confirm (powerMenuPatch.ts
+// StarfieldPowerList), not Steam's dialog: an inline row drawn after the four rows, whose Cancel asked for focus with
+// autoFocus, which Steam's navigation does not honour inside a context menu that is already open, so the focus stayed on
+// Restart (D-pad Down walked to Turn off, A re-opened the same confirm, B closed the whole menu). Now the confirm is a
+// small dialog in the list's place (the emblem and POWER stay): its two buttons are the only focusable things while it is
+// up, the focus is put on the confirm button in React's commit (and again on the next frames until it holds), D-pad
+// Left/Right moves between Restart and Cancel, A presses the focused one, B cancels from anywhere in it and the focus goes
+// back to the row it came from.
+const POWER_CONFIRM_FOCUS_FRAMES = 8;
+// Moves the focus onto `selector` inside `root` now and on the next frames until it holds (Steam's navigation can take it
+// back for a frame while the menu re-renders). Answers whether the first try landed.
+function focusInside(root, selector, frame, frames = POWER_CONFIRM_FOCUS_FRAMES) {
+    const take = () => {
+        try {
+            const target = root?.querySelector?.(selector);
+            if (!target?.focus)
+                return false;
+            const doc = target.ownerDocument;
+            if (doc?.activeElement === target)
+                return true;
+            target.focus({ preventScroll: true });
+            return doc?.activeElement === target;
+        }
+        catch {
+            return false;
+        }
+    };
+    const first = take();
+    const schedule = ((run) => { try {
+        return (root?.ownerDocument?.defaultView ?? globalThis).requestAnimationFrame?.(run);
+    }
+    catch {
+        return undefined;
+    } });
+    // Again on each frame until it has held for two frames in a row (at most `frames` frames).
+    let left = frames, held = 0;
+    const again = () => { if (left-- <= 0)
+        return; if (take()) {
+        if (++held >= 2)
+            return;
+    }
+    else
+        held = 0; schedule(again); };
+    try {
+        schedule(again);
+    }
+    catch { /* One try only. */ }
+    return first;
+}
+// The entrance (AN6 did not hold, "jitter on open remains"). Two things moved after the menu mounted:
+// - Core's host loop found the menu and the power menu's window as Starfield hosts (coreUiStyles.ts CORE_UI_HOSTS
+//   "power-menu", "power-menu-screen") and added two more drifting Starfield canvases a moment after the list was drawn,
+//   over the list's own (tour 3.4.25 81-power-menu.json: canvas[data-core-ui-stars="power-menu"] beside the list's
+//   div.core-power-backdrop canvas[data-core-stars]): the sky changed under the menu as it opened. While Core's list is
+//   open (html[data-core-power-open], set in React's commit before the first paint) those canvases are never drawn; the
+//   list's own Starfield, there from the first frame, is the only one.
+// - Steam focuses the first row as the menu opens, and the rows' focus transition played the plate and the bar in (X12:
+//   focus animates only when the user moves it). The rows take no transition until the focus has moved inside the list
+//   once (data-core-power-moved, written on that first move by watchPowerMoves: an attribute, no re-render).
+const POWER_OPEN_ATTRIBUTE$2 = "data-core-power-open";
+const POWER_MOVED_ATTRIBUTE = "data-core-power-moved";
+const POWER_HOST_STARS = ["power-menu", "power-menu-screen"];
+const OPEN = `html[${POWER_OPEN_ATTRIBUTE$2}]`;
+const POWER_3427_CSS = [
+    `${POWER_HOST_STARS.map(id => `${OPEN} canvas[data-core-ui-stars="${id}"]`).join(",")}{display:none!important}`,
+    `.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > *,.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > * *,`
+        + `.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > *::before,.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > *::after{transition:none!important;animation:none!important}`,
+].join("\n");
+// Marks the list once the focus moves from one of its own elements to another (Steam's opening focus comes from outside the
+// list, so it does not count). Answers the undo.
+function watchPowerMoves(list) {
+    if (!list?.addEventListener)
+        return () => { };
+    const moved = (event) => {
+        try {
+            const from = event?.relatedTarget;
+            if (from && from !== list && list.contains?.(from) && list.contains?.(event.target)) {
+                list.setAttribute(POWER_MOVED_ATTRIBUTE, "1");
+                list.removeEventListener("focusin", moved);
+            }
+        }
+        catch { /* The rows keep no transition. */ }
+    };
+    list.addEventListener("focusin", moved);
+    return () => { try {
+        list.removeEventListener("focusin", moved);
+    }
+    catch { /* Gone. */ } };
+}
+function quickBrightness(state) {
+    const pct = (value) => Math.max(0, Math.min(100, Math.round(value)));
+    if (state.tvPaired && typeof state.tvLevel === "number" && Number.isFinite(state.tvLevel))
+        return { source: state.tvPath === "windows-sdr" ? "windows-sdr" : "tv", level: pct(state.tvLevel) };
+    // Paired and still reading: nothing yet (no slider that jumps from one source to the other).
+    if (state.tvPaired && !state.tvFailed)
+        return null;
+    const software = state.software;
+    return software?.available === true && Number.isFinite(software.level) ? { source: "software", level: pct(software.level) } : null;
+}
+const SLIDER_WORDS = {
+    en: { volume: "Volume", brightness: "Brightness", tvPicture: "TV picture" },
+    it: { volume: "Volume", brightness: "Luminosità", tvPicture: "Immagine TV" },
+    es: { volume: "Volumen", brightness: "Brillo", tvPicture: "Imagen de la TV" },
+    fr: { volume: "Volume", brightness: "Luminosité", tvPicture: "Image de la TV" },
+    de: { volume: "Lautstärke", brightness: "Helligkeit", tvPicture: "TV-Bild" },
+    pt: { volume: "Volume", brightness: "Brilho", tvPicture: "Imagem da TV" },
+    uk: { volume: "Гучність", brightness: "Яскравість", tvPicture: "Зображення ТВ" },
+    ru: { volume: "Громкость", brightness: "Яркость", tvPicture: "Изображение ТВ" },
+    zh: { volume: "音量", brightness: "亮度", tvPicture: "电视画面" },
+    ja: { volume: "音量", brightness: "明るさ", tvPicture: "テレビの映像" },
+    ko: { volume: "볼륨", brightness: "밝기", tvPicture: "TV 화면" },
+    hi: { volume: "वॉल्यूम", brightness: "चमक", tvPicture: "टीवी पिक्चर" },
+};
+function quickSliderWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return SLIDER_WORDS[language === "ua" ? "uk" : language] ?? SLIDER_WORDS.en;
+}
+// The Display row's value now that TV picture is part of it: the display mode, then the TV's picture mode ("4K 120 · Game").
+function displayAndPictureValue(display, picture) {
+    return [display, picture].map(part => String(part ?? "").trim()).filter(Boolean).join(" · ");
+}
+// The panel scrolls with the controller. Quick Access > Core sat in a scroll panel of its own (Core's ScrollPanel inside
+// Steam's tab, plus Quick Settings' column, overflow-x hidden and so a scroller too: core-ui-snapshot-20261208-231133.json,
+// qamContent: div._1QO7bWVxsVONFdHDAJGCtF (Steam's tab, overflow hidden auto, 671 px) > div.ph-controls > div
+// ._29WypCpglgRKsR_fMPsoFX (Core's ScrollPanel, overflow hidden auto, exactly the panel's height) > ... > div.qsRedesign
+// (overflow hidden auto)). Steam scrolls the scroll panel nearest the focus, Core's, which is never shorter than its
+// content, so nothing moved and rows below the fold could not be reached. In Quick Access the panel now has no scroll
+// panel of its own (ControlCenter.tsx), qsRedesign clips sideways without becoming a scroller, and as a backstop a focus
+// move that lands outside Steam's tab scroller scrolls it by the distance needed (QUICK_SCROLL_PAD from the edge).
+const QUICK_SCROLL_PAD = 12;
+// How far to scroll a scroller showing view (its visible top and bottom) so the focused box is inside it: negative up,
+// positive down, 0 when it already shows.
+function quickScrollDelta(box, view, pad = QUICK_SCROLL_PAD) {
+    if (![box.top, box.bottom, view.top, view.bottom].every(Number.isFinite) || view.bottom <= view.top)
+        return 0;
+    if (box.bottom - box.top >= view.bottom - view.top - 2 * pad)
+        return box.top - (view.top + pad);
+    if (box.bottom > view.bottom - pad)
+        return box.bottom - (view.bottom - pad);
+    if (box.top < view.top + pad)
+        return box.top - (view.top + pad);
+    return 0;
+}
+// The scroller above `element` (the first ancestor that scrolls vertically and is not inside `.ph-controls`).
+function quickScroller(element) {
+    try {
+        const view = element?.ownerDocument?.defaultView;
+        for (let node = element?.parentElement; node; node = node.parentElement) {
+            if (node.closest?.(".ph-controls"))
+                continue;
+            const overflow = view?.getComputedStyle?.(node)?.overflowY ?? "";
+            if (/auto|scroll/.test(overflow))
+                return node;
+        }
+    }
+    catch { /* None. */ }
+    return undefined;
+}
+// Follows the focus inside `root` (Core's tab): each focus that lands outside the scroller's visible part scrolls it. Answers
+// the undo.
+function followQuickFocus(root) {
+    if (!root?.addEventListener)
+        return () => { };
+    const follow = (event) => {
+        try {
+            const target = event?.target;
+            if (!target?.getBoundingClientRect)
+                return;
+            const scroller = quickScroller(root);
+            if (!scroller?.getBoundingClientRect)
+                return;
+            const box = target.getBoundingClientRect(), view = scroller.getBoundingClientRect();
+            const delta = quickScrollDelta(box, view);
+            if (delta)
+                scroller.scrollTop = Math.max(0, Number(scroller.scrollTop) + delta);
+        }
+        catch { /* Steam's own scrolling stands. */ }
+    };
+    root.addEventListener("focusin", follow);
+    return () => { try {
+        root.removeEventListener("focusin", follow);
+    }
+    catch { /* Gone. */ } };
+}
+const QAM_3427_CSS = [
+    "/* 3.4.27 (AV1): the Power menu drawn settled, one Starfield, no focus transition until the user moves. */", POWER_3427_CSS,
+].join("\n");
+
+// Eternal Core 3.4.28 (agent m4/3428-ingame; QUEUE-3.4.15 BA4/BB1/BB2/BC2, BA5/BC4, BA6/BC1/BC3, BB3): the game
+// overlay's Steam menu rail and its lines, no live Starfield while a game runs, Quick Access's focus, scrolling and panes
+// over a game, and Steam's own gamepad focus taken on purpose (the in-game pass's Controller settings).
+//
+// Evidence: /home/claude/work/ingame3427 (in-game tour ui-tour-3.4.27-20261209-173535; core-ui-snapshot-ingame-
+// 20261209-173604/173606.json `overlayDocuments`: MainMenu_uid8 and QuickAccess_uid8; 03-ingame-menu.png,
+// 04-ingame-controller.png, 06-ingame-qam.png) and Vonn's TV videos 9084, 9088, 9090.
+//
+// - The collapsed rail (BA4/BC2). MainMenu_uid8 with the game's list open: the menu (div._23IDiI-F_FxXotrgpY71r8 =
+//   mainmenu.Menu) is the 56 px rail (scroll [0,0,240,798,56,758]: 56 px wide, its rows 240 px), but every row keeps
+//   Steam's 240 px (div._1BbM8Qq8OL5N8gL4PYH397 = mainmenu.ItemOuter, div._2w9TpQwxU7vcwaAbf3KGv_ = mainmenu.Item):
+//   ingame-menu-3423 centres the icon in the row, so the icon (div._3xZ3ZujYllkNRr5UdDfNmz = mainmenu.ItemIcon) sits
+//   100 px into a 56 px rail and is clipped. Home ... Power showed nothing (04-ingame-controller.png: the rail is black
+//   under the emblem). The rows are now the rail's width, the icon centred in them, labels out of the flow; the focused
+//   one is a compact item (the grey plate with the short crimson line underneath, as Quick Access's rail).
+// - The unmatched classes: _1R9r2OBCxAmtuUVrgBEUBw is the game row's icon box inside ItemIcon (Steam's slate
+//   rgb(14,20,27) behind the game's icon) and the game logo's holder in the game's list; _33RkHXjHPoThT-d4uAt-n6 is the
+//   50x2 gradient divider under the game row (a light streak on the TV, 04-ingame-controller.png at the rail's top);
+//   sfthxkhui6WSgvnbllI_n is the wrapper beside the menu; _37a8dECtfsuIJDxkCZuNNg a state class on that wrapper and the
+//   game's column; _3FIjYetykQsFYR08l1v7Ls a 0x0 scroll sentinel. None is in a class map: each is reached by its place
+//   (ItemIcon's child, the menu's own div that is not a row or Core's host, the menu's next sibling).
+// - The light slate (BB1: #798695 on the CDP capture). Not an unstyled Steam plate: the plate computes Core's #4B545D,
+//   and the capture shows every overlay colour lifted alike (Core's crimson bar rgb(224,49,74) at (255,69,119), the
+//   "Resume game" text rgb(214,220,228) at pure white, Quick Access's tab plate #4B545D at (142,158,174) and its idle
+//   icons rgb(139,146,154) at white in 06-ingame-qam.png): the overlay is composed brighter over the HDR game. No filter,
+//   blend or opacity of Core's or Steam's is on those nodes (the snapshot records all three). What Core owns is cleared
+//   anyway (filter, blend, Steam's slate box), and the lift itself is reported for a decision (no compensated palette
+//   is guessed).
+// - The lines (BB2): the rail's own inset hairline (menu-panel, box-shadow inset -1px #FFFFFF0F, x 55 on the capture) and
+//   the game column's right border (div._12NNtyso3nbzJGi2XxHzcN, border colour NAV_DIVIDER from ingame-menu, x 358-360).
+//   In the overlay's wide window (data-core-wide) neither is drawn.
+// - No live Starfield in a game's overlay (BA5/BC4, BB3 "decide static black"): a document of the overlay
+//   (SP Overlay / MainMenu_ / QuickAccess_) carries INGAME_STILL_ATTRIBUTE on its root while a game runs, gets no star
+//   canvas (coreUi.ts attach) and hides any it had; its black stays plain #000.
+// - Quick Access over a game (BA6/BC3): the panel opens with the focus on its tab rail (QuickAccess_uid8: gpfocus on the
+//   selected Tab, div._1S76C3gQf4oOTbLdTMVH0m._2QHMua1-KysYKpszTPAW_O), so Down walked the rail and the content was
+//   reached only with A. Core now puts the focus on the open tab's first item on open; Left from the rail reaches the
+//   content (coreQamRail.ts reads Steam's gamepad focus where the overlay's DOM focus is not set, and takes Steam's focus
+//   itself where a DOM focus() does nothing); a focus move scrolls the tab's scroller (div._1QO7bWVxsVONFdHDAJGCtF,
+//   overflow hidden auto) so the focused item shows.
+// - Stacked panels (BC1): every tab's pane is a ContentTransition (div._32AONYfEkmb0E6cwY31wPP, the shown one with
+//   oIVg-eNHeYCNPq0blN3Dk); a hidden one computes display none in both snapshots. Core's own CSS keeps no inactive pane
+//   visible (no Core rule sets a pane's display); it makes every pane transparent (qam-clear), so while Steam switches
+//   tabs and both panes are up, the leaving one shows through the arriving one. The leaving pane is now display none
+//   (QAM_PANE_ATTRIBUTE="inactive") from the moment the arriving one is shown.
+// - Steam's focus taken on purpose (BB3): the in-game pass's focusRow called DOM focus() on a row that cannot take it
+//   (a Panel.Focusable with no tabindex) in a menu window that does not hold the OS focus, so the focus stayed on the
+//   rail ("Controller settings did not take the focus (focus: list)", 04-ingame-controller.png shows no focused row).
+//   takeSteamFocus asks the row's own navigation node (BTakeFocus) first.
+//
+// Pure apart from the DOM it is handed; no imports but the pure quick-scroll helper.
+const INGAME_STILL_ATTRIBUTE = "data-core-ingame-still";
+const QAM_PANE_ATTRIBUTE = "data-core-qam-pane";
+const QAM_OPEN_ATTRIBUTE = "data-core-ingame-qam-open";
+// The game overlay's documents (the same titles coreInGameLayout.ts OVERLAY_DOC_TITLE reads).
+const OVERLAY_DOC_3428 = /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/;
+function ingameStill(title, running) { return !!running && OVERLAY_DOC_3428.test(String(title ?? "")); }
+// The collapsed rail's item: 4 px of air on each side of a 48 px item in the 56 px rail.
+const RAIL_ITEM_PX = 48;
+// When Core puts the focus into Quick Access's panel after the overlay opened it (after Steam's own first focus).
+const QAM_OPEN_FOCUS_MS = [220, 650];
+const safe$4 = (run, fallback) => { try {
+    return run();
+}
+catch {
+    return fallback;
+} };
+function inGame3428Css(s, k) {
+    const z = ":not(#core-3428-ig):not(#core-3428-ig-b):not(#core-3428-ig-c)";
+    const wide = `:is([${k.wideAttribute}] *)`;
+    const menu = s("mainmenu", "Menu"), item = s("mainmenu", "Item"), outer = s("mainmenu", "ItemOuter"), icon = s("mainmenu", "ItemIcon"), label = s("mainmenu", "ItemLabel");
+    const clear = { "background-color": "transparent", "background-image": "none", "box-shadow": "none" };
+    let css = "";
+    // BA5/BC4: no Starfield in a game's overlay; the black stays plain.
+    css += `${k.root} canvas[data-core-ui-stars]:is(html[${INGAME_STILL_ATTRIBUTE}] *){${k.imp({ display: "none" })}}`;
+    // BC1: the pane Steam is taking away is gone at once (never left under the arriving one).
+    css += `${k.root} [${QAM_PANE_ATTRIBUTE}="inactive"]${z}{${k.imp({ display: "none" })}}`;
+    if (!menu)
+        return css;
+    // BB2: no light line at the rail's edge or the game column's edge in the overlay's wide window.
+    const columns = ["NavigationColumn", "NavigationBox", "AppRunningControls", "AppColumn", "AppColumnContent", "FocusedColumn", "NavColumnFocused", "ControllerColumnFocused"]
+        .map(key => s("mainmenu", key)).filter(Boolean).map(sel => `${k.root} ${sel}${wide}${z}`);
+    const menuWide = `${k.root} ${menu}${wide}${z}`;
+    css += `${menuWide}{${k.imp({ "box-shadow": "none", "border-color": "transparent" })}}`;
+    css += `${menuWide}::after{${k.imp({ "box-shadow": "none", "border-color": "transparent" })}}`;
+    if (columns.length) {
+        css += `${columns.join(",")}{${k.imp({ "border-color": "transparent", "outline-color": "transparent", "box-shadow": "none" })}}`;
+        css += `${columns.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${k.imp({ "border-color": "transparent", "box-shadow": "none" })}}`;
+    }
+    // The wrapper beside the menu (sfthxkhui6WSgvnbllI_n) and the divider under the game row (_33RkHXjHPoThT-d4uAt-n6).
+    css += `${k.root} ${menu}${wide} + div${z}{${k.imp({ "border-color": "transparent", "box-shadow": "none" })}}`;
+    css += `${k.root} ${menu}${wide}${z} > div${outer ? `:not(${outer})` : ""}:not([data-core-ui-host]){${k.imp({ "background-image": "none", "background-color": k.divider, "box-shadow": "none", filter: "none" })}}`;
+    if (!item)
+        return css;
+    // BB1: nothing of Core's or Steam's lifts a row in the overlay (no filter, no blend).
+    css += `${menuWide} ${item}{${k.imp({ filter: "none", "mix-blend-mode": "normal" })}}`;
+    // BA4/BC2: the collapsed rail's rows are the rail's width; the icon shows, centred; the focused item is compact.
+    const rail = `${k.root} ${menu}:is(html[${k.railAttribute}="collapsed"] *)${z}`;
+    const px = `${k.railPx}px`, itemPx = `${RAIL_ITEM_PX}px`, side = `${Math.max(0, Math.round((k.railPx - RAIL_ITEM_PX) / 2))}px`;
+    if (outer)
+        css += `${rail} ${outer}{${k.imp({ width: px, "min-width": "0", "max-width": px, margin: "0", padding: "0", "box-sizing": "border-box", overflow: "hidden", transform: "none", left: "auto" })}}`;
+    css += `${rail} ${item}{${k.imp({ width: itemPx, "min-width": "0", "max-width": itemPx, "margin-left": side, "margin-right": side, "padding-left": "0", "padding-right": "0",
+        "box-sizing": "border-box", "justify-content": "center", overflow: "hidden", transform: "none", left: "auto", ...clear, "border-radius": k.control })}}`;
+    if (icon) {
+        css += `${rail} ${icon}{${k.imp({ margin: "0", flex: "0 0 32px", width: "32px", "min-width": "32px", "max-width": "32px", "justify-content": "center" })}}`;
+        css += `${rail} ${icon} > div{${k.imp(clear)}}`;
+    }
+    if (label)
+        css += `${rail} ${label}{${k.imp({ display: "none" })}}`;
+    const focused = [`${rail} ${item}:is(.gpfocus,:focus-visible,:focus,:focus-within)`, ...(outer ? [`${rail} ${outer}:is(.gpfocus,:focus-visible) ${item}`] : [])];
+    css += `${focused.join(",")}{${k.imp({ ...k.under, "border-radius": k.control, filter: "none", "mix-blend-mode": "normal" })}}`;
+    css += `${focused.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${k.imp({ ...clear, opacity: "0" })}}`;
+    return css;
+}
+// ---- Steam's own gamepad focus (BB3, BA6) ----
+const fiberOf$3 = (element) => safe$4(() => { const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$")); return key ? element[key] : undefined; }, undefined);
+const isNavNode = (value, element) => !!value && typeof value === "object" && typeof value.BTakeFocus === "function"
+    && (value.m_element === element || value.Element === element || safe$4(() => value.GetElement?.() === element, false));
+// The navigation node Steam keeps for `element` (its Focusable's node: a hook's state or ref, the component, a navRef),
+// found from the element's fiber up through at most `depth` owners.
+function navNodeOf(element, depth = 14) {
+    let fiber = fiberOf$3(element);
+    for (let level = 0; fiber && level < depth; level++, fiber = fiber.return) {
+        const props = safe$4(() => fiber.memoizedProps, undefined);
+        const found = [safe$4(() => fiber.stateNode, undefined), props?.navRef, safe$4(() => props?.navRef?.current, undefined), props?.focusNode];
+        let hook = safe$4(() => fiber.memoizedState, undefined);
+        for (let n = 0; hook && typeof hook === "object" && n < 40; n++, hook = safe$4(() => hook.next, undefined)) {
+            found.push(safe$4(() => hook.memoizedState, undefined), safe$4(() => hook.memoizedState?.current, undefined), safe$4(() => hook.current, undefined));
+        }
+        const node = found.find(value => isNavNode(value, element));
+        if (node)
+            return node;
+    }
+    return undefined;
+}
+const holds = (element) => safe$4(() => { const doc = element.ownerDocument; return doc?.activeElement === element || !!element.classList?.contains?.("gpfocus"); }, false);
+// Puts Steam's focus on `element`. "dom" first (Big Picture's way: Steam follows the DOM focus of an element that can take
+// it), or "nav" first (the element's navigation node, for a window that does not hold the OS focus or a row with no
+// tabindex). Last resort: tabindex -1 and the DOM focus. Answers how it was taken.
+function takeSteamFocus(element, prefer = "dom") {
+    if (!element)
+        return "none";
+    const dom = () => { try {
+        element.focus?.({ preventScroll: true });
+    }
+    catch {
+        return false;
+    } return holds(element); };
+    const nav = () => {
+        const node = navNodeOf(element);
+        if (!node)
+            return false;
+        try {
+            if (node.BTakeFocus(1) !== false)
+                return true;
+        }
+        catch { /* The plain call below. */ }
+        try {
+            return node.BTakeFocus() !== false;
+        }
+        catch {
+            return false;
+        }
+    };
+    if (prefer === "nav" ? nav() : dom())
+        return prefer;
+    if (prefer === "nav" ? dom() : nav())
+        return prefer === "nav" ? "dom" : "nav";
+    try {
+        if (!element.hasAttribute?.("tabindex")) {
+            element.setAttribute?.("tabindex", "-1");
+            if (dom())
+                return "tabindex";
+        }
+    }
+    catch { /* None. */ }
+    return "none";
+}
+// The navigation node's half alone (no DOM focus call): for callers that already tried the DOM focus.
+function takeNavFocus(element) {
+    const node = navNodeOf(element);
+    if (!node)
+        return false;
+    try {
+        if (node.BTakeFocus(1) !== false)
+            return true;
+    }
+    catch { /* The plain call below. */ }
+    try {
+        return node.BTakeFocus() !== false;
+    }
+    catch {
+        return false;
+    }
+}
+// Where Steam's gamepad focus is in `doc`: its DOM focus, else the last element it marks .gpfocus on screen.
+function focusedIn$1(doc) {
+    const active = safe$4(() => doc?.activeElement, undefined);
+    if (active && active !== safe$4(() => doc.body, undefined) && active !== safe$4(() => doc.documentElement, undefined))
+        return active;
+    const marked = safe$4(() => Array.from(doc.getElementsByClassName("gpfocus")), []).filter(node => safe$4(() => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, false));
+    return marked.length ? marked[marked.length - 1] : undefined;
+}
+const boxOf$2 = (node) => safe$4(() => { const r = node.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : undefined; }, undefined);
+// The panel's content (the Menu's child that is not the rail and does not hold it, on screen).
+function qamContentOf(menu, rail) {
+    return safe$4(() => Array.from(menu.children).find(child => child !== rail && !child.contains(rail) && child.tagName !== "CANVAS" && boxOf$2(child)), undefined);
+}
+// The open tab's first item: the first Steam Focusable with no Focusable inside it, on screen, in reading order.
+function firstPanelItem(content, limit = 400) {
+    const all = safe$4(() => Array.from(content.querySelectorAll(".Focusable")).slice(0, limit), []);
+    const items = all.filter(node => safe$4(() => !node.querySelector(".Focusable"), true)).map(node => ({ node, box: boxOf$2(node) })).filter(entry => entry.box);
+    items.sort((a, b) => (a.box.top - b.box.top) || (a.box.left - b.box.left));
+    return items[0]?.node;
+}
+// After the overlay opened Quick Access: the focus into the open tab's first item unless it is already in the panel.
+function focusQamPanel(doc, sel) {
+    if (!sel.menu || !sel.rail)
+        return "no panel";
+    const menu = safe$4(() => Array.from(doc.querySelectorAll(sel.menu)).find(node => boxOf$2(node)), undefined);
+    const rail = menu ? safe$4(() => menu.querySelector(sel.rail), null) : null;
+    const content = menu && rail ? qamContentOf(menu, rail) : undefined;
+    if (!content)
+        return "no panel";
+    const focus = focusedIn$1(doc);
+    if (focus && safe$4(() => content.contains(focus), false))
+        return "panel";
+    const item = firstPanelItem(content);
+    if (!item)
+        return "no item";
+    return takeSteamFocus(item, "nav") === "none" ? "failed" : "moved";
+}
+// The scroller above `element` inside `stop` (the first ancestor that scrolls vertically and has more below or above).
+function scrollerOf$2(element, stop) {
+    const view = safe$4(() => element.ownerDocument.defaultView, undefined);
+    for (let node = safe$4(() => element.parentElement, null); node && node !== stop; node = safe$4(() => node.parentElement, null)) {
+        const overflow = safe$4(() => String(view?.getComputedStyle?.(node)?.overflowY ?? ""), "");
+        if (/auto|scroll/.test(overflow) && (Number(node.scrollHeight) || 0) > (Number(node.clientHeight) || 0) + 1)
+            return node;
+    }
+    return undefined;
+}
+// Scrolls the focused element's scroller so it shows (Steam's own scrolling stands when it already did). Answers the delta.
+function followFocus(target, stop) {
+    const scroller = scrollerOf$2(target, stop);
+    const box = boxOf$2(target), view = scroller ? boxOf$2(scroller) : undefined;
+    if (!scroller || !box || !view)
+        return 0;
+    const delta = quickScrollDelta(box, view);
+    if (delta)
+        safe$4(() => { scroller.scrollTop = Math.max(0, (Number(scroller.scrollTop) || 0) + delta); }, undefined);
+    return delta;
+}
+// ---- Stacked panes (BC1) ----
+// Which of the panes Steam shows stays: the one shown last (the arriving tab); every other shown pane is hidden. `shown`
+// in document order, `before` the panes shown at the last look, `active` the one kept then.
+function choosePane(shown, before, active) {
+    if (shown.length <= 1)
+        return { keep: shown[0], hide: [] };
+    const arriving = shown.filter(pane => !before.has(pane));
+    const keep = arriving.length ? arriving[arriving.length - 1] : active !== undefined && shown.includes(active) ? active : shown[shown.length - 1];
+    return { keep, hide: shown.filter(pane => pane !== keep) };
+}
+// Watches the panes in one Quick Access document (`panes`: the ContentTransition selector) and keeps one shown. Answers
+// the undo.
+function guardPanes(doc, panes) {
+    const Observer = safe$4(() => doc.defaultView.MutationObserver, undefined);
+    if (typeof Observer !== "function" || !panes)
+        return () => { };
+    let before = new Set(), active;
+    const steamShows = (pane) => {
+        const view = doc.defaultView;
+        const marked = safe$4(() => pane.getAttribute(QAM_PANE_ATTRIBUTE), null);
+        if (marked)
+            safe$4(() => pane.removeAttribute(QAM_PANE_ATTRIBUTE), undefined);
+        const shows = safe$4(() => view.getComputedStyle(pane).display !== "none", false);
+        if (marked)
+            safe$4(() => pane.setAttribute(QAM_PANE_ATTRIBUTE, marked), undefined);
+        return shows;
+    };
+    const look = () => {
+        const all = safe$4(() => Array.from(doc.querySelectorAll(panes)).slice(0, 24), []);
+        const shown = all.filter(steamShows);
+        const { keep, hide } = choosePane(shown, before, active);
+        for (const pane of all) {
+            const want = hide.includes(pane) ? "inactive" : null;
+            if (safe$4(() => pane.getAttribute(QAM_PANE_ATTRIBUTE), null) !== want)
+                safe$4(() => (want ? pane.setAttribute(QAM_PANE_ATTRIBUTE, want) : pane.removeAttribute(QAM_PANE_ATTRIBUTE)), undefined);
+        }
+        before = new Set(shown);
+        active = keep;
+    };
+    let observer;
+    try {
+        observer = new Observer((records) => {
+            if (records.some(record => safe$4(() => record.type === "childList" || !!record.target?.matches?.(panes), false)))
+                look();
+        });
+        observer.observe(doc.body ?? doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
+    }
+    catch {
+        return () => { };
+    }
+    look();
+    return () => { safe$4(() => observer.disconnect(), undefined); for (const pane of safe$4(() => Array.from(doc.querySelectorAll(`[${QAM_PANE_ATTRIBUTE}]`)), []))
+        safe$4(() => pane.removeAttribute(QAM_PANE_ATTRIBUTE), undefined); };
+}
+function checks3428InGame(doc, dom = {}) {
+    const out = [];
+    try {
+        const root = doc?.documentElement, view = doc?.defaultView;
+        const pass = safe$4(() => root.getAttribute("data-core-ingame-pass"), null);
+        if (!pass || !view || !OVERLAY_DOC_3428.test(String(doc.title ?? "")))
+            return out;
+        const style = (node) => safe$4(() => view.getComputedStyle(node), undefined);
+        const live = safe$4(() => Array.from(doc.querySelectorAll("canvas[data-core-ui-stars]")), []).filter(node => boxOf$2(node) && style(node)?.display !== "none");
+        out.push(live.length ? { id: "ingameStill3428", ok: false, why: `a Starfield is drawn in the overlay while the game runs (${live.length})` } : { id: "ingameStill3428", ok: true });
+        if (pass === "menu" && dom.menu) {
+            const menu = safe$4(() => Array.from(doc.querySelectorAll(dom.menu)).find(node => boxOf$2(node)), undefined);
+            const rail = menu ? boxOf$2(menu) : undefined;
+            if (menu && rail && safe$4(() => root.getAttribute("data-core-ingame-rail"), null) === "collapsed" && dom.menuItem) {
+                const rows = safe$4(() => Array.from(menu.querySelectorAll(dom.menuItem)).slice(0, 20), []);
+                const cut = rows.map(row => safe$4(() => row.querySelector("svg,img"), null)).filter(Boolean).map((glyph) => boxOf$2(glyph)).filter(Boolean)
+                    .filter((box) => box.left < rail.left - 1 || box.right > rail.right + 1);
+                out.push(cut.length ? { id: "ingameRailIcons3428", ok: false, why: `${cut.length} rail icon(s) outside the ${Math.round(rail.width)} px rail` } : { id: "ingameRailIcons3428", ok: true });
+            }
+            if (menu) {
+                const s = style(menu);
+                const shadow = String(s?.boxShadow ?? "none"), border = String(s?.borderRightColor ?? "");
+                const line = shadow !== "none" || (Number.parseFloat(String(s?.borderRightWidth ?? "0")) > 0 && !/rgba\(0, 0, 0, 0\)|transparent/.test(border));
+                out.push(line ? { id: "ingameLines3428", ok: false, why: `the rail draws an edge line (${shadow !== "none" ? shadow : border})`.slice(0, 160) } : { id: "ingameLines3428", ok: true });
+            }
+        }
+        if (pass === "qam") {
+            const open = safe$4(() => root.getAttribute(QAM_OPEN_ATTRIBUTE), null);
+            if (open)
+                out.push(open === "panel" || open === "moved" ? { id: "ingameQamOpen3428", ok: true } : { id: "ingameQamOpen3428", ok: false, why: `Quick Access opened with the focus on its tabs (${open})` });
+            const panes = safe$4(() => Array.from(doc.querySelectorAll("div")).slice(0, 4000), [])
+                .filter(node => safe$4(() => Array.from(node.classList).some(name => /^tab_/.test(name)), false) && boxOf$2(node));
+            out.push(panes.length > 1 ? { id: "ingameQamPanes3428", ok: false, why: `${panes.length} tab panes drawn at once` } : { id: "ingameQamPanes3428", ok: true });
+        }
+    }
+    catch { /* Checks only. */ }
     return out;
 }
 
@@ -14225,7 +15525,7 @@ function rules(mark) {
         { id: "starfield-gaps-3424", needs: [], css: s => `${[`${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] [data-core-fallback-layer]`, ...[s("configurator", "ControllerConfiguratorBackgroundContainer"), s("configurator", "ControllerConfiguratorMain"), s("configsummary", "ControllerConfiguratorSummary")]
                     .filter(Boolean).map(sel => `${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] ${sel}`)].map(sel => `${sel}:is(html[${CORE_PAGE_ATTRIBUTE$1}="controller-config"] *)${CORE_UI_BOOST.repeat(3)}`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
                 `${ROOT} .npFullscreenRoot .npFullscreenEffectLayer:is(.npParticleLayer,.npOceanLayer,.npReactiveParticlesLayer)${CORE_UI_BOOST}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                `${ROOT} .FullModalOverlay:is(html[${CORE_POWER_OPEN_ATTRIBUTE}] *) > .ModalOverlayBackground${CORE_UI_BOOST.repeat(3)}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` },
+                `${ROOT} .FullModalOverlay:is(html[${CORE_POWER_OPEN_ATTRIBUTE}] *) > .ModalOverlayBackground${CORE_UI_BOOST.repeat(3)}{${imp({ "background-color": "#000000", "background-image": "none", "backdrop-filter": "none", isolation: "isolate" })}}` }, // 3.4.28 (AW5): opaque #000 (core3428Perf.ts power3428Css), not clear
         // 3.4.24 (AD10, joint list 13; tour 3.4.23 57: Game Recording's chosen-mode dot div._2sQtvR60AbFF5UzDwY9hit.
         // _1gKI37LOWj1Df3QSnxvKyF filled rgb(26,159,255)): no class map names it. coreSettingsSegments3421.ts marks a small
         // Steam-blue accent on Settings' page (data-core-steam-blue) and learns its classes (coreLearnedClasses.ts); the
@@ -14893,6 +16193,10 @@ function rules(mark) {
                     `${ROOT} ${card}-binds > span${z}{${imp({ padding: "3px 8px", "border-radius": CONTROL, "background-color": FIELD_FILL, color: C.steel, "font-size": "12px" })}}` +
                     `${ROOT} ${card}-hint${z}{${imp({ "margin-top": "4px", "font-size": "12px", color: C.hint })}}`;
             } },
+        // ---- 3.4.28 (agent m4/3428-ingame: BA4/BB1/BB2/BC2, BA5/BC4, BC1; core3428InGame.ts) ----
+        // The overlay's collapsed rail shows its icons (rows the rail's width, the focused one compact), no edge lines in the
+        // overlay's wide menu window, no Starfield in a game's overlay, and a Quick Access pane Steam is taking away is gone.
+        { id: "ingame-3428", needs: [], needsAny: [["mainmenu", "Menu"], ["quickaccess", "Menu"]], css: s => inGame3428Css(s, { root: ROOT, imp, under: FOCUS_UNDER, control: CONTROL, divider: NAV_DIVIDER, railAttribute: INGAME_RAIL_ATTRIBUTE$1, wideAttribute: CORE_WIDE_ATTRIBUTE, railPx: INGAME_RAIL_PX }) },
         // ---- 3.4.23 (AC14, Vonn's photos b1102918 / 40478e76: Controller settings and Community Layouts all Steam blue) ----
         // A game's controller configurator pages (coreChromeState.ts routePage "controller-config") in Core's Option B look:
         // the page black (the stars of the fallback layer), Steam's blue panels and cards clear with a hairline under each
@@ -15124,6 +16428,15 @@ function rules(mark) {
         { id: "settings-controller-3427", needs: [], css: s => settings3427Css(["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`), ROOT) },
         // ---- 3.4.27 (AS4; agent m4/3427-capture): Steam's hidden top-bar download indicator runs no transition (coreCapture3427.ts) ----
         { id: "capture-3427", needs: [["header", "Header"]], css: s => captureCss3427(["HeaderDownloadContainer", "DownloadStarted", "DownloadStartedSVG", "DownloadStartedProgressBar"].map(key => s("header", key)).filter(Boolean)) },
+        // ---- 3.4.28 (agent m4/3428-pages; the builders and their proof are corePages3428.ts) ----
+        // AW1 (39-media-steam-menu.json, div.ClipManager.Panel.Focusable 0,40 1348x678 read as "compact"): no plate, line or
+        // bar on a focused element the palette reader marked page-sized, nor on Media's ClipManager.
+        { id: "page-plate-3428", needs: [], css: () => pagePlate3428Css() },
+        // AW3 (51-settings-core-controller-2.json, div.eKmEXJCm_lgme24Fp_HWt...Panel.Focusable at 308,481, rgb(35, 38, 46) at
+        // rest one wrapper under .DialogControlsSection): every Settings field row flat at rest.
+        { id: "settings-rows-3428", needs: [], css: s => settingsRows3428Css([s("gamepaddialog", "Field")]) },
+        // ---- 3.4.28 (AW5; agent m4/3428-perf): the Power menu on its own opaque #000 with the one Starfield from the first frame (core3428Perf.ts) ----
+        { id: "power-backdrop-3428", needs: [], css: () => power3428Css(ROOT) },
     ];
     return list;
 }
@@ -15180,7 +16493,11 @@ const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-pa
     // 3.4.27 (AS8): Core's marks and learned classes in Settings alone never make a stylesheet.
     "settings-controller-3427",
     // 3.4.26 (AN2, AN3, AN5, AM12-AM17): Core's marks, plugin classes and unhashed globals alone never make a stylesheet.
-    "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426"]);
+    "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426",
+    // 3.4.28 (AW1, AW3): Core's marks and Steam's unhashed globals alone never make a stylesheet.
+    "page-plate-3428", "settings-rows-3428",
+    // 3.4.28 (AW5): the Power menu's backdrop (Steam's unhashed modal classes, Core's own marks) alone never makes a stylesheet.
+    "power-backdrop-3428"]);
 const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
 // 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
 // data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
@@ -16709,6 +18026,15 @@ const COMPACT_MAX_WIDTH_PX = 200;
 function isCompactShape(width, height) {
     return width > 0 && height > 0 && (width <= COMPACT_MAX_WIDTH_PX || width <= height * 2.5);
 }
+// 3.4.28 (AW1, 39-media-steam-menu.json: Media's empty div.ClipManager.Panel.Focusable, 1348 x 678, was "compact" and
+// drew the plate and line over the whole page when focused): an element covering at least half the window is "page"
+// (equal to corePages3428.ts PAGE_SHAPE_3428 / PAGE_SHARE_3428; a test keeps them equal), never "compact": a page-sized
+// focusable draws no focus at all (corePages3428.ts pagePlate3428Css).
+const CORE_PAGE_SHAPE = "page";
+const CORE_PAGE_SHARE = 0.5;
+function isPageShape(width, height, viewWidth, viewHeight) {
+    return viewWidth > 0 && viewHeight > 0 && width > 0 && height > 0 && width * height >= CORE_PAGE_SHARE * viewWidth * viewHeight;
+}
 // 3.4.15 (the Awesome Mix job's finding, items 24/25): in Quick Access the reader marked a plugin's own parts and the
 // palette's focus rules then drew Core's left bar over the plugin's own focus (Mix's Repeat button, its Library tab).
 // A plugin's own part is skipped with everything inside it: an element carrying a class of the plugin's own naming (no
@@ -16903,7 +18229,8 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
             catch {
                 textOnly = false;
             }
-            const marks = paletteMarks(style$a(view, element), { tag, classes, role, textOnly }, options);
+            const computed = style$a(view, element);
+            const marks = paletteMarks(computed, { tag, classes, role, textOnly }, options);
             try {
                 element.setAttribute(SEEN_PALETTE, "");
                 element.setAttribute(PALETTE_KEY_ATTRIBUTE, key);
@@ -16917,7 +18244,17 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
                     element.setAttribute(CORE_RULE_ATTRIBUTE, "box");
                 else if (marks.rule)
                     element.setAttribute(CORE_RULE_ATTRIBUTE, "");
-                if (marks.compact)
+                // 3.4.28 (AW1): a page-sized element is "page" (computed size, already read; the window's size, no layout).
+                let page = false;
+                try {
+                    page = isPageShape(parseFloat(String(computed?.width ?? "0")) || 0, parseFloat(String(computed?.height ?? "0")) || 0, Number(view.innerWidth) || 0, Number(view.innerHeight) || 0);
+                }
+                catch {
+                    page = false;
+                }
+                if (page)
+                    element.setAttribute(CORE_SHAPE_ATTRIBUTE, CORE_PAGE_SHAPE);
+                else if (marks.compact)
                     element.setAttribute(CORE_SHAPE_ATTRIBUTE, "compact");
                 if (marks.pal || marks.flat || marks.ink || marks.rule || marks.outline)
                     marked++;
@@ -19305,8 +20642,8 @@ function installAutoCompleted(deps) {
 // nor transform: the menu, its rows and the stars are drawn settled from their first frame. The rows inside Core's list
 // keep their focus transitions. Proven against tour 3.4.25 81-power-menu.json (the context-menu surface's ancestors:
 // div.BasicUIContextMenu, div.ModalOverlayContent.active, div.FullModalOverlay).
-const POWER_OPEN_ATTRIBUTE$2 = "data-core-power-open";
-const POWER = `html[${POWER_OPEN_ATTRIBUTE$2}]`;
+const POWER_OPEN_ATTRIBUTE$1 = "data-core-power-open";
+const POWER = `html[${POWER_OPEN_ATTRIBUTE$1}]`;
 const NOT_LIST = ":not(.core-power-list):not(.core-power-list *)";
 const POWER_SETTLE_CSS = [
     `${POWER} :is(.FullModalOverlay,.ModalOverlayContent,.ModalOverlayBackground,.BasicUIContextMenu),${POWER} .FullModalOverlay ${NOT_LIST},`
@@ -19373,199 +20710,6 @@ function focusMenuRow(docs, sel) {
     }
     return moved;
 }
-
-// Eternal Core 3.4.27 (agent m4/3427-qam; QUEUE-3.4.15 AV1, AV11): the Power menu's confirm and entrance, and Quick Access
-// > Core's one Brightness slider, its Volume slider, the merged Display row and the panel's controller scrolling.
-// Pure (no imports): tests/core3427-qam.test.mjs. CSS rides in Core's motion sheet (coreMotion3425.ts MOTION_CSS), which is
-// in every document Core UI styles from its first pass; no has-selector, no substring class selectors.
-// ---- AV1: the Power menu ----
-// Vonn's TV pass on 3.4.26: Restart's confirmation took only a mouse click. It is Core's own confirm (powerMenuPatch.ts
-// StarfieldPowerList), not Steam's dialog: an inline row drawn after the four rows, whose Cancel asked for focus with
-// autoFocus, which Steam's navigation does not honour inside a context menu that is already open, so the focus stayed on
-// Restart (D-pad Down walked to Turn off, A re-opened the same confirm, B closed the whole menu). Now the confirm is a
-// small dialog in the list's place (the emblem and POWER stay): its two buttons are the only focusable things while it is
-// up, the focus is put on the confirm button in React's commit (and again on the next frames until it holds), D-pad
-// Left/Right moves between Restart and Cancel, A presses the focused one, B cancels from anywhere in it and the focus goes
-// back to the row it came from.
-const POWER_CONFIRM_FOCUS_FRAMES = 8;
-// Moves the focus onto `selector` inside `root` now and on the next frames until it holds (Steam's navigation can take it
-// back for a frame while the menu re-renders). Answers whether the first try landed.
-function focusInside(root, selector, frame, frames = POWER_CONFIRM_FOCUS_FRAMES) {
-    const take = () => {
-        try {
-            const target = root?.querySelector?.(selector);
-            if (!target?.focus)
-                return false;
-            const doc = target.ownerDocument;
-            if (doc?.activeElement === target)
-                return true;
-            target.focus({ preventScroll: true });
-            return doc?.activeElement === target;
-        }
-        catch {
-            return false;
-        }
-    };
-    const first = take();
-    const schedule = ((run) => { try {
-        return (root?.ownerDocument?.defaultView ?? globalThis).requestAnimationFrame?.(run);
-    }
-    catch {
-        return undefined;
-    } });
-    // Again on each frame until it has held for two frames in a row (at most `frames` frames).
-    let left = frames, held = 0;
-    const again = () => { if (left-- <= 0)
-        return; if (take()) {
-        if (++held >= 2)
-            return;
-    }
-    else
-        held = 0; schedule(again); };
-    try {
-        schedule(again);
-    }
-    catch { /* One try only. */ }
-    return first;
-}
-// The entrance (AN6 did not hold, "jitter on open remains"). Two things moved after the menu mounted:
-// - Core's host loop found the menu and the power menu's window as Starfield hosts (coreUiStyles.ts CORE_UI_HOSTS
-//   "power-menu", "power-menu-screen") and added two more drifting Starfield canvases a moment after the list was drawn,
-//   over the list's own (tour 3.4.25 81-power-menu.json: canvas[data-core-ui-stars="power-menu"] beside the list's
-//   div.core-power-backdrop canvas[data-core-stars]): the sky changed under the menu as it opened. While Core's list is
-//   open (html[data-core-power-open], set in React's commit before the first paint) those canvases are never drawn; the
-//   list's own Starfield, there from the first frame, is the only one.
-// - Steam focuses the first row as the menu opens, and the rows' focus transition played the plate and the bar in (X12:
-//   focus animates only when the user moves it). The rows take no transition until the focus has moved inside the list
-//   once (data-core-power-moved, written on that first move by watchPowerMoves: an attribute, no re-render).
-const POWER_OPEN_ATTRIBUTE$1 = "data-core-power-open";
-const POWER_MOVED_ATTRIBUTE = "data-core-power-moved";
-const POWER_HOST_STARS = ["power-menu", "power-menu-screen"];
-const OPEN = `html[${POWER_OPEN_ATTRIBUTE$1}]`;
-const POWER_3427_CSS = [
-    `${POWER_HOST_STARS.map(id => `${OPEN} canvas[data-core-ui-stars="${id}"]`).join(",")}{display:none!important}`,
-    `.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > *,.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > * *,`
-        + `.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > *::before,.core-power-list:not([${POWER_MOVED_ATTRIBUTE}]) > *::after{transition:none!important;animation:none!important}`,
-].join("\n");
-// Marks the list once the focus moves from one of its own elements to another (Steam's opening focus comes from outside the
-// list, so it does not count). Answers the undo.
-function watchPowerMoves(list) {
-    if (!list?.addEventListener)
-        return () => { };
-    const moved = (event) => {
-        try {
-            const from = event?.relatedTarget;
-            if (from && from !== list && list.contains?.(from) && list.contains?.(event.target)) {
-                list.setAttribute(POWER_MOVED_ATTRIBUTE, "1");
-                list.removeEventListener("focusin", moved);
-            }
-        }
-        catch { /* The rows keep no transition. */ }
-    };
-    list.addEventListener("focusin", moved);
-    return () => { try {
-        list.removeEventListener("focusin", moved);
-    }
-    catch { /* Gone. */ } };
-}
-function quickBrightness(state) {
-    const pct = (value) => Math.max(0, Math.min(100, Math.round(value)));
-    if (state.tvPaired && typeof state.tvLevel === "number" && Number.isFinite(state.tvLevel))
-        return { source: state.tvPath === "windows-sdr" ? "windows-sdr" : "tv", level: pct(state.tvLevel) };
-    // Paired and still reading: nothing yet (no slider that jumps from one source to the other).
-    if (state.tvPaired && !state.tvFailed)
-        return null;
-    const software = state.software;
-    return software?.available === true && Number.isFinite(software.level) ? { source: "software", level: pct(software.level) } : null;
-}
-const SLIDER_WORDS = {
-    en: { volume: "Volume", brightness: "Brightness", tvPicture: "TV picture" },
-    it: { volume: "Volume", brightness: "Luminosità", tvPicture: "Immagine TV" },
-    es: { volume: "Volumen", brightness: "Brillo", tvPicture: "Imagen de la TV" },
-    fr: { volume: "Volume", brightness: "Luminosité", tvPicture: "Image de la TV" },
-    de: { volume: "Lautstärke", brightness: "Helligkeit", tvPicture: "TV-Bild" },
-    pt: { volume: "Volume", brightness: "Brilho", tvPicture: "Imagem da TV" },
-    uk: { volume: "Гучність", brightness: "Яскравість", tvPicture: "Зображення ТВ" },
-    ru: { volume: "Громкость", brightness: "Яркость", tvPicture: "Изображение ТВ" },
-    zh: { volume: "音量", brightness: "亮度", tvPicture: "电视画面" },
-    ja: { volume: "音量", brightness: "明るさ", tvPicture: "テレビの映像" },
-    ko: { volume: "볼륨", brightness: "밝기", tvPicture: "TV 화면" },
-    hi: { volume: "वॉल्यूम", brightness: "चमक", tvPicture: "टीवी पिक्चर" },
-};
-function quickSliderWords(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return SLIDER_WORDS[language === "ua" ? "uk" : language] ?? SLIDER_WORDS.en;
-}
-// The Display row's value now that TV picture is part of it: the display mode, then the TV's picture mode ("4K 120 · Game").
-function displayAndPictureValue(display, picture) {
-    return [display, picture].map(part => String(part ?? "").trim()).filter(Boolean).join(" · ");
-}
-// The panel scrolls with the controller. Quick Access > Core sat in a scroll panel of its own (Core's ScrollPanel inside
-// Steam's tab, plus Quick Settings' column, overflow-x hidden and so a scroller too: core-ui-snapshot-20261208-231133.json,
-// qamContent: div._1QO7bWVxsVONFdHDAJGCtF (Steam's tab, overflow hidden auto, 671 px) > div.ph-controls > div
-// ._29WypCpglgRKsR_fMPsoFX (Core's ScrollPanel, overflow hidden auto, exactly the panel's height) > ... > div.qsRedesign
-// (overflow hidden auto)). Steam scrolls the scroll panel nearest the focus, Core's, which is never shorter than its
-// content, so nothing moved and rows below the fold could not be reached. In Quick Access the panel now has no scroll
-// panel of its own (ControlCenter.tsx), qsRedesign clips sideways without becoming a scroller, and as a backstop a focus
-// move that lands outside Steam's tab scroller scrolls it by the distance needed (QUICK_SCROLL_PAD from the edge).
-const QUICK_SCROLL_PAD = 12;
-// How far to scroll a scroller showing view (its visible top and bottom) so the focused box is inside it: negative up,
-// positive down, 0 when it already shows.
-function quickScrollDelta(box, view, pad = QUICK_SCROLL_PAD) {
-    if (![box.top, box.bottom, view.top, view.bottom].every(Number.isFinite) || view.bottom <= view.top)
-        return 0;
-    if (box.bottom - box.top >= view.bottom - view.top - 2 * pad)
-        return box.top - (view.top + pad);
-    if (box.bottom > view.bottom - pad)
-        return box.bottom - (view.bottom - pad);
-    if (box.top < view.top + pad)
-        return box.top - (view.top + pad);
-    return 0;
-}
-// The scroller above `element` (the first ancestor that scrolls vertically and is not inside `.ph-controls`).
-function quickScroller(element) {
-    try {
-        const view = element?.ownerDocument?.defaultView;
-        for (let node = element?.parentElement; node; node = node.parentElement) {
-            if (node.closest?.(".ph-controls"))
-                continue;
-            const overflow = view?.getComputedStyle?.(node)?.overflowY ?? "";
-            if (/auto|scroll/.test(overflow))
-                return node;
-        }
-    }
-    catch { /* None. */ }
-    return undefined;
-}
-// Follows the focus inside `root` (Core's tab): each focus that lands outside the scroller's visible part scrolls it. Answers
-// the undo.
-function followQuickFocus(root) {
-    if (!root?.addEventListener)
-        return () => { };
-    const follow = (event) => {
-        try {
-            const target = event?.target;
-            if (!target?.getBoundingClientRect)
-                return;
-            const scroller = quickScroller(root);
-            if (!scroller?.getBoundingClientRect)
-                return;
-            const box = target.getBoundingClientRect(), view = scroller.getBoundingClientRect();
-            const delta = quickScrollDelta(box, view);
-            if (delta)
-                scroller.scrollTop = Math.max(0, Number(scroller.scrollTop) + delta);
-        }
-        catch { /* Steam's own scrolling stands. */ }
-    };
-    root.addEventListener("focusin", follow);
-    return () => { try {
-        root.removeEventListener("focusin", follow);
-    }
-    catch { /* Gone. */ } };
-}
-const QAM_3427_CSS = [
-    "/* 3.4.27 (AV1): the Power menu drawn settled, one Starfield, no focus transition until the user moves. */", POWER_3427_CSS,
-].join("\n");
 
 // Eternal Core 3.4.25 (queue AE1-AE7, Gemini's motion polish approved by Vonn 8 Dec 04:04): Core's motion pass.
 //
@@ -21026,6 +22170,33 @@ function positionOnboardingCoach(anchor, viewport, size, footerInset = 96) {
 // Steam's controller input reaches the page as `vgp_onbuttondown` events on the focused element; one capture listener
 // per Quick Access document reads them. A move is a DOM focus() on a Steam Focusable (Steam follows DOM focus, as the
 // On this day cards already rely on), after preventDefault and stopPropagation so Steam does not move as well.
+// 3.4.28 (agent m4/3428-ingame: BA6/BC3, QuickAccess_uid8 in core-ui-snapshot-ingame-20261209-173604.json): in a game's
+// overlay the gamepad focus is Steam's .gpfocus on the rail's tab while the document's DOM focus can sit on its body, so
+// the rail's Left read no focus and Steam's own Left went nowhere (the rail is the row's first child): the content was
+// reached only with A. The focus is read from Steam's mark where the DOM has none, and a move whose DOM focus() did not
+// hold (a Focusable with no tabindex) asks the target's own navigation node (core3428InGame.ts).
+function focusOf(doc, event) {
+    try {
+        if (typeof focusedIn$1 === "function")
+            return focusedIn$1(doc) ?? event?.target;
+    }
+    catch { /* As before. */ }
+    return doc?.activeElement ?? event?.target;
+}
+function moveFocus(target) {
+    if (!target)
+        return;
+    try {
+        target.focus?.();
+    }
+    catch { /* Steam's node below. */ }
+    try {
+        const doc = target.ownerDocument;
+        if (doc && doc.activeElement !== target && !target.classList?.contains?.("gpfocus") && typeof takeNavFocus === "function")
+            takeNavFocus(target);
+    }
+    catch { /* Steam's own navigation stands. */ }
+}
 const DIR_LEFT = 11;
 const DIR_RIGHT = 12;
 // The pure decision. `inRail`: focus is on a rail tab. `rightOfFocus`: the content has a focusable item to the right of
@@ -21080,7 +22251,7 @@ function installQamRail(doc, select) {
             const { menu: menuSel, rail: railSel, tab: tabSel, selected } = select();
             if (!menuSel || !railSel)
                 return;
-            const focused = doc.activeElement ?? event.target;
+            const focused = focusOf(doc, event);
             const menu = focused?.closest?.(menuSel);
             if (!menu)
                 return;
@@ -21107,19 +22278,19 @@ function installQamRail(doc, select) {
                 return;
             if (move === "into-rail") {
                 const tab = (selected ? rail.querySelector(selected) : null) ?? (tabSel ? rail.querySelector(tabSel) : null);
-                tab?.focus?.();
+                moveFocus(tab);
                 return;
             }
             // Into the content: where focus last was there, else the item nearest the open tab's height.
             if (lastContent?.isConnected && content?.contains(lastContent) && visible$2(rectOf$2(lastContent))) {
-                lastContent.focus?.();
+                moveFocus(lastContent);
                 return;
             }
             const from = rectOf$2(focused);
             const targets = leaves(content ?? menu).filter(node => !rail.contains(node) && visible$2(rectOf$2(node)));
             const best = targets.sort((a, b) => Math.abs((rectOf$2(a).top + rectOf$2(a).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2)
                 - Math.abs((rectOf$2(b).top + rectOf$2(b).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2))[0];
-            best?.focus?.();
+            moveFocus(best);
         }
         catch { /* Steam's own navigation stands. */ }
     };
@@ -21227,7 +22398,7 @@ function installWrapNav(doc, lists) {
             const button = event?.detail?.button;
             if (button !== DIR_UP$1 && button !== DIR_DOWN$1)
                 return;
-            const focused = doc.activeElement ?? event.target;
+            const focused = focusOf(doc, event);
             for (const { list, item } of lists()) {
                 if (!list || !item)
                     continue;
@@ -21241,7 +22412,7 @@ function installWrapNav(doc, lists) {
                     return;
                 event.preventDefault?.();
                 event.stopPropagation?.();
-                items[next]?.focus?.();
+                moveFocus(items[next]);
                 return;
             }
         }
@@ -23118,6 +24289,9 @@ function createCoreUi(deps) {
     let loop, last, timer, disposed = false;
     // 3.4.20 (X10): when a page last scrolled (deps.now); the stars hold still while a page scrolls (STAR_SCROLL_HOLD_MS).
     let lastScrollAt = Number.NEGATIVE_INFINITY;
+    // 3.4.28 (AW7/AX1, core3428Perf.ts): why the running pass runs ("" for a direct sync), and the Library catch-up a pass
+    // that landed mid-scroll left behind (when it was first left, its poll timer).
+    let passReason = "", libraryCatchUpSince, libraryCatchUpTimer;
     let unpin, pinTries = 0;
     const orbs = new Set();
     // Every inline style Core UI writes on Steam's elements (full height, the logo band), undone on off.
@@ -24416,6 +25590,8 @@ function createCoreUi(deps) {
     const motionWatch = new Map(); // 3.4.25 (AE4, AE6)
     // 3.4.21 (Y1): the Library keeps its focused cover on screen (coreLibraryKeeper.ts).
     const keeperWatch = new Map();
+    // 3.4.28 (BA3/BC5): the play bar's still guard (corePages3428.ts installPlayBarStill3428).
+    const playBarStillWatch = new Map();
     function watchScrollEdges(doc) {
         if (edgeWatch.has(doc))
             return;
@@ -25023,6 +26199,14 @@ function createCoreUi(deps) {
         catch {
             overlay = false;
         }
+        // 3.4.28 (BA5/BC4): a game's overlay documents (SP Overlay, MainMenu_, QuickAccess_) get no Starfield while it runs.
+        let still = false;
+        try {
+            still = ingameStill(doc.title, running);
+        }
+        catch {
+            still = false;
+        }
         for (const host of hosts) {
             let found = [];
             try {
@@ -25091,6 +26275,21 @@ function createCoreUi(deps) {
                 if (surface && !surface.canvas.isConnected) {
                     release(surface);
                     surface = undefined;
+                }
+                // 3.4.28 (BA5/BC4): the host keeps its mark and its black, without a canvas.
+                if (still) {
+                    if (surface)
+                        release(surface);
+                    if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== "1")
+                        element.setAttribute(CORE_UI_HOST_ATTRIBUTE, "1");
+                    const stillView = doc.defaultView;
+                    if (stillView && host.panel) {
+                        try {
+                            clearOpaqueLayers(element, stillView);
+                        }
+                        catch { /* Left as Steam had it. */ }
+                    }
+                    continue;
                 }
                 if (!surface) {
                     const canvas = doc.createElement("canvas");
@@ -25453,6 +26652,14 @@ function createCoreUi(deps) {
                 catch { }
                 keeperWatch.delete(doc);
             }
+        for (const [doc, stop] of playBarStillWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    stop();
+                }
+                catch { }
+                playBarStillWatch.delete(doc);
+            }
         const guardSeen = [];
         for (const doc of docs) {
             try {
@@ -25514,6 +26721,16 @@ function createCoreUi(deps) {
                     }
                     if (gameRunning !== doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE))
                         doc.documentElement.toggleAttribute(CORE_GAME_RUNNING_ATTRIBUTE, gameRunning);
+                    // 3.4.28 (BA5/BC4): a game's overlay document is plain black while the game runs (core3428InGame.ts).
+                    let still3428 = false;
+                    try {
+                        still3428 = ingameStill(doc.title, gameRunning) === true;
+                    }
+                    catch {
+                        still3428 = false;
+                    }
+                    if (still3428 !== doc.documentElement.hasAttribute(INGAME_STILL_ATTRIBUTE))
+                        doc.documentElement.toggleAttribute(INGAME_STILL_ATTRIBUTE, still3428);
                     // 3.3.15 (in-game I4, I5): a game's overlay document shows its own route (Guides, Achievements over the game).
                     const overlayDoc = OVERLAY_TITLE.test(String(doc.title ?? ""));
                     if (overlayDoc !== doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE))
@@ -25587,9 +26804,21 @@ function createCoreUi(deps) {
                         keeperWatch.set(doc, installLibraryKeeper(doc, perfCount));
                 }
                 catch { /* Steam's own scrolling stands. */ }
+                try {
+                    if (!playBarStillWatch.has(doc))
+                        playBarStillWatch.set(doc, installPlayBarStill3428(doc, () => sheet?.dom?.playSection, perfCount));
+                }
+                catch { /* Steam's own scrolling stands. */ }
                 alignHomeTabs(doc, dom);
                 markWide(doc, dom, screenWidth);
-                phase("library", () => { markLibrary(doc, dom, route); });
+                // 3.4.28 (AW7/AX1): a settle, mutation or resize pass while the Library scrolls leaves its layout reads (the
+                // tiles' boxes, the grid's computed style, the strip, the cover badges, the cover-bar scan) to one catch-up once
+                // the scrolling stops: mid-scroll each read is a forced layout of the grid Steam is still adding rows to.
+                const holdLibrary = deferLibraryWork3428({ reason: passReason, route, now: deps.now(), scrollAt: lastScrollAt });
+                if (holdLibrary)
+                    libraryCatchUp3428();
+                else
+                    phase("library", () => { markLibrary(doc, dom, route); });
                 phase("game", () => { markGamePage(doc, dom, route); });
                 phase("tabs", () => { markTabRows(doc, dom); });
                 if (route === "library")
@@ -25615,7 +26844,7 @@ function createCoreUi(deps) {
                     }
                     catch { /* Steam's look stays. */ }
                 }
-                if (route === "library") {
+                if (route === "library" && !holdLibrary) {
                     try {
                         markLibraryBars3427(doc, dom.library, dom.capsule);
                     }
@@ -25772,6 +27001,13 @@ function createCoreUi(deps) {
             catch { }
         }
         keeperWatch.clear();
+        for (const stop of playBarStillWatch.values()) {
+            try {
+                stop();
+            }
+            catch { }
+        }
+        playBarStillWatch.clear();
         edgeWatch.clear();
         try {
             fullHeight.releaseAll();
@@ -25913,16 +27149,60 @@ function createCoreUi(deps) {
         catch { /* Counted. */ }
         return true;
     }
+    // 3.4.28 (AW7/AX1): the Library's layout work a pass left while the grid scrolled, run once the scrolling stops (or after
+    // LIBRARY_CATCHUP_MAX_MS), alone in its own task, on every styled document, while the Library is still the route.
+    function libraryCatchUp3428() {
+        libraryCatchUpSince ?? (libraryCatchUpSince = deps.now());
+        if (libraryCatchUpTimer !== undefined)
+            return;
+        const poll = () => {
+            libraryCatchUpTimer = undefined;
+            if (disposed || libraryCatchUpSince === undefined)
+                return;
+            if (!libraryCatchUpDue3428({ now: deps.now(), scrollAt: lastScrollAt, since: libraryCatchUpSince })) {
+                libraryCatchUpTimer = later(poll, LIBRARY_CATCHUP_POLL_MS);
+                return;
+            }
+            libraryCatchUpSince = undefined;
+            const route = routeHead(read$3(() => deps.route?.()));
+            if (route !== "library")
+                return;
+            const dom = sheet?.dom ?? lastDom;
+            perfTime("pass-library-idle", () => {
+                for (const doc of [...styles.keys()]) {
+                    try {
+                        markLibrary(doc, dom, route);
+                    }
+                    catch { /* The next pass. */ }
+                    try {
+                        markLibraryBars3427(doc, dom.library, dom.capsule);
+                    }
+                    catch { /* Steam's bar stays. */ }
+                }
+            });
+            for (const observer of observers.values()) {
+                try {
+                    observer.takeRecords?.();
+                }
+                catch { /* Gone. */ }
+            }
+        };
+        libraryCatchUpTimer = later(poll, LIBRARY_CATCHUP_POLL_MS);
+        if (libraryCatchUpTimer === undefined)
+            poll();
+    }
     function pass(reason) {
         if (disposed)
             return;
         passTimer = undefined;
         pagePending = false;
         lastPassAt = deps.now();
+        passReason = reason; // 3.4.28 (AW7/AX1)
         try {
             perfTime("ui-pass", sync);
         }
         finally {
+            passReason = "";
             perfCount(`ui-pass:${reason}`);
             for (const observer of observers.values()) {
                 try {
@@ -26093,6 +27373,10 @@ function createCoreUi(deps) {
             catch { }
             if (passTimer !== undefined)
                 cancelLater(passTimer);
+            if (libraryCatchUpTimer !== undefined) {
+                cancelLater(libraryCatchUpTimer);
+                libraryCatchUpTimer = undefined;
+            } // 3.4.28 (AW7/AX1)
             for (const handle of settleTimers.splice(0))
                 cancelLater(handle);
             teardown();
@@ -27436,9 +28720,12 @@ function pageChecks(doc, dom) {
         // 3.4.26 (agent m4/3426-motion: AN1, AN6, AN8, AM5, AE5/AC7, AQ1).
         ...checks3426Motion(doc),
         ...checks3426Pages(doc, dom), // 3.4.26 (agent m4/3426-pages: AN1-AN5, AM11-AM18)
+        ...checks3428Perf(doc), // 3.4.28 (agent m4/3428-perf: AW5 powerBackdrop, powerStarfield; core3428Perf.ts)
         ...checks3427Core(doc, dom), // 3.4.27 (agent m4/3427-core: AS1, AS2, AS3/AV7, AS7, AS12; core3427Core.ts)
         ...checks3427Qam(doc), // 3.4.27 (agent m4/3427-qam: AV1, AV11)
         ...checks3427Capture(doc), // 3.4.27 (agent m4/3427-capture: AV9, AV10)
+        ...checks3428Pages(doc, dom), // 3.4.28 (agent m4/3428-pages: AW1, AW3, AW4, BA3; corePages3428.ts)
+        ...checks3428InGame(doc, dom), // 3.4.28 (agent m4/3428-ingame: BA4, BA5, BA6, BB2, BC1)
         ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
     let focused;
     try {
@@ -28637,6 +29924,11 @@ function checkLibraryLinePaint(doc, cover) {
         }
         catch { /* Gone. */ }
     }
+    // 3.4.28 (AW4, 17-library-retro.json: the hit answered div._3vHkmRShhzwd67_MtEq8-n, the grid, the cover's own ancestor):
+    // an ancestor paints under the cover's positioned subtree, so its answer is the hit test falling through Steam's cover,
+    // not a paint over the line (the capture shows the line). Reported as such; the stacking itself is libraryLineStack's.
+    if (top && hits.length && fellThrough3428(top, cover))
+        return [{ id: "libraryLinePaint", ok: true, where: `hit test fell through to ${label$1(top)} (an ancestor of the cover)` }];
     const chain = top ? paintChain(top, cover.contains(top) ? cover : null, view) : undefined;
     return [linePaintVerdict({ hits, top: top ? `${label$1(top)}${cover.contains(top) ? " (inside the cover)" : " (outside the cover)"}` : undefined, chain, line })];
 }
@@ -29765,7 +31057,7 @@ function checks3424InGame(doc, dom = {}) {
 // Run only on a game overlay document the in-game pass drove (coreInGameRuntime.ts marks its root data-core-ingame-pass:
 // "menu" or "qam"), so Big Picture's own MainMenu_ / QuickAccess_ windows and every other tour page are untouched:
 //   ingameSheet      Core's sheet (#core-ui-style) is in the overlay's document (3.4.25: never reached);
-//   ingameStars      the Starfield is drawn in it (a star canvas on screen);
+//   ingameStars      no live Starfield in it (3.4.28, BA5/BC4: a game's overlay is plain black while the game runs);
 //   ingameRailDown   Down from the rail's first row moved the focus (data-core-ingame-down, set by the pass's railDown);
 //   ingameQamScroll  Quick Access's panel scrolls, or fits (data-core-ingame-qam-scroll, set by the pass's qamScroll).
 // The 56 px rail and Walkthrough under Guides stay checks3424InGame's (ingameRail, ingameWalkthrough).
@@ -29786,7 +31078,7 @@ function checks3426InGame(doc) {
         catch {
             return false;
         } });
-        out.push(stars ? { id: "ingameStars", ok: true } : { id: "ingameStars", ok: false, why: `no Starfield in the overlay's ${pass === "qam" ? "Quick Access" : "Steam menu"} (${title})` });
+        out.push(!stars ? { id: "ingameStars", ok: true } : { id: "ingameStars", ok: false, why: `a Starfield is drawn in the overlay's ${pass === "qam" ? "Quick Access" : "Steam menu"} while the game runs (${title})` });
         const down = root.getAttribute?.("data-core-ingame-down");
         if (down)
             out.push(down === "moved" ? { id: "ingameRailDown", ok: true } : { id: "ingameRailDown", ok: false, why: `Down on the in-game rail: focus ${down}` });
@@ -32130,6 +33422,7 @@ function installCoreInGame(locale) {
         qam: {
             schedule: (run, ms) => { setTimeout(run, ms); }, log,
             where: () => qamFocusWhere(focusedQuickAccessDocument(steamUiDocuments(window, CompatUI.Router, popups))),
+            opened: () => { qamOpened3428(); },
         },
     });
     const stopLayout = installInGameLayout(popups, patcher, locale);
@@ -32323,7 +33616,7 @@ const inGameTourControl3426 = {
             return { result: "no rail", from: `${items.length} rail rows`, to: "" };
         }
         try {
-            items[0].focus();
+            takeSteamFocus(items[0], "nav");
         }
         catch { /* Steam's focus stays. */ }
         await pause(250);
@@ -32371,7 +33664,7 @@ const inGameTourControl3426 = {
         const first = Array.from(scroller.querySelectorAll(".Focusable")).find(shownNode);
         if (first && !scroller.contains(focusedNode(doc))) {
             try {
-                first.focus();
+                takeSteamFocus(first, "nav");
             }
             catch { /* Steam's focus stays. */ }
             await pause(200);
@@ -32422,8 +33715,11 @@ const inGameTourControl = {
     },
     focusRow(key) {
         const row = measureOverlay()?.m.rows.find(item => item.key === key);
+        // 3.4.28 (BB3): Steam's own focus (the row's navigation node), not a DOM focus() the row cannot take in a window that
+        // does not hold the OS focus.
         try {
-            row?.node?.focus?.();
+            if (row?.node)
+                takeSteamFocus(row.node, "nav");
         }
         catch {
             return false;
@@ -32545,6 +33841,10 @@ function installInGameLayout(popups, patcher, locale) {
             watchPanels(app);
         }
         catch { /* The next look. */ }
+        try {
+            watchQam3428(app);
+        }
+        catch { /* The next look. */ }
     }, INGAME_LAYOUT_MS);
     // ---- 3.4.26 (AN9): a panel the game overlay opens (its Steam menu or Quick Access): the popups looked for at once, then
     // one "Core in-game: overlay opened" line naming every overlay document and what Core installed into it, and the first
@@ -32595,10 +33895,95 @@ function installInGameLayout(popups, patcher, locale) {
                 report(app, which, wins.length);
             }
             catch { /* Diagnostics only. */ } }, OVERLAY_REPORT_MS);
+            if (which === "qam")
+                qamOpened3428();
+        }
+    };
+    // ---- 3.4.28 (BA6/BC1/BC3): each overlay Quick Access document follows its focus with its scroller and keeps one pane
+    // shown; removed with the game. ----
+    const qamWatch = new Map();
+    const watchQam3428 = (app) => {
+        const docs = app ? overlayDocs().filter(doc => { try {
+            return /^QuickAccess_/.test(String(doc.title ?? ""));
+        }
+        catch {
+            return false;
+        } }) : [];
+        for (const [doc, stop] of qamWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    stop();
+                }
+                catch { /* Gone. */ }
+                qamWatch.delete(doc);
+            }
+        const panes = qamSelectors3428().pane;
+        for (const doc of docs) {
+            if (qamWatch.has(doc))
+                continue;
+            const follow = (event) => { try {
+                const target = event?.target;
+                const menu = target?.closest?.(qamSelectors3428().menu ?? "#QuickAccess-Menu");
+                if (menu)
+                    followFocus(target, menu);
+            }
+            catch { /* Steam's own scrolling stands. */ } };
+            try {
+                doc.addEventListener("focusin", follow, true);
+            }
+            catch { /* No follow. */ }
+            const unguard = panes ? guardPanes(doc, panes) : () => { };
+            qamWatch.set(doc, () => { try {
+                doc.removeEventListener("focusin", follow, true);
+            }
+            catch { /* Gone. */ } unguard(); });
         }
     };
     return () => { clearInterval(timer); for (const doc of touched)
-        clearInGame(doc); };
+        clearInGame(doc); for (const stop of qamWatch.values()) {
+        try {
+            stop();
+        }
+        catch { /* Gone. */ }
+    } qamWatch.clear(); };
+}
+// 3.4.28 (BA6/BC3): Quick Access's parts in the overlay (its Menu, rail, and each tab's pane).
+function qamSelectors3428() {
+    const maps = (() => { try {
+        return window[CORE_UI_CLASS_MAPS_KEY]?.() ?? {};
+    }
+    catch {
+        return {};
+    } })();
+    return { menu: plainSelector(maps.quickaccess, "Menu"), rail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
+        pane: plainSelector(maps.quickaccess, "ContentTransition") };
+}
+// When the overlay opens Quick Access, the focus goes into the open tab's first item (twice: after Steam's own first focus,
+// and once more in case Steam put it back on the tabs); the result is marked on the document for the in-game pass.
+let qamOpenAt = 0;
+function qamOpened3428() {
+    const now = Date.now();
+    if (now - qamOpenAt < 300)
+        return;
+    qamOpenAt = now;
+    for (const ms of QAM_OPEN_FOCUS_MS)
+        setTimeout(() => {
+            try {
+                if (!runningApp$2())
+                    return;
+                const doc = openPanelDoc(overlayEntries(), "qam")?.doc;
+                if (!doc)
+                    return;
+                const result = focusQamPanel(doc, qamSelectors3428());
+                try {
+                    doc.documentElement.setAttribute(QAM_OPEN_ATTRIBUTE, result);
+                }
+                catch { /* Diagnostics only. */ }
+                if (result !== "panel")
+                    log(`${IN_GAME_LOG}: Quick Access focus into the panel after ${ms} ms: ${result}`);
+            }
+            catch { /* Steam's focus stays. */ }
+        }, ms);
 }
 // Whether the game column carries Core's game entries (the navigation-column Walkthrough is then left out).
 let gameColumnReady = () => false;
@@ -48889,7 +50274,14 @@ const APPS_ADD_SLOT = { aspect: "4/3", fill: CORE_SLOT_FILL, edge: coreAlpha(COR
 const APPS_ADD_GUNMETAL = CORE_QAM.slate;
 // 3.4.26 (AN1): the one Core app tile (see the css).
 const APPS_TILE_3426 = { sizePx: 128, gapPx: 16, radiusPx: 10, iconPx: 52, glyphPx: 36, rest: CORE_QAM.slate, addEdge: coreAlpha(CORE.white, 0.16) };
+// Names that make a non-Steam shortcut a TV or media app (lower case, matched as words at the start of its name).
+const STEAM_MEDIA_APPS = ["stremio", "nuvio", "plex", "kodi", "jellyfin", "emby", "netflix", "youtube", "disney", "prime video", "amazon prime", "hulu", "max", "hbo",
+    "crunchyroll", "twitch", "spotify", "apple tv", "apple music", "vlc", "mpv", "paramount", "peacock", "tidal", "deezer", "pluto", "tubi", "moonlight", "parsec", "infuse"];
 const SHORTCUT_APP_TYPE = 1073741824;
+function isMediaAppName(name) {
+    const text = String(name ?? "").toLowerCase().trim();
+    return !!text && STEAM_MEDIA_APPS.some(word => text === word || text.startsWith(`${word} `) || text.startsWith(`${word}:`) || text.startsWith(`${word}-`));
+}
 function steamApps() {
     try {
         const all = window.appStore?.allApps;
@@ -49232,11 +50624,12 @@ function stop(event) { try {
     event?.nativeEvent?.stopImmediatePropagation?.();
 }
 catch { /* Steam's own. */ } }
-function AppOptions({ shortcut, locale, onName, onSdl3 }) {
+function AppOptions({ shortcut, locale, onName, onSdl3, onHide }) {
     const copy = tasksCopy(locale);
     const [name, setName] = useState$7(shortcut.name);
     const [sdl3, setSdl3] = useState$7(shortcut.sdl3NativeControllerEnabled === true);
-    return SP_JSX.jsxs("div", { className: "core-app-options", children: [SP_JSX.jsx(TextField$6, { value: name, onChange: (event) => { setName(event.target.value); onName(event.target.value); }, style: { width: "100%", minWidth: 0 } }), SP_JSX.jsx(ToggleField$e, { label: copy.sdl3, description: copy.sdl3Description, checked: sdl3, onChange: (on) => { setSdl3(on); onSdl3(on); } })] });
+    const [hide, setHide] = useState$7(false);
+    return SP_JSX.jsxs("div", { className: "core-app-options", children: [SP_JSX.jsx(TextField$6, { value: name, onChange: (event) => { setName(event.target.value); onName(event.target.value); }, style: { width: "100%", minWidth: 0 } }), SP_JSX.jsx(ToggleField$e, { label: copy.sdl3, description: copy.sdl3Description, checked: sdl3, onChange: (on) => { setSdl3(on); onSdl3(on); } }), onHide ? SP_JSX.jsx(ToggleField$e, { label: appsWords3428(locale).hide, checked: hide, onChange: (on) => { setHide(on); onHide(on); } }) : null] });
 }
 // An icon that fails to load gives way to the tile's glyph (3.4.24, AD8: a Steam icon URL can 404).
 function TileIcon({ src, Fallback }) {
@@ -49258,6 +50651,10 @@ function AppsHomeTab({ locale }) {
     const [programs, setPrograms] = useState$7([]);
     const [loading, setLoading] = useState$7(false);
     const [moving, setMoving] = useState$7(null);
+    // 3.4.28 (AZ1): the tiles hidden from Apps (Steam's localStorage, core.ui.apps-hidden).
+    const [hidden, setHiddenList] = useState$7(() => readHiddenApps3428(storage$2()));
+    const keepHidden = (next) => setHiddenList(writeHiddenApps3428(storage$2(), next));
+    const words3428 = appsWords3428(locale);
     const before = useRef$3([]);
     const request = useRef$3(0);
     const grid = useRef$3(null);
@@ -49361,9 +50758,27 @@ function AppsHomeTab({ locale }) {
     const options = (shortcut) => {
         if (typeof showModal$e !== "function" || !ConfirmModal$9)
             return;
-        let name = shortcut.name, sdl3 = shortcut.sdl3NativeControllerEnabled === true;
+        let name = shortcut.name, sdl3 = shortcut.sdl3NativeControllerEnabled === true, hide = false;
         showModal$e(SP_JSX.jsx(ConfirmModal$9, { strTitle: copy.options, strDescription: shortcut.name, strOKButtonText: copy.save, strMiddleButtonText: copy.remove, onOK: () => { const next = name.trim(); if (!next)
-                return; void Promise.all([renameShortcut(shortcut.id, next), setShortcutSdl3(shortcut.id, sdl3)]).then(refresh); }, onMiddleButton: () => showModal$e(SP_JSX.jsx(ConfirmModal$9, { strTitle: copy.confirmRemove, strDescription: shortcut.name, strOKButtonText: copy.remove, bDestructiveWarning: true, onOK: () => { void removeShortcut(shortcut.id).then(refresh); } })), children: SP_JSX.jsx(AppOptions, { shortcut: shortcut, locale: locale, onName: value => { name = value; }, onSdl3: on => { sdl3 = on; } }) }));
+                return; if (hide)
+                keepHidden(hideApp3428(hidden, { id: shortcut.id, name: next })); void Promise.all([renameShortcut(shortcut.id, next), setShortcutSdl3(shortcut.id, sdl3)]).then(refresh); }, onMiddleButton: () => showModal$e(SP_JSX.jsx(ConfirmModal$9, { strTitle: copy.confirmRemove, strDescription: shortcut.name, strOKButtonText: copy.remove, bDestructiveWarning: true, onOK: () => { void removeShortcut(shortcut.id).then(refresh); } })), children: SP_JSX.jsx(AppOptions, { shortcut: shortcut, locale: locale, onName: value => { name = value; }, onSdl3: on => { sdl3 = on; }, onHide: on => { hide = on; } }) }));
+    };
+    // 3.4.28 (AZ1): a tile's Options for an app already in Steam (A: Hide from Apps) and the list of hidden apps (A: Save;
+    // each switch on shows that app again), reached from the Add app tile's Options and from any hide dialog.
+    const showHidden = () => {
+        if (typeof showModal$e !== "function" || !ConfirmModal$9)
+            return;
+        const shown = new Set();
+        showModal$e(SP_JSX.jsx(ConfirmModal$9, { strTitle: words3428.hidden, strDescription: hidden.length ? "" : words3428.none, strOKButtonText: words3428.save, onOK: () => { if (shown.size)
+                keepHidden(hidden.filter(item => !shown.has(item.id))); }, children: hidden.map(item => SP_JSX.jsx(ToggleField$e, { label: item.name, description: words3428.shown, checked: false, onChange: (on) => { if (on)
+                    shown.add(item.id);
+                else
+                    shown.delete(item.id); } }, item.id)) }));
+    };
+    const hideOptions = (app) => {
+        if (typeof showModal$e !== "function" || !ConfirmModal$9)
+            return;
+        showModal$e(SP_JSX.jsx(ConfirmModal$9, { strTitle: copy.options, strDescription: app.name, strOKButtonText: words3428.hide, strMiddleButtonText: hidden.length ? `${words3428.hidden} (${hidden.length})` : undefined, onOK: () => keepHidden(hideApp3428(hidden, app)), onMiddleButton: hidden.length ? showHidden : undefined }));
     };
     // 3.4.27 (AV7): readiness and the one fade-in (hooks before any early return).
     const ready = appsReady3427({ listed, asked: told.asked, told: told.told, waitedMs: waited ? APPS_READY_MAX_MS : 0 });
@@ -49383,9 +50798,14 @@ function AppsHomeTab({ locale }) {
     // homeSteamApps3427; drawn once its inputs are in (appsReady3427).
     if (!ready)
         return SP_JSX.jsx("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-in": "0", "aria-busy": "true", children: SP_JSX.jsx("style", { children: css$f }) });
-    const media = homeSteamApps3427(steamApps(), { factsOf: appid => facts.current.get(appid) ?? shortcutFacts(appid), collectorIds: collectorAppIds3427(), own: shortcuts.map(item => item.name) });
-    const empty = !shortcuts.length && !media.length;
-    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), "data-core-apps-in": shown ? "1" : "0", children: [SP_JSX.jsx("style", { children: css$f }), empty ? SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }) : null, SP_JSX.jsxs(Focusable$z, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [shortcuts.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id)), media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", "data-core-apps-kind": app.kind, style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, icon: steamAppIcon(app.appid), words: { open: copy.open }, onPress: () => runSteamApp(app.appid) }) }, `steam-${app.appid}`)), SP_JSX.jsx(AppTile, { id: "task-manager", title: hubCopy(locale).switcher, Fallback: FiActivity, words: { open: copy.open }, onPress: () => { openTaskManager3426(); } }), SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp }, onPress: () => void openLibrary() })] })] });
+    // 3.4.28 (AZ1): couch apps only (isCouchApp3428: no utility, Steam software only when it is a media app), never a
+    // hidden one; Core's own apps lose the utilities and the hidden ones too.
+    const hiddenIds = new Set(hidden.map(item => item.id));
+    const media = homeSteamApps3427(steamApps(), { factsOf: appid => facts.current.get(appid) ?? shortcutFacts(appid), collectorIds: collectorAppIds3427(), own: shortcuts.map(item => item.name) })
+        .filter(app => isCouchApp3428(app, isMediaAppName) && !hiddenIds.has(`steam:${app.appid}`));
+    const ownApps = shortcuts.filter(item => !isUtilityApp3428(item.name) && !hiddenIds.has(item.id));
+    const empty = !ownApps.length && !media.length;
+    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), "data-core-apps-in": shown ? "1" : "0", children: [SP_JSX.jsx("style", { children: css$f }), empty ? SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }) : null, SP_JSX.jsxs(Focusable$z, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [ownApps.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id)), media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", "data-core-apps-kind": app.kind, style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, icon: steamAppIcon(app.appid), words: { open: copy.open, options: copy.options }, onPress: () => runSteamApp(app.appid), onOptions: () => hideOptions({ id: `steam:${app.appid}`, name: app.name }) }) }, `steam-${app.appid}`)), SP_JSX.jsx(AppTile, { id: "task-manager", title: hubCopy(locale).switcher, Fallback: FiActivity, words: { open: copy.open }, onPress: () => { openTaskManager3426(); } }), SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp, options: words3428.hidden }, onPress: () => void openLibrary(), onOptions: showHidden })] })] });
 }
 
 // Eternal Core 3.3.9: the Consoles tab's tiles (docs/eternal/CORE-UI.md, "The Consoles tab"). Every console in the
@@ -49628,7 +51048,9 @@ function looksLikeCollectionRoute(fn) {
 function CoreStars() {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const canvas = _global_SP_REACT.useRef(null);
-    _global_SP_REACT.useEffect(() => {
+    // 3.4.28 (AW5): set up in the commit (a layout effect) and drawn once there, so the first frame already shows the stars
+    // (the Power menu's backdrop and the Jarvis page), not a black canvas until the next animation frame.
+    (_global_SP_REACT.useLayoutEffect ?? _global_SP_REACT.useEffect)(() => {
         const element = canvas.current;
         if (!on || !element)
             return;
@@ -49674,6 +51096,10 @@ function CoreStars() {
             else
                 frame = view.requestAnimationFrame(tick);
         };
+        try {
+            paint();
+        }
+        catch { /* The next frame draws. */ } // 3.4.28 (AW5)
         frame = view.requestAnimationFrame(tick);
         return () => {
             stopped = true;
@@ -50729,8 +52155,12 @@ function Hero$1({ sources }) {
 // previous one fades out; an empty title (no game focused, a game without a name) draws nothing.
 // 3.4.26 (AN1): the first title is in the first render and does not fade in (only a change from one title to another
 // crossfades; a title appearing where there was none shows at once).
+// 3.4.28 (AW6, homeSettled on Consoles, Recents and Club: "Home loaded with the title fading in"): a change the user did
+// not make (the row reordering as the club's picks arrive, a Recent game's name arriving) is drawn still too; only a
+// change after the user moved the focus (<html data-core-moved>) crossfades (corePages3428.ts titleStill3428).
 function HeroTitle({ title }) {
     const next = _global_SP_REACT.useRef(1);
+    const box = _global_SP_REACT.useRef(null);
     const [layers, setLayers] = _global_SP_REACT.useState(() => [{ id: 1, title, still: true }]);
     const first = _global_SP_REACT.useRef(true);
     _global_SP_REACT.useEffect(() => {
@@ -50738,11 +52168,13 @@ function HeroTitle({ title }) {
             first.current = false;
             return;
         }
-        setLayers(prior => [...prior.slice(-1), { id: ++next.current, title, still: !prior[prior.length - 1]?.title }]);
+        const moved = userMoved3428(box.current);
+        // Drawn still where the user did not move: the old title goes at once (no crossfade at all).
+        setLayers(prior => { const last = prior[prior.length - 1]?.title, layer = { id: ++next.current, title, still: titleStill3428(last, moved) }; return last && !moved ? [layer] : [...prior.slice(-1), layer]; });
         const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1)), T.fadeMs + 50);
         return () => window.clearTimeout(timer);
     }, [title]);
-    return SP_JSX.jsx("div", { className: "core-hero-title", "data-core-hero-title": title, "aria-hidden": "true", children: layers.filter(layer => layer.title).map(layer => SP_JSX.jsx("p", { className: `core-hero-title-text ${layer.id === next.current ? (layer.still ? "core-title-still" : "core-title-in") : "core-title-out"}`, children: layer.title }, layer.id)) });
+    return SP_JSX.jsx("div", { ref: box, className: "core-hero-title", "data-core-hero-title": title, "aria-hidden": "true", children: layers.filter(layer => layer.title).map(layer => SP_JSX.jsx("p", { className: `core-hero-title-text ${layer.id === next.current ? (layer.still ? "core-title-still" : "core-title-in") : "core-title-out"}`, children: layer.title }, layer.id)) });
 }
 // The name a Recent game's title shows: Steam's display name for the app.
 function heroTitleOf(overview) {
@@ -54999,11 +56431,36 @@ function markPowerOpen(node) {
 function placePowerBackdrop(node) {
     markPowerOpen(node);
     try {
-        if (!correctPowerBackdrop(node))
+        // 3.4.28 (AW5): a layer that cannot be measured shows its stars as it is (nothing to wait for).
+        if (!correctPowerBackdrop(node)) {
+            markPowerPlaced(node);
             return;
+        }
+        if (powerBackdropOnCorner(node))
+            markPowerPlaced(node);
         followPowerBackdrop(node);
     }
-    catch { /* The opaque black stays behind the menu. */ }
+    catch {
+        markPowerPlaced(node); /* The opaque black stays behind the menu. */
+    }
+}
+// 3.4.28 (AW5): the layer's stars show once it sits on the screen's corner (core3428Perf.ts power3428Css), so the sky never
+// slides into place; before that the overlay's opaque #000 is the screen. Written once.
+function powerBackdropOnCorner(node) {
+    try {
+        const r = node?.getBoundingClientRect?.();
+        return !!r && Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5;
+    }
+    catch {
+        return false;
+    }
+}
+function markPowerPlaced(node) {
+    try {
+        if (node?.getAttribute?.(POWER_PLACED_ATTRIBUTE) !== "1")
+            node?.setAttribute?.(POWER_PLACED_ATTRIBUTE, "1");
+    }
+    catch { /* Stars stay hidden; the black stays. */ }
 }
 // 3.4.23 (AB7, tour 3.4.22 55: the stars probe still failed at 12%,55% on ModalOverlayBackground, Z7 did not land): the
 // ref measured once, in the commit, while Steam's menu was still opening (its open animation transforms an ancestor, so
@@ -55035,17 +56492,23 @@ function followPowerBackdrop(node, frame = run => (node?.ownerDocument?.defaultV
             if (!node.isConnected && node.isConnected !== undefined)
                 return;
             const r = node.getBoundingClientRect();
-            if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5)
+            if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5) {
                 still++;
+                markPowerPlaced(node);
+            } // 3.4.28 (AW5)
             else {
                 still = 0;
                 correctPowerBackdrop(node);
             }
-            if (still >= POWER_BACKDROP_STILL_FRAMES || ++frames >= POWER_BACKDROP_MAX_FRAMES)
+            if (still >= POWER_BACKDROP_STILL_FRAMES || ++frames >= POWER_BACKDROP_MAX_FRAMES) {
+                markPowerPlaced(node);
                 return;
+            }
             frame(tick);
         }
-        catch { /* Stops. */ }
+        catch {
+            markPowerPlaced(node); /* Stops (3.4.28 AW5: with its stars shown). */
+        }
     };
     try {
         frame(tick);
@@ -86765,6 +88228,8 @@ function installLaunchScreen(deps) {
     let blurredEarly = false;
     // 3.4.24 (AD14): Warp stands aside for one of Steam's dialogs (the screen kept, only hidden), and why.
     let aside = false;
+    // 3.4.28 (BB5): when the game's process was first seen running (now()), for the hand-off after its window.
+    let runningAtMs;
     const trace = (line) => { try {
         deps.log?.(`${LAUNCH_LOG_PREFIX} ${line}`);
     }
@@ -86979,6 +88444,7 @@ function installLaunchScreen(deps) {
         phase = "";
         blurredEarly = false;
         aside = false;
+        runningAtMs = undefined;
         if (!el) {
             stars?.stop();
             return;
@@ -87046,6 +88512,7 @@ function installLaunchScreen(deps) {
         catch {
             sky = undefined;
         }
+        runningAtMs = undefined; // 3.4.28 (BB5)
         appid = id;
         shownAt = now();
         running = false;
@@ -87128,7 +88595,12 @@ function installLaunchScreen(deps) {
         ready = true;
         phase = "ready";
         setProgress(1);
-        const delay = deps.settings().exit_delay_seconds * 1000;
+        // 3.4.28 (BB5, in-game tour 173535: the window at +6.35 s, Warp closed at +9.36 s): the exit delay counts from the game's
+        // process starting, so after its window Warp holds only what is left of it, and at least the warp's hand-off
+        // (core3428Perf.ts handoffDelay3428); a window that comes late is not held again for the whole delay.
+        const delay = handoffDelay3428(deps.settings().exit_delay_seconds * 1000, runningAtMs === undefined ? undefined : now() - runningAtMs, reducedNow(rootDoc), WARP_MS);
+        if (readWarpReport()?.appid === appid && readWarpReport()?.readyAt === undefined)
+            patchWarpReport({ readyAt: Date.now(), holdMs: Math.round(delay) });
         if (handles.stall !== undefined) {
             timers.clear(handles.stall);
             handles.stall = undefined;
@@ -87200,6 +88672,7 @@ function installLaunchScreen(deps) {
                 return;
             }
             running = true;
+            runningAtMs ?? (runningAtMs = now()); // 3.4.28 (BB5)
             if (readWarpReport()?.runningAt === undefined)
                 patchWarpReport({ runningAt: Date.now() });
             comeBack("the game runs");
@@ -89410,6 +90883,15 @@ function startTourPerf() {
     let core = {}, coreFrom = perfSnapshot();
     const gaps = [];
     let pausedAt = 0;
+    // 3.4.28 (AW7/AX1): Core's spans are in absolute time (corePerf.ts), so the walk's start and its paused gaps are too.
+    const absNow = () => { try {
+        return (Number(performance.timeOrigin) || 0) + performance.now();
+    }
+    catch {
+        return Date.now();
+    } };
+    const startedAbs = absNow(), gapsAbs = [];
+    let pausedAbs = 0;
     const tick = (time) => {
         if (done)
             return;
@@ -89481,14 +90963,21 @@ function startTourPerf() {
         catch {
             split = undefined;
         }
-        return perfSummary({ elapsedMs: elapsed + running, deltas, longTasks: kept, mutations, core, longTaskSplit: split });
+        let coreTask;
+        try {
+            coreTask = longestCoreSpan3428(perfSpanList(), startedAbs, gapsAbs);
+        }
+        catch {
+            coreTask = undefined;
+        }
+        return perfSummary({ elapsedMs: elapsed + running, deltas, longTasks: kept, mutations, core, longTaskSplit: split, coreTask });
     };
     return {
         read,
         pause: () => { if (paused || done)
-            return; addCore(); elapsed += now() - since; paused = true; pausedAt = now(); last = undefined; },
+            return; addCore(); elapsed += now() - since; paused = true; pausedAt = now(); pausedAbs = absNow(); last = undefined; },
         resume: () => { if (!paused || done)
-            return; gaps.push([pausedAt, now()]); paused = false; since = now(); coreFrom = perfSnapshot(); },
+            return; gaps.push([pausedAt, now()]); gapsAbs.push([pausedAbs, absNow()]); paused = false; since = now(); coreFrom = perfSnapshot(); },
         stop: () => {
             if (done)
                 return undefined;
