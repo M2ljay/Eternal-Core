@@ -1396,7 +1396,12 @@ class Plugin(QuickSettingsPlugin):
             body = {"oledLight": int(round(value))}
         else:
             return {}
-        return await asyncio.to_thread(self._agent_local_json, "/core/tv/picture", body, timeout=6, maximum=4096)
+        # 3.4.26 (AN10): a write reads its value back and may try three routes on its first run (several seconds).
+        return await asyncio.to_thread(self._agent_local_json, "/core/tv/picture", body, timeout=15, maximum=4096)
+
+    # 3.4.26 (AN10): Quick Access > Core > Health's "Test TV brightness": every write route, +5 and back, read back each step.
+    async def core_tv_brightness_test(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/tv/brightness-test", timeout=60, maximum=8192)
 
     # 3.4.5 (docs/eternal/WINDOWS-UPDATES.md; agent MarkIIIHost.WindowsUpdates.cs): Windows updates and drivers from the TV.
     async def core_windows_updates(self):
