@@ -827,3 +827,6 @@ Improvements (not fixes):
 - AV11 Core Quick Access: brightness now changes the TV (AS10 confirmed on the C9). One "Brightness" slider instead of
   OLED brightness and TV brightness in two sections; sliders named "Volume" and "Brightness"; the panel does not
   scroll with the controller (fix); TV picture and Display become one row/page.
+- AV joint list: Gemini's spec (Vonn 14:21) matches AV1-AV11 item for item. Gemini reads AV11's sliders as "reachable,
+  scrollable and adjustable with the gamepad" (same fix as Jarvis's reading). TV wake: WoL is the only route that powers
+  an off C9; webOS commands need the TV already on. 3.4.27 = AS + AT1 + AV; held for Vonn's go.
