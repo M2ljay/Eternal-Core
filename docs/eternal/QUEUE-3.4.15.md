@@ -569,3 +569,15 @@ ParticleVisualizerLayer (~986).
   tab icon in the same 18x18 box, centred on its label; the NerveGear scaled ~20-25% smaller inside its box (15-16 px);
   NINTENDO widened to ~19-20 px if it then looks lighter. Brand tints and the single crimson line unchanged. Tour check:
   equal icon boxes, centred on the label within 1 px.
+
+## AL: TV brightness slider does nothing (Vonn/Gemini 20:17; agent.log checked; into 3.4.25, tv agent)
+
+- Cause (agent.log 8 Dec 20:15): every slider move answers "401 insufficient permissions" for both oledLight and
+  backlight from ssap://settings/setSystemSettings; webOS 4+ refuses that write to third-party clients whatever the
+  manifest (WRITE_SETTINGS is already in it). Reads work ("backlight"); the picture-mode read answers 500. Pairing is
+  fine (wss 3001, 5 Dec). Windows HDR is on. Gemini's DDC/CI and gamma-ramp diagnosis does not apply: Core never used
+  them, it already talks to the C9 over the network.
+- AL1 Picture writes (brightness, picture mode) through luna://com.webos.settingsservice/setSystemSettings via the
+  createAlert/closeAlert method the open LG clients use; 401 remembered per pairing; slider writes debounced (one in
+  flight + latest, ~120-150 ms); one log line per failure reason. Fallback when the TV refuses or is unreachable:
+  Windows SDR content brightness (SET/GET_SDR_WHITE_LEVEL, HDR only), with the slider showing which path is live.
