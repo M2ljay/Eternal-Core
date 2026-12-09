@@ -27,6 +27,8 @@
 //                the unread pill while anything is unread (3.4.20).
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
 
+// 3.4.27 (agent m4/3427-core): this round's checks live in core3427Core.ts (checks3427Core).
+import { checks3427Core, playImageVerdict3427 } from "./core3427Core";
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export type CheckResult = { id: string; ok: boolean; why?: string; where?: string };
 
@@ -567,6 +569,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     // 3.4.26 (agent m4/3426-motion: AN1, AN6, AN8, AM5, AE5/AC7, AQ1).
     ...checks3426Motion(doc),
     ...checks3426Pages(doc, dom), // 3.4.26 (agent m4/3426-pages: AN1-AN5, AM11-AM18)
+    ...checks3427Core(doc, dom), // 3.4.27 (agent m4/3427-core: AS1, AS2, AS3/AV7, AS7, AS12; core3427Core.ts)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -959,6 +962,9 @@ export function checkPlayColour(doc: any, play?: string): CheckResult[] {
   const blend = blendCulprit(button, view);
   if (blend) return [{ id: "playColour", ok: false, why: blend.why, where: blend.where }];
   if (overlay || filtered) return [{ id: "playColour", ok: false, why: overlay ? "a layer is drawn over the focused Play" : "focused Play is filtered or translucent", where: label(button) }];
+  // 3.4.27 (AS2): the focused Play's background image is Core's white line alone (two radial caps, one linear bar).
+  const image = playImageVerdict3427({ focused: true, image: String(style.backgroundImage ?? "none"), where: label(button) })[0];
+  if (image && !image.ok) return [{ id: "playColour", ok: false, why: image.why, where: image.where }];
   return [{ id: "playColour", ok: true }];
 }
 export function checkDownloadsBlue(doc: any, limit = 400): CheckResult[] {
@@ -1370,7 +1376,10 @@ export function checkLibraryLinePaint(doc: any, cover: any): CheckResult[] {
   // The line's centre: inside the cover's bottom edge (its bottom offset and half its height, scaled with the cover).
   const scale = (box.right - box.left) / Math.max(1, Number(cover.offsetWidth) || (box.right - box.left));
   const bottom = (parseFloat(after.bottom) || 4) + (parseFloat(after.height) || 3) / 2;
-  const y = box.bottom - bottom * scale, mid = (box.left + box.right) / 2;
+  // 3.4.27 (AS7): the line may sit under the cover (its ::after's top past the cover's height): read it from the top.
+  const lineTop = parseFloat(after.top), coverHeight = Number(cover.offsetHeight) || 0;
+  const under = Number.isFinite(lineTop) && coverHeight > 0 && lineTop >= coverHeight - 0.5;
+  const y = under ? box.top + (lineTop + (parseFloat(after.height) || 3) / 2) * scale : box.bottom - bottom * scale, mid = (box.left + box.right) / 2;
   const style = doc.createElement("style");
   // 3.4.24 (AD2): the probe must out-rank Core's own line rule (pointer-events:none !important behind several id-weight
   // boosts), or the hit test reads through the line to whatever is under it (3.4.23: tvCvy... inside the cover, the grid

@@ -121,7 +121,7 @@ test("4. nothing downloading: the idle area is Core's empty screen in small (emb
   const css = source("coreUiStyles.ts");
   assert.match(css, /\$\{d\("TopSection"\)\} \.core-downloads-line::before\{\$\{imp\(\{ content: '""', display: "block", width: "40px", height: "40px", background: `url\("\$\{CORE_RING_MARK\}"\)/);
   assert.match(css, /\.core-downloads-line\[data-core-body\]::after\{\$\{imp\(\{ content: "attr\(data-core-body\)"/);
-  assert.match(source("coreUi.ts"), /syncDownloadsLine\(doc, dom\.downloads, \{ \.\.\.coreDownloadsWords\(lang\), body: core345Copy\(lang\)\.downloadsEmptyBody \}\)/);
+  assert.match(source("coreUi.ts"), /syncDownloadsLine\(doc, dom\.downloads, \{ \.\.\.coreDownloadsWords\(lang\), body: core345Copy\(lang\)\.downloadsEmptyBody \}, downloadsHeadlineNow3427, lang\)/);
 });
 
 // ---- 5: checkboxes ----

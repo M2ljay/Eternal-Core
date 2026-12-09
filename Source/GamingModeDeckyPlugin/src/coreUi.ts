@@ -27,6 +27,18 @@ import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemo
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords, markDownloadsParts } from "./coreDownloads";
+// 3.4.27 (agent m4/3427-core: AS5, AS8, AS12).
+import { downloadsHeadline3427, type DownloadsHeadline } from "./coreDownloads";
+import { downloadsHub, steamDownloadItems3427 } from "./coreDownloadsHub3426";
+import { markLibraryBars3427, markSettings3427 } from "./core3427Core";
+// AS5: what the Downloads line names, from Steam's items and The Collector's queue (coreDownloads.ts downloadsHeadline3427).
+function downloadsHeadlineNow3427(): DownloadsHeadline {
+  const store = (window as any).appStore;
+  const nameOf = (appid: number) => { try { return String(store?.GetAppOverviewByAppID?.(appid)?.display_name ?? ""); } catch { return ""; } };
+  let roms: any[] = [];
+  try { roms = downloadsHub()?.snapshot().roms ?? []; } catch { roms = []; }
+  return downloadsHeadline3427(steamDownloadItems3427(), roms, nameOf);
+}
 import { clippedTabs, tabsOverflow, heroBoxArt, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
@@ -703,7 +715,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       try { markDownloadsParts(doc.querySelector("[data-react-nav-root]") ?? doc.body, doc.defaultView); } catch { /* Steam's page as it is. */ }
     }
     if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page)) return;
-    try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsLine(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }); } catch { /* Steam's page as it is. */ }
+    try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsLine(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }, downloadsHeadlineNow3427, lang); } catch { /* Steam's page as it is. */ }
     // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
     try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsEmpty(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }); } catch { /* Steam's page as it is. */ }
   }
@@ -1881,6 +1893,9 @@ export function createCoreUi(deps: CoreUiDeps) {
         markDialogFills(doc);
         // 3.4.21 (Y17): Steam Settings' segmented controls: the chosen segment in Core's colours (coreSettingsSegments3421.ts).
         if (route === "settings") { try { markSteamSegments(doc); } catch { /* Steam's blue stays. */ } }
+        // 3.4.27 (AS8, AS12): Steam Settings' resting plates and blue words; Steam's cyan bar on Library covers (core3427Core.ts).
+        if (route === "settings") { try { markSettings3427(doc); } catch { /* Steam's look stays. */ } }
+        if (route === "library") { try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ } }
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         phase("downloads", () => { markDownloadsIdle(doc, dom); });

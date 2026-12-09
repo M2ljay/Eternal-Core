@@ -22,7 +22,9 @@ function load(file, stubs = {}, globals = {}) {
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
       "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts", "./corePerf": "corePerf.ts",
       // 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
-      "./corePages3426": "corePages3426.ts" }[name];
+      "./corePages3426": "corePages3426.ts",
+      // 3.4.27 (agent m4/3427-core): AS1, AS2, AS7, AS8, AS12.
+      "./core3427Core": "core3427Core.ts" }[name];
     if (local) return load(local);
     return {};
   };
@@ -198,7 +200,9 @@ function checkSheet(sheet) {
     // 3.4.24 (agent m4/3424-pages: joint list 9, 11): Settings' dialog and the action row again.
     "settings-header-clip-3424", "game-play-opaque-3424",
     // 3.4.26 (AM15): the coverless tile is written only once Steam's name overlay has been learned.
-    "library-coverless-3426"]);
+    "library-coverless-3426",
+    // 3.4.27 (AS2): Steam's Play (actionbutton) is not in these fake maps either.
+    "game-play-image-3427"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 

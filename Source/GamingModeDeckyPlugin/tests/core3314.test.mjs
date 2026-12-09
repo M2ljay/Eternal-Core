@@ -360,7 +360,7 @@ test("11. the avatar: a 32 px circle clipped on the picture, no box around it, t
   assert.match(css, new RegExp(`border:${R.widthPx}px solid var\\(--core-event-ring, #1A1D21\\) !important;outline:none`));
   assert.match(css, /\[data-core-avatar-arc\]\{position:absolute !important;inset:-2px/);
   assert.match(css, /\.avatarHolder::before\{[^}]*bottom:-6px/, "the pip below");
-  assert.match(css, /:where\(\[data-core-listening\] [\s\S]*?\.avatarHolder\)\{border-color:#E0314A !important/, "Jarvis: the same ring, crimson");
+  assert.match(css, /\.avatarHolder:is\(\[data-core-listening\] \*\)\{border-color:#E0314A !important/, "Jarvis: the same ring, crimson");
   assert.match(css, /:is\(\.gpfocus,:focus-visible\):has\(\.avatarHolder\) \.avatarHolder[^{]*\{translate:none !important;transform:none !important;outline:none !important;border-color:#E0314A/, "focus: no lift, the ring crimson");
 });
 

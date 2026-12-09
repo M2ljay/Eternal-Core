@@ -45,10 +45,14 @@ export function keeperDelta(item: { top: number; bottom: number }, band: Band): 
 // ---- 3.4.25 (AH4, tour 3.4.24: focus below the screen 3x on game-steam-activity-2, 1x on game-steam-your-stuff-3) ----
 // How far to scroll a game page's tab so `item` ends above the footer band: only down (positive), and only for an item
 // that fits above the band (a card taller than the screen is Steam's to place). Pure.
+// 3.4.27 (AV6): an item ending up to GAME_KEEPER_SLACK_PX into the band's bottom room still ends above the footer (the
+// room is the footer plus 10 px of air): no scroll for it. 23-game-steam.json: the play bar's icons
+// (div._1thLDT_28YIf6OkgIb6n-4, 1196,661 114x48, bottom 709) against the band's 707 asked for a 2 px scroll.
+export const GAME_KEEPER_SLACK_PX = 10;
 export function gamePageDelta(item: { top: number; bottom: number }, scroller: { top: number; bottom: number }, viewportHeight: number): number {
   const band = keeperBand(scroller, viewportHeight);
   if (!(band.bottom > band.top) || item.bottom - item.top > band.bottom - band.top) return 0;
-  return item.bottom > band.bottom + 1 ? Math.round(item.bottom - band.bottom) : 0;
+  return item.bottom > band.bottom + GAME_KEEPER_SLACK_PX ? Math.round(item.bottom - band.bottom) : 0;
 }
 // 3.4.26 (AM1): whether the focused item lies wholly under the band (its top past the band's bottom). Pure.
 export const keeperOffBelow3426 = (item: { top: number; bottom: number }, band: Band) => band.bottom > band.top && item.top >= band.bottom;
@@ -87,6 +91,12 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
   // arithmetic, on the re-render the scroll causes). The keeper looks again once its own scroll has stopped and
   // corrects up to KEEPER_MAX_CORRECTIONS times per focus move.
   let timer: any, waits = 0, lastTop = NaN, corrections = 0, startTop = NaN;
+  // 3.4.27 (AV6, Vonn's TV pass: D-pad Right from Play still took the page down to the tabs): 3.4.26's guard read the
+  // page's scroll at every event, and the D-pad's release (vgp_onbuttonup) comes after Steam has started its own
+  // scroll-into-view of the newly focused icon: the release read a few px, the guard saw "not at the top" and the keeper
+  // added its correction, which carried Steam's page on to screen two. The scroll read at the focus move itself is
+  // kept for the release of the same move (same focused element).
+  let movedTo: any;
   const check = () => {
     timer = undefined;
     const started = typeof view?.performance?.now === "function" ? view.performance.now() : Date.now();
@@ -123,12 +133,16 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
     finally { count?.("library-keeper", (typeof view?.performance?.now === "function" ? view.performance.now() : Date.now()) - started); }
   };
   const schedule = (event?: any) => {
+    const priorStart = startTop;
     waits = 0; lastTop = NaN; corrections = 0; startTop = NaN;
     // 3.4.25 (AH4): the scroll position at the focus move (see check).
     try {
-      const target: any = event?.type === "focusin" ? event.target : focusedIn(doc);
+      const focusin = event?.type === "focusin";
+      const target: any = focusin ? event.target : focusedIn(doc);
       const found: any = target?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`) ?? (target && onGamePage(doc) ? scrollingAncestor(target, view) : undefined);
       if (found) { lastTop = Number(found.scrollTop) || 0; startTop = lastTop; }
+      if (!focusin && target && target === movedTo && Number.isFinite(priorStart)) startTop = Math.min(priorStart, Number.isFinite(startTop) ? startTop : priorStart);
+      if (focusin) movedTo = target;
     } catch { /* Read at the first check. */ }
     try { if (timer !== undefined) view?.clearTimeout?.(timer); } catch { /* A new one below. */ }
     timer = view?.setTimeout?.(check, KEEPER_DELAY_MS);

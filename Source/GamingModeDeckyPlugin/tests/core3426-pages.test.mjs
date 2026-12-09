@@ -62,7 +62,7 @@ test("AN1: The Collector's collections and a Collector launcher anywhere mark a 
 
 test("AN1: Core's apps, then Steam's, then Task manager, then Add app last, in one grid; Task manager opens Health at Task manager", () => {
   const text = source("coreApps.tsx");
-  const grid = text.slice(text.indexOf("const media = homeSteamApps("));
+  const grid = text.slice(text.indexOf("const media = homeSteamApps3427("));
   const order = ["{shortcuts.map(shortcut =>", "{media.map(app =>", '<AppTile id="task-manager"', '<AppTile id="add"'].map((piece) => grid.indexOf(piece));
   assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), `order ${order}`);
   assert.match(text, /export function openTaskManager3426\(\): boolean \{ requestHealthSubPage\("tasks"\); return openSettingsLink\("task-manager"\); \}/);
@@ -167,7 +167,8 @@ test("AN3 (video 9032): the keeper never starts a scroll from a game page's scre
   assert.equal(keeper.gamePageAtTop3426(767), false);
   assert.equal(keeper.gamePageAtTop3426(Number.NaN), false);
   // json/22-game-steam: the star's bottom 709 against the band's 707 asked for a 2 px scroll.
-  assert.equal(keeper.gamePageDelta({ top: 661, bottom: 709 }, { top: 0, bottom: 758 }, 758), 2);
+  // 3.4.27 (AV6): that 2 px is inside the band's footer room (GAME_KEEPER_SLACK_PX): no scroll at all now.
+  assert.equal(keeper.gamePageDelta({ top: 661, bottom: 709 }, { top: 0, bottom: 758 }, 758), 0);
   assert.match(source("coreLibraryKeeper.ts"), /if \(!library && gamePageAtTop3426\(startTop\)\) return;/);
   assert.match(source("coreLibraryKeeper.ts"), /if \(found\) \{ lastTop = Number\(found\.scrollTop\) \|\| 0; startTop = lastTop; \}/);
 });

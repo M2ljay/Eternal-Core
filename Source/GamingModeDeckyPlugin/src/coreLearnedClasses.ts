@@ -166,3 +166,39 @@ export function learnCoverlessName(element: any, store: Store = storage(), name?
   return true;
 }
 export function resetLearnedCoverlessName(): void { learnedCoverless = undefined; revision++; }
+
+// ---- 3.4.27 (agent m4/3427-core: AS8, AS12; core3427Core.ts marks them) ----
+// Three more learned compounds, the same shape and bounds as the Settings blue above: Steam Settings' resting row plates
+// (the Steam Controller page), a short status word in Steam's blue ("Active"), and Steam's download bar on a Library
+// cover. Learned only from what the marks saw; class names only; across restarts.
+export const LEARNED_SLAB_3427_KEY = "core.ui.learnedSettingsSlab.v1";
+export const LEARNED_TEXT_3427_KEY = "core.ui.learnedSettingsText.v1";
+export const LEARNED_BAR_3427_KEY = "core.ui.learnedLibraryBar.v1";
+const lists3427 = new Map<string, string[]>();
+function learnedList3427(key: string, max: number, store: Store): string[] {
+  let list = lists3427.get(key);
+  if (!list) {
+    try { const raw = JSON.parse(store?.getItem(key) ?? "[]"); list = Array.isArray(raw) ? raw.filter((value: unknown) => typeof value === "string" && COMPOUND.test(value)).slice(0, max) : []; }
+    catch { list = []; }
+    lists3427.set(key, list);
+  }
+  return list.slice();
+}
+function learn3427(key: string, max: number, element: any, store: Store): boolean {
+  const compound = blueCompound(element);
+  if (!compound) return false;
+  const known = learnedList3427(key, max, store);
+  if (known.includes(compound)) return false;
+  const next = [compound, ...known].slice(0, max);
+  lists3427.set(key, next);
+  revision++;
+  try { store?.setItem(key, JSON.stringify(next)); } catch { /* Kept for this session. */ }
+  return true;
+}
+export const learnedSettingsSlab3427 = (store: Store = storage()) => learnedList3427(LEARNED_SLAB_3427_KEY, 8, store);
+export const learnedSettingsText3427 = (store: Store = storage()) => learnedList3427(LEARNED_TEXT_3427_KEY, 6, store);
+export const learnedLibraryBar3427 = (store: Store = storage()) => learnedList3427(LEARNED_BAR_3427_KEY, 3, store);
+export const learnSettingsSlab3427 = (element: any, store: Store = storage()) => learn3427(LEARNED_SLAB_3427_KEY, 8, element, store);
+export const learnSettingsText3427 = (element: any, store: Store = storage()) => learn3427(LEARNED_TEXT_3427_KEY, 6, element, store);
+export const learnLibraryBar3427 = (element: any, store: Store = storage()) => learn3427(LEARNED_BAR_3427_KEY, 3, element, store);
+export function resetLearned3427(): void { lists3427.clear(); revision++; }

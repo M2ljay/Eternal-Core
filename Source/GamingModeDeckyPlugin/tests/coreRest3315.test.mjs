@@ -52,8 +52,11 @@ test("D1: nothing downloading: one Core line with the next item; while something
   const page = el("div", { cls: "_PAGE", kids: [top, el("div", { cls: "_SECTION", kids: [item] })] });
   const doc = { querySelector: sel => page.querySelector(sel), createElement: tag => el(tag) };
   const parts = { top: "._TOP", item: "._ITEM", name: "._NAME", status: "._STATUS" };
+  // 3.4.27 (AS5): the line is named from Steam's own items (the headline), never from the first row on the page.
   assert.equal(dl.syncDownloadsLine(doc, parts, words), true);
-  assert.equal(top.children[0].textContent, "Nothing downloading · Next: TEKKEN 8, Friday 6:07 AM");
+  assert.equal(top.children[0].textContent, "Nothing downloading");
+  assert.equal(dl.syncDownloadsLine(doc, parts, words, () => ({ kind: "next", name: "TEKKEN 8" })), true);
+  assert.equal(top.children[0].textContent, "Nothing downloading · Next: TEKKEN 8");
   assert.ok(top.hasAttribute(dl.DOWNLOADS_IDLE_ATTRIBUTE));
   top.children.push(el("div", { cls: "_ITEM" }));
   assert.equal(dl.syncDownloadsLine(doc, parts, words), false, "a download running: Steam's area");

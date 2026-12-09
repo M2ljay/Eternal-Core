@@ -171,6 +171,9 @@ export function createProgressPublisher(host: any, now: () => number = () => Dat
 type Listener = (snapshot: DownloadsSnapshot) => void;
 export type DownloadsHub = { snapshot: () => DownloadsSnapshot; subscribe: (listener: Listener) => () => void; bridge: () => CollectorDownloadsBridge | undefined; stop: () => void };
 let current: DownloadsHub | undefined;
+// 3.4.27 (AS5): Steam's download items as last seen (queued, active, completed), for the Downloads headline.
+let steamItems3427: any[] = [];
+export const steamDownloadItems3427 = (): any[] => steamItems3427;
 export const downloadsHub = () => current;
 
 // Installs the hub on `host` (Steam's window): one overview and one items registration, the bridge looked up on every
@@ -201,7 +204,7 @@ export function installDownloadsHub(host: any = globalThis as any, bridgeLookMs 
     const downloads = host?.SteamClient?.Downloads;
     const overview = downloads?.RegisterForDownloadOverview?.((value: any) => { steam = steamActiveFrom(value); readLaunch(); sample(); emit(); });
     if (overview) registrations.push(overview);
-    const list = downloads?.RegisterForDownloadItems?.((_active: unknown, value: unknown) => { items = Array.isArray(value) ? value.slice(0, 400) : []; readLaunch(); emit(); });
+    const list = downloads?.RegisterForDownloadItems?.((_active: unknown, value: unknown) => { items = Array.isArray(value) ? value.slice(0, 400) : []; steamItems3427 = items; readLaunch(); emit(); });
     if (list) registrations.push(list);
   } catch { /* No Steam downloads on this client. */ }
   const readBridge = async () => {

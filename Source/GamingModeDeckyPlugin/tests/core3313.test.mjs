@@ -495,14 +495,14 @@ test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and
   const css = part(styles.buildCoreUiCssSource({ header: { Header: "_H", HeaderOpaque: "_HO" } }, {}).css, "avatar-ring");
   // 3.3.14: a fixed 32 px circle. 3.3.15 (Home review F3): the ring is the box's own 2 px border (core3315 tests).
   assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;width:32px !important;[^}]*border-radius:50% !important;[^}]*border:2px solid var\(--core-event-ring, #1A1D21\) !important;outline:none/);
-  assert.match(css, /:where\(\[data-core-dl\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\) \[data-core-avatar-arc\]\{display:block/);
+  assert.match(css, /\._H\._H:not\(#core-ui-boost\) \.avatarHolder:is\(\[data-core-dl\] \*\) \[data-core-avatar-arc\]\{display:block/);
   // 3.4.10: the top bar's focus is the standard's line underneath (background layers), the only gradient here.
   // 3.4.15: the line is short and centred (caps at 50% minus and plus half its length).
   assert.doesNotMatch(css.replace(/background-image:radial-gradient\(circle at calc\(50% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(50% \+ [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g, "").replaceAll(`background-image:${styles.GAME_FOOTER_FADE} !important`, ""), /gradient/, "no gradients in Core's sheet (3.4.19 W19: but the approved footer fade)");
   assert.equal(ring.arcDash(37.4), "37 100"); assert.equal(ring.arcDash(undefined), undefined);
-  assert.match(css, /:where\(\[data-core-listening\] \._H/);
-  assert.match(css, /:where\(\[data-core-battery-low\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\)::before\{display:block/);
-  assert.match(css, /:where\(\[data-core-listening\] [^{]*\{border-color:#E0314A !important/, "Jarvis listening: the ring turns crimson");
+  assert.match(css, /\.avatarHolder:is\(\[data-core-listening\] \*\)/);
+  assert.match(css, /\._H\._H:not\(#core-ui-boost\) \.avatarHolder:is\(\[data-core-battery-low\] \*\)::before\{display:block/);
+  assert.match(css, /\.avatarHolder:is\(\[data-core-listening\] \*\)\{border-color:#E0314A !important/, "Jarvis listening: the ring turns crimson");
 });
 
 // ---- 15. The top bar's date ----

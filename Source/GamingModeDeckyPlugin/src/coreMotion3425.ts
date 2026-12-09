@@ -47,6 +47,11 @@ export const INPUT_WINDOW_MS = 900;
 export const GLIDE = { ms: 160, ease: "cubic-bezier(0.22, 1, 0.36, 1)", restPx: CORE_FOCUS.line.lengthPx, stretchPx: 42, stretchMs: 85, riseShare: 0.2,
   heightPx: CORE_FOCUS.line.heightPx, bottomPx: CORE_FOCUS.line.bottomPx } as const;
 export const GLIDE_ATTRIBUTE = "data-core-glide";
+// 3.4.27 (AV8, Vonn's TV pass: switching Library tabs showed two crimson lines, the old place and the new one, during the
+// move): while the ghost flies, every tab line of its row is hidden, not only the new tab's (a tab Steam still marks
+// open for a frame, the old one, drew its own line beside the ghost), and the ghost flies at the height the real line is
+// drawn at (3.4.26 AN2 moved it under the label: the ghost glided 10 px above it and the real one appeared below).
+export const GLIDE_ROW_ATTRIBUTE = "data-core-glide-row";
 // AE6: the Library's parallax and bloom.
 export const DRIFT = { px: 28, outMs: 380, backMs: 520, outEase: "cubic-bezier(0.22, 1, 0.36, 1)", backEase: "cubic-bezier(0.65, 0, 0.35, 1)" } as const;
 // Stars move against the direction of travel (a camera panning to the next tab): the next tab to the right drifts them left.
@@ -73,6 +78,7 @@ export const MOTION_CSS = [
   `.core-motion-glide{position:fixed;left:0;top:0;width:${GLIDE.restPx}px;height:${GLIDE.heightPx}px;pointer-events:none;z-index:7500;opacity:0;will-change:transform,opacity;contain:strict}`,
   `.core-motion-glide>i{display:block;width:100%;height:100%;border-radius:999px;background:${CRIMSON};transform-origin:50% 50%}`,
   `[${GLIDE_ATTRIBUTE}]:not(#${MOTION_SHEET_ID}-none)::after,[${GLIDE_ATTRIBUTE}]:not(#${MOTION_SHEET_ID}-none)>*::after{opacity:0!important}`,
+  `[${GLIDE_ROW_ATTRIBUTE}]:not(#${MOTION_SHEET_ID}-none) [${CORE_UI_TAB_ATTRIBUTE}]::after,[${GLIDE_ROW_ATTRIBUTE}]:not(#${MOTION_SHEET_ID}-none) [${CORE_UI_TAB_ATTRIBUTE}]>*::after{opacity:0!important}`,
   // AE6: the bloom at the top edge, behind the page's content (it sits beside the starfield canvas in the same host).
   `.core-motion-bloom{position:fixed;left:0;top:0;width:100vw;height:${BLOOM.heightPx}px;z-index:-1;pointer-events:none;opacity:0;`
     + `background:radial-gradient(ellipse 58% 100% at 50% 0%,var(--core-bloom,${CRIMSON}) 0%,rgba(0,0,0,0) 72%)}`,
@@ -144,10 +150,13 @@ const clock = (doc: any) => { try { return Number(doc?.defaultView?.performance?
 export type MarkerSpot = { x: number; y: number };
 // Where a tab's line sits (fixed coordinates of its centre's left edge and top) from its label's rect: centred, GLIDE.bottomPx
 // up from the label's bottom, as libraryTabCss draws it (the label's ::after).
-export function markerSpot(rect: { left: number; top: number; width: number; height: number; bottom?: number }): MarkerSpot | undefined {
+// 3.4.27 (AV8): `line` is the real line's own bottom offset and height (the label's ::after, read once per press), so the
+// ghost flies where the line is drawn (under the label since 3.4.26, a negative bottom).
+export function markerSpot(rect: { left: number; top: number; width: number; height: number; bottom?: number }, line?: { bottomPx: number; heightPx: number }): MarkerSpot | undefined {
   if (!rect || !(rect.width > 0) || !(rect.height > 0)) return undefined;
   const bottom = Number.isFinite(rect.bottom) ? Number(rect.bottom) : rect.top + rect.height;
-  return { x: rect.left + rect.width / 2 - GLIDE.restPx / 2, y: bottom - GLIDE.bottomPx - GLIDE.heightPx };
+  const lineBottom = line && Number.isFinite(line.bottomPx) ? line.bottomPx : GLIDE.bottomPx, lineHeight = line && line.heightPx > 0 ? line.heightPx : GLIDE.heightPx;
+  return { x: rect.left + rect.width / 2 - GLIDE.restPx / 2, y: bottom - lineBottom - lineHeight };
 }
 // The glide's keyframes: the outer box moves (eased), the inner line stretches (linear time: up over riseShare, held for
 // stretchMs, back to rest by the end).
@@ -186,7 +195,7 @@ export function installCoreMotion3425(doc: Document, dom: MotionDom): () => void
   const rows = new Map<Element, RowState>();
   let inputAt = -Infinity;
   let ghost: HTMLElement | undefined;
-  let flight: { move?: Animation; stretch?: Animation; target?: Element; timer?: any } = {};
+  let flight: { move?: Animation; stretch?: Animation; target?: Element; row?: Element; timer?: any } = {};
   const view: any = doc.defaultView;
 
   const ownTabs = (row: Element): Element[] => {
@@ -201,8 +210,9 @@ export function installCoreMotion3425(doc: Document, dom: MotionDom): () => void
     flight = {};
     try { if (was.timer !== undefined) view?.clearTimeout(was.timer); } catch { /* Gone. */ }
     try { was.target?.removeAttribute(GLIDE_ATTRIBUTE); } catch { /* Gone. */ }
+    try { was.row?.removeAttribute(GLIDE_ROW_ATTRIBUTE); } catch { /* Gone. */ }
   };
-  const glide = (from: MarkerSpot, to: MarkerSpot, target: Element) => {
+  const glide = (from: MarkerSpot, to: MarkerSpot, target: Element, row?: Element) => {
     if (!ghost || !ghost.isConnected) {
       try { ghost = doc.createElement("div"); ghost.className = "core-motion-glide"; ghost.setAttribute("aria-hidden", "true"); ghost.appendChild(doc.createElement("i")); (doc.body ?? doc.documentElement).appendChild(ghost); }
       catch { ghost = undefined; return; }
@@ -214,9 +224,10 @@ export function installCoreMotion3425(doc: Document, dom: MotionDom): () => void
     const frames = glideFrames(from, to);
     try {
       target.setAttribute(GLIDE_ATTRIBUTE, "");
+      row?.setAttribute(GLIDE_ROW_ATTRIBUTE, "");
       const move = ghost.animate(frames.move as Keyframe[], { duration: GLIDE.ms, easing: GLIDE.ease });
       const stretch = line!.animate(frames.stretch as Keyframe[], { duration: GLIDE.ms, easing: "linear" });
-      flight = { move, stretch, target, timer: view?.setTimeout(land, GLIDE.ms + 220) };
+      flight = { move, stretch, target, row, timer: view?.setTimeout(land, GLIDE.ms + 220) };
       move.onfinish = () => { if (flight.move === move) land(); };
       move.oncancel = () => { if (flight.move === move) land(); };
     } catch { land(); }
@@ -257,7 +268,7 @@ export function installCoreMotion3425(doc: Document, dom: MotionDom): () => void
     state.selected = next;
     if (!prev || !next || clock(doc) - inputAt > INPUT_WINDOW_MS || reducedMotion(doc)) return;
     const from = state.spots.get(prev), to = state.spots.get(next);
-    if (from && to && Math.abs(from.x - to.x) > 1) glide(from, to, next);
+    if (from && to && Math.abs(from.x - to.x) > 1) glide(from, to, next, row);
     const dir = from && to ? Math.sign(to.x - from.x) : (prev.compareDocumentPosition(next) & 4 ? 1 : -1);
     if (next.hasAttribute(CORE_UI_TAB_ATTRIBUTE)) parallax(row, dir, next);
   };
@@ -277,10 +288,20 @@ export function installCoreMotion3425(doc: Document, dom: MotionDom): () => void
     for (const [known, state] of rows) if (!known.isConnected) { try { state.observer?.disconnect(); } catch { /* Gone. */ } rows.delete(known); }
     const state = watch(row);
     state.spots.clear();
+    // 3.4.27 (AV8): the real line's offset, read once from the open tab's label (style only; the rects below are the
+    // press's one layout read).
+    let line: { bottomPx: number; heightPx: number } | undefined;
     for (const tab of ownTabs(row)) {
       let label: Element = tab;
       try { if (dom.tabTitle) label = tab.querySelector(dom.tabTitle) ?? tab; } catch { label = tab; }
-      try { const spot = markerSpot(label.getBoundingClientRect()); if (spot) state.spots.set(tab, spot); } catch { /* Not measured. */ }
+      if (!line && isSelected(tab)) {
+        try { const after = view?.getComputedStyle?.(label, "::after"); const b = Number.parseFloat(String(after?.bottom ?? "")), h = Number.parseFloat(String(after?.height ?? "")); if (Number.isFinite(b) && h > 0) line = { bottomPx: b, heightPx: h }; } catch { line = undefined; }
+      }
+    }
+    for (const tab of ownTabs(row)) {
+      let label: Element = tab;
+      try { if (dom.tabTitle) label = tab.querySelector(dom.tabTitle) ?? tab; } catch { label = tab; }
+      try { const spot = markerSpot(label.getBoundingClientRect(), line); if (spot) state.spots.set(tab, spot); } catch { /* Not measured. */ }
     }
     state.selected = selectedOf(row);
   };

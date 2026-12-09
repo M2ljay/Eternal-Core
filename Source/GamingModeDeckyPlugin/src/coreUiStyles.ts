@@ -24,6 +24,8 @@ import { findClassModule } from "./steamModules";
 import { expandHas, stripHas, type HasMark } from "./coreHasMarks";
 // 3.4.22 (Z22): the controller stat's own class names, learned once by coreUiDom.ts markControllerStats.
 import { learnedControllerStatClasses, learnedSettingsBlue, learnedLibraryFilters, learnedCoverlessName } from "./coreLearnedClasses";
+// 3.4.27 (agent m4/3427-core): AS1, AS2, AS7, AS8, AS12.
+import { libraryBar3427Css, libraryLineUnder3427Css, settings3427Css } from "./core3427Core";
 // 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
 import { controllerPage3426Css, coverless3426Css, downloads3426Css, forgeRows3426Css, libraryFilters3426Css, libraryTabLine3426Css, romPlayLine3426Css,
   settingsRest3426Css, settingsRows3426Css } from "./corePages3426";
@@ -2605,7 +2607,13 @@ function rules(mark: string | undefined): Rule[] {
     // online dot is steel, never Steam's blue.
     { id: "avatar-ring", needs: [["header", "Header"]], css: s => {
       const avatar = `${s("header", "Header")} .avatarHolder`;
-      const when = (attribute: string, tail = "") => `${ROOT} :where([${attribute}] ${avatar})${tail}`;
+      // 3.4.27 (AS1, 01-home.json: html carries data-core-dl, the arc svg [data-core-avatar-arc] sits in .avatarHolder with
+      // computed display none): the state was wrapped in :where(), which weighs nothing, so every state rule lost to the
+      // base rule it should override (both !important). coreAvatarRing.ts sets the state on <html>, so the state is read
+      // from it as an ancestor with weight: <avatar>:is([data-core-dl] *) outranks <avatar> by one attribute (:is takes its
+      // argument's weight; :where took none).
+      // (Written here, not imported: core3427Core.ts avatarStateSelector3427 is the same rule, for its tests and checks.)
+      const when = (attribute: string, tail = "") => `${ROOT} ${avatar}:is([${attribute}] *)${tail}`;
       // 3.3.14 (TV photo: the avatar in a light rectangular box, its square picture showing behind a dark ring that sat
       // off centre): every top-bar element holding the avatar (Steam's account button and its wrappers) has no fill,
       // frame or focus box; the picture fills the 32 px holder and is clipped to a circle on the picture itself (the
@@ -3300,6 +3308,32 @@ function rules(mark: string | undefined): Rule[] {
       settingsRest3426Css(["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key))) },
     { id: "downloads-3426", needs: [], css: s => downloads3426Css({ top: s("downloads", "TopSection") || undefined, row: s("downloads", "SectionItem") || undefined,
       name: s("downloads", "Name") || undefined, lists: [s("downloads", "ItemLists")] }) },
+    // ---- 3.4.27 (agent m4/3427-core: AS2, AS7, AS8, AS12; the builders and their proof are core3427Core.ts) ----
+    // AS2 (23-game-steam.json, Play div._3ydigb6zZAjJ0JCDgHwSYA at 38,664): Steam's Play carries no background image at
+    // rest and exactly Core's white line focused (the same three layers The Collector's Play shows), whatever Steam or an
+    // older rule layered on it; no background blend either. Steam's Play only (The Collector's has its own rules).
+    { id: "game-play-image-3427", needs: [["appdetails", "ActionRow"]], css: s => {
+      const d = (key: string) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+      const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+      const panel = d("ActionButtonAndStatusPanel");
+      const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+        ...(a("PlayButtonContainer") ? [`${a("PlayButtonContainer")} > .DialogButton`, `${a("PlayButtonContainer")} > * > .DialogButton`] : [])].filter(Boolean)
+        .map(sel => `${sel}:not(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle):not(.romm-game-view *)${CORE_UI_BOOST.repeat(3)}`);
+      if (!play.length) return "";
+      const B = CORE_PLAY_BUTTON;
+      const line = focusLineLayers(B.line.color, { heightPx: B.line.heightPx, bottomPx: B.line.bottomPx, lengthPx: B.line.lengthPx });
+      return `${play.join(",")}{${imp({ "background-image": "none", "background-blend-mode": "normal" })}}` +
+        `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ ...line, "background-color": B.focus, "background-blend-mode": "normal" })}}`;
+    } },
+    // AS7: the Library's focus line under the cover (17-library-retro.json, box div.WYgDg9NyCcMIVuMyZ_NBC).
+    { id: "library-line-under-3427", needs: [["library", "GamepadLibrary"], ["portrait", "LibraryItemBox"]], css: s =>
+      libraryLineUnder3427Css([`${ROOT} ${s("library", "GamepadLibrary")} ${s("portrait", "LibraryItemBox")}`]) },
+    // AS12: Steam's cyan download bar on a Library cover is crimson.
+    { id: "library-cover-bar-3427", needs: [["library", "GamepadLibrary"], ["portrait", "LibraryItemBox"]], css: s =>
+      libraryBar3427Css([`${ROOT} ${s("library", "GamepadLibrary")} ${s("portrait", "LibraryItemBox")}`]) },
+    // AS8: Steam Settings' resting row plates flat, Steam-blue status words crimson.
+    { id: "settings-controller-3427", needs: [], css: s =>
+      settings3427Css(["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`), ROOT) },
   ];
   return list;
 }
@@ -3355,6 +3389,8 @@ const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-pa
   "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424",
   // 3.4.25 (AF2, AF3, AH4): the frame clip and the standard range need no class map either.
   "core-frame-3425",
+  // 3.4.27 (AS8): Core's marks and learned classes in Settings alone never make a stylesheet.
+  "settings-controller-3427",
   // 3.4.26 (AN2, AN3, AN5, AM12-AM17): Core's marks, plugin classes and unhashed globals alone never make a stylesheet.
   "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426"]);
 

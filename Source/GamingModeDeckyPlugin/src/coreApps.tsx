@@ -7,6 +7,7 @@ import { applyShortcutOrder, moveShortcutTo, readShortcutOrder, writeShortcutOrd
 import { core345Copy } from "./core345Locale";
 import { tasksCopy } from "./coreTasksLocale";
 import { hubCopy, openSettingsLink, requestHealthSubPage } from "./dashboardSections";
+import { matchCollection, plainCollectionName } from "./coreLibraryIcons";
 
 // Eternal Core 3.4.17 (QUEUE-3.4.15 G8, Vonn: retire the Core Dashboard): Apps, a Home tab beside Favorites and
 // Achievements, registered through Home's tab registry (coreHomeTabs.ts registerHomeTab, coreHome.tsx). Everything the
@@ -133,6 +134,96 @@ export function collectorAppIds3426(store: any = (globalThis as any).collectionS
   } catch { /* By exe only. */ }
   return ids;
 }
+// ---- 3.4.27 (AS3 + AV7; tour 04-home-apps.jpg: Arma 3 Server, DayZ Server, GECK, eight Halo mod tools, editors,
+// benchmarks and the Half-Life 2 episodes as apps; Vonn: Collector shortcuts must never count as apps) ----
+// The rule for Home > Apps (Steam's own app data first, names only as a fallback):
+//   1. Core's own apps (the Add app list), in the user's order.
+//   2. Every non-Steam shortcut that is not a game and not a ROM. A ROM is anything The Collector owns: its exe is The
+//      Collector's rom-launcher or sits in its plugin folder (eternal-collector, romm-dock), or the shortcut is in one of
+//      its collections (RomM-named ones, and on Windows the plain per-console names "Nintendo 64", "PlayStation 1"...
+//      that coreLibraryIcons.ts matchCollection knows, the families and Installed). A game is a Core import
+//      (Playhub.GameSession.exe), an emulator with launch options, or an exe under a games folder. A shortcut whose exe
+//      Steam has not told yet is left out until it has (so a ROM never shows and then leaves).
+//   3. Genuine Steam software: Steam's app type Application (2), never Tool (4: dedicated servers, SDKs, mod tools,
+//      editors, benchmarks, runtimes) except SteamVR, never an app whose store categories say it is played (single- or
+//      multi-player, co-op, PvP, MMO), never one hidden from the game list, and never one named like a server, SDK,
+//      editor, mod tool or benchmark (a type Steam got wrong).
+//   4. Task manager, then Add app, last.
+export const STEAM_SOFTWARE_TYPE_3427 = 2;
+export const STEAM_TOOL_SOFTWARE_3427: ReadonlySet<number> = new Set([250820]);
+export const STEAM_GAME_CATEGORIES_3427: ReadonlySet<number> = new Set([1, 2, 9, 20, 24, 27, 36, 37, 38, 39, 47, 48, 49]);
+export const STEAM_TOOL_NAME_3427 = /\b(?:server|dedicated|sdk|mod ?tools?|modding|editor|toolkit|tool ?set|benchmark|creation kit|geck|authoring|devkit|dev ?tools?|developer tools?|level designer|map maker)\b/i;
+export const COLLECTOR_FOLDER_3427 = /[\\/](?:eternal-collector|romm-dock)[\\/]/i;
+export const COLLECTOR_FAMILY_3427 = /^(?:playstation|nintendo|sega|xbox|retro|installed(?: roms)?)$/i;
+const categoriesOf = (app: any): number[] => {
+  const raw = app?.store_category ?? app?.m_setStoreCategories ?? app?.store_categories;
+  try { return (raw instanceof Set ? Array.from(raw) : Array.isArray(raw) ? raw : []).map(Number).filter(Number.isFinite).slice(0, 64); } catch { return []; }
+};
+// Whether a Steam app (not a shortcut) is software for Home > Apps. Pure.
+export function isSteamSoftware3427(app: any): boolean {
+  const appid = Number(app?.appid), type = Number(app?.app_type), name = String(app?.display_name ?? "").trim();
+  if (!name || app?.visible_in_game_list === false) return false;
+  if (type !== STEAM_SOFTWARE_TYPE_3427 && !(type === 4 && STEAM_TOOL_SOFTWARE_3427.has(appid))) return false;
+  if (STEAM_APP_NOISE_3426.test(name) || STEAM_TOOL_NAME_3427.test(name)) return false;
+  return !categoriesOf(app).some(id => STEAM_GAME_CATEGORIES_3427.has(id));
+}
+// Whether a shortcut is a ROM or a game (see the rule); `facts` undefined or without an exe answers "unknown". Pure.
+export function shortcutKind3427(appid: number, facts: ShortcutFacts | undefined, collectorIds: Set<number>): "rom" | "game" | "app" | "unknown" {
+  if (collectorIds.has(appid)) return "rom";
+  const exe = String(facts?.exe ?? "").trim();
+  if (!exe) return "unknown";
+  if (COLLECTOR_LAUNCHER_3426.test(exe) || COLLECTOR_FOLDER_3427.test(exe)) return "rom";
+  return isGameShortcut3426(appid, facts, collectorIds) ? "game" : "app";
+}
+export function homeSteamApps3427(apps: any[], options: { factsOf?: (appid: number) => ShortcutFacts | undefined; collectorIds?: Set<number>; own?: string[] } = {}): HomeSteamApp[] {
+  const mine = new Set((options.own ?? []).map(name => String(name).toLowerCase().trim()));
+  const collector = options.collectorIds ?? new Set<number>();
+  const seen = new Set<string>();
+  const out: HomeSteamApp[] = [];
+  for (const app of apps.slice(0, 20000)) {
+    try {
+      const appid = Number(app?.appid), type = Number(app?.app_type);
+      const name = String(app?.display_name ?? "").trim();
+      if (!Number.isFinite(appid) || appid <= 0 || !name) continue;
+      const key = name.toLowerCase();
+      if (mine.has(key) || seen.has(key) || name === CORE_REPAIR_NAME_3426) continue;
+      if (type === SHORTCUT_APP_TYPE) {
+        let facts: ShortcutFacts | undefined;
+        try { facts = options.factsOf?.(appid); } catch { facts = undefined; }
+        if (shortcutKind3427(appid, facts, collector) !== "app") continue;
+        out.push({ appid, name, kind: "shortcut" });
+      } else if (isSteamSoftware3427(app)) out.push({ appid, name, kind: "steam" });
+      else continue;
+      seen.add(key);
+    } catch { /* Next. */ }
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })).slice(0, STEAM_APPS_MAX_3426);
+}
+// The app ids in The Collector's collections: 3.4.26's RomM-named ones, plus its plain per-console, family and Installed
+// collections (Windows names them without a prefix: collections.ts classicCollectionName). Pure on the store given.
+export function collectorAppIds3427(store: any = (globalThis as any).collectionStore): Set<number> {
+  const ids = collectorAppIds3426(store);
+  try {
+    for (const collection of (store?.userCollections ?? []).slice(0, 400)) {
+      const name = String(collection?.displayName ?? collection?.strName ?? collection?.m_strName ?? "").trim();
+      if (!name || COLLECTOR_COLLECTION_3426.test(name)) continue;
+      const plain = plainCollectionName(name);
+      if (!matchCollection(name) && !COLLECTOR_FAMILY_3427.test(plain)) continue;
+      const apps: any = collection?.allApps ?? collection?.apps;
+      const add = (value: any, key?: any) => { const id = Number(value?.appid ?? key ?? value); if (Number.isFinite(id) && id > 0) ids.add(id); };
+      if (apps instanceof Map) apps.forEach((value: any, key: any) => add(value, key));
+      else if (Array.isArray(apps) || apps instanceof Set) apps.forEach((value: any) => add(value));
+    }
+  } catch { /* By exe only. */ }
+  return ids;
+}
+// Whether the tab may draw its grid: Core's apps listed and every shortcut's exe told (or APPS_READY_MAX_MS gone by),
+// so the grid is laid out once, whole, instead of growing and losing ROMs tile by tile (AV7's jitter). Pure.
+export const APPS_READY_MAX_MS = 1500;
+export const APPS_FADE_3427 = { ms: 220, risePx: 8 } as const;
+export function appsReady3427(seen: { listed: boolean; asked: number; told: number; waitedMs: number }): boolean {
+  return seen.listed && (seen.told >= seen.asked || seen.waitedMs >= APPS_READY_MAX_MS);
+}
 // A shortcut's exe and launch options, from Steam's app details (loaded on demand by the tab: see useShortcutFacts).
 function shortcutFacts(appid: number): ShortcutFacts | undefined {
   try {
@@ -214,6 +305,16 @@ const css = `
 .core-apps .core-app-tile[data-core-app-id="add"]:not(#core-apps-a):not(#core-apps-b){border:1px dashed ${APPS_TILE_3426.addEdge}}
 .core-apps .core-app-tile:is(.gpfocus,:focus-visible):not(#core-apps-a):not(#core-apps-b):not(#core-apps-c){${coreFocus("under", { important: true })};transform:none!important;border-color:transparent!important}
 .core-apps .core-app-tile:is(.gpfocus,:focus-visible):not(#core-apps-a):not(#core-apps-b):not(#core-apps-c) svg{color:${CORE.white}}
+/* 3.4.27 (AS3, AV7; 04-home-apps.jpg against 02-home-favorites.jpg): the grid starts where Favorites' does (Home's 50 px
+   and the grid's lift room, 62 px under the tab row, not 16) and spreads its ${APPS_TILE_3426.sizePx} px columns across the whole row
+   (the 8 columns left ~245 px free on the right). Load-in: the grid is drawn once, whole (appsReady3427), hidden, and
+   after its first paint fades up ${APPS_FADE_3427.risePx} px over ${APPS_FADE_3427.ms} ms: opacity and transform only, nothing that lays out. */
+.core-apps:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c){padding-top:50px}
+.core-apps .core-apps-grid:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c){justify-content:space-between;padding-top:12px}
+.core-apps[data-core-apps-in] .core-apps-grid{will-change:opacity,transform}
+.core-apps[data-core-apps-in="0"] .core-apps-grid{opacity:0;transform:translate3d(0,${APPS_FADE_3427.risePx}px,0)}
+.core-apps[data-core-apps-in="1"] .core-apps-grid{opacity:1;transform:none;transition:opacity ${APPS_FADE_3427.ms}ms ease-out,transform ${APPS_FADE_3427.ms}ms cubic-bezier(0.22,1,0.36,1)}
+@media (prefers-reduced-motion: reduce){.core-apps[data-core-apps-in] .core-apps-grid{opacity:1;transform:none;transition:none}}
 `;
 
 type Direction = "left" | "right" | "up" | "down";
@@ -305,10 +406,17 @@ export function AppsHomeTab({ locale }: { locale: string }) {
   const grid = useRef<any>(null);
   const gridElement = () => (grid.current?.getElement?.() ?? grid.current) as Element | null;
 
+  // 3.4.27 (AV7): the grid waits for its inputs (appsReady3427), then fades in once after its first paint.
+  const [listed, setListed] = useState(false);
+  const [told, setTold] = useState({ asked: 0, told: 0 });
+  const [waited, setWaited] = useState(false);
+  const [shown, setShown] = useState(false);
   const refresh = useCallback(async () => {
     const found = await listShortcuts().catch(() => [] as ShortcutEntry[]);
     setShortcuts(applyShortcutOrder(found, readShortcutOrder(storage())));
+    setListed(true);
   }, []);
+  useEffect(() => { const timer = window.setTimeout(() => setWaited(true), APPS_READY_MAX_MS); return () => window.clearTimeout(timer); }, []);
   useEffect(() => { void refresh(); }, [refresh]);
   // 3.4.26 (AN1): Steam holds a shortcut's exe only once its details were asked for: ask for each shortcut's (at most
   // 200), then draw again, so a ROM or an imported game never stays on the page as an app.
@@ -319,13 +427,19 @@ export function AppsHomeTab({ locale }: { locale: string }) {
     if (typeof apps?.RegisterForAppDetails !== "function") return;
     const registrations: Array<{ unregister?: () => void }> = [];
     let timer = 0;
-    for (const app of steamApps().filter(item => Number(item?.app_type) === SHORTCUT_APP_TYPE && !shortcutFacts(Number(item.appid))?.exe).slice(0, 200)) {
+    // 3.4.27 (AV7): The Collector's own shortcuts are ROMs already (its collections): never asked for. Up to 600 asked.
+    const known = collectorAppIds3427();
+    const ask = steamApps().filter(item => Number(item?.app_type) === SHORTCUT_APP_TYPE && !known.has(Number(item.appid)) && !shortcutFacts(Number(item.appid))?.exe).slice(0, 600);
+    const answered = new Set<number>();
+    setTold({ asked: ask.length, told: 0 });
+    for (const app of ask) {
       try {
         registrations.push(apps.RegisterForAppDetails(Number(app.appid), (details: any) => {
           if (typeof details?.strShortcutExe === "string" && details.strShortcutExe) facts.current.set(Number(app.appid), { exe: details.strShortcutExe, args: String(details.strShortcutLaunchOptions ?? "") });
-          if (!timer) timer = window.setTimeout(() => { timer = 0; setFactsSeen(n => n + 1); }, 250);
+          answered.add(Number(app.appid));
+          if (!timer) timer = window.setTimeout(() => { timer = 0; setFactsSeen(n => n + 1); setTold({ asked: ask.length, told: answered.size }); }, 250);
         }));
-      } catch { /* Next. */ }
+      } catch { answered.add(Number(app.appid)); }
     }
     return () => { if (timer) window.clearTimeout(timer); for (const item of registrations) { try { item?.unregister?.(); } catch { /* Gone. */ } } };
   }, []);
@@ -379,6 +493,14 @@ export function AppsHomeTab({ locale }: { locale: string }) {
     </ConfirmModal>);
   };
 
+  // 3.4.27 (AV7): readiness and the one fade-in (hooks before any early return).
+  const ready = appsReady3427({ listed, asked: told.asked, told: told.told, waitedMs: waited ? APPS_READY_MAX_MS : 0 });
+  useEffect(() => {
+    if (!ready || shown) return;
+    let second = 0;
+    const first = window.requestAnimationFrame(() => { second = window.requestAnimationFrame(() => setShown(true)); });
+    return () => { window.cancelAnimationFrame(first); if (second) window.cancelAnimationFrame(second); };
+  }, [ready, shown]);
   if (library) return <div className="core-apps" data-core-apps="library"><style>{css}</style>
     <div className="core-apps-head"><FiGrid /><span>{copy.appLibrary}</span></div>
     {loading ? <Focusable className="core-apps-wait" focusable={true} onCancelButton={closeLibrary} role="status"><i />{copy.loadingApps}</Focusable>
@@ -390,10 +512,12 @@ export function AppsHomeTab({ locale }: { locale: string }) {
       </Focusable>}
   </div>;
 
-  // 3.4.26 (AN1): every app in Steam, always (not only while Core has none of its own).
-  const media = homeSteamApps(steamApps(), { factsOf: appid => facts.current.get(appid) ?? shortcutFacts(appid), collectorIds: collectorAppIds3426(), own: shortcuts.map(item => item.name) });
+  // 3.4.26 (AN1): every app in Steam, always (not only while Core has none of its own). 3.4.27 (AS3, AV7): the rule above
+  // homeSteamApps3427; drawn once its inputs are in (appsReady3427).
+  if (!ready) return <div className="core-apps" data-core-apps="apps" data-core-apps-in="0" aria-busy="true"><style>{css}</style></div>;
+  const media = homeSteamApps3427(steamApps(), { factsOf: appid => facts.current.get(appid) ?? shortcutFacts(appid), collectorIds: collectorAppIds3427(), own: shortcuts.map(item => item.name) });
   const empty = !shortcuts.length && !media.length;
-  return <div className="core-apps" data-core-apps="apps" data-core-apps-steam={String(media.length)}><style>{css}</style>
+  return <div className="core-apps" data-core-apps="apps" data-core-apps-steam={String(media.length)} data-core-apps-in={shown ? "1" : "0"}><style>{css}</style>
     {empty ? <div className="core-apps-empty" role="status" data-core-apps-empty=""><b>{words.appsEmptyTitle}</b><span>{words.appsEmptyBody}</span></div> : null}
     <Focusable ref={grid} className="core-apps-grid" flow-children="grid">
       {shortcuts.map(shortcut => <AppTile key={shortcut.id} id={shortcut.id} title={shortcut.name} icon={iconSource(shortcut.iconBase64)} moving={moving === shortcut.id}

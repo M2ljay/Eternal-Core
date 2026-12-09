@@ -7,20 +7,20 @@
 export const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
 export const DOWNLOADS_LINE_CLASS = "core-downloads-line";
 
-type Words = { idle: string; next: string };
+type Words = { idle: string; next: string; last?: string };
 const WORDS: Record<string, Words> = {
-  en: { idle: "Nothing downloading", next: "Next" },
-  it: { idle: "Nessun download in corso", next: "Prossimo" },
-  es: { idle: "No se descarga nada", next: "Siguiente" },
-  fr: { idle: "Aucun téléchargement", next: "Ensuite" },
-  de: { idle: "Kein Download aktiv", next: "Als Nächstes" },
-  pt: { idle: "Nada sendo baixado", next: "Próximo" },
-  ru: { idle: "Ничего не загружается", next: "Далее" },
-  uk: { idle: "Нічого не завантажується", next: "Далі" },
-  zh: { idle: "没有正在下载的内容", next: "下一个" },
-  ja: { idle: "ダウンロード中のものはありません", next: "次" },
-  ko: { idle: "다운로드 중인 항목 없음", next: "다음" },
-  hi: { idle: "कुछ भी डाउनलोड नहीं हो रहा", next: "अगला" },
+  en: { idle: "Nothing downloading", next: "Next", last: "Last finished" },
+  it: { idle: "Nessun download in corso", next: "Prossimo", last: "Ultimo completato" },
+  es: { idle: "No se descarga nada", next: "Siguiente", last: "Último terminado" },
+  fr: { idle: "Aucun téléchargement", next: "Ensuite", last: "Dernier terminé" },
+  de: { idle: "Kein Download aktiv", next: "Als Nächstes", last: "Zuletzt fertig" },
+  pt: { idle: "Nada sendo baixado", next: "Próximo", last: "Último concluído" },
+  ru: { idle: "Ничего не загружается", next: "Далее", last: "Последний завершённый" },
+  uk: { idle: "Нічого не завантажується", next: "Далі", last: "Останній завершений" },
+  zh: { idle: "没有正在下载的内容", next: "下一个", last: "最近完成" },
+  ja: { idle: "ダウンロード中のものはありません", next: "次", last: "最後に完了" },
+  ko: { idle: "다운로드 중인 항목 없음", next: "다음", last: "마지막 완료" },
+  hi: { idle: "कुछ भी डाउनलोड नहीं हो रहा", next: "अगला", last: "आख़िरी पूरा" },
 };
 export const DOWNLOADS_LANGUAGES = Object.keys(WORDS);
 export function coreDownloadsWords(locale: string): Words {
@@ -30,9 +30,41 @@ export function coreDownloadsWords(locale: string): Words {
 
 const clean = (text: unknown) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 // The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
-export function downloadsLine(words: Words, name?: string, when?: string): string {
+// 3.4.27 (AS5, 40-downloads.json: "Nothing downloading · Next: Aliens: Fireteam Elite, Completed: Today 2:06 AM" with the
+// Up Next section empty (0) and Aliens the one row of the Completed section): "Next" names only a queued item; with
+// nothing queued the line names the last finished download instead ("Last finished: <title>, <time>"). Which is which
+// comes from Steam's download items (and The Collector's queue), never from the first row on the page.
+export function downloadsLine(words: Words, name?: string, when?: string, kind: "next" | "last" = "next"): string {
   const title = clean(name), at = clean(when);
-  return title ? `${words.idle} · ${words.next}: ${title}${at ? `, ${at}` : ""}` : words.idle;
+  const label = kind === "last" ? words.last ?? WORDS.en.last! : words.next;
+  return title ? `${words.idle} · ${label}: ${title}${at ? `, ${at}` : ""}` : words.idle;
+}
+// What the line names: the first queued item, else the newest finished one. `steam` is Steam's download items
+// (SteamClient.Downloads.RegisterForDownloadItems: appid, active, completed, paused, queue_position, completed_time in
+// seconds), `roms` The Collector's queue (coreDownloadsHub3426.ts RomDownload), `nameOf` an app's display name. Pure.
+export type DownloadsHeadline = { kind: "next" | "last"; name: string; at?: number } | undefined;
+export function downloadsHeadline3427(steam: any[], roms: Array<{ name: string; state: string; finishedAt: number | null }> = [], nameOf: (appid: number) => string | undefined = () => undefined): DownloadsHeadline {
+  const items = (Array.isArray(steam) ? steam : []).slice(0, 400).filter(item => item && Number(item.appid) > 0);
+  const queued = items.filter(item => item.completed !== true && item.active !== true)
+    .sort((a, b) => (Number(a.queue_position ?? 1e9) < 0 ? 1e9 : Number(a.queue_position ?? 1e9)) - (Number(b.queue_position ?? 1e9) < 0 ? 1e9 : Number(b.queue_position ?? 1e9)));
+  for (const item of queued) { const name = clean(nameOf(Number(item.appid))); if (name) return { kind: "next", name }; }
+  const rom = roms.find(item => item.state === "queued" || item.state === "paused");
+  if (rom && clean(rom.name)) return { kind: "next", name: clean(rom.name) };
+  const ms = (value: unknown) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? (n < 1e12 ? n * 1000 : n) : 0; };
+  const done = [
+    ...items.filter(item => item.completed === true).map(item => ({ name: clean(nameOf(Number(item.appid))), at: ms(item.completed_time ?? item.rt_completed ?? item.time_completed) })),
+    ...roms.filter(item => item.state === "done").map(item => ({ name: clean(item.name), at: ms(item.finishedAt) })),
+  ].filter(item => item.name).sort((a, b) => b.at - a.at);
+  return done[0] ? { kind: "last", name: done[0].name, ...(done[0].at ? { at: done[0].at } : {}) } : undefined;
+}
+// "2:06 AM" today, else "Dec 8, 2:06 AM", in the page's language.
+export function finishedWhen3427(at: number | undefined, locale = "en", now = Date.now()): string {
+  if (!at || !Number.isFinite(at)) return "";
+  try {
+    const date = new Date(at), today = new Date(now);
+    const same = date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth() && date.getDate() === today.getDate();
+    return same ? date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) : date.toLocaleString(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  } catch { return ""; }
 }
 
 type Parts = { top?: string; item?: string; name?: string; status?: string };
@@ -42,7 +74,7 @@ type Parts = { top?: string; item?: string; name?: string; status?: string };
 // line about what shows up here (DOWNLOADS_BODY_ATTRIBUTE, drawn by the stylesheet).
 export const DOWNLOADS_BODY_ATTRIBUTE = "data-core-body";
 // Answers whether the idle line is shown.
-export function syncDownloadsLine(doc: any, parts: Parts, words: Words & { body?: string }): boolean {
+export function syncDownloadsLine(doc: any, parts: Parts, words: Words & { body?: string }, headline?: () => DownloadsHeadline, locale = "en"): boolean {
   if (!parts.top || !parts.item) return false;
   const top = doc.querySelector(parts.top);
   if (!top) return false;
@@ -53,10 +85,12 @@ export function syncDownloadsLine(doc: any, parts: Parts, words: Words & { body?
     try { line?.remove(); } catch { /* Gone with Steam's area. */ }
     return false;
   }
-  const next = doc.querySelector(parts.item);
-  const name = parts.name ? next?.querySelector(parts.name)?.textContent : undefined;
-  const when = parts.status ? next?.querySelector(parts.status)?.textContent : undefined;
-  const text = downloadsLine(words, name, when);
+  // 3.4.27 (AS5): named from Steam's own items (headline), never from the first row on the page, which may be a
+  // finished one. Without them the line says the idle words alone.
+  let named: DownloadsHeadline;
+  try { named = headline?.(); } catch { named = undefined; }
+  const name = named?.name;
+  const text = downloadsLine(words, name, named?.kind === "last" ? finishedWhen3427(named.at, locale) : undefined, named?.kind ?? "next");
   if (!line) {
     line = doc.createElement("div");
     line.className = DOWNLOADS_LINE_CLASS;
