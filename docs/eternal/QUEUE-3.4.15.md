@@ -615,3 +615,11 @@ AK1 NerveGear sized with the other tab icons (12); focus band on playstation-6 a
 - AM15 Library (10-2): Aliens: Fireteam Elite shows Steam's blue default capsule, not Core's coverless tile.
 - AM16 Settings pages resting with their first line cut at the top (40-2, 40-3, 41, 42-2, 43-3).
 - Not yet verified: the TV brightness slider (no slider move since the update in agent.log); the in-game pass (AF8).
+- AM17 (Gemini) ROM Mods tab (35): the focused "Cheats & Patches" row has the #4B545D plate but no 3 px crimson left
+  bar in its gutter.
+- AM18 (Gemini) Steam game Controller page (28): focused View Layout is crimson without the white short line (same gap
+  as AM11), and the Official Layout row above it sits in a rounded grey card.
+- Open calls, Gemini's recommendation (23:22), waiting on Vonn's sign-off: Home > Apps offers Steam-shortcut media
+  apps (Stremio, Nuvio) automatically; Awesome Mix Home tiles use the podcast art fallback chain; TabMaster hidden from
+  Quick Access (Core owns the Library tabs); Mix Now Playing: X stays Up Next (as built in 1.5.0), Y toggles Just
+  Listening at once (hide/wake controls); the layout choice then moves off Y (to Mix Settings).
