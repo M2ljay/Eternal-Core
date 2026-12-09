@@ -838,3 +838,38 @@ Improvements (not fixes):
   if Play still reads light on the TV, the fix is to keep Play out of the hero's HDR layer. AS13 — Batman & Robin's
   cover is the game's real art (logo on black, red frame), not a placeholder: The Collector should prefer case art or
   another source for such covers (Collector item, not built).
+
+## AW: 3.4.27 tour review (ui-tour-3.4.27-20261209-161323, 9 Dec 16:23)
+
+Tour: 168 captured (87 same, 39 changed, 41 new), 1 failed, 0 skipped. Library scroll median 8.3 ms, p95 8.5 ms,
+20 frames over 33 ms, longest 100 ms, 12 long tasks (3.9 s; 3.4.26: 0); Core up to 48.5 ms/s. Style A/B: a 90 ms Core
+long task in groups-1a and a 50 ms frame with the full sheet; Steam alone 0.
+
+Confirmed working: ROM downloads reach Core (Downloads reads "Last finished: Jump Ultimate Stars, 2:03 PM"; the hub
+logged "ring source combined"); Downloads wording; Home > Apps (14 apps: Claude, Nuvio, Stremio, YouTube, OBS, Lossless
+Scaling, Wallpaper Engine, Start11, SteamVR, XBPlay, SAO Utils 2, Task manager, Add app; no ROMs or servers; grid
+spans the row under the tab row); Quick Access Core (Volume 13 %, one Brightness 100 %, Display 4K · 120 one row); Mix
+1.6.1 (crimson tab line, legend L1 R1 Volume / Previous / Next / Up next / Lyrics / Back, Podcasts shows New Episodes
+tile and Episodes tab); Library focus line visible under the cover.
+
+Findings:
+- AW1 Media page: the whole page is one #4B545D focus plate with a crimson line at its foot (38-media, grey 75,84,93
+  from 30 px to 1020 px); the tour timed out ("page not reached"). Core treats /media as a fallback page; a page-sized
+  focusable gets Core's focus plate. Regression in 3.4.27 (3.4.26's Media rendered). Find the focused element and keep
+  the plate off containers.
+- AW2 Steam's Play still lifted on Steam's page: (255,84,123) vs ROM (225,48,74), same capture. Confirmed the HDR hero
+  layer (AS2 note). Next: keep the play bar out of the hero's HDR composition (own layer/isolation, or composite the
+  hero as SDR), measure before/after on the PNG.
+- AW3 Settings > Controller > Steam Controller: every row still wears the gunmetal plate at rest (AS8 not effective;
+  51-settings-core-controller-2.json now exists for the selectors).
+- AW4 libraryLinePaint warns on every Library tab: the line is under the cover but the next row's container
+  (._TabContentsScroll / _3vHkmRShhzwd67_MtEq8-n) paints over 2-3 of 3 sample points. Visible on the captures; confirm
+  on the TV, give the line z-order or move the sample points.
+- AW5 Power menu: "the screen behind shows through" (ModalOverlayBackground transparent) after 3.4.27 hid the host
+  Starfield canvases; the list's own backdrop must cover the screen.
+- AW6 Home: homeSettled warns "Home loaded with the title fading in" on Consoles, Recents and Club (Home load-in).
+- AW7 Long tasks back (12, 3.9 s) after 3.4.27: likely AS12's cover-bar scan or AS7's line; measure per group.
+- AW8 In-game: the in-game snapshot on the PC (16:08:23) was taken on 3.4.26, before 3.4.27 installed at 16:09, so it
+  has no overlay documents; the 3.4.28 restyle needs one taken on 3.4.27. The 3.4.27 log says the game list shows
+  Walkthrough (8 rows incl. +walkthrough), once with "Walkthrough missing (anchor none)" while the list was closed.
+- AW9 TV wake: no resume since 3.4.27 was installed; still to test.
