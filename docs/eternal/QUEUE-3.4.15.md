@@ -679,3 +679,8 @@ Scope = AM1-AM18 + AN1-AN10 + the open calls, grouped as Gemini grouped them:
 Corrections: the phone makes gunmetal and #4B545D look blue. The tour captures show the Apps tiles, Power focus plate,
 Up Next rows and Mix tabs already gunmetal / #4B545D (04, 81, 72, 92), and Warp's background black: no colour changes
 from the photos alone; the fixes there are shape, spacing and motion.
+Vonn's answers (9 Dec 00:02): brightness slider leaves the C9's own OLED Light value unchanged and nothing flashes on
+screen (the alert route is not applied at all); lyrics are a new feature, add them; the avatar download ring never
+shows at all (fix it: it must appear while anything downloads, with progress); Home > Apps lists every app added to
+Steam automatically (non-Steam shortcuts that are not ROMs/games, plus Steam software/tools), Nuvio and Stremio
+included; Mix Now Playing controls stay as built (X Up Next, Y Layout; no Just Listening on Y).
