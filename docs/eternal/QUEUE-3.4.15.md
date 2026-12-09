@@ -833,3 +833,8 @@ Improvements (not fixes):
 - AV2 answered (Vonn 14:23): the LG app turns the C9 on from off, so the TV accepts network wake. Core learns the
   TV's MAC itself while the TV is on (webOS connection info or the PC's ARP table), stores it with the pairing, and on
   resume sends the WoL packet (broadcast, a few repeats over ~10 s), then reconnects for input. Nothing for Vonn to set.
+- 3.4.27 build notes: AS2 — Steam's Play and the ROM's Play compute the same crimson, and the focused gradient is Core's
+  own white line; the lift on Steam's page is the HDR hero layer (x1.67-1.75). 3.4.27 removes any Steam image at rest;
+  if Play still reads light on the TV, the fix is to keep Play out of the hero's HDR layer. AS13 — Batman & Robin's
+  cover is the game's real art (logo on black, red frame), not a placeholder: The Collector should prefer case art or
+  another source for such covers (Collector item, not built).
