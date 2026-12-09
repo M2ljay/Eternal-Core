@@ -648,3 +648,34 @@ Phone photos make gunmetal look blue: the "blue" buttons and plates in the photo
   TV's settings service" (createAlert/closeAlert) with no error, and no change on the TV. Needs a read-back after each
   write (oledLight before/after), the SDR fallback when the value does not move, and research into a path the C9's
   current firmware honours.
+
+## AO: joint 3.4.26 list (Gemini's master spec, sent by Vonn 23:57; with the coordinator's corrections)
+
+Scope = AM1-AM18 + AN1-AN10 + the open calls, grouped as Gemini grouped them:
+1. In-game overlay (top priority): Core's sheet, starfield and hooks into the overlay's own document (Steam menu,
+   Quick Access); the 56 px rail; focus can leave the game row and walk the rail; Quick Access panels scroll;
+   Walkthrough under Guides for Steam games and ROMs (AN9, AF8).
+2. TV brightness (AN10): read oledLight back after each write; when it doesn't move, switch to Windows SDR content
+   brightness and label it; find a write path the C9's firmware applies.
+3. Home > Apps (AN1): Core tiles (gunmetal rest, #4B545D focus + 28x3 crimson line), Stremio and Nuvio from Steam
+   shortcuts, a Task manager tile; Home load-in without reflow jitter.
+4. Library (AN2): 6-8 px between the tab line and the label, the line centred under icon + label; Steam's Library
+   Filters dialog in Core's look (#4B545D + 3 px crimson left bar on focus, crimson radio/check accents).
+5. Game page (AN3, AM2, AM11, AM17, AM18): Right from Play to the icons must not scroll the page; Play's focused fill
+   reads true #E0314A on the TV; white short line on ROM Play and View Layout; crimson left bar on ROM Mods rows; the
+   Official Layout row without its grey card.
+6. Awesome Mix (AN4, AN7, AM9): focus line clear of the -10 s / +10 s text; cover and controls centred; Up Next drawer
+   slides (transform), focus rows #4B545D + crimson left bar, bottom padding clear of the hints; Y toggles Just
+   Listening (X is already Up Next; layout choice moves to Mix Settings); lyrics in Now Playing (ytmusicapi
+   get_lyrics); one marker on the tab row; Home tiles use the art fallback chain; Quick Access Library/Podcasts render
+   from cache at once and refresh behind (no freeze, no "Nothing here yet" flash).
+7. Downloads (AN5): the white box behind the speed graph, the header text collision, bottom padding clear of MENU.
+   Avatar ring changes: left out (Gemini), pending Vonn.
+8. Power menu (AN6): no jitter or flash on load.
+9. Launch and exit (AN8): Warp without stutter (canvas/transform only); the white banner over black (Steam's Game
+   Recording notice per Gemini) suppressed or restyled; find what shows the Windows logo at the hand-over.
+10. TabMaster hidden from Quick Access (AM10). Plus AM1 focus band, AM3 Collector sheet at load, AM4/AM6 tour checks,
+   AM5 endless animation, AM7 Library entry spike, AM8 Collector footer fade, AM12-AM16.
+Corrections: the phone makes gunmetal and #4B545D look blue. The tour captures show the Apps tiles, Power focus plate,
+Up Next rows and Mix tabs already gunmetal / #4B545D (04, 81, 72, 92), and Warp's background black: no colour changes
+from the photos alone; the fixes there are shape, spacing and motion.
