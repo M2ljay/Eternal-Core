@@ -86,3 +86,12 @@ Apply one rarity ladder across **Toasts**, **Home › Achievements**, **Game Pag
 The eight 112x112 cutouts (dualsense, xbox, steam, pro3, n64, gamecube, wiimote, arcade) came as
 core-3428-controller-cutouts.zip. They are product photos, so they are not committed here; the copy is kept outside the
 repository (see queue AX4 for how Core would read them from the PC).
+
+## Also queued for Mark V (Gemini, sent by Vonn 9 Dec 18:42, verbatim)
+
+- In-game Controller Menu (Refined Option B · Control Map): plain #000000 overlay (zero starfield), compact 40×40 controller cutout + layout/P1/battery in the header, main two-thirds as a 3-column controller-aware Button → Action Control Map (Face & Action, Shoulders & Triggers, Shortcuts & Extra) with crimson keycaps/borders on remapped bindings, and a lean Quick Controls sidebar (Layout Preset cycle, P1/P2 swap, Rumble/Gyro toggles, Ping Rumble, Edit Bindings).
+- 4K Icon Polish / Upscale Pass: swap in the 256×256 HD controller cutout pack (`core-3428-controller-cutouts-hd.zip`) and audit all Core UI icons so vector marks render as crisp inline SVGs and any raster assets are at least 256×256 for 4K OLED clarity.
+
+Notes: this replaces the controller layout card (queue BA7/BC7, moved to Mark V on 9 Dec). The HD pack (8 x 256x256
+RGBA, same names) is kept outside the repository at /home/claude/work/cutouts3428-hd/ with the 112 px set; they are
+product photos, so the open question in queue AX4 (read them from the PC, never commit or ship them) still stands.
