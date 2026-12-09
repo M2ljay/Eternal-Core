@@ -23,7 +23,7 @@ so the only shared file it touches is the one line wiring the sheet in; that rem
 ## Evidence
 
 - Tour: `ui-tour-3.4.24-20261208-041503` from `C:\Users\M2lJa\AppData\Roaming\GamingMode\diagnostics\`, copied once to
-  `/home/claude/work/tour3424/` (jpgs, `index.json`, per-page JSON). Per-item pointers in `/home/claude/work/tour3424/ITEMS.md`.
+  `/home/claude/work/tour3424/` (jpgs, `index.json`; per-page DOM JSON for the items in `json/`). Per-item pointers in `/home/claude/work/tour3424/ITEMS.md`.
 - Installed plugin versions at the tour: Collector 0.34.10, Forge 1.22.6, Mix 1.4.2, Assemble 1.1.7 (match the
   release branches cloned here).
 
