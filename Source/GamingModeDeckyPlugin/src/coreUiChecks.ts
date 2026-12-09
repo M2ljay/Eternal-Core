@@ -562,6 +562,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3425Core(doc, dom),
     // 3.4.25 (agent m4/3425-motion: AE1-AE7).
     ...checks3425Motion(doc),
+    // 3.4.26 (agent m4/3426-motion: AN1, AN6, AN8, AM5, AE5/AC7, AQ1).
+    ...checks3426Motion(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2433,6 +2435,129 @@ export function checkMotionAtRest3425(doc: any): CheckResult[] {
 export function checks3425Motion(doc: any): CheckResult[] {
   const out: CheckResult[] = [];
   for (const check of [checkMotionSheet3425, checkMotionAtRest3425]) {
+    try { out.push(...check(doc)); } catch { /* The next check. */ }
+  }
+  return out;
+}
+
+// ---- 3.4.26 (agent m4/3426-motion: AN1, AN6, AN8, AM5, AE5/AC7, AQ1) ----
+// Names equal coreLaunchScreen.ts (LAUNCH_ROOT_ID), coreMotion3426.ts (POWER_OPEN_ATTRIBUTE, NOTIF_LIST_ATTRIBUTE),
+// coreDownloadSource3426.ts (COMBINED_DOWNLOAD_KEY) and coreAvatarRing.ts (data-core-dl); a test keeps them equal (this
+// file imports nothing).
+export const MOTION_3426 = { launch: "core-launch-screen", powerOpen: "data-core-power-open", notifList: "data-core-notif-list", combined: "__coreDownloadProgress",
+  layers: 3, shiftWindowMs: 2500, shiftLimit: 0.01 } as const;
+// The finite animations running now whose target `inside` accepts (the tour's settle ignores endless ones, so do these).
+function runningFinite(doc: any, inside: (el: any) => boolean): string[] {
+  const out: string[] = [];
+  try {
+    for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400) as any[]) {
+      if (animation.playState !== "running") continue;
+      let end = Infinity;
+      try { end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity); } catch { end = Infinity; }
+      if (!Number.isFinite(end)) continue;
+      const el = animation.effect?.target;
+      if (!el || !inside(el)) continue;
+      out.push(`${String(animation.animationName || animation.transitionProperty || "animation")} on ${label(el)}`);
+      if (out.length >= 4) break;
+    }
+  } catch { /* No animation API. */ }
+  return out;
+}
+// AN8: Warp's sheet animates transforms and opacities only (no width, no left, no box-shadow pulse); a Warp on screen
+// has its pre-drawn sky layers.
+export function warpSheetVerdict(css: string, layers?: number): CheckResult[] {
+  const bad = [/transition:width/, /@keyframes core-ls-sweep\{0%\{left/, /@keyframes core-ls-pulse\{[^}]*box-shadow/].filter(pattern => pattern.test(css));
+  const out: CheckResult[] = [bad.length ? { id: "warpComposited", ok: false, why: `Warp's sheet animates layout or paint (${bad.map(String).join(", ")})` } : { id: "warpComposited", ok: true }];
+  if (layers !== undefined) out.push(layers >= MOTION_3426.layers ? { id: "warpLayers", ok: true } : { id: "warpLayers", ok: false, why: `Warp is on screen with ${layers} sky layer(s), not ${MOTION_3426.layers}` });
+  return out;
+}
+export function checkWarp3426(doc: any): CheckResult[] {
+  const style = doc?.getElementById?.(`${MOTION_3426.launch}-style`);
+  if (!style) return [];
+  const root = doc.getElementById(MOTION_3426.launch);
+  return warpSheetVerdict(String(style.textContent ?? ""), root ? all(root, ".core-ls-layer").length : undefined);
+}
+// AN1: Home at rest after a page load (the user has not moved yet): no hero crossfade, no title fading in, no art
+// still waiting to be shown.
+export function homeSettledVerdict(seen: { fading: number; titleIn: number; waiting: number }): CheckResult[] {
+  const left = [seen.fading ? "the hero fading in" : "", seen.titleIn ? "the title fading in" : "", seen.waiting ? "hero art never shown (waiting)" : ""].filter(Boolean);
+  return [{ id: "homeSettled", ok: left.length === 0, ...(left.length ? { why: `Home loaded with ${left.join(", ")}` } : {}) }];
+}
+export function checkHomeSettled3426(doc: any): CheckResult[] {
+  if (!doc?.querySelector?.("[data-core-home-one]") || doc.documentElement?.hasAttribute?.("data-core-moved")) return [];
+  return homeSettledVerdict({ fading: all(doc, "[data-core-home-one] .core-screen-layer.core-fade-in").length, titleIn: all(doc, "[data-core-home-one] .core-hero-title-text.core-title-in").length,
+    waiting: all(doc, "[data-core-home-one] img.core-art-wait").filter(img => img.complete === true).length });
+}
+// AN6: the Power menu open: <html> marked, nothing around Core's list animating.
+export function checkPowerSettled3426(doc: any): CheckResult[] {
+  const list = all(doc, "[data-core-power-list]").find(shownRect);
+  if (!list) return [];
+  if (!doc.documentElement?.hasAttribute?.(MOTION_3426.powerOpen)) return [{ id: "powerSettled", ok: false, why: "the Power menu is open and <html> lacks data-core-power-open" }];
+  const moving = runningFinite(doc, el => !!el.closest?.(".FullModalOverlay") && !el.closest?.(".core-power-list"));
+  return [moving.length ? { id: "powerSettled", ok: false, why: `the Power menu's layers still animate: ${moving.join(", ")}` } : { id: "powerSettled", ok: true }];
+}
+// AM5: Quick Access > Notifications: the list is marked and nothing in it animates.
+export function checkNotifStill3426(doc: any): CheckResult[] {
+  const units = all(doc, "[data-core-notif]").filter(shownRect);
+  if (!units.length) return [];
+  if (!all(doc, `[${MOTION_3426.notifList}]`).length) return [{ id: "notifStill", ok: false, why: "the notifications list is not marked (data-core-notif-list)" }];
+  const moving = runningFinite(doc, el => !!el.closest?.(`[${MOTION_3426.notifList}]`));
+  return [moving.length ? { id: "notifStill", ok: false, why: `animations run in the notifications list: ${moving.join(", ")}` } : { id: "notifStill", ok: true }];
+}
+// AE5/AC7: the combined download value says something downloads; the avatar ring must say so too.
+export function downloadRingVerdict(seen: { combinedActive: boolean; marked: boolean; avatar: boolean }): CheckResult[] {
+  if (!seen.avatar || !seen.combinedActive) return [];
+  return [seen.marked ? { id: "downloadRing", ok: true } : { id: "downloadRing", ok: false, why: "a download runs (window.__coreDownloadProgress.active) and the avatar ring is not shown (no data-core-dl)" }];
+}
+export function checkDownloadRing3426(doc: any): CheckResult[] {
+  let combined: any;
+  try { combined = (globalThis as any)[MOTION_3426.combined]; } catch { combined = undefined; }
+  return downloadRingVerdict({ combinedActive: combined?.active === true, marked: !!doc?.documentElement?.hasAttribute?.("data-core-dl"), avatar: !!doc?.querySelector?.(".avatarHolder") });
+}
+// AQ1: the Steam menu open (its window's panel on screen, Steam's MenuStore saying so) holds a focused row.
+export function checkMenuFocus3426(doc: any): CheckResult[] {
+  if (doc?.documentElement?.getAttribute?.("data-core-side-open") !== "menu") return [];
+  const canvas = all(doc, 'canvas[data-core-ui-stars="menu"]')[0];
+  const menu = canvas?.parentElement;
+  const box = menu ? shownRect(menu) : undefined;
+  if (!menu || !box || box.left < -1) return [];
+  return [menu.querySelector(".gpfocus") ? { id: "menuFocus", ok: true } : { id: "menuFocus", ok: false, why: "the Steam menu is open with no row focused", where: label(menu) }];
+}
+// AQ1: nothing behind an open side menu shifts. Layout shifts are watched per window (a buffered PerformanceObserver set up
+// the first time a page is checked); shifts in the last shiftWindowMs while a side menu is open fail.
+const shiftLogs = new WeakMap<object, Array<{ at: number; value: number; where: string }>>();
+export function shiftVerdict(entries: Array<{ at: number; value: number; where: string }>, now: number): CheckResult[] {
+  const recent = entries.filter(entry => now - entry.at <= MOTION_3426.shiftWindowMs);
+  const total = recent.reduce((sum, entry) => sum + entry.value, 0);
+  if (total <= MOTION_3426.shiftLimit) return [{ id: "menuNoShift", ok: true }];
+  return [{ id: "menuNoShift", ok: false, why: `the page behind the open menu shifted (${total.toFixed(3)})`, where: [...new Set(recent.map(entry => entry.where).filter(Boolean))].slice(0, 3).join(", ") }];
+}
+export function checkMenuShift3426(doc: any): CheckResult[] {
+  const view = doc?.defaultView;
+  if (!view) return [];
+  let log = shiftLogs.get(view);
+  if (!log) {
+    log = [];
+    shiftLogs.set(view, log);
+    try {
+      const Observer = view.PerformanceObserver;
+      const kept = log;
+      if (Observer) new Observer((list: any) => {
+        for (const entry of list.getEntries?.() ?? []) {
+          if (entry.hadRecentInput) continue;
+          const where = (() => { try { return label(entry.sources?.[0]?.node); } catch { return ""; } })();
+          kept.push({ at: Number(entry.startTime) || 0, value: Number(entry.value) || 0, where });
+          if (kept.length > 200) kept.splice(0, kept.length - 200);
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    } catch { /* No layout-shift entries on this client. */ }
+  }
+  if (!doc.documentElement?.hasAttribute?.("data-core-side-open")) return [];
+  return shiftVerdict(log, Number(view.performance?.now?.()) || 0);
+}
+export function checks3426Motion(doc: any): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [checkWarp3426, checkHomeSettled3426, checkPowerSettled3426, checkNotifStill3426, checkDownloadRing3426, checkMenuFocus3426, checkMenuShift3426]) {
     try { out.push(...check(doc)); } catch { /* The next check. */ }
   }
   return out;

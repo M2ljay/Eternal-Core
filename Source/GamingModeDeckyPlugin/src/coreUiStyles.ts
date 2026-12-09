@@ -3283,8 +3283,24 @@ function rules(mark: string | undefined): Rule[] {
     } },
     // ---- 3.4.25 (AF2, AF3, AH4; agent m4/3425-core) ----
     { id: "core-frame-3425", needs: [], css: s => core3425FrameCss(s("appdetails", "PlaySection")) },
+    // ---- 3.4.26 (AQ1; agent m4/3426-motion) ----
+    { id: "menu-backing-3426", needs: [["mainmenu", "Menu"]], css: s => menuBacking3426Css(s("mainmenu", "Menu")) },
   ];
   return list;
+}
+
+// ---- 3.4.26 (AQ1, Vonn + Gemini 00:13, video 9051: opening or closing the Steam menu over Media or Downloads, the page
+// and the footer flashed and shifted behind the menu's edge while it slid) ----
+// The Steam menu (mainmenu.Menu, div._23IDiI-F_FxXotrgpY71r8 in the full snapshot core-ui-snapshot-20261208-231133.json,
+// its own window MainMenu_uid74) is an opaque black panel on its own compositor layer: isolated, so nothing it draws
+// (Core's stars, the lockup band) blends with what moves behind it, and promoted (will-change: transform) only while it is
+// open or opening (it holds the focus, or Steam's MenuStore says the menu is open), so Steam's slide moves one finished
+// layer instead of repainting the panel over a page that repaints (Media's previews, Downloads' rows).
+export function menuBacking3426Css(menu: string): string {
+  if (!menu) return "";
+  const at = `${ROOT} ${menu}${NOT_WIDE}`;
+  return `${at}{${imp({ "background-color": C.black, isolation: "isolate", "backface-visibility": "hidden" })}}` +
+    `${at}${MENU_OPEN},${at}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ "will-change": "transform" })}}`;
 }
 
 // ---- 3.4.25 (AF2, AH4: the whole Big Picture frame scrolled up under the top bar) ----

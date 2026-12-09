@@ -214,6 +214,13 @@ export function warpWords(locale: string): WarpWords {
 export const STEP_FADE_MS = 180;
 export const LOGO_SETTLE = 0.985;
 export const WARP_MS = 900;
+// 3.4.26 (AN8, Vonn's video 9042: Warp stuttered on the TV): the sky's still layers, how long one takes to zoom from the
+// centre to past the edges, the most backing pixels per CSS pixel a layer gets (three 4K layers would cost ~100 MB of
+// GPU memory for dots that are moving anyway), and the white streaks of the hand-off warp.
+export const WARP_LAYERS = 3;
+export const WARP_DRIFT_MS = 9000;
+export const WARP_LAYER_MAX_DPR = 2;
+export const WARP_WHITE_STREAKS = 24;
 // How far the line has come at each of Steam's steps (it never goes back; the hand-off fills it).
 export const STEP_PROGRESS: Record<keyof LaunchSteps, number> = {
   starting: 0.08, updating: 0.14, delayed: 0.18, license: 0.25, installing: 0.36, files: 0.48, cloud: 0.6, stats: 0.68,
@@ -221,6 +228,13 @@ export const STEP_PROGRESS: Record<keyof LaunchSteps, number> = {
 };
 export const launchProgress = (previous: number, key: keyof LaunchSteps | "") =>
   Math.max(previous, key ? STEP_PROGRESS[key] ?? previous : previous);
+// 3.4.26 (AN8): the line at `progress` (0..1) as the two transforms that draw it: the fill slid in from the left and its
+// contents (the sweep) slid back by the same amount.
+export function fillTransforms(progress: number): { fill: string; inner: string } {
+  const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  const off = Math.round((1 - p) * 1000) / 10;
+  return { fill: `translate3d(${off ? "-" : ""}${off.toFixed(1)}%,0,0)`, inner: `translate3d(${off.toFixed(1)}%,0,0)` };
+}
 
 // The warp at `k` (0..1 of its run), as the mock-up draws it: the field's speed multiplier (1 + 46 ease-in-cubic) and
 // how much the stars streak (the starfield's own warp option). The logo and the line leave by CSS (core-ls-warp).
@@ -255,15 +269,31 @@ export const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}.core-ls-in{opacity:1}
 #${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity ${WARP_FADE_MS}ms ease-in}
 #${LAUNCH_ROOT_ID} .core-ls-stars{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 3.4.26 (AN8): the sky is WARP_LAYERS still canvases drawn once before the first frame, each zooming out of the centre on
+   the compositor (transform/opacity only), so Steam's busy main thread during a launch cannot make the stars stutter. */
+#${LAUNCH_ROOT_ID} .core-ls-sky{position:absolute;inset:0;overflow:hidden;transform-origin:50% 46%;will-change:transform,opacity;contain:strict}
+#${LAUNCH_ROOT_ID} .core-ls-layer{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 46%;opacity:0;will-change:transform,opacity;backface-visibility:hidden}
+#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-layer{animation:core-ls-drift ${WARP_DRIFT_MS}ms linear infinite}
+#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-layer:nth-child(2){animation-delay:-${Math.round(WARP_DRIFT_MS / 3)}ms}
+#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-layer:nth-child(3){animation-delay:-${Math.round((WARP_DRIFT_MS * 2) / 3)}ms}
+@keyframes core-ls-drift{0%{transform:scale(1);opacity:0}12%{opacity:1}25%{transform:scale(1.27)}50%{transform:scale(1.61)}72%{opacity:1}75%{transform:scale(2.05)}100%{transform:scale(2.6);opacity:0}}
+#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-sky{animation:core-ls-jump var(--core-ls-warp,${WARP_MS}ms) cubic-bezier(.55,.055,.675,.19) forwards}
+@keyframes core-ls-jump{0%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(3.4);opacity:0}}
+#${LAUNCH_ROOT_ID} .core-ls-wstreak{position:absolute;left:50%;top:46%;width:12vw;height:2px;border-radius:2px;background:#E8EEF5;opacity:0;transform-origin:0 50%;transform:rotate(var(--a)) translateX(3vw) scaleX(.1);will-change:transform,opacity}
+#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-wstreak{animation:core-ls-wstreak var(--core-ls-warp,${WARP_MS}ms) cubic-bezier(.55,.055,.675,.19) var(--d,0ms) forwards}
+@keyframes core-ls-wstreak{0%{opacity:0;transform:rotate(var(--a)) translateX(3vw) scaleX(.1)}35%{opacity:.9}100%{opacity:0;transform:rotate(var(--a)) translateX(72vw) scaleX(2.2)}}
 #${LAUNCH_ROOT_ID} .core-ls-center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(56vw,900px);display:flex;flex-direction:column;align-items:center}
 #${LAUNCH_ROOT_ID} .core-ls-logo{max-width:min(40vw,760px);max-height:22vh;object-fit:contain;opacity:0;transform:scale(${LOGO_SETTLE});transition:opacity 700ms cubic-bezier(.22,1,.36,1) 150ms,transform 700ms cubic-bezier(.22,1,.36,1) 150ms}
 #${LAUNCH_ROOT_ID}.core-ls-in .core-ls-logo.core-ls-loaded,#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-name{opacity:1;transform:scale(1)}
 #${LAUNCH_ROOT_ID} .core-ls-name{font-size:4.4vh;font-weight:700;letter-spacing:.02em;text-align:center;color:#D6DCE4;opacity:0;transform:scale(${LOGO_SETTLE});transition:opacity 700ms cubic-bezier(.22,1,.36,1) 150ms,transform 700ms cubic-bezier(.22,1,.36,1) 150ms}
 #${LAUNCH_ROOT_ID} .core-ls-line{position:relative;margin-top:3.7vh;width:min(22vw,420px);height:3px;border-radius:999px;overflow:hidden}
 #${LAUNCH_ROOT_ID} .core-ls-line::before{content:"";position:absolute;left:0;right:0;top:.5px;height:2px;border-radius:999px;background:rgba(255,255,255,.12)}
-#${LAUNCH_ROOT_ID} .core-ls-fill{position:absolute;left:0;top:0;height:3px;width:0;border-radius:999px;background:#E0314A;overflow:hidden;transition:width 600ms cubic-bezier(.65,0,.35,1)}
-#${LAUNCH_ROOT_ID} .core-ls-fill::after{content:"";position:absolute;top:0;bottom:0;width:34%;left:-34%;background:linear-gradient(90deg,rgba(255,139,155,0),rgba(255,139,155,.85),rgba(255,139,155,0));animation:core-ls-sweep 1.6s cubic-bezier(.65,0,.35,1) infinite}
-@keyframes core-ls-sweep{0%{left:-34%}100%{left:100%}}
+/* 3.4.26 (AN8): the line's fill is a full-width bar slid in from the left (translate), its contents slid back by the same
+   amount, so the crimson shows the progress and the sweep runs in the line's own coordinates: transforms only, never width. */
+#${LAUNCH_ROOT_ID} .core-ls-fill{position:absolute;left:0;top:0;height:3px;width:100%;border-radius:999px;background:#E0314A;overflow:hidden;transform:translate3d(-100%,0,0);transition:transform 600ms cubic-bezier(.65,0,.35,1);will-change:transform}
+#${LAUNCH_ROOT_ID} .core-ls-fill-in{position:absolute;inset:0;overflow:hidden;transform:translate3d(100%,0,0);transition:transform 600ms cubic-bezier(.65,0,.35,1);will-change:transform}
+#${LAUNCH_ROOT_ID} .core-ls-sweep{position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,rgba(255,139,155,0),rgba(255,139,155,.85),rgba(255,139,155,0));transform:translate3d(-100%,0,0);will-change:transform;animation:core-ls-sweep 1.6s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes core-ls-sweep{0%{transform:translate3d(-100%,0,0)}100%{transform:translate3d(294%,0,0)}}
 #${LAUNCH_ROOT_ID} .core-ls-step{position:relative;margin-top:2.2vh;min-height:2.4vh;width:100%}
 #${LAUNCH_ROOT_ID} .core-ls-step-text{position:absolute;left:0;right:0;top:0;text-align:center;white-space:nowrap;text-transform:uppercase;letter-spacing:.24em;font-family:${DISPLAY_FONT};font-weight:600;font-size:1.75vh;color:#9AA4AE;opacity:0;transition:opacity ${STEP_FADE_MS}ms ease-in-out}
 #${LAUNCH_ROOT_ID} .core-ls-step-text.core-ls-step-on{opacity:1}
@@ -277,18 +307,24 @@ export const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID}.core-ls-aside{opacity:0!important;pointer-events:none!important;transition:opacity 150ms ease-out!important}
 /* 3.4.23 (AC13): the pulsing crimson Core ring around the game's icon, the title's subtitle, the stalled sweep, the
    "Taking longer than usual" line and the occasional crimson streak over the white warp. */
-#${LAUNCH_ROOT_ID} .core-ls-ring{position:relative;width:${WARP_RING_PX}px;height:${WARP_RING_PX}px;margin-bottom:3vh;border-radius:50%;border:3px solid #E0314A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;animation:core-ls-pulse 1.8s ease-in-out infinite}
+#${LAUNCH_ROOT_ID} .core-ls-ring{position:relative;width:${WARP_RING_PX}px;height:${WARP_RING_PX}px;margin-bottom:3vh;border-radius:50%;border:3px solid #E0314A;box-sizing:border-box;display:flex;align-items:center;justify-content:center;will-change:transform;animation:core-ls-pulse 1.8s ease-in-out infinite}
+/* 3.4.26 (AN8): the ring's glow is its own layer growing and fading (was an animated box-shadow, a repaint every frame). */
+#${LAUNCH_ROOT_ID} .core-ls-ring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(224,49,74,.55);box-sizing:border-box;pointer-events:none;opacity:0;will-change:transform,opacity;animation:core-ls-halo 1.8s ease-out infinite}
+@keyframes core-ls-halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.21);opacity:0}}
 #${LAUNCH_ROOT_ID} .core-ls-ring img,#${LAUNCH_ROOT_ID} .core-ls-ring svg{width:62%;height:62%;object-fit:contain;border-radius:12px;display:block}
-@keyframes core-ls-pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,49,74,.55);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(224,49,74,0);transform:scale(1.03)}}
+@keyframes core-ls-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 #${LAUNCH_ROOT_ID} .core-ls-sub{margin-top:1.2vh;font-family:${DISPLAY_FONT};font-weight:600;font-size:1.7vh;letter-spacing:.18em;text-transform:uppercase;color:#9AA4AE;text-align:center}
-#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill{width:100%!important;background:rgba(224,49,74,.35)}
-#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill::after{width:28%;left:-28%;background:#E0314A}
+#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill{transform:none!important;background:rgba(224,49,74,.35)}
+#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-fill-in{transform:none!important}
+#${LAUNCH_ROOT_ID}.core-ls-stalled .core-ls-sweep{width:28%;background:#E0314A;animation-name:core-ls-sweep-stalled}
+@keyframes core-ls-sweep-stalled{0%{transform:translate3d(-100%,0,0)}100%{transform:translate3d(358%,0,0)}}
 #${LAUNCH_ROOT_ID} .core-ls-longer{position:absolute;left:0;right:0;bottom:12vh;text-align:center;font-size:1.7vh;color:#6E7782;opacity:0;transition:opacity 600ms ease}
 #${LAUNCH_ROOT_ID}.core-ls-slow .core-ls-longer{opacity:1}
 #${LAUNCH_ROOT_ID} .core-ls-streak{position:absolute;left:50%;top:46%;width:9vw;height:2px;border-radius:2px;background:#E0314A;opacity:0;transform-origin:0 50%;animation:core-ls-streak 2.8s cubic-bezier(.55,.055,.675,.19) infinite}
 @keyframes core-ls-streak{0%{opacity:0;transform:rotate(var(--a)) translateX(4vw) scaleX(.2)}25%{opacity:.85}100%{opacity:0;transform:rotate(var(--a)) translateX(60vw) scaleX(1.4)}}
-@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-ring,#${LAUNCH_ROOT_ID} .core-ls-streak{animation:none}#${LAUNCH_ROOT_ID} .core-ls-streak{display:none}}
-@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-logo,#${LAUNCH_ROOT_ID} .core-ls-name{transform:none!important;transition:opacity 300ms}#${LAUNCH_ROOT_ID} .core-ls-fill::after{animation:none}#${LAUNCH_ROOT_ID} .core-ls-fill{transition:none}}
+@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-ring,#${LAUNCH_ROOT_ID} .core-ls-ring::after,#${LAUNCH_ROOT_ID} .core-ls-streak{animation:none}#${LAUNCH_ROOT_ID} .core-ls-streak,#${LAUNCH_ROOT_ID} .core-ls-wstreak{display:none}}
+@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-logo,#${LAUNCH_ROOT_ID} .core-ls-name{transform:none!important;transition:opacity 300ms}#${LAUNCH_ROOT_ID} .core-ls-sweep{animation:none}#${LAUNCH_ROOT_ID} .core-ls-fill,#${LAUNCH_ROOT_ID} .core-ls-fill-in{transition:none}}
+@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-layer{animation:none!important;opacity:1}#${LAUNCH_ROOT_ID} .core-ls-layer:not(.core-ls-stars){display:none}#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-sky{animation:none}}
 `;
 
 // 3.4.23 (AC13): the prefix of every launch diagnostic line, and Steam's event arguments as one short readable line (strings
@@ -322,8 +358,11 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
 
   const setProgress = (value: number) => {
     progress = Math.max(progress, Math.min(1, value));
-    const fill = root?.querySelector?.(".core-ls-fill") as HTMLElement | null;
-    if (fill?.style) fill.style.width = `${(progress * 100).toFixed(1)}%`;
+    // 3.4.26 (AN8): transforms only (fillTransforms), no width change and so no layout.
+    const fill = root?.querySelector?.(".core-ls-fill") as HTMLElement | null, inner = root?.querySelector?.(".core-ls-fill-in") as HTMLElement | null;
+    const moves = fillTransforms(progress);
+    if (fill?.style) fill.style.transform = moves.fill;
+    if (inner?.style) inner.style.transform = moves.inner;
   };
 
   // The step: the old words fade out while the new ones fade in (STEP_FADE_MS), then the old are removed.
@@ -348,36 +387,40 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     next.className = "core-ls-step-text";
     next.textContent = words;
     line.appendChild(next);
-    // The next frame: in (a style read first, so the transition runs from 0).
-    void (next as any).offsetWidth;
-    (doc.defaultView?.requestAnimationFrame ?? ((fn: () => void) => timers.set(fn, 16)))(() => next.classList?.add("core-ls-step-on"));
+    // Two frames later: in (the first frame paints it at 0, so the transition runs from there). 3.4.26 (AN8): no forced
+    // style read (offsetWidth) any more.
+    const raf = doc.defaultView?.requestAnimationFrame?.bind(doc.defaultView) ?? ((fn: () => void) => timers.set(fn, 16));
+    raf(() => raf(() => next.classList?.add("core-ls-step-on")));
   };
 
-  // Core's starfield on a canvas the size of the screen, backed at the device pixel ratio. Under reduced motion it is
-  // drawn once and stands still. Nothing when the document has no 2D canvas.
-  const startSky = (doc: Document, el: HTMLElement, reduced: boolean) => {
+  // Core's starfield. 3.4.26 (AN8, video 9042: the canvas loop redrew 420 stars every frame on the main thread, which Steam
+  // keeps busy while it launches, so frames were dropped): each of the WARP_LAYERS canvases is drawn once, here, before
+  // the screen fades in (the layers are promoted and painted while the root is still transparent: pre-warmed), and the
+  // motion is CSS on the compositor (core-ls-drift, then core-ls-jump and the white streaks for the hand-off warp). No
+  // frame reads layout or draws. Under reduced motion the first layer alone stands still. Nothing when the document has
+  // no 2D canvas.
+  const startSky = (doc: Document, el: HTMLElement, _reduced: boolean) => {
     const view: any = doc.defaultView;
-    const canvas = el.querySelector?.(".core-ls-stars") as HTMLCanvasElement | null;
-    if (!view || !canvas || typeof (canvas as any).getContext !== "function") return undefined;
-    const field = createStarfield(STARFIELD_MAX_COUNT, "show");
-    const clock = () => (typeof view.performance?.now === "function" ? view.performance.now() : now());
-    let alive = true, last = clock(), warpFrom = 0, warpLength = 0, raf: any;
-    const draw = () => {
-      const width = view.innerWidth || el.clientWidth || 0, height = view.innerHeight || el.clientHeight || 0;
-      const context = prepareSurface(canvas, width, height, Number(view.devicePixelRatio) || 1);
-      if (!context) return;
-      const t = clock(), dt = (t - last) / 1000;
-      last = t;
-      const frame = warpLength > 0 ? warpFrame((t - warpFrom) / warpLength) : undefined;
-      if (!reduced) field.advance(dt, frame?.boost ?? 1);
-      field.draw(context, width, height, { warp: frame?.streak ?? 0 });
-    };
-    const loop = () => { if (!alive) return; try { draw(); } catch { alive = false; return; } raf = view.requestAnimationFrame?.(loop); };
-    try { draw(); } catch { return undefined; }
-    if (!reduced && typeof view.requestAnimationFrame === "function") raf = view.requestAnimationFrame(loop);
+    const canvases = Array.from(el.querySelectorAll?.(".core-ls-layer") ?? []) as HTMLCanvasElement[];
+    const first = canvases.length ? canvases : ([el.querySelector?.(".core-ls-stars")].filter(Boolean) as HTMLCanvasElement[]);
+    if (!view || !first.length || typeof (first[0] as any).getContext !== "function") return undefined;
+    const width = view.innerWidth || el.clientWidth || 0, height = view.innerHeight || el.clientHeight || 0;
+    const dpr = Math.min(WARP_LAYER_MAX_DPR, Number(view.devicePixelRatio) || 1);
+    let drawn = 0;
+    first.forEach((canvas, i) => {
+      try {
+        const context = prepareSurface(canvas, width, height, dpr);
+        if (!context) return;
+        const field = createStarfield(STARFIELD_MAX_COUNT, "show");
+        field.setDepth(i / Math.max(1, first.length), i * 7.3);
+        field.draw(context, width, height);
+        drawn++;
+      } catch { /* That layer stays black. */ }
+    });
+    if (!drawn) return undefined;
     return {
-      stop() { alive = false; try { if (raf !== undefined) view.cancelAnimationFrame?.(raf); } catch { /* Stopped. */ } },
-      warp(lengthMs: number) { warpFrom = clock(); warpLength = Math.max(1, lengthMs); },
+      stop() { /* CSS motion: it ends with the screen. */ },
+      warp(_lengthMs: number) { /* core-ls-warp (set by finishSoon with --core-ls-warp) runs the jump. */ },
     };
   };
 
@@ -393,12 +436,14 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     el.setAttribute("role", "status");
     if (art.vr) { el.classList.add("core-ls-vr"); try { deps.motionSheet?.(doc); } catch { /* Crimson Warp. */ } } // 3.4.25 (AE2)
     const words = warpWords((() => { try { return deps.locale?.() ?? "en"; } catch { return "en"; } })());
-    el.innerHTML = `<canvas class="core-ls-stars" aria-hidden="true"></canvas>`
+    // 3.4.26 (AN8): the sky's layers (the first keeps its old class, the reduced-motion still sky) and the warp's white streaks.
+    el.innerHTML = `<div class="core-ls-sky" aria-hidden="true">${Array.from({ length: WARP_LAYERS }, (_, i) => `<canvas class="${i === 0 ? "core-ls-stars " : ""}core-ls-layer" aria-hidden="true"></canvas>`).join("")}</div>`
+      + Array.from({ length: WARP_WHITE_STREAKS }, (_, i) => `<i class="core-ls-wstreak" aria-hidden="true" style="--a:${Math.round((i * 360) / WARP_WHITE_STREAKS + (i % 3) * 5)}deg;--d:${(i % 4) * 40}ms"></i>`).join("")
       + (art.vr ? `<i class="core-ls-visor" aria-hidden="true"></i>` : "") // 3.4.25 (AE2)
       + WARP_CRIMSON_STREAKS.map((angle, i) => `<i class="core-ls-streak" aria-hidden="true" style="--a:${angle}deg;animation-delay:${(i * 0.9).toFixed(1)}s"></i>`).join("")
       + `<div class="core-ls-center"><div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
       + (art.subtitle ? `<div class="core-ls-sub">${esc(art.subtitle)}</div>` : "")
-      + `<div class="core-ls-line"><div class="core-ls-fill"></div></div><div class="core-ls-step" aria-live="polite"></div></div>`
+      + `<div class="core-ls-line"><div class="core-ls-fill"><div class="core-ls-fill-in"><i class="core-ls-sweep"></i></div></div></div><div class="core-ls-step" aria-live="polite"></div></div>`
       + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(`B · ${words.cancel}`)}</span></div>`
       + `<div class="core-ls-longer" role="status">${esc(words.longer)}</div>`
       + `<div class="core-ls-cut"></div>`;

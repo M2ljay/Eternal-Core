@@ -122,6 +122,8 @@ function fixture(failing, runtime = {}) {
     // 3.3.13: back from Steam's controller configurator (coreConfiguratorReturn.ts).
     './coreConfiguratorReturn':{installConfiguratorReturn:()=>install('configurator return')()},
     './coreAvatarRing':{installAvatarRing:()=>install('avatar ring')()},
+    // 3.4.26 (AE5/AC7): the shared download source the ring and the motion events read.
+    './coreDownloadSource3426':{sharedDownloadSource:()=>({source:{subscribe:()=>noop,state:()=>({source:'none',paused:false}),report:()=>({registered:false,overviews:0,firstKeys:[],combinedSeen:false,source:'none'})},release:noop})},
     // 3.4.25 (AE1, AE3, AE5, AE7): Core's motion events are an optional integration like the others.
     './coreMotion3425':{installMotion3425Events:()=>install('core motion')(),setNovaProgress3425:noop},
     // 3.4.20 (X24): the Search page's pill, strip and settle guard.

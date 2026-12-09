@@ -426,7 +426,9 @@ export function StarfieldPowerList({ rows, words, menuItem }: { rows: StarfieldR
   const { Focusable, DialogButton } = DFL as any;
   const cancel = () => { const kind = confirming; setConfirming(undefined); setReturnTo(kind); setGeneration((value: number) => value + 1); };
   const open = confirming ? rows.find(row => row.kind === confirming) : undefined;
-  return React.createElement("div", { className: "core-power-list", "data-core-power-list": "starfield" },
+  // 3.4.26 (AN6): the list itself marks <html> (data-core-power-open) in React's commit, before the first paint, so the
+  // menu is drawn settled (coreMotion3426.ts) even when no Starfield backdrop is registered.
+  return React.createElement("div", { className: "core-power-list", "data-core-power-list": "starfield", ref: markPowerOpen },
     React.createElement("div", { key: "head", className: "core-power-head", "aria-hidden": "true" },
       React.createElement("img", { key: "emblem", className: "core-power-emblem", src: starfieldEmblem(), alt: "", width: 36, height: 36 }),
       React.createElement("span", { key: "kicker", className: "core-power-kicker" }, words.power)),

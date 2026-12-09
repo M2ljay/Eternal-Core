@@ -59,6 +59,9 @@ export function downloadProgress(overview: any): number | undefined {
   const parts: Array<[unknown, unknown]> = [[overview.update_bytes_downloaded ?? overview.bytes_downloaded, overview.update_bytes_to_download ?? overview.bytes_to_download],
     [overview.update_bytes_processed, overview.update_bytes_to_process], [overview.update_bytes_staged, overview.update_bytes_to_stage]];
   let done = 0, total = 0;
+  // 3.4.26 (AE5/AC7, Vonn: the ring never showed): this client's overview carries its progress as a list of parts
+  // ({ bytes_in_progress, bytes_total }, the shape quickSettings/downloadPowerController.ts reads), not update_bytes_*.
+  if (Array.isArray(overview.progress)) for (const part of overview.progress.slice(0, 8)) parts.push([part?.bytes_in_progress ?? part?.bytes_done ?? part?.bytes_downloaded, part?.bytes_total ?? part?.bytes_to_download]);
   for (const [a, b] of parts) { const d = num(a), t = num(b); if (t !== undefined && t > 0 && d !== undefined) { done += Math.min(d, t); total += t; } }
   const overall = num(overview.overall_percent_complete);
   let percent: number | undefined = overall !== undefined && overall >= 0 && overall <= 100 ? overall : total > 0 ? (done / total) * 100 : undefined;
@@ -200,7 +203,11 @@ const each = (docs: Docs, run: (root: HTMLElement) => void) => { let list: Docum
 const flag = (root: HTMLElement, name: string, on: boolean) => { if (on) { if (root.getAttribute(name) !== "1") root.setAttribute(name, "1"); } else if (root.hasAttribute(name)) root.removeAttribute(name); };
 
 // Wires the three states to Steam's documents. Each write happens only when its value changes.
-export function installAvatarRing(host: any, docs: Docs, listening: () => boolean, subscribeListening?: (listener: () => void) => () => void): () => void {
+// 3.4.26: how often the arc's length may be rewritten while a download moves on (the combined value comes up to 4 times a
+// second).
+export const RING_WRITE_MS = 250;
+export type RingSource = { state(): { source: string; percent?: number; paused: boolean; app?: number }; subscribe(listener: (event: any) => void): () => void };
+export function installAvatarRing(host: any, docs: Docs, listening: () => boolean, subscribeListening?: (listener: () => void) => () => void, source?: RingSource): () => void {
   let progress: number | undefined, paused = false, lastWrite = 0, low = false, known = false, heard = false, icon: string | undefined;
   let release: any;
   const paint = () => each(docs, root => {
@@ -229,19 +236,38 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
     else root.style.removeProperty(AVATAR_DL_LABEL_VAR);
   });
   const stops: Array<() => void> = [];
-  try {
-    const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview: any) => {
-      const ring = downloadRingState(overview);
-      const next = ring?.percent;
-      const nextIcon = next === undefined ? undefined : appIconUrl(host?.appStore, downloadAppId(overview));
+  let applySource: (() => void) | undefined;
+  // 3.4.26 (AE5/AC7): the ring follows Core's one download source (coreDownloadSource3426.ts: the combined Steam + ROM
+  // value, else Steam's local overview or its downloads store), not its own overview listener; it is passed in by the
+  // caller (a self-contained module here, tests load it alone).
+  {
+    const apply = (state: { source: string; percent?: number; paused: boolean; app?: number }) => {
+      const next = state.source === "none" ? undefined : state.percent;
+      const nextPaused = next !== undefined && state.paused;
+      const nextIcon = next === undefined ? undefined : appIconUrl(host?.appStore, state.app);
       const now = Date.now();
-      if ((ring?.paused ?? false) !== paused) { paused = ring?.paused ?? false; if (next === progress) paint(); }
-      if (nextIcon !== icon) { icon = nextIcon; if (next === progress) paint(); }
-      if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000)) return;
-      progress = next; lastWrite = now; paint();
-    });
-    if (handle?.unregister) stops.push(() => handle.unregister());
-  } catch { /* No download progress on this client. */ }
+      if (next === progress && nextPaused === paused && nextIcon === icon) return;
+      // At most RING_WRITE_MS between progress writes while it only moves on (a start, a stop, a pause write at once).
+      if (next !== undefined && progress !== undefined && nextPaused === paused && nextIcon === icon && now - lastWrite < RING_WRITE_MS) return;
+      progress = next; paused = nextPaused; icon = nextIcon; lastWrite = now; paint();
+    };
+    if (source) {
+      applySource = () => { try { apply(source.state()); } catch { /* The next event. */ } };
+      applySource();
+      try { stops.push(source.subscribe(event => { if (event.kind === "state") apply(event.state); })); } catch { /* No downloads shown. */ }
+    } else {
+      // No source handed in: Steam's own overview events (this PC's only), as before 3.4.26.
+      try {
+        const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview: any) => {
+          const remote = overview?.remote_client_id;
+          if (remote !== undefined && remote !== null && String(remote) !== "0") return;
+          const state = downloadRingState(overview);
+          apply(state ? { source: "steam", percent: state.percent, paused: state.paused, app: downloadAppId(overview) } : { source: "none", paused: false });
+        });
+        if (handle?.unregister) stops.push(() => handle.unregister());
+      } catch { /* No download progress on this client. */ }
+    }
+  }
   // 3.3.15: levels per controller from either source; the controller list also says which controllers are gone.
   const levels = new Map<string, number>();
   const settle = () => {
@@ -282,6 +308,8 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   } catch { /* No controller list on this client. */ }
   const hear = () => {
     let next = false; try { next = listening(); } catch { next = false; } if (next !== heard) { heard = next; paint(); }
+    // 3.4.26: a progress step the write limit held back is written on the next second.
+    applySource?.();
     // 3.4.23 (AC7): the arc back on the avatar when Steam's re-render took it away.
     if (progress !== undefined) each(docs, root => { const holder = avatarHolderIn(root.ownerDocument); if (holder && !holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`)) drawArc(root, progress); });
   };

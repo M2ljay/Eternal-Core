@@ -24,7 +24,8 @@ test("W20 1: Home's screen one names the focused Recent game above the shelf (ti
   // 3.4.20 (X13): a tighter shadow inside a padded clip box; both pages show the focused item's title.
   assert.match(home, /shadow: "0 1px 2px rgba\(0,0,0,\.9\), 0 2px 8px rgba\(0,0,0,\.65\)", clipPadPx: 12 \} as const;/);
   assert.match(home, /<HeroTitle title=\{rowItemTitle\(items\[index\]\)\} \/>/, "the focused item (not the rested one)");
-  assert.match(home, /className=\{`core-hero-title-text \$\{layer\.id === next\.current \? "core-title-in" : "core-title-out"\}`\}/, "the new title fades in while the old one fades out");
+  // 3.4.26 (AN1): a first title (none before it) shows at once ("core-title-still"); a change still crossfades.
+  assert.match(home, /className=\{`core-hero-title-text \$\{layer\.id === next\.current \? \(layer\.still \? "core-title-still" : "core-title-in"\) : "core-title-out"\}`\}/, "the new title fades in while the old one fades out");
   assert.match(home, /\.core-hero-title-text\.core-title-in\{animation:core-title-in \$\{T\.fadeMs\}ms ease-out both\}/);
   assert.doesNotMatch(home, /core-hero-meta|core-hero-sub/, "no metadata line");
   assert.match(home, /html\[\$\{CORE_HOME_ONE_OFF_ATTRIBUTE\}\] \[data-core-home-one\] \.core-hero-title\{opacity:0!important\}/, "gone with the shelf on screen two");
