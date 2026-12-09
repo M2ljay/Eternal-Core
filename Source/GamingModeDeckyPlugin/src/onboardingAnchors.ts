@@ -6,6 +6,51 @@ export function onboardingAnimationFrameHost(document: Document): Window | null 
   return document.visibilityState === "hidden" && shared?.document?.visibilityState === "visible" ? shared : native;
 }
 const browserViewOwners = new WeakMap<Document, { owner: any; document: Document }[]>();
+// ---- 3.4.26 (AN9, Vonn's TV test of 3.4.25 in Persona 3 Reload: the overlay's Steam menu and Quick Access in Steam's own
+// look, "Quick Access focus not readable", and no "Core in-game: menu over app" line at all) ----
+// Every document Core styles beyond the windows the window store lists (Quick Access, the Steam menu, a game overlay's
+// copies of both) is a BrowserView whose owner sits in a React hook. Steam renders all of its windows from one React tree
+// (Big Picture's and each game overlay's through portals), and the owners were looked for by walking that whole tree
+// from its top, stopping at 20000 fibers. Core's own pages have grown that tree (the 3.4.23 log still found the overlay's
+// menu window; 3.4.25's found neither it nor its Quick Access), so the walk stopped before it reached the game overlay's
+// part. Now a walk that stopped early, and every walk for a game overlay's window, also walks from the document's own
+// window: up from its elements to the nearest portal (or root) and down from there, with a budget of its own.
+export const BROWSER_VIEW_FIBER_BUDGET = 20000;
+export const OVERLAY_WINDOW_TITLE = /^SP Overlay(?::|$)/;
+const HOST_ROOT_TAG = 3, HOST_PORTAL_TAG = 4;
+// Collects the BrowserView owners held in hooks under `starts` (at most `budget` fibers); answers whether it stopped early.
+export function walkBrowserViewOwners(starts: any[], budget: number, owners: any[]): boolean {
+  const seen = new Set<any>();
+  const pending = [...starts];
+  while (pending.length && seen.size < budget) {
+    const fiber = pending.pop();
+    if (!fiber || seen.has(fiber)) continue;
+    seen.add(fiber); pending.push(fiber.child, fiber.sibling);
+    for (let hook = fiber.memoizedState, count = 0; hook && count < 100; hook = hook.next, count++) {
+      const owner = hook.memoizedState;
+      if (typeof owner?.GetViewWindow !== "function" || typeof owner?.GetBrowserView !== "function") continue;
+      if (!owners.includes(owner)) owners.push(owner);
+    }
+  }
+  return seen.size >= budget && pending.some(fiber => !!fiber && !seen.has(fiber));
+}
+// The fibers a document's own window hangs from: from each of its top elements up to the nearest portal (a window Steam
+// renders into its own document) or, without one, the root.
+export function windowFiberRoots(main: Document): any[] {
+  const out = new Set<any>();
+  let elements: any[] = [];
+  try { elements = Array.from(main.querySelectorAll("html, body, #root, body > div")).slice(0, 24); } catch { elements = []; }
+  for (const element of elements) {
+    const key = Object.keys(element).find(key => key.startsWith("__reactContainer$") || key.startsWith("__reactFiber$"));
+    let fiber = key ? (element as any)[key] : null;
+    for (let hops = 0; fiber && hops < 200; hops++) {
+      if (fiber.tag === HOST_PORTAL_TAG) { out.add(fiber); break; }
+      if (fiber.tag === HOST_ROOT_TAG || !fiber.return) { out.add(fiber.stateNode?.current ?? fiber); break; }
+      fiber = fiber.return;
+    }
+  }
+  return [...out];
+}
 export function invalidateOnboardingBrowserViewOwners(main: Document) { browserViewOwners.delete(main); }
 export function onboardingBrowserViewOwners(main: Document): any[] {
   const cached = browserViewOwners.get(main);
@@ -27,17 +72,14 @@ export function onboardingBrowserViewOwners(main: Document): any[] {
     roots.add(fiber.stateNode?.current ?? fiber);
   }
   const owners: any[] = [];
-  const seen = new Set<any>();
-  const pending = [...roots];
-  while (pending.length && seen.size < 20000) {
-    const fiber = pending.pop();
-    if (!fiber || seen.has(fiber)) continue;
-    seen.add(fiber); pending.push(fiber.child, fiber.sibling);
-    for (let hook = fiber.memoizedState, count = 0; hook && count < 100; hook = hook.next, count++) {
-      const owner = hook.memoizedState;
-      if (typeof owner?.GetViewWindow !== "function" || typeof owner?.GetBrowserView !== "function") continue;
-      owners.push(owner);
-    }
+  // 3.4.26 (AN9): the walk from the top of Steam's tree stops at BROWSER_VIEW_FIBER_BUDGET fibers; when it stopped early,
+  // or `main` is a game overlay's window, the walk runs again from `main`'s own window (its portal, windowFiberRoots).
+  const truncated = walkBrowserViewOwners([...roots], BROWSER_VIEW_FIBER_BUDGET, owners);
+  let title = "";
+  try { title = String((main as any).title ?? ""); } catch { title = ""; }
+  if (truncated || OVERLAY_WINDOW_TITLE.test(title)) {
+    const local = windowFiberRoots(main).filter(fiber => !roots.has(fiber));
+    if (local.length) walkBrowserViewOwners(local, BROWSER_VIEW_FIBER_BUDGET, owners);
   }
   const entries = owners.flatMap(owner => {
     try { const view = owner.GetViewWindow(); return view && !view.closed && view.document ? [{ owner, document: view.document }] : []; }

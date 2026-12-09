@@ -11,6 +11,9 @@ import { CORE_UI_CLASS_MAPS_KEY, popupDocuments, steamUiDocuments } from "./core
 import { plainSelector } from "./coreUiStyles";
 import { applyInGame, clearInGame, inGameLine3424, INGAME_LAYOUT_MS, leafTexts, measureInGameMenu3424, PREVIEW_CLASS, previewFromTexts, previewWords, type InGameMeasure3424, type InGameSelectors3424 } from "./coreInGameLayout";
 import { coreUiSnapshotControl } from "./coreUiSnapshot";
+// 3.4.26 (AN9): the game overlay's documents, what Core installed into them, the in-game pass's focus and scroll checks.
+import { requestPopupRescan } from "./coreUi";
+import { focusMoved, INGAME_DOWN_ATTRIBUTE, INGAME_PASS_ATTRIBUTE, INGAME_QAM_SCROLL_ATTRIBUTE, isOverlayDocTitle, openPanelDoc, OVERLAY_REPORT_MS, overlayDocState, overlayInstallLine, overlaySideOf, scrollVerdict, type OverlayDocState, type OverlaySide } from "./coreInGameLayout";
 
 const EWindowBringToFront_AndForceOS = 1;
 const windowStore = () => (window as any).SteamUIStore?.WindowStore ?? (DFL as any)?.Router?.WindowStore;
@@ -182,8 +185,89 @@ const measureOverlay = (): { doc: Document; m: InGameMeasure3424 } | undefined =
   return best;
 };
 export type InGameTourState = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean };
+// ---- 3.4.26 (AN9): every document of the game overlay (its window, its Steam menu and Quick Access), what Core installed
+// into each, and the in-game pass's two live checks: Down on the rail moves the focus, Quick Access's panel scrolls. ----
+const overlayDocs = (): Document[] => {
+  try { return steamUiDocuments(window, (DFL as any).Router, layoutPopups).filter(doc => isOverlayDocTitle((() => { try { return doc.title; } catch { return ""; } })())); } catch { return []; }
+};
+type OverlayEntry = OverlayDocState & { doc: Document };
+const overlayEntries = (): OverlayEntry[] => overlayDocs().flatMap(doc => { const state = (() => { try { return overlayDocState(doc); } catch { return undefined; } })(); return state ? [{ ...state, doc }] : []; });
+const shownNode = (node: any) => { try { const r = node?.getBoundingClientRect?.(); return !!r && r.width > 0 && r.height > 0; } catch { return false; } };
+// The element Steam's gamepad focus is on in `doc` (its last .gpfocus on screen, else the DOM focus).
+function focusedNode(doc: Document): any {
+  try {
+    const marked = (Array.from(doc.getElementsByClassName("gpfocus")) as any[]).filter(shownNode);
+    if (marked.length) return marked[marked.length - 1];
+    const active: any = doc.activeElement;
+    return active && active !== doc.body && active !== doc.documentElement ? active : undefined;
+  } catch { return undefined; }
+}
+const nodeLabel = (node: any) => { try { return String(node?.textContent || node?.getAttribute?.("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 32) || (node ? "item" : "none"); } catch { return "item"; } };
+// Steam's own gamepad press (vgp_onbuttondown then its button-up) on `target`, as the UI Tour's walks press it.
+export const INGAME_DIR_DOWN = 10;
+function pressButton(target: any, button: number) {
+  const view = target?.ownerDocument?.defaultView;
+  if (!view) return;
+  for (const type of ["vgp_onbuttondown", "vgp_onbuttonup"]) {
+    try { target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button, source: 1, is_repeat: false } })); } catch { /* Next. */ }
+  }
+}
+const pause = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms); });
+const markPass = (doc: Document, pass: string, name: string, value: string) => { try { doc.documentElement.setAttribute(INGAME_PASS_ATTRIBUTE, pass); doc.documentElement.setAttribute(name, value); } catch { /* Diagnostics only. */ } };
+export type RailDown = { result: "moved" | "stuck" | "lost" | "no rail"; from: string; to: string };
+export type QamScroll = { result: "scrolls" | "fits" | "stuck" | "none" | "no panel"; focus: string };
+export const inGameTourControl3426 = {
+  overlay: (): OverlayDocState[] => overlayEntries().map(({ doc: _doc, ...state }) => state),
+  // The rail's first row focused (the running game's row, where Vonn's focus stuck), then one Down: did the focus move?
+  async railDown(): Promise<RailDown> {
+    const found = measureOverlay();
+    if (!found) return { result: "no rail", from: "no menu", to: "" };
+    const { doc, m } = found;
+    const sel = inGameSelectors();
+    const menu: any = sel.menu ? (Array.from(doc.querySelectorAll(sel.menu)) as any[]).find(shownNode) : undefined;
+    const rows = m.rows.map(row => row.node);
+    const items: any[] = menu && sel.item ? (Array.from(menu.querySelectorAll(sel.item)) as any[]).filter(node => shownNode(node) && !rows.some(row => { try { return row.contains(node) || node.contains(row); } catch { return false; } })) : [];
+    if (items.length < 2) { markPass(doc, "menu", INGAME_DOWN_ATTRIBUTE, "no rail"); return { result: "no rail", from: `${items.length} rail rows`, to: "" }; }
+    try { items[0].focus(); } catch { /* Steam's focus stays. */ }
+    await pause(250);
+    const before = focusedNode(doc);
+    pressButton(before ?? items[0], INGAME_DIR_DOWN);
+    await pause(450);
+    const after = focusedNode(doc);
+    const result = focusMoved(before, after);
+    markPass(doc, "menu", INGAME_DOWN_ATTRIBUTE, result);
+    return { result, from: nodeLabel(before), to: nodeLabel(after) };
+  },
+  // Quick Access over the game, as the Guide button opens it (Core's wrapper asks Steam to focus the panel).
+  openQuickAccess(): boolean {
+    let opened = 0;
+    for (const win of overlayWindows(windowStore())) { try { if (typeof win?.MenuStore?.OpenSideMenu === "function") { win.MenuStore.OpenSideMenu(2); opened++; } } catch { /* Next window. */ } }
+    return opened > 0;
+  },
+  // The open Quick Access's panel: its first row focused, then Down until its scroller moves (at most 8 presses).
+  async qamScroll(): Promise<QamScroll> {
+    const open = openPanelDoc(overlayEntries(), "qam");
+    if (!open) return { result: "no panel", focus: "" };
+    const doc = open.doc, view: any = doc.defaultView;
+    const scrollers = (Array.from(doc.querySelectorAll("div")) as any[]).slice(0, 3000).filter(node => {
+      try { return shownNode(node) && /(auto|scroll)/.test(String(view.getComputedStyle(node).overflowY)) && !node.querySelector('[id^="quickaccess_tab_"]'); } catch { return false; }
+    });
+    const scroller = scrollers.sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0];
+    if (!scroller) { markPass(doc, "qam", INGAME_QAM_SCROLL_ATTRIBUTE, "none"); return { result: "none", focus: nodeLabel(focusedNode(doc)) }; }
+    const first: any = (Array.from(scroller.querySelectorAll(".Focusable")) as any[]).find(shownNode);
+    if (first && !scroller.contains(focusedNode(doc))) { try { first.focus(); } catch { /* Steam's focus stays. */ } await pause(200); }
+    const before = Number(scroller.scrollTop) || 0;
+    for (let i = 0; i < 8 && (Number(scroller.scrollTop) || 0) <= before + 1; i++) { pressButton(focusedNode(doc) ?? first ?? scroller, INGAME_DIR_DOWN); await pause(180); }
+    const result = scrollVerdict({ before, after: Number(scroller.scrollTop) || 0, height: Number(scroller.scrollHeight) || 0, client: Number(scroller.clientHeight) || 0 });
+    markPass(doc, "qam", INGAME_QAM_SCROLL_ATTRIBUTE, result);
+    return { result, focus: nodeLabel(focusedNode(doc)) };
+  },
+  snapshot: (why: string) => coreUiSnapshotControl.saveInGame(overlayDocs(), why),
+};
 export const inGameTourControl = {
-  docs: overlayMenuDocs,
+  // 3.4.26 (AN9): every overlay document (the Steam menu's and Quick Access's), so the pass's checks run in each.
+  docs: overlayDocs,
+  ...inGameTourControl3426,
   state(): InGameTourState | undefined {
     const found = measureOverlay();
     if (!found) return undefined;
@@ -212,7 +296,8 @@ try { (globalThis as any)[Symbol.for("core.inGame.tour.v1")] = inGameTourControl
 function installInGameLayout(popups: (main: Document) => Document[], patcher: { patchFiber(fiber: any): string }, locale: () => string): () => void {
   layoutPopups = popups;
   let lastLine = "", touched = new Set<Document>();
-  const snapshotFor = new Set<number>();
+  // 3.4.26 (AN9): one in-game snapshot per game and panel ("<app>:menu", "<app>:qam"), whichever path takes it first.
+  const snapshotFor = new Set<string>();
   const listened = new WeakSet<Document>();
   const ownerTries = new Map<number, { at: number; n: number; logged: boolean }>();
   const measureDoc = (doc: Document, app: number, sel: InGameSelectors3424): InGameMeasure3424 | undefined => {
@@ -249,21 +334,58 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     if (app) { try { docs = steamUiDocuments(window, (DFL as any).Router, popups).filter(doc => /^MainMenu/i.test(String(doc.title ?? ""))); } catch { docs = []; } }
     if (!app) { for (const doc of touched) clearInGame(doc); touched = new Set(); ownerTries.clear(); return; }
     const sel = inGameSelectors();
+    // 3.4.26 (AN9): one document's failure no longer ends the look at every other one (3.4.25 logged no menu line at all).
     for (const doc of docs) {
+      try {
       listen(doc);
       const measured = measureDoc(doc, app, sel);
       if (!measured) continue;
-      hookOwner(app, measured);
+      try { hookOwner(app, measured); } catch { /* The next look. */ }
       const line = inGameLine3424(app, measured);
       if (line !== lastLine) { lastLine = line; log(line); }
-      if (!snapshotFor.has(app) && measured.open && coreUiSnapshotControl.available()) {
-        snapshotFor.add(app);
+      if (!snapshotFor.has(`${app}:menu`) && measured.open && coreUiSnapshotControl.available()) {
+        snapshotFor.add(`${app}:menu`);
         // 3.4.24 (AD15): the snapshot is taken with the overlay's own windows (3.4.23's held Big Picture's only, so the
-        // menu it was meant to show was not in it).
-        setTimeout(() => { void coreUiSnapshotControl.saveNow(docs).then(answer => log(`${IN_GAME_LOG}: snapshot of the in-game menu ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`)).catch(() => log(`${IN_GAME_LOG}: snapshot of the in-game menu failed`)); }, INGAME_SNAPSHOT_DELAY_MS);
+        // menu it was meant to show was not in it). 3.4.26 (AN9): as core-ui-snapshot-ingame-<stamp>.json, with every
+        // overlay document (its Quick Access too).
+        setTimeout(() => { void coreUiSnapshotControl.saveInGame(overlayDocs(), `game list open over app ${app}`).then(answer => log(`${IN_GAME_LOG}: snapshot of the in-game menu ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`)).catch(() => log(`${IN_GAME_LOG}: snapshot of the in-game menu failed`)); }, INGAME_SNAPSHOT_DELAY_MS);
       }
+      } catch { /* The next look. */ }
     }
+    try { watchPanels(app); } catch { /* The next look. */ }
   }, INGAME_LAYOUT_MS);
+  // ---- 3.4.26 (AN9): a panel the game overlay opens (its Steam menu or Quick Access): the popups looked for at once, then
+  // one "Core in-game: overlay opened" line naming every overlay document and what Core installed into it, and the first
+  // time per game and panel an in-game snapshot (core-ui-snapshot-ingame-<stamp>.json). ----
+  const sides = new WeakMap<any, number>();
+  let lastReport = "";
+  const report = (app: number, side: OverlaySide, windows: number) => {
+    if (runningApp() !== app) return;
+    const docs = overlayDocs();
+    const states = docs.flatMap(doc => { const state = (() => { try { return overlayDocState(doc); } catch { return undefined; } })(); return state ? [state] : []; });
+    const line = overlayInstallLine(app, side, states, windows);
+    if (line !== lastReport) { lastReport = line; log(line); }
+    const key = `${app}:${side}`;
+    if (snapshotFor.has(key) || !coreUiSnapshotControl.available()) return;
+    snapshotFor.add(key);
+    const name = side === "menu" ? "Steam menu" : "Quick Access";
+    void coreUiSnapshotControl.saveInGame(docs, `${name} opened over app ${app}`)
+      .then(answer => log(`${IN_GAME_LOG}: snapshot of the overlay's ${name} ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`))
+      .catch(() => log(`${IN_GAME_LOG}: snapshot of the overlay's ${name} failed`));
+  };
+  const watchPanels = (app: number) => {
+    const wins = overlayWindows(windowStore());
+    for (const win of wins) {
+      let side = 0;
+      try { side = Number(win?.MenuStore?.GetOpenSideMenu?.()) || 0; } catch { side = 0; }
+      const prior = sides.get(win) ?? 0;
+      sides.set(win, side);
+      const which = overlaySideOf(side);
+      if (!which || side === prior) continue;
+      requestPopupRescan();
+      setTimeout(() => { try { report(app, which, wins.length); } catch { /* Diagnostics only. */ } }, OVERLAY_REPORT_MS);
+    }
+  };
   return () => { clearInterval(timer); for (const doc of touched) clearInGame(doc); };
 }
 

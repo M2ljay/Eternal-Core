@@ -158,6 +158,28 @@ class CoreUiSnapshotBackendTests(unittest.TestCase):
         self.assertEqual(pathlib.Path(again["path"]).name, "core-ui-snapshot-20261128-043406-2.json", "the same second gets a suffix")
         self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["reason"], "start", "never overwritten")
 
+    # 3.4.26 (AN9): the game overlay's snapshot (variant "ingame") is core-ui-snapshot-ingame-<stamp>.json, counted and
+    # pruned with the others, oldest first by its stamp.
+    def test_ingame_snapshot_has_its_own_name_and_is_pruned_by_stamp(self):
+        stamp = time.mktime((2026, 12, 9, 23, 33, 34, 0, 0, -1))
+        answer = self.module._save_core_ui_snapshot(self.snapshot(reason="ingame: Steam menu opened", variant="ingame"), appdata=str(self.appdata), themes_dir=str(self.themes), now=stamp)
+        self.assertTrue(answer["ok"], answer)
+        self.assertEqual(answer.get("variant"), "ingame")
+        self.assertEqual(pathlib.Path(answer["path"]).name, "core-ui-snapshot-ingame-20261209-233334.json")
+        self.assertNotIn("logs", answer, "no logs bundle for the in-game snapshot")
+        again = self.module._save_core_ui_snapshot(self.snapshot(reason="ingame", variant="ingame"), appdata=str(self.appdata), themes_dir=str(self.themes), now=stamp)
+        self.assertEqual(pathlib.Path(again["path"]).name, "core-ui-snapshot-ingame-20261209-233334-2.json")
+        plain = self.module._save_core_ui_snapshot(self.snapshot(reason="start", variant="other"), appdata=str(self.appdata), themes_dir=str(self.themes), now=stamp)
+        self.assertEqual(pathlib.Path(plain["path"]).name, "core-ui-snapshot-20261209-233334.json", "any other variant keeps the plain name")
+        self.assertTrue(self.module._CORE_UI_SNAPSHOT_NAME.match("core-ui-snapshot-ingame-20261209-233334.json"))
+        folder = self.appdata / "GamingMode" / "diagnostics"
+        base = time.mktime((2026, 12, 10, 10, 0, 0, 0, 0, -1))
+        for index in range(20):
+            self.module._save_core_ui_snapshot(self.snapshot(reason=str(index)), appdata=str(self.appdata), themes_dir=str(self.themes), now=base + index * 60)
+        names = sorted(os.listdir(folder))
+        self.assertEqual(len([name for name in names if name.startswith("core-ui-snapshot-")]), 20)
+        self.assertFalse([name for name in names if "ingame" in name], "the older in-game files went first")
+
     def test_snapshot_keeps_the_newest_twenty(self):
         folder = self.appdata / "GamingMode" / "diagnostics"
         folder.mkdir(parents=True)

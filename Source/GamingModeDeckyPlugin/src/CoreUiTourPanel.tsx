@@ -978,6 +978,9 @@ function inGameTourDeps(): InGameTour | undefined {
     focusRow: key => control.focusRow(key),
     state: () => control.state(),
     closeMenu: () => control.closeMenu(),
+    // 3.4.26 (AN9): the overlay's documents, the rail's Down, Quick Access and its scroll, the in-game snapshot.
+    ...(typeof control.overlay === "function" ? { overlay: () => control.overlay(), railDown: () => control.railDown(), openQuickAccess: () => control.openQuickAccess(),
+      qamScroll: () => control.qamScroll(), snapshot: (why: string) => control.snapshot(why) } : {}),
   };
 }
 

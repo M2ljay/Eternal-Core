@@ -303,3 +303,56 @@ export function inGameLine3424(app: number, m: InGameMeasure3424): string {
   return `${INGAME_LOG_PREFIX} menu over app ${app}: game list ${m.open ? "open" : "closed"} (${m.rows.length} rows: ${keys || "none"}); rail ${m.railWidth} px, ends at ${m.railRight} px; `
     + `list ${m.listLeft}-${m.listRight} px (${beside}); left menu ${scrolls}; ${walk}; focus ${m.focus || "list"}; controller diagram ${m.diagram}; right side ${m.rightAlpha === null ? "?" : m.rightAlpha < 0.05 ? "clear" : `painted (${m.rightAlpha.toFixed(2)})`}`;
 }
+
+// ---- 3.4.26 (AN9, Vonn's TV test of 3.4.25: the overlay's Steam menu and Quick Access in Steam's own look) ----
+// Which of Steam's documents belong to a game's overlay (its window and its Steam menu and Quick Access BrowserViews; Big
+// Picture's own MainMenu_ / QuickAccess_ windows share those names, so each is listed with whether it holds the focus),
+// what Core installed into each (its sheet, the Starfield), and the line logged when the overlay opens a panel.
+export const OVERLAY_DOC_TITLE = /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/;
+export const CORE_SHEET_ID = "core-ui-style";
+export const INGAME_PASS_ATTRIBUTE = "data-core-ingame-pass";
+export const INGAME_DOWN_ATTRIBUTE = "data-core-ingame-down";
+export const INGAME_QAM_SCROLL_ATTRIBUTE = "data-core-ingame-qam-scroll";
+export const OVERLAY_REPORT_MS = 900;
+export type OverlaySide = "menu" | "qam";
+export type OverlayDocState = { title: string; kind: "overlay" | "menu" | "qam"; sheet: boolean; stars: boolean; focused: boolean; rail: string };
+export function isOverlayDocTitle(title: unknown): boolean { return OVERLAY_DOC_TITLE.test(String(title ?? "")); }
+// Steam's side menus: 1 the Steam menu, 2 Quick Access.
+export function overlaySideOf(side: unknown): OverlaySide | undefined { return Number(side) === 1 ? "menu" : Number(side) === 2 ? "qam" : undefined; }
+export function overlayDocState(doc: any): OverlayDocState | undefined {
+  const title = String(safe(() => doc.title, "") ?? "");
+  if (!isOverlayDocTitle(title)) return undefined;
+  const kind = /^MainMenu_/.test(title) ? "menu" : /^QuickAccess_/.test(title) ? "qam" : "overlay";
+  const view = safe(() => doc.defaultView, undefined) as any;
+  const stars = safe(() => (Array.from(doc.querySelectorAll("canvas[data-core-ui-stars]")) as any[]).some(node => !!rectOf(node) && view?.getComputedStyle?.(node)?.display !== "none"), false);
+  return { title: title.slice(0, 32), kind, sheet: !!safe(() => doc.getElementById(CORE_SHEET_ID), null), stars, focused: safe(() => doc.hasFocus?.() === true, false),
+    rail: String(safe(() => doc.documentElement.getAttribute(INGAME_RAIL_ATTRIBUTE), "") ?? "") };
+}
+// The document an open panel lives in: the focused one of its kind, else the first of its kind.
+export function openPanelDoc<T extends { kind: string; focused: boolean }>(states: T[], side: OverlaySide): T | undefined {
+  const kind = side === "menu" ? "menu" : "qam";
+  return states.find(state => state.kind === kind && state.focused) ?? states.find(state => state.kind === kind);
+}
+// The line logged when a game overlay opens a panel (titles and yes/no only).
+export function overlayInstallLine(app: number, side: OverlaySide, states: OverlayDocState[], windows: number): string {
+  const name = side === "menu" ? "Steam menu" : "Quick Access";
+  const flags = (state: OverlayDocState) => [state.sheet ? "sheet" : "no sheet", state.stars ? "stars" : "no stars", ...(state.focused ? ["focused"] : []), ...(state.rail ? [`rail ${state.rail}`] : [])].join(", ");
+  const reached = states.filter(state => state.sheet), missed = states.filter(state => !state.sheet);
+  const open = openPanelDoc(states, side);
+  return `${INGAME_LOG_PREFIX} overlay opened (${name}) over app ${app}; overlay windows ${windows}; Core installed into: `
+    + `${reached.length ? reached.map(state => `${state.title} (${flags(state)})`).join(", ") : "none"}`
+    + `${missed.length ? `; not reached: ${missed.map(state => `${state.title} (${flags(state)})`).join(", ")}` : ""}`
+    + `; ${name} document ${open ? (open.sheet ? "styled" : "found, unstyled") : "not found"}`;
+}
+// Whether a Down press moved the focus: the focused element before and after it.
+export function focusMoved(before: any, after: any): "moved" | "stuck" | "lost" {
+  if (!after) return "lost";
+  return before && after === before ? "stuck" : "moved";
+}
+// A panel's scroll after Down presses: "scrolls" (its scroller moved), "fits" (nothing to scroll), "stuck" (more below,
+// never reached), "none" (no scroller found).
+export function scrollVerdict(scroller: { before: number; after: number; height: number; client: number } | undefined): "scrolls" | "fits" | "stuck" | "none" {
+  if (!scroller) return "none";
+  if (scroller.height <= scroller.client + 2) return "fits";
+  return scroller.after > scroller.before + 1 ? "scrolls" : "stuck";
+}
