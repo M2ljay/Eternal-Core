@@ -764,3 +764,19 @@ Improvements (not fixes):
 - AS12 Steam's own download bar on a Library cover is Steam cyan (Aliens in Installed): crimson.
 - AS13 A Sega cover (Batman & Robin) is a black placeholder with a red frame: use the case-art or Core's titled
   fallback.
+
+## AT: 3.4.27 joint list (Gemini, sent by Vonn 02:27)
+
+- AT1 All of AS (AS1-AS10) and the three suggestions (AS11 Mix tabs crimson line, AS12 crimson cover download bar,
+  AS13 Batman & Robin case art or titled fallback). Home > Apps keeps Task Manager.
+- AT2 Mix Now Playing legend "X Up Next + Y Just Listening": conflicts with Vonn's 9 Dec 00:02 answer (X Up Next,
+  Y Layout, no Just Listening on Y). Held for Vonn.
+- AT3 RetroAchievements unlocks as Core toasts: mute the emulators' own RA popups and chimes (RetroArch cheevos_visibility_*
+  and unlock sound, PCSX2/DuckStation [Achievements] Notifications/SoundEffects, Dolphin's notification flag), tracking
+  and hardcore untouched; writes take the backup leg (copy first, refuse while the emulator runs). Detection: log tail
+  (PCSX2, DuckStation, RetroArch) plus an RA recent-unlocks poll every 5-8 s during a ROM session, deduplicated by
+  achievement id. The poll must run inside The Collector (its invariant: the RA Web API key is read only by its
+  retroachievements_web adapter and never handed to another plugin or process); Collector publishes unlock events,
+  without the key, through the achievements bridge, and Core renders the toast (badge, title, description, points,
+  chime; gold #F5C451 trim for hardcore; the 100% gold celebration on mastery).
+- AT4 Later: RetroArch OSD text off and save/load-state and fast-forward notices through Core (UDP commands).
