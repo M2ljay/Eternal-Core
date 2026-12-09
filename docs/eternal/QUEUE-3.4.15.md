@@ -710,3 +710,57 @@ included; Mix Now Playing controls stay as built (X Up Next, Y Layout; no Just L
 - AR1 Steam/Guide + R1 outside games: Core captures the screen (Steam's own capture when a game runs, never both),
   saves PNGs to Pictures\Core Screenshots, adds them to Steam's Media if a clean way exists, toast "Screenshot saved"
   with a shutter sound. Doubles as a way to check the UI without phone photos.
+
+## AS: 3.4.26 tour review (ui-tour-3.4.26-20261209-020347, 9 Dec 02:13; in-game snapshots 01:58)
+
+Tour: 128 captured (47 same, 14 changed, 67 new), 14 failed, 5 skipped. Library scroll median 8.3 ms, p95 8.4 ms,
+0 frames over 33 ms, 0 long tasks (3.4.25: 36 long tasks, 13.2 s). AM7's Library spike is gone.
+
+Confirmed fixed: Library Filters dialog styled (gunmetal rows, crimson bar); Walkthrough card on Steam and ROM
+Community tabs and in the in-game menu (Achievements / Guides / Walkthrough rows); Core's sheet now reaches the
+overlay's MainMenu and QuickAccess documents; TV brightness route found: "set through backlight (alert-close); read
+back 99" at 01:57 (first verified write on the C9); Library scroll smooth; Media empty state and Downloads Completed
+list styled.
+
+Root causes found in the capture:
+- AS1 Avatar ring never shows (AN/"doesn't show at all"). html carries data-core-dl and the arc svg is in the holder,
+  but its computed display is none. The avatar-ring rule's `when()` wraps the state in `:where([attr] <avatar>)`,
+  which drops the selector's specificity below the base rule (`html[data-core-ui] <header> .avatarHolder
+  [data-core-avatar-arc]{display:none}`); both are !important, so the base rule wins. Same defect hides the game icon
+  in the circle (::after opacity), the paused steel stroke, Jarvis's listening ring and the low-battery pip. Since
+  3.4.3. Fix: put the state on the root (`html[data-core-ui][data-core-dl] <avatar>...`) and add a check that the arc
+  is display:block whenever data-core-dl is set (headerDownload already fails; it now blocks).
+- AS2 Steam's Play is lighter than ROM Play (AM2): measured #FF567D vs #E0314A in the same capture. Steam's Play keeps
+  its own background-image (radial + linear gradient) over Core's crimson; no Core rule clears background-image on
+  the button itself. Fix in game-play-opaque-3424: background-image none at rest and focused; playColour check must
+  read background-image too.
+- AS3 Home > Apps lists Steam tools and servers (Arma 3 Server, DayZ Server, Halo mod tools, GECK, SDK-type apps) and
+  some games (Half-Life 2 episodes). Vonn's ask was apps added to Steam: non-Steam shortcuts that are not ROMs/games
+  (Nuvio, Stremio, Claude) plus real Steam software. Exclude dedicated servers, mod tools/SDKs and anything typed game;
+  the 8-column grid leaves a ~245 px gap on the right (centre it or fill the width). Generic icon on two tiles.
+- AS4 Tour steps 1-15 timed out on an endless stroke-dashoffset animation on a circle while Aliens: Fireteam Elite
+  downloaded (stopped with "Download Complete" at step 16). Name the element (Steam's hidden download svg or Core's)
+  and stop it, or exclude display:none subtrees from the wait.
+- AS5 Downloads headline reads "Nothing downloading · Next: Aliens: Fireteam Elite, Completed: Today 2:06 AM" for a
+  game that has finished: "Next" must only name a queued item; otherwise "Last finished: <title>, <time>".
+- AS6 In-game overlay still in Steam's look (in-game PNGs 01:58): slate panels, Steam-blue left bar on the game row,
+  Steam's type sizes in the menu, QAM slate with Steam's green online strip beside the avatar. The sheet is installed
+  in MainMenu_uid253 / QuickAccess_uid253 ("sheet, no stars"), so the rules do not match the overlay's classes. The
+  in-game snapshot JSON captures only the main window's documents: it must record the overlay documents' trees so the
+  class map can be learned. Starfield missing there.
+- AS7 libraryLinePaint (every Library tab, both tours): the focus line sits inside the cover over the art; the check
+  reports another layer painting over it. Decide: line under the cover (standard) with room reserved, or keep inside
+  and fix the check.
+- AS8 Settings > Controller > Steam Controller: "Active" in Steam blue; every row of the controller page wears the
+  gunmetal plate at rest (other pages are flat on black).
+- AS9 Tour hygiene: QAM steps friends/settings/performance/help/music are "not on the rail" by design: drop them;
+  tabsClear (game Your Stuff 12 px, Game Info 19 px under the tab row) and settingsCut (Notifications, Updates) warn.
+- AS10 To check on the TV: brightness now writes through backlight (alert-close) with read-back; Vonn to confirm the
+  picture changes and whether a flash shows. "Test TV brightness" was not run (no "brightness test" line).
+
+Improvements (not fixes):
+- AS11 Awesome Mix tabs use grey pills (Home/Library/Podcasts/Settings and the Library sub-tabs) where Core uses the
+  crimson line under the text: one design language.
+- AS12 Steam's own download bar on a Library cover is Steam cyan (Aliens in Installed): crimson.
+- AS13 A Sega cover (Batman & Robin) is a black placeholder with a red frame: use the case-art or Core's titled
+  fallback.
