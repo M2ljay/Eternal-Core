@@ -16,6 +16,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsProtocol.cs" Link="LgWebOsProtocol.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsClient.cs" Link="LgWebOsClient.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/TvControl.cs" Link="TvControl.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/TvWake.cs" Link="TvWake.cs" />
     <Compile Include="../MarkIII.Tests/TvTests.cs" Link="TvTests.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/TvPairFromTv.cs" Link="TvPairFromTv.cs" />
   </ItemGroup>
