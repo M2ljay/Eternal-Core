@@ -684,3 +684,16 @@ screen (the alert route is not applied at all); lyrics are a new feature, add th
 shows at all (fix it: it must appear while anything downloads, with progress); Home > Apps lists every app added to
 Steam automatically (non-Steam shortcuts that are not ROMs/games, plus Steam software/tools), Nuvio and Stremio
 included; Mix Now Playing controls stay as built (X Up Next, Y Layout; no Just Listening on Y).
+
+## AP: Downloads redesign and unified ROM queue (Gemini spec, sent by Vonn 00:09; into 3.4.26)
+
+- AP1 (pages) Active download hero card, three columns that never overlap: art with a fade; kicker, title, bytes + ETA,
+  Network (cyan) / Peak / Disk strip, transparent speed graph (no white box), thin crimson progress + %; right column
+  behind a hairline: Pause/Resume, Patch notes, Auto-launch toggle.
+- AP2 (plugins + pages) The Collector publishes window.__eternalCollectorDownloads v1 (list, pause, resume, cancel,
+  clearCompleted, subscribe; items {romId, appId, name, console, state, bytes, total, speedBps, coverUrl, finishedAt};
+  fixed failure codes, nothing pointing at the RomM server). Core lists ROM items with Steam's (Active / Scheduled /
+  Completed) with a "<CONSOLE> · ROM" badge (#D46BFF on rgba(180,76,255,.18)) and a cyan STEAM badge; actions work
+  for both; Steam only when the bridge is missing.
+- AP3 (pages) Hairline rows on the stars, #4B545D + crimson left bar, bottom padding + footer fade.
+- AP4 (motion) Avatar ring driven by the combined progress (window.__coreDownloadProgress), AE5 flash + ripple on 100%.
