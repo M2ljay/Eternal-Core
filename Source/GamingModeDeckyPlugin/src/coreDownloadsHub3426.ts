@@ -20,7 +20,7 @@ export const ROM_STATES = ["active", "queued", "paused", "done", "failed"] as co
 export type RomState = typeof ROM_STATES[number];
 export type RomDownload = { romId: string; appId: number | null; name: string; console: string; state: RomState; bytes: number; total: number; speedBps: number | null; coverUrl: string | null; finishedAt: number | null };
 export type CollectorDownloadsBridge = {
-  version: 1; list: () => unknown; pause: (romId: string) => unknown; resume: (romId: string) => unknown; cancel: (romId: string) => unknown;
+  version: 1; list: () => unknown; pause: (romId: number) => unknown; resume: (romId: number) => unknown; cancel: (romId: number) => unknown;
   clearCompleted: () => unknown; subscribe: (cb: (items?: unknown) => void) => unknown;
 };
 export type SteamActive = {
@@ -55,9 +55,50 @@ export function normaliseRomItems(list: unknown): RomDownload[] {
     const appId = num(raw.appId);
     const cover = typeof raw.coverUrl === "string" && /^(https?:|data:image\/)/.test(raw.coverUrl) ? raw.coverUrl : null;
     out.push({ romId, appId: appId !== undefined && appId > 0 ? appId : null, name, console: text(raw.console, 40), state,
-      bytes: Math.max(0, num(raw.bytes) ?? 0), total: Math.max(0, num(raw.total) ?? 0), speedBps: num(raw.speedBps) ?? null, coverUrl: cover, finishedAt: num(raw.finishedAt) ?? null });
+      bytes: Math.max(0, num(raw.bytes) ?? 0), total: Math.max(0, num(raw.total) ?? 0), speedBps: num(raw.speedBps) ?? null, coverUrl: cover, finishedAt: finishedAtOf(raw.finishedAt) });
   }
   return out;
+}
+
+// ---- 3.4.27 (AV10, Vonn's TV pass on 3.4.26: ROM downloads never showed in Core's Downloads, during or after; the 3.4.26
+// tour logged "ring source none; combined value not published" and data-core-dl-reported "0") ----
+// What the hub got wrong against The Collector's bridge as it ships (eternal-collector src/utils/collectorDownloadsBridge.ts,
+// 0.34.12, installed 01:48 before that tour), all on Core's side:
+//   1. list() answers { ok: true, items } (or { ok: false, reason }), not an array: the hub read every answer as "no
+//      items", so each list() (the one made when the hub subscribes) wiped the ROM rows.
+//   2. The bridge is looked up once: found, it was kept for good. The Collector publishes a new bridge each time it loads
+//      (its update through Decky reloads it alone) and withdraws the old one, whose store no event feeds any more: Core
+//      kept listening to the dead one and never saw another ROM download. The hub now follows the global: a different
+//      bridge (or none) is dropped and the new one subscribed, on the bridge's ready event at once and on every look.
+//   3. romId is a number on the bridge (positive safe integer; anything else answers bad_request): the hub sent the string
+//      it keeps, so Pause, Resume and Cancel never worked.
+//   4. finishedAt is an ISO-8601 string: read as a number it was always null (Completed's order lost).
+//   5. A delivery from subscribe is built from The Collector's frontend store, which holds only what its events fed since it
+//      loaded; finished downloads the backend queue still lists (after a Steam UI reload) are kept from the last list().
+export const COLLECTOR_DOWNLOADS_READY_EVENT = "eternal_collector_downloads_ready";
+export function finishedAtOf(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) && value > 0 ? value : null;
+  if (typeof value !== "string" || !value || value.length > 40) return null;
+  const at = Date.parse(value);
+  return Number.isFinite(at) && at > 0 ? at : null;
+}
+// The items of a list() answer: { ok: true, items } (the bridge), or a bare array (older test doubles); else undefined
+// (a failure answer, which leaves the rows as they are).
+export function listItems(answer: unknown): unknown[] | undefined {
+  if (Array.isArray(answer)) return answer;
+  if (answer && typeof answer === "object" && (answer as any).ok === true && Array.isArray((answer as any).items)) return (answer as any).items;
+  return undefined;
+}
+// The bridge's romId: the number it was given as (a positive safe integer); undefined for anything else.
+export function bridgeRomId(romId: string | number): number | undefined {
+  const id = typeof romId === "number" ? romId : /^\d{1,16}$/.test(String(romId)) ? Number(romId) : NaN;
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+}
+// A subscribe delivery merged with the last list(): what the delivery has wins; a finished (done or failed) ROM only the
+// list knows stays, so Completed does not empty itself when a new download starts. Pure.
+export function mergeRomItems(delivered: RomDownload[], listed: RomDownload[]): RomDownload[] {
+  const seen = new Set(delivered.map(rom => rom.romId));
+  return [...delivered, ...listed.filter(rom => !seen.has(rom.romId) && (rom.state === "done" || rom.state === "failed"))];
 }
 
 // Steam's active download from its overview, or undefined when nothing downloads (the avatar ring's own reading, kept
@@ -169,7 +210,9 @@ export function createProgressPublisher(host: any, now: () => number = () => Dat
 // ---- Live glue ----
 
 type Listener = (snapshot: DownloadsSnapshot) => void;
-export type DownloadsHub = { snapshot: () => DownloadsSnapshot; subscribe: (listener: Listener) => () => void; bridge: () => CollectorDownloadsBridge | undefined; stop: () => void };
+export type DownloadsHub = { snapshot: () => DownloadsSnapshot; subscribe: (listener: Listener) => () => void; bridge: () => CollectorDownloadsBridge | undefined; stop: () => void;
+  // 3.4.27 (AV10): Clear on ROM Completed: the bridge clears, the kept list() items go and the queue is read again.
+  clearCompleted: () => Promise<boolean> };
 let current: DownloadsHub | undefined;
 export const downloadsHub = () => current;
 
@@ -204,29 +247,60 @@ export function installDownloadsHub(host: any = globalThis as any, bridgeLookMs 
     const list = downloads?.RegisterForDownloadItems?.((_active: unknown, value: unknown) => { items = Array.isArray(value) ? value.slice(0, 400) : []; readLaunch(); emit(); });
     if (list) registrations.push(list);
   } catch { /* No Steam downloads on this client. */ }
+  // 3.4.27 (AV10): the last list()'s items (finished ROMs the Collector's store may not hold).
+  let listed: RomDownload[] = [];
   const readBridge = async () => {
-    if (!bridge) return;
-    try { roms = normaliseRomItems(await Promise.resolve(bridge.list())); } catch { roms = []; }
-    if (!stopped) { sample(); emit(); }
+    const asked = bridge;
+    if (!asked) return;
+    let items: unknown[] | undefined;
+    try { items = listItems(await Promise.resolve(asked.list())); } catch { items = undefined; }
+    if (stopped || asked !== bridge || !items) return;
+    listed = normaliseRomItems(items);
+    roms = listed;
+    sample(); emit();
+  };
+  const dropBridge = () => {
+    try { unsubscribeBridge?.(); } catch { /* Gone with its plugin. */ }
+    unsubscribeBridge = undefined; bridge = undefined; listed = [];
+    if (roms.length) { roms = []; sample(); emit(); }
   };
   const lookForBridge = () => {
-    if (stopped || bridge) return;
-    bridge = collectorDownloadsBridge(host);
-    if (!bridge) return;
+    if (stopped) return;
+    const found = collectorDownloadsBridge(host);
+    if (found === bridge) return;
+    if (bridge) dropBridge();
+    if (!found) return;
+    bridge = found;
     try {
-      const off = bridge.subscribe(items => { if (Array.isArray(items)) { roms = normaliseRomItems(items); sample(); emit(); } else void readBridge(); });
+      const off = found.subscribe(items => {
+        if (found !== bridge || stopped) return;
+        if (Array.isArray(items)) { roms = mergeRomItems(normaliseRomItems(items), listed); sample(); emit(); } else void readBridge();
+      });
       unsubscribeBridge = typeof off === "function" ? off as () => void : undefined;
     } catch { unsubscribeBridge = undefined; }
     void readBridge();
   };
   lookForBridge();
   const look = setInterval(lookForBridge, bridgeLookMs);
+  // A Node test run never waits on it (unref exists only there).
+  try { (look as any)?.unref?.(); } catch { /* A browser timer id. */ }
+  const onReady = () => lookForBridge();
+  try { host?.addEventListener?.(COLLECTOR_DOWNLOADS_READY_EVENT, onReady); } catch { /* The interval finds it. */ }
   const hub: DownloadsHub = {
     snapshot,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     bridge: () => bridge,
+    async clearCompleted() {
+      const asked = bridge;
+      if (!asked) return false;
+      let ok = false;
+      try { const answer: any = await Promise.resolve(asked.clearCompleted()); ok = !(answer && answer.ok === false); } catch { ok = false; }
+      if (ok && asked === bridge) { listed = []; roms = roms.filter(rom => rom.state !== "done" && rom.state !== "failed"); sample(); emit(); void readBridge(); }
+      return ok;
+    },
     stop() {
       stopped = true; clearInterval(look); publisher.stop();
+      try { host?.removeEventListener?.(COLLECTOR_DOWNLOADS_READY_EVENT, onReady); } catch { /* Gone. */ }
       for (const item of registrations) { try { item?.unregister?.(); } catch { /* Gone. */ } }
       try { unsubscribeBridge?.(); } catch { /* Gone. */ }
       listeners.clear();
@@ -239,9 +313,10 @@ export function installDownloadsHub(host: any = globalThis as any, bridgeLookMs 
 
 // Steam's actions for the hero (pause, resume, launch when done) and the bridge's for a ROM; each answers whether it
 // was sent. A bridge failure ({ ok: false, reason }) answers false.
-export async function bridgeAction(bridge: CollectorDownloadsBridge | undefined, action: "pause" | "resume" | "cancel", romId: string): Promise<boolean> {
-  if (!bridge) return false;
-  try { const answer: any = await Promise.resolve(bridge[action](romId)); return !(answer && answer.ok === false); } catch { return false; }
+export async function bridgeAction(bridge: CollectorDownloadsBridge | undefined, action: "pause" | "resume" | "cancel", romId: string | number): Promise<boolean> {
+  const id = bridgeRomId(romId);
+  if (!bridge || id === undefined) return false;
+  try { const answer: any = await Promise.resolve(bridge[action](id)); return !(answer && answer.ok === false); } catch { return false; }
 }
 export function steamPause(host: any, appid: number, pause: boolean): boolean {
   const downloads = host?.SteamClient?.Downloads;

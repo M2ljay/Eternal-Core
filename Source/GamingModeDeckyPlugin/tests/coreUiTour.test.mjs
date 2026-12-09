@@ -12,7 +12,9 @@ import ts from "typescript";
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
 const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts",
-  "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts" };
+  "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts",
+  // 3.4.27 (agent m4/3427-capture: AS4).
+  "./coreCapture3427": "coreCapture3427.ts" };
 const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file);
@@ -655,12 +657,12 @@ test("3.3.18 TV: Jarvis's Quick Access tab is opened by the id it carries now", 
 // ---- 3.4.3 (the 3.4.2 TV tour) ----
 
 test("3.4.3: Quick Access tabs not on Core's rail are Skipped, never saved as another page", async () => {
-  const { deps, pages } = fakeSteam({ qamRail: [0, 3, 4, 0x50484B, 999], offRail: [3, 4] });
+  const { deps, pages } = fakeSteam({ qamRail: [0, 1, 3, 4, 0x50484B, 999], offRail: [1, 3, 4] });
   await tour.runTour(deps);
-  for (const key of ["qam-friends", "qam-settings"]) {
-    const page = pages.find(item => item.key === key);
-    assert.deepEqual([page.skipped, page.failure, page.snapshot], ["not on the rail", null, ""], key);
-  }
+  const page = pages.find(item => item.key === "qam-remote-play-together");
+  assert.deepEqual([page.skipped, page.failure, page.snapshot], ["not on the rail", null, ""]);
+  // 3.4.27 (AS9): Friends and Settings are off the rail by design: no step at all.
+  for (const key of ["qam-friends", "qam-settings"]) assert.equal(pages.find(item => item.key === key), undefined, key);
   assert.equal(pages.find(item => item.key === "qam-core").skipped, null);
   // On the rail but landing on another tab's page (3.4.2: the Jarvis page): never reached, nothing captured.
   const wrong = fakeSteam({ qamRail: [0, 5, 0x50484B, 999] });
@@ -815,7 +817,8 @@ test("3.4.1 TV: Quick Access pages are titled by the tab's name, never its lower
   const fixed = fakeSteam({ noRail: true });
   await tour.runTour(fixed.deps);
   assert.equal(fixed.pages.find(page => page.key === "qam-core").title, "Quick Access: Core");
-  assert.equal(fixed.pages.find(page => page.key === "qam-friends").title, "Quick Access: Friends");
+  // 3.4.27 (AS9): the fixed list no longer holds the tabs that are off the rail by design.
+  assert.equal(fixed.pages.find(page => page.key === "qam-friends"), undefined);
   // A label Steam gives is kept; a label that is only the id is not.
   assert.equal(tour.qamTabLabel("core"), "Core");
   assert.equal(tour.qamTabLabel("jarvis", { jarvis: "Jarvis" }), "Jarvis");
@@ -940,7 +943,9 @@ test("no Quick Access rail found: the fixed tab list by id", async () => {
   const { deps, pages } = fakeSteam({ noRail: true });
   await tour.runTour(deps);
   const qam = pages.filter(page => page.key.startsWith("qam-")).map(page => page.key);
-  assert.deepEqual(qam.slice(0, 4), ["qam-notifications", "qam-friends", "qam-settings", "qam-performance"]);
+  // 3.4.27 (AS9): Friends, Settings, Performance, Help and Music are off the rail by design: not in the fixed list.
+  assert.equal(qam[0], "qam-notifications");
+  for (const key of ["qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music"]) assert.ok(!qam.includes(key), key);
   assert.ok(qam.includes("qam-core") && qam.includes("qam-jarvis") && qam.includes("qam-decky-the-collector"));
   assert.ok(!qam.includes("qam-core-look"), "3.4.3: no Look step (Quick Access > Core is the Quick panel)");
 });

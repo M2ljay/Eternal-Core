@@ -22,7 +22,9 @@ function load(file, stubs = {}, globals = {}) {
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
       "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts", "./corePerf": "corePerf.ts",
       // 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
-      "./corePages3426": "corePages3426.ts" }[name];
+      "./corePages3426": "corePages3426.ts",
+      // 3.4.27 (agent m4/3427-capture: AS4, AV9).
+      "./coreCapture3427": "coreCapture3427.ts", "./coreDownloadsHub3426": "coreDownloadsHub3426.ts" }[name];
     if (local) return load(local);
     return {};
   };

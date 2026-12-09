@@ -26,6 +26,7 @@
 //   notifications Quick Access > Notifications (X22): no green unread dot, the NEW / EARLIER kickers around the groups,
 //                the unread pill while anything is unread (3.4.20).
 // The geometry is pure (tests/core3415.test.mjs); the readers take the DOM and a window.
+import { downloadsHub } from "./coreDownloadsHub3426";
 
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export type CheckResult = { id: string; ok: boolean; why?: string; where?: string };
@@ -567,6 +568,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     // 3.4.26 (agent m4/3426-motion: AN1, AN6, AN8, AM5, AE5/AC7, AQ1).
     ...checks3426Motion(doc),
     ...checks3426Pages(doc, dom), // 3.4.26 (agent m4/3426-pages: AN1-AN5, AM11-AM18)
+    ...checks3427Capture(doc), // 3.4.27 (agent m4/3427-capture: AV9, AV10)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2662,9 +2664,14 @@ export function forgeBarVerdict(rows: Array<{ size: string; where: string }>): C
   const under = rows.find(row => !/^3px\s/.test(String(row.size.split(",").pop() ?? "").trim()));
   return [under ? { id: "forgeBar", ok: false, why: `a focused Forge row has no 3 px left bar (${under.size})`, where: under.where } : { id: "forgeBar", ok: true }];
 }
-export function settingsCutVerdict(rows: Array<{ top: number; bottom: number; where: string }>, clip = SETTINGS_CLIP_3426): CheckResult[] {
+// 3.4.27 (AS9, tour 3.4.26 52-settings-core-notifications-6 (34..95), 53-settings-core-updates-4 (-13..52) and -5 (34..81)):
+// those rows' boxes crossed the clip while every line of their text sat wholly below it (or, for the -13..52 row, wholly
+// above it, only its hairline showing), so nothing on screen was cut. With `text` (the row's line boxes) a row counts only
+// when one of its lines crosses the clip; without it the box decides, as before.
+export function settingsCutVerdict(rows: Array<{ top: number; bottom: number; where: string; text?: Array<{ top: number; bottom: number }> }>, clip = SETTINGS_CLIP_3426): CheckResult[] {
   if (!rows.length) return [];
-  const cut = rows.find(row => row.top < clip - 2 && row.bottom > clip + 2);
+  const crosses = (box: { top: number; bottom: number }) => box.top < clip - 2 && box.bottom > clip + 2;
+  const cut = rows.find(row => crosses(row) && (!row.text || row.text.some(crosses)));
   return [cut ? { id: "settingsCut", ok: false, why: `a row rests across the ${clip} px clip (${Math.round(cut.top)}..${Math.round(cut.bottom)})`, where: cut.where } : { id: "settingsCut", ok: true }];
 }
 export function dlHeroVerdict(seen: { columns: Rect[]; lines: Rect[] } | undefined): CheckResult[] {
@@ -2723,7 +2730,7 @@ export function checks3426Pages(doc: any, dom: { tab?: string; tabTitle?: string
       const rows = all(doc, ".DialogControlsSection > .Panel.Focusable").filter(node => !!shownRect(node));
       const slab = rows.find(node => !node.matches?.(".gpfocus,.gpfocuswithin,:focus-visible") && alpha3426(style(node)?.backgroundColor) > 0.05);
       const out3426: CheckResult[] = rows.length ? [slab ? { id: "settingsRows", ok: false, why: `a Settings row rests on a slab (${style(slab)?.backgroundColor})`, where: label(slab) } : { id: "settingsRows", ok: true }] : [];
-      return [...out3426, ...settingsCutVerdict(rows.map(node => ({ ...shownRect(node)!, where: label(node) })))];
+      return [...out3426, ...settingsCutVerdict(rows.map(node => ({ ...shownRect(node)!, where: label(node), text: lineBoxes3427(doc, node) })))];
     },
     () => {
       const scroller = all(doc, "[data-core-library-scroller]")[0];
@@ -2779,5 +2786,51 @@ export function checks3426Pages(doc: any, dom: { tab?: string; tabTitle?: string
     },
   ];
   for (const step of steps) { try { out.push(...step()); } catch { /* The next check. */ } }
+  return out;
+}
+
+// 3.4.27 (AS9): the line boxes of an element's text (at most 80 text nodes), for settingsCut. Undefined when none can be
+// read (the check then judges the row's box, as before).
+export function lineBoxes3427(doc: any, node: any): Array<{ top: number; bottom: number }> | undefined {
+  try {
+    const out: Array<{ top: number; bottom: number }> = [];
+    const walker = doc.createTreeWalker(node, 4 /* SHOW_TEXT */);
+    for (let text = walker.nextNode(), n = 0; text && n < 80; text = walker.nextNode(), n++) {
+      if (!String(text.textContent ?? "").trim()) continue;
+      const range = doc.createRange(); range.selectNodeContents(text);
+      for (const r of Array.from(range.getClientRects() as ArrayLike<any>)) if (r.height > 0) out.push({ top: r.top, bottom: r.bottom });
+    }
+    return out.length ? out : undefined;
+  } catch { return undefined; }
+}
+
+// ---- 3.4.27 (agent m4/3427-capture: AV9, AV10) ----
+//   mediaEmptyOver  Media's empty state ("No captures yet") is never up while a capture tile is on the page (AV9: the empty
+//                   state flashed over the page when the Steam menu opened; coreCapture3427.ts createEmptyHold).
+//   dlBridge        on Downloads, Core's hub follows the Collector's current downloads bridge (AV10: 3.4.26 kept a
+//                   withdrawn one after The Collector reloaded, so no ROM download ever showed); the line names how many
+//                   ROM items the hub holds.
+export const MEDIA_TILE_3427 = '.Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)';
+export function dlBridgeVerdict(seen: { published: boolean; followed: boolean; roms: number } | undefined): CheckResult[] {
+  if (!seen || !seen.published) return [];
+  return [seen.followed ? { id: "dlBridge", ok: true, where: `${seen.roms} ROM item(s)` } : { id: "dlBridge", ok: false, why: "The Collector's downloads bridge is published and Core's hub does not follow it (ROM downloads would not show)" }];
+}
+export function checks3427Capture(doc: any): CheckResult[] {
+  const out: CheckResult[] = [];
+  try {
+    if (pageIs(doc, "media")) {
+      const empty = all(doc, ".core-media-empty").find(node => !!shownRect(node));
+      const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+      let tile = false;
+      try { tile = (Array.from(root?.querySelectorAll?.(MEDIA_TILE_3427) ?? []) as any[]).some(node => !!shownRect(node)); } catch { tile = false; }
+      if (empty || tile) out.push(empty && tile ? { id: "mediaEmptyOver", ok: false, why: "Media's empty state is shown over capture tiles" } : { id: "mediaEmptyOver", ok: true });
+    }
+    if (pageIs(doc, "downloads")) {
+      const host = doc.defaultView;
+      const published = !!host?.__eternalCollectorDownloads;
+      const hub = downloadsHub();
+      out.push(...dlBridgeVerdict({ published, followed: !!hub && hub.bridge() === host.__eternalCollectorDownloads, roms: hub?.snapshot().roms.length ?? 0 }));
+    }
+  } catch { /* Nothing measured. */ }
   return out;
 }

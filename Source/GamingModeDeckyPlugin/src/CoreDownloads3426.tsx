@@ -14,6 +14,7 @@ import { primaryCss } from "./coreFocus";
 import { coreFocus } from "./corePalette";
 import { bridgeAction, downloadsHub, formatBytes, formatEta, formatRate, heroItem, romGroups, steamLaunchOnComplete, steamPause,
   type DownloadsSnapshot, type HeroItem, type RomDownload } from "./coreDownloadsHub3426";
+import { KEEP_LAST_MS, keepLast, pageCovered } from "./coreCapture3427";
 
 const { Focusable, DialogButton, ToggleField, Navigation } = DFL as any;
 const { useEffect, useLayoutEffect, useRef, useState } = React;
@@ -180,7 +181,7 @@ function RomLists({ roms, words }: { roms: RomDownload[]; words: Words }) {
   return <Focusable className="core-dl-roms" data-core-dl-roms={String(roms.length)} flow-children="column">
     {group("active", words.active, groups.active)}
     {group("queued", words.upNext, groups.queued)}
-    {group("done", words.completed, groups.done, <Focusable className="core-dl-rom-actions"><DialogButton onClick={() => { try { void Promise.resolve(hub?.bridge()?.clearCompleted()); } catch { /* Stays. */ } }}>{words.clear}</DialogButton></Focusable>)}
+    {group("done", words.completed, groups.done, <Focusable className="core-dl-rom-actions"><DialogButton onClick={() => { try { void hub?.clearCompleted(); } catch { /* Stays. */ } }}>{words.clear}</DialogButton></Focusable>)}
   </Focusable>;
 }
 
@@ -208,8 +209,22 @@ function DownloadsLayer({ locale }: { locale: () => string }) {
   const [snapshot, setSnapshot] = useState<DownloadsSnapshot | undefined>(() => downloadsHub()?.snapshot());
   const [hosts, setHosts] = useState<{ hero?: HTMLElement; roms?: HTMLElement }>({});
   useEffect(() => downloadsHub()?.subscribe(setSnapshot) ?? undefined, []);
-  const item = snapshot ? heroItem(snapshot.steam, snapshot.roms) : undefined;
-  const roms = snapshot?.roms ?? [];
+  // 3.4.27 (AV9): the hero card and the ROM rows keep their last drawn value for KEEP_LAST_MS after it went away, and
+  // while a side menu covers the page (coreCapture3427.ts keepLast): pressing Steam never empties the page behind the menu.
+  const heroMemory = useRef<{ value?: HeroItem; at?: number }>({}), romsMemory = useRef<{ value?: RomDownload[]; at?: number }>({});
+  const [, setTick] = useState(0);
+  const covered = (() => { const doc = sentinel.current?.ownerDocument; const c = pageCovered(doc); return c.sideOpen || c.hidden; })();
+  const now = Date.now();
+  const liveItem = snapshot ? heroItem(snapshot.steam, snapshot.roms) : undefined;
+  const liveRoms = snapshot?.roms?.length ? snapshot.roms : undefined;
+  const item = keepLast(heroMemory.current, liveItem, now, covered);
+  const roms = keepLast(romsMemory.current, liveRoms, now, covered) ?? [];
+  const holding = (!liveItem && !!item) || (!liveRoms && roms.length > 0);
+  useEffect(() => {
+    if (!holding) return undefined;
+    const timer = setTimeout(() => setTick(n => n + 1), covered ? 500 : KEEP_LAST_MS + 50);
+    return () => clearTimeout(timer);
+  });
   useLayoutEffect(() => {
     const doc = sentinel.current?.ownerDocument;
     if (!doc) return;
