@@ -125,6 +125,8 @@ export type QamFocusDeps = {
   log(line: string): void;
   // Where the focus is in the overlay's Quick Access a moment after the open ("panel", "tabs", or undefined: unknown).
   where?(): "panel" | "tabs" | undefined;
+  // 3.4.28 (BA6/BC3): called once Steam has opened the panel, so the focus can be put into it at once.
+  opened?(): void;
 };
 
 // Every open of this overlay window's Quick Access asks Steam to focus the panel's content (Steam's own request, cleared
@@ -145,6 +147,7 @@ export function requestQamContentFocusOnOpen(menu: any, deps: QamFocusDeps): (()
       const opened = read(() => menu.GetOpenSideMenu?.()) === QUICK_ACCESS_SIDE;
       try { deps.log(`${IN_GAME_LOG}: Quick Access opened in the game overlay; focus asked into the panel${opened ? "" : " (Steam kept it closed)"}`); } catch { /* Diagnostics only. */ }
       deps.schedule(() => { try { if (read(() => menu.BQuickAccessContentFocusRequested?.()) === true) menu.SetQuickAccessContentFocusRequested(false); } catch { /* Steam clears it on use. */ } }, QAM_CONTENT_FOCUS_MS);
+      if (opened && deps.opened) { try { deps.opened(); } catch { /* The open watch tries again. */ } }
       if (opened && deps.where) deps.schedule(() => {
         const where = read(() => deps.where!());
         try { deps.log(`${IN_GAME_LOG}: Quick Access focus ${where === "panel" ? "entered the panel" : where === "tabs" ? "stayed on the tabs" : "not readable"}`); } catch { /* Diagnostics only. */ }

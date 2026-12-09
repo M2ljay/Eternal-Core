@@ -1,3 +1,4 @@
+import { focusedIn, takeNavFocus } from "./core3428InGame";
 // Eternal Core 3.3.10: Quick Access with its rail on the right (docs/eternal/CORE-UI.md, "Quick Access: the rail on the
 // right"). The stylesheet reverses the row Steam lays the rail and the content in (qam-rail-right); this keeps the
 // D-pad true to the picture whichever way Steam's navigation reads a row (by child order or by position):
@@ -10,6 +11,24 @@
 // Steam's controller input reaches the page as `vgp_onbuttondown` events on the focused element; one capture listener
 // per Quick Access document reads them. A move is a DOM focus() on a Steam Focusable (Steam follows DOM focus, as the
 // On this day cards already rely on), after preventDefault and stopPropagation so Steam does not move as well.
+
+// 3.4.28 (agent m4/3428-ingame: BA6/BC3, QuickAccess_uid8 in core-ui-snapshot-ingame-20261209-173604.json): in a game's
+// overlay the gamepad focus is Steam's .gpfocus on the rail's tab while the document's DOM focus can sit on its body, so
+// the rail's Left read no focus and Steam's own Left went nowhere (the rail is the row's first child): the content was
+// reached only with A. The focus is read from Steam's mark where the DOM has none, and a move whose DOM focus() did not
+// hold (a Focusable with no tabindex) asks the target's own navigation node (core3428InGame.ts).
+function focusOf(doc: any, event: any): any {
+  try { if (typeof focusedIn === "function") return focusedIn(doc) ?? event?.target; } catch { /* As before. */ }
+  return doc?.activeElement ?? event?.target;
+}
+function moveFocus(target: any): void {
+  if (!target) return;
+  try { target.focus?.(); } catch { /* Steam's node below. */ }
+  try {
+    const doc = target.ownerDocument;
+    if (doc && doc.activeElement !== target && !target.classList?.contains?.("gpfocus") && typeof takeNavFocus === "function") takeNavFocus(target);
+  } catch { /* Steam's own navigation stands. */ }
+}
 
 export const DIR_LEFT = 11;
 export const DIR_RIGHT = 12;
@@ -49,7 +68,7 @@ export function installQamRail(doc: Document, select: () => QamRailSelectors): (
       if (button !== DIR_LEFT && button !== DIR_RIGHT) return;
       const { menu: menuSel, rail: railSel, tab: tabSel, selected } = select();
       if (!menuSel || !railSel) return;
-      const focused: any = (doc as any).activeElement ?? event.target;
+      const focused: any = focusOf(doc, event);
       const menu = focused?.closest?.(menuSel);
       if (!menu) return;
       const rail = menu.querySelector(railSel);
@@ -69,16 +88,16 @@ export function installQamRail(doc: Document, select: () => QamRailSelectors): (
       if (move === "stay") return;
       if (move === "into-rail") {
         const tab = (selected ? rail.querySelector(selected) : null) ?? (tabSel ? rail.querySelector(tabSel) : null);
-        tab?.focus?.();
+        moveFocus(tab);
         return;
       }
       // Into the content: where focus last was there, else the item nearest the open tab's height.
-      if (lastContent?.isConnected && content?.contains(lastContent) && visible(rectOf(lastContent))) { lastContent.focus?.(); return; }
+      if (lastContent?.isConnected && content?.contains(lastContent) && visible(rectOf(lastContent))) { moveFocus(lastContent); return; }
       const from = rectOf(focused);
       const targets = leaves(content ?? menu).filter(node => !rail.contains(node) && visible(rectOf(node)));
       const best = targets.sort((a, b) => Math.abs((rectOf(a)!.top + rectOf(a)!.bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2)
         - Math.abs((rectOf(b)!.top + rectOf(b)!.bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2))[0];
-      best?.focus?.();
+      moveFocus(best);
     } catch { /* Steam's own navigation stands. */ }
   };
   try { doc.addEventListener("vgp_onbuttondown", handler, true); } catch { return () => {}; }
@@ -165,7 +184,7 @@ export function installWrapNav(doc: Document, lists: () => WrapList[]): () => vo
     try {
       const button = event?.detail?.button;
       if (button !== DIR_UP && button !== DIR_DOWN) return;
-      const focused: any = (doc as any).activeElement ?? event.target;
+      const focused: any = focusOf(doc, event);
       for (const { list, item } of lists()) {
         if (!list || !item) continue;
         const container = focused?.closest?.(list);
@@ -175,7 +194,7 @@ export function installWrapNav(doc: Document, lists: () => WrapList[]): () => vo
         const next = wrapIndex(index, items.length, button);
         if (next === undefined) return;
         event.preventDefault?.(); event.stopPropagation?.();
-        items[next]?.focus?.();
+        moveFocus(items[next]);
         return;
       }
     } catch { /* Steam's own navigation stands. */ }

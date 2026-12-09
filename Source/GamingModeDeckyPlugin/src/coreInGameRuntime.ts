@@ -13,6 +13,8 @@ import { applyInGame, clearInGame, inGameLine3424, INGAME_LAYOUT_MS, leafTexts, 
 import { coreUiSnapshotControl } from "./coreUiSnapshot";
 // 3.4.26 (AN9): the game overlay's documents, what Core installed into them, the in-game pass's focus and scroll checks.
 import { requestPopupRescan } from "./coreUi";
+// 3.4.28 (agent m4/3428-ingame: BB3, BA6/BC1/BC3): Steam's focus taken on purpose; Quick Access over a game.
+import { focusQamPanel, followFocus, guardPanes, QAM_OPEN_ATTRIBUTE, QAM_OPEN_FOCUS_MS, takeSteamFocus } from "./core3428InGame";
 import { focusMoved, INGAME_DOWN_ATTRIBUTE, INGAME_PASS_ATTRIBUTE, INGAME_QAM_SCROLL_ATTRIBUTE, isOverlayDocTitle, openPanelDoc, OVERLAY_REPORT_MS, overlayDocState, overlayInstallLine, overlaySideOf, scrollVerdict, type OverlayDocState, type OverlaySide } from "./coreInGameLayout";
 
 const EWindowBringToFront_AndForceOS = 1;
@@ -112,6 +114,7 @@ export function installCoreInGame(locale: () => string): () => void {
     qam: {
       schedule: (run, ms) => { setTimeout(run, ms); }, log,
       where: () => qamFocusWhere(focusedQuickAccessDocument(steamUiDocuments(window, (DFL as any).Router, popups))),
+      opened: () => { qamOpened3428(); },
     },
   });
   const stopLayout = installInGameLayout(popups, patcher, locale);
@@ -228,7 +231,7 @@ export const inGameTourControl3426 = {
     const rows = m.rows.map(row => row.node);
     const items: any[] = menu && sel.item ? (Array.from(menu.querySelectorAll(sel.item)) as any[]).filter(node => shownNode(node) && !rows.some(row => { try { return row.contains(node) || node.contains(row); } catch { return false; } })) : [];
     if (items.length < 2) { markPass(doc, "menu", INGAME_DOWN_ATTRIBUTE, "no rail"); return { result: "no rail", from: `${items.length} rail rows`, to: "" }; }
-    try { items[0].focus(); } catch { /* Steam's focus stays. */ }
+    try { takeSteamFocus(items[0], "nav"); } catch { /* Steam's focus stays. */ }
     await pause(250);
     const before = focusedNode(doc);
     pressButton(before ?? items[0], INGAME_DIR_DOWN);
@@ -255,7 +258,7 @@ export const inGameTourControl3426 = {
     const scroller = scrollers.sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0];
     if (!scroller) { markPass(doc, "qam", INGAME_QAM_SCROLL_ATTRIBUTE, "none"); return { result: "none", focus: nodeLabel(focusedNode(doc)) }; }
     const first: any = (Array.from(scroller.querySelectorAll(".Focusable")) as any[]).find(shownNode);
-    if (first && !scroller.contains(focusedNode(doc))) { try { first.focus(); } catch { /* Steam's focus stays. */ } await pause(200); }
+    if (first && !scroller.contains(focusedNode(doc))) { try { takeSteamFocus(first, "nav"); } catch { /* Steam's focus stays. */ } await pause(200); }
     const before = Number(scroller.scrollTop) || 0;
     for (let i = 0; i < 8 && (Number(scroller.scrollTop) || 0) <= before + 1; i++) { pressButton(focusedNode(doc) ?? first ?? scroller, INGAME_DIR_DOWN); await pause(180); }
     const result = scrollVerdict({ before, after: Number(scroller.scrollTop) || 0, height: Number(scroller.scrollHeight) || 0, client: Number(scroller.clientHeight) || 0 });
@@ -284,7 +287,9 @@ export const inGameTourControl = {
   },
   focusRow(key: string): boolean {
     const row = measureOverlay()?.m.rows.find(item => item.key === key);
-    try { row?.node?.focus?.(); } catch { return false; }
+    // 3.4.28 (BB3): Steam's own focus (the row's navigation node), not a DOM focus() the row cannot take in a window that
+    // does not hold the OS focus.
+    try { if (row?.node) takeSteamFocus(row.node, "nav"); } catch { return false; }
     return !!row;
   },
   closeMenu(): void {
@@ -353,6 +358,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
       } catch { /* The next look. */ }
     }
     try { watchPanels(app); } catch { /* The next look. */ }
+    try { watchQam3428(app); } catch { /* The next look. */ }
   }, INGAME_LAYOUT_MS);
   // ---- 3.4.26 (AN9): a panel the game overlay opens (its Steam menu or Quick Access): the popups looked for at once, then
   // one "Core in-game: overlay opened" line naming every overlay document and what Core installed into it, and the first
@@ -384,9 +390,49 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
       if (!which || side === prior) continue;
       requestPopupRescan();
       setTimeout(() => { try { report(app, which, wins.length); } catch { /* Diagnostics only. */ } }, OVERLAY_REPORT_MS);
+      if (which === "qam") qamOpened3428();
     }
   };
-  return () => { clearInterval(timer); for (const doc of touched) clearInGame(doc); };
+  // ---- 3.4.28 (BA6/BC1/BC3): each overlay Quick Access document follows its focus with its scroller and keeps one pane
+  // shown; removed with the game. ----
+  const qamWatch = new Map<Document, () => void>();
+  const watchQam3428 = (app: number) => {
+    const docs = app ? overlayDocs().filter(doc => { try { return /^QuickAccess_/.test(String(doc.title ?? "")); } catch { return false; } }) : [];
+    for (const [doc, stop] of qamWatch) if (!docs.includes(doc)) { try { stop(); } catch { /* Gone. */ } qamWatch.delete(doc); }
+    const panes = qamSelectors3428().pane;
+    for (const doc of docs) {
+      if (qamWatch.has(doc)) continue;
+      const follow = (event: any) => { try { const target = event?.target; const menu = target?.closest?.(qamSelectors3428().menu ?? "#QuickAccess-Menu"); if (menu) followFocus(target, menu); } catch { /* Steam's own scrolling stands. */ } };
+      try { doc.addEventListener("focusin", follow, true); } catch { /* No follow. */ }
+      const unguard = panes ? guardPanes(doc, panes) : () => {};
+      qamWatch.set(doc, () => { try { doc.removeEventListener("focusin", follow, true); } catch { /* Gone. */ } unguard(); });
+    }
+  };
+  return () => { clearInterval(timer); for (const doc of touched) clearInGame(doc); for (const stop of qamWatch.values()) { try { stop(); } catch { /* Gone. */ } } qamWatch.clear(); };
+}
+// 3.4.28 (BA6/BC3): Quick Access's parts in the overlay (its Menu, rail, and each tab's pane).
+function qamSelectors3428(): { menu?: string; rail?: string; pane?: string } {
+  const maps = (() => { try { return (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; } catch { return {}; } })();
+  return { menu: plainSelector(maps.quickaccess, "Menu"), rail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
+    pane: plainSelector(maps.quickaccess, "ContentTransition") };
+}
+// When the overlay opens Quick Access, the focus goes into the open tab's first item (twice: after Steam's own first focus,
+// and once more in case Steam put it back on the tabs); the result is marked on the document for the in-game pass.
+let qamOpenAt = 0;
+export function qamOpened3428(): void {
+  const now = Date.now();
+  if (now - qamOpenAt < 300) return;
+  qamOpenAt = now;
+  for (const ms of QAM_OPEN_FOCUS_MS) setTimeout(() => {
+    try {
+      if (!runningApp()) return;
+      const doc = openPanelDoc(overlayEntries(), "qam")?.doc;
+      if (!doc) return;
+      const result = focusQamPanel(doc, qamSelectors3428());
+      try { doc.documentElement.setAttribute(QAM_OPEN_ATTRIBUTE, result); } catch { /* Diagnostics only. */ }
+      if (result !== "panel") log(`${IN_GAME_LOG}: Quick Access focus into the panel after ${ms} ms: ${result}`);
+    } catch { /* Steam's focus stays. */ }
+  }, ms);
 }
 
 // Whether the game column carries Core's game entries (the navigation-column Walkthrough is then left out).

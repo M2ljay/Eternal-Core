@@ -26,6 +26,8 @@ import { expandHas, stripHas, type HasMark } from "./coreHasMarks";
 import { learnedControllerStatClasses, learnedSettingsBlue, learnedLibraryFilters, learnedCoverlessName } from "./coreLearnedClasses";
 // 3.4.27 (agent m4/3427-core): AS1, AS2, AS7, AS8, AS12.
 import { libraryBar3427Css, libraryLineUnder3427Css, settings3427Css } from "./core3427Core";
+// 3.4.28 (agent m4/3428-ingame): BA4/BB1/BB2/BC2, BA5/BC4, BC1.
+import { inGame3428Css } from "./core3428InGame";
 // 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
 import { controllerPage3426Css, coverless3426Css, downloads3426Css, forgeRows3426Css, libraryFilters3426Css, libraryTabLine3426Css, romPlayLine3426Css,
   settingsRest3426Css, settingsRows3426Css } from "./corePages3426";
@@ -3104,6 +3106,11 @@ function rules(mark: string | undefined): Rule[] {
         `${ROOT} ${card}-binds > span${z}{${imp({ padding: "3px 8px", "border-radius": CONTROL, "background-color": FIELD_FILL, color: C.steel, "font-size": "12px" })}}` +
         `${ROOT} ${card}-hint${z}{${imp({ "margin-top": "4px", "font-size": "12px", color: C.hint })}}`;
     } },
+    // ---- 3.4.28 (agent m4/3428-ingame: BA4/BB1/BB2/BC2, BA5/BC4, BC1; core3428InGame.ts) ----
+    // The overlay's collapsed rail shows its icons (rows the rail's width, the focused one compact), no edge lines in the
+    // overlay's wide menu window, no Starfield in a game's overlay, and a Quick Access pane Steam is taking away is gone.
+    { id: "ingame-3428", needs: [], needsAny: [["mainmenu", "Menu"], ["quickaccess", "Menu"]], css: s => inGame3428Css(s as (map: string, key: string) => string,
+      { root: ROOT, imp, under: FOCUS_UNDER, control: CONTROL, divider: NAV_DIVIDER, railAttribute: INGAME_RAIL_ATTRIBUTE, wideAttribute: CORE_WIDE_ATTRIBUTE, railPx: INGAME_RAIL_PX }) },
     // ---- 3.4.23 (AC14, Vonn's photos b1102918 / 40478e76: Controller settings and Community Layouts all Steam blue) ----
     // A game's controller configurator pages (coreChromeState.ts routePage "controller-config") in Core's Option B look:
     // the page black (the stars of the fallback layer), Steam's blue panels and cards clear with a hairline under each

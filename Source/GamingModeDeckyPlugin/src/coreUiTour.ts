@@ -1895,12 +1895,13 @@ export function controllerVerdict(state: InGameSeen | undefined): Verdict {
 export function overlayVerdict(docs: OverlaySeen[] | undefined, kind: "menu" | "qam", live?: { result: string } | undefined): Verdict {
   const list = Array.isArray(docs) ? docs : [];
   const name = kind === "menu" ? "Steam menu" : "Quick Access";
-  const line = list.length ? list.map(doc => `${doc.title}${doc.sheet ? "" : " (no sheet)"}${doc.stars ? "" : " (no stars)"}${doc.focused ? " (focused)" : ""}`).join(", ") : "no overlay document";
+  const line = list.length ? list.map(doc => `${doc.title}${doc.sheet ? "" : " (no sheet)"}${doc.stars ? " (stars)" : ""}${doc.focused ? " (focused)" : ""}`).join(", ") : "no overlay document";
   const doc = list.find(item => item.kind === kind && item.focused) ?? list.find(item => item.kind === kind);
   if (!doc) return { failure: `the overlay's ${name} document was not found (Core cannot reach it)`, warning: line };
   const problems: string[] = [];
   if (!doc.sheet) problems.push(`Core's sheet is not in ${doc.title}`);
-  if (!doc.stars) problems.push(`no Starfield in ${doc.title}`);
+  // 3.4.28 (BA5/BC4, BB3: "decide static black"): the overlay draws no Starfield while the game runs.
+  if (doc.stars) problems.push(`a Starfield is drawn in ${doc.title} while the game runs`);
   if (kind === "menu" && live && live.result !== "moved") problems.push(`Down on the rail: focus ${live.result}`);
   if (kind === "qam" && live && (live.result === "stuck" || live.result === "none" || live.result === "no panel")) problems.push(`the panel does not scroll (${live.result})`);
   return { failure: problems.length ? problems.join("; ") : null, warning: `${line}${live ? `; ${kind === "menu" ? "rail Down" : "panel"}: ${live.result}` : ""}` };

@@ -57,6 +57,8 @@ import { markManagedPluginRows, relabelContextMenus, relabelQuickAccess } from "
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
 import { coreNote } from "./coreNotes";
 import { learnedRevision } from "./coreLearnedClasses";
+// 3.4.28 (agent m4/3428-ingame: BA5/BC4): no Starfield in a game's overlay.
+import { ingameStill, INGAME_STILL_ATTRIBUTE } from "./core3428InGame";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_GAME_TAB_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routeGameTab, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
 import { markSteamSegments } from "./coreSettingsSegments3421";
 import { jarvisMenuStore } from "./jarvisPresence";
@@ -1597,6 +1599,9 @@ export function createCoreUi(deps: CoreUiDeps) {
     // 3.3.15 (in-game I3): a game's overlay document never paints a page host (black with stars over the game).
     let overlay = false;
     try { overlay = OVERLAY_TITLE.test(String(doc.title ?? "")); } catch { overlay = false; }
+    // 3.4.28 (BA5/BC4): a game's overlay documents (SP Overlay, MainMenu_, QuickAccess_) get no Starfield while it runs.
+    let still = false;
+    try { still = ingameStill(doc.title, running); } catch { still = false; }
     for (const host of hosts) {
       let found: HTMLElement[] = [];
       try { found = Array.from(doc.querySelectorAll<HTMLElement>(host.selector)).slice(0, 8); } catch { found = []; }
@@ -1633,6 +1638,14 @@ export function createCoreUi(deps: CoreUiDeps) {
           continue;
         }
         if (surface && !surface.canvas.isConnected) { release(surface); surface = undefined; }
+        // 3.4.28 (BA5/BC4): the host keeps its mark and its black, without a canvas.
+        if (still) {
+          if (surface) release(surface);
+          if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== "1") element.setAttribute(CORE_UI_HOST_ATTRIBUTE, "1");
+          const stillView = doc.defaultView as unknown as View | null;
+          if (stillView && host.panel) { try { clearOpaqueLayers(element, stillView); } catch { /* Left as Steam had it. */ } }
+          continue;
+        }
         if (!surface) {
           const canvas = doc.createElement("canvas");
           canvas.setAttribute(CORE_UI_STARS_ATTRIBUTE, host.id);
@@ -1863,6 +1876,10 @@ export function createCoreUi(deps: CoreUiDeps) {
           let gameRunning = false;
           try { gameRunning = deps.running(); } catch { gameRunning = false; }
           if (gameRunning !== doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_GAME_RUNNING_ATTRIBUTE, gameRunning);
+          // 3.4.28 (BA5/BC4): a game's overlay document is plain black while the game runs (core3428InGame.ts).
+          let still3428 = false;
+          try { still3428 = ingameStill(doc.title, gameRunning) === true; } catch { still3428 = false; }
+          if (still3428 !== doc.documentElement.hasAttribute(INGAME_STILL_ATTRIBUTE)) doc.documentElement.toggleAttribute(INGAME_STILL_ATTRIBUTE, still3428);
           // 3.3.15 (in-game I4, I5): a game's overlay document shows its own route (Guides, Achievements over the game).
           const overlayDoc = OVERLAY_TITLE.test(String(doc.title ?? ""));
           if (overlayDoc !== doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_OVERLAY_ATTRIBUTE, overlayDoc);

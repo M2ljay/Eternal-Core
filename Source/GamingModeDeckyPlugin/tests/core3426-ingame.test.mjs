@@ -181,13 +181,14 @@ test("AN9: focus and scroll verdicts", () => {
   assert.equal(layout.scrollVerdict({ before: 0, after: 0, height: 1400, client: 700 }), "stuck");
 });
 
-test("AN9: overlayVerdict fails an unreached, unstyled or starless panel, a stuck rail and a panel that cannot scroll", () => {
-  const menu = { title: "MainMenu_uid9", kind: "menu", sheet: true, stars: true, focused: true, rail: "collapsed" };
-  const qam = { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: true, focused: true, rail: "" };
+// 3.4.28 (BA5/BC4): a live Starfield in the overlay is now the failure (the overlay is plain black while a game runs).
+test("AN9: overlayVerdict fails an unreached, unstyled or starry panel, a stuck rail and a panel that cannot scroll", () => {
+  const menu = { title: "MainMenu_uid9", kind: "menu", sheet: true, stars: false, focused: true, rail: "collapsed" };
+  const qam = { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: false, focused: true, rail: "" };
   assert.equal(tour.overlayVerdict([menu], "menu", { result: "moved" }).failure, null);
   assert.match(tour.overlayVerdict([], "menu", { result: "moved" }).failure, /Steam menu document was not found/);
   assert.match(tour.overlayVerdict([{ ...menu, sheet: false }], "menu").failure, /Core's sheet is not in MainMenu_uid9/);
-  assert.match(tour.overlayVerdict([{ ...menu, stars: false }], "menu").failure, /no Starfield in MainMenu_uid9/);
+  assert.match(tour.overlayVerdict([{ ...menu, stars: true }], "menu").failure, /a Starfield is drawn in MainMenu_uid9 while the game runs/);
   assert.match(tour.overlayVerdict([menu], "menu", { result: "stuck" }).failure, /Down on the rail: focus stuck/);
   assert.equal(tour.overlayVerdict([qam], "qam", { result: "fits" }).failure, null);
   assert.equal(tour.overlayVerdict([qam], "qam", { result: "scrolls" }).failure, null);
@@ -198,8 +199,8 @@ test("AN9: overlayVerdict fails an unreached, unstyled or starless panel, a stuc
 test("AN9: the in-game pass checks Core in the overlay's Steam menu, then opens Quick Access over the game", async () => {
   const steps = [], lines = [];
   let open = false, qamOpen = false;
-  const menuDoc = { title: "MainMenu_uid9", kind: "menu", sheet: true, stars: true, focused: true, rail: "collapsed" };
-  const qamDoc = { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: true, focused: true, rail: "" };
+  const menuDoc = { title: "MainMenu_uid9", kind: "menu", sheet: true, stars: false, focused: true, rail: "collapsed" };
+  const qamDoc = { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: false, focused: true, rail: "" };
   let running = 0, closed;
   const game = {
     launch: () => { running = 7; closed = 1; return { appid: 7, name: "Game" }; }, runningApp: () => running,
@@ -238,7 +239,7 @@ test("AN9: the UI Tour panel hands the runtime's 3.4.26 half to the pass", () =>
 
 // ---- checks3426InGame (tour checks on the pass's captures) ----
 
-function checkDoc({ title = "MainMenu_uid9", pass = "menu", sheet = true, stars = true, down, scroll } = {}) {
+function checkDoc({ title = "MainMenu_uid9", pass = "menu", sheet = true, stars = false, down, scroll } = {}) {
   const attrs = { "data-core-ingame-pass": pass, "data-core-ingame-down": down, "data-core-ingame-qam-scroll": scroll };
   const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 300, bottom: 700, width: 300, height: 700 }) };
   return { title, documentElement: { getAttribute: name => attrs[name] ?? null }, getElementById: id => (sheet && id === "core-ui-style" ? {} : null),
@@ -249,7 +250,7 @@ test("AN9: checks3426InGame runs only on overlay documents the pass drove, and r
   assert.deepEqual(checks.checks3426InGame(checkDoc({ pass: null })), []);
   assert.deepEqual(checks.checks3426InGame(checkDoc({ title: "Steam Big Picture Mode" })), []);
   assert.deepEqual(ids(checks.checks3426InGame(checkDoc({ down: "moved" }))), ["ingameSheet:true", "ingameStars:true", "ingameRailDown:true"]);
-  const bad = checks.checks3426InGame(checkDoc({ sheet: false, stars: false, down: "stuck" }));
+  const bad = checks.checks3426InGame(checkDoc({ sheet: false, stars: true, down: "stuck" }));
   assert.deepEqual(ids(bad), ["ingameSheet:false", "ingameStars:false", "ingameRailDown:false"]);
   assert.match(bad[0].why, /Core's sheet is not in the overlay's Steam menu \(MainMenu_uid9\)/);
   assert.deepEqual(ids(checks.checks3426InGame(checkDoc({ title: "QuickAccess_uid9", pass: "qam", scroll: "fits" }))), ["ingameSheet:true", "ingameStars:true", "ingameQamScroll:true"]);
