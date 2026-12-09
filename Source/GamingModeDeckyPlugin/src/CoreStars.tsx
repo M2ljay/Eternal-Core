@@ -9,7 +9,9 @@ import { coreUiSetting } from "./coreUiSetting";
 export function CoreStars() {
   const on = React.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
   const canvas = React.useRef<HTMLCanvasElement | null>(null);
-  React.useEffect(() => {
+  // 3.4.28 (AW5): set up in the commit (a layout effect) and drawn once there, so the first frame already shows the stars
+  // (the Power menu's backdrop and the Jarvis page), not a black canvas until the next animation frame.
+  (React.useLayoutEffect ?? React.useEffect)(() => {
     const element = canvas.current;
     if (!on || !element) return;
     const view = element.ownerDocument?.defaultView ?? window;
@@ -40,6 +42,7 @@ export function CoreStars() {
       if (still()) { const timer = view.setTimeout(() => { if (!stopped) frame = view.requestAnimationFrame(tick); }, 500); frame = -timer; }
       else frame = view.requestAnimationFrame(tick);
     };
+    try { paint(); } catch { /* The next frame draws. */ } // 3.4.28 (AW5)
     frame = view.requestAnimationFrame(tick);
     return () => {
       stopped = true;

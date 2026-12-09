@@ -163,7 +163,8 @@ test("AD9: controller pages' black layers clear inside a live host; Mix's effect
   assert.match(rule, /\[data-core-ui-host="1"\] \[data-core-fallback-layer\]:is\(html\[data-core-page="controller-config"\] \*\)/);
   assert.match(rule, /\[data-core-ui-host="1"\] \.APY6jDS50MNUPuX38IgC0:is\(html\[data-core-page="controller-config"\] \*\)[^{]*\{background-color:transparent !important;background-image:none !important\}/);
   assert.match(rule, /\.npFullscreenRoot \.npFullscreenEffectLayer:is\(\.npParticleLayer,\.npOceanLayer,\.npReactiveParticlesLayer\)\{background-color:transparent !important/);
-  assert.match(rule, /html\[data-core-ui\] \.FullModalOverlay:is\(html\[data-core-power-open\] \*\) > \.ModalOverlayBackground\{background-color:transparent !important/);
+  // 3.4.28 (AW5): opaque #000 and a stacking context while Core's list is open (was clear: the page showed through).
+  assert.match(rule, /html\[data-core-ui\] \.FullModalOverlay:is\(html\[data-core-power-open\] \*\) > \.ModalOverlayBackground\{background-color:#000000 !important;background-image:none !important;backdrop-filter:none !important;isolation:isolate !important/);
   assert.doesNotMatch(rule, /:has\(/);
   const power = loadTs("powerMenuPatch.ts", { "./decky": { SP_REACT: { createElement: () => null, cloneElement: () => null }, DFL: {} }, "./coreNotes": { coreNote: () => {} } }, new Map());
   assert.equal(power.POWER_OPEN_ATTRIBUTE, styles.CORE_POWER_OPEN_ATTRIBUTE);

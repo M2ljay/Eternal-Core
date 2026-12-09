@@ -3,6 +3,7 @@ import { coreNote } from "./coreNotes";
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { perfCount } from "./corePerf";
 import { focusInside, watchPowerMoves } from "./coreQam3427"; // 3.4.27 (AV1)
+import { POWER_PLACED_ATTRIBUTE } from "./core3428Perf"; // 3.4.28 (AW5)
 
 type Labels = { gaming: string; desktop: string };
 type RestartMode = "gaming" | "desktop";
@@ -382,9 +383,19 @@ export function markPowerOpen(node: any): void {
 export function placePowerBackdrop(node: any): void {
   markPowerOpen(node);
   try {
-    if (!correctPowerBackdrop(node)) return;
+    // 3.4.28 (AW5): a layer that cannot be measured shows its stars as it is (nothing to wait for).
+    if (!correctPowerBackdrop(node)) { markPowerPlaced(node); return; }
+    if (powerBackdropOnCorner(node)) markPowerPlaced(node);
     followPowerBackdrop(node);
-  } catch { /* The opaque black stays behind the menu. */ }
+  } catch { markPowerPlaced(node); /* The opaque black stays behind the menu. */ }
+}
+// 3.4.28 (AW5): the layer's stars show once it sits on the screen's corner (core3428Perf.ts power3428Css), so the sky never
+// slides into place; before that the overlay's opaque #000 is the screen. Written once.
+export function powerBackdropOnCorner(node: any): boolean {
+  try { const r = node?.getBoundingClientRect?.(); return !!r && Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5; } catch { return false; }
+}
+export function markPowerPlaced(node: any): void {
+  try { if (node?.getAttribute?.(POWER_PLACED_ATTRIBUTE) !== "1") node?.setAttribute?.(POWER_PLACED_ATTRIBUTE, "1"); } catch { /* Stars stay hidden; the black stays. */ }
 }
 // 3.4.23 (AB7, tour 3.4.22 55: the stars probe still failed at 12%,55% on ModalOverlayBackground, Z7 did not land): the
 // ref measured once, in the commit, while Steam's menu was still opening (its open animation transforms an ancestor, so
@@ -412,11 +423,11 @@ export function followPowerBackdrop(node: any, frame: (run: () => void) => unkno
     try {
       if (!node.isConnected && node.isConnected !== undefined) return;
       const r = node.getBoundingClientRect();
-      if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5) still++;
+      if (Math.abs(r.left) < 0.5 && Math.abs(r.top) < 0.5) { still++; markPowerPlaced(node); } // 3.4.28 (AW5)
       else { still = 0; correctPowerBackdrop(node); }
-      if (still >= POWER_BACKDROP_STILL_FRAMES || ++frames >= POWER_BACKDROP_MAX_FRAMES) return;
+      if (still >= POWER_BACKDROP_STILL_FRAMES || ++frames >= POWER_BACKDROP_MAX_FRAMES) { markPowerPlaced(node); return; }
       frame(tick);
-    } catch { /* Stops. */ }
+    } catch { markPowerPlaced(node); /* Stops (3.4.28 AW5: with its stars shown). */ }
   };
   try { frame(tick); } catch { /* One correction only. */ }
 }

@@ -267,7 +267,7 @@ test("3.4.27 wiring: checks3427Core in pageChecks, the marks in Core UI's pass, 
   assert.match(source("coreUiChecks.ts"), /\.\.\.checks3427Core\(doc, dom\), \/\/ 3\.4\.27/);
   const ui = source("coreUi.ts");
   assert.match(ui, /if \(route === "settings"\) \{ try \{ markSettings3427\(doc\); \}/);
-  assert.match(ui, /if \(route === "library"\) \{ try \{ markLibraryBars3427\(doc, dom\.library, dom\.capsule\); \}/);
+  assert.match(ui, /if \(route === "library" && !holdLibrary\) \{ try \{ markLibraryBars3427\(doc, dom\.library, dom\.capsule\); \}/); // 3.4.28 (AW7/AX1): not mid-scroll
   assert.doesNotMatch(source("core3427Core.ts").replace(/^\s*\/\/.*$/gm, ""), /:has\(/);
   for (const id of ["game-play-image-3427", "library-line-under-3427", "library-cover-bar-3427", "settings-controller-3427"]) assert.doesNotMatch(part(id), /:has\(|\[class\*=/, id);
   assert.ok(Array.isArray(core.checks3427Core({ defaultView: { getComputedStyle: () => ({}) }, documentElement: { hasAttribute: () => false, getAttribute: () => null }, querySelectorAll: () => [] }, {})));

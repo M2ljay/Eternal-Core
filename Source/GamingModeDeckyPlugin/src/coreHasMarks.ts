@@ -376,10 +376,12 @@ export type HasMarkState = { marked: Map<string, Set<Element>> };
 export function newHasMarkState(): HasMarkState { return { marked: new Map() }; }
 export function applyHasMarks(doc: Document, marks: HasMark[], state: HasMarkState, only?: "focus"): number {
   let changed = 0;
+  const gateCache = new Map<string, boolean>(); // 3.4.28 (AW7/AX1)
   for (const mark of marks) {
     if (only === "focus" && !mark.focus) continue;
     let found: Element[] = [];
-    try { found = Array.from(doc.querySelectorAll(mark.query)); } catch { found = []; }
+    // 3.4.28 (AW7/AX1): a mark whose required parts are not in the document finds nothing; its relational query is skipped.
+    if (hasMarkGatesOpen(doc, mark, gateCache)) { try { found = Array.from(doc.querySelectorAll(mark.query)); } catch { found = []; } }
     const now = new Set(found);
     let was = state.marked.get(mark.attr);
     if (!was) { was = new Set(); state.marked.set(mark.attr, was); }
@@ -476,4 +478,86 @@ export function applyHasMarksIn(doc: Document, marks: HasMark[], state: HasMarkS
     for (const element of ancestors) if (subject(element)) test(element);
   }
   return changed;
+}
+
+// ---- 3.4.28 (AW7/AX1, tour 3.4.27: on every Library tab switch and settle pass a full has-marks run took 24-30 ms inside
+// one 78-95 ms ui-pass) ----
+// Of the sheet's 67 marks most name a part of a page that is not on screen (the in-game menu's AppColumn, Quick Access,
+// a game page's sections, Media's and Downloads' html[data-core-page], Settings' page list, The Collector's ROM page),
+// and Chrome still ran each relational query over the whole Library grid (hundreds of covers, every .Focusable walked up
+// to <html>). A mark's gates are the simple selectors its query cannot match without: every class, id and attribute of
+// every compound outside :not() (and inside a one-argument :is()/:where()/:has(), whose argument must match too). When
+// one gate matches nothing in the document, the query matches nothing either: it is not run, and the mark comes off
+// whatever still carries it (applyHasMarks). A gate is one plain querySelector, cached for the run.
+const gateLists = new WeakMap<HasMark, string[]>();
+function compoundsOf(text: string): string[] {
+  const out: string[] = [];
+  let current = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "(" || c === "[" || c === '"' || c === "'") { const end = skip(text, i); current += text.slice(i, end); i = end - 1; continue; }
+    if (c === "\\") { current += text.slice(i, i + 2); i++; continue; }
+    if (/\s/.test(c) || c === ">" || c === "+" || c === "~") { if (current.trim()) out.push(current.trim()); current = ""; continue; }
+    current += c;
+  }
+  if (current.trim()) out.push(current.trim());
+  return out;
+}
+function gatesInComplex(text: string, out: Set<string>, depth: number): void {
+  if (depth > 6) return;
+  const items = splitList(text).map(item => item.trim()).filter(Boolean);
+  if (items.length > 1) {
+    // A list (`:is(a, b)`): one gate per item is necessary for that item, so the list's gate is those gates as one
+    // selector list (it matches when any item could). An item with no gate leaves the list ungated.
+    const picks: string[] = [];
+    for (const item of items) { const own = new Set<string>(); gatesInComplex(item, own, depth + 1); const first = [...own].find(sel => !sel.includes(",")); if (!first) return; picks.push(first); }
+    out.add(picks.join(","));
+    return;
+  }
+  for (const compound of compoundsOf(text)) gatesInCompound(compound, out, depth);
+}
+function gatesInCompound(text: string, out: Set<string>, depth: number): void {
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "\\") return; // An escaped name: the rest of this compound is not trusted as a gate.
+    if (c === "." || c === "#") { const end = identEnd(text, i + 1); if (end > i + 1) out.add(text.slice(i, end)); i = end - 1; continue; }
+    if (c === "[") { const end = skip(text, i); out.add(text.slice(i, end)); i = end - 1; continue; }
+    if (c === '"' || c === "'") { i = skip(text, i) - 1; continue; }
+    if (c === ":") {
+      if (text[i + 1] === ":") { const end = identEnd(text, i + 2); i = (text[end] === "(" ? skip(text, end) : end) - 1; continue; }
+      const end = identEnd(text, i + 1);
+      const name = text.slice(i + 1, end).toLowerCase();
+      if (text[end] === "(") {
+        const close = skip(text, end);
+        const inner = text.slice(end + 1, close - 1).trim();
+        if (name === "is" || name === "where" || name === "matches" || name === "-webkit-any") gatesInComplex(inner, out, depth + 1);
+        else if (name === "has") gatesInComplex(inner.replace(/^[>+~]\s*/, ""), out, depth + 1);
+        i = close - 1;
+        continue;
+      }
+      i = end - 1;
+      continue;
+    }
+    if (c === "*") continue;
+    if (/[A-Za-z_-]/.test(c) || c.charCodeAt(0) > 127) { i = identEnd(text, i) - 1; continue; }
+  }
+}
+// The gates of one mark (cached per mark). Pure.
+export function hasMarkGates(mark: HasMark): string[] {
+  const cached = gateLists.get(mark);
+  if (cached) return cached;
+  const found = new Set<string>();
+  try { gatesInComplex(String(mark?.query ?? ""), found, 0); } catch { found.clear(); }
+  const out = [...found].filter(sel => sel !== "[data-core-ui]" && !sel.includes("\\"));
+  try { gateLists.set(mark, out); } catch { /* Not cached. */ }
+  return out;
+}
+// Whether every gate of `mark` matches something in `doc` (`cache` shared by one run). A gate that cannot be read is open.
+export function hasMarkGatesOpen(doc: Document, mark: HasMark, cache: Map<string, boolean> = new Map()): boolean {
+  for (const gate of hasMarkGates(mark)) {
+    let open = cache.get(gate);
+    if (open === undefined) { try { open = !!doc.querySelector(gate); } catch { open = true; } cache.set(gate, open); }
+    if (!open) return false;
+  }
+  return true;
 }

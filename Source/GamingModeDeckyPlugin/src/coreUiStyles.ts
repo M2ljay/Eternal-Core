@@ -26,6 +26,8 @@ import { expandHas, stripHas, type HasMark } from "./coreHasMarks";
 import { learnedControllerStatClasses, learnedSettingsBlue, learnedLibraryFilters, learnedCoverlessName } from "./coreLearnedClasses";
 // 3.4.27 (agent m4/3427-core): AS1, AS2, AS7, AS8, AS12.
 import { libraryBar3427Css, libraryLineUnder3427Css, settings3427Css } from "./core3427Core";
+// 3.4.28 (agent m4/3428-perf): AW5, the Power menu's own backdrop.
+import { power3428Css } from "./core3428Perf";
 // 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
 import { controllerPage3426Css, coverless3426Css, downloads3426Css, forgeRows3426Css, libraryFilters3426Css, libraryTabLine3426Css, romPlayLine3426Css,
   settingsRest3426Css, settingsRows3426Css } from "./corePages3426";
@@ -2440,7 +2442,7 @@ function rules(mark: string | undefined): Rule[] {
       `${[`${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] [data-core-fallback-layer]`, ...[s("configurator", "ControllerConfiguratorBackgroundContainer"), s("configurator", "ControllerConfiguratorMain"), s("configsummary", "ControllerConfiguratorSummary")]
         .filter(Boolean).map(sel => `${ROOT} [${CORE_UI_HOST_ATTRIBUTE}="1"] ${sel}`)].map(sel => `${sel}:is(html[${CORE_PAGE_ATTRIBUTE}="controller-config"] *)${CORE_UI_BOOST.repeat(3)}`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
       `${ROOT} .npFullscreenRoot .npFullscreenEffectLayer:is(.npParticleLayer,.npOceanLayer,.npReactiveParticlesLayer)${CORE_UI_BOOST}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-      `${ROOT} .FullModalOverlay:is(html[${CORE_POWER_OPEN_ATTRIBUTE}] *) > .ModalOverlayBackground${CORE_UI_BOOST.repeat(3)}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` },
+      `${ROOT} .FullModalOverlay:is(html[${CORE_POWER_OPEN_ATTRIBUTE}] *) > .ModalOverlayBackground${CORE_UI_BOOST.repeat(3)}{${imp({ "background-color": "#000000", "background-image": "none", "backdrop-filter": "none", isolation: "isolate" })}}` }, // 3.4.28 (AW5): opaque #000 (core3428Perf.ts power3428Css), not clear
     // 3.4.24 (AD10, joint list 13; tour 3.4.23 57: Game Recording's chosen-mode dot div._2sQtvR60AbFF5UzDwY9hit.
     // _1gKI37LOWj1Df3QSnxvKyF filled rgb(26,159,255)): no class map names it. coreSettingsSegments3421.ts marks a small
     // Steam-blue accent on Settings' page (data-core-steam-blue) and learns its classes (coreLearnedClasses.ts); the
@@ -3337,6 +3339,8 @@ function rules(mark: string | undefined): Rule[] {
       settings3427Css(["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`), ROOT) },
     // ---- 3.4.27 (AS4; agent m4/3427-capture): Steam's hidden top-bar download indicator runs no transition (coreCapture3427.ts) ----
     { id: "capture-3427", needs: [["header", "Header"]], css: s => captureCss3427(["HeaderDownloadContainer", "DownloadStarted", "DownloadStartedSVG", "DownloadStartedProgressBar"].map(key => s("header", key)).filter(Boolean)) },
+    // ---- 3.4.28 (AW5; agent m4/3428-perf): the Power menu on its own opaque #000 with the one Starfield from the first frame (core3428Perf.ts) ----
+    { id: "power-backdrop-3428", needs: [], css: () => power3428Css(ROOT) },
   ];
   return list;
 }
@@ -3395,7 +3399,9 @@ const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-pa
   // 3.4.27 (AS8): Core's marks and learned classes in Settings alone never make a stylesheet.
   "settings-controller-3427",
   // 3.4.26 (AN2, AN3, AN5, AM12-AM17): Core's marks, plugin classes and unhashed globals alone never make a stylesheet.
-  "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426"]);
+  "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426",
+  // 3.4.28 (AW5): the Power menu's backdrop (Steam's unhashed modal classes, Core's own marks) alone never makes a stylesheet.
+  "power-backdrop-3428"]);
 
 // ---- Builders (pure; tests call them directly) ----
 

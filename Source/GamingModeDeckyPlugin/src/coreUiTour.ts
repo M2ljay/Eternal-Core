@@ -23,6 +23,8 @@
 import type { GameGeometry, HomeRowGeometry, LibraryChrome } from "./coreUiChecks";
 import type { AbResult, SheetStats, StyleVariant } from "./coreStyleAb";
 import { animationHolder, animationTargetHidden } from "./coreCapture3427";
+// 3.4.28 (agent m4/3428-perf: AW7/AX1 libraryCoreTask, BB5 Warp after the window).
+import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
 
 export const CORE_QAM_TAB = 0x50484B;
 export const JARVIS_QAM_TAB = 0x4A5256;
@@ -909,12 +911,15 @@ export type TourPerf = { ms: number; frames: number; medianMs: number; p95Ms: nu
   // 3.4.22 (Z1): how much of the long tasks' time Core's own handlers account for, the rest (Steam's), and Core's top
   // handlers inside long tasks ("cover-edge 120 ms").
   longTaskCoreMs?: number; longTaskOtherMs?: number; longTaskCoreBy?: string[];
+  // 3.4.28 (AW7/AX1): Core's longest single task (timed span) in the stretch, and what it was.
+  coreTaskMaxMs?: number; coreTaskMaxBy?: string;
   mutationsPerS: number; addedPerS: number; classPerS: number; stylePerS: number;
   coreMsPerS: number; core: Record<string, { perS: number; msPerS: number }> };
 export type PerfProbe = { read: () => TourPerf | undefined; pause: () => void; resume: () => void; stop: () => TourPerf | undefined };
 export type PerfInput = { elapsedMs: number; deltas: number[]; longTasks: Array<{ duration: number; by?: string }>;
   mutations: { records: number; added: number; classes: number; styles: number }; core: Record<string, { n: number; ms: number }>;
-  longTaskSplit?: { coreMs: number; otherMs: number; by: Record<string, number> } };
+  longTaskSplit?: { coreMs: number; otherMs: number; by: Record<string, number> };
+  coreTask?: { ms: number; by: string } };
 const round1 = (value: number) => Math.round(value * 10) / 10;
 function quantile(sorted: number[], share: number): number {
   if (!sorted.length) return 0;
@@ -943,6 +948,7 @@ export function perfSummary(input: PerfInput): TourPerf {
     ...(by.size ? { longTaskBy: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, ms]) => `${name.slice(0, 60)} ${Math.round(ms)} ms`) } : {}),
     ...(input.longTaskSplit && tasks.length ? { longTaskCoreMs: Math.round(Number(input.longTaskSplit.coreMs) || 0), longTaskOtherMs: Math.round(Number(input.longTaskSplit.otherMs) || 0),
       longTaskCoreBy: Object.entries(input.longTaskSplit.by ?? {}).filter(([, ms]) => ms >= 1).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, ms]) => `${name.slice(0, 40)} ${Math.round(ms)} ms`) } : {}),
+    ...(input.coreTask && Number.isFinite(input.coreTask.ms) ? { coreTaskMaxMs: round1(input.coreTask.ms), coreTaskMaxBy: String(input.coreTask.by).slice(0, 40) } : {}),
     mutationsPerS: round1((Number(m.records) || 0) / seconds), addedPerS: round1((Number(m.added) || 0) / seconds), classPerS: round1((Number(m.classes) || 0) / seconds), stylePerS: round1((Number(m.styles) || 0) / seconds),
     coreMsPerS: round1(coreMs / seconds), core };
 }
@@ -1144,7 +1150,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     if (!moved && !unreached.length && !failure) return;
     n++; captures++;
     const summary = { ...walkSummary(steps, walker.viewport, unreached, captures), ...(perf ? { perf } : {}) };
-    await record(`${key}-${n}`, `${title} (${n})`, failure, true, failure ? null : walkWarning(summary), summary);
+    // 3.4.28 (AW7/AX1): a Library walk with a Core task over the budget says so (core3428Perf.ts coreTaskVerdict3428).
+    const warned = failure ? null : [walkWarning(summary), coreTaskWarning3428(key, perf)].filter(Boolean).join("; ").slice(0, 300) || null;
+    await record(`${key}-${n}`, `${title} (${n})`, failure, true, warned, summary);
   };
   // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
   const retried = new WeakSet<Step>();
@@ -1840,7 +1848,7 @@ export const INGAME_SETTLE_MS = 5000;
 export const INGAME_MENU_WAIT_MS = 8000;
 export const INGAME_WALKTHROUGH_WAIT_MS = 4000;
 export const INGAME_RAIL_MAX_PX = 58;
-export type WarpSeen = { appid: number; shownAt: number; aside: number; runningAt?: number; closedAt?: number; reason?: string; ready?: boolean };
+export type WarpSeen = { appid: number; shownAt: number; aside: number; runningAt?: number; closedAt?: number; reason?: string; ready?: boolean; readyAt?: number; holdMs?: number };
 export type InGameSeen = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean };
 export type InGameTour = {
   launch: () => { appid: number; name: string } | undefined;
@@ -1865,11 +1873,14 @@ type Verdict = { failure: string | null; warning: string | null };
 export function warpVerdict(report: WarpSeen | undefined, appid: number, ran: boolean): Verdict {
   if (!report || report.appid !== appid) return { failure: "Warp never showed for the launch", warning: null };
   const after = (at?: number) => (at === undefined ? "?" : `${Math.max(0, Math.round(at - report.shownAt))} ms`);
-  const line = `Warp up ${report.closedAt === undefined ? "still" : after(report.closedAt)}; the game ran after ${after(report.runningAt)}; stepped aside ${report.aside}x${report.reason ? `; closed: ${report.reason}` : ""}`;
+  // 3.4.28 (BB5): the game's window (Big Picture losing the foreground) and how long Warp stayed after it.
+  const windowSeen = warpWindowLine3428(report);
+  const line = `Warp up ${report.closedAt === undefined ? "still" : after(report.closedAt)}; the game ran after ${after(report.runningAt)}${windowSeen.line ? `; ${windowSeen.line}` : ""}; stepped aside ${report.aside}x${report.reason ? `; closed: ${report.reason}` : ""}`;
   if (report.closedAt !== undefined && (report.runningAt === undefined || report.closedAt < report.runningAt))
     return { failure: `Warp closed before the game ran (${report.reason ?? "?"}, after ${after(report.closedAt)})`, warning: line };
   if (!ran) return { failure: `the game did not run within ${Math.round(INGAME_LAUNCH_MAX_MS / 1000)} s`, warning: line };
   if (report.reason && report.reason !== "game ready") return { failure: null, warning: `Warp ended by "${report.reason}", not by the game's window; ${line}` };
+  if (windowSeen.late) return { failure: null, warning: `Warp stayed longer than its hand-off after the game's window; ${line}` };
   return { failure: null, warning: line };
 }
 // The menu with the game's list open.

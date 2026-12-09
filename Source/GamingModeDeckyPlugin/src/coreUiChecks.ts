@@ -30,6 +30,8 @@ import { downloadsHub } from "./coreDownloadsHub3426";
 
 // 3.4.27 (agent m4/3427-core): this round's checks live in core3427Core.ts (checks3427Core).
 import { checks3427Core, playImageVerdict3427 } from "./core3427Core";
+// 3.4.28 (agent m4/3428-perf): AW5 (core3428Perf.ts).
+import { checks3428Perf } from "./core3428Perf";
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export type CheckResult = { id: string; ok: boolean; why?: string; where?: string };
 
@@ -570,6 +572,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     // 3.4.26 (agent m4/3426-motion: AN1, AN6, AN8, AM5, AE5/AC7, AQ1).
     ...checks3426Motion(doc),
     ...checks3426Pages(doc, dom), // 3.4.26 (agent m4/3426-pages: AN1-AN5, AM11-AM18)
+    ...checks3428Perf(doc), // 3.4.28 (agent m4/3428-perf: AW5 powerBackdrop, powerStarfield; core3428Perf.ts)
     ...checks3427Core(doc, dom), // 3.4.27 (agent m4/3427-core: AS1, AS2, AS3/AV7, AS7, AS12; core3427Core.ts)
     ...checks3427Qam(doc), // 3.4.27 (agent m4/3427-qam: AV1, AV11)
     ...checks3427Capture(doc), // 3.4.27 (agent m4/3427-capture: AV9, AV10)
