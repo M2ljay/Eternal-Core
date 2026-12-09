@@ -962,3 +962,23 @@ Findings:
   how-to; Vonn turns it off once.
 - In-game snapshot on 3.4.27: still needed for BA4/BA6 (Save snapshot while the Steam menu or Quick Access is open in a
   game, after the update).
+
+## BB: in-game tour on 3.4.27 (ui-tour-3.4.27-20261209-173535, 9 Dec 17:35; copies in /home/claude/work/ingame3427)
+
+The overlay documents are now recorded (core-ui-snapshot-ingame-20261209-173604/173606.json, `overlayDocuments`):
+MainMenu_uid2 (87 nodes, 86 matched a Core rule), QuickAccess_uid2 (100/54), MainMenu_uid8 (122/117), QuickAccess_uid8
+(focused, 176-223 nodes, 77-85 matched). This is the evidence for the in-game restyle (BA4, BA6).
+
+- BB1 The in-game Steam menu's focused rail item is a light slate plate, measured #798695 (121,134,149) on the CDP
+  PNG, not Core's #4B545D: that is the "light blue-white" Vonn sees. MainMenu_uid8 leaves these classes unmatched:
+  _1R9r2OBCxAmtuUVrgBEUBw, _33RkHXjHPoThT-d4uAt-n6, _37a8dECtfsuIJDxkCZuNNg, _3FIjYetykQsFYR08l1v7Ls,
+  sfthxkhui6WSgvnbllI_n (the collapsed rail). The list rows themselves do get #4B545D (MainMenu_uid2 row at 204 px).
+- BB2 Thin light vertical lines at the rail's and the list's right edges (about x 40 and 255 at 1080p; greys 63-80).
+- BB3 Tour failures: "Controller settings did not take the focus (focus: list)"; "no Starfield in MainMenu_uid8"
+  (for BA5 the overlay should get no live starfield anyway: decide static black).
+- BB4 Quick Access in game: QuickAccess_uid8 focused with the selected rail tab; the panel's content was not focused
+  (matches BA6: content is entered only with A). Unmatched in it: Steam's Focusable/Panel (10 each) and Awesome Mix's
+  am* classes (Mix's own look).
+- BB5 Launch: Warp up 9.4 s, the game ready after 3.0 s, Warp closed on "game ready" (Warp stays up ~6 s after the
+  game is ready: check against the Z36 rule that Warp covers only until the game's window shows).
+- BB6 Core check (Health) at 17:32 was interrupted by the game launch (expected); no result.
