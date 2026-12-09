@@ -1021,3 +1021,7 @@ Matches BA/BB item for item, plus:
   the nodes). The overlay is composited brighter over HDR games, the same lift as AW2. Not compensated in 3.4.28;
   options for Vonn: leave it (Mark V), a darker overlay palette only while an HDR game runs, or a Steam/Windows SDR
   brightness setting if one exists (unconfirmed).
+- AW2 finding (pages agent, 3.4.28): the whole Steam game page is lifted ~1.6x on the capture (footer MENU text 125 vs
+  78 on the ROM page; the hero shows undimmed despite brightness(0.6)), not only the play bar; Chromium here ignores
+  dynamic-range-limit. Isolating the play bar cannot help; no change shipped. Same HDR lift as BB1. Next (Mark V): compare
+  with Windows HDR off; if the hero image triggers HDR composition, redraw it through an SDR canvas.
