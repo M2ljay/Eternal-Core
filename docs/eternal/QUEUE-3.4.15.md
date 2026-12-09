@@ -873,3 +873,36 @@ Findings:
   has no overlay documents; the 3.4.28 restyle needs one taken on 3.4.27. The 3.4.27 log says the game list shows
   Walkthrough (8 rows incl. +walkthrough), once with "Walkthrough missing (anchor none)" while the list was closed.
 - AW9 TV wake: no resume since 3.4.27 was installed; still to test.
+
+## AX: 3.4.28 patch spec (Gemini's 3.4.27 audit, sent by Vonn 16:50; Vonn says more bugs are coming)
+
+- AX1 P0 (front of 3.4.28): Media focus plate only on leaf tiles and toolbar controls (AW1); Library long tasks:
+  Gemini attributes each 78-95 ms Core task to one synchronous ui-pass (pass-library 44-52 ms + has-marks 24-30 ms) on
+  tab switches and scroll: scope has-marks to mutated subtrees, defer/chunk pass-library off the scroll frame (verify
+  against the per-step perf records first); Power menu opaque #000 backdrop with the one shared starfield (AW5); Steam
+  Controller rows flat at rest (AW3); Steam Play out of the HDR hero layer (AW2); Consoles/Recents/Club title settled at
+  opacity 1 on first paint (AW6).
+- AX2 Home > Apps: Start11 and Start11 v2 both listed (two Steam shortcuts); Stremio "can be hidden if retired". Ask
+  Vonn: hide one Start11? Stremio stays (he asked for it on 9 Dec 00:02) unless he says otherwise.
+- AX3 Toasts (refines AU): pill max 420 px, 12 px radius, rgba(11,13,18,0.94), 1 px rgba(255,255,255,0.12) border, 4 px
+  inset left semantic bar; default Bottom center with a two-stage entrance, Top center supported. Icons: Core emblem
+  from coreMarkArt.ts CORE_EMBLEM_SVG; download complete = the game's square art + crimson check badge (fallback ring +
+  chevron); Jarvis 5-bar cyan voice core; volume OSD = platinum speaker + 0-3 crimson arcs by level (0 % muted slash).
+- AX4 Controller connected/disconnected toasts with 8 transparent 112x112 cutouts (dualsense, xbox, steam, pro3, n64,
+  gamecube, wiimote, arcade) from core-3428-controller-cutouts.zip: NOT RECEIVED yet (Gemini's message had no zip).
+  Connected: crimson bar, colour cutout, "CONTROLLER CONNECTED" / name / "Player 1 · 84% battery". Disconnected: same
+  footprint, slate #CBD5E1 bar, greyscale cutout with a slash, "CONTROLLER DISCONNECTED" / name / "Player 1 ·
+  Reconnect"; clears on reconnect.
+- AX5 Settings/QAM: unread dots and badge counts in sync (AU4), inline slider values (AU5), new toggle "Auto-screenshot
+  on Rare & Mastery unlocks". RetroAchievements key stays inside The Collector (AT3).
+- AX6 One five-tier rarity ladder on toasts, Home > Achievements, the game page's achievements (Steam and ROM alike) and
+  Library > Completed: Progress (platinum #CBD5E1 ring + 2 px bar), Standard >25 % (crimson bar + crimson crest or the
+  achievement art in a crimson frame), Rare 5-25 % (gold #F5C451 bar + RARE pill + gold chalice), Ultra rare <5 %
+  (crimson-to-gold bar and 1 px hairline, ULTRA RARE pill, crowned star; no filled animated box), Mastery 100 % (six-stone
+  bar and hairline #38BDF8 #B44CFF #E0314A #FF8A1F #F5C451 #34D399, platinum ring with six gems, one snap flare,
+  MASTERED pill). Home > Achievements on the starfield (Option B; Closest to 100 % with progress fills; Recent unlocks
+  with tiers and source/rarity filters); game page achievements: mastery header with tier counts, In progress rows,
+  Option B wide rows; Library > Completed: gold icon on the active tab + crimson line, covers carry the mastery crest and
+  a 3 px six-stone bar. Rarity for RetroAchievements comes from RA's unlock percentages (The Collector, no key leaves it).
+- Order for 3.4.28: AX1 first, then the in-game restyle (needs a 3.4.27 in-game snapshot), AU/AX3-AX5 toasts with AT3 RA
+  toasts, AX6 rarity. If that is too much for one build, AX6 moves to 3.4.29.
