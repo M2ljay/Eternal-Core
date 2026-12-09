@@ -12,7 +12,7 @@ def heart_eternal(mono):
 def heart_aincrad(mono):
     v='M58,92 Q58,78 74,78 L126,78 Q142,78 142,92 L142,108 Q142,122 126,122 L110,122 Q104,122 100,114 Q96,122 90,122 L74,122 Q58,122 58,108 Z'
     if mono: return f'<path d="{v}" fill="{mono}"/>'
-    return chamber('ga','#C9B8FF','#8B6CFF','#4A2FB0','#1A1040')+f'<path d="{v}" fill="#1B1236" stroke="#D9CCFF" stroke-width="1.6"/><path d="M66,94 L134,94" stroke="#B9A5FF" stroke-width="5" stroke-linecap="round"/><path d="M66,94 L96,94" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>'
+    return chamber('ga','#D46BFF','#B44CFF','#5B1FA8','#200B3D')+f'<path d="{v}" fill="#210C34" stroke="#E6C3FF" stroke-width="1.6"/><path d="M66,94 L134,94" stroke="#D294FF" stroke-width="5" stroke-linecap="round"/><path d="M66,94 L96,94" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>'
 def heart_logpose(mono):
     needle='M100,70 L106,100 L100,130 L94,100 Z'
     if mono: return f'<circle cx="100" cy="100" r="42" fill="none" stroke="{mono}" stroke-width="7"/><path d="{needle}" fill="{mono}"/>'
@@ -22,7 +22,7 @@ def heart_logpose(mono):
 def heart_netrunner(mono):
     def ch(x,col): return f'<path d="M{x},74 L{x+20},100 L{x},126 L{x+10},126 L{x+30},100 L{x+10},74 Z" fill="{col}"/>'
     if mono: return ch(62,mono)+ch(82,mono)+ch(102,mono)
-    return chamber('gn','#D9FFB8','#8CE43A','#3E7A12','#0E2206')+ch(62,'#3A4048')+ch(82,'#D6DCE4')+ch(102,'#C8FF8C')
+    return chamber('gn','#F2FFA3','#D9F23A','#7A8C10','#1C2705')+ch(62,'#3A4048')+ch(82,'#D6DCE4')+ch(102,'#EAF892')
 def heart_jarvis(mono):
     hs=[22,40,58,40,22]; out=''
     for i,h in enumerate(hs):
@@ -33,8 +33,8 @@ def heart_core(mono):
     if mono: return segs(3,47,16,26,mono,-90)+segs(3,29,12,34,mono,-30)+f'<circle cx="100" cy="100" r="13" fill="{mono}"/>'
     return (chamber('gc','#FFFFFF','#FFB3C0',CR,'#6E0A1C')+segs(3,47,16,26,'#3E0510',-90).replace('/>',' stroke="#FF6F86" stroke-width="1.4" stroke-linejoin="round"/>')
             +segs(3,29,12,34,'#5A0A1A',-30).replace('/>',' stroke="#FF8A9A" stroke-width="1.2" stroke-linejoin="round"/>')+f'<circle cx="100" cy="100" r="15.5" fill="{CR}"/><circle cx="100" cy="100" r="12" fill="#FFFFFF"/>')
-B=[('eternal','Eternal',heart_eternal,None,'#FF4FB4'),('core','Core',heart_core,'#E0314A','#E0314A'),('aincrad','Aincrad',heart_aincrad,'#8B6CFF','#8B6CFF'),
-   ('log-pose','Log Pose',heart_logpose,'#FF8A1F','#FF8A1F'),('netrunner','Netrunner',heart_netrunner,'#8CE43A','#8CE43A'),('jarvis','Jarvis',heart_jarvis,'#39D0FF','#39D0FF')]
+B=[('eternal','Eternal',heart_eternal,None,'#FF4FB4'),('core','Core',heart_core,'#E0314A','#E0314A'),('aincrad','Aincrad',heart_aincrad,'#B44CFF','#B44CFF'),
+   ('log-pose','Log Pose',heart_logpose,'#FF8A1F','#FF8A1F'),('netrunner','Netrunner',heart_netrunner,'#D9F23A','#D9F23A'),('jarvis','Jarvis',heart_jarvis,'#39D0FF','#39D0FF')]
 def mark(heart,world,bg=None,mono=None,orbit=True):
     lock=mono or PT
     b=f'<rect width="200" height="200" fill="{bg}"/>' if bg else ''

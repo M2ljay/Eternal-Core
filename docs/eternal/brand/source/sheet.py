@@ -3,8 +3,8 @@ from PIL import Image, ImageDraw, ImageFont
 os.chdir('/home/claude/scratch/logo/six')
 Fn='/home/claude/scratch/fonts/gf/ofl/rajdhani/Rajdhani-'; f=lambda w,s: ImageFont.truetype(Fn+w+'.ttf',s)
 STEEL=(214,220,228); HINT=(154,164,174)
-INFO=[('eternal','ETERNAL','The maker','Pink diamond','#FF4FB4'),('core','CORE','Console','Reactor','#E0314A'),('aincrad','AINCRAD','VR','Visor','#8B6CFF'),
-      ('log-pose','LOG POSE','Handheld','Glass orb','#FF8A1F'),('netrunner','NETRUNNER','Network, streaming, storage','Data chevrons','#8CE43A'),('jarvis','JARVIS','Assistant and home','Voice','#39D0FF')]
+INFO=[('eternal','ETERNAL','The maker','Pink diamond','#FF4FB4'),('core','CORE','Console','Reactor','#E0314A'),('aincrad','AINCRAD','VR','Visor','#B44CFF'),
+      ('log-pose','LOG POSE','Handheld','Glass orb','#FF8A1F'),('netrunner','NETRUNNER','Network, streaming, storage','Data chevrons','#D9F23A'),('jarvis','JARVIS','Assistant and home','Voice','#39D0FF')]
 for k,*_ in INFO:
     subprocess.run(['rsvg-convert','-w','200',f'{k}.svg','-o',f'_{k}-f.png'],check=True); subprocess.run(['rsvg-convert','-w','40',f'{k}.svg','-o',f'_{k}-i.png'],check=True)
 Bd=Image.new('RGBA',(2400,2140),(11,7,16,255)); d=ImageDraw.Draw(Bd)

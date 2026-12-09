@@ -231,7 +231,10 @@ class CoreNotifications:
         return {"kind": kind, "title": clean_text(data.get("title"), 140) or "Steam", "body": clean_text(data.get("body"), 260),
                 "subtitle": clean_text(data.get("subtitle"), 140), "image_url": safe_image_url(data.get("image")),
                 "position": settings["position"], "duration_ms": settings["duration_by_kind"].get(kind, DEFAULT_DURATION_MS),
-                "avoid": avoid}
+                "avoid": avoid,
+                # 3.4.25 (AE3, Gold Nova): a game's 100 % or a RetroAchievements Mastery (the frontend decides,
+                # coreMotion3425.ts withNova3425); the toast window draws it in gold.
+                "nova": data.get("nova") is True}
 
     def emit(self, payload):
         item = self.item(payload)

@@ -14,11 +14,11 @@ B['eternal']=dict(c=PK,lt='#FF9AD4',dk='#A0166A',heart=FAC,socket=f'<path d="{pt
 # CORE: the reactor
 B['core']=dict(c=CR,lt=CRL,dk=CRD,heart=turbine(CR,CRD,CRD,HOT),socket=f'<circle cx="{cx}" cy="{cy}" r="12.9" fill="#000"/>',world=True)
 # AINCRAD: a visor lens, lit from above, with a scan line of light
-c,lt,dk='#8B6CFF','#C6B6FF','#4A2FB8'
+c,lt,dk='#B44CFF','#D46BFF','#5B1FA8'
 v=(f'<rect x="{cx-13.5}" y="{cy-5.8}" width="27" height="11.6" rx="5.8" fill="{dk}"/>'
    f'<rect x="{cx-12.5}" y="{cy-5.2}" width="25" height="7" rx="3.5" fill="{c}"/>'
    f'<rect x="{cx-11}" y="{cy-4.3}" width="12" height="2" rx="1" fill="{lt}"/>'
-   f'<rect x="{cx-9}" y="{cy+1.6}" width="18" height="1.5" rx="0.75" fill="#F1ECFF"/>')
+   f'<rect x="{cx-9}" y="{cy+1.6}" width="18" height="1.5" rx="0.75" fill="#F6E9FF"/>')
 B['aincrad']=dict(c=c,lt=lt,dk=dk,heart=v,socket=gapped(f'<rect x="{cx-13.5}" y="{cy-5.8}" width="27" height="11.6" rx="5.8" fill="x"/>'),world=True)
 # LOG POSE: a glass compass, needle lit north, a pin at its heart
 c,lt,dk='#FF8A1F','#FFC98A','#B4520A'
@@ -31,7 +31,7 @@ lp=(f'<circle cx="{cx}" cy="{cy}" r="11" fill="{dk}"/>'
     f'<path d="M{cx+7.6},{cy-2.5} A8.6,8.6 0 0 1 {cx+3},{cy+7.6}" stroke="{lt}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.8"/>')
 B['log-pose']=dict(c=c,lt=lt,dk=dk,heart=lp,socket=f'<circle cx="{cx}" cy="{cy}" r="13.1" fill="#000"/>',world=True)
 # NETRUNNER: data chevrons, the lead one brightest, in acid green
-c,lt,dk='#8CE43A','#D4FFA0','#4A8512'
+c,lt,dk='#D9F23A','#F2FFA3','#7A8C10'
 ch=(f'<path d="M{cx-10.5},{cy-8.5} L{cx-2.5},{cy} L{cx-10.5},{cy+8.5}" stroke="{dk}" stroke-width="4.4" fill="none" stroke-linejoin="miter"/>'
     f'<path d="M{cx+0.5},{cy-8.5} L{cx+8.5},{cy} L{cx+0.5},{cy+8.5}" stroke="{c}" stroke-width="4.4" fill="none" stroke-linejoin="miter"/>'
     f'<path d="M{cx+1.6},{cy-6.6} L{cx+7.2},{cy-0.6}" stroke="{lt}" stroke-width="1.3" fill="none" stroke-linecap="round"/>')

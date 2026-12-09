@@ -27,7 +27,7 @@ def sphere(col,r):
     glow=np.exp(-np.clip(d-r,0,None)/(r*0.9))*(d>r)*0.55
     a=np.clip(body+glow,0,1); out=np.dstack([np.where(body[...,None]>0,rgb,c[None,None,:]),a*255]).astype(np.uint8)
     return Image.fromarray(out,'RGBA')
-FAMC=[('#E0314A','core'),('#8B6CFF','aincrad'),('#FF8A1F','log-pose'),('#8CE43A','netrunner'),('#39D0FF','jarvis')]
+FAMC=[('#E0314A','core'),('#B44CFF','aincrad'),('#FF8A1F','log-pose'),('#D9F23A','netrunner'),('#39D0FF','jarvis')]
 SPR={c:sphere(c,22) for c,_ in FAMC}
 def glint(img,x,y,L,a,col=(255,190,230)):
     g=Image.new('L',img.size,0); dd=ImageDraw.Draw(g); w=max(2,L*0.06)

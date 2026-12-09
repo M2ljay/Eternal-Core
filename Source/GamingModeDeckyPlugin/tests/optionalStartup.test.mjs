@@ -122,6 +122,8 @@ function fixture(failing, runtime = {}) {
     // 3.3.13: back from Steam's controller configurator (coreConfiguratorReturn.ts).
     './coreConfiguratorReturn':{installConfiguratorReturn:()=>install('configurator return')()},
     './coreAvatarRing':{installAvatarRing:()=>install('avatar ring')()},
+    // 3.4.25 (AE1, AE3, AE5, AE7): Core's motion events are an optional integration like the others.
+    './coreMotion3425':{installMotion3425Events:()=>install('core motion')(),setNovaProgress3425:noop},
     // 3.4.20 (X24): the Search page's pill, strip and settle guard.
     './coreSearchPage':{installSearchPage:()=>install('search page')()},
     // 3.4.19 (W12): the cover edge guard is set up inside the Core UI hook.
@@ -140,8 +142,8 @@ function fixture(failing, runtime = {}) {
   vm.runInNewContext(compiled,{exports:{},require:name=>modules[name]??{}, window,document:{documentElement:{lang:'en'}},navigator:{language:'en'},console:{warn:(...items)=>warnings.push(items),log:noop,debug:noop},Promise,Set,performance,Date:{now:runtime.now??Date.now}});
   return {factory,calls,disposed,warnings,tick:()=>tick()};
 }
-const integrations = ['toast position','ui tour recovery','core check','menu input','core steam menu','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring','search page'];
-for (const name of ['toast position','ui tour recovery','core check','menu input','core steam menu','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return','avatar ring','search page']) {
+const integrations = ['toast position','ui tour recovery','core check','menu input','core steam menu','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring','core motion','search page'];
+for (const name of ['toast position','ui tour recovery','core check','menu input','core steam menu','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return','avatar ring','core motion','search page']) {
   test(`Unavailable ${name} hook does not prevent the real plugin and QAM from loading`, async () => {
     const f = fixture(name);
     const plugin = f.factory();

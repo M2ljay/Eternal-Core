@@ -560,6 +560,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3424Perf(doc),
     // 3.4.25 (agent m4/3425-core: AF2, AF3, AF4, AH4, AK1).
     ...checks3425Core(doc, dom),
+    // 3.4.25 (agent m4/3425-motion: AE1-AE7).
+    ...checks3425Motion(doc),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2393,5 +2395,45 @@ export function checks3425Core(doc: any, dom: { play?: string; tab?: string; tab
     },
   ];
   for (const step of steps) { try { out.push(...step()); } catch { /* The next check. */ } }
+  return out;
+}
+
+// ---- 3.4.25 (agent m4/3425-motion: AE1-AE7, Core's motion pass, coreMotion3425.ts) ----
+// The names below equal coreMotion3425.ts (MOTION_SHEET_ID, GLIDE_ATTRIBUTE, WAKE_ID, AMP_ATTRIBUTE; a test keeps them
+// equal; this file imports nothing). At rest nothing of the motion pass may be left on screen: no landing tab whose own
+// line is held back (that tab would show no marker), no gliding marker drawn, no wake veil, no ring flash, no bloom,
+// and no Jarvis level on an orb while Jarvis is not listening.
+export const MOTION_3425 = { sheet: "core-motion-3425", glide: "data-core-glide", wake: "core-wake-bloom", amp: "data-core-amp" } as const;
+export function checkMotionSheet3425(doc: any): CheckResult[] {
+  if (!doc?.documentElement?.hasAttribute?.("data-core-ui")) return [];
+  const sheet = doc.getElementById?.(MOTION_3425.sheet);
+  if (!sheet) return [{ id: "motionSheet", ok: false, why: "Core's motion sheet (core-motion-3425) is not in this document" }];
+  const text = String(sheet.textContent ?? "");
+  if (text.includes(":has(")) return [{ id: "motionSheet", ok: false, why: "the motion sheet holds :has()" }];
+  return [{ id: "motionSheet", ok: true }];
+}
+export function checkMotionAtRest3425(doc: any): CheckResult[] {
+  if (!doc?.documentElement?.hasAttribute?.("data-core-ui") || !doc.querySelectorAll) return [];
+  const left: string[] = [];
+  try {
+    const held = doc.querySelectorAll(`[${MOTION_3425.glide}]`).length;
+    if (held) left.push(`${held} tab(s) with the line held back`);
+    if (doc.getElementById(MOTION_3425.wake)) left.push("the wake veil");
+    const rings = doc.querySelectorAll(".core-motion-ring").length, blooms = doc.querySelectorAll(".core-motion-bloom").length;
+    if (rings) left.push(`${rings} ring flash(es)`);
+    if (blooms) left.push(`${blooms} bloom(s)`);
+    const view = doc.defaultView;
+    for (const ghost of Array.from(doc.querySelectorAll(".core-motion-glide")).slice(0, 2) as any[]) {
+      const opacity = Number(view?.getComputedStyle?.(ghost)?.opacity ?? 0);
+      if (opacity > 0.01 && !(ghost.getAnimations?.() ?? []).length) left.push("the gliding marker drawn at rest");
+    }
+  } catch { return []; }
+  return [{ id: "motionAtRest", ok: left.length === 0, ...(left.length ? { why: `left on screen: ${left.join(", ")}` } : {}) }];
+}
+export function checks3425Motion(doc: any): CheckResult[] {
+  const out: CheckResult[] = [];
+  for (const check of [checkMotionSheet3425, checkMotionAtRest3425]) {
+    try { out.push(...check(doc)); } catch { /* The next check. */ }
+  }
   return out;
 }

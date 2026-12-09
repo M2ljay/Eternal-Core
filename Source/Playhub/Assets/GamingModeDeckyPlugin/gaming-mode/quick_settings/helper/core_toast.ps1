@@ -146,12 +146,29 @@ $card.Child = $grid
 $grid.Add_SizeChanged({ try { $grid.Clip = [System.Windows.Media.RectangleGeometry]::new([System.Windows.Rect]::new(0, 0, $grid.ActualWidth, $grid.ActualHeight), [Math]::Max(0, $radius - 1), [Math]::Max(0, $radius - 1)) } catch {} })
 
 # 3.4.20 (X22): Core's crimson accent is a 3 px bar down the whole left edge (3.4.13's top hairline is gone).
-$accent = [System.Windows.Controls.Border]::new(); $accent.Background = Brush "#FFE0314A"; $accent.Width = [Math]::Max(3, [Math]::Round(3 * $px))
+# 3.4.25 (AE3, Gold Nova): a game's 100 % or a RetroAchievements Mastery (payload "nova") takes gold #F5C451 instead.
+$nova = $Payload.nova -eq $true
+$accent = [System.Windows.Controls.Border]::new(); $accent.Background = Brush $(if ($nova) { "#FFF5C451" } else { "#FFE0314A" }); $accent.Width = [Math]::Max(3, [Math]::Round(3 * $px))
 $accent.HorizontalAlignment = "Left"; $accent.VerticalAlignment = "Stretch"
 [System.Windows.Controls.Grid]::SetColumn($accent, 0); $grid.Children.Add($accent) | Out-Null
 
 # The 34 px icon tile: rgba(255, 255, 255, 0.06), 6 px corners.
 $iconPx = [Math]::Round(34 * $px)
+# 3.4.25 (AE3): Gold Nova's shimmer, a soft radial gold behind the icon (added before the tile, so it sits behind it),
+# centred on the icon (18 px padding + half the 34 px tile); it plays once with the arrival.
+$shimmer = $null
+if ($nova) {
+    $shimmerPx = [Math]::Round(60 * $px)
+    $glow = [System.Windows.Media.RadialGradientBrush]::new()
+    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.ColorConverter]::ConvertFromString("#D9F5C451"), 0))
+    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.ColorConverter]::ConvertFromString("#55F5C451"), 0.45))
+    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.ColorConverter]::ConvertFromString("#00F5C451"), 1))
+    $shimmer = [System.Windows.Shapes.Ellipse]::new(); $shimmer.Width = $shimmerPx; $shimmer.Height = $shimmerPx; $shimmer.Fill = $glow; $shimmer.Opacity = 0
+    $shimmer.HorizontalAlignment = "Left"; $shimmer.VerticalAlignment = "Center"; $shimmer.IsHitTestVisible = $false
+    $shimmer.Margin = [System.Windows.Thickness]::new([Math]::Round((18 + 17) * $px - $shimmerPx / 2), 0, 0, 0)
+    $shimmer.RenderTransformOrigin = [System.Windows.Point]::new(0.5, 0.5); $shimmer.RenderTransform = [System.Windows.Media.ScaleTransform]::new(0.6, 0.6)
+    [System.Windows.Controls.Grid]::SetColumn($shimmer, 0); [System.Windows.Controls.Grid]::SetColumnSpan($shimmer, 3); $grid.Children.Add($shimmer) | Out-Null
+}
 $tile = [System.Windows.Controls.Border]::new(); $tile.Width = $iconPx; $tile.Height = $iconPx; $tile.Background = Brush "#0FFFFFFF"; $tile.CornerRadius = [System.Windows.CornerRadius]::new([Math]::Round(6 * $px)); $tile.ClipToBounds = $true
 $tile.VerticalAlignment = "Center"
 [System.Windows.Controls.Grid]::SetColumn($tile, 1); $grid.Children.Add($tile) | Out-Null
@@ -245,6 +262,19 @@ if ($motion) {
     foreach ($axis in @([System.Windows.Media.ScaleTransform]::ScaleXProperty, [System.Windows.Media.ScaleTransform]::ScaleYProperty)) {
         $size = [System.Windows.Media.Animation.DoubleAnimation]::new(0.95, 1, [TimeSpan]::FromMilliseconds($enterMs)); $size.EasingFunction = $back
         $grow.BeginAnimation($axis, $size)
+    }
+    # 3.4.25 (AE3): the gold shimmer swells and fades once (~0.9 s) as the card arrives.
+    if ($shimmer) {
+        $glowIn = [System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames]::new()
+        $glowIn.KeyFrames.Add([System.Windows.Media.Animation.LinearDoubleKeyFrame]::new(0, [System.Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds(0)))) | Out-Null
+        $glowIn.KeyFrames.Add([System.Windows.Media.Animation.LinearDoubleKeyFrame]::new(1, [System.Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds(260)))) | Out-Null
+        $glowIn.KeyFrames.Add([System.Windows.Media.Animation.LinearDoubleKeyFrame]::new(0, [System.Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds(900)))) | Out-Null
+        $glowIn.BeginTime = [TimeSpan]::FromMilliseconds(120)
+        $shimmer.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $glowIn)
+        foreach ($axis in @([System.Windows.Media.ScaleTransform]::ScaleXProperty, [System.Windows.Media.ScaleTransform]::ScaleYProperty)) {
+            $swell = [System.Windows.Media.Animation.DoubleAnimation]::new(0.6, 1.45, [TimeSpan]::FromMilliseconds(900)); $swell.BeginTime = [TimeSpan]::FromMilliseconds(120); $swell.EasingFunction = Ease "EaseOut"
+            $shimmer.RenderTransform.BeginAnimation($axis, $swell)
+        }
     }
 }
 

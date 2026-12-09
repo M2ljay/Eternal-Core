@@ -32,6 +32,7 @@ import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
 import { core345Copy } from "./core345Locale";
 import { prepareSurface, sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
+import { installCoreMotion3425 } from "./coreMotion3425"; // 3.4.25 (AE4, AE6)
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
@@ -1174,6 +1175,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   const edgeWatch = new Map<Document, () => void>();
   // 3.4.16 (G1): focus moving along a tab row opens that tab (coreTabFollow.ts).
   const tabFollowWatch = new Map<Document, () => void>();
+  const motionWatch = new Map<Document, () => void>(); // 3.4.25 (AE4, AE6)
   // 3.4.21 (Y1): the Library keeps its focused cover on screen (coreLibraryKeeper.ts).
   const keeperWatch = new Map<Document, () => void>();
   function watchScrollEdges(doc: Document) {
@@ -1761,6 +1763,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of homeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} homeWatch.delete(doc); }
     for (const [doc, stop] of edgeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} edgeWatch.delete(doc); }
     for (const [doc, stop] of tabFollowWatch) if (!docs.includes(doc)) { try { stop(); } catch {} tabFollowWatch.delete(doc); }
+    for (const [doc, stop] of motionWatch) if (!docs.includes(doc)) { try { stop(); } catch {} motionWatch.delete(doc); } // 3.4.25 (AE4, AE6)
     for (const [doc, stop] of keeperWatch) if (!docs.includes(doc)) { try { stop(); } catch {} keeperWatch.delete(doc); }
     const guardSeen: string[] = [];
     for (const doc of docs) {
@@ -1844,6 +1847,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         watchHomeScreens(doc, dom);
         watchScrollEdges(doc);
         try { if (!tabFollowWatch.has(doc)) tabFollowWatch.set(doc, installTabFollow(doc, dom)); } catch { /* Steam's own tab rows stand. */ }
+        try { if (!motionWatch.has(doc)) motionWatch.set(doc, installCoreMotion3425(doc, dom)); } catch { /* 3.4.25 (AE4, AE6): no motion. */ }
         try { if (!keeperWatch.has(doc)) keeperWatch.set(doc, installLibraryKeeper(doc, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
@@ -1918,6 +1922,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const stop of edgeWatch.values()) { try { stop(); } catch {} }
     for (const stop of tabFollowWatch.values()) { try { stop(); } catch {} }
     tabFollowWatch.clear();
+    for (const stop of motionWatch.values()) { try { stop(); } catch {} } // 3.4.25 (AE4, AE6)
+    motionWatch.clear();
     for (const stop of keeperWatch.values()) { try { stop(); } catch {} }
     keeperWatch.clear();
     edgeWatch.clear();

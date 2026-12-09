@@ -118,7 +118,8 @@ export function reclaimLaunchCurtain(host: any): number {
 
 // 3.4.23 (AC13, Vonn and Gemini 01:21): `icon` the game's own icon inside the crimson ring (Core's emblem when none
 // loads), `subtitle` the platform (a ROM's console, else "Steam") or a mod line.
-export type LaunchArt = { hero?: string[]; logo: string[]; name: string; icon?: string[]; subtitle?: string };
+// 3.4.25 (AE2): `vr` a VR title, drawn as "Aincrad Link Start" (Aincrad purple and the visor sweep, coreMotion3425.ts).
+export type LaunchArt = { hero?: string[]; logo: string[]; name: string; icon?: string[]; subtitle?: string; vr?: boolean };
 export type LaunchScreenDeps = {
   settings: () => LaunchSettings;
   standDown: () => boolean;
@@ -131,6 +132,8 @@ export type LaunchScreenDeps = {
   now?: () => number;
   timers?: { set: (fn: () => void, ms: number) => any; clear: (handle: any) => void };
   log?: (line: string) => void;
+  // 3.4.25 (AE2): puts Core's motion sheet (coreMotion3425.ts, VR Warp's rules) into Warp's document.
+  motionSheet?: (doc: Document) => void;
   // 3.4.23 (AC13): whether Big Picture's window has the foreground now. When given, a blur before the game's process runs
   // (a launcher, Steam's own window, a console flashing) does not end Warp: it waits for the game (see lifetime).
   focused?: () => boolean;
@@ -388,8 +391,10 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     el.id = LAUNCH_ROOT_ID;
     el.setAttribute("data-core-launch-screen", String(id));
     el.setAttribute("role", "status");
+    if (art.vr) { el.classList.add("core-ls-vr"); try { deps.motionSheet?.(doc); } catch { /* Crimson Warp. */ } } // 3.4.25 (AE2)
     const words = warpWords((() => { try { return deps.locale?.() ?? "en"; } catch { return "en"; } })());
     el.innerHTML = `<canvas class="core-ls-stars" aria-hidden="true"></canvas>`
+      + (art.vr ? `<i class="core-ls-visor" aria-hidden="true"></i>` : "") // 3.4.25 (AE2)
       + WARP_CRIMSON_STREAKS.map((angle, i) => `<i class="core-ls-streak" aria-hidden="true" style="--a:${angle}deg;animation-delay:${(i * 0.9).toFixed(1)}s"></i>`).join("")
       + `<div class="core-ls-center"><div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
       + (art.subtitle ? `<div class="core-ls-sub">${esc(art.subtitle)}</div>` : "")

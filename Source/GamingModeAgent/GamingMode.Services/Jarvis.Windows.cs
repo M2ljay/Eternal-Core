@@ -520,6 +520,9 @@ internal static class JarvisIndicator
 		Post(UpdateBars, logger);
 	}
 
+	// 3.4.25 (AE7, the Jarvis halo): the latest input level (0..1, one ~50 ms window), for /jarvis/listen/state.
+	internal static float LastLevel { get { lock (Levels) { return Levels.Count > 0 ? Levels[Levels.Count - 1] : 0f; } } }
+
 	internal static void Thinking(string text, FileLogger logger) => Post(() => Show(Mode.Thinking, text, null), logger);
 
 	internal static void Done(FileLogger logger) => Post(() => { if (_mode == Mode.Thinking) Hide(); }, logger);

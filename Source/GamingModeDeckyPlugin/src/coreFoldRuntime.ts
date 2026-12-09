@@ -13,6 +13,7 @@ import { favoriteArt } from "./coreFavoriteArt";
 import { coreNote } from "./coreNotes";
 import { createLaunchLogger } from "./coreLaunchLog";
 import { logToAgent } from "./api";
+import { ensureMotionSheet, isVrApp, withNova3425 } from "./coreMotion3425"; // 3.4.25 (AE2, AE3)
 
 const STAND_DOWN_POLL_MS = 4000;
 
@@ -59,7 +60,8 @@ export function installCoreFold(locale: () => string): () => void {
     sounds: () => foldState.get().notify.sounds,
     // 3.4.6 (queue 1): the side a Steam panel covers now (Quick Access right, the Steam menu left), so the toast window
     // never draws over it (quick_settings/helper/core_toast.ps1 moves it to the middle of its edge).
-    emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
+    // 3.4.25 (AE3): a 100 % or a Mastery carries `nova` (the #F5C451 toast, AE3 Nova).
+    emit: payload => { void withNova3425(payload).then(payload => call("core_notify_emit", { ...payload, avoid: sidePanel() })).catch(() => undefined); },
     appStore: () => host.appStore,
     log: line => console.info(line),
     quiet: () => doNotDisturb.get(),
@@ -87,10 +89,11 @@ export function installCoreFold(locale: () => string): () => void {
       // 3.4.23 (AC13): plus the game's icon for the crimson ring and the platform line (launchArtExtras).
       let overview: any;
       try { overview = host.appStore?.GetAppOverviewByAppID?.(appid); } catch { overview = undefined; }
-      return { logo: art.logo, name, ...launchArtExtras(appid, overview) };
+      return { logo: art.logo, name, ...launchArtExtras(appid, overview), vr: isVrApp(overview) }; // 3.4.25 (AE2)
     },
     locale,
     doc: mainDoc,
+    motionSheet: doc => { ensureMotionSheet(doc); }, // 3.4.25 (AE2)
     // 3.4.23 (AC13): every launch step as "Core launch:" lines in Core's notes (the next snapshot carries them) and a
     // localStorage ring that survives a reload (coreLaunchLog.ts).
     log: launchLogAll,
