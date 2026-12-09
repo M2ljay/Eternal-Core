@@ -2428,6 +2428,42 @@ class Plugin(QuickSettingsPlugin):
     async def core_notify_active(self, active=False):
         return await asyncio.to_thread(self._core_notify().set_active, active is True)
 
+    # 3.4.26 (AR1): Core's screenshot outside games (src/coreCapture3426.ts sees Steam button + R1 with no game running).
+    # The agent takes it (POST /capture/screenshot, token-checked; it refuses while a game runs) and saves it to
+    # Pictures\Core Screenshots; the "Screenshot saved" toast is Core's toast window with the shot's small picture, or,
+    # when Core does not draw toasts now, the frontend's (it gets the picture back). Never the file's contents in a log.
+    _SCREENSHOT_REASONS = ("gameRunning", "busy", "noFolder", "noCapture", "notPng", "folder", "name", "write", "failed")
+
+    def _core_screenshot_sync(self, title, body):
+        shot = self._native_session_post("/capture/screenshot", {}, None, timeout=14, maximum=262144)
+        if not isinstance(shot, dict) or shot.get("ok") is not True:
+            reason = shot.get("reason") if isinstance(shot, dict) else None
+            return {"ok": False, "reason": reason if reason in self._SCREENSHOT_REASONS else "no_agent"}
+        name = shot.get("name") if isinstance(shot.get("name"), str) else ""
+        thumb = shot.get("thumb") if isinstance(shot.get("thumb"), str) and len(shot.get("thumb")) <= 131072 else ""
+        data = b""
+        if thumb:
+            try:
+                data = base64.b64decode(thumb, validate=True)
+            except ValueError:
+                data, thumb = b"", ""
+        toast = "inactive"
+        try:
+            notify = self._core_notify()
+            toast = notify.emit_screenshot(title, body, notify.save_shot_thumb(data) if data else "")
+        except Exception:
+            logging.exception("Core screenshot: the toast could not be queued")
+        logging.info("Core screenshot saved: %s (toast %s)", name[:80], toast)
+        answer = {"ok": True, "name": name[:120], "toast": toast}
+        if toast == "inactive" and thumb:
+            answer["thumb"] = thumb
+        return answer
+
+    async def core_screenshot(self, title="", body=""):
+        title = str(title or "")[:140]
+        body = str(body or "")[:260]
+        return await asyncio.to_thread(self._core_screenshot_sync, title, body)
+
     async def core_launch_settings(self):
         return await asyncio.to_thread(self._core_launch().load)
 

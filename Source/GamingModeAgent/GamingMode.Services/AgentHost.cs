@@ -1086,6 +1086,14 @@ public static class AgentHost
 					if (!xboxShell.IsAuthorized(context.Connection.RemoteIpAddress, context.Request.Headers["X-Playhub-Shell-Token"].ToString())) return Results.StatusCode(401);
 					return Results.Json(new { ok = true, version = EternalRelease.Version });
 				}));
+				// 3.4.26 (AR1): Core's screenshot outside games (MarkIIIHost.Capture.cs, CoreScreenshot.cs). Token-checked; the
+				// file goes only to Pictures\Core Screenshots, and nothing is taken while a game runs.
+				app.MapPost("/capture/screenshot", (Func<HttpContext, Task<IResult>>)(async context =>
+				{
+					if (!xboxShell.IsAuthorized(context.Connection.RemoteIpAddress, context.Request.Headers["X-Playhub-Shell-Token"].ToString())) return Results.StatusCode(401);
+					CoreScreenshotResult shot = await markIII.TakeCoreScreenshotAsync();
+					return Results.Json(new { ok = shot.Ok, reason = shot.Reason, name = shot.Name, width = shot.Width, height = shot.Height, thumb = shot.Thumb });
+				}));
 				app.MapPost("/cursor/autohide/start", (Func<IResult>)delegate
 				{
 					ModeConfig modeConfig2 = store.LoadConfig();

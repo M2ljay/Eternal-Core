@@ -22,6 +22,7 @@ await Core3312Tests.Run(Check);
 await Core3313Tests.Run(Check);
 await Core3315Tests.Run(Check);
 await CoreUiTourTests.Run(Check);
+await Core3426CaptureTests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;
