@@ -53,7 +53,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 	{
 		_paths = paths; _store = store; _manager = manager; _processTools = processTools; _antiCheat = antiCheat; _logger = logger;
 		_pairing = new DpapiTvPairingStore(paths.ConfigDirectory, logger);
-		_tv = new TvController(() => _store.LoadConfig().Gaming.Tv ?? new TvSettings(), _pairing, logger.Info, NetworkMac.Resolve, hold: StreamHold);
+		_tv = new TvController(() => _store.LoadConfig().Gaming.Tv ?? new TvSettings(), _pairing, logger.Info, NetworkMac.Resolve, hold: StreamHold,
+			sdr: new WindowsSdrBrightness(), hdr: () => WindowsDisplays.PrimaryHdr().On); // 3.4.25 (AL1)
 		_holdPath = Path.Combine(paths.ConfigDirectory, "steam-update-hold.json");
 		_healthPath = Path.Combine(paths.ConfigDirectory, "core-health.json");
 		_toastsPath = Path.Combine(paths.ConfigDirectory, "quiet-toasts.json");

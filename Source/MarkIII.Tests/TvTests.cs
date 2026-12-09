@@ -99,11 +99,80 @@ static class TvTests
 				&& LgWebOsProtocol.TvInUse(null) is null && LgWebOsProtocol.TvInUse("Something New") is null, "power states map to in use / not in use / unknown");
 			Check(LgWebOsProtocol.ParseReply("not json").Type == "invalid", "garbage replies do not throw");
 
+			// 3.4.25 (AL1): picture writes through the settings service (the alert method of bscpylgtv's luna_request).
+			using (var alert = JsonDocument.Parse(LgWebOsProtocol.LunaBrightnessMessage("a1", 140)))
+			{
+				JsonElement root = alert.RootElement, payload = root.GetProperty("payload");
+				Check(root.GetProperty("type").GetString() == "request" && root.GetProperty("id").GetString() == "a1"
+					&& root.GetProperty("uri").GetString() == "ssap://system.notifications/createAlert", "luna: brightness goes out as a createAlert request");
+				Check(payload.GetProperty("message").GetString() == " " && payload.GetProperty("buttons").GetArrayLength() == 1
+					&& payload.GetProperty("buttons")[0].GetProperty("label").GetString() == ""
+					&& payload.GetProperty("buttons")[0].GetProperty("onClick").GetString() == "luna://com.webos.settingsservice/setSystemSettings",
+					"luna: a blank message and one unlabelled button whose onClick is the settings service");
+				bool same = true;
+				foreach (JsonElement handler in new[] { payload.GetProperty("buttons")[0], payload.GetProperty("onclose"), payload.GetProperty("onfail") })
+				{
+					JsonElement parameters = handler.GetProperty("params");
+					same &= parameters.GetProperty("category").GetString() == "picture" && parameters.GetProperty("settings").GetProperty("oledLight").GetInt32() == 100
+						&& parameters.GetProperty("settings").EnumerateObject().Count() == 1;
+				}
+				Check(same && payload.GetProperty("onclose").GetProperty("uri").GetString() == "luna://com.webos.settingsservice/setSystemSettings"
+					&& payload.GetProperty("onfail").GetProperty("uri").GetString() == "luna://com.webos.settingsservice/setSystemSettings",
+					"luna: button, onclose and onfail carry { category: picture, settings: { oledLight } } (a number, clamped)");
+			}
+			using (var back = JsonDocument.Parse(LgWebOsProtocol.LunaBrightnessMessage("a2", 33, oled: false)))
+				Check(back.RootElement.GetProperty("payload").GetProperty("onclose").GetProperty("params").GetProperty("settings").GetProperty("backlight").GetInt32() == 33,
+					"luna: a backlight TV gets backlight");
+			using (var close = JsonDocument.Parse(LgWebOsProtocol.CloseAlertMessage("a3", "alert-7")))
+				Check(close.RootElement.GetProperty("uri").GetString() == "ssap://system.notifications/closeAlert"
+					&& close.RootElement.GetProperty("payload").GetProperty("alertId").GetString() == "alert-7", "luna: the closeAlert follow-up names the alert createAlert answered");
+			Check(LgWebOsProtocol.ParseAlertId("{\"type\":\"response\",\"id\":\"a1\",\"payload\":{\"returnValue\":true,\"alertId\":\"com.webos.service.apiadapter-1\"}}") == "com.webos.service.apiadapter-1"
+				&& LgWebOsProtocol.ParseAlertId("{\"type\":\"error\",\"id\":\"a1\",\"error\":\"401 insufficient permissions\",\"payload\":{}}") is null
+				&& LgWebOsProtocol.ParseAlertId("nope") is null, "luna: the alert id is read from createAlert's answer, none from a refusal");
+			Check(LgWebOsProtocol.LunaPictureModeMessage("a4", "hdrGame") is { } hdrMode
+				&& JsonDocument.Parse(hdrMode).RootElement.GetProperty("payload").GetProperty("onclose").GetProperty("params").GetProperty("settings").GetProperty("pictureMode").GetString() == "hdrGame"
+				&& LgWebOsProtocol.LunaPictureModeMessage("a4", "x\"}") is null && LgWebOsProtocol.LunaPictureModeMessage("a4", "hdrNope") is null,
+				"luna: picture mode only for a known mode or its HDR form");
+			Check(LgWebOsProtocol.PictureModeFor("game", true) == "hdrGame" && LgWebOsProtocol.PictureModeFor("filmMaker", true) == "hdrFilmMaker" && LgWebOsProtocol.PictureModeFor("cinema", false) == "cinema",
+				"picture mode: HDR spelling while the PC sends HDR");
+			Check(LgWebOsProtocol.DisplayPictureMode("hdrGame") == "game" && LgWebOsProtocol.DisplayPictureMode("dolbyHdrCinema") == "cinema" && LgWebOsProtocol.DisplayPictureMode("hdrEffect") == "hdrEffect"
+				&& LgWebOsProtocol.DisplayPictureMode("expert1") == "expert1", "picture mode: the TV's HDR modes read back as Quick Access names them");
+			Check(LgWebOsProtocol.IsPermissionRefusal(LgWebOsProtocol.ParseReply("{\"type\":\"error\",\"id\":\"x\",\"error\":\"401 insufficient permissions\",\"payload\":{}}"))
+				&& !LgWebOsProtocol.IsPermissionRefusal(LgWebOsProtocol.ParseReply("{\"type\":\"response\",\"id\":\"x\",\"payload\":{\"returnValue\":false,\"errorText\":\"Some keys are not allowed\"}}"))
+				&& !LgWebOsProtocol.IsPermissionRefusal(LgWebOsProtocol.ParseReply("{\"type\":\"response\",\"id\":\"x\",\"payload\":{\"returnValue\":true}}")),
+				"a 401 is a permission refusal; a key the TV does not know is not");
+
 			string search = Encoding.ASCII.GetString(LgWebOsProtocol.SsdpSearchRequest());
 			Check(search.StartsWith("M-SEARCH * HTTP/1.1\r\n") && search.Contains("ST: urn:lge-com:service:webos-second-screen:1\r\n") && search.EndsWith("\r\n\r\n"), "SSDP search for webOS second screen");
 			var tv = LgWebOsProtocol.ParseSsdpReply("HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nST: urn:lge-com:service:webos-second-screen:1\r\nUSN: uuid:x::urn:lge-com:service:webos-second-screen:1\r\nDLNADeviceName.lge.com: %5BLG%5D%20webOS%20TV%20OLED55C9\r\n\r\n", "192.168.1.50");
 			Check(tv is { Address: "192.168.1.50", Name: "[LG] webOS TV OLED55C9" }, "SSDP reply from a C9 is found with its name");
 			Check(LgWebOsProtocol.ParseSsdpReply("HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nSERVER: Linux UPnP\r\n\r\n", "192.168.1.9") is null, "other UPnP devices are ignored");
+		}
+		// 3.4.25 (AL1): slider writes coalesced, one in flight plus the latest value.
+		{
+			var written = new List<int>();
+			var release = new TaskCompletionSource();
+			var writer = new LatestValueWriter<int>(async value => { lock (written) written.Add(value); if (written.Count == 1) await release.Task; return value; },
+				spacing: TimeSpan.Zero);
+			var first = writer.Submit(10);
+			var burst = Enumerable.Range(11, 30).Select(writer.Submit).ToList();
+			release.SetResult();
+			int firstAnswer = await first.WaitAsync(TimeSpan.FromSeconds(5));
+			int[] answers = await Task.WhenAll(burst).WaitAsync(TimeSpan.FromSeconds(5));
+			Check(written.SequenceEqual(new[] { 10, 40 }), $"debounce: a drag of 31 ticks during one write sends the first and the latest only ({string.Join(",", written)})");
+			Check(firstAnswer == 10 && answers.All(answer => answer == 40), "debounce: every replaced tick gets the answer of the write that carried the latest value");
+			long clock = 0;
+			var waits = new List<TimeSpan>();
+			var spaced = new LatestValueWriter<int>(value => Task.FromResult(value), TimeSpan.FromMilliseconds(130), () => clock, wait => { waits.Add(wait); clock += (long)wait.TotalMilliseconds; return Task.CompletedTask; });
+			await spaced.Submit(1);
+			clock += 20;
+			await spaced.Submit(2);
+			Check(waits.Count == 1 && waits[0] == TimeSpan.FromMilliseconds(110), "debounce: the next write starts no sooner than 130 ms after the previous one");
+			var failing = new LatestValueWriter<int>(_ => throw new InvalidOperationException("boom"), TimeSpan.Zero);
+			bool threw = false;
+			try { await failing.Submit(1).WaitAsync(TimeSpan.FromSeconds(5)); } catch (InvalidOperationException) { threw = true; }
+			var after = new LatestValueWriter<int>(v => Task.FromResult(v), TimeSpan.Zero);
+			Check(threw && await after.Submit(5).WaitAsync(TimeSpan.FromSeconds(5)) == 5, "debounce: a failed write reaches its callers and does not wedge the writer");
 		}
 		// TV controller against a fake TV. Budgets are generous: on Windows a refused loopback
 		// connection (the fake TV has no port 3001) takes about two seconds before the fallback.
@@ -202,6 +271,79 @@ static class TvTests
 			fake.PictureKeys = null;
 			Check(LgWebOsProtocol.GetPictureKeyMessage("p3", "pictureMode") is null && LgWebOsProtocol.GetPictureKeyMessage("p3", "backlight") is { } alone && alone.Contains("\"backlight\""), "picture replies: only a brightness key is asked alone");
 
+			// 3.4.25 (AL1, agent.log 8 Dec): a webOS 4+ TV answers every direct picture write "401 insufficient permissions".
+			// Brightness and picture mode go through the settings service (createAlert, then closeAlert at once); the 401 is
+			// remembered for the pairing, so later writes go straight there.
+			var c9 = new TvController(() => settings, pairing, line => { lock (log) log.Add(line); }, null, fake.Port);
+			fake.Refuse401 = true;
+			fake.Backlight = "50";
+			int directBefore = fake.DirectWrites;
+			picture = await c9.SetOledLightAsync(62, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, OledLight: 62, Path: "tv" } && fake.OledLight == "62" && fake.Backlight == "50",
+				$"luna: a 401 TV takes the brightness through the settings service, as oledLight (C9) [{picture}]");
+			Check(fake.Alerts == 1 && fake.ClosedAlerts == 1 && fake.OpenAlerts == 0, "luna: the alert is closed at once (nothing left on screen)");
+			int directAfterFirst = fake.DirectWrites;
+			Check(directAfterFirst - directBefore == 1, "luna: a 401 is not retried with the other key");
+			picture = await c9.SetOledLightAsync(64, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, OledLight: 64 } && fake.DirectWrites == directAfterFirst && fake.Alerts == 2,
+				"luna: the 401 is remembered; the next write goes straight to the settings service");
+			picture = await c9.SetPictureModeAsync("cinema", TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Mode: "cinema" } && fake.PictureMode == "cinema" && fake.DirectWrites == directAfterFirst && fake.OpenAlerts == 0,
+				"luna: the picture mode goes through the settings service too");
+			// The slider dragged: the writes coalesce, the TV gets far fewer than the ticks, and the last value wins.
+			int alertsBefore = fake.Alerts;
+			var ticks = Enumerable.Range(1, 24).Select(i => c9.SetOledLightAsync(i * 4, TimeSpan.FromSeconds(10), CancellationToken.None)).ToList();
+			var settled = await Task.WhenAll(ticks).WaitAsync(TimeSpan.FromSeconds(20));
+			Check(fake.OledLight == "96" && settled[^1].OledLight == 96 && fake.Alerts - alertsBefore <= 4,
+				$"debounce: 24 slider ticks reach the TV as {fake.Alerts - alertsBefore} writes and end on the last value");
+			lock (log) Check(log.Count(line => line.Contains("401", StringComparison.Ordinal)) == 1, "luna: the 401 is logged once, not per tick");
+			// HDR on: the mode in the TV's HDR spelling, shown back as Quick Access names it.
+			var hdrController = new TvController(() => settings, pairing, line => { lock (log) log.Add(line); }, null, fake.Port, hdr: () => true);
+			picture = await hdrController.SetPictureModeAsync("game", TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Mode: "game" } && fake.PictureMode == "hdrGame", "luna: with HDR on, Game is sent as hdrGame");
+			picture = await hdrController.GetPictureAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture.Mode == "game", "picture read: hdrGame reads back as Game");
+			fake.PictureMode = "game";
+			// A TV that refuses the alert too: the slider drives Windows' SDR content brightness (HDR on) and says so.
+			var sdr = new FakeSdr { Current = 30 };
+			var sdrLog = new List<string>();
+			var refusing = new TvController(() => settings, pairing, line => { lock (sdrLog) sdrLog.Add(line); }, null, fake.Port, sdr: sdr, brightnessSpacing: TimeSpan.Zero);
+			fake.RefuseAlerts = true;
+			picture = await refusing.SetOledLightAsync(70, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Path: "windows-sdr", SdrLevel: 70, OledLight: null } && sdr.Current == 70 && refusing.BrightnessPath == "windows-sdr",
+				$"fallback: a TV that refuses every path hands the slider to Windows' SDR brightness [{picture}]");
+			int alertsRefused = fake.Alerts;
+			picture = await refusing.SetOledLightAsync(20, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Path: "windows-sdr", SdrLevel: 20 } && fake.Alerts == alertsRefused, "fallback: remembered; the TV is not asked again for this pairing");
+			picture = await refusing.GetPictureAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Path: "windows-sdr", SdrLevel: 20 }, "fallback: the picture read reports the live path and Windows' level");
+			sdr.Current = null;
+			picture = await refusing.SetOledLightAsync(25, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture.Outcome == TvOutcome.Failed && picture.Path is null, "fallback: HDR off (Windows has no SDR slider): the write fails, no path is claimed");
+			fake.RefuseAlerts = false;
+			// The TV not answering at all: Windows' SDR brightness at once, and the TV is not waited for again on every tick.
+			sdr.Current = 40;
+			long now = 0;
+			string address = settings.Address!;
+			var awaySettings = new TvSettings { Enabled = true, Address = "127.0.0.2", MacAddress = settings.MacAddress, CoreInput = "HDMI_2" };
+			var away = new TvController(() => awaySettings, pairing, _ => { }, null, fake.Port, sdr: sdr, nowMs: () => now, brightnessSpacing: TimeSpan.Zero);
+			picture = await away.SetOledLightAsync(55, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Path: "windows-sdr", SdrLevel: 55 } && sdr.Current == 55, "fallback: an unreachable TV hands the slider to Windows' SDR brightness");
+			var started = System.Diagnostics.Stopwatch.StartNew();
+			picture = await away.SetOledLightAsync(57, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Path: "windows-sdr", SdrLevel: 57 } && started.ElapsedMilliseconds < 500, "fallback: within 15 s the unreachable TV is not waited for again");
+			picture = await away.GetPictureAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Path: "windows-sdr", SdrLevel: 57 }, "fallback: the read reports Windows' level while the TV is away");
+			awaySettings.Address = address; now += (long)TvController.TvRetryAfter.TotalMilliseconds + 1;
+			picture = await away.SetOledLightAsync(48, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(picture is { Outcome: TvOutcome.Done, Path: "tv", OledLight: 48 } && fake.OledLight == "48" && sdr.Current == 57, "fallback: the TV back after 15 s takes the slider again");
+			// Pairing again forgets the refusals: a new pairing may grant what the old one was refused.
+			var repaired = await c9.PairAsync(null, CancellationToken.None);
+			fake.Refuse401 = false;
+			int directBeforeRepair = fake.DirectWrites;
+			picture = await c9.SetOledLightAsync(51, TimeSpan.FromSeconds(10), CancellationToken.None);
+			Check(repaired.Outcome == TvOutcome.Done && picture is { Outcome: TvOutcome.Done } && fake.DirectWrites == directBeforeRepair + 1, "pairing again: the direct write is tried again");
+
 			pairing.Clear();
 			Check((await controller.GetAudioAsync(TimeSpan.FromSeconds(5), CancellationToken.None)).Outcome == TvOutcome.NotPaired, "quick access: unpaired, the TV's volume is not asked");
 			Check((await controller.TurnOffIfShowingCoreAsync(TimeSpan.FromSeconds(10), CancellationToken.None)).Outcome == TvOutcome.NotPaired, "unpaired: nothing is sent");
@@ -212,6 +354,13 @@ static class TvTests
 			lock (log) Check(log.Count > 0 && log.All(line => !line.Contains(FakeTv.Key, StringComparison.Ordinal)), "the client key never appears in the log");
 		}
 	}
+}
+
+internal sealed class FakeSdr : ISdrBrightness
+{
+	internal int? Current { get; set; }
+	public int? Level() => Current;
+	public bool SetLevel(int level) { if (Current is null) return false; Current = level; return true; }
 }
 
 internal sealed class MemoryPairing : ITvPairingStore
@@ -247,6 +396,13 @@ internal sealed class FakeTv : IAsyncDisposable
 	// 3.4.24 (AD4): a TV that refuses a picture read naming a key that is not its own (the whole read, as webOS does);
 	// null: every key is answered.
 	internal volatile string[]? PictureKeys;
+	// 3.4.25 (AL1): a webOS 4+ TV (401 on every direct picture write), its alerts (createAlert/closeAlert, whose "onclose"
+	// handler the TV runs: here the settings it names are applied), and one that refuses alerts too.
+	internal volatile bool Refuse401;
+	internal volatile bool RefuseAlerts;
+	internal int DirectWrites, Alerts, ClosedAlerts;
+	private readonly System.Collections.Concurrent.ConcurrentDictionary<string, JsonObject> _alerts = new();
+	internal int OpenAlerts => _alerts.Count;
 
 	internal FakeTv()
 	{
@@ -327,8 +483,34 @@ internal sealed class FakeTv : IAsyncDisposable
 						if (key == "pictureMode") values["pictureMode"] = PictureMode; else if (key == "oledLight") values["oledLight"] = OledLight; else if (key == "backlight") values["backlight"] = Backlight;
 					payload["settings"] = values;
 				}
+				else if (uri == "ssap://system.notifications/createAlert")
+				{
+					if (RefuseAlerts) { await Send(socket, new JsonObject { ["type"] = "error", ["id"] = id, ["error"] = "401 insufficient permissions", ["payload"] = new JsonObject() }); continue; }
+					int n = Interlocked.Increment(ref Alerts);
+					string alertId = "com.webos.service.apiadapter-" + n;
+					_alerts[alertId] = message["payload"]!["onclose"]!.AsObject();
+					payload["alertId"] = alertId;
+				}
+				else if (uri == "ssap://system.notifications/closeAlert")
+				{
+					string alertId = message["payload"]!["alertId"]!.GetValue<string>();
+					if (!_alerts.TryRemove(alertId, out JsonObject? onClose)) { payload["returnValue"] = false; payload["errorText"] = "no such alert"; }
+					else
+					{
+						Interlocked.Increment(ref ClosedAlerts);
+						if (onClose["uri"]!.GetValue<string>() == "luna://com.webos.settingsservice/setSystemSettings" && onClose["params"]!["category"]!.GetValue<string>() == "picture")
+						{
+							JsonObject wanted = onClose["params"]!["settings"]!.AsObject();
+							if (wanted["pictureMode"] is JsonNode mode) PictureMode = mode.GetValue<string>();
+							if (wanted["oledLight"] is JsonNode light) OledLight = light.GetValue<int>().ToString(System.Globalization.CultureInfo.InvariantCulture);
+							if (wanted["backlight"] is JsonNode back) Backlight = back.GetValue<int>().ToString(System.Globalization.CultureInfo.InvariantCulture);
+						}
+					}
+				}
 				else if (uri == "ssap://settings/setSystemSettings")
 				{
+					Interlocked.Increment(ref DirectWrites);
+					if (Refuse401) { await Send(socket, new JsonObject { ["type"] = "error", ["id"] = id, ["error"] = "401 insufficient permissions", ["payload"] = new JsonObject() }); continue; }
 					JsonObject wanted = message["payload"]!["settings"]!.AsObject();
 					if (wanted["pictureMode"] is JsonNode mode) PictureMode = mode.GetValue<string>();
 					if (wanted["oledLight"] is JsonNode light)

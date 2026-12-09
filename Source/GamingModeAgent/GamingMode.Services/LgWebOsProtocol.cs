@@ -169,6 +169,84 @@ internal static class LgWebOsProtocol
 	internal static string SetOledLightMessage(string id, int level, bool oled = true) =>
 		RequestMessage(id, SetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["settings"] = new JsonObject { [oled ? "oledLight" : "backlight"] = ClampPercent(level).ToString(CultureInfo.InvariantCulture) } });
 
+	// ---------- 3.4.25 (AL1): picture writes through the TV's settings service ----------
+	// webOS 4 and later answer ssap://settings/setSystemSettings with "401 insufficient permissions" for any third-party
+	// client, whatever the manifest asks. The open LG clients (aiopylgtv and its fork bscpylgtv, "luna_request";
+	// ColorControl; LGTV Companion) reach the settings service another way: a notification alert whose button and close
+	// handlers name a luna:// URI. Closing the alert at once (closeAlert with the alertId createAlert answered) runs the
+	// "onclose" handler, so the TV calls luna://com.webos.settingsservice/setSystemSettings itself and nothing stays on
+	// screen. The handler's answer is not passed back: success here means the alert was created and closed.
+	// WRITE_NOTIFICATION_ALERT is in the signed manifest below, which createAlert needs.
+	internal const string CreateAlertUri = "ssap://system.notifications/createAlert";
+	internal const string CloseAlertUri = "ssap://system.notifications/closeAlert";
+	internal const string LunaSetSystemSettingsUri = "luna://com.webos.settingsservice/setSystemSettings";
+
+	// The alert payload as bscpylgtv's luna_request builds it: a blank message, one unlabelled button whose onClick is the
+	// luna URI with its params, and the same call as "onclose" and "onfail". Each handler gets its own copy of params.
+	internal static string LunaAlertMessage(string id, string lunaUri, JsonObject parameters)
+	{
+		if (!lunaUri.StartsWith("luna://", StringComparison.Ordinal)) throw new ArgumentException("Not a luna URI.", nameof(lunaUri));
+		JsonNode Copy() => JsonNode.Parse(parameters.ToJsonString())!;
+		var payload = new JsonObject
+		{
+			["message"] = " ",
+			["buttons"] = new JsonArray(new JsonObject { ["label"] = "", ["onClick"] = lunaUri, ["params"] = Copy() }),
+			["onclose"] = new JsonObject { ["uri"] = lunaUri, ["params"] = Copy() },
+			["onfail"] = new JsonObject { ["uri"] = lunaUri, ["params"] = Copy() },
+		};
+		return RequestMessage(id, CreateAlertUri, payload);
+	}
+
+	internal static string CloseAlertMessage(string id, string alertId) =>
+		string.IsNullOrWhiteSpace(alertId) ? throw new ArgumentException("No alert id.", nameof(alertId))
+			: RequestMessage(id, CloseAlertUri, new JsonObject { ["alertId"] = alertId });
+
+	// Brightness through the settings service: { category: "picture", settings: { oledLight | backlight: 0..100 } }. A number
+	// here (bscpylgtv's set_settings sends numbers); the ssap write above keeps the string it has always sent.
+	internal static string LunaBrightnessMessage(string id, int level, bool oled = true) =>
+		LunaAlertMessage(id, LunaSetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["settings"] = new JsonObject { [oled ? "oledLight" : "backlight"] = ClampPercent(level) } });
+
+	// Picture mode through the settings service, already in the TV's spelling for the signal shown (PictureModeFor). Only a
+	// known mode or its HDR form is sent; anything else is null.
+	internal static string? LunaPictureModeMessage(string id, string? tvMode) =>
+		tvMode is { Length: > 0 and <= 40 } && NormalizePictureMode(DisplayPictureMode(tvMode)) is not null
+			? LunaAlertMessage(id, LunaSetSystemSettingsUri, new JsonObject { ["category"] = "picture", ["settings"] = new JsonObject { ["pictureMode"] = tvMode } })
+			: null;
+
+	// createAlert's answer: { returnValue: true, alertId: "..." }. Null when the TV refused or sent none.
+	internal static string? ParseAlertId(string json)
+	{
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(json);
+			return document.RootElement.TryGetProperty("payload", out JsonElement payload) && payload.ValueKind == JsonValueKind.Object
+				&& payload.TryGetProperty("alertId", out JsonElement alert) && alert.ValueKind == JsonValueKind.String && alert.GetString() is { Length: > 0 and <= 200 } id ? id : null;
+		}
+		catch (JsonException) { return null; }
+	}
+
+	// "401 insufficient permissions": the TV refuses the call to this client for good (not a wrong key or a busy TV).
+	internal static bool IsPermissionRefusal(SsapReply reply) =>
+		reply.ReturnValue != true && reply.Error is { } error && error.TrimStart().StartsWith("401", StringComparison.Ordinal);
+
+	// While the TV shows an HDR signal its picture modes are the HDR set (hdrGame, hdrCinema, hdrFilmMaker, hdrStandard,
+	// hdrVivid: bscpylgtv's set_current_picture_mode list), so the mode chosen in Quick Access is sent in that spelling.
+	internal static string PictureModeFor(string knownMode, bool hdr) =>
+		hdr ? "hdr" + char.ToUpperInvariant(knownMode[0]) + knownMode[1..] : knownMode;
+
+	// The other way: the TV's mode as Quick Access names it ("hdrGame" and "dolbyHdrGame" are Game). Unknown modes unchanged.
+	internal static string DisplayPictureMode(string mode)
+	{
+		string trimmed = mode.Trim();
+		foreach (string prefix in new[] { "dolbyHdr", "hdr" })
+			if (trimmed.Length > prefix.Length && trimmed.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+			{
+				string rest = char.ToLowerInvariant(trimmed[prefix.Length]) + trimmed[(prefix.Length + 1)..];
+				return NormalizePictureMode(rest) ?? trimmed;
+			}
+		return trimmed;
+	}
+
 	internal static string? NormalizePictureMode(string? mode)
 	{
 		if (string.IsNullOrWhiteSpace(mode)) return null;

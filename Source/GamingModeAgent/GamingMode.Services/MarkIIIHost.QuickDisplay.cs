@@ -13,7 +13,10 @@ namespace GamingMode.Services;
 //   POST /core/quick/display   {mode?: "4k120"|"4k60"|"1440p120"|"1080p120", vrr?: bool}
 //   GET  /core/tv/audio        {ok, outcome, volume, muted}
 //   POST /core/tv/audio        {volume: 0..100}
-//   GET  /core/tv/picture      {ok, outcome, mode, oledLight, backlight, modes}
+//   GET  /core/tv/picture      {ok, outcome, mode, oledLight, backlight, modes, brightnessPath, sdrLevel}
+//        3.4.25 (AL1): brightnessPath is the path the TV brightness slider drives: "tv", "windows-sdr" (Windows' SDR content
+//        brightness, while the TV cannot be reached or refuses every picture write and HDR is on) or null; sdrLevel is
+//        Windows' level (0..100) on that path. The same answer comes back from POST.
 //   POST /core/tv/picture      {mode?: one of LgWebOsProtocol.PictureModes, oledLight?: 0..100}
 // The TV is reached with the saved pairing (DpapiTvPairingStore: the key stays encrypted at rest and is only handed to
 // the TV over the session); Stream mode holds the TV (nothing is sent). Main.py relays them (core_quick_display,
@@ -29,7 +32,8 @@ internal sealed partial class MarkIIIHost
 		new { ok = audio.Outcome == TvOutcome.Done, outcome = audio.Outcome.ToString(), volume = audio.Volume, muted = audio.Muted };
 
 	private static object TvPictureView(TvController.TvPictureState picture) =>
-		new { ok = picture.Outcome == TvOutcome.Done, outcome = picture.Outcome.ToString(), mode = picture.Mode, oledLight = picture.OledLight, backlight = picture.Backlight, modes = LgWebOsProtocol.PictureModes };
+		new { ok = picture.Outcome == TvOutcome.Done, outcome = picture.Outcome.ToString(), mode = picture.Mode, oledLight = picture.OledLight, backlight = picture.Backlight, modes = LgWebOsProtocol.PictureModes,
+			brightnessPath = picture.Path, sdrLevel = picture.SdrLevel };
 
 	private static int? Percent(Dictionary<string, string?> body, string name) =>
 		body.TryGetValue(name, out string? text) && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value is >= 0 and <= 100 ? value : null;
