@@ -42,6 +42,28 @@ export function keeperDelta(item: { top: number; bottom: number }, band: Band): 
   return 0;
 }
 
+// ---- 3.4.25 (AH4, tour 3.4.24: focus below the screen 3x on game-steam-activity-2, 1x on game-steam-your-stuff-3) ----
+// How far to scroll a game page's tab so `item` ends above the footer band: only down (positive), and only for an item
+// that fits above the band (a card taller than the screen is Steam's to place). Pure.
+export function gamePageDelta(item: { top: number; bottom: number }, scroller: { top: number; bottom: number }, viewportHeight: number): number {
+  const band = keeperBand(scroller, viewportHeight);
+  if (!(band.bottom > band.top) || item.bottom - item.top > band.bottom - band.top) return 0;
+  return item.bottom > band.bottom + 1 ? Math.round(item.bottom - band.bottom) : 0;
+}
+function onGamePage(doc: any): boolean {
+  try { return doc?.documentElement?.getAttribute?.("data-core-page") === "game"; } catch { return false; }
+}
+function scrollingAncestor(element: any, view: any): any {
+  for (let node = element?.parentElement, i = 0; node && i < 40; node = node.parentElement, i++) {
+    try {
+      if (node.scrollHeight <= node.clientHeight + 2) continue;
+      const overflow = String(view?.getComputedStyle?.(node)?.overflowY ?? "");
+      if (/(auto|scroll)/.test(overflow)) return node;
+    } catch { return undefined; }
+  }
+  return undefined;
+}
+
 // ---- DOM ----
 
 function focusedIn(doc: any): any {
@@ -66,12 +88,18 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
     const started = typeof view?.performance?.now === "function" ? view.performance.now() : Date.now();
     try {
       const item: any = focusedIn(doc);
-      const scroller: any = item?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`);
+      // 3.4.25 (AH4): a game page's tabs (Activity, Your stuff, ...) are kept too: their scroller is the item's nearest
+      // scrolling ancestor, and there the keeper only ever scrolls down (the sticky tab row owns the top).
+      const library: any = item?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`);
+      const scroller: any = library ?? (onGamePage(doc) ? scrollingAncestor(item, view) : undefined);
       if (!item || !scroller || item === scroller) return;
       const top = Number(scroller.scrollTop) || 0;
-      // Steam's own smooth scroll is still running: look again once it has stopped.
+      // Steam's own smooth scroll is still running: look again once it has stopped. 3.4.25 (AH4): lastTop starts at the
+      // scroll position read at the focus move, so a grid Steam did not scroll at all is corrected on the first check
+      // (120 ms) instead of the second (240 ms and more): the tour counted covers still below the screen 600 ms on.
       if (top !== lastTop && waits < KEEPER_MAX_WAITS) { lastTop = top; waits++; timer = view?.setTimeout?.(check, KEEPER_DELAY_MS); return; }
-      const delta = keeperDelta(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
+      const raw = keeperDelta(item.getBoundingClientRect(), keeperBand(scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0));
+      const delta = library ? raw : gamePageDelta(item.getBoundingClientRect(), scroller.getBoundingClientRect(), Number(view?.innerHeight) || 0);
       if (delta) {
         try { scroller.scrollBy({ top: delta, behavior: corrections > 0 ? "auto" : "smooth" }); } catch { scroller.scrollTop = top + delta; }
         count?.("library-keeper-scroll");
@@ -80,8 +108,14 @@ export function installLibraryKeeper(doc: Document, count?: (name: string, ms?: 
     } catch { /* Steam's own scrolling stands. */ }
     finally { count?.("library-keeper", (typeof view?.performance?.now === "function" ? view.performance.now() : Date.now()) - started); }
   };
-  const schedule = () => {
+  const schedule = (event?: any) => {
     waits = 0; lastTop = NaN; corrections = 0;
+    // 3.4.25 (AH4): the scroll position at the focus move (see check).
+    try {
+      const target: any = event?.type === "focusin" ? event.target : focusedIn(doc);
+      const found: any = target?.closest?.(`[${KEEPER_SCROLLER_ATTRIBUTE}]`) ?? (target && onGamePage(doc) ? scrollingAncestor(target, view) : undefined);
+      if (found) lastTop = Number(found.scrollTop) || 0;
+    } catch { /* Read at the first check. */ }
     try { if (timer !== undefined) view?.clearTimeout?.(timer); } catch { /* A new one below. */ }
     timer = view?.setTimeout?.(check, KEEPER_DELAY_MS);
   };

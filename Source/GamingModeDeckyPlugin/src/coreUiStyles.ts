@@ -3281,16 +3281,49 @@ function rules(mark: string | undefined): Rule[] {
         `${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::before,${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::after{${imp({ "box-shadow": "none", border: "0" })}}` +
         (ring ? `${ROOT} ${ring}{${imp({ display: "none" })}}` : "");
     } },
+    // ---- 3.4.25 (AF2, AF3, AH4; agent m4/3425-core) ----
+    { id: "core-frame-3425", needs: [], css: s => core3425FrameCss(s("appdetails", "PlaySection")) },
   ];
   return list;
 }
+
+// ---- 3.4.25 (AF2, AH4: the whole Big Picture frame scrolled up under the top bar) ----
+// Tour 3.4.24 22-game-steam: every surface sat 19 px too high (top bar at -19, footer 698..739 with a black band under
+// it) because div.BasicUI.GamepadMode (overflow: hidden, scrollHeight 788 against 758: Steam's hidden toast host
+// div._1J21tLst5SEhBPkVRT53UV, translateY(30)) was scrolled to 19 by a scroll-into-view; the page's own scroller
+// (_3lDczhulqraStjCitLYJ1K, the appview ScrollContainer) was at 5. Play measured 640 there and 664 on the ROM page, where
+// neither was scrolled: the two Play buttons lay out at the same place, the Steam page had moved. 21-styleab-core-2 shows
+// the same frame scrolled 40 px on the Library (div.ZBBhezbBR4VJYysmVhF3_ is 798 tall). `overflow: clip` clips exactly as
+// hidden does but is no scroll container, so nothing can scroll the frame (programmatic scrolls included) on the Library,
+// Home and game pages (data-core-route="library"; the on-screen keyboard's own pages are elsewhere).
+// The 5 px: Play's bottom (706) sat 5 px inside the page's GAME_FOOTER_CLEAR_PX scroll padding (57 px), so focusing Play
+// scrolled the page. The play section's controls keep only the footer's own height clear (a negative scroll margin
+// cancels the padding's 16 px of air), so Play focused on screen one moves nothing, on Steam's page and a ROM's.
+// ---- 3.4.25 (AF3: Steam's focused Play photographed #FF567D over bright art) ----
+// The 22-game-steam capture is lifted as a whole, not the button: the hint labels (#9AA4AE) and MENU (#D6DCE4) reach 255
+// there and only there, Play's fill computes exactly #E0314A, and the hero (brightness 0.6) shows undimmed: every pixel
+// x1.67-1.75 while that page's hero is on screen. That is the HDR swap chain Chromium switches to when HDR content
+// (an HDR hero) is shown: SDR content is written above SDR white and the GDI capture (and the TV's tone map) lift it.
+// Every image and video in Core's UI is held to the standard range, so the page never leaves SDR (inherited).
+export const CORE_FRAME_3425 = { frame: ".BasicUI.GamepadMode", route: "library" } as const;
+// The play section's scroll margin: minus the scroll padding's air (GAME_FOOTER_CLEAR_PX minus the footer, -16 px).
+export function core3425PlayScrollMarginPx(): number { return -(GAME_FOOTER_CLEAR_PX - CORE_BACKING.footerPx); }
+export function core3425FrameCss(playSection: string): string {
+  const onRoute = `:is([${CORE_ROUTE_ATTRIBUTE_3425}="${CORE_FRAME_3425.route}"] *)`;
+  return `${ROOT} ${CORE_FRAME_3425.frame}${onRoute}${CORE_UI_BOOST}{${imp({ overflow: "clip" })}}` +
+    (playSection ? `${ROOT} ${playSection}:is([${CORE_PAGE_ATTRIBUTE}="game"] *) :is(.Focusable,.DialogButton,button)${CORE_UI_BOOST}{${imp({ "scroll-margin-bottom": `${core3425PlayScrollMarginPx()}px` })}}` : "") +
+    `${ROOT} body,${ROOT} :is(img,video){${imp({ "dynamic-range-limit": "standard" })}}`;
+}
+const CORE_ROUTE_ATTRIBUTE_3425 = "data-core-route";
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
 // 3.4.20: "media-empty-3420", "downloads-route-3420" and "menu-downloads-pill-3420" need no class map (route and Core's own marks).
 // 3.4.24: "starfield-gaps-3424" and "settings-steam-blue-3424" neither (Core's marks, a plugin's classes, learned classes).
 const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings", "media-empty-3420", "downloads-route-3420", "menu-downloads-pill-3420",
   // 3.4.22 (Z22): the learned controller-stat classes alone never make a stylesheet.
-  "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424"]);
+  "game-controller-stat-3422", "starfield-gaps-3424", "settings-steam-blue-3424",
+  // 3.4.25 (AF2, AF3, AH4): the frame clip and the standard range need no class map either.
+  "core-frame-3425"]);
 
 // ---- Builders (pure; tests call them directly) ----
 

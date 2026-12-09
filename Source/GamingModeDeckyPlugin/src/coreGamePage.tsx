@@ -161,7 +161,36 @@ ${primaryCss(".core-walkthrough-strip .DialogButton", [".core-walkthrough-strip 
   border-radius:5px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:#FFFFFF!important;font-size:16px!important;font-weight:500}
 .core-guide-rows .DialogButton.core-guide-row .core-guide-source{font-size:13px;color:#9AA4AE;white-space:nowrap}
 .core-guide-rows .DialogButton.core-guide-row:is(.gpfocus,:focus-visible){${focusCssText("row", { important: true })};border-bottom-color:transparent!important}
+${CORE_COMMUNITY_ROM_CSS_3425()}`;
+// 3.4.25 (AF4, tour 3.4.24 33-game-rom-community): on a ROM page the same pane (div.core-community-guides
+// [data-core-community-guides="rom"]) drew its rows and pills as grey slabs (rgb(42,47,54), 9 px radius, steel 16 px / 500)
+// and Start Walkthrough in #2A2F36: The Collector's page sheet paints every plain button of its page,
+// `.romm-core-page button.DialogButton:not([class*="romm-"]):not([style*="background"])` (specificity 0,4,1), which out-ranks
+// the pane's own rules (0,3,0 and less). The pane's rules are repeated here scoped by the pane's own marks (each one is
+// proven on the snapshot: data-core-community-guides, data-core-walkthrough-strip, data-core-guide-filters,
+// data-core-guide-rows), so they rank 0,5,0 and up and the ROM pane draws exactly as Steam's: plain hairline rows on the
+// stars, pills on the faint fill, Start Walkthrough gunmetal #23282E at rest and crimson with the white line focused.
+// Nothing changes on Steam's page (the same values, now at a higher rank). No change in The Collector is needed.
+export function CORE_COMMUNITY_ROM_CSS_3425(): string {
+  // A function, not a constant: CORE_COMMUNITY_CSS above is built at load time and calls it.
+  const P = ".core-community-guides[data-core-community-guides]";
+  const strip = `${P} .core-walkthrough-strip[data-core-walkthrough-strip] .DialogButton`;
+  const pill = `${P} .core-guide-filters[data-core-guide-filters] .DialogButton.core-guide-pill`;
+  const row = `${P} .core-guide-rows[data-core-guide-rows] .DialogButton.core-guide-row`;
+  return `/* 3.4.25 (AF4) */
+${strip}{flex:0 0 auto!important;width:auto!important;min-width:190px!important;height:42px!important;min-height:42px!important;padding:0 18px!important;border-radius:4px!important;border:0!important;font-size:16px!important;font-weight:400!important}
+${primaryCss(strip, [`${strip}.gpfocus`, `${strip}:focus-visible`])}
+${strip}{background-color:#23282E!important}
+${strip}.gpfocus,${strip}:focus-visible{background-color:#E0314A!important}
+${pill}{width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 16px!important;border-radius:999px!important;border:0!important;
+  background:rgba(255,255,255,.06)!important;background-image:none!important;color:#D6DCE4!important;font-size:14px!important;font-weight:600!important;box-shadow:none!important}
+${pill}[aria-pressed="true"]{color:#FFFFFF!important;${focusCssText("under", { important: true })}}
+${pill}:is(.gpfocus,:focus-visible){${focusCssText("under", { important: true })}}
+${row}{width:100%!important;min-width:0!important;height:auto!important;min-height:52px!important;padding:10px 16px 10px 18px!important;display:flex!important;align-items:center;justify-content:space-between;gap:16px;
+  border-radius:5px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:#FFFFFF!important;font-size:16px!important;font-weight:500!important}
+${row}:is(.gpfocus,:focus-visible){${focusCssText("row", { important: true })};border-bottom-color:transparent!important}
 `;
+}
 const gameLocale = () => String(host().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
 export const WALKTHROUGH_OPENED_KEY = "core.walkthrough.opened.";
 // 3.4.24 (AD3): a ROM drawn through core.gameView.WalkthroughGuides may have no app id: its title (and console) keys it.

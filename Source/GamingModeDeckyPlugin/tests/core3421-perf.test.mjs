@@ -158,6 +158,8 @@ test("Y1: the keeper waits for Steam's scroll to stop, then scrolls once", () =>
   const doc = { defaultView: view, getElementsByClassName: () => [item], addEventListener: (type, fn) => { listeners[type] = fn; }, removeEventListener: () => {} };
   const stop = keeper.installLibraryKeeper(doc);
   listeners.focusin();
+  // 3.4.25 (AH4): the keeper reads the scroll position at the focus move; Steam has started its own scroll since.
+  scrollTop = 20;
   timers.shift()(); // first look: the scroll position is new, look again
   scrollTop = 40; timers.shift()(); // still moving
   timers.shift()(); // still: scroll by the difference

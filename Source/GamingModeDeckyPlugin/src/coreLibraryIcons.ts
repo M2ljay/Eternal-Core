@@ -135,13 +135,19 @@ export type IconPick = { url?: string; source: IconSource };
 // shape, coreUiStyles.ts libraryBrandIconCss) as one purple helmet when its tab is open. Nothing is redrawn: the three
 // paths are the master's; only the visor's black fill becomes a cut-out.
 export const NERVEGEAR_TAB_KEY = "vr";
+// 3.4.25 (AK1, Vonn's TV photo: the NerveGear a solid full-height silhouette overhanging the label's cap height and
+// baseline, the other tab icons lighter glyphs with their own padding; 12-library-vr capture: their glyphs 9-15 px tall
+// in the shared CORE_TAB_ICON_PX box, the helmet ~22 px). The helmet's shell spans y -21.5..19.4 (41 units, centred at
+// -1): drawn in a 66-unit box centred on it, it is 41/66 of the 24 px icon box, about 15 px tall, so its top and bottom
+// line up with INSTALLED's tray and PLAYSTATION's pad. Same box as every tab icon; only its padding grew.
+export const NERVEGEAR_VIEWBOX_3425 = "-33 -34 66 66";
 let nerveGearUrl: string | undefined;
 export function nerveGearIconSvg(): string {
   const heart = String(FAMILY_HEARTS.aincrad.mono);
   const paths = heart.match(/<path\b[^>]*\/>/g) ?? [];
   const shell = paths.find(p => /fill="#FFFFFF"/i.test(p)), visor = paths.find(p => /fill="#000000"/i.test(p)), rest = paths.filter(p => p !== shell && p !== visor);
   if (!shell || !visor) throw new Error("aincrad mono heart: shell or visor not found");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 44 44" width="256" height="256"><defs><mask id="core-vr-visor" maskUnits="userSpaceOnUse" x="-22" y="-22" width="44" height="44">` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${NERVEGEAR_VIEWBOX_3425}" width="256" height="256"><defs><mask id="core-vr-visor" maskUnits="userSpaceOnUse" x="-22" y="-22" width="44" height="44">` +
     `<rect x="-22" y="-22" width="44" height="44" fill="#FFFFFF"/>${visor}</mask></defs><g mask="url(#core-vr-visor)">${shell}</g>${rest.join("")}</svg>`;
 }
 export function nerveGearIconUrl(): string {
