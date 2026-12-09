@@ -911,3 +911,13 @@ Findings:
   Eternal-Core is a public repo and its releases are public, so bundling them would republish other companies' images.
   Proposed: same rule as ColorGrade: Core reads them from %APPDATA%\GamingMode\controllers\ on the PC (copied there once,
   never committed or shipped); a generic Core-drawn controller outline is the fallback. Awaiting Vonn.
+
+## AY: Mark IV scope (Vonn 9 Dec 16:53)
+
+- The new achievements system is Mark V: AT3/AT4 (RetroAchievements toasts, emulator popups muted), AX6 (rarity ladder
+  on toasts, Home, game pages, Completed), the achievement toast design and chimes (AU3, AU6) and the auto-screenshot
+  toggle (AX5). All of Gemini's notes are kept verbatim in docs/eternal/MARK-V-ACHIEVEMENTS.md.
+- The toast redesign it rests on (AU1, AU2, AX3) and the controller toasts (AX4) go with it to Mark V (Jarvis's reading;
+  Vonn to correct). Mark IV keeps only bug fixes: AU4's unread dots and badge count, AU5's cut-off Notifications page.
+- Mark IV finishes by clearing bugs: AW/AX1, the in-game Steam menu and Quick Access look (needs a 3.4.27 in-game
+  snapshot), AV leftovers confirmed on the TV, then stop adding and move to Mark V.
