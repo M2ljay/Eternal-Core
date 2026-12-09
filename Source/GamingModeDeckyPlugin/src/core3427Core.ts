@@ -3,6 +3,7 @@
 // the jpgs). Pure helpers, stylesheet builders, two small marks (Settings, Library covers) and this round's tour checks
 // (checks3427Core, wired into coreUiChecks.ts pageChecks). No has-selector and no class-substring selector anywhere.
 // Self-contained but for the learned class store (coreLearnedClasses.ts, itself import-free).
+import { COVER_BAR_RESCAN_MS } from "./core3428Perf"; // 3.4.28 (AW7/AX1)
 import { learnedLibraryBar3427, learnedSettingsSlab3427, learnedSettingsText3427, learnLibraryBar3427, learnSettingsSlab3427, learnSettingsText3427 } from "./coreLearnedClasses";
 
 export type CheckResult3427 = { id: string; ok: boolean; why?: string; where?: string };
@@ -161,7 +162,10 @@ export function settings3427Css(dialogs: string[], root = "html[data-core-ui]"):
 // learned; the stylesheet then paints it crimson from the first frame. Once learned, the scan stops.
 export const COVER_BAR_ATTRIBUTE = "data-core-cover-bar";
 export const LIBRARY_BAR_SCAN = 48;
-export function markLibraryBars3427(doc: any, library: string | undefined, box: string | undefined): number {
+// 3.4.28 (AW7/AX1, core3428Perf.ts COVER_BAR_RESCAN_MS): a cover read without a bar is not read again for a while (each read
+// is up to 16 computed styles), so a download that never shows a bar does not rescan 48 covers on every pass.
+const coverBarSeen = new WeakMap<object, number>();
+export function markLibraryBars3427(doc: any, library: string | undefined, box: string | undefined, now: number = Date.now()): number {
   const view = doc?.defaultView;
   if (!view || !library || !box) return 0;
   try { if (!doc.documentElement?.hasAttribute?.("data-core-dl") || learnedLibraryBar3427().length) return 0; } catch { return 0; }
@@ -169,6 +173,8 @@ export function markLibraryBars3427(doc: any, library: string | undefined, box: 
   let covers: any[] = [];
   try { covers = Array.from(doc.querySelectorAll(`${library} ${box}`)).slice(0, LIBRARY_BAR_SCAN) as any[]; } catch { covers = []; }
   for (const cover of covers) {
+    const seen = cover && typeof cover === "object" ? coverBarSeen.get(cover) : undefined;
+    if (seen !== undefined && now - seen < COVER_BAR_RESCAN_MS) continue;
     let parts: any[] = [];
     try { parts = Array.from(cover.querySelectorAll(":scope > :not(:first-child) *")).slice(0, 16) as any[]; } catch { parts = []; }
     for (const part of parts) {
@@ -181,6 +187,7 @@ export function markLibraryBars3427(doc: any, library: string | undefined, box: 
         learnLibraryBar3427(part);
       } catch { /* Next. */ }
     }
+    try { if (cover && typeof cover === "object") coverBarSeen.set(cover, now); } catch { /* Read again next pass. */ }
   }
   return marked;
 }

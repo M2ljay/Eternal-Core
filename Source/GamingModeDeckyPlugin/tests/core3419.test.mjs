@@ -59,7 +59,8 @@ test("W13: on Home's and the Library's grids an unreachable next row fails the t
   assert.equal(tour.gridWalkFailure("page", true, 12), null, "other pages keep warnings");
   const engine = source("coreUiTour.ts");
   assert.match(engine, /scroll: scope === "qam" \? false : scope === "game" \? true : "grid",/);
-  assert.match(engine, /await record\(`\$\{key\}-\$\{n\}`, `\$\{title\} \(\$\{n\}\)`, failure, true, failure \? null : walkWarning\(summary\), summary\);/, "the failure is the page's failure");
+  // 3.4.28 (AW7/AX1): the warning is the walk's and the Core-task check's (warned); a failure still stands alone.
+  assert.match(engine, /const warned = failure \? null : \[walkWarning\(summary\), coreTaskWarning3428\(key, perf\)\][^\n]*\n\s+await record\(`\$\{key\}-\$\{n\}`, `\$\{title\} \(\$\{n\}\)`, failure, true, warned, summary\);/, "the failure is the page's failure");
   assert.match(source("CoreUiTourPanel.tsx"), /lower: \(\) => \{/, "the walker counts what lies below the row it stopped on");
 });
 

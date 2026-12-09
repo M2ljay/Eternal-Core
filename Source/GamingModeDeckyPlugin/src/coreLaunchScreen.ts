@@ -23,6 +23,7 @@ import type { LaunchCopy, LaunchSteps } from "./coreFoldLocale";
 import { CORE_FONT_DISPLAY_FAMILY, CORE_FONT_DISPLAY_VAR, CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { createStarfield, prepareSurface, STARFIELD_MAX_COUNT } from "./coreStarfield";
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
+import { handoffDelay3428 } from "./core3428Perf"; // 3.4.28 (BB5)
 
 export type LaunchSettings = { enabled: boolean; launch_info: boolean; timeout_enabled: boolean; timeout_seconds: number; exit_delay_seconds: number; imported_from?: string };
 export const DEFAULT_LAUNCH_SETTINGS: LaunchSettings = { enabled: true, launch_info: true, timeout_enabled: false, timeout_seconds: 50, exit_delay_seconds: 3 };
@@ -348,6 +349,8 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
   let blurredEarly = false;
   // 3.4.24 (AD14): Warp stands aside for one of Steam's dialogs (the screen kept, only hidden), and why.
   let aside = false;
+  // 3.4.28 (BB5): when the game's process was first seen running (now()), for the hand-off after its window.
+  let runningAtMs: number | undefined;
   const trace = (line: string) => { try { deps.log?.(`${LAUNCH_LOG_PREFIX} ${line}`); } catch { /* Diagnostics only. */ } };
   const arm = (name: string, ms: number, fn: () => void) => { if (handles[name] !== undefined) timers.clear(handles[name]); handles[name] = timers.set(() => { handles[name] = undefined; fn(); }, Math.max(0, ms)); };
   const disarm = () => { for (const name of Object.keys(handles)) { if (handles[name] !== undefined) timers.clear(handles[name]); handles[name] = undefined; } };
@@ -474,7 +477,7 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     root = undefined; sky = undefined;
     const was = appid;
     appid = 0; step = ""; running = false; ready = false; progress = 0; phase = "";
-    blurredEarly = false; aside = false;
+    blurredEarly = false; aside = false; runningAtMs = undefined;
     if (!el) { stars?.stop(); return; }
     trace(`Warp closed (${reason}, app ${was}, shown ${Math.round(now() - shownAt)} ms)`);
     if (readWarpReport()?.appid === was && readWarpReport()?.closedAt === undefined) patchWarpReport({ closedAt: Date.now(), reason, ready: reason === "game ready" });
@@ -502,6 +505,7 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     try { root = render(doc, id); } catch (error) { root = undefined; trace(`Warp could not be drawn (app ${id}: ${String((error as any)?.message ?? error).slice(0, 120)})`); return; }
     trace(`Warp shown (app ${id}, exit delay ${settings.exit_delay_seconds} s${settings.timeout_enabled ? `, timeout ${settings.timeout_seconds} s` : ""})`);
     try { sky = startSky(doc, root, reducedNow(doc)); } catch { sky = undefined; }
+    runningAtMs = undefined; // 3.4.28 (BB5)
     appid = id; shownAt = now(); running = false; ready = false; progress = 0; phase = "showing";
     setWarpReport({ appid: id, shownAt: Date.now(), aside: 0 });
     setStep("starting");
@@ -545,7 +549,11 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     if (!root || phase === "warp") return;
     ready = true; phase = "ready";
     setProgress(1);
-    const delay = deps.settings().exit_delay_seconds * 1000;
+    // 3.4.28 (BB5, in-game tour 173535: the window at +6.35 s, Warp closed at +9.36 s): the exit delay counts from the game's
+    // process starting, so after its window Warp holds only what is left of it, and at least the warp's hand-off
+    // (core3428Perf.ts handoffDelay3428); a window that comes late is not held again for the whole delay.
+    const delay = handoffDelay3428(deps.settings().exit_delay_seconds * 1000, runningAtMs === undefined ? undefined : now() - runningAtMs, reducedNow(rootDoc), WARP_MS);
+    if (readWarpReport()?.appid === appid && readWarpReport()?.readyAt === undefined) patchWarpReport({ readyAt: Date.now(), holdMs: Math.round(delay) });
     if (handles.stall !== undefined) { timers.clear(handles.stall); handles.stall = undefined; }
     try { root.classList.remove("core-ls-stalled"); } catch { /* Ready anyway. */ }
     const plan = warpPlan(delay, reducedNow(rootDoc));
@@ -583,6 +591,7 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
       if (!root || (id && appid && id !== appid)) return;
       if (!isRunning) { close("game stopped"); return; }
       running = true;
+      runningAtMs ??= now(); // 3.4.28 (BB5)
       if (readWarpReport()?.runningAt === undefined) patchWarpReport({ runningAt: Date.now() });
       comeBack("the game runs");
       setStep("waitingGame");
@@ -606,7 +615,8 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
 
 // 3.4.24 (AD17): the last launch as Warp saw it, for the UI Tour's in-game pass (coreUiTour.ts inGameSteps): whether Warp
 // showed, how often it stepped aside, when the game's process ran, and when and why Warp closed. Times are Date.now().
-export type WarpReport = { appid: number; shownAt: number; aside: number; runningAt?: number; closedAt?: number; reason?: string; ready?: boolean };
+// 3.4.28 (BB5): `readyAt` when the game's window took the foreground, `holdMs` what Warp then meant to hold.
+export type WarpReport = { appid: number; shownAt: number; aside: number; runningAt?: number; closedAt?: number; reason?: string; ready?: boolean; readyAt?: number; holdMs?: number };
 const REPORT_KEY = Symbol.for("core.launch.warpReport.v1");
 export function setWarpReport(report: WarpReport | undefined): void { try { (globalThis as any)[REPORT_KEY] = report; } catch { /* Diagnostics only. */ } }
 export function readWarpReport(): WarpReport | undefined { try { return (globalThis as any)[REPORT_KEY]; } catch { return undefined; } }

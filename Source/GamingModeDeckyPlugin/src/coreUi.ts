@@ -33,6 +33,8 @@ import { downloadsHub, steamDownloadItems3427 } from "./coreDownloadsHub3426";
 import { markLibraryBars3427, markSettings3427 } from "./core3427Core";
 // 3.4.28 (BA3/BC5): the game page holds still while the focus moves along the play bar (corePages3428.ts).
 import { installPlayBarStill3428 } from "./corePages3428";
+// 3.4.28 (agent m4/3428-perf: AW7/AX1): the Library's layout work waits for the scrolling to stop.
+import { deferLibraryWork3428, libraryCatchUpDue3428, LIBRARY_CATCHUP_POLL_MS } from "./core3428Perf";
 // AS5: what the Downloads line names, from Steam's items and The Collector's queue (coreDownloads.ts downloadsHeadline3427).
 function downloadsHeadlineNow3427(): DownloadsHeadline {
   const store = (window as any).appStore;
@@ -358,6 +360,9 @@ export function createCoreUi(deps: CoreUiDeps) {
   let loop: any, last: number | undefined, timer: any, disposed = false;
   // 3.4.20 (X10): when a page last scrolled (deps.now); the stars hold still while a page scrolls (STAR_SCROLL_HOLD_MS).
   let lastScrollAt = Number.NEGATIVE_INFINITY;
+  // 3.4.28 (AW7/AX1, core3428Perf.ts): why the running pass runs ("" for a direct sync), and the Library catch-up a pass
+  // that landed mid-scroll left behind (when it was first left, its poll timer).
+  let passReason = "", libraryCatchUpSince: number | undefined, libraryCatchUpTimer: any;
   let unpin: (() => void) | undefined, pinTries = 0;
   const orbs = new Set<HTMLElement>();
   // Every inline style Core UI writes on Steam's elements (full height, the logo band), undone on off.
@@ -1931,7 +1936,12 @@ export function createCoreUi(deps: CoreUiDeps) {
         try { if (!playBarStillWatch.has(doc)) playBarStillWatch.set(doc, installPlayBarStill3428(doc, () => sheet?.dom?.playSection, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
-        phase("library", () => { markLibrary(doc, dom, route); });
+        // 3.4.28 (AW7/AX1): a settle, mutation or resize pass while the Library scrolls leaves its layout reads (the
+        // tiles' boxes, the grid's computed style, the strip, the cover badges, the cover-bar scan) to one catch-up once
+        // the scrolling stops: mid-scroll each read is a forced layout of the grid Steam is still adding rows to.
+        const holdLibrary = deferLibraryWork3428({ reason: passReason, route, now: deps.now(), scrollAt: lastScrollAt });
+        if (holdLibrary) libraryCatchUp3428();
+        else phase("library", () => { markLibrary(doc, dom, route); });
         phase("game", () => { markGamePage(doc, dom, route); });
         phase("tabs", () => { markTabRows(doc, dom); });
         if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
@@ -1944,7 +1954,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (route === "settings") { try { markSteamSegments(doc); } catch { /* Steam's blue stays. */ } }
         // 3.4.27 (AS8, AS12): Steam Settings' resting plates and blue words; Steam's cyan bar on Library covers (core3427Core.ts).
         if (route === "settings") { try { markSettings3427(doc); } catch { /* Steam's look stays. */ } }
-        if (route === "library") { try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ } }
+        if (route === "library" && !holdLibrary) { try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ } }
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         phase("downloads", () => { markDownloadsIdle(doc, dom); });
@@ -2087,12 +2097,38 @@ export function createCoreUi(deps: CoreUiDeps) {
     try { if (target?.closest?.(`[${FOCUS_STRIP_ATTRIBUTE}]`)) return false; } catch { /* Counted. */ }
     return true;
   }
+  // 3.4.28 (AW7/AX1): the Library's layout work a pass left while the grid scrolled, run once the scrolling stops (or after
+  // LIBRARY_CATCHUP_MAX_MS), alone in its own task, on every styled document, while the Library is still the route.
+  function libraryCatchUp3428() {
+    libraryCatchUpSince ??= deps.now();
+    if (libraryCatchUpTimer !== undefined) return;
+    const poll = () => {
+      libraryCatchUpTimer = undefined;
+      if (disposed || libraryCatchUpSince === undefined) return;
+      if (!libraryCatchUpDue3428({ now: deps.now(), scrollAt: lastScrollAt, since: libraryCatchUpSince })) { libraryCatchUpTimer = later(poll, LIBRARY_CATCHUP_POLL_MS); return; }
+      libraryCatchUpSince = undefined;
+      const route = routeHead(read(() => deps.route?.()));
+      if (route !== "library") return;
+      const dom = sheet?.dom ?? lastDom;
+      perfTime("pass-library-idle", () => {
+        for (const doc of [...styles.keys()]) {
+          try { markLibrary(doc, dom, route); } catch { /* The next pass. */ }
+          try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ }
+        }
+      });
+      for (const observer of observers.values()) { try { observer.takeRecords?.(); } catch { /* Gone. */ } }
+    };
+    libraryCatchUpTimer = later(poll, LIBRARY_CATCHUP_POLL_MS);
+    if (libraryCatchUpTimer === undefined) poll();
+  }
   function pass(reason: string) {
     if (disposed) return;
     passTimer = undefined;
     pagePending = false;
     lastPassAt = deps.now();
+    passReason = reason; // 3.4.28 (AW7/AX1)
     try { perfTime("ui-pass", sync); } finally {
+      passReason = "";
       perfCount(`ui-pass:${reason}`);
       for (const observer of observers.values()) { try { observer.takeRecords?.(); } catch { /* Gone. */ } }
     }
@@ -2181,6 +2217,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       try { deps.every.stop(sideTimer); } catch {}
       try { deps.every.stop(routeTimer); } catch {}
       if (passTimer !== undefined) cancelLater(passTimer);
+      if (libraryCatchUpTimer !== undefined) { cancelLater(libraryCatchUpTimer); libraryCatchUpTimer = undefined; } // 3.4.28 (AW7/AX1)
       for (const handle of settleTimers.splice(0)) cancelLater(handle);
       teardown();
       disposed = true;

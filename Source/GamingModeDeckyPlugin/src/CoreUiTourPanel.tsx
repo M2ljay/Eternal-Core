@@ -23,6 +23,7 @@ import { requestQuickPane } from "./coreQuickPanel";
 import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe, type WalkStep, type SettingsSyncSample, type SETTINGS_SYNC } from "./coreUiTour";
 import { AB_KIND_VARIANTS, abVerdict, applyStyleVariant, bisectNext, coreSheetText, restoreStyleVariant, sheetGroups, sheetStats } from "./coreStyleAb";
 import { attributeLongTasks, perfDelta, perfSnapshot, perfSpanList, perfSpans, type PerfCounters } from "./corePerf";
+import { longestCoreSpan3428 } from "./core3428Perf"; // 3.4.28 (AW7/AX1)
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId, setDeckyTabTourReveal } from "./deckyNativeTabPreference";
@@ -756,6 +757,10 @@ export function startTourPerf(): PerfProbe | undefined {
   let core: PerfCounters = {}, coreFrom = perfSnapshot();
   const gaps: Array<[number, number]> = [];
   let pausedAt = 0;
+  // 3.4.28 (AW7/AX1): Core's spans are in absolute time (corePerf.ts), so the walk's start and its paused gaps are too.
+  const absNow = () => { try { return (Number(performance.timeOrigin) || 0) + performance.now(); } catch { return Date.now(); } };
+  const startedAbs = absNow(), gapsAbs: Array<[number, number]> = [];
+  let pausedAbs = 0;
   const tick = (time: number) => {
     if (done) return;
     if (!paused) { if (last !== undefined) deltas.push(time - last); last = time; }
@@ -799,12 +804,14 @@ export function startTourPerf(): PerfProbe | undefined {
     const kept = tasks.filter(task => !inGap(task.start));
     let split: ReturnType<typeof attributeLongTasks> | undefined;
     try { split = attributeLongTasks(kept.map(task => ({ start: task.abs, duration: task.duration })), perfSpanList()); } catch { split = undefined; }
-    return perfSummary({ elapsedMs: elapsed + running, deltas, longTasks: kept, mutations, core, longTaskSplit: split });
+    let coreTask: { ms: number; by: string } | undefined;
+    try { coreTask = longestCoreSpan3428(perfSpanList(), startedAbs, gapsAbs); } catch { coreTask = undefined; }
+    return perfSummary({ elapsedMs: elapsed + running, deltas, longTasks: kept, mutations, core, longTaskSplit: split, coreTask });
   };
   return {
     read,
-    pause: () => { if (paused || done) return; addCore(); elapsed += now() - since; paused = true; pausedAt = now(); last = undefined; },
-    resume: () => { if (!paused || done) return; gaps.push([pausedAt, now()]); paused = false; since = now(); coreFrom = perfSnapshot(); },
+    pause: () => { if (paused || done) return; addCore(); elapsed += now() - since; paused = true; pausedAt = now(); pausedAbs = absNow(); last = undefined; },
+    resume: () => { if (!paused || done) return; gaps.push([pausedAt, now()]); gapsAbs.push([pausedAbs, absNow()]); paused = false; since = now(); coreFrom = perfSnapshot(); },
     stop: () => {
       if (done) return undefined;
       const result = read();
