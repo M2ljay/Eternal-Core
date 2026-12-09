@@ -413,3 +413,67 @@ export function liveHasSelectors(css: string, limit = 12): string[] {
   }
   return out;
 }
+
+// ---- 3.4.25 (AF7, tour 3.4.24: Core's own scripting during a Library scroll 45-77 ms/s, up from 17-22, all of the rise
+// the marks: has-marks-focus 58-81 runs a second, has-marks ~30 ms a run on every DOM change outside the grid) ----
+// A DOM change no longer re-queries every mark over the whole document. Each element is marked once, when it arrives:
+// the run looks only at the new subtrees (their elements that match a mark's subject) and at the chain of ancestors
+// above every change (whose :has() result an added or removed child can flip), each element at most once per run. A
+// mark's subject is read first with the plain selector before its :has() (cheap: no relational matching), and only
+// the elements it finds are tested with the full query. Passes (route change, a resize) still write every mark.
+
+// The mark's query without its trailing :has(arg) (a bare combinator gets "*"); undefined when the query does not end
+// that way (such a mark is tested on its full query). Pure.
+const prefixes = new WeakMap<HasMark, string | null>();
+export function hasMarkPrefix(mark: HasMark): string | undefined {
+  const cached = prefixes.get(mark);
+  if (cached !== undefined) return cached ?? undefined;
+  const tail = `:has(${mark.arg})`;
+  let out: string | null = null;
+  if (mark.query.endsWith(tail)) {
+    const head = mark.query.slice(0, mark.query.length - tail.length);
+    const trimmed = head.trimEnd();
+    out = !trimmed ? "*" : /[\s>+~]$/.test(head) ? `${trimmed} *` : trimmed;
+  }
+  prefixes.set(mark, out);
+  return out ?? undefined;
+}
+
+// Writes the non-focus marks on the elements inside `subtrees` (each root and everything under it) and on the ancestors
+// of `chains` and of every subtree root, each element tested once. Answers how many attributes changed. Never throws.
+export function applyHasMarksIn(doc: Document, marks: HasMark[], state: HasMarkState, subtrees: Element[], chains: Element[] = []): number {
+  let changed = 0;
+  const roots = subtrees.filter(node => { try { return node?.nodeType === 1 && node.isConnected && node.ownerDocument === doc; } catch { return false; } });
+  const ancestors = new Set<Element>();
+  for (const start of [...roots, ...chains]) {
+    let node: Element | null = null;
+    try { node = start?.isConnected ? (roots.includes(start) ? start.parentElement : start) : null; } catch { node = null; }
+    for (let i = 0; node && i < 64 && !ancestors.has(node); i++, node = node.parentElement) ancestors.add(node);
+  }
+  for (const mark of marks) {
+    if (mark.focus) continue;
+    const prefix = hasMarkPrefix(mark);
+    const seen = new Set<Element>();
+    const test = (element: Element) => {
+      if (seen.has(element)) return;
+      seen.add(element);
+      let want = false;
+      try { want = element.matches(mark.query); } catch { return; }
+      let was = state.marked.get(mark.attr);
+      if (!was) { was = new Set(); state.marked.set(mark.attr, was); }
+      const has = element.hasAttribute(mark.attr);
+      if (want && !has) { try { element.setAttribute(mark.attr, ""); changed++; } catch { /* Not markable. */ } }
+      if (!want && has) { try { element.removeAttribute(mark.attr); changed++; } catch { /* Gone. */ } }
+      if (want) was.add(element); else was.delete(element);
+    };
+    const subject = (element: Element) => { try { return prefix ? element.matches(prefix) : true; } catch { return false; } };
+    for (const root of roots) {
+      if (subject(root)) test(root);
+      let inside: Element[] = [];
+      try { inside = Array.from(root.querySelectorAll(prefix ?? mark.query)); } catch { inside = []; }
+      for (const element of inside) test(element);
+    }
+    for (const element of ancestors) if (subject(element)) test(element);
+  }
+  return changed;
+}

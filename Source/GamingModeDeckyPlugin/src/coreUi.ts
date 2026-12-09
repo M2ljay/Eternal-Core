@@ -53,6 +53,8 @@ import { perfCount, perfTime } from "./corePerf";
 import { installLibraryKeeper } from "./coreLibraryKeeper";
 // 3.4.24 (AD1): the attributes that stand for the sheet's former :has() rules.
 import { applyHasMarks, clearHasMarks, newHasMarkState, type HasMark, type HasMarkState } from "./coreHasMarks";
+// 3.4.25 (AF7): marks written once per element, on the parts of the page that changed.
+import { applyHasMarksIn } from "./coreHasMarks";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
@@ -348,7 +350,10 @@ export function createCoreUi(deps: CoreUiDeps) {
   const focusWatch = new Map<Document, (event: any) => void>();
   // 3.4.24 (AD1): per document, the elements carrying each :has() mark (coreHasMarks.ts), the marks they were written
   // for, the focus watch that re-marks the focus-state marks, and a frame already asked for.
-  const hasState = new Map<Document, { state: HasMarkState; marks?: HasMark[]; focus?: (event: any) => void; frame?: any; frameFocusOnly?: boolean }>();
+  const hasState = new Map<Document, { state: HasMarkState; marks?: HasMark[]; focus?: (event: any) => void; frame?: any; frameFocusOnly?: boolean;
+    // 3.4.25 (AF7): a frame's pending work: the whole document (full), or only the subtrees a DOM change added and the
+    // elements whose children changed (their ancestors are re-tested).
+    frameFull?: boolean; subtrees?: Set<Element>; chains?: Set<Element> }>();
   // At most HAS_BUDGET_MS of mutation- and focus-driven re-marking a second (a pass always re-marks).
   const HAS_BUDGET_MS = 24;
   let hasWindowStart = 0, hasSpent = 0;
@@ -973,10 +978,12 @@ export function createCoreUi(deps: CoreUiDeps) {
     let found: Element[] = [];
     try { found = Array.from(doc.querySelectorAll(dom.header)).slice(0, 4); } catch { found = []; }
     const state = headerState(hidden, backed);
+    // 3.4.25 (AF7): whether any bar's state changed (the focus marks follow only a change, below).
+    let headerChanged = false;
     for (const element of found) {
       try {
-        if (state) { if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state) element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state); }
-        else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null) element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
+        if (state) { if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state) { element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state); headerChanged = true; } }
+        else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null) { element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE); headerChanged = true; }
         chromes.add(element);
         // 3.4.18 (V27b): Steam's indicator is marked and hidden whatever Core's reading of the download says (3.4.15 hid
         // it only while Core showed a ring, so a patching download showed Steam's square icon and no ring).
@@ -984,7 +991,10 @@ export function createCoreUi(deps: CoreUiDeps) {
       } catch { /* The bar stays as it is. */ }
     }
     // 3.4.24 (AD1): the footer's stars follow the bar's "backed" state (a focus-state :has() mark).
-    if (hasState.has(doc)) markHasSoon(doc, "focus");
+    // 3.4.25 (AF7, tour 3.4.24: has-marks-focus ran 58-81 times a second during every Library scroll, 15-27 ms/s): this
+    // runs once per scroll frame (updateHeader), so it re-marked on every scroll tick though the bar's state had not
+    // changed. The focus marks are now re-written only when it changes (a focus move still re-marks: focusin).
+    if (headerChanged && hasState.has(doc)) markHasSoon(doc, "focus");
   }
   function headerHeight(doc: Document, dom: CoreUiSheet["dom"]): number {
     try { const bar = dom.header ? doc.querySelector(dom.header) : null; return bar ? Math.round(bar.getBoundingClientRect().height) || 0 : 0; } catch { return 0; }
@@ -1287,20 +1297,41 @@ export function createCoreUi(deps: CoreUiDeps) {
     perfTime(only ? "has-marks-focus" : "has-marks", () => { try { applyHasMarks(doc, marks, entry!.state, only); } catch { /* The next pass marks. */ } });
     return Math.max(0, deps.now() - start);
   }
+  // 3.4.25 (AF7): the non-focus marks on a DOM change's parts only (coreHasMarks.ts applyHasMarksIn). Answers the time.
+  function markHasIn(doc: Document, subtrees: Element[], chains: Element[]): number {
+    const marks = sheet?.hasMarks;
+    const entry = hasState.get(doc);
+    if (!entry || !marks?.length) return 0;
+    if (entry.marks !== marks) return markHas(doc);
+    const start = deps.now();
+    perfTime("has-marks-new", () => { try { applyHasMarksIn(doc, marks, entry.state, subtrees, chains); } catch { /* The next pass marks. */ } });
+    return Math.max(0, deps.now() - start);
+  }
   // Re-marks before the next frame paints (one frame asked for at a time), within the budget; a pass catches up anything
   // the budget left.
-  function markHasSoon(doc: Document, only?: "focus") {
+  // 3.4.25 (AF7): `scope` (a DOM change's new subtrees and changed parents) limits a non-focus run to those parts.
+  function markHasSoon(doc: Document, only?: "focus", scope?: { subtrees: Element[]; chains: Element[] }) {
     const entry = hasState.get(doc);
     if (!entry || !sheet?.hasMarks?.length) return;
+    if (!only) {
+      if (scope && !entry.frameFull) {
+        entry.subtrees ??= new Set(); entry.chains ??= new Set();
+        for (const node of scope.subtrees) entry.subtrees.add(node);
+        for (const node of scope.chains) entry.chains.add(node);
+      } else if (!scope) { entry.frameFull = true; entry.subtrees = undefined; entry.chains = undefined; }
+    }
     if (entry.frame !== undefined) { if (!only) entry.frameFocusOnly = false; return; }
     const now = deps.now();
     if (now - hasWindowStart > 1000) { hasWindowStart = now; hasSpent = 0; }
-    if (hasSpent > HAS_BUDGET_MS) { if (!only) requestPass("has-budget"); return; }
+    if (hasSpent > HAS_BUDGET_MS) { entry.subtrees = entry.chains = undefined; entry.frameFull = false; if (!only) requestPass("has-budget"); return; }
     entry.frameFocusOnly = only === "focus";
     const run = () => {
       entry.frame = undefined;
+      const full = !!entry.frameFull, subtrees = entry.subtrees, chains = entry.chains;
+      entry.frameFull = false; entry.subtrees = entry.chains = undefined;
       if (disposed || !styles.has(doc)) return;
-      hasSpent += markHas(doc, entry.frameFocusOnly ? "focus" : undefined);
+      if (entry.frameFocusOnly || full || !(subtrees?.size || chains?.size)) { hasSpent += markHas(doc, entry.frameFocusOnly ? "focus" : undefined); return; }
+      hasSpent += markHasIn(doc, [...subtrees!], [...(chains ?? [])]);
     };
     try {
       const view: any = doc.defaultView;
@@ -1354,9 +1385,17 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (routeChanged()) { passNow("route", true); return; }
         // 3.4.24 (AD1): a new element outside the Library's grid also gets its :has() marks before this frame paints.
         let fresh = false;
-        for (const record of records) { if (pageChange(record)) { fresh = true; break; } }
+        // 3.4.25 (AF7): the new elements and the changed parents, so only they are marked (each element once).
+        const subtrees: Element[] = [], chains: Element[] = [];
+        for (const record of records) {
+          if (!pageChange(record)) continue;
+          fresh = true;
+          if (record.target?.nodeType === 1) chains.push(record.target);
+          const nodes = record.addedNodes;
+          for (let i = 0; nodes && i < nodes.length && subtrees.length < 64; i++) if (nodes[i]?.nodeType === 1) subtrees.push(nodes[i]);
+        }
         if (fresh && !pagePending) { pagePending = true; requestPass("mutation"); }
-        if (fresh) markHasSoon(doc);
+        if (fresh) markHasSoon(doc, undefined, subtrees.length < 64 ? { subtrees, chains } : undefined);
         // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
         // what it scanned), at most once a second, never the whole pass.
         if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => (scroller as any).contains?.(record.target)))) {

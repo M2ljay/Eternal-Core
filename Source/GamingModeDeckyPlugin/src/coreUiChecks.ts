@@ -558,6 +558,8 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3424InGame(doc, dom as Checks3424InGameDom),
     // 3.4.24 (agent m4/3424-perf: AD1 :has(), AD2 Library line, AD7 search, AD8 Apps icons, AD11 animations, AD13 Club).
     ...checks3424Perf(doc),
+    // 3.4.25 (agent m4/3425-core: AF2, AF3, AF4, AH4, AK1).
+    ...checks3425Core(doc, dom),
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2154,6 +2156,9 @@ export function checkPlayOpaque(doc: any, play?: string): CheckResult[] {
       for (const pseudo of ["::before", "::after"]) {
         const p = view.getComputedStyle(node, pseudo);
         if (!p || p.content === "none" || p.content === "normal" || p.display === "none") continue;
+        // 3.4.25 (AF3): a layer drawn under the row's content (the action row's scrim, ::before at z-index -1 inside its
+        // isolated row) cannot cover or tint Play; 3.4.24's probe named it ("ActionRow::before has opacity 0.72").
+        if (Number.parseInt(String(p.zIndex), 10) < 0) continue;
         layers.push({ where: `${label(node)}${pseudo}`, filter: p.filter, backdrop: p.backdropFilter, blend: p.mixBlendMode, opacity: p.opacity });
       }
     }
@@ -2278,5 +2283,115 @@ export function checks3424Perf(doc: any): CheckResult[] {
   for (const check of [checkHasRules]) {
     try { out.push(...check(doc)); } catch { /* The next check. */ }
   }
+  return out;
+}
+
+// ---- 3.4.25 (agent m4/3425-core: AF2, AF3, AF4, AF5, AF7, AH4, AK1) ----
+//   frameScroll    on the Library, Home and game pages (data-core-route="library") Big Picture's frame
+//                  (div.BasicUI.GamepadMode) is never scrolled and is no scroll container (overflow: clip). AF2 / AH4:
+//                  22-game-steam had it at 19 px (every surface 19 px high, Play 640 against the ROM page's 664),
+//                  21-styleab-core-2 at 40 px.
+//   playStill      Steam's or a ROM's Play focused on screen one has not scrolled its page (the page's scroller at 0): the
+//                  two Play buttons then sit at the same place (AF2 parity).
+//   hdrLimit       the game page's images are held to the standard range (dynamic-range-limit: standard, where the client
+//                  knows the property): AF3, the capture lifted x1.7 while an HDR hero was on screen.
+//   romCommunity   The Collector's Community pane (Core's, data-core-community-guides="rom") draws its rows clear (no slab)
+//                  and Start Walkthrough gunmetal #23282E at rest, as Steam's (AF4).
+//   focusBand      the focused item of a Library grid or a game page's tab ends above the footer's band (AH4).
+//   tabIcons       every Library tab icon is one box size, centred on its label within 1 px (AK1).
+// AF5 (Notifications' rows) and AF7 (the marks' cost) are the walk's "unreachable" and the perf step's Core ms/s.
+export const CHECK3425_FOOTER_PX = 41;
+export const CHECK3425_GUNMETAL = "35,40,46";
+export function frameScrollVerdict(frames: Array<{ where: string; top: number; left: number; overflow: string }>): CheckResult[] {
+  if (!frames.length) return [];
+  const moved = frames.find(frame => Math.abs(frame.top) > 0.5 || Math.abs(frame.left) > 0.5);
+  if (moved) return [{ id: "frameScroll", ok: false, why: `Big Picture's frame is scrolled ${Math.round(moved.top)} px (the whole screen moved up)`, where: moved.where }];
+  const open = frames.find(frame => !/clip/.test(frame.overflow));
+  return [open ? { id: "frameScroll", ok: false, why: `Big Picture's frame can still be scrolled (overflow ${open.overflow})`, where: open.where } : { id: "frameScroll", ok: true }];
+}
+export function focusBandVerdict(item: { top: number; bottom: number } | undefined, viewportHeight: number, where = ""): CheckResult[] {
+  if (!item || !(viewportHeight > 0)) return [];
+  const bottom = viewportHeight - CHECK3425_FOOTER_PX;
+  if (item.bottom - item.top > bottom) return [];
+  return [item.bottom > bottom + 1 ? { id: "focusBand", ok: false, why: `the focused item ends ${Math.round(item.bottom - bottom)} px under the footer's top`, where } : { id: "focusBand", ok: true }];
+}
+export function tabIconsVerdict(icons: Array<{ where: string; width: number; height: number; offset: number }>): CheckResult[] {
+  if (icons.length < 2) return [];
+  const first = icons[0];
+  const odd = icons.find(icon => Math.abs(icon.width - first.width) > 0.5 || Math.abs(icon.height - first.height) > 0.5);
+  if (odd) return [{ id: "tabIcons", ok: false, why: `tab icon ${odd.width}x${odd.height} beside ${first.width}x${first.height}`, where: odd.where }];
+  const off = icons.find(icon => Math.abs(icon.offset) > 1);
+  return [off ? { id: "tabIcons", ok: false, why: `tab icon ${Math.round(off.offset * 10) / 10} px off its label's centre`, where: off.where } : { id: "tabIcons", ok: true }];
+}
+export function romCommunityVerdict(seen: { rows: string[]; start?: { fill: string; focused: boolean } }): CheckResult[] {
+  if (!seen.rows.length && !seen.start) return [];
+  const slab = seen.rows.find(fill => { const m = /rgba?\(([^)]*)\)/.exec(fill); if (!m) return false; const parts = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return parts.length >= 3 && (parts.length < 4 || parts[3] > 0.01); });
+  if (slab) return [{ id: "romCommunity", ok: false, why: `a guide row is drawn on a slab (${slab})` }];
+  if (seen.start && !seen.start.focused && rgbKey(seen.start.fill) !== CHECK3425_GUNMETAL) return [{ id: "romCommunity", ok: false, why: `Start Walkthrough at rest is ${seen.start.fill}, not #23282E` }];
+  return [{ id: "romCommunity", ok: true }];
+}
+export function checks3425Core(doc: any, dom: { play?: string; tab?: string; tabTitle?: string } = {}): CheckResult[] {
+  const out: CheckResult[] = [];
+  const view = doc?.defaultView;
+  const route = (() => { try { return doc?.documentElement?.getAttribute?.("data-core-route") ?? ""; } catch { return ""; } })();
+  const style = (node: any, pseudo?: string) => { try { return view.getComputedStyle(node, pseudo); } catch { return undefined; } };
+  const steps: Array<() => CheckResult[]> = [
+    () => route !== "library" || !view ? [] : frameScrollVerdict(all(doc, ".BasicUI.GamepadMode").map(node => ({ where: label(node), top: Number(node.scrollTop) || 0, left: Number(node.scrollLeft) || 0, overflow: String(style(node)?.overflowY ?? "") }))),
+    () => {
+      if (!dom.play || !view || !pageIs(doc, "game")) return [];
+      const play = all(doc, `${dom.play}.gpfocus, ${dom.play} .gpfocus`).find(node => !!shownRect(node));
+      if (!play) return [];
+      for (let node = play.parentElement, i = 0; node && i < 30; node = node.parentElement, i++) {
+        if (node.scrollHeight > node.clientHeight + 2 && /(auto|scroll)/.test(String(style(node)?.overflowY ?? ""))) {
+          const top = Number(node.scrollTop) || 0;
+          return [top > 0.5 ? { id: "playStill", ok: false, why: `focusing Play scrolled the page ${Math.round(top)} px`, where: label(node) } : { id: "playStill", ok: true }];
+        }
+      }
+      return [];
+    },
+    () => {
+      if (!view || !pageIs(doc, "game")) return [];
+      let supported = false;
+      try { supported = !!view.CSS?.supports?.("dynamic-range-limit", "standard"); } catch { supported = false; }
+      if (!supported) return [];
+      const image = all(doc, "img").find(node => !!shownRect(node));
+      if (!image) return [];
+      const limit = String((style(image) as any)?.dynamicRangeLimit ?? (style(image) as any)?.getPropertyValue?.("dynamic-range-limit") ?? "");
+      return [limit === "standard" ? { id: "hdrLimit", ok: true } : { id: "hdrLimit", ok: false, why: `images may leave SDR (dynamic-range-limit ${limit || "unset"})`, where: label(image) }];
+    },
+    () => {
+      const pane = all(doc, '[data-core-community-guides="rom"]').find(node => !!shownRect(node));
+      if (!pane || !view) return [];
+      const rows = all(pane, "[data-core-guide-row]").filter(node => !!shownRect(node) && !node.matches?.(".gpfocus,:focus-visible")).map(node => String(style(node)?.backgroundColor ?? ""));
+      const button = all(pane, "[data-core-walkthrough-strip] .DialogButton").find(node => !!shownRect(node));
+      return romCommunityVerdict({ rows, start: button ? { fill: String(style(button)?.backgroundColor ?? ""), focused: !!button.matches?.(".gpfocus,:focus-visible") } : undefined });
+    },
+    () => {
+      if (!view || route !== "library") return [];
+      const focused = (() => { try { return Array.from(doc.querySelectorAll(".gpfocus")).pop() as any; } catch { return undefined; } })();
+      if (!focused || !(focused.closest?.("[data-core-library-scroller]") || (pageIs(doc, "game") && focused.closest?.('[data-core-game-tab] *, [data-core-community-guides], .romm-tab-content')))) return [];
+      return focusBandVerdict(shownRect(focused), Number(view.innerHeight) || 0, label(focused));
+    },
+    () => {
+      if (!view || !dom.tab || route !== "library" || pageIs(doc, "game")) return [];
+      const tabs = all(doc, `${dom.tab}[data-core-tab][data-core-icon]`).filter(node => !!shownRect(node)).slice(0, 12);
+      const icons = tabs.map(tab => {
+        const host = (dom.tabTitle ? tab.querySelector(dom.tabTitle) : null) ?? tab;
+        const before = style(host, "::before");
+        const box = shownRect(host);
+        let text: Rect | undefined;
+        try { const range = doc.createRange(); range.selectNodeContents(host); const r = range.getBoundingClientRect(); text = r && r.height > 0 ? r : undefined; } catch { text = undefined; }
+        const own = style(host);
+        const padTop = Number.parseFloat(String(own?.paddingTop ?? "0")) || 0, padBottom = Number.parseFloat(String(own?.paddingBottom ?? "0")) || 0;
+        const height = Number.parseFloat(String(before?.height ?? "0")) || 0, width = Number.parseFloat(String(before?.width ?? "0")) || 0;
+        // With align-items: center the icon's centre is the label's content box centre; the name's own line box is the text's.
+        const centre = box ? (box.top + padTop + (box.bottom - padBottom)) / 2 : 0;
+        const offset = text && String(own?.alignItems ?? "") === "center" ? centre - (text.top + text.bottom) / 2 : (String(own?.alignItems ?? "") === "center" ? 0 : 99);
+        return { where: label(tab), width, height, offset };
+      }).filter(icon => icon.width > 0);
+      return tabIconsVerdict(icons);
+    },
+  ];
+  for (const step of steps) { try { out.push(...step()); } catch { /* The next check. */ } }
   return out;
 }

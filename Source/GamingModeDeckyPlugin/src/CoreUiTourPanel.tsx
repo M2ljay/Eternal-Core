@@ -516,6 +516,18 @@ function focusedElement(): any {
   for (const doc of lookupDocs()) { try { const found = doc.querySelector(".gpfocus"); if (found && visibleElement(found)) return found; } catch { /* Next. */ } }
   return undefined;
 }
+// 3.4.25 (AF5): inside the walked scroller, the focus is its own last .gpfocus, or the DOM focus when that is inside it
+// (Settings' Notifications rows hold the focus in their dropdown, and Steam's sidebar keeps a .gpfocus of its own, first
+// in the document). Outside it: undefined, and the document's first .gpfocus is used as before.
+function focusedWithin3425(scroller: any): any {
+  try {
+    const marked = Array.from(scroller.querySelectorAll(".gpfocus")).filter((node: any) => visibleElement(node)) as any[];
+    if (marked.length) return marked[marked.length - 1];
+    const active = scroller.ownerDocument?.activeElement;
+    if (active && active !== scroller && scroller.contains(active) && visibleElement(active)) return active;
+  } catch { /* As before. */ }
+  return undefined;
+}
 function pressDown(target: any) { press(target, DIR_DOWN); }
 // 3.4.23 (AB1): the same press in any direction (the style A/B walks back up).
 export const DIR_UP = 9;
@@ -597,7 +609,7 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
     let next = current;
     while (performance.now() - began < WALK_STEP_WAIT_MS) {
       await sleep(16);
-      const now = focusedElement();
+      const now = focusedWithin3425(scroller) ?? focusedElement();
       if (now && now !== current) { next = now; break; }
     }
     const ms = performance.now() - began;
