@@ -343,7 +343,8 @@ test("AD17: the pass launches, waits for Warp and the game, opens the overlay's 
     state: () => menuOpen ? { open: true, railWidth: 56, railRight: 56, listLeft: 56, rows: ["resume", "controller-settings", "guides", ...(walk ? ["core-game:walkthrough"] : []), "exit"], walkthrough: { present: walk, afterGuides: walk, anchor: "guides" }, focus, cardShown: focus === "controller" } : undefined,
     closeMenu: () => { menuOpen = false; },
     // 3.4.26 (AN9): the overlay's documents, the rail's Down and Quick Access (core3426-ingame.test.mjs covers their failures).
-    overlay: () => [{ title: "MainMenu_uid9", kind: "menu", sheet: true, stars: true, focused: true, rail: "collapsed" }, { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: true, focused: true, rail: "" }],
+    // 3.4.28 (BA5/BC4): the overlay draws no Starfield while the game runs.
+    overlay: () => [{ title: "MainMenu_uid9", kind: "menu", sheet: true, stars: false, focused: true, rail: "collapsed" }, { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: false, focused: true, rail: "" }],
     railDown: async () => ({ result: "moved", from: "Persona 3 Reload", to: "Home" }), openQuickAccess: () => true, qamScroll: async () => ({ result: "fits", focus: "row" }),
   };
   const timers = [];

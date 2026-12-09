@@ -25,6 +25,8 @@ function load(file, stubs = {}, globals = {}) {
       "./corePages3426": "corePages3426.ts",
       // 3.4.27 (agent m4/3427-core): AS1, AS2, AS7, AS8, AS12.
       "./core3427Core": "core3427Core.ts",
+      // 3.4.28 (agent m4/3428-ingame): BA4/BB1/BB2/BC2, BA5/BC4, BC1.
+      "./core3428InGame": "core3428InGame.ts", "./coreQam3427": "coreQam3427.ts",
       // 3.4.27 (agent m4/3427-capture: AS4, AV9).
       "./coreCapture3427": "coreCapture3427.ts", "./coreDownloadsHub3426": "coreDownloadsHub3426.ts",
       // 3.4.28 (agent m4/3428-pages: AW1, AW3).

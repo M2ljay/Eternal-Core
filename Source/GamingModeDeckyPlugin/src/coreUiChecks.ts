@@ -32,6 +32,8 @@ import { downloadsHub } from "./coreDownloadsHub3426";
 import { checks3427Core, playImageVerdict3427 } from "./core3427Core";
 // 3.4.28 (agent m4/3428-pages: AW1, AW3, AW4, BA3): this round's checks live in corePages3428.ts (checks3428Pages).
 import { checks3428Pages, fellThrough3428 } from "./corePages3428";
+// 3.4.28 (agent m4/3428-ingame): this round's in-game checks live in core3428InGame.ts (checks3428InGame).
+import { checks3428InGame } from "./core3428InGame";
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export type CheckResult = { id: string; ok: boolean; why?: string; where?: string };
 
@@ -576,6 +578,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3427Qam(doc), // 3.4.27 (agent m4/3427-qam: AV1, AV11)
     ...checks3427Capture(doc), // 3.4.27 (agent m4/3427-capture: AV9, AV10)
     ...checks3428Pages(doc, dom), // 3.4.28 (agent m4/3428-pages: AW1, AW3, AW4, BA3; corePages3428.ts)
+    ...checks3428InGame(doc, dom as { menu?: string; menuItem?: string }), // 3.4.28 (agent m4/3428-ingame: BA4, BA5, BA6, BB2, BC1)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }
@@ -2281,7 +2284,7 @@ export function checks3424InGame(doc: any, dom: Checks3424InGameDom = {}): Check
 // Run only on a game overlay document the in-game pass drove (coreInGameRuntime.ts marks its root data-core-ingame-pass:
 // "menu" or "qam"), so Big Picture's own MainMenu_ / QuickAccess_ windows and every other tour page are untouched:
 //   ingameSheet      Core's sheet (#core-ui-style) is in the overlay's document (3.4.25: never reached);
-//   ingameStars      the Starfield is drawn in it (a star canvas on screen);
+//   ingameStars      no live Starfield in it (3.4.28, BA5/BC4: a game's overlay is plain black while the game runs);
 //   ingameRailDown   Down from the rail's first row moved the focus (data-core-ingame-down, set by the pass's railDown);
 //   ingameQamScroll  Quick Access's panel scrolls, or fits (data-core-ingame-qam-scroll, set by the pass's qamScroll).
 // The 56 px rail and Walkthrough under Guides stay checks3424InGame's (ingameRail, ingameWalkthrough).
@@ -2296,7 +2299,7 @@ export function checks3426InGame(doc: any): CheckResult[] {
     out.push(doc.getElementById?.("core-ui-style") ? { id: "ingameSheet", ok: true } : { id: "ingameSheet", ok: false, why: `Core's sheet is not in the overlay's ${pass === "qam" ? "Quick Access" : "Steam menu"} (${title})` });
     const view = doc.defaultView;
     const stars = all(doc, "canvas[data-core-ui-stars]").some(node => { try { return !!shownRect(node) && view?.getComputedStyle?.(node)?.display !== "none"; } catch { return false; } });
-    out.push(stars ? { id: "ingameStars", ok: true } : { id: "ingameStars", ok: false, why: `no Starfield in the overlay's ${pass === "qam" ? "Quick Access" : "Steam menu"} (${title})` });
+    out.push(!stars ? { id: "ingameStars", ok: true } : { id: "ingameStars", ok: false, why: `a Starfield is drawn in the overlay's ${pass === "qam" ? "Quick Access" : "Steam menu"} while the game runs (${title})` });
     const down = root.getAttribute?.("data-core-ingame-down");
     if (down) out.push(down === "moved" ? { id: "ingameRailDown", ok: true } : { id: "ingameRailDown", ok: false, why: `Down on the in-game rail: focus ${down}` });
     const scroll = root.getAttribute?.("data-core-ingame-qam-scroll");
