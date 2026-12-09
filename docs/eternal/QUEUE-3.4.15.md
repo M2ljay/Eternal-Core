@@ -623,3 +623,28 @@ AK1 NerveGear sized with the other tab icons (12); focus band on playstation-6 a
   apps (Stremio, Nuvio) automatically; Awesome Mix Home tiles use the podcast art fallback chain; TabMaster hidden from
   Quick Access (Core owns the Library tabs); Mix Now Playing: X stays Up Next (as built in 1.5.0), Y toggles Just
   Listening at once (hide/wake controls); the layout choice then moves off Y (to Mix Settings).
+
+## AN: Vonn's TV review of 3.4.25 (8 Dec 23:25-23:49; photos + 8 videos in /home/claude/work/feedback-3426)
+
+Phone photos make gunmetal look blue: the "blue" buttons and plates in the photos are gunmetal / #4B545D on the TV.
+- AN1 Home > Apps: tiles not in Core's style (big light focus plate filling the tile, Add app as a slab); add Task
+  manager as an app tile; Home's load-in animation is jittery (video 9041).
+- AN2 Library: the tab underline sits too close to the label and icon (VR photo: it touches the icon and spans icon +
+  label); Steam's Library Filters dialog is unstyled (Steam blue, Steam checkboxes, white selected row).
+- AN3 Game page: D-pad Right from Play moves to the right-side icons and the page scrolls down to the tabs (video
+  9032); Play looks a tad light on the TV too (AM2 is real, not a capture artefact).
+- AN4 Awesome Mix full screen: the focus line sits inside the -10 s pill; the controls are not centred under the cover;
+  lyrics are missing; the Up Next drawer appears and leaves without a smooth slide (video 9036).
+- AN5 Downloads: still looks half done: the active download's header overlaps (UPDATE ON LAUNCH, PATCH NOTES,
+  "Updating files 3%" and "Estimated" drawn over each other); the avatar's download ring changes look broken.
+- AN6 Power menu: jitters as it loads in (video 9039).
+- AN7 Awesome Mix Quick Access: extreme lag on Library and Podcasts; podcast tiles show grey placeholders there (9040).
+- AN8 Game launch and exit: Warp stutters; on the hand-over a white notification banner shows at the top and a Windows
+  logo at the bottom right over black (video 9042, last frames): visible Windows plumbing.
+- AN9 In game: the Steam menu is Steam's look (gradient panels, the rail opening to full labels, not the 56 px rail);
+  Walkthrough missing under Guides; Quick Access and the Steam menu can't scroll; in-game Quick Access unstyled (agent
+  log: "Quick Access focus not readable"). AF8's in-game pass never ran; these are its items.
+- AN10 TV brightness does nothing: agent.log 23:20:36 shows the direct write refused (401), then one write "through the
+  TV's settings service" (createAlert/closeAlert) with no error, and no change on the TV. Needs a read-back after each
+  write (oledLight before/after), the SDR fallback when the value does not move, and research into a path the C9's
+  current firmware honours.
