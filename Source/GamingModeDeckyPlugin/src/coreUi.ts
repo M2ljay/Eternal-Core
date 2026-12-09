@@ -31,6 +31,8 @@ import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDow
 import { downloadsHeadline3427, type DownloadsHeadline } from "./coreDownloads";
 import { downloadsHub, steamDownloadItems3427 } from "./coreDownloadsHub3426";
 import { markLibraryBars3427, markSettings3427 } from "./core3427Core";
+// 3.4.28 (BA3/BC5): the game page holds still while the focus moves along the play bar (corePages3428.ts).
+import { installPlayBarStill3428 } from "./corePages3428";
 // AS5: what the Downloads line names, from Steam's items and The Collector's queue (coreDownloads.ts downloadsHeadline3427).
 function downloadsHeadlineNow3427(): DownloadsHeadline {
   const store = (window as any).appStore;
@@ -1219,6 +1221,8 @@ export function createCoreUi(deps: CoreUiDeps) {
   const motionWatch = new Map<Document, () => void>(); // 3.4.25 (AE4, AE6)
   // 3.4.21 (Y1): the Library keeps its focused cover on screen (coreLibraryKeeper.ts).
   const keeperWatch = new Map<Document, () => void>();
+  // 3.4.28 (BA3/BC5): the play bar's still guard (corePages3428.ts installPlayBarStill3428).
+  const playBarStillWatch = new Map<Document, () => void>();
   function watchScrollEdges(doc: Document) {
     if (edgeWatch.has(doc)) return;
     // 3.4.15 (item 33): with the D-pad held, Steam moves the focus every few frames; only the move a frame ends on is
@@ -1822,6 +1826,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of tabFollowWatch) if (!docs.includes(doc)) { try { stop(); } catch {} tabFollowWatch.delete(doc); }
     for (const [doc, stop] of motionWatch) if (!docs.includes(doc)) { try { stop(); } catch {} motionWatch.delete(doc); } // 3.4.25 (AE4, AE6)
     for (const [doc, stop] of keeperWatch) if (!docs.includes(doc)) { try { stop(); } catch {} keeperWatch.delete(doc); }
+    for (const [doc, stop] of playBarStillWatch) if (!docs.includes(doc)) { try { stop(); } catch {} playBarStillWatch.delete(doc); }
     const guardSeen: string[] = [];
     for (const doc of docs) {
       try {
@@ -1906,6 +1911,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         try { if (!tabFollowWatch.has(doc)) tabFollowWatch.set(doc, installTabFollow(doc, dom)); } catch { /* Steam's own tab rows stand. */ }
         try { if (!motionWatch.has(doc)) motionWatch.set(doc, installCoreMotion3425(doc, dom)); } catch { /* 3.4.25 (AE4, AE6): no motion. */ }
         try { if (!keeperWatch.has(doc)) keeperWatch.set(doc, installLibraryKeeper(doc, perfCount)); } catch { /* Steam's own scrolling stands. */ }
+        try { if (!playBarStillWatch.has(doc)) playBarStillWatch.set(doc, installPlayBarStill3428(doc, () => sheet?.dom?.playSection, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
         phase("library", () => { markLibrary(doc, dom, route); });
@@ -1986,6 +1992,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     motionWatch.clear();
     for (const stop of keeperWatch.values()) { try { stop(); } catch {} }
     keeperWatch.clear();
+    for (const stop of playBarStillWatch.values()) { try { stop(); } catch {} }
+    playBarStillWatch.clear();
     edgeWatch.clear();
     try { fullHeight.releaseAll(); } catch {}
     for (const element of [...qamSized]) unsizeQam(element);

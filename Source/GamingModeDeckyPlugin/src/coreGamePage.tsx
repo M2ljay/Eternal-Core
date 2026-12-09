@@ -26,6 +26,7 @@ import {
 import { core3423Copy, fill3423 } from "./core3423Locale";
 import { focusCssText, primaryCss } from "./coreFocus";
 import { core345Copy } from "./core345Locale";
+import { PLAYBAR_STILL_3428 } from "./corePages3428";
 
 const { Focusable, DialogButton } = DFL as any;
 const host = (): any => (typeof window === "undefined" ? {} : window);
@@ -506,6 +507,10 @@ function publishGameView() {
       // (and no Steam guide rows then); appId: the Steam app id (a Steam game's Steam guide rows) or the ROM's shortcut id
       // (only remembers when its walkthrough was last opened). Draws nothing when it has nothing to offer.
       WalkthroughGuides: CoreWalkthroughGuides,
+      // 3.4.28 (BA3/BC5): Core holds the page scroller at its top while the focus moves between play-bar controls on
+      // screen one, on Steam's page and a ROM's alike (the bar carries data-core-playbar-still meanwhile). A plugin never
+      // scrolls the page for such a move; leaving the bar (Down) is its own screen-two slide, as before. Added field.
+      playBarStill: PLAYBAR_STILL_3428,
     });
   } catch { /* Optional. */ }
 }

@@ -100,7 +100,10 @@ export const SETTINGS_BLUE_TEXT_ATTRIBUTE = "data-core-steam-blue-text";
 export const SETTINGS_3427_SEEN = "data-core-3427-seen";
 const SETTINGS_COLUMN = ".DialogContent_InnerWidth";
 const SKIP_TAGS = new Set(["IMG", "SVG", "CANVAS", "VIDEO", "STYLE", "INPUT", "BUTTON", "PATH"]);
-const ownRoot = (element: any) => { try { return !!element.closest?.(".ph-controls,[data-core-page-root],[data-core-settings-page]"); } catch { return false; } };
+// 3.4.28 (AW3, 51-settings-core-controller-2.json): Core's merged pages (div.core-settings-merged[data-core-settings-page])
+// hold Steam's own page in section.core-settings-steam[data-core-settings-steam]: that section is Steam's and is read;
+// before, every Steam row and word there was skipped as Core's own (no slab or blue-word mark on the controller page).
+const ownRoot = (element: any) => { try { return !!element.closest?.(".ph-controls,[data-core-page-root],[data-core-settings-page]") && !element.closest?.("[data-core-settings-steam]"); } catch { return false; } };
 const classKey = (element: any) => { try { return String(element.className?.baseVal ?? element.className ?? "").split(/\s+/).filter(name => name && !/^(gpfocus|gpfocuswithin)$/.test(name)).sort().join(" "); } catch { return ""; } };
 export function markSettings3427(doc: any, limit = 160): number {
   let column: any;

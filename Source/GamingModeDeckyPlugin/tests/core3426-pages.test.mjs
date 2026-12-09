@@ -63,7 +63,8 @@ test("AN1: The Collector's collections and a Collector launcher anywhere mark a 
 test("AN1: Core's apps, then Steam's, then Task manager, then Add app last, in one grid; Task manager opens Health at Task manager", () => {
   const text = source("coreApps.tsx");
   const grid = text.slice(text.indexOf("const media = homeSteamApps3427("));
-  const order = ["{shortcuts.map(shortcut =>", "{media.map(app =>", '<AppTile id="task-manager"', '<AppTile id="add"'].map((piece) => grid.indexOf(piece));
+  // 3.4.28 (AZ1): Core's own apps are drawn from ownApps (shortcuts less utilities and hidden ones).
+  const order = ["{ownApps.map(shortcut =>", "{media.map(app =>", '<AppTile id="task-manager"', '<AppTile id="add"'].map((piece) => grid.indexOf(piece));
   assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), `order ${order}`);
   assert.match(text, /export function openTaskManager3426\(\): boolean \{ requestHealthSubPage\("tasks"\); return openSettingsLink\("task-manager"\); \}/);
   assert.match(source("CoreSettings3420.tsx"), /const asked = takeHealthSubPage\(\);/);

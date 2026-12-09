@@ -32,6 +32,8 @@ import { controllerPage3426Css, coverless3426Css, downloads3426Css, forgeRows342
 
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { captureCss3427 } from "./coreCapture3427";
+// 3.4.28 (agent m4/3428-pages: AW1, AW3): corePages3428.ts.
+import { pagePlate3428Css, settingsRows3428Css } from "./corePages3428";
 import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
 import { CORE_COVER_FOCUS, COVER_FOCUS_SCALE, coverFocusCss, CORE_MEDIA_COVER_FOCUS, CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue, primaryFocusDeclarations, primaryRestDeclarations } from "./coreFocus";
 // 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
@@ -3337,6 +3339,13 @@ function rules(mark: string | undefined): Rule[] {
       settings3427Css(["PagedSettingsDialog", "PagedSettingDialog_ContentColumn"].map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`), ROOT) },
     // ---- 3.4.27 (AS4; agent m4/3427-capture): Steam's hidden top-bar download indicator runs no transition (coreCapture3427.ts) ----
     { id: "capture-3427", needs: [["header", "Header"]], css: s => captureCss3427(["HeaderDownloadContainer", "DownloadStarted", "DownloadStartedSVG", "DownloadStartedProgressBar"].map(key => s("header", key)).filter(Boolean)) },
+    // ---- 3.4.28 (agent m4/3428-pages; the builders and their proof are corePages3428.ts) ----
+    // AW1 (39-media-steam-menu.json, div.ClipManager.Panel.Focusable 0,40 1348x678 read as "compact"): no plate, line or
+    // bar on a focused element the palette reader marked page-sized, nor on Media's ClipManager.
+    { id: "page-plate-3428", needs: [], css: () => pagePlate3428Css() },
+    // AW3 (51-settings-core-controller-2.json, div.eKmEXJCm_lgme24Fp_HWt...Panel.Focusable at 308,481, rgb(35, 38, 46) at
+    // rest one wrapper under .DialogControlsSection): every Settings field row flat at rest.
+    { id: "settings-rows-3428", needs: [], css: s => settingsRows3428Css([s("gamepaddialog", "Field")]) },
   ];
   return list;
 }
@@ -3395,7 +3404,9 @@ const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-pa
   // 3.4.27 (AS8): Core's marks and learned classes in Settings alone never make a stylesheet.
   "settings-controller-3427",
   // 3.4.26 (AN2, AN3, AN5, AM12-AM17): Core's marks, plugin classes and unhashed globals alone never make a stylesheet.
-  "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426"]);
+  "library-filters-3426", "game-pages-3426", "settings-rows-3426", "downloads-3426",
+  // 3.4.28 (AW1, AW3): Core's marks and Steam's unhashed globals alone never make a stylesheet.
+  "page-plate-3428", "settings-rows-3428"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
