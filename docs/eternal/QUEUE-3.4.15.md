@@ -1016,3 +1016,8 @@ Matches BA/BB item for item, plus:
   - ingame (m4/3428-ingame): BA4/BB1/BB2/BC2 Steam menu rail and lines, BA5/BC4 no animated starfield in game,
     BA6/BC1/BC3 Quick Access focus, scroll and stacked panels, BB3 Controller settings focus.
   - mix (eternal/3428, Mix 1.6.2): BA1/BC6 Podcasts scroll in Quick Access, BA2/BC6 Select cycles the effects.
+- BB1 finding (ingame agent, 3.4.28): Core's in-game plate is already #4B545D in the CSS; every overlay colour is lifted
+  by the same amount over an HDR game (crimson 224,49,74 -> 255,69,119; plate -> 121,134,149; no filter/blend/opacity on
+  the nodes). The overlay is composited brighter over HDR games, the same lift as AW2. Not compensated in 3.4.28;
+  options for Vonn: leave it (Mark V), a darker overlay palette only while an HDR game runs, or a Steam/Windows SDR
+  brightness setting if one exists (unconfirmed).
