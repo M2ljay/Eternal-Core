@@ -780,3 +780,23 @@ Improvements (not fixes):
   without the key, through the achievements bridge, and Core renders the toast (badge, title, description, points,
   chime; gold #F5C451 trim for hardcore; the 100% gold celebration on mastery).
 - AT4 Later: RetroArch OSD text off and save/load-state and fast-forward notices through Core (UDP commands).
+- AT2 decided (Vonn 04:10, "what do you suggest"; Jarvis's call): controls stay X Up Next, Y Layout; Just Listening
+  stays automatic after 12 s idle (any press wakes). The 3.4.26 capture shows the legend as R2 Next, Y Layout, B Back
+  with no X entry: Gemini read the Y Layout chip as X. Fix in 3.4.27: add "X Up Next" to the legend.
+- Split: 3.4.27 = AT1 + AT2 fix (small, three agents). AT3 (RA toasts) moves to 3.4.28 with AU and the in-game
+  restyle, since the toasts need AU's toast system.
+
+## AU: notifications and toasts (Gemini spec, sent by Vonn 04:10; into 3.4.28)
+
+- AU1 Toast hugs its content: min 270 px, max 420 px, #0B0D11 glass card, 3 px left accent bar.
+- AU2 Placements: add Top center and Bottom center to Where they appear (vertical slide in/out); centred placements
+  re-centre in the unobstructed width while Quick Access is open.
+- AU3 Accents and icons (one SVG set, Core's own): Core/System crimson bar + segmented Core emblem; Download Complete
+  crimson + ringed down-chevron (or game art); Steam achievement crimson + trophy + rarity % kicker; RetroAchievements
+  hardcore gold #F5C451 bar + gold trophy + HARDCORE badge + points kicker; mastery gold border/glow, one shimmer
+  sweep, 4-point nova starburst; Jarvis/smart home cyan #39D0FF bar + 5-bar voice icon.
+- AU4 Quick Access Notifications: unread dots take the item's accent (no Steam green on Download Complete); the unread
+  badge counts the actual unread items.
+- AU5 Settings > Notifications: duration readout inline at the right of each slider label (as Voice's Microphone
+  volume 100%), tighter row spacing.
+- AU6 Core chimes (system/download, trophy, mastery chord): 3.4.28 if scope allows, otherwise with lyrics in 3.4.29.
