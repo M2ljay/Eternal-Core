@@ -39,7 +39,8 @@ test("G8: Apps is a Home tab beside Favorites and Achievements, registered throu
   stop();
   assert.match(source("coreHome.tsx"), /registerHomeTab\(\{ id: APPS_ID, label: \(locale: string\) => hubCopy\(locale\)\.apps, order: HOME_TAB_ORDER\.apps, component: AppsHomeTab \}\)/);
   const apps = source("coreApps.tsx");
-  assert.ok(apps.indexOf('<AppTile id="add"') < apps.indexOf("{shortcuts.map(shortcut =>"), "Add app is the first tile");
+  // 3.4.26 (AN1, AO 3): Add app moved from first to last.
+  assert.ok(apps.indexOf('<AppTile id="add"') > apps.lastIndexOf("{shortcuts.map(shortcut =>"), "Add app is the last tile");
   assert.match(apps, /onSecondaryButton=\{onMove/, "X moves an app");
   assert.match(apps, /onOptionsButton=\{!moving && onOptions/, "Menu opens its options");
   assert.match(apps, /strMiddleButtonText=\{copy\.remove\}/, "Remove from the options");

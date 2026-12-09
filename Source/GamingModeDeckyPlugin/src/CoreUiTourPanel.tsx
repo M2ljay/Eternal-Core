@@ -17,6 +17,7 @@ import { holdScreensaver, releaseScreensaver, releaseStaleHold, type Screensaver
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
+import { managedPluginId } from "./coreLabels";
 import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
 import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe, type WalkStep, type SettingsSyncSample, type SETTINGS_SYNC } from "./coreUiTour";
@@ -538,6 +539,23 @@ function press(target: any, button: number) {
     try { target.dispatchEvent(new view.CustomEvent(type, { bubbles: true, cancelable: true, detail: { button, source: 1, is_repeat: false } })); } catch { /* Next. */ }
   }
 }
+// 3.4.26 (AN2): Steam's Library Filters dialog, as Core marks it (coreLibraryFilters3426.ts).
+export const LIBRARY_FILTER_BUTTONS_3426 = [3, 4];
+function libraryFiltersShown3426(): boolean {
+  for (const doc of lookupDocs()) { try { const dialog = doc.querySelector("[data-core-library-filters]"); if (dialog && visibleElement(dialog)) return true; } catch { /* Next. */ } }
+  return false;
+}
+async function openLibraryFilters3426(): Promise<void> {
+  for (const button of LIBRARY_FILTER_BUTTONS_3426) {
+    const target = focusedElement();
+    if (!target) return;
+    press(target, button);
+    await sleep(800);
+    if (libraryFiltersShown3426()) return;
+    const now = focusedElement();
+    if (now && now !== target) { press(now, BUTTON_CANCEL); await sleep(500); }
+  }
+}
 function itemLabel(element: any): string {
   try { return String(element.getAttribute?.("aria-label") || element.textContent || element.className || "item").replace(/\s+/g, " ").trim().slice(0, 40); } catch { return "item"; }
 }
@@ -1040,7 +1058,10 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
       deckyPlugins: () => {
         const state = deckyState()?.publicState?.();
         const hidden = new Set<string>(Array.isArray(state?.hiddenPlugins) ? state.hiddenPlugins : []);
-        return (Array.isArray(state?.plugins) ? state.plugins : []).map((plugin: any) => String(plugin?.name ?? "")).filter((name: string) => name && name !== "Playhub" && !hidden.has(name));
+        return (Array.isArray(state?.plugins) ? state.plugins : []).map((plugin: any) => String(plugin?.name ?? "")).filter((name: string) => name && name !== "Playhub" && !hidden.has(name)
+          // 3.4.26 (AM10, tour 3.4.25 89: TabMaster's raw error page): the plugins Core manages (TabMaster: Core owns the
+          // Library tabs) are not listed in Quick Access, so the tour does not open them there either.
+          && !managedPluginId(name));
       },
       deckyActive: () => { const active = deckyState()?.publicState?.()?.activePlugin; return active?.name ? String(active.name) : undefined; },
       openDeckyPlugin: name => deckyState()?.setActivePlugin?.(name),
@@ -1051,6 +1072,11 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
       // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
       toast: body => toaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
       downloadState,
+      // 3.4.26 (AN2): the footer's Filter button is X or Y on this client: X first, then Y; whatever else opens is closed
+      // with B before the next try (B only when the focus moved into what opened, never on the Library itself).
+      openLibraryFilters: () => { void openLibraryFilters3426(); },
+      libraryFiltersOpen: () => libraryFiltersShown3426(),
+      closeLibraryFilters: () => { const inside = focusedElement(); if (libraryFiltersShown3426() && inside) press(inside, BUTTON_CANCEL); },
       pluginTab,
     };
     const stamp = new Date().toTimeString().slice(0, 8);

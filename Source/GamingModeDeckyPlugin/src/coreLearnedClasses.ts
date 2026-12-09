@@ -89,3 +89,80 @@ export function learnSettingsBlue(element: any, store: Store = storage()): boole
   return true;
 }
 export function resetLearnedSettingsBlue(): void { learnedBlue = undefined; revision++; }
+
+// ---- 3.4.26 (AN2, AO 4; Vonn's TV photo 06c2bf8c: Steam's Library Filters dialog in Steam's blue, its checkboxes and a
+// white selected row) ----
+// No tour capture holds the dialog and no class map Core reads names it (the 3.4.25 snapshot's map routes list none).
+// coreLibraryFilters3426.ts marks the dialog when it mounts (data-core-library-filters, in the MutationObserver's
+// microtask, before the frame is painted) and keeps the dialog root's hashed classes here as one compound, across
+// restarts; coreUiStyles.ts (library-filters-3426) then styles that compound in the stylesheet itself: frame 0 from the
+// second opening on, even before the mark. Bounded; class names only.
+export const LEARNED_FILTERS_KEY = "core.ui.learnedLibraryFilters.v1";
+export const LEARNED_FILTERS_MAX = 3;
+let learnedFilters: string[] | undefined;
+export function learnedLibraryFilters(store: Store = storage()): string[] {
+  if (!learnedFilters) {
+    try { const raw = JSON.parse(store?.getItem(LEARNED_FILTERS_KEY) ?? "[]"); learnedFilters = Array.isArray(raw) ? raw.filter((value: unknown) => typeof value === "string" && COMPOUND.test(value)).slice(0, LEARNED_FILTERS_MAX) : []; }
+    catch { learnedFilters = []; }
+  }
+  return learnedFilters.slice();
+}
+export function learnLibraryFilters(element: any, store: Store = storage()): boolean {
+  const compound = blueCompound(element);
+  if (!compound) return false;
+  const known = learnedLibraryFilters(store);
+  if (known.includes(compound)) return false;
+  learnedFilters = [compound, ...known].slice(0, LEARNED_FILTERS_MAX);
+  revision++;
+  try { store?.setItem(LEARNED_FILTERS_KEY, JSON.stringify(learnedFilters)); } catch { /* Kept for this session. */ }
+  return true;
+}
+export function resetLearnedLibraryFilters(): void { learnedFilters = undefined; revision++; }
+
+// ---- 3.4.26 (AM15, tour 10-library-all-games-2: Steam's blue default capsule on a coverless Library game) ----
+// Steam's coverless capsule writes the game's name over its navy placeholder in an element of its own (the Search tour's
+// div._3CMVjtuNkVqNt8MqgR3j3j inside the art), which no class map Core reads names. The first time Core sees one (a
+// coverless Search tile, coreSearchPage.ts; a focused coverless Library cover, index.tsx's cover-focus hook) its classes
+// are kept here; coreUiStyles.ts (library-coverless-3426) draws Core's coverless tile on it at frame 0 from then on.
+export const LEARNED_COVERLESS_KEY = "core.ui.learnedCoverlessName.v1";
+export const LEARNED_COVERLESS_MAX = 3;
+let learnedCoverless: string[] | undefined;
+export function learnedCoverlessName(store: Store = storage()): string[] {
+  if (!learnedCoverless) {
+    try { const raw = JSON.parse(store?.getItem(LEARNED_COVERLESS_KEY) ?? "[]"); learnedCoverless = Array.isArray(raw) ? raw.filter((value: unknown) => typeof value === "string" && COMPOUND.test(value)).slice(0, LEARNED_COVERLESS_MAX) : []; }
+    catch { learnedCoverless = []; }
+  }
+  return learnedCoverless.slice();
+}
+// The element that writes the name over a coverless capsule: inside `art` (at most three levels down), an element that
+// holds text and no image, beside an element that holds the placeholder image. Undefined when the art has a real cover
+// (no text over it).
+export function coverlessNameElement(art: any): any {
+  try {
+    const walk = (node: any, depth: number): any => {
+      if (!node || depth > 3) return undefined;
+      const kids = Array.from(node.children ?? []) as any[];
+      const withImage = kids.some(kid => kid.tagName === "IMG" || kid.querySelector?.("img"));
+      if (withImage) for (const kid of kids) {
+        if (kid.tagName === "IMG" || kid.querySelector?.("img")) continue;
+        if (String(kid.textContent ?? "").replace(/\s+/g, "").length >= 2) return kid;
+      }
+      for (const kid of kids) { const found = walk(kid, depth + 1); if (found) return found; }
+      return undefined;
+    };
+    return walk(art, 0);
+  } catch { return undefined; }
+}
+// `name`, when given, must be the text the element shows (the focused Library game's own name): a badge row never qualifies.
+export function learnCoverlessName(element: any, store: Store = storage(), name?: string): boolean {
+  if (name !== undefined) { const norm = (text: unknown) => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase(); if (!norm(name) || norm(element?.textContent) !== norm(name)) return false; }
+  const compound = blueCompound(element);
+  if (!compound) return false;
+  const known = learnedCoverlessName(store);
+  if (known.includes(compound)) return false;
+  learnedCoverless = [compound, ...known].slice(0, LEARNED_COVERLESS_MAX);
+  revision++;
+  try { store?.setItem(LEARNED_COVERLESS_KEY, JSON.stringify(learnedCoverless)); } catch { /* Kept for this session. */ }
+  return true;
+}
+export function resetLearnedCoverlessName(): void { learnedCoverless = undefined; revision++; }

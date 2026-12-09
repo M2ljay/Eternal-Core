@@ -56,7 +56,7 @@ import { installUpdateNotice, itemList, parseCoreUpdate, settleForks, type Waiti
 import { readInstalledPlugins } from "./pluginStoreDecky";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { parseForkRows } from "./forkUpdates";
-import { hubCopy, openDashboardAt, openSettingsLink, registerDashboardPanes, registerSectionOpener, registerSettingsLink, registerSettingsPageShown, settingsUpdateSentence } from "./dashboardSections";
+import { hubCopy, openDashboardAt, openSettingsLink, registerDashboardPanes, requestHealthSubPage, registerSectionOpener, registerSettingsLink, registerSettingsPageShown, settingsUpdateSentence } from "./dashboardSections";
 import { installCoreHeartbeat, ensureCoreRepairTile, heartbeatToast, type CoreRepairShortcut } from "./coreHealth";
 import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFrom, type CompletedOutcome, type CompletedSettings } from "./autoCompleted";
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
@@ -66,6 +66,8 @@ import { setCoreUpdateLine, setSteamSettingsSelectorRewriter } from "./coreSteam
 import { checkedClassSelectors } from "./classSelectors";
 import { installToastFilter } from "./coreToastFilter";
 import { installGuidesWalkthrough, installWalkthroughMenu } from "./coreGuides";
+import { installDownloadsHub } from "./coreDownloadsHub3426";
+import { installDownloadsLayer } from "./CoreDownloads3426";
 import { installSettingsMerge, openCoreSettings, settingsMergeStatus, settingsPageShown } from "./coreSettingsMerge";
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { SteamChannelCard } from "./SteamChannelCard";
@@ -87,6 +89,9 @@ import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_
 import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
 import { installCoreUi, popupDocuments, steamUiDocuments, CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
+import { mainPath } from "./coreConfiguratorReturn";
+import { watchLibraryFilters } from "./coreLibraryFilters3426";
+import { coverlessNameElement, learnCoverlessName } from "./coreLearnedClasses";
 import { installSearchPage } from "./coreSearchPage";
 import { installCoreGamePage } from "./coreGamePage";
 import { CoreCollectionPage } from "./coreCollectionPage";
@@ -525,7 +530,14 @@ async function openTaskManager(reason = "richiesta") {
   try { await requestDashboardSteamFocus(); } catch { /* Steam may already be in front. */ }
   try { (window as any).SteamClient?.Window?.BringToFront?.(EWindowBringToFront_AndForceOS); } catch { /* Already in front. */ }
   try { Navigation?.CloseSideMenus?.(); } catch { /* Closed. */ }
+  requestHealthSubPage("tasks"); // 3.4.26 (AN1): Health opens at Task manager.
   if (!openSettingsLink("task-manager")) logToAgent("Task manager: Steam Settings not reachable");
+}
+
+// 3.4.26 (AM15): a focused coverless Library cover teaches the stylesheet Steam's name overlay (coreLearnedClasses.ts),
+// only when the overlay shows the game's own name (its placeholder's alt).
+function learnFocusedCoverless3426(tile: any): void {
+  try { const name = String(tile?.querySelector?.("img[alt]")?.alt ?? ""); const overlay = name ? coverlessNameElement(tile) : undefined; if (overlay) learnCoverlessName(overlay, undefined, name); } catch { /* Next focus. */ }
 }
 
 // 3.4.17 (G8): Home's Apps tab (coreApps.tsx) and Quick Access > Core's Usage pane (CoreUsage.tsx), for every link that
@@ -1326,7 +1338,8 @@ export default definePlugin(() => {
         steamCovers: () => { const maps = (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; const box = maps?.portrait?.LibraryItemBox; return typeof box === "string" && box ? ["." + box.trim().split(/\s+/)[0]] : []; },
         footer: () => { try { return targetSelectors((window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}, "footer", true); } catch { return []; } },
         // 3.4.19 (W21): the Library strip's title follows the focused cover.
-        onFocus: (doc, tile) => setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }),
+        // 3.4.26 (AM15): a focused coverless cover also teaches the stylesheet Steam's name overlay (learnFocusedCoverless3426).
+        onFocus: (doc, tile) => setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }) ?? learnFocusedCoverless3426(tile),
       });
     } catch (error) { console.warn("[Core] cover edge guard not installed", error); }
     // 3.4.20 (X12): no focus animation on a page load or a tab switch, only when the user moves the focus (coreSettleGuard.ts).
@@ -1337,7 +1350,14 @@ export default definePlugin(() => {
         covers: () => { const maps = (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; const box = maps?.portrait?.LibraryItemBox; return typeof box === "string" && box ? ["." + box.trim().split(/\s+/)[0]] : []; },
       });
     } catch (error) { console.warn("[Core] settle guard not installed", error); }
-    return () => { stopSettle(); stopCoverEdge(); stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
+    // 3.4.26 (AN2): Steam's Library Filters dialog is marked as it mounts (coreLibraryFilters3426.ts), in every Big Picture
+    // document Core styles; a document that appears later is watched from the next look (every 5 s, attach only).
+    const filterWatches = new Map<any, () => void>();
+    const watchFilters = () => { try { for (const doc of steamUiDocuments(window, (DFL as any).Router)) if (doc && !filterWatches.has(doc)) filterWatches.set(doc, watchLibraryFilters(doc, () => mainPath(window))); } catch { /* Next look. */ } };
+    watchFilters();
+    const filterTimer = window.setInterval(watchFilters, 5000);
+    const stopFilters = () => { window.clearInterval(filterTimer); for (const stop of filterWatches.values()) stop(); filterWatches.clear(); };
+    return () => { stopFilters(); stopSettle(); stopCoverEdge(); stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
   });
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
@@ -1458,6 +1478,10 @@ export default definePlugin(() => {
   // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
   // 3.3.15 (in-game review I4): a walkthrough button on Steam's Guides page (coreGuides.tsx).
   const stopGuidesWalkthrough = installOptionalHook("Guides walkthrough", () => installGuidesWalkthrough(() => currentLocale));
+  // 3.4.26 (AN5, AO 7): one download queue (Steam + The Collector's ROMs), the combined progress for the avatar ring
+  // (window.__coreDownloadProgress) and Core's hero card and ROM rows on Steam's Downloads page.
+  const stopDownloadsHub = installOptionalHook("Downloads hub", () => { const hub = installDownloadsHub(window); return () => hub.stop(); });
+  const stopDownloadsLayer = installOptionalHook("Downloads layer", () => installDownloadsLayer(() => currentLocale));
   // 3.4.8 (QUEUE item 66, approved): Core's settings inside Steam's own Settings page (coreSettingsMerge.tsx).
   const stopSettingsMerge = installOptionalHook("Settings merge", () => installSettingsMerge(() => currentLocale));
   // 3.3.17: "Walkthrough on YouTube" in Steam's in-game menu: the row (StoreDigitalPortal.tsx, coreMenuEntries.ts) and
@@ -1795,7 +1819,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,

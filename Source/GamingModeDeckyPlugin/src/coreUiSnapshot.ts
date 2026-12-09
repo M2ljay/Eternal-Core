@@ -86,6 +86,8 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   // snapshot held neither, so the Guides row could not be checked against it. Labels: the rows' own words only.
   { id: "ingame-list", targets: [], plain: ["[data-core-ingame-list]"], labels: true },
   { id: "ingame-preview", targets: [], plain: [".core-ingame-preview[data-core-ingame-preview]"], labels: false },
+  // 3.4.26 (AN2): Steam's Library Filters dialog as Core marks it (coreLibraryFilters3426.ts), with its rows' words.
+  { id: "library-filters", targets: [], plain: ["[data-core-library-filters]"], labels: true },
 ];
 
 export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePixelRatio?: number; getComputedStyle?: (element: any, pseudo?: any) => any; screen?: any };
