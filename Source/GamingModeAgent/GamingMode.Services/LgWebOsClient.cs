@@ -69,6 +69,27 @@ internal static class LgWebOsClient
 		return new List<LgWebOsProtocol.DiscoveredTv>(found.Values);
 	}
 
+	// 3.4.26 (AN10): one frame on the TV's pointer input socket (LgWebOsProtocol.SafePointerSocket checked the address). A
+	// wss socket must show the certificate the session saw when one was seen; nothing secret travels on it (a button press).
+	internal static async Task SendPointerFrameAsync(Uri socket, string? expectedCertificateSha256, string frame, TimeSpan timeout, CancellationToken cancellation)
+	{
+		using var client = new ClientWebSocket();
+		if (socket.Scheme == "wss")
+			client.Options.RemoteCertificateValidationCallback = (_, certificate, _, _) => certificate is not null
+				&& (string.IsNullOrEmpty(expectedCertificateSha256)
+					|| string.Equals(Convert.ToHexString(SHA256.HashData(certificate.GetRawCertData())), expectedCertificateSha256, StringComparison.OrdinalIgnoreCase));
+		using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+		deadline.CancelAfter(timeout);
+		await client.ConnectAsync(socket, deadline.Token).ConfigureAwait(false);
+		await client.SendAsync(Encoding.UTF8.GetBytes(frame), WebSocketMessageType.Text, true, deadline.Token).ConfigureAwait(false);
+		try
+		{
+			using var close = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+			await client.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", close.Token).ConfigureAwait(false);
+		}
+		catch { /* Best effort: the frame is sent. */ }
+	}
+
 	internal enum RegisterOutcome { Registered, PromptTimedOut, Rejected, Failed }
 
 	internal readonly record struct RegisterResult(RegisterOutcome Outcome, string? ClientKey, string? Detail);

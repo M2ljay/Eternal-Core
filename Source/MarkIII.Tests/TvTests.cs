@@ -281,7 +281,7 @@ static class TvTests
 			picture = await c9.SetOledLightAsync(62, TimeSpan.FromSeconds(10), CancellationToken.None);
 			Check(picture is { Outcome: TvOutcome.Done, OledLight: 62, Path: "tv" } && fake.OledLight == "62" && fake.Backlight == "50",
 				$"luna: a 401 TV takes the brightness through the settings service, as oledLight (C9) [{picture}]");
-			Check(fake.Alerts == 1 && fake.ClosedAlerts == 1 && fake.OpenAlerts == 0, "luna: the alert is closed at once (nothing left on screen)");
+			Check(fake.Alerts == 1 && fake.ClosedAlerts == 1 && fake.OpenAlerts == 0, "luna: the alert is closed (nothing left on screen)");
 			int directAfterFirst = fake.DirectWrites;
 			Check(directAfterFirst - directBefore == 1, "luna: a 401 is not retried with the other key");
 			picture = await c9.SetOledLightAsync(64, TimeSpan.FromSeconds(10), CancellationToken.None);
@@ -353,8 +353,134 @@ static class TvTests
 			Check(unreachable.Outcome is TvOutcome.Unreachable, "an unreachable TV is reported, not thrown");
 			lock (log) Check(log.Count > 0 && log.All(line => !line.Contains(FakeTv.Key, StringComparison.Ordinal)), "the client key never appears in the log");
 		}
+		await An10Tests(Check);
+	}
+
+	// 3.4.26 (AN10, Vonn 8 Dec 23:20: the alert route "succeeded" and the C9's OLED Light did not move): every write is read
+	// back; a route that leaves the value where it was is failed for the pairing and the next route is tried; the route that
+	// moved it is remembered; nothing moving it hands the slider to Windows' SDR brightness; the brightness test reports.
+	private static async Task An10Tests(Action<bool, string> Check)
+	{
+		// The pointer socket only on the TV itself, never a step down from wss, only OK pressed.
+		Check(LgWebOsProtocol.SafePointerSocket("wss://192.168.1.50:3001/resources/abc/netinput.pointer.sock", "192.168.1.50", true) is { Scheme: "wss" }, "AN10 pointer: the TV's own wss socket is used");
+		Check(LgWebOsProtocol.SafePointerSocket("ws://192.168.1.50:3000/resources/abc/netinput.pointer.sock", "192.168.1.50", true) is null, "AN10 pointer: a secure session never steps down to ws");
+		Check(LgWebOsProtocol.SafePointerSocket("ws://192.168.1.50:3000/x", "192.168.1.50", false) is not null, "AN10 pointer: ws on a plain session");
+		Check(LgWebOsProtocol.SafePointerSocket("wss://10.0.0.9:3001/x", "192.168.1.50", true) is null, "AN10 pointer: another host is refused");
+		Check(LgWebOsProtocol.SafePointerSocket("wss://user@192.168.1.50:3001/x", "192.168.1.50", true) is null, "AN10 pointer: user info is refused");
+		Check(LgWebOsProtocol.SafePointerSocket("https://192.168.1.50:3001/x", "192.168.1.50", true) is null, "AN10 pointer: only ws/wss");
+		Check(LgWebOsProtocol.ParsePointerSocketPath("{\"type\":\"response\",\"id\":\"a\",\"payload\":{\"returnValue\":true,\"socketPath\":\"wss://x/y\"}}") == "wss://x/y", "AN10 pointer: socketPath read from the reply");
+		Check(LgWebOsProtocol.PointerButtonFrame("ENTER") == "type:button\nname:ENTER\n\n", "AN10 pointer: the OK frame");
+		bool home = false;
+		try { LgWebOsProtocol.PointerButtonFrame("HOME"); } catch (ArgumentException) { home = true; }
+		Check(home, "AN10 pointer: nothing but OK is ever pressed");
+
+		await using var fake = new FakeTv();
+		var settings = new TvSettings { Enabled = true, Address = "127.0.0.1", MacAddress = "A8:23:FE:01:02:03", CoreInput = "HDMI_2" };
+		var pairing = new MemoryPairing();
+		pairing.Save(FakeTv.Key, null);
+		var log = new List<string>();
+		Func<TimeSpan, CancellationToken, Task> quick = (wait, cancellation) => Task.Delay(TimeSpan.FromMilliseconds(Math.Min(wait.TotalMilliseconds, 40)), cancellation);
+		TvController Make(FakeSdr? sdr = null) => new(() => settings, pairing, line => { lock (log) log.Add(line); }, null, fake.Port, sdr: sdr, brightnessSpacing: TimeSpan.Zero, pause: quick);
+		bool Logged(string text) { lock (log) return log.Any(line => line.Contains(text, StringComparison.Ordinal)); }
+
+		// The C9 as agent.log describes it: 401 on every direct write, brightness read through "backlight", an "oledLight" the
+		// settings service would take without changing the picture, and an alert that applies only when its button is pressed.
+		fake.Refuse401 = true; fake.OledLightBogus = true; fake.Backlight = "50"; fake.AlertApply = FakeAlertApply.OnPress;
+		var sdr = new FakeSdr { Current = 30 };
+		var c9 = Make(sdr);
+		var picture = await c9.SetOledLightAsync(62, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Outcome: TvOutcome.Done, Path: "tv", Backlight: 62, OledLight: null } && fake.Backlight == "62" && sdr.Current == 30,
+			$"AN10: the C9's brightness moves through the pressed alert, written and read back as backlight [{picture}]");
+		Check(fake.PointerPresses == 1 && fake.OpenAlerts == 0 && c9.ProvenBrightnessRoute == "alert-press", "AN10: one OK press, nothing left on screen, alert-press proven");
+		Check(Logged("brightness through alert-close did not apply: before 50, after 50, wanted 62"), "AN10: the alert that did nothing is logged with its before/after values");
+		Check(Logged("\"backlight\" (alert-press); read back 62"), "AN10: the proven route and key are logged");
+		int alerts = fake.Alerts, direct = fake.DirectWrites, presses = fake.PointerPresses;
+		picture = await c9.SetOledLightAsync(64, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Backlight: 64 } && fake.Alerts == alerts + 1 && fake.PointerPresses == presses + 1 && fake.DirectWrites == direct,
+			"AN10: the proven route is remembered for the pairing: one pressed alert, no direct write");
+		picture = await c9.SetOledLightAsync(64, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Outcome: TvOutcome.Done, Backlight: 64 } && fake.Alerts == alerts + 1, "AN10: the value already there: nothing is sent");
+		// The picture mode on a TV whose mode read gives nothing: the route the brightness proved goes first.
+		fake.ModeReadFails = true;
+		alerts = fake.Alerts; presses = fake.PointerPresses;
+		picture = await c9.SetPictureModeAsync("cinema", TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Outcome: TvOutcome.Done, Mode: "cinema" } && fake.PictureMode == "cinema" && fake.Alerts == alerts + 1 && fake.PointerPresses == presses + 1,
+			"AN10: an unreadable picture mode goes through the proven brightness route");
+		fake.ModeReadFails = false;
+
+		// The proven route stops working (the firmware changes): every route is tried, nothing moves, Windows' SDR brightness.
+		fake.AlertApply = FakeAlertApply.Never;
+		picture = await c9.SetOledLightAsync(70, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Outcome: TvOutcome.Done, Path: "windows-sdr", SdrLevel: 70 } && sdr.Current == 70 && fake.Backlight == "64" && c9.BrightnessPath == "windows-sdr",
+			$"AN10: alerts that never apply: the slider falls back to Windows' SDR brightness [{picture}]");
+		Check(Logged("no write route moved the TV's brightness"), "AN10: the fallback is logged");
+		Check(fake.OpenAlerts == 0, "AN10: no alert left on screen after the failed routes");
+		alerts = fake.Alerts;
+		picture = await c9.SetOledLightAsync(72, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Path: "windows-sdr", SdrLevel: 72 } && fake.Alerts == alerts, "AN10: remembered: the TV is not asked again for this pairing");
+		picture = await c9.GetPictureAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Path: "windows-sdr", SdrLevel: 72 }, "AN10: the read names Windows' SDR path, so the slider is labelled");
+
+		// The test action: nothing moves it.
+		var report = await c9.TestBrightnessAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(report is { Outcome: TvOutcome.Done, Level: 64, ReadKey: "backlight", Working: null, Path: "windows-sdr" } && report.Steps.Count == 3
+			&& report.Steps.All(step => !step.Moved) && report.Steps[0].Detail?.Contains("401") == true && fake.Backlight == "64",
+			$"AN10 test: no route moves it; the report says so and names the SDR path [{string.Join("; ", report.Steps)}]");
+		Check(Logged("brightness test: no route moved the TV's brightness"), "AN10 test: the verdict is logged");
+		// The test action: the pressed alert moves it, and the test puts the brightness back and hands the slider back.
+		fake.AlertApply = FakeAlertApply.OnPress;
+		report = await c9.TestBrightnessAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+		var press = report.Steps.FirstOrDefault(step => step.Route == "alert-press");
+		Check(report is { Outcome: TvOutcome.Done, Working: "alert-press", Path: "tv" } && press is { Moved: true, Restored: true, Before: 64, After: 69, Key: "backlight" }
+			&& !report.Steps.First(step => step.Route == "alert-close").Moved && fake.Backlight == "64",
+			$"AN10 test: alert-press steps the brightness by 5 and back [{string.Join("; ", report.Steps)}]");
+		Check(Logged("brightness test: alert-press (\"backlight\") moved it from 64 to 69 and back") && Logged("brightness test: alert-press works"), "AN10 test: each route and the verdict in agent.log");
+		picture = await c9.SetOledLightAsync(58, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Path: "tv", Backlight: 58 } && fake.Backlight == "58", "AN10 test: the test's verdict is the slider's route");
+		// Near the top, the test steps down.
+		fake.Backlight = "98";
+		report = await c9.TestBrightnessAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(report.Steps.Any(step => step is { Moved: true, After: 93 }) && fake.Backlight == "98", "AN10 test: from 96 up it steps down by 5");
+
+		// An alert whose close (after a pause, not at once) runs "onclose": alert-close is proven, no OK is pressed.
+		fake.AlertApply = FakeAlertApply.OnClose; fake.Backlight = "40";
+		var closing = Make();
+		presses = fake.PointerPresses;
+		picture = await closing.SetOledLightAsync(45, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Path: "tv", Backlight: 45 } && closing.ProvenBrightnessRoute == "alert-close" && fake.PointerPresses == presses, "AN10: an alert applied on close proves alert-close");
+
+		// A direct write the TV answers "true" without applying it counts as failed too.
+		fake.Refuse401 = false; fake.DirectSilent = true; fake.Backlight = "40";
+		var silent = Make();
+		direct = fake.DirectWrites;
+		picture = await silent.SetOledLightAsync(47, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Path: "tv", Backlight: 47 } && fake.DirectWrites == direct + 2 && silent.ProvenBrightnessRoute == "alert-close",
+			"AN10: a direct write that answers true but changes nothing is read back and the next route is used");
+		fake.DirectSilent = false; fake.Refuse401 = true;
+
+		// The pointer socket answered with another host's address: nothing is connected, the route fails.
+		fake.AlertApply = FakeAlertApply.OnPress; fake.PointerHost = "10.9.8.7"; fake.Backlight = "40";
+		var elsewhere = Make(new FakeSdr { Current = 10 });
+		int connections = fake.PointerConnections;
+		picture = await elsewhere.SetOledLightAsync(50, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(picture is { Path: "windows-sdr" } && fake.PointerConnections == connections && fake.Backlight == "40", "AN10 pointer: a socket address that is not the TV's is never connected");
+		fake.PointerHost = null;
+
+		// Pairing again forgets every failed route.
+		var repaired = await elsewhere.PairAsync(null, CancellationToken.None);
+		picture = await elsewhere.SetOledLightAsync(52, TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(repaired.Outcome == TvOutcome.Done && picture is { Path: "tv", Backlight: 52 } && elsewhere.ProvenBrightnessRoute == "alert-press", "AN10: pairing again retries every route");
+
+		// Stream mode holds the TV: the test sends nothing.
+		var held = new TvController(() => settings, pairing, _ => { }, null, fake.Port, hold: () => "streaming", pause: quick);
+		alerts = fake.Alerts;
+		report = await held.TestBrightnessAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+		Check(report.Outcome == TvOutcome.StreamMode && report.Steps.Count == 0 && fake.Alerts == alerts, "AN10 test: Stream mode holds the TV");
+		lock (log) Check(log.All(line => !line.Contains(FakeTv.Key, StringComparison.Ordinal) && !line.Contains("netinput", StringComparison.Ordinal)), "AN10: neither the key nor the socket address is logged");
 	}
 }
+
+internal enum FakeAlertApply { OnClose, OnPress, Never }
 
 internal sealed class FakeSdr : ISdrBrightness
 {
@@ -402,6 +528,15 @@ internal sealed class FakeTv : IAsyncDisposable
 	internal volatile bool RefuseAlerts;
 	internal int DirectWrites, Alerts, ClosedAlerts;
 	private readonly System.Collections.Concurrent.ConcurrentDictionary<string, JsonObject> _alerts = new();
+	// 3.4.26 (AN10): when an alert's luna call runs (closeAlert's "onclose", the button's "onClick" pressed with OK on the
+	// pointer socket, or never: the C9 in agent.log 8 Dec), a C9 "oledLight" the settings service stores without effect
+	// (reads of it give nothing), a direct write answered true that changes nothing, a mode read that gives nothing, and
+	// the pointer socket's address (PointerHost: another host's).
+	internal volatile FakeAlertApply AlertApply = FakeAlertApply.OnClose;
+	internal volatile bool OledLightBogus, DirectSilent, ModeReadFails;
+	internal volatile string? BogusOledLight, PointerHost;
+	internal int PointerPresses, PointerConnections;
+	private string? _lastAlert;
 	internal int OpenAlerts => _alerts.Count;
 
 	internal FakeTv()
@@ -433,6 +568,7 @@ internal sealed class FakeTv : IAsyncDisposable
 		if (!context.Request.IsWebSocketRequest) { context.Response.StatusCode = 400; context.Response.Close(); return; }
 		WebSocket socket = (await context.AcceptWebSocketAsync(null)).WebSocket;
 		var buffer = new byte[65536];
+		if (context.Request.Url?.AbsolutePath == "/pointer") { await ServePointerAsync(socket, buffer); return; }
 		try
 		{
 			while (socket.State == WebSocketState.Open)
@@ -456,6 +592,7 @@ internal sealed class FakeTv : IAsyncDisposable
 				}
 				string uri = message["uri"]!.GetValue<string>();
 				JsonObject payload = new() { ["returnValue"] = true };
+				if (uri == "ssap://com.webos.service.networkinput/getPointerInputSocket") payload["socketPath"] = $"ws://{PointerHost ?? "127.0.0.1"}:{Port}/pointer";
 				if (uri == "ssap://com.webos.applicationManager/getForegroundAppInfo") payload["appId"] = Foreground;
 				else if (uri == "ssap://com.webos.service.tvpower/power/getPowerState")
 				{
@@ -480,7 +617,9 @@ internal sealed class FakeTv : IAsyncDisposable
 					}
 					var values = new JsonObject();
 					foreach (string key in asked.Length > 0 ? asked : new[] { "pictureMode", "oledLight" })
-						if (key == "pictureMode") values["pictureMode"] = PictureMode; else if (key == "oledLight") values["oledLight"] = OledLight; else if (key == "backlight") values["backlight"] = Backlight;
+						if (key == "pictureMode") { if (!ModeReadFails) values["pictureMode"] = PictureMode; }
+						else if (key == "oledLight") { if (!OledLightBogus && !RefuseOledLight) values["oledLight"] = OledLight; }
+						else if (key == "backlight") values["backlight"] = Backlight;
 					payload["settings"] = values;
 				}
 				else if (uri == "ssap://system.notifications/createAlert")
@@ -488,29 +627,25 @@ internal sealed class FakeTv : IAsyncDisposable
 					if (RefuseAlerts) { await Send(socket, new JsonObject { ["type"] = "error", ["id"] = id, ["error"] = "401 insufficient permissions", ["payload"] = new JsonObject() }); continue; }
 					int n = Interlocked.Increment(ref Alerts);
 					string alertId = "com.webos.service.apiadapter-" + n;
-					_alerts[alertId] = message["payload"]!["onclose"]!.AsObject();
+					_alerts[alertId] = message["payload"]!.AsObject();
+					_lastAlert = alertId;
 					payload["alertId"] = alertId;
 				}
 				else if (uri == "ssap://system.notifications/closeAlert")
 				{
 					string alertId = message["payload"]!["alertId"]!.GetValue<string>();
-					if (!_alerts.TryRemove(alertId, out JsonObject? onClose)) { payload["returnValue"] = false; payload["errorText"] = "no such alert"; }
+					if (!_alerts.TryRemove(alertId, out JsonObject? alert)) { payload["returnValue"] = false; payload["errorText"] = "no such alert"; }
 					else
 					{
 						Interlocked.Increment(ref ClosedAlerts);
-						if (onClose["uri"]!.GetValue<string>() == "luna://com.webos.settingsservice/setSystemSettings" && onClose["params"]!["category"]!.GetValue<string>() == "picture")
-						{
-							JsonObject wanted = onClose["params"]!["settings"]!.AsObject();
-							if (wanted["pictureMode"] is JsonNode mode) PictureMode = mode.GetValue<string>();
-							if (wanted["oledLight"] is JsonNode light) OledLight = light.GetValue<int>().ToString(System.Globalization.CultureInfo.InvariantCulture);
-							if (wanted["backlight"] is JsonNode back) Backlight = back.GetValue<int>().ToString(System.Globalization.CultureInfo.InvariantCulture);
-						}
+						if (AlertApply == FakeAlertApply.OnClose) ApplyLuna(alert["onclose"]!["uri"]!.GetValue<string>(), alert["onclose"]!["params"]!.AsObject());
 					}
 				}
 				else if (uri == "ssap://settings/setSystemSettings")
 				{
 					Interlocked.Increment(ref DirectWrites);
 					if (Refuse401) { await Send(socket, new JsonObject { ["type"] = "error", ["id"] = id, ["error"] = "401 insufficient permissions", ["payload"] = new JsonObject() }); continue; }
+					if (DirectSilent) { await Send(socket, new JsonObject { ["type"] = "response", ["id"] = id, ["payload"] = payload }); continue; }
 					JsonObject wanted = message["payload"]!["settings"]!.AsObject();
 					if (wanted["pictureMode"] is JsonNode mode) PictureMode = mode.GetValue<string>();
 					if (wanted["oledLight"] is JsonNode light)
@@ -526,6 +661,40 @@ internal sealed class FakeTv : IAsyncDisposable
 					if (wanted["backlight"] is JsonNode back) Backlight = back.GetValue<string>();
 				}
 				await Send(socket, new JsonObject { ["type"] = "response", ["id"] = id, ["payload"] = payload });
+			}
+		}
+		catch { }
+	}
+
+	// The settings service as the alert's handler calls it.
+	private void ApplyLuna(string uri, JsonObject parameters)
+	{
+		if (uri != "luna://com.webos.settingsservice/setSystemSettings" || parameters["category"]?.GetValue<string>() != "picture") return;
+		JsonObject wanted = parameters["settings"]!.AsObject();
+		string Number(JsonNode node) => node.GetValue<int>().ToString(System.Globalization.CultureInfo.InvariantCulture);
+		if (wanted["pictureMode"] is JsonNode mode) PictureMode = mode.GetValue<string>();
+		if (wanted["oledLight"] is JsonNode light) { if (OledLightBogus) BogusOledLight = Number(light); else OledLight = Number(light); }
+		if (wanted["backlight"] is JsonNode back) Backlight = Number(back);
+	}
+
+	// The pointer input socket: OK presses the button of the alert on screen (the last one created), which runs its onClick.
+	private async Task ServePointerAsync(WebSocket socket, byte[] buffer)
+	{
+		Interlocked.Increment(ref PointerConnections);
+		try
+		{
+			while (socket.State == WebSocketState.Open)
+			{
+				var result = await socket.ReceiveAsync(buffer, _stop.Token);
+				if (result.MessageType == WebSocketMessageType.Close) break;
+				string frame = Encoding.UTF8.GetString(buffer, 0, result.Count);
+				if (frame != "type:button\nname:ENTER\n\n") continue;
+				Interlocked.Increment(ref PointerPresses);
+				if (_lastAlert is { } shown && _alerts.TryRemove(shown, out JsonObject? alert) && AlertApply == FakeAlertApply.OnPress)
+				{
+					JsonObject button = alert["buttons"]![0]!.AsObject();
+					ApplyLuna(button["onClick"]!.GetValue<string>(), button["params"]!.AsObject());
+				}
 			}
 		}
 		catch { }

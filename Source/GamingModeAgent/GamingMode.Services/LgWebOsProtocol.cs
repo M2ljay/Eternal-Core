@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -224,6 +225,42 @@ internal static class LgWebOsProtocol
 		}
 		catch (JsonException) { return null; }
 	}
+
+	// ---------- 3.4.26 (AN10): pressing the alert's button ----------
+	// 3.4.25's alert was created and closed at once and reported success, but the C9 (agent.log 8 Dec 23:20) changed nothing
+	// and showed nothing. One route the open clients describe for firmware where closeAlert does not run "onclose": leave
+	// the alert up and press its only button with the remote's OK through the pointer input socket, which runs "onClick".
+	// The socket's address comes from getPointerInputSocket ({ socketPath: "wss://<tv>:3001/resources/.../netinput.pointer.sock" });
+	// frames on it are plain text ("type:button\nname:ENTER\n\n").
+	internal const string PointerInputSocketUri = "ssap://com.webos.service.networkinput/getPointerInputSocket";
+
+	internal static string PointerSocketMessage(string id) => RequestMessage(id, PointerInputSocketUri);
+
+	internal static string? ParsePointerSocketPath(string json)
+	{
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(json);
+			return document.RootElement.TryGetProperty("payload", out JsonElement payload) && payload.ValueKind == JsonValueKind.Object
+				&& payload.TryGetProperty("socketPath", out JsonElement path) && path.ValueKind == JsonValueKind.String && path.GetString() is { Length: > 0 and <= 400 } text ? text : null;
+		}
+		catch (JsonException) { return null; }
+	}
+
+	// The pointer socket only on the paired TV itself: ws or wss, no user info, its host the TV's address; a secure session
+	// never steps down to ws. Null for anything else (nothing is sent).
+	internal static Uri? SafePointerSocket(string? path, string? tvAddress, bool secureSession)
+	{
+		if (string.IsNullOrWhiteSpace(path) || !IPAddress.TryParse(tvAddress?.Trim(), out IPAddress? tv)) return null;
+		if (!Uri.TryCreate(path.Trim(), UriKind.Absolute, out Uri? uri)) return null;
+		if (uri.Scheme != "wss" && (uri.Scheme != "ws" || secureSession)) return null;
+		if (uri.UserInfo.Length > 0 || !IPAddress.TryParse(uri.Host.Trim('[', ']'), out IPAddress? host) || !host.Equals(tv)) return null;
+		return uri;
+	}
+
+	// One button frame. Only OK (ENTER) is ever pressed: it is the alert's own button, nothing else.
+	internal static string PointerButtonFrame(string name) =>
+		name == "ENTER" ? "type:button\nname:ENTER\n\n" : throw new ArgumentException("Only ENTER is pressed.", nameof(name));
 
 	// "401 insufficient permissions": the TV refuses the call to this client for good (not a wrong key or a busy TV).
 	internal static bool IsPermissionRefusal(SsapReply reply) =>
