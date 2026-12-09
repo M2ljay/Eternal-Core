@@ -830,3 +830,6 @@ Improvements (not fixes):
 - AV joint list: Gemini's spec (Vonn 14:21) matches AV1-AV11 item for item. Gemini reads AV11's sliders as "reachable,
   scrollable and adjustable with the gamepad" (same fix as Jarvis's reading). TV wake: WoL is the only route that powers
   an off C9; webOS commands need the TV already on. 3.4.27 = AS + AT1 + AV; held for Vonn's go.
+- AV2 answered (Vonn 14:23): the LG app turns the C9 on from off, so the TV accepts network wake. Core learns the
+  TV's MAC itself while the TV is on (webOS connection info or the PC's ARP table), stores it with the pairing, and on
+  resume sends the WoL packet (broadcast, a few repeats over ~10 s), then reconnects for input. Nothing for Vonn to set.
