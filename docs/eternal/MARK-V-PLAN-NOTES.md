@@ -1,0 +1,23 @@
+# Mark V planning notes
+
+Input for the Mark V definition of done (not decided). Gemini's note, sent by Vonn on 10 Dec 2026, verbatim:
+
+Mark IV did the hardest, least glamorous work: turning a forked desktop wrapper into a cohesive console shell with its own visual language, installer, updater, and regression-catching UI Tour. The real risk entering Mark V is that the candidate list has enough ambition for three Marks. If you sequence it tightly, Mark V is where Core crosses from "looks like a console" to "behaves like a platform."
+1. Lock the architecture before the features
+Before stacking Wave 1–3 features onto Mark V, three foundational pieces from your list will multiply everything you build afterward:
+ * Eternal-Gauntlet Plugin Kit + lazy loading: Right now, every UI polish pass has to chase drift across Core, The Collector, Awesome Mix, Forge, and Assemble individually. Shipping one typed kit (Option B rows, focus plates, Steam toggles, toasts, and a shared message bus) plus lazy-loading plugins on open will eliminate half your future regression bugs and keep Library scrolling locked at 0 ms long tasks.
+ * Whole-console backup to your home server: Do this before shell replacement (Boot into Core) or moving Gauntlet out of C:\Users\...\homebrew. Knowing a rebuilt PC or bad Windows update is one restore away makes bold system-level changes stress-free.
+ * Steam ES-module beta + Steam Test Lab: Since that moved out of Mark IV, catching Steam's next major frontend shift early in Mark V (rather than discovering it on the TV) is the single highest-value insurance policy in the entire repo.
+2. The highest-impact Mark V wins
+Once the foundation is set, a small set of features will deliver the biggest day-to-day leap on your LG C9:
+ * Notifications, 5-tier Achievements (Steam + RetroAchievements), Chimes, and the Option B Control Map: The design work is already done and locked. Shipping this early gives Mark V an immediate signature feel—every achievement pop, controller swap, and mid-game button check will feel genuinely first-party.
+ * Settings per game (RX 9070 XT + 4K120 HDR10 + audio + controller layout): Pairing per-game display/frame-cap profiles with your Control Map is the ultimate living-room quality-of-life upgrade, especially when jumping between modern Steam titles and Collector ROMs.
+ * Boot into Core + Sleep with a game running: Prioritize sleep-with-a-game-running (paired with your C9 Wake-on-LAN) over Xbox-style multi-game Quick Resume. Freezing multiple Windows game processes in RAM is fragile and carries anti-cheat risk; instant controller sleep/wake right back into a paused game gives you 90% of the console magic with almost none of the breakage.
+ * Per-component updates + retiring rescue helpers: Shrinking updates down from a ~500 MB full installer and fixing the underlying focus/handover bugs that rescue helpers currently paper over will make Core feel noticeably snappier and more resilient.
+3. What to hold for Mark VI and beyond
+A few exciting ideas on your list are better treated as their own tracks so they don't stall Mark V:
+ * Forking Nuvio HTPC: Because it's Kotlin / Compose Multiplatform and upstream is fast-moving alpha, maintaining it will pull engineering time away from Core's C#/TypeScript stack. Keeping Nuvio as a styled Home > Apps tile with a Home Assistant Lights Out webhook already covers 80% of the living-room experience until you're ready to spin up a dedicated Netrunner media track.
+ * Multi-user Player Profiles & PlayStation-style Activities: Both touch Steam, RomM, Mix, and saves at once. They'll be dramatically cleaner to build after the Plugin Kit and inter-plugin message bus are live.
+4. The bigger picture: Beyond Mark V
+What makes Eternal different from other Windows front ends like Playnite or Winhanced isn't just the OLED starfield—it's the family architecture you already laid out. Mark IV built Core (the living room). Mark V makes Core self-healing, fast, and deeply integrated with your room and controller. Mark VI and beyond is where the six branches actually start handing off to each other: Core on the TV, Netrunner quietly running backups, RomM, and media on the home server, Jarvis bridging your house and backlog ("where did I leave off?", Canon Events, captures sent straight to your phone), Aincrad for VR, and Log Pose as the portable/phone companion that keeps everything synced when you're off the couch.
+Once 3.4.28 closes out Mark IV, do you want to draft a tight Mark V Definition of Done (3–5 milestones, like you did for Mark IV) so Claude has a clean roadmap from day one?
