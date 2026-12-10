@@ -1046,3 +1046,13 @@ Still wrong:
 - BE7 Tour checks: libraryLinePaint still warns on every tab (the fell-through answer still counted); backdrop rect 0,2
   vs viewport on Home pages (2 px offset).
 - Steam's Play still lifted on HDR (Mark V, AW2/BB1).
+
+## BF: Vonn's TV pass on 3.4.28 (10 Dec 04:50) and the end of Mark IV
+
+Found live (the tour missed them):
+- BF1 Steam menu: Down no longer scrolls it with the controller (check in game and out of game).
+- BF2 In game: Walkthrough is in the menu, but pressing it froze the system. Severe: first item of Mark V.
+- BF3 Quick Access > Notifications cannot be entered with the controller.
+
+Decision (Vonn): no 3.4.29. Core 3.4.28 closes Mark IV. BF1-BF3 and BE1-BE7 move to Mark V as its first build, with
+tour checks for Steam menu Down-scroll and Notifications controller focus. Plan: docs/eternal/MARK-V-PLAN.md.
