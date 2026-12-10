@@ -42,6 +42,42 @@ Mark V candidates and "Road to Mark V".
    - Sleep with a game running and wake straight back into it (with the TV wake that now works).
    - Boot into Core.
 
+## Also on the books (from the Core guide; status of each to be checked in the code before sign-off)
+
+Unfinished Mark IV conditions:
+- Playhub is gone: identity layers 2 to 5 (Windows identity Eternal.Core and Core.exe, data folders, pipes and names,
+  Core's Decky plugin name and IDs, the Playhub.* sources); layer 1's folder move is still switched off.
+- Safe to change: a data backup with restore before any migration, and the automated smoke test on the PC.
+- One console: audit the desktop app's remaining settings and bring them into Core.
+- The Steam ES-module beta session (moved to Mark V on 5 Dec).
+- Leave Playhub's habits: about 130 projects down to a handful with one solution and test suite; small updates (drop
+  the unused second Decky build first); every rescue helper replaced by its real fix.
+- Independence: fork the upstream plugins Core relies on (Weather and the rest); review CSS Loader, SteamGridDB and the
+  store tools (bundle, pin or fork); early-warning tests for Steam updates.
+
+Feature waves 1 to 3 (moved to Mark V unless already shipped):
+- Wave 1: Quick switch (last three games in Quick Access), Search everything (ROMs, music, mods, settings, Ask Jarvis),
+  Ready check after Play, the Starfield screensaver with now playing and the corner-hit moment, plain-English error
+  toasts with Send to Jarvis.
+- Wave 2: Home Assistant game scenes, Players page (P1-P4, battery, swap, rumble), Core performance overlay, UI sounds,
+  haptic tick, TV text size, auto-hide cursor, TV checklist after updates.
+- Wave 3: Canon Events, backup and restore to the home server, Jarvis "what should I play", Steam save backups for games
+  without Steam Cloud, Media screenshots to Discord, AMD per-game defaults and night-time updates, Defender exclusion
+  check in Health.
+
+Plugin items: The Collector's ROM case covers (board v5 awaiting approval), RomM platform-name check, BIOS check before
+launch, Resume from the latest save state, ROM page slide speed; Awesome Mix's Quick Access title and Canon Events
+release days; Forge and Assemble pages onto the design brief; Nuvio artwork, controller test, Lights Out webhook.
+
+The guide's Mark V candidates (★ = top five): ★ Boot into Core, ★ Settings per game, ★ Whole-console backup, ★ Plugin
+kit, ★ Speed (lazy plugin loading); Resume where you left off, Capture and share, the house reacts, Player profiles,
+Accessibility, Activities, Joy, Core fixes itself; Gauntlet boot-loop protection, permissions, signed plugins with
+rollback, Steam test lab, plugins talking to each other; from other front ends: Sleep with a game running, One button
+any game, Windows updates from the couch, Friends across platforms, Wishlist and release calendar, Home layouts, a lean
+console mode, performance presets, open and extensible.
+
+On hold: the backlog shelf (no placement chosen); the onboarding controller glyph on the new Steam.
+
 ## Held for Mark VI
 
 Multi-game Quick Resume, player profiles, Activities, the Nuvio fork (a Netrunner media track).
