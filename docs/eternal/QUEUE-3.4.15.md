@@ -1025,3 +1025,24 @@ Matches BA/BB item for item, plus:
   78 on the ROM page; the hero shows undimmed despite brightness(0.6)), not only the play bar; Chromium here ignores
   dynamic-range-limit. Isolating the play bar cannot help; no change shipped. Same HDR lift as BB1. Next (Mark V): compare
   with Windows HDR off; if the hero image triggers HDR composition, redraw it through an SDR canvas.
+
+## BE: 3.4.28 tours (ui-tour-3.4.28-20261210-041555 and in-game 042613, 10 Dec 04:28)
+
+Library scroll: median 8.3 ms, p95 8.4, 42 frames over 33 ms, longest 50.1 ms (3.4.27: 100 ms), 9 long tasks (3.8 s;
+Steam's: the style A/B run puts Core at 0 ms in them), Core up to 23.2 ms/s (3.4.27: 48.5).
+Confirmed: TV wake works: power-on at 04:12:47, packets fail for 2 s (network down, as predicted), then go out; the
+TV answered at +7.7 s on Core's HDMI_2. Warp hand-off 901 ms after the game's window (BB5). Home > Apps shows Claude,
+Nuvio, Stremio, XBPlay, YouTube, Task manager, Add app. In-game overlay black, no stars; rail icons stay visible.
+Downloads correct (Nothing downloading; Scheduled Steamworks).
+
+Still wrong:
+- BE1 Media: still one #4B545D plate over the whole page, now with a crimson left bar (38-media; page not reached,
+  no empty state). AW1's fix did not catch it. P0.
+- BE2 In-game Steam menu: Walkthrough row missing ("anchor guides"; 3.4.27 had it). Regression.
+- BE3 In-game: Controller settings still does not take the focus (tour).
+- BE4 In-game: the thin vertical lines at the rail's and the game column's right edges are still drawn (BB2).
+- BE5 Steam menu opened over Media showed Quick Access's Jarvis panel beside it (39-media-steam-menu): check.
+- BE6 Home > Apps grid left-aligned, 165 px free on the right (appsGrid).
+- BE7 Tour checks: libraryLinePaint still warns on every tab (the fell-through answer still counted); backdrop rect 0,2
+  vs viewport on Home pages (2 px offset).
+- Steam's Play still lifted on HDR (Mark V, AW2/BB1).
