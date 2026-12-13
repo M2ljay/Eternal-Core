@@ -2812,19 +2812,20 @@ class Plugin(QuickSettingsPlugin):
             logging.exception("UI Tour page not saved")
             return {"ok": False, "error": "failed"}
 
-    def _ui_tour_finish_sync(self, run, cancelled):
+    def _ui_tour_finish_sync(self, run, cancelled, load_cost=None):
         tour = self._ui_tour_module()
         state = (getattr(self, "_ui_tour_runs", None) or {}).get(run)
         diagnostics = self._ui_tour_diagnostics()
         if state is None or not diagnostics:
             return {"ok": False, "error": "no_run"}
-        answer = tour.finish_run(diagnostics, run, state["version"], state["pages"], cancelled=cancelled, started=state.get("started"))
+        answer = tour.finish_run(diagnostics, run, state["version"], state["pages"], cancelled=cancelled, started=state.get("started"),
+                                 load_cost=load_cost if isinstance(load_cost, dict) else None)
         self._ui_tour_runs = {}
         return answer
 
-    async def ui_tour_finish(self, run, cancelled=False):
+    async def ui_tour_finish(self, run, cancelled=False, load_cost=None):
         try:
-            answer = await asyncio.to_thread(self._ui_tour_finish_sync, str(run or ""), cancelled is True)
+            answer = await asyncio.to_thread(self._ui_tour_finish_sync, str(run or ""), cancelled is True, load_cost)
             logging.info("UI Tour finished: %s %s (cancelled=%s, pruned=%s)", answer.get("run") or answer.get("error"), answer.get("counts"), answer.get("cancelled"), answer.get("pruned"))
             return answer
         except Exception:

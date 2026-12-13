@@ -572,7 +572,10 @@ export type TourSummary = { ok: boolean; run?: string; folder?: string; previous
   // 3.4.21 (Y0): the Library's scroll numbers in one line (the backend's finish_run, from every Library walk's perf).
   perf?: string;
   // 3.5.2 (milestone 1): the baseline line (finish_run, index.json "baseline").
-  baseline?: string };
+  baseline?: string;
+  // 3.5.2 (speed): what loading Core cost this session (coreLoadCost.ts loadCostLine, via the backend's finish_run).
+  loadCost?: string };
+
 // 3.5.2 (milestone 1): the baseline line, as the tour recorded it on its "baseline" page (index.json pages[].warning).
 export function baselineOf(summary: { baseline?: string; pages?: Array<{ key?: string; warning?: string | null }> } | undefined): string | undefined {
   if (summary?.baseline) return summary.baseline;

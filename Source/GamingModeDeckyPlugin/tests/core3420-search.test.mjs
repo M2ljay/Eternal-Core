@@ -50,7 +50,7 @@ test("X24: Jarvis's voice chip (cyan, his accent only) and the clear button only
   assert.equal(styles.SEARCH_VOICE.color, "#39D0FF");
   assert.match(css, /\[data-core-search-voice\]\{[^}]*order:99 !important;[^}]*border:1px solid #39D0FF !important;[^}]*color:#39D0FF !important/);
   assert.match(css, /\[data-core-search-pill\]\[data-core-search-empty\] \[data-core-search-clear\]\{display:none !important\}/);
-  assert.match(source("index.tsx"), /installOptionalHook\("Search page", \(\) => installSearchPage\(/);
+  assert.match(source("index.tsx"), /(?:installOptionalHook|deferHook)\("Search page", \(\) => installSearchPage\(/);
   assert.match(source("index.tsx"), /talk: \(\) => \{ const jarvis = jarvisRuntime\(\); return jarvis && jarvisLive\?\.enabled\(\) !== false \? \(\) => \{ void jarvis\.start\("talk"\); \} : undefined; \}/);
   assert.equal(search.searchPlaceholder("en"), "Search games, friends, or store…");
   assert.equal(search.searchPlaceholder("it-IT"), "Cerca giochi, amici o negozio…");

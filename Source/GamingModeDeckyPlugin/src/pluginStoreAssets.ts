@@ -16,8 +16,12 @@ import weather from "../../Playhub/Assets/PluginImages/Weather.jpg";
 import discord from "../../Playhub/Assets/PluginImages/Discord.png";
 import { isSafeHttpsUrl, isSafeRepository } from "./pluginStoreCatalog";
 import { corePluginTile } from "./corePluginLogos";
+import { svgDataUrl } from "./coreArtwork";
 import deckyStoreBadge from "../assets/source-badges/decky-store.png";
-import playhubBadge from "../assets/source-badges/playhub.png";
+import { emblemSvg } from "./coreMarkGeometry";
+// 3.5.2 (4K icons): Core's source badge (20 px) is Core's micro-alone orb as SVG, the mark every small Core surface uses
+// (docs/eternal/brand/README.md); it was a 450 px PNG of the Mark IV ring. The community store keeps its own logo.
+const playhubBadge = svgDataUrl(emblemSvg("core", "micro", "core-badge-", 20));
 
 const PLAYHUB_COVERS: Record<string, string> = {
   "lozazamastro/playhub-discord": discord,

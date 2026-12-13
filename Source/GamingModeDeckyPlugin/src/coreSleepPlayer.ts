@@ -285,6 +285,9 @@ function guardedSuspend(suspend: () => void, wall: () => number, log?: (line: st
 }
 function inCooldown(wall: () => number) { return wall() - lastSuspendAt < SLEEP_COOLDOWN_MS; }
 
+// 3.5.2 (4K icons): the sleep sequence draws Core's mark and the CORE ... CONTINUED letters into its canvas, so the canvas is
+// backed at the TV's full device pixel ratio (2.85 at 3840 x 2160); at the old cap of 2 the mark was upscaled and soft.
+export const SLEEP_MAX_DPR = 3;
 function emblemFor(doc: Document): HTMLImageElement | undefined {
   const view = doc.defaultView as any;
   if (!view) return undefined;
@@ -417,7 +420,7 @@ export function playCoreSleep(deps: CoreSleepDeps): CoreSleepPlayer {
     const fit = () => {
       const width = Math.max(1, Math.round(view.innerWidth || doc.documentElement?.clientWidth || 1920));
       const height = Math.max(1, Math.round(view.innerHeight || doc.documentElement?.clientHeight || 1080));
-      const ratio = Math.min(view.devicePixelRatio || 1, 2);
+      const ratio = Math.min(view.devicePixelRatio || 1, SLEEP_MAX_DPR);
       if (width === cssW && height === cssH && ratio === dpr) return;
       cssW = width; cssH = height; dpr = ratio;
       canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);

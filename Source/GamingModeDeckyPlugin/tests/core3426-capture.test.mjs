@@ -100,7 +100,7 @@ test("copy in Core's 12 languages, no plumbing", () => {
 
 test("wiring: index.tsx installs it, the backend and agent take it", () => {
   const index = read("src/index.tsx");
-  assert.match(index, /installOptionalHook\("Core screenshot", \(\) => installCoreCapture\(/);
+  assert.match(index, /(?:installOptionalHook|deferHook)\("Core screenshot", \(\) => installCoreCapture\(/);
   assert.match(index, /controlCall<\[string, string\], any>\("core_screenshot"/);
   assert.match(index, /MainRunningAppID/);
   assert.match(index, /stopCapture3426, \/\/ 3\.4\.26 \(AR1\)/, "stopped on dismount");

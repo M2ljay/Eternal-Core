@@ -96,7 +96,9 @@ test('store gathers three sources into one catalogue, distinct from the Store pa
 /** The closing slide shows the Playhub wordmark itself, not a motif. */
 test('the closing slide uses the wordmark instead of an illustration', () => {
   const coach = readFileSync(new URL('../src/PlayhubOnboarding.tsx', import.meta.url), 'utf8');
-  assert.match(coach, /import playhubWordmark from "\.\.\/assets\/playhub-wordmark-large\.png"/);
+  // 3.5.2 (4K icons): the brand master's CORE BY ETERNAL lockup as SVG, no longer the Mark IV PNG.
+  assert.match(coach, /const playhubWordmark = svgDataUrl\(WORDMARK_CORE_BY_ETERNAL\);/);
+  assert.doesNotMatch(coach, /playhub-wordmark-large\.png/);
   assert.match(coach, /\{final \? <img className="ph-onboarding-wordmark" src=\{playhubWordmark\}/);
   assert.doesNotMatch(source, /ph-oi-ring|ph-oi-play|ph-oi-orbit|ph-oi-launch/);
 });

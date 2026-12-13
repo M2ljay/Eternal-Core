@@ -33,8 +33,12 @@ import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { getQamLayoutPreferences } from "./qamLayoutRuntime";
 import { readLaunchProbe, readWarpReport, LAUNCH_ROOT_ID } from "./coreLaunchScreen";
+import { loadCostReport } from "./coreLoadCost";
 import { baselineOf, inGameTourWords, pickRecentInstalled, INGAME_TOUR_CONTROL_KEY, type InGameTour } from "./coreUiTour";
 import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, collectorTabModel, COLLECTOR_TAB_BAR, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
+
+// 3.5.2: the load cost so far, or null (never a reason for the tour not to finish).
+function safeLoadCost(): unknown { try { return loadCostReport() ?? null; } catch { return null; } }
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
@@ -1140,7 +1144,8 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
         start: () => resumed ? Promise.resolve(resumed) : call<[], any>("ui_tour_start"),
         step: (run, index, key, title) => call<any[], any>("ui_tour_step", run, index, key, title),
         page: (run, index, key, title, route, snapshot, failure, warning, skipped) => call<any[], any>("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null, skipped ?? null),
-        finish: (run, wasCancelled) => call<any[], any>("ui_tour_finish", run, wasCancelled),
+        // 3.5.2 (speed): the run also records what loading Core cost this session (coreLoadCost.ts).
+        finish: (run, wasCancelled) => call<any[], any>("ui_tour_finish", run, wasCancelled, safeLoadCost()),
       },
       steam,
       resume,
@@ -1304,6 +1309,8 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
         {summary.perf ? <div className="core-tour-sub core-tour-perf">{summary.perf}</div> : null}
         {/* 3.5.2 (milestone 1): the baseline the next builds are compared with. */}
         {baselineOf(summary) ? <div className="core-tour-sub core-tour-perf core-tour-baseline">{baselineOf(summary)}</div> : null}
+        {/* 3.5.2 (speed): what loading Core cost (ready, settled, Core ms/s in the first 10 s), one line per build. */}
+        {summary.loadCost ? <div className="core-tour-sub core-tour-perf">{summary.loadCost}</div> : null}
         <Focusable className="core-tour-list" flow-children="column" onCancelButton={done}>
           {pages.map(page => (
             <Focusable key={page.key} className="core-tour-row" onActivate={() => undefined} noFocusRing={true}>
