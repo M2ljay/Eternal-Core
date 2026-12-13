@@ -245,3 +245,102 @@ test("2. Library > Completed: the open tab's trophy is the ladder's trophy token
   const styles = loadTs("coreUiStyles.ts");
   assert.equal(styles.LIBRARY_TAB_TINTS.completed, rarity.RARITY_COLOURS.trophy);
 });
+
+// ---- 3. RetroAchievements unlocks as Core toasts ----
+
+function memoryStorage(initial = {}) {
+  const data = { ...initial };
+  return { data, getItem: key => (key in data ? data[key] : null), setItem: (key, value) => { data[key] = String(value); } };
+}
+function raHarness({ items = [], running = true, showInCore = true, live = true, now = Date.parse("2026-12-13T20:00:00Z") } = {}) {
+  const ra = loadTs("coreRaToasts.ts");
+  const shown = [], calls = [];
+  const state = { items, running, showInCore, now };
+  const bridge = live
+    ? { version: 3, getLiveUnlocks: async (...args) => { calls.push(["live", ...args]); return { ok: true, showInCore: state.showInCore, items: state.items }; }, getRecentUnlocks: async () => { throw new Error("not used"); } }
+    : { version: 2, getRecentUnlocks: async (limit) => { calls.push(["recent", limit]); return { ok: true, items: state.items }; } };
+  const storage = memoryStorage();
+  let interval;
+  const toaster = ra.installRaToasts({
+    bridge: () => bridge, romRunning: () => state.running, storage: () => storage, show: p => shown.push(p), now: () => state.now,
+    every: { start: (cb, ms) => { interval = ms; return 1; }, stop: () => {} },
+  });
+  return { ra, toaster, shown, calls, state, storage, interval: () => interval };
+}
+const unlock = (id, minutesAgo, extra = {}) => ({ achievementId: id, romId: 7, appId: 2147483650, game: "Super Mario World", platform: "SNES", title: `Ach ${id}`,
+  description: "Do it", badgeUrl: `https://media.retroachievements.org/Badge/${id}.png`, unlockedAt: new Date(Date.parse("2026-12-13T20:00:00Z") - minutesAgo * 60000).toISOString(),
+  hardcore: false, points: 10, rarity: 30, mastered: false, ...extra });
+
+test("3. polls every 6 s, only while a ROM game runs", async () => {
+  const h = raHarness({ running: false, items: [unlock(1, 0)] });
+  assert.equal(h.interval(), 6000);
+  assert.equal(await h.toaster.tick(), 0);
+  assert.equal(h.calls.length, 0, "no game: the bridge is not asked");
+  h.state.running = true;
+  await h.toaster.tick();
+  assert.equal(h.calls.length, 1);
+  assert.deepEqual(h.calls[0], ["live"], "nothing is passed to the bridge: no key, no setting");
+  const ra = h.ra;
+  assert.equal(ra.romGameRunning({ SteamUIStore: { MainRunningAppID: 2147483650 } }), true, "a shortcut");
+  assert.equal(ra.romGameRunning({ SteamUIStore: { MainRunningAppID: 570 }, appStore: { GetAppOverviewByAppID: () => ({ BIsShortcut: () => false }) } }), false, "a Steam game");
+  assert.equal(ra.romGameRunning({ SteamUIStore: { MainRunningAppID: 0 } }), false);
+});
+
+test("3. each new unlock once: deduped by id, remembered across restarts, older ones taken as seen", async () => {
+  const h = raHarness({ items: [unlock(1, 30), unlock(2, 0.5)] });
+  assert.equal(await h.toaster.tick(), 1, "the unlock from before the session is not shown");
+  assert.equal(h.shown[0].title, "Ach 2");
+  assert.equal(await h.toaster.tick(), 0, "the same unlock is shown once");
+  h.state.items = [unlock(2, 0.5), unlock(3, 0.2), unlock(4, 0.1, { hardcore: true, points: 25, rarity: 3 })];
+  assert.equal(await h.toaster.tick(), 2);
+  assert.deepEqual(h.shown.map(p => p.title), ["Ach 2", "Ach 3", "Ach 4"], "oldest first");
+  const seen = JSON.parse(h.storage.data["core.ra.toasts.seen.v1"]);
+  assert.deepEqual(seen.slice().sort(), ["ra:1:s", "ra:2:s", "ra:3:s", "ra:4:h"]);
+  // A restart (a new poller over the same storage) shows none of them again.
+  const ra = h.ra, shown = [];
+  const again = ra.installRaToasts({ bridge: () => ({ getLiveUnlocks: async () => ({ ok: true, items: h.state.items }) }), romRunning: () => true, storage: () => h.storage,
+    show: p => shown.push(p), now: () => h.state.now, every: { start: () => 1, stop: () => {} } });
+  assert.equal(await again.tick(), 0);
+  assert.equal(ra.unlockKey({ romId: 3, title: "X", unlockedAt: "t" }), "ra:3:X:t:s", "no id: ROM, title and time");
+  // Storage that throws: the toast still shows, nothing breaks.
+  const broken = ra.installRaToasts({ bridge: () => ({ getLiveUnlocks: async () => ({ ok: true, items: [unlock(9, 0)] }) }), romRunning: () => true,
+    storage: () => ({ getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } }), show: p => shown.push(p), now: () => h.state.now, every: { start: () => 1, stop: () => {} } });
+  assert.equal(await broken.tick(), 1);
+});
+
+test("3. the toast: hardcore with points and RetroAchievements' rarity, a Mastery as the Infinity toast", async () => {
+  const ra = loadTs("coreRaToasts.ts");
+  const hard = ra.raToastPayload(unlock(5, 0, { hardcore: true, points: 25, rarity: 3.4 }));
+  assert.equal(hard.tone, "hardcore"); assert.equal(hard.points, 25); assert.equal(hard.rarity, 3.4);
+  assert.equal(hard.image, "https://media.retroachievements.org/Badge/5.png");
+  const decorated = style.decorateToast(hard, { locale: "en" });
+  assert.equal(decorated.tier, "ultra"); assert.equal(decorated.badge, "Hardcore");
+  const master = style.decorateToast(ra.raToastPayload(unlock(6, 0, { mastered: true, hardcore: true })), { locale: "en" });
+  assert.equal(master.tone, "mastery"); assert.equal(master.tier, "mastered"); assert.equal(master.badge, "Hardcore"); assert.equal(master.nova, true);
+  const soft = ra.raToastPayload(unlock(7, 0, { rarity: null, points: 0 }));
+  assert.equal(soft.tone, "achievement"); assert.equal(soft.rarity, undefined); assert.equal(soft.points, undefined);
+  assert.doesNotMatch(JSON.stringify(ra.raToastPayload(unlock(8, 0, { apiKey: "SECRET", token: "SECRET" }))), /SECRET/, "only the listed fields leave");
+});
+
+test("3. The Collector's switch: showInCore false shows nothing (the emulator shows its own); an older bridge still works", async () => {
+  const off = raHarness({ items: [unlock(1, 0)], showInCore: false });
+  assert.equal(await off.toaster.tick(), 0);
+  off.state.showInCore = true;
+  assert.equal(await off.toaster.tick(), 0, "an unlock passed while off is not shown later");
+  const old = raHarness({ items: [{ romId: 7, appId: null, game: "Mario", platform: "SNES", title: "Old", description: "", badgeUrl: null, unlockedAt: new Date(Date.parse("2026-12-13T20:00:00Z")).toISOString(), hardcore: false }], live: false });
+  assert.equal(await old.toaster.tick(), 1);
+  assert.deepEqual(old.calls[0], ["recent", 10]);
+  const ra = loadTs("coreRaToasts.ts");
+  assert.deepEqual(plain(await ra.readLiveUnlocks({ getLiveUnlocks: async () => ({ ok: false, reason: "not_configured" }) })), { items: [], show: false, source: "none" });
+  assert.deepEqual(plain(await ra.readLiveUnlocks({ getLiveUnlocks: async () => { throw new Error("x"); } })), { items: [], show: false, source: "none" });
+  assert.deepEqual(plain(await ra.readLiveUnlocks(undefined)), { items: [], show: false, source: "none" });
+});
+
+test("3. wiring: installed at start beside Core's notifications, shown through the one sender", () => {
+  const index = source("index.tsx");
+  assert.match(index, /const stopRaToasts = installOptionalHook\("RetroAchievements toasts", \(\) => \{ const toaster3501 = installRaToasts\(\{/);
+  assert.match(index, /bridge: \(\) => collectorBridge\(window\), romRunning: \(\) => romGameRunning\(window\)/);
+  assert.match(index, /show: payload => showCoreToast\(payload\)/);
+  assert.match(index, /stopCoreFold, stopRaToasts,/, "stopped on dismount");
+  assert.doesNotMatch(source("coreRaToasts.ts").replace(/^\s*\/\/.*$/gm, ""), /ra_web_api_key|apiKey|getSettings|token/i, "never asks for a key");
+});

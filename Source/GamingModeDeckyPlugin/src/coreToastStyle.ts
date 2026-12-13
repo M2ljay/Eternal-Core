@@ -84,7 +84,8 @@ export function decorateToast<T extends Record<string, any>>(payload: T, context
     out.tier = tier;
     out.kicker = achievementKicker(tier, percent, tone === "hardcore", words);
     out.celebrate = celebratedTier(tier);
-    if (tone === "hardcore") out.badge = words.hardcore;
+    // A RetroAchievements hardcore unlock keeps its badge when it is also the Mastery.
+    if (tone === "hardcore" || payload?.hardcore === true) out.badge = words.hardcore;
   } else if (tone === "controller" || tone === "controller-off") {
     const name = String(payload?.title ?? "").trim();
     out.controller = controllerArt(name);
