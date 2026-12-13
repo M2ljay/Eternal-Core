@@ -11,8 +11,9 @@ import { call } from "./controlBackend";
 import { toastWords } from "./core3501Locale";
 import { decorateToast, previewSamples } from "./coreToastStyle";
 import { CORE } from "./corePalette";
+import { cleanIconKey, iconKeyWords } from "./core3502Warp"; // 3.5.2 (Warp)
 
-const { ToggleField, DropdownItem, SliderField, ButtonItem } = DFL as any;
+const { ToggleField, DropdownItem, SliderField, ButtonItem, TextField, DialogButton } = DFL as any;
 
 const useFold = () => React.useSyncExternalStore(foldState.subscribe, foldState.get, foldState.get);
 
@@ -81,5 +82,36 @@ export function LaunchScreenSettings({ locale }: { locale: string }) {
     {settings.timeout_enabled && <SliderField bottomSeparator="none" label={text.timeoutAfter} description={secondsText(text.seconds, settings.timeout_seconds)}
       value={settings.timeout_seconds} min={5} max={60} step={1} showValue={false} disabled={!settings.enabled}
       onChange={(value: number) => void foldState.saveLaunch({ timeout_seconds: value })} />}
+    <LaunchIconKey locale={locale} />
+  </div>;
+}
+
+// 3.5.2 (Warp): the SteamGridDB key for Warp's high-resolution game icons, typed with Steam's on-screen keyboard (the
+// desktop app is being retired). Masked; saved by Core's agent where the desktop app keeps it (main.py
+// core_steamgriddb_key, agent MarkIIIHost.LaunchIcons.cs); never shown again: the label says "saved", as Jarvis's setup.
+export function LaunchIconKey({ locale }: { locale: string }) {
+  const words = iconKeyWords(locale);
+  const [saved, setSaved] = React.useState(false);
+  const [value, setValue] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [note, setNote] = React.useState("");
+  const load = React.useCallback(() => { void (call("core_launch_icons_state") as Promise<any>).then(state => setSaved(state?.keySaved === true)).catch(() => undefined); }, []);
+  React.useEffect(() => { load(); }, [load]);
+  const save = async () => {
+    const key = cleanIconKey(value);
+    if (!key || busy) return;
+    setBusy(true); setNote("");
+    const answer: any = await (call("core_steamgriddb_key", key) as Promise<any>).catch(() => undefined);
+    setBusy(false);
+    if (answer?.ok) { setValue(""); setSaved(true); setNote(words.done); load(); }
+    else setNote(answer?.error === "invalid-key" || answer?.error === "bad-key" ? words.invalid : words.failed);
+  };
+  return <div className="ph-core-fold-key" data-core-icon-key="">
+    <TextField label={`${words.label}${saved ? ` · ${words.saved}` : ""}`} description={words.hint} data-core-icon-key-saved={saved ? "true" : "false"}
+      bIsPassword={true} value={value} disabled={busy}
+      onChange={(event: any) => setValue(String(event?.target?.value ?? "").slice(0, 256))}
+      onKeyDown={(event: any) => { if (event?.key === "Enter") void save(); }} />
+    <DialogButton disabled={busy || !cleanIconKey(value)} onClick={() => void save()}>{words.save}</DialogButton>
+    {note ? <div className="ph-core-fold-hint" role="status" style={{ margin: "6px 2px", color: "#A9B2BC", fontSize: 13 }}>{note}</div> : null}
   </div>;
 }
