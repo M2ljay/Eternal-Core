@@ -82,6 +82,9 @@ import { applyHasMarks, clearHasMarks, newHasMarkState, type HasMark, type HasMa
 import { applyHasMarksIn } from "./coreHasMarks";
 // 3.5.2 milestone 1 (BF1 menu follow, Media tiles on screen, the baseline's first Home).
 import { ensureMenuFollow, HOME_FIRST_KEY, MEDIA_STATE_ATTRIBUTE, shownTiles } from "./core3502M1";
+// 3.5.2 (Mark V achievements leftovers): the rarity ladder on game pages and the Library > Completed crest.
+import { ACHIEVEMENTS_SHEET_ID, achievements3502Css, ensureAchievementsSheet, markCompletedLibrary, markRomAchievements, markSteamAchievements } from "./core3502Achievements";
+import { toastWords } from "./core3501Locale";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
@@ -1993,6 +1996,15 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.4.27 (AS8, AS12): Steam Settings' resting plates and blue words; Steam's cyan bar on Library covers (core3427Core.ts).
         if (route === "settings") { try { markSettings3427(doc); } catch { /* Steam's look stays. */ } }
         if (route === "library" && !holdLibrary) { try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ } }
+        // 3.5.2: Library > Completed's covers crowned (the root's marker), and the rarity ladder on a game page's achievements
+        // (Steam's cards by their share line, The Collector's ROM rows) (core3502Achievements.ts).
+        try {
+          const completed = markCompletedLibrary(doc, dom.library && dom.tab && dom.tabSelected ? `${dom.library} ${dom.tab}${dom.tabSelected}` : undefined, route === "library" && !holdLibrary);
+          const gamePage = route === "library" && !holdLibrary && doc.documentElement.getAttribute("data-core-page") === "game";
+          if (completed || gamePage) ensureAchievementsSheet(doc, achievements3502Css({ root: "html[data-core-ui]", imp: block => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";"), library: dom.library, box: dom.capsule }));
+          if (gamePage && doc.documentElement.getAttribute("data-core-game-tab") === "yourstuff") markSteamAchievements(doc.body, toastWords(String(doc.documentElement.lang || "en")));
+          if (gamePage) markRomAchievements(doc.body);
+        } catch { /* Steam's and The Collector's look stays. */ }
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         phase("downloads", () => { markDownloadsIdle(doc, dom); });
@@ -2028,6 +2040,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   }
 
   function teardown() {
+    for (const doc of [...styles.keys()]) { try { doc.getElementById(ACHIEVEMENTS_SHEET_ID)?.remove(); } catch {} } // 3.5.2
     if (loop !== undefined) { try { deps.frame.cancel(loop); } catch {} loop = undefined; }
     if (unpin) { try { unpin(); } catch {} unpin = undefined; }
     pinTries = 0;

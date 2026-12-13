@@ -2492,6 +2492,26 @@ class Plugin(QuickSettingsPlugin):
     async def core_notify_active(self, active=False):
         return await asyncio.to_thread(self._core_notify().set_active, active is True)
 
+    # 3.5.2 (Control Map, src/core3502Control.ts): the controller's picture for the in-game Controller menu, read only from
+    # %APPDATA%\GamingMode\controllers\<name>.png through core_notifications.controller_image (allowed names, a small real
+    # PNG, no links). Product photos are never shipped or bundled: without the file the menu draws its own glyph. Answers
+    # {"ok": True, "data": <base64>} or {"ok": False, "reason": ...}; never the file's contents in a log.
+    async def core_controller_picture(self, name=None):
+        def read():
+            module = self._core_fold_module("core_notifications")
+            path = module.controller_image(name if isinstance(name, str) else "")
+            if not path:
+                return {"ok": False, "reason": "missing"}
+            try:
+                with open(path, "rb") as handle:
+                    data = handle.read(module.CONTROLLER_ART_MAX + 1)
+            except OSError:
+                return {"ok": False, "reason": "unreadable"}
+            if len(data) > module.CONTROLLER_ART_MAX or not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                return {"ok": False, "reason": "missing"}
+            return {"ok": True, "data": base64.b64encode(data).decode("ascii")}
+        return await asyncio.to_thread(read)
+
     # 3.4.26 (AR1): Core's screenshot outside games (src/coreCapture3426.ts sees Steam button + R1 with no game running).
     # The agent takes it (POST /capture/screenshot, token-checked; it refuses while a game runs) and saves it to
     # Pictures\Core Screenshots; the "Screenshot saved" toast is Core's toast window with the shot's small picture, or,

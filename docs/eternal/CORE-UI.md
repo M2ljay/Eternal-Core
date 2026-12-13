@@ -4789,3 +4789,59 @@ rather than splitting files:
 - Measured off the TV (`tools/measure-load-cost.mjs`, median of 9, same machine): module evaluation 498 ms before, 351
   after; factory 160 ms before, 96 after; the 22 deferred hooks took 50 ms together, spread over idle slices, done about
   1.45 s after ready. The TV numbers come from the first 3.5.2 tour.
+## 3.5.2 Control Map and achievements (Mark V milestone 4, branch m5/3502-control)
+
+Spec: `MARK-V-ACHIEVEMENTS.md` (Gemini, verbatim): "In-game Controller Menu (Refined Option B · Control Map)" and the
+rarity notes.
+
+- **Where it opens.** In a game's overlay, while the Steam menu's Controller settings row holds the focus: the 3.4.24
+  layout card's element (`coreInGameRuntime.ts ensurePreviewCard`) is now the Control Map (`src/core3502Control.ts`,
+  Steam-bound half `src/core3502ControlRuntime.ts`). A on the row is still Steam's and opens Steam's own configurator
+  ("Edit bindings"); Steam's focus never leaves the row and the panel takes no pointer events.
+- **The panel.** Plain `#000000` (no Starfield) from the game list's edge (`--core-control-map-left`, measured) to the
+  screen's edge. Header: the controller's 40x40 picture, its name, then layout, P1 and battery. Main two-thirds: three
+  columns, Face & Action, Shoulders & Triggers, Shortcuts & Extra, with Xbox / PlayStation / Nintendo / Steam labels
+  (back grips on Steam's controllers only); remapped bindings get crimson keycaps and a crimson left border. Sidebar:
+  Quick controls with the button that runs each: X Layout preset, Y Swap P1 / P2, LB Rumble, RB Gyro, View Ping rumble,
+  A Edit bindings. A pressed control flashes the `#4B545D` plate with the crimson bar. Sheet rule `control-map-3502`.
+- **What Steam gives.** Controllers, rumble preference, capability bits and order: Steam's controller list. Battery:
+  `RegisterForControllerBatteryChanges`. Bindings: Steam's own layout summary in the menu document (class map
+  `configsummary`: `StandardControl` rows, `InputGlyph`), read as glyph and binding words; without it every button reads
+  "As the game sets it" and the footer says Steam shared no bindings (nothing is invented). Layout preset: Steam's list
+  (`QueryControllerConfigsForApp`, `RegisterForControllerConfigInfoMessages`; never community layouts), picked with
+  `SetSelectedConfigForApp`. Rumble: `SetControllerRumbleSetting`. Swap: `SwapControllerOrder`. Gyro:
+  `RequestGyroActive` (Steam exposes no per-game gyro state, so the row shows Core's own request, "Layout's" until
+  pressed). Ping: Steam's haptic event, twice.
+- **Pictures.** Only `%APPDATA%\GamingMode\controllers\<name>.png` on the PC, through `main.py
+  core_controller_picture` (the allow-listed `core_notifications.controller_image`, base64 back). Never in the
+  repository or a release; without the file, Core's own drawn glyph.
+- **Rarity ladder on game pages** (`src/core3502Achievements.ts`; its colour ramps live in their own small sheet `#core-achievements-3502`, scoped to
+  Core UI's root, since Core UI's sheet carries none): Steam's achievement cards
+  are found by their share line ("84.9% of players have this achievement": one percentage, no count) and marked with
+  `data-core-rarity`; the tier's 4 px bar is a background layer (pseudo-elements are the focus line's), Ultra rare adds
+  its hairline, Rare / Ultra rare get a pill of Core's own after the line. "You've unlocked n/n (100%)" carries the
+  Infinity hairline. The Collector's ROM rows: a row it stamps with `data-core-rarity` keeps it, else earned is
+  Standard and locked Progress.
+- **Library > Completed.** While the open tab is Completed the root carries `data-core-library-completed` and every
+  cover's art draws the six-gem Mastery crest (top right) and the 3 px Infinity bar on its `::after`.
+- **Tour checks.** `controlMap3502` (black panel, 3 columns, 6 quick controls; records the bindings source and photo or
+  glyph), `rarity3502` (records the Steam cards and ROM rows found and their tiers, never fails on an empty find),
+  `completed3502` (the covers paint the bar).
+
+Deferred, and why:
+
+- **Auto-screenshot:** still stored only. Steam's client API has no screenshot call (`SteamClient.Screenshots` lists,
+  reads, uploads and deletes shots; nothing takes one), and the agent refuses Core's own screenshot while a game runs. A
+  test fails the day the typings gain a take call.
+- **Bindings for every game:** only as far as Steam's summary is in the menu document; its markup has never been
+  recorded live, so the reader is built from the class map's key names. `GetConfigForAppAndController` (untyped, and
+  paired with `FreeControllerConfig`) was left alone.
+- **Game page header breakdown and In-progress silver rings, Library 6-across:** no live markup of Steam's achievements
+  page or the Completed grid; the true RetroAchievements rarity on ROM rows needs The Collector to stamp
+  `data-core-rarity` (it shows a player count, not a share).
+
+TV checks: in a game, Steam menu > Controller settings focused: the black panel right of the list, picture or glyph,
+layout / P1 / battery, the map's source line; X cycles the layout, Y swaps with a second controller, LB rumble, RB gyro,
+View pings, A still opens Steam's configurator, B still backs out; nothing in the game reacts to those presses. A
+Steam game's Your stuff: bars and pills on the achievement cards. Library > Completed: crest and Infinity bar on every
+cover. The tour notes for `controlMap3502` and `rarity3502` say what Steam gave.
