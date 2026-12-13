@@ -27,6 +27,8 @@ function load(file, stubs = {}, globals = {}) {
       "./core3427Core": "core3427Core.ts",
       // 3.4.28 (agent m4/3428-ingame): BA4/BB1/BB2/BC2, BA5/BC4, BC1.
       "./core3428InGame": "core3428InGame.ts", "./coreQam3427": "coreQam3427.ts",
+      // 3.5.1 (stream C: BF2, BE4, BE5): the overlay guard, the edge lines' rule, Quick Access's hosts beside the menu.
+      "./core3501InGame": "core3501InGame.ts",
       // 3.4.28 (agent m4/3428-perf): AW5, AW7/AX1, BB5.
       "./core3428Perf": "core3428Perf.ts",
       // 3.4.27 (agent m4/3427-capture: AS4, AV9).

@@ -36,6 +36,13 @@ export function walkthroughGameName(name: unknown): string {
   return out || whole;
 }
 
+// 3.5.1 (BF2): whether a window is one of a game overlay's (its own window, its Steam menu or Quick Access); the same
+// titles as core3428InGame.ts OVERLAY_DOC_3428 (no imports here).
+export const OVERLAY_VIEW_TITLE = /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/;
+export function isOverlayView(view: any): boolean {
+  try { return OVERLAY_VIEW_TITLE.test(String(view?.document?.title ?? "")) && Number(view?.SteamUIStore?.MainRunningAppID ?? (globalThis as any)?.SteamUIStore?.MainRunningAppID ?? 0) > 0; } catch { return false; }
+}
+
 // The running game, as Steam names it (Steam games and non-Steam shortcuts alike), or undefined outside a game.
 export function runningGame(host: any): { appId: number; name: string } | undefined {
   try {
@@ -49,7 +56,9 @@ export function runningGame(host: any): { appId: number; name: string } | undefi
 
 // Watches one window's history (once per window): a push or replace to the entry's route calls `open` and then goes
 // back, after Steam's router has seen the navigation. Every other navigation is Steam's, untouched. Answers the undo.
-export function watchWalkthroughHistory(view: any, open: () => void, defer: (run: () => void) => void = run => setTimeout(run, 0)): (() => void) | undefined {
+// 3.5.1 (BF2): `open` answers true when it has taken the window off the route itself (a game overlay's window steps back to
+// the game through Core's web hand-off), and the window is then not stepped back here.
+export function watchWalkthroughHistory(view: any, open: (view?: any) => boolean | void, defer: (run: () => void) => void = run => setTimeout(run, 0)): (() => void) | undefined {
   const history = view?.history;
   if (!history || typeof history.pushState !== "function" || history[WATCHED]) return undefined;
   const push = history.pushState, replace = history.replaceState;
@@ -57,8 +66,9 @@ export function watchWalkthroughHistory(view: any, open: () => void, defer: (run
     const result = original.apply(this, args);
     if (isWalkthroughUrl(args[2])) {
       defer(() => {
-        try { open(); } catch { /* No search. */ }
-        try { if (back) history.back(); } catch { /* Steam's back button still works. */ }
+        let left = false;
+        try { left = open(view) === true; } catch { /* No search. */ }
+        try { if (back && !left) history.back(); } catch { /* Steam's back button still works. */ }
       });
     }
     return result;

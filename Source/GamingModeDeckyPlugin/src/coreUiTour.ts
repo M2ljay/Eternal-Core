@@ -1865,6 +1865,10 @@ export type InGameTour = {
   openQuickAccess?: () => boolean;
   qamScroll?: () => Promise<{ result: string; focus: string }>;
   snapshot?: (why: string) => Promise<{ ok?: boolean; path?: string; error?: string } | undefined>;
+  // 3.5.1 (stream C, BE3, BF2): optional too: Controller settings reached the controller's way, and the Walkthrough
+  // hand-off's dry run (its order: the overlay back to the game, Big Picture in front, then the page).
+  focusRowWalk?: (key: string) => Promise<{ result: string; presses: number }>;
+  webHandoffDryRun?: () => Promise<{ order: string[]; second: string[] }>;
 };
 // 3.4.26 (AN9): one overlay document as the runtime reads it (coreInGameLayout.ts overlayDocState).
 export type OverlaySeen = { title: string; kind: string; sheet: boolean; stars: boolean; focused: boolean; rail: string };
@@ -1894,6 +1898,12 @@ export function menuVerdict(state: InGameSeen | undefined): Verdict {
   if (!state.walkthrough.present) problems.push(`Walkthrough missing (anchor ${state.walkthrough.anchor || "none"})`);
   else if (!state.walkthrough.afterGuides) problems.push(`Walkthrough not right under ${state.walkthrough.anchor || "Guides"}`);
   return { failure: problems.length ? problems.join("; ") : null, warning: line };
+}
+// 3.5.1 (BF2): the dry run's line ("...: ok" when the order and the guard hold).
+export function webHandoffLine3501(seen: { order: string[]; second: string[] } | undefined): string {
+  const order = Array.isArray(seen?.order) ? seen!.order : [];
+  const good = order.join(",") === "overlay-back,front,web" && Array.isArray(seen?.second) && seen!.second[0] === "busy";
+  return `Walkthrough hand-off ${order.join(" > ") || "none"}, second press ${Array.isArray(seen?.second) ? seen!.second.join(",") || "none" : "?"}: ${good ? "ok" : "wrong"}`;
 }
 // Controller settings focused.
 export function controllerVerdict(state: InGameSeen | undefined): Verdict {
@@ -1962,7 +1972,13 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     return { ...menuVerdict(safe(() => game.state(), undefined)), capture: true };
   });
   await page(INGAME_KEYS.controller, "In game: Controller settings (layout card)", async () => {
-    if (!safe(() => game.focusRow("controller-settings"), false)) return { failure: "no Controller settings row in the game's list", warning: null, capture: true };
+    // 3.5.1 (BE3): Steam's own request first, then the controller's way (the first row and Down) when it did not land.
+    if (game.focusRowWalk) {
+      let walk: { result: string; presses: number } | undefined;
+      try { walk = await game.focusRowWalk("controller-settings"); } catch { walk = { result: "failed", presses: 0 }; }
+      h.log(`in-game pass: Controller settings focus ${walk.result}${walk.presses ? ` (${walk.presses} Down)` : ""}`);
+      if (walk.result === "no row") return { failure: "no Controller settings row in the game's list", warning: null, capture: true };
+    } else if (!safe(() => game.focusRow("controller-settings"), false)) return { failure: "no Controller settings row in the game's list", warning: null, capture: true };
     await h.until(() => safe(() => game.state()?.cardShown === true, false), 2500);
     return { ...controllerVerdict(safe(() => game.state(), undefined)), capture: true };
   });
@@ -1974,8 +1990,16 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     let down: { result: string; from: string; to: string } | undefined;
     try { down = await game.railDown(); } catch { down = { result: "failed", from: "", to: "" }; }
     h.log(`in-game pass: rail Down ${down.result} (${down.from} -> ${down.to})`);
+    // 3.5.1 (BF2): Walkthrough's hand-off checked without opening anything (marked for ingameWalkthrough3501).
+    let handoff = "";
+    if (game.webHandoffDryRun) {
+      try { const seen = await game.webHandoffDryRun(); handoff = webHandoffLine3501(seen); } catch { handoff = "Walkthrough hand-off: dry run failed"; }
+      h.log(`in-game pass: ${handoff}`);
+    }
     await snap("tour: Steam menu");
-    return { ...overlayVerdict(safe(() => game.overlay!(), [] as OverlaySeen[]), "menu", down), capture: true };
+    const verdict = overlayVerdict(safe(() => game.overlay!(), [] as OverlaySeen[]), "menu", down);
+    if (handoff && !handoff.endsWith(": ok")) return { failure: [verdict.failure, handoff].filter(Boolean).join("; "), warning: verdict.warning, capture: true };
+    return { ...verdict, warning: handoff ? `${verdict.warning ?? ""}; ${handoff}` : verdict.warning, capture: true };
   });
   await page(INGAME_KEYS_3426.qam, "In game: Quick Access (sheet, stars, panel scrolls)", async () => {
     if (!game.overlay || !game.openQuickAccess || !game.qamScroll) return { failure: "the in-game runtime cannot open the overlay's Quick Access", warning: null, capture: false };

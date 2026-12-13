@@ -34,6 +34,8 @@ import { checks3427Core, playImageVerdict3427 } from "./core3427Core";
 import { checks3428Pages, fellThrough3428 } from "./corePages3428";
 // 3.4.28 (agent m4/3428-ingame): this round's in-game checks live in core3428InGame.ts (checks3428InGame).
 import { checks3428InGame } from "./core3428InGame";
+// 3.5.1 (stream C: BF2, BE3, BE4, BE5): the in-game fixes' checks (core3501InGame.ts).
+import { checks3501InGame } from "./core3501InGame";
 // 3.4.28 (agent m4/3428-perf): AW5 (core3428Perf.ts).
 import { checks3428Perf } from "./core3428Perf";
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -598,6 +600,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3427Capture(doc), // 3.4.27 (agent m4/3427-capture: AV9, AV10)
     ...checks3428Pages(doc, dom), // 3.4.28 (agent m4/3428-pages: AW1, AW3, AW4, BA3; corePages3428.ts)
     ...checks3428InGame(doc, dom as { menu?: string; menuItem?: string }), // 3.4.28 (agent m4/3428-ingame: BA4, BA5, BA6, BB2, BC1)
+    ...checks3501InGame(doc, dom as { qamPanel?: string; qamMenu?: string }), // 3.5.1 (stream C: BF2, BE3, BE4, BE5)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }

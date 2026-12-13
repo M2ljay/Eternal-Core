@@ -15,6 +15,11 @@ import { coreUiSnapshotControl } from "./coreUiSnapshot";
 import { requestPopupRescan } from "./coreUi";
 // 3.4.28 (agent m4/3428-ingame: BB3, BA6/BC1/BC3): Steam's focus taken on purpose; Quick Access over a game.
 import { focusQamPanel, followFocus, guardPanes, QAM_OPEN_ATTRIBUTE, QAM_OPEN_FOCUS_MS, takeSteamFocus } from "./core3428InGame";
+// 3.5.1 (stream C: BF2, BE3, BE4): the web hand-off, the overlay guard, the focus walked like the controller, the edges.
+import { createWebHandoff, INGAME_CONTROLLER_ATTRIBUTE, INGAME_WEB_ATTRIBUTE, markEdges3501, markGuard, overlayGuard, overlayGuardKey, guardLine, rowHoldsFocus, walkFocusToRow, webHandoffVerdict, WEB_HANDOFF_KEY, type FocusWalk, type WebHandoffStep } from "./core3501InGame";
+import { leaveOverlaySettings } from "./coreInGame";
+import { walkthroughUrl } from "./coreGameView";
+import { coreNote } from "./coreNotes";
 import { focusMoved, INGAME_DOWN_ATTRIBUTE, INGAME_PASS_ATTRIBUTE, INGAME_QAM_SCROLL_ATTRIBUTE, isOverlayDocTitle, openPanelDoc, OVERLAY_REPORT_MS, overlayDocState, overlayInstallLine, overlaySideOf, scrollVerdict, type OverlayDocState, type OverlaySide } from "./coreInGameLayout";
 
 const EWindowBringToFront_AndForceOS = 1;
@@ -41,9 +46,10 @@ function walkthroughFromColumn(app: any, instance: any) {
   if (!name) return;
   const overlay = (() => { try { return instance?.IsGamepadUIOverlayWindow?.() === true; } catch { return false; } })();
   log(`${IN_GAME_LOG}: Walkthrough chosen in the game's column (${overlay ? "game overlay" : "Big Picture"}, app ${Number(app?.appid) || 0})`);
-  if (overlay) { try { instance.MenuStore?.CloseSideMenus?.(); } catch { /* Closed. */ } }
-  openWalkthrough(name);
-  if (overlay) void bringBigPictureForward().then(front => log(`${IN_GAME_LOG}: hand-off taken for Walkthrough, Big Picture ${front ? "in front" : "front not confirmed"}`));
+  // 3.5.1 (BF2): never a web page over the game: the overlay steps back to the game, Big Picture comes forward, then the
+  // page opens there; one hand-off at a time (core3501InGame.ts createWebHandoff).
+  if (!overlay) { openWalkthrough(name); return; }
+  webHandoff(walkthroughUrl(name), "Walkthrough", true, instance);
 }
 
 // A ROM's Achievements from the game column: The Collector opens the ROM's page on its achievements (Your stuff) in Big
@@ -74,10 +80,32 @@ function guidesFromColumn(app: any, instance: any) {
   if (!url) return;
   const overlay = (() => { try { return instance?.IsGamepadUIOverlayWindow?.() === true; } catch { return false; } })();
   log(`${IN_GAME_LOG}: ROM Guides chosen in the game's column (${overlay ? "game overlay" : "Big Picture"}, app ${Number(app?.appid) || 0}, console ${platform ? "known" : "unknown"})`);
-  if (overlay) { try { instance.MenuStore?.CloseSideMenus?.(); } catch { /* Closed. */ } }
-  try { (DFL as any).Navigation?.NavigateToExternalWeb?.(url); } catch { log(`${IN_GAME_LOG}: the guide search could not open`); return; }
-  if (overlay) void bringBigPictureForward().then(front => log(`${IN_GAME_LOG}: hand-off taken for Guides, Big Picture ${front ? "in front" : "front not confirmed"}`));
+  // 3.5.1 (BF2): the same hand-off as Walkthrough (a web page is never opened over the game).
+  if (overlay) { webHandoff(url, "ROM Guides", true, instance); return; }
+  try { (DFL as any).Navigation?.NavigateToExternalWeb?.(url); } catch { log(`${IN_GAME_LOG}: the guide search could not open`); }
 }
+
+// ---- 3.5.1 (BF2): every web page Core opens from a game's overlay ----
+const openExternalWeb = (url: string): boolean => { try { (DFL as any).Navigation?.NavigateToExternalWeb?.(url); return true; } catch { return false; } };
+let handoffInstance: any;
+const runWebHandoff = createWebHandoff({
+  now: () => Date.now(), defer: (run, ms) => { setTimeout(run, ms); }, log,
+  // The window that asked steps back to the running game; without one (the menu row's path), every overlay window.
+  leaveOverlay: () => {
+    const target = handoffInstance; handoffInstance = undefined;
+    if (target) return leaveOverlaySettings(target);
+    const left = overlayWindows(windowStore()).map(win => leaveOverlaySettings(win));
+    return left.length ? left.join("+") : "none";
+  },
+  bringForward: () => bringBigPictureForward(),
+  openWeb: openExternalWeb,
+});
+export function webHandoff(url: string | undefined, what: string, overlay: boolean, instance?: any): WebHandoffStep[] {
+  handoffInstance = instance;
+  return runWebHandoff(url, what, overlay);
+}
+// For coreGuides.tsx's menu row (read there without an import): a web page asked for from a game overlay's window.
+try { (globalThis as any)[WEB_HANDOFF_KEY] = (url: string, what: string) => webHandoff(url, what, true); } catch { /* The row keeps its own path. */ }
 
 // 3.4.23 (AC14, Vonn and Gemini 01:21): the compact controller layout card (3.4.24: drawn by ensurePreviewCard below).
 // The card's slide-in (Core UI's sheet holds no at-rules; the card brings its own).
@@ -173,6 +201,10 @@ function ensurePreviewCard(doc: Document, appId: number, lang: string, panes: st
 // shape is logged instead.
 export const OWNER_RETRY_MS = 1200;
 export const OWNER_SHAPE_AFTER = 4;
+// 3.5.1 (BF2, BE3): how many times one open of the game's list is hooked at most.
+export const OWNER_TRIES_PER_OPEN = 6;
+// 3.5.1 (BE4): how often the overlay menu's column edges are looked for again in one document.
+export const EDGE_SCAN_MS = 2000;
 // ---- 3.4.24 (AD17): the in-game pass of the UI Tour (CoreUiTourPanel.tsx) reads and drives the overlay's menu here ----
 let layoutPopups: ((main: Document) => Document[]) | undefined;
 const overlayMenuDocs = (): Document[] => {
@@ -266,6 +298,36 @@ export const inGameTourControl3426 = {
     return { result, focus: nodeLabel(focusedNode(doc)) };
   },
   snapshot: (why: string) => coreUiSnapshotControl.saveInGame(overlayDocs(), why),
+  // 3.5.1 (BE3): a row of the game's list focused the way the controller gets there when Steam's own request does not
+  // land: the first row, then Down until the row holds the focus. Marked on the menu's root for ingameController3501.
+  async focusRowWalk(key: string): Promise<FocusWalk> {
+    const rowNode = () => measureOverlay()?.m.rows.find(item => item.key === key)?.node;
+    const found = measureOverlay();
+    if (!found) return { result: "no row", presses: 0 };
+    const doc = found.doc;
+    const walk = await walkFocusToRow({
+      target: rowNode, first: () => measureOverlay()?.m.rows[0]?.node, holds: node => rowHoldsFocus(node, doc),
+      take: node => { takeSteamFocus(node, "nav"); }, press: (node, button) => pressButton(node, button), focused: () => focusedNode(doc),
+      wait: pause, max: Math.max(2, found.m.rows.length + 1),
+    });
+    try { doc.documentElement.setAttribute(INGAME_CONTROLLER_ATTRIBUTE, walk.result); } catch { /* Diagnostics only. */ }
+    log(`${IN_GAME_LOG}: tour focus on ${key}: ${walk.result}${walk.presses ? ` after ${walk.presses} Down` : ""}`);
+    return walk;
+  },
+  // 3.5.1 (BF2): the Walkthrough hand-off run with recording stand-ins (nothing opens, nothing moves): its order, and a
+  // second press inside it refused. Marked on the menu's root for ingameWalkthrough3501.
+  async webHandoffDryRun(): Promise<{ order: string[]; second: string[] }> {
+    const order: string[] = [];
+    const dry = createWebHandoff({ now: () => Date.now(), defer: (run, ms) => { setTimeout(run, Math.min(ms, 20)); }, log: () => {},
+      leaveOverlay: () => { order.push("overlay-back"); return "dry"; }, bringForward: () => { order.push("front"); return true; }, openWeb: () => { order.push("web"); return true; } });
+    dry("https://www.youtube.com/results?search_query=dry", "dry run", true);
+    const second = dry("https://www.youtube.com/results?search_query=dry", "dry run", true);
+    await pause(200);
+    const seen = { order, second };
+    const verdict = webHandoffVerdict(seen);
+    for (const doc of overlayMenuDocs()) { try { doc.documentElement.setAttribute(INGAME_WEB_ATTRIBUTE, verdict.ok ? "ok" : String(verdict.why ?? "failed")); } catch { /* Diagnostics only. */ } }
+    return seen;
+  },
 };
 export const inGameTourControl = {
   // 3.4.26 (AN9): every overlay document (the Steam menu's and Quick Access's), so the pass's checks run in each.
@@ -305,12 +367,22 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
   const snapshotFor = new Set<string>();
   const listened = new WeakSet<Document>();
   const ownerTries = new Map<number, { at: number; n: number; logged: boolean }>();
+  const edgeScan = new WeakMap<Document, number>();
   const measureDoc = (doc: Document, app: number, sel: InGameSelectors3424): InGameMeasure3424 | undefined => {
+    // 3.5.1 (BF2): the look runs on every focus move and every 400 ms; in an overlay document it has the guard's ceiling.
+    const key = overlayGuardKey(doc, "layout");
+    const guard = overlayGuard();
+    const start = Date.now();
+    if (key && !guard.allow(key, start)) { markGuard(doc, true); return undefined; }
     const measured = measureInGameMenu3424(doc, sel, rowKeyOf);
-    if (!measured) return undefined;
-    applyInGame(doc, measured);
-    touched.add(doc);
-    try { ensurePreviewCard(doc, app, locale(), sel.panes ?? [], measured.focus === "controller"); } catch { /* The card is optional. */ }
+    if (measured) {
+      applyInGame(doc, measured);
+      touched.add(doc);
+      try { ensurePreviewCard(doc, app, locale(), sel.panes ?? [], measured.focus === "controller"); } catch { /* The card is optional. */ }
+      // 3.5.1 (BE4): the lines at the open menu's column edges, found by what draws them and marked for the sheet.
+      if (measured.open && start - (edgeScan.get(doc) ?? 0) >= EDGE_SCAN_MS) { edgeScan.set(doc, start); try { markEdges3501(doc); } catch { /* The lines stay. */ } }
+    }
+    if (key) { const trip = guard.spend(key, Date.now() - start, Date.now()); if (trip) { markGuard(doc, true); coreNote(`overlay-guard:${trip.key}`, guardLine(trip)); log(`${IN_GAME_LOG}: ${guardLine(trip)}`); } }
     return measured;
   };
   // Focus moves are followed at once (Steam moves the DOM focus with the gamepad's), not only on the next look.
@@ -320,8 +392,12 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     try { doc.addEventListener("focusin", () => { const app = runningApp(); if (app) { try { measureDoc(doc, app, inGameSelectors()); } catch { /* The next look. */ } } }, true); } catch { /* The loop still runs. */ }
   };
   const hookOwner = (app: number, measured: InGameMeasure3424) => {
-    if (!measured.open || measured.walkthrough.present || !measured.rows.length) return;
+    // 3.5.1 (BF2, BE3): a closed list starts the next open afresh; an open one is hooked at most OWNER_TRIES_PER_OPEN
+    // times (3.4.28 re-hooked every 1.2 s for as long as it stayed open, twice during the tour's Controller settings step).
+    if (!measured.open) { const state = ownerTries.get(app); if (state) state.n = 0; return; }
+    if (measured.walkthrough.present || !measured.rows.length) return;
     const state = ownerTries.get(app) ?? { at: 0, n: 0, logged: false };
+    if (state.n >= OWNER_TRIES_PER_OPEN) return;
     if (Date.now() - state.at < OWNER_RETRY_MS) return;
     state.at = Date.now(); state.n++;
     ownerTries.set(app, state);

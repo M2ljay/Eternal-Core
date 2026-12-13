@@ -79,7 +79,8 @@ test("the game's name: Steam's display name; a shortcut's platform suffix droppe
   assert.equal(walk.walkthroughGameName("(PS2)"), "(PS2)", "never empty");
   const guides = source("coreGuides.tsx");
   assert.match(guides, /return game\.appId >= 0x80000000 \? walkthroughGameName\(game\.name\) : game\.name;/, "only shortcuts lose a suffix");
-  assert.match(guides, /const open = \(\) => \{ const name = walkthroughSearchName\(runningGame\(host\)\); if \(name\) openWalkthrough\(name\); \};/, "nothing outside a game");
+  // 3.5.1 (BF2): from a game overlay's window the page goes through Core's web hand-off (core3501-ingame.test.mjs).
+  assert.match(guides, /const name = walkthroughSearchName\(runningGame\(host\)\);\s*if \(!name\) return false;/, "nothing outside a game");
 });
 
 test("wired: the label in every language Core ships, the row from the portal's refresh, the watch from index", () => {
