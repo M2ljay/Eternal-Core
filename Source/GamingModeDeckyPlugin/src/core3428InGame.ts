@@ -251,8 +251,16 @@ export function guardPanes(doc: any, panes: string): () => void {
   };
   let observer: any;
   try {
+    // 3.5.1 (BF2): at most one look a frame (every focus move changes classes in this document).
+    let frame: any;
+    const soon = () => {
+      if (frame !== undefined) return;
+      const view = safe(() => doc.defaultView, undefined) as any;
+      try { frame = typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(() => { frame = undefined; look(); }) : undefined; } catch { frame = undefined; }
+      if (frame === undefined) look();
+    };
     observer = new Observer((records: any[]) => {
-      if (records.some(record => safe(() => record.type === "childList" || !!record.target?.matches?.(panes), false))) look();
+      if (records.some(record => safe(() => record.type === "childList" || !!record.target?.matches?.(panes), false))) soon();
     });
     observer.observe(doc.body ?? doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
   } catch { return () => {}; }

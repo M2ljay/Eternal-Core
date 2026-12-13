@@ -1006,6 +1006,9 @@ function inGameTourDeps(): InGameTour | undefined {
     // 3.4.26 (AN9): the overlay's documents, the rail's Down, Quick Access and its scroll, the in-game snapshot.
     ...(typeof control.overlay === "function" ? { overlay: () => control.overlay(), railDown: () => control.railDown(), openQuickAccess: () => control.openQuickAccess(),
       qamScroll: () => control.qamScroll(), snapshot: (why: string) => control.snapshot(why) } : {}),
+    // 3.5.1 (stream C, BE3, BF2): Controller settings reached the controller's way; the Walkthrough hand-off's dry run.
+    ...(typeof control.focusRowWalk === "function" ? { focusRowWalk: (key: string) => control.focusRowWalk(key) } : {}),
+    ...(typeof control.webHandoffDryRun === "function" ? { webHandoffDryRun: () => control.webHandoffDryRun() } : {}),
   };
 }
 

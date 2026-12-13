@@ -789,6 +789,8 @@ export function safeChecks(docs: any[], sheet: SnapshotInput["sheet"]): { result
     menu: resolveTemplate(maps, "{mainmenu.Menu}", true), menuItem: resolveTemplate(maps, "{mainmenu.Item}", true) });
   // 3.4.24 (agent m4/3424-pages): Settings' dialog, for the settingsClip probe (coreUiChecks.ts checks3424Pages).
   Object.assign(dom, { settingsPage: anyOf(maps, ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}"]) });
+  // 3.5.1 (stream C, BE5): Quick Access's panel and menu, for qamBesideMenu3501 (core3501InGame.ts).
+  Object.assign(dom, { qamPanel: anyOf(maps, ["{quickaccess.Container}", "{quickaccess.QuickAccessMenu}"]), qamMenu: resolveTemplate(maps, "{quickaccess.Menu}", true) });
   const results: CheckResult[] = [];
   for (const doc of docs) { try { results.push(...pageChecks(doc, dom)); } catch { /* Next document. */ } }
   const verdict: Record<string, string> = {};

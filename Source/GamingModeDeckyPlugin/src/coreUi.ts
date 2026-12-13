@@ -63,6 +63,8 @@ import { coreNote } from "./coreNotes";
 import { learnedRevision } from "./coreLearnedClasses";
 // 3.4.28 (agent m4/3428-ingame: BA5/BC4): no Starfield in a game's overlay.
 import { ingameStill, INGAME_STILL_ATTRIBUTE } from "./core3428InGame";
+// 3.5.1 (stream C: BF2, BE5): the overlay guard and Quick Access's hosts beside the Steam menu (core3501InGame.ts).
+import { guardLine, markGuard, overlayGuard, overlayGuardKey, qamHostLive } from "./core3501InGame";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_GAME_TAB_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routeGameTab, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
 import { markSteamSegments } from "./coreSettingsSegments3421";
 import { jarvisMenuStore } from "./jarvisPresence";
@@ -923,6 +925,8 @@ export function createCoreUi(deps: CoreUiDeps) {
       const width = view?.innerWidth ?? Infinity, height = view?.innerHeight ?? Infinity;
       if (!(rect.width > 0 && rect.height > 0) || rect.right <= 0 || rect.bottom <= 0 || rect.left >= width || rect.top >= height) return false;
       if (rect.width * rect.height < surface.host.minArea) return false;
+      // 3.5.1 (BE5): Quick Access's hosts are not live while the Steam menu is the open side menu outside a game.
+      if (!qamHostLive(surface.host.id, read(() => doc.documentElement.getAttribute(CORE_SIDE_OPEN_ATTRIBUTE)) as string | null | undefined, read(() => doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE)) !== false)) return false;
       // A closed Steam menu can stay in place with an ancestor hidden or faded out: Chromium's checkVisibility sees
       // through ancestors (display, visibility, opacity), getComputedStyle only sees the element.
       const check = (element as any).checkVisibility;
@@ -1364,9 +1368,16 @@ export function createCoreUi(deps: CoreUiDeps) {
   // Re-marks before the next frame paints (one frame asked for at a time), within the budget; a pass catches up anything
   // the budget left.
   // 3.4.25 (AF7): `scope` (a DOM change's new subtrees and changed parents) limits a non-focus run to those parts.
+  // 3.5.1 (BF2): Core's time in an overlay document goes on the guard; a trip is noted once and marks the root.
+  function spendGuard(doc: Document, key: string, ms: number) {
+    const trip = overlayGuard().spend(key, ms, deps.now());
+    if (trip) { markGuard(doc, true); coreNote(`overlay-guard:${trip.key}`, guardLine(trip)); }
+  }
   function markHasSoon(doc: Document, only?: "focus", scope?: { subtrees: Element[]; chains: Element[] }) {
     const entry = hasState.get(doc);
     if (!entry || !sheet?.hasMarks?.length) return;
+    const guardKey = overlayGuardKey(doc);
+    if (guardKey && !overlayGuard().allow(guardKey, deps.now())) return;
     if (!only) {
       if (scope && !entry.frameFull) {
         entry.subtrees ??= new Set(); entry.chains ??= new Set();
@@ -1384,8 +1395,10 @@ export function createCoreUi(deps: CoreUiDeps) {
       const full = !!entry.frameFull, subtrees = entry.subtrees, chains = entry.chains;
       entry.frameFull = false; entry.subtrees = entry.chains = undefined;
       if (disposed || !styles.has(doc)) return;
-      if (entry.frameFocusOnly || full || !(subtrees?.size || chains?.size)) { hasSpent += markHas(doc, entry.frameFocusOnly ? "focus" : undefined); return; }
-      hasSpent += markHasIn(doc, [...subtrees!], [...(chains ?? [])]);
+      if (entry.frameFocusOnly || full || !(subtrees?.size || chains?.size)) { const spent = markHas(doc, entry.frameFocusOnly ? "focus" : undefined); hasSpent += spent; if (guardKey) spendGuard(doc, guardKey, spent); return; }
+      const spent = markHasIn(doc, [...subtrees!], [...(chains ?? [])]);
+      hasSpent += spent;
+      if (guardKey) spendGuard(doc, guardKey, spent);
     };
     try {
       const view: any = doc.defaultView;
@@ -1906,6 +1919,12 @@ export function createCoreUi(deps: CoreUiDeps) {
         const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
         if (fullPanels && !fullNow) doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
         if (!fullPanels && fullNow) doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
+        // 3.5.1 (BF2): in a game overlay's document Core's passes have a ceiling (core3501InGame.ts createOverlayGuard):
+        // while the guard holds it, the sheet and the root's attributes stay and every other part of the pass waits.
+        const guardKey = overlayGuardKey(doc);
+        if (guardKey && !overlayGuard().allow(guardKey, deps.now())) { markGuard(doc, true); continue; }
+        if (guardKey) markGuard(doc, false);
+        const guardStart = deps.now();
         // 3.4.24 (AD1): the sheet's :has() marks, after the page's own attributes (the marks' queries read them).
         markHas(doc);
         phase("attach", () => { attach(doc, current.hosts, screenWidth); });
@@ -1970,6 +1989,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         noteTopBar(doc, current.maps);
         // 3.4.24 (AD1): focus-state :has() marks follow the focus (after the page's own focus watches).
         watchHasFocus(doc);
+        if (guardKey) spendGuard(doc, guardKey, deps.now() - guardStart);
       } catch { /* A Steam popup may close while it is being styled. */ }
     }
     noteSettingsGuard(guardSeen);

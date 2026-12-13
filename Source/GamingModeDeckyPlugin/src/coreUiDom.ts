@@ -314,12 +314,18 @@ export const isTogglePartClass = (classes: string) => /(^|[\s_])Toggle(Rail|Swit
 // Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
 // anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
 // many were marked.
+// 3.5.1 (BF2): every element walked counts too, not only the new ones read: a page already read was walked whole on every
+// pass (thousands of nodes over a game's overlay). At most PALETTE_VISIT_FACTOR times the limit (at least PALETTE_VISIT_MIN).
+export const PALETTE_VISIT_FACTOR = 8;
+export const PALETTE_VISIT_MIN = 400;
 export function markGamePalette(root: any, view: View, limit = 400, skip?: string, options: PaletteOptions = {}): number {
   if (!root) return 0;
-  let looked = 0, marked = 0;
+  let looked = 0, marked = 0, visited = 0;
+  const visitCap = Math.max(PALETTE_VISIT_MIN, limit * PALETTE_VISIT_FACTOR);
   const queue: any[] = [];
   try { queue.push(...Array.from(root.children ?? [])); } catch { return 0; }
-  while (queue.length && looked < limit) {
+  while (queue.length && looked < limit && visited < visitCap) {
+    visited++;
     const element = queue.shift();
     const tag = String(element?.tagName ?? "").toUpperCase();
     let classes = "";

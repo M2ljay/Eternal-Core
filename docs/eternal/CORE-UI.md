@@ -4557,3 +4557,39 @@ to the game works; Usage's pane updates live; Quick Access > Core shows Controll
 Core's pages show the stars; Settings > Core > Controller (from Core's links) lands on Steam's Controller page; ALL GAMES
 loses its plate when the focus leaves the row; Install is flat crimson only when focused; no Plugins icon on the rail
 (else the snapshot's `deckyTab.filter` says why).
+
+## 3.5.1 in game (stream C: BF2, BE3, BE4, BE5; `core3501InGame.ts`)
+
+Evidence: the 3.4.28 in-game tour (`ui-tour-3.4.28-20261210-042613`, 03/04-ingame-*.jpg), its snapshot
+`core-ui-snapshot-ingame-20261210-042705.json` and the agent log of that run (04:26-04:27). Vonn's TV pass at 04:50 left
+no log or snapshot, so the Walkthrough freeze itself was never captured; the causes below are read from the code.
+
+- **Walkthrough over a game (BF2).** The game column's Walkthrough (and a ROM's Guides) closed the overlay's side menu,
+  asked Steam for a web page while the overlay was the active window and forced Big Picture topmost at the same time;
+  the menu row's path navigated the overlay's own router to `/core/walkthrough` first. A web page is an opaque route,
+  which the overlay cannot hold over a full-screen game on Windows (see `coreInGame.ts`, Settings). Every web page Core
+  opens from a game's overlay now goes through `createWebHandoff`: the overlay steps back to the game
+  (`leaveOverlaySettings`), Big Picture comes forward, then the page opens there; one hand-off at a time (2.5 s).
+- **The overlay guard (BF2).** Core's passes in a game overlay's document (Core UI's pass and :has() marks, the
+  in-game look) run under `createOverlayGuard`: more than 120 ms or 24 runs a second, two seconds in a row, and Core
+  stops there for 5 s (`data-core-overlay-guard="held"` on the root, a note in the snapshot, the trip kept for the
+  tour). Also bounded: the palette reader walks at most 8x its read limit (it used to walk every element it had already
+  read, every pass), the game list's owner is hooked at most 6 times per open (3.4.28 re-hooked it every 1.2 s), Quick
+  Access's pane guard looks once a frame.
+- **Controller settings focus (BE3).** The pass asks Steam's navigation node first; when the row does not hold the focus
+  after it, the pass walks there as the controller does (the first row, then Down) and records how
+  (`data-core-ingame-controller`: nav, pad or lost).
+- **The divider lines (BE4).** The lines sit at css 56 and 358 (the rail's and the game column's right edges, full
+  height); the snapshot does not record which element draws them. In the open overlay menu Core now finds every vertical
+  line at a tall box's side by what draws it (side border, shadow, outline, a thin `::before`/`::after`, a thin element)
+  and marks it (`data-core-ingame-edge`); rule `ingame-3501` clears exactly that.
+- **Steam menu beside Jarvis (BE5).** The captures on hand show no Quick Access panel; the 3.5.0 snapshot of
+  39-media-steam-menu counts Core's Starfield host in Quick Access's container while only the Steam menu is open. Quick
+  Access's hosts are now live only while it is the open side menu (outside a game).
+
+Tour checks: `ingameGuard3501`, `ingameEdges3501` (names what it cleared), `ingameController3501`,
+`ingameWalkthrough3501` (a dry run of the hand-off: overlay back, Big Picture in front, page; a second press refused),
+`qamBesideMenu3501`. In-game tour to check: open the Steam menu over a game and choose Walkthrough (the game steps back,
+Big Picture shows the YouTube search, nothing freezes; press it twice quickly: one page), Controller settings focused
+on page 4, no lines at the rail's or the game column's edges, and on the normal tour the Steam menu over Media with
+nothing on the right.

@@ -1,6 +1,7 @@
 import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { openWalkthrough } from "./coreGamePage";
-import { runningGame, walkthroughGameName, watchWalkthroughHistory } from "./coreWalkthroughMenu";
+import { walkthroughUrl } from "./coreGameView";
+import { isOverlayView, runningGame, walkthroughGameName, watchWalkthroughHistory } from "./coreWalkthroughMenu";
 
 // Eternal Core 3.3.15 (in-game review I4; 3.3.13 item 24, owed): a "Walkthrough on YouTube" button on a game's Guides
 // page. Steam's Guides page is patched through its route (Decky's routerHook.addPatch); the page itself is left as it
@@ -75,7 +76,16 @@ export function walkthroughSearchName(game: { appId: number; name: string } | un
 }
 export function installWalkthroughMenu(documents: () => any[], host: any = globalThis): () => void {
   const undo: Array<() => void> = [];
-  const open = () => { const name = walkthroughSearchName(runningGame(host)); if (name) openWalkthrough(name); };
+  // 3.5.1 (BF2): from a game overlay's window the page is never opened over the game: Core's web hand-off (published by
+  // coreInGameRuntime.ts) steps the overlay back to the game, brings Big Picture forward and opens the page there.
+  const open = (view?: any): boolean => {
+    const name = walkthroughSearchName(runningGame(host));
+    if (!name) return false;
+    const handoff = (() => { try { return host[Symbol.for("core.inGame.webHandoff.v1")]; } catch { return undefined; } })();
+    if (typeof handoff === "function" && isOverlayView(view)) { try { handoff(walkthroughUrl(name), "Walkthrough (menu row)"); return true; } catch { return false; } }
+    openWalkthrough(name);
+    return false;
+  };
   const watch = () => {
     let docs: any[] = [];
     try { docs = documents() ?? []; } catch { docs = []; }
