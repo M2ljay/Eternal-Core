@@ -178,3 +178,70 @@ test("1. Settings > Notifications: Try them shows every tone; words in Core's 12
     assert.doesNotMatch(Object.values(words).join(" "), /\b(?:Decky|Playhub)\b/i, "no plumbing words");
   }
 });
+
+// ---- 2. The five-tier rarity ladder ----
+
+test("2. one function: Progress, Standard (>25 %), Rare (5-25 %), Ultra Rare (<5 %), Mastered", () => {
+  const t = rarity.rarityTier;
+  assert.equal(t({ unlocked: false, percent: 1 }), "progress");
+  assert.equal(t({ percent: 80 }), "standard");
+  assert.equal(t({ percent: 25.01 }), "standard");
+  assert.equal(t({ percent: 25 }), "rare", "25 % is Rare");
+  assert.equal(t({ percent: 5 }), "rare", "5 % is Rare");
+  assert.equal(t({ percent: 4.99 }), "ultra");
+  assert.equal(t({ percent: 0 }), "ultra");
+  assert.equal(t({}), "standard", "no rarity known");
+  assert.equal(t({ percent: Number.NaN }), "standard");
+  assert.equal(t({ percent: 140 }), "standard", "out of range is unknown");
+  assert.equal(t({ percent: 1, mastered: true }), "mastered");
+  assert.equal(t(undefined), "standard");
+  assert.deepEqual([...rarity.RARITY_TIERS].filter(rarity.celebratedTier), ["rare", "ultra", "mastered"]);
+});
+
+test("2. tokens: silver, crimson, trophy, crimson-to-trophy, the six Infinity stones", () => {
+  const c = rarity.RARITY_COLOURS;
+  assert.equal(c.silver, "#CBD5E1"); assert.equal(c.crimson, "#E0314A"); assert.equal(c.trophy, "#F5C451");
+  assert.deepEqual([...c.infinity], ["#38BDF8", "#B44CFF", "#E0314A", "#FF8A1F", "#F5C451", "#34D399"]);
+  const s = rarity.RARITY_STYLES;
+  assert.equal(s.progress.bar, "#CBD5E1");
+  assert.equal(s.standard.bar, "#E0314A");
+  assert.equal(s.rare.bar, "#F5C451");
+  assert.equal(s.ultra.bar, "linear-gradient(180deg, #E0314A, #F5C451)");
+  assert.equal(s.ultra.hairlineImage, "linear-gradient(90deg, #E0314A, #F5C451)");
+  assert.match(s.mastered.bar, /^linear-gradient\(180deg, #38BDF8, #B44CFF, #E0314A, #FF8A1F, #F5C451, #34D399\)$/);
+  assert.deepEqual(["progress", "standard", "rare", "ultra", "mastered"].map(k => s[k].pill), [false, false, true, true, true]);
+  const css = rarity.rarityCss(".core-ach-row");
+  assert.doesNotMatch(css, /:has\(|\[class\*=/, "no :has() and no [class*=]");
+  assert.match(css, /\.core-ach-row\[data-core-rarity="ultra"\] \{ border: 1px solid transparent; border-image: linear-gradient\(90deg, #E0314A, #F5C451\) 1; \}/);
+  assert.match(css, /\.core-ach-row\[data-core-rarity\] \.core-rarity-bar \{ position: absolute; left: 4px; top: 8px; bottom: 8px; width: 4px;/);
+  assert.equal(rarity.rarityPercentText(6.14), "6.1%");
+  assert.equal(rarity.rarityPercentText(42.4), "42%");
+  assert.equal(rarity.rarityPercentText(undefined), "");
+  // The toast window draws the same ladder.
+  const ps = plugin("quick_settings/helper/core_toast.ps1");
+  assert.match(ps, /\$Infinity = @\("#FF38BDF8", "#FFB44CFF", "#FFE0314A", "#FFFF8A1F", "#FFF5C451", "#FF34D399"\)/);
+  assert.match(ps, /elseif \(\$tier -eq "ultra"\) \{ Gradient @\("#FFE0314A", "#FFF5C451"\) \$true \}/);
+  assert.match(ps, /if \(-not \$nova -and \$tier -eq "rare"\) \{ \$accentHex = "#FFF5C451" \}/);
+});
+
+test("2. Home > Achievements: rows float on the starfield with the tier's bar, pill and hairline", () => {
+  const tab = source("CoreAchievementsTab.tsx");
+  assert.match(tab, /\.core-ach-row\{background:transparent;padding-left:calc\(\$\{L\.stripGapVw\}vw \+ 12px\)\}\n\$\{rarityCss\("\.core-ach-row"\)\}/);
+  assert.match(tab, /\{\.\.\.\{ \[RARITY_ATTRIBUTE\]: unlockTier\(unlock\) \}\}>\n\s+<span className="core-rarity-bar" aria-hidden="true" \/>/);
+  assert.match(tab, /\{\.\.\.\{ \[RARITY_ATTRIBUTE\]: "progress" \}\}>/, "Next to earn is Progress");
+  assert.match(tab, /<RarityPill tier=\{unlockTier\(unlock\)\} locale=\{locale\} \/>/);
+  // RetroAchievements rows carry RetroAchievements' own rarity and the Mastery flag (The Collector's bridge, v3).
+  const ach = loadTs("coreAchievements.ts");
+  const ra = ach.raUnlock({ title: "Big Jump", game: "Mario", unlockedAt: "2026-12-13T10:00:00Z", rarity: 3.5, mastered: true, hardcore: true });
+  assert.equal(ra.rarity, 3.5); assert.equal(ra.mastered, true);
+  const none = ach.raUnlock({ title: "Big Jump", game: "Mario", unlockedAt: "2026-12-13T10:00:00Z", rarity: null });
+  assert.equal(none.rarity, undefined, "null is unknown, never 0 %");
+  const kept = ach.storedModel({ recent: [{ source: "ra", name: "Big Jump", at: 1765620000, rarity: 3.5, mastered: true }, { source: "steam", name: "X", at: 1765620000, rarity: 2 }], closest: [] });
+  assert.equal(kept.recent[0].rarity, 3.5); assert.equal(kept.recent[0].mastered, true);
+  assert.equal(kept.recent[1].rarity, undefined, "a Steam row's rarity comes from the rarity cache");
+});
+
+test("2. Library > Completed: the open tab's trophy is the ladder's trophy token", () => {
+  const styles = loadTs("coreUiStyles.ts");
+  assert.equal(styles.LIBRARY_TAB_TINTS.completed, rarity.RARITY_COLOURS.trophy);
+});
