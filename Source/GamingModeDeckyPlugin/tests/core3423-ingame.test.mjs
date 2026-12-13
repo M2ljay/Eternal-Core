@@ -119,7 +119,9 @@ test("AC14: the \"Core in-game:\" line names the rail, the list, the scroll, Wal
   const runtime = source("coreInGameRuntime.ts");
   // 3.4.24 (AD15): with the overlay's own windows.
   // 3.4.26 (AN9): the in-game variant (core-ui-snapshot-ingame-<stamp>.json, with its screenshot), every overlay document.
-  assert.match(runtime, /coreUiSnapshotControl\.saveInGame\(overlayDocs\(\), `game list open over app \$\{app\}`\)/, "one snapshot (and screenshot) the first time the menu opens over a game");
+  // 3.5.2 (item 6): through the hand-off gate (autoSnapshot), which calls saveInGame.
+  assert.match(runtime, /autoSnapshot\(`\$\{app\}:menu`, overlayDocs\(\), `game list open over app \$\{app\}`/, "one snapshot (and screenshot) the first time the menu opens over a game");
+  assert.match(runtime, /void coreUiSnapshotControl\.saveInGame\(docs, why\)/);
   assert.match(runtime, /filter\(doc => \/\^MainMenu\/i\.test\(String\(doc\.title \?\? ""\)\)\)/);
 });
 

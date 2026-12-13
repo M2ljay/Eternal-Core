@@ -8,6 +8,8 @@
 // Quick Access > Core > Look > "Play the boot sequence" plays it all ("full").
 import { playBoot, type BootPlayer } from "./coreBootPlayer";
 import type { BootVariant } from "./coreBootTimeline";
+// 3.5.2 (milestone 1): the boot cue's clock kept for the UI Tour's baseline (boot frame to Home).
+import { noteBootCue } from "./core3502M1";
 
 export type BootCue = { kind: "boot" | "wake"; id: string; state: "prelude" | "handedOff" | "skipped"; ageMs: number; reducedMotion?: boolean };
 export type CoreBootDeps = {
@@ -50,6 +52,7 @@ export function installCoreBoot(deps: CoreBootDeps): () => void {
     busy = true;
     try {
       latest = await deps.cue();
+      try { noteBootCue(globalThis, latest); } catch { /* Not measured. */ }
       const variant = cueAction(latest, seen);
       const doc = deps.doc();
       if (!variant || !latest || !doc || stopped) return;
@@ -63,6 +66,7 @@ export function installCoreBoot(deps: CoreBootDeps): () => void {
         polling = true;
         void deps.cue().then(next => {
           if (next?.id !== id) return;
+          try { noteBootCue(globalThis, next); } catch { /* Not measured. */ }
           if (next.state === "handedOff") handed = true;
           if (next.state === "skipped") { skipped = true; current?.skip(); }
         }).catch(() => {}).finally(() => { polling = false; });

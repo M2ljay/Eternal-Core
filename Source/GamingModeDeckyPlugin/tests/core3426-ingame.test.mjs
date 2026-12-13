@@ -147,8 +147,10 @@ test("AN9: the in-game runtime watches the overlay's panels, logs the line once 
   assert.match(runtime, /try \{ side = Number\(win\?\.MenuStore\?\.GetOpenSideMenu\?\.\(\)\) \|\| 0; \}/);
   assert.match(runtime, /requestPopupRescan\(\);\n\s*setTimeout\(\(\) => \{ try \{ report\(app, which, wins\.length\); \}/);
   assert.match(runtime, /if \(line !== lastReport\) \{ lastReport = line; log\(line\); \}/);
-  assert.match(runtime, /coreUiSnapshotControl\.saveInGame\(docs, `\$\{name\} opened over app \$\{app\}`\)/);
-  assert.match(runtime, /coreUiSnapshotControl\.saveInGame\(overlayDocs\(\), `game list open over app \$\{app\}`\)/);
+  // 3.5.2 (item 6): both automatic snapshots go through the hand-off gate (autoSnapshot), which calls saveInGame.
+  assert.match(runtime, /autoSnapshot\(key, docs, `\$\{name\} opened over app \$\{app\}`/);
+  assert.match(runtime, /autoSnapshot\(`\$\{app\}:menu`, overlayDocs\(\), `game list open over app \$\{app\}`/);
+  assert.match(runtime, /void coreUiSnapshotControl\.saveInGame\(docs, why\)/);
   assert.doesNotMatch(runtime, /coreUiSnapshotControl\.saveNow\(docs\)/, "the in-game menu snapshot is the in-game variant now");
   assert.match(runtime, /try \{ watchPanels\(app\); \} catch/);
   assert.match(runtime, /docs: overlayDocs,\n\s*\.\.\.inGameTourControl3426,/);

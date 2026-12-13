@@ -14,7 +14,9 @@ const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "co
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts",
   "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts",
   // 3.4.27 (agent m4/3427-capture: AS4).
-  "./coreCapture3427": "coreCapture3427.ts", "./core3428Perf": "core3428Perf.ts" };
+  "./coreCapture3427": "coreCapture3427.ts", "./core3428Perf": "core3428Perf.ts",
+  // 3.5.2 (milestone 1).
+  "./core3502M1": "core3502M1.ts", "./coreQam3427": "coreQam3427.ts" };
 const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file);

@@ -29,6 +29,7 @@ import { libraryBar3427Css, libraryLineUnder3427Css, settings3427Css } from "./c
 // 3.4.28 (agent m4/3428-ingame): BA4/BB1/BB2/BC2, BA5/BC4, BC1.
 import { inGame3428Css } from "./core3428InGame";
 import { inGame3501Css } from "./core3501InGame";
+import { perfOverlay3502Css } from "./core3502M1";
 // 3.4.28 (agent m4/3428-perf): AW5, the Power menu's own backdrop.
 import { power3428Css } from "./core3428Perf";
 // 3.4.26 (agent m4/3426-pages): the stylesheet parts of AN2, AN3, AN5, AM11-AM17.
@@ -3111,6 +3112,10 @@ function rules(mark: string | undefined): Rule[] {
     // The vertical lines at the overlay menu's column edges: the runtime marks each line it finds (data-core-ingame-edge,
     // by what draws it) and this clears exactly that, with plain attribute selectors.
     { id: "ingame-3501", needs: [["mainmenu", "Menu"]], css: () => inGame3501Css({ root: ROOT, imp }) },
+    // ---- 3.5.2 (item 5; core3502M1.ts) ----
+    // Steam's performance monitor in Core's look, on whatever element the in-game runtime found and marked
+    // (data-core-perf-overlay); nothing is drawn when it is Steam's native overlay (no element to mark).
+    { id: "perf-overlay-3502", needs: [["mainmenu", "Menu"]], css: () => perfOverlay3502Css({ root: ROOT, imp }) },
     // ---- 3.4.23 (AC14, Vonn's photos b1102918 / 40478e76: Controller settings and Community Layouts all Steam blue) ----
     // A game's controller configurator pages (coreChromeState.ts routePage "controller-config") in Core's Option B look:
     // the page black (the stars of the fallback layer), Steam's blue panels and cards clear with a hairline under each

@@ -1,4 +1,5 @@
 import { focusedIn, takeNavFocus } from "./core3428InGame";
+import { eventFocus } from "./core3502M1";
 // Eternal Core 3.3.10: Quick Access with its rail on the right (docs/eternal/CORE-UI.md, "Quick Access: the rail on the
 // right"). The stylesheet reverses the row Steam lays the rail and the content in (qam-rail-right); this keeps the
 // D-pad true to the picture whichever way Steam's navigation reads a row (by child order or by position):
@@ -17,7 +18,11 @@ import { focusedIn, takeNavFocus } from "./core3428InGame";
 // the rail's Left read no focus and Steam's own Left went nowhere (the rail is the row's first child): the content was
 // reached only with A. The focus is read from Steam's mark where the DOM has none, and a move whose DOM focus() did not
 // hold (a Focusable with no tabindex) asks the target's own navigation node (core3428InGame.ts).
+// 3.5.2 (BF1, core3502M1.ts): the element Steam dispatched the press on answers first. The document's DOM focus or its
+// last .gpfocus can be stale in a menu window, and the wrap-around then took Down on an ordinary row for Down on the last
+// one, swallowed it and sent the focus to the top.
 function focusOf(doc: any, event: any): any {
+  try { const own = eventFocus(doc, event); if (own) return own; } catch { /* The document's focus below. */ }
   try { if (typeof focusedIn === "function") return focusedIn(doc) ?? event?.target; } catch { /* As before. */ }
   return doc?.activeElement ?? event?.target;
 }

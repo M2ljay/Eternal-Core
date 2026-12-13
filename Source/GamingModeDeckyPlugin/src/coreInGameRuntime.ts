@@ -20,6 +20,9 @@ import { createWebHandoff, INGAME_CONTROLLER_ATTRIBUTE, INGAME_WEB_ATTRIBUTE, ma
 import { leaveOverlaySettings } from "./coreInGame";
 import { walkthroughUrl } from "./coreGameView";
 import { coreNote } from "./coreNotes";
+// 3.5.2 milestone 1 (BE2: the wrapped list rendered at once, its timing; BF1: the walk down the overlay's Steam menu).
+import { afterSnapshots, createHandoffGate, handoffDryRun, markPerfOverlay, menuVisibleSpan, PERF_PROBE_ATTRIBUTE, perfOverlayVerdict, perfStyled, rerenderOwner, walkMenuDown, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
+import { applyOverlayLevel, readOverlayLevel, type OverlayLevel } from "./coreQuickOverlay";
 import { focusMoved, INGAME_DOWN_ATTRIBUTE, INGAME_PASS_ATTRIBUTE, INGAME_QAM_SCROLL_ATTRIBUTE, isOverlayDocTitle, openPanelDoc, OVERLAY_REPORT_MS, overlayDocState, overlayInstallLine, overlaySideOf, scrollVerdict, type OverlayDocState, type OverlaySide } from "./coreInGameLayout";
 
 const EWindowBringToFront_AndForceOS = 1;
@@ -29,7 +32,10 @@ const log = (line: string) => { try { logToAgent(line); } catch { /* Diagnostics
 
 // Big Picture in front of the running game, at `path` when one is given: the agent's focus helper and Steam's own
 // BringToFront first (Task manager's way over a game), then Big Picture's router. Answers whether the helper confirmed it.
+// 3.5.2 (item 6, core3502M1.ts): an automatic in-game snapshot and a hand-off to Big Picture never overlap.
+export const handoffGate = createHandoffGate();
 export async function bringBigPictureForward(path?: string): Promise<boolean> {
+  handoffGate.handoff(Date.now());
   let front = false;
   try { front = await requestDashboardSteamFocus(); } catch { front = false; }
   try { (window as any).SteamClient?.Window?.BringToFront?.(EWindowBringToFront_AndForceOS); } catch { /* Already in front. */ }
@@ -102,6 +108,13 @@ const runWebHandoff = createWebHandoff({
 });
 export function webHandoff(url: string | undefined, what: string, overlay: boolean, instance?: any): WebHandoffStep[] {
   handoffInstance = instance;
+  // 3.5.2 (item 6): never while an automatic snapshot is being taken.
+  handoffGate.handoff(Date.now());
+  if (handoffGate.snapshotInFlight()) {
+    log(`${IN_GAME_LOG}: ${what} waits for the in-game snapshot to finish`);
+    void afterSnapshots(handoffGate, () => { handoffInstance = instance; runWebHandoff(url, what, overlay); }, ms => new Promise<void>(resolve => { setTimeout(resolve, ms); }));
+    return [];
+  }
   return runWebHandoff(url, what, overlay);
 }
 // For coreGuides.tsx's menu row (read there without an import): a web page asked for from a game overlay's window.
@@ -138,7 +151,13 @@ export function installCoreInGame(locale: () => string): () => void {
   const stop = installInGame({
     store: windowStore,
     every: (run, ms) => setInterval(run, ms), stop: handle => clearInterval(handle as any),
-    onSettings: (path, instance) => { handOff(path, instance); },
+    // 3.5.2 (item 6): the hand-off waits for a snapshot in flight (Vonn's freeze, 13 Dec 17:03: both at once).
+    onSettings: (path, instance) => {
+      handoffGate.handoff(Date.now());
+      if (!handoffGate.snapshotInFlight()) { handOff(path, instance); return; }
+      log(`${IN_GAME_LOG}: Settings waits for the in-game snapshot to finish`);
+      void afterSnapshots(handoffGate, () => { handOff(path, instance); }, ms => new Promise<void>(resolve => { setTimeout(resolve, ms); }));
+    },
     qam: {
       schedule: (run, ms) => { setTimeout(run, ms); }, log,
       where: () => qamFocusWhere(focusedQuickAccessDocument(steamUiDocuments(window, (DFL as any).Router, popups))),
@@ -205,6 +224,29 @@ export const OWNER_SHAPE_AFTER = 4;
 export const OWNER_TRIES_PER_OPEN = 6;
 // 3.5.1 (BE4): how often the overlay menu's column edges are looked for again in one document.
 export const EDGE_SCAN_MS = 2000;
+// 3.5.2 (BE2): when the game's list opened and when Walkthrough was first seen in it, per game (the in-game pass reads
+// the gap), and how the last hooked owner was rendered again.
+const walkthroughSeen = new Map<number, { openedAt?: number; presentAt?: number }>();
+let lastRerender = "";
+// 3.5.2 (item 5): Steam's performance monitor looked for in the overlay's documents (at most every PERF_SCAN_MS, only while
+// it is on), so Core's look follows it through every level; and the level the in-game pass found, to put back.
+export const PERF_SCAN_MS = 2000;
+let perfScanAt = 0, perfLevelBefore: OverlayLevel | null = null;
+function scanPerfOverlay(now = Date.now()) {
+  if (now - perfScanAt < PERF_SCAN_MS) return;
+  perfScanAt = now;
+  let level: OverlayLevel | null = null;
+  try { level = readOverlayLevel(); } catch { level = null; }
+  if (!level || level === "off") return;
+  for (const doc of overlayDocs()) { try { markPerfOverlay(doc); } catch { /* The next look. */ } }
+}
+function noteWalkthrough(app: number, measured: InGameMeasure3424, now = Date.now()) {
+  const seen = walkthroughSeen.get(app) ?? {};
+  if (!measured.open) { walkthroughSeen.set(app, {}); return; }
+  if (seen.openedAt === undefined) seen.openedAt = now;
+  if (measured.walkthrough.present && seen.presentAt === undefined) seen.presentAt = now;
+  walkthroughSeen.set(app, seen);
+}
 // ---- 3.4.24 (AD17): the in-game pass of the UI Tour (CoreUiTourPanel.tsx) reads and drives the overlay's menu here ----
 let layoutPopups: ((main: Document) => Document[]) | undefined;
 const overlayMenuDocs = (): Document[] => {
@@ -219,7 +261,8 @@ const measureOverlay = (): { doc: Document; m: InGameMeasure3424 } | undefined =
   }
   return best;
 };
-export type InGameTourState = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean };
+export type InGameTourState = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean;
+  walkthroughAfterMs?: number; rerender?: string };
 // ---- 3.4.26 (AN9): every document of the game overlay (its window, its Steam menu and Quick Access), what Core installed
 // into each, and the in-game pass's two live checks: Down on the rail moves the focus, Quick Access's panel scrolls. ----
 const overlayDocs = (): Document[] => {
@@ -298,6 +341,58 @@ export const inGameTourControl3426 = {
     return { result, focus: nodeLabel(focusedNode(doc)) };
   },
   snapshot: (why: string) => coreUiSnapshotControl.saveInGame(overlayDocs(), why),
+  // 3.5.2 (item 5): Steam's monitor switched to Full, every overlay document searched for it, and the verdict written on
+  // each document's root for the capture's check (perfOverlay3502). perfOverlayRestore puts the user's level back.
+  // 3.5.2 (item 6): the snapshot and hand-off gate's dry run (nothing opens, nothing is captured).
+  handoffDryRun: (): Promise<string[]> => handoffDryRun(pause),
+  async perfOverlayOn(): Promise<PerfOverlaySeen> {
+    let before: OverlayLevel | null = null;
+    try { before = readOverlayLevel(); } catch { before = null; }
+    perfLevelBefore = before;
+    let applied = false;
+    try { applied = before === "full" || await applyOverlayLevel("full"); } catch { applied = false; }
+    await pause(1500);
+    const docs = overlayDocs();
+    const found: PerfOverlaySeen["found"] = [];
+    for (const doc of docs) {
+      let marked: any[] = [];
+      try { marked = markPerfOverlay(doc); } catch { marked = []; }
+      for (const node of marked) found.push({ doc: String((() => { try { return doc.title; } catch { return "?"; } })()).slice(0, 40), name: String(node?.className?.baseVal ?? node?.className ?? node?.id ?? "").slice(0, 60), styled: false });
+    }
+    await pause(150);
+    let n = 0;
+    for (const doc of docs) { try { for (const node of Array.from(doc.querySelectorAll("[data-core-perf-overlay]")) as any[]) { if (found[n]) found[n].styled = perfStyled(node); n++; } } catch { /* As found. */ } }
+    const seen: PerfOverlaySeen = { level: before, applied, docs: docs.map(doc => { try { return String(doc.title).slice(0, 40); } catch { return "?"; } }), found };
+    const verdict = perfOverlayVerdict(seen);
+    const line = `${verdict.ok ? "ok" : "no"}|${verdict.where.replace(/\|/g, "/")}|${String(verdict.why ?? "").replace(/\|/g, "/")}`;
+    for (const doc of docs) { try { doc.documentElement.setAttribute(PERF_PROBE_ATTRIBUTE, line); } catch { /* Diagnostics only. */ } }
+    log(`${IN_GAME_LOG}: performance overlay at Full: ${verdict.where}${verdict.why ? ` (${verdict.why})` : ""}`);
+    return seen;
+  },
+  async perfOverlayRestore(): Promise<boolean> {
+    for (const doc of overlayDocs()) { try { doc.documentElement.removeAttribute(PERF_PROBE_ATTRIBUTE); } catch { /* Gone. */ } }
+    const level = perfLevelBefore;
+    perfLevelBefore = null;
+    if (!level || level === "full") return true;
+    try { return await applyOverlayLevel(level); } catch { return false; }
+  },
+  // 3.5.2 (BF1): Down through every row of the overlay's Steam menu (its rail), each focused row measured against the
+  // part of the menu on screen (core3502M1.ts walkMenuDown).
+  async menuWalk(): Promise<MenuWalk> {
+    const found = measureOverlay();
+    if (!found) return { result: "no menu", rows: 0, steps: [], scrolled: 0, overflow: false };
+    const { doc, m } = found;
+    const sel = inGameSelectors();
+    const menu: any = sel.menu ? (Array.from(doc.querySelectorAll(sel.menu)) as any[]).find(shownNode) : undefined;
+    const rows = m.rows.map(row => row.node);
+    const items = (): any[] => menu && sel.item ? (Array.from(menu.querySelectorAll(sel.item)) as any[]).filter(node => shownNode(node) && !rows.some(row => { try { return row.contains(node) || node.contains(row); } catch { return false; } })) : [];
+    return walkMenuDown({
+      items, focused: () => focusedNode(doc), press: target => pressButton(target, INGAME_DIR_DOWN), wait: pause, label: nodeLabel,
+      focusFirst: row => { takeSteamFocus(row, "nav"); },
+      area: () => { try { const r = menu.getBoundingClientRect(); return menuVisibleSpan({ top: r.top, bottom: r.bottom }, Number(doc.defaultView?.innerHeight) || 0); } catch { return undefined; } },
+      scroll: () => { try { return { top: Number(menu.scrollTop) || 0, overflow: Number(menu.scrollHeight) > Number(menu.clientHeight) + 1 }; } catch { return { top: 0, overflow: false }; } },
+    });
+  },
   // 3.5.1 (BE3): a row of the game's list focused the way the controller gets there when Steam's own request does not
   // land: the first row, then Down until the row holds the focus. Marked on the menu's root for ingameController3501.
   async focusRowWalk(key: string): Promise<FocusWalk> {
@@ -339,7 +434,11 @@ export const inGameTourControl = {
     const { doc, m } = found;
     const card = doc.querySelector(`.${PREVIEW_CLASS}[${PREVIEW_ROOT_ATTRIBUTE}]`) as HTMLElement | null;
     const cardShown = (() => { try { const r = card?.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0 && doc.defaultView?.getComputedStyle(card!).display !== "none"; } catch { return false; } })();
-    return { open: m.open, railWidth: m.railWidth, railRight: m.railRight, listLeft: m.listLeft, rows: m.rows.map(row => row.key), walkthrough: m.walkthrough, focus: m.focus, cardShown };
+    const app = runningApp();
+    const seen = app ? walkthroughSeen.get(app) : undefined;
+    const walkthroughAfterMs = seen?.openedAt !== undefined && seen.presentAt !== undefined ? seen.presentAt - seen.openedAt : undefined;
+    return { open: m.open, railWidth: m.railWidth, railRight: m.railRight, listLeft: m.listLeft, rows: m.rows.map(row => row.key), walkthrough: m.walkthrough, focus: m.focus, cardShown,
+      ...(walkthroughAfterMs !== undefined ? { walkthroughAfterMs } : {}), ...(lastRerender ? { rerender: lastRerender } : {}) };
   },
   // The Steam menu of the running game's overlay (its own window's menu store), as the Steam button opens it.
   openMenu(): boolean {
@@ -362,7 +461,20 @@ export const inGameTourControl = {
 try { (globalThis as any)[Symbol.for("core.inGame.tour.v1")] = inGameTourControl; } catch { /* The pass reports it missing. */ }
 function installInGameLayout(popups: (main: Document) => Document[], patcher: { patchFiber(fiber: any): string }, locale: () => string): () => void {
   layoutPopups = popups;
-  let lastLine = "", touched = new Set<Document>();
+  // 3.5.2 (item 6): one last line per document (Big Picture's menu and the overlay's were logged in turn against one).
+  const lastLines = new WeakMap<Document, string>();
+  let touched = new Set<Document>();
+  // 3.5.2 (item 6): an automatic snapshot only with the menu still open and no hand-off running; refused, it is tried
+  // again on the next open.
+  const autoSnapshot = (key: string, docs: Document[], why: string, name: string, open: () => boolean) => {
+    const allowed = handoffGate.snapshotAllowed(Date.now(), (() => { try { return open(); } catch { return false; } })());
+    if (!allowed.ok) { snapshotFor.delete(key); log(`${IN_GAME_LOG}: snapshot of the ${name} skipped (${allowed.why})`); return; }
+    handoffGate.snapshotBegin(Date.now());
+    void coreUiSnapshotControl.saveInGame(docs, why)
+      .then(answer => log(`${IN_GAME_LOG}: snapshot of the ${name} ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`))
+      .catch(() => log(`${IN_GAME_LOG}: snapshot of the ${name} failed`))
+      .finally(() => handoffGate.snapshotEnd());
+  };
   // 3.4.26 (AN9): one in-game snapshot per game and panel ("<app>:menu", "<app>:qam"), whichever path takes it first.
   const snapshotFor = new Set<string>();
   const listened = new WeakSet<Document>();
@@ -389,7 +501,8 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
   const listen = (doc: Document) => {
     if (listened.has(doc)) return;
     listened.add(doc);
-    try { doc.addEventListener("focusin", () => { const app = runningApp(); if (app) { try { measureDoc(doc, app, inGameSelectors()); } catch { /* The next look. */ } } }, true); } catch { /* The loop still runs. */ }
+    // 3.5.2 (BE2): a focus move also hooks the list (the first one lands as the list opens), not only the 400 ms look.
+    try { doc.addEventListener("focusin", () => { const app = runningApp(); if (app) { try { const measured = measureDoc(doc, app, inGameSelectors()); if (measured) { noteWalkthrough(app, measured); hookOwner(app, measured); } } catch { /* The next look. */ } } }, true); } catch { /* The loop still runs. */ }
   };
   const hookOwner = (app: number, measured: InGameMeasure3424) => {
     // 3.5.1 (BF2, BE3): a closed list starts the next open afresh; an open one is hooked at most OWNER_TRIES_PER_OPEN
@@ -403,7 +516,11 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     ownerTries.set(app, state);
     const { row, owner } = findListOwner(measured.rows[0].node);
     const verdict = owner ? patcher.patchFiber(owner) : "refused";
-    if (verdict === "patched") log(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String((owner?.type as any)?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")})`);
+    // 3.5.2 (BE2, agent.log 10 Dec 04:26:50-04:27: "owner wrapped", then "still missing (already)", no "entries drawn"):
+    // a wrapped owner changes what it draws only when it renders again, and nothing made it; it is rendered now.
+    let how = "";
+    if (verdict === "patched" || verdict === "already") { try { how = rerenderOwner(owner); } catch { how = "none"; } lastRerender = how; }
+    if (verdict === "patched") log(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String((owner?.type as any)?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")}; rendered again: ${how || "no"})`);
     if (!state.logged && state.n >= OWNER_SHAPE_AFTER) {
       state.logged = true;
       log(`${IN_GAME_LOG}: Walkthrough still missing after hooking the list (${verdict}; row ${row ? "found" : "not found"}); list shape: ${owner ? ownerShape(owner) || "none" : "no owner"}`);
@@ -413,7 +530,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     const app = runningApp();
     let docs: Document[] = [];
     if (app) { try { docs = steamUiDocuments(window, (DFL as any).Router, popups).filter(doc => /^MainMenu/i.test(String(doc.title ?? ""))); } catch { docs = []; } }
-    if (!app) { for (const doc of touched) clearInGame(doc); touched = new Set(); ownerTries.clear(); return; }
+    if (!app) { for (const doc of touched) clearInGame(doc); touched = new Set(); ownerTries.clear(); walkthroughSeen.clear(); return; }
     const sel = inGameSelectors();
     // 3.4.26 (AN9): one document's failure no longer ends the look at every other one (3.4.25 logged no menu line at all).
     for (const doc of docs) {
@@ -421,19 +538,20 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
       listen(doc);
       const measured = measureDoc(doc, app, sel);
       if (!measured) continue;
-      try { hookOwner(app, measured); } catch { /* The next look. */ }
+      try { noteWalkthrough(app, measured); hookOwner(app, measured); } catch { /* The next look. */ }
       const line = inGameLine3424(app, measured);
-      if (line !== lastLine) { lastLine = line; log(line); }
+      if (line !== lastLines.get(doc)) { lastLines.set(doc, line); log(line); }
       if (!snapshotFor.has(`${app}:menu`) && measured.open && coreUiSnapshotControl.available()) {
         snapshotFor.add(`${app}:menu`);
         // 3.4.24 (AD15): the snapshot is taken with the overlay's own windows (3.4.23's held Big Picture's only, so the
         // menu it was meant to show was not in it). 3.4.26 (AN9): as core-ui-snapshot-ingame-<stamp>.json, with every
         // overlay document (its Quick Access too).
-        setTimeout(() => { void coreUiSnapshotControl.saveInGame(overlayDocs(), `game list open over app ${app}`).then(answer => log(`${IN_GAME_LOG}: snapshot of the in-game menu ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`)).catch(() => log(`${IN_GAME_LOG}: snapshot of the in-game menu failed`)); }, INGAME_SNAPSHOT_DELAY_MS);
+        setTimeout(() => { autoSnapshot(`${app}:menu`, overlayDocs(), `game list open over app ${app}`, "in-game menu", () => runningApp() === app && measureOverlay()?.m.open === true); }, INGAME_SNAPSHOT_DELAY_MS);
       }
       } catch { /* The next look. */ }
     }
     try { watchPanels(app); } catch { /* The next look. */ }
+    try { scanPerfOverlay(); } catch { /* The next look. */ }
     try { watchQam3428(app); } catch { /* The next look. */ }
   }, INGAME_LAYOUT_MS);
   // ---- 3.4.26 (AN9): a panel the game overlay opens (its Steam menu or Quick Access): the popups looked for at once, then
@@ -451,9 +569,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     if (snapshotFor.has(key) || !coreUiSnapshotControl.available()) return;
     snapshotFor.add(key);
     const name = side === "menu" ? "Steam menu" : "Quick Access";
-    void coreUiSnapshotControl.saveInGame(docs, `${name} opened over app ${app}`)
-      .then(answer => log(`${IN_GAME_LOG}: snapshot of the overlay's ${name} ${answer?.ok ? `saved (${String(answer?.path ?? "").split(/[\\/]/).pop()})` : `not saved (${answer?.error ?? "no answer"})`}`))
-      .catch(() => log(`${IN_GAME_LOG}: snapshot of the overlay's ${name} failed`));
+    autoSnapshot(key, docs, `${name} opened over app ${app}`, `overlay's ${name}`, () => overlayWindows(windowStore()).some(win => { try { return overlaySideOf(Number(win?.MenuStore?.GetOpenSideMenu?.()) || 0) === side; } catch { return false; } }));
   };
   const watchPanels = (app: number) => {
     const wins = overlayWindows(windowStore());

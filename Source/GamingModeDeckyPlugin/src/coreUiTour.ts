@@ -25,6 +25,8 @@ import type { AbResult, SheetStats, StyleVariant } from "./coreStyleAb";
 import { animationHolder, animationTargetHidden } from "./coreCapture3427";
 // 3.4.28 (agent m4/3428-perf: AW7/AX1 libraryCoreTask, BB5 Warp after the window).
 import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
+// 3.5.2 milestone 1 (BF1 menu walk, BE2 Walkthrough timing, the Media step, the baseline).
+import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
 export const JARVIS_QAM_TAB = 0x4A5256;
@@ -568,7 +570,15 @@ export type PageStatus = "unchanged" | "changed" | "new" | "failed" | "skipped";
 export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null; warning?: string | null; skipped?: string | null };
 export type TourSummary = { ok: boolean; run?: string; folder?: string; previous?: string | null; cancelled?: boolean; counts?: Record<PageStatus, number>; pages?: TourPageResult[]; error?: string;
   // 3.4.21 (Y0): the Library's scroll numbers in one line (the backend's finish_run, from every Library walk's perf).
-  perf?: string };
+  perf?: string;
+  // 3.5.2 (milestone 1): the baseline line (finish_run, index.json "baseline").
+  baseline?: string };
+// 3.5.2 (milestone 1): the baseline line, as the tour recorded it on its "baseline" page (index.json pages[].warning).
+export function baselineOf(summary: { baseline?: string; pages?: Array<{ key?: string; warning?: string | null }> } | undefined): string | undefined {
+  if (summary?.baseline) return summary.baseline;
+  const page = (summary?.pages ?? []).find(item => item?.key === BASELINE_KEY);
+  return typeof page?.warning === "string" && page.warning.startsWith("Baseline:") ? page.warning : undefined;
+}
 
 export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number; qamTab?: number; deckyPlugin?: string; homePage?: string; selected?: () => boolean; visible?: string[] };
 
@@ -599,6 +609,12 @@ export type TourDeps = Clock & {
     // there; the capture's steamMenuScroll check then measures that row against the window.
     menuLast?: () => void;
     menuLastDone?: () => boolean;
+    // 3.5.2 (BF1): Down through every row of the open Steam menu, each focused row measured against the menu's part on
+    // screen (core3502M1.ts walkMenuDown).
+    menuWalk?: () => Promise<MenuWalk>;
+    // 3.5.2 (milestone 1): the agent's boot cue as Core's boot sequence read it, and when Core's Home was first drawn.
+    bootTimes?: () => BootTimes | undefined;
+    homeFirstAt?: () => number | undefined;
     // 3.4.23 (AC13): the launch screen's wiring (coreLaunchScreen.ts readLaunchProbe), for the launch-probe page.
     launchProbe?: () => { hooks: Record<string, boolean>; wiredAt: string } | undefined;
     openQam?: (tab?: number) => void;
@@ -658,6 +674,10 @@ export type TourDeps = Clock & {
     qamPageIs?: (id: number) => boolean | undefined;
     // 3.4.3 (3.4.2 TV: Downloads and Media saved blank): the page's own content (or its empty state) is drawn.
     pageReady?: (page: "media" | "downloads") => boolean;
+    // 3.5.2: what Core's Media reader last decided (html[data-core-media-state]), for a step that arrived without content.
+    mediaState?: () => string | undefined;
+    // 3.5.2 (milestone 1): Core's Home is drawn (its screen one on screen).
+    homeReady?: () => boolean;
     // 3.4.17 (G8): Quick Access > Core shows this pane ("usage").
     quickPaneShows?: (pane: string) => boolean;
     // 3.4.16 (T1, G4): Steam Settings shows Core's page for `category` (its card or link); no category: any page of
@@ -1013,6 +1033,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   let index = resumeAfter;
   // The Steam game's tabs (ids and titles), the ROM page's fallback.
   let steamGameTabs: Array<{ title: string; id?: string }> = [];
+  // 3.5.2 (milestone 1): the Library walks' frame readings (the baseline's long tasks), one per walk.
+  const libraryWalks = new Map<string, { frames: number; longTasks: number; longTaskMs: number }>();
   const log = (line: string) => { try { deps.log?.(`[Core UI Tour] ${line}`); } catch { /* Quiet. */ } };
   const t = { ...PAGE_TITLES, ...(deps.words.pages ?? {}) };
 
@@ -1139,6 +1161,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     }
     const perf = safe(() => probe?.stop(), undefined);
     if (perf) log(`${key}: ${perfLine(perf)}`);
+    // 3.5.2 (milestone 1): a Library walk's reading, for the baseline's long tasks.
+    if (perf && /^library-/.test(key) && perf.frames > (libraryWalks.get(key)?.frames ?? -1)) libraryWalks.set(key, { frames: perf.frames, longTasks: perf.longTasks, longTaskMs: perf.longTaskMs });
     if (deps.cancelled()) return;
     // The last screenful is always captured, with the whole walk's numbers and what it never reached.
     // What the walk never reached is read only when it reached the page's end (a walk cut at SCROLL_MAX_STEPS names nothing).
@@ -1314,7 +1338,10 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
 
     // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
     const ready = (page: "media" | "downloads") => () => !deps.dom.pageReady || safe(() => deps.dom.pageReady!(page), false);
-    await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
+    // 3.5.2 (index.json 3.5.0/3.5.1: "timeout: page not reached"): the route arrived, the content never did; such a page is
+    // captured with a line naming what Core's reader decided, not reported as not reached.
+    await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") },
+      soft: () => /^\/media/.test(safe(() => deps.steam.route(), "")) ? mediaArrivedNote(safe(() => deps.dom.mediaState?.(), undefined)) : null });
     // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
     if (deps.steam.openSteamMenu) await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
       enter: () => { deps.steam.openSteamMenu!(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
@@ -1388,6 +1415,20 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     if (deps.steam.openSteamMenu && deps.steam.menuLast) await runStep({ key: STEAM_MENU_LAST_KEY, title: `${t.steamMenu}: ${STEAM_MENU_LAST_TITLE}`, settle: SETTLE_MENU, surface: "menu",
       enter: () => { deps.steam.closeMenus(); deps.steam.openSteamMenu!(); deps.steam.menuLast!(); },
       expect: { sideMenu: 1, selected: () => safe(() => deps.steam.menuLastDone?.() === true, false) }, after: () => deps.steam.closeMenus() });
+    // 3.5.2 (BF1, Vonn's TV pass on 3.4.28: Down no longer scrolled the Steam menu): Down through every row; a focused row
+    // off the menu's part on screen, a jump back up or a stuck press fails the page.
+    if (deps.steam.openSteamMenu && deps.steam.menuWalk && !deps.cancelled() && await begin(STEAM_MENU_WALK_KEY, `${t.steamMenu}: ${STEAM_MENU_WALK_TITLE}`)) {
+      safe(() => deps.steam.closeMenus(), undefined);
+      safe(() => deps.steam.openSteamMenu!(), undefined);
+      await until(() => deps.steam.sideMenu() === 1, 3000);
+      await deps.wait(STEAM_MENU_WALK_SETTLE_MS);
+      let walk: MenuWalk | undefined;
+      try { walk = await deps.steam.menuWalk(); } catch { walk = undefined; }
+      const verdict = menuWalkVerdict(walk, "Steam menu");
+      log(verdict.failure ?? verdict.line);
+      await record(STEAM_MENU_WALK_KEY, `${t.steamMenu}: ${STEAM_MENU_WALK_TITLE}`, verdict.failure, true, verdict.line);
+      safe(() => deps.steam.closeMenus(), undefined);
+    }
     // 3.4.23 (AC13): Warp's launch hooks, checked without starting a game (a hook Steam did not take means Warp never
     // sees a launch); recorded as a page of its own, no capture.
     if (deps.steam.launchProbe && !deps.cancelled() && await begin(LAUNCH_PROBE_KEY, LAUNCH_PROBE_TITLE)) {
@@ -1405,6 +1446,10 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
 
     // 3.4.17 (G8): the retired Core Dashboard's route lands in Steam Settings > Core.
     await dashboardRedirectStep(deps, runStep, t);
+
+    // 3.5.2 (milestone 1): the numbers the next builds are compared with (boot to Home, Home and Quick Access response).
+    // Only where the boot times can be read (Core's panel; a test's fake Steam leaves it out).
+    if (deps.steam.bootTimes) await baselineStep(deps, { begin, record, log, until }, libraryLongTasks(libraryWalks));
 
     // A toast: Core's own test toast (harmless; nothing in it can be pressed).
     if (deps.steam.toast) {
@@ -1617,6 +1662,58 @@ export function launchProbeOutcome(probe: { hooks: Record<string, boolean>; wire
   const missing = LAUNCH_HOOKS_NEEDED.filter(name => probe.hooks[name] !== true);
   const line = `hooks: ${Object.entries(probe.hooks).map(([name, on]) => `${name} ${on ? "on" : "missing"}`).join(", ")} (wired ${probe.wiredAt})`;
   return missing.length ? { failure: `Warp's ${missing.join(", ")} hook${missing.length > 1 ? "s" : ""} did not register: Warp cannot follow a launch`, warning: line } : { failure: null, warning: line };
+}
+// 3.5.2 (BF1): the Steam menu walked down row by row (core3502M1.ts walkMenuDown, menuWalkVerdict).
+export const STEAM_MENU_WALK_KEY = "steam-menu-walk";
+export const STEAM_MENU_WALK_TITLE = "Down through every row";
+export const STEAM_MENU_WALK_SETTLE_MS = 1800;
+// 3.5.2 (milestone 1): the baseline step. Home: from the Library to Home, timed until Core's Home is drawn; Quick Access:
+// from closed to its panel drawn; each BASELINE_RUNS times, the median kept. Boot to Home from the agent's boot lines and
+// the first Home of this session (bootToHome). Recorded as a page without a capture; its line is also index.json's.
+type BaselineHelpers = { begin: (key: string, title: string) => Promise<boolean>; record: (key: string, title: string, failure: string | null, capture: boolean, warning?: string | null) => Promise<string>;
+  log: (line: string) => void; until: (test: () => boolean, ms: number) => Promise<void> };
+export async function timeUntil(deps: Clock & { cancelled: () => boolean }, start: () => void, done: () => boolean, maxMs = BASELINE_MAX_MS, pollMs = BASELINE_POLL_MS): Promise<number | undefined> {
+  const t0 = deps.now();
+  try { start(); } catch { return undefined; }
+  while (!deps.cancelled() && deps.now() - t0 < maxMs) {
+    if (safe(done, false)) return Math.round(deps.now() - t0);
+    await deps.wait(pollMs);
+  }
+  return undefined;
+}
+export async function baselineStep(deps: TourDeps, h: BaselineHelpers, library?: { longTasks: number; longTaskMs: number }): Promise<BaselineInput | undefined> {
+  if (deps.cancelled() || !(await h.begin(BASELINE_KEY, BASELINE_TITLE))) return undefined;
+  const out: BaselineInput = library ? { longTasks: library.longTasks, longTaskMs: library.longTaskMs } : {};
+  const homeDrawn = () => /^\/library\/home/.test(deps.steam.route()) && (!deps.dom.homeReady || deps.dom.homeReady());
+  const home: number[] = [], qam: number[] = [];
+  for (let i = 0; i < BASELINE_RUNS && !deps.cancelled(); i++) {
+    safe(() => deps.steam.closeMenus(), undefined);
+    deps.steam.navigate("/library");
+    await h.until(() => /^\/library(?!\/home|\/app)/.test(deps.steam.route()), 3000);
+    await deps.wait(900);
+    const ms = await timeUntil(deps, () => deps.steam.navigate("/library/home"), homeDrawn);
+    if (ms !== undefined) home.push(ms);
+  }
+  if (deps.steam.openQam && deps.dom.surface) {
+    for (let i = 0; i < BASELINE_RUNS && !deps.cancelled(); i++) {
+      safe(() => deps.steam.closeMenus(), undefined);
+      await h.until(() => deps.steam.sideMenu() === 0, 2000);
+      await deps.wait(700);
+      const ms = await timeUntil(deps, () => deps.steam.openQam!(), () => deps.steam.sideMenu() === 2 && (deps.dom.surface!("qam") ?? []).length > 0);
+      if (ms !== undefined) qam.push(ms);
+    }
+    safe(() => deps.steam.closeMenus(), undefined);
+  }
+  out.homeMs = medianMs(home); out.homeRuns = home.length;
+  out.qamMs = medianMs(qam); out.qamRuns = qam.length;
+  const boot: BootTimes | undefined = safe(() => deps.steam.bootTimes?.(), undefined);
+  const verdict = bootToHome(boot, safe(() => deps.steam.homeFirstAt?.(), undefined));
+  if (verdict.ms !== undefined) out.bootToHomeMs = verdict.ms; else out.bootWhy = verdict.why;
+  if (boot && Number.isFinite(boot.cueAt) && Number.isFinite(boot.handedOffAt)) out.handOffMs = Math.round(boot.handedOffAt! - boot.cueAt!);
+  const line = baselineLine(out);
+  h.log(line);
+  await h.record(BASELINE_KEY, BASELINE_TITLE, null, false, line.slice(0, 200));
+  return out;
 }
 // 3.4.22 (Z19): the Steam menu's capture after one Down.
 export const STEAM_MENU_DOWN_KEY = "steam-menu-down";
@@ -1849,7 +1946,9 @@ export const INGAME_MENU_WAIT_MS = 8000;
 export const INGAME_WALKTHROUGH_WAIT_MS = 4000;
 export const INGAME_RAIL_MAX_PX = 58;
 export type WarpSeen = { appid: number; shownAt: number; aside: number; runningAt?: number; closedAt?: number; reason?: string; ready?: boolean; readyAt?: number; holdMs?: number };
-export type InGameSeen = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean };
+export type InGameSeen = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean;
+  // 3.5.2 (BE2): how long after the list opened Walkthrough was first seen, and how the hooked list was rendered again.
+  walkthroughAfterMs?: number; rerender?: string };
 export type InGameTour = {
   launch: () => { appid: number; name: string } | undefined;
   runningApp: () => number;
@@ -1869,6 +1968,13 @@ export type InGameTour = {
   // hand-off's dry run (its order: the overlay back to the game, Big Picture in front, then the page).
   focusRowWalk?: (key: string) => Promise<{ result: string; presses: number }>;
   webHandoffDryRun?: () => Promise<{ order: string[]; second: string[] }>;
+  // 3.5.2 (BF1): Down through every row of the overlay's Steam menu (core3502M1.ts walkMenuDown).
+  menuWalk?: () => Promise<MenuWalk>;
+  // 3.5.2 (item 5): Steam's performance monitor at Full, looked for in every overlay document; then the user's level back.
+  perfOverlayOn?: () => Promise<PerfOverlaySeen>;
+  // 3.5.2 (item 6): a hand-off waits for a snapshot in flight, and no snapshot starts during a hand-off (dry run).
+  handoffDryRun?: () => Promise<string[]>;
+  perfOverlayRestore?: () => Promise<boolean>;
 };
 // 3.4.26 (AN9): one overlay document as the runtime reads it (coreInGameLayout.ts overlayDocState).
 export type OverlaySeen = { title: string; kind: string; sheet: boolean; stars: boolean; focused: boolean; rail: string };
@@ -1890,13 +1996,16 @@ export function warpVerdict(report: WarpSeen | undefined, appid: number, ran: bo
 // The menu with the game's list open.
 export function menuVerdict(state: InGameSeen | undefined): Verdict {
   if (!state) return { failure: "the game overlay's Steam menu is not on screen", warning: null };
-  const line = `rail ${state.railWidth} px, list from ${state.listLeft} px; rows ${state.rows.join(",") || "none"}`;
+  const line = `rail ${state.railWidth} px, list from ${state.listLeft} px; rows ${state.rows.join(",") || "none"}${Number.isFinite(state.walkthroughAfterMs) ? `; Walkthrough after ${Math.round(state.walkthroughAfterMs!)} ms` : ""}${state.rerender ? `; list rendered again: ${state.rerender}` : ""}`;
   if (!state.open) return { failure: "the game's list is not on screen in the Steam menu", warning: line };
   const problems: string[] = [];
   if (state.railWidth > INGAME_RAIL_MAX_PX) problems.push(`rail ${state.railWidth} px with the game's list open (56 px wanted)`);
   if (state.listLeft >= 0 && state.listLeft < state.railRight - 1) problems.push(`the list covers the rail by ${state.railRight - state.listLeft} px`);
   if (!state.walkthrough.present) problems.push(`Walkthrough missing (anchor ${state.walkthrough.anchor || "none"})`);
   else if (!state.walkthrough.afterGuides) problems.push(`Walkthrough not right under ${state.walkthrough.anchor || "Guides"}`);
+  // 3.5.2 (BE2): present, but only after the step had waited for it.
+  const late = state.walkthrough.present ? walkthroughTimingProblem(state.walkthroughAfterMs) : null;
+  if (late) problems.push(late);
   return { failure: problems.length ? problems.join("; ") : null, warning: line };
 }
 // 3.5.1 (BF2): the dry run's line ("...: ok" when the order and the guard hold).
@@ -1998,8 +2107,24 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     }
     await snap("tour: Steam menu");
     const verdict = overlayVerdict(safe(() => game.overlay!(), [] as OverlaySeen[]), "menu", down);
-    if (handoff && !handoff.endsWith(": ok")) return { failure: [verdict.failure, handoff].filter(Boolean).join("; "), warning: verdict.warning, capture: true };
-    return { ...verdict, warning: handoff ? `${verdict.warning ?? ""}; ${handoff}` : verdict.warning, capture: true };
+    // 3.5.2 (BF1): Down through every row of the overlay's Steam menu.
+    let walked: { failure: string | null; line: string } | undefined;
+    if (game.menuWalk) {
+      let walk: MenuWalk | undefined;
+      try { walk = await game.menuWalk(); } catch { walk = undefined; }
+      walked = menuWalkVerdict(walk, "overlay Steam menu");
+      h.log(`in-game pass: ${walked.failure ?? walked.line}`);
+    }
+    // 3.5.2 (item 6, Vonn's freeze at 17:03): the snapshot and hand-off gate.
+    let gate = "";
+    if (game.handoffDryRun) {
+      try { gate = handoffDryRunLine(await game.handoffDryRun()); } catch { gate = handoffDryRunLine(undefined); }
+      h.log(`in-game pass: ${gate}`);
+    }
+    const extra = [handoff, walked?.line, gate].filter(Boolean).join("; ");
+    const failures = [verdict.failure, handoff && !handoff.endsWith(": ok") ? handoff : null, walked?.failure ?? null, gate && !gate.endsWith(": ok") ? gate : null].filter(Boolean);
+    if (failures.length) return { failure: failures.join("; "), warning: verdict.warning, capture: true };
+    return { ...verdict, warning: extra ? `${verdict.warning ?? ""}; ${extra}` : verdict.warning, capture: true };
   });
   await page(INGAME_KEYS_3426.qam, "In game: Quick Access (sheet, stars, panel scrolls)", async () => {
     if (!game.overlay || !game.openQuickAccess || !game.qamScroll) return { failure: "the in-game runtime cannot open the overlay's Quick Access", warning: null, capture: false };
@@ -2014,6 +2139,21 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     await snap("tour: Quick Access");
     return { ...overlayVerdict(safe(() => game.overlay!(), [] as OverlaySeen[]), "qam", scroll), capture: true };
   });
+  // 3.5.2 (item 5): the performance overlay at Full for one capture (where it lives, whether Core's look applies), then
+  // back to the user's level whatever happened.
+  if (game.perfOverlayOn) {
+    await page(INGAME_PERF_KEY, "In game: performance overlay (Full)", async () => {
+      safe(() => game.closeMenu(), undefined);
+      await deps.wait(400);
+      let seen: PerfOverlaySeen | undefined;
+      try { seen = await game.perfOverlayOn!(); } catch { seen = undefined; }
+      await snap("tour: performance overlay");
+      const verdict = perfOverlayVerdict(seen);
+      h.log(`in-game pass: performance overlay ${verdict.where}${verdict.why ? ` (${verdict.why})` : ""}`);
+      return { failure: null, warning: `perfOverlay3502: ${verdict.ok ? verdict.where : `${verdict.why}; ${verdict.where}`}`.slice(0, 200), capture: true };
+    });
+    try { await game.perfOverlayRestore?.(); } catch { /* The level stays at Full: Quick Access > Core sets it back. */ }
+  }
   await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {
     safe(() => game.closeMenu(), undefined);
     await deps.wait(600);
@@ -2061,3 +2201,5 @@ export function inGameTourWords(locale: string): InGameTourWords {
 }
 // The in-game half the runtime publishes (coreInGameRuntime.ts inGameTourControl), read without an import.
 export const INGAME_TOUR_CONTROL_KEY = Symbol.for("core.inGame.tour.v1");
+// 3.5.2 (item 5): the in-game pass's performance overlay page.
+export const INGAME_PERF_KEY = "ingame-perf-overlay";

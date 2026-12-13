@@ -80,6 +80,8 @@ import { plainSelector as menuSelector3426 } from "./coreUiStyles";
 import { applyHasMarks, clearHasMarks, newHasMarkState, type HasMark, type HasMarkState } from "./coreHasMarks";
 // 3.4.25 (AF7): marks written once per element, on the parts of the page that changed.
 import { applyHasMarksIn } from "./coreHasMarks";
+// 3.5.2 milestone 1 (BF1 menu follow, Media tiles on screen, the baseline's first Home).
+import { ensureMenuFollow, HOME_FIRST_KEY, MEDIA_STATE_ATTRIBUTE, shownTiles } from "./core3502M1";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
@@ -668,13 +670,16 @@ export function createCoreUi(deps: CoreUiDeps) {
         let tiles = false, loading = false, rendered = false;
         const shown = (element: Element) => { try { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch { return false; } };
         try {
-          tiles = !!root.querySelector(MEDIA_TILE_SELECTOR);
+          // 3.5.2 (core3502M1.ts): a tile counts only on screen (a hidden one kept the empty state away for good).
+          tiles = shownTiles(root, MEDIA_TILE_SELECTOR, Number(doc.defaultView?.innerHeight) || 0, Number(doc.defaultView?.innerWidth) || 0) > 0;
           loading = Array.from(root.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"]')).some(shown);
           rendered = !!dom.tabRow && Array.from(root.querySelectorAll(dom.tabRow)).some(shown);
         } catch { tiles = true; }
         // 3.4.27 (AV9): pressing Steam on Media re-rendered Steam's page with no tile for a moment and the empty state
         // ("No captures yet") went up at once behind the menu. Only a held answer changes what is shown.
-        const verdict = mediaHold.judge({ visit: visitOf(page), content: tiles, loading, ...pageCovered(doc), now: Date.now() });
+        const covered = pageCovered(doc);
+        const verdict = mediaHold.judge({ visit: visitOf(page), content: tiles, loading, ...covered, now: Date.now() });
+        try { const state = `${verdict}${tiles ? " tiles" : ""}${loading ? " loading" : ""}${covered.sideOpen ? " side-open" : ""}${covered.hidden ? " hidden" : ""}${rendered ? " frame" : ""}`; if (doc.documentElement.getAttribute(MEDIA_STATE_ATTRIBUTE) !== state) doc.documentElement.setAttribute(MEDIA_STATE_ATTRIBUTE, state); } catch { /* Diagnostics only. */ }
         if (verdict === "content") syncMediaEmpty(doc, true, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
         else if (verdict === "empty") syncMediaEmpty(doc, false, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), true);
       }
@@ -1728,6 +1733,17 @@ export function createCoreUi(deps: CoreUiDeps) {
     }
   }
 
+  // 3.5.2 (milestone 1 baseline, core3502M1.ts): the first moment Core's Home is drawn in this session, once.
+  function noteHomeFirst(doc: Document) {
+    try {
+      const host = window as any;
+      if (Number.isFinite(host[HOME_FIRST_KEY])) return;
+      const one = doc.querySelector("[data-core-home-one]");
+      const r = one?.getBoundingClientRect();
+      if (r && r.width > 0 && r.height > 0) host[HOME_FIRST_KEY] = Date.now();
+    } catch { /* Not measured. */ }
+  }
+
   // The Steam menu's first row starts below the ring mark's band.
   function reserveLogo(doc: Document, dom: CoreUiSheet["dom"]) {
     const view = doc.defaultView as unknown as View | null;
@@ -1735,6 +1751,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     let menus: Element[] = [];
     try { menus = Array.from(doc.querySelectorAll(dom.menu)).slice(0, 2); } catch { menus = []; }
     for (const menu of menus) { try { keepBelowLogo(menu, dom.menuItem, CORE_MENU_LOGO_BAND, view, edits); } catch { /* Left as it is. */ } }
+    // 3.5.2 (BF1, core3502M1.ts): the menu follows its own focus (Steam does not scroll a box only Core's CSS made scroll).
+    for (const menu of menus) { try { ensureMenuFollow(menu, dom.menuItem); } catch { /* Steam's own scrolling stands. */ } }
   }
 
   // 3.3.13: Home's screen two tab names on the footer's hint line (coreChromeState.ts, homeCutFor). Measured only while
@@ -1967,6 +1985,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
         if (route === "library") markStatsRow(doc, dom);
         markMediaPage(doc, dom);
+        noteHomeFirst(doc);
         markQuickAccess(doc, dom);
         markDialogFills(doc);
         // 3.4.21 (Y17): Steam Settings' segmented controls: the chosen segment in Core's colours (coreSettingsSegments3421.ts).

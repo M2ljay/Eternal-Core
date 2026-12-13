@@ -4655,3 +4655,67 @@ HARDCORE badge and +points, the Ultra Rare hairline, the mastery stones); Bottom
 Quick Access open; a Steam achievement's chime replaces Steam's sound; a RetroAchievements unlock in a ROM game shows
 once, with the emulator's own pop-up and chime gone; a controller's connect and disconnect toasts (with a picture in
 `%APPDATA%\GamingMode\controllers` and without); Home > Achievements' rows float with their bars and pills.
+
+## 3.5.2 milestone 1 (the Settings freeze, BF1, BE2, the Media step, the baseline, the performance overlay; `core3502M1.ts`)
+
+Evidence: the 3.5.1 tours (`ui-tour-3.5.1-20261213-153434`, in-game `-161025`: index.json, 38-media.jpg,
+79/80/81-steam-menu*.jpg, 03-ingame-menu.jpg), `core-ui-snapshot-ingame-20261210-042705.json` (overlayDocuments), the
+3.5.0 tour's `39-media-steam-menu.json` and agent.log (10 Dec 04:12-04:33). No capture shows the Steam menu longer than
+its window, and Vonn's TV pass left no log of the Down press, so BF1's two causes below are read from the code.
+
+- **Settings in a game froze Steam (item 6, Vonn's TV on 3.5.1, 13 Dec 17:03, app 2668510).** agent.log: the game's list
+  opened (the first open over that game), Settings was chosen at 17:03:00.88, the hand-off ran at 17:03:01.32-01.55, and
+  the automatic in-game snapshot (first open over each game), whose capture had started at 17:03:00.84, was written with
+  the agent's screenshot at 17:03:01.72 in the middle of it (its PNG is black); then the log stops. The same hand-off at
+  16:10:56 without a snapshot went through. What froze inside Steam is in no log; the two now never overlap
+  (`createHandoffGate`): a Settings or web hand-off waits for a snapshot in flight (at most 4 s), and no automatic
+  snapshot starts during a hand-off, 6 s after one, or once the menu it shows has closed (it is tried on the next open).
+  The 3.5.1 overlay guard budgets Core's passes in an overlay document; a one-shot snapshot and a window switch are not
+  passes, and a freeze inside Steam stops the JavaScript that would measure it. The "rail 240 px / 56 px" lines every
+  0.4 s were Big Picture's menu and the overlay's logged in turn against one last line; each document keeps its own now.
+  In-game pass: the gate's dry run on the overlay page ("Settings hand-off and snapshot ...: ok").
+- **The Steam menu's Down (BF1).** Core makes the menu's list scroll with its own CSS (`menu-scroll-3422`,
+  `ingame-menu-3423`), a box Steam does not know as a scroll panel, so nothing brought a row below the fold into
+  view; in a game's overlay the box is also 40 px taller than its window (MainMenu_uid10: top 40, 758 tall in 758).
+  Core now follows the menu's focus itself (`followSteamMenu`, on every menu Core UI finds; `data-core-menu-follow`
+  says what it last did): a focus off the menu's part on screen scrolls the menu. And 3.4.28's wrap-around
+  (`installWrapNav`) read a possibly stale DOM focus or `.gpfocus` and could take Down on an ordinary row for Down on
+  the last one, swallow it and send the focus to the top; the press now answers for the element Steam dispatched it
+  on (`eventFocus`).
+- **Walkthrough in the game's list (BE2).** agent.log 04:26:50: "owner wrapped", then "still missing (already)" with no
+  "entries drawn": a wrapped list owner changes what it draws only when it renders again, and nothing made it. It is
+  now rendered at once (`rerenderOwner`: the class above it force-updated, the memos between made to render), on the
+  400 ms look and on the first focus move. The in-game pass records how long after the list opened Walkthrough showed,
+  and fails it past 1.5 s.
+- **Media (index.json "media": "timeout: page not reached" in 3.5.0 and 3.5.1).** The route was reached; the reader
+  counted a capture tile anywhere in the tree, shown or not, so the empty state never came, and with it the empty page's
+  rules that keep the focus plate off the whole page (38-media.jpg). Tiles count only on screen (`shownTiles`); the
+  reader's decision is on `html[data-core-media-state]`, and a Media page that arrives without content is captured with
+  a line naming it instead of "not reached".
+- **The baseline.** One line (at most 200 characters) on the tour's `baseline` page in index.json and in the tour
+  panel: boot to Home (the agent's boot frame, from the boot cue Core's boot sequence reads, to the first time Core's
+  Home is drawn in that session; the hand-off to Big Picture beside it), Home response (Library to Core's Home drawn,
+  median of 3), Quick Access response (closed to its panel drawn, median of 3), Library long tasks (one reading per
+  Library walk). Not measured, and named in the line: power-on to the boot frame (firmware time is in no log; Windows'
+  start is only in the agent's log, which the plugin does not read without a backend change), update size, days clean
+  after a Steam update. A Core started after the boot sequence (no boot cue) gives no boot number.
+- **The performance overlay (item 5).** Quick Access's Off | FPS | Compact | Full switches Steam's own monitor through
+  client settings only (`overlay_fps_counter_*`); no capture shows where Steam draws it on Windows (the 3.5.1 in-game
+  snapshot was taken with it off). The in-game pass turns it to Full for one capture (`ingame-perf-overlay`), looks in
+  every overlay document for it (`findPerfOverlay`: an element named for it, or the corner box around an "NN FPS" line),
+  writes check `perfOverlay3502` (where it lives, whether Core's look applies) and puts the user's level back. A found
+  element is marked (`data-core-perf-overlay`) and drawn in Core's look by rule `perf-overlay-3502` (Option B fill,
+  hairline, 12 px corners, crimson graph lines, tabular numerals) at every level. If no document holds it, Steam draws
+  it natively and nothing replaces it in this build.
+
+Tour checks: `steam-menu-walk` (Down through every row of the Steam menu: a focused row off the menu's part on screen, a
+jump back up or a stuck press fails it), the same walk in the in-game pass's overlay page, Walkthrough's timing on the
+in-game menu page, the Media step's arrived line, the `baseline` page, `perfOverlay3502`, the snapshot and hand-off
+gate's dry run.
+Tests: `tests/core3502-m1.test.mjs`.
+
+TV checks: the Steam menu out of a game and over a game, Down from the top to Power and back with the D-pad (the focused
+row always on screen, no jump to the top); in a game, open the Steam menu right after launch: Walkthrough is under
+Guides at once; Media with no captures shows "No captures yet" and no grey plate; the tour panel's baseline line;
+in a game, Settings from the Steam menu right after the first open over a new game (no freeze; Big Picture's Settings);
+the in-game pass's performance overlay page (what perfOverlay3502 says) and the overlay back at your level after it.

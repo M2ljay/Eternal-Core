@@ -34,7 +34,9 @@ function load(file, stubs = {}, globals = {}) {
       // 3.4.27 (agent m4/3427-capture: AS4, AV9).
       "./coreCapture3427": "coreCapture3427.ts", "./coreDownloadsHub3426": "coreDownloadsHub3426.ts",
       // 3.4.28 (agent m4/3428-pages: AW1, AW3).
-      "./corePages3428": "corePages3428.ts" }[name];
+      "./corePages3428": "corePages3428.ts",
+      // 3.5.2 (milestone 1): the Steam menu follower, Media's tiles on screen, the performance overlay's rule.
+      "./core3502M1": "core3502M1.ts" }[name];
     if (local) return load(local);
     return {};
   };

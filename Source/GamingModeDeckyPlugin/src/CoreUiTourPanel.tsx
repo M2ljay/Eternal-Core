@@ -26,12 +26,14 @@ import { attributeLongTasks, perfDelta, perfSnapshot, perfSpanList, perfSpans, t
 import { longestCoreSpan3428 } from "./core3428Perf"; // 3.4.28 (AW7/AX1)
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
+// 3.5.2 milestone 1: the Steam menu walk, the baseline's first Home and Media's reader state.
+import { BOOT_CUE_KEY, HOME_FIRST_KEY, MEDIA_STATE_ATTRIBUTE, menuVisibleSpan, walkMenuDown, type BootTimes, type MenuWalk } from "./core3502M1";
 import { currentCoreQamTabId, currentJarvisTabId, setDeckyTabTourReveal } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { getQamLayoutPreferences } from "./qamLayoutRuntime";
 import { readLaunchProbe, readWarpReport, LAUNCH_ROOT_ID } from "./coreLaunchScreen";
-import { inGameTourWords, pickRecentInstalled, INGAME_TOUR_CONTROL_KEY, type InGameTour } from "./coreUiTour";
+import { baselineOf, inGameTourWords, pickRecentInstalled, INGAME_TOUR_CONTROL_KEY, type InGameTour } from "./coreUiTour";
 import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, collectorTabModel, COLLECTOR_TAB_BAR, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
@@ -222,6 +224,38 @@ function menuLastSoon() {
       }
     } catch { /* The menu as it is. */ }
   }, MENU_FOCUS_DELAY_MS * (MENU_FOCUS_PASSES + 1));
+}
+// 3.5.2 (BF1): Down through every row of the open Steam menu (core3502M1.ts walkMenuDown), from its first row.
+async function menuWalk(): Promise<MenuWalk> {
+  const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
+  const item = menuMapSelector(maps?.mainmenu?.Item), menuSel = menuMapSelector(maps?.mainmenu?.Menu);
+  const none: MenuWalk = { result: "no menu", rows: 0, steps: [], scrolled: 0, overflow: false };
+  if (!item || !menuSel) return none;
+  for (const doc of lookupDocs()) {
+    let menu: any;
+    try { menu = doc.querySelector(menuSel); } catch { menu = null; }
+    if (!menu || !visibleElement(menu)) continue;
+    return walkMenuDown({
+      items: () => Array.from(menu.querySelectorAll(item)).filter(visibleElement),
+      focused: () => menu.querySelector(".gpfocus") ?? (doc.activeElement && menu.contains(doc.activeElement) ? doc.activeElement : null),
+      press: target => pressDown(target),
+      wait: ms => new Promise<void>(resolve => window.setTimeout(resolve, ms)),
+      label: node => String(node?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      focusFirst: row => { try { row.focus?.(); } catch { /* From where it is. */ } },
+      area: () => { try { const r = menu.getBoundingClientRect(); return menuVisibleSpan({ top: r.top, bottom: r.bottom }, Number(doc.defaultView?.innerHeight) || 0); } catch { return undefined; } },
+      scroll: () => ({ top: Number(menu.scrollTop) || 0, overflow: Number(menu.scrollHeight) > Number(menu.clientHeight) + 1 }),
+    });
+  }
+  return none;
+}
+// 3.5.2 (milestone 1): Core's Home on screen (its screen one), and Media's reader state.
+function homeReady(): boolean {
+  for (const doc of docs()) { try { const one = doc.querySelector("[data-core-home-one]"); if (one && visibleElement(one)) return true; } catch { /* Next window. */ } }
+  return false;
+}
+function mediaState(): string | undefined {
+  for (const doc of docs()) { try { const state = doc.documentElement.getAttribute(MEDIA_STATE_ATTRIBUTE); if (state) return state; } catch { /* Next window. */ } }
+  return undefined;
 }
 const lookupDocs = () => { try { return steamUiDocuments(window, (DFL as any).Router, tourPopups); } catch { return docs(); } };
 const deckyState = () => (window as any).DeckyPluginLoader?.deckyState;
@@ -1009,6 +1043,9 @@ function inGameTourDeps(): InGameTour | undefined {
     // 3.5.1 (stream C, BE3, BF2): Controller settings reached the controller's way; the Walkthrough hand-off's dry run.
     ...(typeof control.focusRowWalk === "function" ? { focusRowWalk: (key: string) => control.focusRowWalk(key) } : {}),
     ...(typeof control.webHandoffDryRun === "function" ? { webHandoffDryRun: () => control.webHandoffDryRun() } : {}),
+    ...(typeof control.menuWalk === "function" ? { menuWalk: () => control.menuWalk() } : {}),
+    ...(typeof control.handoffDryRun === "function" ? { handoffDryRun: () => control.handoffDryRun() } : {}),
+    ...(typeof control.perfOverlayOn === "function" ? { perfOverlayOn: () => control.perfOverlayOn(), perfOverlayRestore: () => control.perfOverlayRestore() } : {}),
   };
 }
 
@@ -1051,6 +1088,9 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
       menuDownDone: () => menuDownAt > 0 && Date.now() - menuDownAt >= MENU_DOWN_SETTLE_MS,
       menuLast: () => menuLastSoon(),
       menuLastDone: () => menuLastAt > 0 && Date.now() - menuLastAt >= MENU_DOWN_SETTLE_MS,
+      menuWalk: () => menuWalk(),
+      bootTimes: () => { const kept = (globalThis as any)[BOOT_CUE_KEY]; return kept && typeof kept === "object" ? kept as BootTimes : undefined; },
+      homeFirstAt: () => { const at = Number((window as any)[HOME_FIRST_KEY]); return Number.isFinite(at) ? at : undefined; },
       launchProbe: () => readLaunchProbe(),
       openPowerMenu: typeof Navigation?.OpenPowerMenu === "function" ? () => Navigation.OpenPowerMenu() : undefined,
       openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(tab); else Navigation.OpenQuickAccessMenu(tab); },
@@ -1123,6 +1163,9 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
         qamUnread,
         focusWalker,
         headerSearchInput,
+        // 3.5.2 (milestone 1): Media's reader state, Core's Home drawn.
+        mediaState,
+        homeReady,
         settingsSidebarSync,
       },
       // 3.4.24 (AD17): the in-game pass reads the game overlay's menu windows too.
@@ -1259,6 +1302,8 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
         </div>
         {/* 3.4.21 (Y0): the Library's scroll numbers (frames, long tasks, Core's work), one line per build. */}
         {summary.perf ? <div className="core-tour-sub core-tour-perf">{summary.perf}</div> : null}
+        {/* 3.5.2 (milestone 1): the baseline the next builds are compared with. */}
+        {baselineOf(summary) ? <div className="core-tour-sub core-tour-perf core-tour-baseline">{baselineOf(summary)}</div> : null}
         <Focusable className="core-tour-list" flow-children="column" onCancelButton={done}>
           {pages.map(page => (
             <Focusable key={page.key} className="core-tour-row" onActivate={() => undefined} noFocusRing={true}>
