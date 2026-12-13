@@ -56,10 +56,22 @@ internal sealed partial class MarkIIIHost
 
 	private static string ConsoleMachineFolder(string destination) => ConsoleBackup.MachineFolder(destination, Environment.MachineName);
 
-	// The backups at the destination, read with a time limit (a share that is asleep must not hold the page).
+	// The backups at the destination, read with a time limit (a share that is asleep must not hold the page), and kept for
+	// a minute (each manifest is read; the page asks every 15 seconds). A finished backup forgets the copy.
+	private (string Destination, DateTimeOffset At, bool Reachable, IReadOnlyList<ConsoleBackupInfo> Backups)? _consoleBackupList;
+
 	private async Task<(bool Reachable, IReadOnlyList<ConsoleBackupInfo> Backups)> ConsoleBackupListAsync(string? destination)
 	{
 		if (destination is null) return (false, Array.Empty<ConsoleBackupInfo>());
+		lock (_consoleBackupGate)
+			if (_consoleBackupList is { } cached && cached.Destination == destination && DateTimeOffset.Now - cached.At < TimeSpan.FromMinutes(1)) return (cached.Reachable, cached.Backups);
+		(bool Reachable, IReadOnlyList<ConsoleBackupInfo> Backups) answer = await ReadConsoleBackupListAsync(destination).ConfigureAwait(false);
+		if (answer.Reachable) lock (_consoleBackupGate) _consoleBackupList = (destination, DateTimeOffset.Now, answer.Reachable, answer.Backups);
+		return answer;
+	}
+
+	private static async Task<(bool Reachable, IReadOnlyList<ConsoleBackupInfo> Backups)> ReadConsoleBackupListAsync(string destination)
+	{
 		Task<IReadOnlyList<ConsoleBackupInfo>> read = Task.Run(() => ConsoleBackup.List(ConsoleMachineFolder(destination)));
 		Task<bool> reach = Task.Run(() => { try { return Directory.Exists(destination); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return false; } });
 		Task finished = await Task.WhenAny(Task.WhenAll(read, reach), Task.Delay(TimeSpan.FromSeconds(8))).ConfigureAwait(false);
@@ -121,7 +133,7 @@ internal sealed partial class MarkIIIHost
 				destination = ConsoleBackup.NormalizeWindows(destination);
 				if (ConsoleBackup.CheckDestination(destination, ConsoleBackupSourcePaths()) is { } problem) return Results.Json(new { ok = false, error = problem });
 			}
-			try { ConsoleBackupSettings.Write(_paths.ConfigDirectory, settings with { Destination = destination, Keep = ConsoleBackup.ClampKeep(keep) }); }
+			try { ConsoleBackupSettings.Write(_paths.ConfigDirectory, settings with { Destination = destination, Keep = ConsoleBackup.ClampKeep(keep) }); lock (_consoleBackupGate) _consoleBackupList = null; }
 			catch (Exception error) when (error is IOException or UnauthorizedAccessException)
 			{
 				_logger.Error("Console backup: the settings could not be written.", error);
@@ -192,7 +204,7 @@ internal sealed partial class MarkIIIHost
 			}
 			ConsoleBackupInfo info = result.Backup!;
 			_logger.Info($"Console backup: {info.Name} made, {info.Files} files, {info.Bytes} bytes ({info.Sanitized} settings files cleaned of credentials, {info.Skipped} left out, {info.Unreadable} unreadable).");
-			lock (_consoleBackupGate) { _consoleBackupStage = "done"; _consoleBackupProgress = 1; _consoleBackupLast = info; }
+			lock (_consoleBackupGate) { _consoleBackupStage = "done"; _consoleBackupProgress = 1; _consoleBackupLast = info; _consoleBackupList = null; }
 		}
 		catch (Exception error)
 		{

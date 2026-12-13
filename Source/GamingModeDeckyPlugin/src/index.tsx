@@ -2,6 +2,8 @@ import { readOwnedGameApp, resolveOwnedGameApp } from "./steamOwnedLaunchDispatc
 import { installCirclesScreensaver } from "./circlesScreensaver";
 import { installCoreBoot, type BootCue } from "./coreBoot";
 import { installCoreSteamMenu } from "./coreSteamMenu";
+// 3.5.1 (Mark V, docs/eternal/PLUGIN-KIT.md): Eternal's plugin kit for the companion plugins (window.__eternalKit, v1).
+import { installEternalKit } from "./eternalKitBridge";
 import { TranslationControllerToggle } from "./TranslationControllerToggle";
 import { pollStatus } from "./statusPoll";
 import { agentAvailability } from "./agentAvailability";
@@ -1251,6 +1253,8 @@ export default definePlugin(() => {
   });
   // Mark IV (docs/eternal/STEAM-ONLY.md): Core's Steam menu entries, formerly beside the retired Digital stores route.
   const stopCoreSteamMenu = installOptionalHook("Core Steam menu", () => installCoreSteamMenu(() => currentLocale));
+  // 3.5.1 (Mark V): the plugin kit, published once for the companion plugins (rows, focus plates, toggles, toasts).
+  const stopEternalKit = installOptionalHook("Eternal kit", () => installEternalKit(window));
   // Core UI phase 1 (docs/eternal/CORE-UI.md): Core's look for the global chrome, the Steam menu and Quick Access,
   // with Jarvis's presence orb next to the clock (src/jarvisPresence.ts; fed by the Jarvis hook below).
   const presence = createPresence();
@@ -1820,7 +1824,7 @@ export default definePlugin(() => {
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
-        stopDeckyIpcRecovery,
+        stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
