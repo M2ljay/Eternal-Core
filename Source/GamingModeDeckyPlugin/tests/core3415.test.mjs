@@ -287,7 +287,7 @@ test("Awesome Mix's finding: a plugin's own parts are never read in Quick Access
 
 test("3.4.15: the release notes (the version moved on to 3.4.16)", () => {
   const release = readFileSync(join(here, "..", "..", "Shared", "EternalRelease.cs"), "utf8");
-  assert.match(release, /internal const string Version = "3\.4\.\d+";\r?\n/);
+  assert.match(release, /internal const string Version = "3\.(?:4\.\d+|[5-9]\.\d+)";\r?\n/);
   const notes = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "releases", "3.4.15.md"), "utf8");
   assert.match(notes, /^# Core 3\.4\.15/m);
 });

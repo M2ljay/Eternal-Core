@@ -219,7 +219,7 @@ test("the tour: Apps on Home, Task manager in Settings, Usage in Quick Access, t
 test("3.4.17: the version and the release notes", () => {
   const release = readFileSync(join(here, "..", "..", "Shared", "EternalRelease.cs"), "utf8");
   // 3.4.18 moved the version on (core3418.test.mjs); the line keeps its form.
-  assert.match(release, /internal const string Version = "3\.4\.\d+";\r?\n/);
+  assert.match(release, /internal const string Version = "3\.(?:4\.\d+|[5-9]\.\d+)";\r?\n/);
   const notes = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "releases", "3.4.17.md"), "utf8");
   assert.match(notes, /^# Core 3\.4\.17/m);
   assert.match(notes, /Read all/, "the What's new fix");

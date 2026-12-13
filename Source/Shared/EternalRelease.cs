@@ -7,8 +7,8 @@ namespace Playhub.Shared;
 // 3.0.0, and patch releases of a Mark keep its name (3.1.1 is still Mark I).
 internal static class EternalRelease
 {
-    internal const string Version = "3.4.28";
-    internal const string MarkName = "Mark IV";
+    internal const string Version = "3.5.0";
+    internal const string MarkName = "Mark V";
 
     internal const string AssemblyVersion = Version + ".0";
     internal const string DisplayVersion = MarkName + " (" + Version + ")";
