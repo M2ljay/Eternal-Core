@@ -4557,3 +4557,66 @@ to the game works; Usage's pane updates live; Quick Access > Core shows Controll
 Core's pages show the stars; Settings > Core > Controller (from Core's links) lands on Steam's Controller page; ALL GAMES
 loses its plate when the focus leaves the row; Install is flat crimson only when focused; no Plugins icon on the rail
 (else the snapshot's `deckyTab.filter` says why).
+
+## 3.5.1 toasts and achievements (Mark V, BRIEF-3.5.1.md Stream A)
+
+Spec: `MARK-V-ACHIEVEMENTS.md` (Gemini, verbatim).
+
+- **One toast system.** Every toast Core draws (Steam's notifications through Core's hook, Core's own) goes through one
+  sender (`src/coreToastSend.ts`): decorated by `src/coreToastStyle.ts` (tone, rarity tier, kicker line, badge), sent
+  to `core_notify_emit` (`quick_settings/core_notifications.py`: the tones and tiers through allow-lists) and drawn by
+  `quick_settings/helper/core_toast.ps1`. Core's own toasts fall back to Steam's toaster while Core does not draw toasts.
+- **The pill.** 270 to 420 px hugging its content, 12 px corners, `rgba(11,13,18,0.94)`, a 1 px white 12 % border, a
+  4 px inset left bar, a 36 px icon. Tones: `core` and `download` crimson (the Mark V micro orb, drawn from
+  `FAMILY_EMBLEMS.core.micro`'s geometry, or a ringed chevron), `jarvis` cyan `#39D0FF` (the five voice bars),
+  `achievement` crimson with the rarity kicker, `hardcore` `#F5C451` with the HARDCORE badge and `+points`, `mastery`
+  the six-stone Infinity bar and hairline (a one-time stone sweep and the old Nova glow), `controller` crimson and
+  `controller-off` slate `#CBD5E1`.
+- **Placements.** The four corners, Top center and Bottom center, now the default (a place never picked in Core moves
+  there once; `position_chosen` keeps a picked one). With Quick Access or the Steam menu open, the backend sends the lane
+  the panel leaves (`toast_lane`: 26 % / 18 % of the width) and a centred toast re-centres in it.
+- **The rarity ladder** (`src/coreRarity.ts`, one function `rarityTier` and one token set): Progress (silver
+  `#CBD5E1`), Standard (> 25 %, crimson), Rare (5 to 25 %, `#F5C451`, a pill), Ultra Rare (< 5 %, crimson to `#F5C451`
+  bar and hairline, a pill), Mastered (the Infinity stones, a pill). Applied to toasts (Steam's rarity from Home's
+  rarity cache, keyed by the achievement's display name; RetroAchievements' own percentage from The Collector) and to
+  Home > Achievements (Recent unlocks and Next to earn float on the starfield with the tier's bar, pill and hairline).
+  Library > Completed's open-tab trophy is the ladder's trophy token (`LIBRARY_TAB_TINTS.completed`, checked).
+- **RetroAchievements unlocks as Core toasts** (`src/coreRaToasts.ts`): every 6 s while a ROM game (a non-Steam
+  shortcut) runs, and never otherwise, Core reads The Collector's bridge: `getLiveUnlocks()` (bridge 3: id, points,
+  rarity, Mastery, and The Collector's "Show achievements in Core" switch) or, with an older Collector, the newest
+  `getRecentUnlocks` (later and without points or rarity). Each unlock shows once (`core.ra.toasts.seen.v1` in Steam's
+  localStorage, 200 keys); unlocks from before the session are taken as seen. No key is ever asked for or handled. The
+  Collector (branch `eternal/ra-toasts`) mutes the emulators' own pop-ups and chimes while that switch is on.
+- **Controllers.** Steam's controller notifications (the hook's `controller` kind) become the controller toast: kicker
+  CONTROLLER CONNECTED / DISCONNECTED, the controller's name, Reconnect when disconnected. The picture is read on the PC
+  from `%APPDATA%\GamingMode\controllers\<name>.png` (names `dualsense`, `xbox`, `steam`, `pro3`, `n64`, `gamecube`,
+  `wiimote`, `arcade`; small real PNGs, no links) by the backend and drawn by the toast window, grey, dimmed and struck
+  through when disconnected; without a picture, the glyph. Product photos: never in the repository or a release.
+- **Chimes** (`src/coreChimes.ts`, Web Audio like the boot cues; nothing downloaded): a subtle two-note system chime
+  (Core, system notices, warnings, downloads, controllers), a harmonic trophy chime (achievements), a richer major-ninth
+  mastery chord. They play only when the toast window answers that it shows the toast, with Notification sounds on and
+  Do Not Disturb off; Steam's own sound is silenced for those kinds and kept for messages, invites, friends and the rest.
+- **Settings > Notifications.** Each duration sits inline, right-aligned beside its label (one line per row); the
+  sounds hint says which kinds have Core's chimes; "Auto-screenshot on Rare and Mastery unlocks" is stored
+  (`auto_screenshot`); Try them cycles every kind, then every new tone and tier.
+
+Deferred, and why:
+
+- **Auto-screenshot:** stored only. Core has no in-game screenshot call: Core's own screenshot (`core_screenshot`) is for
+  Big Picture outside games and the agent refuses it while a game runs, and no Steam screenshot call is used anywhere
+  in the codebase. The sender logs "auto-screenshot: wanted" when it would have taken one.
+- **Game page achievements (Steam and ROM):** Steam's achievements page is Steam's own, and the ROM's is The Collector's;
+  restyling either needs live class-map evidence from the TV (Steam) or a change in The Collector's achievements pane.
+- **Library > Completed covers** (the six-gem crest and 3 px Infinity bar on each cover): Steam's grid inside the
+  collection, which needs class-map evidence from the TV; the tab's trophy already uses the token.
+- **Closest to 100%** keeps W20's crimson progress hairline (approved); the Progress tier's silver ring is not drawn yet.
+- **Controller battery and player number:** Steam's notification gives neither reliably, so the toast says neither.
+- **Shipped copies:** `quick_settings/core_notifications.py` and `helper/core_toast.ps1` under
+  `Source/Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/` are synced by the coordinator with the build; until then the
+  shipped-copy checks of five older tests fail.
+
+TV checks: Settings > Notifications > Try them through every sample (pill width, corners, the orb, Jarvis bars, trophy,
+HARDCORE badge and +points, the Ultra Rare hairline, the mastery stones); Bottom center by default, re-centred with
+Quick Access open; a Steam achievement's chime replaces Steam's sound; a RetroAchievements unlock in a ROM game shows
+once, with the emulator's own pop-up and chime gone; a controller's connect and disconnect toasts (with a picture in
+`%APPDATA%\GamingMode\controllers` and without); Home > Achievements' rows float with their bars and pills.

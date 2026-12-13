@@ -344,3 +344,74 @@ test("3. wiring: installed at start beside Core's notifications, shown through t
   assert.match(index, /stopCoreFold, stopRaToasts,/, "stopped on dismount");
   assert.doesNotMatch(source("coreRaToasts.ts").replace(/^\s*\/\/.*$/gm, ""), /ra_web_api_key|apiKey|getSettings|token/i, "never asks for a key");
 });
+
+// ---- 5. Controller connected and disconnected ----
+
+test("5. Steam's controller notification becomes Core's controller toast, same footprint both ways", () => {
+  const notify = loadTs("coreNotify.ts");
+  const on = notify.buildNotifyPayload({ strTest: "Controller Connected" }, { data: { controller_name: "DualSense Wireless Controller", connected: true } });
+  const off = notify.buildNotifyPayload({ strTest: "Controller Disconnected" }, { data: { controller_name: "DualSense Wireless Controller", connected: false } });
+  const a = style.decorateToast(on, { locale: "en" }), b = style.decorateToast(off, { locale: "en" });
+  assert.deepEqual([a.tone, a.controller, a.kicker, a.title], ["controller", "dualsense", "Controller connected", "DualSense Wireless Controller"]);
+  assert.deepEqual([b.tone, b.controller, b.kicker, b.title], ["controller-off", "dualsense", "Controller disconnected", "DualSense Wireless Controller"]);
+  assert.deepEqual(["Xbox Wireless Controller", "Steam Controller", "8BitDo Pro 3", "8BitDo 64 Bluetooth Controller", "GameCube Controller (Spice Orange)", "Wii Remote", "8BitDo Arcade Stick", "Generic USB Pad"].map(style.controllerArt),
+    ["xbox", "steam", "pro3", "n64", "gamecube", "wiimote", "arcade", ""]);
+  assert.deepEqual([...style.CONTROLLER_ART], ["dualsense", "xbox", "steam", "pro3", "n64", "gamecube", "wiimote", "arcade"]);
+});
+
+test("5. pictures come from the PC, never from the plugin; disconnected is slate, grey, dimmed and struck through", () => {
+  const py = plugin("quick_settings/core_notifications.py");
+  assert.match(py, /CONTROLLER_ART = \("dualsense", "xbox", "steam", "pro3", "n64", "gamecube", "wiimote", "arcade"\)/);
+  assert.match(py, /folder = os\.path\.join\(root, "GamingMode", "controllers"\)/);
+  assert.match(py, /"image_path": controller_image\(data\.get\("controller"\)\) if tone in \("controller", "controller-off"\) else "",/);
+  const ps = plugin("quick_settings/helper/core_toast.ps1");
+  assert.match(ps, /if \(\$artSource -and \$tone -eq "controller-off"\) \{/);
+  assert.match(ps, /FormatConvertedBitmap\]::new\(\$artSource, \[System\.Windows\.Media\.PixelFormats\]::Gray8, \$null, 0\)/);
+  assert.match(ps, /\$pic\.OpacityMask = \[System\.Windows\.Media\.ImageBrush\]::new\(\$artSource\); \$pic\.Opacity = 0\.45/);
+  assert.match(ps, /\$slash\.Stroke = Brush "#FFCBD5E1"/);
+  assert.match(ps, /elseif \(\$tone -eq "controller-off"\) \{ "#FFCBD5E1" \}/, "the glyph fallback in slate too");
+  assert.match(plugin("build-plugin.bat"), /quick_settings/);
+});
+
+// ---- 6. Chimes and Settings > Notifications ----
+
+test("6. three synthesised chimes: subtle system, harmonic trophy, richer mastery chord; quiet", () => {
+  const chimes = loadTs("coreChimes.ts");
+  assert.deepEqual(Object.keys(chimes.CHIMES), ["system", "trophy", "mastery"]);
+  assert.equal(chimes.CHIMES.system.length, 2);
+  assert.ok(chimes.CHIMES.mastery.length > chimes.CHIMES.trophy.length);
+  for (const notes of Object.values(chimes.CHIMES)) for (const n of notes) assert.ok(n.peak <= chimes.CHIME_PEAK_MAX && n.freq > 50 && n.freq < 4000);
+  assert.equal(style.chimeFor({ kind: "achievement" }), "trophy");
+  assert.equal(style.chimeFor({ kind: "achievement", tone: "hardcore" }), "trophy");
+  assert.equal(style.chimeFor({ kind: "achievement", nova: true }), "mastery");
+  assert.equal(style.chimeFor({ kind: "download" }), "system");
+  assert.equal(style.chimeFor({ kind: "system", title: "Core" }), "system");
+  assert.equal(style.chimeFor({ kind: "message" }), undefined, "messages keep Steam's sound");
+  assert.equal(style.chimeReplacesSteam("Achievement"), true);
+  assert.equal(style.chimeReplacesSteam("Friend Message"), false);
+  // Played through Web Audio, nothing downloaded; a host without audio is fine.
+  const started = [];
+  class Ctx { constructor() { this.currentTime = 0; this.destination = {}; this.state = "running"; }
+    createOscillator() { const o = { type: "", frequency: { setValueAtTime: f => started.push(f) }, connect: g => g, start() {}, stop() {} }; return o; }
+    createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: d => d }; } }
+  assert.equal(chimes.playChime("trophy", { AudioContext: Ctx, setTimeout: () => 0 }), true);
+  assert.deepEqual(started, chimes.CHIMES.trophy.map(n => n.freq));
+  assert.equal(chimes.playChime("trophy", {}), false);
+  assert.equal(chimes.playChime(undefined, { AudioContext: Ctx }), false);
+  assert.doesNotMatch(source("coreChimes.ts"), /fetch\(|\.wav|\.ogg|\.mp3|https?:/);
+});
+
+test("6. Settings > Notifications: inline right-aligned durations, the auto-screenshot toggle (stored)", () => {
+  const settings = source("CoreFoldSettings.tsx");
+  assert.match(settings, /label=\{<InlineValue label=\{text\.kinds\[kind\]\} value=\{secondsText\(text\.seconds, settings\.duration_by_kind\[kind\] \/ 1000\)\} \/>\}/);
+  assert.doesNotMatch(settings, /label=\{text\.kinds\[kind\]\} description=\{secondsText/, "no description line under each slider");
+  assert.match(settings, /justifyContent: "space-between"/);
+  assert.match(settings, /<ToggleField bottomSeparator="none" label=\{words\.autoShot\} description=\{words\.autoShotHint\} checked=\{settings\.auto_screenshot\}/);
+  const notify = loadTs("coreNotify.ts");
+  assert.equal(notify.normalizeNotifySettings({}).auto_screenshot, false);
+  assert.equal(notify.normalizeNotifySettings({ auto_screenshot: true }).auto_screenshot, true);
+  assert.equal(style.wantsAutoShot({ celebrate: true }, true), true);
+  assert.equal(style.wantsAutoShot({ celebrate: false }, true), false);
+  assert.equal(style.wantsAutoShot({ celebrate: true }, false), false);
+  assert.match(source("coreFoldRuntime.ts"), /auto-screenshot: wanted \(no in-game screenshot call yet\)/);
+});
