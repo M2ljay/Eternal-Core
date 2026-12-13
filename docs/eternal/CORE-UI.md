@@ -90,6 +90,37 @@ taking precedence.
   breathes, then the hand-off); the next switch after a slow one plays the full sequence; reduced motion; a game launch
   with and without a logo, steps changing, B, and the warp into the game.
 
+## Mark V family (3.5): the keyhole hero, the orb, micro below 64 px
+
+Masters: `docs/eternal/brand/mark-v-brand-master-v6.3.html` and its 58 exported SVGs in `docs/eternal/brand/marks/`;
+geometry in `docs/eternal/brand/core-reference-trace-spec.md` (the locked keyhole trace, orbit at -26.76 degrees). The
+3.4.6 sections below describe the superseded 2.5D family; its files are in `docs/eternal/brand/archive/mark-iv/`.
+
+- Seven branches: Eternal, Core, Aincrad, Sunny (replaces Log Pose), Netrunner, Jarvis, Latveria. Tokens from the
+  master: Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#B44CFF`, Sunny `#FF7A1A`, Netrunner `#D9F23A`, Jarvis `#22B8FF`,
+  Latveria `#2EA043` (each with a highlight and a deep). Eternal's ring has no world dot, by design.
+- `tools/gen-core-marks.mjs` runs the master's own functions into `src/coreMarkArt.ts` (`FAMILY_EMBLEMS` orb hero,
+  flat, mono, alone, micro; `FAMILY_KEYHOLES` flat and mono; `FAMILY_LOCK_PARTS` the keyhole hero in its layers;
+  `FAMILY_ORB_PARTS`; `UPDATE_RING`; the two outlined wordmarks), `screensaver/marks.js`, `BootPreludeArt.cs` and
+  `ModeTransitionArt.cs`. `--check` also proves `marks/*.svg` are exactly what the master draws.
+- `coreMarkGeometry.ts`: `familyMarkSvg` (the keyhole hero; with `progress`, the v6 update ring: the chrome track whole,
+  crimson sweeping the front half 0-50 %, then the back 50-100 %, the world on top), `emblemSvg` and `emblemStyleAt`
+  (the micro-alone orb below `ALONE_BELOW_PX`, 64), `coreEmblemSvg` (the screensaver's orb in any world colour).
+- Small marks (all under 64 px: Quick Access, the Steam menu's small marks, Downloads, the in-game rail, notifications,
+  Jarvis's rows) are the micro-alone orb; the 3.4.14 Jarvis glyph is retired.
+- Wordmarks: the Steam menu band and About show the master's CORE BY ETERNAL lockup; the maker line is the outlined
+  ETERNAL wordmark. The 3.5 family wordmarks (`coreWordmarks.ts`) are archived.
+- Boot: the same 6.6 s timeline; Eternal's keyhole hero draws in (its orbit swept in by a dash mask), six worlds ride
+  its orbit, the branch's heart lights in the head, and the zoom lands on the branch's hero orb (`BOOT_HERO_SCALE`).
+- Agent transitions: `ModeTransitionVisual.cs` draws the keyhole hero's layers (the open keyhole over a black occluder,
+  Core's reactor blades lighting clockwise), 1.6 px a unit.
+- Screensaver: the orb bounces with six world colours; Orbit draws Eternal's keyhole; the unlock no longer draws a
+  keyhole on the lock (the lock is one). The unlock's motion, and the downward "beaming" stem glow for boot, wake and
+  launch, come with the animation spec.
+- Icons: app, setup, agent and Gaming Mode ICOs are `docs/eternal/brand/icons/core.ico` (micro at 16-64 px, the hero
+  orb at 256); the title-bar PNG, store badge and Decky icon are the micro orb; `cube.png` is the keyhole hero; the
+  raster wordmarks are the CORE BY ETERNAL lockup.
+
 ## Brand and motion redesign (3.4.6): the 2.5D family, the 6.6 s boot, Gemini's screensaver, one starfield
 
 Supersedes the marks, boot and screensaver details of "Mark IV form (3.4.3)" below where they differ. Masters (Vonn,
@@ -108,7 +139,7 @@ frames, icons and the family row from the shipped code: `docs/eternal/brand/mock
   (every branch and variant, and the 128/64/32/16 px renders). `--check` (run by `tests/coreForm.test.mjs`) fails on
   any stale copy. Every SVG is standalone (viewBox, width, height); ids carry branch and variant (`eRing-core-hero`,
   `dPlatHead-core-lock`); Flat and One colour carry no defs; orbits are native elliptical arcs.
-- Family colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#B44CFF` (highlight `#D46BFF`, deep `#5B1FA8`), Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
+- Family colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#B44CFF` (highlight `#D46BFF`, deep `#5B1FA8`), Log Pose `#FF8A1F` (Mark V: Sunny `#FF7A1A`), Netrunner `#D9F23A`,
   Jarvis `#39D0FF`. The family mark is the solid platinum keyhole (never hollow) with bevels, satin face, the orbit at
   -19.5 degrees and the branch's world (Eternal has none).
 - `src/coreMarkGeometry.ts`: the family mark's orbit (centre 160,96; 98 x 29; -19.5 degrees), `familyMarkSvg` (with the

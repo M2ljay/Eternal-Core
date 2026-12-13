@@ -1,8 +1,9 @@
-// Eternal Core (Mark IV form, 3.4.6): draws the boot sequence (coreBootTimeline.ts) over Big Picture: one continuous
-// vector frame on the master's 1600 x 900 stage (its own scene, from coreMarkArt.ts) over Core's starfield
+// Eternal Core (Mark IV form, 3.4.6; Mark V art, 3.5): draws the boot sequence (coreBootTimeline.ts) over Big Picture:
+// one continuous vector frame on the master's 1600 x 900 stage (Eternal's keyhole hero landing on the branch's hero orb,
+// coreMarkArt.ts) over Core's starfield
 // (coreStarfield.ts, show profile), the branch's name below it, and its sound (coreBootSound.ts). One overlay, one
 // requestAnimationFrame loop, removed when the sequence ends, is skipped, or the plugin unloads. Any button skips.
-import { BOOT_STAGE_DEFS, BOOT_STAGE_SCENE, BOOT_WORLD_START_DEG, FAMILY_HEARTS, FAMILY_INFO, type FamilyBranch } from "./coreMarkArt";
+import { BOOT_HALF_ORBIT, BOOT_HERO_SCALE, BOOT_STAGE_DEFS, BOOT_STAGE_SCENE, BOOT_WORLD, BOOT_WORLD_START_DEG, FAMILY_HEARTS, FAMILY_INFO, FAMILY_ORB_PARTS, type FamilyBranch } from "./coreMarkArt";
 import { prefixIds } from "./coreMarkGeometry";
 import { createStarfield, STARFIELD_SHOW, type Starfield } from "./coreStarfield";
 import { createBootSound, type BootSound } from "./coreBootSound";
@@ -11,32 +12,36 @@ import { bootDuration, bootFrame, cuesBetween, HANDOFF_AT, masterTime, skipPlan,
 export const BOOT_OVERLAY_ID = "core-boot-sequence";
 export const BOOT_VIEWBOX = { x: 0, y: 0, width: STAGE.width, height: STAGE.height };
 const ID = "cb-";
-// The half orbits' lengths (stroke-dash sweep): half the perimeter of the 186 x 56 ellipse (Ramanujan), a hair long.
-const HALF_ORBIT = (() => { const a = 186, b = 56; return 1.01 * Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))) / 2; })();
+// The half orbits' lengths (the sweep masks' stroke-dash, in the keyhole's 256-unit space): the master ring's half length.
+const HALF_ORBIT = BOOT_HALF_ORBIT;
 const DISPLAY_FONT = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Inter, "Segoe UI", sans-serif)';
 
 export const bootWorlds = (): BootWorld[] => Object.entries(BOOT_WORLD_START_DEG).map(([id, startDeg]) => ({ id, startDeg }));
 export const bootBranch = (branch: FamilyBranch): BootBranch => ({ id: branch, hasWorld: FAMILY_INFO[branch].world });
 
-// The stage's markup for one branch: the master's scene with the hearts and worlds filled in.
+// The stage's markup for one branch: Eternal's keyhole with the hearts, the worlds and the branch's hero orb filled in.
+// The orb's layers sit about the head's centre at BOOT_HERO_SCALE stage units per orb unit (its defs go in the stage's).
 export function bootSceneMarkup(branch: FamilyBranch = "core"): string {
-  const info = FAMILY_INFO[branch];
+  const info = FAMILY_INFO[branch], orb = FAMILY_ORB_PARTS[branch];
   const worlds = bootWorlds().map(w => {
-    const colour = FAMILY_INFO[w.id as FamilyBranch]?.colour ?? "#FFFFFF";
-    return `<g id="w-${w.id}" data-boot-world="${w.id}" opacity="0"><circle r="15.5" fill="#040407"/><circle r="17" fill="${colour}" opacity="0.32" filter="url(#softGlow)"/>` +
-      `<circle r="11.8" fill="${colour}"/><circle cx="-3.5" cy="-3.5" r="3.6" fill="#FFFFFF" fill-opacity="0.82"/></g>`;
+    const colour = FAMILY_INFO[w.id as FamilyBranch]?.colour ?? "#FFFFFF", r = BOOT_WORLD.r;
+    return `<g id="w-${w.id}" data-boot-world="${w.id}" opacity="0"><circle r="${BOOT_WORLD.gap}" fill="#040407"/><circle r="${r + 2}" fill="${colour}" opacity="0.32" filter="url(#softGlow)"/>` +
+      `<circle r="${r}" fill="${colour}"/><circle cx="${-r * 0.3}" cy="${-r * 0.3}" r="${r * 0.3}" fill="#FFFFFF" fill-opacity="0.82"/></g>`;
   }).join("");
-  let scene = BOOT_STAGE_SCENE
-    .replace('<g id="eternalHeartSlot"', `<g id="eternalHeartSlot" data-boot="eternal-heart"`).replace(/(<g id="eternalHeartSlot"[^>]*>)<\/g>/, `$1${FAMILY_HEARTS.eternal.hero}</g>`)
+  // The orb's layers point at its own defs (moved into the stage's with a bo- prefix): their references get it too.
+  const place = (layer: string) => `<g transform="scale(${BOOT_HERO_SCALE}) translate(-128 -128)">${layer.replace(/url\(#([^)]+)\)/g, "url(#bo-$1)")}</g>`;
+  const scene = BOOT_STAGE_SCENE
+    .replace(/(<g id="eternalHeartSlot"[^>]*)>(<\/g>)/, `$1 data-boot="eternal-heart">${prefixIds(FAMILY_HEARTS.eternal.hero, "eh-")}$2`)
     .replace(/(<g id="branchHeartSlot"[^>]*>)<\/g>/, `$1${FAMILY_HEARTS[branch].hero}</g>`)
+    .replace(/(<g id="heroOrbitBack"[^>]*>)<\/g>/, `$1${place(orb["orbit-back"])}</g>`)
+    .replace(/(<g id="heroBezelBg"[^>]*>)<\/g>/, `$1${place(orb["orb-bezel"])}</g>`)
+    .replace(/(<g id="heroOrbitFront"[^>]*>)<\/g>/, `$1${place(orb["orbit-front"])}</g>`)
+    .replace(/(<g id="heroWorldDot"[^>]*>)<\/g>/, info.world ? `$1${place(orb.world)}</g>` : `$1</g>`)
     .replace(/(<g id="worldsLayer"[^>]*>)<\/g>/, `$1${worlds}</g>`)
-    .replace(/(<circle id="heroBezelRim"[^>]*?)stroke="#E0314A"/, `$1stroke="${info.colour}"`)
-    .replace(/(<circle id="heroWorldGlow"[^>]*?)fill="#E0314A"/, `$1fill="${info.colour}"`)
-    .replace(/(<circle id="heroWorldFill"[^>]*?)fill="#E0314A"/, `$1fill="${info.colour}"`)
     .replace(/(<circle id="orbitPulse"[^>]*?)fill="#FF7A89"/, `$1fill="${info.light}"`);
-  if (!info.world) scene = scene.replace('<g id="heroWorldDot"', '<g id="heroWorldDot" display="none"');
+  const defs = BOOT_STAGE_DEFS.replace(/<\/defs>$/, prefixIds(orb.defs.replace(/^<defs>|<\/defs>$/g, ""), "bo-") + "</defs>");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAGE.width} ${STAGE.height}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">` +
-    BOOT_STAGE_DEFS + scene + `</svg>`;
+    defs + scene + `</svg>`;
   return prefixIds(svg, ID);
 }
 
@@ -46,7 +51,7 @@ function overlayMarkup(branch: FamilyBranch): string {
     `<div data-boot="ambient-eternal" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%, rgba(255,79,180,0.15) 0%, transparent 48%)"></div>` +
     `<div data-boot="ambient-branch" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 44%, ${info.colour}36 0%, ${info.colour}10 28%, transparent 58%)"></div>` +
     bootSceneMarkup(branch) +
-    `<div data-boot="wordmark" style="position:absolute;left:0;right:0;top:72%;text-align:center;font-family:${DISPLAY_FONT};font-size:clamp(18px,2.5vw,30px);font-weight:500;color:#EEF2F8;letter-spacing:0.46em;padding-left:0.46em;opacity:0;text-shadow:0 0 24px rgba(255,255,255,0.16)">${info.name}</div>`;
+    `<div data-boot="wordmark" style="position:absolute;left:0;right:0;top:72%;text-align:center;font-family:${DISPLAY_FONT};font-size:clamp(18px,2.5vw,30px);font-weight:500;color:#EEF2F8;letter-spacing:0.46em;padding-left:0.46em;opacity:0;text-shadow:0 0 24px rgba(255,255,255,0.16)">${info.name.toUpperCase()}</div>`;
 }
 
 // Applies one frame to the overlay (everything but the stars).

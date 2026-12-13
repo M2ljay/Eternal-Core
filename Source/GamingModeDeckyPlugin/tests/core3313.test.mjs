@@ -538,10 +538,10 @@ test("24. the walkthrough search carries only the game's title (and a ROM's plat
 
 test("25. Core's rail mark is the generated Core emblem, alone at rail size, with Core's crimson heart", () => {
   const icon = source("PlayhubIcon.tsx");
-  // 3.4.6: drawn by CoreEmblem from the generated marks; below ALONE_BELOW_PX (48, the brand's rule) it is the emblem alone.
+  // Mark V: drawn by CoreEmblem from the generated marks; below ALONE_BELOW_PX (64, Vonn's rule) it is the micro-alone orb.
   assert.match(icon, /<CoreEmblem size=\{24\} world=\{CORE_MARK_CRIMSON\}/);
-  assert.match(source("coreMarkArt.ts"), /export const ALONE_BELOW_PX = 48;/);
-  assert.match(source("coreMarks.tsx"), /export const PLAIN_BELOW_PX = ALONE_BELOW_PX;/, "the emblem alone at rail size (24 < 48)");
+  assert.match(source("coreMarkArt.ts"), /export const ALONE_BELOW_PX = 64;/);
+  assert.match(source("coreMarks.tsx"), /export const PLAIN_BELOW_PX = ALONE_BELOW_PX;/, "the micro orb at rail size (24 < 64)");
   assert.match(icon, /CORE_MARK_CRIMSON = "#E0314A"/);
 });
 

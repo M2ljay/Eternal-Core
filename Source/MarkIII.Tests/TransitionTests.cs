@@ -126,15 +126,17 @@ static class TransitionTests
 			Check(ModeTransitionTimeline.PhaseAt(direction, Static, At(60)) == TransitionPhase.Still, $"{direction}: reduced motion holds still");
 		}
 
-		// the art: the boot's 2.5D mark
+		// the art: Core's keyhole family mark (Mark V, the locked core-reference trace)
 		var (outer, inner) = ModeTransitionTimeline.BladeOrder(ModeTransitionArt.Blades, ModeTransitionArt.ChamberX, ModeTransitionArt.ChamberY);
 		Check(outer.Length == 3 && inner.Length == 3 && outer.Concat(inner).OrderBy(i => i).SequenceEqual(Enumerable.Range(0, 6)),
-			"three outer blades and the inner ring, from the boot's layers");
+			"three outer blades and the inner ring, from Core's reactor");
 		Check(outer.SequenceEqual(new[] { 0, 1, 2 }), "the outer blades light clockwise from twelve o'clock");
 		double dx = ModeTransitionArt.WorldX - ModeTransitionArt.OrbitX, dy = ModeTransitionArt.WorldY - ModeTransitionArt.OrbitY, rot = ModeTransitionArt.OrbitRotation * Math.PI / 180;
 		double qx = dx * Math.Cos(-rot) - dy * Math.Sin(-rot), qy = dx * Math.Sin(-rot) + dy * Math.Cos(-rot);
-		Check(Math.Abs(Math.Sqrt(qx * qx / (86.0 * 86) + qy * qy / 400.0) - 1) < 0.005 && Near(Math.Atan2(qy / 20, qx / 86), ModeTransitionArt.WorldT, 1e-5),
-			"the world rests on the orbit's centre line");
+		double rx = ModeTransitionArt.OrbitRx, ry = ModeTransitionArt.OrbitRy;
+		Check(Math.Abs(Math.Sqrt(qx * qx / (rx * rx) + qy * qy / (ry * ry)) - 1) < 0.03 && Near(Math.Atan2(qy / ry, qx / rx), ModeTransitionArt.WorldT, 1e-5)
+			&& Near(ModeTransitionArt.OrbitRotation, -26.76, 1e-9),
+			"the world rides the orbit's chrome tube, the orbit at -26.76 degrees");
 
 		// the stars: Core's starfield, as the boot draws it
 		bool sameSky = true;

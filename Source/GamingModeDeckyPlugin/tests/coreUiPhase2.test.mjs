@@ -73,27 +73,22 @@ test("corner rule: edge-anchored panels square; one small set of radius tokens f
   }
 });
 
-test("Steam menu: the CORE wordmark alone with dim \"by Eternal\" in its own band, a hairline; Quick Access has no logo", () => {
-  // 3.4.8 (queue 18) showed the family lock, CORE and "by Eternal". 3.5 (wordmarks, Vonn's rule: one brand mark per
-  // screen, never a wordmark beside its own emblem): the CORE wordmark alone, "by Eternal" as small plain text under it.
+test("Steam menu (Mark V): the CORE BY ETERNAL lockup alone in its own band, a hairline; Quick Access has no logo", () => {
+  // 3.4.8 showed the family lock, CORE and "by Eternal"; 3.5 the CORE wordmark with plain "by Eternal". Mark V (13 Dec
+  // 2026): the master's outlined CORE BY ETERNAL lockup, one picture, so the maker never sits apart from the word.
   const L = styles.CORE_MENU_LOCKUP;
-  const wm = load("coreWordmarks.ts");
-  assert.equal(styles.CORE_MENU_WORDMARK_SVG, wm.buildFamilyWordmarkSvg("core", { height: L.wordHeightPx, finish: "metal", idPrefix: "core-menu-" }), "the metal CORE wordmark");
+  const art = load("coreMarkArt.ts");
+  assert.equal(styles.CORE_MENU_WORDMARK_SVG, art.WORDMARK_CORE_BY_ETERNAL.replace(' width="360" height="80"', ` width="${L.wordWidthPx}" height="${L.wordHeightPx}"`), "the master's lockup");
   assert.equal(styles.CORE_MENU_WORDMARK, "data:image/svg+xml," + encodeURIComponent(styles.CORE_MENU_WORDMARK_SVG));
-  assert.ok(L.wordTopPx + L.wordHeightPx < L.makerTopPx && L.makerTopPx + styles.CORE_MENU_MAKER_SIZE.height <= styles.CORE_MENU_LOGO_BAND, "wordmark, then the maker, inside the band");
-  assert.ok(L.wordWidthPx > 60 && L.wordWidthPx < 120);
+  assert.ok(L.wordTopPx + L.wordHeightPx <= styles.CORE_MENU_LOGO_BAND, "inside the band");
+  assert.ok(L.wordWidthPx > 120 && L.wordWidthPx < 200);
   const css = rule("menu-panel");
   assert.match(css, new RegExp(`::before\\{[^}]*content:""[^}]*display:block[^}]*order:-1[^}]*flex:0 0 ${styles.CORE_MENU_LOGO_BAND}px[^}]*height:${styles.CORE_MENU_LOGO_BAND}px`));
-  assert.ok(css.includes(`url("${styles.CORE_MENU_WORDMARK}") ${L.leftPx}px ${L.wordTopPx}px / ${L.wordWidthPx}px ${L.wordHeightPx}px no-repeat`), "the wordmark layer");
-  // 3.4.9 (N7, tour 36: the absolute ::after stayed at the menu's top while Steam centred the band with the rows):
-  // "by Eternal" is a background layer of the band itself, so the parts are one box.
+  assert.ok(css.includes(`url("${styles.CORE_MENU_WORDMARK}") ${L.leftPx}px ${L.wordTopPx}px / ${L.wordWidthPx}px ${L.wordHeightPx}px no-repeat`), "the lockup layer");
   assert.doesNotMatch(css, /::after\{/, "no separate maker element that could drift from the band");
-  assert.ok(css.includes(`url("${styles.CORE_MENU_MAKER_ART}") ${L.leftPx}px ${L.makerTopPx}px / ${styles.CORE_MENU_MAKER_SIZE.width}px ${styles.CORE_MENU_MAKER_SIZE.height}px no-repeat`), "the maker words under the wordmark");
-  assert.match(decodeURIComponent(styles.CORE_MENU_MAKER_ART), /fill="#9AA4AE">by Eternal<\/text>/, "plain dim text, not the ETERNAL wordmark");
+  assert.doesNotMatch(decodeURIComponent(styles.CORE_MENU_MAKER_ART), /<text/, "no separate \"by Eternal\" words");
   assert.match(css, /box-shadow:inset -1px 0 0 #FFFFFF0F !important/, "the rail's right-edge hairline");
-  const art = load("coreMarkArt.ts");
-  assert.ok(!css.includes(encodeURIComponent(art.FAMILY_LOCKS.core)), "no family lock beside the wordmark");
-  assert.ok(!css.includes(encodeURIComponent(art.FAMILY_EMBLEMS.core.alone)), "no emblem beside the wordmark");
+  assert.ok(!css.includes(encodeURIComponent(art.FAMILY_EMBLEMS.core.micro)), "no emblem beside the lockup");
   assert.doesNotMatch(css, /content:"CORE"/, "no text CORE");
   assert.doesNotMatch(css, /playhub-wordmark/);
   assert.doesNotMatch(rule("qam-title") + rule("qam-panel"), /url\(/, "no logo in Quick Access");

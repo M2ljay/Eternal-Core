@@ -207,10 +207,11 @@ internal sealed class TransitionStarsVisual : FrameworkElement
 internal sealed class TransitionEmblemVisual : FrameworkElement
 {
     private const double CanvasWidth = 1920, CanvasHeight = 1080;
-    // The mock-up: the mark's centre (102, 107 in layer units) at (960, 450), 2 px a unit; the label's top at 618.
-    private const double MarkX = 102, MarkY = 107, Unit = 2, CentreX = 960, CentreY = 450, LabelTop = 618, LabelSize = 36, LabelTracking = 0.2;
-    // The lock's head (the keyhole's round top), what the shockwave's radius is measured in.
-    private const double HeadRadius = 40.5;
+    // Mark V: the keyhole mark's centre (128, 136 in its 256-unit space) at (960, 450), 1.6 px a unit (its orbit as wide
+    // as the 3.4.18 mock-up's); the label's top at 618.
+    private const double MarkX = 128, MarkY = 136, Unit = 1.6, CentreX = 960, CentreY = 450, LabelTop = 618, LabelSize = 36, LabelTracking = 0.2;
+    // The keyhole's head (its round top's outer radius), what the shockwave's radius is measured in.
+    private const double HeadRadius = 61.08;
 
     private static readonly Color Crimson = Color.FromRgb(0xE0, 0x31, 0x4A);
     private static readonly Color Gunmetal = Color.FromRgb(0x3A, 0x3F, 0x46);
@@ -219,10 +220,12 @@ internal sealed class TransitionEmblemVisual : FrameworkElement
     private static readonly Geometry LockShape = Minus(Path(ModeTransitionArt.Lock), Union(Path(ModeTransitionArt.LockGap),
         new EllipseGeometry(new Point(ModeTransitionArt.ChamberX, ModeTransitionArt.ChamberY), ModeTransitionArt.ChamberHole, ModeTransitionArt.ChamberHole)));
     private static readonly Geometry FrontShape = Path(ModeTransitionArt.Front);
+    // The keyhole is open: its outline is filled black first (the master's #occluder), so no star shows through it.
+    private static readonly Geometry Occluder = Path(ModeTransitionArt.Lock);
     private static readonly Geometry[] BladeShapes = Array.ConvertAll(ModeTransitionArt.Blades, Path);
     private static readonly (int[] Outer, int[] Inner) Order = ModeTransitionTimeline.BladeOrder(ModeTransitionArt.Blades, ModeTransitionArt.ChamberX, ModeTransitionArt.ChamberY);
 
-    // The family mark's platinum and the orbit's finishes (marks/2.5d/core-family.svg, as the mock-up draws them), and
+    // The family mark's platinum and the orbit's finishes (as the 3.4.18 mock-up draws them; Mark V keeps them), and
     // the same finishes in crimson for the charged orbit.
     private static readonly Brush Head = Linear(0.20, 0.05, 0.82, 0.95, ("#FFFFFF", 0), ("#E5ECF5", 0.32), ("#BFCAD9", 0.68), ("#8795AA", 1));
     private static readonly Brush FrontFinish = Linear(0, 0, 1, 0.15, ("#A6B3C5", 0), ("#FFFFFF", 0.42), ("#D7E0EC", 0.72), ("#8D9BB0", 1));
@@ -266,7 +269,7 @@ internal sealed class TransitionEmblemVisual : FrameworkElement
         double t = ModeTransitionArt.WorldT + 2 * Math.PI * f.Turn;
         Point world = OrbitPoint(t, 1);
         bool far = Math.Sin(t) < 0;
-        var outsideGap = Minus(new RectangleGeometry(new Rect(-60, -60, 320, 320)), new EllipseGeometry(world, ModeTransitionArt.WorldGap, ModeTransitionArt.WorldGap));
+        var outsideGap = Minus(new RectangleGeometry(new Rect(-60, -60, 400, 400)), new EllipseGeometry(world, ModeTransitionArt.WorldGap, ModeTransitionArt.WorldGap));
         Geometry? charged = f.Fill >= 0.999 ? null : f.Fill <= 0.001 ? Geometry.Empty : Wedge(ModeTransitionArt.WorldT, f.Fill);
 
         // The orbit's far half, platinum, and its crimson charge.
@@ -276,7 +279,8 @@ internal sealed class TransitionEmblemVisual : FrameworkElement
         dc.Pop();
         if (far) DrawWorld(dc, world);
 
-        // The platinum lock with its drop shadow.
+        // The open platinum keyhole with its drop shadow, over its black occluder.
+        dc.DrawGeometry(Brushes.Black, null, Occluder);
         DrawShadowed(dc, Head, LockShape);
 
         // The reactor: the chamber, its crimson glow, the blades, the pupil and its white glow.

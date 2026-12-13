@@ -324,26 +324,26 @@ test("C, E: the open Completed tab's trophy is gold #F5C451, the open VR tab's i
   assert.match(css, /\[data-core-tab="vr"\]\[data-core-icon\][^{]*::before\{background-color:#B44CFF !important/);
 });
 
-test("E: the VR tab's icon is Aincrad's NerveGear (the master's one-colour heart, visor cut out), whatever the user's icon map says", () => {
+test("E: the VR tab's icon is Aincrad's visor (the master's one-colour heart, slit cut out), whatever the user's icon map says", () => {
   const icons = loadTs("coreLibraryIcons.ts", {}, new Map());
   const art = loadTs("coreMarkArt.ts", {}, new Map());
   const svg = icons.nerveGearIconSvg();
   const paths = art.FAMILY_HEARTS.aincrad.mono.match(/<path\b[^>]*\/>/g);
   for (const path of paths) assert.ok(svg.includes(path), "every path is the master's own");
-  assert.match(svg, /<mask id="core-vr-visor"[^>]*><rect [^>]*fill="#FFFFFF"\/><path [^>]*fill="#000000"\/><\/mask>/);
+  assert.match(svg, /<path [^>]*fill="#FFFFFF" fill-rule="evenodd"\/>/, "Mark V: one even-odd path, the slit cut out");
   const pick = icons.tabIconPick("VR", icons.matchTab("VR"), { tabs: { VR: "data:image/png;base64,AAAA" } });
   assert.equal(pick.url, icons.nerveGearIconUrl());
   assert.notEqual(icons.tabIconPick("Installed", icons.matchTab("Installed"), undefined).url, icons.nerveGearIconUrl());
 });
 
-test("D: every Aincrad mark is purple (#B44CFF, light #D46BFF, deep #5B1FA8); PlayStation keeps its blue", () => {
+test("D: every Aincrad mark is purple (#B44CFF; brand master v6.3: light #DFABFF, deep #521A96); PlayStation keeps its blue", () => {
   const art = loadTs("coreMarkArt.ts", {}, new Map());
-  assert.deepEqual([art.FAMILY_INFO.aincrad.colour, art.FAMILY_INFO.aincrad.light, art.FAMILY_INFO.aincrad.dark], ["#B44CFF", "#D46BFF", "#5B1FA8"]);
+  assert.deepEqual([art.FAMILY_INFO.aincrad.colour, art.FAMILY_INFO.aincrad.light, art.FAMILY_INFO.aincrad.dark], ["#B44CFF", "#DFABFF", "#521A96"]);
   const old = /#(3E8BFF|9CC4FF|1A4EA6|12285C|2357B8|6BA8FF|0B193D|081633|5AA0FF|1E4AA8|9CE5FF|0C2252)\b/i;
-  const aincrad = [JSON.stringify(art.FAMILY_HEARTS.aincrad), JSON.stringify(art.FAMILY_EMBLEMS.aincrad), art.FAMILY_LOCKS.aincrad, JSON.stringify(art.FAMILY_LOCK_PARTS.aincrad)].join("");
+  const aincrad = [JSON.stringify(art.FAMILY_HEARTS.aincrad), JSON.stringify(art.FAMILY_EMBLEMS.aincrad), JSON.stringify(art.FAMILY_KEYHOLES.aincrad), JSON.stringify(art.FAMILY_LOCK_PARTS.aincrad)].join("");
   assert.doesNotMatch(aincrad, old);
   assert.match(aincrad, /#B44CFF/);
-  for (const file of ["coreMarkArt.ts", "coreWordmarks.ts"]) assert.doesNotMatch(source(file), old, file);
+  for (const file of ["coreMarkArt.ts"]) assert.doesNotMatch(source(file), old, file);
   for (const file of ["../screensaver/logic.js", "../screensaver/marks.js"]) assert.doesNotMatch(source(file), old, file);
   assert.match(source("../screensaver/logic.js"), /const FAMILY = \["#E0314A", "#B44CFF",/);
   assert.equal(styles.LIBRARY_BRAND_COLOURS.playstation, "#3E8BFF");

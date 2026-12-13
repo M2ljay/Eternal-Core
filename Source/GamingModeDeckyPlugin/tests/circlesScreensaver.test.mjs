@@ -36,14 +36,16 @@ function load({mode='bounce',reduced=false,seed=0,store:shared}={}){
  return{log,events,docEvents,doc,nodes,api:window.__playhubCircles,step:ms=>{clock+=ms;const f=frame;frame=undefined;f?.(clock);},frameQueued:()=>!!frame,cancelled:()=>cancelled,store};
 }
 
-const EMBLEM='viewBox="0 0 180 180"',LOCK='viewBox="0 0 320 230"';
+// Mark V: Core's hero orb (its ids core-saver-) and Eternal's keyhole hero, both 256 x 256.
+const EMBLEM='core-saver-',LOCK='eternal-keyhole-hero-';
+const worldOf=src=>/<stop offset="65%" stop-color="(#[0-9A-F]{6})"\/><stop offset="100%" stop-color="#[0-9A-F]{6}"\/><\/radialGradient>/.exec(src)?.[1];
 test('Core Starfield draws stars and Core\'s emblem, and the emblem moves',()=>{
  const s=load();
  s.step(16);s.step(16);
  assert.ok(s.log.fills>100,'stars are drawn');
  const emblem=s.log.images.find(i=>decodeURIComponent(i.src).includes(EMBLEM));
  assert.ok(emblem,'the emblem is drawn from the brand master');
- assert.match(decodeURIComponent(emblem.src),/stroke="url\(#eRing-core-saver\)"/,'the 2.5D platinum bezel');
+ assert.match(decodeURIComponent(emblem.src),/<circle cx="128" cy="128" r="70" fill="none" stroke="url\(#core-saver-outer\)"/,'the chrome bezel');
  s.step(16);
  const next=s.log.images.find(i=>decodeURIComponent(i.src).includes(EMBLEM));
  assert.notDeepEqual([next.x,next.y],[emblem.x,emblem.y],'it moves between frames');
@@ -53,9 +55,9 @@ test('the emblem stays on screen, and each wall gives its world the next family 
  const s=load();const seen=new Set();
  for(let i=0;i<3000;i++){s.step(33);
   const img=s.log.images.at(-1);if(!img)continue;
-  assert.ok(img.x+img.w*0.04>=0&&img.x+img.w*0.96<=1280&&img.y+img.h*0.17>=0&&img.y+img.h*0.83<=720,`off screen at ${img.x},${img.y}`);
-  const world=/<circle r="8\.6" fill="(#[0-9A-F]{6})" opacity="0\.4"/.exec(decodeURIComponent(img.src));if(world)seen.add(world[1]);}
- assert.deepEqual([...seen].sort(),['#39D0FF','#B44CFF','#D9F23A','#E0314A','#FF8A1F'],'every family colour in turn (the locked hexes)');
+  assert.ok(img.x+img.w*0.06>=0&&img.x+img.w*0.94<=1280&&img.y+img.h*0.19>=0&&img.y+img.h*0.81<=720,`off screen at ${img.x},${img.y}`);
+  const world=worldOf(decodeURIComponent(img.src));if(world)seen.add(world);}
+ assert.deepEqual([...seen].sort(),['#22B8FF','#2EA043','#B44CFF','#D9F23A','#E0314A','#FF7A1A'],'every family colour in turn (brand master v6.3)');
 });
 
 test('3.4.8: the emblem turns slowly in zero-G; each wall flips the turn with a small kick; still when motion is reduced',()=>{
@@ -71,11 +73,11 @@ test('3.4.8: the emblem turns slowly in zero-G; each wall flips the turn with a 
  assert.equal(r.log.rotations.length,0,'no spin with reduced motion');
 });
 
-test('Orbit draws Eternal\'s lock and five worlds; the mode follows the plugin',()=>{
+test('Orbit draws Eternal\'s keyhole and six worlds; the mode follows the plugin',()=>{
  const s=load({mode:'orbit'});s.step(40);s.step(40);
  const lock=s.log.images.find(i=>decodeURIComponent(i.src).includes(LOCK));
- assert.ok(lock,'Eternal\'s 2.5D family mark');assert.match(decodeURIComponent(lock.src),/dPlatHead-eternal-lock/,'the solid platinum head');
- assert.ok(Math.abs(lock.w/lock.h-320/230)<0.01,'drawn at its own shape');
+ assert.ok(lock,'Eternal\'s keyhole family mark');assert.match(decodeURIComponent(lock.src),/<g id="keyhole-frame">/,'the open platinum keyhole');
+ assert.ok(Math.abs(lock.w/lock.h-1)<0.01,'drawn at its own shape (square)');
  assert.equal(s.nodes.corners,undefined,'3.4.5: no corner count at all');
  s.api.update({mode:'bounce'});s.step(40);
  assert.ok(s.log.images.some(i=>decodeURIComponent(i.src).includes(EMBLEM)));
@@ -115,8 +117,8 @@ test('burn-in: dims after ten minutes, black after thirty (nothing drawn), the N
 test('performance: every mark decoded up front; 60 fps awake, 30 once dimmed; paused while hidden; words worked out once a minute',()=>{
  const s=load();
  const srcs=s.log.made.map(i=>decodeURIComponent(i.src||''));
- for(const hex of ['#E0314A','#B44CFF','#FF8A1F','#D9F23A','#39D0FF'])assert.ok(srcs.some(src=>src.includes(`fill="${hex}" opacity="0.4"`)),`the ${hex} emblem is decoded before any wall hit`);
- assert.ok(srcs.some(src=>src.includes('viewBox="0 0 320 230"')),'and Eternal\'s lock for Orbit');assert.ok(s.log.decoded>=6);
+ for(const hex of ['#E0314A','#B44CFF','#FF7A1A','#D9F23A','#22B8FF','#2EA043'])assert.ok(srcs.some(src=>worldOf(src)===hex),`the ${hex} emblem is decoded before any wall hit`);
+ assert.ok(srcs.some(src=>src.includes(LOCK)),'and Eternal\'s keyhole for Orbit');assert.ok(s.log.decoded>=7);
  const made=s.log.made.length;for(let i=0;i<200;i++)s.step(16);
  assert.equal(s.log.made.length,made,'no new image while it bounces');
  const formatters=s.log.formatters;for(let i=0;i<120;i++)s.step(16);
@@ -131,7 +133,7 @@ test('performance: every mark decoded up front; 60 fps awake, 30 once dimmed; pa
 
 test('the marks are compact: native elliptical arcs, no long polylines',()=>{
  const marks=read('marks.js');const longest=Math.max(...[...marks.matchAll(/d=\\"([^"\\]+)/g)].map(m=>(m[1].match(/[MLAC]/g)||[]).length));
- assert.ok(longest<=16,`no path longer than 16 commands (${longest})`);assert.match(marks,/A 76 22 0 0 1/);assert.ok(marks.length<40000,`small (${marks.length} bytes)`);
+ assert.ok(longest<=16,`no path longer than 16 commands (${longest})`);assert.match(marks,/A 110 34 0 0 1/);assert.match(marks,/A 112\.65 45\.86 -26\.76 0 1/);assert.ok(marks.length<40000,`small (${marks.length} bytes)`);
 });
 
 // ---------- 3.4.8: spiced-up corner hits and the 4-corner Eternal Unlock ----------
@@ -152,7 +154,7 @@ test('3.4.8 logic: corners are tracked by key; only the fourth unique corner tri
  const tl={x:110,y:80,vx:-1,vy:-1,width:1000,height:800,hx:100,hy:70,colour:0,corners:0};assert.equal(L.stepBounce(tl,0.1,200).key,'tl');
  const br={x:890,y:720,vx:1,vy:1,width:1000,height:800,hx:100,hy:70,colour:0,corners:0};assert.equal(L.stepBounce(br,0.1,200).key,'br');
  const wall={x:104,y:400,vx:-1,vy:0,width:1000,height:800,hx:100,hy:70,colour:0,corners:0};assert.equal(L.stepBounce(wall,0.1,100).key,null);
- const tr={x:880,y:90,width:1000,height:800,hx:100,hy:70,colour:4,corners:0};const ev=L.previewCorner(tr);
+ const tr={x:880,y:90,width:1000,height:800,hx:100,hy:70,colour:5,corners:0};const ev=L.previewCorner(tr);
  assert.deepEqual([ev.corner,ev.key,ev.colour,tr.colour],[true,'tr','#E0314A',0],'the preview: a corner where the emblem is');
  assert.equal(L.previewCorner(tr,'bl').key,'bl');
  assert.deepEqual({...L.beaconAt('tl',1280,720)},{x:18,y:18});assert.deepEqual({...L.beaconAt('br',1280,720)},{x:1262,y:702});
@@ -179,8 +181,8 @@ test('3.4.8 logic: the double shockwave, the rebound spray (drag, fade), particl
  const sh=[];L.shardBurst(sh,0,0,20,0,seeded());assert.equal(sh.length,30);L.shardBurst(sh,0,0,20,1,seeded());assert.equal(sh.length,30,'shards capped at 30');
  assert.deepEqual([...new Set(sh.map(s=>s.colour))].sort(),['#D6DCE4','#E0314A','#F1F5FB','#FF4FB4']);
  const s0=sh[0],sv=Math.hypot(s0.vx,s0.vy),r0=s0.rot;L.stepParticles(sh,1/60,2,L.SHARD.DRAG);assert.ok(near(Math.hypot(s0.vx,s0.vy),sv*0.95));assert.notEqual(s0.rot,r0,'they spin');
- assert.equal(L.BLAST_SPARKS.N,54);assert.equal(L.BLAST_RINGS.length,7);assert.deepEqual([...L.BLAST_RINGS.slice(0,5).map(r=>r.color)],[...L.FAMILY]);
- assert.deepEqual([...L.BLAST_RINGS.slice(5).map(r=>r.color)],['#FFFFFF','#FF4FB4']);assert.ok(L.BLAST_RINGS.every((r,i)=>r.delay===i*60),'staggered');
+ assert.equal(L.BLAST_SPARKS.N,54);assert.equal(L.BLAST_RINGS.length,8);assert.deepEqual([...L.BLAST_RINGS.slice(0,6).map(r=>r.color)],[...L.FAMILY]);
+ assert.deepEqual([...L.BLAST_RINGS.slice(6).map(r=>r.color)],['#FFFFFF','#FF4FB4']);assert.ok(L.BLAST_RINGS.every((r,i)=>r.delay===i*60),'staggered');
  const rings=[];for(let i=0;i<50;i++)L.pushCapped(rings,i,L.CAPS.RIPPLES);assert.equal(rings.length,32);
 });
 
@@ -216,7 +218,7 @@ test('3.4.8 logic: the Eternal Unlock timeline (6.8 s) and its phase boundaries'
  const rate=(L.rebirthRot(1,1)-L.rebirthRot(0.999,1))/(0.001*1.61);assert.ok(Math.abs(rate-(0.42+1.4*0.65))<0.01,`rate ${rate}`);
  assert.equal(L.rebirthRot(0,1),0);assert.equal(L.rebirthRot(1,-1),-L.rebirthRot(1,1));
  const o={};assert.equal(L.unlockAt(100,o),o,'fills the given object (nothing new per frame)');
- const w=[];assert.equal(L.worldsAt(1,w),w);const w0=w[0];L.worldsAt(2,w);assert.equal(w[0],w0,'world objects reused');assert.equal(w.length,5);
+ const w=[];assert.equal(L.worldsAt(1,w),w);const w0=w[0];L.worldsAt(2,w);assert.equal(w[0],w0,'world objects reused');assert.equal(w.length,6);
  const orbit=L.orbitWorlds(0.3/(2*Math.PI)*42,42);L.worldsAt(0.3).forEach((x,i)=>{assert.ok(near(x.t,orbit[i].t,1e-9),'the same worlds as Orbit');assert.equal(x.colour,orbit[i].colour);});
 });
 
@@ -268,7 +270,7 @@ test('3.4.8 page: the finale explodes at 5.05 s and hands off to Bounce at 6.8 s
  assert.deepEqual([snap.bounce.x,snap.bounce.y],[640,720*0.48],'at (cx, cy)');assert.equal(snap.bounce.spinBoost,1.4);
  assert.equal(snap.corners,0,'cornersHit reset');assert.deepEqual({...snap.cornersHit},{tl:false,tr:false,br:false,bl:false});assert.equal(snap.beacons,0,'no beacon stays');
  assert.ok(near(centre(img)[0],640,1e-9)&&near(centre(img)[1],345.6,1e-9),'drawn there');assert.ok(Math.abs(img.rot-lastRot)<0.06,'the turn carries on without a jump');
- assert.match(decodeURIComponent(img.src),/fill="#E0314A" opacity="0\.4"/,'Core reborn in crimson');
+ assert.equal(worldOf(decodeURIComponent(img.src)),'#E0314A','Core reborn in crimson');
  assert.notEqual(img.rot,fromRot);
  s.step(16);const next=s.api.snapshot().bounce;assert.ok(Math.hypot(next.x-640,next.y-345.6)>0,'and bounces on');assert.ok(next.spinBoost<1.4);
  // After the handoff the corners count again from zero.

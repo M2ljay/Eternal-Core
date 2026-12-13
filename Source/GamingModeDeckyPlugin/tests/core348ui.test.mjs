@@ -67,7 +67,7 @@ test("59. Quick Access rail: no divider line, the open and focused tab's rounded
 // Items 60 and 32 / spec 3: Jarvis's family mark in the rail and the header; "Full page".
 test("60, 32. Jarvis: the family logo in the rail and the panel header; Full page keeps three buttons on one line", () => {
   const jarvis = source("JarvisSection.tsx");
-  // 3.4.14: below 32 px the voice core's glyph (tests/core3414.test.mjs), the emblem alone above.
+  // Mark V: below 64 px the micro-alone orb (tests/core3414.test.mjs).
   assert.match(jarvis, /export function JarvisOrbIcon\(\) \{\n  return <SmallFamilyMark branch="jarvis" size=\{24\}/);
   assert.match(jarvis, /export function JarvisMark\(/);
   assert.doesNotMatch(jarvis, /stroke=\{CRIMSON\}/, "no hand-drawn crimson orb");
@@ -75,7 +75,7 @@ test("60, 32. Jarvis: the family logo in the rail and the panel header; Full pag
   // 3.4.20 (X21): the status kicker follows the name on the same row.
   assert.match(source("index.tsx"), /<JarvisMark size=\{28\} \/>Jarvis<JarvisTitleKicker locale=\{\(\) => currentLocale\} \/><\/div>/);
   const art = loadTs("coreMarkArt.ts", {}, new Map());
-  assert.match(art.FAMILY_EMBLEMS.jarvis.alone, /#39D0FF/i);
+  assert.match(art.FAMILY_EMBLEMS.jarvis.micro, /#22B8FF/i, "Jarvis's brand master v6.3 blue");
   const { jarvisCopy } = loadTs("jarvisReport.ts", {}, new Map());
   assert.equal(jarvisCopy("en").page, "Full page");
   for (const locale of ["it", "es", "fr", "de", "pt", "uk", "zh", "ja", "ko", "hi", "ru"]) assert.ok(jarvisCopy(locale).page.length <= jarvisCopy("en").page.length + 8, locale);

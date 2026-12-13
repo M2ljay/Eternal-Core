@@ -155,13 +155,13 @@ test("AH4: on a game page's tab the keeper only scrolls down, and only an item t
 
 // ---- AK1: Library tab icons one optical size ----
 
-test("AK1: the NerveGear sits padded in the shared icon box, about 15 px of 24", () => {
+test("AK1 (Mark V): Aincrad's visor sits padded in the shared icon box, inside the other glyphs' 9-15 px", () => {
   const svg = icons.nerveGearIconSvg();
-  assert.match(svg, /viewBox="-33 -34 66 66"/);
-  const tall = 41 / 66 * styles.CORE_TAB_ICON_PX;
-  assert.ok(tall >= 14.5 && tall <= 16, String(tall));
-  // Centred on the shell (y -21.5..19.4, centre -1).
-  assert.equal(-34 + 66 / 2, -1);
+  assert.match(svg, /viewBox="-38 -39\.5 76 76"/);
+  const tall = 35 / 76 * styles.CORE_TAB_ICON_PX, wide = 70 / 76 * styles.CORE_TAB_ICON_PX;
+  assert.ok(tall >= 9 && tall <= 15 && wide <= styles.CORE_TAB_ICON_PX, `${tall} x ${wide}`);
+  // Centred on the visor (y -19..16, centre -1.5).
+  assert.equal(-39.5 + 76 / 2, -1.5);
 });
 
 // ---- Tour checks ----

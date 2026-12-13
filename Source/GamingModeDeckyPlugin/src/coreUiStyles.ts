@@ -34,14 +34,13 @@ import { power3428Css } from "./core3428Perf";
 import { controllerPage3426Css, coverless3426Css, downloads3426Css, forgeRows3426Css, libraryFilters3426Css, libraryTabLine3426Css, romPlayLine3426Css,
   settingsRest3426Css, settingsRows3426Css } from "./corePages3426";
 
-import { FAMILY_EMBLEMS } from "./coreMarkArt";
+import { FAMILY_EMBLEMS, WORDMARK_CORE_BY_ETERNAL } from "./coreMarkArt";
 import { captureCss3427 } from "./coreCapture3427";
 // 3.4.28 (agent m4/3428-pages: AW1, AW3): corePages3428.ts.
 import { pagePlate3428Css, settingsRows3428Css } from "./corePages3428";
-import { WORDMARK_CAP, WORDMARK_PADDING, buildFamilyWordmarkSvg } from "./coreWordmarks";
 import { CORE_COVER_FOCUS, COVER_FOCUS_SCALE, coverFocusCss, CORE_MEDIA_COVER_FOCUS, CORE_FOCUS, focusDeclarations, focusEdgeLayers, focusLineLayers, focusMarkDeclarations, focusRingValue, primaryFocusDeclarations, primaryRestDeclarations } from "./coreFocus";
-// 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
-const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.alone;
+// Mark V: Core's micro-alone orb (the form the brand uses below ALONE_BELOW_PX, 64 px; the Steam menu's logo is 44 px).
+const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.micro;
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
 export const CORE_UI_STYLE_ID = "core-ui-style";
 export const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
@@ -149,39 +148,31 @@ const DISPLAY_FONT_STACK = 'var(--core-font-display, "Rajdhani", "Motiva Sans", 
 export const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" } as const;
 
 // Core's ring mark (assets/playhub-logo-decky.svg): the only logo on the Steam menu, top left, in its own space.
-// Mark IV form: Core's emblem (docs/eternal/brand/marks/emblems/core-emblem.svg), Core's everyday mark inside Core.
-// 3.4.6: the Steam menu's logo and Core's small marks on Steam's pages are the generated emblem, alone (coreMarkArt.ts,
-// regenerated from the brand masters); this file keeps the name every caller uses.
+// Mark V (Vonn, 13 Dec 2026): Core's small marks on Steam's pages (all under 64 px) are the micro-alone orb
+// (docs/eternal/brand/marks/core-orb-micro-alone.svg, generated into coreMarkArt.ts); this file keeps the name every
+// caller uses.
 export const CORE_RING_MARK_SVG = CORE_EMBLEM_SVG;
 export const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 export const CORE_MENU_LOGO_BAND = 80;
-// 3.4.8 (queue 18, design spec 1) put Core's family lock, CORE and "by Eternal" on the Steam menu. 3.5 (wordmarks, Vonn's
-// rule: one brand mark per screen, never a wordmark beside its own emblem): the band holds the CORE wordmark alone
-// (metal; its O carries the reactor, so no lock beside it) its C over the rows' icons (their 24 px glyphs start at 28 px), and "by Eternal" as small dim
-// plain text under it. The wordmark is drawn wordHeightPx tall (its box) at leftPx, wordTopPx.
-const CORE_MENU_WORD_HEIGHT = 26;
-export const CORE_MENU_WORDMARK_SVG = buildFamilyWordmarkSvg("core", { height: CORE_MENU_WORD_HEIGHT, finish: "metal", idPrefix: "core-menu-" });
-const CORE_MENU_WORD_WIDTH = Math.round(Number(/width="([\d.]+)"/.exec(CORE_MENU_WORDMARK_SVG)?.[1] ?? "86"));
-// 3.4.15 (item 1, TV photo: CORE and "by Eternal" did not line up, and both sat left of the rows' icons): one left edge for
-// the lockup and the rows. The wordmark's ink (its box less the wordmark's own padding, inkInsetPx) starts where the rows'
-// 24 px icons start (24 px row padding + 4 px in their 32 px cell = 28 px), and "by Eternal" is set to the wordmark's ink
-// width exactly (SVG textLength), so its first and last letters stand under C and E.
-const CORE_MENU_INK_INSET = Math.round(CORE_MENU_WORD_HEIGHT * WORDMARK_PADDING / (WORDMARK_CAP + 2 * WORDMARK_PADDING) * 10) / 10;
+// 3.4.8 (queue 18, design spec 1) put Core's family lock, CORE and "by Eternal" on the Steam menu. Mark V (13 Dec 2026):
+// the band holds the master's outlined CORE BY ETERNAL lockup (marks/core-by-eternal-horizontal.svg), one picture, so
+// the maker can never sit apart from the word. Its ink (the orb, from x 8 of its 360-unit box) starts where the rows'
+// 24 px icons start (24 px row padding + 4 px in their 32 px cell = 28 px). Drawn wordHeightPx tall at leftPx, wordTopPx.
+const CORE_MENU_WORD_HEIGHT = 36;
+export const CORE_MENU_WORDMARK_SVG = WORDMARK_CORE_BY_ETERNAL.replace(/ width="360" height="80"/, ` width="${Math.round(CORE_MENU_WORD_HEIGHT * 4.5)}" height="${CORE_MENU_WORD_HEIGHT}"`);
+const CORE_MENU_WORD_WIDTH = Math.round(CORE_MENU_WORD_HEIGHT * 4.5);
+const CORE_MENU_INK_INSET = Math.round(CORE_MENU_WORD_HEIGHT * 8 / 80 * 10) / 10;
 export const CORE_MENU_ICON_LEFT_PX = 28;
-export const CORE_MENU_LOCKUP = { leftPx: Math.round((CORE_MENU_ICON_LEFT_PX - CORE_MENU_INK_INSET) * 10) / 10, inkInsetPx: CORE_MENU_INK_INSET, wordTopPx: 18, wordHeightPx: CORE_MENU_WORD_HEIGHT,
+export const CORE_MENU_LOCKUP = { leftPx: Math.round((CORE_MENU_ICON_LEFT_PX - CORE_MENU_INK_INSET) * 10) / 10, inkInsetPx: CORE_MENU_INK_INSET, wordTopPx: 22, wordHeightPx: CORE_MENU_WORD_HEIGHT,
   wordWidthPx: CORE_MENU_WORD_WIDTH, makerPx: 11, makerTopPx: 50 } as const;
 export const CORE_MENU_WORDMARK = "data:image/svg+xml," + encodeURIComponent(CORE_MENU_WORDMARK_SVG);
 // White at 6% (0x0F of 0xFF), written as hex so the shadow has no commas.
 export const CORE_MENU_HAIRLINE = "#FFFFFF0F";
 export const CORE_MENU_MAKER = "by Eternal";
-// 3.4.9 (N7): "by Eternal" drawn as a picture inside the lockup's band (menu-panel), so it can never sit apart from
-// the wordmark. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
-export const CORE_MENU_MAKER_SIZE = { width: 96, height: 14 } as const;
-const CORE_MENU_MAKER_SPAN = Math.round((CORE_MENU_WORD_WIDTH - 2 * CORE_MENU_INK_INSET) * 10) / 10;
-export const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${CORE_MENU_MAKER_SIZE.width}" height="${CORE_MENU_MAKER_SIZE.height}" viewBox="0 0 ${CORE_MENU_MAKER_SIZE.width} ${CORE_MENU_MAKER_SIZE.height}">` +
-  `<text x="${CORE_MENU_INK_INSET}" y="11" textLength="${CORE_MENU_MAKER_SPAN}" lengthAdjust="spacing" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
+// Mark V: the lockup carries "BY ETERNAL" itself, so the band's second layer (3.4.9's "by Eternal" picture) is empty.
+export const CORE_MENU_MAKER_SIZE = { width: 1, height: 1 } as const;
+export const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1"/>');
 
 export type CoreUiMapName = "mainmenu" | "quickaccess" | "controls" | "footer" | "header" | "dropdown" | "contextmenu"
   | "gamepadui" | "tabbedpage" | "library" | "appgrid" | "portrait" | "recentgames" | "carousel" | "home" | "gamepaddialog"

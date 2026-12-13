@@ -63,7 +63,7 @@
  // Every colour of the emblem and Eternal's lock, decoded at the size they are drawn, as soon as the size is known: a
  // wall hit never waits for a new image.
  const emblemSize = () => Math.max(84, Math.min(width, height) * 0.21);
- const lockSize = () => { const size = Math.min(width, height) * 0.52; return { w: size * 1.15, h: size * 0.83 }; };
+ const lockSize = () => { const size = Math.min(width, height) * 0.52; return { w: size * 0.95, h: size * 0.95 }; };
  function preload() {
   const px = Math.round(emblemSize() * dpr);
   for (let i = 0; i < L.FAMILY.length; i++) decode(image('core-' + i, emblemSvg(i), px, px));
@@ -347,7 +347,7 @@
  }
  // The keyhole on the lock's stem, in the lock's frame: a brushed-platinum chamfer round a dark slot.
  function drawKeyhole(a, dh, base) {
-  const k = (dh / 230) * L.UNLOCK.KEYHOLE_SCALE * (0.6 + 0.4 * a);
+  const k = (dh / 256) * L.UNLOCK.KEYHOLE_SCALE * (0.6 + 0.4 * a);
   ctx.save(); ctx.translate(0, dh * L.UNLOCK.KEYHOLE_Y); ctx.scale(k, k); ctx.globalAlpha = base * a;
   keyholePath(1.6); ctx.fillStyle = gradient('chamfer') || '#C8D3E2'; ctx.fill();
   keyholePath(0); ctx.fillStyle = '#06070C'; ctx.fill();
@@ -358,7 +358,7 @@
  // diamond, a collar, and a shaft that comes toward the slot from the viewer and goes into it (it shortens as it goes).
  function drawKey(P, dh, base) {
   const u = (dh / L.UNLOCK.KEY_UNITS) * P.keyScale, plat = gradient('plat') || '#E5ECF5';
-  ctx.save(); ctx.translate(0, dh * L.UNLOCK.KEYHOLE_Y - 6 * (dh / 230) * L.UNLOCK.KEYHOLE_SCALE); ctx.scale(u, u); ctx.globalAlpha = base * P.keyAlpha;
+  ctx.save(); ctx.translate(0, dh * L.UNLOCK.KEYHOLE_Y - 6 * (dh / 256) * L.UNLOCK.KEYHOLE_SCALE); ctx.scale(u, u); ctx.globalAlpha = base * P.keyAlpha;
   const len = 30 * (1 - P.keyDepth);
   if (len > 0.5) {
    ctx.fillStyle = plat; ctx.beginPath(); ctx.moveTo(-3.6, 3); ctx.lineTo(3.6, 3); ctx.lineTo(2.6, 3 + len); ctx.lineTo(-2.6, 3 + len); ctx.closePath(); ctx.fill();
@@ -430,7 +430,9 @@
     const img = image('eternal', M.eternal, Math.round(dw * dpr), Math.round(dh * dpr)), k = 0.7 + 0.3 * P.lock;
     ctx.globalAlpha = P.lock;
     if (ready(img)) ctx.drawImage(img, (-dw * k) / 2, (-dh * k) / 2, dw * k, dh * k);
-    if (P.keyhole > 0) drawKeyhole(P.keyhole, dh, P.lock);
+    // Mark V: the lock is the open keyhole itself (its opening is the slot), so no keyhole is drawn on it; the key
+    // still goes into the opening. The unlock's motion is redone with the animation spec (beaming stem glow).
+    if (P.keyhole > 0 && L.UNLOCK.DRAW_KEYHOLE) drawKeyhole(P.keyhole, dh, P.lock);
     if (P.key > 0) drawKey(P, dh, P.lock);
     for (let i = 0; i < worldsOut.length; i++) if (worldsOut[i].front) drawWorld(worldsOut[i], rx, ry, S, P.trail, P.omega, P.lock);
     ctx.restore();

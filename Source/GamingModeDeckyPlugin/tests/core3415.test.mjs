@@ -93,11 +93,12 @@ test("items 7, 8: no lift on covers; Steam's badges on cover art are read by pla
   assert.doesNotMatch(source("coreUiStyles.ts"), /translate: `0 -\$\{CORE_TILE_FOCUS\.liftPx\}px`/);
 });
 
-test("item 1: CORE and \"by Eternal\" share the rows' icon column; the maker spans the wordmark exactly", () => {
+test("item 1 (Mark V): the CORE BY ETERNAL lockup shares the rows' icon column; the maker is part of the lockup", () => {
   const L = plain(styles.CORE_MENU_LOCKUP);
   assert.equal(Math.round((L.leftPx + L.inkInsetPx) * 10) / 10, styles.CORE_MENU_ICON_LEFT_PX);
-  const art = decodeURIComponent(styles.CORE_MENU_MAKER_ART);
-  assert.match(art, new RegExp(`<text x="${L.inkInsetPx}" y="11" textLength="[\\d.]+" lengthAdjust="spacing"`));
+  assert.match(decodeURIComponent(styles.CORE_MENU_WORDMARK), /viewBox="0 0 360 80"/, "the master's outlined lockup");
+  assert.equal(L.wordWidthPx, Math.round(L.wordHeightPx * 4.5));
+  assert.doesNotMatch(decodeURIComponent(styles.CORE_MENU_MAKER_ART), /<text/, "no separate \"by Eternal\" picture");
 });
 
 test("items 4, 5: Play's icon and label one centred group; the CONTROLLER stat's icon whole", () => {

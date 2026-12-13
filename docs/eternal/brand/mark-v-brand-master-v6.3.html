@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Eternal Family — Mark V Console Brand Master (v6.3)</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #0A0C10;
+    --card-hi: #12161E;
+    --border: #1B202A;
+    --border-hi: #2E3746;
+    --ink: #E8EEF5;
+    --muted: #8A95A6;
+    --crimson: #E0314A;
+    --crimson-hi: #FF4D6A;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.4;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, select { font-family: inherit; color: inherit; cursor: pointer; }
+
+  #err-banner {
+    display: none;
+    background: #8A0F24;
+    border-bottom: 2px solid #FF4D6A;
+    color: #FFFFFF;
+    padding: 14px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: pre-wrap;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .head-in {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .brand p { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+  .seg {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    transition: background 140ms, color 140ms;
+  }
+  .seg button.active { background: var(--crimson); color: #FFFFFF; }
+
+  .chk-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chk-wrap input { accent-color: var(--crimson); cursor: pointer; }
+
+  .btn-red {
+    border: none;
+    background: var(--crimson);
+    color: #FFFFFF;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .btn-red:hover { background: var(--crimson-hi); }
+  .btn-sub {
+    border: 1px solid var(--border);
+    background: var(--card-hi);
+    color: var(--ink);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .btn-sub:hover { border-color: var(--border-hi); }
+
+  main {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+  .sec-hd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--crimson);
+    padding-left: 12px;
+  }
+  .sec-hd h2 { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sec-hd p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .grid-wm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 780px) { .grid-wm { grid-template-columns: 1fr; } }
+
+  .grid-family { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 1080px) { .grid-family { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .grid-family { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+    width: 100%;
+    transition: border-color 140ms, background 140ms;
+  }
+  .card:hover { background: var(--card-hi); border-color: rgba(224, 49, 74, 0.75); }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .stage-sq {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #000000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-wm {
+    width: 100%;
+    height: 112px;
+    background: #000000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .draft {
+    background: rgba(255, 209, 102, 0.14);
+    border: 1px solid rgba(255, 209, 102, 0.45);
+    color: #FFD166;
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .tbl-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 680px; }
+  th, td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  .orb-btn {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    transition: border-color 140ms;
+  }
+  .orb-btn:hover { border-color: var(--crimson); }
+
+  .update-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+  .update-stage {
+    width: 280px;
+    height: 280px;
+    background: #000000;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+  .update-ctrl {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  input[type=range] { width: 100%; accent-color: var(--crimson); cursor: pointer; }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 860px;
+    max-height: 90vh;
+    background: var(--card);
+    border: 1px solid var(--border-hi);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-hd {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-bd {
+    padding: 18px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 18px;
+  }
+  @media (max-width: 720px) { .modal-bd { grid-template-columns: 1fr; } }
+  .modal-prev {
+    aspect-ratio: 1 / 1;
+    background: #000000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+  }
+  .modal-code {
+    height: 300px;
+    overflow: auto;
+    background: #000000;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #CBD5E1;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 70;
+    background: var(--card-hi);
+    border: 1px solid var(--crimson);
+    color: var(--ink);
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="err-banner" role="alert"></div>
+
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div id="hdr-glyph" style="width:36px;height:36px;"></div>
+      <div>
+        <h1>ETERNAL FAMILY — MARK V CONSOLE BRAND MASTER <span style="color:var(--crimson)">(v6.3)</span></h1>
+        <p>AMOLED #000000 · Locked core-reference-trace.svg · Machined 2.5D Chrome · Stem Beam v6</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Global Finish">
+        <button id="m-hero" class="active" type="button">Hero / Boot (2.5D)</button>
+        <button id="m-flat" type="button">Console Flat</button>
+        <button id="m-mono" type="button">Mono (1-Color)</button>
+      </div>
+      <label class="chk-wrap"><input id="chk-guides" type="checkbox" /> Geometry Guides</label>
+      <button id="btn-json" class="btn-red" type="button">Export JSON Master Bundle</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SECTION 1: OUTLINED PATH WORDMARKS -->
+  <section>
+    <div class="sec-hd">
+      <div>
+        <h2>1. Outlined &lt;path&gt; Wordmarks (Zero &lt;text&gt; Elements)</h2>
+        <p>100% custom geometric SVG &lt;path&gt; outlines for ETERNAL and horizontal CORE BY ETERNAL. Click any lockup to inspect or download.</p>
+      </div>
+    </div>
+    <div id="grid-wm" class="grid-wm"></div>
+  </section>
+
+  <!-- SECTION 2: 7-BRANCH KEYHOLE FAMILY MARKS -->
+  <section>
+    <div class="sec-hd">
+      <div>
+        <h2>2. 7-Branch Keyhole Family Marks (Locked Trace)</h2>
+        <p>Exact locked 256×256 core-reference-trace.svg paths (#orbit-back, #stem-glow, #keyhole-frame, #heart, #orbit-front, #world).</p>
+      </div>
+    </div>
+    <div id="grid-family" class="grid-family"></div>
+  </section>
+
+  <!-- SECTION 3: 4-VARIANT STANDALONE ORB MATRIX -->
+  <section>
+    <div class="sec-hd">
+      <div>
+        <h2>3. 4-Variant Standalone Orb Matrix (All 7 Branches)</h2>
+        <p>Glyphs centered at (128, 128) · -19.5° orbit at Cy=146 (rx=110, ry=34, stroke 7.5) · Ringless Alone column (r=83, stroke 14.75, scale 1.57).</p>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Branch</th>
+            <th>Orb + Ring (Hero)</th>
+            <th>Orb + Ring (Flat)</th>
+            <th>Orb + Ring (Mono)</th>
+            <th>Alone (Ringless)</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-orbs"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 4: SIZE RAMP (128 -> 16 px) -->
+  <section>
+    <div class="sec-hd">
+      <div>
+        <h2>4. Size Ramp (128 → 16 px)</h2>
+        <p>Keyhole row automatically switches to the ringless Alone (Micro) orb at 32 px, 24 px, and 16 px.</p>
+      </div>
+      <select id="sel-ramp" class="btn-sub" aria-label="Select Branch for Size Ramp"></select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mark Type</th>
+            <th>128 px</th>
+            <th>64 px</th>
+            <th>48 px</th>
+            <th style="color:var(--crimson-hi)">32 px (Micro)</th>
+            <th style="color:var(--crimson-hi)">24 px (Micro)</th>
+            <th style="color:var(--crimson-hi)">16 px (Micro)</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-ramp"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5: CONTINUOUS-TRACK UPDATE RING (v6) -->
+  <section>
+    <div class="sec-hd">
+      <div>
+        <h2>5. Continuous-Track Update Ring (v6)</h2>
+        <p>Full chrome orbit remains visible at every percentage. Crimson progress stroke (width 6) sweeps front (0–50%) then back (50–100%), with #world always on top.</p>
+      </div>
+    </div>
+    <div class="update-box">
+      <div class="update-stage"><div id="upd-stage" style="width:100%;height:100%;"></div></div>
+      <div class="update-ctrl">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;letter-spacing:0.06em;">UPDATING CORE</strong>
+          <span id="upd-pct" style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--crimson-hi);">65%</span>
+        </div>
+        <input id="upd-slider" type="range" min="0" max="100" value="65" aria-label="Update Progress" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-sub p-set" data-p="0">0%</button>
+          <button type="button" class="btn-sub p-set" data-p="25">25%</button>
+          <button type="button" class="btn-sub p-set" data-p="50">50%</button>
+          <button type="button" class="btn-sub p-set" data-p="75">75%</button>
+          <button type="button" class="btn-sub p-set" data-p="100">100%</button>
+          <button id="btn-play" type="button" class="btn-red">PLAY</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SVG Inspector Modal -->
+<div id="modal-bg" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <strong id="mod-title" style="font-size:14px;text-transform:uppercase;letter-spacing:0.05em;">SVG Inspector</strong>
+        <div id="mod-file" style="font-family:var(--mono);font-size:11px;color:var(--muted);"></div>
+      </div>
+      <button id="mod-close" class="btn-sub" type="button">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div id="mod-prev" class="modal-prev"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="mod-copy" class="btn-sub" type="button">Copy SVG</button>
+          <button id="mod-dl" class="btn-red" type="button">Download .svg</button>
+        </div>
+        <pre id="mod-code" class="modal-code"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Copied</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function showErr(msg) {
+    var b = document.getElementById('err-banner');
+    if (b) {
+      b.style.display = 'block';
+      b.textContent = 'DIAGNOSTIC ERROR: ' + msg;
+    }
+  }
+  window.onerror = function (msg, src, line, col) {
+    showErr(msg + (line ? ' (line ' + line + ', col ' + col + ')' : ''));
+  };
+
+  // =========================================================================
+  // 1. LOCKED GEOMETRY FROM core-reference-trace.svg (256x256 viewBox)
+  // =========================================================================
+  var D_OPENING = 'M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z';
+  var D_OUTER = 'M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z';
+  var D_FRAME = D_OUTER + ' ' + D_OPENING;
+  var D_FACET_OUTER = 'M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z';
+  var D_FACET_INNER = 'M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z';
+  var D_FLAT_FACE = D_FACET_OUTER + ' ' + D_FACET_INNER;
+  var D_INNER_CHAMFER = D_FACET_INNER + ' ' + D_OPENING;
+  var D_BASE_PLINTH = 'M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z';
+  var D_INNER_SILL = 'M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z';
+  var D_ORBIT_BACK = 'M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z';
+  var D_ORBIT_FRONT = 'M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z';
+
+  // Exact locked Core 3-segment arc reactor paths (centered at 0, 0)
+  var CORE_OUTER = [
+    'M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z',
+    'M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z',
+    'M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z'
+  ];
+  var CORE_INNER = [
+    'M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z',
+    'M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z',
+    'M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z'
+  ];
+
+  // =========================================================================
+  // 2. BRANCH TOKENS & APP STATE
+  // =========================================================================
+  var PLAT_FLAT = '#DCE4EE';
+  var BRANCHES = [
+    { id: 'eternal',   name: 'Eternal',   role: 'Parent Company',     color: '#FF4FB4', hi: '#FFA6DA', dark: '#8A1156', beamPeak: 0.47, hasWorld: false, draft: false },
+    { id: 'core',      name: 'Core',      role: 'Living-Room Console',color: '#E0314A', hi: '#FF7A8E', dark: '#6E1021', beamPeak: 0.60, hasWorld: true,  draft: false },
+    { id: 'aincrad',   name: 'Aincrad',   role: 'VR & Spatial',       color: '#B44CFF', hi: '#DFABFF', dark: '#521A96', beamPeak: 0.55, hasWorld: true,  draft: false },
+    { id: 'sunny',     name: 'Sunny',     role: 'Handheld',           color: '#FF7A1A', hi: '#FFB87A', dark: '#8A3A00', beamPeak: 0.44, hasWorld: true,  draft: false },
+    { id: 'netrunner', name: 'Netrunner', role: 'Network & Security', color: '#D9F23A', hi: '#F1FF94', dark: '#5E6E08', beamPeak: 0.29, hasWorld: true,  draft: false },
+    { id: 'jarvis',    name: 'Jarvis',    role: 'Assistant',          color: '#22B8FF', hi: '#99E0FF', dark: '#085680', beamPeak: 0.40, hasWorld: true,  draft: false },
+    { id: 'latveria',  name: 'Latveria',  role: 'Home',               color: '#2EA043', hi: '#86EFAC', dark: '#14532D', beamPeak: 0.51, hasWorld: true,  draft: false }
+  ];
+
+  var UID = 0;
+  function nextP() { return 's' + (++UID) + '_'; }
+
+  // Dynamically compute orb world dot on -19.5deg ellipse (cx=128, cy=146, rx=110)
+  var ORB_ANG = (-19.5 * Math.PI) / 180;
+  var ORB_WX = +(128 + 110 * Math.cos(ORB_ANG)).toFixed(2);
+  var ORB_WY = +(146 + 110 * Math.sin(ORB_ANG)).toFixed(2);
+
+  var state = {
+    finish: 'hero',
+    guides: false,
+    rampId: 'latveria',
+    progress: 65,
+    playing: false,
+    raf: null,
+    modSvg: '',
+    modFile: ''
+  };
+
+  // =========================================================================
+  // 3. SHARED CHROME & STEM BEAM v6 DEFS (Pure SVG Gradients, Zero Filters)
+  // =========================================================================
+  function buildHeroDefs(b, p) {
+    var peak = b.beamPeak;
+    var tail = +(peak * 0.3).toFixed(3);
+    return (
+      '<linearGradient id="' + p + 'outer" gradientUnits="userSpaceOnUse" x1="36" y1="24" x2="216" y2="236">' +
+        '<stop offset="0%" stop-color="#FFFFFF"/><stop offset="28%" stop-color="#F2F7FC"/>' +
+        '<stop offset="62%" stop-color="#C4CFD9"/><stop offset="85%" stop-color="#808E9F"/>' +
+        '<stop offset="100%" stop-color="#535F6F"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + p + 'flat" gradientUnits="userSpaceOnUse" x1="42" y1="30" x2="210" y2="228">' +
+        '<stop offset="0%" stop-color="#ECF2F8"/><stop offset="35%" stop-color="#DCE4EE"/>' +
+        '<stop offset="68%" stop-color="#C5D0DC"/><stop offset="88%" stop-color="#A5B1C0"/>' +
+        '<stop offset="100%" stop-color="#8B98A9"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + p + 'plinth" gradientUnits="userSpaceOnUse" x1="128" y1="228.64" x2="128" y2="234.92">' +
+        '<stop offset="0%" stop-color="#697687"/><stop offset="40%" stop-color="#485362"/>' +
+        '<stop offset="78%" stop-color="#313A46"/><stop offset="100%" stop-color="#232A34"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + p + 'inner" gradientUnits="userSpaceOnUse" x1="88" y1="54" x2="168" y2="220">' +
+        '<stop offset="0%" stop-color="#3C4654"/><stop offset="32%" stop-color="#5E6B7B"/>' +
+        '<stop offset="64%" stop-color="#B6C2CF"/><stop offset="86%" stop-color="#E4EBF2"/>' +
+        '<stop offset="100%" stop-color="#F6F9FD"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + p + 'sill" gradientUnits="userSpaceOnUse" x1="90" y1="217" x2="166" y2="221">' +
+        '<stop offset="0%" stop-color="#F2F6FB"/><stop offset="55%" stop-color="#D3DCE6"/><stop offset="100%" stop-color="#96A4B5"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="' + p + 'tube" cx="0" cy="0" r="115" gradientUnits="userSpaceOnUse" gradientTransform="translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)">' +
+        '<stop offset="0.80" stop-color="#5A6676"/><stop offset="0.88" stop-color="#C5D0DC"/>' +
+        '<stop offset="0.93" stop-color="#FFFFFF"/><stop offset="0.97" stop-color="#A8B5C4"/>' +
+        '<stop offset="1.00" stop-color="#4E5A69"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="' + p + 'bounce" gradientUnits="userSpaceOnUse" x1="92" y1="150" x2="176" y2="184">' +
+        '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+        '<stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.18"/>' +
+        '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="' + p + 'world" cx="50%" cy="50%" r="54%" fx="30%" fy="26%">' +
+        '<stop offset="0%" stop-color="#FFFFFF"/><stop offset="22%" stop-color="' + b.hi + '"/>' +
+        '<stop offset="65%" stop-color="' + b.color + '"/><stop offset="100%" stop-color="' + b.dark + '"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="' + p + 'beamFall" gradientUnits="userSpaceOnUse" cx="128" cy="98" r="84">' +
+        '<stop offset="0" stop-color="' + b.color + '" stop-opacity="0"/>' +
+        '<stop offset="0.40" stop-color="' + b.color + '" stop-opacity="0"/>' +
+        '<stop offset="0.47" stop-color="' + b.color + '" stop-opacity="' + peak + '"/>' +
+        '<stop offset="0.75" stop-color="' + b.color + '" stop-opacity="' + tail + '"/>' +
+        '<stop offset="1" stop-color="' + b.color + '" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="' + p + 'beamTop" gradientUnits="userSpaceOnUse" x1="0" y1="112" x2="0" y2="134">' +
+        '<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>' +
+      '</linearGradient>' +
+      '<mask id="' + p + 'beamMask" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">' +
+        '<rect x="0" y="0" width="256" height="256" fill="url(#' + p + 'beamTop)"/>' +
+      '</mask>' +
+      '<clipPath id="' + p + 'frameClip"><path d="' + D_FRAME + '" clip-rule="evenodd"/></clipPath>'
+    );
+  }
+
+  // =========================================================================
+  // 4. ALL 7 BRANCH HEARTS (Centered at 0, 0)
+  // =========================================================================
+  function buildHeart(b, mode, monoColor, p) {
+    var isHero = mode === 'hero';
+    var isMono = mode === 'mono' || Boolean(monoColor);
+    var isMicro = mode === 'micro';
+    var c = isMono ? (monoColor || 'currentColor') : b.color;
+
+    if (b.id === 'eternal') {
+      var dOut = 'M 0 -27 L 19 2 L 0 31 L -19 2 Z';
+      var dIn = 'M 0 -11 L 8 2 L 0 15 L -8 2 Z';
+      var spark = 'M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z';
+      if (isMono) {
+        return '<path d="' + dOut + ' ' + dIn + '" fill="' + c + '" fill-rule="evenodd"/>' +
+               '<path d="' + spark + '" fill="' + c + '"/>';
+      }
+      if (isHero) {
+        return (
+          '<defs><linearGradient id="' + p + 'eG" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#FFD1EC"/><stop offset="45%" stop-color="#FF4FB4"/><stop offset="100%" stop-color="#8A1156"/>' +
+          '</linearGradient></defs>' +
+          '<path d="' + dOut + '" fill="url(#' + p + 'eG)"/>' +
+          '<path d="M 0 -27 L 0 2 L -19 2 Z" fill="#FFFFFF" opacity="0.34"/>' +
+          '<path d="M 0 2 L 19 2 L 0 31 Z" fill="#000000" opacity="0.24"/>' +
+          '<path d="' + dIn + '" fill="#FFFFFF" opacity="0.86"/>' +
+          '<path d="' + spark + '" fill="#FFFFFF"/>'
+        );
+      }
+      return '<path d="' + dOut + '" fill="' + c + '"/><path d="' + dIn + '" fill="#FFFFFF" opacity="0.88"/><path d="' + spark + '" fill="#FFFFFF"/>';
+    }
+
+    if (b.id === 'core') {
+      if (isMicro) {
+        return (
+          CORE_OUTER.map(function (d) { return '<path d="' + d + '" fill="' + c + '"/>'; }).join('') +
+          (isMono
+            ? '<circle r="13" fill="none" stroke="' + c + '" stroke-width="3.6"/><circle r="6.5" fill="' + c + '"/>'
+            : '<circle r="13" fill="none" stroke="' + c + '" stroke-width="3.6"/><circle r="9" fill="#FFFFFF"/>')
+        );
+      }
+      if (isMono) {
+        return (
+          CORE_OUTER.map(function (d) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.4"/>'; }).join('') +
+          CORE_INNER.map(function (d) { return '<path d="' + d + '" fill="' + c + '"/>'; }).join('') +
+          '<circle r="8.07" fill="' + c + '"/>'
+        );
+      }
+      if (isHero) {
+        return (
+          '<defs>' +
+            '<radialGradient id="' + p + 'cAura" cx="50%" cy="50%" r="50%">' +
+              '<stop offset="0%" stop-color="#E0314A" stop-opacity="0.32"/><stop offset="100%" stop-color="#4A1120" stop-opacity="0"/>' +
+            '</radialGradient>' +
+            '<linearGradient id="' + p + 'cOut" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#A81830"/><stop offset="100%" stop-color="#4A0B18"/>' +
+            '</linearGradient>' +
+            '<radialGradient id="' + p + 'cCore" cx="50%" cy="50%" r="54%" fx="38%" fy="34%">' +
+              '<stop offset="0%" stop-color="#FFFFFF"/><stop offset="65%" stop-color="#FFD4DC"/><stop offset="100%" stop-color="#FF5C77"/>' +
+            '</radialGradient>' +
+          '</defs>' +
+          '<circle r="38" fill="url(#' + p + 'cAura)"/>' +
+          '<circle r="26.61" fill="#4A1120"/>' +
+          CORE_OUTER.map(function (d) { return '<path d="' + d + '" fill="url(#' + p + 'cOut)" stroke="#FF5C77" stroke-width="1.78" stroke-linejoin="miter"/>'; }).join('') +
+          CORE_INNER.map(function (d) { return '<path d="' + d + '" fill="#E0314A"/>'; }).join('') +
+          '<circle r="9.53" fill="none" stroke="#FF5C77" stroke-width="2.93"/>' +
+          '<circle r="8.07" fill="url(#' + p + 'cCore)"/>'
+        );
+      }
+      return (
+        '<circle r="26.61" fill="#4A1120"/>' +
+        CORE_OUTER.map(function (d) { return '<path d="' + d + '" fill="#6E1526" stroke="#E0314A" stroke-width="1.78"/>'; }).join('') +
+        CORE_INNER.map(function (d) { return '<path d="' + d + '" fill="#E0314A"/>'; }).join('') +
+        '<circle r="9.53" fill="none" stroke="#E0314A" stroke-width="2.93"/>' +
+        '<circle r="8.07" fill="#FFFFFF"/>'
+      );
+    }
+
+    if (b.id === 'aincrad') {
+      var vOut = 'M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z';
+      var vSlit = isMicro
+        ? 'M -25 -6.5 C -10 -10.2 10 -10.2 25 -6.5 L 19.5 5 C 10 2.4 6 0.6 0 0.6 C -6 0.6 -10 2.4 -19.5 5 Z'
+        : 'M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z';
+      if (isHero) {
+        return (
+          '<defs><linearGradient id="' + p + 'aG" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#DFABFF"/><stop offset="50%" stop-color="#B44CFF"/><stop offset="100%" stop-color="#521A96"/>' +
+          '</linearGradient></defs>' +
+          '<path d="' + vOut + ' ' + vSlit + '" fill="url(#' + p + 'aG)" fill-rule="evenodd"/>' +
+          '<path d="M -21 -13.2 C -8 -16.5 8 -16.5 21 -13.2" fill="none" stroke="#F7E8FF" stroke-width="2" stroke-linecap="round" opacity="0.78"/>'
+        );
+      }
+      return '<path d="' + vOut + ' ' + vSlit + '" fill="' + c + '" fill-rule="evenodd"/>';
+    }
+
+    if (b.id === 'sunny') {
+      var domes = [
+        { x: -11.2, y: -6.8, a: -35 },
+        { x: 11.2,  y: -6.8, a: 40  },
+        { x: 0,     y: 12.2, a: 125 }
+      ];
+      var dr = isMicro ? 9.8 : 8.8;
+      if (isHero) {
+        return (
+          '<defs><radialGradient id="' + p + 'sG" cx="35%" cy="30%" r="70%">' +
+            '<stop offset="0%" stop-color="#FFD0A0"/><stop offset="55%" stop-color="#FF7A1A"/><stop offset="100%" stop-color="#8A3A00"/>' +
+          '</radialGradient></defs>' +
+          '<circle r="27" fill="none" stroke="url(#' + p + 'sG)" stroke-width="4.8"/>' +
+          domes.map(function (d) {
+            return '<g transform="translate(' + d.x + ' ' + d.y + ')">' +
+              '<circle r="' + dr + '" fill="url(#' + p + 'sG)"/>' +
+              '<line x1="-5.2" y1="0" x2="5.2" y2="0" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" transform="rotate(' + d.a + ')"/>' +
+              '<circle r="1.8" fill="#FFFFFF"/></g>';
+          }).join('')
+        );
+      }
+      var mId = p + 'sm';
+      return (
+        '<defs><mask id="' + mId + '" maskUnits="userSpaceOnUse" x="-36" y="-36" width="72" height="72">' +
+          '<rect x="-36" y="-36" width="72" height="72" fill="white"/>' +
+          domes.map(function (d) {
+            return '<g transform="translate(' + d.x + ' ' + d.y + ') rotate(' + d.a + ')">' +
+              '<line x1="-5.6" y1="0" x2="5.6" y2="0" stroke="black" stroke-width="' + (isMicro ? 3.2 : 2.6) + '" stroke-linecap="round"/>' +
+              '<circle r="2.1" fill="black"/></g>';
+          }).join('') +
+        '</mask></defs>' +
+        '<g mask="url(#' + mId + ')">' +
+          '<circle r="27" fill="none" stroke="' + c + '" stroke-width="' + (isMicro ? 5.6 : 4.8) + '"/>' +
+          domes.map(function (d) { return '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + dr + '" fill="' + c + '"/>'; }).join('') +
+        '</g>'
+      );
+    }
+
+    if (b.id === 'jarvis') {
+      var bars = [{ x: -24, h: 16 }, { x: -12, h: 36 }, { x: 0, h: 52 }, { x: 12, h: 36 }, { x: 24, h: 16 }];
+      var bw = isMicro ? 8.8 : 7.8;
+      var fill = isHero ? 'url(#' + p + 'jG)' : c;
+      var jDef = isHero
+        ? '<defs><linearGradient id="' + p + 'jG" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#99E0FF"/><stop offset="50%" stop-color="#22B8FF"/><stop offset="100%" stop-color="#085680"/>' +
+          '</linearGradient></defs>'
+        : '';
+      return jDef + bars.map(function (bar) {
+        return '<rect x="' + (bar.x - bw / 2) + '" y="' + (-bar.h / 2) + '" width="' + bw + '" height="' + bar.h + '" rx="' + (bw / 2) + '" fill="' + fill + '"/>';
+      }).join('');
+    }
+
+    if (b.id === 'netrunner') {
+      var eyeOuter = 'M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z';
+      var pupilCut = 'M 0 -7.5 A 7.5 7.5 0 1 0 0 7.5 A 7.5 7.5 0 1 0 0 -7.5 Z';
+      var irisHole = 'M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z';
+      if (isMicro) {
+        return '<path d="' + eyeOuter + ' ' + pupilCut + '" fill="' + c + '" fill-rule="evenodd"/>';
+      }
+      if (isHero) {
+        return (
+          '<defs><linearGradient id="' + p + 'nG" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#F1FF94"/><stop offset="50%" stop-color="#D9F23A"/><stop offset="100%" stop-color="#5E6E08"/>' +
+          '</linearGradient></defs>' +
+          '<path d="' + eyeOuter + ' ' + irisHole + '" fill="url(#' + p + 'nG)" fill-rule="evenodd"/>' +
+          '<circle r="10.5" fill="none" stroke="#F1FF94" stroke-width="2.6"/>' +
+          '<circle r="4.8" fill="#FFFFFF"/>'
+        );
+      }
+      return (
+        '<path d="' + eyeOuter + ' ' + irisHole + '" fill="' + c + '" fill-rule="evenodd"/>' +
+        '<circle r="9.5" fill="none" stroke="' + c + '" stroke-width="3"/>'
+      );
+    }
+
+    // Latveria v6.3: hooked twin horns + centre triangle (traced from the flag, no red) (closer to the Latveria flag)
+    var lWing = 'M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z';
+    var rWing = 'M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z';
+    var bDiam = 'M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z';
+    var lRing = '';
+
+    if (isHero) {
+      return (
+        '<defs>' +
+          '<linearGradient id="' + p + 'lWL" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#86EFAC"/><stop offset="50%" stop-color="#3FB950"/><stop offset="100%" stop-color="#1F7A33"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="' + p + 'lWR" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#4ADE80"/><stop offset="50%" stop-color="#2EA043"/><stop offset="100%" stop-color="#166534"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="' + p + 'lDM" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#6EE7B7"/><stop offset="50%" stop-color="#2EA043"/><stop offset="100%" stop-color="#14532D"/>' +
+          '</linearGradient>' +
+        '</defs>' + lRing +
+        '<path d="' + lWing + '" fill="url(#' + p + 'lWL)"/>' +
+        '<path d="M -17.4 -31.3 L -33.8 -8.1 L -20.9 -13 Z" fill="#BBF7D0" opacity="0.22"/>' +
+        '<path d="' + rWing + '" fill="url(#' + p + 'lWR)"/>' +
+        '<path d="' + bDiam + '" fill="url(#' + p + 'lDM)"/>'
+      );
+    }
+    return (
+      lRing +
+      '<path d="' + lWing + '" fill="' + c + '"/>' +
+      '<path d="' + rWing + '" fill="' + c + '"/>' +
+      '<path d="' + bDiam + '" fill="' + c + '"/>'
+    );
+  }
+
+  // =========================================================================
+  // 5. OPEN-KEYHOLE FAMILY MARK (256x256, Locked Trace Geometry)
+  // =========================================================================
+  function buildKeyholeSVG(b, finish, monoColor) {
+    var p = nextP();
+    var isHero = finish === 'hero';
+    var isMono = finish === 'mono';
+    var mCol = monoColor || (isMono ? 'currentColor' : null);
+    var orbitFill = isHero ? 'url(#' + p + 'tube)' : (isMono ? mCol : PLAT_FLAT);
+
+    var defs = isHero ? buildHeroDefs(b, p) : '';
+    var maskBack =
+      '<mask id="' + p + 'bm"><rect width="256" height="256" fill="white"/>' +
+      '<path d="' + D_OUTER + '" fill="black"/>' +
+      (b.hasWorld ? '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/>' : '') +
+      '</mask>';
+    var maskFront = b.hasWorld
+      ? '<mask id="' + p + 'fm"><rect width="256" height="256" fill="white"/>' +
+        '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/></mask>'
+      : '';
+
+    var stemContent = isHero
+      ? '<path id="occluder" d="' + D_OUTER + '" fill="#000000"/>' +
+        '<path id="beam" d="' + D_OPENING + '" fill="url(#' + p + 'beamFall)" mask="url(#' + p + 'beamMask)"/>'
+      : '';
+
+    var frameContent = isHero
+      ? '<path d="' + D_FRAME + '" fill="url(#' + p + 'outer)" fill-rule="evenodd"/>' +
+        '<path d="' + D_FLAT_FACE + '" fill="url(#' + p + 'flat)" fill-rule="evenodd"/>' +
+        '<path d="' + D_BASE_PLINTH + '" fill="url(#' + p + 'plinth)"/>' +
+        '<path d="' + D_INNER_CHAMFER + '" fill="url(#' + p + 'inner)" fill-rule="evenodd"/>' +
+        '<path d="' + D_INNER_SILL + '" fill="url(#' + p + 'sill)"/>' +
+        '<g clip-path="url(#' + p + 'frameClip)">' +
+          '<path d="' + D_ORBIT_FRONT + '" fill="#000000" opacity="0.34" transform="translate(0 4.5)"/>' +
+        '</g>' +
+        '<path d="' + D_FACET_OUTER + '" fill="none" stroke="#FFFFFF" stroke-width="0.6" opacity="0.35"/>' +
+        '<path d="' + D_FACET_INNER + '" fill="none" stroke="#FFFFFF" stroke-width="0.55" opacity="0.28"/>' +
+        '<line x1="72.09" y1="234.92" x2="79.96" y2="228.64" stroke="#808E9F" stroke-width="0.65" opacity="0.6"/>' +
+        '<line x1="183.91" y1="234.92" x2="176.04" y2="228.64" stroke="#313A46" stroke-width="0.65" opacity="0.7"/>'
+      : '<path d="' + D_FRAME + '" fill="' + (isMono ? mCol : PLAT_FLAT) + '" fill-rule="evenodd"/>';
+
+    var worldContent = b.hasWorld
+      ? (isMono ? '' : '<circle cx="223.4" cy="97.71" r="15.3" fill="#000000"/>') +
+        '<circle cx="223.4" cy="97.71" r="13.43" fill="' + (isHero ? 'url(#' + p + 'world)' : (isMono ? mCol : b.color)) + '"/>'
+      : '';
+
+    var guidesHtml = state.guides
+      ? '<g id="geometry-guides" opacity="0.75">' +
+          '<line x1="128" y1="12" x2="128" y2="244" stroke="#38BDF8" stroke-width="0.9" stroke-dasharray="3 3"/>' +
+          '<line x1="12" y1="98" x2="244" y2="98" stroke="#38BDF8" stroke-width="0.9" stroke-dasharray="3 3"/>' +
+          '<circle cx="128" cy="98" r="34" fill="none" stroke="#5CE676" stroke-width="0.8" stroke-dasharray="3 3"/>' +
+          '<circle cx="128" cy="98" r="43.62" fill="none" stroke="#38BDF8" stroke-width="0.8" stroke-dasharray="4 3"/>' +
+          '<circle cx="128" cy="98" r="61.08" fill="none" stroke="#38BDF8" stroke-width="0.8" stroke-dasharray="4 3"/>' +
+        '</g>'
+      : '';
+
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%" role="img" aria-label="' + b.name + ' Family Mark">' +
+        '<defs>' + defs + maskBack + maskFront + '</defs>' +
+        '<g id="orbit-back" mask="url(#' + p + 'bm)"><path d="' + D_ORBIT_BACK + '" fill="' + orbitFill + '" opacity="' + (isMono ? '1' : '0.88') + '"/></g>' +
+        '<g id="stem-glow">' + stemContent + '</g>' +
+        '<g id="keyhole-frame">' + frameContent + '</g>' +
+        '<g id="heart" transform="translate(128 98)">' + buildHeart(b, finish, mCol, p) + '</g>' +
+        '<g id="orbit-front"' + (b.hasWorld ? ' mask="url(#' + p + 'fm)"' : '') + '>' +
+          '<path d="' + D_ORBIT_FRONT + '" fill="' + orbitFill + '"/>' +
+          (isHero ? '<path d="' + D_ORBIT_FRONT + '" fill="url(#' + p + 'bounce)"/>' : '') +
+        '</g>' +
+        '<g id="world">' + worldContent + '</g>' +
+        guidesHtml +
+      '</svg>'
+    );
+  }
+
+  // =========================================================================
+  // 6. STANDALONE ORB (Hero, Flat, Mono, Alone, Micro-Alone)
+  // =========================================================================
+  function buildOrbSVG(b, variant, monoColor) {
+    var p = nextP();
+    var isHero = variant === 'hero';
+    var isMono = variant === 'mono';
+    var isMicro = variant === 'micro-alone';
+    var showOrbit = variant === 'hero' || variant === 'flat' || variant === 'mono';
+    var mCol = monoColor || (isMono ? 'currentColor' : null);
+
+    var bezelR = showOrbit ? 70 : 83;
+    var bezelW = showOrbit ? 13.5 : (isMicro ? 18 : 14.75);
+    var heartScale = showOrbit ? 1.32 : (isMicro ? 1.66 : 1.57);
+    var wR = 10.5, wGap = 15.0;
+    var oBack = 'M 18 146 A 110 34 0 0 1 238 146';
+    var oFront = 'M 238 146 A 110 34 0 0 1 18 146';
+    var ringCol = isHero ? 'url(#' + p + 'outer)' : (isMono ? mCol : PLAT_FLAT);
+
+    var defs = isHero ? buildHeroDefs(b, p) : '';
+    var masks = showOrbit
+      ? '<mask id="' + p + 'obm"><rect width="256" height="256" fill="white"/>' +
+        '<circle cx="128" cy="128" r="' + (bezelR + bezelW / 2 + 2.5) + '" fill="black"/>' +
+        (b.hasWorld ? '<circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="black"/>' : '') + '</mask>' +
+        '<mask id="' + p + 'bzm"><rect width="256" height="256" fill="white"/>' +
+        '<g transform="rotate(-19.5 128 146)"><path d="' + oFront + '" fill="none" stroke="black" stroke-width="14" stroke-linecap="round"/></g>' +
+        (b.hasWorld ? '<circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="black"/>' : '') + '</mask>' +
+        (b.hasWorld ? '<mask id="' + p + 'ofm"><rect width="256" height="256" fill="white"/><circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="black"/></mask>' : '')
+      : '';
+
+    var heartMode = isMicro ? 'micro' : (variant === 'alone' ? 'flat' : variant);
+    var orbitBackG = showOrbit
+      ? '<g id="orbit-back" mask="url(#' + p + 'obm)"><g transform="rotate(-19.5 128 146)">' +
+        '<path d="' + oBack + '" fill="none" stroke="' + ringCol + '" stroke-width="7.5" stroke-linecap="round" opacity="' + (isMono ? '1' : '0.88') + '"/>' +
+        '</g></g>'
+      : '';
+    var orbitFrontG = showOrbit
+      ? '<g id="orbit-front"' + (b.hasWorld ? ' mask="url(#' + p + 'ofm)"' : '') + '><g transform="rotate(-19.5 128 146)">' +
+        '<path d="' + oFront + '" fill="none" stroke="' + ringCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+        '</g></g>'
+      : '';
+    var worldG = (showOrbit && b.hasWorld)
+      ? '<g id="world"><circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wR + '" fill="' + (isHero ? 'url(#' + p + 'world)' : (isMono ? mCol : b.color)) + '"/></g>'
+      : '';
+
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%" role="img" aria-label="' + b.name + ' ' + variant + ' Orb">' +
+        '<defs>' + defs + masks + '</defs>' +
+        orbitBackG +
+        '<g id="orb-bezel"' + (showOrbit ? ' mask="url(#' + p + 'bzm)"' : '') + '>' +
+          '<circle cx="128" cy="128" r="' + bezelR + '" fill="none" stroke="' + ringCol + '" stroke-width="' + bezelW + '"/>' +
+        '</g>' +
+        '<g id="heart" transform="translate(128 128) scale(' + heartScale + ')">' + buildHeart(b, heartMode, mCol, p) + '</g>' +
+        orbitFrontG +
+        worldG +
+      '</svg>'
+    );
+  }
+
+  // =========================================================================
+  // 7. CORE UPDATE RING (v6 Continuous Chrome Track + Split Progress + #world on top)
+  // =========================================================================
+  function buildUpdateRingSVG(pct) {
+    var b = BRANCHES[1]; // Core
+    var p = nextP();
+    var halfLen = 248.5;
+    var fLen = +((Math.min(pct, 50) / 50) * halfLen).toFixed(2);
+    var bLen = +((Math.max(pct - 50, 0) / 50) * halfLen).toFixed(2);
+
+    var dFrontLine = 'M 235.53 142.47 A 107.21 40.25 0 0 1 21.11 142.47';
+    var dBackLine  = 'M 21.11 142.47 A 107.21 40.25 0 0 1 235.53 142.47';
+
+    var maskBack =
+      '<mask id="' + p + 'bm"><rect width="256" height="256" fill="white"/>' +
+      '<path d="' + D_OUTER + '" fill="black"/>' +
+      '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/></mask>';
+    var maskFront =
+      '<mask id="' + p + 'fm"><rect width="256" height="256" fill="white"/>' +
+      '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/></mask>';
+
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%" role="img" aria-label="Core Update Ring ' + pct + '%">' +
+        '<defs>' + buildHeroDefs(b, p) + maskBack + maskFront + '</defs>' +
+        '<g id="orbit-back" mask="url(#' + p + 'bm)">' +
+          '<path d="' + D_ORBIT_BACK + '" fill="url(#' + p + 'tube)" opacity="0.88"/>' +
+          (bLen > 0 ? '<g transform="rotate(-26.76 128.32 142.47)"><path d="' + dBackLine + '" fill="none" stroke="#E0314A" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + bLen + ' 600"/></g>' : '') +
+        '</g>' +
+        '<g id="stem-glow">' +
+          '<path id="occluder" d="' + D_OUTER + '" fill="#000000"/>' +
+          '<path id="beam" d="' + D_OPENING + '" fill="url(#' + p + 'beamFall)" mask="url(#' + p + 'beamMask)"/>' +
+        '</g>' +
+        '<g id="keyhole-frame">' +
+          '<path d="' + D_FRAME + '" fill="url(#' + p + 'outer)" fill-rule="evenodd"/>' +
+          '<path d="' + D_FLAT_FACE + '" fill="url(#' + p + 'flat)" fill-rule="evenodd"/>' +
+          '<path d="' + D_BASE_PLINTH + '" fill="url(#' + p + 'plinth)"/>' +
+          '<path d="' + D_INNER_CHAMFER + '" fill="url(#' + p + 'inner)" fill-rule="evenodd"/>' +
+          '<path d="' + D_INNER_SILL + '" fill="url(#' + p + 'sill)"/>' +
+        '</g>' +
+        '<g id="heart" transform="translate(128 98)">' + buildHeart(b, 'hero', null, p) + '</g>' +
+        '<g id="orbit-front" mask="url(#' + p + 'fm)">' +
+          '<path d="' + D_ORBIT_FRONT + '" fill="url(#' + p + 'tube)"/>' +
+          (fLen > 0 ? '<g transform="rotate(-26.76 128.32 142.47)"><path d="' + dFrontLine + '" fill="none" stroke="#E0314A" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + fLen + ' 600"/></g>' : '') +
+        '</g>' +
+        '<g id="world">' +
+          '<circle cx="223.4" cy="97.71" r="15.3" fill="#000000"/>' +
+          '<circle cx="223.4" cy="97.71" r="13.43" fill="url(#' + p + 'world)"/>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+
+  // =========================================================================
+  // 8. OUTLINED <path> WORDMARKS (Zero <text> Elements)
+  // =========================================================================
+  var CORE_PATHS =
+    '<path d="M 0 11 C 0 4.2 4.5 0 11.5 0 H 32 V 6.6 H 12.2 C 9 6.6 7.2 8.4 7.2 11.6 V 28.4 C 7.2 31.6 9 33.4 12.2 33.4 H 32 V 40 H 11.5 C 4.5 40 0 35.8 0 29 Z"/>' +
+    '<path d="M 44 11 C 44 4.2 48.5 0 55.5 0 H 68.5 C 75.5 0 80 4.2 80 11 V 29 C 80 35.8 75.5 40 68.5 40 H 55.5 C 48.5 40 44 35.8 44 29 Z M 51.2 11.6 V 28.4 C 51.2 31.6 53 33.4 56.2 33.4 H 67.8 C 71 33.4 72.8 31.6 72.8 28.4 V 11.6 C 72.8 8.4 71 6.6 67.8 6.6 H 56.2 C 53 6.6 51.2 8.4 51.2 11.6 Z" fill-rule="evenodd"/>' +
+    '<path d="M 94 0 H 118 C 124.8 0 129 4.2 129 10.8 C 129 16 125.8 19.8 120.5 21.2 L 130 40 H 121.8 L 113 22.6 H 101.2 V 40 H 94 Z M 101.2 6.6 V 16.2 H 117.2 C 120.2 16.2 121.8 14.4 121.8 11.4 C 121.8 8.4 120.2 6.6 117.2 6.6 Z" fill-rule="evenodd"/>' +
+    '<path d="M 142 0 H 174 V 6.6 H 149.2 V 16.5 H 170 V 23.1 H 149.2 V 33.4 H 174 V 40 H 142 Z"/>';
+
+  var BY_ETERNAL_PATHS =
+    '<path d="M0 0 H9.5 C12 0 13.5 1.3 13.5 3.5 C13.5 5 12.6 6.1 11.2 6.6 C12.9 7.1 14 8.4 14 10.2 C14 12.6 12.2 14 9.5 14 H0 Z M2.6 2.3 V5.7 H8.8 C10 5.7 10.8 5 10.8 4 C10.8 2.9 10 2.3 8.8 2.3 Z M2.6 7.9 V11.7 H9.1 C10.5 11.7 11.3 11 11.3 9.8 C11.3 8.6 10.5 7.9 9.1 7.9 Z" fill-rule="evenodd"/>' +
+    '<path d="M19 0 H22 L26.5 6.4 L31 0 H34 L27.8 8.6 V14 H25.2 V8.6 Z"/>' +
+    '<path d="M48 0 H59 V2.4 H50.6 V5.7 H57.8 V8.1 H50.6 V11.6 H59 V14 H48 Z"/>' +
+    '<path d="M65 0 H78 V2.4 H72.8 V14 H70.2 V2.4 H65 Z"/>' +
+    '<path d="M84 0 H95 V2.4 H86.6 V5.7 H93.8 V8.1 H86.6 V11.6 H95 V14 H84 Z"/>' +
+    '<path d="M102 0 H111.5 C114 0 115.6 1.5 115.6 4 C115.6 6 114.4 7.5 112.4 8 L116 14 H113 L109.7 8.4 H104.6 V14 H102 Z M104.6 2.4 V6.3 H111 C112.2 6.2 113 5.4 113 4.3 C113 3.1 112.2 2.4 111 2.4 Z" fill-rule="evenodd"/>' +
+    '<path d="M123 0 H125.6 L133.4 10 V0 H136 V14 H133.4 L125.6 4 V14 H123 Z"/>' +
+    '<path d="M143 14 L149 0 H151.8 L157.8 14 H155 L153.5 10.4 H147.3 L145.8 14 Z M148.2 8.1 H152.6 L150.4 2.8 Z" fill-rule="evenodd"/>' +
+    '<path d="M164 0 H166.6 V11.6 H175 V14 H164 Z"/>';
+
+  function buildWordmarkEternal() {
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" width="100%" height="100%" role="img" aria-label="ETERNAL Wordmark">' +
+        '<g fill="#E8EEF5" transform="translate(12 14)">' +
+          '<path d="M0 0 H28 V6 H6.5 V15 H24.5 V21 H6.5 V30 H28 V36 H0 Z"/>' +
+          '<path d="M38 0 H70 V6 H57.2 V36 H50.8 V6 H38 Z"/>' +
+          '<path d="M80 0 H108 V6 H86.5 V15 H104.5 V21 H86.5 V30 H108 V36 H80 Z"/>' +
+          '<path d="M119 0 H141 C147 0 151 3.8 151 9.8 C151 14.5 148 18 143 19.3 L152 36 H144.5 L136.5 20.5 H125.5 V36 H119 Z M125.5 6 V14.6 H140.2 C143 14.6 144.5 13 144.5 10.3 C144.5 7.6 143 6 140.2 6 Z" fill-rule="evenodd"/>' +
+          '<path d="M163 0 H169.5 L187.5 25 V0 H194 V36 H187.5 L169.5 11 V36 H163 Z"/>' +
+          '<path d="M205 36 L218 0 H225 L238 36 H231.2 L221.5 8 L211.8 36 Z"/>' +
+          '<path d="M249 0 H255.5 V30 H277 V36 H249 Z"/>' +
+          '<polygon points="221.5,17 227.5,24 221.5,31 215.5,24" fill="#FF4FB4"/>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+
+  function buildWordmarkCoreHorizontal() {
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" width="100%" height="100%" role="img" aria-label="CORE BY ETERNAL Horizontal">' +
+        '<g transform="translate(8 8) scale(0.25)">' +
+          '<circle cx="128" cy="128" r="83" fill="none" stroke="#DCE4EE" stroke-width="14.75"/>' +
+          '<g transform="translate(128 128) scale(1.57)">' + buildHeart(BRANCHES[1], 'flat', null, nextP()) + '</g>' +
+        '</g>' +
+        '<g fill="#E8EEF5" transform="translate(88 12) scale(0.88)">' + CORE_PATHS + '</g>' +
+        '<g fill="#8A95A6" transform="translate(90 54) scale(0.76)">' + BY_ETERNAL_PATHS + '</g>' +
+      '</svg>'
+    );
+  }
+
+  // =========================================================================
+  // 9. RENDERING & INTERACTIONS
+  // =========================================================================
+  function openModal(title, file, svg) {
+    state.modSvg = svg;
+    state.modFile = file;
+    document.getElementById('mod-title').textContent = title;
+    document.getElementById('mod-file').textContent = file;
+    document.getElementById('mod-prev').innerHTML = svg;
+    document.getElementById('mod-code').textContent = svg;
+    document.getElementById('modal-bg').classList.add('open');
+  }
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  function copyStr(str, label) {
+    var ta = document.createElement('textarea');
+    ta.value = str;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast(label);
+  }
+
+  function dlFile(name, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Downloaded ' + name);
+  }
+
+  function renderUpdate() {
+    document.getElementById('upd-pct').textContent = state.progress + '%';
+    document.getElementById('upd-slider').value = state.progress;
+    document.getElementById('upd-stage').innerHTML = buildUpdateRingSVG(state.progress);
+  }
+
+  function renderAll() {
+    var dispMono = state.finish === 'mono' ? '#FFFFFF' : null;
+    var expMono = state.finish === 'mono' ? 'currentColor' : null;
+
+    document.getElementById('hdr-glyph').innerHTML = buildOrbSVG(BRANCHES[1], 'alone', null);
+
+    // Section 1: Outlined <path> Wordmarks
+    var gWm = document.getElementById('grid-wm');
+    gWm.innerHTML = '';
+    [
+      { title: 'ETERNAL · PARENT WORDMARK', tag: '#FF4FB4', file: 'eternal-wordmark.svg', svg: buildWordmarkEternal() },
+      { title: 'CORE BY ETERNAL · HORIZONTAL', tag: 'ORB + PATHS', file: 'core-by-eternal-horizontal.svg', svg: buildWordmarkCoreHorizontal() }
+    ].forEach(function (w) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card';
+      btn.innerHTML =
+        '<div class="card-top"><span>' + w.title + '</span><span style="font-family:var(--mono);font-size:11px;color:var(--muted);">' + w.tag + '</span></div>' +
+        '<div class="stage-wm">' + w.svg + '</div>';
+      btn.onclick = function () { openModal(w.title, w.file, w.svg); };
+      gWm.appendChild(btn);
+    });
+
+    // Section 2: 7-Branch Keyhole Family Marks
+    var gFam = document.getElementById('grid-family');
+    gFam.innerHTML = '';
+    BRANCHES.forEach(function (b) {
+      var disp = buildKeyholeSVG(b, state.finish, dispMono);
+      var exp = buildKeyholeSVG(b, state.finish, expMono);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card';
+      btn.innerHTML =
+        '<div class="card-top"><span>' + b.name + (b.draft ? '<span class="draft">DRAFT</span>' : '') + '</span><span style="font-family:var(--mono);color:' + b.color + ';">' + b.color + '</span></div>' +
+        '<div class="stage-sq">' + disp + '</div>' +
+        '<div class="card-bot"><span>' + b.role + '</span><span>Inspect SVG →</span></div>';
+      btn.onclick = function () { openModal(b.name + ' — Keyhole (' + state.finish + ')', b.id + '-keyhole-' + state.finish + '.svg', exp); };
+      gFam.appendChild(btn);
+    });
+
+    // Section 3: 4-Variant Standalone Orb Matrix
+    var tOrbs = document.getElementById('tbl-orbs');
+    tOrbs.innerHTML = '';
+    BRANCHES.forEach(function (b) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td><strong>' + b.name + '</strong>' + (b.draft ? '<span class="draft">DRAFT</span>' : '') + '<div style="font-size:11px;color:var(--muted);">' + b.role + '</div></td>';
+      ['hero', 'flat', 'mono', 'alone'].forEach(function (v) {
+        var td = document.createElement('td');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'orb-btn';
+        btn.innerHTML = buildOrbSVG(b, v, v === 'mono' ? '#FFFFFF' : null);
+        btn.onclick = function () {
+          openModal(b.name + ' — Orb (' + v + ')', b.id + '-orb-' + v + '.svg', buildOrbSVG(b, v, v === 'mono' ? 'currentColor' : null));
+        };
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+      tOrbs.appendChild(tr);
+    });
+
+    // Section 4: Size Ramp (defaulting to Latveria; Keyhole switches to Alone Micro < 48px)
+    var rb = BRANCHES.find(function (x) { return x.id === state.rampId; }) || BRANCHES[6];
+    var tRamp = document.getElementById('tbl-ramp');
+    tRamp.innerHTML = '';
+    var sizes = [128, 64, 48, 32, 24, 16];
+    [
+      { label: 'Keyhole Mark', sub: 'Switches to Alone (Micro) < 48px', full: buildKeyholeSVG(rb, state.finish, dispMono), micro: buildOrbSVG(rb, 'micro-alone', dispMono) },
+      { label: 'Standalone Orb', sub: 'Switches to Alone (Micro) < 48px', full: buildOrbSVG(rb, state.finish, dispMono), micro: buildOrbSVG(rb, 'micro-alone', dispMono) }
+    ].forEach(function (row) {
+      var tr = document.createElement('tr');
+      var cells = '<td><strong>' + row.label + '</strong><div style="font-size:11px;color:var(--muted);">' + row.sub + '</div></td>';
+      sizes.forEach(function (sz) {
+        var svg = sz < 48 ? row.micro : row.full;
+        cells += '<td><div style="width:' + sz + 'px;height:' + sz + 'px;margin:0 auto;background:#000;border-radius:4px;">' + svg + '</div></td>';
+      });
+      tr.innerHTML = cells;
+      tRamp.appendChild(tr);
+    });
+
+    renderUpdate();
+  }
+
+  // =========================================================================
+  // 10. INITIALIZATION
+  // =========================================================================
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var sel = document.getElementById('sel-ramp');
+      BRANCHES.forEach(function (b) {
+        var o = document.createElement('option');
+        o.value = b.id;
+        o.textContent = b.name + ' (' + b.role + ')';
+        if (b.id === state.rampId) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.onchange = function (e) { state.rampId = e.target.value; renderAll(); };
+
+      ['hero', 'flat', 'mono'].forEach(function (m) {
+        document.getElementById('m-' + m).onclick = function () {
+          state.finish = m;
+          ['hero', 'flat', 'mono'].forEach(function (x) {
+            document.getElementById('m-' + x).classList.toggle('active', x === m);
+          });
+          renderAll();
+        };
+      });
+
+      document.getElementById('chk-guides').onchange = function (e) {
+        state.guides = e.target.checked;
+        renderAll();
+      };
+
+      document.getElementById('btn-json').onclick = function () {
+        var out = {
+          version: 'v6.3',
+          generatedAt: new Date().toISOString(),
+          wordmarks: {
+            eternal: buildWordmarkEternal(),
+            coreHorizontal: buildWordmarkCoreHorizontal()
+          },
+          branches: {}
+        };
+        BRANCHES.forEach(function (b) {
+          out.branches[b.id] = {
+            name: b.name,
+            role: b.role,
+            color: b.color,
+            keyhole: {
+              hero: buildKeyholeSVG(b, 'hero', null),
+              flat: buildKeyholeSVG(b, 'flat', null),
+              mono: buildKeyholeSVG(b, 'mono', 'currentColor')
+            },
+            orb: {
+              hero: buildOrbSVG(b, 'hero', null),
+              flat: buildOrbSVG(b, 'flat', null),
+              mono: buildOrbSVG(b, 'mono', 'currentColor'),
+              alone: buildOrbSVG(b, 'alone', null),
+              microAlone: buildOrbSVG(b, 'micro-alone', null)
+            }
+          };
+        });
+        dlFile('eternal-family-mark-v-v6.3-bundle.json', JSON.stringify(out, null, 2), 'application/json');
+      };
+
+      document.getElementById('upd-slider').oninput = function (e) {
+        state.progress = Number(e.target.value);
+        renderUpdate();
+      };
+      document.querySelectorAll('.p-set').forEach(function (btn) {
+        btn.onclick = function () {
+          state.progress = Number(btn.getAttribute('data-p'));
+          renderUpdate();
+        };
+      });
+
+      var btnPlay = document.getElementById('btn-play');
+      btnPlay.onclick = function () {
+        state.playing = !state.playing;
+        btnPlay.textContent = state.playing ? 'PAUSE' : 'PLAY';
+        if (state.playing) {
+          var last = performance.now();
+          function step(now) {
+            if (!state.playing) return;
+            if (now - last > 35) {
+              state.progress = (state.progress + 1) % 101;
+              renderUpdate();
+              last = now;
+            }
+            state.raf = requestAnimationFrame(step);
+          }
+          state.raf = requestAnimationFrame(step);
+        } else if (state.raf) {
+          cancelAnimationFrame(state.raf);
+        }
+      };
+
+      document.getElementById('mod-close').onclick = function () {
+        document.getElementById('modal-bg').classList.remove('open');
+      };
+      document.getElementById('modal-bg').onclick = function (e) {
+        if (e.target.id === 'modal-bg') document.getElementById('modal-bg').classList.remove('open');
+      };
+      document.getElementById('mod-copy').onclick = function () {
+        copyStr(state.modSvg, 'Copied ' + state.modFile);
+      };
+      document.getElementById('mod-dl').onclick = function () {
+        dlFile(state.modFile, state.modSvg, 'image/svg+xml');
+      };
+
+      renderAll();
+    } catch (err) {
+      showErr(err && err.stack ? err.stack : String(err));
+    }
+  });
+})();
+</script>
+</body>
+</html>

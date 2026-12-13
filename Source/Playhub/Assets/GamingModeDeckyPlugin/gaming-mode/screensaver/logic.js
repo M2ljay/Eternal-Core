@@ -13,14 +13,14 @@
 // Everything drifts, the screen dims after a while, then goes black.
 (() => {
  const TAU = Math.PI * 2;
- // Crimson (Core), purple (Aincrad, 3.4.24), tangerine (Log Pose), acid green (Netrunner), cyan (Jarvis): the locked hexes.
- const FAMILY = ["#E0314A", "#B44CFF", "#FF8A1F", "#D9F23A", "#39D0FF"];
- const FAMILY_LIGHT = ["#FF8B9B", "#D46BFF", "#FFC88A", "#F2FFA3", "#A8EBFF"];
- const FAMILY_DARK = ["#7F1222", "#5B1FA8", "#A84E06", "#7A8C10", "#0D79A3"];
+ // The six worlds (brand master v6.3, Mark V): Core, Aincrad, Sunny, Netrunner, Jarvis, Latveria (colour, highlight, deep).
+ const FAMILY = ["#E0314A", "#B44CFF", "#FF7A1A", "#D9F23A", "#22B8FF", "#2EA043"];
+ const FAMILY_LIGHT = ["#FF7A8E", "#DFABFF", "#FFB87A", "#F1FF94", "#99E0FF", "#86EFAC"];
+ const FAMILY_DARK = ["#6E1021", "#521A96", "#8A3A00", "#5E6E08", "#085680", "#14532D"];
  const MODES = ["bounce", "orbit"];
- // The emblem's box is 180 units (viewBox 0 0 180 180); its drawing reaches 0.46 of the box sideways (the orbit and
- // its world) and 0.34 up and down (the bezel). Walls are hit by the drawing, not by the box.
- const EMBLEM_HALF = { x: 0.46, y: 0.34 };
+ // The orb's box is 256 units (viewBox 0 0 256 256); its drawing reaches 0.44 of the box sideways (the ring and its
+ // world) and 0.31 up and down (the bezel). Walls are hit by the drawing, not by the box.
+ const EMBLEM_HALF = { x: 0.44, y: 0.31 };
  // A wall hit this close to the next wall (in px) counts as a corner.
  const CORNER_SLOP = 8;
  // Burn-in: full brightness for DIM_AFTER, then down to DIM_LEVEL over DIM_FADE; black from BLACK_AFTER (over BLACK_FADE).

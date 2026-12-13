@@ -33,8 +33,8 @@ for (const [name, t] of frames) {
   png(name, host.innerHTML.replace('width="100%" height="100%"', 'width="1920" height="1080"').replace(/ style="[^"]*"/, ""));
 }
 // The update screen's mark at 64 % and the family row (the six family marks).
-png("orbit-progress-64", geometry.familyMarkSvg("core", { id: "p-", progress: 0.64 }).replace(/width="320" height="230"/, 'width="960" height="690"'), 960, 690);
-const family = ["eternal", "core", "aincrad", "log-pose", "netrunner", "jarvis"].map((b, i) =>
-  `<g transform="translate(${i * 330} 0)">${geometry.familyMarkSvg(b, { id: "f" + i + "-" }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`).join("");
-png("family-row", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1980 230" width="1980" height="230">${family}</svg>`, 1980, 230);
+png("orbit-progress-64", geometry.familyMarkSvg("core", { id: "p-", progress: 0.64 }).replace(/width="256" height="256"/, 'width="960" height="690"'), 960, 690);
+const family = ["eternal", "core", "aincrad", "sunny", "netrunner", "jarvis", "latveria"].map((b, i) =>
+  `<g transform="translate(${i * 270} 0)">${geometry.familyMarkSvg(b, { id: "f" + i + "-" }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`).join("");
+png("family-row", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1890 256" width="1890" height="256">${family}</svg>`, 1890, 256);
 console.log("Wrote frames to " + out);

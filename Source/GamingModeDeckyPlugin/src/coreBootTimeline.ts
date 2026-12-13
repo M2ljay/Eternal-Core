@@ -4,13 +4,13 @@
 // The master is Vonn's working page docs/eternal/brand/gemini-boot-sequence-2026-12-04.html: its renderBoot(t) is
 // ported here number for number (ranges, easings, behaviour), on its 1600 x 900 stage, over Core's starfield:
 //   0.00-0.68  the spark: a white four-point star scales in (easeOutExpo), turns, and pinches to the centre
-//   0.56-1.45  Eternal draws in: the solid platinum keyhole rises 14 px, the orbit sweeps in (dash), the neck's shadow
-//              follows, Eternal's diamond glints in
+//   0.56-1.45  Eternal draws in: the open platinum keyhole (Mark V keyhole hero) rises, the orbit sweeps in (a dash
+//              mask over its chrome tube), Eternal's diamond glints in
 //   1.45-2.80  the five worlds stagger onto the orbit 60 ms apart and glide 27 degrees; the four that are not the
 //              branch's fade (2.15-2.65); a light-arc runs from the branch's world into the head (2.58-3.08)
-//   2.88-3.48  the branch's heart ignites on the solid head (easeOutBack pop); Eternal's diamond fades (2.75-3.05)
-//   3.55-4.75  the zoom: scale 1 to 1.88 (easeInOutCubic) about the head; the stem and family orbit fade
-//              (3.65-4.35) while the hero bezel (3.82-4.55) and hero orbit (4.05-4.72) emerge; breathing from 4.6
+//   2.88-3.48  the branch's heart ignites in the head (easeOutBack pop); Eternal's diamond fades (2.75-3.05)
+//   3.55-4.75  the zoom: scale 1 to 1.88 (easeInOutCubic) about the head; the keyhole and family orbit fade
+//              (3.65-4.35) while the hero orb's bezel (3.82-4.55) and ring (4.05-4.72) emerge; breathing from 4.6
 //   4.35-4.95  the wordmark (CORE) fades in, tracking 0.48em to 0.34em
 //   5.85-6.56  hand-off: the wordmark fades (5.75-6.15), the emblem recedes 8% and fades; Home slides up 18 px
 //              (6.02-6.60)
@@ -36,11 +36,17 @@ export const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math
 export const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
 export const easeOutBack = (x: number) => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
 
-// The family orbit on the stage (the master's orbitPoint): centre (800, 415), 186 x 56, turned -19.5 degrees.
+// The keyhole's orbit on the stage (coreMarkArt BOOT_ORBIT; Mark V: the locked trace's orbit scaled so it spans 372
+// units, the head's centre at (800, 388)): centre (800.555, 465.152), 186 x 69.83, turned -26.76 degrees.
+export const STAGE_ORBIT = { cx: 800.555, cy: 465.152, rx: 186, ry: 69.83, rotation: -26.76 } as const;
+// The keyhole's scale on the stage (stage units per mark unit) and the landed hero orb's (before the zoom's 1.88).
+export const MARK_SCALE = 1.734913, HERO_SCALE = 1.1;
+// The hearts: the keyhole's head holds them at MARK_SCALE; the landed orb at its 1.32 times HERO_SCALE.
+export const HEART_ON_LOCK = MARK_SCALE, HEART_ON_HERO = 1.32 * HERO_SCALE;
 export function orbitPoint(deg: number): { x: number; y: number } {
-  const rad = (deg * Math.PI) / 180, tilt = (-19.5 * Math.PI) / 180;
-  const ex = Math.cos(rad) * 186, ey = Math.sin(rad) * 56;
-  return { x: 800 + ex * Math.cos(tilt) - ey * Math.sin(tilt), y: 415 + ex * Math.sin(tilt) + ey * Math.cos(tilt) };
+  const o = STAGE_ORBIT, rad = (deg * Math.PI) / 180, tilt = (o.rotation * Math.PI) / 180;
+  const ex = Math.cos(rad) * o.rx, ey = Math.sin(rad) * o.ry;
+  return { x: o.cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), y: o.cy + ex * Math.sin(tilt) + ey * Math.cos(tilt) };
 }
 
 // The cue times of the boot's sound (the master's playCue, fired once each as the timeline passes them).
@@ -79,10 +85,10 @@ function frameAt(t: number, branch: BootBranch, worlds: readonly BootWorld[], sh
   // 1. The spark.
   const sIn = easeOutExpo(range(t, 0.04, 0.34)), sOut = easeInOutCubic(range(t, 0.42, 0.68));
   const spark = { opacity: sIn * (1 - sOut), rotate: sIn * 14 + sOut * 28, scale: sIn * (1 - sOut) };
-  // 2. The solid platinum keyhole and the orbit's sweep.
+  // 2. The open platinum keyhole and the orbit's sweep.
   const khIn = easeOutCubic(range(t, 0.56, 1.12)), khY = (1 - khIn) * 14;
   const orbitDraw = easeOutExpo(range(t, 0.66, 1.36));
-  // Eternal's diamond on the solid head.
+  // Eternal's diamond in the head.
   const pinkIn = easeOutCubic(range(t, 0.8, 1.22)), pinkOut = eternal ? 0 : easeInOutCubic(range(t, 2.75, 3.05));
   const pinkOp = pinkIn * (1 - pinkOut);
   const shell = 1 - easeOutCubic(range(t, 3.65, 4.35));
@@ -104,7 +110,7 @@ function frameAt(t: number, branch: BootBranch, worlds: readonly BootWorld[], sh
     y: selected.y + (388 - selected.y) * pulseT - Math.sin(pulseT * Math.PI) * 20,
     opacity: b.hasWorld && t >= 2.58 && t <= 3.1 ? Math.sin(pulseT * Math.PI) : 0,
   };
-  // 4. The heart ignites on the solid head, then the zoom.
+  // 4. The heart ignites in the head, then the zoom (the heart settles from the keyhole's scale to the orb's).
   const zoomIn = easeInOutCubic(range(t, 3.55, 4.75));
   const heartIn = eternal ? easeOutCubic(range(t, 3.55, 4.1)) : easeOutCubic(range(t, 2.88, 3.45));
   const heartPop = eternal ? 1 : 0.72 + 0.28 * easeOutBack(range(t, 2.88, 3.48));
@@ -117,10 +123,10 @@ function frameAt(t: number, branch: BootBranch, worlds: readonly BootWorld[], sh
   return {
     time: t, done: false, backdrop: 1 - homeIn, spark,
     keyhole: { opacity: khIn, y: khY }, orbitDraw,
-    eternalHeart: { opacity: pinkOp * (eternal ? shell : 1), y: 388 + khY, scale: 1.42 + 0.26 * pinkIn },
+    eternalHeart: { opacity: pinkOp * (eternal ? shell : 1), y: 388 + khY, scale: HEART_ON_LOCK - 0.26 + 0.26 * pinkIn },
     ambientEternal: pinkOp * 0.95, worlds: worldFrames, pulse, shell, stemY: (1 - shell) * 18,
     orbitShown: (orbitDraw > 0.01 ? 1 : 0) * shell,
-    heart: { opacity: heartIn, scale: (1.68 + 0.56 * zoomIn) * heartPop * breathe },
+    heart: { opacity: heartIn, scale: (HEART_ON_LOCK + (HEART_ON_HERO - HEART_ON_LOCK) * zoomIn) * heartPop * breathe },
     bezel: easeOutCubic(range(t, 3.82, 4.55)), heroOrbit: easeOutCubic(range(t, 4.05, 4.72)),
     lock: { opacity: 1 - handoff, targetY: 445 - 42 * zoomIn - handoff * 14, scale: zoomScale * (1 - handoff * 0.08), pivotY: 445 - 57 * zoomIn },
     ambientBranch: easeOutCubic(range(t, 2.95, 3.65)) * (1 - handoff * 0.65),
@@ -133,9 +139,9 @@ function frameAt(t: number, branch: BootBranch, worlds: readonly BootWorld[], sh
 function hero(base: BootFrame, heartIn: number, pop: number, bezel: number, heroOrbit: number, handoff: number, homeIn: number, t: number): BootFrame {
   const breathe = 1 + 0.03 * Math.sin(t * 3.8);
   return {
-    ...base, spark: { opacity: 0, rotate: 0, scale: 0 }, keyhole: { opacity: 0, y: 0 }, orbitDraw: 0, eternalHeart: { opacity: 0, y: 388, scale: 1.68 },
+    ...base, spark: { opacity: 0, rotate: 0, scale: 0 }, keyhole: { opacity: 0, y: 0 }, orbitDraw: 0, eternalHeart: { opacity: 0, y: 388, scale: HEART_ON_LOCK },
     ambientEternal: 0, worlds: [], pulse: { x: 800, y: 388, opacity: 0 }, shell: 0, stemY: 18, orbitShown: 0,
-    heart: { opacity: heartIn, scale: 2.24 * pop * breathe }, bezel, heroOrbit,
+    heart: { opacity: heartIn, scale: HEART_ON_HERO * pop * breathe }, bezel, heroOrbit,
     lock: { opacity: 1 - handoff, targetY: 403 - handoff * 14, scale: 1.88 * (1 - handoff * 0.08), pivotY: 388 },
     ambientBranch: heartIn * (1 - handoff * 0.65), wordmark: { opacity: 0, tracking: 0.34, y: 0 },
     backdrop: 1 - homeIn, home: { opacity: homeIn, y: (1 - homeIn) * 18 },
@@ -150,8 +156,10 @@ export function bootDuration(variant: BootVariant, reduced = false): number {
 // Where a variant's clock (seconds since it started playing) is on the master timeline.
 export const masterTime = (variant: BootVariant, time: number) => (variant === "handoff" ? time + HANDOFF_AT : time);
 
+// The six worlds 60 degrees apart; Core's glides its 27 degrees to where the keyhole's world sits (coreMarkArt
+// BOOT_WORLD_START_DEG).
 export const DEFAULT_WORLDS: readonly BootWorld[] = [
-  { id: "core", startDeg: -32 }, { id: "aincrad", startDeg: 75 }, { id: "log-pose", startDeg: 145 }, { id: "netrunner", startDeg: 205 }, { id: "jarvis", startDeg: 280 },
+  { id: "core", startDeg: -23 }, { id: "aincrad", startDeg: 37 }, { id: "sunny", startDeg: 97 }, { id: "netrunner", startDeg: 157 }, { id: "jarvis", startDeg: -143 }, { id: "latveria", startDeg: -83 },
 ];
 export const CORE_BRANCH: BootBranch = { id: "core", hasWorld: true };
 
@@ -178,7 +186,7 @@ export function bootFrame(variant: BootVariant, time: number, reduced = false, b
       ...shown, time: t, done,
       spark: { opacity: sparkOp, rotate: 14, scale: 1 },
       keyhole: { opacity: lockIn * (1 - lockOut), y: 0 }, orbitDraw: 1, shell: 1 - lockOut, orbitShown: 1 - lockOut, stemY: 0,
-      eternalHeart: { opacity: lockIn * (1 - lockOut) * easeOutCubic(range(r, 0.1, 0.5)), y: 388, scale: 1.68 },
+      eternalHeart: { opacity: lockIn * (1 - lockOut) * easeOutCubic(range(r, 0.1, 0.5)), y: 388, scale: HEART_ON_LOCK },
       lock: { ...shown.lock, scale: 1 + 0.88 * heroIn * (1 - handoff * 0.08), targetY: 445 - 42 * heroIn - handoff * 14, pivotY: 445 - 57 * heroIn },
       wordmark: { opacity: easeOutCubic(range(r, 1.3, 1.8)) * (1 - easeOutCubic(range(r, 2.1, 2.5))), tracking: 0.34, y: 0 },
     };

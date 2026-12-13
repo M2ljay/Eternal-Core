@@ -52,27 +52,15 @@ test("2. Health: one voice for plugins; 'None recorded' never sits beside a plug
   assert.equal(health.healthAttentionCount({ rows: [deckyErrors, failures] }, "en"), 1);
 });
 
-test("3. Jarvis below 32 px: the voice core's glyph, generated from the heart, five bars filling the box, no bezel", () => {
+test("3. Jarvis at small sizes (Mark V): the micro-alone orb, its heavier voice bars; the 3.4.14 glyph is retired", () => {
   const art = loadTs("coreMarkArt.ts", {}, new Map());
-  assert.equal(art.GLYPH_BELOW_PX, 32);
-  const glyph = art.FAMILY_GLYPHS.jarvis;
-  assert.ok(glyph, "Jarvis has a glyph");
-  assert.deepEqual(Object.keys(art.FAMILY_GLYPHS), ["jarvis"], "only Jarvis");
-  assert.equal((glyph.match(/<rect /g) ?? []).length, 5, "five bars");
-  assert.ok(!/<circle/.test(glyph), "no bezel");
-  assert.ok(glyph.includes(art.FAMILY_HEARTS.jarvis.flat), "the heart's own flat drawing, unchanged");
-  const scale = Number(/scale\(([\d.]+)\)/.exec(glyph)[1]);
-  assert.ok(scale * 33.2 >= 180 * 0.85, "the bars fill most of the box");
-  const bars = [...glyph.matchAll(/height="([\d.]+)" rx="[\d.]+" fill="(#[0-9A-F]+)"/gi)].map(m => [Number(m[1]), m[2].toUpperCase()]);
-  const tallest = bars.reduce((a, b) => (b[0] > a[0] ? b : a));
-  assert.equal(tallest[1], art.FAMILY_INFO.jarvis.light.toUpperCase(), "the centre bar the brightest");
+  assert.equal(art.GLYPH_BELOW_PX, undefined, "no glyph threshold any more");
+  assert.equal(art.FAMILY_GLYPHS, undefined, "the micro orb replaces the glyph");
+  const micro = art.FAMILY_EMBLEMS.jarvis.micro;
+  assert.ok(micro.includes(art.FAMILY_HEARTS.jarvis.micro.replace(/jarvis-heart-micro-/g, "jarvis-micro-")) || /<rect /.test(micro), "the voice bars, the master's micro drawing");
+  assert.match(micro, /stroke-width="18"/, "the heavier bezel that reads at 16 px");
   const jarvis = source("JarvisSection.tsx");
   assert.match(jarvis, /export function JarvisOrbIcon\(\) \{\n  return <SmallFamilyMark branch="jarvis" size=\{24\}/);
   assert.match(jarvis, /export function JarvisMark\(\{ size = 28 \}: \{ size\?: number \}\) \{\n  return <SmallFamilyMark branch="jarvis" size=\{size\} \/>;/);
-  const marks = source("coreMarks.tsx");
-  assert.match(marks, /const glyph = size < GLYPH_BELOW_PX \? FAMILY_GLYPHS\[branch\] : undefined;/);
-  assert.match(marks, /if \(!glyph\) return <CoreEmblem branch=\{branch\} variant="alone"/, "32 px and up: the emblem alone");
-  const svg = readFileSync(join(here, "..", "..", "..", "docs", "eternal", "brand", "marks", "2.5d", "jarvis-glyph.svg"), "utf8").replace(/\r\n/g, "\n");
-  assert.equal(svg, glyph + "\n", "the export matches the code's copy");
-  assert.match(readFileSync(join(here, "..", "..", "..", "docs", "eternal", "brand", "README.md"), "utf8").replace(/\r\n/g, "\n"), /Jarvis at small sizes \(3\.4\.14\)/);
+  assert.match(source("coreMarks.tsx"), /return <CoreEmblem branch=\{branch\} variant="alone" size=\{size\}/, "below 64 px CoreEmblem picks the micro orb");
 });

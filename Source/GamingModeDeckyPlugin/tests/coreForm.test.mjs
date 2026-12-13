@@ -32,74 +32,74 @@ test("the generated marks are up to date with the brand masters", () => {
   execFileSync(process.execPath, [fileURLToPath(new URL("../tools/gen-core-marks.mjs", import.meta.url)), "--check"], { stdio: "pipe" });
 });
 
-test("the family: six branches, the locked hexes, four-value hearts, six variants each", () => {
-  assert.deepEqual([...art.FAMILY_BRANCHES], ["eternal", "core", "aincrad", "log-pose", "netrunner", "jarvis"]);
-  assert.deepEqual(geometry.FAMILY_COLOURS, { eternal: "#FF4FB4", core: "#E0314A", aincrad: "#B44CFF", "log-pose": "#FF8A1F", netrunner: "#D9F23A", jarvis: "#39D0FF" });
-  assert.equal(art.FAMILY_INFO.eternal.world, false, "Eternal has no world");
+test("the family (Mark V): seven branches, brand master v6.3 tokens, keyhole and orb masters, micro below 64 px", () => {
+  assert.deepEqual([...art.FAMILY_BRANCHES], ["eternal", "core", "aincrad", "sunny", "netrunner", "jarvis", "latveria"]);
+  assert.deepEqual(geometry.FAMILY_COLOURS, { eternal: "#FF4FB4", core: "#E0314A", aincrad: "#B44CFF", sunny: "#FF7A1A", netrunner: "#D9F23A", jarvis: "#22B8FF", latveria: "#2EA043" });
+  assert.deepEqual(Object.values(geometry.FAMILY_NAMES), ["Eternal", "Core", "Aincrad", "Sunny", "Netrunner", "Jarvis", "Latveria"]);
+  assert.equal(art.FAMILY_INFO.eternal.world, false, "Eternal has no world, by design");
   for (const branch of art.FAMILY_BRANCHES) {
-    const e = art.FAMILY_EMBLEMS[branch];
-    assert.match(e.hero, new RegExp(`url\\(#eRing-${branch}-hero\\)`), `${branch} hero: platinum bezel, ids by branch and variant`);
-    assert.match(e.hero, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="180" height="180" viewBox="0 0 180 180">/, `${branch}: standalone`);
-    assert.doesNotMatch(e.flat + e.mono, /<defs>/, `${branch}: Flat and One colour carry no defs`); assert.match(e.hero, /translate\(90, 99\) rotate\(-20\)/, `${branch} hero orbit`);
-    assert.doesNotMatch(e.flat, /Gradient|filter=/, `${branch} flat: no gradients or glows`);
-    assert.doesNotMatch(e.mono, /fill="#(?!FFFFFF|000000|07070B)[0-9A-F]{6}"/i, `${branch} one colour: white on black`);
-    assert.doesNotMatch(e.alone, /rotate\(-20\)/, `${branch} alone: no orbit`);
-    const lock = art.FAMILY_LOCKS[branch];
-    assert.match(lock, /viewBox="0 0 320 230"/); assert.match(lock, /rotate\(-19\.5\)/, "the orbit at -19.5 degrees");
-    for (const hex of ["#FFFFFF", "#C8D3E2", "#69768A", "#E5ECF5", "#BFCAD9", "#8795AA"]) assert.ok(lock.includes(hex), `${branch} lock: bevel and satin hex ${hex}`);
-    // The keyhole is solid: its head is filled circles, never a dark hole (no even-odd cut, no ring with a dark centre).
-    assert.match(lock, new RegExp(`<circle cx="160" cy="84" r="41\\.2" fill="url\\(#dPlatRim-${branch}-lock\\)"/><path[^>]*/><circle cx="160" cy="84" r="38\\.2" fill="url\\(#dPlatHead-${branch}-lock\\)"/>`), `${branch}: solid platinum head`);
-    assert.doesNotMatch(lock, /fill-rule="evenodd"/);
-    assert.equal(lock.includes('translate(251.5, 65.5)'), art.FAMILY_INFO[branch].world, `${branch}: world on the orbit only where it has one`);
-    // The world sits on a dark knockout disc: no platinum sliver shows behind it.
-    if (art.FAMILY_INFO[branch].world) assert.match(e.hero, /<g transform="translate\(161\.5, 73\)"><circle r="10\.2" fill="#07070B"\/>/);
+    const e = art.FAMILY_EMBLEMS[branch], lock = geometry.familyMarkSvg(branch, { id: "" });
+    for (const v of ["hero", "flat", "mono", "alone", "micro"]) assert.match(e[v], /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="256" height="256" viewBox="0 0 256 256">/, `${branch} ${v}: standalone`);
+    assert.match(e.hero, new RegExp(`stroke="url\\(#${branch}-hero-outer\\)"`), `${branch} hero: chrome bezel, ids by branch and variant`);
+    assert.match(e.hero, /rotate\(-19\.5 128 146\)/, `${branch}: the orb's ring at -19.5 degrees`);
+    assert.doesNotMatch(e.flat + e.mono + e.alone + e.micro, /Gradient/, `${branch}: Flat, Mono, Alone and Micro carry no gradients`);
+    assert.doesNotMatch(e.alone + e.micro, /orbit-back|orbit-front/, `${branch}: Alone and Micro have no ring`);
+    assert.match(e.micro, /stroke-width="18"/, `${branch} micro: the heavier bezel`);
+    assert.match(lock, /viewBox="0 0 256 256"/); assert.match(lock, /-26\.76/, "the keyhole's orbit at -26.76 degrees");
+    for (const id of ["orbit-back", "stem-glow", "keyhole-frame", "heart", "orbit-front", "world"]) assert.ok(lock.includes(`<g id="${id}"`), `${branch}: the locked layer #${id}`);
+    assert.match(lock, /M 111\.35 138\.32 A 43\.62 43\.62 0 1 1 144\.65 138\.32 L 162\.34 217\.53 L 93\.66 217\.53 Z/, `${branch}: the locked opening`);
+    assert.equal(/<g id="world"><circle cx="223\.4" cy="97\.71" r="15\.3" fill="#000000"\/>/.test(lock), art.FAMILY_INFO[branch].world, `${branch}: world on the orbit only where it has one`);
   }
-  assert.match(art.FAMILY_HEARTS.core.hero, /#5A0E1B[\s\S]*#C8223C[\s\S]*#FFF7F6/, "Core's reactor: dark plates, inner arcs, warm-white core");
-  assert.equal((art.FAMILY_HEARTS.jarvis.hero.match(/<rect /g) ?? []).length, 6, "Jarvis: five bars and the bright centre bar");
-  assert.equal(art.ALONE_BELOW_PX, 48);
-  // The sheets' fixed sizes switch to Alone below 48 px.
-  const fixed = readFileSync(new URL("../../../docs/eternal/brand/marks/2.5d/core-32.svg", import.meta.url), "utf8");
-  assert.doesNotMatch(fixed, /rotate\(-20\)/); assert.match(readFileSync(new URL("../../../docs/eternal/brand/marks/2.5d/core-64.svg", import.meta.url), "utf8"), /rotate\(-20\)/);
+  assert.match(geometry.familyMarkSvg("eternal", { id: "" }), /<g id="world"><\/g>/, "Eternal's world layer is empty, by design");
+  assert.match(art.FAMILY_HEARTS.core.hero, /#4A1120[\s\S]*#E0314A[\s\S]*#FF5C77/, "Core's reactor: dark chamber, crimson blades, rose core ring");
+  assert.equal((art.FAMILY_HEARTS.jarvis.flat.match(/<rect /g) ?? []).length >= 5, true, "Jarvis: the voice bars");
+  assert.equal(art.ALONE_BELOW_PX, 64);
+  assert.equal(geometry.emblemStyleAt("hero", 63), "micro"); assert.equal(geometry.emblemStyleAt("hero", 64), "hero"); assert.equal(geometry.emblemStyleAt("mono", 16), "mono");
 });
 
-test("ids are unique per instance, and the progress ring fills the orbit from Core's world", () => {
+test("ids are unique per instance, and the update ring (v6) sweeps the front half, then the back", () => {
   const a = geometry.familyMarkSvg("core", { id: "a-" }), b = geometry.familyMarkSvg("core", { id: "b-" });
-  assert.match(a, /id="a-dPlatHead-core-lock"/); assert.match(b, /url\(#b-dPlatHead-core-lock\)/); assert.doesNotMatch(b, /url\(#a-/);
-  // Different branches and variants never share an id, even without an instance prefix.
-  const ids = svg => [...svg.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
-  const every = art.FAMILY_BRANCHES.flatMap(br => [...Object.values(art.FAMILY_EMBLEMS[br]), art.FAMILY_LOCKS[br]].flatMap(ids));
-  assert.equal(new Set(every).size, every.length, "no id is shared across branches and variants");
+  assert.match(a, /id="a-core-keyhole-hero-outer"/); assert.match(b, /url\(#b-core-keyhole-hero-outer\)/); assert.doesNotMatch(b, /url\(#a-/);
+  // Different branches and variants never share a defs id, even without an instance prefix.
+  const ids = svg => [...svg.matchAll(/<(?:linearGradient|radialGradient|mask|clipPath)[^>]* id="([^"]+)"/g)].map(m => m[1]);
+  const every = art.FAMILY_BRANCHES.flatMap(br => [...Object.values(art.FAMILY_EMBLEMS[br]), ...Object.values(art.FAMILY_KEYHOLES[br]), geometry.familyMarkSvg(br, { id: "" })].flatMap(ids));
+  assert.equal(new Set(every).size, every.length, "no defs id is shared across branches and variants");
   assert.equal(geometry.prefixIds('<g id="g"><rect fill="url(#g)"/></g>', "x-"), '<g id="x-g"><rect fill="url(#x-g)"/></g>');
   assert.equal(geometry.orbitDash(0.64), "64 36.01"); assert.equal(geometry.orbitDash(-1), "0 100.01"); assert.equal(geometry.orbitDash(NaN), "0 100.01"); assert.equal(geometry.orbitDash(2), "100 0.01");
   const w = geometry.orbitPoint(geometry.WORLD_T);
-  assert.ok(Math.hypot(w.x - geometry.WORLD.x, w.y - geometry.WORLD.y) < 2, "the ring starts at Core's world (it sits on the orbit's stroke)");
-  const ring = geometry.familyMarkSvg("core", { id: "p-", progress: 0.5 });
-  assert.match(ring, /data-core-orbit-progress="0.5"/); assert.match(ring, /stroke="#E0314A"/);
-  const lockAt = ring.indexOf('fill="url(#p-dPlatRim-core-lock)"');
-  assert.ok(ring.indexOf("data-core-orbit-progress") < lockAt, "the far half fills under the lock");
-  assert.ok(ring.lastIndexOf('stroke="#E0314A"') > lockAt, "the near half fills over it");
-  const full = geometry.familyMarkSvg("core", { id: "f-", progress: 1 }), none = geometry.familyMarkSvg("core", { id: "n-", progress: 0 });
-  assert.ok((full.match(/stroke="#E0314A" stroke-width="7.2"/g) ?? []).length >= 2 && !/stroke="#E0314A" stroke-width="7.2"/.test(none));
+  assert.ok(Math.hypot(w.x - geometry.WORLD.x, w.y - geometry.WORLD.y) < 3, "Core's world rides the orbit's tube");
+  assert.deepEqual(geometry.ringSpans(0.3), [{ front: true, start: 0, length: 149.1 }], "30%: front half only");
+  assert.deepEqual(geometry.ringSpans(0.65), [{ front: true, start: 0, length: 248.5 }, { front: false, start: 0, length: 74.55 }], "65%: front full, back 30%");
+  assert.deepEqual(geometry.ringSpans(0.18, 0.4), [{ front: true, start: 198.8, length: 49.7 }, { front: false, start: 0, length: 39.76 }], "unknown: a short arc across the halves");
+  const ring = geometry.familyMarkSvg("core", { id: "p-", progress: 0.65 });
+  assert.match(ring, /data-core-orbit-progress="0.65"/);
+  assert.equal((ring.match(/stroke="#E0314A" stroke-width="6"/g) ?? []).length, 2, "both halves carry crimson");
+  const frameAt = ring.indexOf('<g id="p-keyhole-frame">');
+  assert.ok(ring.indexOf('stroke="#E0314A"') < frameAt && ring.lastIndexOf('stroke="#E0314A"') > frameAt, "the back half under the keyhole, the front over it");
+  assert.ok(ring.lastIndexOf('<g id="p-world">') > ring.lastIndexOf('stroke="#E0314A"'), "the world always on top");
+  const none = geometry.familyMarkSvg("core", { id: "n-", progress: 0 });
+  assert.doesNotMatch(none, /stroke="#E0314A" stroke-width="6"/); assert.match(none, /<g id="n-orbit-back"/, "the chrome track stays whole at 0%");
 });
 
-test("components: the emblem goes Alone below 48 px; the lockup; OrbitProgress; the family row; About", () => {
+test("components: the micro orb below 64 px; OrbitProgress; the family row; About with the CORE BY ETERNAL lockup", () => {
   const small = renderToStaticMarkup(React.createElement(marks.CoreEmblem, { size: 40 }));
-  const big = renderToStaticMarkup(React.createElement(marks.CoreEmblem, { size: 48 }));
-  assert.match(small, /data-core-emblem="alone"/); assert.match(big, /data-core-emblem="orbit"/); assert.match(big, /viewBox="0 0 180 180"/);
-  assert.doesNotMatch(small, /rotate\(-20\)/, "Alone: the heart without its orbit");
+  const big = renderToStaticMarkup(React.createElement(marks.CoreEmblem, { size: 64 }));
+  assert.match(small, /data-core-emblem="micro"/); assert.match(big, /data-core-emblem="orbit"/); assert.match(big, /viewBox="0 0 256 256"/);
+  assert.doesNotMatch(small, /orbit-back/, "Micro: no ring");
   assert.match(renderToStaticMarkup(React.createElement(marks.CoreEmblem, { size: 64, branch: "jarvis", variant: "flat" })), /data-core-emblem="flat"/);
-  assert.match(renderToStaticMarkup(React.createElement(marks.CoreLockup, {})), /CORE<\/span>.*by Eternal/s);
+  assert.match(renderToStaticMarkup(React.createElement(marks.SmallFamilyMark, { branch: "jarvis", size: 24 })), /data-core-emblem="micro"/);
   const progress = renderToStaticMarkup(React.createElement(marks.OrbitProgress, { progress: 0.64, label: "Updating Core" }));
-  assert.match(progress, /role="progressbar"/); assert.match(progress, /aria-valuenow="64"/); assert.match(progress, /data-core-orbit-dash="64 36.01"/);
+  assert.match(progress, /role="progressbar"/); assert.match(progress, /aria-valuenow="64"/); assert.match(progress, /data-core-orbit-dash="64 36.01"/); assert.match(progress, /aspect-ratio:1 \/ 1/);
   assert.match(renderToStaticMarkup(React.createElement(marks.OrbitProgress, {})), /data-core-orbit-progress="busy"/);
   const row = renderToStaticMarkup(React.createElement(marks.FamilyRow, {}));
-  assert.equal((row.match(/data-core-family=/g) ?? []).length, 6); assert.match(row, /data-core-family="core" data-core-family-highlight="1"/);
+  assert.equal((row.match(/data-core-family=/g) ?? []).length, 7); assert.match(row, /data-core-family="core" data-core-family-highlight="1"/);
   const copy = look.coreLookCopy("en");
-  const about = renderToStaticMarkup(React.createElement(marks.CoreAbout, { version: "3.4.6", copy: { title: "CORE", maker: copy.maker, tagline: copy.tagline, credit: copy.credit, family: copy.family, update: copy.update } }));
-  assert.match(about, /data-core-about-mark=""[^>]*>Mark IV</); assert.match(about, /Update 6/); assert.match(about, /Playhub · Andrea Sgarro \(LoZazaMastro\)/);
-  // 3.5 (wordmarks): the CORE wordmark is the title and no large family mark sits beside it; the family row stays.
-  assert.match(about, /data-core-wordmark="core"/, "About's title is the CORE wordmark");
-  assert.doesNotMatch(about, /data-core-family-mark=|data-core-family-row=/, "3.5 (Vonn): no family mark and no family row in About");
+  const about = renderToStaticMarkup(React.createElement(marks.CoreAbout, { version: "3.5.0", copy: { title: "CORE", maker: copy.maker, tagline: copy.tagline, credit: copy.credit, family: copy.family, update: copy.update } }));
+  assert.match(about, /data-core-about-mark=""[^>]*>Mark V</); assert.match(about, /Update 0/); assert.match(about, /Playhub · Andrea Sgarro \(LoZazaMastro\)/);
+  assert.match(about, /data-core-brand-wordmark="coreByEternal"/, "About's title is the CORE BY ETERNAL lockup");
+  assert.doesNotMatch(about, /data-core-maker=/, "the lockup carries the maker: no separate maker line");
+  assert.doesNotMatch(about, /data-core-family-mark=|data-core-family-row=/, "no family mark and no family row in About");
+  assert.match(renderToStaticMarkup(React.createElement(marks.MakerLine, { maker: "by Eternal" })), /data-core-brand-wordmark="eternal"/, "the maker line is the ETERNAL wordmark");
   assert.deepEqual(geometry.markOf("3.4.2"), { mark: "Mark IV", update: 2 }); assert.deepEqual(geometry.markOf("v3.10.0"), { mark: "Mark X", update: 0 });
   assert.equal(geometry.markOf("2.9.1"), undefined); assert.equal(geometry.markOf(undefined), undefined);
 });
@@ -124,17 +124,17 @@ test("the beats, number for number: spark, Eternal, worlds, light-arc, ignition,
   assert.equal(f(0.66).orbitDraw, 0); assert.ok(near(f(1.36).orbitDraw, 1), "the orbit sweeps in");
   assert.ok(near(f(1.22).eternalHeart.opacity, 1) && near(f(3.05).eternalHeart.opacity, 0), "Eternal's diamond glints in, and gives way");
   const worlds = f(1.45 + 0.06 * 2 + 0.27).worlds;
-  assert.equal(worlds.length, 5); assert.ok(worlds[2].opacity > 0.99 && worlds[4].opacity < 0.99, "they stagger in 60 ms apart");
-  const a = f(1.48).worlds[1], b = f(2.75).worlds[1], start = timeline.orbitPoint(75), end = timeline.orbitPoint(102);
+  assert.equal(worlds.length, 6); assert.ok(worlds[2].opacity > 0.99 && worlds[4].opacity < 0.99, "they stagger in 60 ms apart");
+  const a = f(1.48).worlds[1], b = f(2.75).worlds[1], start = timeline.orbitPoint(37), end = timeline.orbitPoint(64);
   assert.ok(near(a.x, start.x, 1e-6) && near(b.x, end.x, 1e-6), "and glide 27 degrees");
-  assert.ok(f(2.66).worlds.slice(1).every(w => w.opacity < 1e-9) && f(2.66).worlds[0].opacity > 0.99, "the four others fade by 2.65 s; Core's stays");
+  assert.ok(f(2.66).worlds.slice(1).every(w => w.opacity < 1e-9) && f(2.66).worlds[0].opacity > 0.99, "the five others fade by 2.65 s; Core's stays");
   assert.ok(f(2.57).pulse.opacity === 0 && f(2.83).pulse.opacity > 0.99 && f(3.11).pulse.opacity === 0, "the light-arc 2.58-3.08 s");
   assert.ok(f(2.88).heart.opacity === 0 && near(f(3.45).heart.opacity, 1), "the heart ignites 2.88-3.45 s");
   assert.ok(f(3.2).heart.scale > 1.68, "with an easeOutBack pop");
   assert.ok(near(f(3.55).lock.scale, 1) && near(f(4.75).lock.scale, 1.88) && near(f(4.75).lock.pivotY, 388), "the zoom: 1 to 1.88 about the head");
-  assert.ok(near(f(4.35).shell, 0) && near(f(3.65).shell, 1), "stem and family orbit fade 3.65-4.35 s");
+  assert.ok(near(f(4.35).shell, 0) && near(f(3.65).shell, 1), "the keyhole and family orbit fade 3.65-4.35 s");
   assert.ok(f(3.82).bezel === 0 && near(f(4.55).bezel, 1) && f(4.05).heroOrbit === 0 && near(f(4.72).heroOrbit, 1), "hero bezel and orbit emerge");
-  assert.ok(f(4.6).heart.scale !== f(4.9).heart.scale && near(f(4.75).heart.scale / 2.24, 1 + 0.03 * Math.sin(0.15 * 3.8)), "breathing after 4.6 s");
+  assert.ok(f(4.6).heart.scale !== f(4.9).heart.scale && near(f(4.75).heart.scale / timeline.HEART_ON_HERO, 1 + 0.03 * Math.sin(0.15 * 3.8)), "breathing after 4.6 s");
   assert.ok(f(4.35).wordmark.opacity === 0 && near(f(4.95).wordmark.opacity, 1) && near(f(4.35).wordmark.tracking, 0.48) && near(f(5.05).wordmark.tracking, 0.34), "CORE 4.35-4.95 s, 0.48em to 0.34em");
   assert.ok(near(f(6.56).lock.opacity, 0) && near(f(6.56).lock.scale, 1.88 * 0.92), "the emblem recedes 8% and fades by 6.56 s");
   assert.ok(f(6.02).home.opacity === 0 && near(f(6.02).home.y, 18) && near(f(6.6).home.opacity, 1) && near(f(6.6).home.y, 0), "Home slides up 18 px, 6.02-6.60 s");
@@ -207,8 +207,8 @@ test("the player: one overlay with the master's stage, frames drawn, the sound's
   const played = player.playBoot("full", { doc: p.doc, now: p.now, raf: p.raf, cancelRaf: p.cancelRaf, reduced: false, sound });
   const overlay = p.doc.getElementById(player.BOOT_OVERLAY_ID);
   assert.ok(overlay); assert.match(overlay.innerHTML, /viewBox="0 0 1600 900"/); assert.match(overlay.innerHTML, /id="cb-keyholeHeadSolid"/);
-  assert.equal(overlay.querySelectorAll("[data-boot-world]").length, 5);
-  assert.match(overlay.querySelector("#cb-branchHeartSlot").innerHTML, /#5A0E1B/, "Core's heart");
+  assert.equal(overlay.querySelectorAll("[data-boot-world]").length, 6);
+  assert.match(overlay.querySelector("#cb-branchHeartSlot").innerHTML, /#4A1120/, "Core's heart");
   assert.equal(overlay.querySelector('[data-boot="wordmark"]').textContent, "CORE");
   for (let i = 0; i < 5.2 * 60; i++) p.advance(1000 / 60);
   assert.equal(overlay.querySelector("#cb-heroBezelBg").getAttribute("opacity"), "1.000");
@@ -220,7 +220,8 @@ test("the player: one overlay with the master's stage, frames drawn, the sound's
   assert.equal(p.doc.getElementById(player.BOOT_OVERLAY_ID), null);
   assert.equal(p.doc.querySelector("[data-core-home-one]").style.transform, "", "Home is left where it belongs");
   const other = player.bootSceneMarkup("aincrad");
-  assert.match(other, /#3D125C/, "another branch can play"); assert.match(other, /id="cb-heroBezelRim"[^>]*stroke="#B44CFF"/);
+  assert.match(other, /stop-color="#B44CFF"/, "another branch can play: its world and heart"); assert.match(other, /id="cb-heroWorldDot"><g transform="scale\(1\.1\) translate\(-128 -128\)"><g id="cb-world">/, "the landed orb carries its world");
+  assert.match(player.bootSceneMarkup("eternal"), /id="cb-heroWorldDot"><\/g>/, "Eternal's orb has no world, by design");
 });
 
 test("any button skips: a short fade, the sound stops, then the overlay is gone", async () => {
@@ -292,7 +293,7 @@ test("bounce physics: the emblem stays inside, reflects off walls, and each hit 
     if (hit.hit) colours.push(hit.colour);
   }
   assert.ok(colours.length > 50);
-  assert.deepEqual(colours.slice(0, 5), ["#B44CFF", "#FF8A1F", "#D9F23A", "#39D0FF", "#E0314A"], "crimson, purple, tangerine, acid green, cyan, round again");
+  assert.deepEqual(colours.slice(0, 6), ["#B44CFF", "#FF7A1A", "#D9F23A", "#22B8FF", "#2EA043", "#E0314A"], "crimson, purple, Sunny's orange, acid green, Jarvis blue, Latveria green, round again");
   const wall = { x: 500, y: 500, vx: -1, vy: 0.2, width: 1000, height: 1000, hx: 100, hy: 70, colour: 0, corners: 0 };
   L.stepBounce(wall, 1, 1000);
   assert.ok(wall.vx > 0 && wall.x === 100, "reflects off the left wall");
@@ -326,7 +327,7 @@ test("cards: none at first, one at a time with fades, in turn; Orbit's worlds ci
   assert.equal(L.cardAt(L.CARD.FIRST + L.CARD.SHOW + L.CARD.GAP + 4000, list).card.title, "B");
   assert.equal(L.cardAt(L.CARD.FIRST + 4000, []), null);
   const worlds = L.orbitWorlds(0, 42);
-  assert.equal(JSON.stringify(worlds.map(w => w.colour)), JSON.stringify(["#E0314A", "#B44CFF", "#FF8A1F", "#D9F23A", "#39D0FF"]));
+  assert.equal(JSON.stringify(worlds.map(w => w.colour)), JSON.stringify(["#E0314A", "#B44CFF", "#FF7A1A", "#D9F23A", "#22B8FF", "#2EA043"]));
   assert.ok(worlds[0].front, "Core's world starts in front");
   assert.notEqual(L.orbitWorlds(10, 42)[0].t, worlds[0].t);
   assert.equal(L.mode("orbit"), "orbit"); assert.equal(L.mode("dvd"), "bounce");
@@ -378,9 +379,7 @@ test("3.4.6 polish: the trail's crimson dots keep their colour; no unused defs i
   const main = fs.readFileSync(new URL("../screensaver/main.js", import.meta.url), "utf8");
   assert.match(main, /red: trailSeq\+\+ % 5 === 0/);
   assert.match(main, /p\.red \? CRIMSON : PLAT/);
-  const dir = new URL("../../../docs/eternal/brand/marks/2.5d/", import.meta.url);
-  for (const name of ["core-alone.svg", "eternal-hero.svg", "eternal-family.svg", "jarvis-16.svg"]) {
-    const svg = fs.readFileSync(new URL(name, dir), "utf8");
+  for (const [name, svg] of [["core alone", art.FAMILY_EMBLEMS.core.alone], ["core micro", art.FAMILY_EMBLEMS.core.micro], ["eternal hero", art.FAMILY_EMBLEMS.eternal.hero], ["eternal keyhole", geometry.familyMarkSvg("eternal", { id: "" })], ["jarvis micro", art.FAMILY_EMBLEMS.jarvis.micro]]) {
     for (const m of svg.matchAll(/<(?:linearGradient|radialGradient|filter|clipPath)\b[^>]*\bid="([^"]+)"/g))
       assert.ok(svg.includes(`url(#${m[1]})`), `${name}: ${m[1]} is unused`);
   }

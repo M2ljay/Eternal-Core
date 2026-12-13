@@ -132,7 +132,7 @@ test("Z26: Core's notification and toast mark is Core's own emblem", () => {
   const geometry = loadTs("coreMarkGeometry.ts", {}, cache);
   const notif = loadTs("coreQamNotifications.ts", {}, cache);
   const brand = geometry.emblemSvg("core", "alone", "core-notif-", 20);
-  assert.ok(notif.NOTIF_ICONS.core.length > 1000, "the brand art, not a three-circle glyph");
+  assert.match(notif.NOTIF_ICONS.core, /stroke-width="18"/, "the brand art (Mark V: the micro-alone orb at 20 px), not a three-circle glyph");
   assert.equal(notif.NOTIF_ICONS.core.replace(/ width="20" height="20" aria-hidden="true"/, ""), brand.replace(/ width="[^"]*" height="[^"]*"/, ""));
   const decky = source("decky.ts");
   assert.match(decky, /emblemSvg\("core", "alone", "core-toast-", 32\)/);

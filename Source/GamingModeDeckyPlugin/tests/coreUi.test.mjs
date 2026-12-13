@@ -158,7 +158,7 @@ function checkSheet(sheet) {
   assert.match(css, /_HdHeader\._HdHeader[^{]*\{[^}]*background-color:transparent/, "clear top bar");
   assert.match(css, /_FtBasic\._FtBasic[^{]*\{[^}]*background-color:transparent/, "clear button-hint bar");
   // 3.4.15 (item 1): the wordmark's ink starts where the rows' icons start (28 px).
-  assert.match(css, /url\("http:\/\/127\.0\.0\.1:1337\/plugins\/Playhub\/assets\/w\.png"\) 26\.6px 18px \/ \d+px 26px/, "the mark on the Steam menu (3.5: the CORE wordmark), top left");
+  assert.match(css, /url\("http:\/\/127\.0\.0\.1:1337\/plugins\/Playhub\/assets\/w\.png"\) 24\.4px 22px \/ 162px 36px/, "the mark on the Steam menu (Mark V: the CORE BY ETERNAL lockup), top left");
   // Context menus: the Context board, with the Steam menu's left bar for focus and crimson danger text.
   // 3.3.11 (TV: the menu showed no panel): solid gunmetal, no outline, the float corner token.
   assert.match(css, /_CmContents\._CmContents\{[^}]*background-color:#1A1D21[^}]*box-shadow:none[^}]*outline:none[^}]*border-radius:var\(--core-radius-float, 8px\)/, "gunmetal panel, no outline, the float corner token");
