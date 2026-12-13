@@ -97,22 +97,29 @@ function ClearAll(props: { store: () => any }) {
 // focus, which this panel is not: the focus walked below the fold and the list stood still (the same trap as Quick Access
 // > Core in 3.4.27, coreQam3427.ts). So the panel follows its own focus: each focus that lands outside the tab scroller's
 // visible part scrolls it by the distance needed (followQuickFocus).
+//
+// 3.5.1 TV pass: still no scroll. The follower alone could not fix it, because Core's Focusable stayed between Steam's
+// scroll panel and Steam's list, and Steam's own scroll-into-view answers only for the panel nearest the focus. So the
+// wrapper is gone: Clear all and Steam's list are siblings in Steam's own tab tree (a fragment, no Focusable of Core's
+// in between), which is how the list sat before 3.4.21 added Clear all. The follower stays as a second line, on Steam's
+// container, and now skips boxes that cannot scroll; the container's data-core-notif-follow says what it last did.
 export const NOTIF_FOLLOW_ATTRIBUTE = "data-core-notif-follow";
 function NotificationsPanel(props: { panel: any; store: () => any }) {
   const anchor = React.useRef<HTMLSpanElement | null>(null);
   React.useEffect(() => {
     const root = anchor.current?.parentElement;
     if (!root) return undefined;
-    try { root.setAttribute(NOTIF_FOLLOW_ATTRIBUTE, ""); } catch { /* Diagnostics only. */ }
-    const stop = followQuickFocus(root);
+    const note = (outcome: string) => { try { root.setAttribute(NOTIF_FOLLOW_ATTRIBUTE, outcome); } catch { /* Diagnostics only. */ } };
+    note("ready");
+    const stop = followQuickFocus(root, note);
     return () => { stop(); try { root.removeAttribute(NOTIF_FOLLOW_ATTRIBUTE); } catch { /* Gone. */ } };
   }, []);
   return (
-    <Focusable flow-children="column" data-core-notif-panel="">
-      <span ref={anchor} style={{ display: "none" }} />
+    <>
+      <span ref={anchor} style={{ display: "none" }} data-core-notif-panel="" />
       <ClearAll store={props.store} />
       {props.panel}
-    </Focusable>
+    </>
   );
 }
 

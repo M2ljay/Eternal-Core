@@ -39,15 +39,17 @@ test("Notifications: the panel follows the controller's focus with Steam's tab s
   anchor.props.ref.current = { parentElement: panel };
   // The anchor's ref object is the one useRef handed the component: point it at the fake panel, then run the effect.
   const undo = effects[0]();
-  assert.ok(attrs.has(clear.NOTIF_FOLLOW_ATTRIBUTE), "the panel says it follows");
+  assert.equal(attrs.get(clear.NOTIF_FOLLOW_ATTRIBUTE), "ready", "the container says it follows");
   listeners.focusin({ target: { getBoundingClientRect: () => ({ top: 700, bottom: 760 }) } });
   assert.equal(scroller.scrollTop, 760 - (688 - 12), "scrolled by the distance needed, 12 px clear of the edge");
+  assert.equal(attrs.get(clear.NOTIF_FOLLOW_ATTRIBUTE), "scrolled");
   listeners.focusin({ target: { getBoundingClientRect: () => ({ top: 300, bottom: 360 }) } });
   assert.equal(scroller.scrollTop, 84, "a row already in view moves nothing");
   undo();
   assert.equal(listeners.focusin, undefined, "removed with the panel");
   assert.ok(!attrs.has(clear.NOTIF_FOLLOW_ATTRIBUTE));
-  assert.match(source("coreNotificationsClear.tsx"), /followQuickFocus\(root\)/);
+  assert.match(source("coreNotificationsClear.tsx"), /followQuickFocus\(root, note\)/);
+  assert.doesNotMatch(source("coreNotificationsClear.tsx"), /<Focusable flow-children="column" data-core-notif-panel/, "no wrapper between Steam's scroller and its list");
 });
 
 test("Media: an unshaped read element draws no focus (the page-sized plate and left bar)", () => {
@@ -99,4 +101,16 @@ test("Jarvis address: a typed address without a scheme is taken as http", () => 
   assert.equal(mod.jarvisAddress(""), "");
   assert.equal(mod.jarvisConnectionWords("it-IT").saved, "salvato");
   assert.equal(mod.jarvisConnectionWords("xx").answers, "Answers with");
+});
+
+test("Quick Access scroller: a box that may scroll but has nothing to scroll is passed over", () => {
+  const qam = loadTs("coreQam3427.ts", { "./decky": { DFL: {}, SP_REACT: { createElement: () => null } } }, new Map());
+  const outer = { scrollHeight: 2000, clientHeight: 600, parentElement: null, closest: () => null };
+  const inner = { scrollHeight: 400, clientHeight: 400, parentElement: outer, closest: () => null };
+  const row = { parentElement: inner, closest: () => null, ownerDocument: { defaultView: { getComputedStyle: () => ({ overflowY: "auto" }) } } };
+  assert.equal(qam.quickScroller(row), outer, "the inner box has nothing to scroll");
+});
+
+test("Settings > Core > Backup can be opened by name (the tour and Core's own links)", () => {
+  assert.match(source("dashboardSections.ts"), /export const SETTINGS_PAGES = \[[^\]]*"backup"[^\]]*\] as const;/);
 });

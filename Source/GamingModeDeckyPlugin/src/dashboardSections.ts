@@ -58,7 +58,8 @@ export function registerSettingsLink(open: (category?: string) => void) { settin
 // The pages of Steam Settings > Core a link may name: a Settings category or a section page (3.4.16; Task manager 3.4.17).
 // 3.4.20 (X1): Streaming joins Core's pages; "updates", "system" and "task-manager" stay names a link may use (they open
 // Steam's System page, Streaming and Health: coreSettingsMergeModel.ts).
-export const SETTINGS_PAGES = ["updates", "plugins", "health", "system", "task-manager", "streaming"] as const;
+// 3.5.1 (tour: Backup never reached): Backup joins the pages Core can be opened at.
+export const SETTINGS_PAGES = ["updates", "plugins", "health", "system", "task-manager", "streaming", "backup"] as const;
 export const isSettingsPage = (value: unknown) => isSettingsCategory(value) || (SETTINGS_PAGES as readonly unknown[]).includes(value);
 // 3.4.19 (W3): whether Steam Settings shows a category's page (coreSettingsMerge.tsx settingsPageShown, registered by
 // index.tsx beside the link, so the UI Tour can ask without importing the merge).

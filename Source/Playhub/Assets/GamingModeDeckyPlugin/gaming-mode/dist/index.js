@@ -12746,8 +12746,13 @@ function quickScroller(element) {
             if (node.closest?.(".ph-controls"))
                 continue;
             const overflow = view?.getComputedStyle?.(node)?.overflowY ?? "";
-            if (/auto|scroll/.test(overflow))
-                return node;
+            if (!/auto|scroll/.test(overflow))
+                continue;
+            // 3.5.1: a box that may scroll but has nothing to scroll is passed over (scrolling it moves nothing).
+            const height = Number(node.scrollHeight), client = Number(node.clientHeight);
+            if (Number.isFinite(height) && Number.isFinite(client) && client > 0 && height <= client + 1)
+                continue;
+            return node;
         }
     }
     catch { /* None. */ }
@@ -12755,7 +12760,8 @@ function quickScroller(element) {
 }
 // Follows the focus inside `root` (Core's tab): each focus that lands outside the scroller's visible part scrolls it. Answers
 // the undo.
-function followQuickFocus(root) {
+// `note` (3.5.1) hears each outcome ("scrolled", "visible", "no-scroller"), for the tour's diagnostics.
+function followQuickFocus(root, note) {
     if (!root?.addEventListener)
         return () => { };
     const follow = (event) => {
@@ -12763,13 +12769,16 @@ function followQuickFocus(root) {
             const target = event?.target;
             if (!target?.getBoundingClientRect)
                 return;
-            const scroller = quickScroller(root);
-            if (!scroller?.getBoundingClientRect)
+            const scroller = quickScroller(target) ?? quickScroller(root);
+            if (!scroller?.getBoundingClientRect) {
+                note?.("no-scroller");
                 return;
+            }
             const box = target.getBoundingClientRect(), view = scroller.getBoundingClientRect();
             const delta = quickScrollDelta(box, view);
             if (delta)
                 scroller.scrollTop = Math.max(0, Number(scroller.scrollTop) + delta);
+            note?.(delta ? "scrolled" : "visible");
         }
         catch { /* Steam's own scrolling stands. */ }
     };
@@ -18119,7 +18128,8 @@ function registerSettingsLink(open) { settingsLink = open; return () => { if (se
 // The pages of Steam Settings > Core a link may name: a Settings category or a section page (3.4.16; Task manager 3.4.17).
 // 3.4.20 (X1): Streaming joins Core's pages; "updates", "system" and "task-manager" stay names a link may use (they open
 // Steam's System page, Streaming and Health: coreSettingsMergeModel.ts).
-const SETTINGS_PAGES = ["updates", "plugins", "health", "system", "task-manager", "streaming"];
+// 3.5.1 (tour: Backup never reached): Backup joins the pages Core can be opened at.
+const SETTINGS_PAGES = ["updates", "plugins", "health", "system", "task-manager", "streaming", "backup"];
 const isSettingsPage = (value) => isSettingsCategory(value) || SETTINGS_PAGES.includes(value);
 // 3.4.19 (W3): whether Steam Settings shows a category's page (coreSettingsMerge.tsx settingsPageShown, registered by
 // index.tsx beside the link, so the UI Tour can ask without importing the merge).
@@ -109041,6 +109051,12 @@ function ClearAll(props) {
 // focus, which this panel is not: the focus walked below the fold and the list stood still (the same trap as Quick Access
 // > Core in 3.4.27, coreQam3427.ts). So the panel follows its own focus: each focus that lands outside the tab scroller's
 // visible part scrolls it by the distance needed (followQuickFocus).
+//
+// 3.5.1 TV pass: still no scroll. The follower alone could not fix it, because Core's Focusable stayed between Steam's
+// scroll panel and Steam's list, and Steam's own scroll-into-view answers only for the panel nearest the focus. So the
+// wrapper is gone: Clear all and Steam's list are siblings in Steam's own tab tree (a fragment, no Focusable of Core's
+// in between), which is how the list sat before 3.4.21 added Clear all. The follower stays as a second line, on Steam's
+// container, and now skips boxes that cannot scroll; the container's data-core-notif-follow says what it last did.
 const NOTIF_FOLLOW_ATTRIBUTE = "data-core-notif-follow";
 function NotificationsPanel(props) {
     const anchor = _global_SP_REACT.useRef(null);
@@ -109048,17 +109064,18 @@ function NotificationsPanel(props) {
         const root = anchor.current?.parentElement;
         if (!root)
             return undefined;
-        try {
-            root.setAttribute(NOTIF_FOLLOW_ATTRIBUTE, "");
+        const note = (outcome) => { try {
+            root.setAttribute(NOTIF_FOLLOW_ATTRIBUTE, outcome);
         }
-        catch { /* Diagnostics only. */ }
-        const stop = followQuickFocus(root);
+        catch { /* Diagnostics only. */ } };
+        note("ready");
+        const stop = followQuickFocus(root, note);
         return () => { stop(); try {
             root.removeAttribute(NOTIF_FOLLOW_ATTRIBUTE);
         }
         catch { /* Gone. */ } };
     }, []);
-    return (SP_JSX.jsxs(Focusable$1, { "flow-children": "column", "data-core-notif-panel": "", children: [SP_JSX.jsx("span", { ref: anchor, style: { display: "none" } }), SP_JSX.jsx(ClearAll, { store: props.store }), props.panel] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { ref: anchor, style: { display: "none" }, "data-core-notif-panel": "" }), SP_JSX.jsx(ClearAll, { store: props.store }), props.panel] }));
 }
 // Registered for qam.ts (QAM_TABS_DECORATOR), which calls it after every render. Answers the uninstaller.
 function installNotificationsClear() {

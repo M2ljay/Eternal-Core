@@ -140,24 +140,30 @@ export function quickScroller(element: any): any {
     for (let node = element?.parentElement; node; node = node.parentElement) {
       if (node.closest?.(".ph-controls")) continue;
       const overflow = view?.getComputedStyle?.(node)?.overflowY ?? "";
-      if (/auto|scroll/.test(overflow)) return node;
+      if (!/auto|scroll/.test(overflow)) continue;
+      // 3.5.1: a box that may scroll but has nothing to scroll is passed over (scrolling it moves nothing).
+      const height = Number(node.scrollHeight), client = Number(node.clientHeight);
+      if (Number.isFinite(height) && Number.isFinite(client) && client > 0 && height <= client + 1) continue;
+      return node;
     }
   } catch { /* None. */ }
   return undefined;
 }
 // Follows the focus inside `root` (Core's tab): each focus that lands outside the scroller's visible part scrolls it. Answers
 // the undo.
-export function followQuickFocus(root: any): () => void {
+// `note` (3.5.1) hears each outcome ("scrolled", "visible", "no-scroller"), for the tour's diagnostics.
+export function followQuickFocus(root: any, note?: (outcome: string) => void): () => void {
   if (!root?.addEventListener) return () => {};
   const follow = (event: any) => {
     try {
       const target = event?.target;
       if (!target?.getBoundingClientRect) return;
-      const scroller = quickScroller(root);
-      if (!scroller?.getBoundingClientRect) return;
+      const scroller = quickScroller(target) ?? quickScroller(root);
+      if (!scroller?.getBoundingClientRect) { note?.("no-scroller"); return; }
       const box = target.getBoundingClientRect(), view = scroller.getBoundingClientRect();
       const delta = quickScrollDelta(box, view);
       if (delta) scroller.scrollTop = Math.max(0, Number(scroller.scrollTop) + delta);
+      note?.(delta ? "scrolled" : "visible");
     } catch { /* Steam's own scrolling stands. */ }
   };
   root.addEventListener("focusin", follow);
