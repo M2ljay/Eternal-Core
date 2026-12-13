@@ -16,6 +16,7 @@
 
 import { makeDisplayPayload } from "./coreNotifyTypes";
 import { isRoutineToast } from "./coreToastFilter";
+import { chimeReplacesSteam } from "./coreToastStyle";
 
 export const NOTIFY_KINDS = ["achievement", "message", "invite", "friend", "download", "screenshot", "controller", "warning", "system", "community"] as const;
 export type NotifyKind = typeof NOTIFY_KINDS[number];
@@ -30,13 +31,19 @@ export type NotifySettings = {
   visible_kinds: Record<NotifyKind, boolean>;
   sounds: boolean;
   volume_overlay: boolean;
+  // 3.5.1 (Mark V, Settings > Notifications): keep a screenshot when a Rare, Ultra Rare or Mastered unlock pops. Stored;
+  // Core has no in-game screenshot call to make yet (docs/eternal/CORE-UI.md, "3.5.1 toasts and achievements").
+  auto_screenshot: boolean;
   // "standalone" when the settings were carried over from the standalone plugin's file (main.py core_notify_settings).
   imported_from?: string;
 };
 
 const byKind = <T,>(value: (kind: NotifyKind) => T) => Object.fromEntries(NOTIFY_KINDS.map(kind => [kind, value(kind)])) as Record<NotifyKind, T>;
+// 3.5.1 (Mark V toast spec): Bottom center is the default place (quick_settings/core_notifications.py moves a place the
+// user never chose there once).
+export const DEFAULT_NOTIFY_POSITION: NotifyPosition = "bottom-center";
 export const DEFAULT_NOTIFY_SETTINGS: NotifySettings = {
-  enabled: true, position: "bottom-right", duration_by_kind: byKind(() => DEFAULT_DURATION_MS), visible_kinds: byKind(() => true), sounds: true, volume_overlay: true,
+  enabled: true, position: DEFAULT_NOTIFY_POSITION, auto_screenshot: false, duration_by_kind: byKind(() => DEFAULT_DURATION_MS), visible_kinds: byKind(() => true), sounds: true, volume_overlay: true,
 };
 
 export const clampDuration = (value: unknown): number => {
@@ -56,6 +63,7 @@ export function normalizeNotifySettings(raw: any): NotifySettings {
     visible_kinds: byKind(kind => visible[kind] !== false),
     sounds: source.sounds !== false,
     volume_overlay: source.volume_overlay !== false,
+    auto_screenshot: source.auto_screenshot === true,
     ...(typeof source.imported_from === "string" && source.imported_from ? { imported_from: source.imported_from } : {}),
   };
 }
@@ -280,7 +288,9 @@ export function installNotifyHook(deps: NotifyHookDeps): NotifyHook {
       if (!undoShow) return false;
       const undoSound = patch(store, "ChooseSound", original => function (this: any, target: any, notification: any) {
         let silent = false;
-        try { silent = deps.quiet?.() === true || (deps.active() && !deps.sounds()); } catch { silent = false; }
+        // 3.5.1 (Mark V chimes): while Core draws the toast, Core's own chime replaces Steam's sound for the kinds it
+        // chimes (coreToastStyle.ts chimeReplacesSteam); Steam's sound stays for messages, invites and the rest.
+        try { silent = deps.quiet?.() === true || (deps.active() && (!deps.sounds() || chimeReplacesSteam(target?.strTest))); } catch { silent = false; }
         return silent ? null : original.call(this, target, notification);
       });
       if (!undoSound) { undoShow(); return false; }

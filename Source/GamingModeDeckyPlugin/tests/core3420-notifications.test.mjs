@@ -134,13 +134,16 @@ test("X22: the toast: 340 px frosted obsidian, a 3 px full-height crimson left b
   // Core's own toast window draws the same card.
   const ps = plugin("quick_settings/helper/core_toast.ps1");
   assert.equal(plugin("../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/quick_settings/helper/core_toast.ps1"), ps, "the shipped copy matches");
-  assert.match(ps, /\$cardW = \[Math\]::Round\(340 \* \$px\)/);
-  assert.match(ps, /\$card\.Background = Brush "#EB0C0E12"; \$card\.BorderBrush = Brush "#1AFFFFFF"/, "rgba(12, 14, 18, 0.92) and a white 10% border");
-  assert.match(ps, /\$iconPx = \[Math\]::Round\(34 \* \$px\)/);
+  // 3.5.1 (Mark V pill, supersedes X22's 340 px card): 270-420 px hugging its content, rgba(11, 13, 18, 0.94) and a
+  // white 12% border; a 36 px icon tile.
+  assert.match(ps, /\$minW = \[Math\]::Round\(270 \* \$px\); \$maxW = \[Math\]::Round\(420 \* \$px\)/);
+  assert.match(ps, /\$card\.Background = Brush "#F00B0D12"; \$card\.BorderBrush = \$lineBrush/);
+  assert.match(ps, /else \{ Brush "#1FFFFFFF" \}/, "the white 12% border");
+  assert.match(ps, /\$iconPx = \[Math\]::Round\(36 \* \$px\)/);
   assert.match(ps, /\$tile\.Background = Brush "#0FFFFFFF"/, "the icon tile at white 6%");
-  // 3.4.22 (Z26): Core's real emblem (embedded PNG of the brand art), never a hand-drawn reactor.
-  assert.match(ps, /elseif \(\$isCore -and \(\$r = Emblem \(\[Math\]::Round\(22 \* \$px\)\)\)\)/, "Core's emblem for Core's toasts, no generic (i)");
-  assert.match(ps, /\$coreEmblemPng = "iVBORw0KGgo/, "a PNG");
+  // 3.5.1: Core's Mark V micro orb, drawn from the brand master's geometry (never the old embedded PNG).
+  assert.match(ps, /elseif \(\$isCore -or \(\$tone -eq "core" -and \$kind -eq "system"\)\) \{ \$icon = CoreOrb \$markPx \}/, "Core's orb for Core's toasts, no generic (i)");
+  assert.doesNotMatch(ps, /\$coreEmblemPng/);
   assert.doesNotMatch(ps, /function Reactor/);
   assert.match(ps, /\$enterMs = 220; \$fadeMs = 180; \$exitMs = 280/);
   assert.match(ps, /\$back = \[System\.Windows\.Media\.Animation\.BackEase\]::new\(\); \$back\.EasingMode = "EaseOut"/, "the slight overshoot");

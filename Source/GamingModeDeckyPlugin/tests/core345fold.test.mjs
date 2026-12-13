@@ -31,7 +31,7 @@ test("A1. Steam's categories are classified as upstream does; the payload never 
 
 test("A2. settings: per-category durations clamped to 2-12 s in half seconds, every kind present, positions checked", () => {
   const s = plain(notify.normalizeNotifySettings({ position: "middle", duration_by_kind: { achievement: 900, message: 7300, invite: "x" }, visible_kinds: { system: false } }));
-  assert.equal(s.position, "bottom-right");
+  assert.equal(s.position, "bottom-center", "3.5.1: Bottom center is the default place");
   assert.equal(s.duration_by_kind.achievement, 2000);
   assert.equal(s.duration_by_kind.message, 7500);
   assert.equal(s.duration_by_kind.invite, 5000);
@@ -81,7 +81,9 @@ test("A5. the hook takes over Steam's toast only while active, keeps Steam's sou
   assert.equal(emitted[0].kind, "achievement");
   assert.equal(emitted[0].title, "First Blood");
   assert.equal(emitted[0].image, "https://cdn.steamstatic.com/a.jpg");
-  assert.equal(store.ChooseSound(target, {}), "sound", "Steam's sound stays");
+  // 3.5.1 (Mark V chimes): Core's trophy chime replaces Steam's achievement sound; a message keeps Steam's sound.
+  assert.equal(store.ChooseSound(target, {}), null, "Core's chime instead of Steam's achievement sound");
+  assert.equal(store.ChooseSound({ strTest: "Friend Message" }, {}), "sound", "Steam's sound stays for a message");
   sounds = false;
   assert.equal(store.ChooseSound(target, {}), null);
   active = false;
@@ -428,7 +430,7 @@ test("C3. wiring: Settings > Notifications, Look > Launch screen, installed at s
   const center = source("ControlCenter.tsx");
   assert.match(center, /notifications: <NotificationsSettings locale=\{locale\} \/>/);
   assert.match(center, /<LaunchScreenSettings locale=\{locale\} \/>/);
-  assert.match(source("index.tsx"), /installCoreFold\(\(\) => currentLocale\)/);
+  assert.match(source("index.tsx"), /installCoreFold\(\(\) => currentLocale, toast => toaster\.toast\(/);
   const main = root("main.py");
   for (const name of ["core_notify_settings", "core_notify_save", "core_notify_emit", "core_notify_active", "core_launch_settings", "core_launch_save"]) assert.match(main, new RegExp(`async def ${name}\\(`));
   assert.match(main, /notify\.stop_volume\(\)/, "the volume helper ends with the backend");

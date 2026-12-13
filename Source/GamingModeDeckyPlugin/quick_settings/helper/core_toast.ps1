@@ -1,10 +1,18 @@
 # Eternal Core 3.4.5: one of Steam's notifications in Core's look (quick_settings/core_notifications.py).
-# 3.4.20 (X22, Gemini's toast spec): a 340 px (Big Picture px) frosted obsidian card, 7 px corners, a 3 px full-height
-# crimson bar at its left edge (replacing 3.4.18's top hairline), a 34 px contextual icon tile (the art: achievement icon,
-# avatar, game icon; Core's emblem for Core's own toasts; a glyph otherwise), the title bold in near-white and the
-# line under it in steel. It lifts in once on arrival (220 ms, a slight overshoot; opacity only when Windows' animations
-# are off), holds for the time the user chose for its category, and fades out. Hidden, never activated, click-through: it
-# can never take focus from a game or from Big Picture.
+# 3.5.1 (Mark V, one toast system; docs/eternal/MARK-V-ACHIEVEMENTS.md): the compact pill. 270 to 420 Big Picture px wide,
+# hugging its content; 12 px corners; rgba(11, 13, 18, 0.94) with a 1 px rgba(255, 255, 255, 0.12) border; a 4 px inset
+# bar at the left in the toast's tone; a 36 px icon (the art when there is one, else Core's drawn marks: the Mark V
+# micro orb for Core, a ringed chevron for a download, Jarvis's five voice bars, the trophy, the controller's picture
+# from the PC or its glyph); a kicker line (ACHIEVEMENT UNLOCKED, RARE 6.1 %, CONTROLLER CONNECTED...) with the
+# HARDCORE badge and the points, the title, and the line under it. Tones (payload "tone", src/coreToastStyle.ts): core,
+# download, achievement and controller crimson #E0314A; jarvis cyan #39D0FF; hardcore #F5C451; controller-off slate
+# #CBD5E1 with the picture dimmed and struck through; mastery the six-stone Infinity bar and hairline. The rarity tier
+# (payload "tier", src/coreRarity.ts) sets an achievement's bar: Rare #F5C451, Ultra Rare crimson to #F5C451 with the
+# same hairline, Mastered the Infinity stones. Placements: the four corners, Top center and Bottom center (the default),
+# inside the lane a Steam panel leaves (payload lane_left / lane_right: a centred toast re-centres there).
+# It lifts in once on arrival (220 ms, a slight overshoot; opacity only when Windows' animations are off), holds for the
+# time the user chose for its category, and fades out. Hidden, never activated, click-through: it can never take focus
+# from a game or from Big Picture.
 # Folded in from Playhub Notifications 1.3.1, helpers/PlayhubNotificationsWpf.ps1, Copyright (c) 2026 LoZazaMastro,
 # MIT licence (THIRD-PARTY-NOTICES.md): the window setup (extended styles, HTTRANSPARENT, MA_NOACTIVATE), the placement
 # per position, the image loading and the enter/hold/exit timeline with its safety close. The themes are not carried.
@@ -53,7 +61,17 @@ try { [void][CoreToastWin32]::SetProcessDpiAwarenessContext([IntPtr]::new(-4)) }
 
 try { $Payload = Get-Content -LiteralPath $PayloadPath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { exit 21 }
 
-function Brush([string]$Hex) { return [System.Windows.Media.SolidColorBrush]::new([System.Windows.Media.ColorConverter]::ConvertFromString($Hex)) }
+
+function Color([string]$Hex) { return [System.Windows.Media.ColorConverter]::ConvertFromString($Hex) }
+function Brush([string]$Hex) { return [System.Windows.Media.SolidColorBrush]::new((Color $Hex)) }
+# A linear gradient over $Hexes, evenly spaced; vertical (top to bottom) or horizontal (left to right).
+function Gradient([string[]]$Hexes, [bool]$Vertical) {
+    $g = [System.Windows.Media.LinearGradientBrush]::new()
+    $g.StartPoint = [System.Windows.Point]::new(0, 0)
+    $g.EndPoint = if ($Vertical) { [System.Windows.Point]::new(0, 1) } else { [System.Windows.Point]::new(1, 0) }
+    for ($i = 0; $i -lt $Hexes.Count; $i++) { $g.GradientStops.Add([System.Windows.Media.GradientStop]::new((Color $Hexes[$i]), $i / [Math]::Max(1, $Hexes.Count - 1))) }
+    return $g
+}
 function Ease([string]$Mode) { $e = [System.Windows.Media.Animation.CubicEase]::new(); $e.EasingMode = $Mode; return $e }
 function Animate($Target, [System.Windows.DependencyProperty]$Property, [double]$From, [double]$To, [int]$Ms, [string]$Mode, [scriptblock]$Done = $null) {
     $a = [System.Windows.Media.Animation.DoubleAnimation]::new($From, $To, [TimeSpan]::FromMilliseconds($Ms))
@@ -76,16 +94,19 @@ function Glyph([string]$Kind) {
         default { return [char]0xE946 }
     }
 }
-function Load-Image([string]$Path, [double]$Size) {
+function Bitmap([string]$Path) {
     if ([string]::IsNullOrWhiteSpace($Path) -or -not (Test-Path -LiteralPath $Path)) { return $null }
     try {
         $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Path).Path)
         $bitmap = [System.Windows.Media.Imaging.BitmapImage]::new()
         $bitmap.BeginInit(); $bitmap.CacheOption = "OnLoad"; $bitmap.StreamSource = [System.IO.MemoryStream]::new($bytes); $bitmap.EndInit(); $bitmap.Freeze()
-        $img = [System.Windows.Controls.Image]::new(); $img.Source = $bitmap; $img.Width = $Size; $img.Height = $Size; $img.Stretch = "UniformToFill"
-        [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
-        return $img
+        return $bitmap
     } catch { return $null }
+}
+function Picture($Source, [double]$Size, [string]$Stretch) {
+    $img = [System.Windows.Controls.Image]::new(); $img.Source = $Source; $img.Width = $Size; $img.Height = $Size; $img.Stretch = $Stretch
+    [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
+    return $img
 }
 function Text([string]$Value, [double]$Size, [string]$Hex, [bool]$Bold) {
     $t = [System.Windows.Controls.TextBlock]::new()
@@ -94,115 +115,216 @@ function Text([string]$Value, [double]$Size, [string]$Hex, [bool]$Bold) {
     if ($Bold) { $t.FontWeight = [System.Windows.FontWeights]::SemiBold }
     return $t
 }
+# Drawn marks: SVG geometry on a WPF canvas, scaled by a Viewbox. An SVG circle's stroke is centred on its radius; a WPF
+# Ellipse draws its stroke inside its box, so the box grows by half the stroke.
+function ShapePath([string]$Data, [string]$Fill, [string]$Stroke = "", [double]$Thick = 0) {
+    $p = [System.Windows.Shapes.Path]::new(); $p.Data = [System.Windows.Media.Geometry]::Parse($Data)
+    if ($Fill) { $p.Fill = Brush $Fill }
+    if ($Stroke) { $p.Stroke = Brush $Stroke; $p.StrokeThickness = $Thick; $p.StrokeStartLineCap = "Round"; $p.StrokeEndLineCap = "Round"; $p.StrokeLineJoin = "Round" }
+    return $p
+}
+function Circle([double]$Cx, [double]$Cy, [double]$R, [string]$Fill, [string]$Stroke = "", [double]$Thick = 0) {
+    $e = [System.Windows.Shapes.Ellipse]::new(); $o = $R + $Thick / 2; $e.Width = 2 * $o; $e.Height = 2 * $o
+    [System.Windows.Controls.Canvas]::SetLeft($e, $Cx - $o); [System.Windows.Controls.Canvas]::SetTop($e, $Cy - $o)
+    if ($Fill) { $e.Fill = Brush $Fill }
+    if ($Stroke) { $e.Stroke = Brush $Stroke; $e.StrokeThickness = $Thick }
+    return $e
+}
+function Fit($Canvas, [double]$Size) { $v = [System.Windows.Controls.Viewbox]::new(); $v.Width = $Size; $v.Height = $Size; $v.Child = $Canvas; return $v }
+function Board([double]$Side) { $c = [System.Windows.Controls.Canvas]::new(); $c.Width = $Side; $c.Height = $Side; return $c }
+
+# 3.5.1: Core's Mark V micro orb, FAMILY_EMBLEMS.core.micro of src/coreMarkArt.ts (the brand master's art): the platinum
+# bezel (r 83, 18 wide) and, scaled 1.66 about the centre, the three crimson reactor blades, the crimson ring and the
+# white-hot core. tests/core3501-toasts.test.mjs checks these paths against the master.
+$CoreOrbBlades = @(
+    "M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z",
+    "M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z",
+    "M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z"
+)
+function CoreOrb([double]$Size) {
+    $c = Board 256
+    $c.Children.Add((Circle 128 128 83 "" "#FFDCE4EE" 18)) | Out-Null
+    $heart = [System.Windows.Controls.Canvas]::new()
+    $moves = [System.Windows.Media.TransformGroup]::new()
+    $moves.Children.Add([System.Windows.Media.ScaleTransform]::new(1.66, 1.66)); $moves.Children.Add([System.Windows.Media.TranslateTransform]::new(128, 128))
+    $heart.RenderTransform = $moves
+    foreach ($d in $CoreOrbBlades) { $heart.Children.Add((ShapePath $d "#FFE0314A")) | Out-Null }
+    $heart.Children.Add((Circle 0 0 13 "" "#FFE0314A" 3.6)) | Out-Null
+    $heart.Children.Add((Circle 0 0 9 "#FFFFFFFF")) | Out-Null
+    $c.Children.Add($heart) | Out-Null
+    return Fit $c $Size
+}
+# Jarvis's voice core: five rounded cyan bars (the Jarvis micro heart's geometry, in Jarvis cyan #39D0FF).
+function VoiceBars([double]$Size) {
+    $c = Board 72
+    foreach ($bar in @(@(7.6, 28, 16), @(19.6, 18, 36), @(31.6, 10, 52), @(43.6, 18, 36), @(55.6, 28, 16))) {
+        $r = [System.Windows.Shapes.Rectangle]::new(); $r.Width = 8.8; $r.Height = $bar[2]; $r.RadiusX = 4.4; $r.RadiusY = 4.4; $r.Fill = Brush "#FF39D0FF"
+        [System.Windows.Controls.Canvas]::SetLeft($r, $bar[0]); [System.Windows.Controls.Canvas]::SetTop($r, $bar[1]); $c.Children.Add($r) | Out-Null
+    }
+    return Fit $c $Size
+}
+# A download with no art: a platinum ring and a crimson chevron over a tray.
+function DownloadMark([double]$Size) {
+    $c = Board 64
+    $c.Children.Add((Circle 32 32 26 "" "#FFDCE4EE" 4)) | Out-Null
+    $c.Children.Add((ShapePath "M 32 17 L 32 37 M 23 29 L 32 38 L 41 29" "" "#FFE0314A" 4.5)) | Out-Null
+    $c.Children.Add((ShapePath "M 21 45 L 43 45" "" "#FFE0314A" 4)) | Out-Null
+    return Fit $c $Size
+}
+# The trophy: cup, handles, stem and base, in the tone's colour.
+function Trophy([double]$Size, [string]$Hex) {
+    $c = Board 64
+    $c.Children.Add((ShapePath "M 20 10 H 44 V 24 A 12 12 0 0 1 20 24 Z" $Hex)) | Out-Null
+    $c.Children.Add((ShapePath "M 20 14 H 12 C 12 24 16 28 21 29 M 44 14 H 52 C 52 24 48 28 43 29" "" $Hex 3.5)) | Out-Null
+    $c.Children.Add((ShapePath "M 29 35 H 35 V 44 H 29 Z M 22 46 H 42 V 52 H 22 Z" $Hex)) | Out-Null
+    return Fit $c $Size
+}
 
 $kind = [string]$Payload.kind
+$tone = [string]$Payload.tone; if ([string]::IsNullOrWhiteSpace($tone)) { $tone = "core" }
+$tier = [string]$Payload.tier
 $title = [string]$Payload.title
 $detail = if (-not [string]::IsNullOrWhiteSpace([string]$Payload.body)) { [string]$Payload.body } else { [string]$Payload.subtitle }
+$kicker = [string]$Payload.kicker
+$badge = [string]$Payload.badge
+$points = 0; try { $points = [int]$Payload.points } catch { $points = 0 }
 $duration = [Math]::Max(2000, [int]$Payload.duration_ms)
-$position = [string]$Payload.position; if ([string]::IsNullOrWhiteSpace($position)) { $position = "bottom-right" }
-# 3.4.6 (queue 1): a Steam panel open on the toast's side (Quick Access on the right, the Steam menu on the left) never
-# has the toast over it. 3.5 (3.4.9 tour 69: moved to the middle of the edge, the toast sat over Home's cover row): it
-# keeps its corner and steps in just past the panel ($inset, a share of the screen's width: Quick Access with its rail
-# about 26 %, the Steam menu about 18 %).
-$avoid = [string]$Payload.avoid
-$inset = 0.0
-if ($avoid -eq "right" -and $position -like "*right") { $inset = 0.26 } elseif ($avoid -eq "left" -and $position -like "*left") { $inset = 0.18 }
+$position = [string]$Payload.position; if ([string]::IsNullOrWhiteSpace($position)) { $position = "bottom-center" }
+# 3.4.6 (queue 1) and 3.5.1: a Steam panel open on one side (Quick Access on the right, the Steam menu on the left) is
+# never under the toast: the toast stays in the lane the panel leaves (shares of the screen's width from
+# core_notifications.py toast_lane), corner toasts keep their side and a centred toast re-centres in the lane.
+$laneLeft = 0.0; $laneRight = 1.0
+try { if ($null -ne $Payload.lane_left) { $laneLeft = [Math]::Min(0.5, [Math]::Max(0.0, [double]$Payload.lane_left)) } } catch {}
+try { if ($null -ne $Payload.lane_right) { $laneRight = [Math]::Max(0.5, [Math]::Min(1.0, [double]$Payload.lane_right)) } } catch {}
 
-# 3.5 (tour 69): tighter to the corner (24 px from the edges, was 40) and a slimmer card.
 # 3.4.20 (X22): the spec's sizes are Big Picture's CSS px; on the TV one of them is $px window units (1080 / 758). The
-# card is 340 x 64 of them; the window is the card plus $inner on every side, room for the card's soft shadow
-# (0 18 42 at 75%), and the card's edge keeps its 3.5 distance from the screen's edges ($margin + 8).
+# window is the card plus $inner on every side (room for the card's soft shadow), and the card keeps 32 px from the
+# screen's edges ($margin + 8). 3.5.1: the card hugs its content between 270 and 420 px.
 $px = 1080 / 758
-$cardW = [Math]::Round(340 * $px); $cardH = [Math]::Round(64 * $px); $inner = 40
-$W = $cardW + 2 * $inner; $H = $cardH + 2 * $inner; $margin = 24
+$inner = 40; $margin = 24
 $edge = $margin + 8 - $inner
-# 3.4.14 (3.4.13 tour 71: bottom right, the card sat over the footer's hints, OPTIONS / SELECT / BACK): a bottom toast
-# clears Big Picture's footer band, 44 of the TV's 758 CSS px (the hints' 41 px and a little air), as a share of the
-# screen's height so it holds at any resolution; the right and left margins stay $margin.
+$minW = [Math]::Round(270 * $px); $maxW = [Math]::Round(420 * $px)
+# 3.4.14 (3.4.13 tour 71): a bottom toast clears Big Picture's footer band, 44 of the TV's 758 CSS px.
 $footerShare = 44 / 758
 $window = [System.Windows.Window]::new()
 $window.WindowStyle = "None"; $window.ResizeMode = "NoResize"; $window.ShowInTaskbar = $false; $window.ShowActivated = $false
 $window.Topmost = $true; $window.AllowsTransparency = $true; $window.Background = [System.Windows.Media.Brushes]::Transparent
-$window.Focusable = $false; $window.IsHitTestVisible = $false; $window.Width = $W; $window.Height = $H; $window.WindowStartupLocation = "Manual"
+$window.Focusable = $false; $window.IsHitTestVisible = $false; $window.SizeToContent = "WidthAndHeight"; $window.WindowStartupLocation = "Manual"
 $sw = [System.Windows.SystemParameters]::PrimaryScreenWidth; $sh = [System.Windows.SystemParameters]::PrimaryScreenHeight
-$window.Left = if ($position -like "*left") { $edge + $inset * $sw } elseif ($position -like "*center") { ($sw - $W) / 2 } else { $sw - $W - $edge - $inset * $sw }
-$window.Top = if ($position -like "top*") { $edge } else { $sh - $H - $edge - [Math]::Round($footerShare * $sh) }
+$guessW = $maxW + 2 * $inner; $guessH = [Math]::Round(72 * $px) + 2 * $inner
+$window.Left = if ($position -like "*left") { $laneLeft * $sw + $edge } elseif ($position -like "*center") { $laneLeft * $sw + (($laneRight - $laneLeft) * $sw - $guessW) / 2 } else { $laneRight * $sw - $guessW - $edge }
+$window.Top = if ($position -like "top*") { $edge } else { $sh - $guessH - $edge - [Math]::Round($footerShare * $sh) }
 
-# 3.4.20 (X22): rgba(12, 14, 18, 0.92) with a 1 px rgba(255, 255, 255, 0.1) border, 7 px corners, the soft drop shadow.
-# WPF cannot blur what is behind another window, so the "frost" is the 92 % obsidian alone.
-$radius = [Math]::Round(7 * $px)
+# The tone's accent and the bar's brush. The rarity tier refines an achievement's bar (src/coreRarity.ts).
+$Infinity = @("#FF38BDF8", "#FFB44CFF", "#FFE0314A", "#FFFF8A1F", "#FFF5C451", "#FF34D399")
+$nova = $Payload.nova -eq $true -or $tone -eq "mastery" -or $tier -eq "mastered"
+$accentHex = switch ($tone) { "jarvis" { "#FF39D0FF" } "hardcore" { "#FFF5C451" } "controller-off" { "#FFCBD5E1" } default { "#FFE0314A" } }
+if (-not $nova -and $tier -eq "rare") { $accentHex = "#FFF5C451" }
+if (-not $nova -and $tier -eq "progress") { $accentHex = "#FFCBD5E1" }
+$barBrush = if ($nova) { Gradient $Infinity $true } elseif ($tier -eq "ultra") { Gradient @("#FFE0314A", "#FFF5C451") $true } else { Brush $accentHex }
+$lineBrush = if ($nova) { Gradient $Infinity $false } elseif ($tier -eq "ultra") { Gradient @("#FFE0314A", "#FFF5C451") $false } else { Brush "#1FFFFFFF" }
+
+# 3.5.1: rgba(11, 13, 18, 0.94), the 1 px rgba(255, 255, 255, 0.12) border (or the tier's hairline), 12 px corners.
+# WPF cannot blur what is behind another window, so the "frost" is the 94 % obsidian alone.
+$radius = [Math]::Round(12 * $px)
 $card = [System.Windows.Controls.Border]::new()
-$card.Margin = [System.Windows.Thickness]::new($inner); $card.Background = Brush "#EB0C0E12"; $card.BorderBrush = Brush "#1AFFFFFF"
+$card.Margin = [System.Windows.Thickness]::new($inner); $card.Background = Brush "#F00B0D12"; $card.BorderBrush = $lineBrush
 $card.BorderThickness = [System.Windows.Thickness]::new(1); $card.CornerRadius = [System.Windows.CornerRadius]::new($radius)
+$card.MinWidth = $minW; $card.MaxWidth = $maxW
 $shadow = [System.Windows.Media.Effects.DropShadowEffect]::new(); $shadow.Color = [System.Windows.Media.Colors]::Black; $shadow.Direction = 270
 $shadow.ShadowDepth = [Math]::Round(18 * $px * 0.5); $shadow.BlurRadius = [Math]::Round(42 * $px * 0.6); $shadow.Opacity = .75; $card.Effect = $shadow
 $window.Content = $card
 
-# Columns: the bar and the left padding (18 px), the 34 px icon, a 12 px gap, the text, the right padding (16 px).
+# Columns: the bar's lane (18 px), the 36 px icon, a 12 px gap, the text, the right padding (16 px).
 $grid = [System.Windows.Controls.Grid]::new()
-foreach ($w in @((18 * $px), (34 * $px), (12 * $px), -1, (16 * $px))) { $c = [System.Windows.Controls.ColumnDefinition]::new(); $c.Width = if ($w -lt 0) { [System.Windows.GridLength]::new(1, "Star") } else { [System.Windows.GridLength]::new([Math]::Round($w)) }; $grid.ColumnDefinitions.Add($c) }
+foreach ($w in @((18 * $px), (36 * $px), (12 * $px), -1, (16 * $px))) { $c = [System.Windows.Controls.ColumnDefinition]::new(); $c.Width = if ($w -lt 0) { [System.Windows.GridLength]::new(1, "Star") } else { [System.Windows.GridLength]::new([Math]::Round($w)) }; $grid.ColumnDefinitions.Add($c) }
+$grid.Margin = [System.Windows.Thickness]::new(0, [Math]::Round(11 * $px), 0, [Math]::Round(11 * $px))
 $card.Child = $grid
-# The card's corners clip what is inside it (the bar runs the full height and follows the rounded left edge).
-$grid.Add_SizeChanged({ try { $grid.Clip = [System.Windows.Media.RectangleGeometry]::new([System.Windows.Rect]::new(0, 0, $grid.ActualWidth, $grid.ActualHeight), [Math]::Max(0, $radius - 1), [Math]::Max(0, $radius - 1)) } catch {} })
 
-# 3.4.20 (X22): Core's crimson accent is a 3 px bar down the whole left edge (3.4.13's top hairline is gone).
-# 3.4.25 (AE3, Gold Nova): a game's 100 % or a RetroAchievements Mastery (payload "nova") takes gold #F5C451 instead.
-$nova = $Payload.nova -eq $true
-$accent = [System.Windows.Controls.Border]::new(); $accent.Background = Brush $(if ($nova) { "#FFF5C451" } else { "#FFE0314A" }); $accent.Width = [Math]::Max(3, [Math]::Round(3 * $px))
+# 3.5.1: the 4 px inset bar, rounded, 8 px in from the card's left edge and clear of its top and bottom.
+$accent = [System.Windows.Controls.Border]::new(); $accent.Background = $barBrush; $accent.Width = [Math]::Max(3, [Math]::Round(4 * $px))
+$accent.CornerRadius = [System.Windows.CornerRadius]::new([Math]::Round(2 * $px)); $accent.Margin = [System.Windows.Thickness]::new([Math]::Round(8 * $px), 0, 0, 0)
 $accent.HorizontalAlignment = "Left"; $accent.VerticalAlignment = "Stretch"
 [System.Windows.Controls.Grid]::SetColumn($accent, 0); $grid.Children.Add($accent) | Out-Null
 
-# The 34 px icon tile: rgba(255, 255, 255, 0.06), 6 px corners.
-$iconPx = [Math]::Round(34 * $px)
-# 3.4.25 (AE3): Gold Nova's shimmer, a soft radial gold behind the icon (added before the tile, so it sits behind it),
-# centred on the icon (18 px padding + half the 34 px tile); it plays once with the arrival.
+# The 36 px icon tile: rgba(255, 255, 255, 0.06), 8 px corners.
+$iconPx = [Math]::Round(36 * $px)
+# 3.4.25 (AE3): the mastery shimmer, a soft radial glow behind the icon, played once with the arrival.
 $shimmer = $null
 if ($nova) {
     $shimmerPx = [Math]::Round(60 * $px)
     $glow = [System.Windows.Media.RadialGradientBrush]::new()
-    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.ColorConverter]::ConvertFromString("#D9F5C451"), 0))
-    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.ColorConverter]::ConvertFromString("#55F5C451"), 0.45))
-    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.ColorConverter]::ConvertFromString("#00F5C451"), 1))
+    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new((Color "#D9F5C451"), 0))
+    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new((Color "#55B44CFF"), 0.45))
+    $glow.GradientStops.Add([System.Windows.Media.GradientStop]::new((Color "#0038BDF8"), 1))
     $shimmer = [System.Windows.Shapes.Ellipse]::new(); $shimmer.Width = $shimmerPx; $shimmer.Height = $shimmerPx; $shimmer.Fill = $glow; $shimmer.Opacity = 0
     $shimmer.HorizontalAlignment = "Left"; $shimmer.VerticalAlignment = "Center"; $shimmer.IsHitTestVisible = $false
-    $shimmer.Margin = [System.Windows.Thickness]::new([Math]::Round((18 + 17) * $px - $shimmerPx / 2), 0, 0, 0)
+    $shimmer.Margin = [System.Windows.Thickness]::new([Math]::Round((18 + 18) * $px - $shimmerPx / 2), 0, 0, 0)
     $shimmer.RenderTransformOrigin = [System.Windows.Point]::new(0.5, 0.5); $shimmer.RenderTransform = [System.Windows.Media.ScaleTransform]::new(0.6, 0.6)
     [System.Windows.Controls.Grid]::SetColumn($shimmer, 0); [System.Windows.Controls.Grid]::SetColumnSpan($shimmer, 3); $grid.Children.Add($shimmer) | Out-Null
 }
-$tile = [System.Windows.Controls.Border]::new(); $tile.Width = $iconPx; $tile.Height = $iconPx; $tile.Background = Brush "#0FFFFFFF"; $tile.CornerRadius = [System.Windows.CornerRadius]::new([Math]::Round(6 * $px)); $tile.ClipToBounds = $true
+$tile = [System.Windows.Controls.Border]::new(); $tile.Width = $iconPx; $tile.Height = $iconPx; $tile.Background = Brush "#0FFFFFFF"; $tile.CornerRadius = [System.Windows.CornerRadius]::new([Math]::Round(8 * $px)); $tile.ClipToBounds = $true
 $tile.VerticalAlignment = "Center"
 [System.Windows.Controls.Grid]::SetColumn($tile, 1); $grid.Children.Add($tile) | Out-Null
-# 3.4.22 (Z26, Vonn: "Core's notification icon is used nowhere else"): Core's own toasts (Core's title, from Core and
-# its plugins) carry Core's real emblem, the small mark of Quick Access > Core's title and the Steam menu (the brand
-# masters' art, coreMarkGeometry.ts emblemSvg("core", "alone"), rendered to a 64 px PNG and embedded here so nothing
-# else has to ship with the script). Never a hand-drawn glyph.
-$coreEmblemPng = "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"
-function Emblem([double]$Size) {
-    try {
-        $bitmap = [System.Windows.Media.Imaging.BitmapImage]::new()
-        $bitmap.BeginInit(); $bitmap.CacheOption = "OnLoad"; $bitmap.StreamSource = [System.IO.MemoryStream]::new([System.Convert]::FromBase64String($coreEmblemPng)); $bitmap.EndInit(); $bitmap.Freeze()
-        $img = [System.Windows.Controls.Image]::new(); $img.Source = $bitmap; $img.Width = $Size; $img.Height = $Size; $img.Stretch = "Uniform"
-        [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($img, [System.Windows.Media.BitmapScalingMode]::HighQuality)
-        return $img
-    } catch { return $null }
-}
+
+# The icon: the toast's own art first (achievement badge, game art, avatar, the PC's controller picture), else Core's
+# drawn mark for the tone, else the kind's glyph. 3.5.1 (Vonn, Mark V): Core's own toasts carry the Mark V micro orb.
 $isCore = $title -match '^Core(\s|$|\u00B7)'
-$art = Load-Image ([string]$Payload.image) $iconPx
-if ($art) { $tile.Child = $art } elseif ($isCore -and ($r = Emblem ([Math]::Round(22 * $px)))) { $r.HorizontalAlignment = "Center"; $r.VerticalAlignment = "Center"; $tile.Child = $r } else {
+$markPx = [Math]::Round(26 * $px)
+$artSource = Bitmap ([string]$Payload.image)
+$icon = $null
+try {
+    if ($artSource -and $tone -eq "controller-off") {
+        # Disconnected: the same picture, grey and dimmed (its own alpha kept as the mask), struck through in slate.
+        $gray = [System.Windows.Media.Imaging.FormatConvertedBitmap]::new($artSource, [System.Windows.Media.PixelFormats]::Gray8, $null, 0)
+        $icon = [System.Windows.Controls.Grid]::new()
+        $pic = Picture $gray $iconPx "Uniform"; $pic.OpacityMask = [System.Windows.Media.ImageBrush]::new($artSource); $pic.Opacity = 0.45
+        $icon.Children.Add($pic) | Out-Null
+        $slash = [System.Windows.Shapes.Line]::new(); $slash.X1 = $iconPx * 0.18; $slash.Y1 = $iconPx * 0.82; $slash.X2 = $iconPx * 0.82; $slash.Y2 = $iconPx * 0.18
+        $slash.Stroke = Brush "#FFCBD5E1"; $slash.StrokeThickness = [Math]::Max(2, [Math]::Round(2 * $px)); $slash.StrokeStartLineCap = "Round"; $slash.StrokeEndLineCap = "Round"
+        $icon.Children.Add($slash) | Out-Null
+    } elseif ($artSource) {
+        $icon = Picture $artSource $iconPx $(if ($tone -like "controller*") { "Uniform" } else { "UniformToFill" })
+    } elseif ($tone -eq "jarvis") { $icon = VoiceBars $markPx }
+    elseif ($tone -eq "download") { $icon = DownloadMark $markPx }
+    elseif ($tone -eq "achievement" -or $tone -eq "hardcore" -or $tone -eq "mastery") { $icon = Trophy $markPx $(if ($nova) { "#FFF5F7FA" } else { $accentHex }) }
+    elseif ($isCore -or ($tone -eq "core" -and $kind -eq "system")) { $icon = CoreOrb $markPx }
+} catch { $icon = $null }
+if ($icon) { $icon.HorizontalAlignment = "Center"; $icon.VerticalAlignment = "Center"; $tile.Child = $icon } else {
     $g = [System.Windows.Controls.TextBlock]::new(); $g.Text = [string](Glyph $kind); $g.FontFamily = [System.Windows.Media.FontFamily]::new("Segoe Fluent Icons, Segoe MDL2 Assets")
-    $g.FontSize = [Math]::Round(17 * $px); $g.Foreground = Brush $(if ($kind -eq "warning") { "#FFE0314A" } else { "#FFD6DCE4" }); $g.HorizontalAlignment = "Center"; $g.VerticalAlignment = "Center"; $tile.Child = $g
+    $g.FontSize = [Math]::Round(17 * $px); $g.Foreground = Brush $(if ($kind -eq "warning") { "#FFE0314A" } elseif ($tone -eq "controller-off") { "#FFCBD5E1" } else { "#FFD6DCE4" }); $g.HorizontalAlignment = "Center"; $g.VerticalAlignment = "Center"; $tile.Child = $g
 }
 
-# Title 13 px bold #F5F7FA, the line under it 11.5 px #9AA3AE.
+# Text: the kicker row (10.5 px, the accent; the HARDCORE badge and the points beside it), the title 13.5 px bold
+# #F5F7FA, the line under it 11.5 px #9AA3AE.
 $stack = [System.Windows.Controls.StackPanel]::new(); $stack.VerticalAlignment = "Center"
 [System.Windows.Controls.Grid]::SetColumn($stack, 3); $grid.Children.Add($stack) | Out-Null
-$head = Text $title ([Math]::Round(13 * $px, 1)) "#FFF5F7FA" $true; $head.FontWeight = [System.Windows.FontWeights]::Bold
+if (-not [string]::IsNullOrWhiteSpace($kicker) -or -not [string]::IsNullOrWhiteSpace($badge) -or $points -gt 0) {
+    $row = [System.Windows.Controls.StackPanel]::new(); $row.Orientation = "Horizontal"; $row.Margin = [System.Windows.Thickness]::new(0, 0, 0, [Math]::Round(2 * $px))
+    if (-not [string]::IsNullOrWhiteSpace($badge)) {
+        $pill = [System.Windows.Controls.Border]::new(); $pill.BorderBrush = Brush "#FFF5C451"; $pill.BorderThickness = [System.Windows.Thickness]::new(1)
+        $pill.CornerRadius = [System.Windows.CornerRadius]::new([Math]::Round(8 * $px)); $pill.Padding = [System.Windows.Thickness]::new([Math]::Round(5 * $px), 0, [Math]::Round(5 * $px), 0)
+        $pill.Margin = [System.Windows.Thickness]::new(0, 0, [Math]::Round(6 * $px), 0); $pill.VerticalAlignment = "Center"
+        $b = Text $badge.ToUpperInvariant() ([Math]::Round(9.5 * $px, 1)) "#FFF5C451" $true; $b.FontWeight = [System.Windows.FontWeights]::Bold; $pill.Child = $b
+        $row.Children.Add($pill) | Out-Null
+    }
+    if (-not [string]::IsNullOrWhiteSpace($kicker)) {
+        $k = Text $kicker.ToUpperInvariant() ([Math]::Round(10.5 * $px, 1)) $(if ($nova) { "#FFF5F7FA" } else { $accentHex }) $true; $k.VerticalAlignment = "Center"
+        $row.Children.Add($k) | Out-Null
+    }
+    if ($points -gt 0) {
+        $p = Text ("+" + $points) ([Math]::Round(10.5 * $px, 1)) "#FFF5C451" $true; $p.Margin = [System.Windows.Thickness]::new([Math]::Round(6 * $px), 0, 0, 0); $p.VerticalAlignment = "Center"
+        $row.Children.Add($p) | Out-Null
+    }
+    $stack.Children.Add($row) | Out-Null
+}
+$head = Text $title ([Math]::Round(13.5 * $px, 1)) "#FFF5F7FA" $true; $head.FontWeight = [System.Windows.FontWeights]::Bold
 $stack.Children.Add($head) | Out-Null
 if (-not [string]::IsNullOrWhiteSpace($detail)) { $d = Text $detail ([Math]::Round(11.5 * $px, 1)) "#FF9AA3AE" $false; $d.Margin = [System.Windows.Thickness]::new(0, [Math]::Round(2 * $px), 0, 0); $stack.Children.Add($d) | Out-Null }
 
 # 3.4.20 (X22): the arrival: from 18 px below (above, for a top toast) and 95 % size to its place over 220 ms with a
-# slight overshoot (cubic-bezier(0.22, 1.25, 0.36, 1); WPF's BackEase), opacity over 180 ms. With Windows' animations off
-# (reduced motion), opacity only. It plays once, when the toast arrives.
+# slight overshoot (WPF's BackEase), opacity over 180 ms. With Windows' animations off (reduced motion), opacity only. It
+# plays once, when the toast arrives; the exit fades and slips back a little the way it came.
 $motion = $true; try { $motion = [System.Windows.SystemParameters]::ClientAreaAnimation } catch {}
 $slide = [System.Windows.Media.TranslateTransform]::new(0, 0); $grow = [System.Windows.Media.ScaleTransform]::new(1, 1)
 $card.RenderTransformOrigin = [System.Windows.Point]::new(0.5, 0.5)
@@ -234,7 +356,7 @@ $card.Opacity = 0
 $window.Show()
 # 3.4.6 (queue 1: cards cut off at the right edge): WPF placed the window in its own units, which do not match the
 # screen when the process's DPI awareness changed after WPF started. Placed again in physical pixels inside the primary
-# screen's work area, from the window's real size, before the card fades in.
+# screen's work area, from the window's real size (3.5.1: the pill's own width), before the card fades in.
 function Place-Toast {
     try {
         $hwnd = [System.Windows.Interop.WindowInteropHelper]::new($window).Handle
@@ -242,12 +364,13 @@ function Place-Toast {
         $rect = New-Object CoreToastWin32+RECT
         if ($hwnd -eq [IntPtr]::Zero -or ($work.Right - $work.Left) -le 0 -or -not [CoreToastWin32]::GetWindowRect($hwnd, [ref]$rect)) { return }
         $w = $rect.Right - $rect.Left; $h = $rect.Bottom - $rect.Top
-        $scale = [Math]::Max(1.0, $w / [double]$W)
+        $scale = 1.0
+        try { $scale = [Math]::Max(1.0, [System.Windows.PresentationSource]::FromVisual($window).CompositionTarget.TransformToDevice.M11) } catch {}
         $gap = [int][Math]::Round($edge * $scale)
         $workW = $work.Right - $work.Left; $workH = $work.Bottom - $work.Top
         if ($w -gt $workW + 2 * [int][Math]::Round($inner * $scale)) { return }
-        $step = [int][Math]::Round($inset * $workW)
-        $x = if ($position -like "*left") { $work.Left + $gap + $step } elseif ($position -like "*center") { $work.Left + [int](($workW - $w) / 2) } else { $work.Right - $w - $gap - $step }
+        $laneL = $work.Left + [int][Math]::Round($laneLeft * $workW); $laneR = $work.Left + [int][Math]::Round($laneRight * $workW)
+        $x = if ($position -like "*left") { $laneL + $gap } elseif ($position -like "*center") { $laneL + [int](($laneR - $laneL - $w) / 2) } else { $laneR - $w - $gap }
         $footer = [int][Math]::Round($footerShare * $workH)
         $y = if ($position -like "top*") { $work.Top + $gap } else { $work.Bottom - $h - $gap - $footer }
         [void][CoreToastWin32]::SetWindowPos($hwnd, [CoreToastWin32]::HWND_TOPMOST, $x, $y, 0, 0, [CoreToastWin32]::SWP_NOSIZE -bor [CoreToastWin32]::SWP_NOACTIVATE)
@@ -263,7 +386,7 @@ if ($motion) {
         $size = [System.Windows.Media.Animation.DoubleAnimation]::new(0.95, 1, [TimeSpan]::FromMilliseconds($enterMs)); $size.EasingFunction = $back
         $grow.BeginAnimation($axis, $size)
     }
-    # 3.4.25 (AE3): the gold shimmer swells and fades once (~0.9 s) as the card arrives.
+    # 3.4.25 (AE3): the mastery shimmer swells and fades once (~0.9 s) as the card arrives.
     if ($shimmer) {
         $glowIn = [System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames]::new()
         $glowIn.KeyFrames.Add([System.Windows.Media.Animation.LinearDoubleKeyFrame]::new(0, [System.Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds(0)))) | Out-Null
@@ -275,12 +398,22 @@ if ($motion) {
             $swell = [System.Windows.Media.Animation.DoubleAnimation]::new(0.6, 1.45, [TimeSpan]::FromMilliseconds(900)); $swell.BeginTime = [TimeSpan]::FromMilliseconds(120); $swell.EasingFunction = Ease "EaseOut"
             $shimmer.RenderTransform.BeginAnimation($axis, $swell)
         }
+        # 3.5.1: the Infinity snap: the six stones sweep once down the bar as the card settles.
+        try {
+            $sweep = [System.Windows.Media.TranslateTransform]::new(0, -1); $barBrush.RelativeTransform = $sweep
+            $snap = [System.Windows.Media.Animation.DoubleAnimation]::new(-1, 0, [TimeSpan]::FromMilliseconds(900)); $snap.BeginTime = [TimeSpan]::FromMilliseconds(160); $snap.EasingFunction = Ease "EaseOut"
+            $sweep.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $snap)
+        } catch {}
     }
 }
 
 $hold = [Math]::Max(400, $duration - $enterMs - $exitMs)
 $exit = [System.Windows.Threading.DispatcherTimer]::new(); $exit.Interval = [TimeSpan]::FromMilliseconds($enterMs + $hold)
-$exit.Add_Tick({ $exit.Stop(); Animate $card ([System.Windows.UIElement]::OpacityProperty) 1 0 $exitMs "EaseIn" { Close-Toast } })
+$exit.Add_Tick({
+    $exit.Stop()
+    if ($motion) { Animate $slide ([System.Windows.Media.TranslateTransform]::YProperty) 0 ($dy / 2) $exitMs "EaseIn" }
+    Animate $card ([System.Windows.UIElement]::OpacityProperty) 1 0 $exitMs "EaseIn" { Close-Toast }
+})
 $exit.Start()
 $safety = [System.Windows.Threading.DispatcherTimer]::new(); $safety.Interval = [TimeSpan]::FromMilliseconds($enterMs + $hold + $exitMs + 2000)
 $safety.Add_Tick({ $safety.Stop(); Close-Toast }); $safety.Start()

@@ -1509,7 +1509,7 @@ export default definePlugin(() => {
   }));
   // 3.4.5: Core's notifications and launch screen, folded in from Playhub Notifications and Launch Curtain
   // (coreFoldRuntime.ts); each stands down while its standalone plugin is still loaded.
-  const stopCoreFold = installOptionalHook("Core notifications and launch screen", () => installCoreFold(() => currentLocale));
+  const stopCoreFold = installOptionalHook("Core notifications and launch screen", () => installCoreFold(() => currentLocale, toast => toaster.toast({ title: toast.title, body: toast.body, duration: 6000 })));
   const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })(), undefined, () => doNotDisturb.get()) ?? (() => {}));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
