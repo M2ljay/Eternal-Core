@@ -240,6 +240,8 @@ _VOICE_DEVICE_ID = re.compile(r"\{[0-9.]{1,32}\}\.\{[0-9A-Fa-f-]{36}\}")
 _VOICE_STATE_MAXIMUM = 32768
 # Jarvis (src/JarvisSection.tsx, agent MarkIIIHost.Jarvis.cs): the state carries the session's last turns.
 _JARVIS_STATE_MAXIMUM = 131072
+# 3.5.2 (Warp): a launch icon is a PNG of at most 1 MB from the agent, answered as a base64 data URL.
+_LAUNCH_ICON_MAXIMUM = 1500000
 _JARVIS_LISTEN_MODES = ("dictate", "talk")
 _JARVIS_TEXT_MAXIMUM = 2000
 # Stream mode's state (src/StreamSection.tsx): a few short fields.
@@ -1358,6 +1360,39 @@ class Plugin(QuickSettingsPlugin):
             return ""
         cleaned = "".join(character if character.isprintable() or character == "\n" else " " for character in value)
         return cleaned.strip()[:_JARVIS_TEXT_MAXIMUM]
+
+    # 3.5.2 (Warp; src/core3502Warp.ts, agent MarkIIIHost.LaunchIcons.cs): the game's high-resolution icon for Warp's ring
+    # (SteamGridDB, then the game's own executable), as a PNG data URL; "pending" while the agent still fetches it. The
+    # name (a ROM's shortcut name) is only SteamGridDB's search term.
+    async def core_launch_icon(self, appid, name=""):
+        if not isinstance(appid, int) or isinstance(appid, bool) or appid <= 0 or appid > 0xFFFFFFFF:
+            return {"ok": False, "error": "bad-request"}
+        name = "".join(character for character in name if character.isprintable()).strip()[:200] if isinstance(name, str) else ""
+        path = "/launch/icon?appid=" + str(appid) + ("&name=" + urllib.parse.quote(name, safe="") if name else "")
+        return await asyncio.to_thread(self._agent_local, "GET", path, timeout=12, maximum=_LAUNCH_ICON_MAXIMUM)
+
+    # The recently played and favourite games, for the agent's background icon fill (one every few seconds, agent side).
+    async def core_launch_icons_warm(self, items):
+        clean = []
+        for item in items[:64] if isinstance(items, list) else []:
+            appid = item.get("appid") if isinstance(item, dict) else None
+            if isinstance(appid, int) and not isinstance(appid, bool) and 0 < appid <= 0xFFFFFFFF:
+                name = item.get("name")
+                clean.append({"appid": appid, "name": name[:120] if isinstance(name, str) else ""})
+        if not clean:
+            return {"ok": False, "error": "empty"}
+        return await asyncio.to_thread(self._agent_local_json, "/launch/icons/warm", {"items": clean}, timeout=4, maximum=1024)
+
+    # Whether a SteamGridDB key is saved (never the key) and how many icons are cached.
+    async def core_launch_icons_state(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/launch/icons/state", timeout=4, maximum=1024)
+
+    # The SteamGridDB key typed in Big Picture (Settings > Core > Look > Launch screen). Never logged, never answered back;
+    # the agent checks it with SteamGridDB and saves it where the desktop app keeps it.
+    async def core_steamgriddb_key(self, value):
+        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,256}", value.strip()):
+            return {"ok": False, "error": "bad-key"}
+        return await asyncio.to_thread(self._agent_local_json, "/launch/icons/key", {"value": value.strip()}, timeout=20, maximum=1024)
 
     # Stream mode (src/StreamSection.tsx, src/streamMode.ts; agent MarkIIIHost.Stream.cs): while this PC
     # streams to another device, Core leaves the TV alone. The frontend reports Steam Remote Play, which

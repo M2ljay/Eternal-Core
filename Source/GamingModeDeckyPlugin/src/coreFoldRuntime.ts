@@ -7,7 +7,9 @@ import { call } from "./controlBackend";
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { foldState } from "./coreFoldState";
 import { installNotifyHook, reclaimStandaloneHook, standaloneNotifyRunning } from "./coreNotify";
-import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain, launchDialogVisible } from "./coreLaunchScreen";
+import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain, launchDialogVisible, launchDialogInfo } from "./coreLaunchScreen";
+import { launchIconFrom, recentApps, warmList, WARM_EVERY_MS, WARM_FIRST_MS } from "./core3502Warp"; // 3.5.2 (Warp)
+import { collectorFavorites, favoriteApps, favoritesCollection } from "./coreHomeTabs";
 import { launchCopy } from "./coreFoldLocale";
 import { favoriteArt } from "./coreFavoriteArt";
 import { coreNote } from "./coreNotes";
@@ -20,9 +22,36 @@ import { RARITY_KEY, rarityCache, readJson } from "./coreAchievements";
 
 const STAND_DOWN_POLL_MS = 4000;
 
+// 3.5.2 (Warp): the game's high-resolution icon from Core's agent (main.py core_launch_icon: SteamGridDB, then the game's
+// own executable; agent LaunchIcons.cs), remembered for this session once found. "pending": the agent is still fetching.
+const launchIcons = new Map<number, string>();
+export async function launchIcon(appid: number, name: string, ask: (appid: number, name: string) => Promise<any> = (id, title) => call("core_launch_icon", id, title) as Promise<any>): Promise<string | "pending" | undefined> {
+  const known = launchIcons.get(appid);
+  if (known) return known;
+  let answer: any;
+  try { answer = await ask(appid, name); } catch { return undefined; }
+  const url = launchIconFrom(answer);
+  if (url) { launchIcons.set(appid, url); return url; }
+  return answer?.error === "pending" ? "pending" : undefined;
+}
+// 3.5.2 (Warp): the recently played and favourite games, for the agent's background icon fill (a low rate, agent side).
+function warmLaunchIcons(host: any): void {
+  try {
+    const store = host.collectionStore;
+    const lists = store?.userCollections;
+    const collections = Array.isArray(lists) ? lists : lists && typeof lists.values === "function" ? Array.from(lists.values()) : [];
+    const favorites = favoriteApps(favoritesCollection(store), 40, collectorFavorites(collections));
+    const recent = recentApps(host.appStore?.allApps ?? store?.allAppsCollection?.allApps, 24);
+    const items = warmList(favorites, recent);
+    if (items.length) void call("core_launch_icons_warm", items).catch(() => undefined);
+  } catch { /* Next round. */ }
+}
+
 // 3.4.23 (AC13): Warp's ring icon and subtitle for an app. A Steam game: its library icon on Steam's CDN (the same image
 // Steam's own library draws) and "Steam"; a non-Steam shortcut (a ROM from The Collector, "<title> (<console>)"): no
 // icon of its own (Core's emblem stays in the ring) and its console. Nothing about the user.
+// 3.5.2 (Warp): that CDN icon is 32 px (sometimes 64), so Warp shows it only at 128 px or more (never upscaled); the
+// high-resolution icon comes from Core's agent (launchIcon below, core3502Warp.ts), for ROMs too.
 export const STEAM_APP_ICON_URL = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps";
 export function launchArtExtras(appid: number, overview: any): { icon: string[]; subtitle: string } {
   const shortcut = appid >= 0x80000000 || (() => { try { return overview?.BIsShortcut?.() === true; } catch { return false; } })();
@@ -137,7 +166,14 @@ export function installCoreFold(locale: () => string, fallbackToast?: (toast: { 
     focused: () => { const doc = mainDoc(); try { return doc ? doc.hasFocus() && doc.visibilityState !== "hidden" : true; } catch { return true; } },
     // 3.4.24 (AD14): Warp steps aside only while one of Steam's dialogs is on screen in Big Picture.
     dialog: () => { const doc = mainDoc(); return !!doc && launchDialogVisible(doc); },
+    // 3.5.2 (Warp): and only for one that needs an answer; Steam's progress windows (install scripts, sync) stay covered.
+    dialogInfo: () => { const doc = mainDoc(); return doc ? launchDialogInfo(doc) : undefined; },
+    // 3.5.2 (Warp): the high-resolution icon, after Warp shows (never holds the launch).
+    iconLater: (appid, name) => launchIcon(appid, name),
   });
+  // 3.5.2 (Warp): the agent warms the icons of the recent and favourite games in the background.
+  const warmFirst = window.setTimeout(() => warmLaunchIcons(host), WARM_FIRST_MS);
+  const warmTimer = window.setInterval(() => warmLaunchIcons(host), WARM_EVERY_MS);
   const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; } }, launchLogAll);
 
   // ---- standing down, and telling the backend whether Core draws notifications now ----
@@ -167,6 +203,8 @@ export function installCoreFold(locale: () => string, fallbackToast?: (toast: { 
     if (toastDeps === deps) toastDeps = undefined;
     window.clearInterval(hookTimer);
     window.clearInterval(standTimer);
+    window.clearTimeout(warmFirst);
+    window.clearInterval(warmTimer);
     stopSubscribe();
     hook.uninstall();
     unwire();

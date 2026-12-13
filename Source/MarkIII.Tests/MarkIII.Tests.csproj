@@ -47,5 +47,9 @@
     <None Include="../GamingModeAgent/GamingMode.Services/ModeTransitionVisual.cs" Link="ModeTransitionVisual.cs.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../GamingModeAgent/GamingMode.Services/SplashScreenService.cs" Link="SplashScreenService.cs.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Shared/SteamClientKindProbe.cs" Link="SteamClientKindProbe.cs" />
+    <!-- 3.5.2 (Warp): the high-resolution icon resolver's platform-neutral half; the host's routes read as text. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/LaunchIcons.cs" Link="LaunchIcons.cs" />
+    <None Include="../GamingModeAgent/GamingMode.Services/MarkIIIHost.LaunchIcons.cs" Link="MarkIIIHost.LaunchIcons.cs.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../GamingModeAgent/GamingMode.Services/MarkIIIHost.cs" Link="MarkIIIHost.cs.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

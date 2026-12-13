@@ -16,6 +16,8 @@
 // The launch ends for this screen when Big Picture loses the foreground to the game (plus the exit delay), when the
 // game stops, when Steam cancels or asks something, on the timeout when the user set one, and at the latest after
 // FAIL_OPEN_MS. Core stands down while the standalone Launch Curtain plugin is still loaded (launchCurtainRunning).
+// 3.5.2 (Warp): FAIL_OPEN_MS counts from Steam's last step (longer after a first-run stage, core3502Warp.ts), Steam's
+// progress windows stay covered and only a dialog that needs an answer (or an error) takes Warp aside.
 //
 // Pure apart from installLaunchScreen's DOM (tests hand it fakes): tests/core345fold.test.mjs.
 
@@ -24,6 +26,7 @@ import { CORE_FONT_DISPLAY_FAMILY, CORE_FONT_DISPLAY_VAR, CORE_FONTS_STYLE_ID, c
 import { createStarfield, prepareSurface, STARFIELD_MAX_COUNT } from "./coreStarfield";
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { handoffDelay3428 } from "./core3428Perf"; // 3.4.28 (BB5)
+import { dialogLine, dialogNodeInfo, failOpenAfter, iconShowable, ICON_RETRY_MS, WARP_ICON_MIN_PX, launchDialogVerdict, type DialogInfo, type DialogVerdict } from "./core3502Warp"; // 3.5.2 (Warp)
 
 export type LaunchSettings = { enabled: boolean; launch_info: boolean; timeout_enabled: boolean; timeout_seconds: number; exit_delay_seconds: number; imported_from?: string };
 export const DEFAULT_LAUNCH_SETTINGS: LaunchSettings = { enabled: true, launch_info: true, timeout_enabled: false, timeout_seconds: 50, exit_delay_seconds: 3 };
@@ -52,13 +55,18 @@ const TASKS: Record<string, keyof LaunchSteps | "" | "hand-back"> = {
   Completed: "waitingGame", Done: "waitingGame", None: "", Nothing: "", Cancelled: "", Cancelling: "",
   Starting: "starting", CreatingProcess: "starting", CreatedProcess: "starting", LaunchApp: "starting",
   UpdatingAppTicket: "license", SiteLicenseSeatCheckout: "license", UpdatingDRM: "license",
-  CheckShaderDepotManifest: "files", VerifyingFiles: "files",
-  RunningInstallScript: "installing", ProcessingInstallScript: "installing", InstallingRedistributables: "installing",
+  VerifyingFiles: "files",
+  // 3.5.2 (Warp, Vonn's photo of Red Dead Redemption's first launch: Steam's "Running install script" window): Steam's
+  // first-run install scripts in Core's words, shader processing and update checks named; Warp covers each of them.
+  RunningInstallScript: "firstRun", ProcessingInstallScript: "firstRun", InstallingRedistributables: "installing",
+  CheckShaderDepotManifest: "shaders", ProcessingShaderCache: "shaders", ProcessingShaders: "shaders", PrecachingShaders: "shaders",
+  ConnectingToSteam: "starting", RequestingLicense: "license", UpdatingVersion: "checkingUpdates", UpdatingAppInfo: "checkingUpdates", UpdatingUserConfig: "checkingUpdates",
   SynchronizingCloud: "cloud", SynchronizingStats: "stats", SynchronizingControllerConfig: "controller",
   // 3.4.22 (Z36, Vonn: Warp is the launch look, Steam's "This game will use the Official Layout" screen is not wanted):
   // Steam's interstitials step no longer hands the screen back for good; Warp stays up through it (as the controller
   // step) until the game's window shows, the safety timeouts still apply, and B still closes it.
   ShowInterstitials: "controller", WaitingOnUserPrompts: "hand-back", ShowLaunchOption: "hand-back", ShowEula: "hand-back",
+  ShowCDKey: "hand-back", ShowGameArgs: "hand-back", ShowVR: "hand-back", Failed: "",
   WaitingForOtherOperations: "delayed", WaitingForOtherApps: "delayed", DelayLaunch: "delayed",
   WaitingGameWindow: "waitingGame", Updating: "updating",
 };
@@ -144,6 +152,14 @@ export type LaunchScreenDeps = {
   // options, an agreement, an interstitial). Warp steps aside only while one is; absent, Steam's "ask the user" steps
   // never take Warp down.
   dialog?: () => boolean;
+  // 3.5.2 (Warp): the dialog on screen now, as launchDialogInfo reads it (buttons, a progress mark). When given, Warp tells
+  // Steam's progress windows (an install script, a cloud sync, shaders: covered) from a dialog that needs an answer (two
+  // or more buttons, an error, a question Steam announced: Warp steps aside and comes back), and watches for the latter
+  // through the whole launch. Absent, `dialog` decides as before.
+  dialogInfo?: () => DialogInfo | undefined;
+  // 3.5.2 (Warp): the game's high-resolution icon (a PNG data URL from Core's agent), fetched after Warp shows; Core's
+  // emblem stays until it arrives, and the launch never waits for it. "pending" asks again once.
+  iconLater?: (appid: number, name: string) => Promise<string | "pending" | undefined>;
 };
 export type LaunchPhase = "" | "showing" | "aside" | "ready" | "warp" | "cut";
 export type LaunchScreen = {
@@ -163,6 +179,9 @@ export const LAUNCH_ROOT_ID = "core-launch-screen";
 export const HANDBACK_WINDOW_MS = 2000;
 export const HANDBACK_POLL_MS = 250;
 export const ASIDE_POLL_MS = 400;
+// 3.5.2 (Warp): how often Warp looks for a Steam dialog that needs an answer while it covers the launch (a cloud conflict
+// in the middle of a sync, an error), when it can tell one from a progress window (dialogInfo).
+export const GUARD_POLL_MS = 700;
 // Steam's modal layer (unhashed classes, Steam's ui.js): the active overlay that holds a modal, the modal's frame and
 // Steam's generic dialog base (the launch options' chooser, an agreement, a confirmation are all drawn through it). Proven
 // against tour 3.4.23 75-store-front.json (div.ModalOverlayContent.active > ... > div.GenericDialogBase.GenericConfirmDialog
@@ -188,6 +207,26 @@ export function launchDialogVisible(doc: any): boolean {
     }
   } catch { /* No dialog seen. */ }
   return false;
+}
+// 3.5.2 (Warp): the first visible launch dialog (as launchDialogVisible finds it) with its buttons and progress mark
+// (core3502Warp.ts dialogNodeInfo), or not visible.
+export function launchDialogInfo(doc: any): DialogInfo {
+  try {
+    const view = doc?.defaultView;
+    const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
+    for (const selector of LAUNCH_DIALOG_SELECTORS) {
+      for (const node of Array.from(doc.querySelectorAll(selector) ?? []).slice(0, 8) as any[]) {
+        if (node.closest?.(`#${LAUNCH_ROOT_ID},[data-core-own-dialog]`) || node.querySelector?.("[data-core-own-dialog]")) continue;
+        const r = node.getBoundingClientRect?.();
+        if (!r || r.width < 40 || r.height < 40) continue;
+        if ((width && (r.right <= 0 || r.left >= width)) || (height && (r.bottom <= 0 || r.top >= height))) continue;
+        const style = view?.getComputedStyle?.(node);
+        if (style && (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0)) continue;
+        return dialogNodeInfo(node);
+      }
+    }
+  } catch { /* No dialog seen. */ }
+  return { visible: false, buttons: 0, progress: false };
 }
 // 3.4.23 (AC13, Vonn and Gemini 01:21): the fade-through once the game's window is live (~0.4 s), the ring's size, how
 // long a step may stand before the rail turns to an indeterminate sweep, and when "Taking longer than usual" shows.
@@ -226,6 +265,7 @@ export const WARP_WHITE_STREAKS = 24;
 export const STEP_PROGRESS: Record<keyof LaunchSteps, number> = {
   starting: 0.08, updating: 0.14, delayed: 0.18, license: 0.25, installing: 0.36, files: 0.48, cloud: 0.6, stats: 0.68,
   controller: 0.74, preparing: 0.8, confirm: 0.82, waitingGame: 0.9,
+  checkingUpdates: 0.12, firstRun: 0.34, shaders: 0.52, // 3.5.2 (Warp)
 };
 export const launchProgress = (previous: number, key: keyof LaunchSteps | "") =>
   Math.max(previous, key ? STEP_PROGRESS[key] ?? previous : previous);
@@ -457,14 +497,37 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     const tryLogo = (i: number) => { if (i >= art.logo.length) { if (name) name.hidden = false; return; } logo.onload = () => { logo.hidden = false; logo.classList.add("core-ls-loaded"); }; logo.onerror = () => tryLogo(i + 1); logo.src = art.logo[i]; };
     try { tryLogo(0); } catch { if (name) name.hidden = false; }
     // 3.4.23 (AC13): the game's icon in the ring, the first that loads; none, Core's emblem stays.
+    // 3.5.2 (Warp, Vonn's TV: the icon looked low resolution): never upscaled. An icon whose natural size is under
+    // WARP_ICON_MIN_PX (Steam's 32 px community icon) is not shown; the agent's high-resolution icon (iconLater) replaces
+    // whatever is shown when it arrives, and a smaller one never replaces a larger one.
     const ring = el.querySelector(".core-ls-ring") as HTMLElement | null;
     const icons = Array.isArray(art.icon) ? art.icon.filter(Boolean) : [];
-    const tryIcon = (i: number) => {
-      if (!ring || i >= icons.length || !doc.createElement) return;
+    let shownPx = 0;
+    const placeIcon = (src: string, what: string, next?: () => void) => {
+      if (!ring || !doc.createElement) return;
       const img = doc.createElement("img");
-      img.alt = ""; img.onload = () => { try { ring.innerHTML = ""; ring.appendChild(img); } catch { /* The emblem stays. */ } }; img.onerror = () => tryIcon(i + 1); img.src = icons[i];
+      img.alt = "";
+      img.onload = () => {
+        const size = Math.min(Number(img.naturalWidth) || 0, Number(img.naturalHeight) || 0);
+        if (!iconShowable(img.naturalWidth, img.naturalHeight)) { trace(`${what} icon is ${size} px, under the ${WARP_ICON_MIN_PX} px floor: not shown (never upscaled)`); next?.(); return; }
+        if (size <= shownPx) return;
+        try { ring.innerHTML = ""; ring.appendChild(img); shownPx = size; trace(`${what} icon shown (${size} px)`); } catch { /* The emblem stays. */ }
+      };
+      img.onerror = () => next?.();
+      img.src = src;
     };
+    const tryIcon = (i: number) => { if (i < icons.length) placeIcon(icons[i], "Steam's", () => tryIcon(i + 1)); };
     try { tryIcon(0); } catch { /* The emblem stays. */ }
+    const askIcon = (again: boolean) => {
+      let asked: Promise<string | "pending" | undefined> | undefined;
+      try { asked = deps.iconLater?.(id, art.name); } catch { asked = undefined; }
+      asked?.then(src => {
+        if (root !== el) return;
+        if (src === "pending") { if (!again) timers.set(() => { if (root === el) askIcon(true); }, ICON_RETRY_MS); return; }
+        if (src) placeIcon(src, "the high-resolution");
+      }, () => undefined);
+    };
+    askIcon(false);
     // Next frame: the fade in.
     (doc.defaultView?.requestAnimationFrame ?? ((fn: () => void) => timers.set(fn, 16)))(() => el.classList.add("core-ls-in"));
     return el;
@@ -477,7 +540,7 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     root = undefined; sky = undefined;
     const was = appid;
     appid = 0; step = ""; running = false; ready = false; progress = 0; phase = "";
-    blurredEarly = false; aside = false; runningAtMs = undefined;
+    blurredEarly = false; aside = false; runningAtMs = undefined; errorAsked = false; coveredLogged = "";
     if (!el) { stars?.stop(); return; }
     trace(`Warp closed (${reason}, app ${was}, shown ${Math.round(now() - shownAt)} ms)`);
     if (readWarpReport()?.appid === was && readWarpReport()?.closedAt === undefined) patchWarpReport({ closedAt: Date.now(), reason, ready: reason === "game ready" });
@@ -510,21 +573,55 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     setWarpReport({ appid: id, shownAt: Date.now(), aside: 0 });
     setStep("starting");
     arm("slow", WARP_SLOW_MS, () => { try { root?.classList.add("core-ls-slow"); } catch { /* Still runs. */ } trace("taking longer than usual (hint shown)"); });
-    arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
+    arm("failOpen", failOpenAfter("starting", 0, FAIL_OPEN_MS), () => close("fail-open"));
+    guard();
     if (settings.timeout_enabled) arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
   };
 
   // 3.4.24 (AD14): one of Steam's dialogs on screen now (false when Core cannot tell).
   const dialogShown = () => { try { return deps.dialog?.() === true; } catch { return false; } };
-  const stepAside = (why: string) => {
+  // 3.5.2 (Warp): what the dialog on screen is, for this stage: "answer" (Warp steps aside), "progress" (Steam working:
+  // covered) or "" (none). `asked`: Steam announced a question or an error, so any dialog up is the one asking. Without
+  // dialogInfo, any dialog `dialog` sees counts as asking (as in 3.4.24).
+  const dialogVerdict = (asked: boolean, stage: string): DialogVerdict => {
+    if (!deps.dialogInfo) return dialogShown() ? "answer" : "";
+    let info: DialogInfo | undefined;
+    try { info = deps.dialogInfo(); } catch { info = undefined; }
+    return launchDialogVerdict(info, stage, asked);
+  };
+  // Steam reported an error: Warp steps aside for its dialog and closes once that is answered (unless Steam goes on).
+  let errorAsked = false;
+  // The last stage whose progress window was logged as covered.
+  let coveredLogged = "";
+  // 3.5.2 (Warp): through the whole launch, a dialog that needs an answer (a cloud conflict in the middle of a sync)
+  // takes Warp aside; Steam's progress windows stay covered. Only with dialogInfo (the 3.4.24 probe cannot tell them).
+  const guard = () => {
+    if (!deps.dialogInfo) return;
+    arm("guard", GUARD_POLL_MS, () => {
+      if (!root || aside || phase === "ready" || phase === "warp") return;
+      const verdict = dialogVerdict(false, step);
+      if (verdict === "answer") { stepAside(`Steam asks during ${step || "the launch"}`); return; }
+      if (verdict === "progress" && coveredLogged !== step) { coveredLogged = step; trace(`Warp stays: ${dialogLine("progress", step)}`); }
+      guard();
+    });
+  };
+  // 3.5.2 (Warp): the stage the dialog is judged by while aside (the one that took Warp aside), and whether Steam asked.
+  let asideStage = "", asideAsked = false;
+  const stepAside = (why: string, stage = step, asked = false) => {
     if (!root || aside) return;
-    aside = true;
+    aside = true; asideStage = stage; asideAsked = asked;
     phase = "aside";
     patchWarpReport({ aside: (readWarpReport()?.aside ?? 0) + 1 });
     try { root.classList.add("core-ls-aside"); } catch { /* Hidden by the next frame. */ }
     if (handles.handback !== undefined) { timers.clear(handles.handback); handles.handback = undefined; }
-    trace(`Warp steps aside (${why}: a Steam dialog is on screen)`);
-    const watch = () => arm("aside", ASIDE_POLL_MS, () => { if (!root || !aside) return; if (dialogShown()) watch(); else comeBack("the dialog closed"); });
+    trace(`Warp steps aside (${why}: a Steam dialog is on screen) and comes back once it is answered`);
+    // 3.5.2 (Warp): back once the dialog is answered (or only Steam's progress window is left); after an error, closed.
+    const watch = () => arm("aside", ASIDE_POLL_MS, () => {
+      if (!root || !aside) return;
+      if (dialogVerdict(asideAsked || errorAsked, asideStage) === "answer") { watch(); return; }
+      if (errorAsked) { close("error answered"); return; }
+      comeBack("the dialog was answered");
+    });
     watch();
   };
   const comeBack = (why: string) => {
@@ -534,13 +631,19 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     if (handles.aside !== undefined) { timers.clear(handles.aside); handles.aside = undefined; }
     try { root.classList.remove("core-ls-aside"); } catch { /* Shown by the next frame. */ }
     trace(`Warp back (${why})`);
+    if (!ready) guard();
   };
   // Steam's "ask the user" step: aside at once when its dialog is up, else watched for HANDBACK_WINDOW_MS; Warp stays.
+  // 3.5.2 (Warp): only a dialog that asks, judged by the stage Steam is in (Steam's questions, launch options, an
+  // agreement, a CD key, VR or not, offer two or more buttons; a one-button window during a progress stage is Steam
+  // working, covered), and only until Steam's next step (task cancels the watch), so an install script's window opening
+  // just after is never taken for Steam's question.
   const handBack = (args: unknown[]) => {
-    if (dialogShown()) { stepAside(String(args.find(value => typeof value === "string" && /^[A-Z]/.test(value) && value !== "LaunchApp") ?? "Steam asks")); return; }
+    const asking = () => dialogVerdict(false, step) === "answer";
+    if (asking()) { stepAside(String(args.find(value => typeof value === "string" && /^[A-Z]/.test(value) && value !== "LaunchApp") ?? "Steam asks")); return; }
     trace("Steam's ask-the-user step with no dialog on screen: Warp stays (watching for one)");
     const until = now() + HANDBACK_WINDOW_MS;
-    const poll = () => arm("handback", HANDBACK_POLL_MS, () => { if (!root || aside) return; if (dialogShown()) stepAside("a dialog came up"); else if (now() < until) poll(); });
+    const poll = () => arm("handback", HANDBACK_POLL_MS, () => { if (!root || aside) return; if (asking()) stepAside("a dialog came up"); else if (now() < until) poll(); });
     poll();
   };
 
@@ -579,13 +682,33 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
       if (isCancelled(args)) { close("cancelled"); return; }
       // 3.4.24 (AD14): a hand-back only while a dialog is actually up; any later step brings Warp back.
       if (key === "hand-back") handBack(args);
-      else if (key !== undefined) { comeBack(`step ${key || "none"}`); setStep(key); }
+      else if (key !== undefined) {
+        // 3.5.2 (Warp): Steam went on: the ask-the-user watch and an error's close are over.
+        if (handles.handback !== undefined) { timers.clear(handles.handback); handles.handback = undefined; }
+        errorAsked = false;
+        comeBack(`step ${key || "none"}`); setStep(key);
+      }
+      // 3.5.2 (Warp): Steam is still working: the fail-open counts from its last word, longer on a first-run stage
+      // (install scripts, shaders, updates), never past FAIL_OPEN_MAX_MS from the start (core3502Warp.ts failOpenAfter).
+      if (!ready) arm("failOpen", failOpenAfter(step, now() - shownAt, FAIL_OPEN_MS), () => close("fail-open"));
     },
     end(args) {
       trace(`end ${describeArgs(args)}${root ? "" : " (Warp not up)"}`);
       if (!root) return; if (isCancelled(args)) close("cancelled"); else { setStep("waitingGame"); if (running) arm("grace", RUNNING_GRACE_MS, () => close("no window")); }
     },
-    error() { trace(`Steam reported an error${root ? "" : " (Warp not up)"}`); close("error"); },
+    // 3.5.2 (Warp): Steam's error dialog must be answerable: Warp steps aside for it (waiting up to HANDBACK_WINDOW_MS for
+    // it to show) and closes once it is answered; a step after it (Steam retried) brings Warp back. With no way to see a
+    // dialog it closes at once, as before.
+    error() {
+      trace(`Steam reported an error${root ? "" : " (Warp not up)"}`);
+      if (!root || (!deps.dialog && !deps.dialogInfo)) { close("error"); return; }
+      errorAsked = true;
+      if (aside) return;
+      if (dialogVerdict(true, step) === "answer") { stepAside("Steam reports an error", "", true); return; }
+      const until = now() + HANDBACK_WINDOW_MS;
+      const poll = () => arm("handback", HANDBACK_POLL_MS, () => { if (!root || aside) return; if (dialogVerdict(true, step) === "answer") stepAside("Steam reports an error", "", true); else if (now() < until) poll(); else close("error"); });
+      poll();
+    },
     lifetime(id, isRunning) {
       trace(`app ${id} ${isRunning ? "running" : "stopped"}${root ? "" : " (Warp not up)"}`);
       if (!root || (id && appid && id !== appid)) return;

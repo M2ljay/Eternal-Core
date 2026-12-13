@@ -140,6 +140,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		StopConsole();
 		StopTourCompact();
 		try { CancelListening("the agent stopped"); _jarvisClient.Dispose(); } catch { }
+		try { _iconHttp.Dispose(); } catch { } // 3.5.2 (Warp's icons)
 		lock (_sync)
 		{
 			if (!_subscribed) return;
@@ -167,6 +168,9 @@ internal sealed partial class MarkIIIHost : IDisposable
 			catch (Exception error) { _logger.Error("Batch 2: check failed this round.", error); }
 			try { CheckJarvis(); }
 			catch (Exception error) { _logger.Error("Jarvis: check failed this round.", error); }
+			// 3.5.2 (Warp): one recent or favourite game's high-resolution icon at a time (MarkIIIHost.LaunchIcons.cs).
+			try { CheckLaunchIcons(); }
+			catch (Exception error) { _logger.Error("Launch icons: background fill failed this round.", error); }
 			try { CheckQuick(); }
 			catch (Exception error) { _logger.Error("Quick settings: the per-game HDR check failed this round.", error); }
 			if (++tick % 12 != 0) continue; // once a minute
@@ -1193,6 +1197,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapControllerWake(app);
 		MapQuick(app);
 		MapJarvis(app);
+		MapLaunchIcons(app); // 3.5.2 (Warp)
 		MapEmulators(app);
 		MapPluginUpdates(app);
 		MapCoreUpdate(app);

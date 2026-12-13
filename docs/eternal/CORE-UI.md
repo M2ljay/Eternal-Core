@@ -50,6 +50,58 @@ taking precedence.
   line's progress, the warp at the hand-off and the cut, reduced motion, the starfield at the device pixel ratio with
   a fake canvas).
 
+### 3.5.2 Warp: sharp icons, and the whole launch covered
+
+Two problems from Vonn's TV (Mark V, 3.5.2).
+
+- **Icons.** The ring's icon was Steam's community icon (`.../steamcommunity/public/images/apps/<appid>/<hash>.jpg`,
+  32 px, sometimes 64), stretched at 4K; ROM shortcuts had none. Now:
+  - The agent keeps a high-resolution icon per app id (`LaunchIcons.cs`, `LaunchIcons.Windows.cs`,
+    `MarkIIIHost.LaunchIcons.cs`): PNG, 256 px wanted, in `%LOCALAPPDATA%\Playhub\LaunchIcons\<appid>.png`
+    (`AppPaths.LocalDataRoot`), with `misses.json` (no icon anywhere: tried again after 7 days, or when a key is saved).
+  - Sources, in order: SteamGridDB (`/icons/steam/<appid>` for a Steam game; for a shortcut, a search by its name without
+    the trailing "(console)" and the best match, never a different game), a square PNG of 256 px or more first, no NSFW,
+    humor or epilepsy; then the game's own executable icon at its largest size (its folder from Steam's appmanifest
+    `installdir`, the executable chosen by name or initials, never an installer, redistributable, anti-cheat or crash
+    reporter; the resource read as data, a 32-bit bitmap encoded to PNG); otherwise nothing.
+  - Never upscaled: under 128 px (either side) nothing is shown and Core's emblem stays. Steam's 32 px CDN icon falls
+    under the same rule in Warp (`iconShowable`, checked on the image's natural size).
+  - The plugin asks through the backend (`main.py` `core_launch_icon`, a PNG data URL, at most 1 MB) after Warp shows;
+    the launch never waits (the agent waits at most 8 s, "pending" is asked again once after 3.5 s). The plugin sends its
+    favourite and recently played games 90 s after start and every 30 minutes (`core_launch_icons_warm`); the agent looks
+    one up every 20 s, never while a game runs.
+  - The SteamGridDB key is the one the desktop app stores (`%APPDATA%\Playhub\settings.json`, `SteamGridDbApiKey`, plain
+    JSON as the desktop app writes it). The agent reads it at use, sends it only in the Authorization header to
+    SteamGridDB's API, fetches images without it from SteamGridDB's hosts only, and never logs it or answers it back.
+    Settings > Core > Look > Launch screen has a masked field (`LaunchIconKey`, "saved" in its label once stored, as
+    Jarvis's setup); the agent checks the key with SteamGridDB and writes it into that settings file, keeping every other
+    setting. A desktop app left open writes its own copy back on its next save.
+- **The whole launch.** On Red Dead Redemption's first launch Steam's own screens showed: the hero view, the controller
+  layout notice and the light "Running install script" window. Causes: Steam's "ask the user" steps
+  (`WaitingOnUserPrompts`, `ShowLaunchOption`) arrive on every launch, and for the next 2 s any modal counted as Steam's
+  question, so the install script's progress window opening just after took Warp aside for as long as it stayed up; and
+  the fail-open closed Warp 75 s after it showed, while first-run install scripts run for minutes. Now:
+  - Steam's progress windows are covered: a dialog with at most one button (Cancel, Skip) during a progress stage, or
+    with a progress mark, is Steam working (`launchDialogVerdict`); two or more buttons (Steam's questions: launch
+    options, an agreement, a CD key, a cloud conflict) or an error is a dialog that needs an answer. The ask-the-user
+    watch ends at Steam's next step.
+  - While Warp covers a launch it looks for a dialog that needs an answer every 700 ms (a cloud conflict in the middle of a
+    sync, an error): it steps aside, says so ("Warp steps aside (...) and comes back once it is answered") and comes back
+    when it is answered. Steam's error (`GameActionShowError`) now takes Warp aside for its dialog and closes it once
+    that is answered (a later step, Steam retrying, brings Warp back).
+  - The fail-open counts from Steam's last step: 75 s, or 8 minutes after a first-run stage (install scripts,
+    redistributables, shaders, updates, file checks, waiting for another operation), never past 15 minutes in all.
+  - Stages in Core's words: "Setting up for first launch" (`RunningInstallScript`, `ProcessingInstallScript`), "Preparing
+    shaders" (`CheckShaderDepotManifest`, shader processing), "Checking for updates" (`UpdatingAppInfo`,
+    `UpdatingVersion`, `UpdatingUserConfig`), in Core's 12 languages; `ShowCDKey`, `ShowGameArgs` and `ShowVR` ask the user.
+- Tests: `tests/core3502-warp.test.mjs` (stage mapping, the cover rule, the first-launch run, errors, the fail-open, the
+  icon floor, the agent icon path, the key field, the backend), `Source/MarkIII.Tests/Core3502WarpTests.cs` (the
+  resolver's choices and parsers, the PNG encoder, the background plan, the settings file kept intact, the key never in a
+  log, URL or answer).
+- Unverified on the TV: whether Steam draws the install script's window in Big Picture's own document (Warp sits above
+  it there; a separate Steam window would still show over Warp), the button and progress classes inside Steam's launch
+  dialogs, and the exact names of Steam's shader stages (unknown stages are logged as "unknown" and keep Warp up).
+
 ### Mode switches (agent: `ModeTransitionTimeline.cs`, `ModeTransitionVisual.cs`, `SplashScreenService.cs`)
 
 - **Art:** the boot's own 2.5D Core mark from `docs/eternal/brand/boot/layers` (lock, the orbit's far and near halves,
