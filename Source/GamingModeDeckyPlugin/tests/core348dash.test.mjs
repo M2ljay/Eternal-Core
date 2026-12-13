@@ -290,9 +290,10 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   // 3.4.15 (item 26): Plugins joins the links (the plugin store and the plugins' settings, no Quick Access tab any more).
   // 3.4.16 (G8): Updates, Plugins, Health and System are pages of their own (the Dashboard is retiring).
   // 3.4.20 (X1, X18): Voice, Home Assistant, Look, Power, Streaming, Plugins, Health; Core's updates on Steam's System.
-  assert.deepEqual(ids.slice(0, 8), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-streaming", "core-plugins", "core-health", "|"], "Core's group at the top");
+  // 3.5.1 (Mark V): Backup after Health.
+  assert.deepEqual(ids.slice(0, 9), ["core-voice", "core-home-assistant", "core-look", "core-power", "core-streaming", "core-plugins", "core-health", "core-backup", "|"], "Core's group at the top");
   assert.equal(merged[0].route, "/settings/core-voice", "Core's pages get routes beside Steam's");
-  assert.deepEqual(merged.slice(8).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
+  assert.deepEqual(merged.slice(9).map(entry => entry === "separator" ? "|" : entry.title), ["System", "Security", "Notifications", "Display", "|", "Audio", "Controller", "Downloads"], "Steam's order kept");
   assert.equal(merged.find(entry => entry.title === "Audio").content, "sound card + audio");
   assert.equal(merged.find(entry => entry.title === "Display").content, "display card + display");
   assert.equal(merged.find(entry => entry.title === "Controller").content, "controller card + controller");
@@ -304,7 +305,7 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   const noAudio = plain(model.mergeSettingsPages(steamPages(false).filter(page => page.title !== "Audio"), {
     corePage: id => ({ title: id, content: id }), mergedContent: (category, steam) => `${category}+${steam}` }));
   assert.deepEqual(noAudio.filter(entry => entry.identifier).map(entry => entry.identifier),
-    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-streaming", "core-plugins", "core-health"], "a missing Steam page: Core's card joins the group");
+    ["core-voice", "core-home-assistant", "core-look", "core-power", "core-sound", "core-streaming", "core-plugins", "core-health", "core-backup"], "a missing Steam page: Core's card joins the group");
   assert.ok(!noAudio.includes("separator"), "no separator unless Steam's own list uses them");
   // Already merged, or not Settings: no plan, Steam's page as it is.
   assert.equal(model.mergeSettingsPages(merged, { corePage: () => ({}), mergedContent: () => "" }), undefined);
@@ -383,7 +384,7 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   // 3.5 (tour 31): each page of Core's group has its own monochrome icon, not the Core emblem on every row.
   assert.doesNotMatch(merge, /CoreEmblem/);
   assert.match(merge, /icon: groupIcon\(id\)/);
-  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows", streaming: "cast",
+  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows", streaming: "cast", backup: "archive",
     sound: "speaker", display: "display", controller: "gamepad", notifications: "bell" });
   for (const id of model.CORE_GROUP) assert.ok(model.GROUP_ICONS[id], `${id} has an icon`);
   for (const { category } of model.MERGED_CATEGORIES) assert.ok(model.GROUP_ICONS[category], `${category} has an icon (when it joins the group)`);

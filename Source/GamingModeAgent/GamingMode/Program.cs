@@ -21,6 +21,8 @@ internal static class Program
 			if (args is ["repair"]) return CoreRepairWindow.Run();
 			// Mark IV safety net: the Core check's no-op "game" (SmokeNoop.cs), isolated from the agent like Core Repair.
 			if (args is [MarkIIIHost.SmokeNoopCommand]) return SmokeNoop.Run();
+			// Core 3.5.1: the whole-console restore, run while Steam and the agent are stopped (docs/eternal/BACKUP.md).
+			if (args is [Playhub.Shared.ConsoleRestoreHandoff.Command]) return ConsoleRestoreRun.Run();
 			// Preview is deliberately isolated from the agent and every mode-switch command.
 			if (args.Length > 0 && args[0] == "preview-animation")
 			{

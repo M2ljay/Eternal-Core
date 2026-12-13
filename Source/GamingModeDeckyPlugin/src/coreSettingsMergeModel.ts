@@ -72,7 +72,7 @@ export function matchesPage(entry: { category: string; steam: readonly string[];
 // monochrome sidebar style by coreSettingsMerge.tsx.
 export const GROUP_ICONS: Readonly<Record<string, string>> = {
   voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download", plugins: "plug", system: "chip", "task-manager": "windows",
-  streaming: "cast",
+  streaming: "cast", backup: "archive",
   sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
 };
 // Core's own group, top to bottom. "health", "updates" and "plugins" are links to the Core Dashboard.
@@ -87,10 +87,11 @@ export const GROUP_ICONS: Readonly<Record<string, string>> = {
 // 3.4.20 (QUEUE-3.4.15 X1, Gemini's restructure, and X18, Vonn's decisions): Voice, Home Assistant, Look, Power,
 // Streaming, Plugins, Health. Updates retires into Steam's System page (MERGED_CATEGORIES "updates"), Task manager into
 // Health, Startup & streaming into Power (startup mode) and Streaming; Plugins is its own page again.
-export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health"];
+// 3.5.1 (Mark V, docs/eternal/BACKUP.md): Backup, the whole-console backup and restore, after Health.
+export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "backup"];
 export const CORE_LINKS: readonly string[] = [];
 // The pages that draw a whole section (not a settings card): coreSettingsMerge.tsx corePage.
-export const CORE_SECTION_PAGES: readonly string[] = ["streaming", "plugins", "health"];
+export const CORE_SECTION_PAGES: readonly string[] = ["streaming", "plugins", "health", "backup"];
 // Pages folded into another: a link to the key opens the value. 3.4.20 (X1, X18): every link that opened a retired page
 // opens its new place (Task manager in Health; the old System page's streaming in Streaming).
 export const CORE_PAGE_ALIASES: Readonly<Record<string, string>> = { "task-manager": "health", system: "streaming" };

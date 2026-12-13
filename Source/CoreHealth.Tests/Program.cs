@@ -210,6 +210,8 @@ Core348Tests.Run(Check);
 QuickSettingsTests.Run(Check);
 // 3.4.15: Quick Access > Core's display mode and VRR (QuickDisplayTests.cs).
 QuickDisplayTests.Run(Check);
+// 3.5.1: the whole-console backup's discovery (ConsoleBackupDiscoveryTests.cs).
+ConsoleBackupDiscoveryTests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;

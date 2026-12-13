@@ -63,7 +63,7 @@ export function prefixed(prefix: string, label: unknown, index: number): string 
 // 3.4.17 (G8, U2): Task manager joins them; Plugins is part of Updates & plugins.
 // 3.4.20 (X1, X18): Core's group is Voice, Home Assistant, Look, Power, Streaming, Plugins, Health; the retired Updates,
 // Task manager and Startup & streaming routes are gone. "updates" is Steam's System page with Core's updates on it.
-export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "sound", "display", "controller", "notifications", "updates"];
+export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "backup", "sound", "display", "controller", "notifications", "updates"];
 export const DOWNLOADS_ROUTE = "/library/downloads";
 export const coreSettingsKey = (category: string) => `settings-core-${category}`;
 export const QAM_USAGE_KEY = "qam-core-usage";

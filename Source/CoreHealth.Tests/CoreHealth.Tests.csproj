@@ -59,6 +59,12 @@
     <!-- 3.4.5: the settings the Core Dashboard sets from the TV (server, automations, Home Assistant). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/CoreTvSettings.cs" Link="CoreTvSettings.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
+    <!-- Core 3.5.1: the whole-console backup's discovery against the emulator catalogue (docs/eternal/BACKUP.md). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/ConsoleBackupDiscovery.cs" Link="ConsoleBackupDiscovery.cs" />
+    <Compile Include="../Shared/ConsoleBackup.cs" Link="ConsoleBackup.cs" />
+    <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
+    <Compile Include="../Shared/CoreSafetyGate.cs" Link="CoreSafetyGate.cs" />
+    <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <None Include="../Shared/ProtectedPluginForks.json" Link="ProtectedPluginForks.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The full schema 1 shape (every optional section filled). -->
     <None Include="core-status.sample.json" CopyToOutputDirectory="PreserveNewest" />

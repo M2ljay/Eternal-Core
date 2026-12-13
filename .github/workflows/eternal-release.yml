@@ -381,6 +381,16 @@ jobs:
         working-directory: Source/SafetyNet.Tests
         run: dotnet run -c Release
 
+      # 3.5.1 (Mark V, docs/eternal/BACKUP.md): the whole-console backup and restore (what is copied, cleaned or never
+      # copied, the destination rules, retention, a real backup and restore on temporary folders, the agent's wiring).
+      - name: Console backup tests
+        working-directory: Source/ConsoleBackup.Tests
+        run: dotnet run -c Release
+
+      - name: Console backup page tests (Decky plugin)
+        working-directory: Source/GamingModeDeckyPlugin
+        run: node --test tests/coreBackup.test.mjs
+
       # The agent's WPF and Windows code builds only here; fail fast before packaging.
       - name: Compile the Gaming Mode agent
         run: dotnet build Source/GamingModeAgent/GamingMode.csproj -c Release

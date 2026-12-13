@@ -3,7 +3,7 @@ import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
-import { FaBell, FaBroadcastTower, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrochip, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp, FaWindowRestore } from "react-icons/fa";
+import { FaArchive, FaBell, FaBroadcastTower, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrochip, FaMicrophone, FaPalette, FaPlug, FaPowerOff, FaVolumeUp, FaWindowRestore } from "react-icons/fa";
 import { CoreTaskManager } from "./CoreTaskManager";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
 import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
@@ -16,6 +16,9 @@ import { windowsUpdatesCopy } from "./windowsUpdates";
 import { steamUpdateCopy } from "./SteamUpdateCard";
 import { HealthPage, PluginsPage, StreamingPage, SystemUpdatesCard, HAIRLINE } from "./CoreSettings3420";
 import { core3420Copy } from "./core3420Locale";
+// 3.5.1 (Mark V): Backup, the whole-console backup and restore (docs/eternal/BACKUP.md), drawn with Eternal's plugin kit.
+import { CoreBackupPage } from "./CoreBackupPage";
+import { coreBackupCopy } from "./coreBackupLocale";
 
 // Eternal Core 3.4.8 (QUEUE item 66; docs/eternal/SETTINGS-MERGE.md, approved by Vonn): Core's settings in Steam's own
 // Settings page. Core's group (Voice, Home Assistant, Look, Power & performance, and the links Health and Updates) sits
@@ -55,7 +58,7 @@ export function categoryTitles(locale: string): CategoryTitles {
 // (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
 const GROUP_ICON_COMPONENTS: Record<string, any> = {
   mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload, plug: FaPlug, chip: FaMicrochip,
-  speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell, windows: FaWindowRestore, cast: FaBroadcastTower,
+  speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell, windows: FaWindowRestore, cast: FaBroadcastTower, archive: FaArchive,
 };
 const groupIcon = (id: string) => {
   const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
@@ -212,7 +215,7 @@ function SectionPage({ id, locale }: { id: string; locale: string }) {
     : id === "system" ? <CoreSystemPage locale={locale} /> : null;
   // 3.4.20 (X1, X18): Streaming, Plugins and Health as the restructure draws them (CoreSettings3420.tsx); the bodies above
   // stay for the pages a link may still name before it reaches its alias.
-  const restructured = id === "streaming" ? <StreamingPage locale={locale} /> : id === "plugins" ? <PluginsPage locale={locale} /> : id === "health" ? <HealthPage locale={locale} /> : undefined;
+  const restructured = id === "backup" ? <CoreBackupPage locale={locale} /> : id === "streaming" ? <StreamingPage locale={locale} /> : id === "plugins" ? <PluginsPage locale={locale} /> : id === "health" ? <HealthPage locale={locale} /> : undefined;
   return <Focusable className="core-settings-merged core-settings-section" flow-children="column" data-core-settings-merged={id} data-core-settings-section={id}>
     <style>{css}</style>
     <Boundary fallback={null}>{restructured ?? body}</Boundary>
@@ -221,7 +224,7 @@ function SectionPage({ id, locale }: { id: string; locale: string }) {
 
 function corePage(id: string, route: string | undefined, locale: string) {
   const words = hubCopy(locale);
-  const title = id === "updates" ? dash348Copy(locale).updatesTitle : id === "system" ? words.systemPage : id === "task-manager" ? words.switcher : id === "streaming" ? core3420Copy(locale).streaming : (words as any)[id] ?? id;
+  const title = id === "updates" ? dash348Copy(locale).updatesTitle : id === "system" ? words.systemPage : id === "task-manager" ? words.switcher : id === "streaming" ? core3420Copy(locale).streaming : id === "backup" ? coreBackupCopy(locale).title : (words as any)[id] ?? id;
   const content = CORE_SECTION_PAGES.includes(id) ? <SectionPage id={id} locale={locale} />
     : CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates" | "plugins"} locale={locale} />
     : <Focusable className="core-settings-merged" flow-children="column"><CoreCard category={id} locale={locale} /></Focusable>;
