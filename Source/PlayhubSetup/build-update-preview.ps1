@@ -246,7 +246,7 @@ $script:GauntletWarned = @{}
 function Get-GauntletDeckyFiles {
     $runtimeRoot = [IO.Path]::GetFullPath((Join-Path $setupRoot '..\Playhub\Assets\DeckyRuntime'))
     $pins = Get-Content -LiteralPath (Join-Path $runtimeRoot 'gauntlet.json') -Raw | ConvertFrom-Json
-    if ($pins.schema -ne 1 -or $pins.repository -cne 'M2ljay/Eternal-Gauntlet' -or @($pins.lines).Count -ne 2) { throw 'Unexpected Eternal-Gauntlet pin file.' }
+    if ($pins.schema -ne 1 -or $pins.repository -cnotin @('M2ljay/Eternal-Gauntlet', 'M2Eternity/Eternal-Gauntlet') -or @($pins.lines).Count -ne 2) { throw 'Unexpected Eternal-Gauntlet pin file.' }
     $result = [Collections.Generic.List[IO.FileInfo]]::new()
     foreach ($line in $pins.lines) {
         $folderName = [string]$line.folder
@@ -264,7 +264,7 @@ function Get-GauntletDeckyFiles {
         if ($manifestFile.Length -gt 256KB) { throw "Eternal-Gauntlet $folderName manifest is too large." }
         $package = Get-Content -LiteralPath $manifestFile.FullName -Raw | ConvertFrom-Json
         if ($package.schema -ne 1 -or $package.major -ne $line.major -or $package.version -cne $line.version -or
-            $package.commit -cne $line.commit -or $package.branch -cne $line.branch -or $package.repository -cne 'M2ljay/Eternal-Gauntlet') {
+            $package.commit -cne $line.commit -or $package.branch -cne $line.branch -or $package.repository -cnotin @('M2ljay/Eternal-Gauntlet', 'M2Eternity/Eternal-Gauntlet')) {
             throw "Eternal-Gauntlet $folderName does not match the pinned commit and version."
         }
         $expected = @('PluginLoader.exe', 'PluginLoader_noconsole.exe', 'LICENSE', 'NOTICE.txt', 'SOURCE.json', "sources/Eternal-Gauntlet-$($line.commit).zip")

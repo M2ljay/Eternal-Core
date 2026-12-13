@@ -17,6 +17,19 @@ internal static class EternalRelease
     // numeric (v3.1.0): PlayhubUpdateService.ParseVersion ignores anything else.
     internal const string UpdateRepository = "M2ljay/Eternal-Core";
 
+    // Mark V moves every Eternal repository to the M2Eternity organization, names kept (docs/eternal/M2ETERNITY-MOVE.md).
+    // A transfer redirects requests, but the API then answers with download URLs under the new owner, and every check
+    // below compares the owner literally: so Core accepts both owners of its own repository before anything moves.
+    internal static readonly string[] UpdateRepositories = { "M2ljay/Eternal-Core", "M2Eternity/Eternal-Core" };
+
+    // Whether a repository is Core's own, under either owner.
+    internal static bool IsOwnRepository(string? repository) =>
+        repository is not null && System.Array.Exists(UpdateRepositories, own => string.Equals(own, repository.Trim().Trim('/'), System.StringComparison.OrdinalIgnoreCase));
+
+    // The repositories whose release assets count as this repository's: both owners for Core's own, else just itself.
+    internal static string[] ReleaseOwners(string repository) =>
+        IsOwnRepository(repository) ? UpdateRepositories : new[] { repository.Trim().Trim('/') };
+
     // Value that every Playhub 3.0 install persisted in settings.json.
     internal const string UpstreamUpdateRepository = "LoZazaMastro/Playhub";
 

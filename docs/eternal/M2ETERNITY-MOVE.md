@@ -3,7 +3,10 @@
 Plan and checklist for transferring every Eternal repository from the personal account **M2ljay** to the organization
 **M2Eternity** (display name "Eternal"), keeping every repository's name. Written 13 Dec 2026 from a sweep of the
 five repositories cloned here (Eternal-Core, Eternal-Collector, Eternal-Mix, Eternal-Forge, Eternal-Assemble).
-Eternal-Gauntlet, Eternal-Armory and Eternal-Latveria were not swept: do that before the transfer.
+Eternal-Gauntlet, Eternal-Armory and Eternal-Latveria were swept the same day.
+
+**Status (13 Dec 2026):** the three remaining repositories are swept (below), and the bridge half of the Core list is
+done on `m5/logos`, so it ships with the Mark V repo-move release. Nothing has moved yet.
 
 Standing rule: **never create a repository with a moved repository's name under M2ljay.** GitHub deletes a transfer's
 redirects permanently when the old owner/name is taken again ([GitHub Docs, Transferring a repository][transfer]).
@@ -37,7 +40,7 @@ any repository moves.** Moving first strands the installed copy on 3.4.28 with n
 
 ## Order of work
 
-1. **Sweep the three unswept repositories** (Gauntlet, Armory, Latveria) and add their sites to the lists below.
+1. ~~Sweep the three unswept repositories~~ (done 13 Dec; their sites are listed below).
 2. **Bridge release** (from M2ljay, the Mark V repo-move release): every check above accepts M2ljay and M2Eternity;
    every request still goes to M2ljay (it works before the move and redirects after it). Build, publish, install, UI
    Tour on the TV, and confirm Core shows "up to date" and a companion plugin update check succeeds.
@@ -55,21 +58,23 @@ any repository moves.** Moving first strands the installed copy on 3.4.28 with n
 
 Bridge release (step 2) unless noted.
 
-- [ ] `Shared/EternalRelease.cs`: `UpdateRepository` stays `M2ljay/Eternal-Core` in the bridge; add
-      `LegacyUpdateRepositories` (or an owner list) so the checks below accept both owners. Switch release: becomes
+- [x] `Shared/EternalRelease.cs`: `UpdateRepository` stays `M2ljay/Eternal-Core` in the bridge;
+      `UpdateRepositories` (both owners), `IsOwnRepository` and `ReleaseOwners` let the checks below accept both. Switch release: becomes
       `M2Eternity/Eternal-Core`, M2ljay moves to the legacy list.
-- [ ] `Shared/CoreUpdateFlow.cs` `CanInstall`: accept the installer under either owner. `SafetyNet.Tests` (lines
+- [x] `Shared/CoreUpdateFlow.cs` `CanInstall`: accept the installer under either owner. `SafetyNet.Tests` (lines
       312-326) pins today's rule: add both-owner cases and keep the "someone else" refusal.
-- [ ] `Playhub/Services/PlayhubUpdateService.cs` `FindPublishedInstallerAsync`: accept either owner's prefix.
-- [ ] `Playhub/Services/PlayhubUpdatePolicy.cs`: treat a persisted `M2ljay/Eternal-Core` as ours (map it to
+- [x] `Playhub/Services/PlayhubUpdateService.cs`: the release-page, latest-redirect and feed fallbacks accept either
+      owner (`OwnerPrefix`). The API path takes the asset URL GitHub gives and needed no change.
+- [x] `Playhub/Services/PlayhubUpdatePolicy.cs`: treat a persisted `M2ljay/Eternal-Core` as ours (map it to
       `UpdateRepository`, and rewrite it once, like `MigratePersisted` did for upstream). Change the agent's
-      `PlayhubUpdateNotice.cs` / `MarkIIIHost.CoreUpdate.cs` with it (CLAUDE.md: two update checkers, change both).
-- [ ] `Shared/ProtectedPluginForks.json` (app embedded + Decky plugin): add `M2Eternity/<name>` to every fork's
+      `PlayhubUpdateNotice.cs` / `MarkIIIHost.CoreUpdate.cs` with it (CLAUDE.md: two update checkers, change both):
+      the agent uses `EternalRelease.UpdateRepository` directly and `CanInstall`, so it needed nothing more.
+- [x] `Shared/ProtectedPluginForks.json` (app embedded + Decky plugin): add `M2Eternity/<name>` to every fork's
       `repositoryAliases` in the bridge; switch release swaps primary and alias. Tests: `ForkProtectionTests.cs`,
       `PluginForkUpdates.Tests`, `Playhub.BundledPlugin.Tests`.
-- [ ] `GamingModeDeckyPlugin/src/corePluginLogos.ts`: add the `m2eternity/<name>` keys (tiles are keyed by repository).
+- [x] `GamingModeDeckyPlugin/src/corePluginLogos.ts`: add the `m2eternity/<name>` keys (tiles are keyed by repository).
       Test: `coreUiPhase2.test.mjs` 304-305.
-- [ ] `Shared/GauntletPackage.cs` (refuses a package whose repository is not `M2ljay/Eternal-Gauntlet`),
+- [x] (bridge half) `Shared/GauntletPackage.cs` (refuses a package whose repository is not `M2ljay/Eternal-Gauntlet`),
       `Playhub/Assets/DeckyRuntime/gauntlet.json`, `PlayhubSetup/build-update-preview.ps1` (lines 249, 267): accept
       both in the bridge; the pin file moves to M2Eternity in the switch release. Tests: `MarkIII.Tests/GauntletLineTests.cs`,
       `CoreHealth.Tests/GauntletHealthTests.cs`.
@@ -108,7 +113,13 @@ both), then switch.
       Its RedRanger14 (upstream) URLs stay.
 - [ ] **Eternal-Assemble**: `defaults/updater.py`, `package.json`, `plugin.json`, `docs/WINDOWS.md`, `README.md`,
       `NOTICE.md`.
-- [ ] **Eternal-Gauntlet, Eternal-Armory, Eternal-Latveria**: not swept yet (step 1).
+- [ ] **Eternal-Gauntlet**: only its build commands name M2ljay (`.github/workflows/eternal-build-windows.yml`
+      comment, `ETERNAL.md`). Its builds write their own repository into the package manifest, which Core now accepts
+      under either owner.
+- [ ] **Eternal-Armory**: `.playhub-release.json` (`repository`), `package.json`, `README.md`, `NOTICE.md`,
+      `tests/test_eternal_identity.py`. Its author line "M2ljay (Eternal)" is a credit: change it only if you want.
+- [ ] **Eternal-Latveria**: docs only (`docs/server.md` clone command still says `M2ljay/Aincrad`; `docs/decisions.md`
+      is history and stays).
 
 ## After the move
 

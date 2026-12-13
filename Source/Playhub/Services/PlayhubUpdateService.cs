@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
+using Playhub.Shared;
 
 namespace Playhub.Services;
 
@@ -128,10 +129,9 @@ public sealed class PlayhubUpdateService
                 HttpCompletionOption.ResponseHeadersRead, cts.Token);
             response.EnsureSuccessStatusCode();
             var releaseUri = response.RequestMessage?.RequestUri;
-            var releasePrefix = $"/{repository.Trim('/')}/releases/tag/";
-            if (releaseUri is null || releaseUri.Scheme != Uri.UriSchemeHttps ||
-                !string.Equals(releaseUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
-                !releaseUri.AbsolutePath.StartsWith(releasePrefix, StringComparison.OrdinalIgnoreCase))
+            var releasePrefix = releaseUri is null ? null : OwnerPrefix(repository, releaseUri.AbsolutePath, "releases/tag/");
+            if (releaseUri is null || releasePrefix is null || releaseUri.Scheme != Uri.UriSchemeHttps ||
+                !string.Equals(releaseUri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
             {
                 return null;
             }
@@ -162,7 +162,7 @@ public sealed class PlayhubUpdateService
                 $"https://github.com/{repository.Trim('/')}/releases.atom", timeout.Token);
             var feed = XDocument.Parse(xml);
             XNamespace atom = "http://www.w3.org/2005/Atom";
-            var expectedPath = $"/{repository.Trim('/')}/releases/tag/{tag}";
+            var expectedPaths = EternalRelease.ReleaseOwners(repository).Select(owner => $"/{owner}/releases/tag/{tag}").ToArray();
             // The stable redirect/API selects the version. The feed supplies only
             // that release's rich text, never a different or prerelease version.
             var entry = feed.Root?.Elements(atom + "entry").FirstOrDefault(item =>
@@ -170,7 +170,7 @@ public sealed class PlayhubUpdateService
                     Uri.TryCreate((string?)link.Attribute("href"), UriKind.Absolute, out var uri) &&
                     uri.Scheme == Uri.UriSchemeHttps &&
                     string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(Uri.UnescapeDataString(uri.AbsolutePath), expectedPath, StringComparison.Ordinal)));
+                    expectedPaths.Contains(Uri.UnescapeDataString(uri.AbsolutePath), StringComparer.OrdinalIgnoreCase)));
             var content = entry?.Element(atom + "content");
             var notes = content?.Value;
             // Atom's HTML is handled by the same description reader as API Markdown.
@@ -178,6 +178,12 @@ public sealed class PlayhubUpdateService
         }
         catch { return null; }
     }
+
+    // Mark V (docs/eternal/M2ETERNITY-MOVE.md): GitHub redirects a moved repository's pages, so links can name either
+    // owner of Core's own repository. The matching "/<owner>/<tail>" prefix of a path, or null.
+    private static string? OwnerPrefix(string repository, string path, string tail) =>
+        EternalRelease.ReleaseOwners(repository).Select(owner => $"/{owner}/{tail}")
+            .FirstOrDefault(prefix => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 
     private static string NormalizeTag(string tag) => tag.Trim().TrimStart('v', 'V');
 
@@ -194,14 +200,14 @@ public sealed class PlayhubUpdateService
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
             var html = await Http.GetStringAsync(
                 $"https://github.com/{repository.Trim('/')}/releases/expanded_assets/{Uri.EscapeDataString(tag)}", timeout.Token);
-            var prefix = $"/{repository.Trim('/')}/releases/download/{tag}/";
             foreach (Match match in Regex.Matches(html, "href\\s*=\\s*[\"']([^\"']+)[\"']", RegexOptions.IgnoreCase))
             {
                 var href = WebUtility.HtmlDecode(match.Groups[1].Value);
                 if (!Uri.TryCreate(new Uri("https://github.com"), href, out var uri) ||
                     uri.Scheme != Uri.UriSchemeHttps || uri.Host != "github.com") continue;
                 var path = Uri.UnescapeDataString(uri.AbsolutePath);
-                if (!path.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                var prefix = OwnerPrefix(repository, path, $"releases/download/{tag}/");
+                if (prefix is null) continue;
                 var name = path[prefix.Length..];
                 if (IsInstallerAssetName(name)) return (name, uri.AbsoluteUri, 0, null);
             }

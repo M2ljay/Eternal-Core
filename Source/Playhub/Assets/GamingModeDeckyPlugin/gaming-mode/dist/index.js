@@ -3215,6 +3215,11 @@ const BY_REPOSITORY = {
     "m2ljay/vibe-nexus": "forge",
     "m2ljay/eternal-collector": "the-collector",
     "m2ljay/eternal-romm": "the-collector",
+    // Mark V: the same repositories under M2Eternity (docs/eternal/M2ETERNITY-MOVE.md).
+    "m2eternity/eternal-assemble": "assemble",
+    "m2eternity/eternal-mix": "awesome-mix",
+    "m2eternity/eternal-forge": "forge",
+    "m2eternity/eternal-collector": "the-collector",
 };
 const normal = (value) => String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 // The Core logo for a Decky plugin name, or undefined (the plugin keeps its own icon).
@@ -81330,7 +81335,8 @@ var forks = [
 		displayName: "The Collector",
 		repository: "M2ljay/Eternal-Collector",
 		repositoryAliases: [
-			"M2ljay/eternal-romm"
+			"M2ljay/eternal-romm",
+			"M2Eternity/Eternal-Collector"
 		],
 		supersedes: [
 			"Crimson3076/romm-dock"
@@ -81359,7 +81365,8 @@ var forks = [
 		displayName: "Forge",
 		repository: "M2ljay/Eternal-Forge",
 		repositoryAliases: [
-			"M2ljay/vibe-nexus"
+			"M2ljay/vibe-nexus",
+			"M2Eternity/Eternal-Forge"
 		],
 		supersedes: [
 			"RedRanger14/decky-nexus"
@@ -81388,6 +81395,7 @@ var forks = [
 		displayName: "Awesome Mix",
 		repository: "M2ljay/Eternal-Mix",
 		repositoryAliases: [
+			"M2Eternity/Eternal-Mix"
 		],
 		supersedes: [
 		],
@@ -81414,6 +81422,7 @@ var forks = [
 		displayName: "Assemble",
 		repository: "M2ljay/Eternal-Assemble",
 		repositoryAliases: [
+			"M2Eternity/Eternal-Assemble"
 		],
 		supersedes: [
 			"LoZazaMastro/Playhub-Discord"
@@ -81442,6 +81451,7 @@ var forks = [
 		displayName: "Armory",
 		repository: "M2ljay/Eternal-Armory",
 		repositoryAliases: [
+			"M2Eternity/Eternal-Armory"
 		],
 		supersedes: [
 			"LoZazaMastro/Playhub-Artworks"

@@ -325,6 +325,16 @@ void CoreUpdate(string root)
 		"https://github.com/Someone/Else/releases/download/v3.4.3/Core-Setup.exe", "https://github.com/M2ljay/Eternal-Core/releases/download/v3.4.3/Core-Setup.zip",
 		"https://github.com/M2ljay/Eternal-Core/releases/download/v3.4.3/Core-Setup.exe?x=1", "https://github.com/M2ljay/Eternal-Core/releases/download/../../x/Core-Setup.exe" })
 		Check(CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3", bad, 90_000_000, digest) == "no-installer", "update: refused URL " + bad);
+	// Mark V (docs/eternal/M2ETERNITY-MOVE.md): after the move GitHub answers with the new owner's URLs, so Core's own
+	// repository counts under either owner; another repository still counts only as itself.
+	string moved = "https://github.com/M2Eternity/Eternal-Core/releases/download/v3.5.0/Core-Setup.exe";
+	Check(CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.5.0", moved, 90_000_000, digest) is null && CoreUpdateFlow.CanInstall("M2Eternity/Eternal-Core", "3.4.2", "3.4.3", url, 90_000_000, digest) is null,
+		"update: Core's installer from either owner of its own repository");
+	Check(CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.5.0", "https://github.com/M2Eternity/Other/releases/download/v3.5.0/Core-Setup.exe", 90_000_000, digest) == "no-installer"
+		&& CoreUpdateFlow.CanInstall("Someone/Else", "3.4.2", "3.4.3", url, 90_000_000, digest) == "no-installer",
+		"update: never another repository, and another repository never borrows Core's owners");
+	Check(EternalRelease.IsOwnRepository("m2eternity/eternal-core/") && !EternalRelease.IsOwnRepository("M2Eternity/Eternal-Mix") && !EternalRelease.IsOwnRepository(null),
+		"update: Core's own repository, under either owner, case and slashes aside");
 	Check(CoreUpdateFlow.Digest("sha256:" + new string('A', 64)) == new string('a', 64) && CoreUpdateFlow.Digest(new string('b', 64)) == new string('b', 64) && CoreUpdateFlow.Digest("sha1:abc") is null,
 		"update: GitHub's asset digest read as lower-case hex");
 

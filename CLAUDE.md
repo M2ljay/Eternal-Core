@@ -32,6 +32,11 @@ Fork of Playhub v3.0.0 (`2f60fb0`). Fork docs: `docs/eternal/README.md`, `docs/e
   whether the wrapper's image-path checks pass through the junction is unproven. Turn it on only after the TV checks
   in `docs/eternal/IDENTITY.md`. The `Playhub` uninstall key is kept as a hidden copy for one release.
   New code that finds the installed app goes through `CoreInstallLocation`, never a hardcoded path or key.
+- **Mark V repository move** (`docs/eternal/M2ETERNITY-MOVE.md`): every Eternal repository goes to the M2Eternity org,
+  names kept. Installed copies check the owner in every download URL, so the order is fixed: a release that accepts both
+  owners (`EternalRelease.UpdateRepositories`, `ReleaseOwners`; `M2Eternity/...` aliases in `ProtectedPluginForks.json`;
+  Gauntlet's repository check) ships from M2ljay and is installed **before** anything moves. Never create a repository
+  with a moved name under M2ljay: it deletes GitHub's redirects for good.
 - Two update checkers exist: the app (`PlayhubUpdatePolicy`) and the Gaming Mode agent (`PlayhubUpdateNotice.cs`).
   Change both together.
 - The agent's file version gates startup payload sync (`GamingModePayloadSync`): never lower it.

@@ -32,6 +32,11 @@ const BY_REPOSITORY: Record<string, CorePluginLogo> = {
   "m2ljay/vibe-nexus": "forge",
   "m2ljay/eternal-collector": "the-collector",
   "m2ljay/eternal-romm": "the-collector",
+  // Mark V: the same repositories under M2Eternity (docs/eternal/M2ETERNITY-MOVE.md).
+  "m2eternity/eternal-assemble": "assemble",
+  "m2eternity/eternal-mix": "awesome-mix",
+  "m2eternity/eternal-forge": "forge",
+  "m2eternity/eternal-collector": "the-collector",
 };
 
 const normal = (value: unknown) => String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();

@@ -52,7 +52,8 @@ public sealed record GauntletPackage(int Major, string Version, string Commit, s
 			if (expectedVersion is not null && !string.Equals(version, expectedVersion, StringComparison.Ordinal)) return null;
 			string commit = Text(root, "commit") ?? "";
 			string repository = Text(root, "repository") ?? "";
-			if (!Commit40.IsMatch(commit) || repository != "M2ljay/Eternal-Gauntlet") return null;
+			// Mark V moves Eternal-Gauntlet to M2Eternity (docs/eternal/M2ETERNITY-MOVE.md): its builds may carry either owner.
+			if (!Commit40.IsMatch(commit) || (repository != "M2ljay/Eternal-Gauntlet" && repository != "M2Eternity/Eternal-Gauntlet")) return null;
 			string branch = Text(root, "branch") ?? "";
 			if (!Regex.IsMatch(branch, "^eternal/[a-z0-9.-]{1,40}$", RegexOptions.CultureInvariant)) return null;
 			if (!root.TryGetProperty("builtAt", out JsonElement built) || built.ValueKind != JsonValueKind.String || !built.TryGetDateTimeOffset(out DateTimeOffset builtAt)) return null;

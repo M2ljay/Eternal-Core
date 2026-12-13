@@ -11,6 +11,7 @@
          data backup before a migration. The setup's and agent's wiring builds only in CI; its shape is checked here. -->
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
+    <Compile Include="../Shared/EternalRelease.cs" Link="EternalRelease.cs" />
     <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
     <Compile Include="../Shared/CoreSafetyGate.cs" Link="CoreSafetyGate.cs" />

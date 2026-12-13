@@ -303,6 +303,7 @@ test("plugin logos: matched by Decky plugin name or repository; others keep thei
   assert.match(glyph, /currentColor/); assert.doesNotMatch(glyph, /#E0314A|url\(#chrome\)|<defs>/, "single colour");
   assert.match(logos.corePluginTile("M2ljay/Eternal-Mix"), /^data:image\/svg\+xml,/);
   assert.match(logos.corePluginTile("m2ljay/vibe-nexus"), /^data:image\/svg\+xml,/, "repository aliases");
+  assert.equal(logos.corePluginTile("M2Eternity/Eternal-Mix"), logos.corePluginTile("M2ljay/Eternal-Mix"), "Mark V: the same tile under M2Eternity");
   assert.equal(logos.corePluginTile("LoZazaMastro/Playhub-Discord"), undefined, "upstream keeps its own cover");
 });
 

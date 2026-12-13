@@ -48,13 +48,13 @@ internal static class CoreUpdateFlow
 
 	// Whether a release the update check found may be installed from the TV. Null when it may, else the reason (an
 	// AgentErrors code). Stricter than the desktop app's: the SHA-256 and the size are required, not optional, because no
-	// one is watching the download; the URL must be a release asset of Core's own repository.
+	// one is watching the download; the URL must be a release asset of Core's own repository (under either owner, Mark V's move).
 	internal static string? CanInstall(string repository, string currentVersion, string? latestVersion, string? downloadUrl, long size, string? digest)
 	{
 		if (latestVersion is null || !Version3.IsMatch(latestVersion) || CoreRollback.Compare(latestVersion, currentVersion) is not > 0) return "not-newer";
 		if (string.IsNullOrWhiteSpace(downloadUrl) || !Uri.TryCreate(downloadUrl, UriKind.Absolute, out Uri? uri) || uri.Scheme != Uri.UriSchemeHttps
 			|| !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment)
-			|| !uri.AbsolutePath.StartsWith("/" + repository.Trim('/') + "/releases/download/", StringComparison.OrdinalIgnoreCase)
+			|| !Array.Exists(EternalRelease.ReleaseOwners(repository), owner => uri.AbsolutePath.StartsWith("/" + owner + "/releases/download/", StringComparison.OrdinalIgnoreCase))
 			|| uri.AbsolutePath.Contains("..", StringComparison.Ordinal) || !uri.AbsolutePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return "no-installer";
 		if (Digest(digest) is null) return "no-digest";
 		if (size < MinimumSize || size > MaximumSize) return "size";

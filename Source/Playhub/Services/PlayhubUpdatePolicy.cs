@@ -19,8 +19,10 @@ internal static class PlayhubUpdatePolicy
     // Mark IV rewrites the persisted upstream value once (MigratePersisted). The upstream half of
     // this mapping can go in the release after the first Mark IV release: by then that release has
     // run on the one install and rewritten the value. Empty keeps meaning the fork.
+    // Mark V: a persisted repository of Core's own under either owner (3.4.x saved M2ljay/Eternal-Core) also means the
+    // current one, so the move to M2Eternity (docs/eternal/M2ETERNITY-MOVE.md) follows UpdateRepository.
     private static string ResolveConfigured(string? configured) =>
-        string.IsNullOrWhiteSpace(configured) || IsUpstream(configured)
+        string.IsNullOrWhiteSpace(configured) || IsUpstream(configured) || EternalRelease.IsOwnRepository(configured)
             ? EternalRelease.UpdateRepository
             : configured.Trim();
 
@@ -31,7 +33,9 @@ internal static class PlayhubUpdatePolicy
     // persisted repository, or null when the setting stays as it is (empty, the fork, or a
     // repository someone chose).
     internal static string? MigratePersisted(string? configured) =>
-        !string.IsNullOrWhiteSpace(configured) && IsUpstream(configured) ? EternalRelease.UpdateRepository : null;
+        !string.IsNullOrWhiteSpace(configured) && (IsUpstream(configured)
+            || (EternalRelease.IsOwnRepository(configured) && !string.Equals(configured.Trim().Trim('/'), EternalRelease.UpdateRepository, StringComparison.Ordinal)))
+            ? EternalRelease.UpdateRepository : null;
 
     internal static string? ReleaseTag => IsPreview ? "v1.2.1" : null;
 
