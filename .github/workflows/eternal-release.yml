@@ -203,6 +203,7 @@ jobs:
             docs/eternal/brand/marks
             docs/eternal/brand/boot/layers
             docs/eternal/releases
+            .github/workflows
 
       - name: Place the Eternal-Gauntlet builds
         uses: actions/download-artifact@v4
