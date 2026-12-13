@@ -19,6 +19,13 @@ const steamConfiguratorReturn = {};
 const jarvisPresence = {};
 vm.runInNewContext(compile('../src/jarvisPresence.ts'), {exports:jarvisPresence, Date, Set});
 vm.runInNewContext(compile("../src/steamConfiguratorReturn.ts"), {exports:steamConfiguratorReturn});
+// 3.5.2 (speed): the real deferred start (coreDeferredStart.ts). By default its timers run at once, so every deferred
+// integration is attempted inside factory() as before; `runtime.deferTimers` collects them instead (nothing runs until
+// they are fired), which pins that the deferred hooks wait for Core to be ready.
+const deferredStart = {};
+vm.runInNewContext(compile('../src/coreDeferredStart.ts'), {exports:deferredStart, performance, Date});
+const loadCost = {};
+vm.runInNewContext(compile('../src/coreLoadCost.ts'), {exports:loadCost, performance, Date, globalThis:{}});
 function fixture(failing, runtime = {}) {
   let factory;
   let tick;
@@ -36,6 +43,9 @@ function fixture(failing, runtime = {}) {
     './decky': {definePlugin: value => {factory=value;return value;},DFL:{},SP_REACT:{createElement:(type,props,...children)=>({type,props,children})}, routerHook:{addRoute:noop,removeRoute:noop}},
     // 3.5.1: Eternal's plugin kit (window.__eternalKit) is an optional integration like the others.
     './eternalKitBridge':{installEternalKit:host=>{assert.equal(typeof host,'object');return install('eternal kit')();}},
+    './coreDeferredStart':{...deferredStart,createDeferredStart:(host,options)=>deferredStart.createDeferredStart(runtime.deferTimers?{setTimeout:(callback)=>{runtime.deferTimers.push(callback);return runtime.deferTimers.length;},clearTimeout:noop}:{setTimeout:(callback)=>{callback();return 1;},clearTimeout:noop},options)},
+    // 3.5.2: the load cost (coreLoadCost.ts, coreLoadClock.ts) runs as is.
+    './coreLoadCost':loadCost,'./coreLoadClock':{LOADED_AT:0},
     './coreSteamMenu':{installCoreSteamMenu:locale=>{assert.equal(typeof locale,'function');return install('core steam menu')();}},
     './circlesScreensaver':{installCirclesScreensaver:install('screensaver')},
     // Mark IV form: the boot sequence's hand-off (coreBoot.ts).
@@ -267,4 +277,31 @@ test('actual return watcher arms exact resolved owned canonical when Steam raw a
   await f.tick();assert.deepEqual(attempts,[canonical],'same live route cannot rearm spuriously');
   context={};assert.equal(steamOwnedLaunch.readOwnedGameApp(0),0,'old cached game cannot be selected after store replacement');
  }finally{plugin.onDismount();release();dispatcher.dispose();}
+});
+
+test('3.5.2: the deferred integrations wait until Core is ready, then all of them install', async () => {
+  const deferTimers = [];
+  const f = fixture(undefined, { deferTimers });
+  const plugin = f.factory();
+  await Promise.resolve();
+  for (const name of ['screensaver','ipc recovery','core heartbeat','auto completed','swipe typing','stream watch','update notice','ui tour recovery','core check','search page','game view','performance monitor','virtual controller name','configurator return','local input watch'])
+    assert.ok(!f.calls.includes(name), `${name} waits for the deferred start`);
+  for (const name of ['core ui','core steam menu','qam','power menu','onboarding','quick settings','qam focus','haptics','decky host','eternal kit','toast position','menu input','game exit watch','jarvis combos'])
+    assert.ok(f.calls.includes(name), `${name} installs with the first screen`);
+  assert.equal(deferTimers.length, 1, 'one timer: the first deferred slice');
+  while (deferTimers.length) deferTimers.shift()();
+  assert.deepEqual([...f.calls].sort(), [...integrations].sort(), 'every integration installed once the queue ran');
+  plugin.onDismount();
+  assert.deepEqual([...f.disposed].sort(), [...integrations].sort());
+});
+
+test('3.5.2: unloading before the deferred start ran cancels the waiting integrations', async () => {
+  const deferTimers = [];
+  const f = fixture(undefined, { deferTimers });
+  const plugin = f.factory();
+  plugin.onDismount();
+  while (deferTimers.length) deferTimers.shift()();
+  assert.ok(!f.calls.includes('screensaver') && !f.calls.includes('core heartbeat'), 'nothing installs after unload');
+  assert.ok(!f.disposed.includes('screensaver'));
+  assert.ok(f.disposed.includes('qam'));
 });

@@ -568,7 +568,9 @@ export type PageStatus = "unchanged" | "changed" | "new" | "failed" | "skipped";
 export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null; warning?: string | null; skipped?: string | null };
 export type TourSummary = { ok: boolean; run?: string; folder?: string; previous?: string | null; cancelled?: boolean; counts?: Record<PageStatus, number>; pages?: TourPageResult[]; error?: string;
   // 3.4.21 (Y0): the Library's scroll numbers in one line (the backend's finish_run, from every Library walk's perf).
-  perf?: string };
+  perf?: string;
+  // 3.5.2 (speed): what loading Core cost this session (coreLoadCost.ts loadCostLine, via the backend's finish_run).
+  loadCost?: string };
 
 export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number; qamTab?: number; deckyPlugin?: string; homePage?: string; selected?: () => boolean; visible?: string[] };
 

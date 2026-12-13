@@ -107,7 +107,8 @@ test("the dialog: Core's look, the focus standard, Later focused, B is Later, To
   assert.match(dialog, /if \(!decision\.show && decision\.reason === "chosen" && decision\.key\) writeAnswered\(decision\.key\)/, "a choice made on the Updates page settles it");
   assert.match(dialog, /SteamUIStore\?\.MainRunningAppID/, "Steam's running game holds it back too");
   const index = source("index.tsx");
-  assert.match(index, /const stopRestartPrompt = installOptionalHook\("Restart prompt", \(\) => startRestartPrompt\(\(\) => currentLocale\)\);/, "watched from plugin load, wherever the user is");
+  // 3.5.2 (speed): installed by the deferred start, a moment after Core is ready (a restart prompt is never needed sooner).
+  assert.match(index, /const stopRestartPrompt = deferHook\("Restart prompt", \(\) => startRestartPrompt\(\(\) => currentLocale\)\);/, "watched from plugin load, wherever the user is");
   assert.match(index, /stopRestartPrompt, uninstallPlayhubQam,/, "stopped on unload");
   assert.match(source("../main.py"), /async def core_windows_updates_restart\(self, when\):\s*\n\s*if when not in \("now", "tonight", "cancel"\):/);
 });

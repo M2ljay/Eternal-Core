@@ -132,6 +132,9 @@ test("pointer coach and CTA request confirmation once; pause cannot bubble and c
       : name === "./onboardingAnchors" ? { positionOnboardingCoach: () => ({ left: 20, top: 20, width: 360 }), positionOnboardingShowcase: () => null }
       : isCorePalette(name) ? corePalette
       : name === "./onboardingTabLocale" ? { getOnboardingTabCopy: () => ({}) }
+      // 3.5.2 (4K icons): the closing slide's wordmark is the brand master's SVG as a data URL.
+      : name === "./coreArtwork" ? { svgDataUrl: svg => `data:image/svg+xml,${encodeURIComponent(svg)}` }
+      : name === "./coreMarkArt" ? { WORDMARK_CORE_BY_ETERNAL: "<svg/>" }
       : name === "./onboardingLocale" ? { getOnboardingCopy: () => ({}), getOnboardingExtraCopy: () => ({}), getOnboardingActionCopy: () => ({}) } : jsx });
     const tree = api.PlayhubOnboarding({ locale: "en" });
     const nodes = [];
@@ -198,13 +201,16 @@ test("plugin init/mount/unload and ControlCenter anchors/replay are wired withou
   const dismount = index.match(/onDismount\(\)\s*\{[\s\S]*?\n    \}/);
   assert.ok(dismount, "index.tsx must declare onDismount");
   const calls = [];
-  const names = ["stopEternalKit", "stopCoreSteamMenu", "stopCoreGamePage", "stopConfiguratorReturn", "stopAvatarRing", "stopMotion3425", "stopSearchPage", "stopClassSelectors", "stopUiTourRecovery", "stopCoreCheck", "stopUpdateNotice", "stopUpdateReturn", "stopDashboardHub", "stopCoreHeartbeat", "stopLocalInput", "stopMenuInput", "stopUpdateLine", "stopToastFilter", "stopCoreFold", "stopRaToasts", "stopToastPosition", "stopGuidesWalkthrough", "stopSettingsMerge", "stopWalkthroughMenu", "stopStoreTheme", "stopSwipeTyping", "stopJarvis", "stopAutoCompleted", "stopSteamStreamWatch", "stopGameExitWatch", "stopDeckyIpcRecovery", "stopCapture3426", "uninstallCircles", "stopCoreBoot", "disposeDisplayConfirmation", "uninstallOnboarding", "uninstallDeckyHost", "uninstallQuickSettings", "uninstallControlledQamFocus", "uninstallLivePerformance", "uninstallHomeNews", "stopOpenRequestWatcher", "uninstallNavigationHaptics", "uninstallVirtualControllerName", "uninstallNotificationsClear", "uninstallPowerMenuPatch", "stopCoreSleep", "stopCoreUi", "stopRestartPrompt", "uninstallPlayhubQam", "stopDownloadsHub", "stopDownloadsLayer"];
+  const names = ["stopEternalKit", "stopCoreSteamMenu", "stopCoreGamePage", "stopConfiguratorReturn", "stopAvatarRing", "stopMotion3425", "stopSearchPage", "stopClassSelectors", "stopUiTourRecovery", "stopCoreCheck", "stopUpdateNotice", "stopUpdateReturn", "stopDashboardHub", "stopCoreHeartbeat", "stopLocalInput", "stopMenuInput", "stopUpdateLine", "stopToastFilter", "stopCoreFold", "stopRaToasts", "stopToastPosition", "stopGuidesWalkthrough", "stopSettingsMerge", "stopWalkthroughMenu", "stopStoreTheme", "stopSwipeTyping", "stopJarvis", "stopAutoCompleted", "stopSteamStreamWatch", "stopGameExitWatch", "stopDeckyIpcRecovery", "stopCapture3426", "uninstallCircles", "stopCoreBoot", "disposeDisplayConfirmation", "uninstallOnboarding", "uninstallDeckyHost", "uninstallQuickSettings", "uninstallControlledQamFocus", "uninstallLivePerformance", "uninstallHomeNews", "stopOpenRequestWatcher", "uninstallNavigationHaptics", "uninstallVirtualControllerName", "uninstallNotificationsClear", "uninstallPowerMenuPatch", "stopCoreSleep", "stopCoreUi", "stopRestartPrompt", "uninstallPlayhubQam", "stopDownloadsHub", "stopDownloadsLayer", "stopCatalogPreload"];
   const scope = Object.fromEntries(names.map(name => [name, () => { calls.push(name); if (name === "uninstallCircles") throw Error("fixture teardown failure"); }]));
-  vm.runInNewContext(`({${dismount[0]}}).onDismount()`, { ...scope, window: { clearTimeout() {} }, coreRepairTileTimer: 0, steamFocusRecovery: { uninstall() {} }, routerHook: { removeRoute() {} }, DASHBOARD_ROUTE: "/dashboard", PLUGIN_STORE_ROUTE: "/store", JARVIS_ROUTE: "/jarvis", console: { warn() {} } });
+  // 3.5.2 (speed): the deferred start stops first, so nothing still queued starts during the unload.
+  const deferredStart = { stop: () => calls.push("deferredStart.stop") }, stopRouteEnsure = () => calls.push("stopRouteEnsure");
+  vm.runInNewContext(`({${dismount[0]}}).onDismount()`, { ...scope, deferredStart, stopRouteEnsure, window: { clearTimeout() {} }, coreRepairTileTimer: 0, steamFocusRecovery: { uninstall() {} }, routerHook: { removeRoute() {} }, DASHBOARD_ROUTE: "/dashboard", PLUGIN_STORE_ROUTE: "/store", JARVIS_ROUTE: "/jarvis", console: { warn() {} } });
   assert.equal(calls.filter(name => name === "uninstallOnboarding").length, 1);
   assert.equal(calls.filter(name => name === "stopUpdateNotice").length, 1);
   // Mark IV (Steam only): the Steam menu entries first, then the game view (3.3.12), the configurator return and the avatar ring (3.3.13).
-  assert.deepEqual(calls.slice(0, 4), ["stopCoreSteamMenu", "stopCoreGamePage", "stopConfiguratorReturn", "stopAvatarRing"], "the Steam menu entries and the game view are released first");
+  assert.deepEqual(calls.slice(0, 3), ["stopRouteEnsure", "deferredStart.stop", "stopCatalogPreload"], "3.5.2: the deferred start stops before anything is undone");
+  assert.deepEqual(calls.slice(3, 7), ["stopCoreSteamMenu", "stopCoreGamePage", "stopConfiguratorReturn", "stopAvatarRing"], "the Steam menu entries and the game view are released first");
   assert.ok(names.every(name => calls.filter(value => value === name).length === 1), "all real cleanup registrations must run once despite one throwing");
   assert.equal(calls.at(-1), "uninstallPlayhubQam", "one teardown failure must not prevent later cleanup");
   assert.match(controls, /data-playhub-onboarding-controls/); assert.doesNotMatch(controls, /resumePlayhubOnboarding/);

@@ -14,7 +14,9 @@ import { CONTENT_URLS } from "./coreContentSources";
 import { descriptionToMarkdown } from "./pluginStoreDescription";
 import { pluginCoverSources } from "./pluginStoreAssets";
 
-const bundledCatalog = parseCatalog(bundledCatalogData);
+// 3.5.2 (speed): the bundled catalog is parsed the first time the store needs it, not while Core loads.
+let bundledCatalogParsed: CatalogDocument | undefined;
+const bundled = (): CatalogDocument => (bundledCatalogParsed ??= parseCatalog(bundledCatalogData));
 
 const CATALOG_CACHE_KEY = "playhub.plugin-store.catalog.v1";
 const RELEASE_CACHE_PREFIX = "playhub.plugin-store.release.v1:";
@@ -96,7 +98,7 @@ async function requestCatalog(): Promise<CatalogDocument> {
   try {
     const raw = await fetchCatalogText();
     const catalog = parseCatalog(raw);
-    if (catalog.catalogRevision <= bundledCatalog.catalogRevision) return bundledCatalog;
+    if (catalog.catalogRevision <= bundled().catalogRevision) return bundled();
     writeTimed(CATALOG_CACHE_KEY, raw);
     return catalog;
   } catch (error) {
@@ -104,10 +106,10 @@ async function requestCatalog(): Promise<CatalogDocument> {
     if (cached) {
       try {
         const catalog = parseCatalog(cached);
-        if (catalog.catalogRevision > bundledCatalog.catalogRevision) return catalog;
+        if (catalog.catalogRevision > bundled().catalogRevision) return catalog;
       } catch {}
     }
-    return bundledCatalog;
+    return bundled();
   }
 }
 

@@ -4655,3 +4655,90 @@ HARDCORE badge and +points, the Ultra Rare hairline, the mastery stones); Bottom
 Quick Access open; a Steam achievement's chime replaces Steam's sound; a RetroAchievements unlock in a ROM game shows
 once, with the emulator's own pop-up and chime gone; a controller's connect and disconnect toasts (with a picture in
 `%APPDATA%\GamingMode\controllers` and without); Home > Achievements' rows float with their bars and pills.
+
+## 3.5.2 milestone 1 (BF1, BE2, the Media step, the baseline; `core3502M1.ts`)
+
+Evidence: the 3.5.1 tours (`ui-tour-3.5.1-20261213-153434`, in-game `-161025`: index.json, 38-media.jpg,
+79/80/81-steam-menu*.jpg, 03-ingame-menu.jpg), `core-ui-snapshot-ingame-20261210-042705.json` (overlayDocuments), the
+3.5.0 tour's `39-media-steam-menu.json` and agent.log (10 Dec 04:12-04:33). No capture shows the Steam menu longer than
+its window, and Vonn's TV pass left no log of the Down press, so BF1's two causes below are read from the code.
+
+- **The Steam menu's Down (BF1).** Core makes the menu's list scroll with its own CSS (`menu-scroll-3422`,
+  `ingame-menu-3423`), a box Steam does not know as a scroll panel, so nothing brought a row below the fold into view; in
+  a game's overlay the box is also 40 px taller than its window (MainMenu_uid10: top 40, 758 tall in 758). Core now
+  follows the menu's focus itself (`followSteamMenu`, on every menu Core UI finds; `data-core-menu-follow` says what it
+  last did): a focus off the menu's part on screen scrolls the menu. And 3.4.28's wrap-around (`installWrapNav`) read a
+  possibly stale DOM focus or `.gpfocus` and could take Down on an ordinary row for Down on the last one, swallow it and
+  send the focus to the top; the press now answers for the element Steam dispatched it on (`eventFocus`).
+- **Walkthrough in the game's list (BE2).** agent.log 04:26:50: "owner wrapped", then "still missing (already)" with no
+  "entries drawn": a wrapped list owner changes what it draws only when it renders again, and nothing made it. It is
+  now rendered at once (`rerenderOwner`: the class above it force-updated, the memos between made to render), on the
+  400 ms look and on the first focus move. The in-game pass records how long after the list opened Walkthrough showed,
+  and fails it past 1.5 s.
+- **Media (index.json "media": "timeout: page not reached" in 3.5.0 and 3.5.1).** The route was reached; the reader
+  counted a capture tile anywhere in the tree, shown or not, so the empty state never came, and with it the empty page's
+  rules that keep the focus plate off the whole page (38-media.jpg). Tiles count only on screen (`shownTiles`); the
+  reader's decision is on `html[data-core-media-state]`, and a Media page that arrives without content is captured with
+  a line naming it instead of "not reached".
+- **The baseline.** One line in index.json (`baseline.line`, with its numbers) and the tour panel: boot to Home (Windows
+  start, from the agent's own "Startup entry ... uptimeMs" line, to the first time Core's Home was drawn in that
+  session; Big Picture's ready time after the boot frame beside it), Home response (Library to Core's Home drawn, median
+  of 3), Quick Access response (closed to its panel drawn, median of 3), Library long tasks (the scroll walks). Not
+  measured, and named in the line: power-on to Windows (firmware time is in no log), update size, days clean after a
+  Steam update. A Home drawn more than 15 minutes after the boot (Steam restarted) gives no boot number.
+
+Tour checks: `steam-menu-walk` (Down through every row of the Steam menu: a focused row off the menu's part on screen, a
+jump back up or a stuck press fails it), the same walk in the in-game pass's overlay page, Walkthrough's timing on the
+in-game menu page, the Media step's arrived line, the `baseline` page. Tests: `tests/core3502-m1.test.mjs`.
+
+TV checks: the Steam menu out of a game and over a game, Down from the top to Power and back with the D-pad (the focused
+row always on screen, no jump to the top); in a game, open the Steam menu right after launch: Walkthrough is under
+Guides at once; Media with no captures shows "No captures yet" and no grey plate; the tour panel's baseline line.
+
+## 3.5.2 4K icons and speed (Mark V milestones 2 and 3; `core3502-speed.test.mjs`)
+
+**4K icons.** The PC draws Big Picture at 3840 x 2160 (device pixel ratio about 2.85), so every mark Core draws is vector
+or at least 256 px:
+
+- Raster inventory of the plugin (what `src/` imports): the Plugin store covers (`Playhub/Assets/PluginImages`,
+  `assets/plugin-covers/`, 1200 x 675 or larger) and "On this day"'s photos (`src/assets/history/`) are pictures and stay
+  as they are; the community store's badge (`assets/source-badges/decky-store.png`, 671 px) is the store's own logo and
+  stays. Everything else Core showed as a PNG is now the brand master's SVG: the Quick Access title's wordmark with Core
+  UI off (`BrandWordmark coreByEternal`, was `assets/playhub-wordmark.png`, 500 px Mark IV ring), the onboarding's closing
+  wordmark (`WORDMARK_CORE_BY_ETERNAL` as an SVG data URL, was `playhub-wordmark-large.png`) and Core's source badge in
+  the Plugin store (the micro-alone orb, was `source-badges/playhub.png`). The old PNGs stay in `assets/` (the Decky
+  manifest still names `playhub-logo-decky.png`, 450 px, for Decky's own lists) but nothing in `src/` imports them.
+- Already vector before 3.5.2: the Quick Access rail icons (`CoreEmblem`, `CORE_PLUGIN_GLYPHS`), Core's toast logo
+  (`decky.ts` `CORE_TOAST_LOGO`), the Steam menu marks (CSS SVG data URLs), the plugin tiles (`corePluginLogos.ts`), the
+  boot and the update ring.
+- Where a mark is rasterised: the sleep sequence draws Core's orb and its letters into a canvas, now backed at up to 3x
+  (`SLEEP_MAX_DPR`, was 2). The screensaver (`screensaver/main.js`) still caps its canvas at 2x: raising it doubles the
+  pixels it fills every frame for as long as it runs, so it waits for a TV check of its cost.
+- `core3502-speed.test.mjs` fails when a raster that `src/` imports as an icon (anything but the covers and photos above)
+  is under 256 px on its long side, and when the Mark IV PNGs come back.
+
+**Speed (lazy loading).** Decky imports one file, `dist/index.js` (Gauntlet serves the rest of `dist/` too, but the
+installer and the component update ship only `index.js` and the committed `dist/` folders), so 3.5.2 defers execution
+rather than splitting files:
+
+- `coreDeferredStart.ts`: the hooks the first screen does not need (UI Tour recovery, Core check, the configurator return,
+  Search page, game view, update notice, local input and heartbeat, the in-game walkthrough menu, RetroAchievements
+  toasts, the Settings update line, the screenshot, Auto-Completed, swipe typing, stream watch, IPC recovery, the
+  screensaver, the performance monitor, the virtual controller name, Notifications' Clear all, the restart prompt and the
+  Plugin store's catalog fetch) install 1.2 s after Core is ready, as many as fit in 8 ms per idle slice. The Search page,
+  a game page, Steam Settings and the Plugin store run theirs at once if they open first (`DEFERRED_ROUTES`). The route
+  patches (Downloads, Guides, Settings merge), Core UI, Quick Access, the Steam menu, the boot, onboarding, toasts and
+  Jarvis stay in the factory.
+- What Steam parses at load: the 6,000-icon shortcut library and its categories (`qamIcons.ts`) are JSON text parsed the
+  first time they are read; the bundled store catalog (`catalog/plugins.json`) ships as a JSON string through
+  `rollup.config.js`'s `core-lazy-catalog` and is parsed when the store needs it.
+- The automatic snapshot looks for newly opened surfaces every 4 s (`SNAPSHOT_SCAN_MS`) or when Steam's windows change,
+  not on every one-second tick (each look queried and measured every surface in every document).
+- **Load cost** (`coreLoadCost.ts`, `coreLoadClock.ts`, the bundle's first module): from the bundle's first statement to
+  the factory, to Core ready and to the deferred start's end, each hook's time, Core's counted work and the long tasks of
+  the first 10 s. The UI Tour stores it in `index.json` (`loadCost`) and shows one line: "Load cost: ready in N ms
+  (module, start), settled at S s (n deferred, ms); first 10 s: Core X ms/s, k long tasks". `tools/measure-load-cost.mjs`
+  gives a rough estimate off the TV (jsdom, no Steam).
+- Measured off the TV (`tools/measure-load-cost.mjs`, median of 9, same machine): module evaluation 498 ms before, 351
+  after; factory 160 ms before, 96 after; the 22 deferred hooks took 50 ms together, spread over idle slices, done about
+  1.45 s after ready. The TV numbers come from the first 3.5.2 tour.

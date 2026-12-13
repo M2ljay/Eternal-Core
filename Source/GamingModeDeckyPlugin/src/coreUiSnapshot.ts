@@ -30,6 +30,11 @@ export const SNAPSHOT_COVER_SHARE = 0.3;
 export const SNAPSHOT_FIRST_MS = 5000;
 export const SNAPSHOT_SETTLE_MS = 1500;
 export const SNAPSHOT_MIN_GAP_MS = 3000;
+// 3.5.2 (speed): the automatic snapshot looks for newly opened surfaces every SNAPSHOT_SCAN_MS (or at once when Steam's
+// set of documents changed), not on every one-second tick: each look queries every surface's selectors in every document
+// and measures what it finds, which made the one-second loop the largest steady part of Core's time while the Library
+// scrolled (3.5.1 tour: 3.5 to 5 ms/s).
+export const SNAPSHOT_SCAN_MS = 4000;
 
 // The surfaces, each found through the selector table (coreUiStyles.ts, CORE_UI_TARGETS). `labels`: whether short
 // labels are recorded (menus and tabs: yes; the grid and Home: never). `perTab`: one capture per Quick Access tab.
@@ -819,6 +824,7 @@ export function createSnapshotProbe(deps: ProbeDeps) {
   const captured = new Map<string, SurfaceRecord>();
   const seen = new Set<string>();
   let docs: any[] = [], firstAt: number | undefined, dueAt: number | undefined, lastWrite = -Infinity, writing = false, reason = "start";
+  let lastScan = -Infinity, lastDocs: any[] = [];
   let last: { ok?: boolean; path?: string; error?: string; bytes?: number; at?: string } | undefined;
 
   function captureAll(nodes = SNAPSHOT_NODES): Map<string, SurfaceRecord> {
@@ -885,7 +891,10 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       docs = currentDocs;
       const now = deps.now();
       if (firstAt === undefined) { firstAt = now + SNAPSHOT_FIRST_MS; dueAt = firstAt; reason = "start"; }
-      if (now >= (firstAt ?? 0)) {
+      const docsChanged = docs.length !== lastDocs.length || docs.some((doc, index) => doc !== lastDocs[index]);
+      if (now >= (firstAt ?? 0) && (docsChanged || now - lastScan >= SNAPSHOT_SCAN_MS)) {
+        lastScan = now;
+        lastDocs = docs.slice();
         let fresh: string[] = [];
         try { fresh = findSurfaces(docs, deps.sheet()?.maps ?? {}).map(found => found.key).filter(key => !seen.has(key)); } catch { fresh = []; }
         if (fresh.length) {

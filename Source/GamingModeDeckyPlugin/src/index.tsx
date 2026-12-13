@@ -1,3 +1,5 @@
+// 3.5.2 (speed): first, so the load cost (coreLoadCost.ts) counts from the moment Steam starts evaluating Core.
+import { LOADED_AT } from "./coreLoadClock";
 import { readOwnedGameApp, resolveOwnedGameApp } from "./steamOwnedLaunchDispatcher";
 import { installCirclesScreensaver } from "./circlesScreensaver";
 import { installCoreBoot, type BootCue } from "./coreBoot";
@@ -39,7 +41,6 @@ import { getPlayhubDiscoverCopy, getModeQuestion } from "./qamLocale";
 import { PluginStorePage, PLUGIN_STORE_ROUTE } from "./PluginStorePage";
 import { preloadPluginStoreCatalog } from "./pluginStoreData";
 import { PlayhubIcon } from "./PlayhubIcon";
-import playhubWordmark from "../assets/playhub-wordmark.png";
 import { TbShoppingBag } from "react-icons/tb";
 import { ControlCenter } from "./ControlCenter";
 import { GameFrameTiming } from "./GameFrameTiming";
@@ -88,7 +89,7 @@ import { installLocalInputWatch } from "./localInput";
 import { keyboardBase } from "./keyboardBase";
 import { JarvisMark, JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JarvisTitleKicker, JARVIS_ROUTE, jarvisRuntime, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
 import { coreQamHeader, QAM_TITLE_SLOT_ATTRIBUTE } from "./coreQamHeader";
-import { SmallFamilyMark } from "./coreMarks";
+import { BrandWordmark, SmallFamilyMark } from "./coreMarks";
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
@@ -135,13 +136,17 @@ import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
 import { installJarvisCombos, type ComboKind } from "./jarvisCombos";
 import { installMenuInput, menuInputSetting } from "./coreMenuInput";
 import { installNavRestore } from "./coreNavRestore";
+import { loadStep, markFactoryStart, markReady, markSettled } from "./coreLoadCost";
+import { createDeferredStart, ensureOnRoutes } from "./coreDeferredStart";
 
 const { useState, useEffect, useMemo } = React;
 let hapticSettingsWrite = Promise.resolve();
 function saveHapticSettings(changes: Parameters<typeof writeSettings>[0]) {
   hapticSettingsWrite = hapticSettingsWrite.catch(() => {}).then(async () => { await writeSettings(changes); });
 }
-const playhubWordmarkImage = <img src={playhubWordmark} alt="Core" style={{ display: "block", width: 144, maxWidth: "100%", height: 36, objectFit: "contain", objectPosition: "left center" }} />;
+// 3.5.2 (4K icons): the CORE BY ETERNAL lockup as the brand master's own SVG (coreMarkArt.ts), sharp at any scale; it was a
+// 500 px PNG of the Mark IV ring.
+const playhubWordmarkImage = <BrandWordmark name="coreByEternal" height={32} label="Core" style={{ display: "block", maxWidth: "100%" }} />;
 // Core UI: no logo in Quick Access (the ring mark lives in the Steam menu only); the plain name instead. Core UI off
 // brings the wordmark back.
 const noSubscribe = () => () => {};
@@ -1236,15 +1241,28 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
   return Promise.race([work, new Promise<undefined>(resolve => window.setTimeout(() => resolve(undefined), ms))]);
 }
 
+// 3.5.2 (speed): each hook's install time is kept for the load cost (coreLoadCost.ts, the UI Tour's "Load cost" line).
 function installOptionalHook(name: string, install: () => () => void): () => void {
+  const began = performance.now();
   try { return install(); }
   catch (error) {
     console.warn(`[Playhub] ${name} unavailable; continuing startup`, error);
     return () => {};
   }
+  finally { loadStep(name, performance.now() - began); }
 }
 
 export default definePlugin(() => {
+  markFactoryStart(LOADED_AT);
+  // 3.5.2 (Mark V, speed: docs/eternal/CORE-UI.md, "3.5.2 4K icons and speed"): the hooks the first screen does not need
+  // (deferHook) are installed after Core is ready, a few at a time in idle slices (coreDeferredStart.ts); a page that
+  // needs one before its turn runs it when its route first opens. Everything else installs here, as before.
+  const deferredStart = createDeferredStart(window as any, {
+    onStep: (name, ms) => loadStep(name, ms, true),
+    onSettled: () => markSettled(),
+    warn: (name, error) => console.warn(`[Playhub] ${name} unavailable; continuing startup`, error),
+  });
+  const deferHook = (name: string, install: () => () => void): (() => void) => deferredStart.add(name, install);
   // Eternal Core (DECKY-4.md): the pure modules' [class*=] selectors through Steam's class map, so they also match the
   // ES-module client's hashed classes. Each keeps its selector as written if this fails.
   const stopClassSelectors = installOptionalHook("Class-map selectors", () => {
@@ -1366,17 +1384,17 @@ export default definePlugin(() => {
     return () => { stopFilters(); stopSettle(); stopCoverEdge(); stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
   });
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
-  const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
+  const stopCoreGamePage = deferHook("Core game view", installCoreGamePage);
   // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx); 3.4.2: the same
   // hook offers the tour once after Core updated itself (coreUpdatePrompt.ts).
-  const stopUiTourRecovery = installOptionalHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
+  const stopUiTourRecovery = deferHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
   // Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check after every update, at an idle moment.
-  const stopCoreCheck = installOptionalHook("Core check", () => installCoreCheck(() => currentLocale));
+  const stopCoreCheck = deferHook("Core check", () => installCoreCheck(() => currentLocale));
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
-  const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
+  const stopConfiguratorReturn = deferHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
   // 3.4.20 (X24): the Search page's pill (placeholder, clear, Jarvis's voice chip), its title + count strip, its settle guard.
-  const stopSearchPage = installOptionalHook("Search page", () => installSearchPage({
+  const stopSearchPage = deferHook("Search page", () => installSearchPage({
     docs: () => steamUiDocuments(window, (DFL as any).Router), maps: () => { try { return (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; } catch { return {}; } },
     locale: () => currentLocale,
     talk: () => { const jarvis = jarvisRuntime(); return jarvis && jarvisLive?.enabled() !== false ? () => { void jarvis.start("talk"); } : undefined; } }));
@@ -1400,7 +1418,7 @@ export default definePlugin(() => {
   // 3.4.3 (docs/eternal/UPDATES.md, coreUpdates.ts): one notice for everything waiting (Core and the owner's plugins),
   // checked while Core runs (start, every few hours, wake, back from a game), never during a game. Pressing it opens the
   // Core Dashboard at Updates. Nothing in it sends anyone to the desktop.
-  const stopUpdateNotice = installOptionalHook("Update notice", () => installUpdateNotice({
+  const stopUpdateNotice = deferHook("Update notice", () => installUpdateNotice({
     core: () => controlCall<[], unknown>("core_update_state"),
     forks: () => controlCall<[boolean], unknown>("core_plugin_updates", false),
     // 3.4.5: rows Decky has already installed at the release's version never count as waiting.
@@ -1477,7 +1495,7 @@ export default definePlugin(() => {
   const seenToasts = new Set<string>();
   // Batch 2 (B13): when Steam last saw controller input here; the beat carries it for sleep after streaming.
   let localInput: ReturnType<typeof installLocalInputWatch> | undefined;
-  const stopLocalInput = installOptionalHook("Local input watch", () => {
+  const stopLocalInput = deferHook("Local input watch", () => {
     localInput = installLocalInputWatch({ input: () => (window as any).SteamClient?.Input, now: () => Date.now() });
     return localInput.stop;
   });
@@ -1492,7 +1510,7 @@ export default definePlugin(() => {
   const stopSettingsMerge = installOptionalHook("Settings merge", () => installSettingsMerge(() => currentLocale));
   // 3.3.17: "Walkthrough on YouTube" in Steam's in-game menu: the row (StoreDigitalPortal.tsx, coreMenuEntries.ts) and
   // its navigation in Big Picture's and the game overlay's windows (coreGuides.tsx installWalkthroughMenu).
-  const stopWalkthroughMenu = installOptionalHook("Walkthrough menu", () => { const popups = popupDocuments(); return installWalkthroughMenu(() => steamUiDocuments(window, (DFL as any).Router, popups), window); });
+  const stopWalkthroughMenu = deferHook("Walkthrough menu", () => { const popups = popupDocuments(); return installWalkthroughMenu(() => steamUiDocuments(window, (DFL as any).Router, popups), window); });
   // 3.3.15: the Store theme follows "Store theme" AND "Core UI" (coreStoreTheme.ts, main.py store_theme_set).
   const stopStoreTheme = installOptionalHook("Store theme", () => installStoreThemeSync(storeThemeSetting, coreUiSetting, on => controlCall<[boolean], unknown>("store_theme_set", on)));
   // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
@@ -1518,7 +1536,7 @@ export default definePlugin(() => {
   const stopCoreFold = installOptionalHook("Core notifications and launch screen", () => installCoreFold(() => currentLocale, toast => toaster.toast({ title: toast.title, body: toast.body, duration: 6000 })));
   // 3.5.1 (Mark V): RetroAchievements unlocks as Core toasts, read from The Collector's achievements bridge every 6 s
   // while a ROM game runs (coreRaToasts.ts); the Web API key never leaves The Collector.
-  const stopRaToasts = installOptionalHook("RetroAchievements toasts", () => { const toaster3501 = installRaToasts({
+  const stopRaToasts = deferHook("RetroAchievements toasts", () => { const toaster3501 = installRaToasts({
     bridge: () => collectorBridge(window), romRunning: () => romGameRunning(window), storage: () => { try { return window.localStorage; } catch { return undefined; } },
     show: payload => showCoreToast(payload), now: () => Date.now(),
     every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
@@ -1527,7 +1545,7 @@ export default definePlugin(() => {
   const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })(), undefined, () => doNotDisturb.get()) ?? (() => {}));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
-  const stopUpdateLine = installOptionalHook("Settings update line", () => {
+  const stopUpdateLine = deferHook("Settings update line", () => {
     const read = () => { try { void Promise.resolve(controlCall<[], SteamUpdateState>("core_steam_update")).then((state: SteamUpdateState | undefined) => {
       // 3.4.3 (E5): one proper sentence (was "Steam updates: Steam is up to date · Quick Access › Core").
       setCoreUpdateLine(state ? settingsUpdateSentence(currentLocale, steamUpdateLine(state, currentLocale)) : "");
@@ -1554,7 +1572,7 @@ export default definePlugin(() => {
   });
   // 3.4.26 (AR1): Steam button + R1 outside games takes Core's screenshot of Big Picture (coreCapture3426.ts); in a game
   // Steam's own chord does it and Core stays out of the way.
-  const stopCapture3426 = installOptionalHook("Core screenshot", () => installCoreCapture({
+  const stopCapture3426 = deferHook("Core screenshot", () => installCoreCapture({
     input: () => (window as any).SteamClient?.Input,
     runningAppId: () => Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0),
     take: () => { const copy = captureCopy(currentLocale); return controlCall<[string, string], any>("core_screenshot", copy.saved, copy.where); },
@@ -1569,7 +1587,7 @@ export default definePlugin(() => {
       else if (result.toast === "failed") toaster.toast({ title: copy.failed, body: copy.failedBody, duration: 5000 });
     },
   }));
-  const stopCoreHeartbeat = installOptionalHook("Core heartbeat", () => installCoreHeartbeat({
+  const stopCoreHeartbeat = deferHook("Core heartbeat", () => installCoreHeartbeat({
     beat: () => {
       const ago = localInput?.secondsAgo();
       return ago === undefined ? controlCall<[], unknown>("core_heartbeat") : controlCall<[number], unknown>("core_heartbeat", ago);
@@ -1583,7 +1601,7 @@ export default definePlugin(() => {
   }));
   // Batch 1 (B9): games at 100% achievements join the Steam collection "Completed" (src/autoCompleted.ts).
   let completedSettings: { at: number; value: CompletedSettings } | undefined;
-  const stopAutoCompleted = installOptionalHook("Auto-Completed", () => installAutoCompleted({
+  const stopAutoCompleted = deferHook("Auto-Completed", () => installAutoCompleted({
     settings: async () => {
       if (completedSettings && Date.now() - completedSettings.at < 300000) return completedSettings.value;
       const value = settingsFrom(await controlCall<[], unknown>("core_completed_settings").catch(() => undefined));
@@ -1620,7 +1638,7 @@ export default definePlugin(() => {
   }));
   // Batch 2 (B7): swipe typing on Steam's keyboard, adapted from VaporType (MIT; src/swipeTyping.ts). Its keyboard files
   // ship in dist/keyboard/; Decky 3/4 lookups through steamModules.ts.
-  const stopSwipeTyping = installOptionalHook("Swipe typing", () => {
+  const stopSwipeTyping = deferHook("Swipe typing", () => {
     const typing = createSwipeTyping({
       load: () => controlCall<[], TypingBackendState>("core_typing_load"),
       setEnabled: on => controlCall<[boolean], { enabled?: unknown }>("core_typing_set_enabled", on),
@@ -1697,7 +1715,7 @@ export default definePlugin(() => {
     return () => { stopped = true; if (refresh !== undefined) window.clearTimeout(refresh); watch.stop(); stopPresence(); jarvisLive = undefined; setJarvisRuntime(undefined); };
   });
   // Stream mode: tell the agent when Steam streams from this PC (Remote Play, Steam Link, a Steam Frame).
-  const stopSteamStreamWatch = installOptionalHook("Core stream watch", () => installSteamStreamWatch({
+  const stopSteamStreamWatch = deferHook("Core stream watch", () => installSteamStreamWatch({
     remotePlay: () => (window as any).SteamClient?.RemotePlay,
     report: report => controlCall<[boolean, string], unknown>("core_stream_report", report.active, report.device),
     schedule: (callback, delay) => window.setTimeout(callback, delay),
@@ -1722,7 +1740,7 @@ export default definePlugin(() => {
       sleep: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
     }).then(result => { if (result !== "present") console.info(`[Core] Core Repair tile: ${result}`); });
   }, 15000);
-  const stopDeckyIpcRecovery = installOptionalHook("Decky IPC recovery", () => installDeckyIpcRecovery({
+  const stopDeckyIpcRecovery = deferHook("Decky IPC recovery", () => installDeckyIpcRecovery({
     scan: () => controlCall<[], IpcFailure[]>("get_decky_ipc_failures"),
     claim: failure => controlCall<[string, string, string], { ok: boolean; name?: string }>("claim_decky_ipc_recovery", failure.folder, failure.session, failure.log),
     reload: name => {
@@ -1734,7 +1752,7 @@ export default definePlugin(() => {
     cancel: timer => window.clearTimeout(timer as number),
     warn: error => console.warn("[Playhub] Decky IPC startup recovery unavailable", error),
   }));
-  const uninstallCircles = installOptionalHook("Screensaver", () => installCirclesScreensaver(() => currentLocale));
+  const uninstallCircles = deferHook("Screensaver", () => installCirclesScreensaver(() => currentLocale));
   // Mark IV form: the boot sequence's Core beat after the agent's prelude, and the wake beat (coreBoot.ts).
   const stopCoreBoot = installOptionalHook("Boot sequence", () => installCoreBoot({
     cue: () => controlCall<[], { cue?: BootCue | null }>("core_boot_cue").then(answer => answer?.cue ?? null),
@@ -1748,17 +1766,18 @@ export default definePlugin(() => {
   const uninstallControlledQamFocus = installOptionalHook("QAM focus", () => installControlledQamFocus(
     (app, presentation) => configuratorReturn.admitted(app, presentation, (window as any).SteamClient?.Input),
     (app, proof, browser) => configuratorReturn.nativeAdmitted(app, proof, browser, (window as any).SteamClient?.Input)));
-  const uninstallLivePerformance = installOptionalHook("Performance monitor", installLivePerformance);
+  const uninstallLivePerformance = deferHook("Performance monitor", installLivePerformance);
   void initializeQamPreferences().catch(error=>console.warn('[Playhub QAM] Preferences unavailable',error));
   let uninstallHomeNews = () => {};
   try { uninstallHomeNews = installHomeNews(() => currentLocale); }
   catch (error) { console.warn("[Playhub News] Home integration unavailable", error); }
-  void preloadPluginStoreCatalog().catch(() => {});
+  // 3.5.2 (speed): the Plugin store's catalog is fetched after the first screen (or when the store opens first).
+  const stopCatalogPreload = deferHook("Plugin store catalog", () => { void preloadPluginStoreCatalog().catch(() => {}); return () => {}; });
   const stopOpenRequestWatcher = startOpenRequestWatcher(configuratorReturn);
   const uninstallNavigationHaptics = installOptionalHook("Navigation haptics", installNavigationHaptics);
-  const uninstallVirtualControllerName = installOptionalHook("Virtual controller name", installVirtualControllerName);
+  const uninstallVirtualControllerName = deferHook("Virtual controller name", installVirtualControllerName);
   // 3.4.21 (Y14): "Clear all" in Quick Access > Notifications (coreNotificationsClear.tsx), through Core's tabs hook.
-  const uninstallNotificationsClear = installOptionalHook("Notifications Clear all", installNotificationsClear);
+  const uninstallNotificationsClear = deferHook("Notifications Clear all", installNotificationsClear);
   // 3.4.18 (V3): Decky's Plugins tab leaves Quick Access in Decky's own tab render, the path that also places Core's tabs.
   try { setPluginsTabRetired(PLUGINS_TAB_REMOVED); } catch { /* Decky's tab stays: never a reason not to start. */ }
   const uninstallPlayhubQam = initPlayhubQam({ content: <Content origin="qam" />, icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box", width: "100%" }}>{playhubTitle}</div>,
@@ -1791,7 +1810,7 @@ export default definePlugin(() => {
   ));
 
   // 3.4.10: "Restart to finish" in the middle of the screen when an update or driver install needs a restart.
-  const stopRestartPrompt = installOptionalHook("Restart prompt", () => startRestartPrompt(() => currentLocale));
+  const stopRestartPrompt = deferHook("Restart prompt", () => startRestartPrompt(() => currentLocale));
 
   const hapticRevision = getNavigationHapticsRevision();
   void hapticSettingsWrite.catch(() => {}).then(() => readSettings()).then((settings) => {
@@ -1824,6 +1843,10 @@ export default definePlugin(() => {
     console.warn("Core Jarvis: route not added", error);
   }
 
+  let stopRouteEnsure: (() => void) | undefined;
+  try { stopRouteEnsure = ensureOnRoutes(deferredStart, (DFL as any).Router?.WindowStore?.GamepadUIMainWindowInstance?.m_history); } catch { stopRouteEnsure = undefined; }
+  markReady();
+  deferredStart.start();
   return {
     name: "Playhub",
     titleView: <div className={staticClasses?.Title}>{playhubTitle}</div>,
@@ -1831,6 +1854,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
+        () => { stopRouteEnsure?.(); deferredStart.stop(); }, stopCatalogPreload, // 3.5.2: what has not started yet never starts
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,

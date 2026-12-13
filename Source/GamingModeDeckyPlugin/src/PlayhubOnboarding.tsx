@@ -2,7 +2,11 @@ import { createPortal } from "react-dom";
 import { SP_REACT as React } from "./decky";
 import { coreFocus } from "./corePalette";
 import { OnboardingIllustration } from "./OnboardingIllustration";
-import playhubWordmark from "../assets/playhub-wordmark-large.png";
+import { WORDMARK_CORE_BY_ETERNAL } from "./coreMarkArt";
+import { svgDataUrl } from "./coreArtwork";
+// 3.5.2 (4K icons): the closing slide's wordmark is the brand master's CORE BY ETERNAL lockup as SVG (vector at any size),
+// no longer the 1600 px PNG of the Mark IV ring.
+const playhubWordmark = svgDataUrl(WORDMARK_CORE_BY_ETERNAL);
 import { getOnboardingCopy, getOnboardingActionCopy, getOnboardingExtraCopy } from "./onboardingLocale";
 import { getOnboardingTabCopy } from "./onboardingTabLocale";
 import { positionOnboardingCoach, positionOnboardingShowcase, onboardingPortalGeometry } from "./onboardingAnchors";

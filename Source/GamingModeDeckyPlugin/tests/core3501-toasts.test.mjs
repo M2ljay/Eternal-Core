@@ -338,7 +338,7 @@ test("3. The Collector's switch: showInCore false shows nothing (the emulator sh
 
 test("3. wiring: installed at start beside Core's notifications, shown through the one sender", () => {
   const index = source("index.tsx");
-  assert.match(index, /const stopRaToasts = installOptionalHook\("RetroAchievements toasts", \(\) => \{ const toaster3501 = installRaToasts\(\{/);
+  assert.match(index, /const stopRaToasts = (?:installOptionalHook|deferHook)\("RetroAchievements toasts", \(\) => \{ const toaster3501 = installRaToasts\(\{/);
   assert.match(index, /bridge: \(\) => collectorBridge\(window\), romRunning: \(\) => romGameRunning\(window\)/);
   assert.match(index, /show: payload => showCoreToast\(payload\)/);
   assert.match(index, /stopCoreFold, stopRaToasts,/, "stopped on dismount");

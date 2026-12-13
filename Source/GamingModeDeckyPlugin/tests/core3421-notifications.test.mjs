@@ -73,7 +73,7 @@ test("Y14: the Notifications tab's own panel is wrapped in a Focusable with Clea
 
 test("Y14: Clear all wired through Core's tabs hook, worded in every language, styled as a compact action", () => {
   assert.match(source("qam.ts"), /const decorate = \(window as any\)\[QAM_TABS_DECORATOR\]; if \(typeof decorate === "function"\) decorate\(tabs\);/);
-  assert.match(source("index.tsx"), /installOptionalHook\("Notifications Clear all", installNotificationsClear\)/);
+  assert.match(source("index.tsx"), /(?:installOptionalHook|deferHook)\("Notifications Clear all", installNotificationsClear\)/);
   for (const language of ["en", "it", "es", "fr", "de", "pt", "uk", "ru", "zh", "ja", "ko", "hi"]) assert.ok(clear.notifClearLabel(language), language);
   assert.equal(clear.notifClearLabel("it-IT"), "Cancella tutto");
   assert.equal(clear.notifClearLabel("xx"), "Clear all");

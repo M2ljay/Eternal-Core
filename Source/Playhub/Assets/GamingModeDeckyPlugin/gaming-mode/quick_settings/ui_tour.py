@@ -136,6 +136,30 @@ def library_perf(pages):
     return total
 
 
+# 3.5.2 (speed): what loading Core cost the session the tour ran in (coreLoadCost.ts LoadCost), kept in index.json.
+LOAD_NUMBERS = ("moduleMs", "readyMs", "startMs", "settledMs", "deferred", "deferredMs", "firstMs", "firstMsPerS", "longTasks", "longTaskMs")
+
+
+def clean_load_cost(value):
+    """The load cost as stored: known numbers, the five slowest hooks, whether the ten-second window had closed, and the
+    line the results show. None when there is nothing usable."""
+    if not isinstance(value, dict):
+        return None
+    out = {key: value[key] for key in LOAD_NUMBERS if _number(value.get(key))}
+    if "readyMs" not in out:
+        return None
+    slowest = value.get("slowest")
+    if isinstance(slowest, list):
+        out["slowest"] = [str(item)[:60] for item in slowest[:5]]
+    out["complete"] = value.get("complete") is True
+    settled = (", settled at %.1f s (%d deferred, %d ms)" % (out["settledMs"] / 1000.0, out.get("deferred", 0), round(out.get("deferredMs", 0)))
+               if "settledMs" in out else "")
+    out["line"] = "Load cost: ready in %d ms (module %d, start %d)%s; first 10 s: Core %s ms/s, %d long tasks (%d ms)%s" % (
+        round(out["readyMs"]), round(out.get("moduleMs", 0)), round(out.get("startMs", 0)), settled, out.get("firstMsPerS", 0),
+        out.get("longTasks", 0), out.get("longTaskMs", 0), "" if out["complete"] else " (window still open)")
+    return out
+
+
 def page_stem(index, key):
     """<nn>-<key>: two digits (three past 99), the order the tour visited the page in."""
     if not valid_key(key):
@@ -447,7 +471,7 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
     return entry
 
 
-def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None, interrupted=False, keep_progress=False):
+def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None, interrupted=False, keep_progress=False, load_cost=None):
     """Classifies every page against the newest previous run and writes index.json. Then prunes old runs. Answers the
     summary (counts, the pages without their shapes and pictures)."""
     if not TOUR_FOLDER.match(str(run or "")):
@@ -478,6 +502,9 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     perf = library_perf(clean)
     if perf:
         index["perf"] = perf
+    load = clean_load_cost(load_cost)
+    if load:
+        index["loadCost"] = load
     write_json(os.path.join(folder, "index.json"), index)
     if not keep_progress:
         clear_progress(diagnostics, run)
@@ -485,7 +512,7 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure", "warning", "skipped")} for page in compared]
     return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled), "interrupted": bool(interrupted),
             "counts": index["counts"], "warnings": index["warnings"], "pages": summary, "pruned": removed,
-            **({"perf": perf["line"]} if perf else {})}
+            **({"perf": perf["line"]} if perf else {}), **({"loadCost": load["line"]} if load else {})}
 
 
 def version_from_health(value, depth=0):
