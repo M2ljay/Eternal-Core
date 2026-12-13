@@ -148,8 +148,68 @@ export function jarvisSetupNeeds(state: { status?: string; backend?: string; scr
   if ((missing && state.backend === "claude") || state.screenHelper !== true) out.push("anthropicKey");
   return out;
 }
-function SetupField({ name, locale, onSaved }: { name: "haToken" | "anthropicKey"; locale: string; onSaved: () => void }) {
+// 3.5.1: who answers (Home Assistant or Claude) and Home Assistant's address are set here, from the TV, and each secret's
+// field says when it is stored (the value itself is never shown again).
+const CONNECTION_WORDS: Record<string, { answers: string; address: string; saved: string; badAddress: string }> = {
+  en: { answers: "Answers with", address: "Home Assistant address", saved: "saved", badAddress: "That address isn't valid. Use one like http://192.168.1.20:8123." },
+  it: { answers: "Risponde con", address: "Indirizzo di Home Assistant", saved: "salvato", badAddress: "Indirizzo non valido. Usane uno come http://192.168.1.20:8123." },
+  es: { answers: "Responde con", address: "Dirección de Home Assistant", saved: "guardado", badAddress: "Esa dirección no es válida. Usa una como http://192.168.1.20:8123." },
+  fr: { answers: "Répond avec", address: "Adresse de Home Assistant", saved: "enregistré", badAddress: "Adresse non valide. Utilise par exemple http://192.168.1.20:8123." },
+  de: { answers: "Antwortet mit", address: "Home-Assistant-Adresse", saved: "gespeichert", badAddress: "Diese Adresse ist ungültig. Nutze z. B. http://192.168.1.20:8123." },
+  pt: { answers: "Responde com", address: "Endereço do Home Assistant", saved: "salvo", badAddress: "Endereço inválido. Use algo como http://192.168.1.20:8123." },
+  uk: { answers: "Відповідає через", address: "Адреса Home Assistant", saved: "збережено", badAddress: "Неправильна адреса. Наприклад: http://192.168.1.20:8123." },
+  ru: { answers: "Отвечает через", address: "Адрес Home Assistant", saved: "сохранено", badAddress: "Неверный адрес. Например: http://192.168.1.20:8123." },
+  zh: { answers: "回答来源", address: "Home Assistant 地址", saved: "已保存", badAddress: "地址无效。例如：http://192.168.1.20:8123。" },
+  ja: { answers: "応答元", address: "Home Assistant のアドレス", saved: "保存済み", badAddress: "アドレスが正しくありません。例: http://192.168.1.20:8123" },
+  ko: { answers: "응답 방식", address: "Home Assistant 주소", saved: "저장됨", badAddress: "주소가 올바르지 않습니다. 예: http://192.168.1.20:8123" },
+  hi: { answers: "जवाब देता है", address: "Home Assistant पता", saved: "सहेजा गया", badAddress: "यह पता मान्य नहीं है। जैसे http://192.168.1.20:8123।" },
+};
+export function jarvisConnectionWords(locale: string) {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return CONNECTION_WORDS[language === "ua" ? "uk" : language] ?? CONNECTION_WORDS.en;
+}
+// A typed address without a scheme ("192.168.1.20:8123") is taken as http; the agent cleans and checks it again.
+export function jarvisAddress(value: string): string {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `http://${text}`;
+}
+function ConnectionFields({ state, locale, onSaved }: { state: any; locale: string; onSaved: () => void }) {
+  const words = jarvisConnectionWords(locale);
+  const setup = jarvisSetupWords(locale);
+  const [address, setAddress] = React.useState(String(state?.haUrl ?? ""));
+  const [busy, setBusy] = React.useState(false);
+  const [problem, setProblem] = React.useState<string | null>(null);
+  React.useEffect(() => { setAddress(String(state?.haUrl ?? "")); }, [state?.haUrl]);
+  const send = async (body: { backend?: string; haUrl?: string }) => {
+    if (busy) return;
+    setBusy(true); setProblem(null);
+    const answer = await call<[string, string], { ok?: boolean; error?: string }>("core_jarvis_connection", body.backend ?? "", body.haUrl ?? "").catch(() => undefined);
+    setBusy(false);
+    if (answer?.ok) onSaved(); else setProblem(answer?.error === "bad-address" ? words.badAddress : setup.failed);
+  };
+  const backend = state?.backend === "claude" ? "claude" : "home-assistant";
+  return <Focusable className="core-jarvis-setup" flow-children="column" data-core-jarvis-setup="connection">
+    <div className="core-jarvis-hint">{words.answers}</div>
+    <Focusable flow-children="row" style={{ display: "flex", gap: 8 }}>
+      <DialogButton disabled={busy} aria-pressed={backend === "home-assistant"} data-core-jarvis-backend="home-assistant"
+        onClick={() => void send({ backend: "home-assistant" })}>{backend === "home-assistant" ? "● " : ""}Home Assistant</DialogButton>
+      <DialogButton disabled={busy} aria-pressed={backend === "claude"} data-core-jarvis-backend="claude"
+        onClick={() => void send({ backend: "claude" })}>{backend === "claude" ? "● " : ""}Claude</DialogButton>
+    </Focusable>
+    {backend === "home-assistant" ? <>
+      <TextField label={words.address} value={address} disabled={busy}
+        onChange={(event: any) => setAddress(String(event?.target?.value ?? "").slice(0, 512))}
+        onKeyDown={(event: any) => { if (event?.key === "Enter") void send({ haUrl: jarvisAddress(address) }); }} />
+      <DialogButton disabled={busy || !address.trim() || jarvisAddress(address) === state?.haUrl}
+        onClick={() => void send({ haUrl: jarvisAddress(address) })}>{setup.save}</DialogButton>
+    </> : null}
+    {problem ? <div className="core-jarvis-hint" role="status">{problem}</div> : null}
+  </Focusable>;
+}
+function SetupField({ name, locale, onSaved, saved = false }: { name: "haToken" | "anthropicKey"; locale: string; onSaved: () => void; saved?: boolean }) {
   const words = jarvisSetupWords(locale);
+  const savedWord = jarvisConnectionWords(locale).saved;
   const [value, setValue] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
@@ -161,7 +221,7 @@ function SetupField({ name, locale, onSaved }: { name: "haToken" | "anthropicKey
     if (answer?.ok) { setValue(""); onSaved(); } else setFailed(true);
   };
   return <Focusable className="core-jarvis-setup" flow-children="column" data-core-jarvis-setup={name}>
-    <TextField label={name === "haToken" ? words.token : words.key} bIsPassword={true} value={value} disabled={busy}
+    <TextField label={`${name === "haToken" ? words.token : words.key}${saved ? ` · ${savedWord}` : ""}`} data-core-jarvis-saved={saved ? "true" : "false"} bIsPassword={true} value={value} disabled={busy}
       onChange={(event: any) => setValue(String(event?.target?.value ?? "").slice(0, 4096))}
       onKeyDown={(event: any) => { if (event?.key === "Enter") void save(); }} />
     <DialogButton disabled={busy || !value.trim()} onClick={() => void save()}>{words.save}</DialogButton>
@@ -185,10 +245,11 @@ function SetupDrawer({ state, locale, onSaved }: { state: any; locale: string; o
 // The two masked fields (the drawer's inside; 3.4.20 (X21): the tab's Setup button and its setup row open the same).
 function SetupFields({ state, locale, onSaved }: { state: any; locale: string; onSaved: () => void }) {
   return <>
-    <SetupField name="haToken" locale={locale} onSaved={onSaved} />
+    <ConnectionFields state={state} locale={locale} onSaved={onSaved} />
+    <SetupField name="haToken" locale={locale} onSaved={onSaved} saved={state?.saved?.haToken === true} />
     {/* 3.4.6 (queue 17): the screen helper's line lives here, right above the key it asks for. */}
     {state?.screenHelper !== true ? <div className="core-jarvis-hint">{jarvisCopy(locale).helperOff}</div> : null}
-    <SetupField name="anthropicKey" locale={locale} onSaved={onSaved} />
+    <SetupField name="anthropicKey" locale={locale} onSaved={onSaved} saved={state?.saved?.anthropicKey === true} />
   </>;
 }
 

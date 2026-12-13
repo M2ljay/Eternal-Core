@@ -48,6 +48,7 @@ internal sealed partial class MarkIIIHost
 	// The screen helper's last answer (text only; the screenshot is gone by then).
 	private JarvisScreenAnswer? _screenAnswer;
 	private bool _screenRevealed;
+	private string? _jarvisProbeLogged;
 
 	private sealed record JarvisRuntime(bool Enabled, string Backend, string HaUrl, string? HaAgent, string Model, JarvisCombosView Combos,
 		bool SpoilerSafe, bool Voice, bool SpeakScreen, bool CloudWhisper, bool TapOpens, string? WyomingHost, int WyomingPort, string SttEntity, string TtsEntity, string OpenAiUrl);
@@ -90,6 +91,9 @@ internal sealed partial class MarkIIIHost
 					: Secret(JarvisSecretStore.HaToken) is { } token ? await _jarvisClient.HaTestAsync(settings.HaUrl, token, settings.HaAgent, TimeSpan.FromSeconds(6)).ConfigureAwait(false) : new JarvisReply(false, null, null, null);
 				if (reply.Error is null && !reply.Ok) return; // not set up
 				NoteJarvis(reply.Ok ? null : reply.Error, reply.Ok);
+				// 3.5.1: the probe's outcome is logged when it changes (the code only: never a key, a token or an answer).
+				string outcome = $"{settings.Backend} {(reply.Ok ? "ok" : reply.Error)}";
+				if (Interlocked.Exchange(ref _jarvisProbeLogged, outcome) != outcome) _logger.Info($"Jarvis: connection test ({outcome}).");
 			}
 			catch (Exception error) { _logger.Error("Jarvis: status probe failed.", error); }
 		});
@@ -423,7 +427,10 @@ internal sealed partial class MarkIIIHost
 		{
 			enabled = settings.Enabled, backend = settings.Backend,
 			status = settings.Enabled ? JarvisStatus.Code(settings.Backend, saved[JarvisSecretStore.HaToken], saved[JarvisSecretStore.AnthropicKey], error, answered) : "off",
-			screenHelper = saved[JarvisSecretStore.AnthropicKey], spoilerSafe = settings.SpoilerSafe, voice = settings.Voice, speakScreen = settings.SpeakScreen,
+			screenHelper = saved[JarvisSecretStore.AnthropicKey],
+			// 3.5.1: Setup shows which secrets are stored and where Home Assistant is looked for (never a secret's value).
+			saved = new { haToken = saved[JarvisSecretStore.HaToken], anthropicKey = saved[JarvisSecretStore.AnthropicKey] },
+			haUrl = settings.HaUrl, spoilerSafe = settings.SpoilerSafe, voice = settings.Voice, speakScreen = settings.SpeakScreen,
 			combos = new { dictate = settings.Combos.Dictate, talk = settings.Combos.Talk, screen = settings.Combos.Screen },
 			// Core UI phase 1: a short tap on the talk combo opens Jarvis's Quick Access tab (src/jarvisCombos.ts).
 			tapOpens = settings.TapOpens,
@@ -560,6 +567,27 @@ internal sealed partial class MarkIIIHost
 			_jarvisProbedAt = DateTimeOffset.MinValue;
 			_logger.Info($"Jarvis: {name} saved from Big Picture.");
 			return Results.Json(new { ok = true, saved = JarvisSecretStore.Has(_paths.ConfigDirectory, name) });
+		}));
+		// 3.5.1: Big Picture picks who answers (Home Assistant or Claude) and Home Assistant's address, so Jarvis no longer
+		// needs the desktop app for setup. The address is cleaned like the desktop app's (JarvisConfig.CleanBaseUrl).
+		app.MapPost("/jarvis/connection", (Func<HttpContext, Task<IResult>>)(async context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			JsonElement? body = await ReadJarvisBodyAsync(context).ConfigureAwait(false);
+			string? backend = BodyText(body, "backend"), haUrl = BodyText(body, "haUrl");
+			if (backend is not null && backend is not (JarvisConfig.BackendClaude or JarvisConfig.BackendHomeAssistant))
+				return Results.Json(new { ok = false, error = "bad-request" }, statusCode: 400);
+			string? cleanUrl = null;
+			if (haUrl is not null && (cleanUrl = JarvisConfig.CleanBaseUrl(haUrl)) is null)
+				return Results.Json(new { ok = false, error = "bad-address" });
+			ModeConfig config = _store.LoadConfig();
+			if (backend is not null) config.Gaming.JarvisBackend = backend;
+			if (cleanUrl is not null) config.Gaming.JarvisHaUrl = cleanUrl;
+			_store.SaveConfig(config);
+			lock (_jarvisSync) { _jarvisLastError = null; _jarvisEverAnswered = false; }
+			_jarvisProbedAt = DateTimeOffset.MinValue;
+			_logger.Info($"Jarvis: connection set from Big Picture ({JarvisConfig.CleanBackend(config.Gaming.JarvisBackend)}).");
+			return Results.Json(new { ok = true, backend = JarvisConfig.CleanBackend(config.Gaming.JarvisBackend), haUrl = JarvisConfig.HaUrl(config.Gaming.JarvisHaUrl) });
 		}));
 		// The desktop app saved new Jarvis settings or secrets: forget the old status and probe again soon.
 		app.MapPost("/jarvis/reload", (Func<HttpContext, IResult>)(context =>

@@ -32,8 +32,9 @@ MARKER_NAME = ".core-notifications-migration.json"
 # The standalone plugin's settings file, under homebrew (its data folder; older builds kept it under settings).
 LEGACY_FILES = (("data", "playhub-notifications", "playhub-notifications.json"),
                 ("settings", "playhub-notifications", "playhub-notifications.json"))
-# Images a toast may fetch: Steam's own CDNs only.
-IMAGE_HOSTS = re.compile(r"^(?:[a-z0-9-]+\.)*(?:steamstatic\.com|steampowered\.com|steamcommunity\.com|akamaihd\.net|steamusercontent\.com)$", re.I)
+# Images a toast may fetch: Steam's own CDNs, and (3.5.1) RetroAchievements' public badge host for the RetroAchievements
+# unlocks The Collector's bridge hands Core (no key, no query: core_toast's safe_image_url refuses anything else).
+IMAGE_HOSTS = re.compile(r"^(?:(?:[a-z0-9-]+\.)*(?:steamstatic\.com|steampowered\.com|steamcommunity\.com|akamaihd\.net|steamusercontent\.com)|media\.retroachievements\.org)$", re.I)
 IMAGE_MAX = 2 * 1024 * 1024
 
 
@@ -41,13 +42,29 @@ IMAGE_MAX = 2 * 1024 * 1024
 # the standalone plugin's own default place. A carried-over "bottom-center" is that default, not a choice made in Core,
 # so it gives way to Core's default (bottom right) until the user picks a place in Core (`position_chosen`).
 STANDALONE_DEFAULT_POSITION = "bottom-center"
+# 3.5.1 (Mark V toast spec): Bottom center is Core's default place. A place the user never picked in Core (the old
+# bottom-right default, or the standalone plugin's default) moves there; a place picked in Core (`position_chosen`), or a
+# non-default place carried over from the standalone plugin, is kept.
+DEFAULT_POSITION = "bottom-center"
+
+# 3.5.1 (Mark V, one toast system): what the toast window may draw. The frontend decides (src/coreToastStyle.ts); these
+# allow-lists are the window's side of the contract, and anything else falls back to the tone the kind implies.
+TONES = ("core", "download", "jarvis", "achievement", "hardcore", "mastery", "controller", "controller-off")
+TIERS = ("progress", "standard", "rare", "ultra", "mastered")
+# Controller pictures are product photos: never in the repository or a release. Core reads them on the PC from
+# %APPDATA%\GamingMode\controllers\<name>.png, only for these names, and the toast window draws a glyph otherwise.
+CONTROLLER_ART = ("dualsense", "xbox", "steam", "pro3", "n64", "gamecube", "wiimote", "arcade")
+CONTROLLER_ART_MAX = 2 * 1024 * 1024
+# The share of the screen's width a Steam panel covers (Quick Access with its rail on the right, the Steam menu on the
+# left): the toast stays in the rest, a centred toast re-centred there (3.4.6's step-in, 3.5.1's re-centring).
+PANEL_SHARE = {"right": 0.26, "left": 0.18}
 
 
 def defaults():
-    return {"enabled": True, "position": "bottom-right",
+    return {"enabled": True, "position": DEFAULT_POSITION,
             "duration_by_kind": {kind: DEFAULT_DURATION_MS for kind in KINDS},
             "visible_kinds": {kind: True for kind in KINDS},
-            "sounds": True, "volume_overlay": True}
+            "sounds": True, "volume_overlay": True, "auto_screenshot": False}
 
 
 def _duration(value):
@@ -72,12 +89,13 @@ def normalize(raw):
         out["visible_kinds"][kind] = visible.get(kind) is not False
     out["sounds"] = source.get("sounds") is not False
     out["volume_overlay"] = source.get("volume_overlay") is not False
+    out["auto_screenshot"] = source.get("auto_screenshot") is True
     if isinstance(source.get("imported_from"), str) and source["imported_from"]:
         out["imported_from"] = source["imported_from"]
     if source.get("position_chosen") is True:
         out["position_chosen"] = True
-    elif out.get("imported_from") == "standalone" and out["position"] == STANDALONE_DEFAULT_POSITION:
-        out["position"] = defaults()["position"]
+    elif not (out.get("imported_from") == "standalone" and out["position"] != STANDALONE_DEFAULT_POSITION):
+        out["position"] = DEFAULT_POSITION
     return out
 
 
@@ -153,6 +171,53 @@ def clean_text(value, limit):
     return re.sub(r"\s+", " ", text).strip()[:limit]
 
 
+def toast_tone(data, kind, title):
+    """The toast's tone: the frontend's when it is one of TONES, else the one its kind and title imply."""
+    tone = data.get("tone")
+    if tone in TONES:
+        return tone
+    if data.get("nova") is True:
+        return "mastery"
+    if kind in ("achievement", "download"):
+        return kind
+    if kind == "controller":
+        return "controller-off" if "disconnect" in str(data.get("body") or "").lower() else "controller"
+    if re.match(r"^jarvis(\s|$|\u00b7)", title or "", re.I):
+        return "jarvis"
+    return "core"
+
+
+def toast_lane(avoid):
+    """The part of the screen's width a toast may use, as shares (left, right): all of it, or what a Steam panel leaves."""
+    if avoid == "right":
+        return 0.0, round(1.0 - PANEL_SHARE["right"], 4)
+    if avoid == "left":
+        return PANEL_SHARE["left"], 1.0
+    return 0.0, 1.0
+
+
+def controller_image(name, appdata=None):
+    """%APPDATA%\\GamingMode\\controllers\\<name>.png when *name* is allowed and the file is a small PNG, else ""."""
+    if name not in CONTROLLER_ART:
+        return ""
+    root = appdata if appdata is not None else os.environ.get("APPDATA", "")
+    if not root:
+        return ""
+    folder = os.path.join(root, "GamingMode", "controllers")
+    path = os.path.join(folder, name + ".png")
+    try:
+        if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > CONTROLLER_ART_MAX:
+            return ""
+        if os.path.dirname(os.path.realpath(path)) != os.path.realpath(folder):
+            return ""
+        with open(path, "rb") as handle:
+            if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+                return ""
+    except OSError:
+        return ""
+    return path
+
+
 class CoreNotifications:
     def __init__(self, settings_dir, plugin_dir, run_dir=None, log=None, powershell=None):
         self.settings_dir = settings_dir
@@ -201,7 +266,7 @@ class CoreNotifications:
             for key, value in patch.items():
                 if key in ("duration_by_kind", "visible_kinds") and isinstance(value, dict):
                     merged[key] = {**current[key], **value}
-                elif key in ("enabled", "position", "sounds", "volume_overlay"):
+                elif key in ("enabled", "position", "sounds", "volume_overlay", "auto_screenshot"):
                     merged[key] = value
                     if key == "position":
                         merged["position_chosen"] = True
@@ -228,13 +293,27 @@ class CoreNotifications:
         # 3.4.6 (queue 1): "avoid" names the side a Steam panel covers right now (Quick Access on the right, the Steam
         # menu on the left); a toast placed on that side keeps its corner and steps in past the panel (helper/core_toast.ps1).
         avoid = data.get("avoid") if data.get("avoid") in ("left", "right") else ""
-        return {"kind": kind, "title": clean_text(data.get("title"), 140) or "Steam", "body": clean_text(data.get("body"), 260),
+        title = clean_text(data.get("title"), 140) or "Steam"
+        tone = toast_tone(data, kind, title)
+        lane = toast_lane(avoid)
+        try:
+            points = int(data.get("points") or 0)
+        except (TypeError, ValueError):
+            points = 0
+        return {"kind": kind, "title": title, "body": clean_text(data.get("body"), 260),
                 "subtitle": clean_text(data.get("subtitle"), 140), "image_url": safe_image_url(data.get("image")),
                 "position": settings["position"], "duration_ms": settings["duration_by_kind"].get(kind, DEFAULT_DURATION_MS),
                 "avoid": avoid,
-                # 3.4.25 (AE3, Gold Nova): a game's 100 % or a RetroAchievements Mastery (the frontend decides,
-                # coreMotion3425.ts withNova3425); the toast window draws it in gold.
-                "nova": data.get("nova") is True}
+                # 3.4.25 (AE3, Nova): a game's 100 % or a RetroAchievements Mastery (the frontend decides,
+                # coreMotion3425.ts withNova3425); 3.5.1 draws it as the Infinity mastery toast.
+                "nova": data.get("nova") is True or tone == "mastery",
+                # 3.5.1 (Mark V, one toast system): the tone's accent and icon, the rarity tier, the kicker line above
+                # the title, the HARDCORE badge, the points, the controller's picture, and the lane a panel leaves.
+                "tone": tone, "tier": data.get("tier") if data.get("tier") in TIERS else "",
+                "kicker": clean_text(data.get("kicker"), 60), "badge": clean_text(data.get("badge"), 16),
+                "points": points if 0 < points <= 1000 else 0,
+                "image_path": controller_image(data.get("controller")) if tone in ("controller", "controller-off") else "",
+                "lane_left": lane[0], "lane_right": lane[1]}
 
     def emit(self, payload):
         item = self.item(payload)
@@ -297,7 +376,8 @@ class CoreNotifications:
         item = {"kind": "screenshot", "title": clean_text(title, 140) or "Core", "body": clean_text(body, 260), "subtitle": "",
                 "image_url": "", "image_path": image_path if self._own_shot(image_path) else "",
                 "position": settings["position"], "duration_ms": settings["duration_by_kind"].get("screenshot", DEFAULT_DURATION_MS),
-                "avoid": "", "nova": False}
+                "avoid": "", "nova": False, "tone": "core", "tier": "", "kicker": "", "badge": "", "points": 0,
+                "lane_left": 0.0, "lane_right": 1.0}
         try:
             self._queue.put_nowait(item)
         except queue.Full:
@@ -347,9 +427,13 @@ class CoreNotifications:
             return
         payload = dict(item)
         # 3.4.26 (AR1): a screenshot toast's picture is already a local file in run_dir (emit_screenshot checked it).
+        # 3.5.1: a controller toast's picture is the PC's own file (controller_image checked it), read where it is.
         local = payload.pop("image_path", "")
         url = payload.pop("image_url", "")
-        payload["image"] = local if local and self._own_shot(local) else self._image(url)
+        if local and payload.get("tone") in ("controller", "controller-off") and local == controller_image(os.path.splitext(os.path.basename(local))[0]):
+            payload["image"] = local
+        else:
+            payload["image"] = local if local and self._own_shot(local) else self._image(url)
         os.makedirs(self.run_dir, exist_ok=True)
         handle, path = tempfile.mkstemp(prefix="toast-", suffix=".json", dir=self.run_dir)
         try:

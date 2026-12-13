@@ -76,3 +76,27 @@ test("Tour checks: a still hero title counts, a 2 px backdrop offset passes, a b
   assert.equal(checks.drawsNothing3501({}, view({ borderBottomWidth: "1px", borderBottomStyle: "solid" })), false);
   assert.equal(checks.drawsNothing3501({}, undefined), false, "unmeasured is not passed");
 });
+
+test("Jarvis setup from the TV: answers-with, Home Assistant's address and saved markers", () => {
+  const src = source("JarvisSection.tsx");
+  assert.match(src, /call<\[string, string\], \{ ok\?: boolean; error\?: string \}>\("core_jarvis_connection"/);
+  assert.match(src, /saved=\{state\?\.saved\?\.haToken === true\}/);
+  assert.match(src, /saved=\{state\?\.saved\?\.anthropicKey === true\}/);
+  const main = readFileSync(join(here, "..", "main.py"), "utf8");
+  assert.match(main, /async def core_jarvis_connection\(self, backend="", ha_url=""\):/);
+  assert.match(main, /"\/jarvis\/connection"/);
+  const agent = readFileSync(join(here, "..", "..", "GamingModeAgent", "GamingMode.Services", "MarkIIIHost.Jarvis.cs"), "utf8");
+  assert.match(agent, /app\.MapPost\("\/jarvis\/connection"/);
+  assert.match(agent, /saved = new \{ haToken = saved\[JarvisSecretStore\.HaToken\], anthropicKey = saved\[JarvisSecretStore\.AnthropicKey\] \}/);
+  assert.doesNotMatch(agent, /connection test \(.*(token|key)\b.*Secret\(/, "the probe log carries the outcome code only");
+});
+
+test("Jarvis address: a typed address without a scheme is taken as http", () => {
+  const React = { createElement: () => null, useState: (v) => [v, () => {}], useEffect: () => {}, useRef: () => ({ current: null }), useCallback: (f) => f };
+  const mod = loadTs("JarvisSection.tsx", { "./decky": { DFL: {}, SP_REACT: React, toaster: {} }, "./controlBackend": { call: async () => ({}) } }, new Map());
+  assert.equal(mod.jarvisAddress("192.168.1.20:8123"), "http://192.168.1.20:8123");
+  assert.equal(mod.jarvisAddress(" https://ha.local:8123 "), "https://ha.local:8123");
+  assert.equal(mod.jarvisAddress(""), "");
+  assert.equal(mod.jarvisConnectionWords("it-IT").saved, "salvato");
+  assert.equal(mod.jarvisConnectionWords("xx").answers, "Answers with");
+});

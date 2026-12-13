@@ -1296,6 +1296,21 @@ class Plugin(QuickSettingsPlugin):
             return {"ok": False, "error": "bad-request"}
         return await asyncio.to_thread(self._agent_local_json, "/jarvis/secret", {"name": name, "value": value.strip()}, timeout=8, maximum=1024)
 
+    # 3.5.1: who answers (home-assistant / claude) and Home Assistant's address, set from the TV (the agent cleans both).
+    async def core_jarvis_connection(self, backend="", ha_url=""):
+        body = {}
+        if backend:
+            if backend not in ("home-assistant", "claude"):
+                return {"ok": False, "error": "bad-request"}
+            body["backend"] = backend
+        if ha_url:
+            if not isinstance(ha_url, str) or len(ha_url) > 512:
+                return {"ok": False, "error": "bad-address"}
+            body["haUrl"] = ha_url.strip()
+        if not body:
+            return {"ok": False, "error": "bad-request"}
+        return await asyncio.to_thread(self._agent_local_json, "/jarvis/connection", body, timeout=6, maximum=2048)
+
     async def core_jarvis_clear(self):
         return await asyncio.to_thread(self._agent_local, "POST", "/jarvis/clear", timeout=4)
 
