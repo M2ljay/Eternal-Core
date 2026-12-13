@@ -1197,5 +1197,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapPluginUpdates(app);
 		MapCoreUpdate(app);
 		MapSafetyNet(app);
+		MapConsoleBackup(app);
+		MapComponentUpdate(app);
 	}
 }

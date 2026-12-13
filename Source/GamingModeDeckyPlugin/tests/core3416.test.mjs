@@ -159,7 +159,7 @@ test("G8 (3.4.16 part): Updates, Health and System are pages of Steam Settings >
   const model = loadTs("coreSettingsMergeModel.ts", {}, new Map());
   // 3.4.17: Task manager joins them; Plugins is part of Updates & plugins (U2).
   // 3.4.20 (X1, X18): Voice, Home Assistant, Look, Power, Streaming, Plugins, Health; Updates on Steam's System page.
-  assert.deepEqual([...model.CORE_GROUP], ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health"]);
+  assert.deepEqual([...model.CORE_GROUP], ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "backup"]); // 3.5.1: Backup joins
   assert.deepEqual([...model.CORE_LINKS], [], "no page of Core's group links into the Dashboard any more");
   const hub = loadTs("dashboardSections.ts", {}, new Map());
   const links = [];

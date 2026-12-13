@@ -59,6 +59,10 @@
     <!-- Mark IV safety net: the restore offered with the rollback, the smoke test's outcome and the Health row. -->
     <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
     <Compile Include="../Shared/CoreSafetyGate.cs" Link="CoreSafetyGate.cs" />
+    <!-- Core 3.5.1: the whole-console backup and restore (docs/eternal/BACKUP.md). -->
+    <Compile Include="../Shared/ConsoleBackup.cs" Link="ConsoleBackup.cs" />
+    <!-- Core 3.5.1: Core's plugin from its own release asset, without the full installer (off; docs/eternal/UPDATES.md). -->
+    <Compile Include="../Shared/CoreComponentUpdate.cs" Link="CoreComponentUpdate.cs" />
     <!-- Jarvis: requests, prompts, audio, Wyoming and the DPAPI store for the token and keys (docs/eternal/JARVIS.md). -->
     <Compile Include="../Shared/JarvisCore.cs" Link="JarvisCore.cs" />
     <Compile Include="../Shared/JarvisClient.cs" Link="JarvisClient.cs" />

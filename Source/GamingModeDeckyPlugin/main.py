@@ -1077,6 +1077,41 @@ class Plugin(QuickSettingsPlugin):
     async def core_safety_state(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/safety/state", timeout=6, maximum=65536)
 
+    # Core 3.5.1 (docs/eternal/BACKUP.md, src/CoreBackupPage.tsx, agent MarkIIIHost.ConsoleBackup.cs): the whole-console
+    # backup. state: where backups go, the job and the backups there; settings: destination (a folder or a network share)
+    # and keep (1-30); run: one backup now; restore: the agent checks the backup, closes Steam and restores it with
+    # nothing running (confirm must be 1). Only codes, counts, sizes and dates come back: never a setting's value.
+    _BACKUP_NAME = re.compile(r"^\d{8}-\d{6}-console$")
+
+    async def core_backup_state(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/backup/state", timeout=12, maximum=262144)
+
+    async def core_backup_settings(self, destination=None, keep=None):
+        query = {}
+        if isinstance(destination, str) and 0 < len(destination.strip()) <= 240:
+            query["destination"] = destination.strip()
+        if isinstance(keep, int) and not isinstance(keep, bool) and 1 <= keep <= 30:
+            query["keep"] = str(keep)
+        if not query:
+            return {"ok": False, "error": "empty"}
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/backup/settings?" + urllib.parse.urlencode(query), timeout=8, maximum=4096)
+
+    async def core_backup_run(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/backup/run", timeout=8, maximum=4096)
+
+    async def core_backup_restore(self, name="", confirm=0):
+        if not isinstance(name, str) or not self._BACKUP_NAME.match(name) or isinstance(confirm, bool) or confirm != 1:
+            return {"ok": False, "error": "confirm"}
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/backup/restore?" + urllib.parse.urlencode({"name": name, "confirm": "1"}), timeout=8, maximum=4096)
+
+    # Core 3.5.1 (docs/eternal/UPDATES.md, "Smaller updates"; agent MarkIIIHost.ComponentUpdate.cs): Core's plugin from its
+    # release asset, without the full installer. Off unless enabled (the agent refuses with "off"); no page draws it yet.
+    async def core_component_state(self, force=False):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/component/state" + ("?force=1" if force is True else ""), timeout=20, maximum=8192)
+
+    async def core_component_install(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/component/install", timeout=25, maximum=4096)
+
     async def core_smoke_conditions(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/smoke/conditions", timeout=4, maximum=4096)
 

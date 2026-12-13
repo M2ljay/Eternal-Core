@@ -1,0 +1,334 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace Playhub.Shared;
+
+// Core 3.5.1 (Mark V, docs/eternal/UPDATES.md "Smaller updates"): Core's own Big Picture plugin (Core's Decky plugin, the
+// screensaver inside it) updates on its own, from Core's release, without the full installer. The app and the agent
+// still update only through Core-Setup.exe. 3.5.1 ships this verified core switched OFF (console-backup.json
+// "componentUpdates": false): what is not proven yet is how Decky takes a plugin folder replaced under it on the TV.
+//
+// The release contract (CI, .github/workflows/eternal-release.yml, Source/tools/package_core_plugin.py):
+// - Core's own release vX.Y.Z (either owner, EternalRelease.ReleaseOwners), not a draft or prerelease;
+// - asset core-plugin-X.Y.Z.zip: component.json (schema 1, component "core-plugin", the version, the plugin/agent API
+//   level, every file with its size and SHA-256) and the files under gaming-mode/, taken byte for byte from that
+//   release's own Core-Setup.exe payload (Assets/GamingModeDeckyPlugin/gaming-mode), nothing else;
+// - asset core-plugin-X.Y.Z.zip.sha256 beside it.
+//
+// What may install: the zip's SHA-256 equal to the .sha256 file and to GitHub's own digest (both required: nobody
+// watches this download), its size within bounds, every entry inside gaming-mode/ and listed with the right size and
+// hash, plugin.json, main.py and dist/index.js present; the same Mark as the running Core (3.N), newer than the plugin
+// installed now, and the same plugin/agent API level (AgentApi: raise it whenever the plugin needs something only a
+// newer agent has, and such a release then needs the full installer). Nothing of the agent is ever in a component, so
+// GamingModePayloadSync's rule (the agent's file version gates startup payload sync, never lowered) is untouched.
+//
+// Pure apart from the zip and folder helpers, all tested on Linux with temporary folders (Source/ConsoleBackup.Tests).
+internal sealed record ComponentRelease(string Version, string Tag, string ZipName, string ZipUrl, long ZipSize, string ShaUrl, string? Digest);
+
+internal sealed record ComponentFile(string Path, long Size, string Sha256);
+
+internal sealed record ComponentManifest(int Schema, string Component, string Version, int AgentApi, IReadOnlyList<ComponentFile> Files);
+
+// What a component install did to Core's plugin payload (written beside it as core-component.json).
+internal sealed record ComponentMarker(string Version, string Sha256, DateTimeOffset At);
+
+internal static class CoreComponentUpdate
+{
+	// The plugin/agent API level this agent serves. A component built with another level needs the full installer.
+	internal const int AgentApi = 1;
+	internal const string Component = "core-plugin";
+	internal const string ManifestName = "component.json";
+	internal const string PluginFolder = "gaming-mode";
+	internal const string MarkerName = "core-component.json";
+	internal const int Schema = 1;
+	internal const long MinimumZipBytes = 1024;
+	internal const long MaximumZipBytes = 512L * 1024 * 1024;
+	internal const long MaximumUnpackedBytes = 1024L * 1024 * 1024;
+	internal const int MaximumEntries = 20000;
+	internal static readonly string[] RequiredFiles = { "plugin.json", "main.py", "dist/index.js" };
+	// Codes: why a component is not offered or did not install.
+	internal static readonly string[] Codes = { "off", "no-release", "not-newer", "needs-full", "no-digest", "size", "sha256", "layout", "api", "game-running", "busy", "download", "files-in-use", "unexpected" };
+
+	private static readonly Regex Version3 = new(@"^(\d{1,5})\.(\d{1,5})\.(\d{1,5})$", RegexOptions.CultureInvariant);
+	private static readonly Regex Hex64 = new("^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
+
+	internal static string ZipName(string version) => $"core-plugin-{version}.zip";
+
+	// ---------- the release ----------
+
+	// GitHub's releases/latest answer for Core's repository; null (with the reason) when it carries no component that
+	// follows the contract.
+	internal static ComponentRelease? ParseRelease(string json, string repository, out string reason)
+	{
+		reason = "";
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(json);
+			JsonElement root = document.RootElement;
+			if (root.ValueKind != JsonValueKind.Object) { reason = "not a release"; return null; }
+			if (Bool(root, "draft") || Bool(root, "prerelease")) { reason = "draft or prerelease"; return null; }
+			string tag = Text(root, "tag_name");
+			string? version = tag.StartsWith('v') && Version3.IsMatch(tag[1..]) ? CoreRollback.Normalize(tag) : null;
+			if (version is null || "v" + version != tag) { reason = "tag is not vX.Y.Z"; return null; }
+			string zipName = ZipName(version), shaName = zipName + ".sha256";
+			JsonElement? zip = null, sha = null;
+			if (root.TryGetProperty("assets", out JsonElement assets) && assets.ValueKind == JsonValueKind.Array)
+				foreach (JsonElement asset in assets.EnumerateArray())
+				{
+					string name = Text(asset, "name");
+					if (name == zipName) zip = asset;
+					else if (name == shaName) sha = asset;
+				}
+			if (zip is null || sha is null) { reason = "no component"; return null; }
+			string zipUrl = Text(zip.Value, "browser_download_url"), shaUrl = Text(sha.Value, "browser_download_url");
+			if (!IsReleaseDownload(zipUrl, repository, tag, zipName) || !IsReleaseDownload(shaUrl, repository, tag, shaName)) { reason = "not this repository's download"; return null; }
+			long size = zip.Value.TryGetProperty("size", out JsonElement bytes) && bytes.TryGetInt64(out long value) ? value : 0;
+			return new ComponentRelease(version, tag, zipName, zipUrl, size, shaUrl, CoreUpdateFlow.Digest(Text(zip.Value, "digest")));
+		}
+		catch (JsonException) { reason = "not JSON"; return null; }
+	}
+
+	// https://github.com/<Core's repository, either owner>/releases/download/<tag>/<name>, nothing else.
+	internal static bool IsReleaseDownload(string url, string repository, string tag, string name)
+	{
+		if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) || uri.Scheme != Uri.UriSchemeHttps || !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase)
+			|| !uri.IsDefaultPort || uri.UserInfo.Length > 0 || uri.Query.Length > 0 || uri.Fragment.Length > 0) return false;
+		string path = Uri.UnescapeDataString(uri.AbsolutePath);
+		return EternalRelease.ReleaseOwners(repository).Any(owner => string.Equals(path, $"/{owner}/releases/download/{tag}/{name}", StringComparison.OrdinalIgnoreCase));
+	}
+
+	// The .sha256 file: 64 hex digits, optionally followed by the zip's name.
+	internal static string? ParseSha256File(string? text, string zipName)
+	{
+		string[] tokens = (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+		if (tokens.Length is 0 or > 2) return null;
+		string hash = tokens[0].ToLowerInvariant();
+		if (!Hex64.IsMatch(hash)) return null;
+		if (tokens.Length == 2 && tokens[1].TrimStart('*') != zipName) return null;
+		return hash;
+	}
+
+	// ---------- what may install ----------
+
+	// The plugin version installed now: Core's own version, or a newer component applied since (the marker).
+	internal static string PayloadVersion(string coreVersion, ComponentMarker? marker) =>
+		marker is not null && CoreRollback.Compare(marker.Version, coreVersion) is > 0 ? marker.Version : coreVersion;
+
+	// Null when `release` may install over the plugin installed now, else the code: "off" (the switch), "not-newer",
+	// "needs-full" (another Mark: the app and agent change with it, so only Core-Setup.exe may bring it), "no-digest"
+	// (GitHub gave no SHA-256 of the asset), "size".
+	internal static string? CanInstall(bool enabled, ComponentRelease? release, string coreVersion, string payloadVersion)
+	{
+		if (!enabled) return "off";
+		if (release is null) return "no-release";
+		if (CoreRollback.Compare(release.Version, payloadVersion) is not > 0) return "not-newer";
+		if (Mark(release.Version) != Mark(coreVersion)) return "needs-full";
+		if (release.Digest is null) return "no-digest";
+		if (release.ZipSize < MinimumZipBytes || release.ZipSize > MaximumZipBytes) return "size";
+		return null;
+	}
+
+	// "3.5" of "3.5.1".
+	internal static string? Mark(string? version) => Version3.Match(version ?? "") is { Success: true } match ? match.Groups[1].Value + "." + match.Groups[2].Value : null;
+
+	// ---------- the zip ----------
+
+	// The downloaded zip, before anything is unpacked: its SHA-256 equal to the .sha256 file and to GitHub's digest, then
+	// its manifest and every entry (VerifyLayout). Null when it may install, else the code.
+	internal static string? Verify(string zipPath, ComponentRelease release, string? sha256File, out ComponentManifest? manifest)
+	{
+		manifest = null;
+		string? expected = ParseSha256File(sha256File, release.ZipName);
+		if (expected is null || release.Digest is null) return "no-digest";
+		if (!string.Equals(expected, release.Digest, StringComparison.Ordinal)) return "sha256";
+		try
+		{
+			var info = new FileInfo(zipPath);
+			if (!info.Exists || info.Length != release.ZipSize || info.Length < MinimumZipBytes || info.Length > MaximumZipBytes) return "size";
+			if (HashFile(zipPath) != expected) return "sha256";
+			using ZipArchive archive = ZipFile.OpenRead(zipPath);
+			return VerifyLayout(archive, release.Version, out manifest);
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { return "layout"; }
+	}
+
+	// component.json, then every entry: inside gaming-mode/, a safe relative path, listed once with its size and SHA-256,
+	// and every listed file present; plugin.json, main.py and dist/index.js required; the version and API level right.
+	internal static string? VerifyLayout(ZipArchive archive, string version, out ComponentManifest? manifest)
+	{
+		manifest = null;
+		if (archive.Entries.Count > MaximumEntries) return "layout";
+		ZipArchiveEntry? manifestEntry = archive.Entries.FirstOrDefault(entry => entry.FullName == ManifestName);
+		if (manifestEntry is null || manifestEntry.Length > 4 * 1024 * 1024) return "layout";
+		ComponentManifest? read;
+		try
+		{
+			using Stream stream = manifestEntry.Open();
+			read = JsonSerializer.Deserialize<ComponentManifest>(stream, Json);
+		}
+		catch (JsonException) { return "layout"; }
+		if (read is null || read.Schema != Schema || read.Component != Component || read.Files is null || read.Files.Count == 0) return "layout";
+		if (read.Version != version) return "layout";
+		if (read.AgentApi != AgentApi) return "api";
+		var listed = new Dictionary<string, ComponentFile>(StringComparer.Ordinal);
+		long total = 0;
+		foreach (ComponentFile file in read.Files)
+		{
+			if (Relative(file.Path) is not { } relative || file.Sha256 is null || !Hex64.IsMatch(file.Sha256) || file.Size < 0 || !listed.TryAdd(relative, file)) return "layout";
+			total += file.Size;
+		}
+		if (total > MaximumUnpackedBytes) return "layout";
+		if (RequiredFiles.Any(required => !listed.ContainsKey(required))) return "layout";
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (ZipArchiveEntry entry in archive.Entries)
+		{
+			if (entry.FullName == ManifestName) continue;
+			if (entry.FullName.EndsWith('/') && entry.Length == 0) continue; // a folder entry
+			if (Relative(entry.FullName) is not { } relative || !listed.TryGetValue(relative, out ComponentFile? file) || !seen.Add(relative)) return "layout";
+			if (entry.Length != file.Size) return "layout";
+			using Stream stream = entry.Open();
+			if (Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant() != file.Sha256) return "layout";
+		}
+		if (seen.Count != listed.Count) return "layout";
+		manifest = read;
+		return null;
+	}
+
+	// "gaming-mode/dist/index.js" -> "dist/index.js"; null for anything outside gaming-mode/ or not a plain relative path.
+	internal static string? Relative(string? fullName)
+	{
+		if (string.IsNullOrEmpty(fullName) || fullName.Contains('\\') || fullName.Contains(':') || fullName.Contains('\0') || fullName.StartsWith('/')) return null;
+		string prefix = PluginFolder + "/";
+		if (!fullName.StartsWith(prefix, StringComparison.Ordinal)) return null;
+		string relative = fullName[prefix.Length..];
+		string[] parts = relative.Split('/');
+		if (relative.Length == 0 || parts.Any(part => part.Length == 0 || part is "." or "..")) return null;
+		return relative;
+	}
+
+	// ---------- applying it ----------
+
+	// Unpacks a verified zip into a new folder beside Core's plugin payload (every file hashed again as it is written),
+	// then swaps it in: the current payload is kept as <payload>.previous (one), the new one takes its name, and
+	// core-component.json records what was applied. Returns null on success, else "files-in-use" or "layout"; on any
+	// failure the payload is as it was.
+	internal static string? ApplyToPayload(string zipPath, ComponentManifest manifest, string payloadFolder, string zipSha256, DateTimeOffset now)
+	{
+		string parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(payloadFolder))!;
+		string staging = Path.Combine(parent, ".component-" + Guid.NewGuid().ToString("N"));
+		string previous = payloadFolder.TrimEnd('/', '\\') + ".previous";
+		try
+		{
+			using (ZipArchive archive = ZipFile.OpenRead(zipPath))
+			{
+				var files = manifest.Files.ToDictionary(file => Relative(file.Path)!, StringComparer.Ordinal);
+				foreach (ZipArchiveEntry entry in archive.Entries)
+				{
+					if (entry.FullName == ManifestName || entry.FullName.EndsWith('/')) continue;
+					string relative = Relative(entry.FullName) ?? throw new InvalidDataException("outside");
+					string target = Path.Combine(new[] { staging }.Concat(relative.Split('/')).ToArray());
+					Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+					using (Stream input = entry.Open())
+					using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+						input.CopyTo(output);
+					if (HashFile(target) != files[relative].Sha256) return "layout";
+				}
+			}
+			if (Directory.Exists(previous)) Directory.Delete(previous, recursive: true);
+			bool moved = false;
+			try
+			{
+				if (Directory.Exists(payloadFolder)) { Directory.Move(payloadFolder, previous); moved = true; }
+				Directory.Move(staging, payloadFolder);
+			}
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+			{
+				if (moved && !Directory.Exists(payloadFolder)) Directory.Move(previous, payloadFolder);
+				return "files-in-use";
+			}
+			AtomicFile.WriteAllText(Path.Combine(parent, MarkerName), JsonSerializer.Serialize(new ComponentMarker(manifest.Version, zipSha256, now), Json));
+			return null;
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return "files-in-use"; }
+		catch (InvalidDataException) { return "layout"; }
+		finally
+		{
+			try { if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true); }
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+		}
+	}
+
+	// The files of the new payload that differ from the installed plugin folder (by size, then SHA-256): what the copy into
+	// Decky's plugin folder writes. Identical files are never touched (a running helper's exe stays as it is).
+	internal static IReadOnlyList<string> ChangedFiles(string payloadFolder, string installedFolder)
+	{
+		var changed = new List<string>();
+		foreach (string file in Directory.EnumerateFiles(payloadFolder, "*", SearchOption.AllDirectories))
+		{
+			string relative = Path.GetRelativePath(payloadFolder, file);
+			string target = Path.Combine(installedFolder, relative);
+			try
+			{
+				var source = new FileInfo(file);
+				var installed = new FileInfo(target);
+				if (!installed.Exists || installed.Length != source.Length || HashFile(file) != HashFile(target)) changed.Add(relative.Replace('\\', '/'));
+			}
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException) { changed.Add(relative.Replace('\\', '/')); }
+		}
+		changed.Sort(StringComparer.Ordinal);
+		return changed;
+	}
+
+	// Copies the changed files into Decky's plugin folder (each staged beside its target, then moved over it); null on
+	// success, else "files-in-use" with what was written so far left in place (the startup sync finishes it later).
+	internal static string? CopyChanged(string payloadFolder, string installedFolder, IReadOnlyList<string> changed)
+	{
+		foreach (string relative in changed)
+		{
+			string source = Path.Combine(new[] { payloadFolder }.Concat(relative.Split('/')).ToArray());
+			string target = Path.Combine(new[] { installedFolder }.Concat(relative.Split('/')).ToArray());
+			string temporary = target + ".core-component-" + Guid.NewGuid().ToString("N") + ".tmp";
+			try
+			{
+				Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+				File.Copy(source, temporary, overwrite: false);
+				File.Move(temporary, target, overwrite: true);
+			}
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return "files-in-use"; }
+			finally { try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } }
+		}
+		return null;
+	}
+
+	internal static ComponentMarker? ReadMarker(string payloadParent)
+	{
+		try
+		{
+			string path = Path.Combine(payloadParent, MarkerName);
+			if (!File.Exists(path) || new FileInfo(path).Length > 4096) return null;
+			var marker = JsonSerializer.Deserialize<ComponentMarker>(File.ReadAllText(path), Json);
+			return marker is not null && CoreRollback.Normalize(marker.Version) == marker.Version && Hex64.IsMatch(marker.Sha256 ?? "") ? marker : null;
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or NotSupportedException) { return null; }
+	}
+
+	internal static string HashFile(string path)
+	{
+		using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+		return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+	}
+
+	private static bool Bool(JsonElement element, string name) => element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
+
+	private static string Text(JsonElement element, string name) => element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+
+	private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+}

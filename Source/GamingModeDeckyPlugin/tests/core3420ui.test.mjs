@@ -18,8 +18,9 @@ const part = (css, id) => (css.split("\n").find(line => line.startsWith(`/* ${id
 // ---- X1, X18: Settings ----
 
 test("X1: Core's group is Voice, Home Assistant, Look, Power, Streaming, Plugins, Health; the retired pages' links open their new place", () => {
-  assert.deepEqual([...model.CORE_GROUP], ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health"]);
-  assert.deepEqual([...model.CORE_SECTION_PAGES], ["streaming", "plugins", "health"]);
+  // 3.5.1 (Mark V): Backup joins after Health (coreBackup.test.mjs).
+  assert.deepEqual([...model.CORE_GROUP], ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "backup"]);
+  assert.deepEqual([...model.CORE_SECTION_PAGES], ["streaming", "plugins", "health", "backup"]);
   assert.equal(model.corePageFor("task-manager"), "health", "Task manager lives in Health (X18)");
   assert.equal(model.corePageFor("system"), "streaming", "Startup & streaming's links open Streaming");
   assert.equal(model.corePageFor("plugins"), "plugins");
@@ -93,7 +94,7 @@ test("X1: Steam Settings' sidebar: CORE and SYSTEM group headers, hairlines, the
 
 test("X1: the tour captures Power, Streaming, Plugins and Health, and Steam's System page; the retired routes are gone", () => {
   const tour = loadTs("coreUiTour.ts", {}, new Map());
-  assert.deepEqual([...tour.CORE_SETTINGS_TOUR], ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "sound", "display", "controller", "notifications", "updates"]);
+  assert.deepEqual([...tour.CORE_SETTINGS_TOUR], ["voice", "home-assistant", "look", "power", "streaming", "plugins", "health", "backup", "sound", "display", "controller", "notifications", "updates"]);
   assert.match(source("CoreUiTourPanel.tsx"), /dashboard: \{ \.\.\.hubCopy\(locale\), streaming: core3420Copy\(locale\)\.streaming \} as any/);
 });
 

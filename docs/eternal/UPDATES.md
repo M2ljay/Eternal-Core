@@ -53,6 +53,34 @@ Gauntlet (Core's Decky) is part of Core's payload: the startup payload sync inst
 every update. The Decky loader missing at startup now points to Core Repair's *Update Decky* (a Steam library tile),
 not to the desktop (`CoreText.cs`, `startup.deckyLoaderMissing`).
 
+## Smaller updates (3.5.1, built and switched off)
+
+Core's Big Picture plugin (Core's Decky plugin, and the screensaver inside it) can update on its own from Core's release,
+verified by SHA-256, without the full installer. The app and the agent still update only through `Core-Setup.exe`
+(everything above). **3.5.1 ships this switched off** (`%APPDATA%\GamingMode\console-backup.json`,
+`"componentUpdates": false`): every check is built and tested, but how Decky takes its plugin folder replaced under it,
+and the restart of the plugins that follows, are not proven on the TV yet. Turn it on only after TV check 8.
+
+| Step | Where | What |
+| --- | --- | --- |
+| Release asset | CI (`eternal-release.yml`, `Source/tools/package_core_plugin.py`) | `core-plugin-<version>.zip` and its `.sha256`, attached to the draft beside `Core-Setup.exe`. The files are taken byte for byte from the setup just built (its payload's `Assets/GamingModeDeckyPlugin/gaming-mode/`), with `component.json` first: schema 1, component `core-plugin`, the version, the plugin/agent API level (`CoreComponentUpdate.AgentApi`), every file's path, size and SHA-256. Never the agent or the app. |
+| Check | agent `GET /core/component/state` (`core_component_state`) | Core's `releases/latest` (either owner, `EternalRelease.ReleaseOwners`), at most every 10 min. `CoreComponentUpdate.CanInstall`: the switch (`off`), a component in the release (`no-release`), newer than the plugin installed now (`not-newer`; the installed one is Core's version or the last component, `core-component.json`), the same Mark as the running Core (`needs-full` otherwise), GitHub's digest present (`no-digest`), 1 KB to 512 MB (`size`). |
+| Install | agent `POST /core/component/install` (`core_component_install`) | Off: `off`. Never during a game. Downloads the zip and the `.sha256` to `%LOCALAPPDATA%\Playhub\core-component`, then `CoreComponentUpdate.Verify`: the `.sha256` equal to GitHub's digest and to the file (`sha256`), the release's size (`size`), `component.json` of this version and API level (`api` otherwise), every entry inside `gaming-mode/`, listed once with its size and SHA-256, every listed file present, `plugin.json`, `main.py` and `dist/index.js` required (`layout`). |
+| Apply | `CoreComponentUpdate.ApplyToPayload`, `ChangedFiles`, `CopyChanged` | Unpacks beside Core's plugin payload (`<install>\Assets\GamingModeDeckyPlugin\gaming-mode`, every file hashed again), swaps it in with the previous payload kept as `gaming-mode.previous` (one), writes `core-component.json`. Then copies only the files that differ into Decky's `homebrew\plugins\gaming-mode` (each staged then moved; an identical file, such as a running helper, is never touched) and restarts the plugins. The app's startup sync then finds payload and plugin equal. A copy cut short by a busy file leaves the new payload in place, and the startup sync finishes it. |
+
+The agent's file version still gates the startup payload sync (`GamingModePayloadSync`), and no component carries the
+agent, so that rule cannot be lowered this way. A component that needs a newer agent raises `AgentApi`, and that
+release then installs only through `Core-Setup.exe`.
+
+Codes: `off`, `no-release`, `not-newer`, `needs-full`, `no-digest`, `size`, `sha256`, `layout`, `api`, `game-running`,
+`busy`, `download`, `files-in-use`, `unexpected`. No page draws this yet (the switch is off); the Updates page wording
+comes with turning it on.
+
+Tests: `Source/ConsoleBackup.Tests` (`ComponentUpdateTests.cs`: the release contract under both owners, what may
+install, the packaging script run against a fake `Core-Setup.exe` and its zip checked by the agent's own code, every
+tampering refused, applying to the payload with the previous kept, only changed files copied, the agent's and CI's
+wiring), `tests/coreBackup.test.mjs` (the backend's calls match the routes).
+
 ## Error codes
 
 Agent (before the setup runs): `game-running`, `busy`, `offline`, `no-installer`, `no-digest`, `not-newer`, `download`,
@@ -91,3 +119,4 @@ worded in 12 languages, and the acceptance check: no string in the update path m
    *Back on Core X.Y.Z*. Repeat from Core Repair's tile.
 6. A plugin update (The Collector, Awesome Mix) from Updates: Big Picture's install confirmation, then *Up to date*.
 7. Sleep the PC with a newer release published, wake it: the notice comes within a minute of waking (not during a game).
+8. (Smaller updates, only when turning them on) With `componentUpdates` on and a newer release of the same Mark that carries `core-plugin-<version>.zip`, install it: no window, Big Picture stays, the plugins restart within a minute and Core's plugin shows the new behaviour; `gaming-mode.previous` sits beside the payload in Core's install folder.
