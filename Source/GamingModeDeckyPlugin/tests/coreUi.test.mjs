@@ -29,6 +29,9 @@ function load(file, stubs = {}, globals = {}) {
       "./core3428InGame": "core3428InGame.ts", "./coreQam3427": "coreQam3427.ts",
       // 3.5.1 (stream C: BF2, BE4, BE5): the overlay guard, the edge lines' rule, Quick Access's hosts beside the menu.
       "./core3501InGame": "core3501InGame.ts",
+      // 3.5.2 (Control Map, rarity on game pages, the Completed crest) and what they read.
+      "./core3502Control": "core3502Control.ts", "./core3502Achievements": "core3502Achievements.ts", "./coreRarity": "coreRarity.ts",
+      "./coreToastStyle": "coreToastStyle.ts", "./core3501Locale": "core3501Locale.ts", "./coreNotifyTypes": "coreNotifyTypes.ts",
       // 3.4.28 (agent m4/3428-perf): AW5, AW7/AX1, BB5.
       "./core3428Perf": "core3428Perf.ts",
       // 3.4.27 (agent m4/3427-capture: AS4, AV9).

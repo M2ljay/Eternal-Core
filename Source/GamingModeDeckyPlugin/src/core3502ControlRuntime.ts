@@ -1,0 +1,140 @@
+// Eternal Core 3.5.2: the Steam-bound half of the in-game Control Map (core3502Control.ts holds the pure half). Reads Steam's
+// controller list, battery messages and layout list, the controller's picture through the backend, and runs the Quick
+// Controls through Steam's own calls. Everything here is guarded: a call Steam does not have answers "unavailable" and
+// the panel still shows what is known.
+import { call } from "./controlBackend";
+import { logToAgent } from "./api";
+import { batteryUpdates } from "./coreAvatarRing";
+import { CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
+import { plainSelector } from "./coreUiStyles";
+import { leafTexts, previewFromTexts } from "./coreInGameLayout";
+import {
+  CONTROL_MAP_CLASS, CONTROL_MAP_LEFT_VAR, controlMapModel, controlMapWords, flashQuick, layoutsFrom, nextLayout, nextRumble, quickForButton,
+  readControllers, renderControlMap, summaryPairs, swapPlan, type LayoutEntry, type QuickId,
+} from "./core3502Control";
+
+const log = (line: string) => { try { logToAgent(`Core in-game: ${line}`); } catch { /* Diagnostics only. */ } };
+const input = () => (window as any).SteamClient?.Input;
+const controllerList = (): unknown => { try { return (window as any).ControllerStore?.GetControllers?.() ?? []; } catch { return []; } };
+const classMaps = () => { try { return (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; } catch { return {}; } };
+
+// ---- Steam's data, registered once ----
+const battery = new Map<string, number>();
+const layoutMessages: any[] = [];
+const queried = new Set<string>();
+const gyroAsked = new Map<number, boolean>();
+let registered = false;
+function register() {
+  if (registered) return;
+  registered = true;
+  try { input()?.RegisterForControllerBatteryChanges?.((message: unknown) => { for (const { index, level } of batteryUpdates(message)) battery.set(index, level); }); } catch { /* No battery. */ }
+  try {
+    input()?.RegisterForControllerConfigInfoMessages?.((messages: unknown) => {
+      if (!Array.isArray(messages)) return;
+      for (const item of messages.slice(0, 200)) if (item && typeof (item as any).URL === "string") {
+        const at = layoutMessages.findIndex(old => old.URL === (item as any).URL && old.appID === (item as any).appID);
+        if (at >= 0) layoutMessages[at] = item; else layoutMessages.push(item);
+      }
+      if (layoutMessages.length > 400) layoutMessages.splice(0, layoutMessages.length - 400);
+    });
+  } catch { /* No layout list. */ }
+}
+function layoutsFor(appId: number, index: number): LayoutEntry[] {
+  const key = `${appId}:${index}`;
+  if (!queried.has(key) && appId > 0) {
+    queried.add(key);
+    try { input()?.QueryControllerConfigsForApp?.(appId, index, false); } catch { /* No list. */ }
+  }
+  return layoutsFrom(layoutMessages, appId);
+}
+
+// ---- The picture: %APPDATA%\GamingMode\controllers\<name>.png through the backend, once per name ----
+const pictures = new Map<string, string | null>();
+function pictureFor(name: string, redraw: () => void): string | undefined {
+  if (!name) return undefined;
+  if (pictures.has(name)) return pictures.get(name) ?? undefined;
+  pictures.set(name, null);
+  void call<[string], { ok?: boolean; data?: string }>("core_controller_picture", name)
+    .then(answer => { if (answer?.ok && typeof answer.data === "string") { pictures.set(name, answer.data); redraw(); } })
+    .catch(() => undefined);
+  return undefined;
+}
+
+// ---- Drawing ----
+export function drawControlMap(doc: Document, card: HTMLElement, appId: number, lang: string, panes: string[]): void {
+  register();
+  const words = controlMapWords(lang);
+  const controllers = readControllers(controllerList());
+  const p1 = controllers[0];
+  const maps = classMaps();
+  const pane = panes.map(selector => { try { return doc.querySelector(selector); } catch { return null; } }).find(Boolean) as any;
+  const pairs = pane ? summaryPairs(pane, plainSelector(maps.configsummary, "StandardControl"), plainSelector(maps.configsummary, "InputGlyph")) : [];
+  const layoutName = pane ? previewFromTexts(leafTexts(pane)).name : "";
+  const layouts = p1 ? layoutsFor(appId, p1.index) : [];
+  const redraw = () => { try { drawControlMap(doc, card, appId, lang, panes); } catch { /* The next look. */ } };
+  const model = controlMapModel({
+    controllers, pairs, layoutName, layouts, battery: p1 ? battery.get(String(p1.index)) : undefined,
+    gyroOn: p1 ? gyroAsked.get(p1.index) : undefined, picture: p1 ? pictureFor(p1.art, redraw) : undefined,
+  }, words);
+  if (!card.classList.contains(CONTROL_MAP_CLASS)) card.classList.add(CONTROL_MAP_CLASS);
+  renderControlMap(doc, card, model);
+}
+// The panel's left edge: the game list's right edge (the measured list), else the sheet's 30vw.
+export function placeControlMap(doc: Document, listRight: number): void {
+  const root = doc.documentElement as any;
+  const value = Number.isFinite(listRight) && listRight > 120 ? `${Math.round(listRight)}px` : "";
+  try {
+    if (value) { if (root.style.getPropertyValue(CONTROL_MAP_LEFT_VAR) !== value) root.style.setProperty(CONTROL_MAP_LEFT_VAR, value); }
+    else if (root.style.getPropertyValue(CONTROL_MAP_LEFT_VAR)) root.style.removeProperty(CONTROL_MAP_LEFT_VAR);
+  } catch { /* The sheet's default. */ }
+}
+
+// ---- The Quick Controls ----
+export function runQuick(id: QuickId, appId: number): string {
+  const steam = input();
+  const controllers = readControllers(controllerList());
+  const p1 = controllers[0];
+  if (!steam || !p1) return "unavailable";
+  try {
+    if (id === "rumble") { const next = nextRumble(p1.rumble); steam.SetControllerRumbleSetting?.(p1.index, next); return `rumble ${next === 1 ? "off" : "on"}`; }
+    if (id === "swap") { const plan = swapPlan(controllers); if (!plan) return "one controller"; steam.SwapControllerOrder?.(plan.a, plan.b); return "swapped"; }
+    if (id === "gyro") {
+      if (p1.gyro === false) return "no gyro";
+      const next = !(gyroAsked.get(p1.index) ?? true);
+      steam.RequestGyroActive?.(p1.index, next); gyroAsked.set(p1.index, next); return `gyro ${next ? "on" : "off"}`;
+    }
+    if (id === "ping") {
+      const pulse = () => { try { (steam.ForceSimpleHapticEvent ?? steam.TriggerSimpleHapticEvent)?.call(steam, p1.index, 2, 2, 2, 6); } catch { /* No pulse. */ } };
+      pulse(); setTimeout(pulse, 160); return "ping";
+    }
+    if (id === "preset") {
+      const next = nextLayout(layoutsFor(appId, p1.index));
+      if (!next || !(appId > 0)) return "no other layout";
+      steam.SetSelectedConfigForApp?.(appId, p1.index, next.url, false);
+      return `layout ${next.kind}`;
+    }
+  } catch { return "failed"; }
+  return "steam";
+}
+// Steam's gamepad presses in an overlay menu document while the Control Map is up (the root says the controller row is
+// focused): X, Y, LB, RB and View run their quick control and are kept from Steam; every other button is Steam's.
+const listening = new WeakSet<Document>();
+export function listenQuickControls(doc: Document, appId: () => number, focusAttribute: string): void {
+  if (listening.has(doc)) return;
+  listening.add(doc);
+  try {
+    doc.addEventListener("vgp_onbuttondown", (event: any) => {
+      try {
+        if (doc.documentElement.getAttribute(focusAttribute) !== "controller") return;
+        const id = quickForButton(event?.detail?.button);
+        const card = doc.querySelector(`.${CONTROL_MAP_CLASS}`) as HTMLElement | null;
+        if (!id || !card) return;
+        event.preventDefault?.(); event.stopPropagation?.();
+        if (event?.detail?.is_repeat === true) return;
+        const result = runQuick(id, appId());
+        flashQuick(card, id, (run, ms) => { setTimeout(run, ms); });
+        log(`Control Map: ${id} (${result})`);
+      } catch { /* Steam's own handling stands. */ }
+    }, true);
+  } catch { /* No quick controls in this document. */ }
+}

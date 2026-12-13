@@ -20,6 +20,9 @@ import { createWebHandoff, INGAME_CONTROLLER_ATTRIBUTE, INGAME_WEB_ATTRIBUTE, ma
 import { leaveOverlaySettings } from "./coreInGame";
 import { walkthroughUrl } from "./coreGameView";
 import { coreNote } from "./coreNotes";
+// 3.5.2 (Mark V milestone 4): the in-game Controller menu (Control Map) in the layout card's place.
+import { drawControlMap, listenQuickControls, placeControlMap } from "./core3502ControlRuntime";
+import { INGAME_FOCUS_ATTRIBUTE } from "./coreInGameLayout";
 import { focusMoved, INGAME_DOWN_ATTRIBUTE, INGAME_PASS_ATTRIBUTE, INGAME_QAM_SCROLL_ATTRIBUTE, isOverlayDocTitle, openPanelDoc, OVERLAY_REPORT_MS, overlayDocState, overlayInstallLine, overlaySideOf, scrollVerdict, type OverlayDocState, type OverlaySide } from "./coreInGameLayout";
 
 const EWindowBringToFront_AndForceOS = 1;
@@ -185,6 +188,8 @@ function ensurePreviewCard(doc: Document, appId: number, lang: string, panes: st
   }
   if (card.getAttribute("data-core-ingame-preview-app") !== String(appId)) card.setAttribute("data-core-ingame-preview-app", String(appId));
   if (!shown) return;
+  // 3.5.2: the card is the Control Map (core3502Control.ts); 3.4.24's chips stay only if drawing it fails.
+  try { drawControlMap(doc, card, appId, lang, panes); return; } catch { /* The 3.4.24 card below. */ }
   const words = previewWords(lang);
   const pane = panes.map(selector => { try { return doc.querySelector(selector); } catch { return null; } }).find(Boolean);
   const seen = pane ? previewFromTexts(leafTexts(pane)) : { name: "", bindings: [] };
@@ -379,6 +384,8 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
       applyInGame(doc, measured);
       touched.add(doc);
       try { ensurePreviewCard(doc, app, locale(), sel.panes ?? [], measured.focus === "controller"); } catch { /* The card is optional. */ }
+      // 3.5.2: the Control Map starts at the game list's edge; its Quick Controls hear Steam's presses in this document.
+      try { placeControlMap(doc, measured.listRight); listenQuickControls(doc, runningApp, INGAME_FOCUS_ATTRIBUTE); } catch { /* The sheet's default place. */ }
       // 3.5.1 (BE4): the lines at the open menu's column edges, found by what draws them and marked for the sheet.
       if (measured.open && start - (edgeScan.get(doc) ?? 0) >= EDGE_SCAN_MS) { edgeScan.set(doc, start); try { markEdges3501(doc); } catch { /* The lines stay. */ } }
     }
