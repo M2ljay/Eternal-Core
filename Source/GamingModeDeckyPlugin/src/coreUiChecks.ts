@@ -53,6 +53,20 @@ export function barCrossesText(row: Rect, texts: Rect[]): boolean {
   const bar = barRect(row);
   return texts.some(text => text.right > text.left && intersects(bar, text));
 }
+export const BACKDROP_SLACK_PX = 3;
+// 3.5.1: whether an element paints nothing of its own (its fill transparent, no background image, no shadow, no border).
+// A text or image child would answer the hit test itself, so the box alone is what was hit.
+export function drawsNothing3501(element: any, view: any): boolean {
+  try {
+    const style = view?.getComputedStyle?.(element);
+    if (!style) return false;
+    const fill = /rgba?\(([^)]+)\)/.exec(String(style.backgroundColor ?? ""));
+    const alpha = fill ? (fill[1].split(/[,\s/]+/).filter(Boolean)[3] ?? "1") : String(style.backgroundColor ?? "") === "transparent" ? "0" : "1";
+    const clear = Number(alpha) === 0 || String(style.backgroundColor) === "transparent";
+    const borders = ["Top", "Right", "Bottom", "Left"].every(side => !(parseFloat(String(style[`border${side}Width`] ?? "0")) > 0) || String(style[`border${side}Style`] ?? "none") === "none");
+    return clear && String(style.backgroundImage ?? "none") === "none" && String(style.boxShadow ?? "none") === "none" && borders;
+  } catch { return false; }
+}
 export function coversViewport(rect: Rect, width: number, height: number, slack = 1): boolean {
   return rect.left <= slack && rect.top <= slack && rect.right >= width - slack && rect.bottom >= height - slack;
 }
@@ -148,7 +162,9 @@ export function checkBackdrops(doc: any, attribute = "data-core-backdrop"): Chec
     let fixed = false;
     try { fixed = view?.getComputedStyle?.(layer)?.position === "fixed"; } catch { fixed = false; }
     const r = fixed ? seen : backdropRect(seen, scrollOffset(layer));
-    out.push(coversViewport(r, width, height) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
+    // 3.5.1 (tour 3.5.0: "rect 0,2 to 1348,760" on Home, nine times): a backdrop measured 2 px down still covers the page
+    // (the top bar's 40 px stand over its top edge); BACKDROP_SLACK_PX allows it, a real gap is wider.
+    out.push(coversViewport(r, width, height, BACKDROP_SLACK_PX) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
       : { id: "backdrop", ok: false, why: `rect ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} is not the ${width}x${height} viewport`, where: layer.getAttribute(attribute) });
   }
   return out;
@@ -730,7 +746,9 @@ export function checkHeroTitle(doc: any): CheckResult[] {
   try { focused = one.querySelector(".core-row .core-tile.gpfocus, .core-row .core-tile:focus"); } catch { focused = undefined; }
   if (!focused || String(focused.className).includes("core-plain")) return [];
   let layer: any;
-  try { layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in") as ArrayLike<any>).pop(); } catch { layer = undefined; }
+  // 3.5.1 (tour 3.5.0 01-home: "no title" with Nuvio on screen): since 3.4.28 (AW6) a title that changes before the user
+  // moves is drawn still (core-title-still), not faded in (core-title-in); both are the shown title.
+  try { layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in, .core-hero-title .core-title-still") as ArrayLike<any>).pop(); } catch { layer = undefined; }
   let box = layer ? rect(layer) : undefined;
   // 3.4.20 (X13): the text's box, without the padding its clip box keeps for the shadow (coreHomeScreen.tsx clipPadPx).
   if (box) { try { const pad = parseFloat(String(doc.defaultView?.getComputedStyle?.(layer)?.paddingBottom ?? "0")) || 0; box = { ...box, bottom: box.bottom - pad }; } catch { /* As measured. */ } }
@@ -1414,6 +1432,10 @@ export function checkLibraryLinePaint(doc: any, cover: any): CheckResult[] {
   // an ancestor paints under the cover's positioned subtree, so its answer is the hit test falling through Steam's cover,
   // not a paint over the line (the capture shows the line). Reported as such; the stacking itself is libraryLineStack's.
   if (top && hits.length && fellThrough3428(top, cover)) return [{ id: "libraryLinePaint", ok: true, where: `hit test fell through to ${label(top)} (an ancestor of the cover)` }];
+  // 3.5.1 (tour 3.5.0, 22 warnings: "div._3vHkmRShhzwd67_MtEq8-n (outside the cover) paints over it", while the captures
+  // show the line): the line sits under the cover, in the gap where the grid's next row box begins. A box that draws
+  // nothing (no fill, no image, no shadow, no border) answers the hit test without painting over the line.
+  if (top && hits.length && !cover.contains(top) && drawsNothing3501(top, view)) return [{ id: "libraryLinePaint", ok: true, where: `hit test answered by ${label(top)}, which draws nothing` }];
   const chain = top ? paintChain(top, cover.contains(top) ? cover : null, view) : undefined;
   return [linePaintVerdict({ hits, top: top ? `${label(top)}${cover.contains(top) ? " (inside the cover)" : " (outside the cover)"}` : undefined, chain, line })];
 }

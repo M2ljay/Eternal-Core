@@ -30,7 +30,14 @@ export function isPageSized3428(width: number, height: number, viewWidth: number
 export function pagePlate3428Css(): string {
   // The element itself focused only (as game-palette's rules): a page-sized host merely holding the focus keeps its fill.
   const self = ":is(.gpfocus,:focus-visible)";
-  const at = [`${ROOT} [${PAGE_SHAPE_ATTRIBUTE_3428}="${PAGE_SHAPE_3428}"]${BOOST.repeat(4)}${self}`, `${ROOT} .ClipManager${BOOST.repeat(4)}${self}`];
+  // 3.5.1 (tour 3.5.0 38-media.jpg: the plate and the row's left bar back over the whole page, 0,40 1348x678; the Media
+  // snapshot core-ui-snapshot-20261213-125856.json shows the ClipManager only holding the focus, gpfocuswithin, the
+  // focused element inside it). The reader marks an element once, when first seen: one first read at no size (Steam lays
+  // the grid out after mounting it) gets no shape at all, and game-palette's unshaped rule draws the row focus, plate and
+  // left bar, at whatever size it grows to. On Media an unshaped read element draws no focus either: capture tiles are
+  // read at their size (compact) and keep the cover focus, the toolbar's buttons theirs.
+  const unshaped = `${ROOT} :is([data-core-page="media"] *)[data-core-pal-seen]:not([data-core-pal]):not([${PAGE_SHAPE_ATTRIBUTE_3428}])${BOOST.repeat(4)}${self}`;
+  const at = [`${ROOT} [${PAGE_SHAPE_ATTRIBUTE_3428}="${PAGE_SHAPE_3428}"]${BOOST.repeat(4)}${self}`, `${ROOT} .ClipManager${BOOST.repeat(4)}${self}`, unshaped];
   const all = [...at, ...at.map(sel => `${sel}::before`), ...at.map(sel => `${sel}::after`)];
   return `${all.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent" })}}`;
 }

@@ -6515,7 +6515,14 @@ const PAGE_SHARE_3428 = 0.5;
 function pagePlate3428Css() {
     // The element itself focused only (as game-palette's rules): a page-sized host merely holding the focus keeps its fill.
     const self = ":is(.gpfocus,:focus-visible)";
-    const at = [`${ROOT$3} [${PAGE_SHAPE_ATTRIBUTE_3428}="${PAGE_SHAPE_3428}"]${BOOST$4.repeat(4)}${self}`, `${ROOT$3} .ClipManager${BOOST$4.repeat(4)}${self}`];
+    // 3.5.1 (tour 3.5.0 38-media.jpg: the plate and the row's left bar back over the whole page, 0,40 1348x678; the Media
+    // snapshot core-ui-snapshot-20261213-125856.json shows the ClipManager only holding the focus, gpfocuswithin, the
+    // focused element inside it). The reader marks an element once, when first seen: one first read at no size (Steam lays
+    // the grid out after mounting it) gets no shape at all, and game-palette's unshaped rule draws the row focus, plate and
+    // left bar, at whatever size it grows to. On Media an unshaped read element draws no focus either: capture tiles are
+    // read at their size (compact) and keep the cover focus, the toolbar's buttons theirs.
+    const unshaped = `${ROOT$3} :is([data-core-page="media"] *)[data-core-pal-seen]:not([data-core-pal]):not([${PAGE_SHAPE_ATTRIBUTE_3428}])${BOOST$4.repeat(4)}${self}`;
+    const at = [`${ROOT$3} [${PAGE_SHAPE_ATTRIBUTE_3428}="${PAGE_SHAPE_3428}"]${BOOST$4.repeat(4)}${self}`, `${ROOT$3} .ClipManager${BOOST$4.repeat(4)}${self}`, unshaped];
     const all = [...at, ...at.map(sel => `${sel}::before`), ...at.map(sel => `${sel}::after`)];
     return `${all.join(",")}{${imp$5({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent" })}}`;
 }
@@ -28031,6 +28038,24 @@ function barCrossesText(row, texts) {
     const bar = barRect(row);
     return texts.some(text => text.right > text.left && intersects(bar, text));
 }
+const BACKDROP_SLACK_PX = 3;
+// 3.5.1: whether an element paints nothing of its own (its fill transparent, no background image, no shadow, no border).
+// A text or image child would answer the hit test itself, so the box alone is what was hit.
+function drawsNothing3501(element, view) {
+    try {
+        const style = view?.getComputedStyle?.(element);
+        if (!style)
+            return false;
+        const fill = /rgba?\(([^)]+)\)/.exec(String(style.backgroundColor ?? ""));
+        const alpha = fill ? (fill[1].split(/[,\s/]+/).filter(Boolean)[3] ?? "1") : String(style.backgroundColor ?? "") === "transparent" ? "0" : "1";
+        const clear = Number(alpha) === 0 || String(style.backgroundColor) === "transparent";
+        const borders = ["Top", "Right", "Bottom", "Left"].every(side => !(parseFloat(String(style[`border${side}Width`] ?? "0")) > 0) || String(style[`border${side}Style`] ?? "none") === "none");
+        return clear && String(style.backgroundImage ?? "none") === "none" && String(style.boxShadow ?? "none") === "none" && borders;
+    }
+    catch {
+        return false;
+    }
+}
 function coversViewport(rect, width, height, slack = 1) {
     return rect.left <= slack && rect.top <= slack && rect.right >= width - slack && rect.bottom >= height - slack;
 }
@@ -28170,7 +28195,9 @@ function checkBackdrops(doc, attribute = "data-core-backdrop") {
             fixed = false;
         }
         const r = fixed ? seen : backdropRect(seen, scrollOffset(layer));
-        out.push(coversViewport(r, width, height) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
+        // 3.5.1 (tour 3.5.0: "rect 0,2 to 1348,760" on Home, nine times): a backdrop measured 2 px down still covers the page
+        // (the top bar's 40 px stand over its top edge); BACKDROP_SLACK_PX allows it, a real gap is wider.
+        out.push(coversViewport(r, width, height, BACKDROP_SLACK_PX) ? { id: "backdrop", ok: true, where: layer.getAttribute(attribute) }
             : { id: "backdrop", ok: false, why: `rect ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} is not the ${width}x${height} viewport`, where: layer.getAttribute(attribute) });
     }
     return out;
@@ -28955,8 +28982,10 @@ function checkHeroTitle(doc) {
     if (!focused || String(focused.className).includes("core-plain"))
         return [];
     let layer;
+    // 3.5.1 (tour 3.5.0 01-home: "no title" with Nuvio on screen): since 3.4.28 (AW6) a title that changes before the user
+    // moves is drawn still (core-title-still), not faded in (core-title-in); both are the shown title.
     try {
-        layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in")).pop();
+        layer = Array.from(one.querySelectorAll(".core-hero-title .core-title-in, .core-hero-title .core-title-still")).pop();
     }
     catch {
         layer = undefined;
@@ -29948,6 +29977,11 @@ function checkLibraryLinePaint(doc, cover) {
     // not a paint over the line (the capture shows the line). Reported as such; the stacking itself is libraryLineStack's.
     if (top && hits.length && fellThrough3428(top, cover))
         return [{ id: "libraryLinePaint", ok: true, where: `hit test fell through to ${label$1(top)} (an ancestor of the cover)` }];
+    // 3.5.1 (tour 3.5.0, 22 warnings: "div._3vHkmRShhzwd67_MtEq8-n (outside the cover) paints over it", while the captures
+    // show the line): the line sits under the cover, in the gap where the grid's next row box begins. A box that draws
+    // nothing (no fill, no image, no shadow, no border) answers the hit test without painting over the line.
+    if (top && hits.length && !cover.contains(top) && drawsNothing3501(top, view))
+        return [{ id: "libraryLinePaint", ok: true, where: `hit test answered by ${label$1(top)}, which draws nothing` }];
     const chain = top ? paintChain(top, cover.contains(top) ? cover : null, view) : undefined;
     return [linePaintVerdict({ hits, top: top ? `${label$1(top)}${cover.contains(top) ? " (inside the cover)" : " (outside the cover)"}` : undefined, chain, line })];
 }
@@ -50570,6 +50604,10 @@ const css$f = `
    after its first paint fades up ${APPS_FADE_3427.risePx} px over ${APPS_FADE_3427.ms} ms: opacity and transform only, nothing that lays out. */
 .core-apps:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c){padding-top:50px}
 .core-apps .core-apps-grid:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c){justify-content:space-between;padding-top:12px}
+/* 3.5.1 (tour 3.5.0 04-home-apps: 7 apps and 165 px free on the right): auto-fill keeps a track for every tile that would
+   fit, so space-between spread the empty tracks too and the gap stood after the last tile. auto-fit collapses the empty
+   tracks: a row that is not full spreads its own tiles edge to edge, and a full row is unchanged. */
+.core-apps .core-apps-grid:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c):not(#core-apps-d){grid-template-columns:repeat(auto-fit,${APPS_TILE_3426.sizePx}px)}
 .core-apps[data-core-apps-in] .core-apps-grid{will-change:opacity,transform}
 .core-apps[data-core-apps-in="0"] .core-apps-grid{opacity:0;transform:translate3d(0,${APPS_FADE_3427.risePx}px,0)}
 .core-apps[data-core-apps-in="1"] .core-apps-grid{opacity:1;transform:none;transition:opacity ${APPS_FADE_3427.ms}ms ease-out,transform ${APPS_FADE_3427.ms}ms cubic-bezier(0.22,1,0.36,1)}
@@ -107089,8 +107127,29 @@ function ClearAll(props) {
     const button = (SP_JSX.jsx(Focusable$1, { className: NOTIF_CLEAR_CLASS, [NOTIF_CLEAR_ATTRIBUTE]: header ? "header" : "list", role: "button", "aria-label": label, onActivate: () => { clearNotificationTray(props.store()); }, onClick: () => { clearNotificationTray(props.store()); }, children: label }));
     return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("span", { ref: sentinel, style: { display: "none" } }), header ? SP_REACTDOM.createPortal(button, header) : button] }));
 }
+// 3.5.1 (Vonn's TV pass on 3.5.0: the list did not scroll with the controller). This panel is a Focusable between Steam's
+// tab scroller (.tab_Notifications, overflow auto) and Steam's list, and Steam scrolls only the scroll panel nearest the
+// focus, which this panel is not: the focus walked below the fold and the list stood still (the same trap as Quick Access
+// > Core in 3.4.27, coreQam3427.ts). So the panel follows its own focus: each focus that lands outside the tab scroller's
+// visible part scrolls it by the distance needed (followQuickFocus).
+const NOTIF_FOLLOW_ATTRIBUTE = "data-core-notif-follow";
 function NotificationsPanel(props) {
-    return (SP_JSX.jsxs(Focusable$1, { "flow-children": "column", "data-core-notif-panel": "", children: [SP_JSX.jsx(ClearAll, { store: props.store }), props.panel] }));
+    const anchor = _global_SP_REACT.useRef(null);
+    _global_SP_REACT.useEffect(() => {
+        const root = anchor.current?.parentElement;
+        if (!root)
+            return undefined;
+        try {
+            root.setAttribute(NOTIF_FOLLOW_ATTRIBUTE, "");
+        }
+        catch { /* Diagnostics only. */ }
+        const stop = followQuickFocus(root);
+        return () => { stop(); try {
+            root.removeAttribute(NOTIF_FOLLOW_ATTRIBUTE);
+        }
+        catch { /* Gone. */ } };
+    }, []);
+    return (SP_JSX.jsxs(Focusable$1, { "flow-children": "column", "data-core-notif-panel": "", children: [SP_JSX.jsx("span", { ref: anchor, style: { display: "none" } }), SP_JSX.jsx(ClearAll, { store: props.store }), props.panel] }));
 }
 // Registered for qam.ts (QAM_TABS_DECORATOR), which calls it after every render. Answers the uninstaller.
 function installNotificationsClear() {

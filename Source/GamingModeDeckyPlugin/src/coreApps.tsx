@@ -313,6 +313,10 @@ const css = `
    after its first paint fades up ${APPS_FADE_3427.risePx} px over ${APPS_FADE_3427.ms} ms: opacity and transform only, nothing that lays out. */
 .core-apps:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c){padding-top:50px}
 .core-apps .core-apps-grid:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c){justify-content:space-between;padding-top:12px}
+/* 3.5.1 (tour 3.5.0 04-home-apps: 7 apps and 165 px free on the right): auto-fill keeps a track for every tile that would
+   fit, so space-between spread the empty tracks too and the gap stood after the last tile. auto-fit collapses the empty
+   tracks: a row that is not full spreads its own tiles edge to edge, and a full row is unchanged. */
+.core-apps .core-apps-grid:not(#core-apps-a):not(#core-apps-b):not(#core-apps-c):not(#core-apps-d){grid-template-columns:repeat(auto-fit,${APPS_TILE_3426.sizePx}px)}
 .core-apps[data-core-apps-in] .core-apps-grid{will-change:opacity,transform}
 .core-apps[data-core-apps-in="0"] .core-apps-grid{opacity:0;transform:translate3d(0,${APPS_FADE_3427.risePx}px,0)}
 .core-apps[data-core-apps-in="1"] .core-apps-grid{opacity:1;transform:none;transition:opacity ${APPS_FADE_3427.ms}ms ease-out,transform ${APPS_FADE_3427.ms}ms cubic-bezier(0.22,1,0.36,1)}

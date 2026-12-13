@@ -20,6 +20,7 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { createPortal } from "react-dom";
 import { NOTIFICATIONS_TAB } from "./coreQamNotifications";
+import { followQuickFocus } from "./coreQam3427";
 
 const { Focusable } = DFL as any;
 
@@ -91,9 +92,24 @@ function ClearAll(props: { store: () => any }) {
   );
 }
 
+// 3.5.1 (Vonn's TV pass on 3.5.0: the list did not scroll with the controller). This panel is a Focusable between Steam's
+// tab scroller (.tab_Notifications, overflow auto) and Steam's list, and Steam scrolls only the scroll panel nearest the
+// focus, which this panel is not: the focus walked below the fold and the list stood still (the same trap as Quick Access
+// > Core in 3.4.27, coreQam3427.ts). So the panel follows its own focus: each focus that lands outside the tab scroller's
+// visible part scrolls it by the distance needed (followQuickFocus).
+export const NOTIF_FOLLOW_ATTRIBUTE = "data-core-notif-follow";
 function NotificationsPanel(props: { panel: any; store: () => any }) {
+  const anchor = React.useRef<HTMLSpanElement | null>(null);
+  React.useEffect(() => {
+    const root = anchor.current?.parentElement;
+    if (!root) return undefined;
+    try { root.setAttribute(NOTIF_FOLLOW_ATTRIBUTE, ""); } catch { /* Diagnostics only. */ }
+    const stop = followQuickFocus(root);
+    return () => { stop(); try { root.removeAttribute(NOTIF_FOLLOW_ATTRIBUTE); } catch { /* Gone. */ } };
+  }, []);
   return (
     <Focusable flow-children="column" data-core-notif-panel="">
+      <span ref={anchor} style={{ display: "none" }} />
       <ClearAll store={props.store} />
       {props.panel}
     </Focusable>

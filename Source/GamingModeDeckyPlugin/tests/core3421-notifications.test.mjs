@@ -57,12 +57,13 @@ test("Y14: the Notifications tab's own panel is wrapped in a Focusable with Clea
   assert.equal(clear.wrapNotificationsTab(tabs, () => ({})), false, "once per panel");
   assert.equal(tabs[1].panel.type, "Decky");
   assert.equal(clear.isNotificationsTab(tabs[2]), false, "a Decky tab is never Steam's Notifications");
-  // The panel renders a Focusable column: Clear all, then Steam's list.
+  // The panel renders a Focusable column: its focus-follow anchor (3.5.1, core3501.test.mjs), Clear all, then Steam's list.
   const rendered = wrapped.type({ panel: steamPanel, store: () => ({}) });
   assert.equal(rendered.type, "Focusable");
   assert.equal(rendered.props["flow-children"], "column");
-  assert.equal(rendered.props.children[1], steamPanel);
-  const button = rendered.props.children[0].type({ store: () => ({}) }).props.children[1];
+  assert.equal(rendered.props.children[0].type, "span");
+  assert.equal(rendered.props.children[2], steamPanel);
+  const button = rendered.props.children[1].type({ store: () => ({}) }).props.children[1];
   assert.equal(button.type, "Focusable");
   assert.equal(button.props.className, clear.NOTIF_CLEAR_CLASS);
   assert.equal(typeof button.props.onActivate, "function", "the A button presses it");
