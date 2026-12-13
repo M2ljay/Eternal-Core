@@ -99,3 +99,12 @@ test("Backup's page: drawn with Eternal's plugin kit, the restore asked first, t
   }
   assert.match(main, /not self\._BACKUP_NAME\.match\(name\) or isinstance\(confirm, bool\) or confirm != 1/, "the backend refuses a restore without confirm=1 and a backup name");
 });
+
+test("Smaller updates (3.5.1, off): the backend's component calls match the agent's routes", () => {
+  const main = readFileSync(join(here, "..", "main.py"), "utf8");
+  const agent = repo("GamingModeAgent/GamingMode.Services/MarkIIIHost.ComponentUpdate.cs");
+  for (const [method, route] of [["core_component_state", "/core/component/state"], ["core_component_install", "/core/component/install"]]) {
+    assert.match(main, new RegExp(`async def ${method}\\(`), method);
+    assert.ok(main.includes(`"${route}`) && agent.includes(`"${route}"`), route);
+  }
+});

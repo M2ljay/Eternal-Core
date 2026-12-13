@@ -26,6 +26,7 @@ try
 	FileSide(Path.Combine(work, "files"));
 	Handoff(Path.Combine(work, "handoff"));
 	Settings(Path.Combine(work, "settings"));
+	ComponentUpdateTests.Run(Check, Path.Combine(work, "component"));
 	WiringTests.Run(Check);
 }
 finally { Directory.Delete(work, recursive: true); }

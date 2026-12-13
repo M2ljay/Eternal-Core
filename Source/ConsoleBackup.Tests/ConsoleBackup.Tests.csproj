@@ -15,5 +15,7 @@
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/EternalRelease.cs" Link="EternalRelease.cs" />
+    <Compile Include="../Shared/CoreComponentUpdate.cs" Link="CoreComponentUpdate.cs" />
+    <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
   </ItemGroup>
 </Project>

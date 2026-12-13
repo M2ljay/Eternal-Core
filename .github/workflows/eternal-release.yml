@@ -399,6 +399,13 @@ jobs:
         shell: pwsh
         run: ./Source/PlayhubSetup/build-update-preview.ps1
 
+      # 3.5.1 (docs/eternal/UPDATES.md, "Smaller updates"): Core's plugin (with its screensaver) as a release asset of its
+      # own, taken byte for byte from the setup just built (its payload's Assets/GamingModeDeckyPlugin/gaming-mode), with
+      # component.json (every file's size and SHA-256, the version, the plugin/agent API level) and a .sha256 beside it.
+      # The agent checks both against GitHub's digest before anything installs; never the app or the agent.
+      - name: Package Core's plugin component
+        run: python Source/tools/package_core_plugin.py --setup Source/PlayhubSetup/Output/Core-Setup.exe --version ${{ steps.release.outputs.version }} --component-source Source/Shared/CoreComponentUpdate.cs --output Source/PlayhubSetup/Output
+
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
@@ -406,6 +413,8 @@ jobs:
           path: |
             Source/PlayhubSetup/Output/Core-Setup.exe
             Source/PlayhubSetup/Output/Core-Setup.exe.sha256
+            Source/PlayhubSetup/Output/core-plugin-${{ steps.release.outputs.version }}.zip
+            Source/PlayhubSetup/Output/core-plugin-${{ steps.release.outputs.version }}.zip.sha256
           if-no-files-found: error
 
       # A tag push or any push to a mark-* branch leaves a DRAFT release for this version. Drafts create
@@ -418,7 +427,8 @@ jobs:
         shell: pwsh
         run: |
           $tag = 'v${{ steps.release.outputs.version }}'
-          $assets = @('Source/PlayhubSetup/Output/Core-Setup.exe', 'Source/PlayhubSetup/Output/Core-Setup.exe.sha256')
+          $assets = @('Source/PlayhubSetup/Output/Core-Setup.exe', 'Source/PlayhubSetup/Output/Core-Setup.exe.sha256',
+            'Source/PlayhubSetup/Output/core-plugin-${{ steps.release.outputs.version }}.zip', 'Source/PlayhubSetup/Output/core-plugin-${{ steps.release.outputs.version }}.zip.sha256')
           # 3.4.4: the release's notes are docs/eternal/releases/<version>.md when it exists (Core Dashboard > Updates
           # shows them), followed by the credit line; otherwise the credit line alone.
           $credit = 'Eternal Core ${{ steps.release.outputs.mark }}, a fork of Playhub 3.0.0 by Andrea Sgarro (MIT).'

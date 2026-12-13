@@ -1104,6 +1104,14 @@ class Plugin(QuickSettingsPlugin):
             return {"ok": False, "error": "confirm"}
         return await asyncio.to_thread(self._agent_local, "POST", "/core/backup/restore?" + urllib.parse.urlencode({"name": name, "confirm": "1"}), timeout=8, maximum=4096)
 
+    # Core 3.5.1 (docs/eternal/UPDATES.md, "Smaller updates"; agent MarkIIIHost.ComponentUpdate.cs): Core's plugin from its
+    # release asset, without the full installer. Off unless enabled (the agent refuses with "off"); no page draws it yet.
+    async def core_component_state(self, force=False):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/component/state" + ("?force=1" if force is True else ""), timeout=20, maximum=8192)
+
+    async def core_component_install(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/component/install", timeout=25, maximum=4096)
+
     async def core_smoke_conditions(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/smoke/conditions", timeout=4, maximum=4096)
 
