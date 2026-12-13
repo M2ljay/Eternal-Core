@@ -47,7 +47,9 @@ import { steamAppId } from "./controlledQamFocus";
 import { PluginStoreIntro } from "./PluginStoreIntro";
 import { initDeckyHost } from "./deckyHost";
 import { call as controlCall } from "./controlBackend";
-import { installCoreFold } from "./coreFoldRuntime";
+import { installCoreFold, showCoreToast } from "./coreFoldRuntime";
+import { installRaToasts, romGameRunning } from "./coreRaToasts"; // 3.5.1 (Mark V)
+import { collectorBridge } from "./coreAchievements";
 import { installPlayhubOnboarding, refreshOnboardingLocale } from "./onboardingIntegration";
 import { installQuickSettings } from "./quickSettings";
 import { installDeckyIpcRecovery, type IpcFailure } from "./deckyIpcRecovery";
@@ -1513,7 +1515,15 @@ export default definePlugin(() => {
   }));
   // 3.4.5: Core's notifications and launch screen, folded in from Playhub Notifications and Launch Curtain
   // (coreFoldRuntime.ts); each stands down while its standalone plugin is still loaded.
-  const stopCoreFold = installOptionalHook("Core notifications and launch screen", () => installCoreFold(() => currentLocale));
+  const stopCoreFold = installOptionalHook("Core notifications and launch screen", () => installCoreFold(() => currentLocale, toast => toaster.toast({ title: toast.title, body: toast.body, duration: 6000 })));
+  // 3.5.1 (Mark V): RetroAchievements unlocks as Core toasts, read from The Collector's achievements bridge every 6 s
+  // while a ROM game runs (coreRaToasts.ts); the Web API key never leaves The Collector.
+  const stopRaToasts = installOptionalHook("RetroAchievements toasts", () => { const toaster3501 = installRaToasts({
+    bridge: () => collectorBridge(window), romRunning: () => romGameRunning(window), storage: () => { try { return window.localStorage; } catch { return undefined; } },
+    show: payload => showCoreToast(payload), now: () => Date.now(),
+    every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
+    log: line => console.info(line),
+  }); return () => toaster3501.stop(); });
   const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })(), undefined, () => doNotDisturb.get()) ?? (() => {}));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
@@ -1823,7 +1833,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,

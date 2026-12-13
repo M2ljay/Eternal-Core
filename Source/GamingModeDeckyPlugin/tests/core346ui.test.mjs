@@ -63,20 +63,23 @@ test("1. Core's own toast drops a plugin's routine line, never Steam's achieveme
 test("1. the toast never sits over Quick Access or the Steam menu, and is placed in physical pixels inside the screen", () => {
   const fold = source("coreFoldRuntime.ts");
   assert.match(fold, /export function sideFor\(open: unknown\): "left" \| "right" \| "" \{\n  return open === 2 \? "right" : open === 1 \? "left" : "";/, "Quick Access is side menu 2 (right), the Steam menu 1 (left)");
-  assert.match(source("coreFoldRuntime.ts"), /call\("core_notify_emit", \{ \.\.\.payload, avoid: sidePanel\(\) \}\)/);
+  assert.match(source("coreFoldRuntime.ts"), /side: sidePanel,/);
+  assert.match(source("coreToastSend.ts"), /deps\.call\("core_notify_emit", \{ \.\.\.item, avoid: side \}\)/);
   const py = plugin("quick_settings/core_notifications.py");
   assert.match(py, /avoid = data\.get\("avoid"\) if data\.get\("avoid"\) in \("left", "right"\) else ""/);
   const ps = plugin("quick_settings/helper/core_toast.ps1");
   // 3.5 (3.4.9 tour 69): the toast keeps its corner and steps in past the panel, never to the middle of the edge.
-  assert.match(ps, /if \(\$avoid -eq "right" -and \$position -like "\*right"\) \{ \$inset = 0\.26 \} elseif \(\$avoid -eq "left" -and \$position -like "\*left"\) \{ \$inset = 0\.18 \}/);
+  // 3.5.1: the backend sends the lane the panel leaves (toast_lane: Quick Access 26 %, the Steam menu 18 %).
+  assert.match(py, /PANEL_SHARE = \{"right": 0\.26, "left": 0\.18\}/);
+  assert.match(ps, /\$laneL = \$work\.Left \+ \[int\]\[Math\]::Round\(\$laneLeft \* \$workW\); \$laneR = \$work\.Left \+ \[int\]\[Math\]::Round\(\$laneRight \* \$workW\)/);
   assert.doesNotMatch(ps, /\+ "-center"/, "an open panel no longer sends the toast to the middle");
   assert.match(ps, /public static RECT PrimaryWork\(\)/);
   assert.match(ps, /\$window\.Show\(\)\n[\s\S]*Place-Toast\n/);
-  assert.match(ps, /\$x = if \(\$position -like "\*left"\) \{ \$work\.Left \+ \$gap \+ \$step \}[^\n]*else \{ \$work\.Right - \$w - \$gap - \$step \}/, "inside the work area's right edge");
-  // 3.4.20 (X22): the window is the 340 x 64 card plus room for its shadow; the card's edge keeps 3.5's distance.
-  assert.match(ps, /\$W = \$cardW \+ 2 \* \$inner; \$H = \$cardH \+ 2 \* \$inner; \$margin = 24\n\$edge = \$margin \+ 8 - \$inner/, "3.5: tighter to the corner");
-  // 3.4.20 (X22): 7 px corners and the full-height left bar.
-  assert.match(ps, /\$radius = \[Math\]::Round\(7 \* \$px\)/);
+  assert.match(ps, /\$x = if \(\$position -like "\*left"\) \{ \$laneL \+ \$gap \}[^\n]*elseif \(\$position -like "\*center"\) \{ \$laneL \+ \[int\]\(\(\$laneR - \$laneL - \$w\) \/ 2\) \}[^\n]*else \{ \$laneR - \$w - \$gap \}/, "inside the lane; a centred toast re-centres in it");
+  // The window is the card plus room for its shadow; the card's edge keeps 3.5's distance.
+  assert.match(ps, /\$inner = 40; \$margin = 24\n\$edge = \$margin \+ 8 - \$inner/, "3.5: tighter to the corner");
+  // 3.5.1 (Mark V pill): 12 px corners and the inset left bar.
+  assert.match(ps, /\$radius = \[Math\]::Round\(12 \* \$px\)/);
   assert.match(ps, /\$card\.CornerRadius = \[System\.Windows\.CornerRadius\]::new\(\$radius\)/);
   assert.match(ps, /\$accent\.VerticalAlignment = "Stretch"/);
   const shipped = readFileSync(new URL("../../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/quick_settings/helper/core_toast.ps1", import.meta.url), "utf8").replace(/\r\n/g, "\n");

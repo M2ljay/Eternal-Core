@@ -119,7 +119,8 @@ test("5. Task manager: cards at the top, Running now right under them; Core's ca
 // the card's left (a flat strip, no focus caps: it reads as the card's edge, not a focused row).
 test("6. toasts: Core's accent is a 3 px full-height left bar (the toast window and Steam's toast)", () => {
   const ps = readFileSync(join(here, "..", "quick_settings", "helper", "core_toast.ps1"), "utf8").replace(/\r\n/g, "\n");
-  assert.match(ps, /\$accent\.Width = \[Math\]::Max\(3, \[Math\]::Round\(3 \* \$px\)\)/);
+  // 3.5.1 (Mark V pill): the bar is 4 px and inset from the card's edge.
+  assert.match(ps, /\$accent\.Width = \[Math\]::Max\(3, \[Math\]::Round\(4 \* \$px\)\)/);
   assert.match(ps, /\$accent\.HorizontalAlignment = "Left"; \$accent\.VerticalAlignment = "Stretch"/);
   const css = part(styles.buildCoreUiCssSource({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI", Body: "_BO" } }, {}).css, "toasts");
   assert.doesNotMatch(css, /radial-gradient/, "a flat strip, no round caps");

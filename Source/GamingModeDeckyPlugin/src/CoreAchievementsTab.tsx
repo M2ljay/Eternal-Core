@@ -17,6 +17,8 @@ import {
 } from "./coreAchievements";
 import { coreNote } from "./coreNotes";
 import { favoriteArt } from "./coreFavoriteArt";
+import { RARITY_ATTRIBUTE, rarityCss, rarityStyle, rarityTier, type RarityTier } from "./coreRarity"; // 3.5.1 (Mark V)
+import { toastWords } from "./core3501Locale";
 
 const { Focusable, Navigation } = DFL as any;
 
@@ -91,7 +93,24 @@ const css = `
 .core-ach-quiet{font-size:13.6px;color:#9AA4AE;margin:0}
 .core-ach-empty{font-size:13.6px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 @media (prefers-reduced-motion: reduce){.core-ach-row,.core-ach-card{transition:none}}
+/* 3.5.1 (Mark V achievements, the five-tier ladder, src/coreRarity.ts): Recent unlocks and Next to earn float on the
+   starfield (no #1A1D21 slab at rest; Core's focus plate when focused) with the tier's 4 px inset left bar, its pill
+   (Rare, Ultra rare, Mastered) and, for Ultra rare and Mastered, its 1 px hairline. */
+.core-ach-row{background:transparent;padding-left:calc(${L.stripGapVw}vw + 12px)}
+${rarityCss(".core-ach-row")}
 `;
+
+// 3.5.1: the tier of one row of the Achievements tab: an unlock by its rarity (and a RetroAchievements Mastery), the
+// next achievement to earn is Progress.
+export function unlockTier(unlock: { rarity?: number; mastered?: boolean }): RarityTier {
+  return rarityTier({ percent: unlock.rarity, mastered: unlock.mastered === true });
+}
+function RarityPill({ tier, locale }: { tier: RarityTier; locale: string }) {
+  if (!rarityStyle(tier).pill) return null;
+  const words = toastWords(locale);
+  const label = tier === "rare" ? words.rare : tier === "ultra" ? `\u2726 ${words.ultra}` : `\u2726 ${words.mastered}`;
+  return <span className="core-rarity-pill">{label}</span>;
+}
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
   return new Promise(resolve => {
@@ -300,14 +319,18 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
         <div className="core-ach-head-row"><h3>{next.length ? text.nextToEarn : text.recentUnlocks}</h3></div>
         {recent.length ? <Focusable className="core-ach-strip" flow-children="row">{recent.map((unlock, i) =>
           <Focusable key={`${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`} className="core-ach-row" focusable={true}
-            aria-label={`${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`} onActivate={() => openAchievements(unlock.appId)} onClick={() => openAchievements(unlock.appId)} {...gameMenuProps(unlock.appId)}>
+            aria-label={`${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`} onActivate={() => openAchievements(unlock.appId)} onClick={() => openAchievements(unlock.appId)} {...gameMenuProps(unlock.appId)}
+            {...{ [RARITY_ATTRIBUTE]: unlockTier(unlock) }}>
+            <span className="core-rarity-bar" aria-hidden="true" />
             {unlock.icon ? <img className="core-ach-icon" alt="" src={unlock.icon} /> : <span className="core-ach-icon" />}
-            <div className="core-ach-text"><div className="core-ach-unlock">{unlock.name}</div>
+            <div className="core-ach-text"><div className="core-ach-unlock">{unlock.name}<RarityPill tier={unlockTier(unlock)} locale={locale} /></div>
               <div className="core-ach-sub"><SourceChip source={unlock.source} />{[unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")}</div></div>
           </Focusable>)}</Focusable>
           : next.length ? <Focusable className="core-ach-strip" flow-children="row">{next.map((entry, i) =>
             <Focusable key={`next-${entry.appId ?? entry.game}-${entry.name}-${i}`} className="core-ach-row core-ach-next" focusable={true}
-              aria-label={`${entry.name}, ${entry.game}`} onActivate={() => openAchievements(entry.appId)} onClick={() => openAchievements(entry.appId)} {...gameMenuProps(entry.appId)}>
+              aria-label={`${entry.name}, ${entry.game}`} onActivate={() => openAchievements(entry.appId)} onClick={() => openAchievements(entry.appId)} {...gameMenuProps(entry.appId)}
+              {...{ [RARITY_ATTRIBUTE]: "progress" }}>
+              <span className="core-rarity-bar" aria-hidden="true" />
               {entry.icon ? <img className="core-ach-icon" alt="" src={entry.icon} /> : <span className="core-ach-icon" />}
               <div className="core-ach-text"><div className="core-ach-unlock">{entry.name}</div>
                 <div className="core-ach-sub"><SourceChip source={entry.source} />{[entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")}</div></div>

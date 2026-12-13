@@ -14,7 +14,8 @@
 // quietly. Nothing here sees a key or a credential.
 
 export type AchievementSource = "steam" | "ra";
-export type Unlock = { source: AchievementSource; name: string; game: string; appId?: number; icon?: string; at: number; rarity?: number; hardcore?: boolean };
+// 3.5.1 (Mark V): `mastered` for a RetroAchievements unlock that mastered its game (The Collector's bridge, version 3).
+export type Unlock = { source: AchievementSource; name: string; game: string; appId?: number; icon?: string; at: number; rarity?: number; hardcore?: boolean; mastered?: boolean };
 export type NearlyDone = { source: AchievementSource; game: string; appId?: number; unlocked: number; total: number };
 // 3.4.20 (X14): an achievement still to earn in one of the games closest to 100% (Steam's: its icon and how many players
 // hold it).
@@ -177,8 +178,11 @@ export function raUnlock(item: any): Unlock | undefined {
   const at = epochSeconds(item.unlockedAt ?? item.unlocked_at ?? item.date ?? item.at ?? item.when);
   if (!name || !at) return undefined;
   const appId = number(item.appId ?? item.app_id ?? item.steamAppId);
+  // 3.5.1: RetroAchievements' own unlock percentage and the Mastery flag, when The Collector's bridge sends them (v3).
+  const rarity = typeof item.rarity === "number" ? number(item.rarity) : undefined;
   return { source: "ra", name, game, at, hardcore: item.hardcore === true || item.mode === "hardcore",
-    icon: safeImage(item.icon ?? item.badge ?? item.badgeUrl ?? item.image), ...(appId && appId > 0 ? { appId } : {}) };
+    icon: safeImage(item.icon ?? item.badge ?? item.badgeUrl ?? item.image), ...(appId && appId > 0 ? { appId } : {}),
+    ...(rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}), ...(item.mastered === true ? { mastered: true } : {}) };
 }
 
 export function raNearlyDone(item: any): NearlyDone | undefined {
@@ -346,7 +350,9 @@ export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDo
     const name = text(item?.name), at = epochSeconds(item?.at), source = item?.source === "ra" ? "ra" : "steam";
     if (!name || !at) return undefined;
     const appId = number(item?.appId);
-    return { source, name, game: text(item?.game), at, hardcore: item?.hardcore === true, icon: safeImage(item?.icon), ...(appId && appId > 0 ? { appId } : {}) } as Unlock;
+    const rarity = typeof item?.rarity === "number" ? number(item.rarity) : undefined;
+    return { source, name, game: text(item?.game), at, hardcore: item?.hardcore === true, icon: safeImage(item?.icon), ...(appId && appId > 0 ? { appId } : {}),
+      ...(source === "ra" && rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}), ...(source === "ra" && item?.mastered === true ? { mastered: true } : {}) } as Unlock;
   }).filter(Boolean) as Unlock[];
   const closest = value.closest.slice(0, CLOSEST_LIMIT).map((item: any) => {
     const entry = raNearlyDone(item);

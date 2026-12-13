@@ -257,12 +257,14 @@ test("AE3: Gold Nova for a 100 % or a Mastery; ordinary achievements stay crimso
   assert.equal((await motion.withNova3425({ kind: "download", title: "Done" })).nova, undefined);
   motion.setNovaProgress3425(undefined);
   // The wiring: the emit keeps its avoid side, the backend passes nova on, the toast window draws gold.
-  assert.match(source("coreFoldRuntime.ts"), /emit: payload => \{ void withNova3425\(payload\)\.then\(payload => call\("core_notify_emit", \{ \.\.\.payload, avoid: sidePanel\(\) \}\)\)\.catch\(\(\) => undefined\); \}/);
+  // 3.5.1: through the one sender (coreToastSend.ts), which keeps the avoid side; a mastery is the Infinity toast.
+  assert.match(source("coreFoldRuntime.ts"), /emit: payload => \{ void withNova3425\(payload\)\.then\(payload => sendCoreToast\(payload, \{ \.\.\.deps, active: \(\) => true \}\)\)\.catch\(\(\) => undefined\); \}/);
+  assert.match(source("coreToastSend.ts"), /deps\.call\("core_notify_emit", \{ \.\.\.item, avoid: side \}\)/);
   const py = read("quick_settings/core_notifications.py");
-  assert.match(py, /"nova": data\.get\("nova"\) is True\}/);
+  assert.match(py, /"nova": data\.get\("nova"\) is True or tone == "mastery",/);
   const ps = read("quick_settings/helper/core_toast.ps1");
-  assert.match(ps, /\$nova = \$Payload\.nova -eq \$true/);
-  assert.match(ps, /\$accent\.Background = Brush \$\(if \(\$nova\) \{ "#FFF5C451" \} else \{ "#FFE0314A" \}\)/);
+  assert.match(ps, /\$nova = \$Payload\.nova -eq \$true -or \$tone -eq "mastery" -or \$tier -eq "mastered"/);
+  assert.match(ps, /\$barBrush = if \(\$nova\) \{ Gradient \$Infinity \$true \}/);
   assert.match(ps, /\$shimmer = \[System\.Windows\.Shapes\.Ellipse\]::new\(\)/);
   assert.match(ps, /if \(\$motion\) \{[\s\S]*if \(\$shimmer\) \{/, "the shimmer plays only with Windows' animations on");
   assert.equal(read("../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/quick_settings/helper/core_toast.ps1"), ps, "the shipped toast window matches");

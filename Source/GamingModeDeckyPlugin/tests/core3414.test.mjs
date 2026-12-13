@@ -13,7 +13,8 @@ test("1. toasts clear the footer band: Core's toast window and Steam's toast win
   const ps = readFileSync(join(here, "..", "quick_settings", "helper", "core_toast.ps1"), "utf8").replace(/\r\n/g, "\n");
   assert.match(ps, /\$footerShare = 44 \/ 758/);
   assert.match(ps, /\$footer = \[int\]\[Math\]::Round\(\$footerShare \* \$workH\)\n\s+\$y = if \(\$position -like "top\*"\) \{ \$work\.Top \+ \$gap \} else \{ \$work\.Bottom - \$h - \$gap - \$footer \}/, "physical pixels, above the footer band");
-  assert.match(ps, /else \{ \$work\.Right - \$w - \$gap - \$step \}/, "the right margin is unchanged");
+  // 3.5.1: placed inside the lane a Steam panel leaves; with no panel the lane is the whole work area.
+  assert.match(ps, /else \{ \$laneR - \$w - \$gap \}/, "the right margin is unchanged");
   const shipped = readFileSync(join(here, "..", "..", "Playhub", "Assets", "GamingModeDeckyPlugin", "gaming-mode", "quick_settings", "helper", "core_toast.ps1"), "utf8").replace(/\r\n/g, "\n");
   assert.equal(shipped, ps.replace(/\r\n/g, "\n"), "the shipped copy matches");
   // At 4K the toast's bottom sits about 125 physical px above the footer band's top, plus the 24 px margin.

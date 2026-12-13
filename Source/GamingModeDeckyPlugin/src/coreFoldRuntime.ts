@@ -14,6 +14,9 @@ import { coreNote } from "./coreNotes";
 import { createLaunchLogger } from "./coreLaunchLog";
 import { logToAgent } from "./api";
 import { ensureMotionSheet, isVrApp, withNova3425 } from "./coreMotion3425"; // 3.4.25 (AE2, AE3)
+import { sendCoreToast, type ToastSendDeps } from "./coreToastSend"; // 3.5.1 (Mark V: one toast system)
+import { playChime } from "./coreChimes";
+import { RARITY_KEY, rarityCache, readJson } from "./coreAchievements";
 
 const STAND_DOWN_POLL_MS = 4000;
 
@@ -49,9 +52,41 @@ const HOOK_RETRY_MS = 500, HOOK_RETRIES = 60;
 let drawingToasts = false;
 export const coreDrawsToasts = () => drawingToasts;
 
-export function installCoreFold(locale: () => string): () => void {
+// 3.5.1 (Mark V): a Steam achievement's global unlock percentage from Home > Achievements' rarity cache (keyed by the
+// achievement's display name, which is the toast's title); undefined until its game's rates were read once.
+export function cachedSteamRarity(storage: { getItem(key: string): string | null } | undefined, appid: number, name: string): number | undefined {
+  try {
+    const pct = rarityCache(readJson(storage, RARITY_KEY)).games[String(appid)]?.rates?.[name];
+    return typeof pct === "number" ? pct : undefined;
+  } catch { return undefined; }
+}
+const localStore = () => { try { return window.localStorage; } catch { return undefined; } };
+
+// 3.5.1: the toast sender's wiring, set while Core's fold is installed; Core's own toasts (coreRaToasts.ts) send
+// through showCoreToast, falling back to Steam's toaster while Core does not draw toasts.
+let toastDeps: ToastSendDeps | undefined;
+export function showCoreToast(payload: Record<string, any>): Promise<string> {
+  return toastDeps ? sendCoreToast(payload, toastDeps, true) : Promise.resolve("hidden");
+}
+
+export function installCoreFold(locale: () => string, fallbackToast?: (toast: { title: string; body: string }) => void): () => void {
   const host = window as any;
   foldState.attach({ call: (method: string, ...args: unknown[]) => call(method, ...args) as Promise<any> });
+  toastDeps = {
+    call: (method, payload) => call(method, payload) as Promise<any>,
+    active: () => drawingToasts,
+    sounds: () => foldState.get().notify.sounds,
+    quiet: () => doNotDisturb.get(),
+    locale,
+    side: sidePanel,
+    steamRarity: (appid, name) => cachedSteamRarity(localStore(), appid, name),
+    chime: name => { playChime(name, window); },
+    fallback: fallbackToast,
+    // 3.5.1: the auto-screenshot setting is stored; Core has no in-game screenshot call yet (CORE-UI.md, 3.5.1).
+    autoShot: { enabled: () => foldState.get().notify.auto_screenshot === true, take: () => { console.info("[Core] auto-screenshot: wanted (no in-game screenshot call yet)"); } },
+    log: line => console.info(line),
+  };
+  const deps = toastDeps;
 
   // ---- notifications ----
   const hook = installNotifyHook({
@@ -61,7 +96,8 @@ export function installCoreFold(locale: () => string): () => void {
     // 3.4.6 (queue 1): the side a Steam panel covers now (Quick Access right, the Steam menu left), so the toast window
     // never draws over it (quick_settings/helper/core_toast.ps1 moves it to the middle of its edge).
     // 3.4.25 (AE3): a 100 % or a Mastery carries `nova` (the #F5C451 toast, AE3 Nova).
-    emit: payload => { void withNova3425(payload).then(payload => call("core_notify_emit", { ...payload, avoid: sidePanel() })).catch(() => undefined); },
+    // 3.5.1 (Mark V): through the one sender (coreToastSend.ts): tone, rarity tier and kicker, then Core's chime.
+    emit: payload => { void withNova3425(payload).then(payload => sendCoreToast(payload, { ...deps, active: () => true })).catch(() => undefined); },
     appStore: () => host.appStore,
     log: line => console.info(line),
     quiet: () => doNotDisturb.get(),
@@ -128,6 +164,7 @@ export function installCoreFold(locale: () => string): () => void {
 
   return () => {
     drawingToasts = false;
+    if (toastDeps === deps) toastDeps = undefined;
     window.clearInterval(hookTimer);
     window.clearInterval(standTimer);
     stopSubscribe();

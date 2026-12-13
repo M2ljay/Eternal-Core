@@ -8,6 +8,9 @@ import { NOTIFY_KINDS, NOTIFY_POSITIONS, MIN_DURATION_MS, MAX_DURATION_MS, DURAT
 import { notifyCopy, launchCopy, secondsText } from "./coreFoldLocale";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { call } from "./controlBackend";
+import { toastWords } from "./core3501Locale";
+import { decorateToast, previewSamples } from "./coreToastStyle";
+import { CORE } from "./corePalette";
 
 const { ToggleField, DropdownItem, SliderField, ButtonItem } = DFL as any;
 
@@ -19,17 +22,26 @@ function Note({ text }: { text: string }) {
 function Subhead({ text }: { text: string }) {
   return <div className="ph-core-subhead">{text}</div>;
 }
+// 3.5.1 (Mark V, Settings > Notifications): a slider's value inline, right-aligned beside its label (as Voice's
+// Microphone volume shows it), instead of a description line under it: each row is one line shorter.
+export function InlineValue({ label, value }: { label: string; value: string }) {
+  return <span className="core-fold-inline" data-core-fold-inline="" style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, width: "100%" }}>
+    <span>{label}</span><span data-core-fold-value="" style={{ marginLeft: "auto", color: CORE.hint, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{value}</span>
+  </span>;
+}
 
 export function NotificationsSettings({ locale }: { locale: string }) {
   const state = useFold();
-  const text = notifyCopy(locale), place = toastPlaceCopy(locale);
+  const text = notifyCopy(locale), place = toastPlaceCopy(locale), words = toastWords(locale);
   const settings = state.notify;
   const [next, setNext] = React.useState(0);
   React.useEffect(() => { if (!state.loaded) void foldState.load(); }, [state.loaded]);
+  // 3.5.1: each kind once, then each new tone and rarity tier (coreToastStyle.ts previewSamples), decorated as real toasts.
   const preview = () => {
-    const kind = NOTIFY_KINDS[next % NOTIFY_KINDS.length];
+    const samples = [...NOTIFY_KINDS.map(kind => previewPayload(kind, { title: text.kinds[kind], body: text.sample })), ...previewSamples({ title: text.kinds.achievement, body: text.sample })];
+    const sample = samples[next % samples.length];
     setNext(next + 1);
-    void call("core_notify_emit", previewPayload(kind, { title: text.kinds[kind], body: text.sample })).catch(() => undefined);
+    void call("core_notify_emit", decorateToast(sample, { locale })).catch(() => undefined);
   };
   return <div className="ph-core-fold" data-core-settings-notifications="">
     {state.notifyStandDown && <Note text={text.standDown} />}
@@ -37,12 +49,13 @@ export function NotificationsSettings({ locale }: { locale: string }) {
     <DropdownItem label={text.place} layout="below" bottomSeparator="none" selectedOption={settings.position} disabled={!settings.enabled}
       rgOptions={NOTIFY_POSITIONS.map(value => ({ data: value, label: place.options[value] }))}
       onChange={(option: { data: NotifyPosition }) => void foldState.saveNotify({ position: option.data })} />
-    <ToggleField bottomSeparator="none" label={text.sounds} description={text.soundsHint} checked={settings.sounds} disabled={!settings.enabled} onChange={(on: boolean) => void foldState.saveNotify({ sounds: on })} />
+    <ToggleField bottomSeparator="none" label={text.sounds} description={words.soundsHint} checked={settings.sounds} disabled={!settings.enabled} onChange={(on: boolean) => void foldState.saveNotify({ sounds: on })} />
+    <ToggleField bottomSeparator="none" label={words.autoShot} description={words.autoShotHint} checked={settings.auto_screenshot} disabled={!settings.enabled} onChange={(on: boolean) => void foldState.saveNotify({ auto_screenshot: on })} />
     <ToggleField bottomSeparator="none" label={text.volume} description={text.volumeHint} checked={settings.volume_overlay} disabled={!settings.enabled} onChange={(on: boolean) => void foldState.saveNotify({ volume_overlay: on })} />
     <ButtonItem layout="below" bottomSeparator="none" description={text.previewHint} disabled={state.notifyStandDown} onClick={preview}>{text.preview}</ButtonItem>
     <Subhead text={text.durations} />
     <div className="ph-core-fold-hint" style={{ margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }}>{text.durationsHint}</div>
-    {NOTIFY_KINDS.map((kind: NotifyKind) => <SliderField key={`d-${kind}`} bottomSeparator="none" label={text.kinds[kind]} description={secondsText(text.seconds, settings.duration_by_kind[kind] / 1000)}
+    {NOTIFY_KINDS.map((kind: NotifyKind) => <SliderField key={`d-${kind}`} bottomSeparator="none" label={<InlineValue label={text.kinds[kind]} value={secondsText(text.seconds, settings.duration_by_kind[kind] / 1000)} />}
       value={settings.duration_by_kind[kind]} min={MIN_DURATION_MS} max={MAX_DURATION_MS} step={DURATION_STEP_MS} showValue={false} disabled={!settings.enabled}
       onChange={(value: number) => void foldState.saveNotify({ duration_by_kind: { [kind]: value } as any })} />)}
     <Subhead text={text.show} />
