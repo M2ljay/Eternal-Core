@@ -85,7 +85,7 @@ export const RARITY_ATTRIBUTE = "data-core-rarity";
 
 // One stylesheet for Core's pages (Home > Achievements and anything else Core renders itself). Elements carry
 // data-core-rarity on the row; .core-rarity-bar is the 4 px inset left bar, .core-rarity-pill the pill, .core-rarity-ring
-// the Progress ring. No :has() and no [class*=]: only Core's own attribute and classes.
+// the Progress ring. No relational selectors and no class-substring matches: only Core's own attribute and classes.
 export function rarityCss(scope = ""): string {
   const at = (tier: RarityTier) => `${scope}[${RARITY_ATTRIBUTE}="${tier}"]`;
   const rules: string[] = [
