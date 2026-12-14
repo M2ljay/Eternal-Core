@@ -200,7 +200,7 @@ test("4: art far below the screen's size is softened (blur + dim), art at the sc
   assert.ok(Math.abs(empty.artScale({ width: 1920, height: 620 }, tv, dpr) - 2) < 0.01);
   const screen = source("coreHomeScreen.tsx");
   assert.match(screen, /\.core-screen-hero img\.core-art-soft\{filter:\$\{ART_SOFT_FILTER\};transform:scale\(\$\{ART_SOFT\.scale\}\)\}/);
-  assert.match(screen, /<Art sources=\{layer\.sources\} soften=\{true\} \/>/);
+  assert.match(screen, /<Art sources=\{layer\.sources\} soften=\{true\} onExhausted=/);
   assert.equal(empty.ART_SOFT_FILTER, "blur(18px) brightness(0.55)");
 });
 

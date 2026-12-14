@@ -233,7 +233,7 @@ test("deferred start: a page that opens first runs its hooks at once (ensure), a
 const index = source("index.tsx");
 const DEFERRED = ["UI Tour recovery", "Core check", "Configurator return", "Search page", "Core game view", "Update notice", "Local input watch", "Walkthrough menu",
   "RetroAchievements toasts", "Settings update line", "Core screenshot", "Core heartbeat", "Auto-Completed", "Swipe typing", "Core stream watch",
-  "Decky IPC recovery", "Screensaver", "Performance monitor", "Virtual controller name", "Notifications Clear all", "Restart prompt", "Plugin store catalog"];
+  "Decky IPC recovery", "Screensaver", "Performance monitor", "Virtual controller name", "Restart prompt", "Plugin store catalog"];
 // What the first screen needs (Home, Quick Access, the Steam menu, the boot, toasts, the route patches) stays eager.
 const EAGER = ["Class-map selectors", "Core Steam menu", "Eternal kit", "Core UI", "Avatar ring", "Core motion", "Update return", "Dashboard hub", "Guides walkthrough",
   "Downloads hub", "Downloads layer", "Settings merge", "Store theme", "Toast position", "Core notifications and launch screen", "Toast filter", "Menu input", "Jarvis",

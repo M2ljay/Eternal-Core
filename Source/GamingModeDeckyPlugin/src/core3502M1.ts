@@ -7,7 +7,7 @@
 // - BF1, the Steam menu's Down (in and out of a game). Two causes in Core's code, neither one Steam's:
 //   1. Core makes the menu's list (mainmenu.Menu) scroll with its own CSS (menu-scroll-3422, ingame-menu-3423); Steam does
 //      not know that box as one of its scroll panels and scrolls only the panel nearest the focus (the same trap as Quick
-//      Access > Notifications in 3.5.1, coreNotificationsClear.tsx), so nothing brought a row below the fold into view. In
+//      Access > Notifications in 3.5.1, coreNotificationsClear.tsx, removed in 3.5.3), so nothing brought a row below the fold into view. In
 //      a game's overlay the box is also taller than its window: MainMenu_uid10's Menu starts 40 px down and is 758 px
 //      tall in a 758 px window (scroll [0,0,70,798,56,758]), so its last 40 px are under the window's edge while still
 //      inside the box's own visible part, and no scroll-into-view (Steam's or the browser's) moves for them. Core now
@@ -170,7 +170,10 @@ export function menuWalkVerdict(walk: MenuWalk | undefined, where: string): { fa
   }
   const last = walk.steps[walk.steps.length - 1];
   if (!problems.length && (!last || last.to !== walk.rows - 1)) problems.push(`the walk did not reach the last row (${last ? last.to + 1 : 0} of ${walk.rows})`);
-  const line = `${where}: Down through ${walk.rows} rows, ${walk.steps.length} presses; ${walk.overflow ? `the menu scrolls (moved ${walk.scrolled} px)` : "the menu fits its window"}`;
+  // 3.5.3 (the 3.5.2 tour's "the menu scrolls (moved 0 px)"): a menu box taller than its content area while every row
+  // stays on screen needs no scroll; the line says so instead of reading like a stuck scroll.
+  const scrollWords = !walk.overflow ? "the menu fits its window" : walk.scrolled ? `the menu scrolled ${walk.scrolled} px to keep the focus on screen` : "every row stayed on screen without scrolling";
+  const line = `${where}: Down through ${walk.rows} rows, ${walk.steps.length} presses; ${scrollWords}`;
   return { failure: problems.length ? `${where}: ${problems.slice(0, 2).join("; ")}` : null, line };
 }
 

@@ -24,7 +24,8 @@ import { coreNote } from "./coreNotes";
 import { afterSnapshots, createHandoffGate, handoffDryRun, markPerfOverlay, menuVisibleSpan, PERF_PROBE_ATTRIBUTE, perfOverlayVerdict, perfStyled, rerenderOwner, walkMenuDown, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 import { applyOverlayLevel, readOverlayLevel, type OverlayLevel } from "./coreQuickOverlay";
 // 3.5.2 (Mark V milestone 4): the in-game Controller menu (Control Map) in the layout card's place.
-import { drawControlMap, listenQuickControls, placeControlMap } from "./core3502ControlRuntime";
+import { drawControlMap, listenQuickControls, placeControlMap, stopQuickControls } from "./core3502ControlRuntime";
+import { OWNER_HOOKS, ownerHookAfter, ownerHookStep, type OwnerHookSource, type OwnerHookState } from "./core3503InGame";
 import { INGAME_FOCUS_ATTRIBUTE } from "./coreInGameLayout";
 import { focusMoved, INGAME_DOWN_ATTRIBUTE, INGAME_PASS_ATTRIBUTE, INGAME_QAM_SCROLL_ATTRIBUTE, isOverlayDocTitle, openPanelDoc, OVERLAY_REPORT_MS, overlayDocState, overlayInstallLine, overlaySideOf, scrollVerdict, type OverlayDocState, type OverlaySide } from "./coreInGameLayout";
 
@@ -128,7 +129,7 @@ try { (globalThis as any)[WEB_HANDOFF_KEY] = (url: string, what: string) => webH
 export const PREVIEW_KEYFRAMES = "@keyframes core-ingame-preview-in{from{opacity:0;translate:24px 0}to{opacity:1;translate:0 0}}";
 
 export function installCoreInGame(locale: () => string): () => void {
-  let wasReady = false, lastDrawn = "", lastMissing = "";
+  let wasReady = false, lastDrawn = "", lastMissing = "", lastMissingRefresh = 0;
   const patcher = createGameColumnPatcher(React.createElement as any, {
     entries: (app, instance) => gameColumnEntries(app, { walkthrough: walkthroughLabel(locale()), achievements: romAchievementsLabel(locale()), guides: romGuidesLabel(locale()) },
       { walkthrough: () => walkthroughFromColumn(app, instance), achievements: () => achievementsFromColumn(app, instance), guides: () => guidesFromColumn(app, instance) }),
@@ -142,7 +143,12 @@ export function installCoreInGame(locale: () => string): () => void {
     // the wrong column).
     app: () => { const id = runningApp(); try { return id ? (window as any).appStore?.GetAppOverviewByAppID?.(id) ?? { appid: id } : undefined; } catch { return id ? { appid: id } : undefined; } },
     // 3.4.22: what the step saw instead goes into the line, once per stage and shape.
-    missing: (stage, shape) => { const key = `${stage}:${shape ?? ""}`; if (key !== lastMissing) { lastMissing = key; log(`${IN_GAME_LOG}: game column not hooked (${stage} not found; saw ${shape || "nothing"})`); } setTimeout(refreshSteamMenu, 0); },
+    // 3.5.3: the menu is asked to render again at most once per MISSING_REFRESH_MS (a wrapped owner that renders without
+    // the list on every render asked for a whole-menu render each time: one more way to re-make the list under the focus).
+    missing: (stage, shape) => {
+      const key = `${stage}:${shape ?? ""}`; if (key !== lastMissing) { lastMissing = key; log(`${IN_GAME_LOG}: game column not hooked (${stage} not found; saw ${shape || "nothing"})`); }
+      const now = Date.now(); if (now - lastMissingRefresh >= MISSING_REFRESH_MS) { lastMissingRefresh = now; setTimeout(refreshSteamMenu, 0); }
+    },
   });
   setSteamMenuGameColumn(output => patcher.patch(output));
   gameColumnReady = patcher.ready;
@@ -227,6 +233,8 @@ export const OWNER_RETRY_MS = 1200;
 export const OWNER_SHAPE_AFTER = 4;
 // 3.5.1 (BF2, BE3): how many times one open of the game's list is hooked at most.
 export const OWNER_TRIES_PER_OPEN = 6;
+// 3.5.3: how often a list the patcher could not find may ask the whole Steam menu to render again.
+export const MISSING_REFRESH_MS = 5000;
 // 3.5.1 (BE4): how often the overlay menu's column edges are looked for again in one document.
 export const EDGE_SCAN_MS = 2000;
 // 3.5.2 (BE2): when the game's list opened and when Walkthrough was first seen in it, per game (the in-game pass reads
@@ -483,7 +491,8 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
   // 3.4.26 (AN9): one in-game snapshot per game and panel ("<app>:menu", "<app>:qam"), whichever path takes it first.
   const snapshotFor = new Set<string>();
   const listened = new WeakSet<Document>();
-  const ownerTries = new Map<number, { at: number; n: number; logged: boolean }>();
+  // 3.5.3: the list's hooks are counted per document and per open of its list (ownerHookStep, core3503InGame.ts).
+  const ownerTries = new Map<Document, OwnerHookState>();
   const edgeScan = new WeakMap<Document, number>();
   const measureDoc = (doc: Document, app: number, sel: InGameSelectors3424): InGameMeasure3424 | undefined => {
     // 3.5.1 (BF2): the look runs on every focus move and every 400 ms; in an overlay document it has the guard's ceiling.
@@ -492,12 +501,28 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     const start = Date.now();
     if (key && !guard.allow(key, start)) { markGuard(doc, true); return undefined; }
     const measured = measureInGameMenu3424(doc, sel, rowKeyOf);
+    if (!measured) {
+      // 3.5.3: no menu on screen in this document: Controller settings has no focus here and the Control Map's quick
+      // controls are detached (3.5.2 kept the root's "controller" after the menu closed, and with it the X/Y/LB/RB/View
+      // interception).
+      try { if (doc.documentElement.hasAttribute(INGAME_FOCUS_ATTRIBUTE)) doc.documentElement.removeAttribute(INGAME_FOCUS_ATTRIBUTE); } catch { /* Gone. */ }
+      try { stopQuickControls(doc); } catch { /* Gone. */ }
+    }
     if (measured) {
       applyInGame(doc, measured);
       touched.add(doc);
       try { ensurePreviewCard(doc, app, locale(), sel.panes ?? [], measured.focus === "controller"); } catch { /* The card is optional. */ }
-      // 3.5.2: the Control Map starts at the game list's edge; its Quick Controls hear Steam's presses in this document.
-      try { placeControlMap(doc, measured.listRight); listenQuickControls(doc, runningApp, INGAME_FOCUS_ATTRIBUTE); } catch { /* The sheet's default place. */ }
+      // 3.5.2: the Control Map starts at the game list's edge. 3.5.3: its Quick Controls hear Steam's presses only while
+      // the menu is open with Controller settings focused; otherwise they are detached.
+      try {
+        placeControlMap(doc, measured.listRight);
+        if (measured.open && measured.focus === "controller") {
+          listenQuickControls(doc, runningApp, INGAME_FOCUS_ATTRIBUTE, () => {
+            const now = (() => { try { return measureInGameMenu3424(doc, inGameSelectors(), rowKeyOf); } catch { return undefined; } })();
+            return { open: !!now?.open, row: now?.rows.find(row => row.key === "controller-settings")?.node };
+          });
+        } else stopQuickControls(doc);
+      } catch { /* The sheet's default place. */ }
       // 3.5.1 (BE4): the lines at the open menu's column edges, found by what draws them and marked for the sheet.
       if (measured.open && start - (edgeScan.get(doc) ?? 0) >= EDGE_SCAN_MS) { edgeScan.set(doc, start); try { markEdges3501(doc); } catch { /* The lines stay. */ } }
     }
@@ -509,27 +534,35 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     if (listened.has(doc)) return;
     listened.add(doc);
     // 3.5.2 (BE2): a focus move also hooks the list (the first one lands as the list opens), not only the 400 ms look.
-    try { doc.addEventListener("focusin", () => { const app = runningApp(); if (app) { try { const measured = measureDoc(doc, app, inGameSelectors()); if (measured) { noteWalkthrough(app, measured); hookOwner(app, measured); } } catch { /* The next look. */ } } }, true); } catch { /* The loop still runs. */ }
+    try { doc.addEventListener("focusin", () => { const app = runningApp(); if (app) { try { const measured = measureDoc(doc, app, inGameSelectors()); if (measured) { noteWalkthrough(app, measured); hookOwner(doc, app, measured, "focus"); } } catch { /* The next look. */ } } }, true); } catch { /* The loop still runs. */ }
   };
-  const hookOwner = (app: number, measured: InGameMeasure3424) => {
-    // 3.5.1 (BF2, BE3): a closed list starts the next open afresh; an open one is hooked at most OWNER_TRIES_PER_OPEN
-    // times (3.4.28 re-hooked every 1.2 s for as long as it stayed open, twice during the tour's Controller settings step).
-    if (!measured.open) { const state = ownerTries.get(app); if (state) state.n = 0; return; }
-    if (measured.walkthrough.present || !measured.rows.length) return;
-    const state = ownerTries.get(app) ?? { at: 0, n: 0, logged: false };
-    if (state.n >= OWNER_TRIES_PER_OPEN) return;
-    if (Date.now() - state.at < OWNER_RETRY_MS) return;
-    state.at = Date.now(); state.n++;
-    ownerTries.set(app, state);
+  const hookOwner = (doc: Document, app: number, measured: InGameMeasure3424, from: OwnerHookSource) => {
+    // 3.5.3 (agent.log 13 Dec 18:14:33-18:14:55: "game list hooked from its rows (... rendered again: class)" every
+    // 1.2-1.4 s, Walkthrough in and out, the 240 px and 56 px menus both logging): 3.5.2 counted the hooks per game and
+    // reset the count whenever any menu document measured its list closed, so with Big Picture's menu and the overlay's
+    // both open the cap never held; and it force-rendered the list's owner on every hook, "already" included. Each
+    // render re-made the list under Steam's focus (Down landed on a fresh row, Walkthrough dropped), which the next look
+    // hooked again: a loop. Now (ownerHookStep): per document and per open (a closed-to-open change starts afresh), at
+    // most OWNER_TRIES_PER_OPEN hooks, OWNER_RETRY_MS apart, never from a focus move once the open has been hooked, at
+    // most one forced render per open and only for a fresh wrap, and a list that comes back unwrapped more than
+    // OWNER_HOOKS.remounts times is left to Steam's next render for the rest of the open.
+    const now = Date.now();
+    const step = ownerHookStep(ownerTries.get(doc), { open: measured.open, walkthrough: measured.walkthrough.present, rows: measured.rows.length, from, now },
+      { tries: OWNER_TRIES_PER_OPEN, retryMs: OWNER_RETRY_MS, remounts: OWNER_HOOKS.remounts });
+    ownerTries.set(doc, step.state);
+    if (step.note === "remounts") log(`${IN_GAME_LOG}: the game list came back unwrapped ${step.state.patched} times in one open; left to Steam's next render`);
+    if (!step.hook) return;
     const { row, owner } = findListOwner(measured.rows[0].node);
     const verdict = owner ? patcher.patchFiber(owner) : "refused";
+    const after = ownerHookAfter(step.state, verdict);
+    ownerTries.set(doc, after.state);
     // 3.5.2 (BE2, agent.log 10 Dec 04:26:50-04:27: "owner wrapped", then "still missing (already)", no "entries drawn"):
-    // a wrapped owner changes what it draws only when it renders again, and nothing made it; it is rendered now.
+    // a freshly wrapped owner changes what it draws only when it renders again; it is rendered once per open.
     let how = "";
-    if (verdict === "patched" || verdict === "already") { try { how = rerenderOwner(owner); } catch { how = "none"; } lastRerender = how; }
+    if (after.rerender) { try { how = rerenderOwner(owner); } catch { how = "none"; } lastRerender = how; }
     if (verdict === "patched") log(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String((owner?.type as any)?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")}; rendered again: ${how || "no"})`);
-    if (!state.logged && state.n >= OWNER_SHAPE_AFTER) {
-      state.logged = true;
+    if (!after.state.logged && after.state.n >= OWNER_SHAPE_AFTER) {
+      after.state.logged = true;
       log(`${IN_GAME_LOG}: Walkthrough still missing after hooking the list (${verdict}; row ${row ? "found" : "not found"}); list shape: ${owner ? ownerShape(owner) || "none" : "no owner"}`);
     }
   };
@@ -537,15 +570,16 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     const app = runningApp();
     let docs: Document[] = [];
     if (app) { try { docs = steamUiDocuments(window, (DFL as any).Router, popups).filter(doc => /^MainMenu/i.test(String(doc.title ?? ""))); } catch { docs = []; } }
-    if (!app) { for (const doc of touched) clearInGame(doc); touched = new Set(); ownerTries.clear(); walkthroughSeen.clear(); return; }
+    if (!app) { for (const doc of touched) { clearInGame(doc); try { stopQuickControls(doc); } catch { /* Gone. */ } } touched = new Set(); ownerTries.clear(); walkthroughSeen.clear(); return; }
     const sel = inGameSelectors();
+    for (const known of [...ownerTries.keys()]) if (!docs.includes(known)) ownerTries.delete(known);
     // 3.4.26 (AN9): one document's failure no longer ends the look at every other one (3.4.25 logged no menu line at all).
     for (const doc of docs) {
       try {
       listen(doc);
       const measured = measureDoc(doc, app, sel);
       if (!measured) continue;
-      try { noteWalkthrough(app, measured); hookOwner(app, measured); } catch { /* The next look. */ }
+      try { noteWalkthrough(app, measured); hookOwner(doc, app, measured, "look"); } catch { /* The next look. */ }
       const line = inGameLine3424(app, measured);
       if (line !== lastLines.get(doc)) { lastLines.set(doc, line); log(line); }
       if (!snapshotFor.has(`${app}:menu`) && measured.open && coreUiSnapshotControl.available()) {
@@ -607,7 +641,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
       qamWatch.set(doc, () => { try { doc.removeEventListener("focusin", follow, true); } catch { /* Gone. */ } unguard(); });
     }
   };
-  return () => { clearInterval(timer); for (const doc of touched) clearInGame(doc); for (const stop of qamWatch.values()) { try { stop(); } catch { /* Gone. */ } } qamWatch.clear(); };
+  return () => { clearInterval(timer); for (const doc of touched) { clearInGame(doc); try { stopQuickControls(doc); } catch { /* Gone. */ } } for (const stop of qamWatch.values()) { try { stop(); } catch { /* Gone. */ } } qamWatch.clear(); };
 }
 // 3.4.28 (BA6/BC3): Quick Access's parts in the overlay (its Menu, rail, and each tab's pane).
 function qamSelectors3428(): { menu?: string; rail?: string; pane?: string } {

@@ -66,18 +66,19 @@ test("AB5: a Core row that already shows the toast's emblem gets no second Core 
   assert.equal(checks.checkNotifEmblems(twice)[0].ok, true);
 });
 
-test("AB10: Clear all on the title row's right end, at id strength (Z5 lost to qam-title's wrap)", () => {
+test("AB10: the title row at id strength (3.5.3: Clear all gone, notifUntouched replaces notifClearRow)", () => {
   const css = styles.buildCoreUiCssSource({ toasttemplates: { StandardTemplate: "_ST", NewIndicator: "_NI", Timestamp: "_TS" } }, {}).css;
   const rules = part(css, "notifications").replaceAll(styles.CORE_UI_BOOST, "<b>");
-  assert.match(rules, /:has\(> \[data-core-notif-clear="header"\]\)<b><b>[^{]*\{[^}]*flex-wrap:nowrap !important/);
-  assert.match(rules, /\[data-core-notif-clear="header"\]<b><b>\{order:2 !important;flex:0 0 auto !important;margin-left:auto !important/);
+  assert.match(rules, /:has\(> \[data-core-notif-pill\]\)<b><b>[^{]*\{[^}]*flex-wrap:nowrap !important/);
+  assert.doesNotMatch(rules, /data-core-notif-clear/);
   assert.match(rules, /font-size:20px !important/);
-  // The tour check.
-  const title = { left: 0, top: 54, right: 300, bottom: 118 };
-  assert.equal(checks.notifClearVerdict({ at: "header", clear: { left: 16, top: 92, right: 99, bottom: 118 }, title, pill: { left: 170, top: 65, right: 200, bottom: 83 } }).ok, false, "wrapped (the 3.4.22 capture)");
-  assert.equal(checks.notifClearVerdict({ at: "header", clear: { left: 210, top: 61, right: 288, bottom: 87 }, title, pill: { left: 160, top: 65, right: 190, bottom: 83 } }).ok, true);
-  assert.equal(checks.notifClearVerdict({ at: "list" }).ok, false);
-  assert.match(checks.notifClearVerdict({ at: "header", clear: { left: 150, top: 61, right: 200, bottom: 87 }, title, pill: { left: 120, top: 65, right: 145, bottom: 83 } }).why, /right end/);
+  assert.equal(checks.notifClearVerdict, undefined, "the Clear all check is gone");
+  const shown = (doc) => { for (const node of doc.querySelectorAll("*")) node.getBoundingClientRect = () => ({ left: 0, top: 0, right: 300, bottom: 400, width: 300, height: 400 }); return doc; };
+  const clean = shown(new JSDOM('<body><div class="title">Notifications</div><div class="tab_Notifications"><div>entry</div></div></body>').window.document);
+  assert.deepEqual(checks.checkNotifUntouched(clean).map(r => r.ok), [true]);
+  const wrapped = shown(new JSDOM('<body><div class="title">Notifications<div data-core-notif-clear="header">Clear all</div></div><div class="tab_Notifications"></div></body>').window.document);
+  assert.equal(checks.checkNotifUntouched(wrapped)[0].ok, false);
+  assert.match(checks.checkNotifUntouched(wrapped)[0].why, /data-core-notif-clear/);
 });
 
 test("AC12: the title line keeps only the alert and Jarvis (and the update count); Settings and Power are gone", () => {

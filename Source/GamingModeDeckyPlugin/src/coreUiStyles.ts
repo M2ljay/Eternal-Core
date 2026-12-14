@@ -740,22 +740,15 @@ function notificationsX22Css(dot: string): string {
 // - The row's icon inline, left of the text, as Download Complete's art: the tile Core adds is the row's first child and
 //   Steam's text block (a flex box) its sibling, in a block row, so the tile stood on its own line above "Core". The row
 //   that holds the tile is a flex row now. The text starts at the same place at rest and focused (the gutter is kept).
-// - "Clear all" (coreNotificationsClear.tsx): a compact text action at the header's right end, steel, the short line
-//   underneath when focused.
+// 3.5.3: 3.4.21's "Clear all" is gone (Vonn's decision); its rules went with it.
 function notificationsY14Css(dot: string): string {
   const unit = `${ROOT} [data-core-notif]`;
   const holder = [`${unit}:has(> [data-core-notif-icon])`, `${unit} :has(> [data-core-notif-icon])`];
-  const clear = `${ROOT} [data-core-notif-clear]${CORE_UI_BOOST}`;
   return (dot ? `${dot.split(",").map(sel => `${sel} *`).join(",")}{${imp({ display: "none" })}}` +
       `${dot}{${imp({ overflow: "hidden", "line-height": "0", "font-size": "0" })}}` : "") +
     `${holder.join(",")}{${imp({ display: "flex", "flex-direction": "row", "align-items": "center", gap: "0" })}}` +
     `${holder.map(sel => `${sel} > :not([data-core-notif-icon])`).join(",")}{${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
     `${unit}{${imp({ "padding-left": `${CORE_FOCUS.gutterPx}px`, "padding-right": "12px", "box-sizing": "border-box" })}}` +
-    `${clear}{${imp({ display: "inline-flex", "align-items": "center", "margin-left": "auto", "margin-right": "12px", height: "26px", padding: "0 10px", "border-radius": "5px",
-      "font-size": "11px", "font-weight": "700", "letter-spacing": "0.08em", "text-transform": "uppercase", color: C.steel, "background-color": "transparent", "background-image": "none",
-      "box-shadow": "none", outline: "none", border: "0", cursor: "pointer", "white-space": "nowrap", flex: "none" })}}` +
-    `${ROOT} [data-core-notif-clear="list"]${CORE_UI_BOOST}{${imp({ display: "flex", width: "fit-content", margin: "6px 12px 4px auto" })}}` +
-    `${clear}:is(.gpfocus,:focus-visible){${imp({ ...FOCUS_UNDER, color: C.white, "border-radius": "5px" })}}` +
     notificationsZ5Css();
 }
 // 3.4.22 (Z5, tour 3.4.21 snapshot: Steam's title _34nl5vUoFCDYYnmHNL7axB is a 300 px flex box holding the text
@@ -764,10 +757,9 @@ function notificationsY14Css(dot: string): string {
 // the right end (order 2), a little tighter, shrinking before anything else does. Matched through the elements Core adds
 // (the title is their parent), so it applies on the first paint they are in.
 function notificationsZ5Css(): string {
-  const title = [`${ROOT} :has(> [data-core-notif-pill])`, `${ROOT} :has(> [data-core-notif-clear="header"])`];
+  const title = [`${ROOT} :has(> [data-core-notif-pill])`];
   return `${title.join(",")}{${imp({ "flex-wrap": "nowrap", "align-items": "center", "padding-right": "12px", "min-width": "0", "white-space": "nowrap" })}}` +
     `${ROOT} [data-core-notif-pill]{${imp({ order: "1", flex: "none", "margin-left": "8px" })}}` +
-    `${ROOT} [data-core-notif-clear="header"]${CORE_UI_BOOST}{${imp({ order: "2", flex: "0 1 auto", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", padding: "0 8px", "margin-right": "0" })}}` +
     notificationsAb10Css();
 }
 // 3.4.23 (AB10, tour 3.4.22 56 and Vonn's photo: CLEAR ALL still wrapped under the title). The 3.4.22 snapshot shows why
@@ -778,12 +770,10 @@ function notificationsZ5Css(): string {
 export const NOTIF_AB10 = { titlePx: 20, clearPadPx: 6, gapPx: 8 } as const;
 function notificationsAb10Css(): string {
   const boost = CORE_UI_BOOST.repeat(2);
-  const title = [`${ROOT} :has(> [data-core-notif-pill])${boost}`, `${ROOT} :has(> [data-core-notif-clear="header"])${boost}`];
+  const title = [`${ROOT} :has(> [data-core-notif-pill])${boost}`];
   return `${title.join(",")}{${imp({ display: "flex", "flex-wrap": "nowrap", "flex-direction": "row", "align-items": "center", gap: `${NOTIF_AB10.gapPx}px`, "white-space": "nowrap",
       "min-width": "0", "font-size": `${NOTIF_AB10.titlePx}px`, "padding-right": "8px", "box-sizing": "border-box" })}}` +
-    `${ROOT} [data-core-notif-pill]${boost}{${imp({ order: "1", flex: "none", "margin-left": "0" })}}` +
-    `${ROOT} [data-core-notif-clear="header"]${boost}{${imp({ order: "2", flex: "0 0 auto", "margin-left": "auto", "margin-right": "0", padding: `0 ${NOTIF_AB10.clearPadPx}px`,
-      "letter-spacing": "0.04em", "max-width": "none", overflow: "visible" })}}`;
+    `${ROOT} [data-core-notif-pill]${boost}{${imp({ order: "1", flex: "none", "margin-left": "0" })}}`;
 }
 
 // 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it.

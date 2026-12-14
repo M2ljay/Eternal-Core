@@ -14,8 +14,8 @@
 // - "All caught up" when the open tab is Notifications and it holds nothing to focus.
 //
 // Not here: "Clear all". A button Core adds to Steam's DOM is not in Steam's focus graph (the D-pad never reaches it).
-// 3.4.21 (Y14): coreNotificationsClear.tsx wraps the tab's own panel through Quick Access's tabs hook instead, and clears
-// through Steam's NotificationStore.RemoveGroupFromTray.
+// 3.4.21 (Y14) added one by wrapping the tab's own panel (coreNotificationsClear.tsx); 3.5.3 removed it (Vonn's decision):
+// Core no longer wraps or decorates Steam's Notifications tab.
 //
 // Pure apart from the DOM it is handed: tests/core3420-notifications.test.mjs runs it on a fake document.
 

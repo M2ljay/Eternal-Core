@@ -10,7 +10,7 @@ import { plainSelector } from "./coreUiStyles";
 import { leafTexts, previewFromTexts } from "./coreInGameLayout";
 import {
   CONTROL_MAP_CLASS, CONTROL_MAP_LEFT_VAR, controlMapModel, controlMapWords, flashQuick, layoutsFrom, nextLayout, nextRumble, quickForButton,
-  readControllers, renderControlMap, summaryPairs, swapPlan, type LayoutEntry, type QuickId,
+  quickControlsLive, readControllers, renderControlMap, summaryPairs, swapPlan, type LayoutEntry, type QuickId,
 } from "./core3502Control";
 
 const log = (line: string) => { try { logToAgent(`Core in-game: ${line}`); } catch { /* Diagnostics only. */ } };
@@ -116,25 +116,43 @@ export function runQuick(id: QuickId, appId: number): string {
   } catch { return "failed"; }
   return "steam";
 }
-// Steam's gamepad presses in an overlay menu document while the Control Map is up (the root says the controller row is
-// focused): X, Y, LB, RB and View run their quick control and are kept from Steam; every other button is Steam's.
-const listening = new WeakSet<Document>();
-export function listenQuickControls(doc: Document, appId: () => number, focusAttribute: string): void {
-  if (listening.has(doc)) return;
-  listening.add(doc);
-  try {
-    doc.addEventListener("vgp_onbuttondown", (event: any) => {
-      try {
-        if (doc.documentElement.getAttribute(focusAttribute) !== "controller") return;
-        const id = quickForButton(event?.detail?.button);
-        const card = doc.querySelector(`.${CONTROL_MAP_CLASS}`) as HTMLElement | null;
-        if (!id || !card) return;
-        event.preventDefault?.(); event.stopPropagation?.();
-        if (event?.detail?.is_repeat === true) return;
-        const result = runQuick(id, appId());
-        flashQuick(card, id, (run, ms) => { setTimeout(run, ms); });
-        log(`Control Map: ${id} (${result})`);
-      } catch { /* Steam's own handling stands. */ }
-    }, true);
-  } catch { /* No quick controls in this document. */ }
+// Steam's gamepad presses in an overlay menu document while the Control Map is up: X, Y, LB, RB and View run their quick
+// control and are kept from Steam; every other button (A, B, the directions) is Steam's. 3.5.3: attached only while the
+// menu is open with Controller settings focused (the caller detaches it otherwise and when the game ends), and each press
+// is checked again at the moment it arrives (quickControlsLive): `state` answers whether the menu is open and the
+// controller row that holds the focus.
+const listening = new Map<Document, () => void>();
+export type QuickControlsState = () => { open: boolean; row?: any };
+const shownCard = (card: any): boolean => { try { const r = card.getBoundingClientRect(); const style = card.ownerDocument?.defaultView?.getComputedStyle?.(card); return r.width > 0 && r.height > 0 && style?.display !== "none" && style?.visibility !== "hidden"; } catch { return false; } };
+const rowFocused = (row: any, doc: any): boolean => { try { if (!row || row.isConnected === false) return false; if (row.matches?.(".gpfocus") || row.querySelector?.(".gpfocus")) return true; const active = doc.activeElement; return !!active && active !== doc.body && (active === row || !!row.contains?.(active)); } catch { return false; } };
+export function listenQuickControls(doc: Document, appId: () => number, focusAttribute: string, state: QuickControlsState = () => ({ open: false })): () => void {
+  const known = listening.get(doc);
+  if (known) return known;
+  const handler = (event: any) => {
+    try {
+      const id = quickForButton(event?.detail?.button);
+      if (!id) return;
+      const card = doc.querySelector(`.${CONTROL_MAP_CLASS}`) as HTMLElement | null;
+      const now = state();
+      const target = event?.target;
+      const targetInRow = target && target.nodeType === 1 && target !== doc.body && target !== doc.documentElement && now.row ? (target === now.row || !!now.row.contains?.(target)) : undefined;
+      if (!quickControlsLive({ attribute: doc.documentElement.getAttribute(focusAttribute), cardShown: !!card && shownCard(card), menuOpen: now.open, rowFocused: rowFocused(now.row, doc), targetInRow })) return;
+      event.preventDefault?.(); event.stopPropagation?.();
+      if (event?.detail?.is_repeat === true) return;
+      const result = runQuick(id, appId());
+      flashQuick(card, id, (run, ms) => { setTimeout(run, ms); });
+      log(`Control Map: ${id} (${result})`);
+    } catch { /* Steam's own handling stands. */ }
+  };
+  try { doc.addEventListener("vgp_onbuttondown", handler, true); } catch { return () => {}; }
+  const stop = () => { try { doc.removeEventListener("vgp_onbuttondown", handler, true); } catch { /* Gone with its window. */ } if (listening.get(doc) === stop) listening.delete(doc); };
+  listening.set(doc, stop);
+  return stop;
+}
+// Detaches the quick controls from a document (the menu closed, Controller settings lost the focus, the game ended).
+export function stopQuickControls(doc: Document): boolean {
+  const stop = listening.get(doc);
+  if (!stop) return false;
+  stop();
+  return true;
 }

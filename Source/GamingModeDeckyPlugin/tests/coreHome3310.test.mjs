@@ -99,7 +99,8 @@ test("screen one shows no name, count or status line; consoles without art fall 
   assert.doesNotMatch(screen, />\{appName\(|\.count\b|lastPlayed\}|playtime/i, "no name, count or status drawn beside the art");
   assert.match(screen, /mark \? <img className="core-tile-logo"[\s\S]{0,120}?\/> : <span className="core-tile-name">\{card\.name\}<\/span>/, "the name only as the last fallback");
   assert.match(screen, /collectionIcon\(card\.name, matchCollection\(card\.name\), homeIconSet\(\)\)/, "the console's icon");
-  assert.match(screen, /\{!top\?\.sources\.length \? <CoreStars \/> : null\}/, "no art: black with the Starfield");
+  // 3.5.3: also when every art source failed (heroShowsStars).
+  assert.match(screen, /\{heroShowsStars\(top\?\.sources \?\? \[\], exhausted\) \? <CoreStars \/> : null\}/, "no art: black with the Starfield");
   assert.match(screen, /\.core-tile\.core-plain\{background:#1A1D21\}/);
   // 3.4.15 (items 3, 7): larger, never lifted, no outline; the short line inside the art (coreFocusMark).
   // 3.4.19 (W12): the shared cover-focus rule (Kinetic Dock) on the shelf, no outline.

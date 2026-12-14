@@ -184,26 +184,89 @@ export function wrapIndex(index: number, count: number, button: unknown): number
   return undefined;
 }
 export type WrapList = { list?: string; item?: string };
-export function installWrapNav(doc: Document, lists: () => WrapList[]): () => void {
+// 3.5.3 (Vonn, 13 Dec 18:32: "Down not moving" in the in-game Steam menu). 3.5.2 read the pressed row from the element
+// Steam dispatched the press on (eventFocus) and, when that read said "the last row", swallowed Down
+// (preventDefault/stopPropagation) and focused the first row. In a menu window that element can be the document's stale
+// DOM focus (the last row, Exit or Power) while Steam's focus is elsewhere: every Down was then swallowed and "moved" to
+// the first row, so the highlight never moved. The wrap no longer takes the press from Steam at all: Steam handles every
+// Up and Down; WRAP_CHECK_MS later, only if Steam moved nothing (no focusin, no .gpfocus change in the window) and the
+// row that held the focus is the list's last (Down) or first (Up), the focus goes to the other end. A stale read can
+// then at worst do nothing: Steam's own move always produces a focus change, which cancels the wrap.
+export const WRAP_CHECK_MS = 90;
+// Whether class mutation records put Steam's focus mark on or off an element.
+export function gpfocusMoved(records: any[]): boolean {
+  for (const record of records ?? []) {
+    try { if (/(^|\s)gpfocus(\s|$)/.test(String(record?.oldValue ?? "")) !== !!record?.target?.classList?.contains?.("gpfocus")) return true; } catch { /* Next. */ }
+  }
+  return false;
+}
+export type WrapDeps = { defer?: (run: () => void, ms: number) => void };
+export function installWrapNav(doc: Document, lists: () => WrapList[], deps: WrapDeps = {}): () => void {
+  let moves = 0;
+  const onFocus = () => { moves++; };
+  const defer = deps.defer ?? ((run: () => void, ms: number) => { try { ((doc as any).defaultView ?? window).setTimeout(run, ms); } catch { /* No wrap. */ } });
+  // The list, its shown items and the index of the row that holds the focus (Steam's .gpfocus mark in the list first, then
+  // the pressed element, then the document's focus), or undefined when the focus is in none of the lists.
+  const where = (event: any): { items: any[]; index: number; container: any } | undefined => {
+    const candidates: any[] = [];
+    for (const { list, item } of lists()) {
+      if (!list || !item) continue;
+      let containers: any[] = [];
+      try { containers = Array.from(doc.querySelectorAll(list)) as any[]; } catch { containers = []; }
+      for (const container of containers) {
+        const items = (Array.from(container.querySelectorAll(item)) as any[]).filter(node => visible(rectOf(node)));
+        if (items.length < 2) continue;
+        let marked: any[] = [];
+        try { marked = (Array.from(container.getElementsByClassName("gpfocus")) as any[]).filter(node => visible(rectOf(node))); } catch { marked = []; }
+        candidates.length = 0;
+        candidates.push(...marked.reverse());
+        try { candidates.push(eventFocus(doc, event)); } catch { /* The next reading. */ }
+        try { candidates.push(focusOf(doc, event)); } catch { /* The next reading. */ }
+        for (const focused of candidates) {
+          if (!focused) continue;
+          const index = items.findIndex(node => node === focused || node.contains?.(focused));
+          if (index >= 0) return { items, index, container };
+        }
+      }
+    }
+    return undefined;
+  };
   const handler = (event: any) => {
     try {
       const button = event?.detail?.button;
       if (button !== DIR_UP && button !== DIR_DOWN) return;
-      const focused: any = focusOf(doc, event);
-      for (const { list, item } of lists()) {
-        if (!list || !item) continue;
-        const container = focused?.closest?.(list);
-        if (!container) continue;
-        const items = (Array.from(container.querySelectorAll(item)) as any[]).filter(node => visible(rectOf(node)));
-        const index = items.findIndex(node => node === focused || node.contains?.(focused));
-        const next = wrapIndex(index, items.length, button);
-        if (next === undefined) return;
-        event.preventDefault?.(); event.stopPropagation?.();
-        moveFocus(items[next]);
-        return;
-      }
+      if (event?.defaultPrevented) return;
+      const seen = where(event);
+      if (!seen || wrapIndex(seen.index, seen.items.length, button) === undefined) return;
+      const before = moves, row = seen.items[seen.index];
+      // Steam's .gpfocus moving inside the list during the wait counts as a move too (a window without the DOM focus gets
+      // no focusin). Watched only for this one press, on this one list.
+      let observer: any;
+      try {
+        const Observer = (doc as any).defaultView?.MutationObserver;
+        if (typeof Observer === "function") {
+          observer = new Observer((records: any[]) => { if (gpfocusMoved(records)) moves++; });
+          observer.observe(seen.container, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+        }
+      } catch { observer = undefined; }
+      defer(() => {
+        try { if (gpfocusMoved(observer?.takeRecords?.() ?? [])) moves++; observer?.disconnect?.(); } catch { /* Gone. */ }
+        try {
+          if (moves !== before || row?.isConnected === false) return;
+          const now = where(undefined);
+          if (!now || now.items[now.index] !== row) return;
+          const next = wrapIndex(now.index, now.items.length, button);
+          if (next !== undefined) moveFocus(now.items[next]);
+        } catch { /* Steam's own navigation stands. */ }
+      }, WRAP_CHECK_MS);
     } catch { /* Steam's own navigation stands. */ }
   };
-  try { doc.addEventListener("vgp_onbuttondown", handler, true); } catch { return () => {}; }
-  return () => { try { doc.removeEventListener("vgp_onbuttondown", handler, true); } catch { /* Gone with its window. */ } };
+  try {
+    doc.addEventListener("vgp_onbuttondown", handler, true);
+    doc.addEventListener("focusin", onFocus, true);
+  } catch { return () => {}; }
+  return () => {
+    try { doc.removeEventListener("vgp_onbuttondown", handler, true); } catch { /* Gone with its window. */ }
+    try { doc.removeEventListener("focusin", onFocus, true); } catch { /* Gone. */ }
+  };
 }

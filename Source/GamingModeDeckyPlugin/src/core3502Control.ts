@@ -195,8 +195,16 @@ export const QUICK_ORDER: readonly QuickId[] = ["preset", "swap", "rumble", "gyr
 // Steam's gamepad buttons (EGamepadButton, as its vgp_onbuttondown events carry them): OK 1 stays Steam's.
 export const GAMEPAD = { OK: 1, CANCEL: 2, SECONDARY: 3, OPTIONS: 4, BUMPER_LEFT: 5, BUMPER_RIGHT: 6, SELECT: 13 } as const;
 const QUICK_BUTTON: Record<number, QuickId> = { [GAMEPAD.SECONDARY]: "preset", [GAMEPAD.OPTIONS]: "swap", [GAMEPAD.BUMPER_LEFT]: "rumble", [GAMEPAD.BUMPER_RIGHT]: "gyro", [GAMEPAD.SELECT]: "ping" };
-// The quick control a press asks for (never A or B: those are Steam's).
+// The quick control a press asks for (never A or B: those are Steam's; never a direction).
 export const quickForButton = (button: unknown): QuickId | undefined => QUICK_BUTTON[Number(button)];
+// 3.5.3: whether a press may be taken from Steam for a quick control. All of it must hold: the window's root says
+// Controller settings has the focus, the Control Map is on screen, the menu is open, Controller settings' row holds Steam's
+// focus now, and the element Steam dispatched the press on (when it names one) is inside that row. 3.5.2 asked only the
+// root's attribute, which stayed "controller" after the menu closed (nothing measured a closed menu), so X, Y, LB, RB and
+// View could be kept from Steam with no panel on screen.
+export function quickControlsLive(seen: { attribute: string | null | undefined; cardShown: boolean; menuOpen: boolean; rowFocused: boolean; targetInRow?: boolean }): boolean {
+  return seen.attribute === "controller" && seen.cardShown && seen.menuOpen && seen.rowFocused && seen.targetInRow !== false;
+}
 const QUICK_KEY: Record<QuickId, ButtonId> = { preset: "west", swap: "north", rumble: "lb", gyro: "rb", ping: "view", edit: "south" };
 export const quickKey = (id: QuickId, family: ControllerFamily) => buttonLabel(QUICK_KEY[id], family);
 

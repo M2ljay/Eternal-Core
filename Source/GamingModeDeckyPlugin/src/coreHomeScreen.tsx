@@ -237,7 +237,7 @@ function PageTabs({ page, locale }: { page: HomePage; locale: string }) {
 // One image from a list of sources, the next on each failure; nothing when all fail. `soften` (Home's full-screen art,
 // 3.4.0 TV: Home > Consoles stretched a small hero across the 4K screen): art that filling its box would scale up
 // ART_SOFT.minScale times or more is blurred and dimmed (coreEmptyStates.ts) instead of shown sharp and pixelated.
-function Art({ sources, className, soften }: { sources: string[]; className?: string; soften?: boolean }) {
+function Art({ sources, className, soften, onExhausted }: { sources: string[]; className?: string; soften?: boolean; onExhausted?: () => void }) {
   const [failed, setFailed] = React.useState(0);
   const [soft, setSoft] = React.useState(false);
   React.useEffect(() => { setFailed(0); setSoft(false); }, [sources.join("|")]);
@@ -257,6 +257,9 @@ function Art({ sources, className, soften }: { sources: string[]; className?: st
     setReady(true);
   };
   const classes = [className, soft ? "core-art-soft" : "", ready ? "" : "core-art-wait"].filter(Boolean).join(" ") || undefined;
+  // 3.5.3: every source failed (the 3.5.2 tour's Home: Red Dead Redemption first, none of its hero URLs loads): the owner
+  // is told, so a hero shows the Starfield instead of plain black.
+  React.useEffect(() => { if (sources.length && failed >= sources.length) { try { onExhausted?.(); } catch { /* Black then. */ } } }, [failed, sources.join("|")]);
   return src ? <img key={src} className={classes} alt="" src={src} onLoad={loaded} onError={() => { setSoft(false); setReady(!soften); setFailed(n => n + 1); }} /> : null;
 }
 
@@ -372,6 +375,10 @@ export function useConsolePicks(): ConsolePick[] {
 export function heroCrossfades(prior: Array<{ sources: string[] }>, index: number, all: number): boolean {
   return index === all - 1 && prior.length > 1 && prior[prior.length - 2]?.sources.length > 0;
 }
+// 3.5.3: the Starfield shows behind a hero with no art, and behind one whose every source failed to load. Pure.
+export function heroShowsStars(sources: string[], exhausted: string): boolean {
+  return !sources.length || (!!exhausted && exhausted === sources.join("|"));
+}
 function Hero({ sources }: { sources: string[] }) {
   const key = sources.join("|");
   const next = React.useRef(1);
@@ -384,10 +391,16 @@ function Hero({ sources }: { sources: string[] }) {
     return () => window.clearTimeout(timer);
   }, [key]);
   const top = layers[layers.length - 1];
+  // 3.5.3 (the 3.5.2 tour: "checks: stars: a black background with no stars at 50%,30% (div.core-screen-hero)" on Home
+  // and every page over it; 01-home.jpg: Red Dead Redemption focused, a black hero): a hero whose every source failed drew
+  // nothing over the hero's black, and the Starfield is drawn only for a hero with no sources. It is now drawn for a hero
+  // whose art could not load too (heroShowsStars).
+  const [exhausted, setExhausted] = React.useState("");
+  const topKey = (top?.sources ?? []).join("|");
   return <div className="core-screen-hero" data-core-backdrop="home">
-    {!top?.sources.length ? <CoreStars /> : null}
+    {heroShowsStars(top?.sources ?? [], exhausted) ? <CoreStars /> : null}
     {layers.filter(layer => layer.sources.length).map((layer, i, all) => <div key={layer.id} className={`core-screen-layer${heroCrossfades(layers, layers.indexOf(layer), layers.length) && i === all.length - 1 ? " core-fade-in" : ""}`}>
-      <Art sources={layer.sources} soften={true} /></div>)}
+      <Art sources={layer.sources} soften={true} onExhausted={layer === top ? () => setExhausted(topKey) : undefined} /></div>)}
   </div>;
 }
 

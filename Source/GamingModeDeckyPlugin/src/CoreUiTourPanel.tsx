@@ -20,7 +20,7 @@ import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import { managedPluginId } from "./coreLabels";
 import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
-import { belowLastCapture, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe, type WalkStep, type SettingsSyncSample, type SETTINGS_SYNC } from "./coreUiTour";
+import { belowLastCapture, lowerInWindow, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe, type WalkStep, type SettingsSyncSample, type SETTINGS_SYNC } from "./coreUiTour";
 import { AB_KIND_VARIANTS, abVerdict, applyStyleVariant, bisectNext, coreSheetText, restoreStyleVariant, sheetGroups, sheetStats } from "./coreStyleAb";
 import { attributeLongTasks, perfDelta, perfSnapshot, perfSpanList, perfSpans, type PerfCounters } from "./corePerf";
 import { longestCoreSpan3428 } from "./core3428Perf"; // 3.4.28 (AW7/AX1)
@@ -697,10 +697,14 @@ async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undef
         && (() => { try { return belowLastCapture(element.getBoundingClientRect().top, bottom); } catch { return false; } })()).map(itemLabel).slice(0, 12);
     },
     // 3.4.19 (W13): focusable items below the row the walk stopped on (their top past the focused item's bottom).
+    // 3.5.3 (the 3.5.2 tour's "home-achievements-2: next row not reachable (11 items below the focus)", where the page has
+    // two rows and the capture shows nothing under Recent unlocks): only items across the window's width count; an item
+    // beside the window (another tab's pane laid out off screen) is no row below the focus.
     lower: () => {
       let floor = Infinity;
       try { const r = current.getBoundingClientRect(); floor = r.bottom; } catch { return 0; }
-      return innermost().filter(element => { try { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= floor - 1; } catch { return false; } }).length;
+      const width = Number(view?.innerWidth) || 0;
+      return innermost().filter(element => { try { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= floor - 1 && lowerInWindow(r, width); } catch { return false; } }).length;
     },
   };
 }

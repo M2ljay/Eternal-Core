@@ -47,6 +47,15 @@ function store(): Store | undefined {
   try { return (globalThis as any)[KEY] as Store | undefined; } catch { return undefined; }
 }
 
+// 3.5.3 (the 3.5.2 tour's "232 long tasks (25476 ms)" in a ten-second window): `buffered: true` hands over every long
+// task the window had before Core's bundle was evaluated too (Steam's own start-up, minutes of it), and 3.5.2 kept every
+// one whose start was not more than ten seconds after the load, the earlier ones included. Only the part of a task
+// inside [load, load + LOAD_WINDOW_MS] counts now. Pure.
+export function longTaskInWindow(start: number, duration: number, loadAt: number, windowMs = LOAD_WINDOW_MS): { start: number; duration: number } | undefined {
+  if (![start, duration, loadAt].every(Number.isFinite) || duration <= 0) return undefined;
+  const from = Math.max(start, loadAt), to = Math.min(start + duration, loadAt + windowMs);
+  return to > from ? { start: from, duration: to - from } : undefined;
+}
 // The bundle started. A reload of the plugin starts a new measurement.
 export function markModuleStart(now = clock()): number {
   const value: Store = { loadAt: now, steps: {}, deferred: {}, perfAtLoad: perfTotal(), longTasks: [], observing: false };
@@ -57,8 +66,8 @@ export function markModuleStart(now = clock()): number {
     if (typeof Observer === "function" && Observer.supportedEntryTypes?.includes?.("longtask")) {
       const observer = new Observer((list: any) => {
         for (const entry of list.getEntries?.() ?? []) {
-          const start = Number(entry.startTime) || 0;
-          if (start - value.loadAt <= LOAD_WINDOW_MS) value.longTasks.push({ start, duration: Number(entry.duration) || 0 });
+          const task = longTaskInWindow(Number(entry.startTime) || 0, Number(entry.duration) || 0, value.loadAt);
+          if (task) value.longTasks.push(task);
         }
       });
       observer.observe({ type: "longtask", buffered: true });

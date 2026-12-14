@@ -163,8 +163,9 @@ test("BE2: a wrapped list owner is rendered at once through the class above it, 
 
 test("BE2: the runtime renders the hooked owner and the pass fails a late Walkthrough", () => {
   const rt = source("coreInGameRuntime.ts");
-  assert.match(rt, /if \(verdict === "patched" \|\| verdict === "already"\) \{ try \{ how = rerenderOwner\(owner\); \}/);
-  assert.match(rt, /noteWalkthrough\(app, measured\); hookOwner\(app, measured\);/);
+  // 3.5.3: rendered once per open, only after a fresh wrap (ownerHookAfter, core3503InGame.ts); per document.
+  assert.match(rt, /if \(after\.rerender\) \{ try \{ how = rerenderOwner\(owner\); \}/);
+  assert.match(rt, /noteWalkthrough\(app, measured\); hookOwner\(doc, app, measured, "look"\);/);
   assert.equal(m1.walkthroughTimingProblem(400), null);
   assert.match(m1.walkthroughTimingProblem(3200), /Walkthrough drawn late \(3200 ms after the list opened, 1500 ms allowed\)/);
   const seen = { open: true, railWidth: 56, railRight: 56, listLeft: 58, rows: ["resume", "guides", "core-game:walkthrough"], walkthrough: { present: true, afterGuides: true, anchor: "guides" }, focus: "list", cardShown: false };

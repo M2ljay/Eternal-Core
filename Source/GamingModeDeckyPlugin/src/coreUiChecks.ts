@@ -1154,6 +1154,9 @@ export function powerStarsCover3426(box: Rect | undefined, width: number, height
 }
 // 3.4.26 (AM4): whether Play is on screen (screen one). Pure.
 export function playOnScreen3426(box: Rect | undefined, height: number): boolean { return !!box && height > 0 && box.top >= 0 && box.bottom <= height; }
+// 3.5.3: a page scrolled further than this share of its window is a capture scrolled to the tab row (playStill skips it).
+export const PLAY_STILL_TAB_SHARE = 0.5;
+export function playStillTabCapture(scrollTop: number, height: number): boolean { return height > 0 && scrollTop > height * PLAY_STILL_TAB_SHARE; }
 export function checkPowerMenu(doc: any): CheckResult[] {
   const list = all(doc, "[data-core-power-list]").find(shownRect);
   if (!list) return [];
@@ -1958,7 +1961,8 @@ export function checksPages3423(doc: any, dom: { play?: string; tabRow?: string;
 //   qamRailMarkers   no Quick Access rail icon draws more than one crimson marker (AC9: two lines under Notifications and
 //                    Awesome Mix): the tab's own background layers, its ::before and its ::after each count once.
 //   notifEmblems     a Core notification row shows one Core mark (AB5: Core's tile and the toast's own emblem side by side).
-//   notifClearRow    Clear all stands on the title row, at its right end (AB10: it wrapped under the title).
+//   notifUntouched   3.5.3 (replaces notifClearRow): Steam's Notifications tab carries nothing of Core's wrapper (no Clear
+//                    all, no panel anchor, no scroll follower's mark); Vonn removed Clear all, so Core leaves the tab alone.
 //   quickHeader      Quick Access > Core's title line holds no Settings or Power button (AC12, decision 23:45).
 //   quickSliderKnob  a Core Quick Access slider's knob is centred on its track: knob centre within 2 px of the track's
 //                    midline (AC12: the TV volume knob sat ~4 px above the track).
@@ -2002,23 +2006,14 @@ export function checkNotifEmblems(doc: any): CheckResult[] {
   const doubled = rows.find(row => all(row, "[data-core-notif-icon], [data-core-toast-logo]").filter(mark => !!shownRect(mark)).length > 1);
   return [doubled ? { id: "notifEmblems", ok: false, why: "a Core notification row shows two Core marks", where: label(doubled) } : { id: "notifEmblems", ok: true }];
 }
-// Pure: Clear all against the title it sits in.
-export function notifClearVerdict(seen: { at: string; clear?: Rect; title?: Rect; pill?: Rect }): CheckResult {
-  if (seen.at === "list") return { id: "notifClearRow", ok: false, why: "Clear all stands in the list, not on the title row" };
-  if (!seen.clear || !seen.title) return { id: "notifClearRow", ok: false, why: "Clear all not found on the title row" };
-  const line = seen.pill ?? { top: seen.title.top, bottom: seen.title.top + 30, left: seen.title.left, right: seen.title.right };
-  const middle = (seen.clear.top + seen.clear.bottom) / 2;
-  if (middle < line.top - 2 || middle > line.bottom + 8) return { id: "notifClearRow", ok: false, why: `Clear all wrapped off the title line (${Math.round(seen.clear.top - seen.title.top)} px down)` };
-  if (seen.clear.right < seen.title.right - 40) return { id: "notifClearRow", ok: false, why: `Clear all is not at the title row's right end (${Math.round(seen.title.right - seen.clear.right)} px short)` };
-  return { id: "notifClearRow", ok: true };
-}
-export function checkNotifClearRow(doc: any): CheckResult[] {
-  const clear = all(doc, "[data-core-notif-clear]").find(node => !!shownRect(node));
-  if (!clear) return [];
-  const at = String(clear.getAttribute?.("data-core-notif-clear") ?? "");
-  const title = clear.parentElement;
-  const pill = title ? all(title, ":scope > [data-core-notif-pill]").map(shownRect).find(Boolean) : undefined;
-  return [notifClearVerdict({ at, clear: shownRect(clear), title: title ? shownRect(title) : undefined, pill })];
+// 3.5.3: the marks 3.4.21-3.5.2's Notifications wrapper left in Steam's tab (Clear all, the panel's anchor, the follower).
+export const NOTIF_WRAPPER_MARKS = ["data-core-notif-clear", "data-core-notif-panel", "data-core-notif-follow"] as const;
+export function checkNotifUntouched(doc: any): CheckResult[] {
+  const tab = all(doc, ".tab_Notifications").find(node => !!shownRect(node));
+  if (!tab) return [];
+  const scope = tab.parentElement ?? tab;
+  const found = NOTIF_WRAPPER_MARKS.find(mark => all(scope, `[${mark}]`).length > 0);
+  return [found ? { id: "notifUntouched", ok: false, why: `Steam's Notifications tab still carries Core's ${found}`, where: label(tab) } : { id: "notifUntouched", ok: true }];
 }
 
 export function checkQuickHeader(doc: any): CheckResult[] {
@@ -2163,7 +2158,7 @@ export function checkControllerBlue(doc: any): CheckResult[] {
 export type Checks3423Dom = { qamTab?: string; qamTitle?: string; qamContent?: string; sliderTrack?: string; sliderHandle?: string; menu?: string; menuItem?: string };
 export function checksQam3423(doc: any, dom: Checks3423Dom = {}): CheckResult[] {
   const out: CheckResult[] = [];
-  for (const check of [() => checkQamRailMarkers(doc, dom.qamTab), checkNotifEmblems.bind(null, doc), checkNotifClearRow.bind(null, doc), checkQuickHeader.bind(null, doc),
+  for (const check of [() => checkQamRailMarkers(doc, dom.qamTab), checkNotifEmblems.bind(null, doc), checkNotifUntouched.bind(null, doc), checkQuickHeader.bind(null, doc),
     () => checkQuickSliderKnob(doc, dom), checkQuickTileWhite.bind(null, doc), () => checkQamTitleFit(doc, dom.qamTitle), () => checkQamPluginPage(doc, dom.qamContent),
     () => checkSteamMenuScroll(doc, dom), checkControllerBlue.bind(null, doc)]) {
     try { out.push(...check()); } catch { /* The next check. */ }
@@ -2450,6 +2445,11 @@ export function checks3425Core(doc: any, dom: { play?: string; tab?: string; tab
       for (let node = play.parentElement, i = 0; node && i < 30; node = node.parentElement, i++) {
         if (node.scrollHeight > node.clientHeight + 2 && /(auto|scroll)/.test(String(style(node)?.overflowY ?? ""))) {
           const top = Number(node.scrollTop) || 0;
+          // 3.5.3 (the 3.5.2 tour: "focusing Play scrolled the page 644 px" on every Steam tab capture but Activity): those
+          // captures are scrolled to the tab row on purpose (644 px of a 758 px window), and on Red Dead Redemption's page
+          // Play's row still peeks in under the top bar, so the 3.4.26 "Play on screen" test let them through. A scroll of
+          // more than PLAY_STILL_TAB_SHARE of the window is the tour's own scroll to the tabs, not Play's focus.
+          if (playStillTabCapture(top, Number(view.innerHeight) || 0)) return [];
           return [top > 0.5 ? { id: "playStill", ok: false, why: `focusing Play scrolled the page ${Math.round(top)} px`, where: label(node) } : { id: "playStill", ok: true }];
         }
       }

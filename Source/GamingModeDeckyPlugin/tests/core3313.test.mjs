@@ -552,20 +552,23 @@ test("26. up and down wrap on Quick Access's rail and in the Steam menu", () => 
   assert.equal(rail.wrapIndex(2, 6, rail.DIR_DOWN), undefined, "inside the list: Steam's own move");
   assert.equal(rail.wrapIndex(0, 1, rail.DIR_UP), undefined);
   assert.equal(rail.wrapIndex(-1, 6, rail.DIR_UP), undefined, "focus not in the list");
-  // The listener: down on the last item focuses the first, and Steam's own move is stopped.
-  const listeners = [];
-  const node = name => ({ name, focused: 0, focus() { this.focused++; }, contains(other) { return other === this; }, getBoundingClientRect: () => ({ left: 0, right: 10, top: 0, bottom: 10, width: 10, height: 10 }) });
+  // The listener (3.5.3): Steam keeps every press; Down on the last item focuses the first only when Steam moved nothing.
+  const listeners = {};
+  const node = name => ({ name, nodeType: 1, focused: 0, focus() { this.focused++; }, contains(other) { return other === this; }, getBoundingClientRect: () => ({ left: 0, right: 10, top: 0, bottom: 10, width: 10, height: 10 }) });
   const items = [node("a"), node("b"), node("c")];
-  const container = { querySelectorAll: () => items };
+  const container = { querySelectorAll: () => items, getElementsByClassName: () => [] };
   for (const item of items) item.closest = sel => (sel === "._list" ? container : null);
-  const doc = { activeElement: items[2], addEventListener: (type, fn) => listeners.push(fn), removeEventListener() {} };
-  rail.installWrapNav(doc, () => [{ list: "._list", item: "._item" }]);
+  const timers = [];
+  const doc = { activeElement: items[2], querySelectorAll: sel => (sel === "._list" ? [container] : []), addEventListener: (type, fn) => { listeners[type] = fn; }, removeEventListener() {} };
+  rail.installWrapNav(doc, () => [{ list: "._list", item: "._item" }], { defer: run => timers.push(run) });
   let stopped = 0;
-  listeners[0]({ detail: { button: rail.DIR_DOWN }, preventDefault() { stopped++; }, stopPropagation() {} });
-  assert.equal(items[0].focused, 1); assert.equal(stopped, 1);
+  listeners.vgp_onbuttondown({ target: items[2], detail: { button: rail.DIR_DOWN }, preventDefault() { stopped++; }, stopPropagation() {} });
+  assert.equal(stopped, 0, "never taken from Steam");
+  timers.shift()();
+  assert.equal(items[0].focused, 1, "Steam did not move: wrapped to the first");
   doc.activeElement = items[1];
-  listeners[0]({ detail: { button: rail.DIR_DOWN }, preventDefault() { stopped++; }, stopPropagation() {} });
-  assert.equal(stopped, 1, "the middle: Steam moves");
+  listeners.vgp_onbuttondown({ target: items[1], detail: { button: rail.DIR_DOWN }, preventDefault() { stopped++; }, stopPropagation() {} });
+  assert.equal(timers.length, 0, "the middle: Steam moves, nothing scheduled");
   assert.match(source("coreUi.ts"), /\[\{ list: dom\.qamRail, item: dom\.qamTab \}, \{ list: dom\.menu, item: dom\.menuItem \}\]/);
 });
 

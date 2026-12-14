@@ -120,7 +120,6 @@ import { coreUiSetting, storeThemeSetting } from "./coreUiSetting";
 import { installStoreThemeSync } from "./coreStoreTheme";
 import { coreQamCopy } from "./coreQamLocale";
 import { createIconStore, createLibraryDecorator } from "./coreLibraryIcons";
-import { installNotificationsClear } from "./coreNotificationsClear";
 import { corePluginGlyph } from "./corePluginLogos";
 import { setQamPluginIconFallback } from "./qamLayoutRuntime";
 import { setCoreHomeIcons } from "./coreHome";
@@ -1776,8 +1775,8 @@ export default definePlugin(() => {
   const stopOpenRequestWatcher = startOpenRequestWatcher(configuratorReturn);
   const uninstallNavigationHaptics = installOptionalHook("Navigation haptics", installNavigationHaptics);
   const uninstallVirtualControllerName = deferHook("Virtual controller name", installVirtualControllerName);
-  // 3.4.21 (Y14): "Clear all" in Quick Access > Notifications (coreNotificationsClear.tsx), through Core's tabs hook.
-  const uninstallNotificationsClear = deferHook("Notifications Clear all", installNotificationsClear);
+  // 3.5.3 (Vonn's decision): Quick Access > Notifications is Steam's own again. Core no longer wraps or decorates the tab
+  // (3.4.21's "Clear all" and its scroll follower are gone; docs/eternal/CORE-UI.md "3.5.3 fixes").
   // 3.4.18 (V3): Decky's Plugins tab leaves Quick Access in Decky's own tab render, the path that also places Core's tabs.
   try { setPluginsTabRetired(PLUGINS_TAB_REMOVED); } catch { /* Decky's tab stays: never a reason not to start. */ }
   const uninstallPlayhubQam = initPlayhubQam({ content: <Content origin="qam" />, icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box", width: "100%" }}>{playhubTitle}</div>,
@@ -1862,7 +1861,7 @@ export default definePlugin(() => {
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
-        stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName, uninstallNotificationsClear,
+        stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,
         uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, stopRestartPrompt, uninstallPlayhubQam,
       ];
       for (const cleanup of cleanups) {

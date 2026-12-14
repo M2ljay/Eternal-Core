@@ -18,40 +18,8 @@ function recorder() {
   return { React, effects };
 }
 
-test("Notifications: the panel follows the controller's focus with Steam's tab scroller", () => {
-  const { React, effects } = recorder();
-  const clear = loadTs("coreNotificationsClear.tsx", { "./decky": { DFL: { Focusable: "Focusable" }, SP_REACT: React }, "react-dom": { createPortal: (node) => node } }, new Map());
-  const tabs = [{ key: 0, title: "Notifications", panel: { type: "SteamList" } }];
-  assert.equal(clear.wrapNotificationsTab(tabs, () => null), true);
-  // Render the wrapper once: its first child is the anchor the effect reads.
-  const element = tabs[0].panel;
-  const tree = element.type(element.props);
-  const anchor = tree.props.children[0];
-  assert.equal(anchor.type, "span", "an anchor inside the panel");
-
-  // Steam's tab scroller (overflow auto, 600 px tall at y 88) holds the panel; a row below the fold takes the focus.
-  const listeners = {};
-  const scroller = { scrollTop: 0, parentElement: null, getBoundingClientRect: () => ({ top: 88, bottom: 688 }), closest: () => null };
-  const attrs = new Map();
-  const panel = { parentElement: scroller, addEventListener: (type, fn) => { listeners[type] = fn; }, removeEventListener: (type) => { delete listeners[type]; },
-    setAttribute: (name, value) => attrs.set(name, value), removeAttribute: (name) => attrs.delete(name), closest: () => null,
-    ownerDocument: { defaultView: { getComputedStyle: (node) => ({ overflowY: node === scroller ? "auto" : "visible" }) } } };
-  anchor.props.ref.current = { parentElement: panel };
-  // The anchor's ref object is the one useRef handed the component: point it at the fake panel, then run the effect.
-  const undo = effects[0]();
-  assert.equal(attrs.get(clear.NOTIF_FOLLOW_ATTRIBUTE), "ready", "the container says it follows");
-  listeners.focusin({ target: { getBoundingClientRect: () => ({ top: 700, bottom: 760 }) } });
-  assert.equal(scroller.scrollTop, 760 - (688 - 12), "scrolled by the distance needed, 12 px clear of the edge");
-  assert.equal(attrs.get(clear.NOTIF_FOLLOW_ATTRIBUTE), "scrolled");
-  listeners.focusin({ target: { getBoundingClientRect: () => ({ top: 300, bottom: 360 }) } });
-  assert.equal(scroller.scrollTop, 84, "a row already in view moves nothing");
-  undo();
-  assert.equal(listeners.focusin, undefined, "removed with the panel");
-  assert.ok(!attrs.has(clear.NOTIF_FOLLOW_ATTRIBUTE));
-  assert.match(source("coreNotificationsClear.tsx"), /followQuickFocus\(root, note\)/);
-  assert.doesNotMatch(source("coreNotificationsClear.tsx"), /<Focusable flow-children="column" data-core-notif-panel/, "no wrapper between Steam's scroller and its list");
-});
-
+// 3.5.3: the Notifications wrapper and its follower are gone (Vonn removed Clear all); see core3421-notifications and
+// core3503.test.mjs for the checks that Core leaves Steam's Notifications tab untouched.
 test("Media: an unshaped read element draws no focus (the page-sized plate and left bar)", () => {
   const pages = loadTs("corePages3428.ts", {}, new Map());
   const css = pages.pagePlate3428Css();

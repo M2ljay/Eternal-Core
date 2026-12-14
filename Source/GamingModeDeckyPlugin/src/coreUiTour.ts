@@ -26,6 +26,8 @@ import { animationHolder, animationTargetHidden } from "./coreCapture3427";
 // 3.4.28 (agent m4/3428-perf: AW7/AX1 libraryCoreTask, BB5 Warp after the window).
 import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
 // 3.5.2 milestone 1 (BF1 menu walk, BE2 Walkthrough timing, the Media step, the baseline).
+// 3.5.3: a game's launcher in front of the in-game pass (no Steam overlay yet).
+import { LAUNCHER_NOTE, LAUNCHER_POLL_MS, LAUNCHER_WAIT_MS, launcherVerdict } from "./core3503InGame";
 import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
@@ -893,6 +895,10 @@ export type FocusWalker = { viewport: number; top: () => number; step: () => Pro
 export type WalkMode = "page" | "content" | "grid";
 // 3.4.19 (W2): an item the walk never focused counts as unreachable only when it sits below the last capture: its top at
 // or past the bottom of what was on screen (`bottom`, the scroller's visible bottom clipped to the window).
+// 3.5.3: an item counted below the focus lies across the window's width (not in a pane laid out beside it). Pure.
+export function lowerInWindow(r: { left: number; right: number }, width: number): boolean {
+  return !(width > 0) || (r.right > 0 && r.left < width);
+}
 export function belowLastCapture(top: number, bottom: number): boolean {
   return Number.isFinite(top) && Number.isFinite(bottom) && top >= bottom - 1;
 }
@@ -2075,8 +2081,22 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     return { ...warpVerdict(safe(() => game.warp(), undefined), launched!.appid, ran), capture: true };
   });
   if (!ran) return;
+  // 3.5.3 (the 3.5.2 in-game tour, 03-ingame-menu.jpg: Rockstar's launcher in front, three pages failed "no overlay
+  // window"): Steam's overlay comes with the game's own window, so the menu is asked for again every LAUNCHER_POLL_MS for
+  // up to LAUNCHER_WAIT_MS; when no overlay window comes while the game runs, a launcher is in front and the menu pages
+  // are recorded as skipped with that line instead of failing.
+  let launcher = false;
   await page(INGAME_KEYS.menu, "In game: Steam menu (rail, Walkthrough)", async () => {
-    if (!safe(() => game.openMenu(), false)) return { failure: "the game overlay's Steam menu could not be opened (no overlay window)", warning: null, capture: false };
+    let opened = safe(() => game.openMenu(), false);
+    for (let waited = 0; !opened && waited < LAUNCHER_WAIT_MS && !deps.cancelled(); waited += LAUNCHER_POLL_MS) {
+      await deps.wait(LAUNCHER_POLL_MS);
+      opened = safe(() => game.openMenu(), false);
+    }
+    if (!opened) {
+      const verdict = launcherVerdict({ running: safe(() => game.runningApp() === launched!.appid, false), overlayWindows: 0, waitedMs: LAUNCHER_WAIT_MS });
+      if (verdict === "launcher") { launcher = true; h.log(`in-game pass: ${LAUNCHER_NOTE}`); return { failure: null, warning: LAUNCHER_NOTE, capture: true }; }
+      return { failure: "the game overlay's Steam menu could not be opened (the game is no longer running)", warning: null, capture: false };
+    }
     await h.until(() => safe(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
     // The focus into the game's list (Resume game), as the controller puts it there; Core's rows draw on that render.
     safe(() => game.focusRow("resume"), false);
@@ -2084,6 +2104,7 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     return { ...menuVerdict(safe(() => game.state(), undefined)), capture: true };
   });
   await page(INGAME_KEYS.controller, "In game: Controller settings (layout card)", async () => {
+    if (launcher) return { failure: null, warning: "skipped: the game's launcher is in front (no Steam overlay)", capture: false };
     // 3.5.1 (BE3): Steam's own request first, then the controller's way (the first row and Down) when it did not land.
     if (game.focusRowWalk) {
       let walk: { result: string; presses: number } | undefined;
@@ -2097,6 +2118,7 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
   // ---- 3.4.26 (AN9): Core inside the overlay's own documents; Quick Access over the game ----
   const snap = async (why: string) => { try { const answer = await game.snapshot?.(why); if (answer) h.log(`in-game pass: snapshot ${answer.ok ? String(answer.path ?? "").split(/[\\/]/).pop() : `not saved (${answer.error ?? "?"})`}`); } catch { /* Diagnostics only. */ } };
   await page(INGAME_KEYS_3426.overlay, "In game: Core in the overlay (sheet, stars, rail focus)", async () => {
+    if (launcher) return { failure: null, warning: "skipped: the game's launcher is in front (no Steam overlay)", capture: false };
     if (!game.overlay || !game.railDown) return { failure: "the in-game runtime cannot read the overlay's documents", warning: null, capture: false };
     if (!safe(() => game.state()?.open === true, false)) { safe(() => game.openMenu(), false); await h.until(() => safe(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS); }
     let down: { result: string; from: string; to: string } | undefined;

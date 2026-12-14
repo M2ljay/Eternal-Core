@@ -825,7 +825,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
 // own focus tree. It is drawn on the Core title line (a React portal into the title's empty slot, coreQamHeader.ts
 // QAM_TITLE_SLOT_ATTRIBUTE: a portal keeps the panel's focus context, so the row stays one Up from Audio output), and
 // as the panel's first row while that slot is missing (Core UI off, or the title not drawn yet). The same approach as
-// Notifications' Clear all (coreNotificationsClear.tsx).
+// Notifications' Clear all had (coreNotificationsClear.tsx, removed in 3.5.3).
 function QuickHeaderRow({ children }: { children: React.ReactNode }) {
   const sentinel = React.useRef<HTMLSpanElement | null>(null);
   const [slot, setSlot] = React.useState<Element | null>(null);

@@ -83,10 +83,15 @@ import { applyHasMarksIn } from "./coreHasMarks";
 // 3.5.2 milestone 1 (BF1 menu follow, Media tiles on screen, the baseline's first Home).
 import { ensureMenuFollow, HOME_FIRST_KEY, MEDIA_STATE_ATTRIBUTE, shownTiles } from "./core3502M1";
 // 3.5.2 (Mark V achievements leftovers): the rarity ladder on game pages and the Library > Completed crest.
-import { ACHIEVEMENTS_SHEET_ID, achievements3502Css, ensureAchievementsSheet, markCompletedLibrary, markRomAchievements, markSteamAchievements } from "./core3502Achievements";
+import { ACHIEVEMENTS_SHEET_ID, achievementsSheetFor, ensureAchievementsSheet, markCompletedLibrary, markRomAchievements, markSteamAchievements } from "./core3502Achievements";
 import { toastWords } from "./core3501Locale";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
+// 3.5.3: the achievements sheet's declarations (core3502Achievements.ts), one function for every pass.
+// 3.5.3: how long after a holding Media reading one more pass is asked for (past the hold's own waits, coreCapture3427.ts
+// HOLD_3427: 700 ms to confirm an empty page, 900 ms after a side menu closed).
+export const MEDIA_RECHECK_MS = 1000;
+const achievementImp = (block: Record<string, string>) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
 
 function storage(): Storage | undefined {
   try { return typeof localStorage === "undefined" ? undefined : localStorage; } catch { return undefined; }
@@ -648,6 +653,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   // 3.4.27 (AV9): Media's and Downloads' empty states wait for a real answer and hold still while a side menu is open
   // (coreCapture3427.ts createEmptyHold): one hold per page, a visit being one stay on the route.
   const mediaHold = createEmptyHold(), downloadsHold = createEmptyHold();
+  let mediaRecheck: any; // 3.5.3: the pass asked for while Media's empty state holds.
   const visitOf = (page: string) => `${page}:${String(read(() => deps.route?.()) ?? "")}`;
   function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
     const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
@@ -685,6 +691,10 @@ export function createCoreUi(deps: CoreUiDeps) {
         try { const state = `${verdict}${tiles ? " tiles" : ""}${loading ? " loading" : ""}${covered.sideOpen ? " side-open" : ""}${covered.hidden ? " hidden" : ""}${rendered ? " frame" : ""}`; if (doc.documentElement.getAttribute(MEDIA_STATE_ATTRIBUTE) !== state) doc.documentElement.setAttribute(MEDIA_STATE_ATTRIBUTE, state); } catch { /* Diagnostics only. */ }
         if (verdict === "content") syncMediaEmpty(doc, true, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
         else if (verdict === "empty") syncMediaEmpty(doc, false, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), true);
+        // 3.5.3 (the 3.5.2 tour's Media step: "arrived without a capture or Core's empty state (reader: hold)"): the hold's
+        // answer is read only on a pass, and an empty Media page changes nothing that would start one, so the reader stayed
+        // on "hold" for good. While it holds, one more pass is asked for once the hold's wait is over.
+        else if (verdict === "hold" && !covered.hidden && !mediaRecheck) { mediaRecheck = later(() => { mediaRecheck = undefined; requestPass("media-hold"); }, MEDIA_RECHECK_MS); }
       }
       // 3.4.15 (item 19, the Downloads page's disk-usage line in mint green): Downloads is read too; a green fill there is
       // Core's accent (crimson), never Steam's green.
@@ -2001,7 +2011,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         try {
           const completed = markCompletedLibrary(doc, dom.library && dom.tab && dom.tabSelected ? `${dom.library} ${dom.tab}${dom.tabSelected}` : undefined, route === "library" && !holdLibrary);
           const gamePage = route === "library" && !holdLibrary && doc.documentElement.getAttribute("data-core-page") === "game";
-          if (completed || gamePage) ensureAchievementsSheet(doc, achievements3502Css({ root: "html[data-core-ui]", imp: block => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";"), library: dom.library, box: dom.capsule }));
+          // 3.5.3: the sheet goes in front of Core UI's own (never after it: that moved Core UI's whole sheet), built once.
+          if (completed || gamePage) ensureAchievementsSheet(doc, achievementsSheetFor({ root: "html[data-core-ui]", imp: achievementImp, library: dom.library, box: dom.capsule }), style);
           if (gamePage && doc.documentElement.getAttribute("data-core-game-tab") === "yourstuff") markSteamAchievements(doc.body, toastWords(String(doc.documentElement.lang || "en")));
           if (gamePage) markRomAchievements(doc.body);
         } catch { /* Steam's and The Collector's look stays. */ }

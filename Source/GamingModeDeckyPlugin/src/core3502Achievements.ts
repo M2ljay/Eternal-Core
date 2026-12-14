@@ -181,7 +181,9 @@ export function achievements3502Css(k: { root: string; imp: (block: Record<strin
   }
   css += `${k.root} [${RARITY_HEADER_ATTRIBUTE}][${RARITY_ATTRIBUTE}="mastered"]${z}{${k.imp({ border: "1px solid transparent", "border-image": `${INFINITY_LINE} 1` })}}`;
   if (k.library && k.box) {
-    const art = `${k.root} ${k.library} ${k.box} > :first-child:is(html[${COMPLETED_ATTRIBUTE}] *)${z}`;
+    // 3.5.3: the root's marker on the root's own compound (3.5.2 wrote `:first-child:is(html[marker] *)`: an ancestor walk
+    // for every first child in the document on every style pass, Library > Completed's 34 ms/s in the 3.5.2 tour).
+    const art = `${k.root}[${COMPLETED_ATTRIBUTE}] ${k.library} ${k.box} > :first-child${z}`;
     css += `${art}{${k.imp({ position: "relative" })}}`
       + `${art}::after{${k.imp({ content: '""', position: "absolute", left: "0", right: "0", top: "0", bottom: "0", "pointer-events": "none", "z-index": "3", "border-radius": "inherit",
         background: `url(${JSON.stringify(MASTERY_CREST_URI)}) top 6px right 6px / 30px 30px no-repeat, ${INFINITY_LINE} left bottom / 100% 3px no-repeat` })}}`;
@@ -191,8 +193,11 @@ export function achievements3502Css(k: { root: string; imp: (block: Record<strin
 
 // The sheet in its own <style> (Core UI's sheet carries no colour ramps; the ladder's tiers need them), still scoped to
 // Core UI's root so it is inert without Core UI. Written only when it changes.
+// 3.5.3: placed before Core UI's own sheet (`before`). 3.5.2 appended it after, so Core UI's next pass found a stylesheet
+// after its own (laterStylesheet) and moved its sheet of hundreds of KB to the end of <head>: a full re-parse and restyle
+// of the document the first time each window opened Library > Completed or a game page.
 export const ACHIEVEMENTS_SHEET_ID = "core-achievements-3502";
-export function ensureAchievementsSheet(doc: any, css: string): boolean {
+export function ensureAchievementsSheet(doc: any, css: string, before?: any): boolean {
   const head = doc?.head ?? doc?.documentElement;
   if (!head || !css) return false;
   let style: any = safe(() => doc.getElementById(ACHIEVEMENTS_SHEET_ID), null);
@@ -200,10 +205,22 @@ export function ensureAchievementsSheet(doc: any, css: string): boolean {
     style = safe(() => doc.createElement("style"), null);
     if (!style) return false;
     style.id = ACHIEVEMENTS_SHEET_ID;
-    safe(() => head.appendChild(style), undefined);
+    if (before && safe(() => before.parentNode === head, false)) safe(() => head.insertBefore(style, before), undefined);
+    else safe(() => head.appendChild(style), undefined);
+  } else if (before && safe(() => before.parentNode === head && !!(style.compareDocumentPosition(before) & 2), false)) {
+    // Ours after Core UI's (an older build put it there): moved in front once, never Core UI's own sheet.
+    safe(() => head.insertBefore(style, before), undefined);
   }
   if (style.textContent !== css) style.textContent = css;
   return true;
+}
+// The sheet's text for one pair of class-map selectors, built once (3.5.2 built it on every pass of a game page).
+const sheetCache = new Map<string, string>();
+export function achievementsSheetFor(k: { root: string; imp: (block: Record<string, string>) => string; library?: string; box?: string }): string {
+  const key = `${k.root}|${k.library ?? ""}|${k.box ?? ""}`;
+  let css = sheetCache.get(key);
+  if (css === undefined) { css = achievements3502Css(k); if (sheetCache.size > 8) sheetCache.clear(); sheetCache.set(key, css); }
+  return css;
 }
 
 // ---- Tour checks (coreUiChecks.ts pageChecks) ----

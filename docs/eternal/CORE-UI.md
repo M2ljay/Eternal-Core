@@ -4897,3 +4897,116 @@ layout / P1 / battery, the map's source line; X cycles the layout, Y swaps with 
 View pings, A still opens Steam's configurator, B still backs out; nothing in the game reacts to those presses. A
 Steam game's Your stuff: bars and pills on the achievement cards. Library > Completed: crest and Infinity bar on every
 cover. The tour notes for `controlMap3502` and `rarity3502` say what Steam gave.
+
+## 3.5.3 fixes (Vonn's 3.5.2 tours; `core3503InGame.ts`, `tests/core3503.test.mjs`)
+
+Evidence: the 3.5.2 UI Tour (`ui-tour-3.5.2-20261213-180223`, index.json and its JPEGs), the in-game tour
+(`ui-tour-3.5.2-20261213-181257`), the 3.5.1 tours for comparison, and agent.log of 13 Dec (the UI tour 18:01-18:12, the
+in-game tour 18:12:57-18:13:33, Vonn's own Steam menu over Red Dead Redemption 18:14:25-18:14:55; -05:00). The tours'
+per-page JSON files were not in the evidence, so where a cause rests on a capture alone it says so below.
+
+### Decision: Quick Access > Notifications is Steam's own again
+
+Vonn's decision (13 Dec): "Clear all" is removed entirely. Core no longer wraps or decorates Steam's Notifications tab:
+`coreNotificationsClear.tsx` (3.4.21's Clear all, 3.5.1's scroll follower and the fragment around Steam's list) is
+deleted, the deferred hook "Notifications Clear all" is gone, Quick Access's tabs hook (`qam.ts`) no longer calls a tab
+decorator (`QAM_TABS_DECORATOR` removed), and the Clear all rules left the sheet (the unread pill's rules stay). Core's
+marks on the entries (unread dot, icons, NEW / EARLIER, the count pill, "All caught up", `coreQamNotifications.ts`) are
+unchanged. Tour check `notifUntouched` (replaces `notifClearRow`) fails when Steam's tab still carries any mark of the
+wrapper (`data-core-notif-clear`, `-panel`, `-follow`). The 3.4.21-3.5.2 sections above describe what was there.
+
+### The in-game Steam menu (item 2: "now it didn't work", "Down not moving")
+
+- **Down did not move (the wrap-around).** 3.5.2 made the wrap-around (`coreQamRail.ts installWrapNav`) read the pressed
+  row from the element Steam dispatched the press on (`eventFocus`) and, when that read said "the last row", it took the
+  press from Steam (preventDefault, stopPropagation) and focused the first row. In an overlay menu window, which does not
+  hold the OS focus, that element can be the window's stale DOM focus (the last row) while Steam's highlight is on
+  another row: every Down was swallowed and "moved" to the first row, so nothing moved. The wrap no longer takes any
+  press: Steam handles every Up and Down; 90 ms later (`WRAP_CHECK_MS`), only if Steam moved nothing in that window (no
+  focusin, no `.gpfocus` change in the list) and the row that held the focus is the list's last (Down) or first (Up),
+  the focus goes to the other end. The row is read from Steam's `.gpfocus` mark in the list first, then the pressed
+  element, then the document's focus. A stale read can at worst do nothing.
+- **The re-hook loop.** agent.log 18:14:33-18:14:55: "game list hooked from its rows (owner wrapped ...; rendered again:
+  class)" every 1.2-1.4 s, the list alternating between 8 rows (no Walkthrough) and 9, both menu documents logging (Big
+  Picture's 240 px menu, MainMenu_uid2, and the overlay's 56 px menu, MainMenu_uid22). 3.5.1's cap (6 hooks per open)
+  was counted per game and reset whenever any menu document measured its list closed, a focus move hooked too, and 3.5.2
+  force-rendered the list's owner after every hook, "already wrapped" included: each forced render re-made the list under
+  Steam's focus, the next look found it unwrapped, and so on. Now (`ownerHookStep`, `ownerHookAfter`): per document and
+  per open (only a closed-to-open change starts afresh), at most 6 hooks 1.2 s apart, a focus move hooks only an open
+  never hooked, one forced render per open and only after a fresh wrap, and a list that comes back unwrapped more than
+  twice in one open is left to Steam's next render (logged once). A list the patcher cannot find asks the whole menu to
+  render again at most once per 5 s (`MISSING_REFRESH_MS`; it asked on every miss).
+- **The Control Map's quick controls.** 3.5.2 took X / Y / LB / RB / View whenever the window's root said
+  "controller", and nothing cleared that attribute when the menu closed (a closed menu is not measured), so the presses
+  could be kept from the game with no panel on screen. A press is now taken only when all hold (`quickControlsLive`):
+  the root says Controller settings, the Control Map is on screen, the menu is open, Controller settings' row holds
+  Steam's focus, and the pressed element (when it names one) is inside that row. The listener is attached only while the
+  menu is open with that row focused and detached otherwise, when no menu is on screen (the root's attribute is cleared
+  then too) and when the game ends. Directions, A and B are never the Control Map's.
+- `followSteamMenu` (3.5.2) only scrolls the menu box after a focus lands; it never moves the focus or takes a press.
+
+### Library scroll and the load cost (item 3)
+
+- **Library.** index.json's "Core up to 41 ms/s" (3.5.1: 19.3) is the highest walk, Library > Completed's (one 1.2 s
+  window, one pass of 40 ms, `ui-pass` 33.7 ms/s; 3.5.1's same window: 10.2). Every other Library walk is at or below
+  3.5.1 (All games 9.4, Installed 9, PlayStation 5.9, Nintendo 8, Retro 8.9 ms/s). The cost was the Completed crest's
+  first pass in each window: its sheet was appended after Core UI's sheet, so Core UI's next pass found a later
+  stylesheet and moved its own sheet (hundreds of KB) to the end of `<head>`, a full re-parse and restyle; and the crest's
+  selector `... > :first-child:is(html[marker] *)` walked to the root for every first child on every style pass. The
+  sheet now goes in front of Core UI's (never after it; an older build's is moved in front once), its text is built once
+  per class-map pair, and the marker sits on the root's own compound (`html[data-core-ui][data-core-library-completed]
+  ...`). The same move happened the first time each window opened a game page (the rarity ladder shares the sheet).
+- **Load cost.** "232 long tasks (25476 ms)" in a ten-second window is impossible: `buffered: true` handed over every
+  long task the window had since Steam started, and 3.5.2 kept all whose start was before load + 10 s. Only the part of a
+  task inside [load, load + 10 s] counts now (`longTaskInWindow`). The window starts at Core's bundle, at Steam's start
+  (not the tour's start). "Core UI 381 ms" is Core UI's eager install, which runs its first pass over every open document
+  and builds the sheet; 3.5.1 had no load-cost line to compare with, so it is not called a regression. Core's own share
+  in the first ten seconds (`firstMsPerS`) adds Core's counted work, where nested counters (a pass and its phases) are
+  summed, so it reads high; the tour's per-page "Core ms/s" sums the same way, which keeps 3.5.1 and 3.5.2 comparable.
+
+### The Starfield behind Home's hero (item 4)
+
+The warning on almost every page ("a black background with no stars at 50%,30% (div.core-screen-hero)") is right: in
+the 3.5.2 tour Red Dead Redemption (just played) led Home and none of its hero URLs loaded (01-home.jpg: a black hero;
+3.5.1's Persona 3 Reload hero loaded). The hero draws the Starfield only when it has no sources; a hero whose every
+source failed drew nothing over its black. It now draws the Starfield then too (`heroShowsStars`; `Art` reports when it
+has run out of sources). The deferred start and the canvas change were not involved. power-menu's warning is 3.4.22's
+and unchanged.
+
+### Other tour findings (item 5)
+
+- **home-achievements-2: "next row not reachable (11 items below the focus)".** The page has two rows and the capture
+  shows nothing under Recent unlocks; the walk's count took every focusable under the focus's bottom edge, including
+  items laid out beside the window (another tab's pane off screen; not proven without the page's JSON). Only items across
+  the window's width count now (`lowerInWindow`). If the TV run still fails it, the 11 items are real and below.
+- **playStill "focusing Play scrolled the page 644 px" and game-parity "tab row -40 px under the play bar".** Tour
+  artefacts of the game, not of 3.5.2's code: the tab captures are scrolled to the tab row on purpose (644 px of a 758 px
+  window); on Red Dead Redemption's page (3.5.1 toured Persona 3 Reload) Play's row still peeks in under the top bar
+  (26-game-steam-community.jpg), so the 3.4.26 "Play on screen" test let those captures through. A capture scrolled more
+  than half the window is skipped now (`playStillTabCapture`). The parity's -40 px comes from the same page: its play
+  section's box ends 40 px below the tab row's top (RDR's hero leaves a black band under Play, 23-game-steam.jpg). Nothing
+  in 3.5.2 changes a game page's layout (the rarity ladder marks Your stuff's cards only); the parity check is unchanged
+  and should pass again on another game.
+- **steam-menu-walk "the menu scrolls (moved 0 px)".** Not a failure: the box is taller than its window while every row
+  stayed on screen. The line now says "every row stayed on screen without scrolling".
+- **Media "arrived without a capture or Core's empty state (reader: hold)".** The hold's answer is read only on a Core UI
+  pass, and an empty Media page changes nothing that starts one, so the reader stayed on "hold". While it holds, one more
+  pass is asked for after 1 s (`MEDIA_RECHECK_MS`).
+- **In-game pass, "ingame-menu: could not be opened (no overlay window)".** Rockstar's launcher was in front
+  (g/03-ingame-menu.jpg; agent.log 18:13:01 "Applied borderless fullscreen to Launcher"): Steam's overlay comes with the
+  game's own window. The pass asks for the menu again every second for up to 20 s; with no overlay window while the game
+  runs it records the menu page with "the game's launcher is in front" and skips Controller settings and the overlay walk
+  instead of failing them.
+
+Tests: `tests/core3503.test.mjs` (Down one row per press in a 56 px and a 240 px menu with Steam's navigator faked, the
+wrap from both ends, a stale DOM focus, the loop bounded per document, the Control Map gate, Notifications untouched,
+the crest selector and sheet order, the load window, the hero's Starfield, the tour's checks and the launcher). Updated:
+core3313, core3421-notifications, core3422-qam, core3423-qam, core3428-ingame, core3501, core3502-control,
+core3502-m1, core3502-speed, optionalStartup, onboardingWiring.
+
+TV checks (3.5.3): in a game, the Steam menu: Down from the top to Exit one row per press and Up back, Down on the last
+row goes to the top; the same out of a game in Big Picture's menu; Walkthrough under Guides at once and staying there
+while you move; Controller settings: the Control Map, X/Y/LB/RB/View work, then close the menu and press X and Y in the
+game (the game gets them); Quick Access > Notifications: Steam's own tab, no Clear all, the list scrolls with Down;
+Home with a game that has no hero art: stars behind it; Library > Completed scrolls smoothly; run both tours (with the
+game's launcher, the in-game pass names it).

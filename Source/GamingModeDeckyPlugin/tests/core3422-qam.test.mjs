@@ -106,12 +106,12 @@ test("Z17: Quick Access > Core's icons are the panel's own Focusable row, one Up
   assert.match(checks.quickCoreVerdict({ ...base, headerReach: false }).find(result => !result.ok).why, /outside the panel's focus tree/);
 });
 
-test("Z5: Notifications' title on one line: pill after the text, Clear all at the right end", () => {
+test("Z5: Notifications' title on one line: pill after the text (3.5.3: no Clear all)", () => {
   const css = styles.buildCoreUiCssSource({ toasttemplates: { StandardTemplate: "_S" } }, {}).css;
   const notif = part(css, "notifications");
-  assert.match(notif, /:has\(> \[data-core-notif-pill\]\),html\[data-core-ui\] :has\(> \[data-core-notif-clear="header"\]\)\{flex-wrap:nowrap !important/);
+  assert.match(notif, /:has\(> \[data-core-notif-pill\]\)\{flex-wrap:nowrap !important/);
   assert.match(notif, /\[data-core-notif-pill\]\{order:1 !important;flex:none !important;margin-left:8px !important\}/);
-  assert.match(notif, /\[data-core-notif-clear="header"\]:not\(#core-ui-boost\)\{order:2 !important;flex:0 1 auto !important/);
+  assert.doesNotMatch(notif, /data-core-notif-clear/);
 });
 
 test("Z20, Z11: the top-bar field off Search: no chips, Core's row focus; the Search pill centred without a transform", () => {

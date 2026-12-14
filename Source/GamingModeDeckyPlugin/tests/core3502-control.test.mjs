@@ -264,7 +264,9 @@ test("Library > Completed: the root marked while Completed is the open tab, the 
   doc.querySelector(".tab").setAttribute("data-core-tab", "completed");
   assert.equal(ach.markCompletedLibrary(doc, ".lib .tab.sel", false), false, "off the Library");
   const css = ach.achievements3502Css({ root: "html[data-core-ui]", imp: b => Object.entries(b).map(([k, v]) => `${k}:${v} !important`).join(";"), library: "._lib", box: "._box" });
-  assert.match(css, /html\[data-core-ui\] \._lib \._box > :first-child:is\(html\[data-core-library-completed\] \*\):not\(#core-3502-ach\)[^{]*::after\{/);
+  // 3.5.3: the marker on the root's own compound, no :is() ancestor walk.
+  assert.match(css, /html\[data-core-ui\]\[data-core-library-completed\] \._lib \._box > :first-child:not\(#core-3502-ach\)[^{]*::after\{/);
+  assert.doesNotMatch(css, /:is\(/);
   assert.match(css, /data:image\/svg\+xml,/);
   assert.match(css, /#38BDF8, #B44CFF, #E0314A, #FF8A1F, #F5C451, #34D399\) left bottom \/ 100% 3px/);
   assert.match(css, /\[data-core-rarity-card\]\[data-core-rarity="rare"\][^{]*\{background-image:linear-gradient\(#F5C451, #F5C451\)/);
@@ -299,7 +301,9 @@ test("Rarity: the tour checks record what they found", () => {
 test("Wiring: the layout card is the Control Map, its quick controls and place; the passes, sheet and checks carry 3.5.2", () => {
   const runtime = source("coreInGameRuntime.ts");
   assert.match(runtime, /try \{ drawControlMap\(doc, card, appId, lang, panes\); return; \}/);
-  assert.match(runtime, /placeControlMap\(doc, measured\.listRight\); listenQuickControls\(doc, runningApp, INGAME_FOCUS_ATTRIBUTE\)/);
+  // 3.5.3: attached only while the menu is open with Controller settings focused, detached otherwise.
+  assert.match(runtime, /if \(measured\.open && measured\.focus === "controller"\) \{\s+listenQuickControls\(doc, runningApp, INGAME_FOCUS_ATTRIBUTE, \(\) => \{/);
+  assert.match(runtime, /\} else stopQuickControls\(doc\);/);
   const control = source("core3502ControlRuntime.ts");
   assert.match(control, /call<\[string\], \{ ok\?: boolean; data\?: string \}>\("core_controller_picture", name\)/);
   for (const steamCall of ["SetControllerRumbleSetting", "SwapControllerOrder", "RequestGyroActive", "SetSelectedConfigForApp", "QueryControllerConfigsForApp", "RegisterForControllerConfigInfoMessages", "RegisterForControllerBatteryChanges"])
@@ -308,7 +312,7 @@ test("Wiring: the layout card is the Control Map, its quick controls and place; 
   assert.match(source("coreUi.ts"), /markSteamAchievements\(doc\.body, toastWords/);
   assert.match(source("coreUi.ts"), /markCompletedLibrary\(doc,/);
   assert.match(source("coreUiStyles.ts"), /id: "control-map-3502", needs: \[\["mainmenu", "Menu"\]\]/);
-  assert.match(source("coreUi.ts"), /ensureAchievementsSheet\(doc, achievements3502Css\(\{ root: "html\[data-core-ui\]"/);
+  assert.match(source("coreUi.ts"), /ensureAchievementsSheet\(doc, achievementsSheetFor\(\{ root: "html\[data-core-ui\]", imp: achievementImp, library: dom\.library, box: dom\.capsule \}\), style\);/);
   assert.doesNotMatch(source("coreUiStyles.ts"), /achievements3502Css/, "Core UI's sheet carries no colour ramps");
   assert.match(source("coreUiChecks.ts"), /\.\.\.checks3502Control\(doc\), \.\.\.checks3502Achievements\(doc/);
 });

@@ -75,7 +75,8 @@ test("BF2: Core UI's passes and has-marks in an overlay document run under the g
   assert.match(ui, /function markHasSoon[^]*?if \(guardKey && !overlayGuard\(\)\.allow\(guardKey, deps\.now\(\)\)\) return;/);
   const rt = source("coreInGameRuntime.ts");
   assert.match(rt, /const key = overlayGuardKey\(doc, "layout"\);/);
-  assert.match(rt, /if \(state\.n >= OWNER_TRIES_PER_OPEN\) return;/);
+  // 3.5.3: the cap per document and open lives in ownerHookStep (core3503InGame.ts), handed OWNER_TRIES_PER_OPEN.
+  assert.match(rt, /\{ tries: OWNER_TRIES_PER_OPEN, retryMs: OWNER_RETRY_MS, remounts: OWNER_HOOKS\.remounts \}/);
   assert.match(source("core3428InGame.ts"), /at most one look a frame/);
 });
 

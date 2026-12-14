@@ -203,7 +203,9 @@ test("BA6/BC3: Left on the rail enters the content when the overlay's DOM focus 
   doc.querySelector(".gpfocus").dispatchEvent(event);
   assert.equal(event.defaultPrevented, true);
   assert.ok(["first", "second"].includes(doc.activeElement.id), `focus went to ${doc.activeElement.id}`);
-  assert.match(source("coreQamRail.ts"), /const focused: any = focusOf\(doc, event\);[\s\S]*const focused: any = focusOf\(doc, event\);/);
+  assert.match(source("coreQamRail.ts"), /const focused: any = focusOf\(doc, event\);/);
+  // 3.5.3: the wrap-around reads Steam's .gpfocus mark in the list first, then the pressed element, then focusOf.
+  assert.match(source("coreQamRail.ts"), /candidates\.push\(\.\.\.marked\.reverse\(\)\);[\s\S]{0,120}candidates\.push\(eventFocus\(doc, event\)\);[\s\S]{0,120}candidates\.push\(focusOf\(doc, event\)\);/);
 });
 
 test("BA6/BC3: a focus below the tab's visible part scrolls its scroller (as outside games)", () => {
