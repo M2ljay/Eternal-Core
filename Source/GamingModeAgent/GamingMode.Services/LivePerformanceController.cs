@@ -52,7 +52,17 @@ internal sealed record LivePerformanceHudReadback(bool Available, LivePerformanc
     LivePerformanceHudDisplaySnapshot? Surface);
 
 internal sealed record LivePerformanceState(bool Enabled, int Detail, int Corner, bool Transparent, int RefreshMs,
-    string Status, uint AppId, string? Lease, long Sequence, long? SampleAgeMs, bool Suspended, string TextColor = "white");
+    string Status, uint AppId, string? Lease, long Sequence, long? SampleAgeMs, bool Suspended, string TextColor = "white",
+    LivePerformanceHudBrief? Hud = null);
+// 3.5.3 (Core performance overlay): what the overlay window shows now, for Quick Access and the in-game pass (copied from
+// the HUD's immutable diagnostics; no window call). Rect: left, top, width, height in device pixels.
+internal sealed record LivePerformanceHudBrief(bool Visible, string? Level, int[]? Rect, IReadOnlyList<string> Sensors,
+    bool CaptureExcluded, string Stage)
+{
+    internal static LivePerformanceHudBrief? From(LivePerformanceHudDisplaySnapshot? copy) => copy is null ? null
+        : new(copy.Visible, copy.CoreLevel, copy.Placement is { } p ? new[] { p.Left, p.Top, p.Width, p.Height } : null,
+            copy.Sensors ?? Array.Empty<string>(), copy.CaptureExcluded, copy.Stage);
+}
 internal sealed record LivePerformanceRequest(string Action, string? Lease = null, uint AppId = 0,
     bool? Enabled = null, int? Detail = null, int? Corner = null, bool? Transparent = null, int? RefreshMs = null,
     bool? Suspended = null, string? TextColor = null);
@@ -81,11 +91,16 @@ internal sealed class LivePerformanceController : IAsyncDisposable
     private bool _suspended;
     private long _epoch;
     private long _usageEpoch;
+    // 3.5.3: anti-cheat safe mode (AntiCheatProtectionMonitor.Engaged). While it is engaged no frame collector starts,
+    // no game process is opened and the overlay stays hidden, whatever the user's pause list says.
+    private readonly Func<bool> _blocked;
+    internal const string AntiCheatStatus = "AntiCheat";
 
     internal LivePerformanceController(LivePerformanceSettingsStore store, ILivePerformanceRuntime runtime,
-        Func<long>? clock = null)
+        Func<long>? clock = null, Func<bool>? blocked = null)
     {
         (_store, _runtime, _clock) = (store, runtime, clock ?? (() => Environment.TickCount64));
+        _blocked = blocked ?? (() => false);
         _options = store.Load();
         _status = _options.Enabled ? "Idle" : "Off";
         if (_runtime is ILivePerformanceHudDisplayRuntime display) display.BindDisplayProof(CopySubscriptionProof);
@@ -94,12 +109,13 @@ internal sealed class LivePerformanceController : IAsyncDisposable
 
     internal LivePerformanceState Read()
     {
+        var hud = LivePerformanceHudBrief.From((_runtime as ILivePerformanceHudDiagnosticsRuntime)?.CopyHudDiagnostics());
         lock (_stateGate) {
             bool expired = _lease is not null && _clock() >= _deadline;
             return new(_options.Enabled, _options.Detail, _options.Corner, _options.Transparent,
                 _options.RefreshMs, expired ? "LeaseExpired" : _status, expired ? 0 : _appId,
                 expired ? null : _lease, expired ? 0 : _sequence,
-                expired || _sampleTick == 0 ? null : Math.Max(0, _clock() - _sampleTick), _suspended, _options.TextColor);
+                expired || _sampleTick == 0 ? null : Math.Max(0, _clock() - _sampleTick), _suspended, _options.TextColor, hud);
         }
     }
 
@@ -221,6 +237,7 @@ internal sealed class LivePerformanceController : IAsyncDisposable
     {
         if (_cleanupFailed) { SetStatus("CleanupFailed"); return; }
         if (_worker is { IsCompleted: false }) return;
+        if (Blocked()) { _hasSource = false; _runtime.Hide(); SetStatus(AntiCheatStatus); return; }
         _cancellation?.Dispose();
         _cancellation = new();
         string? lease;
@@ -262,6 +279,7 @@ internal sealed class LivePerformanceController : IAsyncDisposable
                         else { _sequence = _sampleTick = 0; }
                     }
                     bool hasBounds = source.TryGetBounds(out var bounds);
+                    if (Blocked()) { _runtime.Hide(); return; }
                     lock (_stateGate) {
                         if (lifetime.IsCancellationRequested || _lease != lease || _clock() >= _deadline
                             || epoch != Interlocked.Read(ref _epoch) || _suspended) return;
@@ -292,6 +310,7 @@ internal sealed class LivePerformanceController : IAsyncDisposable
                     if (_lease != lease) break;
                     if (_clock() >= _deadline) { _lease = null; final = "LeaseExpired"; break; }
                 }
+                if (Blocked()) { final = AntiCheatStatus; break; }
                 if(source is ILivePerformanceAssociationRefresh association
                     &&!await association.RefreshAssociationAsync(lifetime.Token).ConfigureAwait(false))
                 {final="TargetUnavailable";break;}
@@ -335,6 +354,7 @@ internal sealed class LivePerformanceController : IAsyncDisposable
         lock (_stateGate) _runtime.Configure((_options with { Enabled = _options.Enabled && _lease is not null && !_suspended }).Hud);
     }
     private void SetStatus(string value) { lock (_stateGate) _status = value; }
+    private bool Blocked() { try { return _blocked(); } catch (Exception) { return true; } }
     private sealed record UsageSample(LivePerformanceHudUsage Value, long Tick, long Epoch);
     private LivePerformanceResult Result(bool ok, string? error = null) => new(ok, Read(), error);
     public async ValueTask DisposeAsync()

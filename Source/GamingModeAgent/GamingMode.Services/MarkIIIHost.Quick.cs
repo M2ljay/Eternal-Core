@@ -9,7 +9,7 @@ namespace GamingMode.Services;
 
 // Eternal Core 3.4.8 (docs/eternal/QUICK-SETTINGS.md, QuickSettings.cs): Quick Access > Core's desktop toggles. Local only:
 //   GET  /core/quick         HDR, the performance overlay level, the running game and its profile
-//   POST /core/quick         {hdr?: bool, overlay?: "off"|"fps"|"compact"|"full"}
+//   POST /core/quick         {hdr?: bool, overlay?: "off"|"fps"|"compact"|"full", overlayCorner?, overlaySource?}
 //   POST /core/quick/game    {appId, enabled?, frameLimit?, antiLag?, lossless?, hdr?}
 // Each answers the same shape. Relays in main.py (core_quick, core_quick_set, core_quick_game) add the plugin's own
 // per-game frame limit, Anti-Lag and Lossless Scaling. Per-game HDR is applied by the Mark III loop (every 5 s).
@@ -100,7 +100,7 @@ internal sealed partial class MarkIIIHost
 					state = QuickHdrPolicy.UserChanged(state, RunningAppId(), on);
 				}
 			}
-			if (request.Overlay is { } level) state = state with { Overlay = level };
+			state = QuickSettingsPolicy.Apply(state, request); // 3.5.3: level, corner and source
 			SaveQuick(state);
 			return Results.Json(QuickView());
 		}));

@@ -288,8 +288,10 @@ Anti-cheat safe mode released: no protected game is detected any more (it was en
   turn on *Treat every game as protected*.
 - An anti-cheat driver that stays loaded after its game exits (mhyprot is known for this) keeps protection on until
   it unloads or Windows restarts. The log says which service it is.
-- Other agent features that observe games are not paused: the live performance HUD (PresentMon, which uses ETW),
-  per-game audio volume, Steam overlay brokers, Launch Curtain and the QAM focus guard. See
+- Core's performance overlay (3.5.3, the live performance HUD: PresentMon, which uses ETW) stays off while safe mode is
+  engaged: no frame collector starts and the game process is not opened (docs/eternal/CORE-UI.md).
+- Other agent features that observe games are not paused: per-game audio volume, Steam overlay brokers, Launch
+  Curtain and the QAM focus guard. See
   [ARCHITECTURE-NOTES.md §4](ARCHITECTURE-NOTES.md#4-mark-ii-changes).
 
 ### Big Picture menu after a non-Steam game (upstream #22)

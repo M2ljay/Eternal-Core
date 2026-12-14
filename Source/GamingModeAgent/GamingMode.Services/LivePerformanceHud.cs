@@ -58,7 +58,7 @@ internal sealed class LivePerformanceHud : IDisposable
             if (_pending is not null) Interlocked.Increment(ref _coalesced);
             _pending = new(sample, usage, bounds, foreground); _requestedVisible = true;
             if (_thread is null) {
-                _thread = new Thread(Run) { IsBackground = true, Name = "Playhub performance HUD" };
+                _thread = new Thread(Run) { IsBackground = true, Name = "Core performance overlay" };
                 _thread.SetApartmentState(ApartmentState.STA); _thread.Start();
             }
             Queue();
@@ -208,7 +208,8 @@ internal sealed class LivePerformanceHud : IDisposable
                 sample?.Sequence ?? 0, surface?.Draws ?? 0, surface?.CompletedDraws ?? 0, surface?.FailedDraws ?? 0,
                 Interlocked.Read(ref _published), Interlocked.Read(ref _coalesced), surface?.BufferedPoints ?? 0,
                 surface?.MaximumDrawMicroseconds ?? 0, surface?.AverageDrawMicroseconds ?? 0,
-                surface?.LastDrawFailure ?? LastFailure, _nativeDisplay?.CopyDiagnostics()));
+                surface?.LastDrawFailure ?? LastFailure, _nativeDisplay?.CopyDiagnostics(),
+                surface is null ? null : LivePerformanceCoreLook.Name(surface.Level), surface?.Sensors, window?.CaptureExcluded ?? false));
         } catch (Exception) { /* Diagnostics never replace drawing/cleanup failures. */ }
     }
 
@@ -243,6 +244,7 @@ internal sealed class LivePerformanceHud : IDisposable
         internal string? WindowClass { get; private set; }
         internal uint WindowThreadId { get; private set; }
         internal long ExtendedStyle { get; private set; }
+        internal bool CaptureExcluded { get; private set; }
         internal LivePerformanceHudPlacement? Placement => _placement;
         internal HudWindow(Action foregroundChanged, long instanceId)
         {
@@ -266,6 +268,9 @@ internal sealed class LivePerformanceHud : IDisposable
                 var name = new System.Text.StringBuilder(256);
                 if (Native.GetClassName(_hwnd, name, name.Capacity) > 0) WindowClass = name.ToString();
                 WindowThreadId = Native.GetWindowThreadProcessId(_hwnd, out _);
+                // 3.5.3: kept out of screenshots, recordings and streams where Windows allows it (Windows 10 2004+,
+                // WDA_EXCLUDEFROMCAPTURE); on older Windows the call fails and the overlay is captured like any window.
+                try { CaptureExcluded = Native.SetWindowDisplayAffinity(_hwnd, 0x11); } catch (EntryPointNotFoundException) { CaptureExcluded = false; }
                 HwndSource.FromHwnd(_hwnd)?.AddHook(WindowMessage);
             };
             Closed += (_, _) => { StopDrawing(); Unhook(); };
@@ -275,11 +280,17 @@ internal sealed class LivePerformanceHud : IDisposable
             LivePerformanceHudUsage? usage, LivePerformanceHudBounds bounds, Func<bool> foreground)
         {
             long now = Environment.TickCount64;
-            Surface.SetData(settings, sample, usage, now);
             var rectangle = new Native.Rect { Left = bounds.Left, Top = bounds.Top, Right = bounds.Left + bounds.Width, Bottom = bounds.Top + bounds.Height };
             nint monitor = Native.MonitorFromRect(ref rectangle, 2);
             double dpi = Native.GetDpiForMonitor(monitor, 0, out uint x, out _) == 0 ? x : 96;
-            var placement = LivePerformanceHudGeometry.Place(bounds, settings, dpi);
+            if (!double.IsFinite(dpi) || dpi < 48 || dpi > 768) dpi = 96;
+            // 3.5.3: Core's look and size (LivePerformanceCoreLook): the monitor's DPI, and never smaller than a
+            // 1080p-equivalent of the game's window; one of the four corners.
+            double scale = LivePerformanceCoreLook.Scale(dpi, bounds.Height);
+            Surface.SetData(settings, sample, usage, now, scale * 96 / dpi);
+            var place = LivePerformanceCoreLook.Place(bounds.Left, bounds.Top, bounds.Width, bounds.Height,
+                Surface.LayoutWidth, Surface.LayoutHeight, scale, CornerOf(settings.Position));
+            var placement = new LivePerformanceHudPlacement(place.Left, place.Top, place.Width, place.Height);
             // Geometry updates preserve stacking. A separate bounded repair
             // below handles games that later promote themselves above us.
             // Never reassert HWND_TOPMOST on each frame: an injected Steam
@@ -305,10 +316,17 @@ internal sealed class LivePerformanceHud : IDisposable
             if (!foreground()) { Conceal(); return false; }
             Opacity = 1;
             if (!_expiry.IsEnabled) _expiry.Start();
-            if (settings.Detail >= 2 && !_drawing) { CompositionTarget.Rendering += Render; _drawing = true; }
-            else if (settings.Detail < 2 && _drawing) { CompositionTarget.Rendering -= Render; _drawing = false; }
+            if (Surface.HasGraph && !_drawing) { CompositionTarget.Rendering += Render; _drawing = true; }
+            else if (!Surface.HasGraph && _drawing) { CompositionTarget.Rendering -= Render; _drawing = false; }
             return true;
         }
+
+        internal static CoreOverlayCorner CornerOf(HudPosition position) => position switch {
+            HudPosition.TopRight => CoreOverlayCorner.TopRight,
+            HudPosition.BottomLeft or HudPosition.BottomCenter => CoreOverlayCorner.BottomLeft,
+            HudPosition.BottomRight => CoreOverlayCorner.BottomRight,
+            _ => CoreOverlayCorner.TopLeft
+        };
 
         internal void Conceal() { StopDrawing(); Unhook(); if (IsVisible) Hide(); _placement = null; _stacking.Reset(); }
         private void Render(object? sender, EventArgs args) => Surface.Tick(Environment.TickCount64);
@@ -348,6 +366,7 @@ internal sealed class LivePerformanceHud : IDisposable
         [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] internal static extern nint SetWindowLongPtr(nint hwnd, int index, nint value);
         [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);
         [DllImport("user32.dll")] internal static extern nint MonitorFromRect(ref Rect rect, uint flags);
+        [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static extern bool SetWindowDisplayAffinity(nint hwnd, uint affinity);
         [DllImport("shcore.dll")] internal static extern int GetDpiForMonitor(nint monitor, int type, out uint x, out uint y);
         [DllImport("user32.dll")] internal static extern nint SetWinEventHook(uint min, uint max, nint module, WinEventCallback callback, uint process, uint thread, uint flags);
         [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static extern bool UnhookWinEvent(nint hook);

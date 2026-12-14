@@ -3,7 +3,7 @@ import { readOwnedGameApp, resolveOwnedGameApp, readOwnedGameRoute, readOwnedNat
 import { call } from "../controlBackend";
 import { steamAppId } from "../controlledQamFocus";
 import { performanceOverlayMatches, performanceActivationMatches, performanceNativeVisibilityMatches } from "./steamPerformanceOverlayIdentity";
-import { createLivePerformanceController, type LivePerformanceRequest, type LivePerformanceResponse } from "./livePerformanceController";
+import { createLivePerformanceController, type LivePerformanceOptions, type LivePerformanceRequest, type LivePerformanceResponse } from "./livePerformanceController";
 import { steamPerformanceMonitor, type SteamMonitorWindow } from "./steamPerformanceMonitor";
 
 export const PERFORMANCE_SOURCE = "playhub.performance-monitor.source";
@@ -91,7 +91,9 @@ export function livePerformanceRuntime() {
   if (!controller) controller = createLivePerformanceController({
     get: () => call("get_live_performance"),
     send: request => call<[LivePerformanceRequest], LivePerformanceResponse>("set_live_performance", request),
-    app: runningApp, resolveApp: async () => resolveOwnedGameApp(steamAppId(performanceMonitorHost().SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID)), suspended: menuOpen,
+    app: runningApp, resolveApp: async () => resolveOwnedGameApp(steamAppId(performanceMonitorHost().SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID)),
+    // 3.5.3: Core's overlay also stays hidden while Warp (Core's launch screen) is up.
+    suspended: () => menuOpen() || warpShowing(),
     schedule: (callback, delay) => window.setTimeout(callback, delay), cancel: timer => window.clearTimeout(timer as number),
     suspendSteam: () => suspendSteamMonitor(),
   });
@@ -181,6 +183,16 @@ function watchSteamMenus(refresh: () => void) {
     patches.clear();
   };
 }
+// 3.5.3: Warp (Core's launch screen, coreLaunchScreen.ts LAUNCH_ROOT_ID) keeps Core's overlay hidden.
+function warpShowing() {
+  try { return !!(performanceMonitorHost() as any).document?.getElementById?.("core-launch-screen"); } catch { return false; }
+}
+const CORE_OVERLAY_DRIVER = Symbol.for("core.performanceOverlay.driver.v1");
+function publishCoreOverlayDriver(driver: unknown) {
+  const slot = globalThis as any;
+  slot[CORE_OVERLAY_DRIVER] = driver;
+  return () => { if (slot[CORE_OVERLAY_DRIVER] === driver) delete slot[CORE_OVERLAY_DRIVER]; };
+}
 export function installLivePerformance() {
   const instance = livePerformanceRuntime();
   instance.start();
@@ -189,5 +201,14 @@ export function installLivePerformance() {
       void instance.holdSteamMonitor().catch(() => {});
   } catch { /* A blocked browser store does not change the user's Steam counter. */ }
   const stopMenus = watchSteamMenus(() => { void instance.refresh(); });
-  return () => { stopMenus(); instance.dispose(); if (controller === instance) controller = undefined; };
+  // 3.5.3 (core3503Perf.ts): Quick Access > Core's performance overlay drives this HUD (Core's overlay) through the driver,
+  // published under core3503Perf's global symbol (CORE_OVERLAY_DRIVER_KEY).
+  const unregister = publishCoreOverlayDriver({
+    read: () => { const state = instance.read().state; return state ? { enabled: state.enabled, detail: state.detail, corner: state.corner, status: state.status, hud: (state as any).hud } : null; },
+    change: async (options: Partial<LivePerformanceOptions>) => { if (!instance.read().state) await instance.refresh(); return instance.change(options); },
+    refresh: () => instance.refresh(),
+    holdSteam: () => instance.holdSteamMonitor(),
+    releaseSteam: () => instance.restoreSteamMonitor(),
+  });
+  return () => { unregister(); stopMenus(); instance.dispose(); if (controller === instance) controller = undefined; };
 }

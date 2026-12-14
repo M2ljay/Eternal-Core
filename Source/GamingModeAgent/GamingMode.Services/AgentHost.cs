@@ -362,7 +362,8 @@ public static class AgentHost
 				var gameBarGuide = new GameBarGuideService(WindowsXboxGameBar.ToggleVerified, () => Environment.TickCount64);
 				var frameCollector = new PresentMonFrameCollector(Path.Combine(AppContext.BaseDirectory, "PresentMon", "PresentMon.exe"));
 				await using var livePerformance = new LivePerformanceController(new LivePerformanceSettingsStore(),
-					new LivePerformanceRuntime(windowFocus, Path.Combine(AppContext.BaseDirectory, "PresentMon", "PresentMon.exe")));
+					new LivePerformanceRuntime(windowFocus, Path.Combine(AppContext.BaseDirectory, "PresentMon", "PresentMon.exe")),
+					blocked: () => antiCheat.Engaged); // 3.5.3: Core's overlay stays off in anti-cheat safe mode
 				using var livePerformanceLifetime = new LivePerformanceLifetime(livePerformance, app.Lifetime.ApplicationStopping);
 				using var xboxProfileForeground = new XboxProfileForegroundService(logger.Info);
 				manager.ModeTransitionStarted += livePerformance.Invalidate;

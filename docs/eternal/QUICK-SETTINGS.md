@@ -1,4 +1,4 @@
-# Quick Access > Core: desktop quick toggles (3.4.8)
+# Quick Access > Core: desktop quick toggles (3.4.8; performance overlay drawn by Core since 3.5.3)
 
 Gemini's 3.4.8 spec (design-3.4.8-gemini-spec.md §2, QUEUE-3.4.8 item 61) replaces *Windows power mode* with desktop
 quick toggles: **HDR output**, a **Performance overlay** segmented control (Off | FPS | Compact | Full) and **Per-game
@@ -13,11 +13,13 @@ Relays in `main.py` (call them from the panel): `core_quick()`, `core_quick_set(
 Mark III endpoint) and answer the same shape, or `{}` when the agent is down:
 
     GET  /core/quick
-    POST /core/quick       {hdr?: bool, overlay?: "off"|"fps"|"compact"|"full"}
+    POST /core/quick       {hdr?: bool, overlay?: "off"|"fps"|"compact"|"full",
+                            overlayCorner?: "top-left"|"top-right"|"bottom-left"|"bottom-right", overlaySource?: "core"|"steam"}
     POST /core/quick/game  {appId, enabled?, frameLimit? (30-300, null clears), antiLag?, lossless?, hdr?}
 
     { hdr: {supported, on},
-      overlay: {supported, levels: ["off","fps","compact","full"], level},
+      overlay: {supported, levels: ["off","fps","compact","full"], level,
+                corners: ["top-left","top-right","bottom-left","bottom-right"], corner, sources: ["core","steam"], source},
       game: {appId|null, name|null,
              supported: {frameLimit, antiLag, lossless, hdr},
              profile: {enabled, frameLimit|null, antiLag, lossless, hdr}} }
@@ -30,7 +32,7 @@ Windows refused 409 `hdr-refused` (the relays then answer `{}`: show one plain s
 | Toggle | How | Feasible |
 | --- | --- | --- |
 | HDR output | The display Big Picture is on (the primary). Windows 11 24H2+: `DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2` (HDR supported, HDR enabled by the user) and `DISPLAYCONFIG_SET_HDR_STATE`; before 24H2: `GET_ADVANCED_COLOR_INFO` / `SET_ADVANCED_COLOR_STATE` (`WindowsDisplays.PrimaryHdr`, `SetPrimaryHdr`). Settings' own *Use HDR* switch: no rights needed. | Yes |
-| Performance overlay | Steam's own performance monitor: off; *FPS only* (detail 1); *FPS, CPU and GPU* (detail 3) for Compact; *Full details* (4). The agent keeps the chosen level; only Big Picture can switch Steam's monitor, so the panel applies it with `src/coreQuickOverlay.ts` (`applyOverlayLevel(level)` after the answer; `watchOverlayLevel(cb)` reports a change made in Steam's settings, to send back with `core_quick_set`). AMD's metrics overlay is not used: ADLX has no call to show it. | Yes (all four levels) |
+| Performance overlay | 3.5.3: **Core's own overlay** by default (the agent's HUD in Core's look, CORE-UI.md "3.5.3 Core performance overlay"): FPS (detail 1), Compact (3: FPS, CPU %, GPU %, temperatures), Full (4: adds the frame-time graph, clocks, VRAM, RAM, power), in the corner chosen (`overlayCorner`, top left by default), with Steam's monitor held off. `overlaySource: "steam"` (Quick Access > Performance > Drawn by: Steam) uses Steam's own performance monitor instead: *FPS only* (1), *FPS, CPU and GPU* (3), *Full details* (4); Core's overlay is turned off first. Never both. The agent keeps level, corner and source; the panel applies them with `src/coreQuickOverlay.ts` (`syncOverlay(answer.overlay)` after every answer: Core's overlay through the HUD lease `livePerformanceRuntime.ts`, Steam's monitor through client settings). AMD's metrics overlay is not used: ADLX has no call to show it. | Yes (all four levels, both drawers) |
 | Per-game profile | Keyed by Steam app id, for the running game (the agent reads Steam's `RunningAppID`; the name from its app manifest). Stored in `%APPDATA%\GamingMode\quick-settings.json`. | Yes |
 | Frame limit | Radeon Chill with min = max = the limit, through the AMD ADLX helper the plugin already ships (`quick_settings/amd/adlx_helper.exe`), written into quick settings' own per-game profile, which applies it when the game starts and restores the previous Radeon state when it ends. AMD only; `supported` follows the helper's Chill support. No NVIDIA or Intel path here (the NVIDIA frame limit stays in Game settings). | AMD: yes; else `false` |
 | AMD Anti-Lag | The same helper and profile. AMD runs Chill and Anti-Lag not together: a frame limit wins, Anti-Lag answers false. | AMD: yes; else `false` |
@@ -47,16 +49,19 @@ Not done (report to Vonn): a frame limit on NVIDIA/Intel from this panel; AMD's 
 
 Agent: `QuickSettings.cs` (pure: state, checks, answer, per-game HDR), `MarkIIIHost.Quick.cs` (endpoints, loop),
 `ConsoleGuards.Windows.cs` (`WindowsDisplays` HDR). Plugin: `main.py` (relays, quick settings hand-off),
-`src/coreQuickOverlay.ts` (Steam's monitor). Tests: `CoreHealth.Tests` (`QuickSettingsTests.cs`),
-`tests/core348sys.test.mjs`.
+`src/coreQuickOverlay.ts` (the drawer: Core's overlay or Steam's monitor), `src/core3503Perf.ts` (corners, sources, HUD
+options, the in-game check). Agent overlay: `LivePerformanceCoreLook.cs`, `LivePerformanceHudSurface.cs`,
+`LivePerformanceHud.cs`. Tests: `CoreHealth.Tests` (`QuickSettingsTests.cs`, `Core3503PerfTests.cs`),
+`tests/core348sys.test.mjs`, `tests/core3503-perf.test.mjs`.
 
 ## TV checks (Windows only)
 
 1. HDR toggle on and off from Quick Access > Core: the TV switches like Settings > Display > Use HDR; no window, no prompt.
    On a display without HDR the toggle is unavailable. (Windows 11 24H2's HDR calls are new: if the toggle does nothing,
    `agent.log` says *Windows refused*.)
-2. Overlay Off / FPS / Compact / Full in a game: Steam's monitor shows nothing / FPS / FPS-CPU-GPU / full details;
-   changing it in Steam's settings moves the segmented control.
+2. Overlay Off / FPS / Compact / Full in a game: Core's overlay shows nothing / FPS / FPS-CPU-GPU / full details in the
+   chosen corner, Steam's monitor never at the same time. With Drawn by: Steam, Steam's monitor shows the levels instead
+   (3.5.3; the full list is in CORE-UI.md "3.5.3 Core performance overlay").
 3. A game with per-game HDR on: start it with HDR off, HDR comes on; quit, HDR goes off. Switch HDR off by hand during the
    game: it stays off and isn't touched at the end.
 4. AMD (Vonn's Radeon): per-game frame limit 60 in a game: the game holds 60 fps (Radeon Chill); quit: Radeon's previous

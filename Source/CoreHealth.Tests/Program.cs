@@ -208,6 +208,7 @@ FoldRetireTests.Run(Check);
 Core348Tests.Run(Check);
 // 3.4.8: Quick Access > Core's HDR, overlay level and per-game profiles (QuickSettingsTests.cs).
 QuickSettingsTests.Run(Check);
+Core3503PerfTests.Run(Check);
 // 3.4.15: Quick Access > Core's display mode and VRR (QuickDisplayTests.cs).
 QuickDisplayTests.Run(Check);
 // 3.5.1: the whole-console backup's discovery (ConsoleBackupDiscoveryTests.cs).

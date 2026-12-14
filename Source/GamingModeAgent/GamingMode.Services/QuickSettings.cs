@@ -10,8 +10,10 @@ namespace GamingMode.Services;
 
 // Eternal Core 3.4.8 (docs/eternal/QUICK-SETTINGS.md): Quick Access > Core's desktop toggles. What the agent owns:
 // - HDR on the display Big Picture is on (Windows' advanced colour, no administrator rights; WindowsDisplays);
-// - the performance overlay level the user chose ("off", "fps", "compact", "full"), kept here and drawn by Steam's own
-//   performance monitor, which only Big Picture can switch (the plugin's coreQuickOverlay.ts applies it);
+// - the performance overlay level the user chose ("off", "fps", "compact", "full"), kept here. 3.5.3: drawn by Core's own
+//   overlay (the agent's HUD in Core's look, LivePerformanceCoreLook.cs) in the corner chosen here ("top-left" default),
+//   or, when the source is "steam", by Steam's own performance monitor, which only Big Picture can switch; the plugin's
+//   coreQuickOverlay.ts applies either, and never both at once;
 // - per-game profiles, keyed by Steam app id: whether the profile is on, and its HDR, applied when that game starts and
 //   put back when it ends (QuickHdrPolicy). Frame limit, AMD Anti-Lag and Lossless Scaling live in the plugin's own
 //   per-game profiles (quick_settings: Radeon through AMD's ADLX helper, Lossless Scaling through its own settings), which
@@ -36,17 +38,21 @@ internal sealed record QuickHdrApplied(uint AppId, bool Before, bool? Set, bool 
 internal sealed record QuickSettingsState
 {
 	public string Overlay { get; init; } = "off";
+	public string OverlayCorner { get; init; } = "top-left";
+	public string OverlaySource { get; init; } = "core";
 	public Dictionary<string, QuickGameProfile> Games { get; init; } = new(StringComparer.Ordinal);
 	public QuickHdrApplied? Applied { get; init; }
 }
 
-internal sealed record QuickSetRequest(bool? Hdr, string? Overlay);
+internal sealed record QuickSetRequest(bool? Hdr, string? Overlay, string? OverlayCorner = null, string? OverlaySource = null);
 
 internal sealed record QuickGameRequest(uint AppId, bool? Enabled, bool FrameLimitGiven, int? FrameLimit, bool? AntiLag, bool? Lossless, bool? Hdr);
 
 internal static class QuickSettingsPolicy
 {
 	internal static readonly string[] OverlayLevels = { "off", "fps", "compact", "full" };
+	internal static readonly string[] OverlayCorners = { "top-left", "top-right", "bottom-left", "bottom-right" };
+	internal static readonly string[] OverlaySources = { "core", "steam" };
 	internal const int MinFrameLimit = 30, MaxFrameLimit = 300, MaxGames = 500;
 	internal const string FileName = "quick-settings.json";
 
@@ -72,7 +78,13 @@ internal static class QuickSettingsPolicy
 		foreach ((string key, QuickGameProfile profile) in (state.Games ?? new()).Take(MaxGames))
 			if (ValidAppId(key, out uint _) && profile is not null)
 				games[key] = profile with { FrameLimit = profile.FrameLimit is int limit && limit is >= MinFrameLimit and <= MaxFrameLimit ? limit : null, Name = Short(profile.Name) };
-		return state with { Overlay = OverlayLevels.Contains(state.Overlay) ? state.Overlay : "off", Games = games };
+		return state with
+		{
+			Overlay = OverlayLevels.Contains(state.Overlay) ? state.Overlay : "off",
+			OverlayCorner = OverlayCorners.Contains(state.OverlayCorner) ? state.OverlayCorner : "top-left",
+			OverlaySource = OverlaySources.Contains(state.OverlaySource) ? state.OverlaySource : "core",
+			Games = games,
+		};
 	}
 
 	internal static bool ValidAppId(string? text, out uint appId) =>
@@ -93,16 +105,30 @@ internal static class QuickSettingsPolicy
 		return null;
 	}
 
-	// POST /core/quick {hdr?: bool, overlay?: "off"|"fps"|"compact"|"full"}. Error: "bad-request".
+	// POST /core/quick {hdr?: bool, overlay?: "off"|"fps"|"compact"|"full", overlayCorner?: "top-left"|"top-right"|
+	// "bottom-left"|"bottom-right", overlaySource?: "core"|"steam"}. Error: "bad-request".
 	internal static (QuickSetRequest? Request, string? Error) ParseSet(IReadOnlyDictionary<string, string?>? body)
 	{
-		if (body is null || body.Keys.Any(key => key is not ("hdr" or "overlay"))) return (null, "bad-request");
+		if (body is null || body.Keys.Any(key => key is not ("hdr" or "overlay" or "overlayCorner" or "overlaySource"))) return (null, "bad-request");
 		string? error = null;
 		bool? hdr = Bool(body, "hdr", ref error);
-		string? overlay = null;
-		if (body.TryGetValue("overlay", out string? level)) { if (level is not null && OverlayLevels.Contains(level)) overlay = level; else error = "bad-request"; }
-		return error is null ? (new QuickSetRequest(hdr, overlay), null) : (null, error);
+		string? One(string name, string[] allowed)
+		{
+			if (!body.TryGetValue(name, out string? value)) return null;
+			if (value is not null && allowed.Contains(value)) return value;
+			error = "bad-request";
+			return null;
+		}
+		string? overlay = One("overlay", OverlayLevels), corner = One("overlayCorner", OverlayCorners), source = One("overlaySource", OverlaySources);
+		return error is null ? (new QuickSetRequest(hdr, overlay, corner, source), null) : (null, error);
 	}
+
+	internal static QuickSettingsState Apply(QuickSettingsState state, QuickSetRequest request) => state with
+	{
+		Overlay = request.Overlay ?? state.Overlay,
+		OverlayCorner = request.OverlayCorner ?? state.OverlayCorner,
+		OverlaySource = request.OverlaySource ?? state.OverlaySource,
+	};
 
 	// POST /core/quick/game {appId, enabled?, frameLimit? (30-300, or null to clear), antiLag?, lossless?, hdr?}.
 	internal static (QuickGameRequest? Request, string? Error) ParseGame(IReadOnlyDictionary<string, string?>? body)
@@ -149,7 +175,7 @@ internal static class QuickSettingsPolicy
 		return new
 		{
 			hdr = new { supported = hdrSupported, on = hdrSupported && hdrOn },
-			overlay = new { supported = true, levels = OverlayLevels, level = state.Overlay },
+			overlay = new { supported = true, levels = OverlayLevels, level = state.Overlay, corners = OverlayCorners, corner = state.OverlayCorner, sources = OverlaySources, source = state.OverlaySource },
 			game = new
 			{
 				appId = appId == 0 ? (uint?)null : appId,

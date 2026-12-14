@@ -10,8 +10,64 @@ namespace GamingMode.Services;
 // Intel and every failure answer null, and the Usage page leaves the value out. Read at most once every two seconds; a
 // vendor whose library fails to load is not tried again for ten minutes. The CPU has no such source on Windows (its
 // sensors need a kernel driver, which Core does not install), so it is not read at all.
+// 3.5.3 (Core performance overlay): ReadSensors adds, from the same libraries and the same calls' neighbours, the
+// hotspot temperature, the graphics clock and the board power: AMD's PM log sensors 27 (hotspot), 1 (GFXCLK, MHz) and
+// 23 (ASIC power, W); NVIDIA's nvmlDeviceGetClockInfo (graphics, MHz) and nvmlDeviceGetPowerUsage (mW). Cached for one
+// second. A sensor the card does not report is null.
+internal readonly record struct GpuSensorReading(double? TemperatureC, double? HotspotC, double? ClockMhz, double? PowerW);
+
 internal static class GpuTemperature
 {
+	private static (long At, GpuSensorReading Value) _lastSensors = (0, default);
+
+	internal static GpuSensorReading ReadSensors()
+	{
+		if (!OperatingSystem.IsWindows()) return default;
+		long now = Environment.TickCount64;
+		lock (Sync)
+		{
+			if (_lastSensors.At != 0 && now - _lastSensors.At < 1000) return _lastSensors.Value;
+			GpuSensorReading value = NvidiaSensors(now) ?? AmdSensors(now) ?? default;
+			_lastSensors = (now, value);
+			return value;
+		}
+	}
+
+	private static GpuSensorReading? NvidiaSensors(long now)
+	{
+		double? temperature = Nvidia(now);
+		if (!_nvidiaReady) return null;
+		try
+		{
+			double? clock = nvmlDeviceGetClockInfo(_nvidiaDevice, 0, out uint mhz) == 0 && mhz is >= 100 and <= 10000 ? mhz : null;
+			double? power = nvmlDeviceGetPowerUsage(_nvidiaDevice, out uint milliwatts) == 0 && milliwatts is > 0 and < 2_000_000 ? milliwatts / 1000.0 : null;
+			return new GpuSensorReading(temperature, null, clock, power);
+		}
+		catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or SEHException)
+		{
+			return new GpuSensorReading(temperature, null, null, null);
+		}
+	}
+
+	private static GpuSensorReading? AmdSensors(long now)
+	{
+		if (now < _amdRetry) return null;
+		double? temperature = Amd(now);
+		if (_adl == IntPtr.Zero || _adlAdapter < 0) return null;
+		try
+		{
+			var log = new PmLogOutput { Size = Marshal.SizeOf<PmLogOutput>(), Sensors = new int[MaxSensors * 2] };
+			if (ADL2_New_QueryPMLogData_Get(_adl, _adlAdapter, ref log) != 0) return new GpuSensorReading(temperature, null, null, null);
+			double? Sensor(int index, double minimum, double maximum) =>
+				log.Sensors[index * 2] != 0 && log.Sensors[index * 2 + 1] > minimum && log.Sensors[index * 2 + 1] < maximum ? log.Sensors[index * 2 + 1] : null;
+			return new GpuSensorReading(temperature, Sensor(HotspotSensor, 0, 130), Sensor(GfxClockSensor, 99, 10001), Sensor(AsicPowerSensor, 0, 2000));
+		}
+		catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or SEHException)
+		{
+			return new GpuSensorReading(temperature, null, null, null);
+		}
+	}
+
 	private static readonly object Sync = new();
 	private static (long At, double? Value) _last = (0, null);
 	private static long _nvidiaRetry, _amdRetry;
@@ -85,6 +141,8 @@ internal static class GpuTemperature
 	}
 
 	private const int MaxSensors = 256, EdgeSensor = 8; // ADL_PMLOG_MAX_SENSORS, ADL_PMLOG_TEMPERATURE_EDGE
+	// ADL_PMLOG_CLK_GFXCLK, ADL_PMLOG_ASIC_POWER, ADL_PMLOG_TEMPERATURE_HOTSPOT (ADL SDK ADLSensorType).
+	private const int GfxClockSensor = 1, AsicPowerSensor = 23, HotspotSensor = 27;
 
 	// ADLPMLogDataOutput: int size; ADLSingleSensorData { int supported; int value; } sensors[256].
 	[StructLayout(LayoutKind.Sequential)]
@@ -101,6 +159,9 @@ internal static class GpuTemperature
 	[DllImport("nvml.dll")] private static extern int nvmlDeviceGetHandleByIndex_v2(uint index, out IntPtr device);
 	// sensorType 0 = NVML_TEMPERATURE_GPU.
 	[DllImport("nvml.dll")] private static extern int nvmlDeviceGetTemperature(IntPtr device, int sensorType, out uint celsius);
+	// clockType 0 = NVML_CLOCK_GRAPHICS (MHz); power in milliwatts.
+	[DllImport("nvml.dll")] private static extern int nvmlDeviceGetClockInfo(IntPtr device, int clockType, out uint mhz);
+	[DllImport("nvml.dll")] private static extern int nvmlDeviceGetPowerUsage(IntPtr device, out uint milliwatts);
 
 	[DllImport("atiadlxx.dll")] private static extern int ADL2_Main_Control_Create(AllocDelegate callback, int connectedOnly, out IntPtr context);
 	[DllImport("atiadlxx.dll")] private static extern int ADL2_Adapter_NumberOfAdapters_Get(IntPtr context, out int count);
