@@ -121,7 +121,7 @@ test("AS6: only the in-game variant carries overlayDocuments", () => {
 test("AS9: Friends, Settings, Performance, Help and Music are no tour steps (off the rail by design)", () => {
   assert.deepEqual(plain(tour.QAM_OFF_RAIL_BY_DESIGN), [3, 4, 5, 6, 7]);
   for (const id of tour.QAM_OFF_RAIL_BY_DESIGN) assert.ok(!tour.QAM_FALLBACK_TABS.includes(id));
-  assert.deepEqual(plain(tour.FALLBACK_PAGES.qam), ["qam-notifications", "qam-core", tour.QAM_USAGE_KEY, tour.QAM_PLAYERS_KEY, "qam-jarvis"]);
+  assert.deepEqual(plain(tour.FALLBACK_PAGES.qam), ["qam-notifications", "qam-core", tour.QAM_USAGE_KEY, tour.QAM_PLAYERS_KEY, tour.QAM_GAME_SETTINGS_KEY, "qam-jarvis"]);
   assert.match(source("coreUiTour.ts"), /if \(!onRail\(id\) && QAM_OFF_RAIL_BY_DESIGN\.includes\(id\)\) continue;\n      if \(!onRail\(id\)\) \{ await skip\(key, title, QAM_NOT_ON_RAIL\); continue; \}/);
 });
 

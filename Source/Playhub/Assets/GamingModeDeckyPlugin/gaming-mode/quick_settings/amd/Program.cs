@@ -20,6 +20,8 @@ using XboxGamingBarHelper.AMD.Settings;
 //   adlx_helper.exe set display_contrast <driver range>
 //   adlx_helper.exe set display_saturation <driver range>
 //   adlx_helper.exe set display_temperature <driver range>
+//   adlx_helper.exe set wfvr <0-3>            (Wait for Vertical Refresh: 0 always off, 1 off unless the app
+//                                              specifies, 2 on unless the app specifies, 3 always on; Core 3.5.4)
 //   adlx_helper.exe set-batch <feature> <value> [<feature> <value> ...]
 //
 // stdout is JSON only; diagnostics go to stderr.
@@ -175,6 +177,7 @@ namespace QuickSettingsAdlx
                 AMDSetting<IADLX3DImageSharpenDesktop> sharpDesktop = null;
                 AMDRadeonBoostSetting boost = null;
                 AMDSetting<IADLX3DEnhancedSync> enhancedSync = null;
+                IADLX3DWaitForVerticalRefresh wfvr = null;
                 if (gpu != null)
                 {
                     try
@@ -220,7 +223,27 @@ namespace QuickSettingsAdlx
                         enhancedSync = new AMDSetting<IADLX3DEnhancedSync>(ADLX.threeDEnhancedSyncP_Ptr_value(syncPtr));
                     }
                     catch (Exception ex) { Console.Error.WriteLine("EnhancedSync: " + ex.Message); }
+                    try
+                    {
+                        var wfvrPtr = ADLX.new_threeDWaitForVerticalRefreshP_Ptr();
+                        services.GetWaitForVerticalRefresh(gpu, wfvrPtr);
+                        wfvr = ADLX.threeDWaitForVerticalRefreshP_Ptr_value(wfvrPtr);
+                    }
+                    catch (Exception ex) { Console.Error.WriteLine("WaitForVerticalRefresh: " + ex.Message); }
                 }
+
+                Func<bool> wfvrSupported = delegate
+                {
+                    if (wfvr == null) return false;
+                    var supportedPtr = ADLX.new_boolP();
+                    return wfvr.IsSupported(supportedPtr) == ADLX_RESULT.ADLX_OK && ADLX.boolP_value(supportedPtr);
+                };
+                Func<int> wfvrMode = delegate
+                {
+                    if (wfvr == null) return -1;
+                    var modePtr = ADLX.new_waitForVerticalRefreshModeP();
+                    return wfvr.GetMode(modePtr) == ADLX_RESULT.ADLX_OK ? (int)ADLX.waitForVerticalRefreshModeP_value(modePtr) : -1;
+                };
 
                 string action = args.Length > 0 ? args[0].ToLowerInvariant() : "status";
                 string appliedFeature = "";
@@ -279,6 +302,10 @@ namespace QuickSettingsAdlx
                             return enhancedSync != null && ApplyVerified(
                                 () => enhancedSync.SetEnabled(on),
                                 () => enhancedSync.IsEnabled() == on);
+                        case "wfvr":
+                            return num >= 0 && num <= 3 && wfvrSupported() && ApplyVerified(
+                                () => wfvr.SetMode((ADLX_WAIT_FOR_VERTICAL_REFRESH_MODE)num),
+                                () => wfvrMode() == num);
                         case "display_brightness":
                             return displayColor != null && displayColor.IsBrightnessSupported() &&
                                 ApplyVerified(() => displayColor.SetBrightness(num), () => displayColor.GetBrightness() == num);
@@ -409,6 +436,13 @@ namespace QuickSettingsAdlx
                 if (enhancedSync != null)
                     sb.Append("\"supported\":").Append(B(enhancedSync.IsSupported()))
                       .Append(",\"enabled\":").Append(B(enhancedSync.IsEnabled()));
+                else sb.Append("\"supported\":false");
+                sb.Append("}");
+
+                // Wait for Vertical Refresh (3.5.4)
+                sb.Append(",\"wfvr\":{");
+                if (wfvrSupported())
+                    sb.Append("\"supported\":true,\"mode\":").Append(I(wfvrMode()));
                 else sb.Append("\"supported\":false");
                 sb.Append("}");
 

@@ -26,7 +26,8 @@ import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
 import { coreUiSetting, fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { bigPictureDoc, triggerCoreSleep } from "./coreSleepPlayer";
-import { CoreThisGame } from "./CoreThisGame"; // 3.5.3 (Living room)
+import { CoreGameSettings } from "./CoreGameSettings"; // 3.5.4 (Core game settings; the Living room rows are its first group)
+import { gsCopy } from "./core3504GameSettings";
 import { livingCopy, sleepRoute } from "./core3503Living";
 import { CoreDiagnosticsSection, CoreUiSection } from "./CoreUiSection";
 import { setUiTourLookSection } from "./CoreUiTourPanel";
@@ -936,27 +937,18 @@ function TvPictureModes({ locale, onPicture }: { locale: string; onPicture: (mod
 // Core's "This game" rows (CoreThisGame.tsx: Use these settings, display mode, HDR, frame cap, sound output, volume,
 // controller layout; Eternal's kit rows, applied at once for the running game and put back when it ends), then AMD
 // Anti-Lag and Lossless Scaling when supported. The profile switch, the frame limit and HDR live in "This game".
-function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game: CoreQuickGame; onBack?: () => void; onChange: (state: CoreQuickState | null) => void }) {
+// 3.5.4 (Core game settings, docs/eternal/GAME-SETTINGS.md): the pane is "Game settings": Back, then one structured pane
+// (CoreGameSettings.tsx): Display & HDR (the Living room rows), AMD Radeon (the frame cap and the driver features the GPU
+// supports), Lossless Scaling, OptiScaler. The old Anti-Lag and Lossless switches moved into their groups.
+function PerGamePane({ locale, game, onBack }: { locale: string; game: CoreQuickGame; onBack?: () => void; onChange: (state: CoreQuickState | null) => void }) {
   const more = qam348Copy(locale);
-  const living = livingCopy(locale);
-  const [profile, setProfile] = React.useState(game.profile);
-  React.useEffect(() => setProfile(game.profile), [game.appId, game.profile.enabled, game.profile.frameLimit, game.profile.antiLag, game.profile.lossless, game.profile.hdr]);
-  const change = (patch: Partial<CoreQuickGame["profile"]>) => {
-    if (game.appId === null) return;
-    setProfile(current => ({ ...current, ...patch }));
-    void setCoreQuickGame({ appId: game.appId, ...patch }).then(value => { if (value) onChange(value); });
-  };
-  const off = !profile.enabled;
+  const words = gsCopy(locale);
   return <Focusable className="ph-quick ph-quick-game" flow-children="column" data-core-quick-panel="game" data-core-quick-game={game.appId ?? ""}>
     <Focusable className="ph-quick-header" flow-children="row">
       {onBack ? <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton> : null}
-      <span className="ph-quick-title">{`${living.thisGame}${game.name ? ` · ${game.name}` : ""}`}</span>
+      <span className="ph-quick-title">{`${words.title}${game.name ? ` · ${game.name}` : ""}`}</span>
     </Focusable>
-    {game.appId !== null ? <CoreThisGame appId={game.appId} locale={locale} title={false} /> : null}
-    {game.supported.antiLag || game.supported.lossless ? <Focusable className={`ph-quick-card ph-quick-toggles${off ? " ph-quick-off" : ""}`} flow-children="column">
-      {game.supported.antiLag ? <QuickToggle id="anti-lag" label={more.antiLag} on={profile.antiLag} disabled={off || profile.frameLimit !== null} onChange={on => change({ antiLag: on })} /> : null}
-      {game.supported.lossless ? <QuickToggle id="lossless" label={more.lossless} on={profile.lossless} disabled={off} onChange={on => change({ lossless: on })} /> : null}
-    </Focusable> : null}
+    {game.appId !== null ? <CoreGameSettings appId={game.appId} locale={locale} title={false} /> : null}
   </Focusable>;
 }
 

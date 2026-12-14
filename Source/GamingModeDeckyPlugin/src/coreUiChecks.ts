@@ -42,6 +42,7 @@ import { checkPerfOverlay3502 } from "./core3502M1";
 import { checks3502Control } from "./core3502Control";
 import { checks3502Achievements } from "./core3502Achievements";
 import { checks3503Players } from "./core3503Players";
+import { checks3504GameSettings } from "./core3504GameSettings";
 // 3.4.28 (agent m4/3428-perf): AW5 (core3428Perf.ts).
 import { checks3428Perf } from "./core3428Perf";
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -610,6 +611,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checkPerfOverlay3502(doc), // 3.5.2 (item 5: the performance overlay; core3502M1.ts)
     ...checks3502Control(doc), ...checks3502Achievements(doc, dom as { library?: string; capsule?: string }), // 3.5.2 (Control Map, rarity, Completed)
     ...checks3503Players(doc), // 3.5.3 (Quick switch and Players: quickSwitch3503, players3503)
+    ...checks3504GameSettings(doc), // 3.5.4 (Core game settings: gameSettings3504)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }

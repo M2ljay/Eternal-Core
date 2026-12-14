@@ -5180,3 +5180,23 @@ TV checks:
 6. Drawn by: Steam: Core's overlay goes, Steam's monitor shows the level; back to Core: Steam's monitor goes.
 7. A Win+Alt+PrtScn or Steam screenshot in a game: the overlay is not in it.
 8. The in-game pass: `perfOverlay3503` reads "Core's overlay up at full; rect ...; sensors ...".
+
+## 3.5.4 Core game settings (Mark V, branch m5/3504-gamesettings; `GAME-SETTINGS.md`)
+
+- **One pane for the game** (`CoreGameSettings.tsx`, pure half `core3504GameSettings.ts`): Quick Access > Core's game pane,
+  now titled *Game settings · <name>*, and a game's page (Game Info, under How long to beat). Eternal's kit rows (Option B,
+  crimson `#E0314A`, the `#4B545D` plate, no Steam blue) in four groups, each with a small uppercase heading: **Display &
+  HDR** (3.5.3's This game rows, `CoreThisGame.tsx` with the frame cap omitted), **AMD Radeon** (Radeon Chill frame cap,
+  Radeon Super Resolution, Fluid Motion Frames, Anti-Lag, Radeon Boost, Image Sharpening and its strength, Enhanced Sync,
+  Wait for vertical refresh; only rows the GPU supports, the group hidden on other GPUs), **Lossless Scaling** (Use, Scaling,
+  Scale, Scale factor, Frame generation, Multiplier, Flow scale, Sharpness, Capture; only when it is installed),
+  **OptiScaler** (state, Install after a ban warning, Update to, the upscaler per API, FSR version, Frame generation, Output
+  scaling, Sharpness, Remove and restore original files; refused in games with anti-cheat). The separate Anti-Lag and
+  Lossless Scaling switches of 3.4.8 are gone from the pane. A press steps to the next value; AMD rows go As it is / On /
+  Off. Results are one plain sentence in crimson (never a code).
+- **Tour:** the Quick Access pass opens the game pane when a game runs (`qam-core-game-settings`; skipped with "no game is
+  running" otherwise) and records `gameSettings3504`: groups shown, the AMD controls supported, whether Lossless Scaling
+  was found and OptiScaler's state for that game (`data-core-game-settings`, `data-core-gs-groups`, `data-core-gs-amd`,
+  `data-core-gs-ls`, `data-core-gs-opti`).
+- **How long to beat** follows HowLongToBeat's current search (`/api/search/site`, the new body; learned from HLTB for Deck,
+  MIT).

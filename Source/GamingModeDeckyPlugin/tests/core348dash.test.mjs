@@ -104,7 +104,9 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /call<\[boolean\], StreamAnswer>\("core_stream_keep_tv_out", on\)/);
   assert.match(panel, /setCoreQuick\(\{ hdr: on \}\)/);
   assert.match(panel, /setCoreQuick\(\{ overlay: level \}\)/);
-  assert.match(center, /setCoreQuickGame\(\{ appId: game\.appId, \.\.\.patch \}\)/);
+  // 3.5.4: the per-game profile is saved through Core game settings (CoreGameSettings.tsx: core_game_settings_set and its
+  // group relays; tests/core3504-gamesettings.test.mjs), no longer through /core/quick/game from this pane.
+  assert.match(source("CoreGameSettings.tsx"), /backendCall<\[Record<string, unknown>\], unknown>\("core_game_settings_set", \{ appId: id, enabled: true, lossless: on \}\)/);
   // Order on screen: header (with Jarvis and the update notice, 3.4.17), audio, toggles, overlay, per-game, Usage, controller.
   // 3.4.20 (X23): the header's buttons are handed to the title row (headerButtons), still first in the panel's source.
   const order = ['const headerButtons', 'data-core-quick-icon="jarvis"', 'data-core-quick-icon="updates"', 'data-core-quick="audio"', '<QuickTiles words=', 'data-core-quick="overlay"', 'row("per-game"', 'row("usage"', 'row("controller"']
@@ -118,7 +120,9 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   // The per-game pane: Back, then (3.5.3, Living room) Core's "This game" rows, which hold the profile switch, the frame cap
   // and HDR (tests/core3503-living.test.mjs), then Anti-Lag and Lossless Scaling, each when supported.
   const pane = center.slice(center.indexOf("function PerGamePane("), center.indexOf("function openPowerMenu("));
-  for (const piece of ['data-core-quick-icon="back"', "<CoreThisGame appId={game.appId}", "game.supported.antiLag ?", "game.supported.lossless ?"])
+  // 3.5.4: Core game settings (CoreGameSettings.tsx) replaced the rows and the two switches; Anti-Lag and Lossless Scaling
+  // are in its AMD and Lossless Scaling groups (tests/core3504-gamesettings.test.mjs).
+  for (const piece of ['data-core-quick-icon="back"', "<CoreGameSettings appId={game.appId}"])
     assert.ok(pane.includes(piece), piece);
   // The cards hold Steam's slider strictly inside; one type size with the other panels; the no-scroll hold stays.
   assert.match(center, /\.ph-quick-card \[class\*="Field"\],\.ph-quick-card \[class\*="FieldChildren"\],\.ph-quick-card \[class\*="SliderControl"\]\{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important/);

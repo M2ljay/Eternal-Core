@@ -11,7 +11,10 @@ import { livingCopy, livingFooter, livingRequest, livingRows, livingStep, living
 // running now, applies it at once (and puts it back when the game ends). The pure half is core3503Living.ts.
 const { useEffect, useState, useCallback } = React;
 
-export function CoreThisGame({ appId, locale, title = true }: { appId?: number; locale: string; title?: boolean }) {
+// 3.5.4 (Core game settings, CoreGameSettings.tsx): `omit` / `only` choose rows (the frame cap is drawn in the AMD group),
+// `label` renames a lone row and `hint` hides the line under the rows.
+export function CoreThisGame({ appId, locale, title = true, omit, only, label, hint = true }: { appId?: number; locale: string; title?: boolean;
+  omit?: LivingRowId[]; only?: LivingRowId[]; label?: string; hint?: boolean }) {
   const words = livingCopy(locale);
   const [game, setGame] = useState<LivingGame | null>(null);
   const [note, setNote] = useState<string>("");
@@ -34,14 +37,15 @@ export function CoreThisGame({ appId, locale, title = true }: { appId?: number; 
     void backendCall<[Record<string, unknown>], unknown>("core_game_settings_set", livingRequest(game.appId, patch))
       .then(answer => { const next = parseLivingGame(answer); if (next) setGame(next); else void load(); }).catch(() => void load());
   };
-  const rows = livingRows(game);
+  const rows = livingRows(game).filter(row => !(omit ?? []).includes(row) && (!only || only.includes(row)));
+  if (!rows.length) return null;
   return <div className="core-this-game" data-core-this-game={game.appId} data-core-this-game-rows={rows.join(" ")}>
     <KitPage>
       {title ? <KitSection title={words.thisGame} /> : null}
       {rows.map(row => row === "use"
         ? <KitToggle key={row} testId="this-game-use" label={words.use} description={words.useHint} checked={game.profile.enabled} onChange={() => step("use")} />
-        : <KitRow key={row} testId={"this-game-" + row} label={labelFor(row, words)} value={row === "controller" ? undefined : livingValue(game, row, words)} onActivate={() => step(row)} />)}
-      <KitHint>{note || livingFooter(game, words)}</KitHint>
+        : <KitRow key={row} testId={"this-game-" + row} label={label && rows.length === 1 ? label : labelFor(row, words)} value={row === "controller" ? undefined : livingValue(game, row, words)} onActivate={() => step(row)} />)}
+      {hint ? <KitHint>{note || livingFooter(game, words)}</KitHint> : null}
     </KitPage>
   </div>;
 }

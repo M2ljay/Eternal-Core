@@ -35,7 +35,7 @@ Windows refused 409 `hdr-refused` (the relays then answer `{}`: show one plain s
 | Performance overlay | 3.5.3: **Core's own overlay** by default (the agent's HUD in Core's look, CORE-UI.md "3.5.3 Core performance overlay"): FPS (detail 1), Compact (3: FPS, CPU %, GPU %, temperatures), Full (4: adds the frame-time graph, clocks, VRAM, RAM, power), in the corner chosen (`overlayCorner`, top left by default), with Steam's monitor held off. `overlaySource: "steam"` (Quick Access > Performance > Drawn by: Steam) uses Steam's own performance monitor instead: *FPS only* (1), *FPS, CPU and GPU* (3), *Full details* (4); Core's overlay is turned off first. Never both. The agent keeps level, corner and source; the panel applies them with `src/coreQuickOverlay.ts` (`syncOverlay(answer.overlay)` after every answer: Core's overlay through the HUD lease `livePerformanceRuntime.ts`, Steam's monitor through client settings). AMD's metrics overlay is not used: ADLX has no call to show it. | Yes (all four levels, both drawers) |
 | Per-game profile | Keyed by Steam app id, for the running game (the agent reads Steam's `RunningAppID`; the name from its app manifest). Stored in `%APPDATA%\GamingMode\quick-settings.json`. | Yes |
 | Frame limit | Radeon Chill with min = max = the limit, through the AMD ADLX helper the plugin already ships (`quick_settings/amd/adlx_helper.exe`), written into quick settings' own per-game profile, which applies it when the game starts and restores the previous Radeon state when it ends. AMD only; `supported` follows the helper's Chill support. No NVIDIA or Intel path here (the NVIDIA frame limit stays in Game settings). | AMD: yes; else `false` |
-| AMD Anti-Lag | The same helper and profile. AMD runs Chill and Anti-Lag not together: a frame limit wins, Anti-Lag answers false. | AMD: yes; else `false` |
+| AMD Anti-Lag | The same helper and profile. AMD runs Chill and Anti-Lag not together: a frame limit wins, Anti-Lag answers false. 3.5.4: the Anti-Lag row of Game settings' AMD group (As it is / On / Off). | AMD: yes; else `false` |
 | Lossless Scaling | Only when `LosslessScaling.exe` is installed in a Steam library: quick settings' own per-game Lossless profile (started and stopped with the game, its stored scaling settings kept). | Installed: yes; else `false` |
 | Per-game HDR | The agent: when a game whose profile is on and asks for HDR starts and HDR is off, HDR on; when it ends, back off, unless the user switched HDR by hand meanwhile (then it stays as left). A profile without HDR never turns HDR off. Every 5 s in the Mark III loop (`QuickHdrPolicy`), the pending revert kept on disk across an agent restart. | Yes |
 
@@ -44,6 +44,18 @@ the agent's copy is what the answer shows. Profile on/off is the master switch: 
 for the game only while it is on.
 
 Not done (report to Vonn): a frame limit on NVIDIA/Intel from this panel; AMD's own metrics overlay (no ADLX call).
+
+**3.5.4 (Core game settings, `GAME-SETTINGS.md`):** the per-game pane is now *Game settings* (`CoreGameSettings.tsx`):
+Display & HDR (the Living room rows), AMD Radeon (the frame cap plus every Radeon feature ADLX reports supported: RSR,
+AFMF, Anti-Lag, Boost, Image Sharpening and strength, Enhanced Sync, Wait for vertical refresh once the helper is
+rebuilt), Lossless Scaling (on/off and its main options in quick settings' own per-game profile) and OptiScaler (agent,
+per game). The pane's Anti-Lag and Lossless toggles moved into those groups; `core_quick_game` and `/core/quick/game`
+are unchanged for older callers. AMD choices are global driver settings applied when the game starts and put back at
+the end only where they still hold Core's value (`quick_settings/core_game_settings.py`); quick settings' Settings.xml
+writes are backed up first, replaced only if unchanged and never within two seconds of Lossless Scaling's own write.
+New relays: `core_game_settings_amd(appId)`, `core_game_settings_amd_set({appId, control, value})`,
+`core_game_settings_ls(appId)`, `core_game_settings_ls_set({appId, option, value})`, `core_optiscaler(appId)`,
+`core_optiscaler_action(appId, action, confirm)`, `core_optiscaler_option(appId, option, value)`.
 
 ## Files
 

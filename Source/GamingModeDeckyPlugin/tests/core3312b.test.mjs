@@ -65,7 +65,9 @@ test("HLTB: names, the search path in the site's scripts, the token and the requ
   const body = JSON.parse(hltb.searchBody("Super Metroid", token));
   assert.deepEqual(body.searchTerms, ["super", "metroid"]);
   assert.equal(body.k1, "v1", "the token's key and value ride in the body too");
-  assert.equal(body.searchOptions.games.modifier, "hide_dlc");
+  // 3.5.4: the site's current search options (HLTB for Deck 1.5.1; tests/core3504-gamesettings.test.mjs).
+  assert.equal(body.searchOptions.games.modifier, "");
+  assert.deepEqual(body.searchOptions.games.platform, { mode: "include", values: [] });
 });
 
 test("HLTB: the right row (Steam id, exact name, close name; a far name is not this game) and its times", () => {
