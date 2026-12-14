@@ -12,6 +12,8 @@ import {
   CONTROL_MAP_CLASS, CONTROL_MAP_LEFT_VAR, controlMapModel, controlMapWords, flashQuick, layoutsFrom, nextLayout, nextRumble, quickForButton,
   readControllers, renderControlMap, summaryPairs, swapPlan, type LayoutEntry, type QuickId,
 } from "./core3502Control";
+// 3.5.3 (Players, core3503Players.ts): charging from the same battery messages.
+import { chargingUpdates } from "./core3503Players";
 
 const log = (line: string) => { try { logToAgent(`Core in-game: ${line}`); } catch { /* Diagnostics only. */ } };
 const input = () => (window as any).SteamClient?.Input;
@@ -20,6 +22,7 @@ const classMaps = () => { try { return (window as any)[CORE_UI_CLASS_MAPS_KEY]?.
 
 // ---- Steam's data, registered once ----
 const battery = new Map<string, number>();
+const charging = new Map<string, boolean>();
 const layoutMessages: any[] = [];
 const queried = new Set<string>();
 const gyroAsked = new Map<number, boolean>();
@@ -27,7 +30,7 @@ let registered = false;
 function register() {
   if (registered) return;
   registered = true;
-  try { input()?.RegisterForControllerBatteryChanges?.((message: unknown) => { for (const { index, level } of batteryUpdates(message)) battery.set(index, level); }); } catch { /* No battery. */ }
+  try { input()?.RegisterForControllerBatteryChanges?.((message: unknown) => { for (const { index, level } of batteryUpdates(message)) battery.set(index, level); for (const item of chargingUpdates(message)) charging.set(item.index, item.charging); }); } catch { /* No battery. */ }
   try {
     input()?.RegisterForControllerConfigInfoMessages?.((messages: unknown) => {
       if (!Array.isArray(messages)) return;
@@ -50,7 +53,7 @@ function layoutsFor(appId: number, index: number): LayoutEntry[] {
 
 // ---- The picture: %APPDATA%\GamingMode\controllers\<name>.png through the backend, once per name ----
 const pictures = new Map<string, string | null>();
-function pictureFor(name: string, redraw: () => void): string | undefined {
+export function pictureFor(name: string, redraw: () => void): string | undefined {
   if (!name) return undefined;
   if (pictures.has(name)) return pictures.get(name) ?? undefined;
   pictures.set(name, null);
@@ -58,6 +61,21 @@ function pictureFor(name: string, redraw: () => void): string | undefined {
     .then(answer => { if (answer?.ok && typeof answer.data === "string") { pictures.set(name, answer.data); redraw(); } })
     .catch(() => undefined);
   return undefined;
+}
+
+// ---- 3.5.3 (Players, core3503PlayersRuntime.ts): the same registrations, the same battery and the same pulse ----
+export function registerControllerData(): void { register(); }
+export const batteryFor = (index: number): number | undefined => battery.get(String(index));
+export const chargingFor = (index: number): boolean | undefined => charging.get(String(index));
+// Steam's haptic event on one controller, twice (the Control Map's View ping). False when Steam has no haptic call.
+export function pingController(index: number, pulses = 2): boolean {
+  const steam = input();
+  const fire = steam?.ForceSimpleHapticEvent ?? steam?.TriggerSimpleHapticEvent;
+  if (typeof fire !== "function") return false;
+  const pulse = () => { try { fire.call(steam, index, 2, 2, 2, 6); } catch { /* No pulse. */ } };
+  pulse();
+  for (let at = 1; at < pulses; at++) setTimeout(pulse, 160 * at);
+  return true;
 }
 
 // ---- Drawing ----
@@ -104,8 +122,7 @@ export function runQuick(id: QuickId, appId: number): string {
       steam.RequestGyroActive?.(p1.index, next); gyroAsked.set(p1.index, next); return `gyro ${next ? "on" : "off"}`;
     }
     if (id === "ping") {
-      const pulse = () => { try { (steam.ForceSimpleHapticEvent ?? steam.TriggerSimpleHapticEvent)?.call(steam, p1.index, 2, 2, 2, 6); } catch { /* No pulse. */ } };
-      pulse(); setTimeout(pulse, 160); return "ping";
+      pingController(p1.index); return "ping";
     }
     if (id === "preset") {
       const next = nextLayout(layoutsFor(appId, p1.index));

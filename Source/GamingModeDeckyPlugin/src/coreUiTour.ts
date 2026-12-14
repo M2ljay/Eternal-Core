@@ -69,6 +69,8 @@ export const CORE_SETTINGS_TOUR: readonly string[] = ["voice", "home-assistant",
 export const DOWNLOADS_ROUTE = "/library/downloads";
 export const coreSettingsKey = (category: string) => `settings-core-${category}`;
 export const QAM_USAGE_KEY = "qam-core-usage";
+// 3.5.3: Quick Access > Core's Players pane (players3503 is recorded on its capture).
+export const QAM_PLAYERS_KEY = "qam-core-players";
 export const DASHBOARD_REDIRECT_KEY = "dashboard-redirect";
 export const DASHBOARD_OLD_ROUTE = "/playhub-dashboard";
 function CORE_SETTINGS_TOUR_KEYS(): string[] { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
@@ -115,7 +117,8 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   // 3.4.3: Quick Access > Core is the Quick panel (no Look section there any more); tabs not on Core's rail are skipped.
   // 3.4.17 (G8): Quick Access > Core's Usage pane after the Core tab.
   // 3.4.27 (AS9): Friends, Settings, Performance, Help and Music are off Core's rail by design: no steps.
-  qam: ["qam-notifications", "qam-core", QAM_USAGE_KEY, "qam-jarvis"],
+  // 3.5.3: Players after Usage.
+  qam: ["qam-notifications", "qam-core", QAM_USAGE_KEY, QAM_PLAYERS_KEY, "qam-jarvis"],
   // 3.4.17 (G8): the Core Dashboard is retired: Apps is a Home tab (home-apps), Task manager a page of Steam Settings >
   // Core (settings-core-task-manager), Usage a Quick Access pane (qam-core-usage). What is left is its old route, checked
   // to land in Steam Settings > Core.
@@ -1592,6 +1595,13 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     await runStep({ key: QAM_USAGE_KEY, title, settle: SETTLE_MENU, surface: "qam",
       enter: () => { deps.steam.openQuickPane!("usage"); deps.steam.openQam!(coreId); },
       expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe(() => deps.dom.quickPaneShows!("usage"), false) },
+      after: () => deps.steam.openQuickPane!("main") });
+    // 3.5.3: the Players pane the same way (players3503: the controllers Steam lists, P1 to P4).
+    if (deps.cancelled()) return;
+    const players = `${t.quickAccess}: ${qamTabLabel("core", deps.words.qamTabs)}: ${deps.words.dashboard?.players ?? "Players"}`;
+    await runStep({ key: QAM_PLAYERS_KEY, title: players, settle: SETTLE_MENU, surface: "qam",
+      enter: () => { deps.steam.openQuickPane!("players"); deps.steam.openQam!(coreId); },
+      expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe(() => deps.dom.quickPaneShows!("players"), false) },
       after: () => deps.steam.openQuickPane!("main") });
   };
   // 3.4.20 (X22 tour check): Quick Access > Notifications is captured with at least one unread entry and a live toast:

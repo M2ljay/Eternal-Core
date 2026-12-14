@@ -192,7 +192,8 @@ export function quickCopy(locale: string): QuickCopy {
 
 // ---- 3.4.17: a pane asked for from elsewhere (the UI Tour opens Usage; a link may too) ----
 // 3.4.20 (X23): "audio", the outputs as rows.
-export type QuickPane = "main" | "game" | "display" | "tv" | "usage" | "audio";
+// 3.5.3: "players", the Players pane (CoreQuickSwitch3503.tsx).
+export type QuickPane = "main" | "game" | "display" | "tv" | "usage" | "audio" | "players";
 let requestedPane: QuickPane | undefined;
 const paneListeners = new Set<() => void>();
 export function requestQuickPane(pane: QuickPane) {

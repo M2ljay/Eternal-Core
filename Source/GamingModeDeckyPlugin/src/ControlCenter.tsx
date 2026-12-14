@@ -72,6 +72,8 @@ import { weatherCopy } from "./coreWeatherLocale";
 import { core345Copy } from "./core345Locale";
 // 3.4.22 (Z13): the alert icon's label in the plural form per count.
 import { attentionText } from "./coreAttentionPlural";
+// 3.5.3: Quick switch (the last three games) and the Players pane.
+import { PlayersHeaderButton, PlayersPane, QuickSwitchSection } from "./CoreQuickSwitch3503";
 
 // 3.4.18 (V19): an on tile's faint crimson tint.
 const CORE_QUICK_TILE_TINT = coreAlpha(CORE.crimson, 0.14);
@@ -751,7 +753,8 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   // update count and the Health alert count beside them while there is one, so nothing the header held goes missing.
   // 3.4.23 (AC12, Vonn's decision): the title line keeps only the alert and Jarvis (and the update count while updates
   // wait); Settings and Power live in the Steam menu.
-  const headerIcons = quickHeaderIcons({ jarvis: !!jarvis, updates: waiting.length, alerts: attention ? attention.count : 0 });
+  // 3.5.3: the Players button is always on the title line (its pane lists P1 to P4).
+  const headerIcons = [...quickHeaderIcons({ jarvis: !!jarvis, updates: waiting.length, alerts: attention ? attention.count : 0 }), "players"];
   const headerButtons = pane === "main" ? (headerIcons.length ? <>
     {jarvis ? <DialogButton className={`ph-quick-icon${listening ? " on" : ""}`} data-core-quick-icon="jarvis" aria-label={listening ? words.jarvisListening : words.jarvisTalk}
       onOKActionDescription={listening ? words.jarvisListening : words.jarvisTalk} onClick={() => { void (listening ? jarvis.stop() : jarvis.start("talk")); }}><TbMicrophone /></DialogButton> : null}
@@ -759,6 +762,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       onOKActionDescription={fillCopy(updateWords.notice, { list: itemList(waiting) })} onClick={() => openDashboardAt("updates")}><TbDownload /><span>{waiting.length}</span></DialogButton> : null}
     {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={attentionText(locale, attention.count)} onClick={() => openDashboardAt("health")}>
       <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
+    <PlayersHeaderButton locale={locale} onOpen={() => setPane("players")} />
   </> : null) : null;
   // 3.4.22 (Z17, Vonn: the title-row icons cannot be reached with the controller): the buttons are no longer handed to
   // the tab title (Steam draws it outside the panel's focus tree). The panel renders them itself (QuickHeaderRow), so they
@@ -768,11 +772,14 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   // 3.4.27 (AV11): Display and TV picture are one pane (a request for "tv" opens it too).
   if ((pane === "display" || pane === "tv") && (display || tvPaired)) return <DisplayPane locale={locale} display={display} tv={tvPaired} onBack={() => setPane("main")} onChange={setDisplay}
     onPicture={mode => { setPictureMode(mode); rememberPictureMode(mode); }} />;
+  if (pane === "players") return <PlayersPane locale={locale} onBack={() => setPane("main")} />;
   if (pane === "usage") return <UsagePane locale={locale} title={hubCopy(locale).usage} backLabel={more.back} onBack={() => setPane("main")} />;
   if (pane === "audio" && outputs.length) return <AudioPane locale={locale} outputs={outputs} current={String(parts.quick.outputId ?? "")} onPick={id => { try { parts.quick.setOutput?.(id); } catch { /* Windows keeps its output. */ } }} onBack={() => setPane("main")} />;
   const pictureValue = pictureMode ? ((PICTURE_MODES as readonly string[]).includes(pictureMode) ? tvWords.pictures[pictureMode as PictureModeId] : pictureMode) : "";
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")} data-core-quick-layout="x23">
     {headerButtons ? <QuickHeaderRow>{headerButtons}</QuickHeaderRow> : null}
+    {/* 3.5.3 (Mark V Wave 1): Quick switch, the last three games played, at the top. */}
+    <QuickSwitchSection locale={locale} />
     {/* 3.4.20 (X23, spec §2): Audio output as a row (no dark slab): the device's own name and a chevron; A opens the
         outputs. The volume row under it keeps the TV's echo lockout and coalesced writes (coreQuickTv.ts). */}
     <div className="ph-quick-controls ph-quick-card" data-core-quick="audio" data-core-volume-source={tvOutput ? "tv" : "windows"}>

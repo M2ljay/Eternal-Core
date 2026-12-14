@@ -519,7 +519,7 @@ test("a whole run: every group in order, tabs switched through their models, the
     "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey),
     // 3.4.23 (AC6): Steam's own Settings pages, then the sidebar sync (recorded, never captured).
     ...tour.STEAM_SETTINGS_TOUR.map(tour.steamSettingsKey), tour.SETTINGS_SYNC_KEY, "search", "search-focused", "plugin-mix-home", "plugin-mix-now-playing", "plugin-collector-console", "store-front", "store-app", "steam-menu", "power-menu",
-    "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, "qam-decky-awesome-mix", "qam-decky-the-collector",
+    "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, tour.QAM_PLAYERS_KEY, "qam-decky-awesome-mix", "qam-decky-the-collector",
     tour.DASHBOARD_REDIRECT_KEY, "toast"]);
   // 3.4.19 (W3): the retired Plugins tab is no step of its own; its plugins' panels still are.
   assert.ok(!keys.includes("qam-decky"));
@@ -647,13 +647,13 @@ test("3.3.18 TV: Jarvis's Quick Access tab is opened by the id it carries now", 
   rail.deps.dom.look = () => (rail.state.side === 2 && rail.state.qam === bridged.core ? rail.look : undefined);
   await tour.runTour(rail.deps);
   const qam = rail.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]);
-  assert.deepEqual(qam.slice(0, 5), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-core-usage", null], ["qam-jarvis", null]]);
+  assert.deepEqual(qam.slice(0, 6), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-core-usage", null], ["qam-core-players", null], ["qam-jarvis", null]]);
   // Without the bridge Core's own ids stand.
   const plain = fakeSteam({ qamRail: [0, 0x50484B, 0x4A5256] });
   plain.deps.steam.ownQamTabs = () => ({});
   await tour.runTour(plain.deps);
   assert.deepEqual(plain.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]),
-    [["qam-notifications", null], ["qam-core", null], ["qam-core-usage", null], ["qam-jarvis", null]]);
+    [["qam-notifications", null], ["qam-core", null], ["qam-core-usage", null], ["qam-core-players", null], ["qam-jarvis", null]]);
 });
 
 // ---- 3.4.3 (the 3.4.2 TV tour) ----
