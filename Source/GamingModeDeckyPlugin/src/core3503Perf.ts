@@ -115,7 +115,8 @@ export function perfOverlay3503Verdict(seen: PerfOverlay3503Seen | undefined): {
   const hud = seen.hud;
   const sensors = hud?.sensors.length ? hud.sensors.join(",") : "none";
   const rect = hud?.rect ? `${hud.rect[0]},${hud.rect[1]} ${hud.rect[2]}x${hud.rect[3]}` : "no rect";
-  const tail = `rect ${rect}; sensors ${sensors}${hud?.captureExcluded ? "; excluded from capture" : ""}`;
+  // 3.5.5 (item 3): where the frame counter's permission stands, on every line (the 3.5.4 tour could not tell).
+  const tail = `rect ${rect}; sensors ${sensors}${hud?.captureExcluded ? "; excluded from capture" : ""}${seen.frameAccess && seen.frameAccess !== "unknown" ? `; frame access ${seen.frameAccess}` : ""}`;
   if (!seen.applied) return { ok: false, line: `perfOverlay3503: the level was not confirmed (status ${seen.status || "?"}); ${tail}` };
   if (seen.status === "AntiCheat") return { ok: true, line: `perfOverlay3503: hidden, anti-cheat safe mode is on; ${tail}` };
   // 3.5.4 (item 3): frames refused (PermissionDenied): the overlay is up with the sensors and says why in Core's words.

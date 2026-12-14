@@ -249,7 +249,8 @@ test("item 5: the Steam menu walk's line says the rows stayed on screen instead 
 test("item 5: Media's holding reader asks for one more pass once the hold's wait is over", () => {
   const ui = source("coreUi.ts");
   assert.match(ui, /else if \(verdict === "hold" && !covered\.hidden && !mediaRecheck\) \{ mediaRecheck = later\(\(\) => \{ mediaRecheck = undefined; requestPass\("media-hold"\); \}, MEDIA_RECHECK_MS\); \}/);
-  assert.match(ui, /export const MEDIA_RECHECK_MS = 1000;/);
+  // 3.5.5 (item 5): 750 ms (the hold's 700 ms confirm and a frame).
+  assert.match(ui, /export const MEDIA_RECHECK_MS = 750;/);
 });
 
 test("item 5: the in-game pass names a game's launcher (no overlay window) instead of failing three pages", async () => {

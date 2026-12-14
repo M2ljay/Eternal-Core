@@ -772,7 +772,10 @@ export function gameParity(steam: GameGeometry[], rom: GameGeometry[]): { ok: bo
   const steamBelow = below(steam), romBelow = below(rom);
   if (steamBelow.length && romBelow.length) {
     const a = median(steamBelow), b = median(romBelow);
-    if (Math.abs(a - b) > TAB_ROW_PARITY_SLACK_PX) failures.push(`tab row ${a} px under the play bar on Steam, ${b} px on the ROM page`);
+    // 3.5.5 (item 4): the raw gap to Steam's whole section box (Core's footer room included) beside it, for the next tour.
+    const raw = steam.map(shot => (shot as any).rowBelowSection).filter((gap: unknown): gap is number => typeof gap === "number");
+    const rawNote = raw.length && median(raw) !== a ? ` (Steam's section box ${median(raw)} px)` : "";
+    if (Math.abs(a - b) > TAB_ROW_PARITY_SLACK_PX) failures.push(`tab row ${a} px under the play bar on Steam, ${b} px on the ROM page${rawNote}`);
   } else if (steamRows.length && romRows.length) {
     const a = median(steamRows), b = median(romRows);
     if (Math.abs(a - b) > PARITY_SLACK_PX) failures.push(`tab row at ${a} px on Steam, ${b} px on the ROM page`);
@@ -926,7 +929,9 @@ export type WalkSummary = { steps: number; avgMs: number; maxMs: number; slow: n
   perf?: TourPerf;
   // 3.4.20 (X5): where the focus went when it left the screen (above: under the top bar or tab row; below: past the
   // bottom), and the first such items, so the next tour names the cause.
-  outAbove?: number; outBelow?: number; outLabels?: string[] };
+  outAbove?: number; outBelow?: number; outLabels?: string[];
+  // 3.5.5 (item 6): the walk stopped at SCROLL_MAX_STEPS before the end of a long list.
+  capped?: boolean };
 export function shouldCaptureScreen(top: number, lastCaptured: number, viewport: number): boolean {
   return viewport > 0 && top - lastCaptured >= viewport * SCROLL_SCREEN_SHARE;
 }
@@ -937,6 +942,9 @@ export function walkSummary(steps: WalkStep[], viewport: number, unreached: stri
     slow: times.filter(ms => ms > WALK_SLOW_MS).length, outOfView: moved.filter(step => !step.inView).length,
     jumps: moved.filter(step => viewport > 0 && Math.abs(step.delta) > viewport * SCROLL_JUMP_SHARE).length,
     unreached: unreached.length, unreachedLabels: unreached.slice(0, 8).map(label => String(label).slice(0, 40)), captures, reachedEnd: steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved),
+    // 3.5.5 (item 6, library-all-games-6 "end not reached" after 80 steps over 1,652 games, ~276 rows): the walk's own
+    // step cap stopped it, not the page; said so instead of warning.
+    ...(moved.length >= SCROLL_MAX_STEPS && !(steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved)) ? { capped: true } : {}),
     ...(moved.some(step => !step.inView && (step.side || step.label)) ? { outAbove: moved.filter(step => !step.inView && step.side === "above").length, outBelow: moved.filter(step => !step.inView && step.side === "below").length,
       outLabels: moved.filter(step => !step.inView && step.label).slice(0, 3).map(step => String(step.label).slice(0, 40)) } : {}) };
 }
@@ -1008,7 +1016,7 @@ export function walkWarning(summary: WalkSummary): string | null {
   if (summary.outOfView) parts.push(`focus left the screen ${summary.outOfView}x${summary.outAbove || summary.outBelow ? ` (${[summary.outAbove ? `${summary.outAbove} above` : "", summary.outBelow ? `${summary.outBelow} below` : ""].filter(Boolean).join(", ")})` : ""}`);
   if (summary.jumps) parts.push(`${summary.jumps} scroll jumps`);
   if (summary.unreached) parts.push(`${summary.unreached} unreachable: ${summary.unreachedLabels.join(", ")}`);
-  if (!summary.reachedEnd) parts.push("end not reached");
+  if (!summary.reachedEnd && !summary.capped) parts.push("end not reached");
   return parts.length ? `scroll: ${parts.join("; ")}`.slice(0, 200) : null;
 }
 

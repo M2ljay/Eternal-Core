@@ -38,4 +38,15 @@ def read_cue(folder, now_ms, maximum=4096):
     age = now_ms - at
     if age < -5000 or age > (BOOT_FRESH_MS if kind == "boot" else WAKE_FRESH_MS):
         return None
-    return {"kind": kind, "id": cue_id, "state": state, "ageMs": max(0, int(age)), "reducedMotion": data.get("reducedMotion") is True}
+    out = {"kind": kind, "id": cue_id, "state": state, "ageMs": max(0, int(age)), "reducedMotion": data.get("reducedMotion") is True}
+    # Eternal Core 3.5.5 (item 7): the agent rewrites the cue at its hand-off, so the file's time is when it handed off.
+    # The baseline's "hand-off" was the moment the plugin first read "handedOff" (the plugin's own load, 3.8 s later
+    # on the 13 Dec boot); handedOffAgeMs lets it count the agent's hand-off itself.
+    if state == "handedOff":
+        try:
+            changed = now_ms - os.path.getmtime(path) * 1000
+        except OSError:
+            changed = None
+        if changed is not None and 0 <= changed <= age + 1000:
+            out["handedOffAgeMs"] = int(changed)
+    return out

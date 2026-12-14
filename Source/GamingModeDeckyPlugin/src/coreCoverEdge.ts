@@ -60,6 +60,7 @@ export function liftCell(tile: any, previous: any): any {
   return cell;
 }
 
+export const TRAIL_MS = 180;
 export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
   const watched = new Map<Document, () => void>();
   const lifted = new Map<Document, any>();
@@ -130,8 +131,12 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
   };
   const attach = (doc: Document) => {
     const view: any = doc.defaultView;
-    let frame: number | undefined;
+    let frame: number | undefined, trail: any;
+    // 3.5.5 (item 1): one more read of the focused cover TRAIL_MS after the last focus event (Steam may move its focus
+    // mark after the event, as on a tab switch or a grid that re-renders), for the strip's title only: no lift, no edge.
+    const trailRead = () => { trail = undefined; try { deps.onFocus?.(doc, coverOf(focusedElement(doc), selector(doc)) ?? undefined); } catch { /* The next focus move. */ } };
     const schedule = () => {
+      if (deps.onFocus) { try { if (trail !== undefined) view.clearTimeout(trail); trail = view.setTimeout(trailRead, TRAIL_MS); } catch { trail = undefined; } }
       if (frame !== undefined) return;
       try { frame = view.requestAnimationFrame(() => { frame = undefined; perfTime("cover-edge", () => update(doc)); }); } catch { frame = undefined; update(doc); }
     };
@@ -146,6 +151,7 @@ export function installCoverEdgeGuard(deps: CoverEdgeDeps): () => void {
       try { lifted.get(doc)?.removeAttribute?.(COVER_CELL_ATTRIBUTE); } catch { /* Gone. */ }
       lifted.delete(doc);
       if (frame !== undefined) { try { view.cancelAnimationFrame(frame); } catch { /* Gone. */ } }
+      if (trail !== undefined) { try { view.clearTimeout(trail); } catch { /* Gone. */ } }
     });
   };
   const sweep = () => {

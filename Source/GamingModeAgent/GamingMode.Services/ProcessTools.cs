@@ -788,9 +788,15 @@ public sealed class ProcessTools
 		return false;
 	}
 
+	// Eternal Core 3.5.5 (item 7, the boot's hand-off): sc.exe exits with the Win32 error of a start it could not make.
+	// Access denied (5, the agent runs as the user) and disabled (1058) never start: the 250 ms wait and the second query
+	// are skipped for them (six such services cost about 1.9 s before Steam started on every boot of 13 Dec).
+	internal static bool StartRefused(int exitCode) => exitCode is 5 or 1058;
+
 	private static bool StartService(string serviceName)
 	{
-		RunSc("start", serviceName);
+		ScResult started = RunSc("start", serviceName);
+		if (StartRefused(started.ExitCode)) return false;
 		Thread.Sleep(250);
 		return QueryService(serviceName).Running;
 	}

@@ -305,8 +305,9 @@ test("item 5: the in-game pass turns the overlay to Full for one capture and put
   assert.ok(at > 0);
   assert.ok(t.indexOf("await game.perfOverlayRestore?.()", at) > at, "restored after the page");
   const rt = source("coreInGameRuntime.ts");
-  assert.match(rt, /applied = before === "full" \|\| await applyOverlayLevel\("full"\);/);
-  assert.match(rt, /if \(!level \|\| level === "full"\) return true;\n    try \{ return await applyOverlayLevel\(level\); \}/);
+  // 3.5.5 (item 3): Full and the way back go through /core/quick (api.ts chooseOverlayLevel).
+  assert.match(rt, /try \{ applied = await chooseOverlayLevel\("full"\); \} catch \{ applied = false; \}/);
+  assert.match(rt, /if \(!level \|\| level === "full"\) return true;\n    try \{ return await chooseOverlayLevel\(level\); \}/);
   assert.match(rt, /try \{ scanPerfOverlay\(\); \}/);
   assert.match(source("CoreUiTourPanel.tsx"), /perfOverlayOn: \(\) => control\.perfOverlayOn\(\), perfOverlayRestore: \(\) => control\.perfOverlayRestore\(\)/);
 });

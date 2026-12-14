@@ -12,7 +12,8 @@ import { agentAvailability } from "./agentAvailability";
 import type { SteamReturnConfirmation } from "./steamNavigationReturn";
 import { steamModeCommand, type SteamModeCommand } from "./steamModeCommands";
 import { parseCoreQuick, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
-import { syncOverlay } from "./coreQuickOverlay";
+import { applyOverlayLevel, syncOverlay } from "./coreQuickOverlay";
+import { overlayPollMaySync } from "./core3505";
 import type { OverlayCorner, OverlaySource } from "./core3503Perf";
 export const API_BASE = "http://127.0.0.1:47991";
 
@@ -488,18 +489,37 @@ export function setMixerMute(pid: number, muted: boolean) {
 // HDR output, the performance overlay and the running game's settings (coreQuickPanel.ts parses the answer). An agent
 // without the endpoint answers 404 (null here): the panel then hides those controls.
 
+// 3.5.5 (item 3, the in-game tour's "Core's overlay not up (status Off, stage NotStarted)"): Quick Access's Core panel
+// reads /core/quick every 5 s (and Performance every 8 s), and each read brought the drawer to the agent's level. A read
+// that left before a choice and came back after it put the old level back (a level set to Full went straight back to
+// Off), and the UI Tour's in-game pass set Core's overlay without telling /core/quick, so the next read turned it off.
+// A read now syncs only when no overlay choice was made or is in flight since it left (overlayPollMaySync), and every
+// choice goes through /core/quick (chooseOverlayLevel).
+let overlayChoice = 0, overlayChoiceBusy = 0;
 export async function readCoreQuick(signal?: AbortSignal): Promise<CoreQuickState | null> {
+  const seen = overlayChoice;
   const answer = parseCoreQuick(await request<unknown>("/core/quick", signal ? { signal } : undefined, 2500));
   // 3.5.3: the drawer (Core's overlay or Steam's monitor) is brought to the agent's level, corner and source.
-  if (answer?.overlay) void syncOverlay(answer.overlay).catch(() => false);
+  if (answer?.overlay && overlayPollMaySync(seen, overlayChoice, overlayChoiceBusy)) void syncOverlay(answer.overlay).catch(() => false);
   return answer;
 }
 export async function setCoreQuick(change: { hdr?: boolean; overlay?: OverlayLevel; overlayCorner?: OverlayCorner; overlaySource?: OverlaySource }): Promise<CoreQuickState | null> {
-  const answer = parseCoreQuick(await post<unknown>("/core/quick", change));
+  const choice = !!(change.overlay || change.overlayCorner || change.overlaySource);
+  if (choice) { overlayChoice++; overlayChoiceBusy++; }
+  let answer: CoreQuickState | null;
+  try { answer = parseCoreQuick(await post<unknown>("/core/quick", change)); } finally { if (choice) overlayChoiceBusy--; }
   // The agent keeps the level, corner and source; the plugin drives the drawer: Core's overlay (the agent's HUD lease)
   // or Steam's performance monitor (only Big Picture can switch it). 3.5.3: coreQuickOverlay.ts syncOverlay.
-  if ((change.overlay || change.overlayCorner || change.overlaySource) && answer?.overlay) void syncOverlay(answer.overlay).catch(() => false);
+  if (choice && answer?.overlay) void syncOverlay(answer.overlay).catch(() => false);
   return answer;
+}
+// 3.5.5 (item 3): a level chosen through the agent (so Quick Access's reads agree), then the drawer brought to it and
+// confirmed. An agent without /core/quick: the drawer alone. Never throws.
+export async function chooseOverlayLevel(level: OverlayLevel): Promise<boolean> {
+  overlayChoice++; overlayChoiceBusy++;
+  let answer: CoreQuickState | null = null;
+  try { answer = parseCoreQuick(await post<unknown>("/core/quick", { overlay: level })); } catch { answer = null; } finally { overlayChoiceBusy--; }
+  try { return answer?.overlay ? await syncOverlay(answer.overlay) : await applyOverlayLevel(level); } catch { return false; }
 }
 export async function setCoreQuickGame(change: { appId: number; enabled?: boolean; frameLimit?: number | null; antiLag?: boolean; lossless?: boolean; hdr?: boolean }): Promise<CoreQuickState | null> {
   return parseCoreQuick(await post<unknown>("/core/quick/game", change));

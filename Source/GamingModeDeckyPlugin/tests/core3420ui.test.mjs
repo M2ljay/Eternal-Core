@@ -203,7 +203,8 @@ test("X6: on an empty Media page no wrapper or false capture draws the plate or 
     const empty = { parentElement: wrapper, className: "core-media-empty", tagName: "DIV", fill: "rgba(0, 0, 0, 0)" };
     const body = {};
     nav.parentElement = body;
-    return { body, documentElement: { getAttribute: () => "media" }, querySelector: sel => sel === ".core-media-empty" ? empty : null, querySelectorAll: () => [],
+    // 3.5.5 (item 5): Media's checks judge Big Picture's main window only.
+    return { body, title: "Steam Big Picture Mode", documentElement: { getAttribute: () => "media", hasAttribute: name => name === "data-core-main-window" }, querySelector: sel => sel === ".core-media-empty" ? empty : null, querySelectorAll: () => [],
       defaultView: { getComputedStyle: (element, pseudo) => pseudo ? { content: "none" } : { backgroundColor: element.fill ?? "rgba(0, 0, 0, 0)", backgroundImage: "none" } } };
   };
   assert.deepEqual(plain(checks.checkMediaEmptyPlate(doc("rgb(75, 84, 93)")))[0].ok, false);

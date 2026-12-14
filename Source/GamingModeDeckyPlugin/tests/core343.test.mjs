@@ -388,7 +388,8 @@ test("3.4.4: Media's empty state never leaves Media (the 3.4.3 tour found it ove
   assert.equal(dom.clearMediaEmpty(doc), true);
   assert.equal(appended.length, 0);
   assert.equal(dom.clearMediaEmpty(doc), false);
-  assert.match(source("coreUi.ts"), /if \(page !== "media"\) clearMediaEmpty\(doc\);\s*\n\s*if \(!READER_PAGES\.has\(page\)/);
+  // 3.5.5 (item 5): the empty page's plain marks go with it.
+  assert.match(source("coreUi.ts"), /if \(page !== "media"\) \{ clearMediaEmpty\(doc\); markMediaPlain3505\(doc, null, false\); \}\s*\n\s*if \(!READER_PAGES\.has\(page\)/);
 });
 
 test("E1, E2. reader pages: Search and a game's own page; the Library's focus wrapper shows the lift and the bar", () => {

@@ -155,7 +155,7 @@ test("3. Media's empty state shows on the first pass once the page's frame is dr
   assert.equal(dom.syncMediaEmpty(doc, false, true, words, true), "none", "never over a page still loading");
   assert.equal(dom.syncMediaEmpty(doc, false, false, words), "waiting", "frame not seen: the two-pass rule");
   const ui = source("coreUi.ts");
-  assert.match(ui, /if \(page !== "media"\) clearMediaEmpty\(doc\);/);
+  assert.match(ui, /if \(page !== "media"\) \{ clearMediaEmpty\(doc\); markMediaPlain3505\(doc, null, false\); \}/); // 3.5.5 (item 5)
   assert.match(ui, /loading = Array\.from\(root\.querySelectorAll\('\[class\*="Throbber"\], \[class\*="LoadingSpinner"\]'\)\)\.some\(shown\);/, "only a spinner on screen holds it back");
 });
 

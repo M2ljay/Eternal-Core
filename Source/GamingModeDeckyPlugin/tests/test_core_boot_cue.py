@@ -26,6 +26,17 @@ class CoreBootCueTests(unittest.TestCase):
         self.write({"kind": "boot", "id": "a1", "at": NOW - 2000, "state": "prelude", "reducedMotion": False})
         self.assertEqual(cue.read_cue(self.folder, NOW), {"kind": "boot", "id": "a1", "state": "prelude", "ageMs": 2000, "reducedMotion": False})
 
+    def test_handed_off_cue_carries_the_agents_hand_off_time(self):
+        # Eternal Core 3.5.5 (item 7): the file's time is when the agent wrote "handedOff".
+        self.write({"kind": "boot", "id": "h1", "at": NOW - 18900, "state": "handedOff", "reducedMotion": False})
+        path = os.path.join(self.folder, cue.CUE_NAME)
+        os.utime(path, ((NOW - 3800) / 1000, (NOW - 3800) / 1000))
+        read = cue.read_cue(self.folder, NOW)
+        self.assertEqual(read["ageMs"], 18900)
+        self.assertAlmostEqual(read["handedOffAgeMs"], 3800, delta=2)
+        self.write({"kind": "boot", "id": "h2", "at": NOW - 2000, "state": "prelude"})
+        self.assertNotIn("handedOffAgeMs", cue.read_cue(self.folder, NOW))
+
     def test_stale_cues_are_ignored(self):
         self.write({"kind": "boot", "id": "a", "at": NOW - cue.BOOT_FRESH_MS - 1, "state": "handedOff"})
         self.assertIsNone(cue.read_cue(self.folder, NOW))

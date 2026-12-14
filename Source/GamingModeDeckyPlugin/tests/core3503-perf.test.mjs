@@ -77,13 +77,14 @@ test("P3. Core's overlay is the default drawer: Steam's monitor held off, the HU
     overlay.rememberOverlay({ source: "core", corner: "bottom-right" }, fake.host);
     assert.equal(fake.saved.get("playhub.performance-monitor.source"), "live", "mirrored for the runtime's start");
     assert.equal(await overlay.applyOverlayLevel("compact", fake.host), true);
-    assert.deepEqual(h.log.map(entry => entry[0]), ["hold", "change"]);
-    assert.deepEqual(h.log[1][1], { enabled: true, detail: 3, corner: 6 });
+    // 3.5.5 (item 3): the HUD's state is read fresh before the change.
+    assert.deepEqual(h.log.map(entry => entry[0]), ["hold", "refresh", "change"]);
+    assert.deepEqual(h.log[2][1], { enabled: true, detail: 3, corner: 6 });
     assert.equal(fake.values.overlay_fps_counter_corner, 0, "Steam's monitor is off while Core's overlay is on (never both)");
     assert.equal(overlay.readOverlayLevel(fake.host), "compact");
     h.log.length = 0;
     assert.equal(await overlay.applyOverlayLevel("compact", fake.host), true);
-    assert.deepEqual(h.log.map(entry => entry[0]), ["hold"], "already showing: no change sent");
+    assert.deepEqual(h.log.map(entry => entry[0]), ["hold", "refresh"], "already showing: no change sent");
     assert.equal(await overlay.applyOverlayLevel("off", fake.host), true);
     assert.equal(h.state.enabled, false);
     assert.equal(overlay.readOverlayLevel(fake.host), "off");
@@ -148,7 +149,8 @@ test("P7. the HUD runtime registers the driver and hides for Warp; Quick Access 
   assert.match(cc, /setCoreQuick\(\{ overlayCorner: corner \}\)/);
   assert.match(cc, /setCoreQuick\(\{ overlaySource: source \}\)/);
   const api = src("api.ts");
-  assert.match(api, /if \(answer\?\.overlay\) void syncOverlay\(answer\.overlay\)/);
+  // 3.5.5 (item 3): a read syncs only when no overlay choice was made or is in flight since it left.
+  assert.match(api, /if \(answer\?\.overlay && overlayPollMaySync\(seen, overlayChoice, overlayChoiceBusy\)\) void syncOverlay\(answer\.overlay\)/);
 });
 
 test("P8. perfOverlay3503: the in-game pass records Core's overlay window, rect and sensors", () => {
@@ -185,7 +187,9 @@ test("P9. the agent: Core's look, click-through window, anti-cheat rule, sensors
   const controller = agent("LivePerformanceController.cs");
   assert.match(controller, /if \(Blocked\(\)\) \{ _hasSource = false; _runtime\.Hide\(\); SetStatus\(AntiCheatStatus\); return; \}/);
   assert.match(controller, /if \(Blocked\(\)\) \{ final = AntiCheatStatus; break; \}/);
-  assert.match(agent("AgentHost.cs"), /blocked: \(\) => antiCheat\.Engaged,[^\r\n]*\r?\n\s*frameAccess: new FrameCounterAccessProbe\(\)\.Read\);/);
+  // 3.5.5 (item 3): one probe, also read for the start's log line.
+  assert.match(agent("AgentHost.cs"), /blocked: \(\) => antiCheat\.Engaged,[^\r\n]*\r?\n\s*frameAccess: frameAccessProbe\.Read\);/);
+  assert.match(agent("AgentHost.cs"), /var frameAccessProbe = new FrameCounterAccessProbe\(\);/);
   const usage = agent("LivePerformanceSystemUsage.cs");
   assert.match(usage, /Processor Information\(_Total\)\\% Processor Performance/);
   assert.match(usage, /GpuTemperature\.ReadSensors\(\)/);

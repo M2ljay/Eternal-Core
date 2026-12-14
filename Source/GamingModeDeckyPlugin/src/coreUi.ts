@@ -13,8 +13,9 @@
 
 import { installTabFollow } from "./coreTabFollow";
 import { LIBRARY_STRIP, libraryStripTabChanged, openTabCount, removeLibraryStrip, setLibraryStripTitle, syncLibraryStrip } from "./coreLibraryStrip";
-// 3.5.4 (item 6): the strip's title read again after a tab switch.
-const STRIP_REREAD_MS = [120, 300, 600];
+// 3.5.4 (item 6): the strip's title read again after a tab switch (3.5.5: until 1.6 s, core3505.ts).
+import { MEDIA_CONTROL_3505, STRIP_REREAD_MS, mediaFollowUpMs, mediaPlainCandidate, qamSizeDue } from "./core3505";
+import { MEDIA_EMPTY_ON_3505, MEDIA_PLAIN_3505, PALETTE_SEEN_ATTR } from "./coreUiStyles";
 import { FOCUS_STRIP_ATTRIBUTE, FOCUS_STRIP_TITLE_CLASS } from "./coreFocusStrip";
 import { coverOf, focusedElement } from "./coreCoverEdge";
 import {
@@ -93,7 +94,7 @@ const read = (run: () => unknown): unknown => { try { return run(); } catch { re
 // 3.5.3: the achievements sheet's declarations (core3502Achievements.ts), one function for every pass.
 // 3.5.3: how long after a holding Media reading one more pass is asked for (past the hold's own waits, coreCapture3427.ts
 // HOLD_3427: 700 ms to confirm an empty page, 900 ms after a side menu closed).
-export const MEDIA_RECHECK_MS = 1000;
+export const MEDIA_RECHECK_MS = 750; // 3.5.5 (item 5): the hold's 700 ms confirm and one frame (was 1000)
 const achievementImp = (block: Record<string, string>) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
 
 function storage(): Storage | undefined {
@@ -566,12 +567,16 @@ export function createCoreUi(deps: CoreUiDeps) {
       // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
       // 3.5.4 (item 6a): the strip keys the open tab itself (its active tab and count, coreLibraryStrip.ts) and clears the
       // title in the frame the tab changes.
-      const shown = syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host, count: openTabCount(row, dom.tab, dom.tabSelected, dom.tabCount) });
+      // 3.5.5 (item 1): the strip reads the open tab's key again at each focus move (`countOf`: the tab's own count) and
+      // reads the focused cover again itself after it refused one (`reread`).
+      const capsule = dom.capsule, tabRow = row;
+      const again = () => { try { const tile = capsule ? coverOf(focusedElement(doc), capsule) : undefined; if (tile) setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }); } catch { /* The next focus move. */ } };
+      const shown = syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host, count: openTabCount(row, dom.tab, dom.tabSelected, dom.tabCount),
+        countOf: () => openTabCount(tabRow, dom.tab, dom.tabSelected, dom.tabCount), reread: again });
       // 3.5.4 (item 6a): a new open tab: its focused cover is read again on the next frames (Steam mounts the grid and
       // moves its focus after the tab's own frame), not left to the next focus move.
       if (shown && dom.capsule && libraryStripTabChanged(doc)) {
-        const capsule = dom.capsule, view: any = doc.defaultView;
-        const again = () => { try { const tile = coverOf(focusedElement(doc), capsule); if (tile) setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }); } catch { /* The next focus move. */ } };
+        const view: any = doc.defaultView;
         try { view?.requestAnimationFrame?.(() => { again(); view?.requestAnimationFrame?.(again); }); } catch { /* The timers below. */ }
         for (const ms of STRIP_REREAD_MS) later(again, ms);
       }
@@ -674,6 +679,29 @@ export function createCoreUi(deps: CoreUiDeps) {
   // as "covered", which restarted the hold's wait on every pass, so it never answered "empty". Only the main window
   // judges (and resets) the holds now.
   const readerDoc3504 = (doc: Document) => { try { return holdReaderDoc({ main: doc.documentElement.hasAttribute(CORE_MAIN_WINDOW_ATTRIBUTE), overlay: doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE), title: doc.title }); } catch { return false; } };
+  // 3.5.5 (item 5): an empty Media page's root says so (MEDIA_EMPTY_ON_3505) and every wrapper of the empty state and
+  // every focusable that is not a real control (no image, not a button, tab or input, outside Core's chrome and the
+  // empty state itself) carries MEDIA_PLAIN_3505, so none draws a focus plate or line (coreUiStyles.ts media-empty-3505).
+  function markMediaPlain3505(doc: Document, root: Element | null, on: boolean) {
+    try {
+      const html = doc.documentElement;
+      const marked = Array.from(doc.querySelectorAll(`[${MEDIA_PLAIN_3505}]`));
+      if (!on || !root) {
+        if (html.hasAttribute(MEDIA_EMPTY_ON_3505)) html.removeAttribute(MEDIA_EMPTY_ON_3505);
+        for (const element of marked) element.removeAttribute(MEDIA_PLAIN_3505);
+        return;
+      }
+      const box = doc.querySelector(`[${MEDIA_EMPTY_ATTRIBUTE}]`);
+      const want = new Set<Element>();
+      for (let node = box?.parentElement ?? null, depth = 0; node && depth < 16; node = node.parentElement, depth++) { want.add(node); if (node === root) break; }
+      for (const element of Array.from(root.querySelectorAll(`.Focusable, [${PALETTE_SEEN_ATTR}]`)).slice(0, 200)) {
+        if (mediaPlainCandidate({ control: element.matches(MEDIA_CONTROL_3505), image: !!element.querySelector("img"), chrome: !!element.closest("[data-core-ui-chrome]"), inEmpty: !!box && box.contains(element) })) want.add(element);
+      }
+      for (const element of marked) if (!want.has(element)) element.removeAttribute(MEDIA_PLAIN_3505);
+      for (const element of want) if (!element.hasAttribute(MEDIA_PLAIN_3505)) element.setAttribute(MEDIA_PLAIN_3505, "");
+      if (!html.hasAttribute(MEDIA_EMPTY_ON_3505)) html.setAttribute(MEDIA_EMPTY_ON_3505, "");
+    } catch { /* Steam's focus look stays. */ }
+  }
   function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
     const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
     const reader = readerDoc3504(doc);
@@ -681,7 +709,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     const settings = doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) === "settings";
     // 3.4.4 (3.4.3 tour): Media's empty state is Media's alone. It hangs off the nav root, so leaving Media took it
     // along over every page (Home, the Steam menu, toasts): any other page removes it first.
-    if (page !== "media") clearMediaEmpty(doc);
+    if (page !== "media") { clearMediaEmpty(doc); markMediaPlain3505(doc, null, false); }
     if (!READER_PAGES.has(page) && !settings) return;
     try {
       const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
@@ -709,8 +737,15 @@ export function createCoreUi(deps: CoreUiDeps) {
         const covered = pageCovered(doc);
         const verdict = mediaHold.judge({ visit: visitOf(page), content: tiles, loading, ...covered, now: Date.now() });
         try { const state = `${verdict}${tiles ? " tiles" : ""}${loading ? " loading" : ""}${covered.sideOpen ? " side-open" : ""}${covered.hidden ? " hidden" : ""}${rendered ? " frame" : ""}`; if (doc.documentElement.getAttribute(MEDIA_STATE_ATTRIBUTE) !== state) doc.documentElement.setAttribute(MEDIA_STATE_ATTRIBUTE, state); } catch { /* Diagnostics only. */ }
+        const hadBox = !!doc.querySelector(`[${MEDIA_EMPTY_ATTRIBUTE}]`);
         if (verdict === "content") syncMediaEmpty(doc, true, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
         else if (verdict === "empty") syncMediaEmpty(doc, false, false, mediaEmptyWords(String(doc.documentElement.lang || "en")), true);
+        // 3.5.5 (item 5): the empty page's wrappers and non-control focusables marked in this same pass (no plate, no
+        // line), and one more pass right after the empty state appeared, so the sheet's own marks follow it at once.
+        const hasBox = !!doc.querySelector(`[${MEDIA_EMPTY_ATTRIBUTE}]`);
+        markMediaPlain3505(doc, root, hasBox);
+        const follow = mediaFollowUpMs(hadBox, hasBox);
+        if (follow !== undefined) later(() => requestPass("media-empty"), follow);
         // 3.5.3 (the 3.5.2 tour's Media step: "arrived without a capture or Core's empty state (reader: hold)"): the hold's
         // answer is read only on a pass, and an empty Media page changes nothing that would start one, so the reader stayed
         // on "hold" for good. While it holds, one more pass is asked for once the hold's wait is over.
@@ -1340,11 +1375,30 @@ export function createCoreUi(deps: CoreUiDeps) {
   // reversed row's last item) sits at the visible right edge (coreQamRail.ts, measureQamVisible).
   const qamSized = new Set<HTMLElement>();
   let qamWidenTried = new WeakSet<object>();
+  // 3.5.5 (item 2): the Quick Access panels Core sized, and the windows' sizes at that time (qamSizeDue).
+  const qamSeen = new WeakSet<object>();
+  let qamSizeKey = "";
+  function qamSizeNeeded(docs: Document[], dom: CoreUiSheet["dom"]): boolean {
+    if (!dom.qamMenu) return false;
+    let unseen = false;
+    const sizes: string[] = [];
+    for (const doc of docs) {
+      try {
+        const view: any = doc.defaultView;
+        sizes.push(`${Number(view?.innerWidth) || 0}x${Number(view?.innerHeight) || 0}`);
+        if (!unseen) for (const element of Array.from(doc.querySelectorAll(dom.qamMenu)).slice(0, 2)) if (!qamSeen.has(element)) { unseen = true; break; }
+      } catch { /* Next document. */ }
+    }
+    const key = sizes.join(",");
+    const due = qamSizeDue({ open: sideOpen === "qam", unseen, key, lastKey: qamSizeKey });
+    if (due) qamSizeKey = key;
+    return due;
+  }
   function sizeQam(docs: Document[], dom: CoreUiSheet["dom"]) {
     if (!dom.qamMenu) return;
     const menus: Array<{ doc: Document; element: HTMLElement }> = [];
     for (const doc of docs) {
-      try { for (const element of Array.from(doc.querySelectorAll<HTMLElement>(dom.qamMenu)).slice(0, 2)) menus.push({ doc, element }); } catch { /* Next document. */ }
+      try { for (const element of Array.from(doc.querySelectorAll<HTMLElement>(dom.qamMenu)).slice(0, 2)) { menus.push({ doc, element }); qamSeen.add(element); } } catch { /* Next document. */ }
     }
     let placeholderLeft: number | undefined, hostWidth: number | undefined, hostHeight: number | undefined;
     if (dom.qamPlaceholder) {
@@ -1868,6 +1922,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const doc of docs) {
       try { syncSideOpen(doc.documentElement, now); } catch { /* Next document. */ }
     }
+    // 3.5.5 (item 2): Quick Access is sized the moment it opens (the pass sizes it only while it is open).
+    if (now === "qam") { try { perfTime("qam-size-open", () => sizeQam(docs, sheet?.dom ?? {})); } catch { /* The next pass sizes it. */ } }
     // 3.4.26 (AN9): a panel opened over a game (the overlay's Steam menu or Quick Access, BrowserViews Steam may have just
     // made): the popups are looked for at once and a new window gets its pass now, not on the next 3 s rescan.
     if (now && read(() => deps.running()) === true) {
@@ -2067,7 +2123,12 @@ export function createCoreUi(deps: CoreUiDeps) {
       } catch { /* A Steam popup may close while it is being styled. */ }
     }
     noteSettingsGuard(guardSeen);
-    phase("qam-size", () => { try { sizeQam(docs, current.dom ?? {}); } catch { /* Quick Access keeps Steam's width. */ } });
+    // 3.5.5 (item 2, the 3.5.4 tour's top Library cost "pass-qam-size 23.9 ms/s (library-completed)"): Quick Access's
+    // sizing measures its placeholder in the main window (getBoundingClientRect), a forced layout of the Library grid
+    // Steam is still adding rows to, on every pass with Quick Access closed. It runs now only while Quick Access is open,
+    // when a Quick Access panel Core has not sized appears, or when a window's size changed (qamSizeDue); the open itself
+    // sizes at once (watchSideMenu).
+    if (qamSizeNeeded(docs, current.dom ?? {})) phase("qam-size", () => { try { sizeQam(docs, current.dom ?? {}); } catch { /* Quick Access keeps Steam's width. */ } });
     phase("sweep", () => { sweep(docs); });
     const counts: Record<string, number> = {};
     for (const surface of surfaces.values()) counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;

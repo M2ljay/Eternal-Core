@@ -41,7 +41,12 @@ import { checkPerfOverlay3502 } from "./core3502M1";
 // 3.5.2 (Mark V milestone 4): the Control Map and the achievements leftovers.
 import { checks3502Control } from "./core3502Control";
 import { checks3502Achievements } from "./core3502Achievements";
-import { insideBox, stripTitleVerdict } from "./core3504";
+import { insideBox, stripTitleVerdict, titleTileOk } from "./core3504";
+import { controlMapMarked3505, mediaCheckDoc, rowUnderPlayBar, starsPaintOver3505 } from "./core3505";
+// 3.5.5 (item 5): Media's checks judge Big Picture's main window only (core3505.ts mediaCheckDoc).
+function mediaJudged3505(doc: any): boolean {
+  try { const html = doc.documentElement; return mediaCheckDoc({ main: html.hasAttribute("data-core-main-window"), overlay: html.hasAttribute("data-core-overlay"), title: doc.title }); } catch { return false; }
+}
 import { FOCUS_STRIP_TITLE_CLASS, propsChain, tileNamesStrip, titleOf as stripTitleOf } from "./coreFocusStrip";
 import { checks3503Players } from "./core3503Players";
 import { checks3504GameSettings } from "./core3504GameSettings";
@@ -475,13 +480,20 @@ export function checkStars(doc: any): CheckResult[] {
   // (Core's card in the overlay's menu, plain #000000 by Gemini's spec, pointer-events: none) is black by design; a
   // point under it is not asked for stars.
   let controlMap: any;
+  // 3.5.5 (item 6, the 3.5.4 in-game tour still flagged it): 3.5.4 looked for the old preview card; the Control Map is
+  // `.core-control-map`, shown while the root says Controller settings (data-core-ingame-focus="controller"), fixed from
+  // its left edge to the window's right, top to bottom. By its own marker: while the root says so and the map is in the
+  // document, a point inside its box (or anywhere, when its box cannot be read) is not asked for stars.
+  let mapMarked = false;
   try {
-    const card = doc.querySelector(".core-ingame-preview[data-core-ingame-preview]");
+    mapMarked = controlMapMarked3505({ focus: doc.documentElement?.getAttribute?.("data-core-ingame-focus"), present: !!doc.querySelector(".core-control-map") });
+    const card = doc.querySelector(".core-control-map") ?? doc.querySelector(".core-ingame-preview[data-core-ingame-preview]");
     const style = card ? view.getComputedStyle(card) : null;
     controlMap = card && style && style.display !== "none" && style.visibility !== "hidden" ? card.getBoundingClientRect() : undefined;
   } catch { controlMap = undefined; }
   for (const [fx, fy] of STAR_POINTS) {
     if (insideBox(width * fx, height * fy, controlMap)) continue;
+    if (mapMarked && !(controlMap && controlMap.right > controlMap.left)) continue;
     let elements: any[] = [];
     try { elements = (Array.from(doc.elementsFromPoint(width * fx, height * fy)) as any[]).slice(0, 40); } catch { elements = []; }
     const canvases = starCanvasesAt(doc, view, width * fx, height * fy);
@@ -495,6 +507,11 @@ export function checkStars(doc: any): CheckResult[] {
       } catch { /* Clear. */ }
       let holdsStars = false;
       try { holdsStars = canvases.some(canvas => element !== canvas && element.contains(canvas)); } catch { holdsStars = false; }
+      // 3.5.5 (item 6, power-menu "no stars at 12%,55% (ModalOverlayContent)" while the capture shows them): the star
+      // canvas over Steam's modal backdrop is a later layer of its own (pointer-events: none, so elementsFromPoint never
+      // lists it), not a child of the backdrop. A live star canvas over the point that comes after the backdrop in the
+      // document paints over it.
+      if (!holdsStars) { try { holdsStars = canvases.some(canvas => element !== canvas && starsPaintOver3505(element.compareDocumentPosition?.(canvas))); } catch { /* As read. */ } }
       return { tag: String(element?.tagName ?? "").toLowerCase(), star: isStarCanvas(element), fill, alpha, where: label(element), holdsStars };
     });
     const verdict = starsAt(stack);
@@ -619,7 +636,10 @@ export function checkLibraryStrip3504(doc: any, dom: { capsule?: string }): Chec
     const active: any = (() => { const marked = Array.from(doc.getElementsByClassName("gpfocus")) as any[]; return marked.length ? marked[marked.length - 1] : doc.activeElement; })();
     const tile: any = dom.capsule && active?.closest ? active.closest(dom.capsule) ?? active.querySelector?.(dom.capsule) : null;
     let expected: string | null = null;
-    if (tile && tileNamesStrip(strip, tile)) {
+    // 3.5.5 (item 1): the strip's own rule (connected, not the previous tab's cover) plus on screen at capture time.
+    const view: any = doc?.defaultView;
+    const onScreen = (() => { try { return titleTileOk({ connected: true, rect: tile?.getBoundingClientRect?.(), inGrid: true }, { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }); } catch { return false; } })();
+    if (tile && tileNamesStrip(strip, tile) && onScreen) {
       const alt = String(tile.querySelector?.("img[alt]")?.alt ?? "");
       expected = stripTitleOf(propsChain(tile), (appid: number) => { try { return (globalThis as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }, alt);
     }
@@ -741,7 +761,7 @@ export type GameGeometry = { rom: boolean; topBar: boolean; tabRowTop?: number; 
   seen?: { rows: number; plays: number };
   // 3.4.23 (AC4, AB4): how far the tab row's top sits below the play bar's bottom (CSS px), on screen or not: the parity
   // the tour compares (Steam's tab row header sits 8 px under its play section on both screens).
-  rowBelowPlay?: number };
+  rowBelowPlay?: number; rowBelowSection?: number };
 export const ROM_TAB_ROW = ":is(.romm-game-view,.romm-core-page) .romm-tab-bar";
 export const ROM_PLAY = ":is(.romm-game-view,.romm-core-page) :is(.romm-native-play,.romm-btn-play,.romm-native-install,.romm-btn-download-idle)";
 function onScreen(element: any, viewport: { width: number; height: number }): Rect | undefined {
@@ -790,9 +810,16 @@ export function gameGeometry(doc: any, dom: { header?: string; tabRow?: string; 
   // 3.4.23 (AC4): the row's place under the play bar (the topmost row and the page's play section, either screen).
   try {
     const sectionSelector = rom ? ".romm-game-view .romm-play-section-row" : dom.playSection;
-    const section = all(sectionSelector, 4).map(element => rect(element)).find(r => !!r && r.bottom > r.top);
+    const sectionEl = all(sectionSelector, 4).find(element => { const r = rect(element); return !!r && r.bottom > r.top; });
+    const section = sectionEl ? rect(sectionEl) : undefined;
     const top = rows.map(element => rect(element)).filter((r): r is Rect => !!r && r.bottom > r.top).sort((a, b) => a.top - b.top)[0];
-    if (section && top) out.rowBelowPlay = Math.round((top.top - section.bottom) * 10) / 10;
+    // 3.5.5 (item 4): Steam's play section carries Core's own 40 px footer room at its bottom (game-playbar: 120 px tall,
+    // padding-bottom 40, transparent), the ROM page's measured row does not. On screen two Steam's tab row lies over that
+    // empty band ("-40 px under the play bar" on every tour since 3.5.2, whatever the game), so the bar's bottom is its
+    // content's bottom wherever that band runs under the row (rowUnderPlayBar). The raw gap is kept beside it.
+    let pad = 0;
+    try { pad = rom || !sectionEl ? 0 : parseFloat(String(view.getComputedStyle(sectionEl)?.paddingBottom ?? "0")) || 0; } catch { pad = 0; }
+    if (section && top) { out.rowBelowPlay = rowUnderPlayBar(top.top, section.bottom, pad); out.rowBelowSection = Math.round((top.top - section.bottom) * 10) / 10; }
   } catch { /* Not measured. */ }
   if (play) out.play = { left: Math.round(play.left), top: Math.round(play.top), width: Math.round((play.right - play.left) * 10) / 10, height: Math.round((play.bottom - play.top) * 10) / 10 };
   return out;
@@ -940,7 +967,7 @@ export function mediaEmptyVerdict(parts: { captures: number; box: boolean; icon:
 export function checkMediaEmpty(doc: any): CheckResult[] {
   let page = "";
   try { page = doc.documentElement.getAttribute("data-core-page") ?? ""; } catch { page = ""; }
-  if (page !== "media") return [];
+  if (page !== "media" || !mediaJudged3505(doc)) return [];
   const shown = (element: any) => { const r = element ? rect(element) : undefined; return !!r && r.right > r.left && r.bottom > r.top; };
   const one = (selector: string) => { try { return shown(doc.querySelector(selector)); } catch { return false; } };
   let captures = 0, pills = 0;
@@ -1005,7 +1032,7 @@ const steamBlueFill = (value: unknown) => {
 };
 const pageIs = (doc: any, name: string) => { try { return doc?.documentElement?.getAttribute?.("data-core-page") === name; } catch { return false; } };
 export function checkMediaEmptyPlate(doc: any): CheckResult[] {
-  if (!pageIs(doc, "media")) return [];
+  if (!pageIs(doc, "media") || !mediaJudged3505(doc)) return [];
   const view = doc.defaultView;
   let empty: any;
   try { empty = doc.querySelector(".core-media-empty"); } catch { empty = undefined; }

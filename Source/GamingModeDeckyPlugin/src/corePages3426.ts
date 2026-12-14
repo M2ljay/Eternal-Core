@@ -158,6 +158,9 @@ export function downloads3426Css(parts: { top?: string; row?: string; name?: str
     out.push(`${ROOT} ${list}${BOOST}{${imp({ position: "relative" })}}`);
     out.push(`${ROOT} ${list}${BOOST}::after{${imp({ content: '""', position: "absolute", left: "0", right: "0", bottom: "0", height: `${DOWNLOADS_FADE_PX}px`, "pointer-events": "none", "z-index": "5", "background-image": DOWNLOADS_FOOTER_FADE })}}`);
   }
+  // 3.5.5 (item 6): every list scroller coreDownloads.ts marks (data-core-dl-scroller, the first scrolling ancestor of
+  // its rows) keeps the footer's room too, however Steam nests the list.
+  out.push(`${ROOT} [data-core-dl-scroller]:is(html[data-core-page="downloads"] *)${BOOST}${BOOST}{${imp({ "padding-bottom": `${DOWNLOADS_BOTTOM_PAD_PX}px`, "scroll-padding-bottom": `${DOWNLOADS_BOTTOM_PAD_PX}px`, "box-sizing": "border-box" })}}`);
   // The speed graph: whatever Steam fills behind it (a light box in photo cce0767c) is cleared; the lines stay.
   const graphs = [...(parts.graph ?? []), `${page} [data-core-dl-part="graph"]`].filter(Boolean);
   out.push(`${graphs.join(",")},${graphs.map(sel => `${sel} > *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}`);

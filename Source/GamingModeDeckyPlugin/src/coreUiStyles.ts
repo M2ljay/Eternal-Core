@@ -76,6 +76,9 @@ export const CORE_UI_TONE_ATTRIBUTE = "data-core-tone";
 export const CORE_TOGGLE = { onTrack: "#E0314A", onKnob: "#FFFFFF", offTrack: "#2A2F36", offKnob: "#D6DCE4" } as const;
 export const CORE_UI_ICON_ATTRIBUTE = "data-core-icon";
 const ROOT = `html[${CORE_UI_ATTRIBUTE}]`;
+// 3.5.5 (item 5): the empty Media page's marks (written by coreUi.ts markMediaPlain3505; equal to core3505.ts's).
+export const MEDIA_EMPTY_ON_3505 = "data-core-media-empty-on";
+export const MEDIA_PLAIN_3505 = "data-core-media-plain";
 
 // The corner rule (CORE-UI.md, "Corners"). 3.4.6 (queue 14b, the "middle ground" Vonn approved on Dec 4): one small
 // set of radius tokens. Big panels and cards (context menus, dialogs, game-info cards) 8 px (the float token); things
@@ -2140,6 +2143,18 @@ function rules(mark: string | undefined): Rule[] {
       const focused = `${ROOT} [data-react-nav-root]:is(html[data-core-page="media"]:has(.core-media-empty) *) :is(.Focusable,[${PALETTE_SEEN_ATTR}]):is(.gpfocus,:focus-visible)${notControl}${CORE_UI_BOOST.repeat(3)}`;
       return `${focused}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent", filter: "none", transform: "none" })}}` +
         `${focused}::before,${focused}::after{${imp({ display: "none", opacity: "0", animation: "none" })}}`;
+    } },
+    // 3.5.5 (item 5, the 3.5.4 tour's mediaEmptyPlate on div._1f9_BgoyE1cjqyeKD8dh9u.Panel, the third time): X6 and Y4 key
+    // on the root's ":has(.core-media-empty)", which Core's sheet turns into a mark its pass writes before Media's reader
+    // adds the empty state, and an empty Media page starts no further pass: the mark came late or never, and the focused
+    // wrapper kept the #4B545D plate and its line. Media's reader now marks the empty page's root and every wrapper of
+    // the empty state and every focusable that is not a real control in the same pass (core3505.ts MEDIA_PLAIN), with
+    // plain attributes and no relational selector.
+    { id: "media-empty-3505", needs: [["header", "Header"]], css: () => {
+      const plain = `${ROOT} [${MEDIA_PLAIN_3505}]:is(html[${MEDIA_EMPTY_ON_3505}] *)${CORE_UI_BOOST.repeat(5)}`;
+      const states = [plain, `${plain}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`];
+      return `${states.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", "border-color": "transparent", filter: "none", transform: "none", scale: "none" })}}` +
+        `${states.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ display: "none", opacity: "0", animation: "none" })}}`;
     } },
     // 3.4.21 (Y5, tour 24 / 25: Game Info's and Mods' first line still cut under the tab row). The tour's snapshots show
     // where: a Steam tab's content is its own absolute scroller (TabContentsScroll, top 0 under the whole screen) whose

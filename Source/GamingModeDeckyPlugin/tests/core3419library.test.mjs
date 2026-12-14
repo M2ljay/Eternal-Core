@@ -43,7 +43,8 @@ test("W21: the strip between the tab row and the grid: the focused title, the ta
   const L = strip.LIBRARY_STRIP;
   assert.deepEqual([L.heightPx, L.padding, L.title.fontPx, L.title.weight, L.title.color, L.meta.fontPx, L.meta.color], [30, "2px 36px 8px", 15, 800, "#F5F7FA", 11, "#9AA3AE"]);
   assert.match(strip.LIBRARY_STRIP_CSS, /\.core-strip-meta\{[^}]*text-transform:uppercase;color:#9AA3AE\}/);
-  assert.match(source("coreUi.ts"), /syncLibraryStrip\(doc, \{ library: route === "library" && !!scroller, tabRow: row, grid: scroller \?\? null, host, count: openTabCount\(row, dom\.tab, dom\.tabSelected, dom\.tabCount\) \}\);/);
+  // 3.5.5 (item 1): the call also hands over the tab's count reader and the focused cover's re-read.
+  assert.match(source("coreUi.ts"), /syncLibraryStrip\(doc, \{ library: route === "library" && !!scroller, tabRow: row, grid: scroller \?\? null, host, count: openTabCount\(row, dom\.tab, dom\.tabSelected, dom\.tabCount\),/);
   assert.match(source("coreCoverEdge.ts"), /try \{ deps\.onFocus\?\.\(doc, tile \?\? undefined\); \}/, "updated on every focus move");
   assert.match(source("index.tsx"), /onFocus: \(doc, tile\) => setLibraryStripTitle\(doc, tile,/);
 });

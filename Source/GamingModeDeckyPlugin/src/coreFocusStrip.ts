@@ -16,7 +16,8 @@
 // now cleared the moment the open tab changes (`tabKey`), set only from a focused cover that is on screen and inside
 // the open tab's grid, and read again on the next frames; the strip is kept inside the window and corrected by where it
 // actually lands (a page layer can be a fixed element's containing block). Ellipsis at the end only; no text is stripped.
-import { clampStrip, stripCorrection, titleTileOk } from "./core3504";
+import { clampStrip, stripCorrection } from "./core3504";
+import { STALE_TILE_MS, STRIP_FOLLOW_MS, tileAllowed } from "./core3505";
 
 export const FOCUS_STRIP_ATTRIBUTE = "data-core-focus-strip";
 export const FOCUS_STRIP = {
@@ -97,20 +98,35 @@ export function focusStripIn(doc: Document, id: string, create: boolean, host?: 
 // Every sync of a page that shows a strip: `show` places it under `row` (as wide as `grid`) inside `host` with `meta` on
 // its right; otherwise it is hidden. Answers whether the strip is shown.
 // 3.5.4: per strip, the open tab's grid and key, the containing block's correction, and whether the tab just changed.
-type StripState = { grid?: Element | null; tabKey?: string; shift: number; changed: boolean };
+// 3.5.5 (item 1): `keyOf` reads the open tab's key again at a focus move (the pass that records it may come later),
+// `named` is the cover that last named the title and under which key, `stale` the previous tab's cover after a change,
+// `reread` reads the focused cover again (the caller's: Steam's focus lookup) and `rereads` its pending timers.
+type StripState = { grid?: Element | null; tabKey?: string; shift: number; changed: boolean; keyOf?: () => string | undefined; named?: Element; stale?: Element; staleUntil?: number; reread?: () => void; rereads?: number };
 const stripState = new WeakMap<Element, StripState>();
-export function syncFocusStrip(doc: Document, id: string, options: { show: boolean; row?: Element | null; grid?: Element | null; host?: Element | null; meta?: string; tabKey?: string }): boolean {
+const nowMs = () => { try { return Date.now(); } catch { return 0; } };
+// A new open tab: the title is cleared at once and the cover that named the previous tab is refused while it is still
+// connected (for STALE_TILE_MS at most), so only this tab's focused cover names it.
+function tabChanged(strip: Element, state: StripState, key: string) {
+  if (state.tabKey !== undefined) {
+    setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), "");
+    state.changed = true;
+    state.stale = state.named;
+    state.staleUntil = nowMs() + STALE_TILE_MS;
+    state.named = undefined;
+  }
+  state.tabKey = key;
+}
+export function syncFocusStrip(doc: Document, id: string, options: { show: boolean; row?: Element | null; grid?: Element | null; host?: Element | null; meta?: string; tabKey?: string; keyOf?: () => string | undefined; reread?: () => void }): boolean {
   const strip = focusStripIn(doc, id, options.show && !!options.row, options.host);
   if (!strip) return false;
   if (!options.show || !options.row) { if (!strip.hidden) strip.hidden = true; return false; }
   let state = stripState.get(strip);
   if (!state) { state = { shift: 0, changed: false }; stripState.set(strip, state); }
   state.grid = options.grid ?? null;
-  // 3.5.4 (a): a new open tab clears the title at once; the next focused cover of this tab's grid names it.
-  if (options.tabKey !== undefined && options.tabKey !== state.tabKey) {
-    if (state.tabKey !== undefined) { setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), ""); state.changed = true; }
-    state.tabKey = options.tabKey;
-  }
+  if (options.keyOf) state.keyOf = options.keyOf;
+  if (options.reread) state.reread = options.reread;
+  // 3.5.4 (a): a new open tab clears the title at once; the next focused cover of this tab names it.
+  if (options.tabKey !== undefined && options.tabKey !== state.tabKey) tabChanged(strip, state, options.tabKey);
   try {
     const row = options.row.getBoundingClientRect();
     const grid = options.grid?.getBoundingClientRect?.();
@@ -140,19 +156,34 @@ export function focusStripTabChanged(doc: Document, id: string): boolean {
   state.changed = false;
   return true;
 }
-// Whether `tile` may name `strip`'s title: connected, on screen and inside the strip's open-tab grid (when it has one).
+// Whether `tile` may name `strip`'s title. 3.5.5 (item 1): connected and not the previous tab's cover (`stale`, refused
+// for STALE_TILE_MS after a tab change while it is still connected). No geometry and no grid test: 3.5.4 measured the
+// cover in the focus handler, where Steam has moved its focus but not yet scrolled the cover in (a cover one row below
+// the window, Library walks "-2", "-3"), and kept the grid the pass recorded, which the pass held back while the Library
+// scrolls could leave pointing at the previous tab's. Both refused the focused cover, and nothing read it again: the
+// title stayed empty. The handler reads no layout (3.4.22 Z1: a measure there forced a layout of the whole grid).
 export function tileNamesStrip(strip: Element, tile: Element | undefined): boolean {
-  if (!tile) return false;
-  const doc: any = (tile as any).ownerDocument;
-  // A tile that cannot be measured (no layout API) is judged by the grid alone.
-  const measurable = typeof (tile as any).getBoundingClientRect === "function";
-  const grid = stripState.get(strip)?.grid;
-  let rect: any = null;
-  try { rect = tile.getBoundingClientRect(); } catch { rect = null; }
-  let inGrid = true;
-  try { if (grid) inGrid = grid === tile || grid.contains(tile); } catch { inGrid = false; }
-  if (!measurable) return inGrid && (tile as any).isConnected !== false;
-  return titleTileOk({ connected: (tile as any).isConnected !== false, rect, inGrid }, { width: Number(doc?.defaultView?.innerWidth) || 0, height: Number(doc?.defaultView?.innerHeight) || 0 });
+  if (!tile || (tile as any).isConnected === false) return false;
+  const state = stripState.get(strip);
+  return tileAllowed({ isStale: !!state?.stale && state.stale === tile && (state.stale as any).isConnected !== false, staleUntil: state?.staleUntil, now: nowMs() });
+}
+
+// The open tab's key read again at a focus move: a change seen here clears the title before the cover names it.
+function keyNow(strip: Element, state: StripState | undefined) {
+  if (!state?.keyOf) return;
+  let key: string | undefined;
+  try { key = state.keyOf(); } catch { key = undefined; }
+  if (key !== undefined && key !== state.tabKey) tabChanged(strip, state, key);
+}
+// The focused cover read again later (Steam's focus lands after the tab's own frame, or after a refused stale cover).
+function rereadLater(strip: Element, state: StripState | undefined, doc: Document) {
+  if (!state?.reread || state.rereads) return;
+  const view: any = doc.defaultView;
+  let left = STRIP_FOLLOW_MS.length;
+  state.rereads = left;
+  for (const ms of STRIP_FOLLOW_MS) {
+    try { view?.setTimeout?.(() => { try { if (--left <= 0) state.rereads = 0; state.reread?.(); } catch { /* The next focus move. */ } }, ms); } catch { state.rereads = 0; }
+  }
 }
 
 // On a focus move (coreCoverEdge.ts): every strip in the document names the focused cover, or nothing when the focus is
@@ -164,8 +195,15 @@ export function setFocusStripTitle(doc: Document, tile: Element | undefined, ove
   let alt = "";
   try { alt = (tile?.querySelector("img[alt]") as HTMLImageElement | null)?.alt ?? ""; } catch { alt = ""; }
   const title = tile ? titleOf(propsChain(tile), overviewOf, alt) : "";
-  // 3.5.4 (a): a cover that is not on screen inside this strip's open-tab grid (the previous tab's, still connected for
-  // a frame) never names it: the title is cleared until this tab's focused cover does.
-  for (const strip of strips) setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), tile && tileNamesStrip(strip, tile) ? title : "");
+  // 3.5.4 (a): the previous tab's cover (still connected for a frame) never names the new tab: the title stays cleared
+  // and is read again shortly, until this tab's focused cover names it.
+  for (const strip of strips) {
+    const state = stripState.get(strip);
+    keyNow(strip, state);
+    const ok = !!tile && tileNamesStrip(strip, tile);
+    setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), ok ? title : "");
+    if (ok && state) { state.named = tile; if (state.stale && state.stale !== tile) state.stale = undefined; }
+    else if (tile) rereadLater(strip, state, doc);
+  }
 }
 export function removeFocusStrip(doc: Document, id: string) { try { doc.getElementById(id)?.remove(); } catch { /* Gone. */ } }

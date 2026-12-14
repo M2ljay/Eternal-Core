@@ -11,7 +11,7 @@ import type { BootVariant } from "./coreBootTimeline";
 // 3.5.2 (milestone 1): the boot cue's clock kept for the UI Tour's baseline (boot frame to Home).
 import { noteBootCue } from "./core3502M1";
 
-export type BootCue = { kind: "boot" | "wake"; id: string; state: "prelude" | "handedOff" | "skipped"; ageMs: number; reducedMotion?: boolean };
+export type BootCue = { kind: "boot" | "wake"; id: string; state: "prelude" | "handedOff" | "skipped"; ageMs: number; reducedMotion?: boolean; handedOffAgeMs?: number };
 export type CoreBootDeps = {
   cue: () => Promise<BootCue | null | undefined>;
   doc: () => Document | undefined;

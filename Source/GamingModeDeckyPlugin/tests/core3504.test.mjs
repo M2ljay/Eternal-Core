@@ -251,13 +251,16 @@ test("item 6a: a tab switch clears the title at once; the old tab's cover never 
   assert.equal(titleText(page.doc), "", "no stale title from the previous tab");
   assert.equal(strip.focusStripTabChanged(page.doc, "core-library-strip"), true);
   assert.equal(strip.focusStripTabChanged(page.doc, "core-library-strip"), false, "the change is taken once");
-  // The previous tab's cover (outside the open tab's grid, still connected for a frame) names nothing.
-  strip.setFocusStripTitle(page.doc, page.doc.getElementById("z"), () => undefined);
+  // The previous tab's cover (the one that named it, still connected for a frame) names nothing.
+  strip.setFocusStripTitle(page.doc, page.doc.getElementById("a"), () => undefined);
   assert.equal(titleText(page.doc), "");
-  // A cover off screen names nothing either.
+  // 3.5.5 (item 1, core3505.test.mjs): the off-screen and outside-the-recorded-grid refusals are withdrawn (the focus
+  // handler measured a cover Steam had not yet scrolled in, and the recorded grid could be the previous tab's: the
+  // title stayed empty). A cover of the open tab off screen at its focus names the strip.
   page.doc.getElementById("b").getBoundingClientRect = () => ({ left: 1400, top: 140, right: 1600, bottom: 440, width: 200, height: 300 });
+  page.doc.getElementById("b").innerHTML = '<img alt="Outlast">';
   strip.setFocusStripTitle(page.doc, page.doc.getElementById("b"), () => undefined);
-  assert.equal(titleText(page.doc), "");
+  assert.equal(titleText(page.doc), "Outlast");
   const ui = source("coreUi.ts");
   assert.match(ui, /if \(shown && dom\.capsule && libraryStripTabChanged\(doc\)\) \{/);
   assert.match(ui, /for \(const ms of STRIP_REREAD_MS\) later\(again, ms\);/);

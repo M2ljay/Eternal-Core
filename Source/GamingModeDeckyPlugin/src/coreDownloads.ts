@@ -241,5 +241,20 @@ export function markDownloadsParts(root: any, view: any, limit = 600): number {
     }
     try { queue.push(...Array.from(element.children ?? [])); } catch { /* No children. */ }
   }
+  // 3.5.5 (item 6, the 3.5.4 tour's downloads-2 "dlFooter: the lists keep 0 px under their last row"): the footer room
+  // was given by class path (ItemLists > div > div, corePages3426.ts), which misses a list Steam nests otherwise (the
+  // Scheduled list over an idle page). Each list's own scroller (the first scrolling ancestor of its rows, as the tour's
+  // check finds it) is marked here and keeps the room by the mark.
+  try {
+    const scrollers = new Set<any>();
+    for (const row of (Array.from(root.querySelectorAll?.("[data-rbd-draggable-id]") ?? []) as any[]).slice(0, 60)) {
+      for (let node = row.parentElement, depth = 0; node && node !== root && depth < 12; node = node.parentElement, depth++) {
+        if (/(auto|scroll)/.test(String(style(node)?.overflowY ?? ""))) { scrollers.add(node); break; }
+      }
+    }
+    for (const old of Array.from(root.querySelectorAll?.(`[${DL_SCROLLER_3505}]`) ?? []) as any[]) if (!scrollers.has(old)) old.removeAttribute(DL_SCROLLER_3505);
+    for (const node of scrollers) if (!node.hasAttribute(DL_SCROLLER_3505)) { node.setAttribute(DL_SCROLLER_3505, ""); marked++; }
+  } catch { /* The class path's room stays. */ }
   return marked;
 }
+export const DL_SCROLLER_3505 = "data-core-dl-scroller";

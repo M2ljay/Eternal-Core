@@ -421,7 +421,10 @@ export function HeroTitle({ title }: { title: string }) {
     const moved = userMoved3428(box.current);
     // Drawn still where the user did not move: the old title goes at once (no crossfade at all).
     setLayers(prior => { const last = prior[prior.length - 1]?.title, layer = { id: ++next.current, title, still: titleStill3428(last, moved) }; return last && !moved ? [layer] : [...prior.slice(-1), layer]; });
-    const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1)), T.fadeMs + 50);
+    // 3.5.5 (item 6, homeSettled on Home > Achievements and Apps: "Home loaded with the title fading in"): once its fade
+    // is over the title is drawn still (core-title-still); it kept core-title-in for good, so the next Home tab, entered
+    // with the user's move cleared, read as a title still fading in.
+    const timer = window.setTimeout(() => setLayers(prior => prior.slice(-1).map(layer => layer.still ? layer : { ...layer, still: true })), T.fadeMs + 50);
     return () => window.clearTimeout(timer);
   }, [title]);
   return <div ref={box} className="core-hero-title" data-core-hero-title={title} aria-hidden="true">

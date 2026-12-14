@@ -118,6 +118,9 @@ export async function applyOverlayLevel(level: OverlayLevel, target?: SteamMonit
       try { await driver.holdSteam(); } catch { /* No monitor in this Steam: nothing to hold. */ }
       if (readSteamOverlayLevel(target) !== null && readSteamOverlayLevel(target) !== "off") await applySteamOverlayLevel("off", target);
     }
+    // 3.5.5 (item 3): the HUD's state read fresh first: a remembered "already at this level" (the controller re-reads the
+    // agent only while the overlay is on) must not skip the change the agent never received.
+    try { await driver.refresh(); } catch { /* As last read. */ }
     if (hudMatches(driver.read(), level, corner)) return true;
     return await driver.change(hudOptionsFor(level, corner));
   } catch { return false; }

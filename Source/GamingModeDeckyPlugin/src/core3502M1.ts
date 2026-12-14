@@ -266,11 +266,16 @@ export const HOME_FIRST_KEY = Symbol.for("core.baseline.homeFirstAt");
 export const BOOT_CUE_KEY = Symbol.for("core.baseline.bootCue");
 export type BootTimes = { cueAt?: number; handedOffAt?: number };
 // The first boot cue of the session is kept (a wake cue never counts); the hand-off time once, when it is first seen.
-export function noteBootCue(host: any, cue: { kind?: string; ageMs?: number; state?: string } | null | undefined, now = Date.now()): BootTimes | undefined {
+// 3.5.5 (item 7): `handedOffAgeMs` (core_boot_cue.py, from the cue file's time) is how long ago the agent handed off;
+// without it the hand-off is when the plugin first read it (its own load came 3.8 s after the agent's on 13 Dec).
+export function noteBootCue(host: any, cue: { kind?: string; ageMs?: number; state?: string; handedOffAgeMs?: number } | null | undefined, now = Date.now()): BootTimes | undefined {
   if (!host || !cue || cue.kind !== "boot") return read(() => host?.[BOOT_CUE_KEY], undefined);
   const kept: BootTimes = read(() => host[BOOT_CUE_KEY], undefined as any) ?? {};
   if (!Number.isFinite(kept.cueAt)) kept.cueAt = now - Math.max(0, Number(cue.ageMs) || 0);
-  if (cue.state === "handedOff" && !Number.isFinite(kept.handedOffAt)) kept.handedOffAt = now;
+  if (cue.state === "handedOff" && !Number.isFinite(kept.handedOffAt)) {
+    const ago = Number(cue.handedOffAgeMs);
+    kept.handedOffAt = Number.isFinite(ago) && ago >= 0 && ago <= (Number(cue.ageMs) || 0) + 1000 ? now - ago : now;
+  }
   try { host[BOOT_CUE_KEY] = kept; } catch { /* Not measured. */ }
   return kept;
 }

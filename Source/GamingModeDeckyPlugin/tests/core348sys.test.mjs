@@ -106,6 +106,8 @@ test("Q5. The agent's endpoints: local only, the one answer shape, HDR through W
 test('3.4.8: choosing an overlay level applies it to Steam\'s performance monitor after the agent answers', () => {
   const api = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
   // 3.5.3: the drawer the user chose (Core's overlay by default, or Steam's monitor) is synced to the agent's answer.
-  assert.match(api, /import \{ syncOverlay \} from "\.\/coreQuickOverlay"/);
-  assert.match(api, /if \(\(change\.overlay \|\| change\.overlayCorner \|\| change\.overlaySource\) && answer\?\.overlay\) void syncOverlay\(answer\.overlay\)/);
+  // 3.5.5 (item 3): applyOverlayLevel too (chooseOverlayLevel's fallback); the choice flag gates the sync.
+  assert.match(api, /import \{ applyOverlayLevel, syncOverlay \} from "\.\/coreQuickOverlay"/);
+  assert.match(api, /if \(choice && answer\?\.overlay\) void syncOverlay\(answer\.overlay\)/);
+  assert.match(api, /const choice = !!\(change\.overlay \|\| change\.overlayCorner \|\| change\.overlaySource\);/);
 });

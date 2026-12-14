@@ -5493,3 +5493,163 @@ Companion loaded, the note and its button open the plugin list; hide RPCS3's pop
 `%APPDATA%\GamingMode\emulator-backups\rpcs3`); in a PS3 game earn a trophy: one Core toast with the tier kicker and the
 chime, no RPCS3 pop-up; Home > Achievements shows it with the PS3 chip; a ROM page for that game shows the card; the tour
 note `achievementSources3504` lists what was found.
+
+## 3.5.5 fixes (Vonn's 3.5.4 tours; `core3505.ts`, `tests/core3505.test.mjs`)
+
+Evidence: the 3.5.4 UI tour (`work/tour354/a`, index.json: 1 failure, the Library strip warning on 7 pages, perf "pass-qam-size
+23.9 ms/s (library-completed)", baseline "boot to Home 33.4 s (hand-off 18.9 s)"), the in-game tour (`work/tour354/g`:
+"perfOverlay3503: Core's overlay not up (status Off, stage NotStarted)"), the 3.5.3 and 3.5.1 tours for comparison and
+agent.log of 13 Dec (UI tour 23:00-23:12, in-game tour 23:12-23:13, the last boot 20:25, -05:00). Neither tour carries
+its per-page JSON files, and no snapshot from the 3.5.4 tour (`core-ui-snapshot-20261213-2306*.json`) is among the
+diagnostics (the newest are `-125839` to `-125918` and the in-game `-2009xx`): where a cause rests on index.json, the
+captures and the code alone, it says so.
+
+### 1. The Library title bar was empty
+
+- **Cause.** Every warning was on a scroll walk's later capture (`-2`, `-3`, `-4`), never on a tab's first. 3.5.4 let a
+  cover name the strip only when it was on screen and inside the grid the last pass recorded (`tileNamesStrip`), and
+  measured it in the cover-focus handler. There Steam has moved its focus but not yet scrolled the cover in: Down onto
+  row 3 of a 6-cover grid puts the focused cover below the 758 px window (row 3's top at 760), Up after a scroll puts
+  it above, so the read emptied the title, and nothing read it again until the next focus move (which hit the same
+  case). The recorded grid could also be the previous tab's (the pass is held back while the Library scrolls). The
+  tour's check ran later, with the cover on screen, so it named a cover the title did not. The measure also brought
+  back the forced layout 3.4.22 (Z1) had taken out of the focus handler.
+- **Fix** (`coreFocusStrip.ts`). The focus path reads no layout: a cover names the strip when it is connected and is not
+  the previous tab's (`tileAllowed`). The clear-on-switch stays: the strip reads the open tab's key again at every focus
+  move (`keyOf`, built by `coreLibraryStrip.ts libraryTabKeyOf` from the tab's own count, so a switch seen before the
+  pass still clears first), and the cover that named the previous tab is refused for 1.5 s while it is still connected
+  (`STALE_TILE_MS`). After a refused cover the strip reads the focused cover again at 60/180/400/800/1400 ms
+  (`STRIP_FOLLOW_MS`, the caller's `reread`); the pass's re-reads after a switch reach 1.6 s (`STRIP_REREAD_MS`), and
+  the cover-focus guard reads the focused cover once more 180 ms after the last focus event (`coreCoverEdge.ts
+  TRAIL_MS`, the title only). Placement (`clampStrip`, `stripCorrection`) is unchanged. The tour's `libraryStrip3504`
+  asks for the strip's own rule plus the cover on screen at capture time.
+- Tests build Steam's Library (tab row, a 6-cover grid of `LibraryItemBox` capsules with alt-text art, 300 px rows in a
+  758 px window): a cover focused below and above the window names the strip (3.5.4: ""), a stale recorded grid
+  refuses nothing, R1 clears in that frame and the old cover never names the new tab, and the focus path calls no
+  `getBoundingClientRect`.
+
+### 2. Library scroll cost: Quick Access's sizing pass
+
+- **Cause.** `pass-qam-size` (one pass in Library > Completed, about 30 ms) is Quick Access's sizing (`coreUi.ts
+  sizeQam`): it measures Quick Access's placeholder in the main window with `getBoundingClientRect`, a forced layout of
+  the grid Steam is still adding rows to, on every pass, Quick Access open or not. It was the 3.5.3 tour's "ui-pass
+  (rest) 30.7 ms/s", now named by 3.5.4's per-part timing.
+- **Fix.** The pass sizes Quick Access only when it can matter (`qamSizeDue`): while it is open, when a Quick Access
+  panel Core has not sized appears, or when a window's size changed; the open itself sizes it at once
+  (`watchSideMenu`, counter `qam-size-open`). On the 3.5.4 tour's numbers Library > Completed drops from 67.4 to about
+  19.6 ms/s (the counter sum the tour's "Core up to" reads), under 3.5.1's 19.3 + 0.3; to be confirmed on the TV.
+- **has-marks 6.6 ms/s and ui-sync 4.8 ms/s** are each one pass in the tab-switch window (0.9 passes a second over 6
+  documents, about 1.2 ms of `:has()` marks per document; `ui-sync` is the 1 s tick with the snapshot probe's scan),
+  at the 3.5.1 and 3.5.3 levels (3.5.1 Installed-2: has-marks 7.3, ui-sync 5.5). They are tab-switch costs, not scroll
+  costs, and were left alone. "Core ms/s" sums nested counters (a pass and its parts), which keeps tours comparable.
+
+### 3. Core's performance overlay never started in the in-game tour
+
+- **Cause.** "status Off, stage NotStarted" is the agent's controller with the overlay switched off (a configure with
+  `enabled: false`; `LivePerformanceController` writes "Off" only then or at start with the saved level off) and the
+  HUD reconfigured off. Two writers disagreed: the agent keeps the user's level in `/core/quick` and Quick Access's
+  Core panel reads it every 5 s (Performance every 8 s), each read bringing the drawer to it (`api.ts readCoreQuick` →
+  `syncOverlay`). The in-game pass set Core's overlay through the driver alone (and skipped even that when a remembered
+  read said Full: `before === "full" ||`), so `/core/quick` still said Off and the next read turned the overlay off. A
+  user's own choice could lose the same race: a read that left before the choice and came back after it put the old
+  level back. agent.log has no live-performance line for the tour (the agent logs none).
+- **Fix.** A `/core/quick` read syncs only when no overlay choice was made or is in flight since it left
+  (`overlayPollMaySync`); the in-game pass reads the user's level from `/core/quick` and chooses Full, then puts the
+  level back, through `/core/quick` like Quick Access (`api.ts chooseOverlayLevel`); `applyOverlayLevel` reads the HUD's
+  state fresh before deciding nothing needs changing. With frames refused the agent keeps the overlay up with the
+  sensors (3.5.4, unchanged). The in-game line now ends "; frame access <word>", and the agent logs "Performance overlay:
+  frame counter access <word>" once per start.
+- **The frame-counter grant.** Core 3.5.4 arrived as the TV's unattended update (agent.log 22:59:23 "Core 3.5.4
+  downloaded and checked ...; the setup runs unattended", agent restart 22:59:42) and no attended Core Setup run
+  follows, so the grant (asked only in an attended install) has not been offered. The agent did not log
+  `frameAccess`, and the in-game read never got that far (status Off), so its value is not in the evidence.
+
+### 4. game-parity: "tab row -40 px under the play bar on Steam, 8 px on the ROM page"
+
+- **What -40 is.** Steam's play section is Core's 120 px box with a 40 px transparent footer room as its bottom padding
+  (`game-playbar`: `height` 120, `padding-bottom` 40, `CORE_GAME_VIEW.footer`); the ROM page's measured row
+  (`.romm-play-section-row`) has no such band. On the tab captures (screen two) Steam's tab row lies over that empty
+  band, exactly 40 px, on three tours with three different games, so the parity compared Steam's padded box with the
+  ROM page's row. At rest the gap is still 8 px on both (3.4.22's 756/764 and 758/766).
+- **Not proven.** Why 3.5.1 passed with the same captures and 3.5.2 began failing is not shown by the evidence: the
+  captures of both look alike (3.5.1 26 and 3.5.4 26: the tab row at the same place), Steam's client is the same
+  build all day, and the tour's measurement did not change; the per-page JSON that would show the boxes is not in the
+  evidence.
+- **Fix.** The parity measures Steam's bar to its content where its footer band runs under the row
+  (`rowUnderPlayBar`), and keeps the raw gap beside it (`rowBelowSection`, named in a failure line). Screen two then
+  reads 0 px on Steam against 8 on the ROM page, inside the 8 px slack; a real overlap of the bar's content still fails.
+  No layout was changed: shrinking the band on screen two would move the row on the scroll that turns the attribute on.
+
+### 5. Media's empty state and its plate
+
+- **"no captures and no empty state".** The capture shows Core's empty state (38-media.jpg). The tour's checks run on
+  every document, and every Big Picture popup carries the page attribute (QuickAccess_uid2, MainMenu_uid2,
+  notificationtoasts_uid2); since 3.5.4 only the main window draws the empty state (`holdReaderDoc`), so each popup
+  read "no captures and no empty state". `mediaEmpty` and `mediaEmptyPlate` now judge Big Picture's main window only
+  (`mediaCheckDoc`).
+- **The plate (div._1f9_BgoyE1cjqyeKD8dh9u.Panel, bigPlate).** The capture shows the whole page as one #4B545D plate
+  with the crimson line at its left. 3.4.20 (X6) and 3.4.21 (Y4) key their exemption on the root's
+  `:has(.core-media-empty)`, which Core's sheet turns into a mark its pass writes at the pass's start, before Media's
+  reader adds the empty state later in the same pass, and an empty Media page starts no further pass: the mark came late
+  or never. Media's reader now marks the empty page's root (`data-core-media-empty-on`) and, in the same pass, every
+  wrapper of the empty state and every focusable that is not a control, holds no image and is not Core's chrome
+  (`data-core-media-plain`, `mediaPlainCandidate`); rule `media-empty-3505` clears plate, line and lift on them by
+  plain attributes (five boosts, no `:has()`). One more pass follows the moment the empty state appears
+  (`mediaFollowUpMs`), and the hold's re-check comes at 750 ms (the 700 ms confirm and a frame; was 1000).
+
+### 6. Smaller findings
+
+- **ingame-controller, stars.** 3.5.4 looked for the old preview card; the Control Map is `.core-control-map`, shown
+  while the root says `data-core-ingame-focus="controller"`. Points inside its box (or all, when the box cannot be read
+  while the root says so) are not asked for stars (`controlMapMarked3505`).
+- **power-menu, stars at 12%,55%.** The capture shows the stars. Core's star canvas over Steam's modal backdrop is a
+  later layer (pointer-events: none, so `elementsFromPoint` never lists it), not the backdrop's child; a live star
+  canvas over the point that follows the backdrop in the document now counts as painting over it (`starsPaintOver3505`).
+- **downloads-2, dlFooter (0 px under the last row).** The footer room was given by class path (`ItemLists > div > div`),
+  which misses a list Steam nests otherwise (Scheduled over an idle page). `markDownloadsParts` marks each list's
+  scroller from its rows (`data-core-dl-scroller`, the element the check reads) and the room follows the mark.
+- **settings-core-notifications-6, focus left the screen once (below).** Steam's own Notifications page, a 66-step walk
+  that reached the end; one step's focus was still below the window after the walk's 600 ms wait. Not reproduced from
+  the evidence (no per-step data); left as is.
+- **library-all-games-6, end not reached.** A tour limit: 80 steps (`SCROLL_MAX_STEPS`) over 1,652 games, about 276
+  rows. A walk stopped by its own cap is marked `capped` and no longer warns.
+- **home-achievements / home-apps, homeSettled.** Home's title kept `core-title-in` after its fade, so a Home tab
+  entered with the user's move cleared read as a title still fading in. The title becomes still once its fade is over.
+
+### 7. Boot to Home: the 18.9 s "hand-off"
+
+From agent.log, the last boot before the tour (13 Dec 20:25, agent started 13.8 s after Windows): first frame
+20:25:19.66; services checked 20:25:20.39-24.79 (4.4 s, one `sc.exe` call each, six of them refused without
+administrator rights at about 310 ms each: ApxSvc, GraphicsPerfSvc, GameInputSvc, XboxGipSvc, NlaSvc, BITS); Decky's
+helper environment and listener 24.79-26.93; Steam started 29.83; Steam's startup movie ready, Boot sequence finished
+34.76 (15.1 s after the first frame: the agent's real hand-off); Core's plugin loaded 38.35 (Decky's plugin load); Home
+first drawn at about 53.1 (33.4 s). The baseline's "hand-off 18.9 s" was the moment Core's plugin first read the cue
+("handedOff"), i.e. its own load, not the agent's hand-off.
+
+- **Changed.** `ProcessTools.StartService` skips the 250 ms wait and the second query when `sc.exe start` exits with
+  access denied (5) or disabled (1058) (`StartRefused`): about 1.5 s off every boot before Steam starts. The backend
+  passes the cue file's time as `handedOffAgeMs` (the agent rewrites the cue at its hand-off), and the baseline counts
+  the agent's hand-off with it.
+- **Not changed.** Decky's start (2.1 s) and the gap to Steam's start (2.9 s) were not proven in the code; Steam's own
+  load and Decky's plugin load are outside Core; the 14.7 s from the plugin's load to Home's first draw was not split
+  by the evidence (no plugin timing between them in agent.log).
+
+Tests: `tests/core3505.test.mjs`; updated `tests/core3504.test.mjs` (item 6a: the off-screen and other-grid refusals are
+withdrawn), `core3503` (`MEDIA_RECHECK_MS`), `core343`, `core345` (the off-Media removal also takes the plain marks),
+`core348sys`, `core3502-m1`, `core3503-perf` (the overlay's choice path and the fresh read), `core3419library` (the
+strip's call), `core3420ui` (Media's checks judge the main window), `coreUi` (loads `core3505.ts`) and
+`tests/test_core_boot_cue.py` (`handedOffAgeMs`). Windows-only, compile-checked
+on Linux against stubs: `AgentHost.cs`, `ProcessTools.cs`.
+
+TV checks (3.5.5):
+1. Library: scroll down and back up in Installed, PlayStation and All games: the title names the cover the lift is on at
+   every step; R1 across the tabs: the title empties at once and names the new tab's cover, never the previous tab's.
+2. Library > Completed scrolls smoothly; the UI tour's Library line ends with Core's top costs, no `pass-qam-size` near
+   the top. Quick Access opens at its usual width at once.
+3. In a game, Quick Access > Performance overlay: Off, FPS, Compact, Full each show at once and stay (wait 20 s with
+   Quick Access open); agent.log shows "Performance overlay: frame counter access ..." at the agent's start. Run Core
+   Setup by hand once for the frame counter (the TV's updates never ask).
+4. A Steam game page and a ROM page: the tab row sits under the play bar alike; the in-game tour's parity passes.
+5. Media with no captures: Core's empty state on the Starfield, no grey plate behind it, no crimson line at the left.
+6. Downloads with a scheduled game: the last row clears the footer. Power menu and the Control Map: no stars warning.
+7. A cold boot: the baseline's hand-off now reads about 15 s (the agent's), boot to Home a little shorter than 33.4 s.

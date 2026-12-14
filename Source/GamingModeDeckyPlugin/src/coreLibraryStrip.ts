@@ -115,7 +115,10 @@ export const LIBRARY_STRIP_CSS = FOCUS_STRIP_CSS;
 // tab's own count as Steam draws it on the tab (openTabCount), which changes in the same frame as the tab; the props'
 // collection (tabState) only answers the sort, and the count when the tab carries none.
 // 3.5.4 (item 6): `tabKey`, the open tab's name and count (stripTabKey): a change clears the title at once.
-export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; host?: Element | null; locale?: string; count?: number; tabKey?: string }): boolean {
+// 3.5.5 (item 1): `countOf` reads the open tab's count again; with it the strip re-reads the key at every focus move
+// (libraryTabKeyOf), so a tab change seen before the next pass still clears the title first. `reread`: the caller's
+// read of the focused cover, which the strip repeats after it refused the previous tab's cover.
+export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; host?: Element | null; locale?: string; count?: number; tabKey?: string; countOf?: () => number | undefined; reread?: () => void }): boolean {
   let meta: string | undefined, tabKey = options.tabKey;
   if (options.library && options.tabRow) {
     try {
@@ -125,7 +128,19 @@ export function syncLibraryStrip(doc: Document, options: { library: boolean; tab
       tabKey ??= stripTabKey(activeTabOf(chain), options.count ?? state.count);
     } catch { meta = ""; }
   }
-  return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta, tabKey });
+  const keyOf = options.tabKey === undefined && options.tabRow && options.countOf ? libraryTabKeyOf(options.tabRow, options.countOf) : undefined;
+  return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta, tabKey, keyOf, reread: options.reread });
+}
+// The open tab's key as the sync builds it (the tab's own count, else its collection's), read again at a focus move;
+// undefined once Steam replaced the row (the next pass keys the new one).
+export function libraryTabKeyOf(row: Element, countOf: () => number | undefined): () => string | undefined {
+  return () => {
+    if ((row as any).isConnected === false) return undefined;
+    const chain = propsChain(row, 40);
+    let count = countOf();
+    if (count === undefined) count = tabState(chain).count;
+    return stripTabKey(activeTabOf(chain), count);
+  };
 }
 // The tab row's active tab id (Steam's tabbed page props: activeTab / strActiveTab), or "".
 export function activeTabOf(chain: any[]): string {

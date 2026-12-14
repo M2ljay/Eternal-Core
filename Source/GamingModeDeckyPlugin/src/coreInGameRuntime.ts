@@ -1,6 +1,6 @@
 // Eternal Core, in-game: the Steam-bound half of coreInGame.ts and coreGameColumn.ts (the pure halves are tested alone).
 import { DFL, SP_REACT as React } from "./decky";
-import { logToAgent, requestDashboardSteamFocus } from "./api";
+import { chooseOverlayLevel, logToAgent, readCoreQuick, requestDashboardSteamFocus } from "./api";
 import { createSettingsHandoff, focusedQuickAccessDocument, installInGame, IN_GAME_LOG, overlayWindows, qamFocusWhere } from "./coreInGame";
 import { collectorAchievementsOpener, createGameColumnPatcher, findListOwner, gameColumnEntries, isShortcutApp, ownerShape, romGuideSearchUrl, romTitleAndConsole, rowKeyOf } from "./coreGameColumn";
 import { refreshSteamMenu, setSteamMenuGameColumn } from "./steamMenuRegistry";
@@ -378,11 +378,15 @@ export const inGameTourControl3426 = {
   // 3.5.2 (item 6): the snapshot and hand-off gate's dry run (nothing opens, nothing is captured).
   handoffDryRun: (): Promise<string[]> => handoffDryRun(pause),
   async perfOverlayOn(): Promise<PerfOverlaySeen> {
+    // 3.5.5 (item 3): the user's level is the agent's (/core/quick), and Full is chosen through it like Quick Access does:
+    // 3.5.4 set Core's overlay alone (or skipped it when a stale read said Full), and Quick Access's next read of
+    // /core/quick turned it back off ("status Off, stage NotStarted").
     let before: OverlayLevel | null = null;
-    try { before = readOverlayLevel(); } catch { before = null; }
+    try { const quick = await readCoreQuick(); before = (quick?.overlay?.level as OverlayLevel | undefined) ?? null; } catch { before = null; }
+    if (!before) { try { await coreOverlayDriver()?.refresh(); before = readOverlayLevel(); } catch { before = null; } }
     perfLevelBefore = before;
     let applied = false;
-    try { applied = before === "full" || await applyOverlayLevel("full"); } catch { applied = false; }
+    try { applied = await chooseOverlayLevel("full"); } catch { applied = false; }
     await pause(1500);
     const docs = overlayDocs();
     const found: PerfOverlaySeen["found"] = [];
@@ -417,7 +421,7 @@ export const inGameTourControl3426 = {
     const level = perfLevelBefore;
     perfLevelBefore = null;
     if (!level || level === "full") return true;
-    try { return await applyOverlayLevel(level); } catch { return false; }
+    try { return await chooseOverlayLevel(level); } catch { return false; }
   },
   // 3.5.2 (BF1): Down through every row of the overlay's Steam menu (its rail), each focused row measured against the
   // part of the menu on screen (core3502M1.ts walkMenuDown).

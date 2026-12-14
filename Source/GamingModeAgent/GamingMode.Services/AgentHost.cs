@@ -361,10 +361,15 @@ public static class AgentHost
 				PlayhubUpdateNotice.Map(app, xboxShell);
 				var gameBarGuide = new GameBarGuideService(WindowsXboxGameBar.ToggleVerified, () => Environment.TickCount64);
 				var frameCollector = new PresentMonFrameCollector(Path.Combine(AppContext.BaseDirectory, "PresentMon", "PresentMon.exe"));
+				var frameAccessProbe = new FrameCounterAccessProbe();
+				// 3.5.5 (item 3): where the frame counter's permission stands, once per agent start (the 3.5.4 tour could not tell
+				// whether Core Setup's grant had run: nothing logged it).
+				try { var access = frameAccessProbe.Read(); logger.Info($"Performance overlay: frame counter access {access.Access}{(access.Stamp is null ? "" : $" (since {access.Stamp})")}."); }
+				catch (Exception error) when (error is InvalidOperationException or System.Security.SecurityException or UnauthorizedAccessException) { }
 				await using var livePerformance = new LivePerformanceController(new LivePerformanceSettingsStore(),
 					new LivePerformanceRuntime(windowFocus, Path.Combine(AppContext.BaseDirectory, "PresentMon", "PresentMon.exe")),
 					blocked: () => antiCheat.Engaged, // 3.5.3: Core's overlay stays off in anti-cheat safe mode
-					frameAccess: new FrameCounterAccessProbe().Read); // 3.5.4: the frame counter's permission, in Core's words
+					frameAccess: frameAccessProbe.Read); // 3.5.4: the frame counter's permission, in Core's words
 				using var livePerformanceLifetime = new LivePerformanceLifetime(livePerformance, app.Lifetime.ApplicationStopping);
 				using var xboxProfileForeground = new XboxProfileForegroundService(logger.Info);
 				manager.ModeTransitionStarted += livePerformance.Invalidate;
