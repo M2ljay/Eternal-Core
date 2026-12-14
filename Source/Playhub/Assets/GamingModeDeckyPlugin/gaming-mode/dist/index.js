@@ -509,7 +509,7 @@ if (api._version != API_VERSION) {
 }
 const call$1 = api.call;
 const routerHook = api.routerHook;
-const toaster = api.toaster;
+const toaster$1 = api.toaster;
 const fetchNoCors = api.fetchNoCors;
 const definePlugin = (fn) => {
     return (...args) => {
@@ -1153,14 +1153,14 @@ function withCoreToastLogo(options) {
         return options;
     }
 }
-const coreToaster = toaster ? new Proxy(toaster, {
+const coreToaster = toaster$1 ? new Proxy(toaster$1, {
     get(target, key) {
         if (key === "toast")
             return (options) => target.toast(withCoreToastLogo(options));
         const value = target[key];
         return typeof value === "function" ? value.bind(target) : value;
     },
-}) : toaster;
+}) : toaster$1;
 const _global_SP_REACT = SP_REACT;
 
 let ready;
@@ -1396,9 +1396,9 @@ catch {
 //   __eternalAwesomeMixNowPlaying: { title, artist?, art?, playing?, position?, duration? }  (Awesome Mix; seconds;
 //                                                                       a paused track adds no card)
 //   __eternalJarvisNotices: [{ title, body? }]                         (Jarvis; newest first, at most two are shown)
-const text$9 = (value, max = 120) => typeof value === "string" ? value.trim().slice(0, max) : "";
+const text$b = (value, max = 120) => typeof value === "string" ? value.trim().slice(0, max) : "";
 // Only https or Steam's own loopback images reach the saver page (never file:, data: or javascript:).
-const safeImage$1 = (value) => { const url = text$9(value, 2048); return /^https:\/\//i.test(url) ? url : undefined; };
+const safeImage$1 = (value) => { const url = text$b(value, 2048); return /^https:\/\//i.test(url) ? url : undefined; };
 function recentGame(apps, store, now = Date.now()) {
     if (!Array.isArray(apps))
         return undefined;
@@ -1406,7 +1406,7 @@ function recentGame(apps, store, now = Date.now()) {
     for (const app of apps) {
         const appid = Number(app?.appid ?? app?.unAppID);
         const lastPlayed = Number(app?.rt_last_time_played ?? app?.rtLastTimePlayed ?? 0) || 0;
-        const name = text$9(app?.display_name ?? app?.strDisplayName ?? app?.name);
+        const name = text$b(app?.display_name ?? app?.strDisplayName ?? app?.name);
         if (!appid || !name || !lastPlayed)
             continue;
         if (!best || lastPlayed > best.lastPlayed)
@@ -1421,16 +1421,16 @@ function recentGame(apps, store, now = Date.now()) {
 function saverCards(sources, labels) {
     const cards = [];
     const music = sources.nowPlaying;
-    if (music && music.playing !== false && text$9(music.title)) {
+    if (music && music.playing !== false && text$b(music.title)) {
         const seconds = (value) => { const n = Number(value); return Number.isFinite(n) && n >= 0 && n < 86400 ? Math.round(n * 10) / 10 : undefined; };
         const total = seconds(music.duration), elapsed = seconds(music.position);
-        cards.push({ kind: labels.nowPlaying, title: text$9(music.title), subtitle: text$9(music.artist) || undefined, image: safeImage$1(music.art), music: true,
+        cards.push({ kind: labels.nowPlaying, title: text$b(music.title), subtitle: text$b(music.artist) || undefined, image: safeImage$1(music.art), music: true,
             ...(total && elapsed !== undefined ? { elapsed: Math.min(elapsed, total), total } : {}) });
     }
     if (Array.isArray(sources.notices))
         for (const notice of sources.notices.slice(0, 2))
-            if (text$9(notice?.title))
-                cards.push({ kind: labels.jarvis, title: text$9(notice.title), subtitle: text$9(notice?.body, 160) || undefined });
+            if (text$b(notice?.title))
+                cards.push({ kind: labels.jarvis, title: text$b(notice.title), subtitle: text$b(notice?.body, 160) || undefined });
     const game = recentGame(sources.apps, sources.store, sources.now);
     if (game)
         cards.push({ ...game, kind: labels.recentGame });
@@ -1458,7 +1458,7 @@ function readCardSources(host = globalThis) {
 // the Playhub credit stay as they are in every language. Self-contained: tests/coreForm.test.mjs loads it alone.
 // The Playhub credit must stay (Andrea Sgarro's work, MIT): only "Based on" is translated.
 const CREDIT = "Playhub · Andrea Sgarro (LoZazaMastro)";
-const en$p = {
+const en$q = {
     saverStyle: "Screensaver style", saverStyleHint: "Bounce: Core's reactor bounces round the stars and changes colour at every wall. Orbit: Eternal's lock with the family's worlds circling.",
     bounce: "Bounce", orbit: "Orbit", corners: "Corners",
     bootPreview: "Play the boot sequence", bootPreviewHint: "Eternal, the family, then Core, as at power-on. Any button skips.",
@@ -1466,8 +1466,8 @@ const en$p = {
     maker: "by Eternal", tagline: "Your console, made for the couch.", credit: `Based on ${CREDIT}.`, family: "THE FAMILY", update: "Update {n}",
     nowPlaying: "Now playing", jarvis: "Jarvis", recentGame: "Recently played",
 };
-const copy$w = {
-    en: en$p,
+const copy$x = {
+    en: en$q,
     it: { saverStyle: "Stile del salvaschermo", saverStyleHint: "Rimbalzo: il reattore di Core rimbalza tra le stelle e cambia colore a ogni parete. Orbita: il lucchetto di Eternal con i mondi della famiglia in orbita.", bounce: "Rimbalzo", orbit: "Orbita", corners: "Angoli", bootPreview: "Riproduci la sequenza di avvio", bootPreviewHint: "Eternal, la famiglia, poi Core, come all'accensione. Qualsiasi tasto la salta.", about: "Informazioni su Core", aboutHint: "Versione, riconoscimenti e la famiglia Eternal.", maker: "by Eternal", tagline: "La tua console, fatta per il divano.", credit: `Basato su ${CREDIT}.`, family: "LA FAMIGLIA", update: "Aggiornamento {n}", nowPlaying: "In riproduzione", jarvis: "Jarvis", recentGame: "Giocato di recente" },
     es: { saverStyle: "Estilo del salvapantallas", saverStyleHint: "Rebote: el reactor de Core rebota entre las estrellas y cambia de color en cada borde. Órbita: el candado de Eternal con los mundos de la familia girando.", bounce: "Rebote", orbit: "Órbita", corners: "Esquinas", bootPreview: "Reproducir la secuencia de inicio", bootPreviewHint: "Eternal, la familia y luego Core, como al encender. Cualquier botón la salta.", about: "Acerca de Core", aboutHint: "Versión, créditos y la familia Eternal.", maker: "by Eternal", tagline: "Tu consola, hecha para el sofá.", credit: `Basado en ${CREDIT}.`, family: "LA FAMILIA", update: "Actualización {n}", nowPlaying: "Sonando", jarvis: "Jarvis", recentGame: "Jugado recientemente" },
     fr: { saverStyle: "Style de l'économiseur", saverStyleHint: "Rebond : le réacteur de Core rebondit parmi les étoiles et change de couleur à chaque bord. Orbite : le cadenas d'Eternal avec les mondes de la famille en orbite.", bounce: "Rebond", orbit: "Orbite", corners: "Coins", bootPreview: "Lire la séquence de démarrage", bootPreviewHint: "Eternal, la famille, puis Core, comme à l'allumage. N'importe quel bouton la passe.", about: "À propos de Core", aboutHint: "Version, crédits et la famille Eternal.", maker: "by Eternal", tagline: "Votre console, faite pour le canapé.", credit: `D'après ${CREDIT}.`, family: "LA FAMILLE", update: "Mise à jour {n}", nowPlaying: "En lecture", jarvis: "Jarvis", recentGame: "Joué récemment" },
@@ -1482,7 +1482,7 @@ const copy$w = {
 };
 function coreLookCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$w[language === "ua" ? "uk" : language] ?? en$p;
+    return copy$x[language === "ua" ? "uk" : language] ?? en$q;
 }
 
 // Eternal Core 3.4.20 (X4, tour 3.4.19: from capture 49 every capture was Core's starfield screensaver). 3.4.19's hold
@@ -2750,6 +2750,210 @@ const QAM_3427_CSS = [
     "/* 3.4.27 (AV1): the Power menu drawn settled, one Starfield, no focus transition until the user moves. */", POWER_3427_CSS,
 ].join("\n");
 
+// Eternal Core 3.5.4: the fixes from Vonn's 3.5.3 tours and TV video (docs/eternal/CORE-UI.md, "3.5.4 fixes").
+// Pure: tests/core3504.test.mjs loads it alone (no imports).
+//
+// Evidence: the 3.5.3 UI tour (work/tour353/a: 0 failures), the in-game tour (work/tour353/g: 3 failures), the in-game
+// snapshots core-ui-snapshot-ingame-20261213-200929/-200936/-200947.json, agent.log of 13 Dec (in-game tour 20:09-20:10
+// -05:00) and Vonn's Library video (vid3504/9233.mp4).
+const safe$a = (run, fallback) => { try {
+    const value = run();
+    return value === undefined ? fallback : value;
+}
+catch {
+    return fallback;
+} };
+const POPUP_UID = /_uid(\d+)\s*$/;
+function popupUid(title) {
+    const match = POPUP_UID.exec(String(title ?? ""));
+    if (!match)
+        return undefined;
+    const n = Number(match[1]);
+    return Number.isFinite(n) ? n : undefined;
+}
+// Each MainMenu document's role. A title without an id (an older client) counts as the overlay's only when no document
+// carries an id (3.4.x behaviour, every menu document measured).
+function menuDocRoles(menuTitles, allTitles = menuTitles) {
+    const ids = new Set();
+    for (const title of allTitles) {
+        const id = popupUid(title);
+        if (id !== undefined)
+            ids.add(id);
+    }
+    const big = ids.size ? Math.min(...ids) : undefined;
+    return menuTitles.map(title => {
+        const id = popupUid(title);
+        if (id === undefined)
+            return big === undefined ? "overlay" : "bigpicture";
+        if (ids.size < 2)
+            return "bigpicture";
+        return id === big ? "bigpicture" : "overlay";
+    });
+}
+function pickInGameMenu(docs) {
+    let best, bestScore = -1;
+    docs.forEach((doc, index) => {
+        if (doc.role !== "overlay")
+            return;
+        const score = (doc.open ? 4 : 0) + (doc.focused ? 2 : 0);
+        const better = score > bestScore || (score === bestScore && (doc.uid ?? -1) > (docs[best]?.uid ?? -1));
+        if (better) {
+            best = index;
+            bestScore = score;
+        }
+    });
+    return best;
+}
+// Whether Big Picture's own menu document is looked at this round (measured, hooked, logged): only while no overlay menu
+// document has its list open, i.e. when the user is in Big Picture itself with a game running.
+function bigPictureMenuLooked(overlayOpen) { return !overlayOpen; }
+// The log line's document word, so the two menus are never read as one.
+function menuDocWord(role) { return role === "overlay" ? "game overlay" : "Big Picture"; }
+// ---- Item 1: the wrap-around only acts where Steam's focus is ----
+// 3.5.3's post-press wrap checked "Steam moved nothing" and then read the row from Steam's .gpfocus mark, the pressed
+// element or the document's DOM focus. In a document that does not hold Steam's focus (Big Picture's menu behind the
+// overlay keeps a stale .gpfocus and a stale DOM focus), that last reading could name the list's last row and the wrap
+// then took Steam's focus into that hidden menu. The wrap now acts only when the row still carries Steam's mark, or the
+// document holds the OS focus and its DOM focus is in the row.
+function rowStillHolds(row, doc) {
+    if (!row)
+        return false;
+    if (safe$a(() => !!row.classList?.contains?.("gpfocus"), false))
+        return true;
+    const focused = safe$a(() => doc?.hasFocus?.() === true, false);
+    if (!focused)
+        return false;
+    const active = safe$a(() => doc.activeElement, null);
+    return !!active && active !== safe$a(() => doc.body, null) && safe$a(() => row === active || !!row.contains?.(active), false);
+}
+// ---- Item 1: where the focus went when a walk lost it ----
+function lostFocusWords(where) {
+    if (!where)
+        return "";
+    return where === "bigpicture" ? " (Steam's focus went to Big Picture's menu)" : where === "list" ? " (into the game's list)" : where === "none" ? " (no element holds Steam's focus)" : ` (${where.slice(0, 40)})`;
+}
+// ---- Item 5: the Media and Downloads readers judge only in the window that shows the page ----
+// The tour's "Media arrived without a capture or Core's empty state (reader: hold)" (3.5.2 and again 3.5.3): Core UI's
+// pass runs markMediaPage for every document, and every Big Picture document carries the page attribute (the route is
+// one), so the one shared hold was fed by the main window (no tiles yet: the empty clock starts) and then by each popup
+// (MainMenu_uid2, QuickAccess_uid2, notificationtoasts_uid2): a closed popup's window is hidden, which the hold reads as
+// "covered" and restarts its wait on every pass. The hold never reached "empty". Only the main, non-overlay window
+// judges now.
+const POPUP_TITLE = /^(?:MainMenu_|QuickAccess_|notificationtoasts_|SP Overlay)/;
+function holdReaderDoc(seen) {
+    return seen.main && !seen.overlay && !POPUP_TITLE.test(String(seen.title ?? ""));
+}
+// ---- Item 5: the Control Map is plain black by design (Gemini's spec) ----
+// in-game tour, ingame-controller: "stars: a black background with no stars at 50%,30% (div._3sa1...)": the point lies
+// under the Control Map (Core's card, pointer-events: none, so elementsFromPoint names Steam's black panel under it).
+function insideBox(x, y, box) {
+    return !!box && box.right > box.left && box.bottom > box.top && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+}
+const FRAME_ACCESS = ["granted", "signout", "missing", "declined", "unknown"];
+function parseFrameAccess(value) {
+    return typeof value === "string" && FRAME_ACCESS.includes(value) ? value : "unknown";
+}
+const FRAMES_DENIED = new Set(["PermissionDenied", "ProviderUnavailable"]);
+const FRAME_WORDS = {
+    en: { denied: "Frame rate unavailable: Windows has not given Core access to frame timing yet.", signout: "Sign out of Windows and back in to turn on the frame rate.",
+        missing: "Run Core Setup again and allow the frame counter to see the frame rate.", declined: "The frame counter was not allowed in Core Setup. Run it again to turn it on.",
+        toastTitle: "Frame rate", toastBody: "Sign out of Windows and back in once to turn on the frame rate in Core's performance overlay." },
+    it: { denied: "Frequenza fotogrammi non disponibile: Windows non ha ancora dato a Core l'accesso ai tempi dei fotogrammi.", signout: "Esci da Windows e rientra per attivare la frequenza fotogrammi.",
+        missing: "Avvia di nuovo Core Setup e consenti il contatore fotogrammi.", declined: "Il contatore fotogrammi non è stato consentito in Core Setup. Avvialo di nuovo per attivarlo.",
+        toastTitle: "Frequenza fotogrammi", toastBody: "Esci da Windows e rientra una volta per attivare la frequenza fotogrammi nell'overlay di Core." },
+    es: { denied: "FPS no disponibles: Windows aún no ha dado a Core acceso a los tiempos de fotograma.", signout: "Cierra sesión en Windows y vuelve a entrar para activar los FPS.",
+        missing: "Vuelve a ejecutar Core Setup y permite el contador de fotogramas.", declined: "El contador de fotogramas no se permitió en Core Setup. Ejecútalo de nuevo para activarlo.",
+        toastTitle: "FPS", toastBody: "Cierra sesión en Windows y vuelve a entrar una vez para activar los FPS en el overlay de Core." },
+    fr: { denied: "Images par seconde indisponibles : Windows n'a pas encore donné à Core l'accès au minutage des images.", signout: "Déconnectez-vous de Windows puis reconnectez-vous pour activer les images par seconde.",
+        missing: "Relancez Core Setup et autorisez le compteur d'images.", declined: "Le compteur d'images n'a pas été autorisé dans Core Setup. Relancez-le pour l'activer.",
+        toastTitle: "Images par seconde", toastBody: "Déconnectez-vous de Windows puis reconnectez-vous une fois pour activer les images par seconde dans l'overlay de Core." },
+    de: { denied: "Bildrate nicht verfügbar: Windows hat Core noch keinen Zugriff auf die Bildzeiten gegeben.", signout: "Melde dich von Windows ab und wieder an, um die Bildrate einzuschalten.",
+        missing: "Starte Core Setup erneut und erlaube den Bildzähler.", declined: "Der Bildzähler wurde in Core Setup nicht erlaubt. Starte es erneut, um ihn einzuschalten.",
+        toastTitle: "Bildrate", toastBody: "Melde dich einmal von Windows ab und wieder an, um die Bildrate in Cores Overlay einzuschalten." },
+};
+function frameWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return FRAME_WORDS[language] ?? FRAME_WORDS.en;
+}
+// The line Quick Access > Performance shows under the overlay's level, or "" when frames are measured.
+function frameAccessLine(status, access, locale) {
+    if (!FRAMES_DENIED.has(String(status ?? "")) && access !== "signout")
+        return "";
+    const words = frameWords(locale);
+    if (access === "signout")
+        return words.signout;
+    if (access === "declined")
+        return words.declined;
+    if (access === "missing")
+        return `${words.denied} ${words.missing}`;
+    return words.denied;
+}
+// The toast is shown once per sign-out pending (the agent's marker stamp), never again for the same one.
+function frameToastDue(access, stamp, shown) {
+    return access === "signout" && !!stamp && stamp !== shown;
+}
+// The in-game pass: an overlay up with sensors while frames are denied passes, with the reason in Core's words.
+function perfOverlay3504Note(status, access, visible) {
+    if (!FRAMES_DENIED.has(String(status ?? "")))
+        return null;
+    const why = access === "signout" ? "Windows applies the frame counter's group at the next sign-in" : access === "declined" ? "the frame counter was declined in Core Setup"
+        : access === "missing" ? "the user is not in Performance Log Users" : "frame timing is not allowed for this user";
+    return visible ? `frame rate unavailable (${why}); sensors shown` : `frame rate unavailable (${why}) and the overlay is not up`;
+}
+// ---- Item 6: the Library strip's title (Vonn's video, 13 Dec) ----
+// (a) A stale title on a tab switch and lag behind the focus: the title was set from whatever element held the focus at
+// the button's release (the old tab's cover, still connected for a frame or two) and then only on the next focus move.
+// It is now cleared the moment the open tab changes, and set only from a focused cover that is on screen and inside
+// the open tab's grid; it is read again on the next frames after the tab mounts.
+// (b) The title's start cut off at the screen's left edge ("...acy Edition", "Juice" for "100% Orange Juice"): the
+// strip is position: fixed and placed at the grid's left in window coordinates; inside a page layer that is a fixed
+// element's containing block (a transform), that left is counted from the layer's edge instead, so the strip ran off to
+// one side. It is now kept inside the window and corrected by what it measures after placing.
+function stripTabKey(selectedTabText, count) {
+    return `${String(selectedTabText ?? "").replace(/\s+/g, " ").trim().slice(0, 40)}|${count ?? ""}`;
+}
+// Whether a tile counts for the title: connected, on screen (inside the window) and inside the open tab's grid.
+function titleTileOk(tile, view) {
+    if (!tile.connected || !tile.inGrid || !tile.rect)
+        return false;
+    const r = tile.rect;
+    if (!(r.right > r.left) || !(r.bottom > r.top))
+        return false;
+    if (view.width > 0 && (r.right <= 0 || r.left >= view.width))
+        return false;
+    if (view.height > 0 && (r.bottom <= 0 || r.top >= view.height))
+        return false;
+    return true;
+}
+// The strip's box kept inside the window: left at least 0, right at most the window's width.
+function clampStrip(left, width, viewWidth) {
+    let l = Number.isFinite(left) ? left : 0, w = Number.isFinite(width) ? width : 0;
+    if (l < 0) {
+        w += l;
+        l = 0;
+    }
+    if (viewWidth > 0 && l + w > viewWidth)
+        w = Math.max(0, viewWidth - l);
+    return { left: Math.round(l), width: Math.round(Math.max(0, w)) };
+}
+// The correction after placing: where the strip landed versus where it was asked to go (a containing block's offset).
+function stripCorrection(asked, landed, prior = 0) {
+    if (!Number.isFinite(asked) || !Number.isFinite(landed))
+        return prior;
+    const off = landed - asked;
+    return Math.abs(off) <= 1 ? prior : Math.round(prior - off);
+}
+// The tour's check: the title names the focused cover of the open tab, and its start is not cut at the window's edge.
+function stripTitleVerdict(seen) {
+    if (seen.titleLeft !== null && seen.titleLeft < -1)
+        return { ok: false, why: `the title starts ${Math.round(-seen.titleLeft)} px left of the screen` };
+    if (seen.stripLeft !== null && seen.stripLeft < -1)
+        return { ok: false, why: `the strip starts ${Math.round(-seen.stripLeft)} px left of the screen` };
+    if (seen.expected !== null && seen.title !== seen.expected)
+        return { ok: false, why: `title "${seen.title.slice(0, 40)}" but the focused cover is "${seen.expected.slice(0, 40)}"` };
+    return { ok: true };
+}
+
 // Eternal Core 3.5.2, milestone 1 (docs/eternal/MARK-V-PLAN.md; QUEUE-3.4.15 BF1, BE2; the Media step; the baseline).
 //
 // Evidence: the 3.5.1 tours (/home/claude/work/tour351/a and /g: index.json, 38-media.jpg, 79/80/81-steam-menu*.jpg,
@@ -2912,20 +3116,36 @@ async function walkMenuDown(io, stepMs = MENU_WALK_STEP_MS) {
         await io.wait(stepMs);
     }
     const steps = [];
+    // 3.5.4: the rows are read again after every press (a menu that draws its rows again, the overlay's rail opening from
+    // 56 to 240 px, hands over new elements: 3.5.3 compared against the first read and called a fresh row "outside"), by
+    // position; and a press whose focus is not on a row yet gets one more step before it counts as lost.
+    let rows = items;
+    const fresh = () => { const again = read$7(() => io.items(), []).filter(item => !!box(item)); if (again.length === rows.length)
+        rows = again; };
+    const at = (node) => node ? rows.findIndex(item => item === node || read$7(() => item.contains(node), false) || read$7(() => node.contains(item), false)) : -1;
     for (let n = 0; n < items.length - 1; n++) {
+        fresh();
         const before = read$7(() => io.focused(), undefined);
-        const from = indexOf(before);
+        const from = at(before);
         try {
-            io.press(before ?? items[Math.max(0, from)]);
+            io.press(before ?? rows[Math.max(0, from)]);
         }
         catch {
             break;
         }
         await io.wait(stepMs);
-        const now = read$7(() => io.focused(), undefined), to = indexOf(now);
-        const row = box(to >= 0 ? items[to] : now) ?? { top: NaN, bottom: NaN };
+        fresh();
+        let now = read$7(() => io.focused(), undefined), to = at(now);
+        if (to < 0) {
+            await io.wait(stepMs);
+            fresh();
+            now = read$7(() => io.focused(), undefined);
+            to = at(now);
+        }
+        const row = box(to >= 0 ? rows[to] : now) ?? { top: NaN, bottom: NaN };
         const area = read$7(() => io.area(), undefined) ?? { top: NaN, bottom: NaN };
-        steps.push({ from, to, label: read$7(() => io.label?.(now) ?? "", "").slice(0, 32), top: Math.round(row.top), bottom: Math.round(row.bottom), areaTop: Math.round(area.top), areaBottom: Math.round(area.bottom) });
+        const where = to < 0 ? read$7(() => io.elsewhere?.(), undefined) : undefined;
+        steps.push({ from, to, label: read$7(() => io.label?.(now) ?? "", "").slice(0, 32), top: Math.round(row.top), bottom: Math.round(row.bottom), areaTop: Math.round(area.top), areaBottom: Math.round(area.bottom), ...(where ? { where } : {}) });
         if (to === items.length - 1 || to <= from)
             break;
     }
@@ -2942,7 +3162,7 @@ function menuWalkVerdict(walk, where) {
     for (const step of walk.steps) {
         const name = step.label || `row ${step.to + 1}`;
         if (step.to < 0) {
-            problems.push(`the focus left the menu after row ${step.from + 1}`);
+            problems.push(`the focus left the menu after row ${step.from + 1}${lostFocusWords(step.where)}`);
             break;
         }
         if (step.to === step.from) {
@@ -3840,12 +4060,22 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"},"child":[]},{"tag":"path","attr":{"d":"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"},"child":[]},{"tag":"path","attr":{"d":"M16 3.13a4 4 0 0 1 0 7.75"},"child":[]},{"tag":"path","attr":{"d":"M21 21v-2a4 4 0 0 0 -3 -3.85"},"child":[]}]})(props);
 }function TbTrash (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M4 7l16 0"},"child":[]},{"tag":"path","attr":{"d":"M10 11l0 6"},"child":[]},{"tag":"path","attr":{"d":"M14 11l0 6"},"child":[]},{"tag":"path","attr":{"d":"M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"},"child":[]},{"tag":"path","attr":{"d":"M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"},"child":[]}]})(props);
+}function TbToggleRight (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M14 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"},"child":[]},{"tag":"path","attr":{"d":"M2 12a6 6 0 0 1 6 -6h8a6 6 0 0 1 6 6a6 6 0 0 1 -6 6h-8a6 6 0 0 1 -6 -6"},"child":[]}]})(props);
+}function TbTemperature (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5"},"child":[]},{"tag":"path","attr":{"d":"M10 9l4 0"},"child":[]}]})(props);
 }function TbStar (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"},"child":[]}]})(props);
 }function TbShoppingBag (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304"},"child":[]},{"tag":"path","attr":{"d":"M9 11v-5a3 3 0 0 1 6 0v5"},"child":[]}]})(props);
+}function TbShieldLock (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"},"child":[]},{"tag":"path","attr":{"d":"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"},"child":[]},{"tag":"path","attr":{"d":"M12 12l0 2.5"},"child":[]}]})(props);
 }function TbSettings (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"},"child":[]},{"tag":"path","attr":{"d":"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"},"child":[]}]})(props);
+}function TbScript (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M17 20h-11a3 3 0 0 1 0 -6h11a3 3 0 0 0 0 6h1a3 3 0 0 0 3 -3v-11a2 2 0 0 0 -2 -2h-10a2 2 0 0 0 -2 2v8"},"child":[]}]})(props);
+}function TbRobot (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4"},"child":[]},{"tag":"path","attr":{"d":"M12 2v2"},"child":[]},{"tag":"path","attr":{"d":"M9 12v9"},"child":[]},{"tag":"path","attr":{"d":"M15 12v9"},"child":[]},{"tag":"path","attr":{"d":"M5 16l4 -2"},"child":[]},{"tag":"path","attr":{"d":"M15 14l4 2"},"child":[]},{"tag":"path","attr":{"d":"M9 18h6"},"child":[]},{"tag":"path","attr":{"d":"M10 8v.01"},"child":[]},{"tag":"path","attr":{"d":"M14 8v.01"},"child":[]}]})(props);
 }function TbRestore (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3.06 13a9 9 0 1 0 .49 -4.087"},"child":[]},{"tag":"path","attr":{"d":"M3 4.001v5h5"},"child":[]},{"tag":"path","attr":{"d":"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"},"child":[]}]})(props);
 }function TbRefresh (props) {
@@ -3860,6 +4090,8 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M7 4v16l13 -8l-13 -8"},"child":[]}]})(props);
 }function TbPhoto (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M15 8h.01"},"child":[]},{"tag":"path","attr":{"d":"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12"},"child":[]},{"tag":"path","attr":{"d":"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"},"child":[]},{"tag":"path","attr":{"d":"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"},"child":[]}]})(props);
+}function TbPalette (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"},"child":[]},{"tag":"path","attr":{"d":"M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"},"child":[]},{"tag":"path","attr":{"d":"M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"},"child":[]},{"tag":"path","attr":{"d":"M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"},"child":[]}]})(props);
 }function TbMusic (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"},"child":[]},{"tag":"path","attr":{"d":"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"},"child":[]},{"tag":"path","attr":{"d":"M9 17v-13h10v13"},"child":[]},{"tag":"path","attr":{"d":"M9 8h10"},"child":[]}]})(props);
 }function TbMoon (props) {
@@ -3870,6 +4102,8 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5"},"child":[]},{"tag":"path","attr":{"d":"M5 10a7 7 0 0 0 14 0"},"child":[]},{"tag":"path","attr":{"d":"M8 21l8 0"},"child":[]},{"tag":"path","attr":{"d":"M12 17l0 4"},"child":[]}]})(props);
 }function TbMicrophoneOff (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 3l18 18"},"child":[]},{"tag":"path","attr":{"d":"M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -.13 .874m-2 2a3 3 0 0 1 -3.87 -2.872v-1"},"child":[]},{"tag":"path","attr":{"d":"M5 10a7 7 0 0 0 10.846 5.85m2 -2a6.967 6.967 0 0 0 1.152 -3.85"},"child":[]},{"tag":"path","attr":{"d":"M8 21l8 0"},"child":[]},{"tag":"path","attr":{"d":"M12 17l0 4"},"child":[]}]})(props);
+}function TbLock (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"},"child":[]},{"tag":"path","attr":{"d":"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"},"child":[]},{"tag":"path","attr":{"d":"M8 11v-4a4 4 0 1 1 8 0v4"},"child":[]}]})(props);
 }function TbLayoutDashboard (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"},"child":[]}]})(props);
 }function TbInfoCircle (props) {
@@ -3902,6 +4136,8 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M4 19l16 0"},"child":[]},{"tag":"path","attr":{"d":"M4 15l4 -6l4 2l4 -5l4 4"},"child":[]}]})(props);
 }function TbCast (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 19l.01 0"},"child":[]},{"tag":"path","attr":{"d":"M7 19a4 4 0 0 0 -4 -4"},"child":[]},{"tag":"path","attr":{"d":"M11 19a8 8 0 0 0 -8 -8"},"child":[]},{"tag":"path","attr":{"d":"M15 19h3a3 3 0 0 0 3 -3v-8a3 3 0 0 0 -3 -3h-12a3 3 0 0 0 -2.8 2"},"child":[]}]})(props);
+}function TbBulb (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"},"child":[]},{"tag":"path","attr":{"d":"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"},"child":[]},{"tag":"path","attr":{"d":"M9.7 17l4.6 0"},"child":[]}]})(props);
 }function TbBuildingStore (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M3 21l18 0"},"child":[]},{"tag":"path","attr":{"d":"M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"},"child":[]},{"tag":"path","attr":{"d":"M5 21l0 -10.15"},"child":[]},{"tag":"path","attr":{"d":"M19 21l0 -10.15"},"child":[]},{"tag":"path","attr":{"d":"M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"},"child":[]}]})(props);
 }function TbBrandYoutube (props) {
@@ -3978,7 +4214,7 @@ const FRIENDS_TOKENS = ["#MainMenu_Friends", "#MainMenu_FriendsAndChat", "#MainM
 const FRIENDS_LABEL_EN = "friends & chat";
 const HANDLERS$1 = ["onActivate", "onClick", "onSelected", "onOKButton", "onOptionsButton"];
 const norm = (text) => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
-const sourceOf$3 = (value) => { try {
+const sourceOf$4 = (value) => { try {
     return typeof value === "function" ? Function.prototype.toString.call(value) : "";
 }
 catch {
@@ -4027,10 +4263,10 @@ function friendsMenuReason(item, items, labels) {
         if (HIDDEN_MENU_ITEM.test(key))
             return "key";
         for (const name of HANDLERS$1)
-            if (FRIENDS_ACTION.test(sourceOf$3(props[name])))
+            if (FRIENDS_ACTION.test(sourceOf$4(props[name])))
                 return "action";
         const shared = sharedComponent(items);
-        if (shared !== undefined && item?.type !== shared && FRIENDS_COMPONENT.test(sourceOf$3(componentOf(item?.type))))
+        if (shared !== undefined && item?.type !== shared && FRIENDS_COMPONENT.test(sourceOf$4(componentOf(item?.type))))
             return "component";
         const label = typeof props.label === "string" ? norm(props.label) : "";
         if (label && (friendsLabels()).has(label))
@@ -4395,10 +4631,10 @@ function quickFeatures(state) {
         perGame: !!game && game.appId !== null && Object.values(game.supported).some(Boolean),
     };
 }
-const en$o = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
+const en$p = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
     controllerLayout: "Controller layout", jarvisTalk: "Talk to Jarvis", jarvisListening: "Jarvis is listening…" };
-const copy$v = {
-    en: en$o,
+const copy$w = {
+    en: en$p,
     it: { quick: "Rapide", allSettings: "Tutte le impostazioni", allSettingsHint: "Tutte le impostazioni, gli aggiornamenti e i plugin, nel Dashboard di Core.", health: "Stato",
         controllerLayout: "Configurazione controller", jarvisTalk: "Parla con Jarvis", jarvisListening: "Jarvis ti ascolta…" },
     es: { quick: "Rápido", allSettings: "Todos los ajustes", allSettingsHint: "Todos los ajustes, las actualizaciones y los plugins, en el Dashboard de Core.", health: "Estado",
@@ -4424,7 +4660,7 @@ const copy$v = {
 };
 function quickCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$o, ...(copy$v[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$p, ...(copy$w[language === "ua" ? "uk" : language] ?? {}) };
 }
 let requestedPane;
 const paneListeners = new Set();
@@ -4750,14 +4986,14 @@ const CORE_OVERLAY_DRIVER_KEY = Symbol.for("core.performanceOverlay.driver.v1");
 const slot$1 = () => globalThis;
 const coreOverlayDriver = () => slot$1()[CORE_OVERLAY_DRIVER_KEY];
 const ARROWS = { "top-left": "↖", "top-right": "↗", "bottom-left": "↙", "bottom-right": "↘" };
-const WORDS$c = {
+const WORDS$d = {
     en: ["Corner", "Drawn by"], it: ["Angolo", "Disegnato da"], es: ["Esquina", "Dibujado por"], fr: ["Coin", "Affiché par"],
     de: ["Ecke", "Angezeigt von"], pt: ["Canto", "Desenhado por"], uk: ["Кут", "Показує"], ru: ["Угол", "Показывает"],
     zh: ["角落", "显示方"], ja: ["位置", "表示元"], ko: ["모서리", "표시 방식"], hi: ["कोना", "दिखाने वाला"],
 };
 function perfWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const [corner, source] = WORDS$c[language === "ua" ? "uk" : language] ?? WORDS$c.en;
+    const [corner, source] = WORDS$d[language === "ua" ? "uk" : language] ?? WORDS$d.en;
     return { corner, source, core: "Core", steam: "Steam", corners: { ...ARROWS } };
 }
 function perfOverlay3503Verdict(seen) {
@@ -4773,6 +5009,12 @@ function perfOverlay3503Verdict(seen) {
         return { ok: false, line: `perfOverlay3503: the level was not confirmed (status ${seen.status || "?"}); ${tail}` };
     if (seen.status === "AntiCheat")
         return { ok: true, line: `perfOverlay3503: hidden, anti-cheat safe mode is on; ${tail}` };
+    // 3.5.4 (item 3): frames refused (PermissionDenied): the overlay is up with the sensors and says why in Core's words.
+    const refused = perfOverlay3504Note(seen.status, seen.frameAccess ?? "unknown", !!hud?.visible);
+    if (refused && hud?.visible && hud.level === seen.level)
+        return { ok: true, line: `perfOverlay3503: Core's overlay up at ${hud.level}; ${refused}; ${tail}` };
+    if (refused)
+        return { ok: false, line: `perfOverlay3503: ${refused} (status ${seen.status}, stage ${hud?.stage || "?"}); ${tail}` };
     if (!hud || !hud.visible)
         return { ok: false, line: `perfOverlay3503: Core's overlay not up (status ${seen.status || "?"}, stage ${hud?.stage || "?"}); ${tail}` };
     if (hud.level !== seen.level)
@@ -5195,9 +5437,6 @@ async function setCoreQuick(change) {
     if ((change.overlay || change.overlayCorner || change.overlaySource) && answer?.overlay)
         void syncOverlay(answer.overlay).catch(() => false);
     return answer;
-}
-async function setCoreQuickGame(change) {
-    return parseCoreQuick(await post$1("/core/quick/game", change));
 }
 
 // Eternal Core, in-game (TV test on 3.4.18, 6 December, Persona 3 Reload, a Steam game): the Steam menu and Quick Access
@@ -6097,9 +6336,9 @@ function watchWalkthroughHistory(view, open, defer = run => setTimeout(run, 0)) 
 // internals; an unavailable tab (isAvailable() false or throwing) is left out.
 const registry = new Map();
 const unsubscribers = new Map();
-const listeners$f = new Set();
+const listeners$g = new Set();
 let revision$1 = 0;
-const notify$6 = () => { revision$1++; for (const listener of [...listeners$f]) {
+const notify$7 = () => { revision$1++; for (const listener of [...listeners$g]) {
     try {
         listener();
     }
@@ -6112,7 +6351,7 @@ function registerHomeTab(tab) {
     registry.set(tab.id, tab);
     let stop;
     try {
-        stop = tab.subscribe?.(notify$6);
+        stop = tab.subscribe?.(notify$7);
     }
     catch {
         stop = undefined;
@@ -6121,14 +6360,14 @@ function registerHomeTab(tab) {
         stop?.();
     }
     catch { /* Gone already. */ } unsubscribers.delete(tab.id); });
-    notify$6();
+    notify$7();
     return () => { if (registry.get(tab.id) === tab) {
         unsubscribers.get(tab.id)?.();
         registry.delete(tab.id);
-        notify$6();
+        notify$7();
     } };
 }
-function subscribeHomeTabs(listener) { listeners$f.add(listener); return () => { listeners$f.delete(listener); }; }
+function subscribeHomeTabs(listener) { listeners$g.add(listener); return () => { listeners$g.delete(listener); }; }
 const homeTabsRevision = () => revision$1;
 // Registered tabs that are available now, by order.
 function availableHomeTabs() {
@@ -6299,11 +6538,14 @@ const HLTB_MISS_TTL_MS = 24 * 3600 * 1000;
 const HLTB_GAP_MS = 1500;
 const HLTB_TOKEN_TTL_MS = 10 * 60 * 1000;
 const HLTB_PAUSE_MS = 30 * 60 * 1000;
-const HLTB_FALLBACK_SEARCH = "/api/search";
+// 3.5.4: HowLongToBeat's search moved again, to "/api/search/site" (init "/api/search/site/init?t=<ms>"), with a new body
+// (platform, year and gameplay filters as { mode, values }), as the HLTB for Deck plugin (SDH-Stewardship/hltb-for-deck,
+// MIT, v1.5.1, November 2026) shows; Core's lookup follows it. The older paths stay as fallbacks.
+const HLTB_FALLBACK_SEARCH = "/api/search/site";
 // 3.3.15 (game pages review G6: nothing for any game, Persona 3 Reload included): the paths tried after the one the site's
 // scripts name, in order. The site's search moved from "/api/s" to "/api/search" (its init call is
 // "/api/search/init?t=<ms>"); 3.3.12 fell back to "/api/s" alone.
-const HLTB_SEARCH_PATHS = ["/api/search", "/api/s"];
+const HLTB_SEARCH_PATHS = ["/api/search/site", "/api/search", "/api/s"];
 // Names as HowLongToBeat writes them: trademark signs and edition noise dropped, spaces folded, lower case.
 function normalizeGameName(name) {
     return String(name ?? "")
@@ -6365,8 +6607,11 @@ function tokenFromJson(json) {
     }
     return out.token || out.key ? out : undefined;
 }
+const HLTB_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 function searchHeaders(token) {
-    const headers = { "content-type": "application/json", accept: "*/*", Origin: HLTB_BASE, Referer: HLTB_BASE + "/" };
+    // 3.5.4: a browser's User-Agent, as HLTB for Deck sends (the site refuses bare clients).
+    const headers = { "content-type": "application/json", accept: "*/*", Origin: HLTB_BASE, Referer: HLTB_BASE + "/",
+        "User-Agent": HLTB_USER_AGENT };
     if (token?.token)
         headers["x-auth-token"] = token.token;
     if (token?.key)
@@ -6378,9 +6623,12 @@ function searchHeaders(token) {
 function searchBody(name, token) {
     const body = {
         searchType: "games", searchTerms: normalizeGameName(name).split(" ").filter(Boolean), searchPage: 1, size: 20,
+        // 3.5.4: the site's current search options (HLTB for Deck 1.5.1): filters as { mode: "include", values: [] }, the
+        // time range as nulls, no modifier.
         searchOptions: {
-            games: { userId: 0, platform: "", sortCategory: "popular", rangeCategory: "main", rangeTime: { min: 0, max: 0 },
-                gameplay: { perspective: "", flow: "", genre: "", difficulty: "" }, rangeYear: { max: "", min: "" }, modifier: "hide_dlc" },
+            games: { userId: 0, platform: { mode: "include", values: [] }, sortCategory: "popular", rangeCategory: "main", rangeTime: { min: null, max: null },
+                year: { mode: "include", values: [] },
+                gameplay: { perspective: { mode: "include", values: [] }, flow: { mode: "include", values: [] }, genre: { mode: "include", values: [] } }, modifier: "" },
             users: { sortCategory: "postcount" }, lists: { sortCategory: "follows" }, filter: "", sort: 0, randomizer: 0,
         },
         useCache: true,
@@ -6481,7 +6729,7 @@ function createHltbClient(deps) {
         deps.log?.(line);
     }
     catch { /* Best effort. */ } };
-    let searchPath, token, tokenAt = 0, pausedUntil = 0, lastRequest = -Infinity;
+    let searchPath, token, tokenPath, tokenAt = 0, pausedUntil = 0, lastRequest = -Infinity;
     let queue = Promise.resolve();
     const pending = new Map();
     class Refused extends Error {
@@ -6531,12 +6779,14 @@ function createHltbClient(deps) {
         return (searchPath = HLTB_FALLBACK_SEARCH);
     }
     async function authToken(path, fresh = false) {
-        if (!fresh && token && now() - tokenAt < HLTB_TOKEN_TTL_MS)
+        // 3.5.4: a token belongs to the path whose init gave it (the site's paths each have their own init).
+        if (!fresh && token && tokenPath === path && now() - tokenAt < HLTB_TOKEN_TTL_MS)
             return token;
         try {
             const text = await request(`${HLTB_BASE}${path}/init?t=${Math.floor(now())}`);
             token = tokenFromJson(JSON.parse(text));
             tokenAt = now();
+            tokenPath = path;
         }
         catch (error) {
             // 3.3.15: a 403 here is a path without an init call (or a refused one): the search is tried without a token.
@@ -6730,7 +6980,7 @@ function planGameTabs(tabs, wrap) {
 }
 // ---- The play bar: Steam's component that draws the AppButtons row ----
 // A function's source, or "" (a hostile toString).
-function sourceOf$2(fn) {
+function sourceOf$3(fn) {
     try {
         return typeof fn === "function" ? Function.prototype.toString.call(fn) : "";
     }
@@ -7247,7 +7497,7 @@ function steamGuidesUrl(appId) {
 // Eternal Core 3.4.23 (QUEUE-3.4.15 AC3, AC6; Vonn and Gemini 01:21): the words of the game page's Community tab (its
 // Walkthrough & Guides pane), Health's sub-pages, its Status strip and Task manager's filters and inline confirm, in
 // Core's 12 languages. English is the fallback for a missing word.
-const en$n = {
+const en$o = {
     continueWalkthrough: "Continue Walkthrough", walkthroughStrip: "Walkthrough", resumeWalkthrough: "Resume Walkthrough", startWalkthrough: "Start Walkthrough",
     lastOpenedToday: "Last opened today", lastOpenedDays: "Last opened {n} days ago",
     fAll: "All", fWalkthroughs: "Walkthroughs", fTrophies: "Trophies & Bosses", fChecklists: "Checklists",
@@ -7259,7 +7509,7 @@ const en$n = {
     tmAll: "All", tmGames: "Games & emulators", tmBackground: "Background", endTask: "End task", endTaskAsk: "End {name}?", forceClose: "Force close", cancel: "Cancel",
 };
 const COPY$3 = {
-    en: en$n,
+    en: en$o,
     it: { continueWalkthrough: "Continua la soluzione", walkthroughStrip: "Soluzione", resumeWalkthrough: "Riprendi la soluzione", startWalkthrough: "Inizia la soluzione", lastOpenedToday: "Aperta oggi", lastOpenedDays: "Aperta {n} giorni fa",
         fAll: "Tutto", fWalkthroughs: "Soluzioni", fTrophies: "Trofei e boss", fChecklists: "Liste", gWalkthrough: "Soluzione completa", gSteamGuides: "Guide della Comunità di Steam", gAchievements: "Guida agli obiettivi", gBosses: "Guida ai boss", gChecklists: "Liste per il 100%",
         sYoutube: "Video · YouTube", sSteam: "Comunità di Steam", healthStatus: "Stato", healthTasks: "Gestione attività", healthTools: "Strumenti", healthAdvanced: "Avanzate",
@@ -7318,7 +7568,7 @@ const COPY$3 = {
 };
 function core3423Copy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$n, ...(COPY$3[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$o, ...(COPY$3[language === "ua" ? "uk" : language] ?? {}) };
 }
 function fill3423(text, values) {
     return text.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
@@ -7558,7 +7808,7 @@ function coverFocusCss(rest, focused, important = true, tokens) {
 
 // Eternal Core 3.4.5 (docs/eternal/CORE-UI.md, "3.4.5"): the words the 3.4.5 pass adds, in Core's 12 languages
 // (English is the fallback for any other). Self-contained: tests load it on its own.
-const en$m = {
+const en$n = {
     appsEmptyTitle: "No apps yet", appsEmptyBody: "Add the apps you use on the TV and open them from here.",
     downloadsEmptyBody: "Games you install or update show up here.",
     running: "Running now", background: "Background", showBackground: "Show background apps", hideBackground: "Hide background apps", switchTo: "Switch to", closeApp: "Close app",
@@ -7615,7 +7865,7 @@ const copies$2 = {
 };
 function core345Copy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$m, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$n, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
 }
 
 // Eternal Core 3.4.28 (agent m4/3428-pages): queue AW1, AW3, AW4, AW6, AZ1 and BA3/BC5 (QUEUE-3.4.15 sections AW, AZ,
@@ -8117,7 +8367,7 @@ const CORE_QAM = {
 // its own gutter on focus, a crimson switch (never Steam's blue), Core's toaster for toasts. The stylesheet uses no
 // relational or attribute-substring selector. eternalKitBridge.ts hands a frozen, versioned copy to other plugins
 // (window.__eternalKit); Core's Backup page (CoreBackupPage.tsx) is drawn with it.
-const { Focusable: Focusable$E, DialogButton: DialogButton$v } = CompatUI;
+const { Focusable: Focusable$G, DialogButton: DialogButton$w } = CompatUI;
 const KIT_VERSION = 1;
 const KIT_FOCUS_PLATE = "#4B545D";
 const kitCss = `
@@ -8164,18 +8414,18 @@ function kitCall(handler, ...args) {
 // A wide row: label (and an optional line under it), an optional value on the right; pressing it runs onActivate.
 function KitRow({ label, description, value, disabled, onActivate, testId }) {
     const desc = kitText(description, 400), right = kitText(value, 120);
-    return SP_JSX.jsxs(DialogButton$v, { className: "eternal-kit-row", disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "row", "data-kit-id": testId, onClick: () => { if (disabled !== true)
+    return SP_JSX.jsxs(DialogButton$w, { className: "eternal-kit-row", disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "row", "data-kit-id": testId, onClick: () => { if (disabled !== true)
             kitCall(onActivate); }, children: [SP_JSX.jsxs("span", { className: "eternal-kit-row-text", children: [SP_JSX.jsx("span", { className: "eternal-kit-row-label", children: kitText(label, 120) }), desc ? SP_JSX.jsx("span", { className: "eternal-kit-row-desc", children: desc }) : null] }), right ? SP_JSX.jsx("span", { className: "eternal-kit-row-value", children: right }) : null] });
 }
 // A row with Core's switch: crimson when on, the focus-plate grey when off.
 function KitToggle({ label, description, checked, disabled, onChange, testId }) {
     const on = checked === true, desc = kitText(description, 400);
-    return SP_JSX.jsxs(DialogButton$v, { className: "eternal-kit-row", role: "switch", "aria-checked": on, disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "toggle", "data-kit-id": testId, onClick: () => { if (disabled !== true)
+    return SP_JSX.jsxs(DialogButton$w, { className: "eternal-kit-row", role: "switch", "aria-checked": on, disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "toggle", "data-kit-id": testId, onClick: () => { if (disabled !== true)
             kitCall(onChange, !on); }, children: [SP_JSX.jsxs("span", { className: "eternal-kit-row-text", children: [SP_JSX.jsx("span", { className: "eternal-kit-row-label", children: kitText(label, 120) }), desc ? SP_JSX.jsx("span", { className: "eternal-kit-row-desc", children: desc }) : null] }), SP_JSX.jsx("span", { className: "eternal-kit-switch", "data-kit-on": on ? "true" : "false", "aria-hidden": "true" })] });
 }
 // A focusable plate around custom content: transparent at rest, the focus plate and crimson bar when focused.
 function KitPlate({ children, onActivate, testId }) {
-    return SP_JSX.jsx(Focusable$E, { className: "eternal-kit-plate", "data-eternal-kit": "plate", "data-kit-id": testId, onActivate: () => kitCall(onActivate), children: children });
+    return SP_JSX.jsx(Focusable$G, { className: "eternal-kit-plate", "data-eternal-kit": "plate", "data-kit-id": testId, onActivate: () => kitCall(onActivate), children: children });
 }
 function KitSection({ title }) {
     const text = kitText(title, 80);
@@ -8187,7 +8437,7 @@ function KitHint({ children, tone }) {
 }
 // The kit's stylesheet and its children in one column.
 function KitPage({ children }) {
-    return SP_JSX.jsxs(Focusable$E, { className: "eternal-kit", "flow-children": "column", "data-eternal-kit": "page", children: [SP_JSX.jsx("style", { children: kitCss }), children] });
+    return SP_JSX.jsxs(Focusable$G, { className: "eternal-kit", "flow-children": "column", "data-eternal-kit": "page", children: [SP_JSX.jsx("style", { children: kitCss }), children] });
 }
 const TOAST_MIN_MS = 2000, TOAST_MAX_MS = 12000;
 // A toast through Core's toaster (Core's mark, Core's position and filter). Plain text, a bounded duration; the title
@@ -9095,6 +9345,8 @@ function launcherVerdict(seen) {
 
 const CORE_QAM_TAB = 0x50484B;
 const JARVIS_QAM_TAB = 0x4A5256;
+// 3.5.4: Core's Home tab (the house through Home Assistant, core3504Home.ts HOME_TAB_ID); homePane3504 is recorded on it.
+const HOME_QAM_TAB = 0x484D45;
 const DECKY_QAM_TAB = 999;
 // ---- Page keys ----
 const KEY_MAX = 48;
@@ -9138,6 +9390,10 @@ const coreSettingsKey = (category) => `settings-core-${category}`;
 const QAM_USAGE_KEY = "qam-core-usage";
 // 3.5.3: Quick Access > Core's Players pane (players3503 is recorded on its capture).
 const QAM_PLAYERS_KEY = "qam-core-players";
+// 3.5.4: Quick Access > Core's game pane, Core game settings (gameSettings3504 is recorded on its capture). It exists only
+// while a game runs, so with no game the step is skipped with that reason.
+const QAM_GAME_SETTINGS_KEY = "qam-core-game-settings";
+const QAM_NO_GAME = "no game is running (Core game settings belong to the running game)";
 const DASHBOARD_REDIRECT_KEY = "dashboard-redirect";
 const DASHBOARD_OLD_ROUTE = "/playhub-dashboard";
 function CORE_SETTINGS_TOUR_KEYS() { return CORE_SETTINGS_TOUR.map(coreSettingsKey); }
@@ -9172,7 +9428,7 @@ const FALLBACK_PAGES = {
     settings: ["settings", ...CORE_SETTINGS_TOUR_KEYS(), ...STEAM_SETTINGS_TOUR_KEYS(), SETTINGS_SYNC_KEY]};
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
 const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
-    6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
+    6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis", [HOME_QAM_TAB]: "home" };
 // 3.4.27 (AS9, tour 3.4.26 steps 84-88 "not on the rail"): Steam's Friends (3), Settings (4), Performance (5), Help (6) and
 // Music (7) tabs are off Core's rail by design (QAM_OFF_RAIL_BY_DESIGN): not a step at all, neither in the fixed list nor
 // read from the rail, unless the rail itself shows one (then it is captured as before).
@@ -9181,7 +9437,7 @@ const QAM_FALLBACK_TABS = [0, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
 // 3.4.2 (3.4.1 TV: "Quick Access: core", "Quick Access: jarvis"): a rail tab is mostly an icon without a label, so the
 // page is titled by the tab's own name, never its id. `labels` (CoreUiTour.tsx passes the user's language) wins.
 const QAM_TAB_LABELS = { notifications: "Notifications", "remote-play-together": "Remote Play Together", "voice-chat": "Voice chat",
-    friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis" };
+    friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis", home: "Home" };
 function qamTabLabel(name, labels = {}) {
     if (!name)
         return "";
@@ -9357,7 +9613,7 @@ const ACTION_CLASSES = /(play|launch|install|uninstall|purchase|buy|cart|checkou
 const NEVER_TAGS = new Set(["input", "textarea", "select", "option", "form", "a", "iframe", "video", "audio"]);
 // Props of an element (or its React owner) that would take the window somewhere: a link's target, a route, a URL.
 const NAVIGATION_PROPS = ["href", "to", "url", "strURL", "route", "onNavigate", "navigate", "onOpenURL"];
-function words$8(element) {
+function words$9(element) {
     const parts = [];
     for (const name of ["aria-label", "title", "data-tooltip", "value"]) {
         try {
@@ -9417,7 +9673,7 @@ function guardActivation(element) {
             return { ok: false, reason: "disabled" };
     }
     catch { /* Next. */ }
-    const text = words$8(element);
+    const text = words$9(element);
     if (ACTION_WORDS.test(text))
         return { ok: false, reason: `action words: ${text.slice(0, 40)}` };
     let node = element, depth = 0;
@@ -9429,7 +9685,7 @@ function guardActivation(element) {
     }
     try {
         for (const inner of Array.from(element.querySelectorAll?.("button,[role=button],.DialogButton,input,a") ?? []).slice(0, 8))
-            if (ACTION_WORDS.test(words$8(inner)) || ACTION_CLASSES.test(classText(inner)))
+            if (ACTION_WORDS.test(words$9(inner)) || ACTION_CLASSES.test(classText(inner)))
                 return { ok: false, reason: "holds an action control" };
     }
     catch { /* Fake elements. */ }
@@ -10755,11 +11011,12 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
     const own = safe$9(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
     const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
     const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
-    const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
+    const homeId = Number.isSafeInteger(own.home) ? own.home : HOME_QAM_TAB;
+    const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis", [homeId]: "home" };
     // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
     // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
     // never counts as reached and nothing wrong is saved.
-    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$9(() => deps.steam.qamTabShown?.(id), undefined) !== false;
+    const onRail = (id) => id === coreId || id === jarvisId || id === homeId || id === DECKY_QAM_TAB || safe$9(() => deps.steam.qamTabShown?.(id), undefined) !== false;
     const isPage = (id) => safe$9(() => deps.dom.qamPageIs?.(id), undefined) !== false;
     let deckyDone = false;
     const decky = async () => {
@@ -10814,6 +11071,18 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         await runStep({ key: QAM_PLAYERS_KEY, title: players, settle: SETTLE_MENU, surface: "qam",
             enter: () => { deps.steam.openQuickPane("players"); deps.steam.openQam(coreId); },
             expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe$9(() => deps.dom.quickPaneShows("players"), false) },
+            after: () => deps.steam.openQuickPane("main") });
+        // 3.5.4: the game pane, Core game settings (gameSettings3504: groups, AMD controls, Lossless Scaling, OptiScaler).
+        if (deps.cancelled())
+            return;
+        const gameTitle = `${t.quickAccess}: ${qamTabLabel("core", deps.words.qamTabs)}: ${deps.words.dashboard?.gameSettings ?? "Game settings"}`;
+        if (!safe$9(() => deps.steam.runningGame?.() ?? 0, 0)) {
+            await skip(QAM_GAME_SETTINGS_KEY, gameTitle, QAM_NO_GAME);
+            return;
+        }
+        await runStep({ key: QAM_GAME_SETTINGS_KEY, title: gameTitle, settle: SETTLE_MENU, surface: "qam",
+            enter: () => { deps.steam.openQuickPane("game"); deps.steam.openQam(coreId); },
+            expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe$9(() => deps.dom.quickPaneShows("game"), false) },
             after: () => deps.steam.openQuickPane("main") });
     };
     // 3.4.20 (X22 tour check): Quick Access > Notifications is captured with at least one unread entry and a live toast:
@@ -11937,7 +12206,13 @@ function installTabFollow(doc, dom) {
 // never changed (the focused-cover lookup missed the Library's covers, coreCoverEdge.ts). The strip now lives inside the
 // page it belongs to (`host`, the Library's page element), fixed under the row it follows, above the page's own layers.
 //
-// Pure parts first; the DOM glue at the end. Self-contained (no imports): tests load it alone.
+// Pure parts first; the DOM glue at the end. Imports only the pure core3504.ts (tests load both alone).
+//
+// 3.5.4 (item 6, Vonn's Library video of 13 Dec): the title kept the previous tab's game for about half a second on a
+// tab switch (and lagged behind the focus), and long titles lost their start at the screen's left edge. The title is
+// now cleared the moment the open tab changes (`tabKey`), set only from a focused cover that is on screen and inside
+// the open tab's grid, and read again on the next frames; the strip is kept inside the window and corrected by where it
+// actually lands (a page layer can be a fixed element's containing block). Ellipsis at the end only; no text is stripped.
 const FOCUS_STRIP_ATTRIBUTE = "data-core-focus-strip";
 const FOCUS_STRIP = {
     heightPx: 30, padding: "2px 36px 8px", layer: 25,
@@ -11949,15 +12224,16 @@ const FOCUS_STRIP_META_CLASS = "core-strip-meta";
 const S = FOCUS_STRIP;
 const at = `[${FOCUS_STRIP_ATTRIBUTE}]`;
 // One sheet for every strip (keyed by the attribute, so a page's own strip needs no CSS of its own).
-const FOCUS_STRIP_CSS = `${at}{position:fixed;z-index:${S.layer};display:flex;justify-content:space-between;align-items:baseline;gap:24px;box-sizing:border-box;height:${S.heightPx}px;padding:${S.padding};` +
-    `margin:0;background:#000000;pointer-events:none;visibility:visible;opacity:1;transform:none}` +
+const FOCUS_STRIP_CSS = `${at}{position:fixed;z-index:${S.layer};display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:baseline;gap:24px;box-sizing:border-box;height:${S.heightPx}px;padding:${S.padding};` +
+    `margin:0;background:#000000;pointer-events:none;visibility:visible;opacity:1;transform:none;direction:ltr;overflow:hidden}` +
     `${at}[hidden]{display:none}` +
-    `${at} .${FOCUS_STRIP_TITLE_CLASS}{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${S.title.fontPx}px;font-weight:${S.title.weight};letter-spacing:${S.title.letterSpacing};color:${S.title.color}}` +
-    `${at} .${FOCUS_STRIP_META_CLASS}{flex:none;white-space:nowrap;font-size:${S.meta.fontPx}px;font-weight:${S.meta.weight};letter-spacing:${S.meta.letterSpacing};text-transform:uppercase;color:${S.meta.color}}` +
+    `${at} .${FOCUS_STRIP_TITLE_CLASS}{order:0;flex:1 1 auto;min-width:0;text-align:left;direction:ltr;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${S.title.fontPx}px;font-weight:${S.title.weight};letter-spacing:${S.title.letterSpacing};color:${S.title.color}}` +
+    `${at} .${FOCUS_STRIP_META_CLASS}{order:1;flex:0 0 auto;flex-shrink:0;white-space:nowrap;font-size:${S.meta.fontPx}px;font-weight:${S.meta.weight};letter-spacing:${S.meta.letterSpacing};text-transform:uppercase;color:${S.meta.color}}` +
     `html[data-core-side-open] ${at}{visibility:hidden}`;
-function stripPlace(row, grid) {
-    const left = grid ? grid.left : row.left, width = grid ? grid.width : row.width;
-    return `top:${Math.round(row.bottom)}px;left:${Math.round(left)}px;width:${Math.round(width)}px`;
+// 3.5.4: `viewWidth` keeps the strip inside the window, `shift` corrects a containing block's offset (stripCorrection).
+function stripPlace(row, grid, viewWidth = 0, shift = 0) {
+    const box = clampStrip(grid ? grid.left : row.left, grid ? grid.width : row.width, viewWidth);
+    return `top:${Math.round(row.bottom)}px;left:${Math.round(box.left + shift)}px;width:${box.width}px`;
 }
 // The focused cover's game name: Steam's overview for the app its props carry, else the cover's alt text.
 function titleOf(chain, overviewOf, alt) {
@@ -12021,8 +12297,7 @@ function focusStripIn(doc, id, create, host) {
     }
     return strip ?? undefined;
 }
-// Every sync of a page that shows a strip: `show` places it under `row` (as wide as `grid`) inside `host` with `meta` on
-// its right; otherwise it is hidden. Answers whether the strip is shown.
+const stripState = new WeakMap();
 function syncFocusStrip(doc, id, options) {
     const strip = focusStripIn(doc, id, options.show && !!options.row, options.host);
     if (!strip)
@@ -12032,22 +12307,84 @@ function syncFocusStrip(doc, id, options) {
             strip.hidden = true;
         return false;
     }
+    let state = stripState.get(strip);
+    if (!state) {
+        state = { shift: 0, changed: false };
+        stripState.set(strip, state);
+    }
+    state.grid = options.grid ?? null;
+    // 3.5.4 (a): a new open tab clears the title at once; the next focused cover of this tab's grid names it.
+    if (options.tabKey !== undefined && options.tabKey !== state.tabKey) {
+        if (state.tabKey !== undefined) {
+            setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), "");
+            state.changed = true;
+        }
+        state.tabKey = options.tabKey;
+    }
     try {
         const row = options.row.getBoundingClientRect();
         const grid = options.grid?.getBoundingClientRect?.();
-        const place = stripPlace(row, grid);
+        const viewWidth = Number(doc.defaultView?.innerWidth) || 0;
+        let place = stripPlace(row, grid, viewWidth, state.shift);
         if (strip.getAttribute("style") !== place)
             strip.setAttribute("style", place);
-        if (options.meta !== undefined)
-            setText(strip.querySelector(`.${FOCUS_STRIP_META_CLASS}`), options.meta);
         if (strip.hidden)
             strip.hidden = false;
+        // 3.5.4 (b): where it landed versus where it was asked to go; a page layer that holds fixed elements moves it.
+        const asked = clampStrip(grid ? grid.left : row.left, grid ? grid.width : row.width, viewWidth).left;
+        const landedBox = strip.getBoundingClientRect?.();
+        // Only a strip that was laid out (a width) says where it landed.
+        const shift = landedBox && landedBox.width > 0 ? stripCorrection(asked + state.shift, Number(landedBox.left), state.shift) : state.shift;
+        if (shift !== state.shift && Math.abs(shift) < 4000) {
+            state.shift = shift;
+            place = stripPlace(row, grid, viewWidth, shift);
+            if (strip.getAttribute("style") !== place)
+                strip.setAttribute("style", place);
+        }
+        if (options.meta !== undefined)
+            setText(strip.querySelector(`.${FOCUS_STRIP_META_CLASS}`), options.meta);
     }
     catch {
         strip.hidden = true;
         return false;
     }
     return true;
+}
+// Whether the open tab changed since the last ask (the caller then reads the title again on the next frames).
+function focusStripTabChanged(doc, id) {
+    const strip = doc.getElementById(id);
+    const state = strip ? stripState.get(strip) : undefined;
+    if (!state?.changed)
+        return false;
+    state.changed = false;
+    return true;
+}
+// Whether `tile` may name `strip`'s title: connected, on screen and inside the strip's open-tab grid (when it has one).
+function tileNamesStrip(strip, tile) {
+    if (!tile)
+        return false;
+    const doc = tile.ownerDocument;
+    // A tile that cannot be measured (no layout API) is judged by the grid alone.
+    const measurable = typeof tile.getBoundingClientRect === "function";
+    const grid = stripState.get(strip)?.grid;
+    let rect = null;
+    try {
+        rect = tile.getBoundingClientRect();
+    }
+    catch {
+        rect = null;
+    }
+    let inGrid = true;
+    try {
+        if (grid)
+            inGrid = grid === tile || grid.contains(tile);
+    }
+    catch {
+        inGrid = false;
+    }
+    if (!measurable)
+        return inGrid && tile.isConnected !== false;
+    return titleTileOk({ connected: tile.isConnected !== false, rect, inGrid }, { width: Number(doc?.defaultView?.innerWidth) || 0, height: Number(doc?.defaultView?.innerHeight) || 0 });
 }
 // On a focus move (coreCoverEdge.ts): every strip in the document names the focused cover, or nothing when the focus is
 // not on a cover.
@@ -12069,8 +12406,10 @@ function setFocusStripTitle(doc, tile, overviewOf) {
         alt = "";
     }
     const title = tile ? titleOf(propsChain(tile), overviewOf, alt) : "";
+    // 3.5.4 (a): a cover that is not on screen inside this strip's open-tab grid (the previous tab's, still connected for
+    // a frame) never names it: the title is cleared until this tab's focused cover does.
     for (const strip of strips)
-        setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), title);
+        setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), tile && tileNamesStrip(strip, tile) ? title : "");
 }
 function removeFocusStrip(doc, id) { try {
     doc.getElementById(id)?.remove();
@@ -12092,14 +12431,14 @@ catch { /* Gone. */ } }
 // the open tab's count and sort.
 const LIBRARY_STRIP = { id: "core-library-strip", ...FOCUS_STRIP };
 const EN = { games: n => `${n} ${n === 1 ? "game" : "games"}`, sorted: { alpha: "sorted A–Z", recent: "sorted by last played", playtime: "sorted by play time", added: "sorted by date added", size: "sorted by size", release: "sorted by release date" } };
-const WORDS$b = {
+const WORDS$c = {
     en: EN,
     it: { games: n => `${n} ${n === 1 ? "gioco" : "giochi"}`, sorted: { alpha: "ordine A–Z", recent: "per ultima partita", playtime: "per tempo di gioco", added: "per data di aggiunta", size: "per dimensione", release: "per data di uscita" } },
     de: { games: n => `${n} ${n === 1 ? "Spiel" : "Spiele"}`, sorted: { alpha: "A–Z sortiert", recent: "nach zuletzt gespielt", playtime: "nach Spielzeit", added: "nach Hinzufügedatum", size: "nach Größe", release: "nach Erscheinungsdatum" } },
     fr: { games: n => `${n} ${n === 1 ? "jeu" : "jeux"}`, sorted: { alpha: "tri A–Z", recent: "par dernière partie", playtime: "par temps de jeu", added: "par date d'ajout", size: "par taille", release: "par date de sortie" } },
     es: { games: n => `${n} ${n === 1 ? "juego" : "juegos"}`, sorted: { alpha: "orden A–Z", recent: "por última partida", playtime: "por tiempo de juego", added: "por fecha de adición", size: "por tamaño", release: "por fecha de lanzamiento" } },
 };
-function stripWords(locale) { return WORDS$b[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? EN; }
+function stripWords(locale) { return WORDS$c[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? EN; }
 // Steam's sort, from whatever it carries: a word ("alphabetical", "LastPlayed", ...) or ELibrarySort-like numbers are
 // NOT guessed (an unknown value is no sort at all).
 function sortKeyOf(value) {
@@ -12203,19 +12542,33 @@ function openTabCount(row, tab, selected, count) {
 // 3.4.22 (Z2, Z15, tour 3.4.21 12-library-vr: "58 GAMES" on VR, whose own tab says 2): `count`, when given, is the open
 // tab's own count as Steam draws it on the tab (openTabCount), which changes in the same frame as the tab; the props'
 // collection (tabState) only answers the sort, and the count when the tab carries none.
+// 3.5.4 (item 6): `tabKey`, the open tab's name and count (stripTabKey): a change clears the title at once.
 function syncLibraryStrip(doc, options) {
-    let meta;
+    let meta, tabKey = options.tabKey;
     if (options.library && options.tabRow) {
         try {
-            const state = tabState(propsChain(options.tabRow, 40));
+            const chain = propsChain(options.tabRow, 40);
+            const state = tabState(chain);
             meta = stripMeta(options.count ?? state.count, state.sort, stripWords(options.locale));
+            tabKey ?? (tabKey = stripTabKey(activeTabOf(chain), options.count ?? state.count));
         }
         catch {
             meta = "";
         }
     }
-    return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta });
+    return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta, tabKey });
 }
+// The tab row's active tab id (Steam's tabbed page props: activeTab / strActiveTab), or "".
+function activeTabOf(chain) {
+    try {
+        const props = chain.find(item => item && Array.isArray(item.tabs) && ("activeTab" in item || "strActiveTab" in item));
+        return String(props?.activeTab ?? props?.strActiveTab ?? "");
+    }
+    catch {
+        return "";
+    }
+}
+const libraryStripTabChanged = (doc) => focusStripTabChanged(doc, LIBRARY_STRIP.id);
 // On a focus move (coreCoverEdge.ts): every strip of the document (the Library's, Search's) names the focused cover.
 const setLibraryStripTitle = setFocusStripTitle;
 function removeLibraryStrip(doc) { removeFocusStrip(doc, LIBRARY_STRIP.id); }
@@ -14663,6 +15016,7 @@ function rarityTier(input) {
         return "rare";
     return "standard";
 }
+const isRarityTier = (value) => RARITY_TIERS.includes(value);
 // The tiers that earn a celebration: the richer chime, and the auto-screenshot when the user turned it on.
 const celebratedTier = (tier) => tier === "rare" || tier === "ultra" || tier === "mastered";
 const INFINITY_BAR = `linear-gradient(180deg, ${RARITY_COLOURS.infinity.join(", ")})`;
@@ -14711,7 +15065,7 @@ function rarityPercentText(percent) {
 // Eternal Core 3.5.1 (Mark V toasts and achievements): the words of the new toasts (kickers, rarity pills, the
 // controller lines) and of Settings > Notifications' new rows, in Core's 12 languages. No plumbing words. Pure, no
 // imports: tests/core3501-toasts.test.mjs loads it alone.
-const words$7 = {
+const words$8 = {
     en: { unlocked: "Achievement unlocked", rare: "Rare", ultra: "Ultra rare", mastered: "Mastered", progress: "In progress", hardcore: "Hardcore", points: "{n} pts",
         connected: "Controller connected", disconnected: "Controller disconnected", player: "Player {n}", reconnect: "Reconnect", controller: "Controller",
         autoShot: "Auto-screenshot on Rare and Mastery unlocks", autoShotHint: "Keeps a picture of the moment when a rare achievement or a mastery pops.",
@@ -14761,8 +15115,8 @@ const words$7 = {
         autoShot: "दुर्लभ और महारत अनलॉक पर ऑटो-स्क्रीनशॉट", autoShotHint: "दुर्लभ उपलब्धि या महारत दिखने पर उस पल की तस्वीर रखता है।",
         soundsHint: "सिस्टम, डाउनलोड और उपलब्धियों के लिए Core की ध्वनियाँ; बाकी के लिए Steam की आवाज़।" },
 };
-const language$6 = (locale) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
-const toastWords = (locale) => words$7[language$6(locale)] ?? words$7.en;
+const language$7 = (locale) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
+const toastWords = (locale) => words$8[language$7(locale)] ?? words$8.en;
 
 // Eternal Core 3.4.5 (folded in from Playhub Notifications 1.3.1, src/notificationTypes.ts): which Steam notification
 // category a toast belongs to, and the title/body/image Core's toast shows. Playhub Notifications is
@@ -15231,9 +15585,12 @@ function decorateToast(payload, context) {
                 percent = undefined;
             }
         }
-        const tier = rarityTier({ percent, mastered: tone === "mastery" || payload?.nova === true });
+        // 3.5.4: a sender that already placed its toast on the ladder (console trophies by grade, core3504Achieve.ts) keeps its
+        // tier and kicker.
+        const own = isRarityTier(payload?.tier) && typeof payload?.kicker === "string" && payload.kicker !== "";
+        const tier = own ? payload.tier : rarityTier({ percent, mastered: tone === "mastery" || payload?.nova === true });
         out.tier = tier;
-        out.kicker = achievementKicker(tier, percent, tone === "hardcore", words);
+        out.kicker = own ? String(payload.kicker).slice(0, 120) : achievementKicker(tier, percent, tone === "hardcore", words);
         out.celebrate = celebratedTier(tier);
         // A RetroAchievements hardcore unlock keeps its badge when it is also the Mastery.
         if (tone === "hardcore" || payload?.hardcore === true)
@@ -15730,7 +16087,7 @@ function controlMap3502Css(k) {
         + `@media (prefers-reduced-motion: reduce){${shown}{${k.imp({ animation: "none" })}}}`;
 }
 const W = (columns, rest) => ({ columns: { face: columns[0], shoulders: columns[1], extra: columns[2] }, ...rest });
-const WORDS$a = {
+const WORDS$b = {
     en: W(["Face & Action", "Shoulders & Triggers", "Shortcuts & Extra"], { quick: "Quick controls", preset: "Layout preset", swap: "Swap P1 / P2", rumble: "Rumble", gyro: "Gyro", ping: "Ping rumble", edit: "Edit bindings",
         on: "On", off: "Off", layout: "Layout's", default: "Default", noLayouts: "Only one layout", one: "One controller", noGyro: "No gyro", player: "P{n}",
         native: "As the game sets it", unbound: "Unbound", fromSteam: "Bindings from Steam's layout for this game", fromButtons: "Steam shares no bindings here: the controller's buttons as the game reads them", noController: "No controller", steamInput: "Steam Input" }),
@@ -15770,7 +16127,7 @@ const WORDS$a = {
 };
 function controlMapWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$a[language === "ua" ? "uk" : language] ?? WORDS$a.en;
+    return WORDS$b[language === "ua" ? "uk" : language] ?? WORDS$b.en;
 }
 function checks3502Control(doc) {
     try {
@@ -20444,15 +20801,15 @@ function openSettingsLink(category) {
         return false;
     }
 }
-const en$l = {
+const en$m = {
     settings: "Settings", updates: "Updates", plugins: "Plugins", health: "Health", apps: "Apps", switcher: "Task manager", usage: "Usage", system: "System",
     sound: "Sound", display: "Display & performance", power: "Power", controller: "Controller", voice: "Voice", "home-assistant": "Home Assistant", notifications: "Notifications", look: "Look",
     about: "About", version: "Version {version}", credit: "Core by Eternal. Based on Playhub by Andrea Sgarro (LoZazaMastro).",
     repair: "Core Repair", restartPlugins: "Restart Core's plugins", restartPluginsHint: "Reloads the plugins in Big Picture. Games and settings are not touched.",
     categories: "Categories", systemPage: "Startup & streaming",
 };
-const copy$u = {
-    en: en$l,
+const copy$v = {
+    en: en$m,
     it: { settings: "Impostazioni", updates: "Aggiornamenti", plugins: "Plugin", health: "Stato", apps: "App", switcher: "Gestione attività", usage: "Utilizzo", system: "Sistema",
         sound: "Audio", display: "Schermo e prestazioni", power: "Alimentazione", controller: "Controller", voice: "Voce", "home-assistant": "Home Assistant", notifications: "Notifiche", look: "Aspetto",
         about: "Informazioni", version: "Versione {version}", credit: "Core by Eternal. Basato su Playhub di Andrea Sgarro (LoZazaMastro).",
@@ -20524,7 +20881,7 @@ function settingsUpdateSentence(locale, line) {
 }
 function hubCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$l, ...(copy$u[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$m, ...(copy$v[language === "ua" ? "uk" : language] ?? {}) };
 }
 
 // Eternal Core: Core UI's look at the live page (docs/eternal/CORE-UI.md). What a stylesheet cannot know from class
@@ -21742,7 +22099,7 @@ function coreFontsCss() {
 // downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
 const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
 const DOWNLOADS_LINE_CLASS = "core-downloads-line";
-const WORDS$9 = {
+const WORDS$a = {
     en: { idle: "Nothing downloading", next: "Next", last: "Last finished" },
     it: { idle: "Nessun download in corso", next: "Prossimo", last: "Ultimo completato" },
     es: { idle: "No se descarga nada", next: "Siguiente", last: "Último terminado" },
@@ -21758,7 +22115,7 @@ const WORDS$9 = {
 };
 function coreDownloadsWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$9[language] ?? WORDS$9.en;
+    return WORDS$a[language] ?? WORDS$a.en;
 }
 const clean$4 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 // The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
@@ -21768,7 +22125,7 @@ const clean$4 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0
 // comes from Steam's download items (and The Collector's queue), never from the first row on the page.
 function downloadsLine(words, name, when, kind = "next") {
     const title = clean$4(name), at = clean$4(when);
-    const label = kind === "last" ? words.last ?? WORDS$9.en.last : words.next;
+    const label = kind === "last" ? words.last ?? WORDS$a.en.last : words.next;
     return title ? `${words.idle} · ${label}: ${title}${at ? `, ${at}` : ""}` : words.idle;
 }
 function downloadsHeadline3427(steam, roms = [], nameOf = () => undefined) {
@@ -22102,7 +22459,7 @@ const PROGRESS_MAX_PER_S = 4;
 const PROGRESS_MIN_GAP_MS = Math.ceil(1000 / PROGRESS_MAX_PER_S);
 const ROM_STATES = ["active", "queued", "paused", "done", "failed"];
 const num$1 = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
-const text$8 = (value, max = 120) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const text$a = (value, max = 120) => String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 // The Collector's bridge, when it is version 1 with every method; else undefined. Pure on the host given.
 function collectorDownloadsBridge(host = globalThis) {
     try {
@@ -22126,13 +22483,13 @@ function normaliseRomItems(list) {
     for (const raw of list.slice(0, 200)) {
         if (!raw || typeof raw !== "object")
             continue;
-        const romId = text$8(raw.romId, 64), name = text$8(raw.name);
+        const romId = text$a(raw.romId, 64), name = text$a(raw.name);
         const state = String(raw.state ?? "");
         if (!romId || !name || !ROM_STATES.includes(state))
             continue;
         const appId = num$1(raw.appId);
         const cover = typeof raw.coverUrl === "string" && /^(https?:|data:image\/)/.test(raw.coverUrl) ? raw.coverUrl : null;
-        out.push({ romId, appId: appId !== undefined && appId > 0 ? appId : null, name, console: text$8(raw.console, 40), state,
+        out.push({ romId, appId: appId !== undefined && appId > 0 ? appId : null, name, console: text$a(raw.console, 40), state,
             bytes: Math.max(0, num$1(raw.bytes) ?? 0), total: Math.max(0, num$1(raw.total) ?? 0), speedBps: num$1(raw.speedBps) ?? null, coverUrl: cover, finishedAt: finishedAtOf(raw.finishedAt) });
     }
     return out;
@@ -24827,6 +25184,11 @@ function installWrapNav(doc, lists, deps = {}) {
                     const now = where(undefined);
                     if (!now || now.items[now.index] !== row)
                         return;
+                    // 3.5.4 (core3504.ts rowStillHolds): only where Steam's focus is: the row still carries Steam's mark, or the
+                    // document holds the OS focus with its DOM focus in the row. A stale DOM focus in a window behind the overlay
+                    // (Big Picture's menu) never takes Steam's focus into that window.
+                    if (!rowStillHolds(row, doc))
+                        return;
                     const next = wrapIndex(now.index, now.items.length, button);
                     if (next !== undefined)
                         moveFocus(now.items[next]);
@@ -25071,8 +25433,8 @@ const HOME_PAGES = ["home", "consoles"];
 const BUTTON = { BUMPER_LEFT: 5, BUMPER_RIGHT: 6};
 let page = "home";
 let focusedConsole = "";
-const listeners$e = new Set();
-const notify$5 = () => { for (const listener of [...listeners$e]) {
+const listeners$f = new Set();
+const notify$6 = () => { for (const listener of [...listeners$f]) {
     try {
         listener();
     }
@@ -25080,19 +25442,19 @@ const notify$5 = () => { for (const listener of [...listeners$e]) {
 } };
 const homePage = () => page;
 const focusedConsoleId = () => focusedConsole;
-function subscribeHomePage(listener) { listeners$e.add(listener); return () => { listeners$e.delete(listener); }; }
+function subscribeHomePage(listener) { listeners$f.add(listener); return () => { listeners$f.delete(listener); }; }
 function setHomePage(next) {
     if (!HOME_PAGES.includes(next) || next === page)
         return;
     page = next;
-    notify$5();
+    notify$6();
 }
 function setFocusedConsole(id) {
     const next = typeof id === "string" ? id : "";
     if (next === focusedConsole)
         return;
     focusedConsole = next;
-    notify$5();
+    notify$6();
 }
 // The page a bumper leads to: L1 to the page on the left, R1 to the one on the right; no wrap. Anything else: none.
 function pageForButton(current, button) {
@@ -25411,7 +25773,7 @@ function fiberOf$2(node) {
         return undefined;
     }
 }
-function sourceOf$1(value) {
+function sourceOf$2(value) {
     if (typeof value !== "function")
         return "";
     try {
@@ -25423,7 +25785,7 @@ function sourceOf$1(value) {
 }
 // What a function prop starts: Steam's update check, a client beta change, or nothing.
 function updaterKindOfHandler(value) {
-    const source = sourceOf$1(value);
+    const source = sourceOf$2(value);
     if (!source)
         return undefined;
     if (STEAM_UPDATE_CHECK.test(source))
@@ -26017,7 +26379,7 @@ const NOTIF_LIST_ATTRIBUTE = "data-core-notif-list";
 const NOTIFICATIONS_TAB = 0;
 // 3.4.23 (AB5): the mark Core's own toasts carry in Steam's template (coreToasts / the toast renderer set it).
 const TOAST_LOGO_ATTRIBUTE = "data-core-toast-logo";
-const WORDS$8 = {
+const WORDS$9 = {
     en: { fresh: "New", earlier: "Earlier", empty: "All caught up", unread: "{n} unread" },
     it: { fresh: "Nuove", earlier: "Precedenti", empty: "Tutto letto", unread: "{n} da leggere" },
     es: { fresh: "Nuevas", earlier: "Anteriores", empty: "Todo al día", unread: "{n} sin leer" },
@@ -26033,7 +26395,7 @@ const WORDS$8 = {
 };
 function notifWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$8[language === "ua" ? "uk" : language] ?? WORDS$8.en;
+    return WORDS$9[language === "ua" ? "uk" : language] ?? WORDS$9.en;
 }
 // The entry's category from its words (Steam's own English headers and Core's names; anything else is Steam's).
 function notifKind(text) {
@@ -26721,6 +27083,8 @@ function checks3502Achievements(doc, dom = {}) {
 // - One setting, "Core UI" (coreUiSetting.ts), on by default. Off removes every style, attribute and canvas.
 //
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
+// 3.5.4 (item 6): the strip's title read again after a tab switch.
+const STRIP_REREAD_MS = [120, 300, 600];
 // AS5: what the Downloads line names, from Steam's items and The Collector's queue (coreDownloads.ts downloadsHeadline3427).
 function downloadsHeadlineNow3427() {
     const store = window.appStore;
@@ -27298,7 +27662,31 @@ function createCoreUi(deps) {
             const host = route === "library" && dom.library && scroller ? (scroller.closest?.(dom.library) ?? doc.querySelector(dom.library)) : null;
             row = host && dom.tabRow ? host.querySelector(dom.tabRow) : null;
             // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
+            // 3.5.4 (item 6a): the strip keys the open tab itself (its active tab and count, coreLibraryStrip.ts) and clears the
+            // title in the frame the tab changes.
             const shown = syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host, count: openTabCount(row, dom.tab, dom.tabSelected, dom.tabCount) });
+            // 3.5.4 (item 6a): a new open tab: its focused cover is read again on the next frames (Steam mounts the grid and
+            // moves its focus after the tab's own frame), not left to the next focus move.
+            if (shown && dom.capsule && libraryStripTabChanged(doc)) {
+                const capsule = dom.capsule, view = doc.defaultView;
+                const again = () => { try {
+                    const tile = coverOf$1(focusedElement$1(doc), capsule);
+                    if (tile)
+                        setLibraryStripTitle(doc, tile, appid => { try {
+                            return window.appStore?.GetAppOverviewByAppID?.(appid);
+                        }
+                        catch {
+                            return undefined;
+                        } });
+                }
+                catch { /* The next focus move. */ } };
+                try {
+                    view?.requestAnimationFrame?.(() => { again(); view?.requestAnimationFrame?.(again); });
+                }
+                catch { /* The timers below. */ }
+                for (const ms of STRIP_REREAD_MS)
+                    later(again, ms);
+            }
             // 3.4.21 (Y2, tour 3.4.20 09 / 10: "the strip does not name the focused cover"): the focus a page lands with comes
             // before the strip exists (no focus move names it); an empty strip is named from the focused cover on the sync.
             // 3.4.22 (Z2, Z15: "Among Us 3D: VR" over the focused "Among Us VR" after L1 / R1): the pass that follows a tab
@@ -27450,9 +27838,21 @@ function createCoreUi(deps) {
     const mediaHold = createEmptyHold(), downloadsHold = createEmptyHold();
     let mediaRecheck; // 3.5.3: the pass asked for while Media's empty state holds.
     const visitOf = (page) => `${page}:${String(read$4(() => deps.route?.()) ?? "")}`;
+    // 3.5.4 (item 5, core3504.ts holdReaderDoc): the tour's "Media arrived without a capture or Core's empty state (reader:
+    // hold)" in 3.5.2 and 3.5.3. Every Big Picture document carries the page attribute, and the one shared hold was fed by
+    // each in turn: the closed popups (MainMenu_uid2, QuickAccess_uid2, notificationtoasts_uid2) are hidden windows, read
+    // as "covered", which restarted the hold's wait on every pass, so it never answered "empty". Only the main window
+    // judges (and resets) the holds now.
+    const readerDoc3504 = (doc) => { try {
+        return holdReaderDoc({ main: doc.documentElement.hasAttribute(CORE_MAIN_WINDOW_ATTRIBUTE), overlay: doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE), title: doc.title });
+    }
+    catch {
+        return false;
+    } };
     function markMediaPage(doc, dom) {
         const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
-        if (page !== "media")
+        const reader = readerDoc3504(doc);
+        if (page !== "media" && reader)
             mediaHold.reset();
         const settings = doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) === "settings";
         // 3.4.4 (3.4.3 tour): Media's empty state is Media's alone. It hangs off the nav root, so leaving Media took it
@@ -27478,7 +27878,7 @@ function createCoreUi(deps) {
                 markSearchBadges(root);
             }
             // 3.4.3 (F): Media with nothing in it: the screenshot button, taught in Core's look.
-            if (page === "media") {
+            if (page === "media" && reader) {
                 // 3.4.5: only a spinner that is on screen means loading (a hidden one elsewhere held the empty state back), and
                 // a page whose own frame (its tab row) is drawn shows the empty state at once.
                 let tiles = false, loading = false, rendered = false;
@@ -27581,6 +27981,10 @@ function createCoreUi(deps) {
         // something listed (an item on Steam's page, or the downloads hub's Steam download or ROM rows) or nothing for long
         // enough with no side menu over the page. While held, Core leaves the page exactly as it is.
         if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "downloads") {
+            // 3.5.4 (core3504.ts holdReaderDoc): only the main window judges; a popup (hidden while closed) restarted the
+            // shared hold's wait on every pass. A popup's copy of the page is left as it is.
+            if (!readerDoc3504(doc))
+                return true;
             let content = false;
             try {
                 content = !!(dom.downloads?.item && doc.querySelector(dom.downloads.item));
@@ -27602,7 +28006,7 @@ function createCoreUi(deps) {
                 return true;
             }
         }
-        else
+        else if (readerDoc3504(doc))
             downloadsHold.reset();
         return false;
     }
@@ -29552,27 +29956,35 @@ function createCoreUi(deps) {
                 watchGameView(doc, current.dom ?? {});
                 const dom = current.dom ?? {};
                 lastDom = dom;
-                relabelContextMenus(doc, dom.contextMenu);
+                phase("context-menus", () => { relabelContextMenus(doc, dom.contextMenu); });
                 // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
-                relabelQuickAccess(doc, dom.qamMenu);
-                // 3.4.8 (queue 65): the plugins Core manages are not listed in Quick Access (coreUiStyles.ts hides the marked rows).
-                markManagedPluginRows(doc, dom.qamMenu);
+                // 3.5.4 (item 4): every part of the pass is timed on its own, so the tour's "top costs" line names it.
+                phase("labels", () => {
+                    relabelQuickAccess(doc, dom.qamMenu);
+                    // 3.4.8 (queue 65): the plugins Core manages are not listed in Quick Access (coreUiStyles.ts hides the marked rows).
+                    markManagedPluginRows(doc, dom.qamMenu);
+                });
                 // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
                 // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
-                try {
-                    const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
-                    // 3.3.15 (Library review: 71 of 80 notes were the guard's): what each document found is gathered and noted once
-                    // per pass under one key, only when the whole changes (noteSettingsGuard).
-                    if (route === "settings") {
-                        const scan = lastUpdaterScan();
-                        guardSeen.push(`${scan.roots}/${scan.controls}/${marked}/${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "map" : "route"}`);
-                    }
-                }
-                catch { /* Settings stays as Steam draws it. */ }
-                tagChrome(doc, dom);
-                watchScroll(doc, dom);
-                watchHomeScreens(doc, dom);
-                watchScrollEdges(doc);
+                if (route === "settings" || dom.settingsPage)
+                    phase("settings-guard", () => {
+                        try {
+                            const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
+                            // 3.3.15 (Library review: 71 of 80 notes were the guard's): what each document found is gathered and noted once
+                            // per pass under one key, only when the whole changes (noteSettingsGuard).
+                            if (route === "settings") {
+                                const scan = lastUpdaterScan();
+                                guardSeen.push(`${scan.roots}/${scan.controls}/${marked}/${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "map" : "route"}`);
+                            }
+                        }
+                        catch { /* Settings stays as Steam draws it. */ }
+                    });
+                phase("chrome", () => { tagChrome(doc, dom); });
+                phase("watchers", () => {
+                    watchScroll(doc, dom);
+                    watchHomeScreens(doc, dom);
+                    watchScrollEdges(doc);
+                });
                 try {
                     if (!tabFollowWatch.has(doc))
                         tabFollowWatch.set(doc, installTabFollow(doc, dom));
@@ -29593,8 +30005,8 @@ function createCoreUi(deps) {
                         playBarStillWatch.set(doc, installPlayBarStill3428(doc, () => sheet?.dom?.playSection, perfCount));
                 }
                 catch { /* Steam's own scrolling stands. */ }
-                alignHomeTabs(doc, dom);
-                markWide(doc, dom, screenWidth);
+                phase("home-tabs", () => { alignHomeTabs(doc, dom); });
+                phase("wide", () => { markWide(doc, dom, screenWidth); });
                 // 3.4.28 (AW7/AX1): a settle, mutation or resize pass while the Library scrolls leaves its layout reads (the
                 // tiles' boxes, the grid's computed style, the strip, the cover badges, the cover-bar scan) to one catch-up once
                 // the scrolling stops: mid-scroll each read is a forced layout of the grid Steam is still adding rows to.
@@ -29605,16 +30017,20 @@ function createCoreUi(deps) {
                     phase("library", () => { markLibrary(doc, dom, route); });
                 phase("game", () => { markGamePage(doc, dom, route); });
                 phase("tabs", () => { markTabRows(doc, dom); });
-                if (route === "library")
-                    markGameHero(doc, dom, String(read$4(() => deps.route?.()) ?? ""));
-                if (route === "library")
-                    markNonSteamPage(doc, String(read$4(() => deps.route?.()) ?? ""));
-                if (route === "library")
-                    markStatsRow(doc, dom);
-                markMediaPage(doc, dom);
+                phase("game-hero", () => {
+                    if (route === "library")
+                        markGameHero(doc, dom, String(read$4(() => deps.route?.()) ?? ""));
+                    if (route === "library")
+                        markNonSteamPage(doc, String(read$4(() => deps.route?.()) ?? ""));
+                    if (route === "library")
+                        markStatsRow(doc, dom);
+                });
+                phase("media", () => { markMediaPage(doc, dom); });
                 noteHomeFirst(doc);
-                markQuickAccess(doc, dom);
-                markDialogFills(doc);
+                phase("qam", () => {
+                    markQuickAccess(doc, dom);
+                    markDialogFills(doc);
+                });
                 // 3.4.21 (Y17): Steam Settings' segmented controls: the chosen segment in Core's colours (coreSettingsSegments3421.ts).
                 if (route === "settings") {
                     try {
@@ -29629,26 +30045,28 @@ function createCoreUi(deps) {
                     }
                     catch { /* Steam's look stays. */ }
                 }
-                if (route === "library" && !holdLibrary) {
+                phase("library-bars", () => { if (route === "library" && !holdLibrary) {
                     try {
                         markLibraryBars3427(doc, dom.library, dom.capsule);
                     }
                     catch { /* Steam's bar stays. */ }
-                }
+                } });
                 // 3.5.2: Library > Completed's covers crowned (the root's marker), and the rarity ladder on a game page's achievements
                 // (Steam's cards by their share line, The Collector's ROM rows) (core3502Achievements.ts).
-                try {
-                    const completed = markCompletedLibrary(doc, dom.library && dom.tab && dom.tabSelected ? `${dom.library} ${dom.tab}${dom.tabSelected}` : undefined, route === "library" && !holdLibrary);
-                    const gamePage = route === "library" && !holdLibrary && doc.documentElement.getAttribute("data-core-page") === "game";
-                    // 3.5.3: the sheet goes in front of Core UI's own (never after it: that moved Core UI's whole sheet), built once.
-                    if (completed || gamePage)
-                        ensureAchievementsSheet(doc, achievementsSheetFor({ root: "html[data-core-ui]", imp: achievementImp, library: dom.library, box: dom.capsule }), style);
-                    if (gamePage && doc.documentElement.getAttribute("data-core-game-tab") === "yourstuff")
-                        markSteamAchievements(doc.body, toastWords(String(doc.documentElement.lang || "en")));
-                    if (gamePage)
-                        markRomAchievements(doc.body);
-                }
-                catch { /* Steam's and The Collector's look stays. */ }
+                phase("achievements", () => {
+                    try {
+                        const completed = markCompletedLibrary(doc, dom.library && dom.tab && dom.tabSelected ? `${dom.library} ${dom.tab}${dom.tabSelected}` : undefined, route === "library" && !holdLibrary);
+                        const gamePage = route === "library" && !holdLibrary && doc.documentElement.getAttribute("data-core-page") === "game";
+                        // 3.5.3: the sheet goes in front of Core UI's own (never after it: that moved Core UI's whole sheet), built once.
+                        if (completed || gamePage)
+                            ensureAchievementsSheet(doc, achievementsSheetFor({ root: "html[data-core-ui]", imp: achievementImp, library: dom.library, box: dom.capsule }), style);
+                        if (gamePage && doc.documentElement.getAttribute("data-core-game-tab") === "yourstuff")
+                            markSteamAchievements(doc.body, toastWords(String(doc.documentElement.lang || "en")));
+                        if (gamePage)
+                            markRomAchievements(doc.body);
+                    }
+                    catch { /* Steam's and The Collector's look stays. */ }
+                });
                 // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
                 if (dom.toast) {
                     try {
@@ -29659,21 +30077,21 @@ function createCoreUi(deps) {
                 }
                 phase("downloads", () => { markDownloadsIdle(doc, dom); });
                 // 3.4.20 (X20): the Steam menu's Downloads row, for its percentage pill.
-                try {
+                phase("menu-downloads", () => { try {
                     markMenuDownloadsRow(doc, dom.menuItem, window[Symbol.for("core.ui.steamMenuItems")]);
                 }
-                catch { /* No pill. */ }
+                catch { /* No pill. */ } });
                 phase("fallback", () => { fallbackLook(doc, route, screenWidth); });
                 watchQamRail(doc);
                 watchWrap(doc);
                 watchSettingsNav(doc);
-                reserveLogo(doc, dom);
+                phase("logo", () => { reserveLogo(doc, dom); });
                 phase("decorate", () => { try {
                     deps.decorate?.(doc, dom);
                 }
                 catch { /* The Library keeps Steam's look. */ } });
                 phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
-                noteTopBar(doc, current.maps);
+                phase("top-bar-note", () => { noteTopBar(doc, current.maps); });
                 // 3.4.24 (AD1): focus-state :has() marks follow the focus (after the page's own focus watches).
                 watchHasFocus(doc);
                 if (guardKey)
@@ -29682,20 +30100,20 @@ function createCoreUi(deps) {
             catch { /* A Steam popup may close while it is being styled. */ }
         }
         noteSettingsGuard(guardSeen);
-        try {
+        phase("qam-size", () => { try {
             sizeQam(docs, current.dom ?? {});
         }
-        catch { /* Quick Access keeps Steam's width. */ }
-        sweep(docs);
+        catch { /* Quick Access keeps Steam's width. */ } });
+        phase("sweep", () => { sweep(docs); });
         const counts = {};
         for (const surface of surfaces.values())
             counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
         diagnostics.hosts = counts;
-        updateOrbs();
-        try {
+        phase("orbs-update", () => { updateOrbs(); });
+        phase("probe", () => { try {
             deps.probe?.tick(docs);
         }
-        catch { /* The snapshot is diagnostics only. */ }
+        catch { /* The snapshot is diagnostics only. */ } });
         if (!unpin && deps.pinPrompts && pinTries < 120) {
             pinTries++;
             try {
@@ -31101,7 +31519,7 @@ function batteryTone(level) {
     return level === undefined ? "" : level <= BATTERY_LOW ? "low" : "ok";
 }
 const P = (connection, rest) => ({ connection: { usb: connection[0], wireless: connection[1], remote: connection[2] }, ...rest });
-const WORDS$7 = {
+const WORDS$8 = {
     en: P(["USB", "Wireless", "Remote Play"], { quickSwitch: "Quick switch", resume: "Resume", switchTo: "Switch", playing: "Playing now", confirmTitle: "Switch games?", confirmBody: "Close {running} and start {next}?", confirmOk: "Close and start", cancel: "Cancel",
         closeFailed: "{running} is still open, so nothing else was started.", players: "Players", noController: "No controller connected", player: "P{n}", charging: "Charging",
         moveUp: "Move up", moveDown: "Move down", rumbleTest: "Test rumble", rumble: "Rumble", on: "On", off: "Off", identify: "Identify", settings: "Controller settings", back: "Back" }),
@@ -31141,7 +31559,7 @@ const WORDS$7 = {
 };
 function playersWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$7[language === "ua" ? "uk" : language] ?? WORDS$7.en;
+    return WORDS$8[language === "ua" ? "uk" : language] ?? WORDS$8.en;
 }
 // ---- The sheet (drawn by CoreQuickSwitch3503.tsx inside Core's tab): Core's own classes and attributes only ----
 // Option B rows on the starfield: a hairline between rows, the #4B545D plate with the crimson bar on focus (Steam's
@@ -31516,7 +31934,7 @@ function stopQuickControls(doc) {
 // sends, where Sleep goes while a game runs, and what a wake toast does. CoreThisGame.tsx draws the rows with Eternal's
 // kit (Option B rows, crimson, the #4B545D focus plate, never Steam's blue); index.tsx wires Sleep and the wake toasts;
 // CoreSettings3420.tsx draws Boot into Core. Pure: tests/core3503-living.test.mjs loads it alone.
-const WORDS$6 = {
+const WORDS$7 = {
     en: { thisGame: "This game", use: "Use these settings", useHint: "Set when this game starts, put back when it ends.", display: "Display", hdr: "HDR", frameCap: "Frame cap",
         sound: "Sound output", volume: "Volume", controller: "Controller layout", asItIs: "As it is", on: "On", off: "Off", noGame: "No game selected",
         appliesNext: "Takes effect the next time this game starts.", appliesNow: "Applied now.", restored: "Put back when the game ends, even after a crash.",
@@ -31616,37 +32034,37 @@ const WORDS$6 = {
 };
 function livingCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$6[language === "ua" ? "uk" : language] ?? WORDS$6.en;
+    return WORDS$7[language === "ua" ? "uk" : language] ?? WORDS$7.en;
 }
 // ---- The agent's answer (GET/POST /core/game/settings through main.py core_game_settings) ----
 const DISPLAY_IDS = ["4k120", "4k60", "1440p120", "1080p120"];
-const plain = (value, max = 80) => typeof value === "string"
+const plain$1 = (value, max = 80) => typeof value === "string"
     ? Array.from(value).filter(character => character >= " " && character !== "\u007f").join("").trim().slice(0, max) : "";
-const int = (value, low, high) => typeof value === "number" && Number.isInteger(value) && value >= low && value <= high ? value : null;
+const int$3 = (value, low, high) => typeof value === "number" && Number.isInteger(value) && value >= low && value <= high ? value : null;
 function parseLivingGame(answer) {
     try {
         const game = answer?.game;
-        const appId = int(game?.appId, 1, 0xFFFFFFFF);
+        const appId = int$3(game?.appId, 1, 0xFFFFFFFF);
         if (!game || appId === null)
             return null;
         const supported = game.supported ?? {}, profile = game.profile ?? {}, options = game.options ?? {};
         const displayModes = (Array.isArray(options.displayModes) ? options.displayModes : []).slice(0, 8)
             .filter((mode) => DISPLAY_IDS.includes(mode?.id))
-            .map((mode) => ({ id: mode.id, width: int(mode.width, 1, 16384) ?? 0, height: int(mode.height, 1, 16384) ?? 0, refreshHz: int(mode.refreshHz, 1, 1000) ?? 0 }));
+            .map((mode) => ({ id: mode.id, width: int$3(mode.width, 1, 16384) ?? 0, height: int$3(mode.height, 1, 16384) ?? 0, refreshHz: int$3(mode.refreshHz, 1, 1000) ?? 0 }));
         const outputs = (Array.isArray(options.outputs) ? options.outputs : []).slice(0, 16)
             .filter((output) => typeof output?.id === "string" && output.id.length > 0 && output.id.length <= 200)
-            .map((output) => ({ id: output.id, name: plain(output.name) || plain(output.id, 24) }));
+            .map((output) => ({ id: output.id, name: plain$1(output.name) || plain$1(output.id, 24) }));
         const hdrMode = profile.hdrMode === "on" || profile.hdrMode === "off" ? profile.hdrMode : profile.hdr === true ? "on" : "keep";
         return {
-            appId, name: plain(game.name, 120), running: game.running === true,
+            appId, name: plain$1(game.name, 120), running: game.running === true,
             supported: { display: supported.display === true && displayModes.length > 0, hdr: supported.hdr === true, frameLimit: supported.frameLimit === true,
                 audio: supported.audio === true && outputs.length > 0, volume: supported.volume === true },
             profile: {
                 enabled: profile.enabled === true,
                 display: DISPLAY_IDS.includes(profile.display) ? profile.display : null,
-                hdrMode, frameLimit: int(profile.frameLimit, 30, 300),
+                hdrMode, frameLimit: int$3(profile.frameLimit, 30, 300),
                 audioOutput: typeof profile.audioOutput === "string" && profile.audioOutput.length <= 200 ? profile.audioOutput : null,
-                audioOutputName: plain(profile.audioOutputName) || null, volume: int(profile.volume, 0, 100),
+                audioOutputName: plain$1(profile.audioOutputName) || null, volume: int$3(profile.volume, 0, 100),
             },
             displayModes, outputs,
         };
@@ -31739,16 +32157,18 @@ const bootDescription = (state, words) => state?.route === "shell" ? `${words.bo
 // #4B545D focus plate; never Steam's blue). On the game page (Game Info, coreGamePage.tsx) and in Quick Access > Core's
 // game pane (ControlCenter.tsx). Each row steps to its next value when pressed; the agent stores it and, for the game
 // running now, applies it at once (and puts it back when the game ends). The pure half is core3503Living.ts.
-const { useEffect: useEffect$9, useState: useState$9, useCallback: useCallback$4 } = _global_SP_REACT;
-function CoreThisGame({ appId, locale, title = true }) {
+const { useEffect: useEffect$b, useState: useState$b, useCallback: useCallback$6 } = _global_SP_REACT;
+// 3.5.4 (Core game settings, CoreGameSettings.tsx): `omit` / `only` choose rows (the frame cap is drawn in the AMD group),
+// `label` renames a lone row and `hint` hides the line under the rows.
+function CoreThisGame({ appId, locale, title = true, omit, only, label, hint = true }) {
     const words = livingCopy(locale);
-    const [game, setGame] = useState$9(null);
-    const [note, setNote] = useState$9("");
-    const load = useCallback$4(() => {
+    const [game, setGame] = useState$b(null);
+    const [note, setNote] = useState$b("");
+    const load = useCallback$6(() => {
         const id = typeof appId === "number" && appId > 0 ? appId : null;
         return call("core_game_settings", id).then(answer => setGame(parseLivingGame(answer))).catch(() => setGame(null));
     }, [appId]);
-    useEffect$9(() => { void load(); }, [load]);
+    useEffect$b(() => { void load(); }, [load]);
     if (!game)
         return null;
     const step = (row) => {
@@ -31768,19 +32188,569 @@ function CoreThisGame({ appId, locale, title = true }) {
         else
             void load(); }).catch(() => void load());
     };
-    const rows = livingRows(game);
+    const rows = livingRows(game).filter(row => !(omit ?? []).includes(row) && (!only || only.includes(row)));
+    if (!rows.length)
+        return null;
     return SP_JSX.jsx("div", { className: "core-this-game", "data-core-this-game": game.appId, "data-core-this-game-rows": rows.join(" "), children: SP_JSX.jsxs(KitPage, { children: [title ? SP_JSX.jsx(KitSection, { title: words.thisGame }) : null, rows.map(row => row === "use"
                     ? SP_JSX.jsx(KitToggle, { testId: "this-game-use", label: words.use, description: words.useHint, checked: game.profile.enabled, onChange: () => step("use") }, row)
-                    : SP_JSX.jsx(KitRow, { testId: "this-game-" + row, label: labelFor(row, words), value: row === "controller" ? undefined : livingValue(game, row, words), onActivate: () => step(row) }, row)), SP_JSX.jsx(KitHint, { children: note || livingFooter(game, words) })] }) });
+                    : SP_JSX.jsx(KitRow, { testId: "this-game-" + row, label: label && rows.length === 1 ? label : labelFor(row, words), value: row === "controller" ? undefined : livingValue(game, row, words), onActivate: () => step(row) }, row)), hint ? SP_JSX.jsx(KitHint, { children: note || livingFooter(game, words) }) : null] }) });
 }
 function labelFor(row, words) {
     return row === "display" ? words.display : row === "hdr" ? words.hdr : row === "frameCap" ? words.frameCap : row === "sound" ? words.sound
         : row === "volume" ? words.volume : row === "controller" ? words.controller : words.use;
 }
 
-const { Focusable: Focusable$D, DialogButton: DialogButton$u } = CompatUI;
+// Eternal Core 3.5.4, Core game settings (docs/eternal/GAME-SETTINGS.md, CORE-UI.md "3.5.4 Core game settings"). The pure
+// half: the words in Core's 12 languages, the backend's answers read safely, the rows of the AMD, Lossless Scaling and
+// OptiScaler groups and the value each press steps to, the OptiScaler result sentences, and the UI tour's record
+// (gameSettings3504). CoreGameSettings.tsx draws the pane with Eternal's kit (Option B rows, crimson, the #4B545D focus
+// plate, never Steam's blue). Pure: tests/core3504-gamesettings.test.mjs loads it alone.
+const WORDS$6 = {
+    en: { title: "Game settings", display: "Display & HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "As it is", on: "On", off: "Off", auto: "Automatic", custom: "Custom",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Image Sharpening", sharpeningValue: "Sharpening strength",
+        enhancedSync: "Enhanced Sync", wfvr: "Wait for vertical refresh", chill: "Radeon Chill frame cap",
+        wfvr0: "Always off", wfvr1: "Off unless the game asks", wfvr2: "On unless the game asks", wfvr3: "Always on",
+        amdHint: "Radeon applies these to every game. Core sets them when this game starts and puts back the ones you haven't changed when it ends.",
+        lsUse: "Use Lossless Scaling", lsScaling: "Scaling", lsMode: "Scale", lsFactor: "Scale factor", lsFg: "Frame generation", lsMultiplier: "Multiplier", lsFlow: "Flow scale",
+        lsSharpness: "Sharpness", lsCapture: "Capture", lsHint: "Starts and stops with this game, with these settings.",
+        optiNone: "Not installed", optiInstalled: "Installed", optiRefused: "Not available: this game uses anti-cheat", optiNotFound: "Install the game to use OptiScaler",
+        optiInstall: "Install OptiScaler", optiUpdate: "Update to", optiRestore: "Remove and restore original files", optiWorking: "Working…",
+        optiUpscaler: "Upscaler", optiFsr: "FSR version", optiFg: "Frame generation", optiOutput: "Output scaling", optiSharpness: "Sharpness",
+        optiHint: "Downloaded from OptiScaler's official releases and checked before it is installed. Core keeps the game's original files.",
+        optiNext: "Takes effect the next time the game starts.",
+        warnTitle: "Install OptiScaler?", warnBody: "OptiScaler replaces a file in this game's folder. Online games can ban accounts for modified files. Core keeps the original files and can put them back.",
+        installOk: "Install", cancel: "Cancel",
+        rInstalled: "OptiScaler is installed.", rUpdated: "OptiScaler is updated.", rRestored: "The original files are back.", rRestoredKept: "Removed. Files the game changed since were left as they are.",
+        rCloseGame: "Close the game first.", rAntiCheat: "Not installed: this game uses anti-cheat.", rDownload: "OptiScaler couldn't be downloaded. Try again later.",
+        rUntrusted: "The download couldn't be verified, so nothing was installed.", rFailed: "That didn't work. The game's files are as they were.", rCurrent: "Already up to date." },
+    it: { title: "Impostazioni di gioco", display: "Schermo e HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "Com'è", on: "Attivo", off: "Disattivato", auto: "Automatico", custom: "Personalizzato",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Nitidezza immagine", sharpeningValue: "Intensità nitidezza",
+        enhancedSync: "Enhanced Sync", wfvr: "Attendi aggiornamento verticale", chill: "Limite FPS Radeon Chill",
+        wfvr0: "Sempre disattivato", wfvr1: "Disattivato salvo richiesta del gioco", wfvr2: "Attivo salvo richiesta del gioco", wfvr3: "Sempre attivo",
+        amdHint: "Radeon le applica a tutti i giochi. Core le imposta all'avvio di questo gioco e ripristina quelle che non hai cambiato quando finisce.",
+        lsUse: "Usa Lossless Scaling", lsScaling: "Scalatura", lsMode: "Scala", lsFactor: "Fattore di scala", lsFg: "Generazione frame", lsMultiplier: "Moltiplicatore", lsFlow: "Scala del flusso",
+        lsSharpness: "Nitidezza", lsCapture: "Cattura", lsHint: "Parte e si ferma con questo gioco, con queste impostazioni.",
+        optiNone: "Non installato", optiInstalled: "Installato", optiRefused: "Non disponibile: questo gioco usa un anti-cheat", optiNotFound: "Installa il gioco per usare OptiScaler",
+        optiInstall: "Installa OptiScaler", optiUpdate: "Aggiorna a", optiRestore: "Rimuovi e ripristina i file originali", optiWorking: "Attendere…",
+        optiUpscaler: "Upscaler", optiFsr: "Versione FSR", optiFg: "Generazione frame", optiOutput: "Scalatura di uscita", optiSharpness: "Nitidezza",
+        optiHint: "Scaricato dalle versioni ufficiali di OptiScaler e verificato prima dell'installazione. Core conserva i file originali del gioco.",
+        optiNext: "Vale dal prossimo avvio del gioco.",
+        warnTitle: "Installare OptiScaler?", warnBody: "OptiScaler sostituisce un file nella cartella del gioco. I giochi online possono bannare gli account per file modificati. Core conserva i file originali e può ripristinarli.",
+        installOk: "Installa", cancel: "Annulla",
+        rInstalled: "OptiScaler è installato.", rUpdated: "OptiScaler è aggiornato.", rRestored: "I file originali sono tornati.", rRestoredKept: "Rimosso. I file cambiati dal gioco nel frattempo sono rimasti com'erano.",
+        rCloseGame: "Chiudi prima il gioco.", rAntiCheat: "Non installato: questo gioco usa un anti-cheat.", rDownload: "Impossibile scaricare OptiScaler. Riprova più tardi.",
+        rUntrusted: "Il download non è stato verificato, quindi non è stato installato nulla.", rFailed: "Non ha funzionato. I file del gioco sono com'erano.", rCurrent: "Già aggiornato." },
+    es: { title: "Ajustes del juego", display: "Pantalla y HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "Como está", on: "Activado", off: "Desactivado", auto: "Automático", custom: "Personalizado",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Nitidez de imagen", sharpeningValue: "Intensidad de nitidez",
+        enhancedSync: "Enhanced Sync", wfvr: "Esperar a la actualización vertical", chill: "Límite de FPS de Radeon Chill",
+        wfvr0: "Siempre desactivado", wfvr1: "Desactivado salvo que el juego lo pida", wfvr2: "Activado salvo que el juego lo pida", wfvr3: "Siempre activado",
+        amdHint: "Radeon los aplica a todos los juegos. Core los ajusta al iniciar este juego y restaura los que no hayas cambiado al cerrarlo.",
+        lsUse: "Usar Lossless Scaling", lsScaling: "Escalado", lsMode: "Escala", lsFactor: "Factor de escala", lsFg: "Generación de fotogramas", lsMultiplier: "Multiplicador", lsFlow: "Escala de flujo",
+        lsSharpness: "Nitidez", lsCapture: "Captura", lsHint: "Se inicia y se detiene con este juego, con estos ajustes.",
+        optiNone: "No instalado", optiInstalled: "Instalado", optiRefused: "No disponible: este juego usa antitrampas", optiNotFound: "Instala el juego para usar OptiScaler",
+        optiInstall: "Instalar OptiScaler", optiUpdate: "Actualizar a", optiRestore: "Quitar y restaurar los archivos originales", optiWorking: "Un momento…",
+        optiUpscaler: "Reescalador", optiFsr: "Versión de FSR", optiFg: "Generación de fotogramas", optiOutput: "Escalado de salida", optiSharpness: "Nitidez",
+        optiHint: "Se descarga de las versiones oficiales de OptiScaler y se comprueba antes de instalarlo. Core guarda los archivos originales del juego.",
+        optiNext: "Se aplica la próxima vez que se inicie el juego.",
+        warnTitle: "¿Instalar OptiScaler?", warnBody: "OptiScaler sustituye un archivo en la carpeta de este juego. Los juegos en línea pueden banear cuentas por archivos modificados. Core guarda los archivos originales y puede restaurarlos.",
+        installOk: "Instalar", cancel: "Cancelar",
+        rInstalled: "OptiScaler está instalado.", rUpdated: "OptiScaler está actualizado.", rRestored: "Los archivos originales han vuelto.", rRestoredKept: "Quitado. Los archivos que el juego cambió desde entonces se dejaron como están.",
+        rCloseGame: "Cierra primero el juego.", rAntiCheat: "No instalado: este juego usa antitrampas.", rDownload: "No se pudo descargar OptiScaler. Inténtalo más tarde.",
+        rUntrusted: "No se pudo verificar la descarga, así que no se instaló nada.", rFailed: "No funcionó. Los archivos del juego están como estaban.", rCurrent: "Ya está actualizado." },
+    fr: { title: "Réglages du jeu", display: "Affichage et HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "Tel quel", on: "Activé", off: "Désactivé", auto: "Automatique", custom: "Personnalisé",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Netteté de l'image", sharpeningValue: "Intensité de la netteté",
+        enhancedSync: "Enhanced Sync", wfvr: "Attendre le rafraîchissement vertical", chill: "Limite d'IPS Radeon Chill",
+        wfvr0: "Toujours désactivé", wfvr1: "Désactivé sauf si le jeu le demande", wfvr2: "Activé sauf si le jeu le demande", wfvr3: "Toujours activé",
+        amdHint: "Radeon les applique à tous les jeux. Core les règle au lancement de ce jeu et rétablit ceux que tu n'as pas changés à sa fermeture.",
+        lsUse: "Utiliser Lossless Scaling", lsScaling: "Mise à l'échelle", lsMode: "Échelle", lsFactor: "Facteur d'échelle", lsFg: "Génération d'images", lsMultiplier: "Multiplicateur", lsFlow: "Échelle du flux",
+        lsSharpness: "Netteté", lsCapture: "Capture", lsHint: "Démarre et s'arrête avec ce jeu, avec ces réglages.",
+        optiNone: "Non installé", optiInstalled: "Installé", optiRefused: "Indisponible : ce jeu utilise un anti-triche", optiNotFound: "Installe le jeu pour utiliser OptiScaler",
+        optiInstall: "Installer OptiScaler", optiUpdate: "Mettre à jour vers", optiRestore: "Retirer et rétablir les fichiers d'origine", optiWorking: "Un instant…",
+        optiUpscaler: "Upscaler", optiFsr: "Version de FSR", optiFg: "Génération d'images", optiOutput: "Mise à l'échelle de sortie", optiSharpness: "Netteté",
+        optiHint: "Téléchargé depuis les versions officielles d'OptiScaler et vérifié avant l'installation. Core garde les fichiers d'origine du jeu.",
+        optiNext: "Prend effet au prochain lancement du jeu.",
+        warnTitle: "Installer OptiScaler ?", warnBody: "OptiScaler remplace un fichier dans le dossier de ce jeu. Les jeux en ligne peuvent bannir des comptes pour des fichiers modifiés. Core garde les fichiers d'origine et peut les remettre.",
+        installOk: "Installer", cancel: "Annuler",
+        rInstalled: "OptiScaler est installé.", rUpdated: "OptiScaler est à jour.", rRestored: "Les fichiers d'origine sont revenus.", rRestoredKept: "Retiré. Les fichiers modifiés depuis par le jeu sont restés tels quels.",
+        rCloseGame: "Ferme d'abord le jeu.", rAntiCheat: "Non installé : ce jeu utilise un anti-triche.", rDownload: "OptiScaler n'a pas pu être téléchargé. Réessaie plus tard.",
+        rUntrusted: "Le téléchargement n'a pas pu être vérifié, rien n'a été installé.", rFailed: "Ça n'a pas marché. Les fichiers du jeu sont comme avant.", rCurrent: "Déjà à jour." },
+    de: { title: "Spieleinstellungen", display: "Anzeige und HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "Wie es ist", on: "An", off: "Aus", auto: "Automatisch", custom: "Benutzerdefiniert",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Bildschärfe", sharpeningValue: "Schärfestärke",
+        enhancedSync: "Enhanced Sync", wfvr: "Auf vertikale Aktualisierung warten", chill: "Radeon-Chill-FPS-Limit",
+        wfvr0: "Immer aus", wfvr1: "Aus, außer das Spiel verlangt es", wfvr2: "An, außer das Spiel verlangt es", wfvr3: "Immer an",
+        amdHint: "Radeon wendet diese auf alle Spiele an. Core setzt sie beim Start dieses Spiels und setzt beim Beenden die zurück, die du nicht geändert hast.",
+        lsUse: "Lossless Scaling verwenden", lsScaling: "Skalierung", lsMode: "Maßstab", lsFactor: "Skalierungsfaktor", lsFg: "Bildgenerierung", lsMultiplier: "Multiplikator", lsFlow: "Flussskalierung",
+        lsSharpness: "Schärfe", lsCapture: "Aufnahme", lsHint: "Startet und stoppt mit diesem Spiel, mit diesen Einstellungen.",
+        optiNone: "Nicht installiert", optiInstalled: "Installiert", optiRefused: "Nicht verfügbar: Dieses Spiel nutzt einen Anti-Cheat", optiNotFound: "Installiere das Spiel, um OptiScaler zu nutzen",
+        optiInstall: "OptiScaler installieren", optiUpdate: "Aktualisieren auf", optiRestore: "Entfernen und Originaldateien wiederherstellen", optiWorking: "Einen Moment…",
+        optiUpscaler: "Upscaler", optiFsr: "FSR-Version", optiFg: "Bildgenerierung", optiOutput: "Ausgabeskalierung", optiSharpness: "Schärfe",
+        optiHint: "Aus den offiziellen Versionen von OptiScaler geladen und vor der Installation geprüft. Core behält die Originaldateien des Spiels.",
+        optiNext: "Gilt ab dem nächsten Spielstart.",
+        warnTitle: "OptiScaler installieren?", warnBody: "OptiScaler ersetzt eine Datei im Ordner dieses Spiels. Onlinespiele können Konten wegen veränderter Dateien sperren. Core behält die Originaldateien und kann sie zurücklegen.",
+        installOk: "Installieren", cancel: "Abbrechen",
+        rInstalled: "OptiScaler ist installiert.", rUpdated: "OptiScaler ist aktualisiert.", rRestored: "Die Originaldateien sind zurück.", rRestoredKept: "Entfernt. Dateien, die das Spiel seitdem geändert hat, blieben, wie sie sind.",
+        rCloseGame: "Beende zuerst das Spiel.", rAntiCheat: "Nicht installiert: Dieses Spiel nutzt einen Anti-Cheat.", rDownload: "OptiScaler konnte nicht geladen werden. Versuche es später.",
+        rUntrusted: "Der Download konnte nicht geprüft werden, daher wurde nichts installiert.", rFailed: "Das hat nicht geklappt. Die Dateien des Spiels sind wie vorher.", rCurrent: "Bereits aktuell." },
+    pt: { title: "Definições do jogo", display: "Ecrã e HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "Como está", on: "Ligado", off: "Desligado", auto: "Automático", custom: "Personalizado",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Nitidez da imagem", sharpeningValue: "Intensidade da nitidez",
+        enhancedSync: "Enhanced Sync", wfvr: "Esperar pela atualização vertical", chill: "Limite de FPS do Radeon Chill",
+        wfvr0: "Sempre desligado", wfvr1: "Desligado salvo se o jogo pedir", wfvr2: "Ligado salvo se o jogo pedir", wfvr3: "Sempre ligado",
+        amdHint: "O Radeon aplica-as a todos os jogos. O Core define-as quando este jogo inicia e repõe as que não mudaste quando termina.",
+        lsUse: "Usar Lossless Scaling", lsScaling: "Escala", lsMode: "Modo de escala", lsFactor: "Fator de escala", lsFg: "Geração de fotogramas", lsMultiplier: "Multiplicador", lsFlow: "Escala de fluxo",
+        lsSharpness: "Nitidez", lsCapture: "Captura", lsHint: "Inicia e para com este jogo, com estas definições.",
+        optiNone: "Não instalado", optiInstalled: "Instalado", optiRefused: "Indisponível: este jogo usa antibatota", optiNotFound: "Instala o jogo para usar o OptiScaler",
+        optiInstall: "Instalar OptiScaler", optiUpdate: "Atualizar para", optiRestore: "Remover e repor os ficheiros originais", optiWorking: "Um momento…",
+        optiUpscaler: "Upscaler", optiFsr: "Versão do FSR", optiFg: "Geração de fotogramas", optiOutput: "Escala de saída", optiSharpness: "Nitidez",
+        optiHint: "Transferido das versões oficiais do OptiScaler e verificado antes de ser instalado. O Core guarda os ficheiros originais do jogo.",
+        optiNext: "Aplica-se da próxima vez que o jogo iniciar.",
+        warnTitle: "Instalar o OptiScaler?", warnBody: "O OptiScaler substitui um ficheiro na pasta deste jogo. Jogos online podem banir contas por ficheiros modificados. O Core guarda os ficheiros originais e pode repô-los.",
+        installOk: "Instalar", cancel: "Cancelar",
+        rInstalled: "O OptiScaler está instalado.", rUpdated: "O OptiScaler está atualizado.", rRestored: "Os ficheiros originais voltaram.", rRestoredKept: "Removido. Os ficheiros que o jogo mudou entretanto ficaram como estão.",
+        rCloseGame: "Fecha primeiro o jogo.", rAntiCheat: "Não instalado: este jogo usa antibatota.", rDownload: "Não foi possível transferir o OptiScaler. Tenta mais tarde.",
+        rUntrusted: "Não foi possível verificar a transferência, por isso nada foi instalado.", rFailed: "Não resultou. Os ficheiros do jogo estão como estavam.", rCurrent: "Já está atualizado." },
+    uk: { title: "Налаштування гри", display: "Дисплей і HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "Як є", on: "Увімкнено", off: "Вимкнено", auto: "Автоматично", custom: "Власне",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Різкість зображення", sharpeningValue: "Сила різкості",
+        enhancedSync: "Enhanced Sync", wfvr: "Очікувати вертикальне оновлення", chill: "Обмеження FPS Radeon Chill",
+        wfvr0: "Завжди вимкнено", wfvr1: "Вимкнено, якщо гра не просить", wfvr2: "Увімкнено, якщо гра не просить", wfvr3: "Завжди увімкнено",
+        amdHint: "Radeon застосовує їх до всіх ігор. Core вмикає їх під час запуску цієї гри й повертає ті, які ви не змінювали, після виходу.",
+        lsUse: "Використовувати Lossless Scaling", lsScaling: "Масштабування", lsMode: "Масштаб", lsFactor: "Коефіцієнт масштабу", lsFg: "Генерація кадрів", lsMultiplier: "Множник", lsFlow: "Масштаб потоку",
+        lsSharpness: "Різкість", lsCapture: "Захоплення", lsHint: "Запускається й зупиняється разом із цією грою, з цими налаштуваннями.",
+        optiNone: "Не встановлено", optiInstalled: "Встановлено", optiRefused: "Недоступно: ця гра використовує античит", optiNotFound: "Встановіть гру, щоб використовувати OptiScaler",
+        optiInstall: "Встановити OptiScaler", optiUpdate: "Оновити до", optiRestore: "Видалити й повернути оригінальні файли", optiWorking: "Зачекайте…",
+        optiUpscaler: "Апскейлер", optiFsr: "Версія FSR", optiFg: "Генерація кадрів", optiOutput: "Масштабування виводу", optiSharpness: "Різкість",
+        optiHint: "Завантажується з офіційних випусків OptiScaler і перевіряється перед встановленням. Core зберігає оригінальні файли гри.",
+        optiNext: "Діятиме з наступного запуску гри.",
+        warnTitle: "Встановити OptiScaler?", warnBody: "OptiScaler замінює файл у теці цієї гри. Онлайн-ігри можуть блокувати акаунти за змінені файли. Core зберігає оригінальні файли й може їх повернути.",
+        installOk: "Встановити", cancel: "Скасувати",
+        rInstalled: "OptiScaler встановлено.", rUpdated: "OptiScaler оновлено.", rRestored: "Оригінальні файли повернуто.", rRestoredKept: "Видалено. Файли, які гра відтоді змінила, залишено як є.",
+        rCloseGame: "Спершу закрийте гру.", rAntiCheat: "Не встановлено: ця гра використовує античит.", rDownload: "Не вдалося завантажити OptiScaler. Спробуйте пізніше.",
+        rUntrusted: "Завантаження не вдалося перевірити, тож нічого не встановлено.", rFailed: "Не вдалося. Файли гри такі, як були.", rCurrent: "Уже оновлено." },
+    ru: { title: "Настройки игры", display: "Дисплей и HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "Как есть", on: "Вкл.", off: "Выкл.", auto: "Автоматически", custom: "Своё",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Резкость изображения", sharpeningValue: "Сила резкости",
+        enhancedSync: "Enhanced Sync", wfvr: "Ждать вертикального обновления", chill: "Ограничение FPS Radeon Chill",
+        wfvr0: "Всегда выкл.", wfvr1: "Выкл., если игра не просит", wfvr2: "Вкл., если игра не просит", wfvr3: "Всегда вкл.",
+        amdHint: "Radeon применяет их ко всем играм. Core включает их при запуске этой игры и возвращает те, что вы не меняли, после выхода.",
+        lsUse: "Использовать Lossless Scaling", lsScaling: "Масштабирование", lsMode: "Масштаб", lsFactor: "Коэффициент масштаба", lsFg: "Генерация кадров", lsMultiplier: "Множитель", lsFlow: "Масштаб потока",
+        lsSharpness: "Резкость", lsCapture: "Захват", lsHint: "Запускается и останавливается вместе с этой игрой, с этими настройками.",
+        optiNone: "Не установлен", optiInstalled: "Установлен", optiRefused: "Недоступно: в этой игре античит", optiNotFound: "Установите игру, чтобы использовать OptiScaler",
+        optiInstall: "Установить OptiScaler", optiUpdate: "Обновить до", optiRestore: "Удалить и вернуть исходные файлы", optiWorking: "Подождите…",
+        optiUpscaler: "Апскейлер", optiFsr: "Версия FSR", optiFg: "Генерация кадров", optiOutput: "Масштабирование вывода", optiSharpness: "Резкость",
+        optiHint: "Загружается из официальных выпусков OptiScaler и проверяется перед установкой. Core сохраняет исходные файлы игры.",
+        optiNext: "Подействует при следующем запуске игры.",
+        warnTitle: "Установить OptiScaler?", warnBody: "OptiScaler заменяет файл в папке этой игры. Онлайн-игры могут блокировать аккаунты за изменённые файлы. Core сохраняет исходные файлы и может их вернуть.",
+        installOk: "Установить", cancel: "Отмена",
+        rInstalled: "OptiScaler установлен.", rUpdated: "OptiScaler обновлён.", rRestored: "Исходные файлы возвращены.", rRestoredKept: "Удалено. Файлы, которые игра с тех пор изменила, оставлены как есть.",
+        rCloseGame: "Сначала закройте игру.", rAntiCheat: "Не установлено: в этой игре античит.", rDownload: "Не удалось загрузить OptiScaler. Попробуйте позже.",
+        rUntrusted: "Загрузку не удалось проверить, поэтому ничего не установлено.", rFailed: "Не получилось. Файлы игры остались прежними.", rCurrent: "Уже обновлено." },
+    zh: { title: "游戏设置", display: "显示与 HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "保持原样", on: "开", off: "关", auto: "自动", custom: "自定义",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "图像锐化", sharpeningValue: "锐化强度",
+        enhancedSync: "Enhanced Sync", wfvr: "等待垂直刷新", chill: "Radeon Chill 帧率上限",
+        wfvr0: "始终关闭", wfvr1: "关闭，除非游戏要求", wfvr2: "开启，除非游戏要求", wfvr3: "始终开启",
+        amdHint: "Radeon 会将这些设置用于所有游戏。Core 在此游戏启动时设置它们，并在结束时恢复你未更改的项目。",
+        lsUse: "使用 Lossless Scaling", lsScaling: "缩放", lsMode: "比例", lsFactor: "缩放倍数", lsFg: "帧生成", lsMultiplier: "倍数", lsFlow: "流量比例",
+        lsSharpness: "锐度", lsCapture: "捕获", lsHint: "随此游戏启动和停止，使用这些设置。",
+        optiNone: "未安装", optiInstalled: "已安装", optiRefused: "不可用：此游戏使用反作弊", optiNotFound: "安装游戏后才能使用 OptiScaler",
+        optiInstall: "安装 OptiScaler", optiUpdate: "更新到", optiRestore: "移除并恢复原始文件", optiWorking: "请稍候…",
+        optiUpscaler: "超分辨率", optiFsr: "FSR 版本", optiFg: "帧生成", optiOutput: "输出缩放", optiSharpness: "锐度",
+        optiHint: "从 OptiScaler 的官方版本下载，并在安装前进行校验。Core 会保留游戏的原始文件。",
+        optiNext: "下次启动游戏时生效。",
+        warnTitle: "安装 OptiScaler？", warnBody: "OptiScaler 会替换此游戏文件夹中的一个文件。在线游戏可能会因文件被修改而封禁账号。Core 会保留原始文件，并可将其恢复。",
+        installOk: "安装", cancel: "取消",
+        rInstalled: "OptiScaler 已安装。", rUpdated: "OptiScaler 已更新。", rRestored: "原始文件已恢复。", rRestoredKept: "已移除。游戏之后更改过的文件保持不变。",
+        rCloseGame: "请先关闭游戏。", rAntiCheat: "未安装：此游戏使用反作弊。", rDownload: "无法下载 OptiScaler，请稍后再试。",
+        rUntrusted: "无法校验下载内容，因此未安装任何东西。", rFailed: "未成功。游戏文件保持原样。", rCurrent: "已是最新。" },
+    ja: { title: "ゲーム設定", display: "ディスプレイと HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "そのまま", on: "オン", off: "オフ", auto: "自動", custom: "カスタム",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "画像シャープニング", sharpeningValue: "シャープニングの強さ",
+        enhancedSync: "Enhanced Sync", wfvr: "垂直リフレッシュを待つ", chill: "Radeon Chill のフレーム上限",
+        wfvr0: "常にオフ", wfvr1: "ゲームの指定がなければオフ", wfvr2: "ゲームの指定がなければオン", wfvr3: "常にオン",
+        amdHint: "Radeon はこれらをすべてのゲームに適用します。Core はこのゲームの開始時に設定し、終了時に変更していない項目を元に戻します。",
+        lsUse: "Lossless Scaling を使う", lsScaling: "スケーリング", lsMode: "倍率", lsFactor: "スケール倍率", lsFg: "フレーム生成", lsMultiplier: "倍数", lsFlow: "フロースケール",
+        lsSharpness: "シャープネス", lsCapture: "キャプチャ", lsHint: "このゲームと一緒に、この設定で開始・停止します。",
+        optiNone: "未インストール", optiInstalled: "インストール済み", optiRefused: "利用不可: このゲームはアンチチートを使用しています", optiNotFound: "OptiScaler を使うにはゲームをインストールしてください",
+        optiInstall: "OptiScaler をインストール", optiUpdate: "更新:", optiRestore: "削除して元のファイルに戻す", optiWorking: "処理中…",
+        optiUpscaler: "アップスケーラー", optiFsr: "FSR のバージョン", optiFg: "フレーム生成", optiOutput: "出力スケーリング", optiSharpness: "シャープネス",
+        optiHint: "OptiScaler の公式リリースからダウンロードし、インストール前に確認します。Core はゲームの元のファイルを保管します。",
+        optiNext: "次にゲームを起動したときに反映されます。",
+        warnTitle: "OptiScaler をインストールしますか？", warnBody: "OptiScaler はこのゲームのフォルダー内のファイルを置き換えます。オンラインゲームでは改変されたファイルでアカウントが停止されることがあります。Core は元のファイルを保管し、戻すことができます。",
+        installOk: "インストール", cancel: "キャンセル",
+        rInstalled: "OptiScaler をインストールしました。", rUpdated: "OptiScaler を更新しました。", rRestored: "元のファイルに戻しました。", rRestoredKept: "削除しました。その後ゲームが変更したファイルはそのままです。",
+        rCloseGame: "先にゲームを終了してください。", rAntiCheat: "インストールしていません: このゲームはアンチチートを使用しています。", rDownload: "OptiScaler をダウンロードできませんでした。後でもう一度お試しください。",
+        rUntrusted: "ダウンロードを確認できなかったため、何もインストールしていません。", rFailed: "うまくいきませんでした。ゲームのファイルは元のままです。", rCurrent: "最新です。" },
+    ko: { title: "게임 설정", display: "디스플레이 및 HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "그대로", on: "켜기", off: "끄기", auto: "자동", custom: "사용자 지정",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "이미지 선명화", sharpeningValue: "선명화 강도",
+        enhancedSync: "Enhanced Sync", wfvr: "수직 새로 고침 대기", chill: "Radeon Chill 프레임 제한",
+        wfvr0: "항상 끄기", wfvr1: "게임이 요청하지 않으면 끄기", wfvr2: "게임이 요청하지 않으면 켜기", wfvr3: "항상 켜기",
+        amdHint: "Radeon은 이 설정을 모든 게임에 적용합니다. Core는 이 게임이 시작될 때 설정하고, 끝나면 바꾸지 않은 항목을 되돌립니다.",
+        lsUse: "Lossless Scaling 사용", lsScaling: "스케일링", lsMode: "배율", lsFactor: "스케일 배율", lsFg: "프레임 생성", lsMultiplier: "배수", lsFlow: "흐름 배율",
+        lsSharpness: "선명도", lsCapture: "캡처", lsHint: "이 게임과 함께 이 설정으로 시작하고 멈춥니다.",
+        optiNone: "설치되지 않음", optiInstalled: "설치됨", optiRefused: "사용할 수 없음: 이 게임은 안티 치트를 사용합니다", optiNotFound: "OptiScaler를 쓰려면 게임을 설치하세요",
+        optiInstall: "OptiScaler 설치", optiUpdate: "업데이트:", optiRestore: "제거하고 원래 파일 복원", optiWorking: "잠시만요…",
+        optiUpscaler: "업스케일러", optiFsr: "FSR 버전", optiFg: "프레임 생성", optiOutput: "출력 스케일링", optiSharpness: "선명도",
+        optiHint: "OptiScaler 공식 릴리스에서 내려받고 설치 전에 확인합니다. Core는 게임의 원래 파일을 보관합니다.",
+        optiNext: "다음에 게임을 시작할 때 적용됩니다.",
+        warnTitle: "OptiScaler를 설치할까요?", warnBody: "OptiScaler는 이 게임 폴더의 파일을 바꿉니다. 온라인 게임은 수정된 파일 때문에 계정을 정지할 수 있습니다. Core는 원래 파일을 보관하며 되돌릴 수 있습니다.",
+        installOk: "설치", cancel: "취소",
+        rInstalled: "OptiScaler가 설치되었습니다.", rUpdated: "OptiScaler가 업데이트되었습니다.", rRestored: "원래 파일이 복원되었습니다.", rRestoredKept: "제거했습니다. 이후 게임이 바꾼 파일은 그대로 두었습니다.",
+        rCloseGame: "먼저 게임을 종료하세요.", rAntiCheat: "설치하지 않음: 이 게임은 안티 치트를 사용합니다.", rDownload: "OptiScaler를 내려받지 못했습니다. 나중에 다시 시도하세요.",
+        rUntrusted: "다운로드를 확인할 수 없어 아무것도 설치하지 않았습니다.", rFailed: "실패했습니다. 게임 파일은 그대로입니다.", rCurrent: "이미 최신입니다." },
+    hi: { title: "गेम सेटिंग्स", display: "डिस्प्ले और HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
+        asItIs: "जैसा है", on: "चालू", off: "बंद", auto: "स्वचालित", custom: "कस्टम",
+        rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "इमेज शार्पनिंग", sharpeningValue: "शार्पनिंग की तीव्रता",
+        enhancedSync: "Enhanced Sync", wfvr: "वर्टिकल रिफ़्रेश की प्रतीक्षा", chill: "Radeon Chill फ़्रेम सीमा",
+        wfvr0: "हमेशा बंद", wfvr1: "बंद, जब तक गेम न माँगे", wfvr2: "चालू, जब तक गेम न माँगे", wfvr3: "हमेशा चालू",
+        amdHint: "Radeon इन्हें हर गेम पर लागू करता है। Core इस गेम के शुरू होने पर इन्हें सेट करता है और खत्म होने पर वे वापस करता है जिन्हें आपने नहीं बदला।",
+        lsUse: "Lossless Scaling इस्तेमाल करें", lsScaling: "स्केलिंग", lsMode: "स्केल", lsFactor: "स्केल गुणक", lsFg: "फ़्रेम जनरेशन", lsMultiplier: "गुणक", lsFlow: "फ़्लो स्केल",
+        lsSharpness: "शार्पनेस", lsCapture: "कैप्चर", lsHint: "इन सेटिंग्स के साथ इस गेम के साथ शुरू और बंद होता है।",
+        optiNone: "इंस्टॉल नहीं", optiInstalled: "इंस्टॉल है", optiRefused: "उपलब्ध नहीं: यह गेम एंटी-चीट इस्तेमाल करता है", optiNotFound: "OptiScaler के लिए गेम इंस्टॉल करें",
+        optiInstall: "OptiScaler इंस्टॉल करें", optiUpdate: "अपडेट करें:", optiRestore: "हटाएँ और मूल फ़ाइलें वापस लाएँ", optiWorking: "रुकिए…",
+        optiUpscaler: "अपस्केलर", optiFsr: "FSR संस्करण", optiFg: "फ़्रेम जनरेशन", optiOutput: "आउटपुट स्केलिंग", optiSharpness: "शार्पनेस",
+        optiHint: "OptiScaler की आधिकारिक रिलीज़ से डाउनलोड और इंस्टॉल से पहले जाँचा जाता है। Core गेम की मूल फ़ाइलें रखता है।",
+        optiNext: "अगली बार गेम शुरू होने पर लागू होगा।",
+        warnTitle: "OptiScaler इंस्टॉल करें?", warnBody: "OptiScaler इस गेम के फ़ोल्डर में एक फ़ाइल बदलता है। ऑनलाइन गेम बदली हुई फ़ाइलों के लिए खाते बैन कर सकते हैं। Core मूल फ़ाइलें रखता है और उन्हें वापस ला सकता है।",
+        installOk: "इंस्टॉल करें", cancel: "रद्द करें",
+        rInstalled: "OptiScaler इंस्टॉल हो गया।", rUpdated: "OptiScaler अपडेट हो गया।", rRestored: "मूल फ़ाइलें वापस आ गईं।", rRestoredKept: "हटा दिया। जिन फ़ाइलों को गेम ने बाद में बदला, वे जैसी थीं वैसी छोड़ दी गईं।",
+        rCloseGame: "पहले गेम बंद करें।", rAntiCheat: "इंस्टॉल नहीं किया: यह गेम एंटी-चीट इस्तेमाल करता है।", rDownload: "OptiScaler डाउनलोड नहीं हो सका। बाद में फिर कोशिश करें।",
+        rUntrusted: "डाउनलोड जाँचा नहीं जा सका, इसलिए कुछ इंस्टॉल नहीं हुआ।", rFailed: "यह काम नहीं किया। गेम की फ़ाइलें पहले जैसी हैं।", rCurrent: "पहले से नया है।" },
+};
+function gsCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS$6[language === "ua" ? "uk" : language] ?? WORDS$6.en;
+}
+// Product and technique names are the same in every language.
+const LS_VALUE_NAMES = {
+    Off: "", LS1: "LS1", FSR: "AMD FSR", NIS: "NVIDIA NIS", SGSR: "Snapdragon GSR", Integer: "Integer", NearestNeighbor: "Nearest neighbour",
+    LSFG1: "LSFG 1", LSFG2: "LSFG 2", LSFG3: "LSFG 3", X2: "×2", X3: "×3", X4: "×4", DXGI: "DXGI", WGC: "WGC", GDI: "GDI", Auto: "", Custom: "",
+};
+const OPTI_VALUE_NAMES = { fsr: "FSR", xess: "XeSS", fsr4: "FSR 4", fsr31: "FSR 3.1", optifg: "OptiFG" };
+const int$2 = (value, low, high) => typeof value === "number" && Number.isInteger(value) && value >= low && value <= high ? value : null;
+const plain = (value, max = 80) => typeof value === "string"
+    ? Array.from(value).filter(character => character >= " " && character !== "\u007f").join("").trim().slice(0, max) : "";
+// ---- AMD (main.py core_game_settings_amd) ----
+const AMD_ROW_IDS = ["rsr", "afmf", "antilag", "boost", "sharpening", "sharpening_value", "enhanced_sync", "wfvr"];
+function parseAmd(answer) {
+    try {
+        const amd = answer?.amd;
+        if (!amd || typeof amd !== "object")
+            return null;
+        const rows = (Array.isArray(amd.rows) ? amd.rows : []).slice(0, 12)
+            .filter((row) => AMD_ROW_IDS.includes(row?.id) && (row.kind === "tri" || row.kind === "level"))
+            .map((row) => ({
+            id: row.id, kind: row.kind,
+            choice: typeof row.choice === "boolean" ? row.choice : int$2(row.choice, 0, 100),
+            now: typeof row.now === "boolean" ? row.now : int$2(row.now, 0, 100),
+            values: (Array.isArray(row.values) ? row.values : []).filter((value) => int$2(value, 0, 100) !== null).slice(0, 8),
+        }));
+        return { available: amd.available === true, rows: amd.available === true ? rows : [], legacy: amd.legacy === true };
+    }
+    catch {
+        return null;
+    }
+}
+// A tri row steps As it is -> On -> Off -> As it is; a level row through its values, then back to As it is. The strength
+// row shows only while sharpening is chosen on.
+function amdNext(row) {
+    if (row.kind === "tri")
+        return row.choice === null ? true : row.choice === true ? false : null;
+    const at = row.choice === null ? -1 : row.values.indexOf(row.choice);
+    return at + 1 < row.values.length ? row.values[at + 1] : null;
+}
+function amdVisible(state) {
+    if (!state?.available)
+        return [];
+    const sharpenOn = state.rows.find(row => row.id === "sharpening")?.choice === true;
+    return state.rows.filter(row => row.id !== "sharpening_value" || sharpenOn);
+}
+function amdLabel(id, words) {
+    return { rsr: words.rsr, afmf: words.afmf, antilag: words.antilag, boost: words.boost, sharpening: words.sharpening, sharpening_value: words.sharpeningValue,
+        enhanced_sync: words.enhancedSync, wfvr: words.wfvr }[id];
+}
+function amdValue(row, words) {
+    if (row.choice === null)
+        return words.asItIs;
+    if (row.kind === "tri")
+        return row.choice ? words.on : words.off;
+    if (row.id === "wfvr")
+        return [words.wfvr0, words.wfvr1, words.wfvr2, words.wfvr3][row.choice] ?? words.asItIs;
+    return `${row.choice}%`;
+}
+// ---- Lossless Scaling (main.py core_game_settings_ls) ----
+const LS_ROW_IDS = ["scaling_type", "scaling_mode", "scale_factor", "frame_generation", "lsfg2_mode", "lsfg3_multiplier", "lsfg_flow_scale", "sharpness", "capture_api"];
+function parseLs(answer) {
+    try {
+        const ls = answer?.lossless;
+        if (!ls || typeof ls !== "object")
+            return null;
+        const rows = (Array.isArray(ls.rows) ? ls.rows : []).slice(0, 12)
+            .filter((row) => LS_ROW_IDS.includes(row?.id))
+            .map((row) => ({ id: row.id, value: typeof row.value === "string" || typeof row.value === "number" ? row.value : null,
+            values: (Array.isArray(row.values) ? row.values : []).filter((value) => typeof value === "string" || typeof value === "number").slice(0, 12) }));
+        return { found: ls.found === true, on: ls.on === true, rows: ls.found === true ? rows : [] };
+    }
+    catch {
+        return null;
+    }
+}
+function lsNext(row) {
+    const at = row.values.findIndex(value => value === row.value || (typeof value === "number" && Number(row.value) === value));
+    return row.values[(at + 1) % row.values.length];
+}
+function lsLabel(id, words) {
+    return { scaling_type: words.lsScaling, scaling_mode: words.lsMode, scale_factor: words.lsFactor, frame_generation: words.lsFg, lsfg2_mode: words.lsMultiplier,
+        lsfg3_multiplier: words.lsMultiplier, lsfg_flow_scale: words.lsFlow, sharpness: words.lsSharpness, capture_api: words.lsCapture }[id];
+}
+function lsValue(row, words) {
+    const value = row.value;
+    if (value === null)
+        return words.asItIs;
+    if (value === "Off")
+        return words.off;
+    if (value === "Auto")
+        return words.auto;
+    if (value === "Custom")
+        return words.custom;
+    if (row.id === "lsfg3_multiplier")
+        return `×${value}`;
+    if (row.id === "scale_factor")
+        return `${Number(value).toFixed(2).replace(/0$/, "")}×`;
+    if (row.id === "lsfg_flow_scale")
+        return `${value}%`;
+    if (row.id === "sharpness")
+        return String(value);
+    return LS_VALUE_NAMES[String(value)] || String(value);
+}
+// ---- OptiScaler (the agent's /core/game/optiscaler through main.py core_optiscaler) ----
+const OPTI_OPTION_IDS = ["dx12", "dx11", "vulkan", "fsr", "fg", "output", "sharpness"];
+const OPTI_STATES = ["none", "installed", "refused", "not-found"];
+function parseOpti(answer) {
+    try {
+        const view = answer?.view ?? answer;
+        const appId = int$2(view?.appId, 1, 0xFFFFFFFF);
+        if (!view || appId === null || !OPTI_STATES.includes(view.state))
+            return null;
+        const options = {}, choices = {};
+        for (const id of OPTI_OPTION_IDS) {
+            const value = view.options?.[id];
+            if (typeof value === "string" && value.length <= 16)
+                options[id] = value;
+            const list = view.choices?.[id];
+            if (Array.isArray(list))
+                choices[id] = list.filter((item) => typeof item === "string" && item.length <= 16).slice(0, 10);
+        }
+        const version = plain(view.installed?.version, 24) || null;
+        return {
+            appId, state: view.state, running: view.running === true, busy: view.busy === true, antiCheat: view.antiCheat?.protected === true,
+            version, latest: plain(view.latest, 24) || null, update: view.update === true, options, choices, last: plain(view.lastResult, 60) || null,
+        };
+    }
+    catch {
+        return null;
+    }
+}
+function optiNext(state, id) {
+    const list = state.choices[id] ?? [];
+    if (!list.length)
+        return null;
+    const at = list.indexOf(state.options[id] ?? "");
+    return list[(at + 1) % list.length];
+}
+function optiLabel(id, words) {
+    return { dx12: `${words.optiUpscaler} · DirectX 12`, dx11: `${words.optiUpscaler} · DirectX 11`, vulkan: `${words.optiUpscaler} · Vulkan`, fsr: words.optiFsr,
+        fg: words.optiFg, output: words.optiOutput, sharpness: words.optiSharpness }[id];
+}
+function optiValue(state, id, words) {
+    const value = state.options[id] ?? "auto";
+    if (value === "auto")
+        return words.auto;
+    if (value === "off")
+        return words.off;
+    if (value === "custom")
+        return words.custom;
+    if (id === "output")
+        return `${value}×`;
+    return OPTI_VALUE_NAMES[value] ?? value;
+}
+function optiStatus(state, words) {
+    if (state.busy)
+        return words.optiWorking;
+    if (state.state === "installed")
+        return `${words.optiInstalled}${state.version ? ` · ${state.version}` : ""}`;
+    if (state.state === "refused")
+        return words.optiRefused;
+    if (state.state === "not-found")
+        return words.optiNotFound;
+    return words.optiNone;
+}
+// "install:installed", "restore:restored-kept", a 409's "anti-cheat"... -> one plain sentence (never a raw code).
+function optiResult(result, words) {
+    const code = String(result ?? "").split(":").pop() ?? "";
+    switch (code) {
+        case "":
+        case "busy":
+        case "checked":
+        case "saved": return "";
+        case "installed": return words.rInstalled;
+        case "updated": return words.rUpdated;
+        case "restored": return words.rRestored;
+        case "restored-kept": return words.rRestoredKept;
+        case "close-the-game": return words.rCloseGame;
+        case "anti-cheat": return words.rAntiCheat;
+        case "current": return words.rCurrent;
+        case "download-failed":
+        case "release-unavailable":
+        case "no-archive": return words.rDownload;
+        case "no-published-hash":
+        case "hash-mismatch":
+        case "hash-conflict":
+        case "unpack-failed": return words.rUntrusted;
+        default: return words.rFailed;
+    }
+}
+function gsGroups(amd, ls, opti) {
+    const groups = ["display"];
+    if (amd?.available && amd.rows.length)
+        groups.push("amd");
+    if (ls?.found)
+        groups.push("lossless");
+    if (opti)
+        groups.push("optiscaler");
+    return groups;
+}
+function checks3504GameSettings(doc) {
+    try {
+        const panes = Array.from(doc.querySelectorAll("[data-core-game-settings]"));
+        const pane = panes.find((node) => { try {
+            const r = node.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+        }
+        catch {
+            return false;
+        } });
+        if (!pane)
+            return [];
+        const attr = (name) => String(pane.getAttribute(name) ?? "");
+        const groups = attr("data-core-gs-groups").split(" ").filter(Boolean);
+        const where = `app ${attr("data-core-game-settings")}; groups ${groups.join(", ") || "none"}; AMD ${attr("data-core-gs-amd") || "none"}; Lossless Scaling ${attr("data-core-gs-ls") || "?"}; OptiScaler ${attr("data-core-gs-opti") || "?"}`;
+        if (!groups.includes("display"))
+            return [{ id: "gameSettings3504", ok: false, why: "the game settings pane has no Display & HDR group", where }];
+        return [{ id: "gameSettings3504", ok: true, where }];
+    }
+    catch {
+        return [];
+    }
+}
+
+// Eternal Core 3.5.4, Core game settings (docs/eternal/GAME-SETTINGS.md): one pane for the running game (Quick Access > Core's
+// game pane) or the selected game (its page, Game Info), in four groups drawn with Eternal's kit (Option B rows on the
+// starfield, crimson, the #4B545D focus plate, never Steam's blue):
+//   Display & HDR   the Living room rows (CoreThisGame.tsx), unchanged;
+//   AMD Radeon      the Radeon Chill frame cap and the driver features the GPU supports (hidden on other GPUs);
+//   Lossless Scaling  on/off for the game and its main options (only when Lossless Scaling is installed);
+//   OptiScaler      install / update / restore and the INI's main options (per game, opt-in; refused with anti-cheat).
+// Each row steps to its next value when pressed. The pure half is core3504GameSettings.ts.
+const { useEffect: useEffect$a, useState: useState$a, useCallback: useCallback$5 } = _global_SP_REACT;
+const { showModal: showModal$h, ConfirmModal: ConfirmModal$c } = CompatUI;
+function CoreGameSettings({ appId, locale, title = true }) {
+    const words = gsCopy(locale);
+    const id = typeof appId === "number" && Number.isInteger(appId) && appId > 0 ? appId : null;
+    const [amd, setAmd] = useState$a(null);
+    const [ls, setLs] = useState$a(null);
+    const [opti, setOpti] = useState$a(null);
+    const [note, setNote] = useState$a("");
+    const loadOpti = useCallback$5(() => id === null ? Promise.resolve() : call("core_optiscaler", id).then(answer => setOpti(parseOpti(answer))).catch(() => setOpti(null)), [id]);
+    useEffect$a(() => {
+        if (id === null)
+            return;
+        let alive = true;
+        void call("core_game_settings_amd", id).then(answer => { if (alive)
+            setAmd(parseAmd(answer)); }).catch(() => { });
+        void call("core_game_settings_ls", id).then(answer => { if (alive)
+            setLs(parseLs(answer)); }).catch(() => { });
+        void loadOpti();
+        return () => { alive = false; };
+    }, [id, loadOpti]);
+    // While OptiScaler works (download, verify, copy), read its state again every two seconds.
+    useEffect$a(() => {
+        if (!opti?.busy)
+            return;
+        const timer = window.setInterval(() => void loadOpti(), 2000);
+        return () => window.clearInterval(timer);
+    }, [opti?.busy, loadOpti]);
+    useEffect$a(() => { if (opti && !opti.busy && opti.last)
+        setNote(optiResult(opti.last, words)); }, [opti?.busy, opti?.last]);
+    if (id === null)
+        return null;
+    const groups = gsGroups(amd, ls, opti);
+    const stepAmd = (row) => {
+        const value = amdNext(row);
+        setAmd(current => current ? { ...current, rows: current.rows.map(item => item.id === row.id ? { ...item, choice: value } : item) } : current);
+        void call("core_game_settings_amd_set", { appId: id, control: row.id, value })
+            .then(answer => { const next = parseAmd(answer); if (next)
+            setAmd(next); }).catch(() => { });
+    };
+    const toggleLs = () => {
+        const on = !ls?.on;
+        setLs(current => current ? { ...current, on } : current);
+        void call("core_game_settings_set", { appId: id, enabled: true, lossless: on })
+            .then(() => call("core_game_settings_ls", id)).then(answer => { const next = parseLs(answer); if (next)
+            setLs(next); }).catch(() => { });
+    };
+    const stepLs = (row) => {
+        const value = lsNext(row);
+        setLs(current => current ? { ...current, rows: current.rows.map(item => item.id === row.id ? { ...item, value } : item) } : current);
+        void call("core_game_settings_ls_set", { appId: id, option: row.id, value })
+            .then(answer => { const next = parseLs(answer); if (next)
+            setLs(next); }).catch(() => { });
+    };
+    const optiAction = (action, confirm = false) => {
+        setNote("");
+        void call("core_optiscaler_action", id, action, confirm).then((answer) => {
+            const next = parseOpti(answer);
+            if (next)
+                setOpti(next);
+            setNote(optiResult(answer?.result, words));
+        }).catch(() => setNote(words.rFailed));
+    };
+    // The ban warning before every install (a game with anti-cheat never gets this far: the agent refuses it).
+    const install = () => {
+        if (typeof showModal$h !== "function" || !ConfirmModal$c)
+            return;
+        showModal$h(SP_JSX.jsx(ConfirmModal$c, { strTitle: words.warnTitle, strDescription: words.warnBody, strOKButtonText: words.installOk, strCancelButtonText: words.cancel, onOK: () => optiAction("install", true) }));
+    };
+    const stepOpti = (option) => {
+        if (!opti)
+            return;
+        const value = optiNext(opti, option);
+        if (value === null)
+            return;
+        setOpti({ ...opti, options: { ...opti.options, [option]: value } });
+        void call("core_optiscaler_option", id, option, value).then((answer) => {
+            const next = parseOpti(answer);
+            if (next)
+                setOpti(next);
+            else
+                void loadOpti();
+            if (answer?.ok === false)
+                setNote(optiResult(answer.result, words));
+        }).catch(() => void loadOpti());
+    };
+    const amdRows = amdVisible(amd);
+    return SP_JSX.jsxs("div", { className: "core-game-settings", "data-core-game-settings": id, "data-core-gs-groups": groups.join(" "), "data-core-gs-amd": amd?.available ? amd.rows.map(row => row.id).join(" ") : "", "data-core-gs-ls": ls ? (ls.found ? "found" : "missing") : "unknown", "data-core-gs-opti": opti ? (opti.busy ? "busy" : opti.state) : "unknown", children: [SP_JSX.jsxs(KitPage, { children: [title ? SP_JSX.jsx(KitSection, { title: words.title }) : null, SP_JSX.jsx(KitSection, { title: words.display })] }), SP_JSX.jsx(CoreThisGame, { appId: id, locale: locale, title: false, omit: ["frameCap"] }), groups.includes("amd") ? SP_JSX.jsx(KitPage, { children: SP_JSX.jsx(KitSection, { title: words.amd }) }) : null, groups.includes("amd") ? SP_JSX.jsx(CoreThisGame, { appId: id, locale: locale, title: false, only: ["frameCap"], label: words.chill, hint: false }) : null, groups.includes("amd") ? SP_JSX.jsxs(KitPage, { children: [amdRows.map(row => SP_JSX.jsx(KitRow, { testId: "gs-amd-" + row.id, label: amdLabel(row.id, words), value: amdValue(row, words), onActivate: () => stepAmd(row) }, row.id)), SP_JSX.jsx(KitHint, { children: words.amdHint })] }) : null, groups.includes("lossless") && ls ? SP_JSX.jsxs(KitPage, { children: [SP_JSX.jsx(KitSection, { title: words.lossless }), SP_JSX.jsx(KitToggle, { testId: "gs-ls-use", label: words.lsUse, checked: ls.on, onChange: toggleLs }), ls.rows.map(row => SP_JSX.jsx(KitRow, { testId: "gs-ls-" + row.id, label: lsLabel(row.id, words), value: lsValue(row, words), onActivate: () => stepLs(row) }, row.id)), SP_JSX.jsx(KitHint, { children: words.lsHint })] }) : null, groups.includes("optiscaler") && opti ? SP_JSX.jsxs(KitPage, { children: [SP_JSX.jsx(KitSection, { title: words.optiscaler }), SP_JSX.jsx(KitRow, { testId: "gs-opti-state", label: optiStatus(opti, words) }), opti.state === "none" && !opti.busy ? SP_JSX.jsx(KitRow, { testId: "gs-opti-install", label: words.optiInstall, disabled: opti.running, onActivate: install }) : null, opti.state === "installed" && opti.update && opti.latest && !opti.busy ? SP_JSX.jsx(KitRow, { testId: "gs-opti-update", label: `${words.optiUpdate} ${opti.latest}`, disabled: opti.running, onActivate: () => optiAction("update") }) : null, opti.state === "installed" && !opti.busy ? OPTI_OPTION_IDS.filter(option => (opti.choices[option] ?? []).length > 0).map(option => SP_JSX.jsx(KitRow, { testId: "gs-opti-" + option, label: optiLabel(option, words), value: optiValue(opti, option, words), onActivate: () => stepOpti(option) }, option)) : null, opti.state === "installed" && !opti.busy ? SP_JSX.jsx(KitRow, { testId: "gs-opti-restore", label: words.optiRestore, disabled: opti.running, onActivate: () => optiAction("restore") }) : null, note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, SP_JSX.jsx(KitHint, { children: opti.running && opti.state !== "refused" ? words.rCloseGame : opti.state === "installed" ? words.optiNext : words.optiHint })] }) : null] });
+}
+
+const { Focusable: Focusable$F, DialogButton: DialogButton$v } = CompatUI;
 const host$6 = () => (typeof window === "undefined" ? {} : window);
-const en$k = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
+const en$l = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
     through: "About {n}% through {target}", beyond: "Past {target}'s usual length", noData: "No data",
     favorite: "Add to Favorites", unfavorite: "Remove from Favorites",
     targets: { main: "the main story", extras: "main + extras", completionist: "everything" } };
@@ -31804,7 +32774,7 @@ const copies$1 = {
 function gameViewCopy(locale) {
     const key = String(locale ?? host$6().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en").toLowerCase().slice(0, 2);
     const extra = copies$1[key] ?? {};
-    return { ...en$k, ...extra, targets: { ...en$k.targets, ...(extra.targets ?? {}) } };
+    return { ...en$l, ...extra, targets: { ...en$l.targets, ...(extra.targets ?? {}) } };
 }
 function progressLine(copy, times, playedMinutes) {
     const progress = hltbProgress(times, playedMinutes);
@@ -31867,7 +32837,7 @@ function CoreHltbCard({ appId, name, rom, placement }) {
     const copy = gameViewCopy();
     const progress = progressLine(copy, times, playedMinutes(appId));
     const rows = [[copy.main, times.main], [copy.extras, times.extras], [copy.completionist, times.completionist]];
-    return SP_JSX.jsxs(Focusable$D, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
+    return SP_JSX.jsxs(Focusable$F, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
 }
 // ---- 3.4.5: a non-Steam game's Activity ----
 // Core's summary of what Steam knows about a non-Steam game (last played, play time), first in its Activity: the tab is
@@ -31883,7 +32853,7 @@ function CoreShortcutActivity({ appId }) {
         return "";
     } };
     const lines = shortcutActivityLines(overview, words, when, minutes => formatHours(minutes / 60));
-    return SP_JSX.jsxs(Focusable$D, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
+    return SP_JSX.jsxs(Focusable$F, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
 }
 // ---- 3.4.23 (AC3; Vonn and Gemini 01:21): Community holds Walkthrough & Guides ----
 // The tab keeps its name and place; its content on a Steam game's page is this pane (Steam's community hub is not drawn):
@@ -32064,7 +33034,7 @@ function CoreWalkthroughGuides({ name: given, title, appId, platform, rom }) {
     const heading = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
     const open = (row) => { openGuideUrl(row); if (row.id === "walkthrough")
         setOpened(markWalkthroughOpened(key)); };
-    return SP_JSX.jsxs(Focusable$D, { ref: ref, className: "core-community-guides", "data-core-community-guides": rom || console ? "rom" : "steam", "flow-children": "column", children: [SP_JSX.jsx("style", { children: CORE_COMMUNITY_CSS }), name ? SP_JSX.jsxs(Focusable$D, { className: "core-walkthrough-strip", "data-core-walkthrough-strip": strip.state, "flow-children": "row", children: [SP_JSX.jsxs("div", { className: "core-walkthrough-text", children: [SP_JSX.jsx("span", { className: "core-walkthrough-kicker", children: strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip }), SP_JSX.jsx("b", { children: name }), SP_JSX.jsx("small", { children: strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube })] }), SP_JSX.jsx(DialogButton$u, { onClick: resume, children: strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough })] }) : null, filters.length > 2 ? SP_JSX.jsx(Focusable$D, { className: "core-guide-filters", "data-core-guide-filters": filter, "flow-children": "row", children: filters.map(id => SP_JSX.jsx(DialogButton$u, { className: "core-guide-pill", "data-core-guide-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), onGamepadFocus: () => setFilter(id), children: label[id] }, id)) }) : null, SP_JSX.jsx(Focusable$D, { className: "core-guide-rows", "data-core-guide-rows": "", "flow-children": "column", children: rows.filter(row => filter === "all" || row.filter === filter).map(row => SP_JSX.jsxs(DialogButton$u, { className: "core-guide-row", "data-core-guide-row": row.id, onClick: () => open(row), children: [SP_JSX.jsx("span", { children: heading[row.id] ?? row.id }), SP_JSX.jsx("span", { className: "core-guide-source", children: row.kind === "youtube" ? words.sYoutube : words.sSteam })] }, row.id)) })] });
+    return SP_JSX.jsxs(Focusable$F, { ref: ref, className: "core-community-guides", "data-core-community-guides": rom || console ? "rom" : "steam", "flow-children": "column", children: [SP_JSX.jsx("style", { children: CORE_COMMUNITY_CSS }), name ? SP_JSX.jsxs(Focusable$F, { className: "core-walkthrough-strip", "data-core-walkthrough-strip": strip.state, "flow-children": "row", children: [SP_JSX.jsxs("div", { className: "core-walkthrough-text", children: [SP_JSX.jsx("span", { className: "core-walkthrough-kicker", children: strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip }), SP_JSX.jsx("b", { children: name }), SP_JSX.jsx("small", { children: strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube })] }), SP_JSX.jsx(DialogButton$v, { onClick: resume, children: strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough })] }) : null, filters.length > 2 ? SP_JSX.jsx(Focusable$F, { className: "core-guide-filters", "data-core-guide-filters": filter, "flow-children": "row", children: filters.map(id => SP_JSX.jsx(DialogButton$v, { className: "core-guide-pill", "data-core-guide-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), onGamepadFocus: () => setFilter(id), children: label[id] }, id)) }) : null, SP_JSX.jsx(Focusable$F, { className: "core-guide-rows", "data-core-guide-rows": "", "flow-children": "column", children: rows.filter(row => filter === "all" || row.filter === filter).map(row => SP_JSX.jsxs(DialogButton$v, { className: "core-guide-row", "data-core-guide-row": row.id, onClick: () => open(row), children: [SP_JSX.jsx("span", { children: heading[row.id] ?? row.id }), SP_JSX.jsx("span", { className: "core-guide-source", children: row.kind === "youtube" ? words.sYoutube : words.sSteam })] }, row.id)) })] });
 }
 // A Steam game's Community tab: the pane for the game Steam shows.
 function CoreCommunityGuides({ appId }) {
@@ -32097,7 +33067,7 @@ function CoreFavoriteButton({ appId }) {
         // Steam updates the collection a moment later: read it back.
         host$6().setTimeout?.(() => setOn(read()), 400);
     };
-    return SP_JSX.jsx(DialogButton$u, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
+    return SP_JSX.jsx(DialogButton$v, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
 }
 // ---- Steam's page: the tabbed page and the play section ----
 let unloaded = false;
@@ -32149,7 +33119,8 @@ function tabbedWrapper(original) {
                         ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreShortcutActivity, { appId: appId }, "core-activity"), SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "activity" }, "core-hltb-activity"), content] })
                         : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "activity" }, "core-hltb-activity"), content] }),
                     // 3.5.3 (Living room): "This game", the game's own settings, under How long to beat (CoreThisGame.tsx).
-                    info: content => SP_JSX.jsxs(SP_JSX.Fragment, { children: [content, SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "info" }, "core-hltb-info"), SP_JSX.jsx(CoreThisGame, { appId: appId, locale: gameLocale() }, "core-this-game")] }),
+                    // 3.5.4: Core game settings (CoreGameSettings.tsx), whose first group is that "This game".
+                    info: content => SP_JSX.jsxs(SP_JSX.Fragment, { children: [content, SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "info" }, "core-hltb-info"), SP_JSX.jsx(CoreGameSettings, { appId: appId, locale: gameLocale() }, "core-game-settings")] }),
                 }) ?? (shown !== props.tabs ? shown : undefined);
                 if (next)
                     return original.call(this, { ...props, tabs: next }, ...rest);
@@ -32231,7 +33202,7 @@ function installCoreGamePage() {
         let playBars = 0, named = 0, sections = 0;
         for (const module of steamModules()) {
             for (const memo of memoExports(module)) {
-                const src = sourceOf$2(innermost(drawFunction(memo)));
+                const src = sourceOf$3(innermost(drawFunction(memo)));
                 if (src.includes("AppButtons"))
                     named++;
                 if (src.includes("PlaySection"))
@@ -32259,7 +33230,7 @@ function installCoreGamePage() {
     catch (error) {
         console.warn("[Core] game view: Steam's page left as it is", error);
     }
-    const stopRom = registerRomCard();
+    const stopRom = registerRomCard$1();
     publishGameView();
     return () => {
         unloaded = true;
@@ -32277,7 +33248,7 @@ function installCoreGamePage() {
 }
 // ---- The Collector's ROM page ----
 const ROM_CARD_ID = "core.hltb";
-function registerRomCard() {
+function registerRomCard$1() {
     let unregister;
     const register = () => {
         try {
@@ -32364,7 +33335,7 @@ function publishGameView() {
 // between Steam builds and was never captured in a snapshot, so each known form is patched (a path Steam does not use
 // is never rendered). The game is the route's own app id, else the game running (Guides from the in-game menu); its
 // title comes from Steam's app store; only the title goes into the URL (walkthroughUrl, coreGameView.ts).
-const { Focusable: Focusable$C, DialogButton: DialogButton$t } = CompatUI;
+const { Focusable: Focusable$E, DialogButton: DialogButton$u } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
 // 3.4.18 (V25, Vonn): one word, "Walkthrough", in every language (the menu row and the Guides page's button).
@@ -32407,7 +33378,7 @@ function WalkthroughButton({ locale }) {
     const title = appTitle(guidesAppId(params, running));
     if (!title)
         return null;
-    return (SP_JSX.jsx(Focusable$C, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$t, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
+    return (SP_JSX.jsx(Focusable$E, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$u, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
 }
 function installGuidesWalkthrough(locale) {
     const patches = [];
@@ -32504,6 +33475,705 @@ const GUIDES = { en: "Guides", it: "Guide", es: "Guías", fr: "Guides", de: "Anl
 function romGuidesLabel(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     return GUIDES[language === "ua" ? "uk" : language] ?? GUIDES.en;
+}
+
+// Eternal Core 3.5.4, the Home pane (docs/eternal/CORE-UI.md "3.5.4 Home pane"): the house in Quick Access. Pure half (no
+// imports; tests/core3504-home.test.mjs loads it alone): the agent's answer read safely, the groups and rows, what a press
+// asks for, the favourites, the words in Core's 12 languages, the 30-second refresh that runs only while the pane is on
+// screen, and the UI tour's homePane3504 check. The drawing is CoreHome3504.tsx; the agent holds the Home Assistant token
+// and decides every press (MarkIIIHost.HomePane.cs, Shared/HomePane.cs). Ideas from HA Deck (BSD-3-Clause, (c) 2026
+// Marker284): the domains, brightness and colour temperature, the refresh only while open. No HA Deck code is used.
+// Core's own Quick Access tab for Home, right after Jarvis's ("HME").
+const HOME_TAB_ID = 0x484D45;
+const HOME_REFRESH_MS = 30000;
+const HOME_MAX_FAVORITES = 48;
+// The pane's rows are 48 px (the kit's full-page rows are 56): title line 40 + 12 rows fit the 637 px Quick Access column.
+const HOME_ROW_PX = 48;
+const HOME_KINDS = ["light", "toggle", "automation", "script", "scene", "sensor", "security"];
+const ENTITY_ID = /^[a-z0-9_]{1,64}\.[a-z0-9_]{1,190}$/;
+const STATUSES = ["ok", "not-set-up", "unreachable", "token-refused"];
+const text$9 = (value, max) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "";
+const int$1 = (value, low, high) => typeof value === "number" && Number.isFinite(value) && value >= low && value <= high ? Math.round(value) : null;
+function parseHomeEntity(raw) {
+    if (!raw || typeof raw !== "object")
+        return null;
+    const id = text$9(raw.id, 255);
+    if (!ENTITY_ID.test(id))
+        return null;
+    const kind = HOME_KINDS.includes(raw.kind) ? raw.kind : "sensor";
+    const security = raw.security === true || kind === "security";
+    const minKelvin = int$1(raw.minKelvin, 1000, 12000) ?? 2000, maxKelvin = int$1(raw.maxKelvin, 1000, 12000) ?? 6500;
+    return {
+        id, domain: id.split(".")[0], kind: security ? "security" : kind, name: text$9(raw.name, 80) || id, state: text$9(raw.state, 64) || "unknown",
+        available: raw.available !== false, on: raw.on === true ? true : raw.on === false ? false : null,
+        // Never controllable when security, whatever an answer says: the agent refuses it too.
+        controllable: raw.controllable === true && !security, security,
+        area: text$9(raw.area, 60) || null, unit: text$9(raw.unit, 16) || null,
+        supportsBrightness: raw.supportsBrightness === true, supportsColorTemp: raw.supportsColorTemp === true,
+        brightness: int$1(raw.brightness, 1, 100), kelvin: int$1(raw.kelvin, 1000, 12000),
+        minKelvin: Math.min(minKelvin, maxKelvin), maxKelvin: Math.max(minKelvin, maxKelvin),
+    };
+}
+// The agent's answer (GET /home/state). null when there is no answer at all (the agent is down): the pane says so in
+// Core's words like an unreachable Home Assistant.
+function parseHomeState(answer) {
+    if (!answer || typeof answer !== "object" || !STATUSES.includes(answer.status))
+        return null;
+    const entities = (Array.isArray(answer.entities) ? answer.entities : []).slice(0, 600).map(parseHomeEntity).filter(Boolean);
+    const favorites = (Array.isArray(answer.favorites) ? answer.favorites : []).filter((id) => typeof id === "string" && ENTITY_ID.test(id)).slice(0, HOME_MAX_FAVORITES);
+    return {
+        status: answer.status, address: text$9(answer.haUrl, 200), picker: answer.view === "picker", favorites, chosen: favorites.length > 0, entities,
+        domains: [...new Set(entities.map(entity => entity.domain))].sort(), missing: int$1(answer.missing, 0, HOME_MAX_FAVORITES) ?? 0, areas: answer.areas === true,
+    };
+}
+// The pane's groups, in Core's order (lights first, security last), each in the user's order.
+function homeGroups(entities) {
+    return HOME_KINDS.map(kind => ({ kind, items: entities.filter(entity => entity.kind === kind) })).filter(group => group.items.length > 0);
+}
+// The picker's groups: by room when Home Assistant gave rooms (entities without one last, under "Elsewhere"), else by kind.
+function pickerGroups(entities, rooms, words) {
+    if (!rooms)
+        return homeGroups(entities).map(group => ({ title: words[group.kind], items: group.items }));
+    const out = [];
+    const rest = [];
+    for (const entity of entities) {
+        if (!entity.area) {
+            rest.push(entity);
+            continue;
+        }
+        let group = out.find(item => item.title === entity.area);
+        if (!group) {
+            group = { title: entity.area, items: [] };
+            out.push(group);
+        }
+        group.items.push(entity);
+    }
+    if (rest.length)
+        out.push({ title: words.elsewhere, items: rest });
+    return out;
+}
+// What pressing a row asks for: a light or a switch toggles, an automation is enabled or disabled (its Run is a button of
+// its own), a script runs, a scene is activated; sensors and security entities do nothing.
+function rowPress(entity) {
+    if (!entity.controllable || entity.security || !entity.available)
+        return null;
+    switch (entity.kind) {
+        case "light":
+        case "toggle":
+        case "automation": return "toggle";
+        case "script": return "run";
+        case "scene": return "activate";
+        default: return null;
+    }
+}
+function toggleFavorite(list, id, max = HOME_MAX_FAVORITES) {
+    if (!ENTITY_ID.test(id))
+        return list.slice();
+    if (list.includes(id))
+        return list.filter(item => item !== id);
+    return list.length >= max ? list.slice() : [...list, id];
+}
+// The value on the right of a row, in Core's words (never Home Assistant's raw state names where Core has a word).
+function entityValue(entity, words) {
+    if (!entity.available)
+        return words.unavailable;
+    const state = entity.state;
+    if (entity.kind === "security") {
+        if (entity.domain === "alarm_control_panel")
+            return state.startsWith("armed") ? words.armed : state === "disarmed" ? words.disarmed : state === "triggered" ? words.triggered : stateWord(state, words);
+        return stateWord(state, words);
+    }
+    if (entity.kind === "scene")
+        return words.activate;
+    if (entity.kind === "script")
+        return state === "on" ? words.running : words.run;
+    if (entity.kind === "sensor") {
+        if (entity.domain === "binary_sensor")
+            return state === "on" ? words.on : state === "off" ? words.off : state;
+        const number = Number(state);
+        const value = state !== "" && Number.isFinite(number) ? String(Math.round(number * 10) / 10) : state;
+        return entity.unit ? `${value} ${entity.unit}`.replace(" %", "%").replace(" °", "°") : value;
+    }
+    if (entity.kind === "light" && entity.on && entity.brightness !== null)
+        return `${entity.brightness}%`;
+    return entity.on === true ? words.on : entity.on === false ? words.off : stateWord(state, words);
+}
+function stateWord(state, words) {
+    const known = { locked: "locked", unlocked: "unlocked", open: "open", closed: "closed", opening: "opening", closing: "closing",
+        jammed: "jammed", locking: "locked", unlocking: "unlocked", on: "on", off: "off" };
+    return known[state] ? words[known[state]] : state;
+}
+// The status block's words and whether it offers the settings page.
+function homeStatusLines(view, words) {
+    if (!view)
+        return { title: words.unreachable, hint: words.agentDown, settings: false };
+    if (view.status === "not-set-up")
+        return { title: words.notSetUp, hint: words.notSetUpHint, settings: true };
+    if (view.status === "token-refused")
+        return { title: words.tokenRefused, hint: words.tokenRefusedHint, settings: true };
+    if (view.status === "unreachable")
+        return { title: words.unreachable, hint: words.unreachableHint.replace("{address}", view.address || "Home Assistant"), settings: true };
+    return null;
+}
+// A press's outcome as one line (empty when it worked): a security refusal says the phone, everything else one sentence.
+function serviceNote(answer, words) {
+    if (answer && answer.ok === true)
+        return "";
+    const error = answer?.error;
+    if (error === "security")
+        return words.phoneOnly;
+    if (error === "unavailable")
+        return words.unavailable;
+    if (error === "token-refused")
+        return words.tokenRefused;
+    if (error === "unreachable" || !answer)
+        return words.unreachable;
+    return words.failed;
+}
+function missingLine(view, words) {
+    return view.missing > 0 ? words.missing.replace("{n}", String(view.missing)) : "";
+}
+function createHomeRefresh(deps, everyMs = HOME_REFRESH_MS) {
+    let timer = undefined, stopped = false;
+    const clear = () => { if (timer !== undefined) {
+        deps.cancel(timer);
+        timer = undefined;
+    } };
+    const arm = () => { clear(); if (!stopped && safeVisible())
+        timer = deps.schedule(tick, everyMs); };
+    const safeVisible = () => { try {
+        return deps.visible();
+    }
+    catch {
+        return false;
+    } };
+    const tick = () => { timer = undefined; if (stopped || !safeVisible())
+        return; try {
+        deps.load();
+    }
+    catch { /* The next tick tries again. */ } arm(); };
+    const unsubscribe = deps.onVisibility(() => {
+        if (stopped)
+            return;
+        if (safeVisible()) {
+            try {
+                deps.load();
+            }
+            catch { /* Next tick. */ }
+            arm();
+        }
+        else
+            clear();
+    });
+    if (safeVisible()) {
+        try {
+            deps.load();
+        }
+        catch { /* Next tick. */ }
+    }
+    arm();
+    return { stop: () => { stopped = true; clear(); try {
+            unsubscribe();
+        }
+        catch { /* Gone. */ } }, running: () => timer !== undefined };
+}
+function checksHome3504(doc) {
+    try {
+        const panes = Array.from(doc?.querySelectorAll?.("[data-core-home-pane]") ?? []);
+        const pane = panes.find(node => { try {
+            const r = node.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+        }
+        catch {
+            return false;
+        } });
+        if (!pane)
+            return [];
+        const state = String(pane.getAttribute("data-core-home-state") ?? "?");
+        const count = Number(pane.getAttribute("data-core-home-count")) || 0;
+        const domains = String(pane.getAttribute("data-core-home-domains") ?? "");
+        const rows = Array.from(pane.querySelectorAll("[data-core-home-entity]"));
+        const armedSecurity = rows.filter(row => row.getAttribute("data-core-home-kind") === "security" && row.getAttribute("data-core-home-control") === "true").length;
+        const where = `state ${state}, ${count} entit${count === 1 ? "y" : "ies"}${domains ? ` (${domains.split(" ").join(", ")})` : ""}`;
+        if (armedSecurity)
+            return [{ id: "homePane3504", ok: false, why: `${armedSecurity} security entit${armedSecurity === 1 ? "y has" : "ies have"} a control`, where }];
+        if (state === "ok" && rows.length !== count)
+            return [{ id: "homePane3504", ok: false, why: `${rows.length} row(s) drawn for ${count} entit${count === 1 ? "y" : "ies"}`, where }];
+        return [{ id: "homePane3504", ok: true, where }];
+    }
+    catch {
+        return [];
+    }
+}
+const en$k = {
+    title: "Home", notSetUp: "Home Assistant isn't set up", notSetUpHint: "Add its address and token in Settings > Core > Home Assistant.",
+    openSettings: "Set up Home Assistant", unreachable: "Home Assistant isn't answering", unreachableHint: "Core couldn't reach {address}. Check that the server is on.",
+    agentDown: "Core's helper isn't answering. Try again in a moment.", tokenRefused: "Home Assistant refused Core's token",
+    tokenRefusedHint: "Create a new long-lived token in Home Assistant and save it in Settings > Core > Home Assistant.", loading: "Looking at the house…",
+    choose: "Choose what Home shows", chooseHint: "Pick the lights, switches and sensors to show here.", done: "Done",
+    missing: "{n} chosen item(s) are no longer in Home Assistant.", empty: "Nothing chosen yet.",
+    light: "Lights", toggle: "Switches", automation: "Automations", script: "Scripts", scene: "Scenes", sensor: "Sensors", security: "Security",
+    securityHint: "Locks, alarms and garage doors need your phone.", phoneOnly: "That one needs your phone.", on: "On", off: "Off", unavailable: "Unavailable",
+    brightness: "Brightness", warmth: "Colour temperature", run: "Run", runNow: "Run now", activate: "Activate", running: "Running",
+    failed: "That didn't work. Try again.", elsewhere: "Elsewhere", chosen: "{n} of {max} chosen", full: "That's the most Home can show.",
+    locked: "Locked", unlocked: "Unlocked", open: "Open", closed: "Closed", opening: "Opening", closing: "Closing", jammed: "Jammed",
+    armed: "Armed", disarmed: "Disarmed", triggered: "Triggered", settingsTitle: "Home in Quick Access",
+    settingsHint: "Quick Access > Home shows the house through Home Assistant, with the address and token below.",
+};
+const copy$u = {
+    it: { title: "Casa", notSetUp: "Home Assistant non è configurato", notSetUpHint: "Aggiungi indirizzo e token in Impostazioni > Core > Home Assistant.",
+        openSettings: "Configura Home Assistant", unreachable: "Home Assistant non risponde", unreachableHint: "Core non raggiunge {address}. Controlla che il server sia acceso.",
+        agentDown: "L'assistente di Core non risponde. Riprova tra poco.", tokenRefused: "Home Assistant ha rifiutato il token di Core",
+        tokenRefusedHint: "Crea un nuovo token di lunga durata in Home Assistant e salvalo in Impostazioni > Core > Home Assistant.", loading: "Guardo la casa…",
+        choose: "Scegli cosa mostra Casa", chooseHint: "Scegli luci, interruttori e sensori da mostrare qui.", done: "Fatto",
+        missing: "{n} elementi scelti non sono più in Home Assistant.", empty: "Ancora niente di scelto.",
+        light: "Luci", toggle: "Interruttori", automation: "Automazioni", script: "Script", scene: "Scene", sensor: "Sensori", security: "Sicurezza",
+        securityHint: "Serrature, allarmi e garage richiedono il telefono.", phoneOnly: "Per questo serve il telefono.", on: "Acceso", off: "Spento", unavailable: "Non disponibile",
+        brightness: "Luminosità", warmth: "Temperatura colore", run: "Avvia", runNow: "Avvia ora", activate: "Attiva", running: "In esecuzione",
+        failed: "Non ha funzionato. Riprova.", elsewhere: "Altrove", chosen: "{n} di {max} scelti", full: "Casa non può mostrarne di più.",
+        locked: "Chiusa", unlocked: "Aperta", open: "Aperto", closed: "Chiuso", opening: "In apertura", closing: "In chiusura", jammed: "Bloccata",
+        armed: "Inserito", disarmed: "Disinserito", triggered: "Scattato", settingsTitle: "Casa in Accesso rapido",
+        settingsHint: "Accesso rapido > Casa mostra la casa tramite Home Assistant, con l'indirizzo e il token qui sotto." },
+    es: { title: "Casa", notSetUp: "Home Assistant no está configurado", notSetUpHint: "Añade su dirección y token en Ajustes > Core > Home Assistant.",
+        openSettings: "Configurar Home Assistant", unreachable: "Home Assistant no responde", unreachableHint: "Core no pudo llegar a {address}. Comprueba que el servidor esté encendido.",
+        agentDown: "El asistente de Core no responde. Inténtalo en un momento.", tokenRefused: "Home Assistant rechazó el token de Core",
+        tokenRefusedHint: "Crea un token de larga duración en Home Assistant y guárdalo en Ajustes > Core > Home Assistant.", loading: "Mirando la casa…",
+        choose: "Elegir qué muestra Casa", chooseHint: "Elige las luces, interruptores y sensores que se muestran aquí.", done: "Listo",
+        missing: "{n} elementos elegidos ya no están en Home Assistant.", empty: "Aún no hay nada elegido.",
+        light: "Luces", toggle: "Interruptores", automation: "Automatizaciones", script: "Scripts", scene: "Escenas", sensor: "Sensores", security: "Seguridad",
+        securityHint: "Cerraduras, alarmas y garajes necesitan tu teléfono.", phoneOnly: "Eso necesita tu teléfono.", on: "Encendido", off: "Apagado", unavailable: "No disponible",
+        brightness: "Brillo", warmth: "Temperatura de color", run: "Ejecutar", runNow: "Ejecutar ahora", activate: "Activar", running: "En marcha",
+        failed: "No funcionó. Inténtalo de nuevo.", elsewhere: "Otros", chosen: "{n} de {max} elegidos", full: "Casa no puede mostrar más.",
+        locked: "Cerrada", unlocked: "Abierta", open: "Abierto", closed: "Cerrado", opening: "Abriendo", closing: "Cerrando", jammed: "Atascada",
+        armed: "Armada", disarmed: "Desarmada", triggered: "Disparada", settingsTitle: "Casa en Acceso rápido",
+        settingsHint: "Acceso rápido > Casa muestra la casa a través de Home Assistant, con la dirección y el token de abajo." },
+    fr: { title: "Maison", notSetUp: "Home Assistant n'est pas configuré", notSetUpHint: "Ajoutez son adresse et son jeton dans Paramètres > Core > Home Assistant.",
+        openSettings: "Configurer Home Assistant", unreachable: "Home Assistant ne répond pas", unreachableHint: "Core n'a pas pu joindre {address}. Vérifiez que le serveur est allumé.",
+        agentDown: "L'assistant de Core ne répond pas. Réessayez dans un instant.", tokenRefused: "Home Assistant a refusé le jeton de Core",
+        tokenRefusedHint: "Créez un jeton longue durée dans Home Assistant et enregistrez-le dans Paramètres > Core > Home Assistant.", loading: "Coup d'œil sur la maison…",
+        choose: "Choisir ce qu'affiche Maison", chooseHint: "Choisissez les lumières, interrupteurs et capteurs affichés ici.", done: "Terminé",
+        missing: "{n} élément(s) choisi(s) ne sont plus dans Home Assistant.", empty: "Rien de choisi pour l'instant.",
+        light: "Lumières", toggle: "Interrupteurs", automation: "Automatisations", script: "Scripts", scene: "Scènes", sensor: "Capteurs", security: "Sécurité",
+        securityHint: "Serrures, alarmes et garages demandent votre téléphone.", phoneOnly: "Il faut votre téléphone pour cela.", on: "Allumé", off: "Éteint", unavailable: "Indisponible",
+        brightness: "Luminosité", warmth: "Température de couleur", run: "Lancer", runNow: "Lancer maintenant", activate: "Activer", running: "En cours",
+        failed: "Ça n'a pas marché. Réessayez.", elsewhere: "Ailleurs", chosen: "{n} sur {max} choisis", full: "Maison ne peut pas en afficher plus.",
+        locked: "Verrouillée", unlocked: "Déverrouillée", open: "Ouvert", closed: "Fermé", opening: "Ouverture", closing: "Fermeture", jammed: "Bloquée",
+        armed: "Activée", disarmed: "Désactivée", triggered: "Déclenchée", settingsTitle: "Maison dans l'Accès rapide",
+        settingsHint: "Accès rapide > Maison montre la maison via Home Assistant, avec l'adresse et le jeton ci-dessous." },
+    de: { title: "Zuhause", notSetUp: "Home Assistant ist nicht eingerichtet", notSetUpHint: "Adresse und Token unter Einstellungen > Core > Home Assistant eintragen.",
+        openSettings: "Home Assistant einrichten", unreachable: "Home Assistant antwortet nicht", unreachableHint: "Core erreicht {address} nicht. Prüfe, ob der Server läuft.",
+        agentDown: "Cores Helfer antwortet nicht. Gleich noch einmal versuchen.", tokenRefused: "Home Assistant hat Cores Token abgelehnt",
+        tokenRefusedHint: "Erstelle in Home Assistant ein neues langlebiges Token und speichere es unter Einstellungen > Core > Home Assistant.", loading: "Blick aufs Haus…",
+        choose: "Auswählen, was Zuhause zeigt", chooseHint: "Wähle Lichter, Schalter und Sensoren für diese Ansicht.", done: "Fertig",
+        missing: "{n} ausgewählte Elemente gibt es in Home Assistant nicht mehr.", empty: "Noch nichts ausgewählt.",
+        light: "Lichter", toggle: "Schalter", automation: "Automationen", script: "Skripte", scene: "Szenen", sensor: "Sensoren", security: "Sicherheit",
+        securityHint: "Schlösser, Alarm und Garage brauchen dein Telefon.", phoneOnly: "Dafür brauchst du dein Telefon.", on: "An", off: "Aus", unavailable: "Nicht verfügbar",
+        brightness: "Helligkeit", warmth: "Farbtemperatur", run: "Starten", runNow: "Jetzt starten", activate: "Aktivieren", running: "Läuft",
+        failed: "Das hat nicht geklappt. Bitte erneut versuchen.", elsewhere: "Sonstiges", chosen: "{n} von {max} ausgewählt", full: "Mehr kann Zuhause nicht zeigen.",
+        locked: "Verriegelt", unlocked: "Entriegelt", open: "Offen", closed: "Geschlossen", opening: "Öffnet", closing: "Schließt", jammed: "Blockiert",
+        armed: "Scharf", disarmed: "Unscharf", triggered: "Ausgelöst", settingsTitle: "Zuhause im Schnellzugriff",
+        settingsHint: "Schnellzugriff > Zuhause zeigt das Haus über Home Assistant, mit Adresse und Token unten." },
+    pt: { title: "Casa", notSetUp: "O Home Assistant não está configurado", notSetUpHint: "Adicione o endereço e o token em Definições > Core > Home Assistant.",
+        openSettings: "Configurar o Home Assistant", unreachable: "O Home Assistant não responde", unreachableHint: "O Core não chegou a {address}. Verifique se o servidor está ligado.",
+        agentDown: "O assistente do Core não responde. Tente daqui a pouco.", tokenRefused: "O Home Assistant recusou o token do Core",
+        tokenRefusedHint: "Crie um token de longa duração no Home Assistant e guarde-o em Definições > Core > Home Assistant.", loading: "A olhar para a casa…",
+        choose: "Escolher o que a Casa mostra", chooseHint: "Escolha as luzes, interruptores e sensores a mostrar aqui.", done: "Concluído",
+        missing: "{n} itens escolhidos já não estão no Home Assistant.", empty: "Ainda nada escolhido.",
+        light: "Luzes", toggle: "Interruptores", automation: "Automatizações", script: "Scripts", scene: "Cenas", sensor: "Sensores", security: "Segurança",
+        securityHint: "Fechaduras, alarmes e garagens precisam do telemóvel.", phoneOnly: "Isso precisa do seu telemóvel.", on: "Ligado", off: "Desligado", unavailable: "Indisponível",
+        brightness: "Brilho", warmth: "Temperatura de cor", run: "Executar", runNow: "Executar agora", activate: "Ativar", running: "A correr",
+        failed: "Não resultou. Tente de novo.", elsewhere: "Outros", chosen: "{n} de {max} escolhidos", full: "A Casa não consegue mostrar mais.",
+        locked: "Trancada", unlocked: "Destrancada", open: "Aberto", closed: "Fechado", opening: "A abrir", closing: "A fechar", jammed: "Encravada",
+        armed: "Armado", disarmed: "Desarmado", triggered: "Disparado", settingsTitle: "Casa no Acesso rápido",
+        settingsHint: "Acesso rápido > Casa mostra a casa através do Home Assistant, com o endereço e o token abaixo." },
+    uk: { title: "Дім", notSetUp: "Home Assistant не налаштовано", notSetUpHint: "Додайте адресу й токен у Налаштування > Core > Home Assistant.",
+        openSettings: "Налаштувати Home Assistant", unreachable: "Home Assistant не відповідає", unreachableHint: "Core не дістався до {address}. Перевірте, чи увімкнено сервер.",
+        agentDown: "Помічник Core не відповідає. Спробуйте за мить.", tokenRefused: "Home Assistant відхилив токен Core",
+        tokenRefusedHint: "Створіть новий довготривалий токен у Home Assistant і збережіть його в Налаштування > Core > Home Assistant.", loading: "Дивлюся на дім…",
+        choose: "Вибрати, що показує Дім", chooseHint: "Виберіть світло, вимикачі й датчики для цієї панелі.", done: "Готово",
+        missing: "{n} вибраних елементів більше немає в Home Assistant.", empty: "Ще нічого не вибрано.",
+        light: "Світло", toggle: "Вимикачі", automation: "Автоматизації", script: "Скрипти", scene: "Сцени", sensor: "Датчики", security: "Безпека",
+        securityHint: "Замки, сигналізація й гараж потребують телефона.", phoneOnly: "Для цього потрібен телефон.", on: "Увімк.", off: "Вимк.", unavailable: "Недоступно",
+        brightness: "Яскравість", warmth: "Колірна температура", run: "Запустити", runNow: "Запустити зараз", activate: "Увімкнути", running: "Виконується",
+        failed: "Не вдалося. Спробуйте ще раз.", elsewhere: "Інше", chosen: "Вибрано {n} з {max}", full: "Дім не може показати більше.",
+        locked: "Замкнено", unlocked: "Відімкнено", open: "Відчинено", closed: "Зачинено", opening: "Відчиняється", closing: "Зачиняється", jammed: "Заклинило",
+        armed: "Під охороною", disarmed: "Знято з охорони", triggered: "Спрацювала", settingsTitle: "Дім у Швидкому доступі",
+        settingsHint: "Швидкий доступ > Дім показує дім через Home Assistant з адресою й токеном нижче." },
+    ru: { title: "Дом", notSetUp: "Home Assistant не настроен", notSetUpHint: "Добавьте адрес и токен в Настройки > Core > Home Assistant.",
+        openSettings: "Настроить Home Assistant", unreachable: "Home Assistant не отвечает", unreachableHint: "Core не может связаться с {address}. Проверьте, что сервер включён.",
+        agentDown: "Помощник Core не отвечает. Попробуйте через минуту.", tokenRefused: "Home Assistant отклонил токен Core",
+        tokenRefusedHint: "Создайте новый долгосрочный токен в Home Assistant и сохраните его в Настройки > Core > Home Assistant.", loading: "Смотрю на дом…",
+        choose: "Выбрать, что показывает Дом", chooseHint: "Выберите свет, выключатели и датчики для этой панели.", done: "Готово",
+        missing: "{n} выбранных элементов больше нет в Home Assistant.", empty: "Пока ничего не выбрано.",
+        light: "Свет", toggle: "Выключатели", automation: "Автоматизации", script: "Скрипты", scene: "Сцены", sensor: "Датчики", security: "Безопасность",
+        securityHint: "Замки, сигнализация и гараж требуют телефона.", phoneOnly: "Для этого нужен телефон.", on: "Вкл.", off: "Выкл.", unavailable: "Недоступно",
+        brightness: "Яркость", warmth: "Цветовая температура", run: "Запустить", runNow: "Запустить сейчас", activate: "Включить", running: "Выполняется",
+        failed: "Не получилось. Попробуйте ещё раз.", elsewhere: "Другое", chosen: "Выбрано {n} из {max}", full: "Дом не может показать больше.",
+        locked: "Заперто", unlocked: "Отперто", open: "Открыто", closed: "Закрыто", opening: "Открывается", closing: "Закрывается", jammed: "Заклинило",
+        armed: "На охране", disarmed: "Снято с охраны", triggered: "Сработала", settingsTitle: "Дом в Быстром доступе",
+        settingsHint: "Быстрый доступ > Дом показывает дом через Home Assistant с адресом и токеном ниже." },
+    zh: { title: "家", notSetUp: "Home Assistant 尚未设置", notSetUpHint: "在 设置 > Core > Home Assistant 中添加地址和令牌。",
+        openSettings: "设置 Home Assistant", unreachable: "Home Assistant 没有响应", unreachableHint: "Core 无法连接 {address}。请检查服务器是否开启。",
+        agentDown: "Core 的助手没有响应。请稍后再试。", tokenRefused: "Home Assistant 拒绝了 Core 的令牌",
+        tokenRefusedHint: "在 Home Assistant 中创建新的长期令牌，并保存到 设置 > Core > Home Assistant。", loading: "正在查看家中…",
+        choose: "选择“家”显示的内容", chooseHint: "选择要在这里显示的灯、开关和传感器。", done: "完成",
+        missing: "{n} 个已选项目已不在 Home Assistant 中。", empty: "尚未选择任何项目。",
+        light: "灯", toggle: "开关", automation: "自动化", script: "脚本", scene: "场景", sensor: "传感器", security: "安全",
+        securityHint: "门锁、警报和车库门需要用手机操作。", phoneOnly: "这个需要用手机操作。", on: "开", off: "关", unavailable: "不可用",
+        brightness: "亮度", warmth: "色温", run: "运行", runNow: "立即运行", activate: "启用", running: "运行中",
+        failed: "操作未成功，请重试。", elsewhere: "其他", chosen: "已选 {n}/{max}", full: "“家”最多只能显示这么多。",
+        locked: "已上锁", unlocked: "已解锁", open: "打开", closed: "关闭", opening: "正在打开", closing: "正在关闭", jammed: "卡住",
+        armed: "已布防", disarmed: "已撤防", triggered: "已触发", settingsTitle: "快速访问中的“家”",
+        settingsHint: "快速访问 > 家 通过 Home Assistant 显示家中情况，使用下方的地址和令牌。" },
+    ja: { title: "ホーム", notSetUp: "Home Assistant が未設定です", notSetUpHint: "設定 > Core > Home Assistant でアドレスとトークンを追加してください。",
+        openSettings: "Home Assistant を設定", unreachable: "Home Assistant が応答しません", unreachableHint: "Core は {address} に接続できません。サーバーが起動しているか確認してください。",
+        agentDown: "Core のヘルパーが応答しません。少し待ってからお試しください。", tokenRefused: "Home Assistant が Core のトークンを拒否しました",
+        tokenRefusedHint: "Home Assistant で新しい長期トークンを作成し、設定 > Core > Home Assistant に保存してください。", loading: "家の様子を確認中…",
+        choose: "ホームに表示する項目を選ぶ", chooseHint: "ここに表示するライト、スイッチ、センサーを選びます。", done: "完了",
+        missing: "選んだ項目のうち {n} 件は Home Assistant にもうありません。", empty: "まだ何も選ばれていません。",
+        light: "ライト", toggle: "スイッチ", automation: "オートメーション", script: "スクリプト", scene: "シーン", sensor: "センサー", security: "セキュリティ",
+        securityHint: "ロック、アラーム、ガレージはスマートフォンが必要です。", phoneOnly: "これはスマートフォンで操作してください。", on: "オン", off: "オフ", unavailable: "利用不可",
+        brightness: "明るさ", warmth: "色温度", run: "実行", runNow: "今すぐ実行", activate: "有効化", running: "実行中",
+        failed: "うまくいきませんでした。もう一度お試しください。", elsewhere: "その他", chosen: "{max} 件中 {n} 件を選択", full: "ホームに表示できるのはここまでです。",
+        locked: "施錠", unlocked: "解錠", open: "開", closed: "閉", opening: "開いています", closing: "閉じています", jammed: "詰まり",
+        armed: "警戒中", disarmed: "解除", triggered: "作動", settingsTitle: "クイックアクセスのホーム",
+        settingsHint: "クイックアクセス > ホームは、下のアドレスとトークンで Home Assistant から家の様子を表示します。" },
+    ko: { title: "홈", notSetUp: "Home Assistant가 설정되지 않았습니다", notSetUpHint: "설정 > Core > Home Assistant에서 주소와 토큰을 추가하세요.",
+        openSettings: "Home Assistant 설정", unreachable: "Home Assistant가 응답하지 않습니다", unreachableHint: "Core가 {address}에 연결하지 못했습니다. 서버가 켜져 있는지 확인하세요.",
+        agentDown: "Core 도우미가 응답하지 않습니다. 잠시 후 다시 시도하세요.", tokenRefused: "Home Assistant가 Core의 토큰을 거부했습니다",
+        tokenRefusedHint: "Home Assistant에서 새 장기 토큰을 만들어 설정 > Core > Home Assistant에 저장하세요.", loading: "집을 살펴보는 중…",
+        choose: "홈에 표시할 항목 선택", chooseHint: "여기에 표시할 조명, 스위치, 센서를 고르세요.", done: "완료",
+        missing: "선택한 항목 중 {n}개가 더 이상 Home Assistant에 없습니다.", empty: "아직 선택한 항목이 없습니다.",
+        light: "조명", toggle: "스위치", automation: "자동화", script: "스크립트", scene: "장면", sensor: "센서", security: "보안",
+        securityHint: "잠금장치, 경보, 차고 문은 휴대폰이 필요합니다.", phoneOnly: "이 항목은 휴대폰이 필요합니다.", on: "켜짐", off: "꺼짐", unavailable: "사용 불가",
+        brightness: "밝기", warmth: "색온도", run: "실행", runNow: "지금 실행", activate: "활성화", running: "실행 중",
+        failed: "작동하지 않았습니다. 다시 시도하세요.", elsewhere: "기타", chosen: "{max}개 중 {n}개 선택", full: "홈에 더 표시할 수 없습니다.",
+        locked: "잠김", unlocked: "열림", open: "열림", closed: "닫힘", opening: "여는 중", closing: "닫는 중", jammed: "걸림",
+        armed: "경계", disarmed: "해제", triggered: "작동됨", settingsTitle: "빠른 액세스의 홈",
+        settingsHint: "빠른 액세스 > 홈은 아래 주소와 토큰으로 Home Assistant를 통해 집을 보여 줍니다." },
+    hi: { title: "होम", notSetUp: "Home Assistant सेट नहीं है", notSetUpHint: "सेटिंग्स > Core > Home Assistant में उसका पता और टोकन जोड़ें।",
+        openSettings: "Home Assistant सेट करें", unreachable: "Home Assistant जवाब नहीं दे रहा", unreachableHint: "Core {address} तक नहीं पहुँच सका। देखें कि सर्वर चालू है।",
+        agentDown: "Core का सहायक जवाब नहीं दे रहा। थोड़ी देर में फिर कोशिश करें।", tokenRefused: "Home Assistant ने Core का टोकन अस्वीकार किया",
+        tokenRefusedHint: "Home Assistant में नया लंबी अवधि का टोकन बनाएँ और सेटिंग्स > Core > Home Assistant में सहेजें।", loading: "घर देखा जा रहा है…",
+        choose: "चुनें कि होम क्या दिखाए", chooseHint: "यहाँ दिखाने के लिए लाइट, स्विच और सेंसर चुनें।", done: "हो गया",
+        missing: "चुने गए {n} आइटम अब Home Assistant में नहीं हैं।", empty: "अभी कुछ नहीं चुना गया।",
+        light: "लाइट", toggle: "स्विच", automation: "ऑटोमेशन", script: "स्क्रिप्ट", scene: "सीन", sensor: "सेंसर", security: "सुरक्षा",
+        securityHint: "ताले, अलार्म और गैरेज के दरवाज़े के लिए फ़ोन चाहिए।", phoneOnly: "इसके लिए आपका फ़ोन चाहिए।", on: "चालू", off: "बंद", unavailable: "उपलब्ध नहीं",
+        brightness: "चमक", warmth: "रंग तापमान", run: "चलाएँ", runNow: "अभी चलाएँ", activate: "सक्रिय करें", running: "चल रहा है",
+        failed: "यह नहीं हुआ। फिर कोशिश करें।", elsewhere: "अन्य", chosen: "{max} में से {n} चुने", full: "होम इससे ज़्यादा नहीं दिखा सकता।",
+        locked: "बंद (ताला)", unlocked: "खुला (ताला)", open: "खुला", closed: "बंद", opening: "खुल रहा है", closing: "बंद हो रहा है", jammed: "अटका",
+        armed: "सक्रिय", disarmed: "निष्क्रिय", triggered: "बज रहा", settingsTitle: "क्विक ऐक्सेस में होम",
+        settingsHint: "क्विक ऐक्सेस > होम नीचे दिए पते और टोकन से Home Assistant के ज़रिए घर दिखाता है।" },
+};
+// The settings page's two fields and their button.
+const SETUP = {
+    en: { address: "Home Assistant address", token: "Long-lived access token", save: "Save" },
+    it: { address: "Indirizzo di Home Assistant", token: "Token di accesso di lunga durata", save: "Salva" },
+    es: { address: "Dirección de Home Assistant", token: "Token de acceso de larga duración", save: "Guardar" },
+    fr: { address: "Adresse de Home Assistant", token: "Jeton d'accès longue durée", save: "Enregistrer" },
+    de: { address: "Adresse von Home Assistant", token: "Langlebiges Zugriffstoken", save: "Speichern" },
+    pt: { address: "Endereço do Home Assistant", token: "Token de acesso de longa duração", save: "Guardar" },
+    uk: { address: "Адреса Home Assistant", token: "Довготривалий токен доступу", save: "Зберегти" },
+    ru: { address: "Адрес Home Assistant", token: "Долгосрочный токен доступа", save: "Сохранить" },
+    zh: { address: "Home Assistant 地址", token: "长期访问令牌", save: "保存" },
+    ja: { address: "Home Assistant のアドレス", token: "長期アクセストークン", save: "保存" },
+    ko: { address: "Home Assistant 주소", token: "장기 액세스 토큰", save: "저장" },
+    hi: { address: "Home Assistant का पता", token: "लंबी अवधि का ऐक्सेस टोकन", save: "सहेजें" },
+};
+function homeCopy(locale) {
+    const raw = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    const language = raw === "ua" ? "uk" : raw;
+    return { ...en$k, ...SETUP.en, ...(copy$u[language] ?? {}), ...(SETUP[language] ?? {}) };
+}
+// ---- Core's sheet for the pane: Option B rows (the kit's pieces), 48 px in Quick Access, crimson, the #4B545D plate ----
+const HOME_CRIMSON = "#E0314A", HOME_PLATE = "#4B545D";
+function homeCss(focusRow, focusUnder) {
+    return [
+        `.core-home{display:flex;flex-direction:column;min-width:0;padding:0 0 12px}`,
+        `.core-home .DialogButton.eternal-kit-row{min-height:${HOME_ROW_PX}px!important;padding:4px 12px!important;font-size:15px!important;gap:10px}`,
+        `.core-home .eternal-kit-section{display:flex;align-items:center;gap:8px;margin:12px 0 4px;padding:0 12px}`,
+        `.core-home .eternal-kit-section svg{width:14px;height:14px;flex:none}`,
+        `.core-home .eternal-kit-hint,.core-home .eternal-kit-status{margin-left:12px;margin-right:12px}`,
+        `.core-home-icon{flex:none;width:20px;height:20px;color:#9AA4AE}`,
+        `.core-home-icon[data-on="true"]{color:${HOME_CRIMSON}}`,
+        `.core-home-entity{display:flex;align-items:center;gap:8px;min-width:0}`,
+        `.core-home-entity > .DialogButton.eternal-kit-row{flex:1 1 auto}`,
+        `.core-home .DialogButton.core-home-action{flex:none;width:auto!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:0 14px!important;`
+            + `margin-right:8px;background:transparent!important;background-image:none!important;box-shadow:none!important;border:1px solid ${HOME_PLATE}!important;border-radius:4px!important;color:#FFFFFF!important;font-size:13px!important}`,
+        `.core-home .DialogButton.core-home-action:is(.gpfocus,:focus-visible){${focusUnder}}`,
+        `.core-home-slider{padding:0 12px 0 44px}`,
+        `.core-home-lock{flex:none;width:16px;height:16px;color:#9AA4AE}`,
+        `.core-home .DialogButton.eternal-kit-row:is(.gpfocus,:focus-visible) .core-home-icon{color:#FFFFFF}`,
+        `.core-home-row-focus:is(.gpfocus,:focus-visible){${focusRow}}`,
+    ].join("\n");
+}
+
+// Eternal Core 3.5.4 (Mark V, docs/eternal/CORE-UI.md "3.5.4 Achievement sources"): console achievements from the
+// emulators on this PC beside Steam's and RetroAchievements'. The backend (quick_settings/core_achievement_sources.py)
+// reads RPCS3's PlayStation 3 trophies, shadPS4's PlayStation 4 trophies and Xenia's Xbox 360 achievements, read-only;
+// its parsers are ported from Achievement Companion 0.47.0 (BSD-3-Clause, (c) 2026 Achievement Companion contributors).
+// RetroAchievements stays The Collector's (coreRaToasts.ts): nothing here reads or duplicates it.
+//
+// - Toasts: every POLL_MS while a non-Steam shortcut runs (and never otherwise) Core asks core_achsrc_poll; the backend
+//   reads only the emulators whose process runs, takes what is there on the first read as seen, and answers the new
+//   unlocks. Each one shows once through Core's one sender (coreToastSend.ts via showCoreToast), with Core's chime.
+// - The ladder for PlayStation grades (gradeTier), decided for 3.5.4 and written in CORE-UI.md: no share of players is
+//   known locally, so a trophy's grade stands in for its rarity, in the ladder's own order: bronze Standard, silver Rare,
+//   the third grade Ultra rare, platinum Mastered (a platinum is earned by holding every other trophy: the set's 100 %).
+//   A set without a platinum, and an Xbox 360 title, is Mastered by its last unlock; every other Xbox 360 achievement is
+//   Standard (gamerscore is points, not rarity). Locked rows are Progress.
+// - Home > Achievements and the game page: the summary (core_achsrc_summary) as Core's Unlock / NearlyDone rows, each
+//   game matched to its shortcut by name for its cover and its page.
+// - Achievement Companion: when it is loaded and Core's sources are on, Core says both draw pop-ups (companionLoaded).
+// - Online accounts (PlayStation Network, Xbox network): the read-only shapes below; off, with no sign-in in this build.
+// Pure apart from the dependencies it is handed: tests/core3504-achieve.test.mjs loads it alone.
+const POLL_MS$1 = 5000;
+const SUMMARY_MAX_AGE_MS = 60000;
+const LOCAL_SOURCES = ["rpcs3", "shadps4", "xenia"];
+const isLocalSource = (value) => LOCAL_SOURCES.includes(value);
+const SOURCE_CHIPS = Object.freeze({ rpcs3: "PS3", shadps4: "PS4", xenia: "360" });
+const SOURCE_NAMES = Object.freeze({ rpcs3: "PlayStation 3", shadps4: "PlayStation 4", xenia: "Xbox 360" });
+// The Collector's platform slugs that each source answers for (the ROM page's platform).
+const SOURCE_PLATFORMS = Object.freeze({
+    rpcs3: ["ps3", "playstation 3", "playstation-3"], shadps4: ["ps4", "playstation 4", "playstation-4"], xenia: ["xbox360", "xbox 360", "xbox-360", "x360"],
+});
+// The companion plugin as Decky lists it (plugin.json's name) and its folder.
+const COMPANION_NAME = "Achievement Companion";
+const COMPANION_FOLDER = "achievement-companion";
+const PLUGIN_LIST_PATH = "/decky/settings/plugins";
+const text$8 = (value, max = 160) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+const int = (value, min = 0, max = Number.MAX_SAFE_INTEGER) => { const n = Number(value); return Number.isInteger(n) && n >= min && n <= max ? n : undefined; };
+const grade = (value) => { const n = int(value, 0, 4); return (n ?? 0); };
+function cleanItem(raw) {
+    if (!raw || typeof raw !== "object")
+        return undefined;
+    const id = int(raw.id, 0, 0xffffffff);
+    if (id === undefined)
+        return undefined;
+    return { id, title: text$8(raw.title), description: text$8(raw.description, 400), grade: grade(raw.grade), gamerscore: int(raw.gamerscore, 0, 1000) ?? 0,
+        hidden: raw.hidden === true, unlocked: raw.unlocked === true, at: int(raw.at, 0, 4102444800) ?? 0 };
+}
+// The backend's summary, re-validated (bounded, known sources only).
+function cleanSummary(raw) {
+    const out = { enabled: raw?.enabled === true, games: [], recent: [], counts: {} };
+    if (!raw || typeof raw !== "object")
+        return out;
+    for (const game of (Array.isArray(raw.games) ? raw.games : []).slice(0, 300)) {
+        if (!isLocalSource(game?.source))
+            continue;
+        const title = text$8(game.title), total = int(game.total, 0, 1000) ?? 0, unlocked = int(game.unlocked, 0, 1000) ?? 0;
+        if (!title || unlocked > total)
+            continue;
+        const items = (Array.isArray(game.items) ? game.items : []).slice(0, 1000).map(cleanItem).filter((item) => !!item);
+        out.games.push({ source: game.source, setId: text$8(game.setId, 32), title, platform: text$8(game.platform, 16), unlocked, total, mastered: game.mastered === true,
+            platinum: game.platinum === true, lastAt: int(game.lastAt, 0, 4102444800) ?? 0, gamerscore: int(game.gamerscore, 0, 1000000) ?? 0, items });
+    }
+    for (const row of (Array.isArray(raw.recent) ? raw.recent : []).slice(0, 50)) {
+        const item = cleanItem(row);
+        if (!item || !item.unlocked || !item.at || !isLocalSource(row?.source))
+            continue;
+        out.recent.push({ ...item, source: row.source, setId: text$8(row.setId, 32), game: text$8(row.game), platform: text$8(row.platform, 16) });
+    }
+    const counts = raw.counts && typeof raw.counts === "object" ? raw.counts : {};
+    for (const key of ["emulators", "sets", "unlocks"]) {
+        const n = int(counts[key], 0, 1000000);
+        if (n !== undefined)
+            out.counts[key] = n;
+    }
+    return out;
+}
+// Where an unlocked trophy or achievement sits on Core's ladder (see the header). `completes`: this unlock finished its set.
+function gradeTier(item, completes = false) {
+    if (item.unlocked === false)
+        return rarityTier({ unlocked: false });
+    if (item.grade === 4 || completes)
+        return rarityTier({ mastered: true });
+    if (item.grade === 3)
+        return "ultra";
+    if (item.grade === 2)
+        return "rare";
+    return "standard";
+}
+// The toast for one unlock: Core's achievement tone (mastery for a Mastered one) with the tier and kicker set here, so the
+// sender keeps them (coreToastStyle.ts decorateToast keeps a payload's own tier and kicker).
+function localToastPayload(row, words) {
+    const tier = gradeTier(row, row.completes === true && row.grade !== 4 ? true : false);
+    const xbox = row.source === "xenia";
+    const lead = xbox ? words.achievementUnlocked : words.trophyUnlocked;
+    const label = tier === "rare" ? words.rare : tier === "ultra" ? `✦ ${words.ultra}` : tier === "mastered" ? words.mastered : "";
+    const points = xbox && row.gamerscore > 0 ? words.gamerscore.replace("{n}", String(row.gamerscore)) : "";
+    return {
+        kind: "achievement", tone: tier === "mastered" ? "mastery" : "achievement", tier,
+        kicker: [lead, label, points].filter(Boolean).join(" · "),
+        title: text$8(row.title, 140) || SOURCE_NAMES[row.source], body: text$8(row.description, 260) || text$8(row.game, 140), subtitle: text$8(row.game, 140),
+        image: "", appid: 0, source: row.source, ...(tier === "mastered" ? { nova: true } : {}),
+    };
+}
+function installLocalToasts(deps) {
+    let busy = false, stopped = false, polls = 0, shown = 0, running = [];
+    const shownKeys = new Set();
+    const tick = async () => {
+        if (stopped || busy)
+            return 0;
+        let game = false;
+        try {
+            game = deps.shortcutRunning();
+        }
+        catch {
+            game = false;
+        }
+        if (!game) {
+            running = [];
+            return 0;
+        }
+        busy = true;
+        try {
+            polls++;
+            const answer = await deps.poll();
+            if (stopped || answer?.ok !== true)
+                return 0;
+            running = (Array.isArray(answer.running) ? answer.running : []).filter(isLocalSource);
+            let count = 0;
+            for (const raw of (Array.isArray(answer.unlocks) ? answer.unlocks : []).slice(0, 20)) {
+                const item = cleanItem(raw);
+                if (!item || !isLocalSource(raw?.source))
+                    continue;
+                const key = `${raw.source}:${text$8(raw.setId, 32)}:${item.id}`;
+                if (shownKeys.has(key))
+                    continue;
+                shownKeys.add(key);
+                const row = { ...item, source: raw.source, setId: text$8(raw.setId, 32), game: text$8(raw.game), platform: text$8(raw.platform, 16), completes: raw.completes === true };
+                try {
+                    void deps.show(localToastPayload(row, deps.words()));
+                    count++;
+                }
+                catch { /* The next one still shows. */ }
+            }
+            shown += count;
+            if (count) {
+                try {
+                    deps.log?.(`[Core] console achievements: ${count} unlock toast${count === 1 ? "" : "s"} (${running.join(", ")})`);
+                }
+                catch { /* Quiet. */ }
+            }
+            return count;
+        }
+        catch {
+            return 0;
+        }
+        finally {
+            busy = false;
+        }
+    };
+    const handle = deps.every.start(() => { void tick(); }, POLL_MS$1);
+    return { tick, stats: () => ({ polls, shown, running: [...running] }), stop() { stopped = true; try {
+            deps.every.stop(handle);
+        }
+        catch { /* Gone. */ } } };
+}
+// ---- Matching a game to its Steam shortcut (cover, page) and to a ROM page ----
+// "Halo 3 (USA) [BLUS-30443]" and "halo 3" are one name.
+function normalTitle(value) {
+    return String(value ?? "").toLowerCase().replace(/[™®©]/g, "").replace(/\([^)]*\)|\[[^\]]*\]/g, " ")
+        .normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function shortcutFor(title, shortcuts) {
+    const wanted = normalTitle(title);
+    if (!wanted)
+        return undefined;
+    const hits = shortcuts.filter(app => normalTitle(app.name) === wanted);
+    return hits.length === 1 ? hits[0].appid : undefined;
+}
+function gameForPage(summary, page) {
+    const wanted = normalTitle(page.name);
+    if (!wanted)
+        return undefined;
+    const platform = String(page.platform ?? "").toLowerCase();
+    const fits = (game) => !platform || SOURCE_PLATFORMS[game.source].includes(platform);
+    const hits = summary.games.filter(game => fits(game) && normalTitle(game.title) === wanted);
+    return hits.length === 1 ? hits[0] : undefined;
+}
+function homeUnlocks(summary, appIdOf = () => undefined) {
+    const complete = new Map(summary.games.map(game => [`${game.source}:${game.setId}`, game]));
+    return summary.recent.map(row => {
+        const game = complete.get(`${row.source}:${row.setId}`);
+        // The unlock that finished a set without a platinum is its Mastery: the newest unlock of a complete set.
+        const last = !!game && game.mastered && !game.platinum && game.lastAt === row.at;
+        const appId = appIdOf(row.game);
+        return { source: row.source, name: row.title, game: row.game, at: row.at, tier: gradeTier(row, last), ...(appId ? { appId } : {}) };
+    });
+}
+function homeProgress(summary, appIdOf = () => undefined) {
+    return summary.games.filter(game => game.total > 0 && game.unlocked > 0 && game.unlocked < game.total).map(game => {
+        const appId = appIdOf(game.title);
+        return { source: game.source, game: game.title, unlocked: game.unlocked, total: game.total, ...(appId ? { appId } : {}) };
+    });
+}
+// ---- The summary, read at most every SUMMARY_MAX_AGE_MS and shared (Home, the game page, the tour) ----
+let cached;
+let inflight$1;
+const lastLocalSummary = () => cached?.summary;
+async function readLocalSummary(call, now = Date.now(), force = false) {
+    if (!force && cached && now - cached.at < SUMMARY_MAX_AGE_MS)
+        return cached.summary;
+    if (inflight$1)
+        return inflight$1;
+    inflight$1 = (async () => {
+        try {
+            const summary = cleanSummary(await call("core_achsrc_summary"));
+            cached = { at: now, summary };
+            return summary;
+        }
+        catch {
+            return cached?.summary ?? cleanSummary(undefined);
+        }
+        finally {
+            inflight$1 = undefined;
+        }
+    })();
+    return inflight$1;
+}
+// ---- Achievement Companion ----
+// Whether Decky has the companion plugin loaded now (and not disabled).
+function companionLoaded(state) {
+    try {
+        const disabled = new Set([...(Array.isArray(state?.disabledPlugins) ? state.disabledPlugins : [])].map(String));
+        const plugins = Array.isArray(state?.plugins) ? state.plugins : [];
+        return plugins.some(plugin => String(plugin?.name ?? "") === COMPANION_NAME) && !disabled.has(COMPANION_NAME) && !disabled.has(COMPANION_FOLDER);
+    }
+    catch {
+        return false;
+    }
+}
+// The note shows when Core's sources are on and the companion is loaded (or its folder is installed but Decky's state
+// is not readable yet).
+const companionNoteWanted = (localOn, loaded) => localOn && loaded;
+// What the runtime last learnt (Core3504AchieveUi.tsx notes it), for the tour's synchronous pass.
+let tourEmulators;
+let tourToasts;
+function noteState3504(state) { tourEmulators = Array.isArray(state?.emulators) ? state.emulators.slice(0, 8) : tourEmulators; }
+function noteToasts3504(stats) { tourToasts = stats; }
+function checks3504Achieve() {
+    try {
+        if (!lastLocalSummary() && !tourEmulators)
+            return [];
+        return [check3504Achieve({ summary: lastLocalSummary(), emulators: tourEmulators ?? [], toasts: tourToasts?.() })];
+    }
+    catch {
+        return [];
+    }
+}
+function check3504Achieve(state) {
+    const summary = state.summary;
+    const found = (state.emulators ?? []).filter(row => row.found).map(row => row.id);
+    const bySource = LOCAL_SOURCES.map(source => {
+        const games = summary?.games.filter(game => game.source === source) ?? [];
+        return `${source} ${games.length} set(s) ${games.reduce((n, game) => n + game.unlocked, 0)} unlock(s)`;
+    }).join(", ");
+    const where = summary
+        ? `${summary.enabled ? "on" : "off"}; emulators detected: ${found.length ? found.join(", ") : "none"}; ${bySource}; recent ${summary.recent.length}; toasts ${state.toasts?.shown ?? 0} in ${state.toasts?.polls ?? 0} poll(s)`
+        : `not read yet; emulators detected: ${found.length ? found.join(", ") : "unknown"}`;
+    return { id: "achievementSources3504", ok: true, where: where.slice(0, 300) };
 }
 
 // Eternal Core 3.4.15 (QUEUE-3.4.15 items 3, 7, 12, 18, 30, 32): the UI Tour's pass/fail probes, recorded with every tour
@@ -32925,15 +34595,31 @@ function rgbKey(value) {
     return m ? `${m[1]},${m[2]},${m[3]}` : "";
 }
 const hexKey = (hex) => { const n = parseInt(hex.replace("#", ""), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; };
+// 3.5.4 (the 3.5.3 tour's settings-core-power: "a toggle that is not Steam's own (button.eternal-kit-row.DialogButton)"):
+// Eternal's kit switch (eternalKit.tsx KitToggle, Living room's Boot into Core) is Core's approved toggle: crimson on,
+// the #4B545D plate off. It is checked by its own colours and against its own size, never as a foreign switch.
+const KIT_TOGGLE_OFF = "#4B545D";
 // The verdict over a page's toggles: each is Steam's (its class), on ones crimson and off ones gunmetal, and all of one
 // size (within a pixel) with Steam's proportions (wider than tall). Pure: tests/core3416.test.mjs.
 function toggleVerdict(toggles, colours) {
     if (!toggles.length)
         return [];
     const on = hexKey(colours.onTrack), off = hexKey(colours.offTrack);
-    const foreign = toggles.find(item => !item.steam);
+    const foreign = toggles.find(item => !item.steam && !item.kit);
     if (foreign)
         return [{ id: "toggles", ok: false, why: "a toggle that is not Steam's own", where: foreign.where }];
+    const kits = toggles.filter(item => item.kit);
+    const kitOff = hexKey(KIT_TOGGLE_OFF);
+    const kitWrong = kits.find(item => item.track && item.track !== (item.on ? on : kitOff));
+    if (kitWrong)
+        return [{ id: "toggles", ok: false, why: `kit ${kitWrong.on ? "on" : "off"} track rgb(${kitWrong.track}), not Core's ${kitWrong.on ? "crimson" : "focus plate"}`, where: kitWrong.where }];
+    const kitSized = kits.filter(item => item.width > 0 && item.height > 0);
+    const kitOdd = kitSized.find(item => item.width <= item.height || Math.abs(item.width - kitSized[0].width) > 1 || Math.abs(item.height - kitSized[0].height) > 1);
+    if (kitOdd)
+        return [{ id: "toggles", ok: false, why: `a kit toggle ${Math.round(kitOdd.width)}x${Math.round(kitOdd.height)} beside ${Math.round(kitSized[0].width)}x${Math.round(kitSized[0].height)}`, where: kitOdd.where }];
+    toggles = toggles.filter(item => !item.kit);
+    if (!toggles.length)
+        return [{ id: "toggles", ok: true }];
     const wrong = toggles.find(item => item.track && item.track !== (item.on ? on : off));
     if (wrong)
         return [{ id: "toggles", ok: false, why: `${wrong.on ? "on" : "off"} track rgb(${wrong.track}), not Core's ${wrong.on ? "crimson" : "gunmetal"}`, where: wrong.where }];
@@ -32997,6 +34683,23 @@ function checkToggles(doc, dom, colours) {
                 continue;
         }
         catch { /* Counted. */ }
+        // 3.5.4: Eternal's kit switch, measured by its own track.
+        if ((() => { try {
+            return other.getAttribute("data-eternal-kit") === "toggle";
+        }
+        catch {
+            return false;
+        } })()) {
+            try {
+                const track = other.querySelector(".eternal-kit-switch") ?? other;
+                const r = rect(track);
+                if (!r || r.right - r.left <= 0)
+                    continue;
+                seen.push({ steam: false, kit: true, on: other.getAttribute("aria-checked") === "true", track: rgbKey(view.getComputedStyle(track).backgroundColor), width: r.right - r.left, height: r.bottom - r.top, where: label$1(other) });
+            }
+            catch { /* Next. */ }
+            continue;
+        }
         const r = rect(other);
         if (r && r.right - r.left > 0)
             seen.push({ steam: false, on: false, track: "", width: r.right - r.left, height: r.bottom - r.top, where: label$1(other) });
@@ -33061,7 +34764,21 @@ function checkStars(doc) {
     const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
     if (!view || !(width > 0) || !(height > 0) || typeof doc.elementsFromPoint !== "function")
         return [];
+    // 3.5.4 (the 3.5.3 in-game tour, ingame-controller: "a black background with no stars at 50%,30%"): the Control Map
+    // (Core's card in the overlay's menu, plain #000000 by Gemini's spec, pointer-events: none) is black by design; a
+    // point under it is not asked for stars.
+    let controlMap;
+    try {
+        const card = doc.querySelector(".core-ingame-preview[data-core-ingame-preview]");
+        const style = card ? view.getComputedStyle(card) : null;
+        controlMap = card && style && style.display !== "none" && style.visibility !== "hidden" ? card.getBoundingClientRect() : undefined;
+    }
+    catch {
+        controlMap = undefined;
+    }
     for (const [fx, fy] of STAR_POINTS) {
+        if (insideBox(width * fx, height * fy, controlMap))
+            continue;
         let elements = [];
         try {
             elements = Array.from(doc.elementsFromPoint(width * fx, height * fy)).slice(0, 40);
@@ -33245,9 +34962,45 @@ function checkSearchPill(doc) {
         return [];
     }
 }
+// ---- 3.5.4 (item 6, Vonn's Library video): the Library strip names the open tab's focused cover, from its first letter ----
+//   libraryStrip3504  the strip's title equals the name of the focused cover when that cover is on screen in the open tab's
+//                     grid (else the title is empty), and neither the strip nor its title starts left of the screen.
+function checkLibraryStrip3504(doc, dom) {
+    try {
+        const strip = doc?.getElementById?.("core-library-strip");
+        if (!strip || strip.hidden)
+            return [];
+        const titleEl = strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`);
+        const title = String(titleEl?.textContent ?? "");
+        const active = (() => { const marked = Array.from(doc.getElementsByClassName("gpfocus")); return marked.length ? marked[marked.length - 1] : doc.activeElement; })();
+        const tile = dom.capsule && active?.closest ? active.closest(dom.capsule) ?? active.querySelector?.(dom.capsule) : null;
+        let expected = null;
+        if (tile && tileNamesStrip(strip, tile)) {
+            const alt = String(tile.querySelector?.("img[alt]")?.alt ?? "");
+            expected = titleOf(propsChain(tile), (appid) => { try {
+                return globalThis.appStore?.GetAppOverviewByAppID?.(appid);
+            }
+            catch {
+                return undefined;
+            } }, alt);
+        }
+        const left = (node) => { try {
+            const r = node?.getBoundingClientRect?.();
+            return r && r.width > 0 ? r.left : null;
+        }
+        catch {
+            return null;
+        } };
+        const verdict = stripTitleVerdict({ title, expected, titleLeft: left(titleEl), stripLeft: left(strip) });
+        return [verdict.ok ? { id: "libraryStrip3504", ok: true, where: title ? `"${title.slice(0, 40)}"` : "no cover focused" } : { id: "libraryStrip3504", ok: false, why: verdict.why, where: "#core-library-strip" }];
+    }
+    catch {
+        return [];
+    }
+}
 function pageChecks(doc, dom) {
     const view = doc?.defaultView;
-    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
+    const out = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkLibraryStrip3504(doc, dom), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
         // 3.4.20 (X6, X8, X9, X17).
         ...checkMediaEmptyPlate(doc), ...checkTabsClear(doc, dom), ...checkPlayColour(doc, dom.play), ...checkDownloadsBlue(doc),
         // 3.4.20 (X21, X22, X23): Quick Access's Jarvis, Notifications and Core panels.
@@ -33285,6 +35038,9 @@ function pageChecks(doc, dom) {
         ...checkPerfOverlay3502(doc), // 3.5.2 (item 5: the performance overlay; core3502M1.ts)
         ...checks3502Control(doc), ...checks3502Achievements(doc, dom), // 3.5.2 (Control Map, rarity, Completed)
         ...checks3503Players(doc), // 3.5.3 (Quick switch and Players: quickSwitch3503, players3503)
+        ...checks3504GameSettings(doc), // 3.5.4 (Core game settings: gameSettings3504)
+        ...checksHome3504(doc), // 3.5.4 (Quick Access > Home: homePane3504; core3504Home.ts)
+        ...checks3504Achieve(), // 3.5.4 (achievementSources3504: sources found, emulators detected, unlocks read)
         ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
     let focused;
     try {
@@ -38186,29 +39942,54 @@ function noteWalkthrough(app, measured, now = Date.now()) {
 }
 // ---- 3.4.24 (AD17): the in-game pass of the UI Tour (CoreUiTourPanel.tsx) reads and drives the overlay's menu here ----
 let layoutPopups;
-const overlayMenuDocs = () => {
+const titleOf3504 = (doc) => { try {
+    return String(doc.title ?? "");
+}
+catch {
+    return "";
+} };
+function menuDocEntries(popups) {
+    let all = [];
     try {
-        return steamUiDocuments(window, CompatUI.Router, layoutPopups).filter(doc => /^MainMenu/i.test(String(doc.title ?? "")));
+        all = steamUiDocuments(window, CompatUI.Router, popups ?? layoutPopups);
     }
     catch {
-        return [];
+        all = [];
     }
-};
+    const menus = all.filter(doc => /^MainMenu/i.test(String(doc.title ?? "")));
+    const roles = menuDocRoles(menus.map(titleOf3504), all.map(titleOf3504));
+    return menus.map((doc, index) => ({ doc, role: roles[index], uid: popupUid(titleOf3504(doc)) }));
+}
+const overlayMenuDocs = () => menuDocEntries().filter(entry => entry.role === "overlay").map(entry => entry.doc);
 const measureOverlay = () => {
     const sel = inGameSelectors();
-    let best;
-    for (const doc of overlayMenuDocs()) {
+    const seen = [];
+    const picks = [];
+    for (const entry of menuDocEntries()) {
+        if (entry.role !== "overlay")
+            continue;
         const m = (() => { try {
-            return measureInGameMenu3424(doc, sel, rowKeyOf);
+            return measureInGameMenu3424(entry.doc, sel, rowKeyOf);
         }
         catch {
             return undefined;
         } })();
-        if (m && (!best || (m.open && !best.m.open)))
-            best = { doc, m };
+        if (!m)
+            continue;
+        seen.push({ doc: entry.doc, m });
+        picks.push({ role: "overlay", open: m.open, focused: (() => { try {
+                return entry.doc.hasFocus?.() === true;
+            }
+            catch {
+                return false;
+            } })(), uid: entry.uid });
     }
-    return best;
+    const index = pickInGameMenu(picks);
+    return index === undefined ? undefined : seen[index];
 };
+// Whether an overlay menu document has its game list open (the layout loop's last look): Big Picture's menu document is
+// left alone meanwhile (core3504.ts bigPictureMenuLooked).
+let overlayMenuOpen3504 = false;
 // ---- 3.4.26 (AN9): every document of the game overlay (its window, its Steam menu and Quick Access), what Core installed
 // into each, and the in-game pass's two live checks: Down on the rail moves the focus, Quick Access's panel scrolls. ----
 const overlayDocs = () => {
@@ -38427,7 +40208,7 @@ const inGameTourControl3426 = {
             catch {
                 return null;
             } })();
-            core3503 = { source, level: "full", applied, status: String(state?.status ?? (driver ? "no state" : "no driver")).slice(0, 40), hud: parseHud(state?.hud) };
+            core3503 = { source, level: "full", applied, status: String(state?.status ?? (driver ? "no state" : "no driver")).slice(0, 40), hud: parseHud(state?.hud), frameAccess: parseFrameAccess(state?.frameAccess) };
         }
         else
             core3503 = { source, level: "full", applied, status: "steam", hud: null };
@@ -38486,6 +40267,26 @@ const inGameTourControl3426 = {
         return walkMenuDown({
             items, focused: () => focusedNode(doc), press: target => pressButton(target, INGAME_DIR_DOWN), wait: pause, label: nodeLabel,
             focusFirst: row => { takeSteamFocus(row, "nav"); },
+            // 3.5.4: where the focus went when it left the rail (the game's list, Big Picture's menu window, nowhere).
+            elsewhere: () => {
+                const node = focusedNode(doc);
+                if (node && m.rows.some(row => { try {
+                    return row.node === node || row.node.contains(node) || node.contains(row.node);
+                }
+                catch {
+                    return false;
+                } }))
+                    return "list";
+                const big = menuDocEntries().find(entry => entry.role === "bigpicture" && (() => { try {
+                    return entry.doc.hasFocus?.() === true;
+                }
+                catch {
+                    return false;
+                } })());
+                if (big)
+                    return "bigpicture";
+                return node ? nodeLabel(node) : "none";
+            },
             area: () => { try {
                 const r = menu.getBoundingClientRect();
                 return menuVisibleSpan({ top: r.top, bottom: r.bottom }, Number(doc.defaultView?.innerHeight) || 0);
@@ -38635,6 +40436,8 @@ function installInGameLayout(popups, patcher, locale) {
     const listened = new WeakSet();
     // 3.5.3: the list's hooks are counted per document and per open of its list (ownerHookStep, core3503InGame.ts).
     const ownerTries = new Map();
+    // 3.5.4: each menu document's role, as the last look found it.
+    const roleOf = new WeakMap();
     const edgeScan = new WeakMap();
     const measureDoc = (doc, app, sel) => {
         // 3.5.1 (BF2): the look runs on every focus move and every 400 ms; in an overlay document it has the guard's ceiling.
@@ -38712,7 +40515,7 @@ function installInGameLayout(popups, patcher, locale) {
         listened.add(doc);
         // 3.5.2 (BE2): a focus move also hooks the list (the first one lands as the list opens), not only the 400 ms look.
         try {
-            doc.addEventListener("focusin", () => { const app = runningApp$2(); if (app) {
+            doc.addEventListener("focusin", () => { const app = runningApp$2(); if (app && (roleOf.get(doc) !== "bigpicture" || bigPictureMenuLooked(overlayMenuOpen3504))) {
                 try {
                     const measured = measureDoc(doc, app, inGameSelectors());
                     if (measured) {
@@ -38767,15 +40570,20 @@ function installInGameLayout(popups, patcher, locale) {
     };
     const timer = setInterval(() => {
         const app = runningApp$2();
-        let docs = [];
+        let entries = [];
         if (app) {
             try {
-                docs = steamUiDocuments(window, CompatUI.Router, popups).filter(doc => /^MainMenu/i.test(String(doc.title ?? "")));
+                entries = menuDocEntries(popups);
             }
             catch {
-                docs = [];
+                entries = [];
             }
         }
+        // 3.5.4 (items 1 and 2): the overlay's menu documents first; Big Picture's own menu document is looked at only while
+        // no overlay menu has its list open (the user is in Big Picture with a game running). 3.5.3 measured, hooked,
+        // force-rendered and logged both as the in-game menu (agent.log 20:09:20-30: 8 rows at 222/240 px, 9 at 56 px).
+        entries.sort((a, b) => (a.role === "overlay" ? 0 : 1) - (b.role === "overlay" ? 0 : 1));
+        const docs = entries.map(entry => entry.doc);
         if (!app) {
             for (const doc of touched) {
                 clearInGame(doc);
@@ -38787,25 +40595,32 @@ function installInGameLayout(popups, patcher, locale) {
             touched = new Set();
             ownerTries.clear();
             walkthroughSeen.clear();
+            overlayMenuOpen3504 = false;
             return;
         }
         const sel = inGameSelectors();
         for (const known of [...ownerTries.keys()])
             if (!docs.includes(known))
                 ownerTries.delete(known);
+        let overlayOpen = false;
         // 3.4.26 (AN9): one document's failure no longer ends the look at every other one (3.4.25 logged no menu line at all).
-        for (const doc of docs) {
+        for (const { doc, role } of entries) {
             try {
+                roleOf.set(doc, role);
+                if (role === "bigpicture" && !bigPictureMenuLooked(overlayOpen))
+                    continue;
                 listen(doc);
                 const measured = measureDoc(doc, app, sel);
                 if (!measured)
                     continue;
+                if (role === "overlay" && measured.open)
+                    overlayOpen = true;
                 try {
                     noteWalkthrough(app, measured);
                     hookOwner(doc, app, measured, "look");
                 }
                 catch { /* The next look. */ }
-                const line = inGameLine3424(app, measured);
+                const line = `${inGameLine3424(app, measured)}; ${menuDocWord(role)} menu`;
                 if (line !== lastLines.get(doc)) {
                     lastLines.set(doc, line);
                     log$1(line);
@@ -38820,6 +40635,7 @@ function installInGameLayout(popups, patcher, locale) {
             }
             catch { /* The next look. */ }
         }
+        overlayMenuOpen3504 = overlayOpen;
         try {
             watchPanels(app);
         }
@@ -39203,7 +41019,7 @@ function translationController(store) {
     }
 }
 
-const { PanelSectionRow: PanelSectionRow$f, ToggleField: ToggleField$f } = CompatUI;
+const { PanelSectionRow: PanelSectionRow$f, ToggleField: ToggleField$g } = CompatUI;
 const descriptions$1 = {
     en: "Makes the Steam Controller appear as an Xbox controller.",
     it: "Fa riconoscere lo Steam Controller come un pad Xbox.",
@@ -39252,7 +41068,7 @@ function TranslationControllerToggle({ locale }) {
     }, []);
     if (!connected || enabled === null)
         return null;
-    return SP_JSX.jsx(PanelSectionRow$f, { children: SP_JSX.jsx(ToggleField$f, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
+    return SP_JSX.jsx(PanelSectionRow$f, { children: SP_JSX.jsx(ToggleField$g, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
                 if (typeof value !== "boolean" || writing.current || !available || !mounted.current || !translationController(window.ControllerStore))
                     return;
                 writing.current = true;
@@ -40324,7 +42140,7 @@ function LosslessGamePage() {
             }
             catch {
                 if (!cancelled) {
-                    toaster.toast({ title: local.title, body: local.profileLoadError });
+                    toaster$1.toast({ title: local.title, body: local.profileLoadError });
                     setSaveState(local.profileLoadError);
                 }
             }
@@ -40807,10 +42623,10 @@ function losslessCaptureLabel(locale, state) {
     return index < 0 ? "" : (rows$6[aliases[key] ?? key] ?? rows$6.en)[index];
 }
 
-const { DialogButton: DialogButton$s, Focusable: Focusable$B } = CompatUI;
+const { DialogButton: DialogButton$t, Focusable: Focusable$D } = CompatUI;
 function ControlSection({ id, title, icon, children, collapsed, onToggle, locale }) {
     const copy = controlLocale(locale);
-    return SP_JSX.jsxs(Focusable$B, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$s, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$B, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
+    return SP_JSX.jsxs(Focusable$D, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$t, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$D, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
 }
 
 /** One writer per independent setting/resource; callbacks receive only current results. */
@@ -41594,7 +43410,7 @@ function installLivePerformance() {
     // 3.5.3 (core3503Perf.ts): Quick Access > Core's performance overlay drives this HUD (Core's overlay) through the driver,
     // published under core3503Perf's global symbol (CORE_OVERLAY_DRIVER_KEY).
     const unregister = publishCoreOverlayDriver({
-        read: () => { const state = instance.read().state; return state ? { enabled: state.enabled, detail: state.detail, corner: state.corner, status: state.status, hud: state.hud } : null; },
+        read: () => { const state = instance.read().state; return state ? { enabled: state.enabled, detail: state.detail, corner: state.corner, status: state.status, hud: state.hud, frameAccess: state.frameAccess, frameAccessStamp: state.frameAccessStamp } : null; },
         change: async (options) => { if (!instance.read().state)
             await instance.refresh(); return instance.change(options); },
         refresh: () => instance.refresh(),
@@ -42622,7 +44438,7 @@ function HandheldPowerMode({ locale }) {
     return SP_JSX.jsxs("div", { className: "qsCardBody qsDropdownFullWidth", "aria-busy": busy, children: [SP_JSX.jsx(DFL.DropdownItem, { label: copy[0], description: `${copy[1]} · ${deviceInfoLocale(locale).experimental}`, bottomSeparator: "none", layout: "below", selectedOption: state.mode, disabled: busy || !state.editable, rgOptions: modes.map(mode => ({ data: mode, label: mode >= 1 && mode <= 3 ? copy[mode + 1] : copy[5] })), onChange: ({ data }) => void choose(data) }), !state.editable && SP_JSX.jsx("div", { className: "qsMeta", children: copy[6] }), failed && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: controlLocale(locale).saveError })] });
 }
 
-const words$6 = {
+const words$7 = {
     en: ["Power limit", "Current", "Apply", "Restore previous settings"],
     it: ["Limite di potenza", "Attuale", "Applica", "Ripristina le impostazioni precedenti"],
     de: ["Leistungsgrenze", "Aktuell", "Anwenden", "Vorherige Einstellungen wiederherstellen"],
@@ -42655,7 +44471,7 @@ function validHandheldPowerState(value) {
         && limits.spl <= limits.sppt && limits.sppt <= limits.fppt;
 }
 function HandheldPowerLimits({ locale }) {
-    const copy = words$6[deviceLanguage(locale)];
+    const copy = words$7[deviceLanguage(locale)];
     const device = deviceInfoLocale(locale), common = controlLocale(locale);
     const [state, setState] = SP_REACT.useState();
     const [draft, setDraft] = SP_REACT.useState();
@@ -43106,7 +44922,7 @@ function AsusFanStatus({ locale }) {
     return SP_JSX.jsxs("div", { className: "qsCardBody", children: [SP_JSX.jsx("div", { children: view.fans || !view.temperatures ? copy[0] : copy[3] }), SP_JSX.jsxs("div", { className: "qsMeta", children: ["ASUS \u00B7 ", deviceInfoLocale(locale).experimental] }), view.fans ? SP_JSX.jsx("div", { style: { display: "flex", gap: 16, flexWrap: "wrap" }, children: [view.fans.cpu_rpm, view.fans.gpu_rpm].map((rpm, index) => rpm === null ? null : SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "qsMeta", children: copy[index + 1] }), SP_JSX.jsxs("div", { children: [number(rpm), " RPM"] })] }, index)) }) : !view.temperatures && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: controlLocale(locale).unavailable }), view.temperatures && SP_JSX.jsxs(SP_JSX.Fragment, { children: [view.fans && SP_JSX.jsx("div", { className: "qsMeta", children: copy[3] }), SP_JSX.jsx("div", { style: { display: "flex", gap: 16, flexWrap: "wrap" }, children: [view.temperatures.cpu_c, view.temperatures.gpu_c].map((celsius, index) => celsius === null ? null : SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "qsMeta", children: index === 0 ? "CPU" : "GPU" }), SP_JSX.jsxs("div", { children: [number(celsius), " \u00B0C"] })] }, index)) })] })] });
 }
 
-const words$5 = {
+const words$6 = {
     en: ["Fan control", "Automatic", "Manual", "Fan speed", "Apply", "Restore previous settings", "Current"],
     it: ["Controllo ventola", "Automatico", "Manuale", "Velocità ventola", "Applica", "Ripristina le impostazioni precedenti", "Attuale"],
     de: ["Lüftersteuerung", "Automatisch", "Manuell", "Lüftergeschwindigkeit", "Anwenden", "Vorherige Einstellungen wiederherstellen", "Aktuell"],
@@ -43131,7 +44947,7 @@ function validOneXFanSnapshot(value) {
 }
 const sameControl = (left, right) => !!right && left.mode === right.mode && (left.mode === 0 || left.pwm === right.pwm);
 function OneXFanControls({ locale }) {
-    const copy = words$5[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
+    const copy = words$6[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
     const [state, setState] = SP_REACT.useState();
     const [mode, setMode] = SP_REACT.useState(0), [percent, setPercent] = SP_REACT.useState(50);
     const [busy, setBusy] = SP_REACT.useState(false), [failed, setFailed] = SP_REACT.useState(false);
@@ -43253,7 +45069,7 @@ function OneXFanControls({ locale }) {
                 } }), changed && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: busy || state.manualRecoveryRequired, onClick: () => void run("apply"), children: copy[4] }), state.restoreAvailable && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: busy || state.manualRecoveryRequired, onClick: () => void run("restore"), children: copy[5] }), (failed || state.manualRecoveryRequired) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: common.saveError }), SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => void run("refresh"), children: common.retry })] })] });
 }
 
-const words$4 = {
+const words$5 = {
     en: ["Sustained power", "Short boost", "Peak boost", "Apply", "Restore previous limits"],
     it: ["Potenza continua", "Boost breve", "Boost di picco", "Applica", "Ripristina i limiti precedenti"],
     de: ["Dauerleistung", "Kurzer Boost", "Spitzenleistung", "Anwenden", "Vorherige Grenzwerte wiederherstellen"],
@@ -43305,7 +45121,7 @@ function validLenovoPowerState(value) {
             && rails.every(rail => aligned(value.limitsWatts[rail], value.boundsWatts[rail])));
 }
 function LenovoPowerLimits({ locale }) {
-    const copy = words$4[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
+    const copy = words$5[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
     const [state, setState] = SP_REACT.useState(), [draft, setDraft] = SP_REACT.useState();
     const [busy, setBusy] = SP_REACT.useState(false), [failed, setFailed] = SP_REACT.useState(false);
     const mounted = SP_REACT.useRef(false), writing = SP_REACT.useRef(false), editing = SP_REACT.useRef(false), revision = SP_REACT.useRef(0);
@@ -43615,8 +45431,8 @@ const brightnessLabels = {
     zh: ["内置屏幕亮度", "软件亮度"],
     hi: ["अंतर्निहित स्क्रीन की चमक", "सॉफ़्टवेयर की चमक"],
 };
-const language$5 = (locale) => locale.toLowerCase().split(/[-_]/)[0];
-const labels$1 = (locale) => brightnessLabels[language$5(locale)] ?? brightnessLabels.en;
+const language$6 = (locale) => locale.toLowerCase().split(/[-_]/)[0];
+const labels$1 = (locale) => brightnessLabels[language$6(locale)] ?? brightnessLabels.en;
 const softwareBrightnessLabel = (locale) => labels$1(locale)[1];
 function PanelBrightness({ locale }) {
     const [state, setState] = SP_REACT.useState();
@@ -43685,7 +45501,7 @@ function PanelBrightness({ locale }) {
     }, []);
     if (!state)
         return null;
-    const key = language$5(locale);
+    const key = language$6(locale);
     const formatted = new Intl.NumberFormat(brightnessLabels[key] ? key : "en", { style: "percent" }).format(state.level / 100);
     return SP_JSX.jsxs("div", { children: [SP_JSX.jsx(DFL.SliderField, { bottomSeparator: "none", label: labels$1(locale)[0], description: formatted, min: 0, max: state.levels.length - 1, step: 1, value: state.levels.indexOf(state.level), minimumDpadGranularity: 1, onChange: index => {
                     const level = state.levels[Math.round(index)];
@@ -43722,7 +45538,7 @@ function quickSettingsGroups(locale) {
     return { power: row[0], game: row[1], shaders: row[2], mixer: row[3], devices: row[4], measurement: row[5] };
 }
 
-const words$3 = {
+const words$4 = {
     en: ["Spatial audio", "Off", "Windows could not apply this audio format.", "Dolby and DTS use the licenses installed on this PC.", "Selected format:"],
     it: ["Audio spaziale", "Disattivato", "Windows non ha applicato questo formato audio.", "Dolby e DTS usano le licenze installate su questo PC.", "Formato selezionato:"],
     de: ["Raumklang", "Aus", "Windows konnte dieses Audioformat nicht anwenden.", "Dolby und DTS verwenden die auf diesem PC installierten Lizenzen.", "Gewähltes Format:"],
@@ -43769,7 +45585,7 @@ async function bounded(operation) {
     }
 }
 function SpatialAudioControls({ locale, endpointId }) {
-    const copy = words$3[locale.toLowerCase().split(/[-_]/)[0]] ?? words$3.en;
+    const copy = words$4[locale.toLowerCase().split(/[-_]/)[0]] ?? words$4.en;
     const [snapshot, setSnapshot] = SP_REACT.useState();
     const [busy, setBusy] = SP_REACT.useState(false);
     const [failed, setFailed] = SP_REACT.useState(false);
@@ -44133,7 +45949,7 @@ function QuickSettingsContent({ page, expanded = [], onToggle, locale, gameAppId
     const [amdPending, setAmdPending] = SP_REACT.useState(false);
     const [diagnosticsBusy, setDiagnosticsBusy] = SP_REACT.useState(false);
     const diagnosticsInFlight = SP_REACT.useRef(false);
-    const notify = (body) => toaster.toast({ title: local.title, body });
+    const notify = (body) => toaster$1.toast({ title: local.title, body });
     const amdWriteSlots = SP_REACT.useRef({});
     const amdPendingValues = SP_REACT.useRef({});
     const amdMounted = SP_REACT.useRef(true);
@@ -51288,8 +53104,8 @@ function renderQamIcon(id, original = null, size = '1em', style) {
 // SPDX-License-Identifier: GPL-3.0-only
 // Original card/picker inline styles and navigation preserved from Shortcuts 1.2.2.
 const h = _global_SP_REACT.createElement;
-let language$4 = 'en';
-function currentLanguage() { return language$4; }
+let language$5 = 'en';
+function currentLanguage() { return language$5; }
 const CustomIcon = ({ id, size = '1em', style }) => renderQamIcon(id, undefined, size, style);
 const TEXT$1 = {
     en: {
@@ -52782,7 +54598,7 @@ function ShortcutsSettings({ runtime }) {
         ? h(EmptyRow, null, text$7("emptyAvailable"))
         : availableEntries.map((entry, index) => h(AvailableRow, { key: entry.name, entry, runtime, rowIndex: selectedCount + index, selectedCount, totalRows }))));
 }
-function QamShortcutsView({ runtime, locale }) { language$4 = locale.split(/[-_]/)[0]; return h(ShortcutsSettings, { runtime }); }
+function QamShortcutsView({ runtime, locale }) { language$5 = locale.split(/[-_]/)[0]; return h(ShortcutsSettings, { runtime }); }
 function qamNativeLabel(key, fallback, locale) {
     if (!/^Steam \d+$/.test(fallback))
         return fallback;
@@ -52792,14 +54608,14 @@ function qamNativeLabel(key, fallback, locale) {
 
 let preferences = { version: 3, selected: ["Playhub"], icons: {}, order: [], hidden: [], updated_at: 0 };
 let snapshot$2 = { active: false, native: [], plugins: [] };
-const listeners$d = new Set();
+const listeners$e = new Set();
 const refreshers = new Set();
 let pending$3 = false;
-function notify$4() { if (pending$3)
-    return; pending$3 = true; void Promise.resolve().then(() => { pending$3 = false; listeners$d.forEach(fn => fn()); }); }
+function notify$5() { if (pending$3)
+    return; pending$3 = true; void Promise.resolve().then(() => { pending$3 = false; listeners$e.forEach(fn => fn()); }); }
 const getQamLayoutPreferences = () => preferences;
 const getQamLayoutSnapshot = () => snapshot$2;
-function subscribeQamLayout(fn) { listeners$d.add(fn); return () => { listeners$d.delete(fn); }; }
+function subscribeQamLayout(fn) { listeners$e.add(fn); return () => { listeners$e.delete(fn); }; }
 function setQamLayoutPreferences(value) {
     const strings = (items) => Array.isArray(items) ? [...new Set(items.filter((v) => typeof v === "string" && !!v))] : [];
     const next = { version: 3, selected: strings(value?.selected), order: strings(value?.order),
@@ -52810,7 +54626,7 @@ function setQamLayoutPreferences(value) {
         return;
     preferences = next;
     refreshers.forEach(fn => fn());
-    notify$4();
+    notify$5();
 }
 // Eternal Core (Core UI, docs/eternal/CORE-UI.md, "Plugin logos"): Core's own logo for the user's Eternal plugin forks,
 // set by index.tsx while Core UI is on. A user-chosen icon still wins; a plugin without a Core logo keeps its own.
@@ -52818,7 +54634,7 @@ let pluginIconFallback;
 function setQamPluginIconFallback(fallback) {
     pluginIconFallback = fallback;
     refreshers.forEach(fn => fn());
-    notify$4();
+    notify$5();
 }
 function icon(name, original) {
     let core;
@@ -52900,7 +54716,7 @@ function createQamLayoutRuntime(hook, nativeRender, ownId, refresh, inventory = 
             if (!snapshot$2.active || native.length !== snapshot$2.native.length || native.some((tab, index) => tab.key !== snapshot$2.native[index]?.key || tab.label !== snapshot$2.native[index]?.label || tab.icon !== snapshot$2.native[index]?.icon) || available.length !== snapshot$2.plugins.length
                 || available.some((p, i) => p.name !== snapshot$2.plugins[i]?.name || p.icon !== snapshot$2.plugins[i]?.icon)) {
                 snapshot$2 = { active: true, native, plugins: available };
-                notify$4();
+                notify$5();
             }
             const original = [...tabs];
             const placed = new Set();
@@ -52953,7 +54769,7 @@ function createQamLayoutRuntime(hook, nativeRender, ownId, refresh, inventory = 
             managedVisibility = next;
             records.add({ array: new globalThis.WeakRef(tabs), original, projected: [...tabs] });
         },
-        stop() { stopped = true; refreshers.delete(changed); restore(); snapshot$2 = { ...snapshot$2, active: false }; notify$4(); } };
+        stop() { stopped = true; refreshers.delete(changed); restore(); snapshot$2 = { ...snapshot$2, active: false }; notify$5(); } };
 }
 
 const text$6 = {
@@ -53507,11 +55323,11 @@ function openHistoryImage(url, subject, locale, ownerWindow = window) {
 @media(max-width:550px){.ph-history-card{grid-template-columns:1fr}.ph-history-card.reverse .ph-history-image,.ph-history-card.reverse .ph-history-copy{grid-column:auto;grid-row:auto}.ph-history-sub{max-width:180px}}
 @media(prefers-reduced-motion:reduce){.ph-history *{transition:none!important}}
 `;
-const listeners$c = new Set();
-const notify$3 = () => listeners$c.forEach(listener => listener());
-const notifyHistoryLanguageChanged = () => { notify$3(); };
+const listeners$d = new Set();
+const notify$4 = () => listeners$d.forEach(listener => listener());
+const notifyHistoryLanguageChanged = () => { notify$4(); };
 
-const words$2 = {
+const words$3 = {
     en: ["Gaming news", "Show gaming news in Home", "Country", "Follow Core language", "News unavailable. Try again later.", "Could not save news settings.", "Last available news"],
     it: ["Notizie dal mondo dei videogiochi", "Mostra le news nella Home", "Paese delle notizie", "Segui la lingua di Core", "Notizie non disponibili. Riprova più tardi.", "Impossibile salvare le impostazioni News.", "Ultime notizie disponibili"],
     de: ["Gaming-Nachrichten", "Gaming-Nachrichten auf der Startseite", "Land", "Core-Sprache verwenden", "Nachrichten derzeit nicht verfügbar.", "Nachrichteneinstellungen konnten nicht gespeichert werden.", "Zuletzt verfügbare Nachrichten"],
@@ -53525,7 +55341,7 @@ const words$2 = {
     zh: ["游戏新闻", "在主页显示游戏新闻", "国家或地区", "跟随 Core 语言", "暂时无法获取新闻，请稍后重试。", "无法保存设置。", "最近获取的新闻"],
     hi: ["वीडियो गेम समाचार", "होम में गेम समाचार दिखाएँ", "देश", "Core की भाषा का उपयोग करें", "समाचार उपलब्ध नहीं हैं। बाद में फिर कोशिश करें।", "सेटिंग सहेजी नहीं जा सकी।", "पिछले उपलब्ध समाचार"],
 };
-function newsCopy(locale) { return words$2[locale] ?? words$2.en; }
+function newsCopy(locale) { return words$3[locale] ?? words$3.en; }
 
 // Eternal Core: Core Home's text in Core's 12 languages (docs/eternal/CORE-UI.md, "Phase 2: Home"). "Jarvis", "Forge"
 // and the console names are names and stay the same everywhere. Self-contained: tests load it alone.
@@ -54126,6 +55942,9 @@ function SiSteam (props) {
 // progress: { romId, appId | null, game, platform, earned, total, percent }. Limits 1 to 50. It may register after Core
 // (ready event COLLECTOR_ACHIEVEMENTS_READY). Every failure, an absent bridge or an unknown shape means Steam's alone,
 // quietly. Nothing here sees a key or a credential.
+const CONSOLE_SOURCES = ["rpcs3", "shadps4", "xenia"];
+const sourceOf$1 = (value) => value === "ra" || CONSOLE_SOURCES.includes(value) ? value : "steam";
+const TIERS = ["progress", "standard", "rare", "ultra", "mastered"];
 // 3.3.15 (board HomeAchievementsV2): five games closest to 100% (the hero row), a strip of six recent unlocks.
 const RECENT_LIMIT = 6;
 const CLOSEST_LIMIT = 5;
@@ -54464,17 +56283,18 @@ function storedModel(raw) {
     if (!value || !Array.isArray(value.recent) || !Array.isArray(value.closest))
         return undefined;
     const recent = value.recent.slice(0, RECENT_LIMIT).map((item) => {
-        const name = text$5(item?.name), at = epochSeconds(item?.at), source = item?.source === "ra" ? "ra" : "steam";
+        const name = text$5(item?.name), at = epochSeconds(item?.at), source = sourceOf$1(item?.source);
         if (!name || !at)
             return undefined;
         const appId = number(item?.appId);
         const rarity = typeof item?.rarity === "number" ? number(item.rarity) : undefined;
         return { source, name, game: text$5(item?.game), at, hardcore: item?.hardcore === true, icon: safeImage(item?.icon), ...(appId && appId > 0 ? { appId } : {}),
-            ...(source === "ra" && rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}), ...(source === "ra" && item?.mastered === true ? { mastered: true } : {}) };
+            ...(source === "ra" && rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}), ...(source === "ra" && item?.mastered === true ? { mastered: true } : {}),
+            ...(CONSOLE_SOURCES.includes(source) && TIERS.includes(item?.tier) ? { tier: item.tier } : {}) };
     }).filter(Boolean);
     const closest = value.closest.slice(0, CLOSEST_LIMIT).map((item) => {
         const entry = raNearlyDone(item);
-        return entry ? { ...entry, source: item?.source === "ra" ? "ra" : "steam" } : undefined;
+        return entry ? { ...entry, source: sourceOf$1(item?.source) } : undefined;
     }).filter(Boolean);
     const month = number(value.month);
     // 3.4.20 (X14): the next achievements to earn (shown only when there is no unlock at all).
@@ -54487,7 +56307,291 @@ function storedModel(raw) {
     return { recent, closest, ...(month !== undefined && month >= 0 && month <= 100000 ? { month: Math.floor(month) } : {}), ...(next.length ? { next } : {}) };
 }
 
-const { Focusable: Focusable$A, Navigation: Navigation$g } = CompatUI;
+// Eternal Core 3.5.4 (Mark V, console achievements): the words of the console achievement sources (Settings >
+// Notifications' section, the toasts' kickers, the game page card), in Core's 12 languages. No plumbing words; trophy
+// grades are never named (the tier and its colour say it). Pure, no imports: tests/core3504-achieve.test.mjs loads it.
+const words$2 = {
+    en: { section: "Console achievements", sectionHint: "PlayStation 3, PlayStation 4 and Xbox 360 progress from the emulators on this PC, shown as Core's own toasts and on Home.",
+        local: "Read trophies and achievements from emulators", localHint: "Core only reads them, and only looks for new ones while one of these emulators runs.",
+        found: "Found", notFound: "Not installed", running: "Running", mute: "Hide {name}'s own pop-ups", muteHint: "So each unlock shows once, as Core's toast. Core keeps a copy of the setting first.",
+        muteDone: "{name}'s pop-ups are hidden.", showDone: "{name}'s pop-ups are back.", notWhileRunning: "Close the game first, then try again.", noSwitch: "{name} has no such setting to change.",
+        failed: "That didn't work. Nothing was changed.", companion: "Achievement Companion also shows achievement pop-ups, so each unlock pops twice. Turn one of them off in the plugin list.",
+        companionButton: "Open the plugin list", online: "Linked accounts: PlayStation Network and Xbox network", onlineHint: "Coming in a later update. Signing in is not part of this version.",
+        trophyUnlocked: "Trophy unlocked", achievementUnlocked: "Achievement unlocked", gamerscore: "{n} G", cardTitle: "Trophies and achievements", cardLine: "{earned} of {total} · {pct}%", hiddenRow: "Hidden" },
+    it: { section: "Obiettivi delle console", sectionHint: "Progressi PlayStation 3, PlayStation 4 e Xbox 360 dagli emulatori di questo PC, mostrati con le notifiche di Core e nella Home.",
+        local: "Leggi trofei e obiettivi dagli emulatori", localHint: "Core li legge soltanto, e cerca quelli nuovi solo mentre uno di questi emulatori è aperto.",
+        found: "Trovato", notFound: "Non installato", running: "In uso", mute: "Nascondi i pop-up di {name}", muteHint: "Così ogni sblocco appare una volta, come notifica di Core. Core conserva prima una copia dell'impostazione.",
+        muteDone: "I pop-up di {name} sono nascosti.", showDone: "I pop-up di {name} sono tornati.", notWhileRunning: "Chiudi prima il gioco, poi riprova.", noSwitch: "{name} non ha questa impostazione.",
+        failed: "Non ha funzionato. Nulla è stato cambiato.", companion: "Anche Achievement Companion mostra i pop-up degli obiettivi, quindi ogni sblocco appare due volte. Disattivane uno nell'elenco dei plugin.",
+        companionButton: "Apri l'elenco dei plugin", online: "Account collegati: PlayStation Network e Xbox network", onlineHint: "In arrivo con un prossimo aggiornamento. L'accesso non fa parte di questa versione.",
+        trophyUnlocked: "Trofeo sbloccato", achievementUnlocked: "Obiettivo sbloccato", gamerscore: "{n} G", cardTitle: "Trofei e obiettivi", cardLine: "{earned} di {total} · {pct}%", hiddenRow: "Nascosto" },
+    es: { section: "Logros de consola", sectionHint: "Progreso de PlayStation 3, PlayStation 4 y Xbox 360 desde los emuladores de este PC, con los avisos de Core y en Inicio.",
+        local: "Leer trofeos y logros de los emuladores", localHint: "Core solo los lee, y solo busca nuevos mientras uno de estos emuladores está abierto.",
+        found: "Encontrado", notFound: "No instalado", running: "En uso", mute: "Ocultar los avisos de {name}", muteHint: "Así cada desbloqueo aparece una vez, como aviso de Core. Core guarda antes una copia del ajuste.",
+        muteDone: "Los avisos de {name} están ocultos.", showDone: "Los avisos de {name} han vuelto.", notWhileRunning: "Cierra antes el juego y vuelve a intentarlo.", noSwitch: "{name} no tiene ese ajuste.",
+        failed: "No ha funcionado. No se ha cambiado nada.", companion: "Achievement Companion también muestra avisos de logros, así que cada desbloqueo aparece dos veces. Desactiva uno en la lista de plugins.",
+        companionButton: "Abrir la lista de plugins", online: "Cuentas vinculadas: PlayStation Network y Xbox network", onlineHint: "Llegará en una próxima actualización. Iniciar sesión no forma parte de esta versión.",
+        trophyUnlocked: "Trofeo desbloqueado", achievementUnlocked: "Logro desbloqueado", gamerscore: "{n} G", cardTitle: "Trofeos y logros", cardLine: "{earned} de {total} · {pct}%", hiddenRow: "Oculto" },
+    fr: { section: "Succès des consoles", sectionHint: "La progression PlayStation 3, PlayStation 4 et Xbox 360 des émulateurs de ce PC, en notifications Core et sur l'Accueil.",
+        local: "Lire les trophées et succès des émulateurs", localHint: "Core les lit seulement, et ne cherche les nouveaux que pendant qu'un de ces émulateurs tourne.",
+        found: "Trouvé", notFound: "Non installé", running: "En cours", mute: "Masquer les pop-ups de {name}", muteHint: "Chaque déblocage s'affiche alors une fois, en notification Core. Core garde d'abord une copie du réglage.",
+        muteDone: "Les pop-ups de {name} sont masqués.", showDone: "Les pop-ups de {name} sont de retour.", notWhileRunning: "Fermez d'abord le jeu, puis réessayez.", noSwitch: "{name} n'a pas ce réglage.",
+        failed: "Cela n'a pas marché. Rien n'a été modifié.", companion: "Achievement Companion affiche aussi des pop-ups de succès : chaque déblocage apparaît deux fois. Désactivez l'un des deux dans la liste des plugins.",
+        companionButton: "Ouvrir la liste des plugins", online: "Comptes liés : PlayStation Network et Xbox network", onlineHint: "Prévu dans une prochaine mise à jour. La connexion ne fait pas partie de cette version.",
+        trophyUnlocked: "Trophée débloqué", achievementUnlocked: "Succès débloqué", gamerscore: "{n} G", cardTitle: "Trophées et succès", cardLine: "{earned} sur {total} · {pct}%", hiddenRow: "Masqué" },
+    de: { section: "Konsolen-Erfolge", sectionHint: "Fortschritt von PlayStation 3, PlayStation 4 und Xbox 360 aus den Emulatoren auf diesem PC, als Cores Meldungen und auf Home.",
+        local: "Trophäen und Erfolge aus Emulatoren lesen", localHint: "Core liest sie nur und sucht nur dann nach neuen, wenn einer dieser Emulatoren läuft.",
+        found: "Gefunden", notFound: "Nicht installiert", running: "Läuft", mute: "Eigene Pop-ups von {name} ausblenden", muteHint: "So erscheint jede Freischaltung einmal, als Cores Meldung. Core sichert die Einstellung vorher.",
+        muteDone: "Die Pop-ups von {name} sind ausgeblendet.", showDone: "Die Pop-ups von {name} sind zurück.", notWhileRunning: "Schließe zuerst das Spiel und versuche es dann erneut.", noSwitch: "{name} hat diese Einstellung nicht.",
+        failed: "Das hat nicht geklappt. Nichts wurde geändert.", companion: "Achievement Companion zeigt ebenfalls Erfolgs-Pop-ups, daher erscheint jede Freischaltung doppelt. Schalte eins davon in der Plugin-Liste aus.",
+        companionButton: "Plugin-Liste öffnen", online: "Verknüpfte Konten: PlayStation Network und Xbox network", onlineHint: "Kommt mit einem späteren Update. Die Anmeldung ist in dieser Version nicht enthalten.",
+        trophyUnlocked: "Trophäe freigeschaltet", achievementUnlocked: "Erfolg freigeschaltet", gamerscore: "{n} G", cardTitle: "Trophäen und Erfolge", cardLine: "{earned} von {total} · {pct}%", hiddenRow: "Verborgen" },
+    pt: { section: "Conquistas de consola", sectionHint: "O progresso de PlayStation 3, PlayStation 4 e Xbox 360 dos emuladores deste PC, nos avisos do Core e no Início.",
+        local: "Ler troféus e conquistas dos emuladores", localHint: "O Core só os lê, e só procura novos enquanto um destes emuladores está aberto.",
+        found: "Encontrado", notFound: "Não instalado", running: "Em uso", mute: "Ocultar os avisos do {name}", muteHint: "Assim cada desbloqueio aparece uma vez, como aviso do Core. O Core guarda antes uma cópia da definição.",
+        muteDone: "Os avisos do {name} estão ocultos.", showDone: "Os avisos do {name} voltaram.", notWhileRunning: "Feche primeiro o jogo e tente de novo.", noSwitch: "O {name} não tem essa definição.",
+        failed: "Não resultou. Nada foi alterado.", companion: "O Achievement Companion também mostra avisos de conquistas, por isso cada desbloqueio aparece duas vezes. Desative um deles na lista de plugins.",
+        companionButton: "Abrir a lista de plugins", online: "Contas ligadas: PlayStation Network e Xbox network", onlineHint: "Chega numa próxima atualização. O início de sessão não faz parte desta versão.",
+        trophyUnlocked: "Troféu desbloqueado", achievementUnlocked: "Conquista desbloqueada", gamerscore: "{n} G", cardTitle: "Troféus e conquistas", cardLine: "{earned} de {total} · {pct}%", hiddenRow: "Oculto" },
+    uk: { section: "Досягнення консолей", sectionHint: "Прогрес PlayStation 3, PlayStation 4 і Xbox 360 з емуляторів на цьому ПК — у сповіщеннях Core і на головній.",
+        local: "Читати трофеї та досягнення з емуляторів", localHint: "Core лише читає їх і шукає нові тільки тоді, коли працює один із цих емуляторів.",
+        found: "Знайдено", notFound: "Не встановлено", running: "Працює", mute: "Сховати спливні вікна {name}", muteHint: "Тоді кожне отримання з'являється раз, як сповіщення Core. Core спершу зберігає копію налаштування.",
+        muteDone: "Спливні вікна {name} сховано.", showDone: "Спливні вікна {name} повернено.", notWhileRunning: "Спершу закрийте гру, а потім спробуйте знову.", noSwitch: "У {name} немає такого налаштування.",
+        failed: "Не вдалося. Нічого не змінено.", companion: "Achievement Companion теж показує спливні вікна досягнень, тож кожне отримання з'являється двічі. Вимкніть одне з них у списку плагінів.",
+        companionButton: "Відкрити список плагінів", online: "Пов'язані акаунти: PlayStation Network і Xbox network", onlineHint: "З'явиться в наступному оновленні. Вхід не входить у цю версію.",
+        trophyUnlocked: "Трофей отримано", achievementUnlocked: "Досягнення отримано", gamerscore: "{n} G", cardTitle: "Трофеї та досягнення", cardLine: "{earned} з {total} · {pct}%", hiddenRow: "Приховане" },
+    ru: { section: "Достижения консолей", sectionHint: "Прогресс PlayStation 3, PlayStation 4 и Xbox 360 из эмуляторов на этом ПК — в уведомлениях Core и на главной.",
+        local: "Читать трофеи и достижения из эмуляторов", localHint: "Core только читает их и ищет новые, лишь пока работает один из этих эмуляторов.",
+        found: "Найден", notFound: "Не установлен", running: "Работает", mute: "Скрыть всплывающие окна {name}", muteHint: "Тогда каждое получение покажется один раз, уведомлением Core. Core сначала сохраняет копию настройки.",
+        muteDone: "Всплывающие окна {name} скрыты.", showDone: "Всплывающие окна {name} снова показываются.", notWhileRunning: "Сначала закройте игру, затем повторите.", noSwitch: "У {name} нет такой настройки.",
+        failed: "Не получилось. Ничего не изменено.", companion: "Achievement Companion тоже показывает всплывающие окна достижений, поэтому каждое получение появляется дважды. Отключите одно из них в списке плагинов.",
+        companionButton: "Открыть список плагинов", online: "Связанные аккаунты: PlayStation Network и Xbox network", onlineHint: "Появится в одном из следующих обновлений. Вход не входит в эту версию.",
+        trophyUnlocked: "Трофей получен", achievementUnlocked: "Достижение получено", gamerscore: "{n} G", cardTitle: "Трофеи и достижения", cardLine: "{earned} из {total} · {pct}%", hiddenRow: "Скрыто" },
+    zh: { section: "主机成就", sectionHint: "来自本机模拟器的 PlayStation 3、PlayStation 4 和 Xbox 360 进度，以 Core 的通知和主页显示。",
+        local: "从模拟器读取奖杯和成就", localHint: "Core 只读取，并且仅在这些模拟器运行时查找新的解锁。",
+        found: "已找到", notFound: "未安装", running: "运行中", mute: "隐藏 {name} 自带的弹窗", muteHint: "这样每次解锁只以 Core 的通知显示一次。Core 会先保存该设置的副本。",
+        muteDone: "已隐藏 {name} 的弹窗。", showDone: "已恢复 {name} 的弹窗。", notWhileRunning: "请先关闭游戏，然后重试。", noSwitch: "{name} 没有这个设置。",
+        failed: "没有成功，未做任何更改。", companion: "Achievement Companion 也会显示成就弹窗，因此每次解锁会弹出两次。请在插件列表中关闭其中一个。",
+        companionButton: "打开插件列表", online: "关联账户：PlayStation Network 和 Xbox network", onlineHint: "将在后续更新中提供。此版本不包含登录。",
+        trophyUnlocked: "奖杯已解锁", achievementUnlocked: "成就已解锁", gamerscore: "{n} G", cardTitle: "奖杯和成就", cardLine: "{earned}/{total} · {pct}%", hiddenRow: "隐藏" },
+    ja: { section: "ゲーム機の実績", sectionHint: "この PC のエミュレーターから PlayStation 3、PlayStation 4、Xbox 360 の進捗を読み、Core の通知とホームに表示します。",
+        local: "エミュレーターのトロフィーと実績を読む", localHint: "Core は読むだけで、新しい解除を探すのはこれらのエミュレーターの実行中だけです。",
+        found: "見つかりました", notFound: "未インストール", running: "実行中", mute: "{name} のポップアップを隠す", muteHint: "解除は Core の通知として 1 回だけ表示されます。Core は先に設定のコピーを保存します。",
+        muteDone: "{name} のポップアップを隠しました。", showDone: "{name} のポップアップを戻しました。", notWhileRunning: "先にゲームを閉じてから、もう一度お試しください。", noSwitch: "{name} にはこの設定がありません。",
+        failed: "うまくいきませんでした。何も変更していません。", companion: "Achievement Companion も実績のポップアップを表示するため、解除が 2 回表示されます。プラグイン一覧でどちらかをオフにしてください。",
+        companionButton: "プラグイン一覧を開く", online: "連携アカウント: PlayStation Network と Xbox network", onlineHint: "今後のアップデートで対応予定です。このバージョンにはサインインは含まれません。",
+        trophyUnlocked: "トロフィー獲得", achievementUnlocked: "実績解除", gamerscore: "{n} G", cardTitle: "トロフィーと実績", cardLine: "{earned}/{total} · {pct}%", hiddenRow: "非公開" },
+    ko: { section: "콘솔 업적", sectionHint: "이 PC의 에뮬레이터에서 PlayStation 3, PlayStation 4, Xbox 360 진행 상황을 읽어 Core 알림과 홈에 표시합니다.",
+        local: "에뮬레이터의 트로피와 업적 읽기", localHint: "Core는 읽기만 하며, 이 에뮬레이터가 실행 중일 때만 새 달성을 찾습니다.",
+        found: "찾음", notFound: "설치되지 않음", running: "실행 중", mute: "{name} 자체 팝업 숨기기", muteHint: "달성마다 Core 알림으로 한 번만 표시됩니다. Core가 먼저 설정 사본을 보관합니다.",
+        muteDone: "{name} 팝업을 숨겼습니다.", showDone: "{name} 팝업을 다시 표시합니다.", notWhileRunning: "먼저 게임을 닫은 뒤 다시 시도하세요.", noSwitch: "{name}에는 이 설정이 없습니다.",
+        failed: "실패했습니다. 아무것도 바뀌지 않았습니다.", companion: "Achievement Companion도 업적 팝업을 표시해 달성마다 두 번 뜹니다. 플러그인 목록에서 하나를 끄세요.",
+        companionButton: "플러그인 목록 열기", online: "연결된 계정: PlayStation Network 및 Xbox network", onlineHint: "이후 업데이트에서 제공됩니다. 이 버전에는 로그인이 없습니다.",
+        trophyUnlocked: "트로피 획득", achievementUnlocked: "업적 달성", gamerscore: "{n} G", cardTitle: "트로피와 업적", cardLine: "{earned}/{total} · {pct}%", hiddenRow: "숨겨짐" },
+    hi: { section: "कंसोल उपलब्धियाँ", sectionHint: "इस पीसी के एम्युलेटर से PlayStation 3, PlayStation 4 और Xbox 360 की प्रगति, Core की सूचनाओं और होम पर।",
+        local: "एम्युलेटर से ट्रॉफ़ी और उपलब्धियाँ पढ़ें", localHint: "Core इन्हें केवल पढ़ता है, और नई केवल तब खोजता है जब इनमें से कोई एम्युलेटर चल रहा हो।",
+        found: "मिला", notFound: "इंस्टॉल नहीं", running: "चल रहा है", mute: "{name} के अपने पॉप-अप छिपाएँ", muteHint: "ताकि हर अनलॉक एक बार, Core की सूचना के रूप में दिखे। Core पहले सेटिंग की प्रति रखता है।",
+        muteDone: "{name} के पॉप-अप छिपे हैं।", showDone: "{name} के पॉप-अप वापस आ गए।", notWhileRunning: "पहले गेम बंद करें, फिर दोबारा कोशिश करें।", noSwitch: "{name} में यह सेटिंग नहीं है।",
+        failed: "यह नहीं हुआ। कुछ नहीं बदला गया।", companion: "Achievement Companion भी उपलब्धि पॉप-अप दिखाता है, इसलिए हर अनलॉक दो बार दिखता है। प्लगइन सूची में किसी एक को बंद करें।",
+        companionButton: "प्लगइन सूची खोलें", online: "जुड़े खाते: PlayStation Network और Xbox network", onlineHint: "किसी अगले अपडेट में आएगा। इस संस्करण में साइन-इन शामिल नहीं है।",
+        trophyUnlocked: "ट्रॉफ़ी अनलॉक", achievementUnlocked: "उपलब्धि अनलॉक", gamerscore: "{n} G", cardTitle: "ट्रॉफ़ी और उपलब्धियाँ", cardLine: "{total} में से {earned} · {pct}%", hiddenRow: "छिपा" },
+};
+const language$4 = (locale) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
+const achieveWords3504 = (locale) => words$2[language$4(locale)] ?? words$2.en;
+const fill3504 = (template, values) => template.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));
+
+const { Focusable: Focusable$C, ToggleField: ToggleField$f, ButtonItem: ButtonItem$d, Navigation: Navigation$h } = CompatUI;
+const SHORTCUT_BASE$2 = 0x80000000;
+const backend$1 = (method, ...args) => call(method, ...args);
+// ---- shared state (the tour reads it) ----
+let toaster;
+let lastState;
+const listeners$c = new Set();
+const notify$3 = () => { for (const listener of [...listeners$c]) {
+    try {
+        listener();
+    }
+    catch { /* Others still hear it. */ }
+} };
+const subscribe$2 = (listener) => { listeners$c.add(listener); return () => { listeners$c.delete(listener); }; };
+function shortcuts$1() {
+    try {
+        const all = window.appStore?.allApps;
+        const list = Array.isArray(all) ? all : all && typeof all.values === "function" ? Array.from(all.values()) : [];
+        return list.filter(app => Number(app?.appid) >= SHORTCUT_BASE$2).slice(0, 5000).map(app => ({ appid: Number(app.appid), name: String(app.display_name ?? "") }));
+    }
+    catch {
+        return [];
+    }
+}
+const shortcutRunning = () => {
+    try {
+        const appid = Number(window.SteamUIStore?.MainRunningAppID ?? 0);
+        if (!(appid > 0))
+            return false;
+        if (appid >= SHORTCUT_BASE$2)
+            return true;
+        return window.appStore?.GetAppOverviewByAppID?.(appid)?.BIsShortcut?.() === true;
+    }
+    catch {
+        return false;
+    }
+};
+async function refreshLocalSummary(force = false) {
+    const summary = await readLocalSummary(method => backend$1(method), Date.now(), force);
+    notify$3();
+    return summary;
+}
+// Home > Achievements: these sources' unlocks and games in progress, each matched to its shortcut (cover and page).
+async function localHomeRows() {
+    try {
+        const summary = await refreshLocalSummary();
+        if (!summary.enabled)
+            return { recent: [], closest: [] };
+        const list = shortcuts$1();
+        const appIdOf = (title) => shortcutFor(title, list);
+        return { recent: homeUnlocks(summary, appIdOf), closest: homeProgress(summary, appIdOf) };
+    }
+    catch {
+        return { recent: [], closest: [] };
+    }
+}
+// ---- the ROM page card ----
+const CARD_CSS = `
+.core-trophies3504{display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.core-trophies3504-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#D6DCE4;font-size:13.6px}
+.core-trophies3504-chip{display:inline-block;margin-right:8px;padding:0 6px;border-radius:4px;background:#2A2F36;color:#D6DCE4;font-size:11px;font-weight:600;letter-spacing:.08em;line-height:18px}
+.core-trophies3504-track{height:3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.core-trophies3504-track i{display:block;height:3px;background:#E0314A}
+.core-trophies3504-row{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 10px 6px 20px;border-radius:6px;background:transparent;outline:none;color:#FFFFFF;font-size:13.6px}
+.core-trophies3504-row.gpfocus,.core-trophies3504-row:focus-visible{background:#4B545D}
+.core-trophies3504-row small{display:block;color:#9AA4AE;font-size:12px;margin-top:2px}
+${rarityCss(".core-trophies3504-row")}
+`;
+function pillLabel(tier, locale) {
+    const words = toastWords(locale);
+    return tier === "rare" ? words.rare : tier === "ultra" ? `✦ ${words.ultra}` : tier === "mastered" ? `✦ ${words.mastered}` : "";
+}
+function CoreLocalTrophiesCard({ name, platform, locale }) {
+    const words = achieveWords3504(locale);
+    const [summary, setSummary] = _global_SP_REACT.useState(() => lastLocalSummary());
+    _global_SP_REACT.useEffect(() => { let alive = true; void refreshLocalSummary().then(next => { if (alive)
+        setSummary(next); }); return () => { alive = false; }; }, [name]);
+    const game = summary ? gameForPage(summary, { name, platform }) : undefined;
+    if (!game)
+        return null;
+    const pct = game.total ? Math.floor(game.unlocked / game.total * 100) : 0;
+    // Unlocked first (newest first), then the rest; at most 24 rows on the card.
+    const rows = [...game.items].sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || b.at - a.at).slice(0, 24);
+    const lastAt = game.lastAt;
+    return SP_JSX.jsxs("div", { className: "core-trophies3504", "data-core-trophies3504": game.source, children: [SP_JSX.jsx("style", { children: CARD_CSS }), SP_JSX.jsxs("div", { className: "core-trophies3504-head", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("span", { className: "core-trophies3504-chip", children: SOURCE_CHIPS[game.source] }), words.cardTitle] }), SP_JSX.jsx("span", { children: fill3504(words.cardLine, { earned: game.unlocked, total: game.total, pct }) })] }), SP_JSX.jsx("div", { className: "core-trophies3504-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsx(Focusable$C, { "flow-children": "column", children: rows.map(item => {
+                    const tier = item.unlocked ? gradeTier(item, game.mastered && !game.platinum && item.at === lastAt) : "progress";
+                    const pill = rarityStyle(tier).pill ? pillLabel(tier, locale) : "";
+                    return SP_JSX.jsxs(Focusable$C, { className: "core-trophies3504-row", focusable: true, [RARITY_ATTRIBUTE]: tier, children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [item.title || words.hiddenRow, pill ? SP_JSX.jsx("span", { className: "core-rarity-pill", children: pill }) : null, item.description ? SP_JSX.jsx("small", { children: item.description }) : null] })] }, `${game.setId}-${item.id}`);
+                }) })] });
+}
+const CARD_ID = "core.trophies3504";
+function registerRomCard() {
+    let unregister;
+    const register = () => {
+        try {
+            const registry = window.__eternalGamePage;
+            if (!registry || typeof registry.register !== "function")
+                return;
+            unregister?.();
+            unregister = registry.register({
+                id: CARD_ID, kind: "overviewCard", order: 60,
+                label: (locale) => achieveWords3504(locale).cardTitle,
+                isAvailable: (ctx) => { const summary = lastLocalSummary(); return !!summary?.enabled && !!gameForPage(summary, { name: String(ctx?.name ?? ""), platform: String(ctx?.platformSlug ?? "") }); },
+                subscribe: subscribe$2,
+                render: (ctx) => SP_JSX.jsx(CoreLocalTrophiesCard, { name: String(ctx?.name ?? ""), platform: String(ctx?.platformSlug ?? ""), locale: String(ctx?.locale ?? "en") }, `core-trophies3504-${ctx?.romId}`),
+            });
+        }
+        catch (error) {
+            console.info(`[Core] console achievements: the ROM page did not take Core's card (${String(error)})`);
+        }
+    };
+    register();
+    const onReady = () => register();
+    try {
+        window.addEventListener("eternal_game_page_ready", onReady);
+    }
+    catch { /* No events. */ }
+    return () => {
+        try {
+            window.removeEventListener("eternal_game_page_ready", onReady);
+        }
+        catch { /* Gone. */ }
+        try {
+            unregister?.();
+        }
+        catch { /* Gone. */ }
+    };
+}
+// ---- install ----
+function installLocalAchievements(locale, show) {
+    const words = () => {
+        const t = toastWords(locale()), a = achieveWords3504(locale());
+        return { trophyUnlocked: a.trophyUnlocked, achievementUnlocked: a.achievementUnlocked, rare: t.rare, ultra: t.ultra, mastered: t.mastered, gamerscore: a.gamerscore };
+    };
+    toaster = installLocalToasts({
+        poll: () => backend$1("core_achsrc_poll"), shortcutRunning, show, words,
+        every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
+        log: line => console.info(line),
+    });
+    const live = toaster;
+    noteToasts3504(() => live.stats());
+    const stopCard = registerRomCard();
+    // The summary and the state once at start (the card's availability, the tour), then when Home reads it.
+    const first = window.setTimeout(() => {
+        void refreshLocalSummary().catch(() => undefined);
+        void backend$1("core_achsrc_state").then(state => { lastState = state; noteState3504(state); notify$3(); }).catch(() => undefined);
+    }, 8000);
+    return () => { window.clearTimeout(first); toaster?.stop(); toaster = undefined; noteToasts3504(undefined); stopCard(); };
+}
+// ---- Settings > Notifications: Console achievements ----
+const deckyState$1 = () => { try {
+    return window.DeckyPluginLoader?.deckyState?.publicState?.();
+}
+catch {
+    return undefined;
+} };
+function Note$1({ text, children }) {
+    return SP_JSX.jsxs("div", { "data-core-achsrc-note": "", style: { margin: "8px 2px 12px", padding: "10px 12px", background: "#1A1D21", borderLeft: "3px solid #E0314A", color: "#C9D1D9", fontSize: 13, lineHeight: 1.4 }, children: [text, children] });
+}
+function AchievementSourcesSettings({ locale }) {
+    const words = achieveWords3504(locale);
+    const [state, setState] = _global_SP_REACT.useState(lastState);
+    const [message, setMessage] = _global_SP_REACT.useState("");
+    const [busy, setBusy] = _global_SP_REACT.useState("");
+    const read = () => void backend$1("core_achsrc_state").then(next => { lastState = next; noteState3504(next); setState(next); notify$3(); }).catch(() => undefined);
+    _global_SP_REACT.useEffect(() => { read(); }, []);
+    const localOn = state?.settings?.local !== false;
+    const loaded = companionLoaded(deckyState$1()) || (state?.companion?.installed === true && !deckyState$1());
+    const saveLocal = (on) => void backend$1("core_achsrc_save", { local: on }).then(() => { read(); void refreshLocalSummary(true); }).catch(() => undefined);
+    const popups = (id, name, mute) => {
+        setBusy(id);
+        void backend$1("core_achsrc_popups", id, mute, 1).then(answer => {
+            const reason = String(answer?.reason ?? "");
+            setMessage(answer?.ok ? fill3504(mute ? words.muteDone : words.showDone, { name })
+                : reason === "not-while-running" ? words.notWhileRunning : reason === "no-switch" ? fill3504(words.noSwitch, { name }) : words.failed);
+            read();
+        }).catch(() => setMessage(words.failed)).finally(() => setBusy(""));
+    };
+    const emulators = Array.isArray(state?.emulators) ? state.emulators : [];
+    return SP_JSX.jsxs("div", { className: "ph-core-fold", "data-core-settings-achsrc3504": "", children: [SP_JSX.jsx("div", { className: "ph-core-subhead", children: words.section }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: words.sectionHint }), SP_JSX.jsx(ToggleField$f, { bottomSeparator: "none", label: words.local, description: words.localHint, checked: localOn, onChange: saveLocal }), companionNoteWanted(localOn, loaded) && SP_JSX.jsx(Note$1, { text: words.companion, children: SP_JSX.jsx("div", { style: { marginTop: 8 }, children: SP_JSX.jsx(ButtonItem$d, { layout: "below", bottomSeparator: "none", onClick: () => { try {
+                            Navigation$h?.Navigate?.(PLUGIN_LIST_PATH);
+                            Navigation$h?.CloseSideMenus?.();
+                        }
+                        catch { /* Stay. */ } }, children: words.companionButton }) }) }), emulators.map(row => {
+                const name = String(row?.name ?? row?.id ?? "");
+                const status = row?.found ? (row?.running ? words.running : words.found) : words.notFound;
+                const canSwitch = row?.found && (row?.popups === "shown" || row?.popups === "muted");
+                return SP_JSX.jsx(ToggleField$f, { bottomSeparator: "none", label: `${fill3504(words.mute, { name })}`, description: `${status}. ${words.muteHint}`, checked: row?.popups === "muted", disabled: !localOn || !canSwitch || busy === row?.id || row?.running === true, onChange: (on) => popups(String(row?.id), name, on) }, `achsrc-${row?.id}`);
+            }), message && SP_JSX.jsx(Note$1, { text: message }), SP_JSX.jsx(ToggleField$f, { bottomSeparator: "none", label: words.online, description: words.onlineHint, checked: false, disabled: true, onChange: () => undefined })] });
+}
+
+const { Focusable: Focusable$B, Navigation: Navigation$g } = CompatUI;
 // Steam's achievement progress cache (index.tsx hands in its finder: it is a Steam store found by module search).
 let progressSource = () => undefined;
 function setAchievementProgressSource(source) { progressSource = source; }
@@ -54566,6 +56670,9 @@ ${rarityCss(".core-ach-row")}
 // 3.5.1: the tier of one row of the Achievements tab: an unlock by its rarity (and a RetroAchievements Mastery), the
 // next achievement to earn is Progress.
 function unlockTier(unlock) {
+    // 3.5.4: a console trophy carries its tier (its grade on the ladder, core3504Achieve.ts).
+    if (unlock.tier)
+        return unlock.tier;
     return rarityTier({ percent: unlock.rarity, mastered: unlock.mastered === true });
 }
 function RarityPill({ tier, locale }) {
@@ -54672,8 +56779,11 @@ async function loadAchievements(partial) {
         withTimeout$1(bridgeRead(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock), TIMEOUT_MS).then(read => read ?? timedOut),
         withTimeout$1(bridgeRead(bridge, "getClosestToComplete", CLOSEST_LIMIT, raNearlyDone), TIMEOUT_MS).then(read => read ?? timedOut),
     ]);
-    const raRecent = raRecentRead.items, raClosest = raClosestRead.items;
-    const all = [...steam.flat(), ...(raRecent ?? [])];
+    const raRecent = raRecentRead.items;
+    // 3.5.4: the console sources on this PC (RPCS3, shadPS4, Xenia), read by the backend; nothing when they are off.
+    const local = (await withTimeout$1(localHomeRows(), TIMEOUT_MS)) ?? { recent: [], closest: [] };
+    const raClosest = [...raClosestRead.items, ...local.closest];
+    const all = [...steam.flat(), ...(raRecent ?? []), ...local.recent];
     const progressSoFar = () => [...answers.values()].map(({ game, answer }) => steamProgress(answer, { appid: game.appid, name: game.name || nameOf(game.appid) })).filter((entry) => !!entry);
     const report = () => { try {
         partial?.({ recent: mergeUnlocks([all]), closest: mergeClosest([uniqueClosest([steamClosest(cache, nameOf), progressSoFar(), raClosest ?? []])]), month: monthUnlocks(all, Date.now()) });
@@ -54716,7 +56826,7 @@ async function loadAchievements(partial) {
         steam: { games: askedCount, answered: answers.size, unlocks: steamUnlockCount,
             progress: uniqueClosest([steamClosest(cache, nameOf), asked]).length, cache: cacheSize },
         ra: { bridge: bridge ? `v${Number.isInteger(bridge.version) ? bridge.version : "?"}` : "absent",
-            recent: { status: raRecentRead.status, raw: raRecentRead.raw, read: raRecent.length }, closest: { status: raClosestRead.status, raw: raClosestRead.raw, read: raClosest.length } },
+            recent: { status: raRecentRead.status, raw: raRecentRead.raw, read: raRecent.length }, closest: { status: raClosestRead.status, raw: raClosestRead.raw, read: raClosestRead.items.length } },
     };
     const lines = sourceLines(lastCounts);
     try {
@@ -54747,13 +56857,16 @@ const coverOf = (appId) => { if (!appId)
 catch {
     return [];
 } };
-const sourceName = (source) => source === "ra" ? "RetroAchievements" : "Steam";
+const sourceName = (source) => source === "ra" ? "RetroAchievements" : isLocalSource(source) ? SOURCE_NAMES[source] : "Steam";
 // 3.3.15 (Vonn's review of the Achievements tab: the source's dark box over the art, missing on one cover, a stray dot on
 // another): nothing is laid over a cover. The source is a small chip at the start of the stats line instead: "RA" for
 // RetroAchievements, Steam's glyph for Steam (12 px, uppercase, raised gunmetal, steel). The full name stays for screen
 // readers (aria-label).
 // Steam's glyph: Simple Icons' "steam" through react-icons (already bundled for the dashboard).
 function SourceChip({ source }) {
+    // 3.5.4: PS3, PS4 and 360 for the console sources.
+    if (isLocalSource(source))
+        return SP_JSX.jsx("span", { className: "core-ach-chip", "aria-label": sourceName(source), "data-source": source, children: SOURCE_CHIPS[source] });
     return source === "ra"
         ? SP_JSX.jsx("span", { className: "core-ach-chip", "aria-label": sourceName(source), "data-source": "ra", children: "RA" })
         : SP_JSX.jsx("span", { className: "core-ach-chip", "aria-label": sourceName(source), "data-source": "steam", children: SP_JSX.jsx(SiSteam, { "aria-hidden": "true" }) });
@@ -54822,12 +56935,12 @@ function CoreAchievementsTab({ locale }) {
     // 3.4.21 (Y3): the next achievements to earn count as something to show (3.4.20 hid them behind this line).
     const shown = recent.length + closest.length + next.length;
     if (data && !shown && settled)
-        return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": "0", children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsx(Focusable$A, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": String(shown), children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsxs(Focusable$A, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), monthLine] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$A, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
+        return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": "0", children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsx(Focusable$B, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": String(shown), children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsxs(Focusable$B, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), monthLine] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$B, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
                                     const pct = percentOf(entry);
-                                    return SP_JSX.jsxs(Focusable$A, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
-                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: next.length ? text.nextToEarn : text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$A, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$A, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), [RARITY_ATTRIBUTE]: unlockTier(unlock), children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsxs("div", { className: "core-ach-unlock", children: [unlock.name, SP_JSX.jsx(RarityPill, { tier: unlockTier(unlock), locale: locale })] }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText$1(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
-                                : next.length ? SP_JSX.jsx(Focusable$A, { className: "core-ach-strip", "flow-children": "row", children: next.map((entry, i) => SP_JSX.jsxs(Focusable$A, { className: "core-ach-row core-ach-next", focusable: true, "aria-label": `${entry.name}, ${entry.game}`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), [RARITY_ATTRIBUTE]: "progress", children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), entry.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: entry.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: entry.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), [entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")] })] })] }, `next-${entry.appId ?? entry.game}-${entry.name}-${i}`)) })
+                                    return SP_JSX.jsxs(Focusable$B, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
+                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: next.length ? text.nextToEarn : text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$B, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$B, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), [RARITY_ATTRIBUTE]: unlockTier(unlock), children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsxs("div", { className: "core-ach-unlock", children: [unlock.name, SP_JSX.jsx(RarityPill, { tier: unlockTier(unlock), locale: locale })] }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText$1(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
+                                : next.length ? SP_JSX.jsx(Focusable$B, { className: "core-ach-strip", "flow-children": "row", children: next.map((entry, i) => SP_JSX.jsxs(Focusable$B, { className: "core-ach-row core-ach-next", focusable: true, "aria-label": `${entry.name}, ${entry.game}`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), [RARITY_ATTRIBUTE]: "progress", children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), entry.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: entry.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: entry.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), [entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")] })] })] }, `next-${entry.appId ?? entry.game}-${entry.name}-${i}`)) })
                                     : SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? (closest.length ? text.noUnlocksClosest : text.noUnlocks) : "…" })] })] })] });
 }
 
@@ -55355,8 +57468,8 @@ function createIconStore(source, now = Date.now, log = () => { }) {
 //     asks first).
 // The owner's design rules: tiles sit on the Starfield (no box); only the focused tile gets the grey plate, with the
 // short crimson line inside it.
-const { Focusable: Focusable$z, GamepadButton: GamepadButton$2, TextField: TextField$7, ToggleField: ToggleField$e, showModal: showModal$g, ConfirmModal: ConfirmModal$b } = CompatUI;
-const { useCallback: useCallback$3, useEffect: useEffect$8, useRef: useRef$3, useState: useState$8 } = _global_SP_REACT;
+const { Focusable: Focusable$A, GamepadButton: GamepadButton$2, TextField: TextField$8, ToggleField: ToggleField$e, showModal: showModal$g, ConfirmModal: ConfirmModal$b } = CompatUI;
+const { useCallback: useCallback$4, useEffect: useEffect$9, useRef: useRef$4, useState: useState$9 } = _global_SP_REACT;
 const APPS_PROGRAMS_MAX = 180;
 const APPS_PROGRAMS_WAIT_MS = 22000;
 // 3.4.19 (W20): the Add app slot's look.
@@ -55724,10 +57837,10 @@ function stop(event) { try {
 catch { /* Steam's own. */ } }
 function AppOptions({ shortcut, locale, onName, onSdl3, onHide }) {
     const copy = tasksCopy(locale);
-    const [name, setName] = useState$8(shortcut.name);
-    const [sdl3, setSdl3] = useState$8(shortcut.sdl3NativeControllerEnabled === true);
-    const [hide, setHide] = useState$8(false);
-    return SP_JSX.jsxs("div", { className: "core-app-options", children: [SP_JSX.jsx(TextField$7, { value: name, onChange: (event) => { setName(event.target.value); onName(event.target.value); }, style: { width: "100%", minWidth: 0 } }), SP_JSX.jsx(ToggleField$e, { label: copy.sdl3, description: copy.sdl3Description, checked: sdl3, onChange: (on) => { setSdl3(on); onSdl3(on); } }), onHide ? SP_JSX.jsx(ToggleField$e, { label: appsWords3428(locale).hide, checked: hide, onChange: (on) => { setHide(on); onHide(on); } }) : null] });
+    const [name, setName] = useState$9(shortcut.name);
+    const [sdl3, setSdl3] = useState$9(shortcut.sdl3NativeControllerEnabled === true);
+    const [hide, setHide] = useState$9(false);
+    return SP_JSX.jsxs("div", { className: "core-app-options", children: [SP_JSX.jsx(TextField$8, { value: name, onChange: (event) => { setName(event.target.value); onName(event.target.value); }, style: { width: "100%", minWidth: 0 } }), SP_JSX.jsx(ToggleField$e, { label: copy.sdl3, description: copy.sdl3Description, checked: sdl3, onChange: (on) => { setSdl3(on); onSdl3(on); } }), onHide ? SP_JSX.jsx(ToggleField$e, { label: appsWords3428(locale).hide, checked: hide, onChange: (on) => { setHide(on); onHide(on); } }) : null] });
 }
 // An icon that fails to load gives way to the tile's glyph (3.4.24, AD8: a Steam icon URL can 404).
 function TileIcon({ src, Fallback }) {
@@ -55736,7 +57849,7 @@ function TileIcon({ src, Fallback }) {
     return failed ? SP_JSX.jsx(Fallback, {}) : SP_JSX.jsx("img", { src: src, alt: "", onError: () => setFailed(true) });
 }
 function AppTile({ id, title, icon, Fallback = FiGrid, moving, words, onPress, onMove, onOptions, onDirection, onCancelMove }) {
-    return SP_JSX.jsxs(Focusable$z, { className: "core-app-tile", "data-core-app-id": id, ...(moving ? { "data-core-app-moving": "" } : {}), onActivate: moving ? undefined : onPress, onButtonDown: (event) => { const direction = directionOf(event?.detail?.button); if (moving && direction && onDirection) {
+    return SP_JSX.jsxs(Focusable$A, { className: "core-app-tile", "data-core-app-id": id, ...(moving ? { "data-core-app-moving": "" } : {}), onActivate: moving ? undefined : onPress, onButtonDown: (event) => { const direction = directionOf(event?.detail?.button); if (moving && direction && onDirection) {
             stop(event);
             onDirection(event, direction);
         } }, onSecondaryButton: onMove ? (event) => { stop(event); onMove(); } : undefined, onOptionsButton: !moving && onOptions ? (event) => { stop(event); onOptions(); } : undefined, onCancelButton: moving && onCancelMove ? onCancelMove : undefined, onOKActionDescription: moving ? undefined : words.open, onSecondaryActionDescription: onMove ? words.move : undefined, onOptionsActionDescription: !moving && onOptions ? words.options : undefined, onCancelActionDescription: moving ? words.cancel : undefined, children: [icon ? SP_JSX.jsx(TileIcon, { src: icon, Fallback: Fallback }) : SP_JSX.jsx(Fallback, {}), SP_JSX.jsx("div", { className: "core-app-name", children: title })] });
@@ -55744,36 +57857,36 @@ function AppTile({ id, title, icon, Fallback = FiGrid, moving, words, onPress, o
 function AppsHomeTab({ locale }) {
     const copy = tasksCopy(locale);
     const words = core345Copy(locale);
-    const [shortcuts, setShortcuts] = useState$8([]);
-    const [library, setLibrary] = useState$8(false);
-    const [programs, setPrograms] = useState$8([]);
-    const [loading, setLoading] = useState$8(false);
-    const [moving, setMoving] = useState$8(null);
+    const [shortcuts, setShortcuts] = useState$9([]);
+    const [library, setLibrary] = useState$9(false);
+    const [programs, setPrograms] = useState$9([]);
+    const [loading, setLoading] = useState$9(false);
+    const [moving, setMoving] = useState$9(null);
     // 3.4.28 (AZ1): the tiles hidden from Apps (Steam's localStorage, core.ui.apps-hidden).
-    const [hidden, setHiddenList] = useState$8(() => readHiddenApps3428(storage$2()));
+    const [hidden, setHiddenList] = useState$9(() => readHiddenApps3428(storage$2()));
     const keepHidden = (next) => setHiddenList(writeHiddenApps3428(storage$2(), next));
     const words3428 = appsWords3428(locale);
-    const before = useRef$3([]);
-    const request = useRef$3(0);
-    const grid = useRef$3(null);
+    const before = useRef$4([]);
+    const request = useRef$4(0);
+    const grid = useRef$4(null);
     const gridElement = () => (grid.current?.getElement?.() ?? grid.current);
     // 3.4.27 (AV7): the grid waits for its inputs (appsReady3427), then fades in once after its first paint.
-    const [listed, setListed] = useState$8(false);
-    const [told, setTold] = useState$8({ asked: 0, told: 0 });
-    const [waited, setWaited] = useState$8(false);
-    const [shown, setShown] = useState$8(false);
-    const refresh = useCallback$3(async () => {
+    const [listed, setListed] = useState$9(false);
+    const [told, setTold] = useState$9({ asked: 0, told: 0 });
+    const [waited, setWaited] = useState$9(false);
+    const [shown, setShown] = useState$9(false);
+    const refresh = useCallback$4(async () => {
         const found = await listShortcuts().catch(() => []);
         setShortcuts(applyShortcutOrder(found, readShortcutOrder(storage$2())));
         setListed(true);
     }, []);
-    useEffect$8(() => { const timer = window.setTimeout(() => setWaited(true), APPS_READY_MAX_MS); return () => window.clearTimeout(timer); }, []);
-    useEffect$8(() => { void refresh(); }, [refresh]);
+    useEffect$9(() => { const timer = window.setTimeout(() => setWaited(true), APPS_READY_MAX_MS); return () => window.clearTimeout(timer); }, []);
+    useEffect$9(() => { void refresh(); }, [refresh]);
     // 3.4.26 (AN1): Steam holds a shortcut's exe only once its details were asked for: ask for each shortcut's (at most
     // 200), then draw again, so a ROM or an imported game never stays on the page as an app.
-    const [, setFactsSeen] = useState$8(0);
-    const facts = useRef$3(new Map());
-    useEffect$8(() => {
+    const [, setFactsSeen] = useState$9(0);
+    const facts = useRef$4(new Map());
+    useEffect$9(() => {
         const apps = window.SteamClient?.Apps;
         if (typeof apps?.RegisterForAppDetails !== "function")
             return;
@@ -55880,7 +57993,7 @@ function AppsHomeTab({ locale }) {
     };
     // 3.4.27 (AV7): readiness and the one fade-in (hooks before any early return).
     const ready = appsReady3427({ listed, asked: told.asked, told: told.told, waitedMs: waited ? APPS_READY_MAX_MS : 0 });
-    useEffect$8(() => {
+    useEffect$9(() => {
         if (!ready || shown)
             return;
         let second = 0;
@@ -55889,9 +58002,9 @@ function AppsHomeTab({ locale }) {
             window.cancelAnimationFrame(second); };
     }, [ready, shown]);
     if (library)
-        return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "library", children: [SP_JSX.jsx("style", { children: css$f }), SP_JSX.jsxs("div", { className: "core-apps-head", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }), loading ? SP_JSX.jsxs(Focusable$z, { className: "core-apps-wait", focusable: true, onCancelButton: closeLibrary, role: "status", children: [SP_JSX.jsx("i", {}), copy.loadingApps] })
-                    : !programs.length ? SP_JSX.jsxs(Focusable$z, { className: "core-apps-empty", focusable: true, onCancelButton: closeLibrary, children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("b", { children: copy.noApps })] })
-                        : SP_JSX.jsx(Focusable$z, { className: "core-apps-grid", "flow-children": "grid", onCancelButton: closeLibrary, onCancelActionDescription: copy.cancel, children: programs.map(program => SP_JSX.jsx(AppTile, { id: `program:${program.kind}:${program.target}`, title: program.name, icon: iconSource$1(program.iconBase64), words: { open: copy.addApp }, onPress: () => void addShortcut$1(program.target, program.name, program.kind).then(() => { void refresh(); closeLibrary(); }) }, `${program.kind}-${program.target}`)) })] });
+        return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "library", children: [SP_JSX.jsx("style", { children: css$f }), SP_JSX.jsxs("div", { className: "core-apps-head", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }), loading ? SP_JSX.jsxs(Focusable$A, { className: "core-apps-wait", focusable: true, onCancelButton: closeLibrary, role: "status", children: [SP_JSX.jsx("i", {}), copy.loadingApps] })
+                    : !programs.length ? SP_JSX.jsxs(Focusable$A, { className: "core-apps-empty", focusable: true, onCancelButton: closeLibrary, children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("b", { children: copy.noApps })] })
+                        : SP_JSX.jsx(Focusable$A, { className: "core-apps-grid", "flow-children": "grid", onCancelButton: closeLibrary, onCancelActionDescription: copy.cancel, children: programs.map(program => SP_JSX.jsx(AppTile, { id: `program:${program.kind}:${program.target}`, title: program.name, icon: iconSource$1(program.iconBase64), words: { open: copy.addApp }, onPress: () => void addShortcut$1(program.target, program.name, program.kind).then(() => { void refresh(); closeLibrary(); }) }, `${program.kind}-${program.target}`)) })] });
     // 3.4.26 (AN1): every app in Steam, always (not only while Core has none of its own). 3.4.27 (AS3, AV7): the rule above
     // homeSteamApps3427; drawn once its inputs are in (appsReady3427).
     if (!ready)
@@ -55903,7 +58016,7 @@ function AppsHomeTab({ locale }) {
         .filter(app => isCouchApp3428(app, isMediaAppName) && !hiddenIds.has(`steam:${app.appid}`));
     const ownApps = shortcuts.filter(item => !isUtilityApp3428(item.name) && !hiddenIds.has(item.id));
     const empty = !ownApps.length && !media.length;
-    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), "data-core-apps-in": shown ? "1" : "0", children: [SP_JSX.jsx("style", { children: css$f }), empty ? SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }) : null, SP_JSX.jsxs(Focusable$z, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [ownApps.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id)), media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", "data-core-apps-kind": app.kind, style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, icon: steamAppIcon(app.appid), words: { open: copy.open, options: copy.options }, onPress: () => runSteamApp(app.appid), onOptions: () => hideOptions({ id: `steam:${app.appid}`, name: app.name }) }) }, `steam-${app.appid}`)), SP_JSX.jsx(AppTile, { id: "task-manager", title: hubCopy(locale).switcher, Fallback: FiActivity, words: { open: copy.open }, onPress: () => { openTaskManager3426(); } }), SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp, options: words3428.hidden }, onPress: () => void openLibrary(), onOptions: showHidden })] })] });
+    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), "data-core-apps-in": shown ? "1" : "0", children: [SP_JSX.jsx("style", { children: css$f }), empty ? SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }) : null, SP_JSX.jsxs(Focusable$A, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [ownApps.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id)), media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", "data-core-apps-kind": app.kind, style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, icon: steamAppIcon(app.appid), words: { open: copy.open, options: copy.options }, onPress: () => runSteamApp(app.appid), onOptions: () => hideOptions({ id: `steam:${app.appid}`, name: app.name }) }) }, `steam-${app.appid}`)), SP_JSX.jsx(AppTile, { id: "task-manager", title: hubCopy(locale).switcher, Fallback: FiActivity, words: { open: copy.open }, onPress: () => { openTaskManager3426(); } }), SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp, options: words3428.hidden }, onPress: () => void openLibrary(), onOptions: showHidden })] })] });
 }
 
 // Eternal Core 3.3.9: the Consoles tab's tiles (docs/eternal/CORE-UI.md, "The Consoles tab"). Every console in the
@@ -56854,7 +58967,7 @@ function wantConsoleHeroes(slugs) {
 // 3.4.23 (AA1): a club pick's tag on the Consoles row, a frosted obsidian pill; (AA2) Recents' title colour.
 const HOME_PICK_PILL = { fill: "rgba(8,10,14,.82)", dotPx: 5, insetPx: 8 };
 const HOME_RECENTS_TITLE_COLOR = "#F5F7FA";
-const { Focusable: Focusable$y, Navigation: Navigation$f } = CompatUI;
+const { Focusable: Focusable$z, Navigation: Navigation$f } = CompatUI;
 const steamWindow$2 = () => window;
 // 3.3.11: Steam's own route builders for a collection, looked up once in Steam's modules (route tables nest two or
 // three levels deep); coreConsoles.ts calls only short one-argument builders whose source builds a collection path.
@@ -57190,7 +59303,7 @@ function GameTile({ appid, autoFocus, onFocus }) {
     const fallbackName = tileShowsName(layers) ? appName$1(appid) : "";
     // 3.4.24 (TV review 487c78c1): a tile drawn from portrait art has no backing of its own (letterboxBars above crops the
     // case's bars; nothing gunmetal shows around or under the art either).
-    return SP_JSX.jsx(Focusable$y, { className: layers.kind === "portrait" ? "core-tile core-tile-art" : "core-tile", focusable: true, noFocusRing: true, "aria-label": appName$1(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$z, { className: layers.kind === "portrait" ? "core-tile core-tile-art" : "core-tile", focusable: true, noFocusRing: true, "aria-label": appName$1(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait"), style: bars ? { objectViewBox: `inset(${pct(bars.top)} 0 ${pct(bars.bottom)} 0)` } : undefined, onLoad: (event) => { const found = readLetterbox(event?.currentTarget); if (found)
                     setTrim({ src: layers.src, ...found }); } }, layers.src)
             : tileShowsName(layers)
@@ -57211,13 +59324,13 @@ function ConsoleTile({ card, logo, hero, tag, autoFocus, onFocus }) {
         return undefined;
     } }, [card.name]);
     const mark = !logoFailed && logo ? logo : icon;
-    return SP_JSX.jsxs(Focusable$y, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": tag.event, children: tag.label })] });
+    return SP_JSX.jsxs(Focusable$z, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": tag.event, children: tag.label })] });
 }
 // A club pick the user owns, leading the Consoles row: the game's hero (else its box art) at the console tiles' size,
 // the pick's tag at the top; A opens the game page.
 function PickTile({ pick, autoFocus, onFocus }) {
     const art = _global_SP_REACT.useMemo(() => favoriteArt(pick.appId, steamWindow$2().appStore), [pick.appId]);
-    return SP_JSX.jsxs(Focusable$y, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": pick.event, children: pick.label })] });
+    return SP_JSX.jsxs(Focusable$z, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": pick.event, children: pick.label })] });
 }
 // The club's owned picks for the Consoles row, from the Club's own data (refreshed hourly by clubStore.ts; no extra fetch).
 function useConsolePicks() {
@@ -57396,9 +59509,9 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
         setHomePage(next);
     };
     const locale = getLocale();
-    return SP_JSX.jsxs(Focusable$y, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero$1, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade", "data-core-backdrop": "home-tint" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), SP_JSX.jsx(HeroTitle, { title: rowItemTitle(items[index]) }), !items.length
-                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$y, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
-                : SP_JSX.jsx(Focusable$y, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
+    return SP_JSX.jsxs(Focusable$z, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero$1, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade", "data-core-backdrop": "home-tint" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), SP_JSX.jsx(HeroTitle, { title: rowItemTitle(items[index]) }), !items.length
+                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$z, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
+                : SP_JSX.jsx(Focusable$z, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
                         const first = autoFocus && i === 0, onFocus = () => setFocused(i);
                         if (item.kind === "pick")
                             return SP_JSX.jsx(PickTile, { pick: item.pick, autoFocus: first, onFocus: onFocus }, itemKey(item));
@@ -57422,7 +59535,7 @@ function ConsoleScreenTwo({ getLocale, asTab = false }) {
     // 3.4.19 (W23): the focused game's title above the shelf (Home's hero title, title only); none before a game is focused.
     const [focusedGame, setFocusedGame] = _global_SP_REACT.useState(0);
     const title = focusedGame ? heroTitleOf(steamWindow$2().appStore?.GetAppOverviewByAppID?.(focusedGame)) : "";
-    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs("div", { className: "core-recents-head", "data-core-recents-head": "", children: [SP_JSX.jsx(HeroTitle, { title: title }), card ? SP_JSX.jsx("span", { className: "core-recents-context", "data-core-recents-context": "", children: `${card.name} · ${recentsLabel(getLocale())}` }) : null] }) : null, games.length ? SP_JSX.jsxs(Focusable$y, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => setFocusedGame(game.appid) }, game.appid)), card ? SP_JSX.jsx(Focusable$y, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
+    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs("div", { className: "core-recents-head", "data-core-recents-head": "", children: [SP_JSX.jsx(HeroTitle, { title: title }), card ? SP_JSX.jsx("span", { className: "core-recents-context", "data-core-recents-context": "", children: `${card.name} · ${recentsLabel(getLocale())}` }) : null] }) : null, games.length ? SP_JSX.jsxs(Focusable$z, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => setFocusedGame(game.appid) }, game.appid)), card ? SP_JSX.jsx(Focusable$z, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
 }
 class HomeScreenBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -57660,7 +59773,7 @@ function daysLeftText(locale, days) {
 // Log completion (X: with Eternal-Assemble loaded, the pick's Discord thread opens with /completed ready) and Open in
 // Library (Y), the user's standing with the top three, what is coming up, and nominations.
 // Core palette: black with the Starfield, square gunmetal cards, focus lifts with the crimson bar, steel text.
-const { Focusable: Focusable$x, DialogButton: DialogButton$r, Navigation: Navigation$e, TextField: TextField$6 } = CompatUI;
+const { Focusable: Focusable$y, DialogButton: DialogButton$s, Navigation: Navigation$e, TextField: TextField$7 } = CompatUI;
 function pickAction(match, state) {
     if (!match)
         return "open";
@@ -57860,7 +59973,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
             openClubPage(pick.url, url => Navigation$e?.NavigateToExternalWeb?.(url));
     };
     const chip = !match ? copy.notInLibrary : action === "play" ? `✓ ${copy.inLibrary}` : more.notInstalled;
-    return SP_JSX.jsxs(Focusable$x, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })
+    return SP_JSX.jsxs(Focusable$y, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })
                     : SP_JSX.jsx("span", { className: "ph-club-badge", children: pick.platform || "?" }) }), SP_JSX.jsxs("div", { className: "ph-club-details", children: [SP_JSX.jsx("div", { className: "ph-club-tag", children: pick.label }), SP_JSX.jsx("div", { className: "ph-club-title", children: pick.title }), SP_JSX.jsxs("div", { className: "ph-club-meta", children: [meta, meta ? " · " : "", SP_JSX.jsx("span", { className: left.soon ? "soon" : undefined, children: left.text }), beaten ? ` · ${beaten}` : ""] }), SP_JSX.jsx("span", { className: `ph-club-chip${action === "play" ? " owned" : ""}`, children: chip })] })] });
 }
 // 3.4.3: with no club name yet, the Standing card asks for it: A on the field opens Steam's on-screen keyboard.
@@ -57885,11 +59998,11 @@ function NameEntry({ copy, more }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(Focusable$x, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", onFocusCapture: (event) => { try {
+    return SP_JSX.jsxs(Focusable$y, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", onFocusCapture: (event) => { try {
             event?.target?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
         }
-        catch { /* Stays. */ } }, children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsxs(Focusable$x, { className: "ph-club-name-row", "flow-children": "row", children: [SP_JSX.jsx(TextField$6, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
-                            void save(); } }), SP_JSX.jsx(DialogButton$r, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave })] }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
+        catch { /* Stays. */ } }, children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-name-row", "flow-children": "row", children: [SP_JSX.jsx(TextField$7, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
+                            void save(); } }), SP_JSX.jsx(DialogButton$s, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave })] }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
 }
 function Standing({ member, name, top, copy, more }) {
     const leaders = top.slice(0, 3).map(row => `${row.name} ${row.beaten}`).join(" · ");
@@ -57957,7 +60070,7 @@ function ClubTab({ locale, getLocale }) {
     const name = feed?.display_name ?? state.settings?.display_name ?? "";
     const open = (target) => { if (target)
         openGamePage(target.appId, (path) => Navigation$e?.Navigate?.(path)); };
-    return SP_JSX.jsxs(Focusable$x, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$e }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$x, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$x, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$x, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$x, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$x, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$x, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$x, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
+    return SP_JSX.jsxs(Focusable$y, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$e }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$y, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$y, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
 }
 
 // Eternal Core: whether Home shows the Club tab. False while the "Show the Club tab" setting is off, and until
@@ -57975,7 +60088,7 @@ function clubAvailable() {
 
 // Eternal Core: the Club's settings (Quick Access > Core): "Show the Club tab" (on by default) and the member's
 // club display name, typed once with Steam's on-screen keyboard (Steam opens it when the field is activated).
-const { Focusable: Focusable$w, ToggleField: ToggleField$d, TextField: TextField$5, DialogButton: DialogButton$q } = CompatUI;
+const { Focusable: Focusable$x, ToggleField: ToggleField$d, TextField: TextField$6, DialogButton: DialogButton$r } = CompatUI;
 function ClubSettings({ locale }) {
     const copy = clubCopy(locale);
     const state = _global_SP_REACT.useSyncExternalStore(subscribeClub, clubState, clubState);
@@ -58000,8 +60113,8 @@ function ClubSettings({ locale }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(Focusable$w, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx(ToggleField$d, { label: copy.setting, description: copy.settingHint, bottomSeparator: "none", checked: settings?.enabled !== false, disabled: busy || !settings, onChange: (enabled) => void save(enabled, settings?.display_name ?? "") }), SP_JSX.jsx(TextField$5, { label: copy.nameLabel, value: value, disabled: busy || !settings, onChange: (event) => setName(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
-                    void save(settings?.enabled !== false, value); } }), SP_JSX.jsx(DialogButton$q, { disabled: busy || !settings || value.trim() === (settings?.display_name ?? ""), onClick: () => void save(settings?.enabled !== false, value), children: copy.nameSave })] });
+    return SP_JSX.jsxs(Focusable$x, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx(ToggleField$d, { label: copy.setting, description: copy.settingHint, bottomSeparator: "none", checked: settings?.enabled !== false, disabled: busy || !settings, onChange: (enabled) => void save(enabled, settings?.display_name ?? "") }), SP_JSX.jsx(TextField$6, { label: copy.nameLabel, value: value, disabled: busy || !settings, onChange: (event) => setName(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
+                    void save(settings?.enabled !== false, value); } }), SP_JSX.jsx(DialogButton$r, { disabled: busy || !settings || value.trim() === (settings?.display_name ?? ""), onClick: () => void save(settings?.enabled !== false, value), children: copy.nameSave })] });
 }
 
 // Eternal Core: the Club tab's public surface for Home and Jarvis.
@@ -58023,7 +60136,7 @@ const FAVORITE_TILE = { across: 8, gap: 20 };
 // 3.4.19 (W13): the least gap between Favorites' rows, past the farthest a focused cover reaches up (coverFocusReach:
 // about 12 px for a 217 px cover at the TV's 1348 x 758) plus a margin: Steam's spatial navigation reads the moved box.
 const FAVORITE_ROW_GAP_MIN_PX = 22;
-const { Focusable: Focusable$v, Navigation: Navigation$d } = CompatUI;
+const { Focusable: Focusable$w, Navigation: Navigation$d } = CompatUI;
 // The Club tab (src/club/): registered through Home's registry like any other module's tab; shown once the Club is on
 // and has data (clubAvailable), re-checked whenever the Club's store changes.
 try {
@@ -58102,7 +60215,7 @@ function FavoriteTile({ app }) {
         Navigation$d?.Navigate?.(`/library/app/${app.appid}`);
     }
     catch { /* Stay on Home. */ } };
-    return SP_JSX.jsx(Focusable$v, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$w, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
             : tileShowsName(layers)
                 // 3.4.0: no art at all (a shortcut Steam never fetched art for): Core's name tile, never a bare box.
@@ -58115,8 +60228,8 @@ function Favorites({ locale }) {
     const apps = favoriteApps(favoritesCollection(steamWindow$1().collectionStore), 200, collectorFavorites(userCollections()));
     // 3.3.10: empty, one line of hint text where the grid would start.
     if (!apps.length)
-        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$v, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$v, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
+        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$w, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$w, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
 }
 class HomeBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -58177,7 +60290,7 @@ function CoreHomeTabs({ native, getLocale, render }) {
     return SP_JSX.jsx(HomeBoundary, { fallback: fallback, children: render(tree) });
 }
 
-const { Focusable: Focusable$u, Navigation: Navigation$c } = CompatUI;
+const { Focusable: Focusable$v, Navigation: Navigation$c } = CompatUI;
 let config$1 = { enabled: true, country: "auto" };
 const listeners$9 = new Set();
 const subscribe$1 = (f) => { listeners$9.add(f); return () => { listeners$9.delete(f); }; };
@@ -58229,7 +60342,7 @@ function NewsCard({ item, width, height, locale, skin }) {
     const [missing, setMissing] = _global_SP_REACT.useState(false);
     const c = skin.classes;
     const date = item.published > 0 ? new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" }).format(new Date(item.published * 1000)) : "";
-    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$u, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
+    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$v, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
                     if (/^https?:\/\//i.test(item.url))
                         Navigation$c.NavigateToExternalWeb(item.url);
                 }, children: [SP_JSX.jsx("div", { className: `${c.EventImageWrapper} ph-news-cover`, style: { height: Math.round(width * 9 / 16), minHeight: Math.round(width * 9 / 16), flexShrink: 0 }, "data-logo": fallback, children: !missing ? SP_JSX.jsx("img", { className: `${c.EventImage} ph-news-image`, loading: "lazy", alt: "", src: fallback ? item.logo : item.image, onError: () => fallback ? setMissing(true) : setFallback(true) }) : SP_JSX.jsx("span", { children: item.source }) }), SP_JSX.jsxs("div", { className: `${c.EventInfo} ph-news-info`, children: [SP_JSX.jsx("div", { className: "ph-news-date", children: date }), SP_JSX.jsx("div", { className: `${c.Title} ph-news-title`, children: item.title })] })] })] });
@@ -58794,7 +60907,7 @@ function restartPromptText(state, locale, remembered = []) {
 // the page underneath must never restart the PC (a game's unsaved progress, a download, a stream would go with it);
 // B is Later too. Restart now is one press to the left. Watched from plugin load (startRestartPrompt), so it appears
 // wherever the user is, once per job, never during a game (it waits for the game to end).
-const { ModalRoot: ModalRoot$5, DialogButton: DialogButton$p, Focusable: Focusable$t, showModal: showModal$f } = CompatUI;
+const { ModalRoot: ModalRoot$5, DialogButton: DialogButton$q, Focusable: Focusable$u, showModal: showModal$f } = CompatUI;
 const RESTART_PROMPT_ATTRIBUTE = "data-core-restart-prompt";
 const css$b = `
 [${RESTART_PROMPT_ATTRIBUTE}]{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:min(640px,86vw);padding:30px 32px 26px;background:${CORE.black};border:1px solid ${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;color:${CORE.steel};font-family:"Motiva Sans","Segoe UI",sans-serif}
@@ -58833,7 +60946,7 @@ function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, closeMod
         catch { /* Steam keeps its own focus. */ } }, 60);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsxs(ModalRoot$5, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$b }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$t, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$p, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$p, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$p, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot$5, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$b }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$u, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$q, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$q, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$q, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
 }
 function readAnswered() {
     try {
@@ -59491,6 +61604,17 @@ function currentJarvisTabId() {
     try {
         const hook = host$3.DeckyPluginLoader?.tabsHook ?? host$3.__TABS_HOOK_INSTANCE;
         const registered = hook?.tabs?.find((tab) => tab?.__shortcutsPlugin === "Jarvis");
+        if (registered && Number.isSafeInteger(Number(registered.id)))
+            return Number(registered.id);
+    }
+    catch { /* Core's own id. */ }
+    return undefined;
+}
+// 3.5.4: Core's Home tab the same way (undefined when Core owns it, under core3504Home.ts HOME_TAB_ID).
+function currentHomeTabId() {
+    try {
+        const hook = host$3.DeckyPluginLoader?.tabsHook ?? host$3.__TABS_HOOK_INSTANCE;
+        const registered = hook?.tabs?.find((tab) => tab?.__shortcutsPlugin === "Home");
         if (registered && Number.isSafeInteger(Number(registered.id)))
             return Number(registered.id);
     }
@@ -62654,6 +64778,205 @@ function triggerCoreSleep(doc, suspend, log, options = {}) {
     }
 }
 
+// Eternal Core 3.5.4, the Home pane (docs/eternal/CORE-UI.md "3.5.4 Home pane"): Quick Access > Home, Core's own tab after
+// Jarvis's. The house through the agent only (core_home_* in main.py, MarkIIIHost.HomePane.cs): lights with brightness and
+// colour temperature, switches, input booleans, fans, automations (enable, Run now), scripts, scenes and sensors, plus the
+// household's security entities shown with their state and never driven (locks, alarm panels, garage doors and covers:
+// they need the phone). Option B rows from Eternal's kit, crimson #E0314A, the #4B545D plate, Core's Tabler icons. The
+// state is read every 30 s while the pane is on screen and not at all once it closes. The pure half is core3504Home.ts.
+// Ideas from HA Deck (BSD-3-Clause, (c) 2026 Marker284); no HA Deck code.
+const { Focusable: Focusable$t, DialogButton: DialogButton$p, SliderField: SliderField$4, TextField: TextField$5 } = CompatUI;
+const { useCallback: useCallback$3, useEffect: useEffect$8, useRef: useRef$3, useState: useState$8 } = _global_SP_REACT;
+let sheet$1;
+const homeSheet = () => (sheet$1 ?? (sheet$1 = kitCss + "\n" + homeCss(coreFocus("row", { important: true }), coreFocus("under", { important: true }))));
+const ICONS = { light: TbBulb, toggle: TbToggleRight, automation: TbRobot, script: TbScript, scene: TbPalette, sensor: TbTemperature, security: TbShieldLock };
+function useHomeState(picker, rootRef) {
+    const [view, setView] = useState$8(undefined);
+    const load = useCallback$3(() => {
+        call("core_home_state", picker).then(answer => setView(parseHomeState(answer))).catch(() => setView(null));
+    }, [picker]);
+    useEffect$8(() => {
+        const doc = () => { try {
+            return rootRef.current?.ownerDocument ?? document;
+        }
+        catch {
+            return undefined;
+        } };
+        const refresh = createHomeRefresh({
+            load,
+            visible: () => doc()?.hidden !== true,
+            schedule: (callback, ms) => window.setTimeout(callback, ms),
+            cancel: timer => window.clearTimeout(timer),
+            onVisibility: listener => {
+                const target = doc();
+                try {
+                    target?.addEventListener?.("visibilitychange", listener);
+                }
+                catch { /* The timer still stops when the pane unmounts. */ }
+                return () => { try {
+                    target?.removeEventListener?.("visibilitychange", listener);
+                }
+                catch { /* Gone. */ } };
+            },
+        });
+        return () => refresh.stop();
+    }, [load]);
+    return [view, next => setView(next), load];
+}
+function Section({ kind, title }) {
+    const Icon = kind ? ICONS[kind] : null;
+    return SP_JSX.jsxs("div", { className: "eternal-kit-section", role: "heading", "aria-level": 3, "data-eternal-kit": "section", children: [Icon ? SP_JSX.jsx(Icon, { "aria-hidden": "true" }) : null, title] });
+}
+function StatusBlock({ view, words }) {
+    const lines = homeStatusLines(view, words);
+    if (!lines)
+        return null;
+    const open = () => {
+        try {
+            CompatUI.Navigation?.CloseSideMenus?.();
+        }
+        catch { /* Settings still opens. */ }
+        openSettingsLink("home-assistant");
+    };
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(KitHint, { tone: "attention", children: lines.title }), SP_JSX.jsx(KitHint, { children: lines.hint }), lines.settings ? SP_JSX.jsx(KitRow, { testId: "home-open-settings", label: words.openSettings, onActivate: open }) : null] });
+}
+// One entity: the row (a switch for lights and toggles, a value otherwise), Run now beside an automation, and for a light
+// that is on its brightness and colour temperature sliders.
+function EntityRow({ entity, words, onPress }) {
+    const press = rowPress(entity);
+    const isSwitch = press === "toggle";
+    const Icon = ICONS[entity.kind];
+    const value = entityValue(entity, words);
+    const description = entity.kind === "light" && entity.on && entity.brightness !== null ? value : entity.kind === "security" ? words.phoneOnly : "";
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$t, { className: "core-home-entity", "flow-children": "row", "data-core-home-entity": entity.id, "data-core-home-kind": entity.kind, "data-core-home-control": press ? "true" : "false", children: [SP_JSX.jsxs(DialogButton$p, { className: "eternal-kit-row", role: isSwitch ? "switch" : undefined, "aria-checked": isSwitch ? entity.on === true : undefined, "aria-disabled": press ? undefined : true, onClick: () => { if (press)
+                            onPress(entity, press); }, children: [SP_JSX.jsx(Icon, { className: "core-home-icon", "data-on": entity.on === true ? "true" : "false", "aria-hidden": "true" }), SP_JSX.jsxs("span", { className: "eternal-kit-row-text", children: [SP_JSX.jsx("span", { className: "eternal-kit-row-label", children: entity.name }), description ? SP_JSX.jsx("span", { className: "eternal-kit-row-desc", children: description }) : null] }), isSwitch ? SP_JSX.jsx("span", { className: "eternal-kit-switch", "data-kit-on": entity.on === true ? "true" : "false", "aria-hidden": "true" })
+                                : SP_JSX.jsxs("span", { className: "eternal-kit-row-value", children: [entity.kind === "security" ? SP_JSX.jsx(TbLock, { className: "core-home-lock", "aria-hidden": "true" }) : null, value] })] }), entity.kind === "automation" && press ? SP_JSX.jsx(DialogButton$p, { className: "core-home-action", onClick: () => onPress(entity, "trigger"), children: words.runNow }) : null] }), entity.kind === "light" && entity.on && entity.controllable && entity.available ? SP_JSX.jsx(LightSliders, { entity: entity, words: words, onPress: onPress }) : null] });
+}
+// Sliders send when they stop moving (350 ms), so a sweep is one call, not twenty.
+function LightSliders({ entity, words, onPress }) {
+    const [brightness, setBrightness] = useState$8(entity.brightness ?? 100);
+    const [kelvin, setKelvin] = useState$8(entity.kelvin ?? Math.round((entity.minKelvin + entity.maxKelvin) / 200) * 100);
+    const timers = useRef$3({});
+    useEffect$8(() => { if (entity.brightness !== null)
+        setBrightness(entity.brightness); }, [entity.brightness]);
+    useEffect$8(() => { if (entity.kelvin !== null)
+        setKelvin(entity.kelvin); }, [entity.kelvin]);
+    useEffect$8(() => () => { for (const timer of Object.values(timers.current))
+        window.clearTimeout(timer); }, []);
+    const later = (action, value) => {
+        window.clearTimeout(timers.current[action]);
+        timers.current[action] = window.setTimeout(() => onPress(entity, action, value), 350);
+    };
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [entity.supportsBrightness ? SP_JSX.jsx("div", { className: "core-home-slider", "data-core-home-slider": "brightness", children: SP_JSX.jsx(SliderField$4, { bottomSeparator: "none", label: words.brightness, min: 1, max: 100, step: 5, value: brightness, showValue: true, valueSuffix: "%", onChange: (value) => { setBrightness(value); later("brightness", value); } }) }) : null, entity.supportsColorTemp ? SP_JSX.jsx("div", { className: "core-home-slider", "data-core-home-slider": "kelvin", children: SP_JSX.jsx(SliderField$4, { bottomSeparator: "none", label: words.warmth, min: entity.minKelvin, max: entity.maxKelvin, step: 100, value: kelvin, showValue: true, valueSuffix: " K", onChange: (value) => { setKelvin(value); later("colorTemp", value); } }) }) : null] });
+}
+// The picker: every entity Home could show, by room when Home Assistant gives rooms (else by kind); each is a switch that
+// adds it to Home or takes it away, saved at once (config.json, so the console backup keeps it).
+function HomePicker({ locale, onDone }) {
+    const words = homeCopy(locale);
+    const root = useRef$3(null);
+    const [view] = useHomeState(true, root);
+    const [favorites, setFavorites] = useState$8(null);
+    const [note, setNote] = useState$8("");
+    const chosen = favorites ?? view?.favorites ?? [];
+    const flip = (id) => {
+        const next = toggleFavorite(chosen, id);
+        if (next.length === chosen.length && !chosen.includes(id)) {
+            setNote(words.full);
+            return;
+        }
+        setNote("");
+        setFavorites(next);
+        void call("core_home_favorites", next)
+            .then(answer => { if (answer?.ok === true && Array.isArray(answer.favorites))
+            setFavorites(answer.favorites);
+        else
+            setNote(words.failed); })
+            .catch(() => setNote(words.failed));
+    };
+    const groups = view && view.status === "ok" ? pickerGroups(view.entities, view.areas, words) : [];
+    return SP_JSX.jsx("div", { ref: root, className: "core-home core-home-picker", "data-core-home-picker": view?.status ?? "loading", "data-core-home-chosen": chosen.length, children: SP_JSX.jsxs(Focusable$t, { className: "eternal-kit", "flow-children": "column", children: [onDone ? SP_JSX.jsx(KitRow, { testId: "home-picker-done", label: words.done, value: words.chosen.replace("{n}", String(chosen.length)).replace("{max}", String(HOME_MAX_FAVORITES)), onActivate: onDone }) : null, view === undefined ? SP_JSX.jsx(KitHint, { children: words.loading }) : SP_JSX.jsx(StatusBlock, { view: view, words: words }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, groups.map(group => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx(Section, { title: group.title }), group.items.map(entity => SP_JSX.jsx(KitToggle, { testId: "home-pick:" + entity.id, label: entity.name, description: entity.security ? `${entityValue(entity, words)} · ${words.phoneOnly}` : entityValue(entity, words), checked: chosen.includes(entity.id), onChange: () => flip(entity.id) }, entity.id))] }, group.title))] }) });
+}
+// Quick Access > Home.
+function HomePane({ locale }) {
+    const words = homeCopy(locale());
+    const root = useRef$3(null);
+    const [picking, setPicking] = useState$8(false);
+    const [view, setView, load] = useHomeState(false, root);
+    const [note, setNote] = useState$8("");
+    const reload = useRef$3(undefined);
+    useEffect$8(() => () => window.clearTimeout(reload.current), []);
+    const press = (entity, action, value) => {
+        setNote("");
+        void call("core_home_service", entity.id, action, value ?? null).then(answer => {
+            setNote(serviceNote(answer, words));
+            const changed = parseHomeEntity(answer?.entity);
+            if (changed && view)
+                setView({ ...view, entities: view.entities.map(item => item.id === changed.id ? { ...changed, area: item.area } : item) });
+            // Home Assistant can take a moment to report the new state: read again once, shortly after.
+            window.clearTimeout(reload.current);
+            reload.current = window.setTimeout(load, 1200);
+        }).catch(() => setNote(words.failed));
+    };
+    if (picking) {
+        return SP_JSX.jsxs("div", { className: "core-home-tab", "data-core-home-pane": "picker", "data-core-home-state": "picker", "data-core-home-count": "0", "data-core-home-domains": "", style: { padding: "4px 0 16px", boxSizing: "border-box" }, children: [SP_JSX.jsx("style", { children: homeSheet() }), SP_JSX.jsx(HomePicker, { locale: locale(), onDone: () => { setPicking(false); load(); } })] });
+    }
+    const state = view === undefined ? "loading" : view === null ? "unreachable" : view.status;
+    const entities = view?.status === "ok" ? view.entities : [];
+    return SP_JSX.jsxs("div", { ref: root, className: "core-home-tab", "data-core-home-pane": "main", "data-core-home-state": state, "data-core-home-count": entities.length, "data-core-home-domains": view?.domains.join(" ") ?? "", style: { padding: "4px 0 16px", boxSizing: "border-box" }, children: [SP_JSX.jsx("style", { children: homeSheet() }), SP_JSX.jsx("div", { className: "core-home", children: SP_JSX.jsxs(Focusable$t, { className: "eternal-kit", "flow-children": "column", children: [view === undefined ? SP_JSX.jsx(KitHint, { children: words.loading }) : SP_JSX.jsx(StatusBlock, { view: view, words: words }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, homeGroups(entities).map(group => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx(Section, { kind: group.kind, title: words[group.kind] }), group.items.map(entity => SP_JSX.jsx(EntityRow, { entity: entity, words: words, onPress: press }, entity.id)), group.kind === "security" ? SP_JSX.jsx(KitHint, { children: words.securityHint }) : null] }, group.kind)), view?.status === "ok" && !view.chosen ? SP_JSX.jsx(KitHint, { children: words.chooseHint }) : null, view?.status === "ok" && missingLine(view, words) ? SP_JSX.jsx(KitHint, { children: missingLine(view, words) }) : null, view?.status === "ok" ? SP_JSX.jsx(KitRow, { testId: "home-choose", label: words.choose, onActivate: () => setPicking(true) }) : null] }) })] });
+}
+// The tab's title, in the language Steam has when Quick Access draws it.
+function HomeTitle({ locale }) {
+    return SP_JSX.jsx(SP_JSX.Fragment, { children: homeCopy(locale()).title });
+}
+function HomeRailIcon() {
+    return SP_JSX.jsx(TbHome, { style: { width: "1em", height: "1em" } });
+}
+// Settings > Core > Home Assistant: Home's connection (Jarvis's address and token: one connection for both) and the
+// picker. The token is typed with Steam's keyboard and sealed by the agent (core_jarvis_secret); it is never shown again.
+function HomeSettings3504({ locale }) {
+    const words = homeCopy(locale);
+    const root = useRef$3(null);
+    const [view, , load] = useHomeState(false, root);
+    const [picking, setPicking] = useState$8(false);
+    const [address, setAddress] = useState$8("");
+    const [token, setToken] = useState$8("");
+    const [busy, setBusy] = useState$8(false);
+    const [note, setNote] = useState$8("");
+    useEffect$8(() => { if (view?.address)
+        setAddress(current => current || view.address); }, [view?.address]);
+    const saveAddress = async () => {
+        const clean = address.trim();
+        if (!clean || busy)
+            return;
+        setBusy(true);
+        setNote("");
+        const answer = await call("core_jarvis_connection", "", /^[a-z][a-z0-9+.-]*:\/\//i.test(clean) ? clean : `http://${clean}`).catch(() => undefined);
+        setBusy(false);
+        if (answer?.ok)
+            load();
+        else
+            setNote(words.failed);
+    };
+    const saveToken = async () => {
+        const value = token.trim();
+        if (!value || busy)
+            return;
+        setBusy(true);
+        setNote("");
+        const answer = await call("core_jarvis_secret", "haToken", value).catch(() => undefined);
+        setBusy(false);
+        setToken("");
+        if (answer?.ok)
+            load();
+        else
+            setNote(words.failed);
+    };
+    return SP_JSX.jsxs("div", { ref: root, className: "core-home core-home-settings", "data-core-home-settings": view?.status ?? "loading", children: [SP_JSX.jsx("style", { children: homeSheet() }), SP_JSX.jsxs(Focusable$t, { className: "eternal-kit", "flow-children": "column", children: [SP_JSX.jsx(Section, { title: words.settingsTitle }), SP_JSX.jsx(KitHint, { children: words.settingsHint }), view && view.status !== "ok" ? SP_JSX.jsx(KitHint, { tone: "attention", children: homeStatusLines(view, words)?.title ?? "" }) : null, SP_JSX.jsxs(Focusable$t, { className: "eternal-kit-plate", "flow-children": "column", "data-core-home-setup": "address", children: [SP_JSX.jsx(TextField$5, { label: words.address, value: address, disabled: busy, onChange: (event) => setAddress(String(event?.target?.value ?? "").slice(0, 512)), onKeyDown: (event) => { if (event?.key === "Enter")
+                                    void saveAddress(); } }), SP_JSX.jsx(DialogButton$p, { className: "core-home-action", disabled: busy || !address.trim() || address.trim() === view?.address, onClick: () => void saveAddress(), children: words.save })] }), SP_JSX.jsxs(Focusable$t, { className: "eternal-kit-plate", "flow-children": "column", "data-core-home-setup": "token", children: [SP_JSX.jsx(TextField$5, { label: words.token, bIsPassword: true, value: token, disabled: busy, onChange: (event) => setToken(String(event?.target?.value ?? "").slice(0, 4096)), onKeyDown: (event) => { if (event?.key === "Enter")
+                                    void saveToken(); } }), SP_JSX.jsx(DialogButton$p, { className: "core-home-action", disabled: busy || !token.trim(), onClick: () => void saveToken(), children: words.save })] }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, picking ? SP_JSX.jsx(HomePicker, { locale: locale, onDone: () => setPicking(false) })
+                        : SP_JSX.jsx(KitRow, { testId: "home-settings-choose", label: words.choose, description: words.chooseHint, disabled: view?.status !== "ok", onActivate: () => setPicking(true) })] })] });
+}
+
 const registryHost = globalThis;
 const registryKey = Symbol.for('playhub.qam.documents.v1');
 const documentRegistry = registryHost[registryKey] ?? (registryHost[registryKey] = { documents: new Map(), listeners: new Set() });
@@ -62984,10 +65307,13 @@ function installStandaloneQam(hook, options, isVisible) {
                     tabs.unshift(created[0]);
                 }
             }
-            // Extra tabs (Jarvis) go right after Core's, or first when Core's is hidden.
+            // Extra tabs (Jarvis, then Home since 3.5.4) go right after Core's in their order, or first when Core's is hidden.
+            let placed = 0;
             for (const extra of extras) {
-                if (tabs.some((tab) => String(tab.key) === String(extra.id)))
+                if (tabs.some((tab) => String(tab.key) === String(extra.id))) {
+                    placed++;
                     continue;
+                }
                 record.extras ?? (record.extras = new Map());
                 const known = record.extras.get(extra.id);
                 const created = known ? [known] : [];
@@ -62997,7 +65323,8 @@ function installStandaloneQam(hook, options, isVisible) {
                 record.extras.set(extra.id, created[0]);
                 own.add(created[0]);
                 const core = tabs.findIndex((tab) => String(tab.key) === String(TAB_ID));
-                tabs.splice(core >= 0 ? core + 1 : 0, 0, created[0]);
+                tabs.splice((core >= 0 ? core + 1 : 0) + placed, 0, created[0]);
+                placed++;
             }
             layout.afterRender(tabs, visible);
             deckyHost.afterRender(tabs, visible);
@@ -73679,14 +76006,17 @@ function qamPageIs(id) {
     catch {
         return false;
     } });
-    const core = has("[data-core-quick-panel], .ph-controls"), jarvis = has(".core-jarvis.tab");
+    const core = has("[data-core-quick-panel], .ph-controls"), jarvis = has(".core-jarvis.tab"), home = has("[data-core-home-pane]");
     const own = ownQamTabs();
     const coreId = Number.isSafeInteger(own.core) ? own.core : 0x50484B, jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : 0x4A5256;
+    const homeId = Number.isSafeInteger(own.home) ? own.home : 0x484D45; // 3.5.4: Core's Home tab
     if (id === coreId)
         return core;
     if (id === jarvisId)
         return jarvis;
-    return !core && !jarvis;
+    if (id === homeId)
+        return home;
+    return !core && !jarvis && !home;
 }
 // 3.4.3 (3.4.2 TV: Downloads and Media saved blank, though both work when opened): their own content, or their empty
 // state, is drawn: enough text and boxes in the page's area under the top bar, no loading throbber.
@@ -74399,6 +76729,12 @@ function ownQamTabs() {
         }
         catch {
             return undefined;
+        } })(),
+        home: (() => { try {
+            return currentHomeTabId();
+        }
+        catch {
+            return undefined;
         } })() };
 }
 // Escape only in the window that holds a context menu (the power menu): Escape on Big Picture's page itself would be a
@@ -74639,8 +76975,9 @@ async function startUiTour(locale, resumeRun, options) {
             homeTabs: page => homeTabList(locale, page),
             qamTabShown,
             // 3.4.17 (G8): Quick Access > Core's Usage pane, through Core's own request (never a click).
-            openQuickPane: pane => { if (pane === "usage" || pane === "main" || pane === "players")
+            openQuickPane: pane => { if (pane === "usage" || pane === "main" || pane === "players" || pane === "game")
                 requestQuickPane(pane); },
+            runningGame: () => { const id = Number(window.SteamUIStore?.MainRunningAppID ?? CompatUI?.Router?.MainRunningAppID ?? 0); return Number.isFinite(id) ? id : 0; },
             // 3.4.16 (T1): Steam Settings > Core at a page, through Core's own opener.
             openCoreSettings: category => { openSettingsLink(category); },
             ownQamTabs,
@@ -81175,7 +83512,7 @@ function NotificationsSettings({ locale }) {
         setNext(next + 1);
         void call("core_notify_emit", decorateToast(sample, { locale })).catch(() => undefined);
     };
-    return SP_JSX.jsxs("div", { className: "ph-core-fold", "data-core-settings-notifications": "", children: [state.notifyStandDown && SP_JSX.jsx(Note, { text: text.standDown }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.on, description: text.onHint, checked: settings.enabled, onChange: (on) => void foldState.saveNotify({ enabled: on }) }), SP_JSX.jsx(DropdownItem$4, { label: text.place, layout: "below", bottomSeparator: "none", selectedOption: settings.position, disabled: !settings.enabled, rgOptions: NOTIFY_POSITIONS.map(value => ({ data: value, label: place.options[value] })), onChange: (option) => void foldState.saveNotify({ position: option.data }) }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.sounds, description: words.soundsHint, checked: settings.sounds, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ sounds: on }) }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: words.autoShot, description: words.autoShotHint, checked: settings.auto_screenshot, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ auto_screenshot: on }) }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.volume, description: text.volumeHint, checked: settings.volume_overlay, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ volume_overlay: on }) }), SP_JSX.jsx(ButtonItem$9, { layout: "below", bottomSeparator: "none", description: text.previewHint, disabled: state.notifyStandDown, onClick: preview, children: text.preview }), SP_JSX.jsx(Subhead, { text: text.durations }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.durationsHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(SliderField$2, { bottomSeparator: "none", label: SP_JSX.jsx(InlineValue, { label: text.kinds[kind], value: secondsText(text.seconds, settings.duration_by_kind[kind] / 1000) }), value: settings.duration_by_kind[kind], min: MIN_DURATION_MS, max: MAX_DURATION_MS, step: DURATION_STEP_MS, showValue: false, disabled: !settings.enabled, onChange: (value) => void foldState.saveNotify({ duration_by_kind: { [kind]: value } }) }, `d-${kind}`)), SP_JSX.jsx(Subhead, { text: text.show }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.showHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.kinds[kind], checked: settings.visible_kinds[kind], disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ visible_kinds: { [kind]: on } }) }, `v-${kind}`))] });
+    return SP_JSX.jsxs("div", { className: "ph-core-fold", "data-core-settings-notifications": "", children: [state.notifyStandDown && SP_JSX.jsx(Note, { text: text.standDown }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.on, description: text.onHint, checked: settings.enabled, onChange: (on) => void foldState.saveNotify({ enabled: on }) }), SP_JSX.jsx(DropdownItem$4, { label: text.place, layout: "below", bottomSeparator: "none", selectedOption: settings.position, disabled: !settings.enabled, rgOptions: NOTIFY_POSITIONS.map(value => ({ data: value, label: place.options[value] })), onChange: (option) => void foldState.saveNotify({ position: option.data }) }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.sounds, description: words.soundsHint, checked: settings.sounds, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ sounds: on }) }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: words.autoShot, description: words.autoShotHint, checked: settings.auto_screenshot, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ auto_screenshot: on }) }), SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.volume, description: text.volumeHint, checked: settings.volume_overlay, disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ volume_overlay: on }) }), SP_JSX.jsx(ButtonItem$9, { layout: "below", bottomSeparator: "none", description: text.previewHint, disabled: state.notifyStandDown, onClick: preview, children: text.preview }), SP_JSX.jsx(Subhead, { text: text.durations }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.durationsHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(SliderField$2, { bottomSeparator: "none", label: SP_JSX.jsx(InlineValue, { label: text.kinds[kind], value: secondsText(text.seconds, settings.duration_by_kind[kind] / 1000) }), value: settings.duration_by_kind[kind], min: MIN_DURATION_MS, max: MAX_DURATION_MS, step: DURATION_STEP_MS, showValue: false, disabled: !settings.enabled, onChange: (value) => void foldState.saveNotify({ duration_by_kind: { [kind]: value } }) }, `d-${kind}`)), SP_JSX.jsx(Subhead, { text: text.show }), SP_JSX.jsx("div", { className: "ph-core-fold-hint", style: { margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }, children: text.showHint }), NOTIFY_KINDS.map((kind) => SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: text.kinds[kind], checked: settings.visible_kinds[kind], disabled: !settings.enabled, onChange: (on) => void foldState.saveNotify({ visible_kinds: { [kind]: on } }) }, `v-${kind}`)), SP_JSX.jsx(AchievementSourcesSettings, { locale: locale })] });
 }
 function LaunchScreenSettings({ locale }) {
     const state = useFold();
@@ -81925,6 +84262,7 @@ html .ph-controls [data-core-quick-panel="true"] .ph-quick-overlay{gap:4px;paddi
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-header{min-height:${QUICK_ROW_PX}px}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
+.ph-quick-hint{font-size:13px;line-height:1.4;color:${CORE.hint};padding:2px 4px 6px;white-space:normal}
 /* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
    (coreUiStyles.ts qamRowCss: html[..] <Menu> .DialogButton:not([style*=background]), four classes and an element)
    outranked these (two classes), so every segment kept the row's gunmetal and the active one never turned crimson.
@@ -82519,20 +84857,13 @@ function TvPictureModes({ locale, onPicture }) {
 // Core's "This game" rows (CoreThisGame.tsx: Use these settings, display mode, HDR, frame cap, sound output, volume,
 // controller layout; Eternal's kit rows, applied at once for the running game and put back when it ends), then AMD
 // Anti-Lag and Lossless Scaling when supported. The profile switch, the frame limit and HDR live in "This game".
-function PerGamePane({ locale, game, onBack, onChange }) {
+// 3.5.4 (Core game settings, docs/eternal/GAME-SETTINGS.md): the pane is "Game settings": Back, then one structured pane
+// (CoreGameSettings.tsx): Display & HDR (the Living room rows), AMD Radeon (the frame cap and the driver features the GPU
+// supports), Lossless Scaling, OptiScaler. The old Anti-Lag and Lossless switches moved into their groups.
+function PerGamePane({ locale, game, onBack }) {
     const more = qam348Copy(locale);
-    const living = livingCopy(locale);
-    const [profile, setProfile] = _global_SP_REACT.useState(game.profile);
-    _global_SP_REACT.useEffect(() => setProfile(game.profile), [game.appId, game.profile.enabled, game.profile.frameLimit, game.profile.antiLag, game.profile.lossless, game.profile.hdr]);
-    const change = (patch) => {
-        if (game.appId === null)
-            return;
-        setProfile(current => ({ ...current, ...patch }));
-        void setCoreQuickGame({ appId: game.appId, ...patch }).then(value => { if (value)
-            onChange(value); });
-    };
-    const off = !profile.enabled;
-    return SP_JSX.jsxs(Focusable$a, { className: "ph-quick ph-quick-game", "flow-children": "column", "data-core-quick-panel": "game", "data-core-quick-game": game.appId ?? "", children: [SP_JSX.jsxs(Focusable$a, { className: "ph-quick-header", "flow-children": "row", children: [onBack ? SP_JSX.jsx(DialogButton$7, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }) : null, SP_JSX.jsx("span", { className: "ph-quick-title", children: `${living.thisGame}${game.name ? ` · ${game.name}` : ""}` })] }), game.appId !== null ? SP_JSX.jsx(CoreThisGame, { appId: game.appId, locale: locale, title: false }) : null, game.supported.antiLag || game.supported.lossless ? SP_JSX.jsxs(Focusable$a, { className: `ph-quick-card ph-quick-toggles${off ? " ph-quick-off" : ""}`, "flow-children": "column", children: [game.supported.antiLag ? SP_JSX.jsx(QuickToggle, { id: "anti-lag", label: more.antiLag, on: profile.antiLag, disabled: off || profile.frameLimit !== null, onChange: on => change({ antiLag: on }) }) : null, game.supported.lossless ? SP_JSX.jsx(QuickToggle, { id: "lossless", label: more.lossless, on: profile.lossless, disabled: off, onChange: on => change({ lossless: on }) }) : null] }) : null] });
+    const words = gsCopy(locale);
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-quick ph-quick-game", "flow-children": "column", "data-core-quick-panel": "game", "data-core-quick-game": game.appId ?? "", children: [SP_JSX.jsxs(Focusable$a, { className: "ph-quick-header", "flow-children": "row", children: [onBack ? SP_JSX.jsx(DialogButton$7, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }) : null, SP_JSX.jsx("span", { className: "ph-quick-title", children: `${words.title}${game.name ? ` · ${game.name}` : ""}` })] }), game.appId !== null ? SP_JSX.jsx(CoreGameSettings, { appId: game.appId, locale: locale, title: false }) : null] });
 }
 // 3.4.8 (Display & performance, one control per subject): the performance overlay and the running game's settings, from
 // the agent's /core/quick. Nothing shows when the agent does not support them.
@@ -82568,7 +84899,15 @@ function PerformanceExtras({ locale }) {
     };
     if (!features.overlay && !features.perGame)
         return null;
-    return SP_JSX.jsxs("div", { className: "ph-quick ph-performance-extras", "data-core-performance-extras": "true", children: [features.overlay && quick?.overlay ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$7, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }) : null, features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-corner", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.corner }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.corner, children: quick.overlay.corners.map(corner => SP_JSX.jsx(DialogButton$7, { className: `ph-segment${quick.overlay.corner === corner ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.corner === corner, "data-core-overlay-corner": corner, onClick: () => setCorner(corner), children: perf.corners[corner] }, corner)) })] }) : null, features.overlay && quick?.overlay && quick.overlay.sources.length > 1 ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-source", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.source }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.source, children: quick.overlay.sources.map(source => SP_JSX.jsx(DialogButton$7, { className: `ph-segment${quick.overlay.source === source ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.source === source, "data-core-overlay-source": source, onClick: () => setSource(source), children: source === "core" ? perf.core : perf.steam }, source)) })] }) : null, features.perGame && quick?.game ? SP_JSX.jsx(PerGamePane, { locale: locale, game: quick.game, onChange: setQuick }) : null] });
+    // 3.5.4 (item 3, core3504.ts frameAccessLine): why Core's overlay shows no frame rate, in Core's words.
+    const frames = (() => { try {
+        const state = coreOverlayDriver()?.read();
+        return frameAccessLine(state?.status, parseFrameAccess(state?.frameAccess), locale);
+    }
+    catch {
+        return "";
+    } })();
+    return SP_JSX.jsxs("div", { className: "ph-quick ph-performance-extras", "data-core-performance-extras": "true", children: [features.overlay && quick?.overlay ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$7, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }) : null, features.overlay && quick?.overlay?.source === "core" && quick.overlay.level !== "off" && frames ? SP_JSX.jsx("div", { className: "ph-quick-hint", "data-core-frame-access": "true", role: "status", children: frames }) : null, features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-corner", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.corner }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.corner, children: quick.overlay.corners.map(corner => SP_JSX.jsx(DialogButton$7, { className: `ph-segment${quick.overlay.corner === corner ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.corner === corner, "data-core-overlay-corner": corner, onClick: () => setCorner(corner), children: perf.corners[corner] }, corner)) })] }) : null, features.overlay && quick?.overlay && quick.overlay.sources.length > 1 ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-source", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.source }), SP_JSX.jsx(Focusable$a, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.source, children: quick.overlay.sources.map(source => SP_JSX.jsx(DialogButton$7, { className: `ph-segment${quick.overlay.source === source ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.source === source, "data-core-overlay-source": source, onClick: () => setSource(source), children: source === "core" ? perf.core : perf.steam }, source)) })] }) : null, features.perGame && quick?.game ? SP_JSX.jsx(PerGamePane, { locale: locale, game: quick.game, onChange: setQuick }) : null] });
 }
 const noSubscribe$1 = () => () => { };
 // The controller layout: the running game's (Steam's own configurator route, as Steam's Quick Access opens it), else
@@ -91908,6 +94247,7 @@ function ensureOnRoutes(queue, history) {
     catch { /* Window gone. */ } };
 }
 
+const FRAME_TOAST_KEY = "core.frameCounter.toast.v1";
 const { useState, useEffect, useMemo } = _global_SP_REACT;
 let hapticSettingsWrite = Promise.resolve();
 function saveHapticSettings(changes) {
@@ -92824,7 +95164,9 @@ function Content({ origin = "decky", view = "qam", category = "sound" }) {
     return (SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsx(ControlCenter, { locale: locale, origin: origin, view: view, category: category, homeTitle: local.controlCentre, gameAppId: gameAppId, gamingMode: status?.currentMode === "Gaming", frameTiming: origin === "qam" && status && gameAppId !== 0 ? SP_JSX.jsx(GameFrameTiming, { appId: gameAppId, locale: locale }, gameAppId) : null, 
             // 3.3.12 (second pass, the QAMCore board): Voice and Home Assistant are sections of their own, Steam updates sit
             // under Quick > Power; Core UI's switch is in Look only (it was also here).
-            voice: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(VoiceSection, { locale: locale }), status && origin !== "qam" && SP_JSX.jsx(JarvisSection, { locale: locale })] }) : null, homeAssistant: status ? SP_JSX.jsx(AutomationsSection, { locale: locale }) : null, steamUpdates: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SteamUpdateCard, { locale: locale }), SP_JSX.jsx(SteamChannelCard, { locale: locale })] }) : null, 
+            voice: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(VoiceSection, { locale: locale }), status && origin !== "qam" && SP_JSX.jsx(JarvisSection, { locale: locale })] }) : null, 
+            // 3.5.4: Home's connection (Jarvis's address and token) and the picker lead the Home Assistant page.
+            homeAssistant: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [view === "page" ? SP_JSX.jsx(HomeSettings3504, { locale: locale }) : null, SP_JSX.jsx(AutomationsSection, { locale: locale })] }) : null, steamUpdates: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SteamUpdateCard, { locale: locale }), SP_JSX.jsx(SteamChannelCard, { locale: locale })] }) : null, 
             // 3.4.8 (queue 71): on the Dashboard's System page, typing and the controller reference sit under Advanced.
             advanced: status && view === "page" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SwipeTypingSection, { locale: locale }), SP_JSX.jsx(ControlsSection, { locale: locale })] }) : null, 
             // 3.4.8: update night on the Power page (Dashboard and Steam Settings).
@@ -93267,6 +95609,9 @@ var index = definePlugin(() => {
         });
         return () => toaster3501.stop();
     });
+    // 3.5.4 (Mark V): console achievements from RPCS3, shadPS4 and Xenia on this PC (Core3504AchieveUi.tsx): Core toasts while
+    // a shortcut game runs, the ROM page's trophies card. RetroAchievements stays above, through The Collector.
+    const stopLocalAchievements = deferHook("Console achievements", () => installLocalAchievements(() => currentLocale, payload => showCoreToast(payload)));
     const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try {
         return window.localStorage;
     }
@@ -93559,6 +95904,39 @@ var index = definePlugin(() => {
     const configuratorReturn = createSteamConfiguratorReturn();
     const uninstallControlledQamFocus = installOptionalHook("QAM focus", () => installControlledQamFocus((app, presentation) => configuratorReturn.admitted(app, presentation, window.SteamClient?.Input), (app, proof, browser) => configuratorReturn.nativeAdmitted(app, proof, browser, window.SteamClient?.Input)));
     const uninstallLivePerformance = deferHook("Performance monitor", installLivePerformance);
+    // 3.5.4 (item 3, core3504.ts frameToastDue): Core Setup added the user to Performance Log Users; Windows applies it at
+    // the next sign-in, which Core says once (per marker) in a toast.
+    const stopFrameToast = deferHook("Frame counter notice", () => {
+        const check = () => {
+            try {
+                const state = coreOverlayDriver()?.read();
+                const access = parseFrameAccess(state?.frameAccess), stamp = typeof state?.frameAccessStamp === "string" ? state.frameAccessStamp : undefined;
+                let shown = null;
+                try {
+                    shown = window.localStorage?.getItem(FRAME_TOAST_KEY) ?? null;
+                }
+                catch {
+                    shown = null;
+                }
+                if (!frameToastDue(access, stamp, shown))
+                    return;
+                const words = frameWords(currentLocale);
+                if (kitToast({ title: words.toastTitle, body: words.toastBody, kind: "info", durationMs: 8000 })) {
+                    try {
+                        window.localStorage?.setItem(FRAME_TOAST_KEY, stamp);
+                    }
+                    catch { /* Shown again next session. */ }
+                }
+            }
+            catch { /* The Quick Access line still says it. */ }
+        };
+        // A chain of timeouts (no interval): it stops itself once the toast was shown or the hook is undone.
+        let timer, stopped = false;
+        const next = (ms) => { if (!stopped)
+            timer = window.setTimeout(() => { check(); next(30000); }, ms); };
+        next(5000);
+        return () => { stopped = true; window.clearTimeout(timer); };
+    });
     void initializeQamPreferences().catch(error => console.warn('[Playhub QAM] Preferences unavailable', error));
     let uninstallHomeNews = () => { };
     try {
@@ -93585,7 +95963,10 @@ var index = definePlugin(() => {
                 // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
                 // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
                 // 3.4.20 (X21): the status kicker (READY / LISTENING... / SETUP NEEDED) right-aligned on the same row.
-                title: SP_JSX.jsxs("div", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }, "data-core-qam-title-row": "jarvis", children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis", SP_JSX.jsx(JarvisTitleKicker, { locale: () => currentLocale })] }) }] });
+                title: SP_JSX.jsxs("div", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }, "data-core-qam-title-row": "jarvis", children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis", SP_JSX.jsx(JarvisTitleKicker, { locale: () => currentLocale })] }) },
+            // 3.5.4 (docs/eternal/CORE-UI.md "3.5.4 Home pane"): the house through Home Assistant, its own tab after Jarvis's.
+            { id: HOME_TAB_ID, name: "Home", content: SP_JSX.jsx(HomePane, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(HomeRailIcon, {}) }),
+                title: SP_JSX.jsx("div", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", width: "100%" }, "data-core-qam-title-row": "home", children: SP_JSX.jsx(HomeTitle, { locale: () => currentLocale }) }) }] });
     // 3.4.21 (Y8): the power menu's Starfield List draws Core's Starfield full screen behind it.
     if (typeof setPowerBackdrop === "function")
         setPowerBackdrop(CoreStars);
@@ -93680,11 +96061,11 @@ var index = definePlugin(() => {
                 () => { stopRouteEnsure?.(); deferredStart.stop(); }, stopCatalogPreload, // 3.5.2: what has not started yet never starts
                 stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
                 stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-                stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+                stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopLocalAchievements, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
                 stopCapture3426, // 3.4.26 (AR1)
                 uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
-                uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
+                uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,
                 stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,
                 uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, stopRestartPrompt, uninstallPlayhubQam,
             ];
