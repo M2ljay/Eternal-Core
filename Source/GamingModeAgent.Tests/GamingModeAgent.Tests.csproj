@@ -39,6 +39,7 @@
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceEndpoints.cs" Link="LivePerformanceEndpoints.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\XboxShellBroker.cs" Link="XboxShellBroker.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceController.cs" Link="LivePerformanceController.cs" />
+	<Compile Include="..\Shared\FrameCounterAccess.cs" Link="FrameCounterAccess.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceSettingsStore.cs" Link="LivePerformanceSettingsStore.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceHudModels.cs" Link="LivePerformanceHudModels.cs" />
 	<Compile Include="PresentMonLiveProof.cs" />

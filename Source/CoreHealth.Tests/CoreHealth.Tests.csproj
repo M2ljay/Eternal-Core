@@ -60,6 +60,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/LivingRoom.cs" Link="LivingRoom.cs" />
     <!-- 3.5.3: Core's performance overlay, the pure half (levels, rows, formatting, size, corners). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/LivePerformanceCoreLook.cs" Link="LivePerformanceCoreLook.cs" />
+    <Compile Include="../Shared/FrameCounterAccess.cs" Link="FrameCounterAccess.cs" />
     <!-- 3.4.5: the settings the Core Dashboard sets from the TV (server, automations, Home Assistant). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/CoreTvSettings.cs" Link="CoreTvSettings.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />

@@ -12,7 +12,8 @@
 // (not the body, where it sat under Steam's page layers and never showed), with its title set by the edge guard, whose
 // focused-cover lookup now finds the Library's covers. This file keeps the Library's own parts: its id, its words, and
 // the open tab's count and sort.
-import { FOCUS_STRIP, FOCUS_STRIP_CSS, propsChain, removeFocusStrip, setFocusStripTitle, syncFocusStrip, titleOf as stripTitleOf } from "./coreFocusStrip";
+import { stripTabKey } from "./core3504";
+import { FOCUS_STRIP, FOCUS_STRIP_CSS, focusStripTabChanged, propsChain, removeFocusStrip, setFocusStripTitle, syncFocusStrip, titleOf as stripTitleOf } from "./coreFocusStrip";
 
 export const LIBRARY_STRIP = { id: "core-library-strip", ...FOCUS_STRIP } as const;
 type StripWords = { games: (n: number) => string; sorted: Record<SortKey, string> };
@@ -113,11 +114,24 @@ export const LIBRARY_STRIP_CSS = FOCUS_STRIP_CSS;
 // 3.4.22 (Z2, Z15, tour 3.4.21 12-library-vr: "58 GAMES" on VR, whose own tab says 2): `count`, when given, is the open
 // tab's own count as Steam draws it on the tab (openTabCount), which changes in the same frame as the tab; the props'
 // collection (tabState) only answers the sort, and the count when the tab carries none.
-export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; host?: Element | null; locale?: string; count?: number }): boolean {
-  let meta: string | undefined;
-  if (options.library && options.tabRow) { try { const state = tabState(propsChain(options.tabRow, 40)); meta = stripMeta(options.count ?? state.count, state.sort, stripWords(options.locale)); } catch { meta = ""; } }
-  return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta });
+// 3.5.4 (item 6): `tabKey`, the open tab's name and count (stripTabKey): a change clears the title at once.
+export function syncLibraryStrip(doc: Document, options: { library: boolean; tabRow?: Element | null; grid?: Element | null; host?: Element | null; locale?: string; count?: number; tabKey?: string }): boolean {
+  let meta: string | undefined, tabKey = options.tabKey;
+  if (options.library && options.tabRow) {
+    try {
+      const chain = propsChain(options.tabRow, 40);
+      const state = tabState(chain);
+      meta = stripMeta(options.count ?? state.count, state.sort, stripWords(options.locale));
+      tabKey ??= stripTabKey(activeTabOf(chain), options.count ?? state.count);
+    } catch { meta = ""; }
+  }
+  return syncFocusStrip(doc, LIBRARY_STRIP.id, { show: options.library, row: options.tabRow, grid: options.grid, host: options.host, meta, tabKey });
 }
+// The tab row's active tab id (Steam's tabbed page props: activeTab / strActiveTab), or "".
+export function activeTabOf(chain: any[]): string {
+  try { const props = chain.find(item => item && Array.isArray(item.tabs) && ("activeTab" in item || "strActiveTab" in item)); return String(props?.activeTab ?? props?.strActiveTab ?? ""); } catch { return ""; }
+}
+export const libraryStripTabChanged = (doc: Document) => focusStripTabChanged(doc, LIBRARY_STRIP.id);
 // On a focus move (coreCoverEdge.ts): every strip of the document (the Library's, Search's) names the focused cover.
 export const setLibraryStripTitle = setFocusStripTitle;
 export function removeLibraryStrip(doc: Document) { removeFocusStrip(doc, LIBRARY_STRIP.id); }

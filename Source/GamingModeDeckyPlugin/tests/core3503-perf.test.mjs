@@ -185,7 +185,7 @@ test("P9. the agent: Core's look, click-through window, anti-cheat rule, sensors
   const controller = agent("LivePerformanceController.cs");
   assert.match(controller, /if \(Blocked\(\)\) \{ _hasSource = false; _runtime\.Hide\(\); SetStatus\(AntiCheatStatus\); return; \}/);
   assert.match(controller, /if \(Blocked\(\)\) \{ final = AntiCheatStatus; break; \}/);
-  assert.match(agent("AgentHost.cs"), /blocked: \(\) => antiCheat\.Engaged\);/);
+  assert.match(agent("AgentHost.cs"), /blocked: \(\) => antiCheat\.Engaged,[^\r\n]*\r?\n\s*frameAccess: new FrameCounterAccessProbe\(\)\.Read\);/);
   const usage = agent("LivePerformanceSystemUsage.cs");
   assert.match(usage, /Processor Information\(_Total\)\\% Processor Performance/);
   assert.match(usage, /GpuTemperature\.ReadSensors\(\)/);

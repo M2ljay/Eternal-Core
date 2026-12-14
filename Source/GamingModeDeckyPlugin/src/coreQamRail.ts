@@ -1,5 +1,6 @@
 import { focusedIn, takeNavFocus } from "./core3428InGame";
 import { eventFocus } from "./core3502M1";
+import { rowStillHolds } from "./core3504";
 // Eternal Core 3.3.10: Quick Access with its rail on the right (docs/eternal/CORE-UI.md, "Quick Access: the rail on the
 // right"). The stylesheet reverses the row Steam lays the rail and the content in (qam-rail-right); this keeps the
 // D-pad true to the picture whichever way Steam's navigation reads a row (by child order or by position):
@@ -255,6 +256,10 @@ export function installWrapNav(doc: Document, lists: () => WrapList[], deps: Wra
           if (moves !== before || row?.isConnected === false) return;
           const now = where(undefined);
           if (!now || now.items[now.index] !== row) return;
+          // 3.5.4 (core3504.ts rowStillHolds): only where Steam's focus is: the row still carries Steam's mark, or the
+          // document holds the OS focus with its DOM focus in the row. A stale DOM focus in a window behind the overlay
+          // (Big Picture's menu) never takes Steam's focus into that window.
+          if (!rowStillHolds(row, doc)) return;
           const next = wrapIndex(now.index, now.items.length, button);
           if (next !== undefined) moveFocus(now.items[next]);
         } catch { /* Steam's own navigation stands. */ }

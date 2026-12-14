@@ -95,7 +95,10 @@ def clean_perf(value):
     core = value.get("core")
     if isinstance(core, dict):
         kept = {}
-        for name, counter in list(core.items())[:30]:
+        # 3.5.4 (item 4): the 60 costliest counters (3.5.3 kept the first 30 in the order they arrived; the pass's parts are
+        # each counted on their own now).
+        ordered = sorted(core.items(), key=lambda item: -(item[1].get("msPerS", 0) if isinstance(item[1], dict) and _number(item[1].get("msPerS")) else 0))
+        for name, counter in ordered[:60]:
             if isinstance(counter, dict):
                 kept[str(name)[:40]] = {key: counter[key] for key in ("perS", "msPerS") if _number(counter.get(key))}
         out["core"] = kept
@@ -133,7 +136,52 @@ def library_perf(pages):
     }
     total["line"] = ("Library scroll ({tabs} tabs, {frames} frames): median {medianMs} ms, worst p95 {worstP95Ms} ms ({worstTab}), "
                      "{over33} frames over 33 ms, longest {longestMs} ms; {longTasks} long tasks ({longTaskMs} ms); Core up to {coreMsPerS} ms/s").format(**total)
+    top = library_top_costs(pages)
+    total["coreTop"] = top["items"]
+    total["coreTopLine"] = top["line"]
+    total["line"] += ". " + top["line"]
     return total
+
+
+def _leaf_costs(core):
+    """3.5.4 (item 4): a window's leaf costs: every counter but the pass's umbrella ("ui-pass", "ui-pass:*"), plus the part
+    of "ui-pass" its parts ("pass-*" but the idle catch-up, "has-marks") do not account for, as "ui-pass (rest)". The same
+    rule as core3504.ts leafCosts."""
+    out = []
+    parts = 0.0
+    for name, counter in (core or {}).items():
+        ms = counter.get("msPerS", 0) if isinstance(counter, dict) and _number(counter.get("msPerS")) else 0
+        if name == "ui-pass" or name.startswith("ui-pass:"):
+            continue
+        if (name.startswith("pass-") and name != "pass-library-idle") or name == "has-marks":
+            parts += ms
+        out.append((name, ms))
+    whole = (core or {}).get("ui-pass")
+    whole = whole.get("msPerS", 0) if isinstance(whole, dict) and _number(whole.get("msPerS")) else 0
+    rest = round(whole - parts, 1)
+    if rest > 0:
+        out.append(("ui-pass (rest)", rest))
+    return out
+
+
+def library_top_costs(pages, top=3):
+    """3.5.4 (item 4): Core's three largest costs during the Library scroll, each at its worst Library window (ms/s), and
+    the line naming them (core3504.ts libraryTopCosts)."""
+    best = {}
+    for page in pages or []:
+        key = str(page.get("key") or "")
+        perf = page.get("perf")
+        if not key.startswith("library") or not isinstance(perf, dict) or not isinstance(perf.get("core"), dict):
+            continue
+        for name, ms in _leaf_costs(perf["core"]):
+            if name not in best or ms > best[name][0]:
+                best[name] = (ms, key)
+    items = sorted(((name, ms, key) for name, (ms, key) in best.items() if ms > 0), key=lambda item: -item[1])[:top]
+    if not items:
+        return {"items": [], "line": "Core's top costs during the Library scroll: none measured"}
+    words = ", ".join("{} {} ms/s ({})".format(name, ms, re.sub(r"-\d+$", "", key)) for name, ms, key in items)
+    return {"items": [{"name": name, "msPerS": ms, "where": key} for name, ms, key in items],
+            "line": "Core's top costs during the Library scroll: " + words}
 
 
 # 3.5.2 (speed): what loading Core cost the session the tour ran in (coreLoadCost.ts LoadCost), kept in index.json.

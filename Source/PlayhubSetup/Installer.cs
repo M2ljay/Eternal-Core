@@ -129,6 +129,9 @@ public static class Installer
             progress.Report((0.89, Loc.T("InstallingGamingMode")));
             PreserveChainFreeOptIn();
             InstallOrUpdateGamingModeSilently(options.InstallDir, agentStopped);
+            // 3.5.4 (item 3): the frame counter for Core's performance overlay: the user joins Performance Log Users once
+            // (one elevation prompt, attended installs only; FrameCounterGroup.cs). Never stops the install.
+            FrameCounterGroup.Ensure(attended: !options.Unattended);
 
             BundledPlayhubMaintenance.MaintainInstalledAsync(options.InstallDir)
                 .GetAwaiter().GetResult();

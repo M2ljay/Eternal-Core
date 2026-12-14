@@ -51,9 +51,11 @@ internal sealed record LivePerformanceHudSubscriptionDiagnostics(uint AppId, str
 internal sealed record LivePerformanceHudReadback(bool Available, LivePerformanceHudSubscriptionDiagnostics Subscription,
     LivePerformanceHudDisplaySnapshot? Surface);
 
+// 3.5.4 (item 3): FrameAccess, where the frame counter's permission stands (Playhub.Shared.FrameCounterAccess.AccessWord:
+// granted, signout, declined, missing, unknown), and FrameAccessStamp, the marker's time while a sign-out is pending.
 internal sealed record LivePerformanceState(bool Enabled, int Detail, int Corner, bool Transparent, int RefreshMs,
     string Status, uint AppId, string? Lease, long Sequence, long? SampleAgeMs, bool Suspended, string TextColor = "white",
-    LivePerformanceHudBrief? Hud = null);
+    LivePerformanceHudBrief? Hud = null, string FrameAccess = "unknown", string? FrameAccessStamp = null);
 // 3.5.3 (Core performance overlay): what the overlay window shows now, for Quick Access and the in-game pass (copied from
 // the HUD's immutable diagnostics; no window call). Rect: left, top, width, height in device pixels.
 internal sealed record LivePerformanceHudBrief(bool Visible, string? Level, int[]? Rect, IReadOnlyList<string> Sensors,
@@ -95,12 +97,15 @@ internal sealed class LivePerformanceController : IAsyncDisposable
     // no game process is opened and the overlay stays hidden, whatever the user's pause list says.
     private readonly Func<bool> _blocked;
     internal const string AntiCheatStatus = "AntiCheat";
+    // 3.5.4 (item 3): the frame counter's permission (FrameCounterAccessProbe), copied into every state read.
+    private readonly Func<(string Access, string? Stamp)> _frameAccess;
 
     internal LivePerformanceController(LivePerformanceSettingsStore store, ILivePerformanceRuntime runtime,
-        Func<long>? clock = null, Func<bool>? blocked = null)
+        Func<long>? clock = null, Func<bool>? blocked = null, Func<(string Access, string? Stamp)>? frameAccess = null)
     {
         (_store, _runtime, _clock) = (store, runtime, clock ?? (() => Environment.TickCount64));
         _blocked = blocked ?? (() => false);
+        _frameAccess = frameAccess ?? (() => ("unknown", null));
         _options = store.Load();
         _status = _options.Enabled ? "Idle" : "Off";
         if (_runtime is ILivePerformanceHudDisplayRuntime display) display.BindDisplayProof(CopySubscriptionProof);
@@ -110,12 +115,15 @@ internal sealed class LivePerformanceController : IAsyncDisposable
     internal LivePerformanceState Read()
     {
         var hud = LivePerformanceHudBrief.From((_runtime as ILivePerformanceHudDiagnosticsRuntime)?.CopyHudDiagnostics());
+        (string Access, string? Stamp) access;
+        try { access = _frameAccess(); } catch (Exception) { access = ("unknown", null); }
         lock (_stateGate) {
             bool expired = _lease is not null && _clock() >= _deadline;
             return new(_options.Enabled, _options.Detail, _options.Corner, _options.Transparent,
                 _options.RefreshMs, expired ? "LeaseExpired" : _status, expired ? 0 : _appId,
                 expired ? null : _lease, expired ? 0 : _sequence,
-                expired || _sampleTick == 0 ? null : Math.Max(0, _clock() - _sampleTick), _suspended, _options.TextColor, hud);
+                expired || _sampleTick == 0 ? null : Math.Max(0, _clock() - _sampleTick), _suspended, _options.TextColor, hud,
+                access.Access, access.Stamp);
         }
     }
 
@@ -267,6 +275,9 @@ internal sealed class LivePerformanceController : IAsyncDisposable
         Task<FrameMeasurementStatus>? stream = null;
         Task? usageWorker = null;
         string final = "Stopped";
+        // 3.5.4 (item 3): the frame counter refused (PermissionDenied, ProviderUnavailable): the overlay stays up with the
+        // sensors and FPS "—" instead of going away; -1 while frames are measured.
+        int refused = -1, refusedTicks = 0;
         long epoch = Interlocked.Read(ref _epoch);
         try {
             if (source is not null) {
@@ -302,6 +313,24 @@ internal sealed class LivePerformanceController : IAsyncDisposable
                             Volatile.Write(ref usage, hardware is not null && generation == Interlocked.Read(ref _usageEpoch)
                                 ? new(hardware, _clock(), generation) : null);
                         } else Volatile.Write(ref usage, null);
+                        // 3.5.4 (item 3): with the frame counter refused, the panel is fed from here (every third tick).
+                        int code = Volatile.Read(ref refused);
+                        if (code >= 0 && ++refusedTicks % 3 == 0) {
+                            bool hasBounds = source.TryGetBounds(out var bounds);
+                            if (Blocked()) { _runtime.Hide(); continue; }
+                            lock (_stateGate) {
+                                if (lifetime.IsCancellationRequested || _lease != lease || _clock() >= _deadline
+                                    || epoch != Interlocked.Read(ref _epoch) || _suspended) continue;
+                                var hardware = Volatile.Read(ref usage);
+                                var currentUsage = hardware is not null && hardware.Epoch == Interlocked.Read(ref _usageEpoch)
+                                    && _clock() - hardware.Tick is >= 0 and <= 250 ? hardware.Value : null;
+                                _status = ((FrameMeasurementStatus)code).ToString();
+                                var sample = new LiveFrameTelemetry((FrameMeasurementStatus)code, 0, _clock(),
+                                    ProcessId: source.Target.ProcessId, ProcessBirth: source.Target.CreationFileTimeUtc);
+                                if (hasBounds) _runtime.Publish(sample, currentUsage, bounds, source.ForegroundProof);
+                                else _runtime.Hide();
+                            }
+                        }
                     }
                 }, lifetime.Token);
             }
@@ -315,7 +344,13 @@ internal sealed class LivePerformanceController : IAsyncDisposable
                     &&!await association.RefreshAssociationAsync(lifetime.Token).ConfigureAwait(false))
                 {final="TargetUnavailable";break;}
                 if (source is not null && !source.Current) { final = "TargetUnavailable"; break; }
-                if (stream is { IsCompleted: true }) { final = (await stream.ConfigureAwait(false)).ToString(); break; }
+                if (stream is { IsCompleted: true } && Volatile.Read(ref refused) < 0) {
+                    var ended = await stream.ConfigureAwait(false);
+                    if (source is not null && Playhub.Shared.FrameCounterAccess.SensorsOnly(ended.ToString())) {
+                        lock (_stateGate) { _status = _suspended ? "Suspended" : ended.ToString(); _sequence = _sampleTick = 0; }
+                        Volatile.Write(ref refused, (int)ended);
+                    } else { final = ended.ToString(); break; }
+                }
                 long remaining;
                 lock (_stateGate) remaining = _deadline - _clock();
                 await Task.Delay((int)Math.Clamp(remaining, 1, 500), cancellation).ConfigureAwait(false);

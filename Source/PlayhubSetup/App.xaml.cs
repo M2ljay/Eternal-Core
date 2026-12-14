@@ -11,6 +11,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // 3.5.4 (item 3): the elevated copy Core Setup starts to add the user to Performance Log Users (FrameCounterGroup.cs).
+        // No window; the exit code is Windows' answer.
+        if (FrameCounterAccess.HasFlag(e.Args))
+        {
+            string? sid = FrameCounterAccess.SidFromArgs(e.Args);
+            Shutdown(sid is null ? 87 : FrameCounterGroup.Grant(sid));
+            return;
+        }
+
         var uninstall = e.Args.Any(a =>
             a.Equals("--uninstall", StringComparison.OrdinalIgnoreCase) ||
             a.Equals("/uninstall", StringComparison.OrdinalIgnoreCase));

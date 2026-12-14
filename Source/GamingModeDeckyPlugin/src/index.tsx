@@ -58,6 +58,10 @@ import { installDeckyIpcRecovery, type IpcFailure } from "./deckyIpcRecovery";
 import { installControlledQamFocus } from "./controlledQamIntegration";
 import { createSteamConfiguratorReturn, type SteamConfiguratorReturn } from "./steamConfiguratorReturn";
 import { installLivePerformance } from "./quickSettings/livePerformanceRuntime";
+import { frameToastDue, frameWords, parseFrameAccess } from "./core3504";
+import { coreOverlayDriver } from "./core3503Perf";
+import { kitToast } from "./eternalKit";
+const FRAME_TOAST_KEY = "core.frameCounter.toast.v1";
 import { installUpdateNotice, itemList, parseCoreUpdate, settleForks, type WaitingItem } from "./coreUpdates";
 import { readInstalledPlugins } from "./pluginStoreDecky";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
@@ -1785,6 +1789,26 @@ export default definePlugin(() => {
     (app, presentation) => configuratorReturn.admitted(app, presentation, (window as any).SteamClient?.Input),
     (app, proof, browser) => configuratorReturn.nativeAdmitted(app, proof, browser, (window as any).SteamClient?.Input)));
   const uninstallLivePerformance = deferHook("Performance monitor", installLivePerformance);
+  // 3.5.4 (item 3, core3504.ts frameToastDue): Core Setup added the user to Performance Log Users; Windows applies it at
+  // the next sign-in, which Core says once (per marker) in a toast.
+  const stopFrameToast = deferHook("Frame counter notice", () => {
+    const check = () => {
+      try {
+        const state = coreOverlayDriver()?.read();
+        const access = parseFrameAccess(state?.frameAccess), stamp = typeof state?.frameAccessStamp === "string" ? state.frameAccessStamp : undefined;
+        let shown: string | null = null;
+        try { shown = window.localStorage?.getItem(FRAME_TOAST_KEY) ?? null; } catch { shown = null; }
+        if (!frameToastDue(access, stamp, shown)) return;
+        const words = frameWords(currentLocale);
+        if (kitToast({ title: words.toastTitle, body: words.toastBody, kind: "info", durationMs: 8000 })) { try { window.localStorage?.setItem(FRAME_TOAST_KEY, stamp!); } catch { /* Shown again next session. */ } }
+      } catch { /* The Quick Access line still says it. */ }
+    };
+    // A chain of timeouts (no interval): it stops itself once the toast was shown or the hook is undone.
+    let timer: any, stopped = false;
+    const next = (ms: number) => { if (!stopped) timer = window.setTimeout(() => { check(); next(30000); }, ms); };
+    next(5000);
+    return () => { stopped = true; window.clearTimeout(timer); };
+  });
   void initializeQamPreferences().catch(error=>console.warn('[Playhub QAM] Preferences unavailable',error));
   let uninstallHomeNews = () => {};
   try { uninstallHomeNews = installHomeNews(() => currentLocale); }
@@ -1888,7 +1912,7 @@ export default definePlugin(() => {
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
-        uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
+        uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,
         stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,
         uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, stopRestartPrompt, uninstallPlayhubQam,
       ];

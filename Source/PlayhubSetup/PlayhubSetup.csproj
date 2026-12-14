@@ -39,6 +39,7 @@
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
     <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
+    <Compile Include="../Shared/FrameCounterAccess.cs" Link="FrameCounterAccess.cs" />
     <Compile Include="../Shared/CoreInstallMove.cs" Link="CoreInstallMove.cs" />
     <!-- Mark IV safety net: the data backup before every update, its restore (the restore-data flag) and the migration gate. -->
     <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />

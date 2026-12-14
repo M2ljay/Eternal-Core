@@ -12,7 +12,9 @@
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
 import { installTabFollow } from "./coreTabFollow";
-import { LIBRARY_STRIP, openTabCount, removeLibraryStrip, setLibraryStripTitle, syncLibraryStrip } from "./coreLibraryStrip";
+import { LIBRARY_STRIP, libraryStripTabChanged, openTabCount, removeLibraryStrip, setLibraryStripTitle, syncLibraryStrip } from "./coreLibraryStrip";
+// 3.5.4 (item 6): the strip's title read again after a tab switch.
+const STRIP_REREAD_MS = [120, 300, 600];
 import { FOCUS_STRIP_ATTRIBUTE, FOCUS_STRIP_TITLE_CLASS } from "./coreFocusStrip";
 import { coverOf, focusedElement } from "./coreCoverEdge";
 import {
@@ -44,6 +46,7 @@ function downloadsHeadlineNow3427(): DownloadsHeadline {
   return downloadsHeadline3427(steamDownloadItems3427(), roms, nameOf);
 }
 import { createEmptyHold, pageCovered } from "./coreCapture3427";
+import { holdReaderDoc } from "./core3504";
 import { clippedTabs, tabsOverflow, heroBoxArt, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
@@ -561,7 +564,17 @@ export function createCoreUi(deps: CoreUiDeps) {
       const host = route === "library" && dom.library && scroller ? (scroller.closest?.(dom.library) ?? doc.querySelector(dom.library)) : null;
       row = host && dom.tabRow ? host.querySelector(dom.tabRow) : null;
       // 3.4.19 (W21): the strip between the tab row and the grid (coreLibraryStrip.ts), on the Library only.
+      // 3.5.4 (item 6a): the strip keys the open tab itself (its active tab and count, coreLibraryStrip.ts) and clears the
+      // title in the frame the tab changes.
       const shown = syncLibraryStrip(doc, { library: route === "library" && !!scroller, tabRow: row, grid: scroller ?? null, host, count: openTabCount(row, dom.tab, dom.tabSelected, dom.tabCount) });
+      // 3.5.4 (item 6a): a new open tab: its focused cover is read again on the next frames (Steam mounts the grid and
+      // moves its focus after the tab's own frame), not left to the next focus move.
+      if (shown && dom.capsule && libraryStripTabChanged(doc)) {
+        const capsule = dom.capsule, view: any = doc.defaultView;
+        const again = () => { try { const tile = coverOf(focusedElement(doc), capsule); if (tile) setLibraryStripTitle(doc, tile, appid => { try { return (window as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }); } catch { /* The next focus move. */ } };
+        try { view?.requestAnimationFrame?.(() => { again(); view?.requestAnimationFrame?.(again); }); } catch { /* The timers below. */ }
+        for (const ms of STRIP_REREAD_MS) later(again, ms);
+      }
       // 3.4.21 (Y2, tour 3.4.20 09 / 10: "the strip does not name the focused cover"): the focus a page lands with comes
       // before the strip exists (no focus move names it); an empty strip is named from the focused cover on the sync.
       // 3.4.22 (Z2, Z15: "Among Us 3D: VR" over the focused "Among Us VR" after L1 / R1): the pass that follows a tab
@@ -655,9 +668,16 @@ export function createCoreUi(deps: CoreUiDeps) {
   const mediaHold = createEmptyHold(), downloadsHold = createEmptyHold();
   let mediaRecheck: any; // 3.5.3: the pass asked for while Media's empty state holds.
   const visitOf = (page: string) => `${page}:${String(read(() => deps.route?.()) ?? "")}`;
+  // 3.5.4 (item 5, core3504.ts holdReaderDoc): the tour's "Media arrived without a capture or Core's empty state (reader:
+  // hold)" in 3.5.2 and 3.5.3. Every Big Picture document carries the page attribute, and the one shared hold was fed by
+  // each in turn: the closed popups (MainMenu_uid2, QuickAccess_uid2, notificationtoasts_uid2) are hidden windows, read
+  // as "covered", which restarted the hold's wait on every pass, so it never answered "empty". Only the main window
+  // judges (and resets) the holds now.
+  const readerDoc3504 = (doc: Document) => { try { return holdReaderDoc({ main: doc.documentElement.hasAttribute(CORE_MAIN_WINDOW_ATTRIBUTE), overlay: doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE), title: doc.title }); } catch { return false; } };
   function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
     const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
-    if (page !== "media") mediaHold.reset();
+    const reader = readerDoc3504(doc);
+    if (page !== "media" && reader) mediaHold.reset();
     const settings = doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) === "settings";
     // 3.4.4 (3.4.3 tour): Media's empty state is Media's alone. It hangs off the nav root, so leaving Media took it
     // along over every page (Home, the Steam menu, toasts): any other page removes it first.
@@ -673,7 +693,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         markSearchBadges(root);
       }
       // 3.4.3 (F): Media with nothing in it: the screenshot button, taught in Core's look.
-      if (page === "media") {
+      if (page === "media" && reader) {
         // 3.4.5: only a spinner that is on screen means loading (a hidden one elsewhere held the empty state back), and
         // a page whose own frame (its tab row) is drawn shows the empty state at once.
         let tiles = false, loading = false, rendered = false;
@@ -747,6 +767,9 @@ export function createCoreUi(deps: CoreUiDeps) {
     // something listed (an item on Steam's page, or the downloads hub's Steam download or ROM rows) or nothing for long
     // enough with no side menu over the page. While held, Core leaves the page exactly as it is.
     if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "downloads") {
+      // 3.5.4 (core3504.ts holdReaderDoc): only the main window judges; a popup (hidden while closed) restarted the
+      // shared hold's wait on every pass. A popup's copy of the page is left as it is.
+      if (!readerDoc3504(doc)) return true;
       let content = false;
       try { content = !!(dom.downloads?.item && doc.querySelector(dom.downloads.item)); } catch { content = false; }
       try { const hub = downloadsHub()?.snapshot(); if (hub && (hub.steam || hub.roms.length)) content = true; } catch { /* The page alone. */ }
@@ -754,7 +777,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         try { markDownloadsParts(doc.querySelector("[data-react-nav-root]") ?? doc.body, doc.defaultView); } catch { /* Steam's page as it is. */ }
         return true;
       }
-    } else downloadsHold.reset();
+    } else if (readerDoc3504(doc)) downloadsHold.reset();
     return false;
   }
   function markDownloadsIdle(doc: Document, dom: CoreUiSheet["dom"]) {
@@ -1963,29 +1986,34 @@ export function createCoreUi(deps: CoreUiDeps) {
         watchGameView(doc, current.dom ?? {});
         const dom = current.dom ?? {};
         lastDom = dom;
-        relabelContextMenus(doc, dom.contextMenu);
+        phase("context-menus", () => { relabelContextMenus(doc, dom.contextMenu); });
         // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
-        relabelQuickAccess(doc, dom.qamMenu);
-        // 3.4.8 (queue 65): the plugins Core manages are not listed in Quick Access (coreUiStyles.ts hides the marked rows).
-        markManagedPluginRows(doc, dom.qamMenu);
+        // 3.5.4 (item 4): every part of the pass is timed on its own, so the tour's "top costs" line names it.
+        phase("labels", () => {
+          relabelQuickAccess(doc, dom.qamMenu);
+          // 3.4.8 (queue 65): the plugins Core manages are not listed in Quick Access (coreUiStyles.ts hides the marked rows).
+          markManagedPluginRows(doc, dom.qamMenu);
+        });
         // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
         // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
-        try {
+        if (route === "settings" || dom.settingsPage) phase("settings-guard", () => { try {
           const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
           // 3.3.15 (Library review: 71 of 80 notes were the guard's): what each document found is gathered and noted once
           // per pass under one key, only when the whole changes (noteSettingsGuard).
           if (route === "settings") { const scan = lastUpdaterScan(); guardSeen.push(`${scan.roots}/${scan.controls}/${marked}/${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "map" : "route"}`); }
-        } catch { /* Settings stays as Steam draws it. */ }
-        tagChrome(doc, dom);
-        watchScroll(doc, dom);
-        watchHomeScreens(doc, dom);
-        watchScrollEdges(doc);
+        } catch { /* Settings stays as Steam draws it. */ } });
+        phase("chrome", () => { tagChrome(doc, dom); });
+        phase("watchers", () => {
+          watchScroll(doc, dom);
+          watchHomeScreens(doc, dom);
+          watchScrollEdges(doc);
+        });
         try { if (!tabFollowWatch.has(doc)) tabFollowWatch.set(doc, installTabFollow(doc, dom)); } catch { /* Steam's own tab rows stand. */ }
         try { if (!motionWatch.has(doc)) motionWatch.set(doc, installCoreMotion3425(doc, dom)); } catch { /* 3.4.25 (AE4, AE6): no motion. */ }
         try { if (!keeperWatch.has(doc)) keeperWatch.set(doc, installLibraryKeeper(doc, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         try { if (!playBarStillWatch.has(doc)) playBarStillWatch.set(doc, installPlayBarStill3428(doc, () => sheet?.dom?.playSection, perfCount)); } catch { /* Steam's own scrolling stands. */ }
-        alignHomeTabs(doc, dom);
-        markWide(doc, dom, screenWidth);
+        phase("home-tabs", () => { alignHomeTabs(doc, dom); });
+        phase("wide", () => { markWide(doc, dom, screenWidth); });
         // 3.4.28 (AW7/AX1): a settle, mutation or resize pass while the Library scrolls leaves its layout reads (the
         // tiles' boxes, the grid's computed style, the strip, the cover badges, the cover-bar scan) to one catch-up once
         // the scrolling stops: mid-scroll each read is a forced layout of the grid Steam is still adding rows to.
@@ -1994,54 +2022,58 @@ export function createCoreUi(deps: CoreUiDeps) {
         else phase("library", () => { markLibrary(doc, dom, route); });
         phase("game", () => { markGamePage(doc, dom, route); });
         phase("tabs", () => { markTabRows(doc, dom); });
-        if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
-        if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
-        if (route === "library") markStatsRow(doc, dom);
-        markMediaPage(doc, dom);
+        phase("game-hero", () => {
+          if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
+          if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
+          if (route === "library") markStatsRow(doc, dom);
+        });
+        phase("media", () => { markMediaPage(doc, dom); });
         noteHomeFirst(doc);
-        markQuickAccess(doc, dom);
-        markDialogFills(doc);
+        phase("qam", () => {
+          markQuickAccess(doc, dom);
+          markDialogFills(doc);
+        });
         // 3.4.21 (Y17): Steam Settings' segmented controls: the chosen segment in Core's colours (coreSettingsSegments3421.ts).
         if (route === "settings") { try { markSteamSegments(doc); } catch { /* Steam's blue stays. */ } }
         // 3.4.27 (AS8, AS12): Steam Settings' resting plates and blue words; Steam's cyan bar on Library covers (core3427Core.ts).
         if (route === "settings") { try { markSettings3427(doc); } catch { /* Steam's look stays. */ } }
-        if (route === "library" && !holdLibrary) { try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ } }
+        phase("library-bars", () => { if (route === "library" && !holdLibrary) { try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ } } });
         // 3.5.2: Library > Completed's covers crowned (the root's marker), and the rarity ladder on a game page's achievements
         // (Steam's cards by their share line, The Collector's ROM rows) (core3502Achievements.ts).
-        try {
+        phase("achievements", () => { try {
           const completed = markCompletedLibrary(doc, dom.library && dom.tab && dom.tabSelected ? `${dom.library} ${dom.tab}${dom.tabSelected}` : undefined, route === "library" && !holdLibrary);
           const gamePage = route === "library" && !holdLibrary && doc.documentElement.getAttribute("data-core-page") === "game";
           // 3.5.3: the sheet goes in front of Core UI's own (never after it: that moved Core UI's whole sheet), built once.
           if (completed || gamePage) ensureAchievementsSheet(doc, achievementsSheetFor({ root: "html[data-core-ui]", imp: achievementImp, library: dom.library, box: dom.capsule }), style);
           if (gamePage && doc.documentElement.getAttribute("data-core-game-tab") === "yourstuff") markSteamAchievements(doc.body, toastWords(String(doc.documentElement.lang || "en")));
           if (gamePage) markRomAchievements(doc.body);
-        } catch { /* Steam's and The Collector's look stays. */ }
+        } catch { /* Steam's and The Collector's look stays. */ } });
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         phase("downloads", () => { markDownloadsIdle(doc, dom); });
         // 3.4.20 (X20): the Steam menu's Downloads row, for its percentage pill.
-        try { markMenuDownloadsRow(doc, dom.menuItem, (window as any)[Symbol.for("core.ui.steamMenuItems")]); } catch { /* No pill. */ }
+        phase("menu-downloads", () => { try { markMenuDownloadsRow(doc, dom.menuItem, (window as any)[Symbol.for("core.ui.steamMenuItems")]); } catch { /* No pill. */ } });
         phase("fallback", () => { fallbackLook(doc, route, screenWidth); });
         watchQamRail(doc);
         watchWrap(doc);
         watchSettingsNav(doc);
-        reserveLogo(doc, dom);
+        phase("logo", () => { reserveLogo(doc, dom); });
         phase("decorate", () => { try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ } });
         phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
-        noteTopBar(doc, current.maps);
+        phase("top-bar-note", () => { noteTopBar(doc, current.maps); });
         // 3.4.24 (AD1): focus-state :has() marks follow the focus (after the page's own focus watches).
         watchHasFocus(doc);
         if (guardKey) spendGuard(doc, guardKey, deps.now() - guardStart);
       } catch { /* A Steam popup may close while it is being styled. */ }
     }
     noteSettingsGuard(guardSeen);
-    try { sizeQam(docs, current.dom ?? {}); } catch { /* Quick Access keeps Steam's width. */ }
-    sweep(docs);
+    phase("qam-size", () => { try { sizeQam(docs, current.dom ?? {}); } catch { /* Quick Access keeps Steam's width. */ } });
+    phase("sweep", () => { sweep(docs); });
     const counts: Record<string, number> = {};
     for (const surface of surfaces.values()) counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
     diagnostics.hosts = counts;
-    updateOrbs();
-    try { deps.probe?.tick(docs); } catch { /* The snapshot is diagnostics only. */ }
+    phase("orbs-update", () => { updateOrbs(); });
+    phase("probe", () => { try { deps.probe?.tick(docs); } catch { /* The snapshot is diagnostics only. */ } });
     if (!unpin && deps.pinPrompts && pinTries < 120) {
       pinTries++;
       try { unpin = deps.pinPrompts(); } catch { unpin = undefined; }

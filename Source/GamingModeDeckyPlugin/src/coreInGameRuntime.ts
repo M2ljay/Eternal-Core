@@ -26,6 +26,7 @@ import { applyOverlayLevel, overlaySource, readOverlayLevel, readSteamOverlayLev
 import { coreOverlayDriver, parseHud, perfOverlay3503Verdict, type PerfOverlay3503Seen } from "./core3503Perf";
 // 3.5.2 (Mark V milestone 4): the in-game Controller menu (Control Map) in the layout card's place.
 import { drawControlMap, listenQuickControls, placeControlMap, stopQuickControls } from "./core3502ControlRuntime";
+import { bigPictureMenuLooked, parseFrameAccess, menuDocRoles, menuDocWord, pickInGameMenu, popupUid, type MenuDocRole, type MenuDocSeen } from "./core3504";
 import { OWNER_HOOKS, ownerHookAfter, ownerHookStep, type OwnerHookSource, type OwnerHookState } from "./core3503InGame";
 import { INGAME_FOCUS_ATTRIBUTE } from "./coreInGameLayout";
 import { focusMoved, INGAME_DOWN_ATTRIBUTE, INGAME_PASS_ATTRIBUTE, INGAME_QAM_SCROLL_ATTRIBUTE, isOverlayDocTitle, openPanelDoc, OVERLAY_REPORT_MS, overlayDocState, overlayInstallLine, overlaySideOf, scrollVerdict, type OverlayDocState, type OverlaySide } from "./coreInGameLayout";
@@ -263,18 +264,35 @@ function noteWalkthrough(app: number, measured: InGameMeasure3424, now = Date.no
 }
 // ---- 3.4.24 (AD17): the in-game pass of the UI Tour (CoreUiTourPanel.tsx) reads and drives the overlay's menu here ----
 let layoutPopups: ((main: Document) => Document[]) | undefined;
-const overlayMenuDocs = (): Document[] => {
-  try { return steamUiDocuments(window, (DFL as any).Router, layoutPopups).filter(doc => /^MainMenu/i.test(String(doc.title ?? ""))); } catch { return []; }
-};
+// 3.5.4 (items 1 and 2, core3504.ts menuDocRoles): every MainMenu document with its role. Big Picture's own menu
+// window (the lowest popup id, MainMenu_uid2) is never the in-game menu: 3.5.3 measured it as one and the tour walked it.
+type MenuDocEntry = { doc: Document; role: MenuDocRole; uid?: number };
+const titleOf3504 = (doc: Document) => { try { return String(doc.title ?? ""); } catch { return ""; } };
+function menuDocEntries(popups?: (main: Document) => Document[]): MenuDocEntry[] {
+  let all: Document[] = [];
+  try { all = steamUiDocuments(window, (DFL as any).Router, popups ?? layoutPopups); } catch { all = []; }
+  const menus = all.filter(doc => /^MainMenu/i.test(String(doc.title ?? "")));
+  const roles = menuDocRoles(menus.map(titleOf3504), all.map(titleOf3504));
+  return menus.map((doc, index) => ({ doc, role: roles[index], uid: popupUid(titleOf3504(doc)) }));
+}
+const overlayMenuDocs = (): Document[] => menuDocEntries().filter(entry => entry.role === "overlay").map(entry => entry.doc);
 const measureOverlay = (): { doc: Document; m: InGameMeasure3424 } | undefined => {
   const sel = inGameSelectors();
-  let best: { doc: Document; m: InGameMeasure3424 } | undefined;
-  for (const doc of overlayMenuDocs()) {
-    const m = (() => { try { return measureInGameMenu3424(doc, sel, rowKeyOf); } catch { return undefined; } })();
-    if (m && (!best || (m.open && !best.m.open))) best = { doc, m };
+  const seen: Array<{ doc: Document; m: InGameMeasure3424 }> = [];
+  const picks: MenuDocSeen[] = [];
+  for (const entry of menuDocEntries()) {
+    if (entry.role !== "overlay") continue;
+    const m = (() => { try { return measureInGameMenu3424(entry.doc, sel, rowKeyOf); } catch { return undefined; } })();
+    if (!m) continue;
+    seen.push({ doc: entry.doc, m });
+    picks.push({ role: "overlay", open: m.open, focused: (() => { try { return entry.doc.hasFocus?.() === true; } catch { return false; } })(), uid: entry.uid });
   }
-  return best;
+  const index = pickInGameMenu(picks);
+  return index === undefined ? undefined : seen[index];
 };
+// Whether an overlay menu document has its game list open (the layout loop's last look): Big Picture's menu document is
+// left alone meanwhile (core3504.ts bigPictureMenuLooked).
+let overlayMenuOpen3504 = false;
 export type InGameTourState = { open: boolean; railWidth: number; railRight: number; listLeft: number; rows: string[]; walkthrough: { present: boolean; afterGuides: boolean; anchor: string }; focus: string; cardShown: boolean;
   walkthroughAfterMs?: number; rerender?: string };
 // ---- 3.4.26 (AN9): every document of the game overlay (its window, its Steam menu and Quick Access), what Core installed
@@ -384,7 +402,7 @@ export const inGameTourControl3426 = {
       const driver = coreOverlayDriver();
       try { await driver?.refresh(); } catch { /* As last read. */ }
       const state = (() => { try { return driver?.read() ?? null; } catch { return null; } })();
-      core3503 = { source, level: "full", applied, status: String(state?.status ?? (driver ? "no state" : "no driver")).slice(0, 40), hud: parseHud(state?.hud) };
+      core3503 = { source, level: "full", applied, status: String(state?.status ?? (driver ? "no state" : "no driver")).slice(0, 40), hud: parseHud(state?.hud), frameAccess: parseFrameAccess(state?.frameAccess) };
     } else core3503 = { source, level: "full", applied, status: "steam", hud: null };
     const seen: PerfOverlaySeen = { level: before, applied, docs: docs.map(doc => { try { return String(doc.title).slice(0, 40); } catch { return "?"; } }), found, core3503 };
     log(`${IN_GAME_LOG}: ${perfOverlay3503Verdict(core3503).line}`);
@@ -414,6 +432,14 @@ export const inGameTourControl3426 = {
     return walkMenuDown({
       items, focused: () => focusedNode(doc), press: target => pressButton(target, INGAME_DIR_DOWN), wait: pause, label: nodeLabel,
       focusFirst: row => { takeSteamFocus(row, "nav"); },
+      // 3.5.4: where the focus went when it left the rail (the game's list, Big Picture's menu window, nowhere).
+      elsewhere: () => {
+        const node = focusedNode(doc);
+        if (node && m.rows.some(row => { try { return row.node === node || row.node.contains(node) || node.contains(row.node); } catch { return false; } })) return "list";
+        const big = menuDocEntries().find(entry => entry.role === "bigpicture" && (() => { try { return entry.doc.hasFocus?.() === true; } catch { return false; } })());
+        if (big) return "bigpicture";
+        return node ? nodeLabel(node) : "none";
+      },
       area: () => { try { const r = menu.getBoundingClientRect(); return menuVisibleSpan({ top: r.top, bottom: r.bottom }, Number(doc.defaultView?.innerHeight) || 0); } catch { return undefined; } },
       scroll: () => { try { return { top: Number(menu.scrollTop) || 0, overflow: Number(menu.scrollHeight) > Number(menu.clientHeight) + 1 }; } catch { return { top: 0, overflow: false }; } },
     });
@@ -505,6 +531,8 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
   const listened = new WeakSet<Document>();
   // 3.5.3: the list's hooks are counted per document and per open of its list (ownerHookStep, core3503InGame.ts).
   const ownerTries = new Map<Document, OwnerHookState>();
+  // 3.5.4: each menu document's role, as the last look found it.
+  const roleOf = new WeakMap<Document, MenuDocRole>();
   const edgeScan = new WeakMap<Document, number>();
   const measureDoc = (doc: Document, app: number, sel: InGameSelectors3424): InGameMeasure3424 | undefined => {
     // 3.5.1 (BF2): the look runs on every focus move and every 400 ms; in an overlay document it has the guard's ceiling.
@@ -546,7 +574,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     if (listened.has(doc)) return;
     listened.add(doc);
     // 3.5.2 (BE2): a focus move also hooks the list (the first one lands as the list opens), not only the 400 ms look.
-    try { doc.addEventListener("focusin", () => { const app = runningApp(); if (app) { try { const measured = measureDoc(doc, app, inGameSelectors()); if (measured) { noteWalkthrough(app, measured); hookOwner(doc, app, measured, "focus"); } } catch { /* The next look. */ } } }, true); } catch { /* The loop still runs. */ }
+    try { doc.addEventListener("focusin", () => { const app = runningApp(); if (app && (roleOf.get(doc) !== "bigpicture" || bigPictureMenuLooked(overlayMenuOpen3504))) { try { const measured = measureDoc(doc, app, inGameSelectors()); if (measured) { noteWalkthrough(app, measured); hookOwner(doc, app, measured, "focus"); } } catch { /* The next look. */ } } }, true); } catch { /* The loop still runs. */ }
   };
   const hookOwner = (doc: Document, app: number, measured: InGameMeasure3424, from: OwnerHookSource) => {
     // 3.5.3 (agent.log 13 Dec 18:14:33-18:14:55: "game list hooked from its rows (... rendered again: class)" every
@@ -580,19 +608,28 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
   };
   const timer = setInterval(() => {
     const app = runningApp();
-    let docs: Document[] = [];
-    if (app) { try { docs = steamUiDocuments(window, (DFL as any).Router, popups).filter(doc => /^MainMenu/i.test(String(doc.title ?? ""))); } catch { docs = []; } }
-    if (!app) { for (const doc of touched) { clearInGame(doc); try { stopQuickControls(doc); } catch { /* Gone. */ } } touched = new Set(); ownerTries.clear(); walkthroughSeen.clear(); return; }
+    let entries: MenuDocEntry[] = [];
+    if (app) { try { entries = menuDocEntries(popups); } catch { entries = []; } }
+    // 3.5.4 (items 1 and 2): the overlay's menu documents first; Big Picture's own menu document is looked at only while
+    // no overlay menu has its list open (the user is in Big Picture with a game running). 3.5.3 measured, hooked,
+    // force-rendered and logged both as the in-game menu (agent.log 20:09:20-30: 8 rows at 222/240 px, 9 at 56 px).
+    entries.sort((a, b) => (a.role === "overlay" ? 0 : 1) - (b.role === "overlay" ? 0 : 1));
+    const docs = entries.map(entry => entry.doc);
+    if (!app) { for (const doc of touched) { clearInGame(doc); try { stopQuickControls(doc); } catch { /* Gone. */ } } touched = new Set(); ownerTries.clear(); walkthroughSeen.clear(); overlayMenuOpen3504 = false; return; }
     const sel = inGameSelectors();
     for (const known of [...ownerTries.keys()]) if (!docs.includes(known)) ownerTries.delete(known);
+    let overlayOpen = false;
     // 3.4.26 (AN9): one document's failure no longer ends the look at every other one (3.4.25 logged no menu line at all).
-    for (const doc of docs) {
+    for (const { doc, role } of entries) {
       try {
+      roleOf.set(doc, role);
+      if (role === "bigpicture" && !bigPictureMenuLooked(overlayOpen)) continue;
       listen(doc);
       const measured = measureDoc(doc, app, sel);
       if (!measured) continue;
+      if (role === "overlay" && measured.open) overlayOpen = true;
       try { noteWalkthrough(app, measured); hookOwner(doc, app, measured, "look"); } catch { /* The next look. */ }
-      const line = inGameLine3424(app, measured);
+      const line = `${inGameLine3424(app, measured)}; ${menuDocWord(role)} menu`;
       if (line !== lastLines.get(doc)) { lastLines.set(doc, line); log(line); }
       if (!snapshotFor.has(`${app}:menu`) && measured.open && coreUiSnapshotControl.available()) {
         snapshotFor.add(`${app}:menu`);
@@ -603,6 +640,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
       }
       } catch { /* The next look. */ }
     }
+    overlayMenuOpen3504 = overlayOpen;
     try { watchPanels(app); } catch { /* The next look. */ }
     try { scanPerfOverlay(); } catch { /* The next look. */ }
     try { watchQam3428(app); } catch { /* The next look. */ }

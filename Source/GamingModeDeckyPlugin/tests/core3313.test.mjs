@@ -26,7 +26,7 @@ const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function Menu
 const sandboxWindow = {};
 const cache = new Map();
 const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "coreLearnedClasses.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHasMarks": "coreHasMarks.ts", "./decky": "__decky", "@decky/ui": "__ui",
-  "./coreNotes": "coreNotes.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreLibraryIcons": "coreLibraryIcons.ts", "./coreChromeState": "coreChromeState.ts", "./corePalette": "corePalette.ts" };
+  "./coreNotes": "coreNotes.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreLibraryIcons": "coreLibraryIcons.ts", "./coreChromeState": "coreChromeState.ts", "./corePalette": "corePalette.ts", "./core3504": "core3504.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (file === "__ui") return { findInReactTree: () => null, getReactRoot: () => null };
@@ -559,7 +559,8 @@ test("26. up and down wrap on Quick Access's rail and in the Steam menu", () => 
   const container = { querySelectorAll: () => items, getElementsByClassName: () => [] };
   for (const item of items) item.closest = sel => (sel === "._list" ? container : null);
   const timers = [];
-  const doc = { activeElement: items[2], querySelectorAll: sel => (sel === "._list" ? [container] : []), addEventListener: (type, fn) => { listeners[type] = fn; }, removeEventListener() {} };
+  // 3.5.4 (core3504.ts rowStillHolds): a DOM focus counts only in a window that holds the OS focus (Big Picture's here).
+  const doc = { activeElement: items[2], hasFocus: () => true, querySelectorAll: sel => (sel === "._list" ? [container] : []), addEventListener: (type, fn) => { listeners[type] = fn; }, removeEventListener() {} };
   rail.installWrapNav(doc, () => [{ list: "._list", item: "._item" }], { defer: run => timers.push(run) });
   let stopped = 0;
   listeners.vgp_onbuttondown({ target: items[2], detail: { button: rail.DIR_DOWN }, preventDefault() { stopped++; }, stopPropagation() {} });

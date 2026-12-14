@@ -137,7 +137,9 @@ internal sealed class LivePerformanceHud : IDisposable
         if (_foregroundProof != data?.Foreground) { _foregroundOwner?.Dispose(); _foregroundOwner = null; }
         _foregroundProof = data?.Foreground;
         if (!visible || data is null || !data.Bounds.Valid
-            || data.Sample.Status is not (FrameMeasurementStatus.Ready or FrameMeasurementStatus.Busy or FrameMeasurementStatus.NoData)
+            // 3.5.4 (item 3): a refused frame counter (PermissionDenied, ProviderUnavailable) still draws the panel: the
+            // sensors, and FPS "—" (Playhub.Shared.FrameCounterAccess.Drawable).
+            || !Playhub.Shared.FrameCounterAccess.Drawable(data.Sample.Status.ToString())
             || !CheckForeground(data.Sample.ProcessId, data.Sample.ProcessBirth)) {
             HideWindow(); return;
         }

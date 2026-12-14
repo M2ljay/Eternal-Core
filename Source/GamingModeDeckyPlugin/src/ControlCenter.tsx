@@ -44,7 +44,8 @@ import { doNotDisturb } from "./coreDoNotDisturb";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
 // 3.4.8 (item 66): the gear opens Core's group in Steam Settings (the Dashboard's Settings until the merge has drawn).
 import { qam348Copy, fill348 } from "./core348DashLocale";
-import { perfWords, type OverlayCorner, type OverlaySource } from "./core3503Perf";
+import { coreOverlayDriver, perfWords, type OverlayCorner, type OverlaySource } from "./core3503Perf";
+import { frameAccessLine, parseFrameAccess } from "./core3504";
 import { micView, type VoiceAnswer } from "./voiceReport";
 import { type StreamAnswer } from "./streamReport";
 import { ClubSettings } from "./club";
@@ -327,6 +328,7 @@ html .ph-controls [data-core-quick-panel="true"] .ph-quick-overlay{gap:4px;paddi
 html .ph-controls [data-core-quick-panel="true"] .ph-quick-header{min-height:${QUICK_ROW_PX}px}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
+.ph-quick-hint{font-size:13px;line-height:1.4;color:${CORE.hint};padding:2px 4px 6px;white-space:normal}
 /* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
    (coreUiStyles.ts qamRowCss: html[..] <Menu> .DialogButton:not([style*=background]), four classes and an element)
    outranked these (two classes), so every segment kept the row's gunmetal and the active one never turned crimson.
@@ -988,6 +990,8 @@ function PerformanceExtras({ locale }: { locale: string }) {
     void setCoreQuick({ overlaySource: source }).then(value => { if (value) setQuick(value); });
   };
   if (!features.overlay && !features.perGame) return null;
+  // 3.5.4 (item 3, core3504.ts frameAccessLine): why Core's overlay shows no frame rate, in Core's words.
+  const frames = (() => { try { const state = coreOverlayDriver()?.read(); return frameAccessLine(state?.status, parseFrameAccess(state?.frameAccess), locale); } catch { return ""; } })();
   return <div className="ph-quick ph-performance-extras" data-core-performance-extras="true">
     {features.overlay && quick?.overlay ? <div className="ph-quick-overlay" data-core-quick="overlay">
       <div className="ph-quick-caption">{more.overlay}</div>
@@ -996,6 +1000,7 @@ function PerformanceExtras({ locale }: { locale: string }) {
           data-core-overlay={level} onClick={() => setOverlay(level)}>{more[level]}</DialogButton>)}
       </Focusable>
     </div> : null}
+    {features.overlay && quick?.overlay?.source === "core" && quick.overlay.level !== "off" && frames ? <div className="ph-quick-hint" data-core-frame-access="true" role="status">{frames}</div> : null}
     {features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" ? <div className="ph-quick-overlay" data-core-quick="overlay-corner">
       <div className="ph-quick-caption">{perf.corner}</div>
       <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={perf.corner}>

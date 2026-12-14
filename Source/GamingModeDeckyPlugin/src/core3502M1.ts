@@ -38,6 +38,7 @@
 // Pure apart from the DOM it is handed; no imports but the pure quick-scroll helper (and one type, 3.5.3).
 import { quickScrollDelta } from "./coreQam3427";
 import type { PerfOverlay3503Seen } from "./core3503Perf";
+import { lostFocusWords } from "./core3504";
 
 const read = <T,>(run: () => T, fallback: T): T => { try { const value = run(); return value === undefined ? fallback : value; } catch { return fallback; } };
 
@@ -116,7 +117,7 @@ export function ensureMenuFollow(menu: any, itemSelector?: string): boolean {
 }
 
 // ---- BF1: the tour's walk down the menu ----
-export type MenuWalkStep = { from: number; to: number; label: string; top: number; bottom: number; areaTop: number; areaBottom: number };
+export type MenuWalkStep = { from: number; to: number; label: string; top: number; bottom: number; areaTop: number; areaBottom: number; where?: string };
 export type MenuWalk = { result: "walked" | "no menu"; rows: number; steps: MenuWalkStep[]; scrolled: number; overflow: boolean };
 export type MenuWalkIo = {
   items: () => any[];
@@ -129,6 +130,8 @@ export type MenuWalkIo = {
   label?: (node: any) => string;
   // Puts the focus on the first row before the walk (Steam's own focus where it can).
   focusFirst?: (row: any) => void;
+  // 3.5.4: where Steam's focus is when it left the rows ("list", "bigpicture", "none" or a short label).
+  elsewhere?: () => string;
 };
 export const MENU_WALK_STEP_MS = 220;
 const box = (node: any): Span | undefined => read(() => { const r = node.getBoundingClientRect(); return r && r.height > 0 ? { top: r.top, bottom: r.bottom } : undefined; }, undefined);
@@ -141,15 +144,25 @@ export async function walkMenuDown(io: MenuWalkIo, stepMs = MENU_WALK_STEP_MS): 
   const indexOf = (node: any) => node ? items.findIndex(item => item === node || read(() => item.contains(node), false) || read(() => node.contains(item), false)) : -1;
   if (indexOf(read(() => io.focused(), undefined)) !== 0 && io.focusFirst) { try { io.focusFirst(items[0]); } catch { /* From where it is. */ } await io.wait(stepMs); }
   const steps: MenuWalkStep[] = [];
+  // 3.5.4: the rows are read again after every press (a menu that draws its rows again, the overlay's rail opening from
+  // 56 to 240 px, hands over new elements: 3.5.3 compared against the first read and called a fresh row "outside"), by
+  // position; and a press whose focus is not on a row yet gets one more step before it counts as lost.
+  let rows = items;
+  const fresh = () => { const again = read(() => io.items(), [] as any[]).filter(item => !!box(item)); if (again.length === rows.length) rows = again; };
+  const at = (node: any) => node ? rows.findIndex(item => item === node || read(() => item.contains(node), false) || read(() => node.contains(item), false)) : -1;
   for (let n = 0; n < items.length - 1; n++) {
+    fresh();
     const before = read(() => io.focused(), undefined);
-    const from = indexOf(before);
-    try { io.press(before ?? items[Math.max(0, from)]); } catch { break; }
+    const from = at(before);
+    try { io.press(before ?? rows[Math.max(0, from)]); } catch { break; }
     await io.wait(stepMs);
-    const now = read(() => io.focused(), undefined), to = indexOf(now);
-    const row = box(to >= 0 ? items[to] : now) ?? { top: NaN, bottom: NaN };
+    fresh();
+    let now = read(() => io.focused(), undefined), to = at(now);
+    if (to < 0) { await io.wait(stepMs); fresh(); now = read(() => io.focused(), undefined); to = at(now); }
+    const row = box(to >= 0 ? rows[to] : now) ?? { top: NaN, bottom: NaN };
     const area = read(() => io.area(), undefined) ?? { top: NaN, bottom: NaN };
-    steps.push({ from, to, label: read(() => io.label?.(now) ?? "", "").slice(0, 32), top: Math.round(row.top), bottom: Math.round(row.bottom), areaTop: Math.round(area.top), areaBottom: Math.round(area.bottom) });
+    const where = to < 0 ? read(() => io.elsewhere?.(), undefined) : undefined;
+    steps.push({ from, to, label: read(() => io.label?.(now) ?? "", "").slice(0, 32), top: Math.round(row.top), bottom: Math.round(row.bottom), areaTop: Math.round(area.top), areaBottom: Math.round(area.bottom), ...(where ? { where } : {}) });
     if (to === items.length - 1 || to <= from) break;
   }
   const end = read(() => io.scroll(), start);
@@ -163,7 +176,7 @@ export function menuWalkVerdict(walk: MenuWalk | undefined, where: string): { fa
   const problems: string[] = [];
   for (const step of walk.steps) {
     const name = step.label || `row ${step.to + 1}`;
-    if (step.to < 0) { problems.push(`the focus left the menu after row ${step.from + 1}`); break; }
+    if (step.to < 0) { problems.push(`the focus left the menu after row ${step.from + 1}${lostFocusWords(step.where)}`); break; }
     if (step.to === step.from) { problems.push(`Down did not move from ${name}`); break; }
     if (step.to < step.from) { problems.push(`Down jumped from row ${step.from + 1} back to row ${step.to + 1}`); break; }
     if (Number.isFinite(step.areaBottom) && step.bottom > step.areaBottom + MENU_WALK_SLACK_PX) problems.push(`${name} below the visible part (row ends at ${step.bottom} px, the menu shows to ${step.areaBottom} px)`);

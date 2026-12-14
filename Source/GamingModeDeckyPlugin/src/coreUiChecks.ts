@@ -41,6 +41,8 @@ import { checkPerfOverlay3502 } from "./core3502M1";
 // 3.5.2 (Mark V milestone 4): the Control Map and the achievements leftovers.
 import { checks3502Control } from "./core3502Control";
 import { checks3502Achievements } from "./core3502Achievements";
+import { insideBox, stripTitleVerdict } from "./core3504";
+import { FOCUS_STRIP_TITLE_CLASS, propsChain, tileNamesStrip, titleOf as stripTitleOf } from "./coreFocusStrip";
 import { checks3503Players } from "./core3503Players";
 // 3.4.28 (agent m4/3428-perf): AW5 (core3428Perf.ts).
 import { checks3428Perf } from "./core3428Perf";
@@ -345,14 +347,27 @@ export function rgbKey(value: unknown): string {
 const hexKey = (hex: string) => { const n = parseInt(hex.replace("#", ""), 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; };
 export type ToggleColours = { onTrack: string; offTrack: string };
 // 3.4.18 (V14): `radius`, the track's corner radius in px (its top-left), so an on track squared beside round off ones fails.
-export type ToggleSeen = { steam: boolean; on: boolean; track: string; width: number; height: number; radius?: number; where?: string };
+export type ToggleSeen = { steam: boolean; on: boolean; track: string; width: number; height: number; radius?: number; where?: string; kit?: boolean };
+// 3.5.4 (the 3.5.3 tour's settings-core-power: "a toggle that is not Steam's own (button.eternal-kit-row.DialogButton)"):
+// Eternal's kit switch (eternalKit.tsx KitToggle, Living room's Boot into Core) is Core's approved toggle: crimson on,
+// the #4B545D plate off. It is checked by its own colours and against its own size, never as a foreign switch.
+export const KIT_TOGGLE_OFF = "#4B545D";
 // The verdict over a page's toggles: each is Steam's (its class), on ones crimson and off ones gunmetal, and all of one
 // size (within a pixel) with Steam's proportions (wider than tall). Pure: tests/core3416.test.mjs.
 export function toggleVerdict(toggles: ToggleSeen[], colours: ToggleColours): CheckResult[] {
   if (!toggles.length) return [];
   const on = hexKey(colours.onTrack), off = hexKey(colours.offTrack);
-  const foreign = toggles.find(item => !item.steam);
+  const foreign = toggles.find(item => !item.steam && !item.kit);
   if (foreign) return [{ id: "toggles", ok: false, why: "a toggle that is not Steam's own", where: foreign.where }];
+  const kits = toggles.filter(item => item.kit);
+  const kitOff = hexKey(KIT_TOGGLE_OFF);
+  const kitWrong = kits.find(item => item.track && item.track !== (item.on ? on : kitOff));
+  if (kitWrong) return [{ id: "toggles", ok: false, why: `kit ${kitWrong.on ? "on" : "off"} track rgb(${kitWrong.track}), not Core's ${kitWrong.on ? "crimson" : "focus plate"}`, where: kitWrong.where }];
+  const kitSized = kits.filter(item => item.width > 0 && item.height > 0);
+  const kitOdd = kitSized.find(item => item.width <= item.height || Math.abs(item.width - kitSized[0].width) > 1 || Math.abs(item.height - kitSized[0].height) > 1);
+  if (kitOdd) return [{ id: "toggles", ok: false, why: `a kit toggle ${Math.round(kitOdd.width)}x${Math.round(kitOdd.height)} beside ${Math.round(kitSized[0].width)}x${Math.round(kitSized[0].height)}`, where: kitOdd.where }];
+  toggles = toggles.filter(item => !item.kit);
+  if (!toggles.length) return [{ id: "toggles", ok: true }];
   const wrong = toggles.find(item => item.track && item.track !== (item.on ? on : off));
   if (wrong) return [{ id: "toggles", ok: false, why: `${wrong.on ? "on" : "off"} track rgb(${wrong.track}), not Core's ${wrong.on ? "crimson" : "gunmetal"}`, where: wrong.where }];
   const sized = toggles.filter(item => item.width > 0 && item.height > 0);
@@ -396,6 +411,16 @@ export function checkToggles(doc: any, dom: { toggle?: string; toggleRail?: stri
   try { others = (Array.from(doc.querySelectorAll('[role="switch"],.ph-switch,.ph-quick-toggle')) as any[]).slice(0, 12); } catch { others = []; }
   for (const other of others) {
     try { if (dom.toggle && (other.closest(dom.toggle) || other.querySelector(dom.toggle))) continue; } catch { /* Counted. */ }
+    // 3.5.4: Eternal's kit switch, measured by its own track.
+    if ((() => { try { return other.getAttribute("data-eternal-kit") === "toggle"; } catch { return false; } })()) {
+      try {
+        const track = other.querySelector(".eternal-kit-switch") ?? other;
+        const r = rect(track);
+        if (!r || r.right - r.left <= 0) continue;
+        seen.push({ steam: false, kit: true, on: other.getAttribute("aria-checked") === "true", track: rgbKey(view.getComputedStyle(track).backgroundColor), width: r.right - r.left, height: r.bottom - r.top, where: label(other) });
+      } catch { /* Next. */ }
+      continue;
+    }
     const r = rect(other);
     if (r && r.right - r.left > 0) seen.push({ steam: false, on: false, track: "", width: r.right - r.left, height: r.bottom - r.top, where: label(other) });
   }
@@ -443,7 +468,17 @@ export function checkStars(doc: any): CheckResult[] {
   const view = doc?.defaultView;
   const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
   if (!view || !(width > 0) || !(height > 0) || typeof doc.elementsFromPoint !== "function") return [];
+  // 3.5.4 (the 3.5.3 in-game tour, ingame-controller: "a black background with no stars at 50%,30%"): the Control Map
+  // (Core's card in the overlay's menu, plain #000000 by Gemini's spec, pointer-events: none) is black by design; a
+  // point under it is not asked for stars.
+  let controlMap: any;
+  try {
+    const card = doc.querySelector(".core-ingame-preview[data-core-ingame-preview]");
+    const style = card ? view.getComputedStyle(card) : null;
+    controlMap = card && style && style.display !== "none" && style.visibility !== "hidden" ? card.getBoundingClientRect() : undefined;
+  } catch { controlMap = undefined; }
   for (const [fx, fy] of STAR_POINTS) {
+    if (insideBox(width * fx, height * fy, controlMap)) continue;
     let elements: any[] = [];
     try { elements = (Array.from(doc.elementsFromPoint(width * fx, height * fy)) as any[]).slice(0, 40); } catch { elements = []; }
     const canvases = starCanvasesAt(doc, view, width * fx, height * fy);
@@ -569,9 +604,31 @@ export function checkSearchPill(doc: any): CheckResult[] {
   } catch { return []; }
 }
 
+// ---- 3.5.4 (item 6, Vonn's Library video): the Library strip names the open tab's focused cover, from its first letter ----
+//   libraryStrip3504  the strip's title equals the name of the focused cover when that cover is on screen in the open tab's
+//                     grid (else the title is empty), and neither the strip nor its title starts left of the screen.
+export function checkLibraryStrip3504(doc: any, dom: { capsule?: string }): CheckResult[] {
+  try {
+    const strip: any = doc?.getElementById?.("core-library-strip");
+    if (!strip || strip.hidden) return [];
+    const titleEl: any = strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`);
+    const title = String(titleEl?.textContent ?? "");
+    const active: any = (() => { const marked = Array.from(doc.getElementsByClassName("gpfocus")) as any[]; return marked.length ? marked[marked.length - 1] : doc.activeElement; })();
+    const tile: any = dom.capsule && active?.closest ? active.closest(dom.capsule) ?? active.querySelector?.(dom.capsule) : null;
+    let expected: string | null = null;
+    if (tile && tileNamesStrip(strip, tile)) {
+      const alt = String(tile.querySelector?.("img[alt]")?.alt ?? "");
+      expected = stripTitleOf(propsChain(tile), (appid: number) => { try { return (globalThis as any).appStore?.GetAppOverviewByAppID?.(appid); } catch { return undefined; } }, alt);
+    }
+    const left = (node: any) => { try { const r = node?.getBoundingClientRect?.(); return r && r.width > 0 ? r.left : null; } catch { return null; } };
+    const verdict = stripTitleVerdict({ title, expected, titleLeft: left(titleEl), stripLeft: left(strip) });
+    return [verdict.ok ? { id: "libraryStrip3504", ok: true, where: title ? `"${title.slice(0, 40)}"` : "no cover focused" } : { id: "libraryStrip3504", ok: false, why: verdict.why, where: "#core-library-strip" }];
+  } catch { return []; }
+}
+
 export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTitle?: string; tabSelected?: string; capsule?: string; toggle?: string; toggleRail?: string; toggleOn?: string; toggleColours?: ToggleColours; steamContainer?: string; header?: string; play?: string; settingsItem?: string; settingsPage?: string }): CheckResult[] {
   const view = doc?.defaultView;
-  const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
+  const out: CheckResult[] = [...checkBackdrops(doc), ...checkTabRows(doc, dom.tabRow, dom.tab, dom.tabTitle), ...checkStars(doc), ...checkLibraryStrip3504(doc, dom), ...checkFooterClear(doc), ...checkPlumbing(doc, dom.steamContainer), ...checkHeroTitle(doc), ...checkHomeTopBar(doc, dom.header), ...checkMediaEmpty(doc),
     // 3.4.20 (X6, X8, X9, X17).
     ...checkMediaEmptyPlate(doc), ...checkTabsClear(doc, dom), ...checkPlayColour(doc, dom.play), ...checkDownloadsBlue(doc),
     // 3.4.20 (X21, X22, X23): Quick Access's Jarvis, Notifications and Core panels.

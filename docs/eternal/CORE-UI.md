@@ -5180,3 +5180,120 @@ TV checks:
 6. Drawn by: Steam: Core's overlay goes, Steam's monitor shows the level; back to Core: Steam's monitor goes.
 7. A Win+Alt+PrtScn or Steam screenshot in a game: the overlay is not in it.
 8. The in-game pass: `perfOverlay3503` reads "Core's overlay up at full; rect ...; sensors ...".
+
+## 3.5.4 fixes (Vonn's 3.5.3 tours and Library video; `core3504.ts`, `tests/core3504.test.mjs`)
+
+Evidence: the 3.5.3 UI tour (`work/tour353/a`, 0 failures, index.json `perf` and `loadCost`), the in-game tour
+(`work/tour353/g`, 3 failures), the 3.5.1 and 3.5.2 tours for comparison, the in-game snapshots
+`core-ui-snapshot-ingame-20261213-200929.json` (Steam menu), `-200936` (Quick Access) and `-200947` (performance overlay),
+agent.log of 13 Dec (UI tour 19:58-20:09, in-game tour 20:09-20:10, -05:00) and Vonn's Library video (`vid3504/9233.mp4`).
+
+### 1 and 2. The in-game Steam menu: one document, the overlay's
+
+- **Cause.** While the overlay's menu is open over a game Steam has two `MainMenu` documents: Big Picture's own menu
+  window (`MainMenu_uid2`: 240 px wide, its rail at x -240 when closed, not focused, with its own stale `.gpfocus` on its
+  game row) and the overlay's (`MainMenu_uid61`: 1347 px wide, focused). Big Picture's slides in now and then (the
+  222/240 px lines). 3.5.3 measured, hooked, force-rendered and logged both as "the in-game menu" (agent.log 20:09:20-30:
+  every "8 rows ... Walkthrough missing (anchor guides)" line at 222/240 px is `uid2`; the 56 px lines are `uid61`, which
+  stayed at 9 rows after 20:09:23), and the tour's `measureOverlay` took the first open one. In the menu step and in the
+  walk Big Picture's menu had just slid in (20:09:25.57 and 20:09:29.86, right after the tour's Down on the overlay's game
+  row), so the tour read Walkthrough and the focus in a document the user does not see, and every forced render of
+  Big Picture's menu list was one more chance to pull Steam's focus out of the overlay.
+- **Which document carries the row.** The overlay's: it is the menu the user sees in a game. Every popup Steam opens
+  for a window is named `<Name>_uid<N>`, N being that window's id; Big Picture's (main window, toasts, menu, Quick Access)
+  carry the lowest id (`menuDocRoles`). The layout loop looks at the overlay's menu documents first, and at Big Picture's
+  only while no overlay menu has its list open (`bigPictureMenuLooked`): no measure, hook, forced render or log line for
+  it meanwhile, and a focus move in it hooks nothing. Each line names its window ("...; game overlay menu" /
+  "...; Big Picture menu"). The tour reads `pickInGameMenu` (open and focused first, then the newest window), never
+  Big Picture's menu.
+- **The walk.** `walkMenuDown` reads the rows again after every press (a rail that draws its rows again hands over new
+  elements: 3.5.3 compared against the first read), gives a press one more step before the focus counts as lost, and
+  says where it went ("into the game's list", "Steam's focus went to Big Picture's menu", "no element holds Steam's
+  focus").
+- **The wrap.** The post-press wrap (`installWrapNav`) acts only where Steam's focus is (`rowStillHolds`): the row still
+  carries Steam's mark, or the window holds the OS focus with its DOM focus in the row. A stale DOM focus in Big Picture's
+  menu behind the overlay can no longer take Steam's focus into that window.
+- Tests reproduce the snapshot: two windows, Big Picture's with a stale mark and DOM focus, the overlay's where Steam's
+  navigator moves only `.gpfocus` (no focusin, DOM focus stale on the last row), and a rail that remounts its rows.
+
+### 3. Core's performance overlay without frame data
+
+- **Cause.** "status PermissionDenied, stage OnRender": the stage is only the HUD's last diagnostics stage; the status
+  is the frame counter's. PresentMon's ETW session needs administrator rights or the local "Performance Log Users"
+  group, the agent runs as the user, and the HUD hid the whole panel on any status but Ready, Busy or NoData.
+- **Core Setup** (`FrameCounterGroup.cs`, rules in `Shared/FrameCounterAccess.cs`): adds the installing user to
+  Performance Log Users by its well-known SID `S-1-5-32-559` (the group's name in the Windows language is looked up,
+  never typed), once. Core Setup runs as the user (`asInvoker`), so it starts a copy of itself elevated
+  (`--grant-frame-counter <user SID>`, the SID taken before elevation) only in an attended install; the TV's unattended
+  update never prompts. The copy calls `NetLocalGroupAddMembers`; the user's own setup writes the marker
+  `HKCU\Software\Eternal\Core\FrameCounterAccess` (`added`, `member`, `declined`, `failed:<code>` with the time). Asked
+  once: after added, member or declined it never asks again; a failure is tried on the next attended install.
+- **The agent** (`FrameCounterAccessProbe.cs`) reports `frameAccess` on `/session/live-performance`: `granted` (this
+  sign-in's token has the group), `signout` (added; Windows applies it at the next sign-in), `declined`, `missing`,
+  `unknown`, and `frameAccessStamp` while a sign-out is pending. With frames refused (PermissionDenied or
+  ProviderUnavailable) the overlay stays up with the sensors and FPS "—" (`FrameCounterAccess.Drawable`; the controller
+  keeps feeding the HUD from the sensor loop).
+- **Core's words.** Quick Access > Performance shows one line under the level (`frameAccessLine`: "Sign out of Windows
+  and back in to turn on the frame rate.", "Run Core Setup again and allow the frame counter ...") and one toast per
+  marker (`frameToastDue`, "Frame counter notice" deferred hook). The tour's `perfOverlay3503` passes an overlay up at the
+  asked level with sensors while frames are refused, naming why.
+
+### 4. Library scroll cost
+
+- **What the numbers say.** Every 3.5.3 Library walk is at or below 3.5.1 except Library > Completed: `ui-pass` 41.9 ms/s
+  (1.6 passes a second, about 26 ms each; 3.5.1: 10.2 ms/s, one pass of 12.7 ms). Of that, the timed parts (`pass-*`,
+  `has-marks`) account for about 11 ms/s; 30.7 ms/s was spent in parts of the pass no counter named. The longest frame
+  (141.5 ms) and the long tasks on All games are not Core's (`longTaskCoreMs` 0, "window:unknown").
+- **What changed.** Every part of Core UI's pass is now timed on its own (`labels`, `context-menus`, `settings-guard`,
+  `chrome`, `watchers`, `home-tabs`, `wide`, `game-hero`, `media`, `qam`, `dialogs`, `library-bars`, `achievements`,
+  `menu-downloads`, `nav-watch`, `logo`, `top-bar-note`, `qam-size`, `sweep`, `orbs-update`, `probe`), the tour's backend
+  keeps the 60 costliest counters (it kept the first 30 in arrival order), and index.json's Library line ends with
+  "Core's top costs during the Library scroll: ..." (`coreTop`, `coreTopLine`; the pass's unaccounted part as
+  "ui-pass (rest)"). On the 3.5.3 tour it reads "ui-pass (rest) 30.7 ms/s (library-completed), has-marks 9 ms/s
+  (library-completed), library-badges 4 ms/s (library-all-games)".
+- **Unverified.** No part was proven to be the cost without a TV run, so nothing was removed on a guess; the next
+  tour's line names the part. The Media and Downloads fix below also stops one pass source on those pages.
+
+### 5. Tour warnings
+
+- **settings-core-power, toggles.** Eternal's kit switch (Living room's Boot into Core) is Core's approved toggle: the
+  check measures its own track (crimson on, `#4B545D` off, its own size) instead of calling it foreign.
+- **media, "arrived without a capture or Core's empty state (reader: hold)".** Real cause: every Big Picture document
+  carries the page attribute, and the one shared hold was fed by each: the main window (no tiles yet: the empty clock
+  starts) and then the closed popups, whose windows are hidden, which the hold reads as "covered" and restarts its wait
+  on every pass. It never answered "empty". Only the main, non-overlay window judges (and resets) Media's and Downloads'
+  holds now (`holdReaderDoc`); 3.5.3's extra pass could not help.
+- **ingame-controller, stars.** The Control Map is plain `#000000` by Gemini's spec: a point under its card is not asked
+  for stars.
+
+### 6. The Library strip (focused title, "N GAMES")
+
+- **(a) Stale title and lag.** The title came from whatever held the focus at the button's release (the previous tab's
+  cover, still connected for a frame) and changed only on the next focus move. It is now cleared in the frame the open
+  tab changes (`tabKey`: the selected tab's text and count, the count being read in that same frame), set only from a
+  focused cover that is on screen and inside the open tab's grid (`tileNamesStrip`, `titleTileOk`), and read again on the
+  next two frames and at 120, 300 and 600 ms after the tab mounts.
+- **(b) The start cut at the screen's edge.** The strip is `position: fixed`, placed at the grid's left in window
+  coordinates; inside a page layer that is a fixed element's containing block that left is counted from the layer, so
+  the strip ran off the screen. It is now kept inside the window (`clampStrip`) and corrected by where it lands after
+  placing (`stripCorrection`). The row is one flex line (`space-between`, `baseline`, 24 px gap), the title `flex: 1;
+  min-width: 0; text-align: left; direction: ltr`, ellipsis at the end only, the count `flex-shrink: 0`. No text is
+  stripped from a title ("100% Orange Juice" stays whole). Not proven on the TV which of the two placements caused the
+  video's "...acy Edition".
+- Tour check `libraryStrip3504` on every Library capture: the title equals the focused cover's name in the open tab
+  (empty when none), and neither the strip nor its title starts left of the screen.
+
+Tests: `tests/core3504.test.mjs`; `Source/CoreHealth.Tests` (`Core3504FrameAccessTests.cs`). Windows-only, compile-checked
+on Linux against stubs: `FrameCounterGroup.cs`, `FrameCounterAccessProbe.cs`, `LivePerformanceController.cs`.
+
+TV checks (3.5.4):
+1. In a game, the Steam menu: Down from the game row to Exit one row per press, Up back, Down on Exit goes to the top;
+   Walkthrough under Guides at once and staying while you move; agent.log's menu lines end "game overlay menu".
+2. Run Core Setup by hand once: one Windows permission prompt for the frame counter; then a toast at the next Gaming
+   Mode start says to sign out and back in; after that, Quick Access > Performance overlay Full shows FPS. Before the
+   sign-out the overlay shows CPU/GPU without FPS, and Quick Access says why. An update from the TV never prompts.
+3. Library: COMPLETED to ALL GAMES and across VR to RETRO: the title empties at once and names the new tab's focused
+   cover, never the previous tab's; moving across covers the title follows the lift. "Batman: Arkham Asylum Game of the
+   Year Edition" and "100% Orange Juice" start at their first letter.
+4. Media with no captures: Core's empty state; Settings > Core > Power: no toggle warning; both tours: the Library line
+   ends with "Core's top costs during the Library scroll".

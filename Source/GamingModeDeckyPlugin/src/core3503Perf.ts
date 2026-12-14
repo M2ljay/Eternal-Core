@@ -7,6 +7,7 @@
 // in-game pass's verdict (perfOverlay3503). No Steam, Decky or agent call here.
 import type { OverlayCorner, OverlayLevel, OverlaySource } from "./coreQuickPanel";
 export { OVERLAY_CORNERS, OVERLAY_SOURCES, isOverlayCorner, isOverlaySource } from "./coreQuickPanel";
+import { perfOverlay3504Note, type FrameAccess } from "./core3504";
 export type { OverlayCorner, OverlaySource } from "./coreQuickPanel";
 
 // The browser-store key the upstream HUD runtime already reads at start ("steam": leave Steam's monitor alone).
@@ -65,7 +66,9 @@ export function parseHud(raw: unknown): CoreOverlayHud | null {
 // ---- the driver: livePerformanceRuntime.ts registers the agent HUD's controller at install, under a global symbol (the
 // runtime imports nothing new, so its strict-dependency tests stay as they are) ----
 export const CORE_OVERLAY_DRIVER_KEY = Symbol.for("core.performanceOverlay.driver.v1");
-export type CoreOverlayDriverState = { enabled: boolean; detail: number; corner: number; status?: string; hud?: unknown };
+// 3.5.4 (item 3, core3504.ts): frameAccess, where the frame counter's permission stands; frameAccessStamp, the marker's
+// time while a sign-out is pending (the one-time toast keys on it).
+export type CoreOverlayDriverState = { enabled: boolean; detail: number; corner: number; status?: string; hud?: unknown; frameAccess?: unknown; frameAccessStamp?: unknown };
 export type CoreOverlayDriver = {
   read(): CoreOverlayDriverState | null;
   change(options: HudOptions): Promise<boolean>;
@@ -105,7 +108,7 @@ export function perfWords(locale: string): PerfWords {
 }
 
 // ---- the in-game pass (coreUiTour.ts page ingame-perf-overlay, check perfOverlay3503) ----
-export type PerfOverlay3503Seen = { source: OverlaySource; level: OverlayLevel; applied: boolean; status: string; hud: CoreOverlayHud | null };
+export type PerfOverlay3503Seen = { source: OverlaySource; level: OverlayLevel; applied: boolean; status: string; hud: CoreOverlayHud | null; frameAccess?: FrameAccess };
 export function perfOverlay3503Verdict(seen: PerfOverlay3503Seen | undefined): { ok: boolean; line: string } {
   if (!seen) return { ok: false, line: "perfOverlay3503: the in-game runtime gave no answer" };
   if (seen.source === "steam") return { ok: true, line: "perfOverlay3503: drawn by Steam (the user chose Steam's monitor); Core's overlay off" };
@@ -115,6 +118,10 @@ export function perfOverlay3503Verdict(seen: PerfOverlay3503Seen | undefined): {
   const tail = `rect ${rect}; sensors ${sensors}${hud?.captureExcluded ? "; excluded from capture" : ""}`;
   if (!seen.applied) return { ok: false, line: `perfOverlay3503: the level was not confirmed (status ${seen.status || "?"}); ${tail}` };
   if (seen.status === "AntiCheat") return { ok: true, line: `perfOverlay3503: hidden, anti-cheat safe mode is on; ${tail}` };
+  // 3.5.4 (item 3): frames refused (PermissionDenied): the overlay is up with the sensors and says why in Core's words.
+  const refused = perfOverlay3504Note(seen.status, seen.frameAccess ?? "unknown", !!hud?.visible);
+  if (refused && hud?.visible && hud.level === seen.level) return { ok: true, line: `perfOverlay3503: Core's overlay up at ${hud.level}; ${refused}; ${tail}` };
+  if (refused) return { ok: false, line: `perfOverlay3503: ${refused} (status ${seen.status}, stage ${hud?.stage || "?"}); ${tail}` };
   if (!hud || !hud.visible) return { ok: false, line: `perfOverlay3503: Core's overlay not up (status ${seen.status || "?"}, stage ${hud?.stage || "?"}); ${tail}` };
   if (hud.level !== seen.level) return { ok: false, line: `perfOverlay3503: up at ${hud.level ?? "?"}, asked ${seen.level}; ${tail}` };
   return { ok: true, line: `perfOverlay3503: Core's overlay up at ${hud.level}; ${tail}` };

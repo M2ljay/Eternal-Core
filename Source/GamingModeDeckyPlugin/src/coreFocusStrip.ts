@@ -9,7 +9,14 @@
 // never changed (the focused-cover lookup missed the Library's covers, coreCoverEdge.ts). The strip now lives inside the
 // page it belongs to (`host`, the Library's page element), fixed under the row it follows, above the page's own layers.
 //
-// Pure parts first; the DOM glue at the end. Self-contained (no imports): tests load it alone.
+// Pure parts first; the DOM glue at the end. Imports only the pure core3504.ts (tests load both alone).
+//
+// 3.5.4 (item 6, Vonn's Library video of 13 Dec): the title kept the previous tab's game for about half a second on a
+// tab switch (and lagged behind the focus), and long titles lost their start at the screen's left edge. The title is
+// now cleared the moment the open tab changes (`tabKey`), set only from a focused cover that is on screen and inside
+// the open tab's grid, and read again on the next frames; the strip is kept inside the window and corrected by where it
+// actually lands (a page layer can be a fixed element's containing block). Ellipsis at the end only; no text is stripped.
+import { clampStrip, stripCorrection, titleTileOk } from "./core3504";
 
 export const FOCUS_STRIP_ATTRIBUTE = "data-core-focus-strip";
 export const FOCUS_STRIP = {
@@ -23,18 +30,19 @@ export const FOCUS_STRIP_META_CLASS = "core-strip-meta";
 const S = FOCUS_STRIP;
 const at = `[${FOCUS_STRIP_ATTRIBUTE}]`;
 // One sheet for every strip (keyed by the attribute, so a page's own strip needs no CSS of its own).
-export const FOCUS_STRIP_CSS = `${at}{position:fixed;z-index:${S.layer};display:flex;justify-content:space-between;align-items:baseline;gap:24px;box-sizing:border-box;height:${S.heightPx}px;padding:${S.padding};` +
-  `margin:0;background:#000000;pointer-events:none;visibility:visible;opacity:1;transform:none}` +
+export const FOCUS_STRIP_CSS = `${at}{position:fixed;z-index:${S.layer};display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:baseline;gap:24px;box-sizing:border-box;height:${S.heightPx}px;padding:${S.padding};` +
+  `margin:0;background:#000000;pointer-events:none;visibility:visible;opacity:1;transform:none;direction:ltr;overflow:hidden}` +
   `${at}[hidden]{display:none}` +
-  `${at} .${FOCUS_STRIP_TITLE_CLASS}{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${S.title.fontPx}px;font-weight:${S.title.weight};letter-spacing:${S.title.letterSpacing};color:${S.title.color}}` +
-  `${at} .${FOCUS_STRIP_META_CLASS}{flex:none;white-space:nowrap;font-size:${S.meta.fontPx}px;font-weight:${S.meta.weight};letter-spacing:${S.meta.letterSpacing};text-transform:uppercase;color:${S.meta.color}}` +
+  `${at} .${FOCUS_STRIP_TITLE_CLASS}{order:0;flex:1 1 auto;min-width:0;text-align:left;direction:ltr;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:${S.title.fontPx}px;font-weight:${S.title.weight};letter-spacing:${S.title.letterSpacing};color:${S.title.color}}` +
+  `${at} .${FOCUS_STRIP_META_CLASS}{order:1;flex:0 0 auto;flex-shrink:0;white-space:nowrap;font-size:${S.meta.fontPx}px;font-weight:${S.meta.weight};letter-spacing:${S.meta.letterSpacing};text-transform:uppercase;color:${S.meta.color}}` +
   `html[data-core-side-open] ${at}{visibility:hidden}`;
 
 // Where a strip goes: its top on the bottom edge of the row it follows, as wide as the grid (else the row). Pure.
 export type StripRect = { left: number; width: number; bottom: number };
-export function stripPlace(row: StripRect, grid?: { left: number; width: number }): string {
-  const left = grid ? grid.left : row.left, width = grid ? grid.width : row.width;
-  return `top:${Math.round(row.bottom)}px;left:${Math.round(left)}px;width:${Math.round(width)}px`;
+// 3.5.4: `viewWidth` keeps the strip inside the window, `shift` corrects a containing block's offset (stripCorrection).
+export function stripPlace(row: StripRect, grid?: { left: number; width: number }, viewWidth = 0, shift = 0): string {
+  const box = clampStrip(grid ? grid.left : row.left, grid ? grid.width : row.width, viewWidth);
+  return `top:${Math.round(row.bottom)}px;left:${Math.round(box.left + shift)}px;width:${box.width}px`;
 }
 
 // The focused cover's game name: Steam's overview for the app its props carry, else the cover's alt text.
@@ -88,19 +96,63 @@ export function focusStripIn(doc: Document, id: string, create: boolean, host?: 
 
 // Every sync of a page that shows a strip: `show` places it under `row` (as wide as `grid`) inside `host` with `meta` on
 // its right; otherwise it is hidden. Answers whether the strip is shown.
-export function syncFocusStrip(doc: Document, id: string, options: { show: boolean; row?: Element | null; grid?: Element | null; host?: Element | null; meta?: string }): boolean {
+// 3.5.4: per strip, the open tab's grid and key, the containing block's correction, and whether the tab just changed.
+type StripState = { grid?: Element | null; tabKey?: string; shift: number; changed: boolean };
+const stripState = new WeakMap<Element, StripState>();
+export function syncFocusStrip(doc: Document, id: string, options: { show: boolean; row?: Element | null; grid?: Element | null; host?: Element | null; meta?: string; tabKey?: string }): boolean {
   const strip = focusStripIn(doc, id, options.show && !!options.row, options.host);
   if (!strip) return false;
   if (!options.show || !options.row) { if (!strip.hidden) strip.hidden = true; return false; }
+  let state = stripState.get(strip);
+  if (!state) { state = { shift: 0, changed: false }; stripState.set(strip, state); }
+  state.grid = options.grid ?? null;
+  // 3.5.4 (a): a new open tab clears the title at once; the next focused cover of this tab's grid names it.
+  if (options.tabKey !== undefined && options.tabKey !== state.tabKey) {
+    if (state.tabKey !== undefined) { setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), ""); state.changed = true; }
+    state.tabKey = options.tabKey;
+  }
   try {
     const row = options.row.getBoundingClientRect();
     const grid = options.grid?.getBoundingClientRect?.();
-    const place = stripPlace(row, grid);
+    const viewWidth = Number(doc.defaultView?.innerWidth) || 0;
+    let place = stripPlace(row, grid, viewWidth, state.shift);
     if (strip.getAttribute("style") !== place) strip.setAttribute("style", place);
-    if (options.meta !== undefined) setText(strip.querySelector(`.${FOCUS_STRIP_META_CLASS}`), options.meta);
     if (strip.hidden) strip.hidden = false;
+    // 3.5.4 (b): where it landed versus where it was asked to go; a page layer that holds fixed elements moves it.
+    const asked = clampStrip(grid ? grid.left : row.left, grid ? grid.width : row.width, viewWidth).left;
+    const landedBox = strip.getBoundingClientRect?.();
+    // Only a strip that was laid out (a width) says where it landed.
+    const shift = landedBox && landedBox.width > 0 ? stripCorrection(asked + state.shift, Number(landedBox.left), state.shift) : state.shift;
+    if (shift !== state.shift && Math.abs(shift) < 4000) {
+      state.shift = shift;
+      place = stripPlace(row, grid, viewWidth, shift);
+      if (strip.getAttribute("style") !== place) strip.setAttribute("style", place);
+    }
+    if (options.meta !== undefined) setText(strip.querySelector(`.${FOCUS_STRIP_META_CLASS}`), options.meta);
   } catch { strip.hidden = true; return false; }
   return true;
+}
+// Whether the open tab changed since the last ask (the caller then reads the title again on the next frames).
+export function focusStripTabChanged(doc: Document, id: string): boolean {
+  const strip = doc.getElementById(id);
+  const state = strip ? stripState.get(strip) : undefined;
+  if (!state?.changed) return false;
+  state.changed = false;
+  return true;
+}
+// Whether `tile` may name `strip`'s title: connected, on screen and inside the strip's open-tab grid (when it has one).
+export function tileNamesStrip(strip: Element, tile: Element | undefined): boolean {
+  if (!tile) return false;
+  const doc: any = (tile as any).ownerDocument;
+  // A tile that cannot be measured (no layout API) is judged by the grid alone.
+  const measurable = typeof (tile as any).getBoundingClientRect === "function";
+  const grid = stripState.get(strip)?.grid;
+  let rect: any = null;
+  try { rect = tile.getBoundingClientRect(); } catch { rect = null; }
+  let inGrid = true;
+  try { if (grid) inGrid = grid === tile || grid.contains(tile); } catch { inGrid = false; }
+  if (!measurable) return inGrid && (tile as any).isConnected !== false;
+  return titleTileOk({ connected: (tile as any).isConnected !== false, rect, inGrid }, { width: Number(doc?.defaultView?.innerWidth) || 0, height: Number(doc?.defaultView?.innerHeight) || 0 });
 }
 
 // On a focus move (coreCoverEdge.ts): every strip in the document names the focused cover, or nothing when the focus is
@@ -112,6 +164,8 @@ export function setFocusStripTitle(doc: Document, tile: Element | undefined, ove
   let alt = "";
   try { alt = (tile?.querySelector("img[alt]") as HTMLImageElement | null)?.alt ?? ""; } catch { alt = ""; }
   const title = tile ? titleOf(propsChain(tile), overviewOf, alt) : "";
-  for (const strip of strips) setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), title);
+  // 3.5.4 (a): a cover that is not on screen inside this strip's open-tab grid (the previous tab's, still connected for
+  // a frame) never names it: the title is cleared until this tab's focused cover does.
+  for (const strip of strips) setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), tile && tileNamesStrip(strip, tile) ? title : "");
 }
 export function removeFocusStrip(doc: Document, id: string) { try { doc.getElementById(id)?.remove(); } catch { /* Gone. */ } }
