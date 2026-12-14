@@ -29,6 +29,7 @@ import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
 // 3.5.3: a game's launcher in front of the in-game pass (no Steam overlay yet).
 import { LAUNCHER_NOTE, LAUNCHER_POLL_MS, LAUNCHER_WAIT_MS, launcherVerdict } from "./core3503InGame";
 import { perfOverlay3503Verdict } from "./core3503Perf";
+import { requestSearchQuery, SEARCH_SAMPLE_QUERY } from "./core3505Search";
 import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
@@ -76,6 +77,8 @@ export const coreSettingsKey = (category: string) => `settings-core-${category}`
 export const QAM_USAGE_KEY = "qam-core-usage";
 // 3.5.3: Quick Access > Core's Players pane (players3503 is recorded on its capture).
 export const QAM_PLAYERS_KEY = "qam-core-players";
+// 3.5.5: Quick Access > Core > Search, opened with a sample query (searchEverything3505 is recorded on its capture).
+export const QAM_SEARCH_KEY = "qam-core-search";
 // 3.5.4: Quick Access > Core's game pane, Core game settings (gameSettings3504 is recorded on its capture). It exists only
 // while a game runs, so with no game the step is skipped with that reason.
 export const QAM_GAME_SETTINGS_KEY = "qam-core-game-settings";
@@ -127,7 +130,7 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   // 3.4.17 (G8): Quick Access > Core's Usage pane after the Core tab.
   // 3.4.27 (AS9): Friends, Settings, Performance, Help and Music are off Core's rail by design: no steps.
   // 3.5.3: Players after Usage.
-  qam: ["qam-notifications", "qam-core", QAM_USAGE_KEY, QAM_PLAYERS_KEY, QAM_GAME_SETTINGS_KEY, "qam-jarvis"],
+  qam: ["qam-notifications", "qam-core", QAM_USAGE_KEY, QAM_PLAYERS_KEY, QAM_SEARCH_KEY, QAM_GAME_SETTINGS_KEY, "qam-jarvis"],
   // 3.4.17 (G8): the Core Dashboard is retired: Apps is a Home tab (home-apps), Task manager a page of Steam Settings >
   // Core (settings-core-task-manager), Usage a Quick Access pane (qam-core-usage). What is left is its old route, checked
   // to land in Steam Settings > Core.
@@ -1626,6 +1629,13 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     await runStep({ key: QAM_PLAYERS_KEY, title: players, settle: SETTLE_MENU, surface: "qam",
       enter: () => { deps.steam.openQuickPane!("players"); deps.steam.openQam!(coreId); },
       expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe(() => deps.dom.quickPaneShows!("players"), false) },
+      after: () => deps.steam.openQuickPane!("main") });
+    // 3.5.5: Search everything with a sample query (searchEverything3505: the sources and the sample's groups).
+    if (deps.cancelled()) return;
+    const searchTitle = `${t.quickAccess}: ${qamTabLabel("core", deps.words.qamTabs)}: ${deps.words.dashboard?.search ?? "Search everything"}`;
+    await runStep({ key: QAM_SEARCH_KEY, title: searchTitle, settle: SETTLE_MENU, surface: "qam",
+      enter: () => { safe(() => requestSearchQuery(SEARCH_SAMPLE_QUERY ?? "sound"), undefined); deps.steam.openQuickPane!("search"); deps.steam.openQam!(coreId); },
+      expect: { sideMenu: 2, qamTab: coreId, selected: () => !deps.dom.quickPaneShows || safe(() => deps.dom.quickPaneShows!("search"), false) },
       after: () => deps.steam.openQuickPane!("main") });
     // 3.5.4: the game pane, Core game settings (gameSettings3504: groups, AMD controls, Lossless Scaling, OptiScaler).
     if (deps.cancelled()) return;

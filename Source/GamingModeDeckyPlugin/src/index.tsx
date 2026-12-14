@@ -123,6 +123,10 @@ import { installSettleGuard } from "./coreSettleGuard";
 import { setLibraryStripTitle } from "./coreLibraryStrip";
 import { STEAM_MENU_ITEMS_KEY } from "./steamMenuRegistry";
 import { humanToastBody } from "./coreToasts";
+// 3.5.5: plain-English error toasts with Ask Jarvis, and Search everything on Steam's Search page.
+import { installErrorToasts, reportError, rewritePluginToast } from "./core3505ErrorsRuntime";
+import { toastText } from "./coreToastFilter";
+import { installSearchEverythingPage } from "./CoreSearch3505";
 import { CORE_UI_STYLE_ID, targetSelectors } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl, withExtraDocs } from "./coreUiSnapshot";
 import { createLegacyThemeGuard, cssLoaderName } from "./coreCssLoader";
@@ -1040,10 +1044,8 @@ function Content({ origin = "decky", view = "qam", category = "sound" }: { origi
         await refresh();
       }
     } catch (error) {
-      toaster.toast({
-        title,
-        body: humanToastBody(error, local.notConnected),
-      });
+      // 3.5.5: the raw error becomes Core's line with its code (core3505ErrorsRuntime.ts), deduped and rate-limited.
+      if (!reportError(error, { source: "agent", action: title })) toaster.toast({ title, body: humanToastBody(error, local.notConnected) });
     } finally {
       setBusy(false);
     }
@@ -1561,7 +1563,12 @@ export default definePlugin(() => {
   // 3.5.4 (Mark V): console achievements from RPCS3, shadPS4 and Xenia on this PC (Core3504AchieveUi.tsx): Core toasts while
   // a shortcut game runs, the ROM page's trophies card. RetroAchievements stays above, through The Collector.
   const stopLocalAchievements = deferHook("Console achievements", () => installLocalAchievements(() => currentLocale, payload => showCoreToast(payload)));
-  const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })(), undefined, () => doNotDisturb.get()) ?? (() => {}));
+  // 3.5.5: the one place raw errors become Core's words (core3505ErrorsRuntime.ts); a plugin's raw-error toast is rewritten
+  // on its way through the filter below.
+  const stopErrorToasts = installOptionalHook("Error toasts", () => installErrorToasts(() => currentLocale, () => !!jarvisRuntime() && jarvisLive?.enabled() !== false));
+  const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })(), undefined, () => doNotDisturb.get(), data => rewritePluginToast(data, toastText)) ?? (() => {}));
+  // 3.5.5: Search everything's block on Steam's Search page (CoreSearch3505.tsx).
+  const stopSearchEverything = installOptionalHook("Search everything", () => installSearchEverythingPage(() => currentLocale));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
   const stopUpdateLine = deferHook("Settings update line", () => {
@@ -1854,7 +1861,7 @@ export default definePlugin(() => {
     // 3.4.20 (X2): with Core UI on, Switch to Desktop Mode in the Starfield List runs Core's Desktop transition at once
     // (the agent's switch); the confirmation stays for Steam's own menu (Core UI off).
     (mode) => {
-      const go = () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); };
+      const go = () => { void post(`/mode/${mode}/switch`).catch((error) => { if (!reportError(error, { source: "agent", action: `switch to ${mode} mode` })) toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) }); }); };
       if (mode === "desktop" && coreUiSetting.get()) { go(); return; }
       confirmModeSwitch(mode, go);
     },
@@ -1926,7 +1933,7 @@ export default definePlugin(() => {
         () => { stopRouteEnsure?.(); deferredStart.stop(); }, stopCatalogPreload, // 3.5.2: what has not started yet never starts
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-        stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopLocalAchievements, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopErrorToasts, stopSearchEverything, stopCoreFold, stopRaToasts, stopLocalAchievements, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopEternalKit2, stopUpdateCheck, stopSteamLab, // 3.5.5: kit v2, the update check, the Steam beta check
         stopCapture3426, // 3.4.26 (AR1)
