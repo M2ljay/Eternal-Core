@@ -12,7 +12,8 @@ import { agentAvailability } from "./agentAvailability";
 import type { SteamReturnConfirmation } from "./steamNavigationReturn";
 import { steamModeCommand, type SteamModeCommand } from "./steamModeCommands";
 import { parseCoreQuick, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
-import { applyOverlayLevel } from "./coreQuickOverlay";
+import { syncOverlay } from "./coreQuickOverlay";
+import type { OverlayCorner, OverlaySource } from "./core3503Perf";
 export const API_BASE = "http://127.0.0.1:47991";
 
 // L'helper che salva il primo piano quando l'overlay di Steam si apre sopra un
@@ -488,12 +489,16 @@ export function setMixerMute(pid: number, muted: boolean) {
 // without the endpoint answers 404 (null here): the panel then hides those controls.
 
 export async function readCoreQuick(signal?: AbortSignal): Promise<CoreQuickState | null> {
-  return parseCoreQuick(await request<unknown>("/core/quick", signal ? { signal } : undefined, 2500));
+  const answer = parseCoreQuick(await request<unknown>("/core/quick", signal ? { signal } : undefined, 2500));
+  // 3.5.3: the drawer (Core's overlay or Steam's monitor) is brought to the agent's level, corner and source.
+  if (answer?.overlay) void syncOverlay(answer.overlay).catch(() => false);
+  return answer;
 }
-export async function setCoreQuick(change: { hdr?: boolean; overlay?: OverlayLevel }): Promise<CoreQuickState | null> {
+export async function setCoreQuick(change: { hdr?: boolean; overlay?: OverlayLevel; overlayCorner?: OverlayCorner; overlaySource?: OverlaySource }): Promise<CoreQuickState | null> {
   const answer = parseCoreQuick(await post<unknown>("/core/quick", change));
-  // The agent keeps the level; only Big Picture can switch Steam's performance monitor, so apply it here.
-  if (change.overlay) void applyOverlayLevel(answer?.overlay?.level ?? change.overlay).catch(() => false);
+  // The agent keeps the level, corner and source; the plugin drives the drawer: Core's overlay (the agent's HUD lease)
+  // or Steam's performance monitor (only Big Picture can switch it). 3.5.3: coreQuickOverlay.ts syncOverlay.
+  if ((change.overlay || change.overlayCorner || change.overlaySource) && answer?.overlay) void syncOverlay(answer.overlay).catch(() => false);
   return answer;
 }
 export async function setCoreQuickGame(change: { appId: number; enabled?: boolean; frameLimit?: number | null; antiLag?: boolean; lossless?: boolean; hdr?: boolean }): Promise<CoreQuickState | null> {

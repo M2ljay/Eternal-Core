@@ -5,27 +5,33 @@ namespace GamingMode.Services;
 
 // The HUD owns one small PDH query: no disk/network counters, process
 // enumeration, WMI, external tools or hardware-driver polling on a HUD tick.
+// 3.5.3 (Core performance overlay): the same query also reads the CPU's effective clock (Task Manager's "Speed":
+// "Processor Frequency" x "% Processor Performance" / 100), and Read adds the graphics driver's own sensors
+// (GpuTemperature.ReadSensors: temperature, hotspot, clock, power; cached for a second, no extra driver).
 internal interface ILivePerformanceTargetUsageRuntime { LivePerformanceHudUsage? ReadUsage(int processId); }
 
 internal sealed class LivePerformanceSystemUsage : IDisposable
 {
     private readonly object _gate = new();
-    private nint _query, _cpu, _gpu, _vram, _buffer;
+    private nint _query, _cpu, _gpu, _vram, _buffer, _frequency, _performance;
     private uint _capacity;
     private bool _primed;
     internal LivePerformanceHudUsage Read(int processId = 0)
     {
         lock (_gate) {
-            double? cpu = null, gpu = null; long? vram = null, totalVram = null;
+            double? cpu = null, gpu = null, cpuClock = null; long? vram = null, totalVram = null;
             if (_query == 0 && Native.PdhOpenQuery(null, 0, out _query) == 0) {
                 if (Native.PdhAddEnglishCounter(_query, @"\Processor Information(_Total)\% Processor Time", 0, out _cpu) != 0) _cpu = 0;
                 if (Native.PdhAddEnglishCounter(_query, @"\GPU Engine(*engtype_3D)\Utilization Percentage", 0, out _gpu) != 0) _gpu = 0;
                 if (Native.PdhAddEnglishCounter(_query, @"\GPU Adapter Memory(*)\Dedicated Usage", 0, out _vram) != 0) _vram = 0;
+                if (Native.PdhAddEnglishCounter(_query, @"\Processor Information(_Total)\Processor Frequency", 0, out _frequency) != 0) _frequency = 0;
+                if (Native.PdhAddEnglishCounter(_query, @"\Processor Information(_Total)\% Processor Performance", 0, out _performance) != 0) _performance = 0;
             }
             if (_query != 0 && Native.PdhCollectQueryData(_query) == 0) {
                 if (_primed) {
                     if (_cpu != 0 && Native.PdhGetFormattedCounterValue(_cpu, 0x200, out _, out var value) == 0
                         && value.Status is 0 or 1 && double.IsFinite(value.Value)) cpu = Math.Clamp(value.Value, 0, 100);
+                    cpuClock = LivePerformanceCoreLook.EffectiveClock(Single(_frequency), Single(_performance));
                     gpu = ReadGpu(processId, out var adapter);
                     if (adapter is not null) { vram = ReadDedicated(adapter); totalVram = DedicatedCapacity(adapter); }
                 }
@@ -34,9 +40,19 @@ internal sealed class LivePerformanceSystemUsage : IDisposable
             var memory = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
             bool hasMemory = Native.GlobalMemoryStatusEx(ref memory) && memory.TotalPhysical <= long.MaxValue
                 && memory.AvailablePhysical <= memory.TotalPhysical;
+            var sensors = GpuTemperature.ReadSensors();
             return new(cpu, gpu, hasMemory ? (long)(memory.TotalPhysical - memory.AvailablePhysical) : null,
-                hasMemory ? (long)memory.TotalPhysical : null, vram, totalVram);
+                hasMemory ? (long)memory.TotalPhysical : null, vram, totalVram,
+                CpuClockMhz: cpuClock, GpuClockMhz: sensors.ClockMhz, GpuTemperatureC: sensors.TemperatureC,
+                GpuHotspotC: sensors.HotspotC, GpuPowerW: sensors.PowerW);
         }
+    }
+
+    private double? Single(nint counter)
+    {
+        if (counter == 0 || Native.PdhGetFormattedCounterValue(counter, 0x200, out _, out var value) != 0
+            || value.Status is not (0 or 1) || !double.IsFinite(value.Value)) return null;
+        return value.Value;
     }
 
     private double? ReadGpu(int processId, out string? adapter)
@@ -172,7 +188,7 @@ internal sealed class LivePerformanceSystemUsage : IDisposable
     {
         if (_query != 0) Native.PdhCloseQuery(_query);
         if (_buffer != 0) Marshal.FreeHGlobal(_buffer);
-        _query = _cpu = _gpu = _vram = _buffer = 0; _capacity = 0; _primed = false;
+        _query = _cpu = _gpu = _vram = _buffer = _frequency = _performance = 0; _capacity = 0; _primed = false;
     }
     public void Dispose() => Reset();
 

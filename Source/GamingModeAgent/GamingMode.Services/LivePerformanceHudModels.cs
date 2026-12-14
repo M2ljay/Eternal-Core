@@ -28,9 +28,15 @@ internal static class LivePerformanceHudPalette
     };
 }
 
+// 3.5.3 (Core performance overlay, LivePerformanceCoreLook.cs): clocks, GPU temperatures and GPU power join the PDH
+// values. Sources: CPU clock from PDH "% Processor Performance" x "Processor Frequency"; GPU temperature, hotspot, clock
+// and power from the graphics driver's own library (GpuTemperature.cs: AMD ADL's PM log, NVIDIA NVML). No CPU
+// temperature or CPU power source exists without a kernel driver, so those stay null.
 internal sealed record LivePerformanceHudUsage(double? CpuPercent = null, double? GpuPercent = null,
     long? UsedMemoryBytes = null, long? TotalMemoryBytes = null,
-    long? VideoMemoryBytes = null, long? TotalVideoMemoryBytes = null);
+    long? VideoMemoryBytes = null, long? TotalVideoMemoryBytes = null,
+    double? CpuClockMhz = null, double? GpuClockMhz = null, double? GpuTemperatureC = null,
+    double? GpuHotspotC = null, double? GpuPowerW = null, double? CpuTemperatureC = null, double? CpuPowerW = null);
 
 internal readonly record struct LivePerformanceHudBounds(int Left, int Top, int Width, int Height)
 {
@@ -124,7 +130,8 @@ internal sealed record LivePerformanceHudDisplaySnapshot(long ObservedAtTick, st
     LivePerformanceHudPlacement? Placement, bool Visible, double Opacity, int SourceProcessId,
     string SourceProcessBirth, long SampleSequence, long AttemptedDraws, long CompletedDraws, long FailedDraws,
     long Published, long Coalesced, int BufferedPoints, double MaximumDrawMicroseconds,
-    double AverageDrawMicroseconds, string? LastFailure, HudNativeDisplayReadback? NativeDisplay = null)
+    double AverageDrawMicroseconds, string? LastFailure, HudNativeDisplayReadback? NativeDisplay = null,
+    string? CoreLevel = null, IReadOnlyList<string>? Sensors = null, bool CaptureExcluded = false)
 {
     internal static readonly LivePerformanceHudDisplaySnapshot Empty = new(0, "NotStarted", 0, "0", null, 0, null,
         null, false, 0, 0, "0", 0, 0, 0, 0, 0, 0, 0, 0, 0, null);

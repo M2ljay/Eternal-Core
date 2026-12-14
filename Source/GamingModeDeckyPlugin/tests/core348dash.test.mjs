@@ -48,7 +48,8 @@ test("A. the /core/quick answer: every part optional, unknown values refused, a 
     game: { appId: 1245620, name: "ELDEN RING\u0007", supported: { frameLimit: true, antiLag: true, lossless: false, hdr: true },
       profile: { enabled: true, frameLimit: 999, antiLag: true, lossless: "yes", hdr: false } },
   });
-  assert.deepEqual(plain(full.overlay), { supported: true, levels: ["off", "fps", "compact", "full"], level: "compact" });
+  // 3.5.3: an agent without corner and source gets Core's defaults (top left, Core's overlay).
+  assert.deepEqual(plain(full.overlay), { supported: true, levels: ["off", "fps", "compact", "full"], level: "compact", corner: "top-left", source: "core", corners: [], sources: [] });
   assert.equal(full.game.name, "ELDEN RING", "control characters dropped");
   assert.equal(full.game.profile.frameLimit, 240, "the frame limit is capped");
   assert.equal(full.game.profile.lossless, false, "only true is true");

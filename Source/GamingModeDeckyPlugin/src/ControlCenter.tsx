@@ -44,6 +44,7 @@ import { doNotDisturb } from "./coreDoNotDisturb";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
 // 3.4.8 (item 66): the gear opens Core's group in Steam Settings (the Dashboard's Settings until the merge has drawn).
 import { qam348Copy, fill348 } from "./core348DashLocale";
+import { perfWords, type OverlayCorner, type OverlaySource } from "./core3503Perf";
 import { micView, type VoiceAnswer } from "./voiceReport";
 import { type StreamAnswer } from "./streamReport";
 import { ClubSettings } from "./club";
@@ -976,6 +977,16 @@ function PerformanceExtras({ locale }: { locale: string }) {
     setQuick(current => current?.overlay ? { ...current, overlay: { ...current.overlay, level } } : current);
     void setCoreQuick({ overlay: level }).then(value => { if (value) setQuick(value); });
   };
+  // 3.5.3 (core3503Perf.ts): Core's overlay corner, and who draws it (Core's overlay, or Steam's monitor instead).
+  const perf = perfWords(locale);
+  const setCorner = (corner: OverlayCorner) => {
+    setQuick(current => current?.overlay ? { ...current, overlay: { ...current.overlay, corner } } : current);
+    void setCoreQuick({ overlayCorner: corner }).then(value => { if (value) setQuick(value); });
+  };
+  const setSource = (source: OverlaySource) => {
+    setQuick(current => current?.overlay ? { ...current, overlay: { ...current.overlay, source } } : current);
+    void setCoreQuick({ overlaySource: source }).then(value => { if (value) setQuick(value); });
+  };
   if (!features.overlay && !features.perGame) return null;
   return <div className="ph-quick ph-performance-extras" data-core-performance-extras="true">
     {features.overlay && quick?.overlay ? <div className="ph-quick-overlay" data-core-quick="overlay">
@@ -983,6 +994,20 @@ function PerformanceExtras({ locale }: { locale: string }) {
       <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={more.overlay}>
         {quick.overlay.levels.map(level => <DialogButton key={level} className={`ph-segment${quick.overlay!.level === level ? " on" : ""}`} role="radio" aria-checked={quick.overlay!.level === level}
           data-core-overlay={level} onClick={() => setOverlay(level)}>{more[level]}</DialogButton>)}
+      </Focusable>
+    </div> : null}
+    {features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" ? <div className="ph-quick-overlay" data-core-quick="overlay-corner">
+      <div className="ph-quick-caption">{perf.corner}</div>
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={perf.corner}>
+        {quick.overlay.corners.map(corner => <DialogButton key={corner} className={`ph-segment${quick.overlay!.corner === corner ? " on" : ""}`} role="radio" aria-checked={quick.overlay!.corner === corner}
+          data-core-overlay-corner={corner} onClick={() => setCorner(corner)}>{perf.corners[corner]}</DialogButton>)}
+      </Focusable>
+    </div> : null}
+    {features.overlay && quick?.overlay && quick.overlay.sources.length > 1 ? <div className="ph-quick-overlay" data-core-quick="overlay-source">
+      <div className="ph-quick-caption">{perf.source}</div>
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={perf.source}>
+        {quick.overlay.sources.map(source => <DialogButton key={source} className={`ph-segment${quick.overlay!.source === source ? " on" : ""}`} role="radio" aria-checked={quick.overlay!.source === source}
+          data-core-overlay-source={source} onClick={() => setSource(source)}>{source === "core" ? perf.core : perf.steam}</DialogButton>)}
       </Focusable>
     </div> : null}
     {features.perGame && quick?.game ? <PerGamePane locale={locale} game={quick.game} onChange={setQuick} /> : null}

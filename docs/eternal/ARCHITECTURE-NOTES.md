@@ -316,10 +316,11 @@ of `%APPDATA%\GamingMode\config.json` (Playhub keeps it when it rewrites the fil
 4. Report the result; the pause list can then shrink so the other features keep working in protected games.
 
 If no subset helps, the trigger is outside these four. Candidates not paused today: Gaming Mode's Winlogon shell
-replacement (`ShellTools.SetGamingShell`, test by switching to Gaming in-session from a Desktop boot), the live
-performance HUD (PresentMon/ETW), per-game audio volume (`GameAudioVolumeService`), the native Steam overlay
+replacement (`ShellTools.SetGamingShell`, test by switching to Gaming in-session from a Desktop boot), per-game audio
+volume (`GameAudioVolumeService`), the native Steam overlay
 brokers and Launch Curtain cover, the QAM focus guard, and `OverlayWindowTools.IsSteamForeground()`, which reads the
-foreground process's identity (`NativeForegroundProcessIdentity`) and so may briefly query the game process.
+foreground process's identity (`NativeForegroundProcessIdentity`) and so may briefly query the game process. (Since
+3.5.3 the live performance HUD, Core's performance overlay, stays off whenever safe mode is engaged.)
 
 ### Upstream #10: Dashboard from the controller
 

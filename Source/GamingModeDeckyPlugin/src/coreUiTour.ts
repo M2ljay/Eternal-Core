@@ -28,6 +28,7 @@ import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
 // 3.5.2 milestone 1 (BF1 menu walk, BE2 Walkthrough timing, the Media step, the baseline).
 // 3.5.3: a game's launcher in front of the in-game pass (no Steam overlay yet).
 import { LAUNCHER_NOTE, LAUNCHER_POLL_MS, LAUNCHER_WAIT_MS, launcherVerdict } from "./core3503InGame";
+import { perfOverlay3503Verdict } from "./core3503Perf";
 import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
@@ -2185,7 +2186,11 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
       await snap("tour: performance overlay");
       const verdict = perfOverlayVerdict(seen);
       h.log(`in-game pass: performance overlay ${verdict.where}${verdict.why ? ` (${verdict.why})` : ""}`);
-      return { failure: null, warning: `perfOverlay3502: ${verdict.ok ? verdict.where : `${verdict.why}; ${verdict.where}`}`.slice(0, 200), capture: true };
+      // 3.5.3: Core draws its own overlay; perfOverlay3503 records its window (level, rectangle, sensors present).
+      const core = perfOverlay3503Verdict(seen?.core3503);
+      h.log(`in-game pass: ${core.line}`);
+      const steamLine = `perfOverlay3502: ${verdict.ok ? verdict.where : `${verdict.why}; ${verdict.where}`}`;
+      return { failure: core.ok ? null : core.line.slice(0, 200), warning: `${core.line}; ${steamLine}`.slice(0, 400), capture: true };
     });
     try { await game.perfOverlayRestore?.(); } catch { /* The level stays at Full: Quick Access > Core sets it back. */ }
   }

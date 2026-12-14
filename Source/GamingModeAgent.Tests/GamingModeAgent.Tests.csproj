@@ -34,6 +34,8 @@
     <Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceHudStacking.cs" Link="LivePerformanceHudStacking.cs" />
 	<Compile Include="LivePerformanceSystemUsageTests.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceSystemUsage.cs" Link="LivePerformanceSystemUsage.cs" />
+	<Compile Include="..\GamingModeAgent\GamingMode.Services\GpuTemperature.cs" Link="GpuTemperature.cs" />
+	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceCoreLook.cs" Link="LivePerformanceCoreLook.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceEndpoints.cs" Link="LivePerformanceEndpoints.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\XboxShellBroker.cs" Link="XboxShellBroker.cs" />
 	<Compile Include="..\GamingModeAgent\GamingMode.Services\LivePerformanceController.cs" Link="LivePerformanceController.cs" />

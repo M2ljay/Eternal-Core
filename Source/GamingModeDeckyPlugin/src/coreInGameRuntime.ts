@@ -22,7 +22,8 @@ import { walkthroughUrl } from "./coreGameView";
 import { coreNote } from "./coreNotes";
 // 3.5.2 milestone 1 (BE2: the wrapped list rendered at once, its timing; BF1: the walk down the overlay's Steam menu).
 import { afterSnapshots, createHandoffGate, handoffDryRun, markPerfOverlay, menuVisibleSpan, PERF_PROBE_ATTRIBUTE, perfOverlayVerdict, perfStyled, rerenderOwner, walkMenuDown, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
-import { applyOverlayLevel, readOverlayLevel, type OverlayLevel } from "./coreQuickOverlay";
+import { applyOverlayLevel, overlaySource, readOverlayLevel, readSteamOverlayLevel, type OverlayLevel } from "./coreQuickOverlay";
+import { coreOverlayDriver, parseHud, perfOverlay3503Verdict, type PerfOverlay3503Seen } from "./core3503Perf";
 // 3.5.2 (Mark V milestone 4): the in-game Controller menu (Control Map) in the layout card's place.
 import { drawControlMap, listenQuickControls, placeControlMap, stopQuickControls } from "./core3502ControlRuntime";
 import { OWNER_HOOKS, ownerHookAfter, ownerHookStep, type OwnerHookSource, type OwnerHookState } from "./core3503InGame";
@@ -249,7 +250,7 @@ function scanPerfOverlay(now = Date.now()) {
   if (now - perfScanAt < PERF_SCAN_MS) return;
   perfScanAt = now;
   let level: OverlayLevel | null = null;
-  try { level = readOverlayLevel(); } catch { level = null; }
+  try { level = readSteamOverlayLevel(); } catch { level = null; }
   if (!level || level === "off") return;
   for (const doc of overlayDocs()) { try { markPerfOverlay(doc); } catch { /* The next look. */ } }
 }
@@ -375,7 +376,18 @@ export const inGameTourControl3426 = {
     await pause(150);
     let n = 0;
     for (const doc of docs) { try { for (const node of Array.from(doc.querySelectorAll("[data-core-perf-overlay]")) as any[]) { if (found[n]) found[n].styled = perfStyled(node); n++; } } catch { /* As found. */ } }
-    const seen: PerfOverlaySeen = { level: before, applied, docs: docs.map(doc => { try { return String(doc.title).slice(0, 40); } catch { return "?"; } }), found };
+    // 3.5.3: Core's own overlay (the agent's HUD): its window, level, rectangle and sensors, read back from the agent.
+    let core3503: PerfOverlay3503Seen;
+    const source = overlaySource();
+    if (source === "core") {
+      await pause(1000);
+      const driver = coreOverlayDriver();
+      try { await driver?.refresh(); } catch { /* As last read. */ }
+      const state = (() => { try { return driver?.read() ?? null; } catch { return null; } })();
+      core3503 = { source, level: "full", applied, status: String(state?.status ?? (driver ? "no state" : "no driver")).slice(0, 40), hud: parseHud(state?.hud) };
+    } else core3503 = { source, level: "full", applied, status: "steam", hud: null };
+    const seen: PerfOverlaySeen = { level: before, applied, docs: docs.map(doc => { try { return String(doc.title).slice(0, 40); } catch { return "?"; } }), found, core3503 };
+    log(`${IN_GAME_LOG}: ${perfOverlay3503Verdict(core3503).line}`);
     const verdict = perfOverlayVerdict(seen);
     const line = `${verdict.ok ? "ok" : "no"}|${verdict.where.replace(/\|/g, "/")}|${String(verdict.why ?? "").replace(/\|/g, "/")}`;
     for (const doc of docs) { try { doc.documentElement.setAttribute(PERF_PROBE_ATTRIBUTE, line); } catch { /* Diagnostics only. */ } }

@@ -9,5 +9,6 @@
   <ItemGroup>
     <Compile Include="../GamingModeAgent/GamingMode.Services/LivePerformanceHud*.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/PresentMonLiveMetrics.cs" Link="PresentMonLiveMetrics.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/LivePerformanceCoreLook.cs" Link="LivePerformanceCoreLook.cs" />
   </ItemGroup>
 </Project>

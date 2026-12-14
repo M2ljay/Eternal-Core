@@ -35,8 +35,9 @@
 //   (baselineLine): the tour's "baseline" page in index.json and the tour panel. Only what can be measured: see
 //   BASELINE_MISSING.
 //
-// Pure apart from the DOM it is handed; no imports but the pure quick-scroll helper.
+// Pure apart from the DOM it is handed; no imports but the pure quick-scroll helper (and one type, 3.5.3).
 import { quickScrollDelta } from "./coreQam3427";
+import type { PerfOverlay3503Seen } from "./core3503Perf";
 
 const read = <T,>(run: () => T, fallback: T): T => { try { const value = run(); return value === undefined ? fallback : value; } catch { return fallback; } };
 
@@ -353,7 +354,9 @@ export function perfOverlay3502Css(k: { root: string; imp: (block: Record<string
     `${box} :is(svg path,svg polyline,svg line){${k.imp({ stroke: L.accent })}}` +
     `${box} :is(canvas,img){${k.imp({ filter: "none" })}}`;
 }
-export type PerfOverlaySeen = { level: string | null; applied: boolean; docs: string[]; found: Array<{ doc: string; name: string; styled: boolean }> };
+export type PerfOverlaySeen = { level: string | null; applied: boolean; docs: string[]; found: Array<{ doc: string; name: string; styled: boolean }>;
+  // 3.5.3 (core3503Perf.ts): Core's own overlay window at the level asked (perfOverlay3503).
+  core3503?: PerfOverlay3503Seen };
 // The pass's verdict (check perfOverlay3502): where the monitor lives and whether Core's look applies.
 export function perfOverlayVerdict(seen: PerfOverlaySeen | undefined): { ok: boolean; where: string; why?: string } {
   if (!seen) return { ok: false, where: "not probed", why: "the in-game runtime could not switch the performance overlay" };

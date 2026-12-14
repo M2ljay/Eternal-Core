@@ -39,20 +39,22 @@ test("Q1. Overlay levels map onto Steam's performance monitor and back", () => {
 });
 
 test("Q2. Applying a level switches Steam's monitor (overlay on, detail, corner) and reads it back", async () => {
+  // 3.5.3: Steam's monitor is the "Drawn by: Steam" path (applySteamOverlayLevel); the default drawer is Core's own
+  // overlay (tests/core3503-perf.test.mjs).
   const fake = steam();
-  assert.equal(await overlay.applyOverlayLevel("compact", fake.host), true);
+  assert.equal(await overlay.applySteamOverlayLevel("compact", fake.host), true);
   assert.equal(fake.values.enable_overlay, true);
   assert.equal(fake.values.overlay_fps_counter_detail_level, 3);
   assert.notEqual(fake.values.overlay_fps_counter_corner, 0);
-  assert.equal(overlay.readOverlayLevel(fake.host), "compact");
-  assert.equal(await overlay.applyOverlayLevel("off", fake.host), true);
+  assert.equal(overlay.readSteamOverlayLevel(fake.host), "compact");
+  assert.equal(await overlay.applySteamOverlayLevel("off", fake.host), true);
   assert.equal(fake.values.overlay_fps_counter_corner, 0);
-  assert.equal(await overlay.applyOverlayLevel("full", fake.host), true);
-  assert.equal(overlay.readOverlayLevel(fake.host), "full");
-  assert.equal(await overlay.applyOverlayLevel("full", {}), false, "no monitor in this Steam: false, never a throw");
-  assert.equal(await overlay.applyOverlayLevel("huge", fake.host), false);
+  assert.equal(await overlay.applySteamOverlayLevel("full", fake.host), true);
+  assert.equal(overlay.readSteamOverlayLevel(fake.host), "full");
+  assert.equal(await overlay.applySteamOverlayLevel("full", {}), false, "no monitor in this Steam: false, never a throw");
+  assert.equal(await overlay.applySteamOverlayLevel("huge", fake.host), false);
   const broken = { settingsStore: { GetClientSetting: () => { throw new Error("gone"); } } };
-  assert.equal(await overlay.applyOverlayLevel("fps", broken), false);
+  assert.equal(await overlay.applySteamOverlayLevel("fps", broken), false);
 });
 
 test("Q3. A level changed in Steam's own settings is reported once", async () => {
@@ -91,7 +93,7 @@ test("Q5. The agent's endpoints: local only, the one answer shape, HDR through W
   assert.equal((host.match(/if \(!Local\(context\)\) return Results\.StatusCode\(403\);/g) ?? []).length, 2);
   assert.match(host, /MapGet\("\/core\/quick", \(Func<HttpContext, IResult>\)\(context => Local\(context\)/);
   assert.match(policy, /hdr = new \{ supported = hdrSupported, on = hdrSupported && hdrOn \}/);
-  assert.match(policy, /overlay = new \{ supported = true, levels = OverlayLevels, level = state\.Overlay \}/);
+  assert.match(policy, /overlay = new \{ supported = true, levels = OverlayLevels, level = state\.Overlay, corners = OverlayCorners, corner = state\.OverlayCorner/);
   // 3.5.3 (Living room): the same four answers, now beside display, audio and volume (tests/core3503-living.test.mjs).
   assert.match(policy, /frameLimit = false, antiLag = false, lossless = false, hdr = appId != 0 && hdrSupported,/);
   assert.match(displays, /DeviceInfoGetAdvancedColorInfo2 = 15, DeviceInfoSetHdrState = 16/);
@@ -103,6 +105,7 @@ test("Q5. The agent's endpoints: local only, the one answer shape, HDR through W
 
 test('3.4.8: choosing an overlay level applies it to Steam\'s performance monitor after the agent answers', () => {
   const api = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
-  assert.match(api, /import \{ applyOverlayLevel \} from "\.\/coreQuickOverlay"/);
-  assert.match(api, /if \(change\.overlay\) void applyOverlayLevel\(/);
+  // 3.5.3: the drawer the user chose (Core's overlay by default, or Steam's monitor) is synced to the agent's answer.
+  assert.match(api, /import \{ syncOverlay \} from "\.\/coreQuickOverlay"/);
+  assert.match(api, /if \(\(change\.overlay \|\| change\.overlayCorner \|\| change\.overlaySource\) && answer\?\.overlay\) void syncOverlay\(answer\.overlay\)/);
 });

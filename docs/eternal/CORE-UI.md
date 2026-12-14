@@ -5084,3 +5084,99 @@ unplugging a controller updates the list without leaving the pane. The tour's no
   survive goes Home with one sentence. A toast id starting `wakehome-` navigates to `/library/home`.
 - **Boot into Core:** Settings > Core > Power's Startup mode segments became one switch, *Boot into Core*, asked first
   both ways, with the Shift-at-sign-in way out in its description. It never makes Core the Windows shell.
+## 3.5.3 Core performance overlay
+
+The 3.5.2 in-game tour (`work/tour352/g/index.json`, page `ingame-perf-overlay`) proved Steam draws its performance
+monitor natively: no HTML element in any of the five overlay documents, so no stylesheet can give it Core's look. Vonn
+chose that Core draws its own overlay. Quick Access's **Performance overlay** (Off | FPS | Compact | Full) now drives
+Core's overlay by default; Steam's monitor is turned off while it is on (never both), and Quick Access > Performance
+keeps **Drawn by: Core | Steam** to use Steam's monitor instead (the 3.4.8 path, unchanged).
+
+**What draws it.** The agent's HUD, which upstream Playhub already shipped (`LivePerformanceHud.cs`): a WPF window with
+`AllowsTransparency` (a layered window), `Topmost`, `ShowActivated = false`, and `WS_EX_TRANSPARENT | WS_EX_NOACTIVATE |
+WS_EX_TOOLWINDOW` checked after creation (it refuses to show without them), `HTTRANSPARENT` and `MA_NOACTIVATE`
+answered, so it never takes focus or input. New in 3.5.3: `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` keeps it out
+of screenshots, recordings and streams where Windows allows (Windows 10 2004 and later; the result is in the
+diagnostics as `captureExcluded`). Consequence: it is also invisible to a Sunshine/Apollo or Remote Play stream.
+
+**Core's look** (`LivePerformanceCoreLook.cs`, pure, painted by `LivePerformanceHudSurface.cs`): Option B panel
+`rgba(11,13,18,0.94)`, 12 px corners, a 1 px `rgba(255,255,255,0.12)` hairline, Core's text `#E6EAEE` and grey
+`#9AA4AE` labels, crimson `#E0314A` for the accent under "FPS" and the frame-time graph line, values right-aligned in
+fixed columns (Segoe UI's default figures are tabular), no Steam blue. The upstream text-colour and transparent options
+stay in the contract but no longer change the look.
+
+**Levels** (the HUD's detail 1 / 3 / 4; the older detail 2 draws as Full without rows):
+
+| Level | Shows |
+| --- | --- |
+| FPS | the frame rate |
+| Compact | FPS; CPU % and GPU %, each with its temperature when a source answers |
+| Full | FPS and frame time, the 5-second frame-time graph, CPU % / clock / temperature, GPU % / clock / temperature / hotspot, VRAM, RAM, power |
+
+A row whose source never answered on this PC is left out; one that answered and then went quiet shows "—", so the panel
+does not jump.
+
+**Data sources** (nothing new installed, nothing injected into a game):
+
+| Metric | Source |
+| --- | --- |
+| FPS, frame time, graph | PresentMon 2.6.1 (bundled since upstream, `Native/PresentMon`), which reads Windows' own ETW present events for the game's process: works for any DirectX/Vulkan/OpenGL game, no injection |
+| CPU % | PDH `\Processor Information(_Total)\% Processor Time` |
+| CPU clock | PDH `Processor Frequency` x `% Processor Performance` / 100 (Task Manager's "Speed") |
+| GPU % | PDH `\GPU Engine(*engtype_3D)\Utilization Percentage` (the game's adapter) |
+| VRAM | PDH `\GPU Adapter Memory(*)\Dedicated Usage`, capacity from DXGI |
+| RAM | `GlobalMemoryStatusEx` |
+| GPU temperature | AMD: ADL (`atiadlxx.dll`, the driver's own library) PM log sensor 8 (edge); NVIDIA: NVML. Already read for Usage since 3.4.5 |
+| GPU hotspot, clock, power | AMD: the same PM log call, sensors 27 (hotspot), 1 (GFXCLK) and 23 (ASIC power); NVIDIA: `nvmlDeviceGetClockInfo`, `nvmlDeviceGetPowerUsage` |
+| CPU temperature, CPU power | none: they need a kernel driver (PawnIO is only used by the handheld TDP code and is not read here); the rows stay out |
+
+ADLX is not used by the agent (it is a C++ SDK; the plugin's `adlx_helper.exe` is for Radeon Chill and Anti-Lag). On the
+RX 9070 XT the PM log sensor numbers come from AMD's ADL SDK and are unverified on RDNA 4 until the TV check.
+Sensors are read only at Compact and Full (every 100 ms; the GPU library at most once a second).
+
+**Size and place.** Layout units are 96-dpi pixels times a scale: the monitor's DPI, and never less than the game
+window's height / 1080, so a 4K TV at 100 % still gets the 1080p size doubled; at 300 % the Full panel is 900 px wide.
+Panels: FPS 136 x 68, Compact 236 wide, Full 300 wide. Corner: Quick Access > Performance > Corner (↖ ↗ ↙ ↘, top left by
+default), 24 units from the edges of the game's window.
+
+**When it shows.** Only while a game runs, the level is not Off and the game's own window (or its proven host) is the
+foreground window: Big Picture, Warp, Launch Curtain and any other window in front hide it (the HUD's foreground check,
+a WinEvent hook). The Steam menu and Quick Access over the game hide it (`menuOpen`, the lease's `suspended`), and so does
+Warp's root in Big Picture (`core-launch-screen`). Mode transitions (Desktop / Gaming) and sleep revoke it. **Anti-cheat
+safe mode:** while it is engaged, no PresentMon session starts, the game process is not opened and the overlay stays
+hidden (status `AntiCheat`), whatever the pause list says; there is a race of up to one detection sample at a game's
+launch, as for every paused feature.
+
+**Exclusive fullscreen.** A layered window cannot draw over a true exclusive-fullscreen swapchain (Windows hands that
+game the display). Borderless and fullscreen-optimised games (flip model, the default on Windows 10/11 for most DirectX
+games) are fine. A game that forces exclusive fullscreen shows no overlay; use borderless, or Steam's monitor (Drawn by:
+Steam), which is drawn inside the game.
+
+**Contract.** `/core/quick` adds `overlay.corner` / `corners` and `overlay.source` / `sources`; `POST /core/quick` takes
+`overlayCorner` and `overlaySource` (QUICK-SETTINGS.md). The plugin drives the HUD through the existing lease
+(`livePerformanceRuntime.ts`, `/session/live-performance`), which now answers `hud: {visible, level, rect, sensors,
+captureExcluded, stage}`. Files: agent `LivePerformanceCoreLook.cs`, `LivePerformanceHudSurface.cs`,
+`LivePerformanceHud.cs`, `LivePerformanceController.cs`, `LivePerformanceSystemUsage.cs`, `GpuTemperature.cs`,
+`QuickSettings.cs`; plugin `src/core3503Perf.ts`, `src/coreQuickOverlay.ts`, `src/coreQuickPanel.ts`, `src/api.ts`,
+`src/quickSettings/livePerformanceRuntime.ts`, `src/ControlCenter.tsx` (Performance pane).
+
+**Tour check.** The in-game pass's `ingame-perf-overlay` page switches to Full and records `perfOverlay3503`: Core's
+overlay window up at Full, its rectangle in device pixels, the sensors that answered, capture exclusion (or that Steam's
+monitor is the chosen drawer, or that anti-cheat safe mode hides it). It fails when Core's overlay is chosen and its
+window is not up at the level asked. `perfOverlay3502` is still written after it. The user's level is put back.
+
+Tests: `Source/CoreHealth.Tests` (`Core3503PerfTests.cs`: levels, rows, formatting, size, corners, contract),
+`tests/core3503-perf.test.mjs`. Windows-only (not run here): `LivePerformanceHud.Tests` (render), `GamingModeAgent.Tests`.
+
+TV checks:
+1. Quick Access > Core > Performance overlay FPS / Compact / Full in a borderless game: Core's panel in the top left at
+   each level (dark panel, hairline, crimson line under FPS, crimson graph at Full); Steam's monitor never shows.
+2. Quick Access > Performance > Corner: each of the four corners.
+3. Compact and Full on the RX 9070 XT: GPU temperature, hotspot, clock and power plausible against AMD Adrenalin's
+   overlay (the PM log sensor numbers are unverified on RDNA 4); CPU clock near Task Manager's Speed.
+4. Open the Steam menu and Quick Access over the game: the overlay goes; close them: it is back. Launch a game: nothing
+   over Warp.
+5. A game that starts anti-cheat safe mode (agent.log "Anti-cheat safe mode engaged"): no overlay, and the game runs.
+6. Drawn by: Steam: Core's overlay goes, Steam's monitor shows the level; back to Core: Steam's monitor goes.
+7. A Win+Alt+PrtScn or Steam screenshot in a game: the overlay is not in it.
+8. The in-game pass: `perfOverlay3503` reads "Core's overlay up at full; rect ...; sensors ...".

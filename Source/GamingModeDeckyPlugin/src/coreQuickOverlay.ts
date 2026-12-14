@@ -7,7 +7,12 @@
 //   compact  "FPS, CPU and GPU" (detail 3; detail 2, "FPS and graph", also reads as compact)
 //   full     "Full details" (detail 4)
 // No UI here: the panel (the dash job's QAM Core view) calls these.
+// 3.5.3 (core3503Perf.ts): Core draws its own overlay. applyOverlayLevel / readOverlayLevel now go to the drawer the user
+// chose (Quick Access > Performance > Drawn by): Core's overlay (default; the agent's HUD through the driver
+// livePerformanceRuntime.ts registers, Steam's monitor held off) or Steam's monitor (the 3.4.8 path, kept as
+// applySteamOverlayLevel / readSteamOverlayLevel, Core's overlay turned off). Never both at once.
 import { steamPerformanceMonitor, type MonitorDetail, type SteamMonitorWindow } from "./quickSettings/steamPerformanceMonitor";
+import { coreOverlayDriver, hudMatches, hudOptionsFor, isOverlayCorner, isOverlaySource, levelOfHud, PERFORMANCE_SOURCE_KEY, storedSourceValue, type OverlayCorner, type OverlaySource } from "./core3503Perf";
 
 export type OverlayLevel = "off" | "fps" | "compact" | "full";
 export const OVERLAY_LEVELS: readonly OverlayLevel[] = ["off", "fps", "compact", "full"];
@@ -36,14 +41,14 @@ function host(target?: SteamMonitorWindow): SteamMonitorWindow | undefined {
 }
 
 /** The level Steam's monitor shows now; null where this Steam has no monitor to drive. */
-export function readOverlayLevel(target?: SteamMonitorWindow): OverlayLevel | null {
+export function readSteamOverlayLevel(target?: SteamMonitorWindow): OverlayLevel | null {
   const steam = host(target);
   const monitor = steam ? steamPerformanceMonitor(steam) : null;
   return overlayLevelOf(monitor?.read());
 }
 
 /** Switches Steam's monitor to the level; true once Steam reads back that level. Never throws. */
-export async function applyOverlayLevel(level: OverlayLevel, target?: SteamMonitorWindow): Promise<boolean> {
+export async function applySteamOverlayLevel(level: OverlayLevel, target?: SteamMonitorWindow): Promise<boolean> {
   const steam = host(target);
   const monitor = steam && isOverlayLevel(level) ? steamPerformanceMonitor(steam) : null;
   if (!monitor) return false;
@@ -70,4 +75,66 @@ export function watchOverlayLevel(listener: (level: OverlayLevel) => void, targe
     const now = overlayLevelOf(monitor.read());
     if (now && now !== last) { last = now; listener(now); }
   });
+}
+
+// ---- 3.5.3: who draws it (the agent's /core/quick overlay.source and overlay.corner, remembered from its answers) ----
+let chosen: { source: OverlaySource; corner: OverlayCorner } | null = null;
+function store(target?: SteamMonitorWindow): { getItem?(key: string): string | null; setItem?(key: string, value: string): void } | undefined {
+  try { return (host(target) as any)?.localStorage; } catch { return undefined; }
+}
+/** Keeps the drawer and corner of the agent's answer (and mirrors the drawer into the key the HUD runtime reads at start). */
+export function rememberOverlay(choice: { source?: unknown; corner?: unknown } | null | undefined, target?: SteamMonitorWindow) {
+  if (!choice) return;
+  const source = isOverlaySource(choice.source) ? choice.source : chosen?.source ?? "core";
+  const corner = isOverlayCorner(choice.corner) ? choice.corner : chosen?.corner ?? "top-left";
+  chosen = { source, corner };
+  try { store(target)?.setItem?.(PERFORMANCE_SOURCE_KEY, storedSourceValue(source)); } catch { /* This session keeps the choice. */ }
+}
+export function overlaySource(target?: SteamMonitorWindow): OverlaySource {
+  if (chosen) return chosen.source;
+  try { return store(target)?.getItem?.(PERFORMANCE_SOURCE_KEY) === "steam" ? "steam" : "core"; } catch { return "core"; }
+}
+export const overlayCorner = (): OverlayCorner => chosen?.corner ?? "top-left";
+
+/** The level the chosen drawer shows now; null when it cannot tell. */
+export function readOverlayLevel(target?: SteamMonitorWindow): OverlayLevel | null {
+  if (overlaySource(target) === "steam") return readSteamOverlayLevel(target);
+  try { return levelOfHud(coreOverlayDriver()?.read()); } catch { return null; }
+}
+
+/** Shows the level with the chosen drawer (and corner); the other drawer is turned off first. True once confirmed. Never throws. */
+export async function applyOverlayLevel(level: OverlayLevel, target?: SteamMonitorWindow, choice?: { source?: OverlaySource; corner?: OverlayCorner }): Promise<boolean> {
+  if (!isOverlayLevel(level)) return false;
+  const source = choice?.source ?? overlaySource(target), corner = choice?.corner ?? overlayCorner();
+  const driver = coreOverlayDriver();
+  if (source === "steam") {
+    try { if (driver && levelOfHud(driver.read()) !== "off") await driver.change({ ...hudOptionsFor("off", corner) }); } catch { /* Steam's monitor below. */ }
+    try { await driver?.releaseSteam(); } catch { /* Steam's own setting below. */ }
+    return applySteamOverlayLevel(level, target);
+  }
+  if (!driver) return false;
+  try {
+    if (level !== "off") {
+      try { await driver.holdSteam(); } catch { /* No monitor in this Steam: nothing to hold. */ }
+      if (readSteamOverlayLevel(target) !== null && readSteamOverlayLevel(target) !== "off") await applySteamOverlayLevel("off", target);
+    }
+    if (hudMatches(driver.read(), level, corner)) return true;
+    return await driver.change(hudOptionsFor(level, corner));
+  } catch { return false; }
+}
+
+/** After an agent answer: remember the drawer and corner, and bring the drawer to the answer's level when it differs. */
+export async function syncOverlay(answer: { level?: unknown; source?: unknown; corner?: unknown } | null | undefined, target?: SteamMonitorWindow): Promise<boolean> {
+  if (!answer || !isOverlayLevel(answer.level)) return false;
+  rememberOverlay(answer, target);
+  const level = answer.level as OverlayLevel;
+  if (overlaySource(target) === "core") {
+    const driver = coreOverlayDriver();
+    try { if (driver && hudMatches(driver.read(), level, overlayCorner())) return true; } catch { /* Apply below. */ }
+  } else {
+    let hudOff = true;
+    try { const now = levelOfHud(coreOverlayDriver()?.read()); hudOff = now === null || now === "off"; } catch { hudOff = true; }
+    if (hudOff && readSteamOverlayLevel(target) === level) return true;
+  }
+  return applyOverlayLevel(level, target);
 }

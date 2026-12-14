@@ -102,6 +102,13 @@ export const fitsOnScreen = (rows: QuickRow[], height: number, scale: number) =>
 
 export const OVERLAY_LEVELS = ["off", "fps", "compact", "full"] as const;
 export type OverlayLevel = typeof OVERLAY_LEVELS[number];
+// 3.5.3 (core3503Perf.ts re-exports these): the overlay's corner and who draws it (Core's overlay or Steam's monitor).
+export const OVERLAY_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
+export type OverlayCorner = typeof OVERLAY_CORNERS[number];
+export const OVERLAY_SOURCES = ["core", "steam"] as const;
+export type OverlaySource = typeof OVERLAY_SOURCES[number];
+export const isOverlayCorner = (value: unknown): value is OverlayCorner => (OVERLAY_CORNERS as readonly unknown[]).includes(value);
+export const isOverlaySource = (value: unknown): value is OverlaySource => (OVERLAY_SOURCES as readonly unknown[]).includes(value);
 export type CoreQuickGame = {
   appId: number | null; name: string | null;
   supported: { frameLimit: boolean; antiLag: boolean; lossless: boolean; hdr: boolean };
@@ -109,7 +116,9 @@ export type CoreQuickGame = {
 };
 export type CoreQuickState = {
   hdr?: { supported: boolean; on: boolean };
-  overlay?: { supported: boolean; levels: OverlayLevel[]; level: OverlayLevel };
+  // 3.5.3 (core3503Perf.ts): corner and source (who draws it: Core's overlay or Steam's monitor); an agent before 3.5.3
+  // sends neither, and Core's defaults (top left, Core) apply.
+  overlay?: { supported: boolean; levels: OverlayLevel[]; level: OverlayLevel; corner: OverlayCorner; source: OverlaySource; corners: OverlayCorner[]; sources: OverlaySource[] };
   game?: CoreQuickGame;
 };
 // The frame limit: 0 on the slider is "unlimited" (null); otherwise 20 to 240 frames a second.
@@ -131,7 +140,11 @@ export function parseCoreQuick(value: unknown): CoreQuickState | null {
     const levels = (Array.isArray(answer.overlay.levels) ? answer.overlay.levels : []).filter((level: unknown): level is OverlayLevel => (OVERLAY_LEVELS as readonly unknown[]).includes(level));
     const known = OVERLAY_LEVELS.filter(level => levels.includes(level));
     const level = known.includes(answer.overlay.level) ? answer.overlay.level as OverlayLevel : "off";
-    out.overlay = { supported: yes(answer.overlay.supported) && known.length > 1, levels: known, level };
+    const corners = Array.isArray(answer.overlay.corners) ? OVERLAY_CORNERS.filter(corner => answer.overlay.corners.includes(corner)) : [];
+    const sources = Array.isArray(answer.overlay.sources) ? OVERLAY_SOURCES.filter(source => answer.overlay.sources.includes(source)) : [];
+    out.overlay = { supported: yes(answer.overlay.supported) && known.length > 1, levels: known, level,
+      corner: isOverlayCorner(answer.overlay.corner) ? answer.overlay.corner : "top-left",
+      source: isOverlaySource(answer.overlay.source) ? answer.overlay.source : "core", corners, sources };
   }
   if (answer.game && typeof answer.game === "object") {
     const game = answer.game, supported = game.supported ?? {}, profile = game.profile ?? {};

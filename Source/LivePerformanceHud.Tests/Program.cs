@@ -81,7 +81,8 @@ internal static class Program
                 byte[] pixels = new byte[(int)surface.Width * (int)surface.Height * 4]; bitmap.CopyPixels(pixels, (int)surface.Width * 4, 0);
                 Assert(pixels.Any(value => value != 0), "Empty renderer");
                 int blank = (((int)surface.Height - 4) * (int)surface.Width + (int)surface.Width / 2) * 4 + 3;
-                Assert(opaque ? pixels[blank] == 255 : pixels[blank] == 0, "Background mode did not apply");
+                // 3.5.3: Core's panel (rgba(11,13,18,0.94)) is always drawn; the transparent option no longer changes the look.
+                Assert(pixels[blank] == LivePerformanceCoreLook.Panel.A, "Core's panel was not drawn");
             }
             Assert(surface.BufferedPoints <= LivePerformanceHudHistory.Capacity, "Renderer history unbounded");
             Assert(surface.Draws > 0 && double.IsFinite(surface.MaximumDrawMicroseconds), "No render measurement");
