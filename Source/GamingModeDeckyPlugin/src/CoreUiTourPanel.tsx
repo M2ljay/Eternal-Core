@@ -1109,7 +1109,7 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
       homeTabs: page => homeTabList(locale, page),
       qamTabShown,
       // 3.4.17 (G8): Quick Access > Core's Usage pane, through Core's own request (never a click).
-      openQuickPane: pane => { if (pane === "usage" || pane === "main") requestQuickPane(pane); },
+      openQuickPane: pane => { if (pane === "usage" || pane === "main" || pane === "players") requestQuickPane(pane); },
       // 3.4.16 (T1): Steam Settings > Core at a page, through Core's own opener.
       openCoreSettings: category => { openSettingsLink(category); },
       ownQamTabs,

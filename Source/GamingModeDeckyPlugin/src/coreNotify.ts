@@ -250,6 +250,8 @@ function patch(store: any, name: string, make: (original: Function) => Function)
   };
 }
 
+// 3.5.3: Steam's controller notifications by their test name (coreNotifyTypes.ts CONTROLLER_MARKERS, the strong ones).
+const CONTROLLER_NOTICE_TEST = /controller|gamepad|steam ?input|input ?device/i;
 export function installNotifyHook(deps: NotifyHookDeps): NotifyHook {
   let restore: (() => void) | undefined;
   const guard = newNotifyGuard();
@@ -272,6 +274,9 @@ export function installNotifyHook(deps: NotifyHookDeps): NotifyHook {
       const store = deps.store();
       if (!store || typeof store.BShowToast !== "function" || typeof store.ChooseSound !== "function") return false;
       const undoShow = patch(store, "BShowToast", original => function (this: any, target: any, notification: any) {
+        // 3.5.3 (Players, core3503PlayersRuntime.ts): a controller notification (connected, disconnected) tells the open
+        // Players pane to read Steam's list again, whatever happens to the toast. Fire-and-forget, never in Steam's way.
+        try { if (CONTROLLER_NOTICE_TEST.test(String(target?.strTest ?? ""))) (globalThis as any).dispatchEvent?.(new (globalThis as any).CustomEvent("core:controller-notice")); } catch { /* Players polls too. */ }
         let quiet = false;
         try { quiet = deps.quiet?.() === true; } catch { quiet = false; }
         if (quiet) return false;

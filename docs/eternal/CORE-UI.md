@@ -5010,3 +5010,63 @@ while you move; Controller settings: the Control Map, X/Y/LB/RB/View work, then 
 game (the game gets them); Quick Access > Notifications: Steam's own tab, no Clear all, the list scrolls with Down;
 Home with a game that has no hero art: stars behind it; Library > Completed scrolls smoothly; run both tours (with the
 game's launcher, the in-game pass names it).
+
+## 3.5.3 Quick switch and Players (Mark V Wave 1 and Wave 2, branch m5/3503-players)
+
+Sources: `src/core3503Players.ts` (pure: model, words, sheet, tour checks), `src/core3503PlayersRuntime.ts` (Steam's data
+and calls), `src/CoreQuickSwitch3503.tsx` (the block, the title-line button, the pane); tests
+`tests/core3503-players.test.mjs`.
+
+- **Quick switch.** The first block of Quick Access > Core, under the title line: the last three games played, newest
+  first, Steam games and non-Steam shortcuts (The Collector's ROMs) alike, from Steam's own overviews (`appStore`,
+  `rt_last_time_played`, ordered by `core3502Warp.ts recentApps`); tools, applications and media never. The running game
+  (`SteamUIStore.MainRunningAppID`) is always one of the three, first when Steam's time puts it lower. Each row is an
+  Option B row (44 px, hairline, the `#4B545D` plate and crimson bar on focus): the game's landscape art (the custom grid
+  first, then Steam's; 76 x 36, object-fit cover, no filter or opacity, so it stays sharp; the gamepad glyph when Steam
+  has none or it does not decode), its name, and its action: **Resume** in crimson (with "Playing now") for the running
+  game, **Switch** otherwise.
+- **What A does.** Resume: Quick Access closes and Big Picture steps to the running game (`NavigateToRunningApp`).
+  Nothing running: Steam's `RunGame`. Another game running: Steam's confirm dialog, "Close <game> and start <other>?";
+  only its OK closes the game (Steam's `TerminateApp`, the call Exit Game makes, so `gameExit.ts` reports it to the agent
+  as usual), then Core waits for Steam to say it has closed (up to 20 s) before `RunGame`. Still open after that, or
+  another game started meanwhile: nothing is started and a toast says so. Without Steam's confirm dialog nothing is closed.
+- **Height.** Heading 16 px + 3 x 44 px: the tallest Quick panel with the block is 634 of the TV's 637 logical pixels
+  (`quickPanelFitsWithSwitch`, checked at 1080p and 4K).
+- **Players.** The gamepad-with-people icon on Core's title line (always there, beside Jarvis and the alerts) opens the
+  Players pane (`data-core-quick-panel="players"`). P1 to P4 in Steam's order (Steam's order is the player order), each
+  row: the crimson P tag, the picture (only `%APPDATA%\GamingMode\controllers\<name>.png` on the PC through
+  `core_controller_picture`, the Control Map's reader: `core3502ControlRuntime.ts pictureFor`; never in the repository or
+  a release), else the Control Map's glyph; the name; a line with the connection (Steam's `bWireless`: USB or Wireless;
+  `bRemoteDevice`: Remote Play), the battery (`RegisterForControllerBatteryChanges`, the Control Map's one registration)
+  and Charging when a battery message says so (amber at 20% and under). A on a player opens its actions: Move up, Move
+  down (`SwapControllerOrder` with its neighbour), Test rumble (the Control Map's pulse, `pingController`), Rumble On/Off
+  (`SetControllerRumbleSetting`), Identify (`IdentifyController`, else three pulses), Controller settings (Steam's own
+  page for that controller, `/settings/controller/controller/<index>`). "No controller connected" when Steam lists none.
+- **Live.** Steam's `RegisterForControllerListChanges`, the controller notifications Core's toast hook sees
+  (`coreNotify.ts` dispatches `core:controller-notice` for every controller toast, shown or not), and a 3 s read of the
+  battery map while the pane or the title-line button is drawn.
+- **Sheet.** Core's own classes and attributes only (`core-qs-*`, `core-pl-*`), crimson `#E0314A`, the `#4B545D` plate,
+  no Steam blue, no substring class selector and no relational selector.
+- **Tour checks** (the Quick Access pass): `quickSwitch3503` on the Core tab's capture (rows drawn for the games Steam
+  gave, how many arts decoded or fell back to the glyph, the running row); a new step `qam-core-players` after Usage
+  captures the Players pane and records `players3503` (one row per controller Steam lists, numbered P1 to P4 in order,
+  with each player's name, photo or glyph, battery and connection).
+
+Unverified until the TV run:
+
+- Whether `rt_last_time_played` is set for every non-Steam shortcut on this client (Steam keeps playtime for shortcuts,
+  but a ROM launched outside Steam would not move it).
+- Resume from Big Picture's own pages (`GamepadUIMainWindowInstance.NavigateToRunningApp`); over a game's overlay closing
+  Quick Access is the game again.
+- Charging: Steam's battery messages have never been recorded with a charging field; until one is, Charging never shows.
+- Bluetooth versus a wireless dongle: Steam gives one `bWireless`, so the pane says Wireless for both.
+- `IdentifyController`'s effect per controller (LED blink on Steam's and PlayStation controllers, nothing on some others:
+  Test rumble is beside it).
+
+TV checks: Quick Access > Core opens on Quick switch with the last three games and sharp art; with a game running its row
+says Resume and A returns to it; Switch on another row asks "Close <game> and start <other>?", Cancel leaves the game
+running, OK closes it and the other starts under Warp. The title line's Players icon opens P1 to P4 with picture or
+glyph, battery and connection; Move up / down reorders (the P numbers follow), Test rumble and Identify buzz only that
+controller, Rumble Off stops the game's rumble, Controller settings opens Steam's page for that controller; plugging or
+unplugging a controller updates the list without leaving the pane. The tour's notes for `quickSwitch3503` and
+`players3503` say what Steam gave.
