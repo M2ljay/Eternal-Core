@@ -33,6 +33,8 @@ import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELIN
 
 export const CORE_QAM_TAB = 0x50484B;
 export const JARVIS_QAM_TAB = 0x4A5256;
+// 3.5.4: Core's Home tab (the house through Home Assistant, core3504Home.ts HOME_TAB_ID); homePane3504 is recorded on it.
+export const HOME_QAM_TAB = 0x484D45;
 export const DECKY_QAM_TAB = 999;
 
 // ---- Page keys ----
@@ -130,7 +132,7 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
 };
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
 export const QAM_TAB_NAMES: Record<number, string> = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
-  6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
+  6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis", [HOME_QAM_TAB]: "home" };
 // 3.4.27 (AS9, tour 3.4.26 steps 84-88 "not on the rail"): Steam's Friends (3), Settings (4), Performance (5), Help (6) and
 // Music (7) tabs are off Core's rail by design (QAM_OFF_RAIL_BY_DESIGN): not a step at all, neither in the fixed list nor
 // read from the rail, unless the rail itself shows one (then it is captured as before).
@@ -139,7 +141,7 @@ export const QAM_FALLBACK_TABS = [0, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB
 // 3.4.2 (3.4.1 TV: "Quick Access: core", "Quick Access: jarvis"): a rail tab is mostly an icon without a label, so the
 // page is titled by the tab's own name, never its id. `labels` (CoreUiTour.tsx passes the user's language) wins.
 export const QAM_TAB_LABELS: Record<string, string> = { notifications: "Notifications", "remote-play-together": "Remote Play Together", "voice-chat": "Voice chat",
-  friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis" };
+  friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis", home: "Home" };
 export function qamTabLabel(name: string | undefined, labels: Partial<Record<string, string>> = {}): string {
   if (!name) return "";
   return labels[name] || QAM_TAB_LABELS[name] || readableName(name);
@@ -641,7 +643,7 @@ export type TourDeps = Clock & {
     // 3.4.17 (G8): a pane of Quick Access > Core (coreQuickPanel.ts requestQuickPane): "usage".
     openQuickPane?: (pane: string) => void;
     // The ids Core's and Jarvis's Quick Access tabs carry now (through the Shortcuts bridge they are not Core's own).
-    ownQamTabs?: () => { core?: number; jarvis?: number };
+    ownQamTabs?: () => { core?: number; jarvis?: number; home?: number };
     deckyPlugins?: () => string[];
     deckyActive?: () => string | undefined;
     openDeckyPlugin?: (name: string) => void;
@@ -1562,11 +1564,12 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   const own = safe(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
   const coreId = Number.isSafeInteger(own.core) ? own.core! : CORE_QAM_TAB;
   const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis! : JARVIS_QAM_TAB;
-  const names: Record<number, string> = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
+  const homeId = Number.isSafeInteger(own.home) ? own.home! : HOME_QAM_TAB;
+  const names: Record<number, string> = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis", [homeId]: "home" };
   // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
   // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
   // never counts as reached and nothing wrong is saved.
-  const onRail = (id: number) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe(() => deps.steam.qamTabShown?.(id), undefined) !== false;
+  const onRail = (id: number) => id === coreId || id === jarvisId || id === homeId || id === DECKY_QAM_TAB || safe(() => deps.steam.qamTabShown?.(id), undefined) !== false;
   const isPage = (id: number) => safe(() => deps.dom.qamPageIs?.(id), undefined) !== false;
   let deckyDone = false;
   const decky = async () => {

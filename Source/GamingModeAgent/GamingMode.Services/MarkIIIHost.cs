@@ -1205,6 +1205,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapControllerWake(app);
 		MapQuick(app);
 		MapLivingRoom(app); // 3.5.3
+		MapHomePane(app); // 3.5.4 (the Home pane)
 		MapJarvis(app);
 		MapLaunchIcons(app); // 3.5.2 (Warp)
 		MapEmulators(app);

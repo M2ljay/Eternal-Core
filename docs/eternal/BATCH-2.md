@@ -52,6 +52,9 @@ plugin folder (mostly word data), served by Decky beside `dist/index.js` and loa
 
 ## 2. Home Assistant bridge (B8)
 
+(3.5.4: the bridge publishes Core's state to Home Assistant over MQTT. Driving the house from Core, Quick Access > Home,
+is a separate path through Home Assistant's REST API with Jarvis's token: [CORE-UI.md](CORE-UI.md), "3.5.4 Home pane".)
+
 Core publishes its state to Aincrad's Mosquitto broker (on `serverv3`, port 1883) with MQTT discovery, so the
 entities appear under one device, **Core (<PC name>)**, without YAML.
 

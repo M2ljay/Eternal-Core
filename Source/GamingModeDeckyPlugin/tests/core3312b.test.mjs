@@ -371,7 +371,8 @@ test("Quick Access > Core: nothing lost; every control of the old list has a pla
     "<ControlsSection", "<HealthSection", "Core Dashboard", "defaultStartup", "<TranslationControllerToggle", "local.haptics", "Plugin Store"])
     assert.ok(index.includes(piece), piece);
   assert.match(index, /voice=\{status \? <>\{<VoiceSection/);
-  assert.match(index, /homeAssistant=\{status \? <AutomationsSection/);
+  // 3.5.4: Home's connection and picker (HomeSettings3504) lead the Home Assistant page; the automations follow.
+  assert.match(index, /homeAssistant=\{status \? <(>\{view === "page" \? <HomeSettings3504 locale=\{locale\} \/> : null\}<)?AutomationsSection/);
   assert.match(index, /steamUpdates=\{status \? <><SteamUpdateCard locale=\{locale\} \/><SteamChannelCard/, "3.3.13: Steam's channel beside the update card");
   const state = load("controlCenterState.ts");
   for (const id of ["performance-profile", "game-graphics", "group/voice", "group/home-assistant"]) assert.ok(state.CONTROL_SECTION_IDS.includes(id), id);

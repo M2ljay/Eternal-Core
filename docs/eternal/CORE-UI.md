@@ -5180,3 +5180,113 @@ TV checks:
 6. Drawn by: Steam: Core's overlay goes, Steam's monitor shows the level; back to Core: Steam's monitor goes.
 7. A Win+Alt+PrtScn or Steam screenshot in a game: the overlay is not in it.
 8. The in-game pass: `perfOverlay3503` reads "Core's overlay up at full; rect ...; sensors ...".
+
+## 3.5.4 Home pane (Mark V, branch m5/3504-home)
+
+HA Deck's features (Vonn's installed Decky plugin) brought into Core: the house in Quick Access, through Home Assistant,
+in Core's design. Sources: plugin `src/core3504Home.ts` (pure: answer, groups, rows, words, refresh, tour check),
+`src/CoreHome3504.tsx` (the tab, the picker, the settings block), `main.py` `core_home_state` / `core_home_service` /
+`core_home_favorites`; agent `MarkIIIHost.HomePane.cs` (routes); `Shared/HomePane.cs` (rules) and
+`Shared/HomeAssistantRest.cs` (Home Assistant's REST API). Tests: `Source/HomePane.Tests`, `tests/core3504-home.test.mjs`.
+
+**Where it lives: its own Quick Access tab, after Jarvis's** (`HOME_TAB_ID` 0x484D45, the Tabler house icon). Not a pane
+of Quick Access > Core, because:
+
+- Quick Access > Core is full: its tallest panel is 634 of the TV's 637 logical pixels (3.5.3 Quick switch). A row to
+  open a Home pane would push it past the budget, and the title line already carries Jarvis, the alerts and Players.
+- A house is a list (a dozen lights, switches, sensors, each light with two sliders when on): it needs the whole column
+  and its own scroll. As a tab it gets the full 637 px: the title line (40 px) plus 12 rows of 48 px before anything
+  scrolls (`homeRowsBeforeScroll`).
+- It is reached in one press from the rail, like Jarvis, and keeps Quick Access > Core (the PC's own quick settings,
+  which other 3.5.4 work is changing) untouched.
+- `qam.ts` now places Core's extra tabs after Core's in their listed order (Jarvis, then Home); before, each extra was
+  inserted straight after Core's, which would have put Home ahead of Jarvis.
+
+**What it shows.** The entities the user chose, in the user's order, grouped Lights, Switches (switches, input booleans,
+fans), Automations, Scripts, Scenes, Sensors (sensors, binary sensors) and Security. Each row is an Option B row in
+Eternal's kit (transparent at rest, the `#4B545D` plate and the 3 px crimson `#E0314A` bar on focus, Core's crimson
+switch; 48 px in Quick Access, where the kit's full-page rows are 56), with Core's Tabler icon for its kind:
+
+| Kind | Row | A does |
+| --- | --- | --- |
+| Light | switch, brightness under the name; when on, Brightness (1-100 %) and Colour temperature (the light's own kelvin range) sliders, each only when the light supports it | `light.turn_on` / `light.turn_off` (by its state); sliders `light.turn_on` with `brightness_pct` / `color_temp_kelvin`, sent 350 ms after the slider stops |
+| Switch, input boolean, fan | switch | `<domain>.toggle` |
+| Automation | switch (enabled) and **Run now** beside it | `automation.toggle`; Run now `automation.trigger` |
+| Script | Run / Running | `script.turn_on` |
+| Scene | Activate | `scene.turn_on` |
+| Sensor | value with unit (21.4°C, 48%) | nothing |
+| Security (locks, alarm panels, covers, and any switch, script, scene or automation whose name, id or device class says lock, garage, gate or alarm) | state in Core's words (Locked, Armed, Closed) with a lock glyph, "That one needs your phone." | **nothing**: shown, never driven |
+
+**The household rule.** Security actions need the phone confirmation, so the pane never drives a security entity. The
+agent decides, not the plugin: before every call it reads the entity again from Home Assistant (`GET /api/states/<id>`),
+classifies it (`HomePanePolicy.IsSecurity`) and refuses a security entity whatever the plugin asked (`"security"`,
+logged as "a security entity was refused in Core (nothing sent)"). A light is never matched by name (a "porch door
+light" stays a light); everything else errs on the side of refusing, like Jarvis's guard. Covers are all treated as
+security (blinds included): a garage door is a cover, and telling them apart by device class alone is not safe enough.
+
+**Data: the agent only.** The plugin never sees the token. `GET /home/state` (`?view=picker`, `&domains=light,switch`),
+`POST /home/service {entityId, action, value}`, `POST /home/favorites {favorites}`, loopback only. The agent uses
+Jarvis's address (`gaming.jarvisHaUrl`, default `http://serverv3:8123`) and long-lived token (`jarvis-secrets.json`,
+DPAPI) with Home Assistant's REST API: `GET /api/states`, `GET /api/states/<id>`, `POST /api/services/<domain>/<service>`
+and `POST /api/template` (rooms). Deadlines 8 s per call (6 s for rooms); every failure is a word (`not-set-up`,
+`unreachable`, `token-refused`), never an exception. Logs say what and how (`Home: light.turn_on (ok).`, the read's
+status when it changes), never the token, a state or an answer.
+
+**Refresh.** Every 30 s while the pane is on screen (`createHomeRefresh`: the tab mounted and its window visible), at
+once when it opens or becomes visible, and once 1.2 s after a press (Home Assistant can take a moment to report the new
+state). Nothing runs while Quick Access is closed or on another tab; the agent has no timer of its own for Home.
+
+**Favourites and rooms.** *Choose what Home shows* (the last row of the pane, and Settings > Core > Home Assistant) opens
+the picker: every entity of the domains above, as Core switches, saved at once. Grouped by room when Home Assistant's
+area registry answers: the registry itself is only on the websocket API, so the agent renders `area_name()` for every
+shown entity through the template endpoint (cached ten minutes); without it (an older Home Assistant, a refused
+template) the picker groups by kind. At most 48 favourites, kept in `config.json` (`gaming.homePaneFavorites`), which the
+console backup copies with the rest of `%APPDATA%\GamingMode`. Before anything is chosen the pane says so and offers the
+picker. A favourite Home Assistant no longer has is counted in one line, not shown.
+
+**States, in Core's words.** Not set up (no token saved): "Home Assistant isn't set up", the hint and a row that opens
+Settings > Core > Home Assistant. Unreachable (closed port, timeout, an address that is not Home Assistant, the agent
+down): "Home Assistant isn't answering. Core couldn't reach http://serverv3:8123. Check that the server is on." Token
+refused (401/403): "Home Assistant refused Core's token" and where to save a new one. A failed press: one sentence.
+No raw error ever reaches the screen.
+
+**Settings > Core > Home Assistant** now opens with *Home in Quick Access*: Home Assistant's address and the long-lived
+token (Steam's keyboard; saved through Jarvis's own calls `core_jarvis_connection` / `core_jarvis_secret`, sealed by the
+agent and never shown again: one connection serves Jarvis and Home), then *Choose what Home shows*. The automations and
+the MQTT bridge follow as before.
+
+**Tour.** The Quick Access pass names the tab `qam-home` (`HOME_QAM_TAB`, `ownQamTabs().home`, `qamPageIs`) and its
+capture records `homePane3504`: the state, how many entities it drew and their domains. It fails only when a security
+row carries a control or the rows drawn differ from the count the pane reports.
+
+**Credit.** HA Deck (BSD-3-Clause, Copyright (c) 2026, Marker284): the feature set (lights with brightness and colour
+temperature, switches, input booleans, fans, automations, scripts, sensors, a 30-second refresh only while open) and
+the colour modes that mean a light dims. Core's own code; no HA Deck code was copied. Not taken: its phone-browser setup
+server (Core sets up from the TV), climate and fan speed controls.
+
+Unverified until Home Assistant runs on the server (everything live is):
+
+- Every call against a real Home Assistant: `/api/states` size and speed on Aincrad, service calls, the template
+  render of `area_name()` (its syntax is Home Assistant's documented template API; the answer shape is assumed to be
+  the rendered JSON text).
+- `color_temp_kelvin` / `min_color_temp_kelvin` / `max_color_temp_kelvin` (Home Assistant's current names); the mired
+  fallback is for older installs.
+- Whether Steam keeps a Quick Access tab mounted while another tab or the closed menu is showing (the refresh also
+  watches the window's visibility, so it stops either way).
+- The sliders' look in Quick Access (Steam's `SliderField`, Core's slider styles).
+
+TV checks (once Home Assistant runs):
+1. Before setup (no token): Quick Access > Home says "Home Assistant isn't set up"; *Set up Home Assistant* opens
+   Settings > Core > Home Assistant. Type the address and the token there; Home fills in within 30 s.
+2. *Choose what Home shows*: rooms as headings (or kinds), switches turn crimson; back in the pane the chosen entities
+   show in that order. Restart the PC: the choice is kept.
+3. A light: A turns it on and off; Brightness and Colour temperature move the light; the row's percentage follows.
+4. A switch, an input boolean, a fan: A toggles. An automation: the switch enables/disables, *Run now* runs it. A
+   script runs; a scene activates. Sensors show their values and units.
+5. Add the front door lock, the alarm and the garage door: they show their state with the lock glyph; A does nothing,
+   Home Assistant's logbook shows nothing.
+6. Change a light from the phone: the pane follows within 30 s while open. Close Quick Access for a minute: no
+   `/api/states` requests in Home Assistant's log meanwhile.
+7. Stop Home Assistant: "Home Assistant isn't answering ... http://serverv3:8123". Revoke the token: "Home Assistant
+   refused Core's token".
+8. The UI tour's Quick Access pass: `qam-home` is captured and `homePane3504` reads the state, the count and the domains.

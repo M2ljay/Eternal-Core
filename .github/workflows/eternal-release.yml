@@ -393,6 +393,11 @@ jobs:
         working-directory: Source/LivingRoom.Tests
         run: dotnet run -c Release
 
+      # 3.5.4 (docs/eternal/CORE-UI.md "3.5.4 Home pane"): Home Assistant's states, service calls and the security rule.
+      - name: Home pane tests
+        working-directory: Source/HomePane.Tests
+        run: dotnet run -c Release
+
       # 3.5.1: the Backup page and Eternal's plugin kit (window.__eternalKit v1, docs/eternal/PLUGIN-KIT.md).
       - name: Console backup page and plugin kit tests (Decky plugin)
         working-directory: Source/GamingModeDeckyPlugin

@@ -244,6 +244,11 @@ _JARVIS_STATE_MAXIMUM = 131072
 _LAUNCH_ICON_MAXIMUM = 1500000
 _JARVIS_LISTEN_MODES = ("dictate", "talk")
 _JARVIS_TEXT_MAXIMUM = 2000
+# 3.5.4, the Home pane (src/CoreHome3504.tsx, agent MarkIIIHost.HomePane.cs): the picker lists up to 600 entities.
+_HOME_STATE_MAXIMUM = 1048576
+_HOME_ACTIONS = ("toggle", "on", "off", "brightness", "colorTemp", "trigger", "run", "activate")
+_HOME_ENTITY = re.compile(r"[a-z0-9_]{1,64}\.[a-z0-9_]{1,190}")
+_HOME_DOMAINS = re.compile(r"[a-z_]{1,32}(,[a-z_]{1,32}){0,15}")
 # Stream mode's state (src/StreamSection.tsx): a few short fields.
 _STREAM_STATE_MAXIMUM = 8192
 # Console guards: the actions Quick Access may ask the agent for (ConsoleGuardPolicy.Actions).
@@ -1437,6 +1442,35 @@ class Plugin(QuickSettingsPlugin):
 
     async def core_jarvis_speak_stop(self):
         return await asyncio.to_thread(self._agent_local, "POST", "/jarvis/speak/stop", timeout=4)
+
+    # Core 3.5.4, the Home pane (docs/eternal/CORE-UI.md "3.5.4 Home pane"; agent MarkIIIHost.HomePane.cs; src/CoreHome3504.tsx).
+    # Home Assistant through the agent only: it holds Jarvis's token and decides every press (security entities are refused
+    # there). The pane asks every 30 s while it is on screen; the agent's own calls to Home Assistant take up to 8 s each.
+    async def core_home_state(self, picker=False, domains=""):
+        query = []
+        if picker is True:
+            query.append("view=picker")
+        if domains:
+            if not isinstance(domains, str) or not _HOME_DOMAINS.fullmatch(domains):
+                return {}
+            query.append("domains=" + domains)
+        path = "/home/state" + ("?" + "&".join(query) if query else "")
+        return await asyncio.to_thread(self._agent_local, "GET", path, timeout=20, maximum=_HOME_STATE_MAXIMUM)
+
+    async def core_home_service(self, entity_id, action, value=None):
+        if not isinstance(entity_id, str) or not _HOME_ENTITY.fullmatch(entity_id) or action not in _HOME_ACTIONS:
+            return {"ok": False, "error": "bad-request"}
+        body = {"entityId": entity_id, "action": action}
+        if value is not None:
+            if type(value) is not int or not 0 <= value <= 12000:
+                return {"ok": False, "error": "bad-request"}
+            body["value"] = value
+        return await asyncio.to_thread(self._agent_local_json, "/home/service", body, timeout=20, maximum=65536)
+
+    async def core_home_favorites(self, favorites):
+        if not isinstance(favorites, list) or len(favorites) > 48 or any(not isinstance(item, str) or not _HOME_ENTITY.fullmatch(item) for item in favorites):
+            return {"ok": False, "error": "bad-request"}
+        return await asyncio.to_thread(self._agent_local_json, "/home/favorites", {"favorites": favorites}, timeout=6, maximum=16384)
 
     async def core_jarvis_type(self, text):
         text = self._jarvis_text(text)

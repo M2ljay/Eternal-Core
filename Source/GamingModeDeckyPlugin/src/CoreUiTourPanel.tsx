@@ -28,7 +28,7 @@ import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 // 3.5.2 milestone 1: the Steam menu walk, the baseline's first Home and Media's reader state.
 import { BOOT_CUE_KEY, HOME_FIRST_KEY, MEDIA_STATE_ATTRIBUTE, menuVisibleSpan, walkMenuDown, type BootTimes, type MenuWalk } from "./core3502M1";
-import { currentCoreQamTabId, currentJarvisTabId, setDeckyTabTourReveal } from "./deckyNativeTabPreference";
+import { currentCoreQamTabId, currentHomeTabId, currentJarvisTabId, setDeckyTabTourReveal } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { getQamLayoutPreferences } from "./qamLayoutRuntime";
@@ -481,12 +481,14 @@ function qamPageIs(id: number): boolean | undefined {
   const roots = surface("qam");
   if (!roots.length) return undefined;
   const has = (selector: string) => roots.some(root => { try { const found = root.querySelector(selector); return !!found && visibleElement(found); } catch { return false; } });
-  const core = has("[data-core-quick-panel], .ph-controls"), jarvis = has(".core-jarvis.tab");
+  const core = has("[data-core-quick-panel], .ph-controls"), jarvis = has(".core-jarvis.tab"), home = has("[data-core-home-pane]");
   const own = ownQamTabs();
   const coreId = Number.isSafeInteger(own.core) ? own.core! : 0x50484B, jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis! : 0x4A5256;
+  const homeId = Number.isSafeInteger(own.home) ? own.home! : 0x484D45; // 3.5.4: Core's Home tab
   if (id === coreId) return core;
   if (id === jarvisId) return jarvis;
-  return !core && !jarvis;
+  if (id === homeId) return home;
+  return !core && !jarvis && !home;
 }
 // 3.4.3 (3.4.2 TV: Downloads and Media saved blank, though both work when opened): their own content, or their empty
 // state, is drawn: enough text and boxes in the page's area under the top bar, no loading throbber.
@@ -940,8 +942,9 @@ function homeTabList(locale: string, page: "home" | "consoles" = "home"): Array<
 }
 // Core's and Jarvis's Quick Access tab ids: through the Shortcuts bridge each carries the id Shortcuts gave it
 // (`__shortcutsPlugin` in Decky's tabs hook), else Core's own.
-function ownQamTabs(): { core?: number; jarvis?: number } {
-  return { core: (() => { try { return currentCoreQamTabId(); } catch { return undefined; } })(), jarvis: (() => { try { return currentJarvisTabId(); } catch { return undefined; } })() };
+function ownQamTabs(): { core?: number; jarvis?: number; home?: number } {
+  return { core: (() => { try { return currentCoreQamTabId(); } catch { return undefined; } })(), jarvis: (() => { try { return currentJarvisTabId(); } catch { return undefined; } })(),
+    home: (() => { try { return currentHomeTabId(); } catch { return undefined; } })() };
 }
 // Escape only in the window that holds a context menu (the power menu): Escape on Big Picture's page itself would be a
 // Back.

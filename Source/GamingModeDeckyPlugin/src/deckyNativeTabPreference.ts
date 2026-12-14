@@ -60,6 +60,15 @@ export function currentJarvisTabId(): number | undefined {
   } catch { /* Core's own id. */ }
   return undefined;
 }
+// 3.5.4: Core's Home tab the same way (undefined when Core owns it, under core3504Home.ts HOME_TAB_ID).
+export function currentHomeTabId(): number | undefined {
+  try {
+    const hook = host.DeckyPluginLoader?.tabsHook ?? host.__TABS_HOOK_INSTANCE;
+    const registered = hook?.tabs?.find((tab: any) => tab?.__shortcutsPlugin === "Home");
+    if (registered && Number.isSafeInteger(Number(registered.id))) return Number(registered.id);
+  } catch { /* Core's own id. */ }
+  return undefined;
+}
 const tabKey = (tab: ProjectedTab) => String(tab?.key ?? tab?.id);
 
 // Eternal Core 3.4.15 (QUEUE-3.4.15 item 26, Vonn's decision): Quick Access has no Plugins tab. Each plugin it listed has

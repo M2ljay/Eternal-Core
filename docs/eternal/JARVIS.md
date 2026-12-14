@@ -152,6 +152,18 @@ Wyoming on port 10200 (same loopback note as above), then Windows' own British E
 Hazel, Susan, Ryan or Sonia, whichever is installed; otherwise Windows' default voice). Playback never pauses or stops
 the game.
 
+## Home in Quick Access (3.5.4)
+
+Jarvis's Home Assistant connection also drives **Quick Access > Home**, Core's tab after Jarvis's (details:
+[CORE-UI.md](CORE-UI.md), "3.5.4 Home pane"): the lights (on/off, brightness, colour temperature), switches, input
+booleans, fans, automations (enable, Run now), scripts, scenes and sensors the user picked, refreshed every 30 s while
+the tab is on screen. Same address (`jarvisHaUrl`) and token (`jarvis-secrets.json`): one connection for both, set in
+Settings > Core > Home Assistant or here. The agent talks to Home Assistant's REST API (`/api/states`,
+`/api/services/<domain>/<service>`, `/api/template` for rooms); the plugin never sees the token. Security entities
+(locks, alarm panels, garage doors and covers) are shown with their state and **never driven**, decided by the agent
+from Home Assistant's own answer before any call, the same rule as `JarvisGuard`. Ideas from HA Deck (BSD-3-Clause,
+Copyright (c) 2026, Marker284); no code copied. Tests: `Source/HomePane.Tests`, `tests/core3504-home.test.mjs`.
+
 ## Privacy
 
 - Nothing is sent until you ask. No microphone is opened without a held combo or a pressed button; no screenshot is
