@@ -1,0 +1,103 @@
+// Eternal Core 3.5.4 (Mark V, console achievements): the words of the console achievement sources (Settings >
+// Notifications' section, the toasts' kickers, the game page card), in Core's 12 languages. No plumbing words; trophy
+// grades are never named (the tier and its colour say it). Pure, no imports: tests/core3504-achieve.test.mjs loads it.
+
+export type AchieveWords3504 = {
+  section: string; sectionHint: string; local: string; localHint: string; found: string; notFound: string; running: string;
+  mute: string; muteHint: string; muteDone: string; showDone: string; notWhileRunning: string; noSwitch: string; failed: string;
+  companion: string; companionButton: string; online: string; onlineHint: string;
+  trophyUnlocked: string; achievementUnlocked: string; gamerscore: string; cardTitle: string; cardLine: string; hiddenRow: string;
+};
+
+const words: Record<string, AchieveWords3504> = {
+  en: { section: "Console achievements", sectionHint: "PlayStation 3, PlayStation 4 and Xbox 360 progress from the emulators on this PC, shown as Core's own toasts and on Home.",
+    local: "Read trophies and achievements from emulators", localHint: "Core only reads them, and only looks for new ones while one of these emulators runs.",
+    found: "Found", notFound: "Not installed", running: "Running", mute: "Hide {name}'s own pop-ups", muteHint: "So each unlock shows once, as Core's toast. Core keeps a copy of the setting first.",
+    muteDone: "{name}'s pop-ups are hidden.", showDone: "{name}'s pop-ups are back.", notWhileRunning: "Close the game first, then try again.", noSwitch: "{name} has no such setting to change.",
+    failed: "That didn't work. Nothing was changed.", companion: "Achievement Companion also shows achievement pop-ups, so each unlock pops twice. Turn one of them off in the plugin list.",
+    companionButton: "Open the plugin list", online: "Linked accounts: PlayStation Network and Xbox network", onlineHint: "Coming in a later update. Signing in is not part of this version.",
+    trophyUnlocked: "Trophy unlocked", achievementUnlocked: "Achievement unlocked", gamerscore: "{n} G", cardTitle: "Trophies and achievements", cardLine: "{earned} of {total} · {pct}%", hiddenRow: "Hidden" },
+  it: { section: "Obiettivi delle console", sectionHint: "Progressi PlayStation 3, PlayStation 4 e Xbox 360 dagli emulatori di questo PC, mostrati con le notifiche di Core e nella Home.",
+    local: "Leggi trofei e obiettivi dagli emulatori", localHint: "Core li legge soltanto, e cerca quelli nuovi solo mentre uno di questi emulatori è aperto.",
+    found: "Trovato", notFound: "Non installato", running: "In uso", mute: "Nascondi i pop-up di {name}", muteHint: "Così ogni sblocco appare una volta, come notifica di Core. Core conserva prima una copia dell'impostazione.",
+    muteDone: "I pop-up di {name} sono nascosti.", showDone: "I pop-up di {name} sono tornati.", notWhileRunning: "Chiudi prima il gioco, poi riprova.", noSwitch: "{name} non ha questa impostazione.",
+    failed: "Non ha funzionato. Nulla è stato cambiato.", companion: "Anche Achievement Companion mostra i pop-up degli obiettivi, quindi ogni sblocco appare due volte. Disattivane uno nell'elenco dei plugin.",
+    companionButton: "Apri l'elenco dei plugin", online: "Account collegati: PlayStation Network e Xbox network", onlineHint: "In arrivo con un prossimo aggiornamento. L'accesso non fa parte di questa versione.",
+    trophyUnlocked: "Trofeo sbloccato", achievementUnlocked: "Obiettivo sbloccato", gamerscore: "{n} G", cardTitle: "Trofei e obiettivi", cardLine: "{earned} di {total} · {pct}%", hiddenRow: "Nascosto" },
+  es: { section: "Logros de consola", sectionHint: "Progreso de PlayStation 3, PlayStation 4 y Xbox 360 desde los emuladores de este PC, con los avisos de Core y en Inicio.",
+    local: "Leer trofeos y logros de los emuladores", localHint: "Core solo los lee, y solo busca nuevos mientras uno de estos emuladores está abierto.",
+    found: "Encontrado", notFound: "No instalado", running: "En uso", mute: "Ocultar los avisos de {name}", muteHint: "Así cada desbloqueo aparece una vez, como aviso de Core. Core guarda antes una copia del ajuste.",
+    muteDone: "Los avisos de {name} están ocultos.", showDone: "Los avisos de {name} han vuelto.", notWhileRunning: "Cierra antes el juego y vuelve a intentarlo.", noSwitch: "{name} no tiene ese ajuste.",
+    failed: "No ha funcionado. No se ha cambiado nada.", companion: "Achievement Companion también muestra avisos de logros, así que cada desbloqueo aparece dos veces. Desactiva uno en la lista de plugins.",
+    companionButton: "Abrir la lista de plugins", online: "Cuentas vinculadas: PlayStation Network y Xbox network", onlineHint: "Llegará en una próxima actualización. Iniciar sesión no forma parte de esta versión.",
+    trophyUnlocked: "Trofeo desbloqueado", achievementUnlocked: "Logro desbloqueado", gamerscore: "{n} G", cardTitle: "Trofeos y logros", cardLine: "{earned} de {total} · {pct}%", hiddenRow: "Oculto" },
+  fr: { section: "Succès des consoles", sectionHint: "La progression PlayStation 3, PlayStation 4 et Xbox 360 des émulateurs de ce PC, en notifications Core et sur l'Accueil.",
+    local: "Lire les trophées et succès des émulateurs", localHint: "Core les lit seulement, et ne cherche les nouveaux que pendant qu'un de ces émulateurs tourne.",
+    found: "Trouvé", notFound: "Non installé", running: "En cours", mute: "Masquer les pop-ups de {name}", muteHint: "Chaque déblocage s'affiche alors une fois, en notification Core. Core garde d'abord une copie du réglage.",
+    muteDone: "Les pop-ups de {name} sont masqués.", showDone: "Les pop-ups de {name} sont de retour.", notWhileRunning: "Fermez d'abord le jeu, puis réessayez.", noSwitch: "{name} n'a pas ce réglage.",
+    failed: "Cela n'a pas marché. Rien n'a été modifié.", companion: "Achievement Companion affiche aussi des pop-ups de succès : chaque déblocage apparaît deux fois. Désactivez l'un des deux dans la liste des plugins.",
+    companionButton: "Ouvrir la liste des plugins", online: "Comptes liés : PlayStation Network et Xbox network", onlineHint: "Prévu dans une prochaine mise à jour. La connexion ne fait pas partie de cette version.",
+    trophyUnlocked: "Trophée débloqué", achievementUnlocked: "Succès débloqué", gamerscore: "{n} G", cardTitle: "Trophées et succès", cardLine: "{earned} sur {total} · {pct}%", hiddenRow: "Masqué" },
+  de: { section: "Konsolen-Erfolge", sectionHint: "Fortschritt von PlayStation 3, PlayStation 4 und Xbox 360 aus den Emulatoren auf diesem PC, als Cores Meldungen und auf Home.",
+    local: "Trophäen und Erfolge aus Emulatoren lesen", localHint: "Core liest sie nur und sucht nur dann nach neuen, wenn einer dieser Emulatoren läuft.",
+    found: "Gefunden", notFound: "Nicht installiert", running: "Läuft", mute: "Eigene Pop-ups von {name} ausblenden", muteHint: "So erscheint jede Freischaltung einmal, als Cores Meldung. Core sichert die Einstellung vorher.",
+    muteDone: "Die Pop-ups von {name} sind ausgeblendet.", showDone: "Die Pop-ups von {name} sind zurück.", notWhileRunning: "Schließe zuerst das Spiel und versuche es dann erneut.", noSwitch: "{name} hat diese Einstellung nicht.",
+    failed: "Das hat nicht geklappt. Nichts wurde geändert.", companion: "Achievement Companion zeigt ebenfalls Erfolgs-Pop-ups, daher erscheint jede Freischaltung doppelt. Schalte eins davon in der Plugin-Liste aus.",
+    companionButton: "Plugin-Liste öffnen", online: "Verknüpfte Konten: PlayStation Network und Xbox network", onlineHint: "Kommt mit einem späteren Update. Die Anmeldung ist in dieser Version nicht enthalten.",
+    trophyUnlocked: "Trophäe freigeschaltet", achievementUnlocked: "Erfolg freigeschaltet", gamerscore: "{n} G", cardTitle: "Trophäen und Erfolge", cardLine: "{earned} von {total} · {pct}%", hiddenRow: "Verborgen" },
+  pt: { section: "Conquistas de consola", sectionHint: "O progresso de PlayStation 3, PlayStation 4 e Xbox 360 dos emuladores deste PC, nos avisos do Core e no Início.",
+    local: "Ler troféus e conquistas dos emuladores", localHint: "O Core só os lê, e só procura novos enquanto um destes emuladores está aberto.",
+    found: "Encontrado", notFound: "Não instalado", running: "Em uso", mute: "Ocultar os avisos do {name}", muteHint: "Assim cada desbloqueio aparece uma vez, como aviso do Core. O Core guarda antes uma cópia da definição.",
+    muteDone: "Os avisos do {name} estão ocultos.", showDone: "Os avisos do {name} voltaram.", notWhileRunning: "Feche primeiro o jogo e tente de novo.", noSwitch: "O {name} não tem essa definição.",
+    failed: "Não resultou. Nada foi alterado.", companion: "O Achievement Companion também mostra avisos de conquistas, por isso cada desbloqueio aparece duas vezes. Desative um deles na lista de plugins.",
+    companionButton: "Abrir a lista de plugins", online: "Contas ligadas: PlayStation Network e Xbox network", onlineHint: "Chega numa próxima atualização. O início de sessão não faz parte desta versão.",
+    trophyUnlocked: "Troféu desbloqueado", achievementUnlocked: "Conquista desbloqueada", gamerscore: "{n} G", cardTitle: "Troféus e conquistas", cardLine: "{earned} de {total} · {pct}%", hiddenRow: "Oculto" },
+  uk: { section: "Досягнення консолей", sectionHint: "Прогрес PlayStation 3, PlayStation 4 і Xbox 360 з емуляторів на цьому ПК — у сповіщеннях Core і на головній.",
+    local: "Читати трофеї та досягнення з емуляторів", localHint: "Core лише читає їх і шукає нові тільки тоді, коли працює один із цих емуляторів.",
+    found: "Знайдено", notFound: "Не встановлено", running: "Працює", mute: "Сховати спливні вікна {name}", muteHint: "Тоді кожне отримання з'являється раз, як сповіщення Core. Core спершу зберігає копію налаштування.",
+    muteDone: "Спливні вікна {name} сховано.", showDone: "Спливні вікна {name} повернено.", notWhileRunning: "Спершу закрийте гру, а потім спробуйте знову.", noSwitch: "У {name} немає такого налаштування.",
+    failed: "Не вдалося. Нічого не змінено.", companion: "Achievement Companion теж показує спливні вікна досягнень, тож кожне отримання з'являється двічі. Вимкніть одне з них у списку плагінів.",
+    companionButton: "Відкрити список плагінів", online: "Пов'язані акаунти: PlayStation Network і Xbox network", onlineHint: "З'явиться в наступному оновленні. Вхід не входить у цю версію.",
+    trophyUnlocked: "Трофей отримано", achievementUnlocked: "Досягнення отримано", gamerscore: "{n} G", cardTitle: "Трофеї та досягнення", cardLine: "{earned} з {total} · {pct}%", hiddenRow: "Приховане" },
+  ru: { section: "Достижения консолей", sectionHint: "Прогресс PlayStation 3, PlayStation 4 и Xbox 360 из эмуляторов на этом ПК — в уведомлениях Core и на главной.",
+    local: "Читать трофеи и достижения из эмуляторов", localHint: "Core только читает их и ищет новые, лишь пока работает один из этих эмуляторов.",
+    found: "Найден", notFound: "Не установлен", running: "Работает", mute: "Скрыть всплывающие окна {name}", muteHint: "Тогда каждое получение покажется один раз, уведомлением Core. Core сначала сохраняет копию настройки.",
+    muteDone: "Всплывающие окна {name} скрыты.", showDone: "Всплывающие окна {name} снова показываются.", notWhileRunning: "Сначала закройте игру, затем повторите.", noSwitch: "У {name} нет такой настройки.",
+    failed: "Не получилось. Ничего не изменено.", companion: "Achievement Companion тоже показывает всплывающие окна достижений, поэтому каждое получение появляется дважды. Отключите одно из них в списке плагинов.",
+    companionButton: "Открыть список плагинов", online: "Связанные аккаунты: PlayStation Network и Xbox network", onlineHint: "Появится в одном из следующих обновлений. Вход не входит в эту версию.",
+    trophyUnlocked: "Трофей получен", achievementUnlocked: "Достижение получено", gamerscore: "{n} G", cardTitle: "Трофеи и достижения", cardLine: "{earned} из {total} · {pct}%", hiddenRow: "Скрыто" },
+  zh: { section: "主机成就", sectionHint: "来自本机模拟器的 PlayStation 3、PlayStation 4 和 Xbox 360 进度，以 Core 的通知和主页显示。",
+    local: "从模拟器读取奖杯和成就", localHint: "Core 只读取，并且仅在这些模拟器运行时查找新的解锁。",
+    found: "已找到", notFound: "未安装", running: "运行中", mute: "隐藏 {name} 自带的弹窗", muteHint: "这样每次解锁只以 Core 的通知显示一次。Core 会先保存该设置的副本。",
+    muteDone: "已隐藏 {name} 的弹窗。", showDone: "已恢复 {name} 的弹窗。", notWhileRunning: "请先关闭游戏，然后重试。", noSwitch: "{name} 没有这个设置。",
+    failed: "没有成功，未做任何更改。", companion: "Achievement Companion 也会显示成就弹窗，因此每次解锁会弹出两次。请在插件列表中关闭其中一个。",
+    companionButton: "打开插件列表", online: "关联账户：PlayStation Network 和 Xbox network", onlineHint: "将在后续更新中提供。此版本不包含登录。",
+    trophyUnlocked: "奖杯已解锁", achievementUnlocked: "成就已解锁", gamerscore: "{n} G", cardTitle: "奖杯和成就", cardLine: "{earned}/{total} · {pct}%", hiddenRow: "隐藏" },
+  ja: { section: "ゲーム機の実績", sectionHint: "この PC のエミュレーターから PlayStation 3、PlayStation 4、Xbox 360 の進捗を読み、Core の通知とホームに表示します。",
+    local: "エミュレーターのトロフィーと実績を読む", localHint: "Core は読むだけで、新しい解除を探すのはこれらのエミュレーターの実行中だけです。",
+    found: "見つかりました", notFound: "未インストール", running: "実行中", mute: "{name} のポップアップを隠す", muteHint: "解除は Core の通知として 1 回だけ表示されます。Core は先に設定のコピーを保存します。",
+    muteDone: "{name} のポップアップを隠しました。", showDone: "{name} のポップアップを戻しました。", notWhileRunning: "先にゲームを閉じてから、もう一度お試しください。", noSwitch: "{name} にはこの設定がありません。",
+    failed: "うまくいきませんでした。何も変更していません。", companion: "Achievement Companion も実績のポップアップを表示するため、解除が 2 回表示されます。プラグイン一覧でどちらかをオフにしてください。",
+    companionButton: "プラグイン一覧を開く", online: "連携アカウント: PlayStation Network と Xbox network", onlineHint: "今後のアップデートで対応予定です。このバージョンにはサインインは含まれません。",
+    trophyUnlocked: "トロフィー獲得", achievementUnlocked: "実績解除", gamerscore: "{n} G", cardTitle: "トロフィーと実績", cardLine: "{earned}/{total} · {pct}%", hiddenRow: "非公開" },
+  ko: { section: "콘솔 업적", sectionHint: "이 PC의 에뮬레이터에서 PlayStation 3, PlayStation 4, Xbox 360 진행 상황을 읽어 Core 알림과 홈에 표시합니다.",
+    local: "에뮬레이터의 트로피와 업적 읽기", localHint: "Core는 읽기만 하며, 이 에뮬레이터가 실행 중일 때만 새 달성을 찾습니다.",
+    found: "찾음", notFound: "설치되지 않음", running: "실행 중", mute: "{name} 자체 팝업 숨기기", muteHint: "달성마다 Core 알림으로 한 번만 표시됩니다. Core가 먼저 설정 사본을 보관합니다.",
+    muteDone: "{name} 팝업을 숨겼습니다.", showDone: "{name} 팝업을 다시 표시합니다.", notWhileRunning: "먼저 게임을 닫은 뒤 다시 시도하세요.", noSwitch: "{name}에는 이 설정이 없습니다.",
+    failed: "실패했습니다. 아무것도 바뀌지 않았습니다.", companion: "Achievement Companion도 업적 팝업을 표시해 달성마다 두 번 뜹니다. 플러그인 목록에서 하나를 끄세요.",
+    companionButton: "플러그인 목록 열기", online: "연결된 계정: PlayStation Network 및 Xbox network", onlineHint: "이후 업데이트에서 제공됩니다. 이 버전에는 로그인이 없습니다.",
+    trophyUnlocked: "트로피 획득", achievementUnlocked: "업적 달성", gamerscore: "{n} G", cardTitle: "트로피와 업적", cardLine: "{earned}/{total} · {pct}%", hiddenRow: "숨겨짐" },
+  hi: { section: "कंसोल उपलब्धियाँ", sectionHint: "इस पीसी के एम्युलेटर से PlayStation 3, PlayStation 4 और Xbox 360 की प्रगति, Core की सूचनाओं और होम पर।",
+    local: "एम्युलेटर से ट्रॉफ़ी और उपलब्धियाँ पढ़ें", localHint: "Core इन्हें केवल पढ़ता है, और नई केवल तब खोजता है जब इनमें से कोई एम्युलेटर चल रहा हो।",
+    found: "मिला", notFound: "इंस्टॉल नहीं", running: "चल रहा है", mute: "{name} के अपने पॉप-अप छिपाएँ", muteHint: "ताकि हर अनलॉक एक बार, Core की सूचना के रूप में दिखे। Core पहले सेटिंग की प्रति रखता है।",
+    muteDone: "{name} के पॉप-अप छिपे हैं।", showDone: "{name} के पॉप-अप वापस आ गए।", notWhileRunning: "पहले गेम बंद करें, फिर दोबारा कोशिश करें।", noSwitch: "{name} में यह सेटिंग नहीं है।",
+    failed: "यह नहीं हुआ। कुछ नहीं बदला गया।", companion: "Achievement Companion भी उपलब्धि पॉप-अप दिखाता है, इसलिए हर अनलॉक दो बार दिखता है। प्लगइन सूची में किसी एक को बंद करें।",
+    companionButton: "प्लगइन सूची खोलें", online: "जुड़े खाते: PlayStation Network और Xbox network", onlineHint: "किसी अगले अपडेट में आएगा। इस संस्करण में साइन-इन शामिल नहीं है।",
+    trophyUnlocked: "ट्रॉफ़ी अनलॉक", achievementUnlocked: "उपलब्धि अनलॉक", gamerscore: "{n} G", cardTitle: "ट्रॉफ़ी और उपलब्धियाँ", cardLine: "{total} में से {earned} · {pct}%", hiddenRow: "छिपा" },
+};
+
+const language = (locale: string) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
+export const achieveLanguages3504 = Object.keys(words);
+export const achieveWords3504 = (locale: string): AchieveWords3504 => words[language(locale)] ?? words.en;
+export const fill3504 = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));

@@ -5180,3 +5180,72 @@ TV checks:
 6. Drawn by: Steam: Core's overlay goes, Steam's monitor shows the level; back to Core: Steam's monitor goes.
 7. A Win+Alt+PrtScn or Steam screenshot in a game: the overlay is not in it.
 8. The in-game pass: `perfOverlay3503` reads "Core's overlay up at full; rect ...; sensors ...".
+
+## 3.5.4 Achievement sources (Mark V, branch m5/3504-achieve; `core3504Achieve.ts`)
+
+Spec: `MARK-V-ACHIEVEMENTS.md` (the five-tier ladder, the toast look). Reference: Achievement Companion 0.47.0, a Decky
+plugin for the Steam Deck; its trophy and achievement file parsers are ported under BSD-3-Clause (credit and notice in
+`quick_settings/core_achievement_sources.py` and both `THIRD-PARTY-NOTICES.md`). None of its artwork, fonts, native
+helpers or GPL-2.0 emulator icons are used. RetroAchievements stays The Collector's (its bridge, `coreRaToasts.ts`).
+
+- **Why Python in the plugin, not C# in the agent.** The data is read for the plugin's own screens (toasts, Home, the
+  ROM page) and only while a game runs; the backend already owns Core's toasts (`core_notify_emit`). A Python module in
+  `quick_settings/` ships with no list change (`build-update-preview.ps1` takes every `quick_settings\*.py`), is tested
+  on Linux with synthetic files and needs no agent round trip. Module-level imports are only Decky's frozen stdlib
+  (`tests/decky_frozen_stdlib.txt`, copied from The Collector; checked by `tests/test_core3504_achievement_sources.py`);
+  the XML is read with `xml.parsers.expat` (ElementTree is not in the frozen Python, expat is), imported where used.
+- **Sources and paths (Windows, EmuDeck for Windows).** Emulators are found like the agent's `EmulatorProbes.Locate`: the
+  exe a script in EmuDeck's `toolsPath\launchers` names (`$emulatorFile`, from `%APPDATA%\EmuDeck\settings.ps1`'s
+  `toolsPath` line), else `%APPDATA%\EmuDeck\Emulators\<RPCS3 | shadps4-qt | xenia>\<exe>`.
+  - RPCS3 (PS3): `<exe dir>\dev_hdd0\home\<user>\trophy\<NPWRnnnnn_nn>\TROPCONF.SFM` + `TROPUSR.DAT` (`config\vfs.yml`'s
+    `/dev_hdd0/` honoured; the user is `GuiConfigs\persistent_settings.dat`'s `active_user`, else the only one, else
+    `00000001`).
+  - shadPS4 (PS4): data folder `<exe dir>\user`, else `%APPDATA%\shadPS4`; the set `trophy\<NPWR>\Xml\TROP.XML` and the
+    user's copy `home\<user id>\trophy\<NPWR>.xml` (unlockstate, timestamp); older builds
+    `game_data\<title>\TrophyFiles\trophy*\Xml\TROP.XML` with the same attributes.
+  - Xenia Canary (Xbox 360): storage is the exe's folder with `portable.txt`, else `Documents\Xenia`; each title's GPD
+    `content\<XUID>\FFFE07D1\00010000\<XUID>\<TITLEID>.gpd` (the dashboard's `FFFE07D1.gpd` is skipped).
+  - PCSX2: skipped. Achievement Companion only styles PCSX2's RetroAchievements toasts; RA is The Collector's.
+- **Read-only.** Bounded reads, cached by size and time; nothing is written to emulator data. Hidden, locked trophies
+  leave the backend without title or description. Callables: `core_achsrc_state`, `_save`, `_summary`, `_poll`,
+  `_popups` (`main.py`; settings `core-achievement-sources.json` in Core's settings folder: `local`, on by default).
+- **Unlock toasts.** Every 5 s while a non-Steam shortcut runs (never otherwise) the frontend asks `core_achsrc_poll`;
+  the backend lists processes by a Toolhelp snapshot (no process opened) and reads only the emulators running
+  (`rpcs3.exe`, `shadPS4.exe`, `xenia_canary.exe`). The first read of a session is the baseline; each later new unlock
+  (not dated more than 90 s before the session) goes through `showCoreToast` / `coreToastSend.ts` with Core's chime.
+  `decorateToast` keeps a payload's own tier and kicker (new in 3.5.4) so the grade's tier survives.
+- **The grade ladder (decided here).** No share of players is known locally, so a PlayStation grade stands in for rarity,
+  in the ladder's own order: bronze Standard, silver Rare, the third grade Ultra rare, platinum Mastered (a platinum
+  needs every other trophy: the set's 100 %). A set without a platinum and an Xbox 360 title are Mastered by the unlock
+  that completes them; other Xbox 360 achievements are Standard (gamerscore is points, shown as "10 G"). Locked rows are
+  Progress. Kicker: "Trophy unlocked · Rare" / "Achievement unlocked · 10 G". Grade names are never shown (the plugin's
+  sources never carry the colour word); the tier, pill and bar say it.
+- **The emulators' own pop-ups.** Settings > Notifications > Console achievements: "Hide <emulator>'s own pop-ups" per
+  emulator, on the backup leg: copy to `%APPDATA%\GamingMode\emulator-backups\<emulator>\<stamp>-popups\` first (never
+  over an existing copy), replaced only if unchanged since read, refused while the emulator runs or when processes can't
+  be listed; only an existing line changes (BOM and line endings kept), none is added. Switches: RPCS3 `config\config.yml`
+  `Show trophy popups:`; shadPS4 `user\config.toml` `isTrophyPopupDisabled` (or `config.json`'s
+  `trophy_popup_disabled` / `notification_popup_disabled`); Xenia `xenia-canary.config.toml`
+  `show_achievement_notification`.
+- **Home > Achievements.** Recent unlocks and Closest to 100% take these games beside Steam's and RetroAchievements', with
+  a PS3 / PS4 / 360 chip and the tier's bar and pill; each game is matched by name to its Steam shortcut for its cover and
+  page.
+- **The game page.** A "Trophies and achievements" Overview card on The Collector's ROM page (its registry, like How long
+  to beat), when the ROM's name and console match one game: earned / total, the crimson hairline and up to 24 rows with
+  the ladder (`#4B545D` plate on focus). Steam's own page for a non-Collector shortcut is not changed.
+- **Achievement Companion.** When Core's sources are on and Decky has Achievement Companion loaded, the section says both
+  draw pop-ups (each unlock pops twice) with one button to the plugin list (`/decky/settings/plugins`). Core never
+  changes, disables or reads the other plugin (only whether its folder holds a `plugin.json`).
+- **Online accounts (PlayStation Network, Xbox network).** A read-only data model (`cleanOnlineTitles`, `OnlineTitle`) and
+  a disabled row; no sign-in and no token storage in this build (Vonn decides). The backend forces `online` off.
+- **Tour.** `achievementSources3504`: on/off, emulators detected, sets and unlocks per source, recent count, toasts and
+  polls.
+
+Unverified (no Windows emulator data in the build environment): the Xenia profile folder layout and its config key's
+presence, shadPS4's current Windows data layout and users, RPCS3 per-game configs that override the pop-up switch.
+
+TV checks: Settings > Notifications > Console achievements lists RPCS3 / shadPS4 / Xenia as found; with Achievement
+Companion loaded, the note and its button open the plugin list; hide RPCS3's pop-ups (a copy appears under
+`%APPDATA%\GamingMode\emulator-backups\rpcs3`); in a PS3 game earn a trophy: one Core toast with the tier kicker and the
+chime, no RPCS3 pop-up; Home > Achievements shows it with the PS3 chip; a ROM page for that game shows the card; the tour
+note `achievementSources3504` lists what was found.

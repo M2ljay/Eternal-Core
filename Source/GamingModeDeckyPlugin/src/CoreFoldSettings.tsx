@@ -12,6 +12,7 @@ import { toastWords } from "./core3501Locale";
 import { decorateToast, previewSamples } from "./coreToastStyle";
 import { CORE } from "./corePalette";
 import { cleanIconKey, iconKeyWords } from "./core3502Warp"; // 3.5.2 (Warp)
+import { AchievementSourcesSettings } from "./Core3504AchieveUi"; // 3.5.4 (console achievements)
 
 const { ToggleField, DropdownItem, SliderField, ButtonItem, TextField, DialogButton } = DFL as any;
 
@@ -63,6 +64,7 @@ export function NotificationsSettings({ locale }: { locale: string }) {
     <div className="ph-core-fold-hint" style={{ margin: "0 2px 6px", color: "#A9B2BC", fontSize: 13 }}>{text.showHint}</div>
     {NOTIFY_KINDS.map((kind: NotifyKind) => <ToggleField key={`v-${kind}`} bottomSeparator="none" label={text.kinds[kind]} checked={settings.visible_kinds[kind]} disabled={!settings.enabled}
       onChange={(on: boolean) => void foldState.saveNotify({ visible_kinds: { [kind]: on } as any })} />)}
+    <AchievementSourcesSettings locale={locale} />
   </div>;
 }
 

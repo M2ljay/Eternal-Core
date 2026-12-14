@@ -2613,6 +2613,33 @@ class Plugin(QuickSettingsPlugin):
     async def core_notify_emit(self, payload=None):
         return await asyncio.to_thread(self._core_notify().emit, payload if isinstance(payload, dict) else {})
 
+    # 3.5.4 (Mark V): console achievements from the emulators on this PC (quick_settings/core_achievement_sources.py:
+    # RPCS3, shadPS4, Xenia; read-only, parsers ported from Achievement Companion under BSD-3-Clause). The poll reads only
+    # while one of those emulators runs; the pop-up switch takes the backup leg. Online accounts: off, no sign-in.
+    def _core_achievement_sources(self):
+        live = getattr(self, "_core_achsrc_live", None)
+        if live is None:
+            module = self._core_fold_module("core_achievement_sources")
+            notify = self._core_fold_module("core_notifications")
+            env = module.Environment(homebrew=notify.homebrew_root(os.path.dirname(__file__)))
+            live = self._core_achsrc_live = module.AchievementSources(self._core_fold_settings_dir(), env=env, log=logging.getLogger(__name__).info)
+        return live
+
+    async def core_achsrc_state(self):
+        return await asyncio.to_thread(self._core_achievement_sources().state)
+
+    async def core_achsrc_save(self, patch=None):
+        return await asyncio.to_thread(self._core_achievement_sources().save, patch if isinstance(patch, dict) else {})
+
+    async def core_achsrc_summary(self):
+        return await asyncio.to_thread(self._core_achievement_sources().summary)
+
+    async def core_achsrc_poll(self):
+        return await asyncio.to_thread(self._core_achievement_sources().poll)
+
+    async def core_achsrc_popups(self, source="", mute=True, confirm=0):
+        return await asyncio.to_thread(self._core_achievement_sources().set_popups, str(source or ""), bool(mute), bool(confirm))
+
     # The frontend says whether Core draws Steam's notifications now (on, and the standalone plugin not loaded).
     async def core_notify_active(self, active=False):
         return await asyncio.to_thread(self._core_notify().set_active, active is True)

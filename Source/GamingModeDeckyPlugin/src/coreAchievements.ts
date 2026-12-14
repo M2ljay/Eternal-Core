@@ -13,9 +13,15 @@
 // (ready event COLLECTOR_ACHIEVEMENTS_READY). Every failure, an absent bridge or an unknown shape means Steam's alone,
 // quietly. Nothing here sees a key or a credential.
 
-export type AchievementSource = "steam" | "ra";
+// 3.5.4: the console sources on this PC (core3504Achieve.ts: RPCS3, shadPS4, Xenia) sit beside Steam and RetroAchievements.
+export type AchievementSource = "steam" | "ra" | "rpcs3" | "shadps4" | "xenia";
+export const CONSOLE_SOURCES: readonly AchievementSource[] = ["rpcs3", "shadps4", "xenia"];
+const sourceOf = (value: unknown): AchievementSource => value === "ra" || CONSOLE_SOURCES.includes(value as AchievementSource) ? value as AchievementSource : "steam";
+const TIERS = ["progress", "standard", "rare", "ultra", "mastered"];
 // 3.5.1 (Mark V): `mastered` for a RetroAchievements unlock that mastered its game (The Collector's bridge, version 3).
-export type Unlock = { source: AchievementSource; name: string; game: string; appId?: number; icon?: string; at: number; rarity?: number; hardcore?: boolean; mastered?: boolean };
+// 3.5.4: `tier` for a console trophy placed on the ladder by its grade (core3504Achieve.ts gradeTier).
+export type Unlock = { source: AchievementSource; name: string; game: string; appId?: number; icon?: string; at: number; rarity?: number; hardcore?: boolean; mastered?: boolean;
+  tier?: "progress" | "standard" | "rare" | "ultra" | "mastered" };
 export type NearlyDone = { source: AchievementSource; game: string; appId?: number; unlocked: number; total: number };
 // 3.4.20 (X14): an achievement still to earn in one of the games closest to 100% (Steam's: its icon and how many players
 // hold it).
@@ -347,16 +353,17 @@ export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDo
   const value = raw as any;
   if (!value || !Array.isArray(value.recent) || !Array.isArray(value.closest)) return undefined;
   const recent = value.recent.slice(0, RECENT_LIMIT).map((item: any) => {
-    const name = text(item?.name), at = epochSeconds(item?.at), source = item?.source === "ra" ? "ra" : "steam";
+    const name = text(item?.name), at = epochSeconds(item?.at), source = sourceOf(item?.source);
     if (!name || !at) return undefined;
     const appId = number(item?.appId);
     const rarity = typeof item?.rarity === "number" ? number(item.rarity) : undefined;
     return { source, name, game: text(item?.game), at, hardcore: item?.hardcore === true, icon: safeImage(item?.icon), ...(appId && appId > 0 ? { appId } : {}),
-      ...(source === "ra" && rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}), ...(source === "ra" && item?.mastered === true ? { mastered: true } : {}) } as Unlock;
+      ...(source === "ra" && rarity !== undefined && rarity >= 0 && rarity <= 100 ? { rarity } : {}), ...(source === "ra" && item?.mastered === true ? { mastered: true } : {}),
+      ...(CONSOLE_SOURCES.includes(source) && TIERS.includes(item?.tier) ? { tier: item.tier } : {}) } as Unlock;
   }).filter(Boolean) as Unlock[];
   const closest = value.closest.slice(0, CLOSEST_LIMIT).map((item: any) => {
     const entry = raNearlyDone(item);
-    return entry ? { ...entry, source: item?.source === "ra" ? "ra" : "steam" } as NearlyDone : undefined;
+    return entry ? { ...entry, source: sourceOf(item?.source) } as NearlyDone : undefined;
   }).filter(Boolean) as NearlyDone[];
   const month = number(value.month);
   // 3.4.20 (X14): the next achievements to earn (shown only when there is no unlock at all).
