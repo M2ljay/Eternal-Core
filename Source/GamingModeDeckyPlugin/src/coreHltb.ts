@@ -42,11 +42,14 @@ export const HLTB_MISS_TTL_MS = 24 * 3600 * 1000;
 export const HLTB_GAP_MS = 1500;
 export const HLTB_TOKEN_TTL_MS = 10 * 60 * 1000;
 export const HLTB_PAUSE_MS = 30 * 60 * 1000;
-export const HLTB_FALLBACK_SEARCH = "/api/search";
+// 3.5.4: HowLongToBeat's search moved again, to "/api/search/site" (init "/api/search/site/init?t=<ms>"), with a new body
+// (platform, year and gameplay filters as { mode, values }), as the HLTB for Deck plugin (SDH-Stewardship/hltb-for-deck,
+// MIT, v1.5.1, November 2026) shows; Core's lookup follows it. The older paths stay as fallbacks.
+export const HLTB_FALLBACK_SEARCH = "/api/search/site";
 // 3.3.15 (game pages review G6: nothing for any game, Persona 3 Reload included): the paths tried after the one the site's
 // scripts name, in order. The site's search moved from "/api/s" to "/api/search" (its init call is
 // "/api/search/init?t=<ms>"); 3.3.12 fell back to "/api/s" alone.
-export const HLTB_SEARCH_PATHS = ["/api/search", "/api/s"] as const;
+export const HLTB_SEARCH_PATHS = ["/api/search/site", "/api/search", "/api/s"] as const;
 
 // Names as HowLongToBeat writes them: trademark signs and edition noise dropped, spaces folded, lower case.
 export function normalizeGameName(name: string): string {
@@ -109,8 +112,11 @@ export function tokenFromJson(json: any): HltbToken | undefined {
   return out.token || out.key ? out : undefined;
 }
 
+export const HLTB_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 export function searchHeaders(token: HltbToken | undefined): Record<string, string> {
-  const headers: Record<string, string> = { "content-type": "application/json", accept: "*/*", Origin: HLTB_BASE, Referer: HLTB_BASE + "/" };
+  // 3.5.4: a browser's User-Agent, as HLTB for Deck sends (the site refuses bare clients).
+  const headers: Record<string, string> = { "content-type": "application/json", accept: "*/*", Origin: HLTB_BASE, Referer: HLTB_BASE + "/",
+    "User-Agent": HLTB_USER_AGENT };
   if (token?.token) headers["x-auth-token"] = token.token;
   if (token?.key) headers["x-hp-key"] = token.key;
   if (token?.value !== undefined && token?.key) headers["x-hp-val"] = token.value;
@@ -120,9 +126,12 @@ export function searchHeaders(token: HltbToken | undefined): Record<string, stri
 export function searchBody(name: string, token: HltbToken | undefined): string {
   const body: Record<string, unknown> = {
     searchType: "games", searchTerms: normalizeGameName(name).split(" ").filter(Boolean), searchPage: 1, size: 20,
+    // 3.5.4: the site's current search options (HLTB for Deck 1.5.1): filters as { mode: "include", values: [] }, the
+    // time range as nulls, no modifier.
     searchOptions: {
-      games: { userId: 0, platform: "", sortCategory: "popular", rangeCategory: "main", rangeTime: { min: 0, max: 0 },
-        gameplay: { perspective: "", flow: "", genre: "", difficulty: "" }, rangeYear: { max: "", min: "" }, modifier: "hide_dlc" },
+      games: { userId: 0, platform: { mode: "include", values: [] }, sortCategory: "popular", rangeCategory: "main", rangeTime: { min: null, max: null },
+        year: { mode: "include", values: [] },
+        gameplay: { perspective: { mode: "include", values: [] }, flow: { mode: "include", values: [] }, genre: { mode: "include", values: [] } }, modifier: "" },
       users: { sortCategory: "postcount" }, lists: { sortCategory: "follows" }, filter: "", sort: 0, randomizer: 0,
     },
     useCache: true,
@@ -225,7 +234,7 @@ export function createHltbClient(deps: { fetch: HltbFetch | undefined; storage?:
   const now = deps.now ?? (() => Date.now());
   const wait = deps.wait ?? (ms => new Promise<void>(resolve => setTimeout(resolve, ms)));
   const log = (line: string) => { try { deps.log?.(line); } catch { /* Best effort. */ } };
-  let searchPath: string | undefined, token: HltbToken | undefined, tokenAt = 0, pausedUntil = 0, lastRequest = -Infinity;
+  let searchPath: string | undefined, token: HltbToken | undefined, tokenPath: string | undefined, tokenAt = 0, pausedUntil = 0, lastRequest = -Infinity;
   let queue: Promise<unknown> = Promise.resolve();
   const pending = new Map<string, Promise<HltbTimes | null>>();
 
@@ -257,10 +266,11 @@ export function createHltbClient(deps: { fetch: HltbFetch | undefined; storage?:
   }
 
   async function authToken(path: string, fresh = false): Promise<HltbToken | undefined> {
-    if (!fresh && token && now() - tokenAt < HLTB_TOKEN_TTL_MS) return token;
+    // 3.5.4: a token belongs to the path whose init gave it (the site's paths each have their own init).
+    if (!fresh && token && tokenPath === path && now() - tokenAt < HLTB_TOKEN_TTL_MS) return token;
     try {
       const text = await request(`${HLTB_BASE}${path}/init?t=${Math.floor(now())}`);
-      token = tokenFromJson(JSON.parse(text)); tokenAt = now();
+      token = tokenFromJson(JSON.parse(text)); tokenAt = now(); tokenPath = path;
     } catch (error) {
       // 3.3.15: a 403 here is a path without an init call (or a refused one): the search is tried without a token.
       if (error instanceof Refused && !/HTTP 403/.test(error.message)) throw error;

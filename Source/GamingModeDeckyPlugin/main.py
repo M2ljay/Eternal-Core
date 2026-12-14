@@ -1,4 +1,5 @@
 """Playhub control center. Hardware controls retain the Quick Settings MIT notices."""
+import copy
 import json
 import re
 import logging
@@ -30,6 +31,7 @@ _runtime = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = _runtime
 _spec.loader.exec_module(_runtime)
 QuickSettingsPlugin = _runtime.Plugin
+_GS = _runtime._GS  # 3.5.4: quick_settings/core_game_settings.py (Core game settings)
 _qam_spec = importlib.util.spec_from_file_location("playhub_qam_preferences", os.path.join(os.path.dirname(__file__), "quick_settings", "qam_preferences.py"))
 _qam_module = importlib.util.module_from_spec(_qam_spec)
 _qam_spec.loader.exec_module(_qam_module)
@@ -985,6 +987,21 @@ class Plugin(QuickSettingsPlugin):
         anti_lag = profile.get("antiLag") is True and supported.get("antiLag") is True and limit is None
         lossless = profile.get("lossless") is True and supported.get("lossless") is True
         current = self._get_lossless_profile_sync(app_id, title, include_amd_status=False)
+        # 3.5.4 (Core game settings, docs/eternal/GAME-SETTINGS.md): a profile made by Core's game settings (or none yet)
+        # keeps only the AMD features chosen; the frame cap is folded in as Radeon Chill and the old Anti-Lag switch adds
+        # Anti-Lag. A profile from quick settings' own page (a whole AMD snapshot, no list) is handled as before.
+        with self._settings_lock:
+            raw = copy.deepcopy(self._settings.get("lossless_profiles", {}).get(str(app_id), {}))
+        raw = raw if isinstance(raw, dict) else {}
+        if isinstance(raw.get("amd_chosen"), list) or not raw.get("amd_auto_enabled"):
+            settings, chosen = _GS.amd_frame_cap(list(raw.get("amd_chosen") or []), dict(raw.get("amd_settings") or {}), limit)
+            if anti_lag and "antilag" not in chosen:
+                settings["antilag"] = True
+                chosen.append("antilag")
+            self._save_lossless_profile_sync(
+                app_id, title or current.get("title") or "", enabled and lossless, current.get("settings") or {},
+                enabled and bool(chosen), settings, bool(current.get("sdl3_native_controller_enabled")), amd_chosen=chosen)
+            return
         amd_settings = dict(current.get("amd_settings") or {})
         amd_settings["antilag"] = anti_lag
         amd_settings["chill"] = limit is not None
@@ -1112,6 +1129,144 @@ class Plugin(QuickSettingsPlugin):
             except Exception as error:
                 logging.getLogger(__name__).warning("Living room: the frame cap could not be handed to quick settings: %s", type(error).__name__)
         return answer
+
+    # Core 3.5.4, Core game settings (docs/eternal/GAME-SETTINGS.md; src/core3504GameSettings.ts, src/CoreGameSettings.tsx).
+    # One pane for the running or the selected game: Display & HDR (the Living room rows above), AMD (Radeon, through the
+    # ADLX helper quick settings ships: global driver settings applied when the game starts and put back when it ends,
+    # only where they still hold Core's value), Lossless Scaling (quick settings' own per-game profile) and OptiScaler (the
+    # agent: per game, opt-in, refused with anti-cheat). Every answer is {} when something is down; the page then hides
+    # that group.
+    _GAME_AMD = {"at": 0.0, "value": None}
+
+    def _game_amd_status(self, fresh=False):
+        cached = Plugin._GAME_AMD
+        if fresh or cached["value"] is None or time.time() - cached["at"] > 20:
+            try:
+                status = _runtime._get_amd_status_sync()
+            except Exception:
+                status = {}
+            cached.update({"at": time.time(), "value": status if isinstance(status, dict) else {}})
+            Plugin._QUICK_AMD.update({"at": cached["at"], "value": cached["value"]})
+        return cached["value"]
+
+    def _game_stored(self, app_id):
+        with self._settings_lock:
+            raw = copy.deepcopy(self._settings.get("lossless_profiles", {}).get(str(app_id), {}))
+        return raw if isinstance(raw, dict) else {}
+
+    def _game_amd_answer(self, app_id, fresh=False):
+        view = _GS.amd_view(self._game_stored(app_id), self._game_amd_status(fresh))
+        return {"appId": app_id, "amd": view}
+
+    async def core_game_settings_amd(self, app_id=None):
+        if not _GS.valid_app_id(app_id):
+            return {}
+        return await asyncio.to_thread(self._game_amd_answer, app_id)
+
+    def _game_amd_set(self, app_id, control, value):
+        # Any choice turns the game's profile on (as a Living room row does); the old Anti-Lag switch is cleared when the
+        # Anti-Lag row is used, so the two never disagree.
+        body = {"appId": app_id, "enabled": True}
+        if control == "antilag":
+            body["antiLag"] = False
+        answer = self._agent_local_json("/core/game/settings", body, timeout=10, maximum=32768)
+        game = answer.get("game") if isinstance(answer, dict) and isinstance(answer.get("game"), dict) else {}
+        profile = game.get("profile") if isinstance(game.get("profile"), dict) else {}
+        enabled = profile.get("enabled") is True if game else True
+        status = self._game_amd_status()
+        limit = profile.get("frameLimit") if type(profile.get("frameLimit")) is int and _GS.amd_available(status) else None
+        raw = self._game_stored(app_id)
+        settings, chosen = _GS.amd_choose(raw, control, value)
+        settings, chosen = _GS.amd_frame_cap(chosen, settings, limit)
+        current = self._get_lossless_profile_sync(app_id, game.get("name") or raw.get("title") or "", include_amd_status=False)
+        self._save_lossless_profile_sync(
+            app_id, game.get("name") or current.get("title") or "", bool(raw.get("auto_enabled")), current.get("settings") or {},
+            enabled and bool(chosen), settings, bool(current.get("sdl3_native_controller_enabled")), amd_chosen=chosen)
+        return self._game_amd_answer(app_id, fresh=True)
+
+    async def core_game_settings_amd_set(self, request=None):
+        parsed = _GS.parse_amd_request(request)
+        if parsed is None:
+            return {}
+        try:
+            return await asyncio.to_thread(self._game_amd_set, *parsed)
+        except Exception as error:
+            logging.getLogger(__name__).warning("Core game settings: the AMD choice was not saved: %s", type(error).__name__)
+            return {}
+
+    def _game_ls_answer(self, app_id):
+        try:
+            found = bool(_runtime._find_lossless())
+        except Exception:
+            found = False
+        if not found:
+            return {"appId": app_id, "lossless": {"found": False, "rows": []}}
+        current = self._get_lossless_profile_sync(app_id, "", include_amd_status=False)
+        settings = current.get("settings") or {}
+        return {"appId": app_id, "lossless": {"found": True, "on": bool(current.get("auto_enabled")), "rows": _GS.ls_rows(settings)}}
+
+    async def core_game_settings_ls(self, app_id=None):
+        if not _GS.valid_app_id(app_id):
+            return {}
+        return await asyncio.to_thread(self._game_ls_answer, app_id)
+
+    def _game_ls_set(self, app_id, option, value):
+        raw = self._game_stored(app_id)
+        current = self._get_lossless_profile_sync(app_id, raw.get("title") or "", include_amd_status=False)
+        settings = _GS.ls_apply(current.get("settings") or {}, option, value)
+        self._save_lossless_profile_sync(
+            app_id, current.get("title") or "", bool(raw.get("auto_enabled")), settings, bool(raw.get("amd_auto_enabled")),
+            raw.get("amd_settings") if isinstance(raw.get("amd_settings"), dict) else current.get("amd_settings"),
+            bool(current.get("sdl3_native_controller_enabled")),
+            amd_chosen=raw.get("amd_chosen") if isinstance(raw.get("amd_chosen"), list) else None)
+        return self._game_ls_answer(app_id)
+
+    async def core_game_settings_ls_set(self, request=None):
+        parsed = _GS.parse_ls_request(request)
+        if parsed is None:
+            return {}
+        try:
+            return await asyncio.to_thread(self._game_ls_set, *parsed)
+        except Exception as error:
+            logging.getLogger(__name__).warning("Core game settings: the Lossless Scaling option was not saved: %s", type(error).__name__)
+            return {}
+
+    # OptiScaler (the agent's /core/game/optiscaler routes). A refusal (409: anti-cheat, confirm, close-the-game...) comes
+    # back with its result and the view, so the page can say why in one sentence.
+    @staticmethod
+    def _agent_answer(method, path, body=None, *, timeout=8, maximum=65536):
+        try:
+            data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
+            request = urllib.request.Request("http://127.0.0.1:47991" + path, data=data, method=method, headers={"Content-Type": "application/json"})
+            client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            try:
+                with client.open(request, timeout=timeout) as response:
+                    answer = json.loads(response.read(maximum))
+            except urllib.error.HTTPError as refused:
+                if refused.code not in (400, 409):
+                    return {}
+                answer = json.loads(refused.read(maximum))
+            return answer if isinstance(answer, dict) else {}
+        except (OSError, ValueError, TypeError):
+            return {}
+
+    async def core_optiscaler(self, app_id=None):
+        if not _GS.valid_app_id(app_id):
+            return {}
+        return await asyncio.to_thread(self._agent_answer, "GET", "/core/game/optiscaler?appId=" + str(app_id), timeout=25)
+
+    async def core_optiscaler_action(self, app_id=None, action="", confirm=False):
+        if not _GS.valid_app_id(app_id) or action not in ("install", "update", "restore", "check") or type(confirm) is not bool:
+            return {}
+        body = {"appId": str(app_id), "action": action}
+        if confirm:
+            body["confirm"] = "1"
+        return await asyncio.to_thread(self._agent_answer, "POST", "/core/game/optiscaler", body, timeout=25)
+
+    async def core_optiscaler_option(self, app_id=None, option="", value=""):
+        if not _GS.valid_app_id(app_id) or type(option) is not str or type(value) is not str or len(option) > 16 or len(value) > 16:
+            return {}
+        return await asyncio.to_thread(self._agent_answer, "POST", "/core/game/optiscaler/option", {"appId": str(app_id), "id": option, "value": value}, timeout=10)
 
     # Sleep with a game running: the agent notes the game and puts Windows to sleep (the game stays open); on wake it brings
     # the game back to the front. {"ok": False} when no game runs (the caller then uses Steam's own sleep).

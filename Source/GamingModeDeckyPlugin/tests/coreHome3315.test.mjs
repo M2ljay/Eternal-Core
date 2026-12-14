@@ -433,7 +433,8 @@ test("G6: How long to beat finds the search call past nested options, tries /api
   const script = 'a=async()=>{let e=await fetch("/api/search/init?t=".concat(Date.now()));};b=fetch("/api/search",{headers:{"content-type":"application/json","x-auth-token":t},method:"POST",body:JSON.stringify(q)})';
   assert.equal(hltb.searchPathFromScript(script), "/api/search", "headers: { } before method: \"POST\"");
   assert.equal(hltb.searchPathFromScript('fetch("/api/user",{method:"POST"})'), undefined, "never the user call");
-  assert.equal(hltb.HLTB_FALLBACK_SEARCH, "/api/search");
+  // 3.5.4: the site's current path, /api/search/site, comes first; /api/search stays a fallback (this fake has no /site).
+  assert.equal(hltb.HLTB_FALLBACK_SEARCH, "/api/search/site");
   // The site's page has no usable script: /api/search is tried; its first answer is a 403 (a stale token), the retry
   // with a fresh token answers rows.
   const calls = [];
@@ -454,7 +455,8 @@ test("G6: How long to beat finds the search call past nested options, tries /api
   const client = hltb.createHltbClient({ fetch, storage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, wait: async () => {}, log: line => notes.push(line) });
   const times = await client.lookup({ name: "Persona 3 Reload", appId: 2161700 });
   assert.equal(times?.main, 10);
-  assert.deepEqual(calls.filter(c => c.includes("/api/")), ["GET /api/search/init?t=" + calls.find(c => c.includes("init")).split("init?t=")[1], "POST /api/search", calls[3], "POST /api/search"].map(c => c),
+  const older = calls.filter(c => c.includes("/api/") && !c.includes("/api/search/site"));
+  assert.deepEqual(older.map(c => c.replace(/\?t=\d+/, "?t=")), ["GET /api/search/init?t=", "POST /api/search", "GET /api/search/init?t=", "POST /api/search"],
     "init, search (403), a fresh init, search again");
   assert.ok(notes.some(n => /\/api\/search failed \(HTTP 403\)/.test(n)), "each failing step is noted");
   assert.match(source("coreGamePage.tsx"), /log: line => \{ try \{ coreNote\(`hltb:/, "the notes reach the snapshot");

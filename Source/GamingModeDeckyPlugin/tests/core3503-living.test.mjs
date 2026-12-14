@@ -100,11 +100,13 @@ test("This game is drawn with Eternal's kit, on the game page and in Quick Acces
   assert.match(page, /runQuick\("preset", game\.appId\)/, "the layout through Steam's own SetSelectedConfigForApp (core3502ControlRuntime.ts)");
   assert.match(source("core3502ControlRuntime.ts"), /SetSelectedConfigForApp\?\.\(appId, p1\.index, next\.url, false\)/);
   assert.doesNotMatch(page + source("core3503Living.ts"), /#1a9fff|#1999ff|#66c0f4|gold/i, "no Steam blue");
-  assert.match(source("coreGamePage.tsx"), /<CoreThisGame key="core-this-game" appId=\{appId\} locale=\{gameLocale\(\)\} \/>/);
+  // 3.5.4: the rows are the first group of Core game settings (CoreGameSettings.tsx; tests/core3504-gamesettings.test.mjs), on
+  // the game page and in Quick Access' game pane.
+  assert.match(source("coreGamePage.tsx"), /<CoreGameSettings key="core-game-settings" appId=\{appId\} locale=\{gameLocale\(\)\} \/>/);
+  assert.match(source("CoreGameSettings.tsx"), /<CoreThisGame appId=\{id\} locale=\{locale\} title=\{false\} omit=\{\["frameCap"\]\} \/>/);
   const center = source("ControlCenter.tsx");
   const pane = center.slice(center.indexOf("function PerGamePane("), center.indexOf("function PerformanceExtras("));
-  assert.match(pane, /<CoreThisGame appId=\{game\.appId\} locale=\{locale\} title=\{false\} \/>/);
-  assert.match(pane, /living\.thisGame/);
+  assert.match(pane, /<CoreGameSettings appId=\{game\.appId\} locale=\{locale\} title=\{false\} \/>/);
 });
 
 test("Sleep is routed through the agent while a game runs; wake toasts can take Big Picture Home", () => {

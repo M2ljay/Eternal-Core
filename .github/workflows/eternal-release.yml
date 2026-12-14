@@ -393,6 +393,12 @@ jobs:
         working-directory: Source/LivingRoom.Tests
         run: dotnet run -c Release
 
+      # 3.5.4 (docs/eternal/GAME-SETTINGS.md): Core game settings, OptiScaler per game (release verification, the
+      # anti-cheat refusal, install, backup and restore on temporary folders, the INI rows, the agent's wiring).
+      - name: Core game settings tests
+        working-directory: Source/GameSettings.Tests
+        run: dotnet run -c Release
+
       # 3.5.1: the Backup page and Eternal's plugin kit (window.__eternalKit v1, docs/eternal/PLUGIN-KIT.md).
       - name: Console backup page and plugin kit tests (Decky plugin)
         working-directory: Source/GamingModeDeckyPlugin

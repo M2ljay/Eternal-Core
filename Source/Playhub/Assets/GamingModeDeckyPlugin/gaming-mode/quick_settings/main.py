@@ -112,6 +112,13 @@ def _configure_process_dpi_awareness():
 _PROCESS_DPI_STATE = _configure_process_dpi_awareness()
 
 import decky
+import importlib.util as _gs_importlib
+
+# Eternal Core 3.5.4, Core game settings (docs/eternal/GAME-SETTINGS.md): the pure rules of the AMD and Lossless Scaling
+# groups (per-game choices, apply at game start and put back at the end, Settings.xml written safely).
+_GS_SPEC = _gs_importlib.spec_from_file_location("playhub_core_game_settings", os.path.join(os.path.dirname(__file__), "core_game_settings.py"))
+_GS = _gs_importlib.module_from_spec(_GS_SPEC)
+_GS_SPEC.loader.exec_module(_GS)
 
 
 PORT = 47993
@@ -501,6 +508,9 @@ AMD_PROFILE_DEFAULTS = {
     "boost": False,
     "boost_resolution": 83,
     "enhanced_sync": False,
+    # 3.5.4: Wait for Vertical Refresh (ADLX mode 0-3). Kept only when a profile names it (never filled in), so profiles
+    # saved before 3.5.4 never start to set it.
+    "wfvr": 1,
 }
 
 
@@ -521,6 +531,7 @@ class Plugin:
         self._settings_path = os.path.join(settings_root, "quick-settings-2.3.json")
         self._event_log_path = os.path.join(settings_root, "quick-settings-events.log")
         self._settings = self._load_plugin_settings()
+        self._amd_record_load()
         self._last_runtime = {
             "app_id": 0,
             "title": "",
@@ -1141,7 +1152,7 @@ class Plugin:
 
     def _save_lossless_profile_sync(
         self, app_id, title, auto_enabled, settings, amd_auto_enabled=False, amd_settings=None,
-        sdl3_native_controller_enabled=False
+        sdl3_native_controller_enabled=False, amd_chosen=None
     ):
         key = str(app_id or "0")
         normalized = _normalize_lossless_profile(settings)
@@ -1158,6 +1169,9 @@ class Plugin:
                 "amd_auto_enabled": bool(amd_auto_enabled),
                 "amd_settings": normalized_amd,
                 "sdl3_native_controller_enabled": bool(sdl3_native_controller_enabled),
+                # 3.5.4: the AMD features Core's game settings chose; the rest stays as the driver has it. A profile
+                # without this list (saved by quick settings' own page) applies its whole AMD snapshot, as before.
+                **({"amd_chosen": [item for item in amd_chosen if isinstance(item, str)]} if isinstance(amd_chosen, list) else {}),
                 "lossless_filters": (
                     list(previous.get("lossless_filters", []))
                     if isinstance(previous.get("lossless_filters"), list)
@@ -1208,7 +1222,8 @@ class Plugin:
         if int(self._last_runtime.get("app_id", 0) or 0) == int(app_id or 0):
             if amd_auto_enabled:
                 runtime_results["amd"] = self._activate_amd_profile_sync(
-                    normalized_amd, int(app_id or 0), title, force=True
+                    normalized_amd, int(app_id or 0), title, force=True,
+                    chosen=amd_chosen if isinstance(amd_chosen, list) else None,
                 )
             elif (
                 _AMD_PROFILE_RUNTIME.get("active")
@@ -1266,8 +1281,21 @@ class Plugin:
             title = str(_AMD_PROFILE_RUNTIME.get("active_title", "") or "")
             was_active = bool(_AMD_PROFILE_RUNTIME.get("active"))
             baseline = copy.deepcopy(_AMD_PROFILE_RUNTIME.get("baseline", {}))
-            result = _apply_amd_profile_sync(baseline)
+            # 3.5.4 (docs/eternal/GAME-SETTINGS.md): AMD's settings are global, so the game's end puts back only what still
+            # holds the value Core set; one changed meanwhile (Adrenalin, Quick Access) stays as the user left it.
+            applied = copy.deepcopy(_AMD_PROFILE_RUNTIME.get("profile", {}))
+            status = _get_amd_status_sync()
+            current = _amd_profile_snapshot(status)
+            if status.get("ok") and current and applied:
+                target, restored, kept = _GS.amd_restore_target(baseline, applied, current, _normalize_amd_profile)
+                result = _apply_amd_profile_sync(target, status)
+                result["restored"] = restored
+                result["kept_by_user"] = kept
+            else:
+                result = _apply_amd_profile_sync(baseline)
             ok = bool(result.get("ok"))
+            if ok:
+                self._amd_record_clear()
             _AMD_PROFILE_RUNTIME.update({
                 "active": was_active and not ok,
                 "recovery_required": not ok,
@@ -1300,12 +1328,58 @@ class Plugin:
             return {"ok": ok, "active": was_active and not ok, "recovery_required": not ok,
                     "reason": reason, "result": result}
 
-    def _activate_amd_profile_sync(self, settings, app_id, title, force=False):
+    # 3.5.4: the running game's AMD record on disk, so a backend restart (or a crash) mid-game still puts Radeon back:
+    # loaded at start as an active profile; the next game change or "no game" restores it.
+    def _amd_record_path(self):
+        return os.path.join(self._settings_dir, "core-amd-game-record.json")
+
+    def _amd_record_save(self):
+        try:
+            os.makedirs(self._settings_dir, exist_ok=True)
+            record = {key: _AMD_PROFILE_RUNTIME.get(key) for key in ("active_app_id", "active_title", "baseline", "profile")}
+            temporary = self._amd_record_path() + ".tmp"
+            with open(temporary, "w", encoding="utf-8") as handle:
+                json.dump(record, handle)
+            os.replace(temporary, self._amd_record_path())
+        except Exception:
+            decky.logger.exception("Quick Settings could not save the AMD game record")
+
+    def _amd_record_clear(self):
+        _GS.safe_remove(self._amd_record_path())
+
+    def _amd_record_load(self):
+        try:
+            with open(self._amd_record_path(), "r", encoding="utf-8") as handle:
+                record = json.load(handle)
+        except Exception:
+            return
+        if not isinstance(record, dict) or not isinstance(record.get("baseline"), dict) or not record.get("baseline"):
+            return
+        with _AMD_PROFILE_LOCK:
+            if _AMD_PROFILE_RUNTIME.get("active"):
+                return
+            _AMD_PROFILE_RUNTIME.update({
+                "active": True,
+                "active_app_id": int(record.get("active_app_id") or 0),
+                "active_title": str(record.get("active_title") or ""),
+                "baseline": _normalize_amd_profile(record["baseline"]),
+                "profile": _normalize_amd_profile(record.get("profile") or {}),
+                "last_action": "recovered",
+            })
+
+    def _activate_amd_profile_sync(self, settings, app_id, title, force=False, chosen=None):
         with _AMD_PROFILE_LOCK:
             if _AMD_PROFILE_RUNTIME.get("recovery_required"):
                 return {"ok": False, "active": False, "recovery_required": True,
                         "message": "Previous AMD profile requires restoration before another apply."}
-            normalized = _normalize_amd_profile(settings)
+            if isinstance(chosen, list):
+                # 3.5.4: only Core's choices change; everything else stays as the driver had it before the game.
+                before = copy.deepcopy(_AMD_PROFILE_RUNTIME.get("baseline", {})) if (
+                    _AMD_PROFILE_RUNTIME.get("active") and int(_AMD_PROFILE_RUNTIME.get("active_app_id", 0) or 0) == int(app_id)
+                ) else _amd_profile_snapshot(_get_amd_status_sync())
+                normalized = _GS.amd_activation_target(before, settings, chosen, _normalize_amd_profile) if before else _normalize_amd_profile(settings)
+            else:
+                normalized = _normalize_amd_profile(settings)
             if (int(_AMD_PROFILE_RUNTIME.get("active_app_id", 0) or 0) == int(app_id)
                     and _AMD_PROFILE_RUNTIME.get("active")):
                 normalized = _normalize_amd_profile({
@@ -1364,6 +1438,8 @@ class Plugin:
                 "last_result": copy.deepcopy(result),
                 "last_transition_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             })
+            if ok:
+                self._amd_record_save()
             self._record_event(
                 "amd_game_profile_apply",
                 app_id=app_id,
@@ -1423,6 +1499,7 @@ class Plugin:
             lossless_settings = copy.deepcopy(stored.get("settings")) if auto_lossless else None
             lossless_filters = copy.deepcopy(stored.get("lossless_filters")) if auto_lossless else None
             amd_settings = copy.deepcopy(stored.get("amd_settings")) if auto_amd else None
+            amd_chosen = copy.deepcopy(stored.get("amd_chosen")) if auto_amd and isinstance(stored.get("amd_chosen"), list) else None
 
         def active_lossless_settings():
             settings = lossless_settings
@@ -1478,7 +1555,7 @@ class Plugin:
 
         if auto_amd:
             results["amd"] = self._activate_amd_profile_sync(
-                _normalize_amd_profile(amd_settings), int(app_id), title, force=False
+                _normalize_amd_profile(amd_settings), int(app_id), title, force=False, chosen=amd_chosen
             )
         elif _AMD_PROFILE_RUNTIME.get("active"):
             results["amd"] = self._restore_amd_profile_sync("game_without_amd_profile")
@@ -5242,10 +5319,60 @@ def _format_ls_value(value):
     return str(value)
 
 
+def _ls_safe_write(path, read_text, new_text):
+    # 3.5.4 (docs/eternal/GAME-SETTINGS.md): Lossless Scaling writes this file itself. Never while it changed in the last
+    # two seconds (it may be mid-write; waited out up to three times), only if it still holds what Core read (Lossless
+    # Scaling's own change wins), and a backup next to it first (Settings.xml.core-backup-<time>, the newest five kept).
+    for attempt in range(4):
+        try:
+            modified = os.path.getmtime(path)
+        except OSError:
+            modified = None
+        try:
+            with open(path, encoding="utf-8-sig", errors="ignore") as stream:
+                current = stream.read()
+        except Exception:
+            current = ""
+        verdict = _GS.ls_write_verdict(read_text, current, modified, time.time())
+        if verdict == "busy" and attempt < 3:
+            time.sleep(1.0)
+            continue
+        break
+    if verdict == "busy":
+        return {"ok": False, "code": "lossless_settings_busy", "message": "Lossless Scaling is saving its settings. Try again."}
+    if verdict != "ok":
+        return {"ok": False, "code": "lossless_settings_changed", "message": "Lossless Scaling changed its settings meanwhile. Nothing was written."}
+    folder = os.path.dirname(path)
+    try:
+        backup = os.path.join(folder, _GS.ls_backup_name(datetime.datetime.now().strftime("%Y%m%d-%H%M%S")))
+        if not os.path.exists(backup):
+            shutil.copyfile(path, backup)
+        for name in _GS.ls_backups_to_drop(os.listdir(folder)):
+            _GS.safe_remove(os.path.join(folder, name))
+    except Exception as error:
+        return {"ok": False, "code": "lossless_backup_failed", "message": f"{type(error).__name__}: {error}"}
+    temporary = f"{path}.{os.getpid()}.tmp"
+    try:
+        with open(temporary, "w", encoding="utf-8-sig") as handle:
+            handle.write(new_text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+        return {"ok": True}
+    except Exception as error:
+        try:
+            if os.path.exists(temporary):
+                os.remove(temporary)
+        except Exception:
+            pass
+        return {"ok": False, "message": f"{type(error).__name__}: {error}"}
+
+
 def _write_lossless_profile_settings(settings):
     import re
     normalized = _normalize_lossless_profile(settings)
     path, text = _ls_read_text()
+    original = text
     if not text:
         return {"ok": False, "message": "Lossless Scaling Settings.xml was not found."}
     span = _ls_default_block_span(text)
@@ -5265,32 +5392,17 @@ def _write_lossless_profile_settings(settings):
     if re.search(auto_pattern, block, re.DOTALL):
         block = re.sub(auto_pattern, "<AutoScale>false</AutoScale>", block, count=1, flags=re.DOTALL)
     text = text[:span[0]] + block + text[span[1]:]
-    temporary = f"{path}.{os.getpid()}.tmp"
-    try:
-        with open(temporary, "w", encoding="utf-8-sig") as handle:
-            handle.write(text)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, path)
-        return {"ok": True, "settings": normalized}
-    except Exception as error:
-        try:
-            if os.path.exists(temporary):
-                os.remove(temporary)
-        except Exception:
-            pass
-        return {"ok": False, "message": f"{type(error).__name__}: {error}"}
+    written = _ls_safe_write(path, original, text)
+    return {**written, "settings": normalized} if written.get("ok") else written
 
 
 def _write_lossless_autoscale_profile(settings, app_id, title, filters):
     import re
     normalized = _normalize_lossless_profile(settings)
     path, text = _ls_read_text()
+    original = text
     if not text:
         return {"ok": False, "message": "Lossless Scaling Settings.xml was not found."}
-    span = _ls_default_block_span(text)
-    if not span:
-        return {"ok": False, "message": "Lossless Scaling Default profile was not found."}
 
     managed_title = f"Playhub Quick Settings [{int(app_id or 0)}]"
     managed_pattern = (
@@ -5298,6 +5410,11 @@ def _write_lossless_autoscale_profile(settings, app_id, title, filters):
         r".*?</Profile>\s*"
     )
     text = re.sub(managed_pattern, "", text, flags=re.DOTALL)
+    # 3.5.4: the Default profile is found after Core's old managed profiles are removed (a span taken before the removal
+    # pointed at the wrong text whenever a managed profile came first).
+    span = _ls_default_block_span(text)
+    if not span:
+        return {"ok": False, "message": "Lossless Scaling Default profile was not found."}
     default_block = text[span[0]:span[1]]
     for key, element in LS_SETTING_ELEMENTS.items():
         value = _format_ls_value(normalized[key])
@@ -5358,26 +5475,15 @@ def _write_lossless_autoscale_profile(settings, app_id, title, filters):
     if closing < 0:
         return {"ok": False, "message": "Lossless Scaling GameProfiles section was not found."}
     text = text[:closing] + "    " + block.strip() + "\n  " + text[closing:]
-    temporary = f"{path}.{os.getpid()}.tmp"
-    try:
-        with open(temporary, "w", encoding="utf-8-sig") as handle:
-            handle.write(text)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, path)
-        return {
-            "ok": True,
-            "settings": normalized,
-            "profile_title": managed_title,
-            "filters": profile_filters,
-        }
-    except Exception as error:
-        try:
-            if os.path.exists(temporary):
-                os.remove(temporary)
-        except Exception:
-            pass
-        return {"ok": False, "message": f"{type(error).__name__}: {error}"}
+    written = _ls_safe_write(path, original, text)
+    if not written.get("ok"):
+        return written
+    return {
+        "ok": True,
+        "settings": normalized,
+        "profile_title": managed_title,
+        "filters": profile_filters,
+    }
 
 
 def _remove_lossless_autoscale_profiles():
@@ -5392,21 +5498,8 @@ def _remove_lossless_autoscale_profiles():
     cleaned, removed = re.subn(pattern, "", text, flags=re.DOTALL)
     if not removed:
         return {"ok": True, "removed": 0}
-    temporary = f"{path}.{os.getpid()}.tmp"
-    try:
-        with open(temporary, "w", encoding="utf-8-sig") as handle:
-            handle.write(cleaned)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, path)
-        return {"ok": True, "removed": removed}
-    except Exception as error:
-        try:
-            if os.path.exists(temporary):
-                os.remove(temporary)
-        except Exception:
-            pass
-        return {"ok": False, "removed": 0, "message": f"{type(error).__name__}: {error}"}
+    written = _ls_safe_write(path, text, cleaned)
+    return {**written, "removed": removed if written.get("ok") else 0}
 
 
 def _lossless_hotkey_vks():
@@ -6043,6 +6136,7 @@ def _normalize_amd_value(feature, value):
     }:
         return _coerce_ls_bool(value)
     ranges = {
+        "wfvr": (0, 3, 1),
         "rsr_sharpness": (0, 100, 75),
         "chill_min": (30, 300, 60),
         "chill_max": (30, 300, 120),
@@ -6061,6 +6155,8 @@ def _normalize_amd_profile(settings):
     source = settings if isinstance(settings, dict) else {}
     result = {}
     for feature, default in AMD_PROFILE_DEFAULTS.items():
+        if feature == "wfvr" and feature not in source:
+            continue
         result[feature] = _normalize_amd_value(feature, source.get(feature, default))
     if result["chill_min"] > result["chill_max"]:
         result["chill_max"] = result["chill_min"]
@@ -6097,6 +6193,7 @@ def _amd_feature_supported(status, feature):
         "boost": "boost",
         "boost_resolution": "boost",
         "enhanced_sync": "enhanced_sync",
+        "wfvr": "wfvr",
     }
     section = status.get(sections.get(feature, ""), {}) if isinstance(status, dict) else {}
     return bool(isinstance(section, dict) and section.get("supported"))
@@ -6140,7 +6237,7 @@ def _apply_amd_profile_sync(settings, current_status=None):
         order.extend(["chill_max", "chill_min"])
     else:
         order.extend(["chill_min", "chill_max"])
-    order.extend(["rsr", "afmf", "antilag", "chill", "sharpening", "boost", "enhanced_sync"])
+    order.extend(["rsr", "afmf", "antilag", "chill", "sharpening", "boost", "enhanced_sync", "wfvr"])
     pairs = [(feature, changed[feature]) for feature in order if feature in changed]
     args = ["set-batch"]
     for feature, value in pairs:
@@ -6296,7 +6393,7 @@ def _set_amd_sync(feature, value, request_generation=0):
         tracked = [
             "rsr", "rsr_sharpness", "afmf", "antilag", "chill", "chill_min",
             "chill_max", "sharpening", "sharpening_value", "boost",
-            "sharpening_desktop", "boost_resolution", "enhanced_sync",
+            "sharpening_desktop", "boost_resolution", "enhanced_sync", "wfvr",
         ]
         before_flat = {
             item: _amd_feature_value(before, item)
@@ -6374,6 +6471,7 @@ def _amd_feature_value(status, feature):
         "boost": ("boost", "enabled"),
         "boost_resolution": ("boost", "resolution"),
         "enhanced_sync": ("enhanced_sync", "enabled"),
+        "wfvr": ("wfvr", "mode"),
     }
     path = paths.get(str(feature))
     if path:

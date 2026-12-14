@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Eternal Core 3.5.4, Core game settings (docs/eternal/GAME-SETTINGS.md): OptiScaler per game, the pure half (release
+         choice and SHA-256 verification, the anti-cheat refusal, the install, backup and restore plans, the INI rows).
+         The agent's Windows half and routes build only in CI; the tests read their sources for the wiring rules. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/OptiScaler.cs" Link="OptiScaler.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/OptiScaler.Files.cs" Link="OptiScaler.Files.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/AntiCheatProtection.cs" Link="AntiCheatProtection.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/QuickSettings.cs" Link="QuickSettings.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/QuickDisplay.cs" Link="QuickDisplay.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/LivingRoom.cs" Link="LivingRoom.cs" />
+    <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
+  </ItemGroup>
+</Project>
