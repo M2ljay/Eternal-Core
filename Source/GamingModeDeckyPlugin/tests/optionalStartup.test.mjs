@@ -96,6 +96,8 @@ function fixture(failing, runtime = {}) {
     './coreRaToasts':{installRaToasts:()=>({stop:noop,tick:async()=>0}),romGameRunning:()=>false},
     // 3.5.4 (Mark V): console achievements (Core3504AchieveUi.tsx) start with the others.
     './Core3504AchieveUi':{installLocalAchievements:()=>noop},
+    // 3.5.5 (UI sounds): Core's UI sounds start with the others.
+    './core3505SoundsRuntime':{installUiSounds:()=>noop},
     './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
     // 3.4.26 (AN5, AN2, AM15): the downloads hub and layer, the Library Filters watch, the coverless learner.
     './coreDownloadsHub3426':{installDownloadsHub:()=>({stop:noop})},'./CoreDownloads3426':{installDownloadsLayer:()=>noop},

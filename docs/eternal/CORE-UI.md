@@ -5493,3 +5493,72 @@ Companion loaded, the note and its button open the plugin list; hide RPCS3's pop
 `%APPDATA%\GamingMode\emulator-backups\rpcs3`); in a PS3 game earn a trophy: one Core toast with the tier kicker and the
 chime, no RPCS3 pop-up; Home > Achievements shows it with the PS3 chip; a ROM page for that game shows the card; the tour
 note `achievementSources3504` lists what was found.
+
+## 3.5.5 UI sounds (Mark V wave 2, branch m5/3505-sounds; `core3505Sounds.ts`, `tests/core3505-sounds.test.mjs`)
+
+One sound system: Core's own UI sound set, in the same family as the 3.5.1 toast chimes and the boot cues.
+
+- **The set** (`src/core3505Sounds.ts`, pure; rendered sample by sample, nothing downloaded or bundled): focus move (a
+  soft E6 glass tick with a faint B6, 45 ms), select (B5 then E6, 95 ms), back (E6 then B5, 90 ms), toggle on (G5 then
+  D6) and off (D6 then G5, 85 ms), page open (B5 triangle with an E6 shimmer, 110 ms), Quick Access open (A5 gliding to
+  E6, 110 ms) and close (E6 down to A5, 100 ms), a gentle refusal (two soft A3 triangle thuds, 115 ms) and the wake
+  accent (the boot's ignite chord D4 A4 F#5, quieter, 0.6 s). Sine and triangle partials on the chimes' notes, a 2-10 ms
+  rise and an exponential fall with a 2 ms tail, so nothing clicks. No cue peaks above 0.05 (the chimes' ceiling is
+  0.07); every navigation cue is under 120 ms (checked).
+- **Cost** (`src/core3505SoundsRuntime.ts`): one AudioContext for the session, made at the first cue (none while the set
+  is off or before anything plays) and suspended after 8 s of quiet; one AudioBuffer per cue, rendered once at first use;
+  a cue is one buffer source and one gain node. Windows' volume and mute apply.
+- **Focus limit:** at most one tick every 45 ms; while a direction is held (Steam repeats its navigation sound) at most
+  one every 110 ms, at 60 % level (`focusGate`).
+
+### Coexistence with Steam's sounds: Core replaces Steam's navigation sounds, one by one
+
+Steam's Big Picture plays its UI sounds through one playback manager (`GamepadUIAudio`'s `m_AudioPlaybackManager`, by
+URL under `/sounds/`; the same manager `navigationHaptics.ts` already finds). Core wraps its `PlayAudioURL` and
+`PlayAudioURLWithRepeats` (Decky's `replacePatch`; only the outer call decides when one calls the other). While Core's set
+is active, a navigation sound (`steamSoundCue`: `deck_ui_navigation`, `slider_up/down` -> focus; `default_activation` ->
+select; `hide_modal`, `out_of_game_detail` -> back; `switch_toggle_on/off`; `show_modal`, `into_game_detail`,
+`tab_transition` -> page; `side_menu_fly_in/out` -> Quick Access; `bumper_end` -> refusal) is not handed to Steam and
+Core's cue plays instead. Everything else stays Steam's: toasts (the 3.5.1 chimes already decide those), messages,
+achievements, launch, volume, typing, and a custom sound pack (`/sounds_custom/`, the user's choice).
+
+Why this and not the alternatives: Steam's only switch is the global client setting `enable_ui_sounds`, which also
+silences sounds Core does not replace and is a persisted Steam setting (a crash would leave it off); Core never writes it.
+Layering Core over Steam's sounds would double every press. Replacing at the manager is per sound, ends when the patch is
+undone, and fails open: no manager found means Steam's own sounds and none of Core's (the tour says so).
+
+**When Core's set is active:** Core UI on, UI sounds on, Navigation sounds on (the wake accent ignores that switch), and no
+game running unless *In games* is on (then also in the menus over the game). Otherwise every sound goes to Steam
+untouched. **Do Not Disturb:** Steam's navigation sound stays replaced and Core plays nothing, so the UI is quiet (never
+Steam's sound instead, or the two systems would alternate). The wake accent is in the set and in *Play samples*; on a real
+wake the boot sequence's wake variant already plays its ignite cue, so the UI set adds none.
+
+### Haptic tick
+
+Optional, off by default: one light Steam haptic event (`TriggerSimpleHapticEvent(index, 2, 1, 0, -8)`, lighter than the
+Control Map's ping) on a replaced focus move or toggle, on the controller last used (Core listens to controller input only
+while the tick is on), at most one per 80 ms. Not while Quick Access > Controller's Navigation haptics is on (that already
+pulses every move).
+
+### Settings > Sound > UI sounds
+
+On Steam's own Audio page with Core's card, under Output and Apps (`Core3505SoundsUi.tsx`, the Settings page only): UI
+sounds (on), Volume (60 %), Navigation sounds (on), Haptic tick (off), In games (off), Play samples (every cue once, in
+order, at the set volume, also with Do Not Disturb on). Stored in Steam's localStorage `core.ui.sounds.v1`. Core's 12
+languages.
+
+### Tour
+
+`uiSounds3505` (every page capture): on or off, whether Steam's sound manager was found and patched, how many navigation
+sounds Core replaced (per cue), how many it played, how many it passed to Steam. Fails when the set is on but the manager
+was not found, or when a Steam navigation sound played within 40 ms of a Core cue (a double).
+
+Unverified until the TV: the manager's discovery on the running Steam (the same lookup the haptics use); Steam's sound file
+names (the deck_ui names of steamui/sounds; an unknown name stays Steam's); that Steam's callers accept no playback back
+from a replaced call; whether Steam's own UI sounds switch stops the calls before the manager (then Core is silent too,
+which respects it); the haptic tick's strength on the DualSense and Xbox controllers.
+
+TV checks: Settings > Sound > UI sounds > Play samples (ten cues, quiet, no clicks); move through Home and the Library
+(soft ticks, never Steam's sound under them; holding a direction does not buzz); A, B, a switch on and off, Quick Access
+open and close, the end of a list; Do Not Disturb on: silent; Core UI off: Steam's sounds; in a game the overlay is Steam's
+until *In games* is on; Haptic tick on: a light pulse per move; the tour's `uiSounds3505` line.
