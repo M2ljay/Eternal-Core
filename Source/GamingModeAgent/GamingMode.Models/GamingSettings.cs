@@ -199,6 +199,9 @@ public sealed class GamingSettings
 	public string? JarvisSttEntity { get; set; } = "stt.faster_whisper";
 	public string? JarvisTtsEntity { get; set; } = "tts.piper";
 	public string? JarvisOpenAiUrl { get; set; } = "https://api.openai.com/v1";
+	// 3.5.4, the Home pane (Shared/HomePane.cs, MarkIIIHost.HomePane.cs): the Home Assistant entities Quick Access > Home
+	// shows, in the user's order (picked from the TV, at most 48). Uses Jarvis's address and token above.
+	public List<string>? HomePaneFavorites { get; set; }
 
 	// Core Voice (MarkIIIHost.Voice.cs), config-only. A keyboard combination that toggles the
 	// microphone mute (bind it to a Steam Input chord); empty turns it off. An ms-gamebar: URI

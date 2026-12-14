@@ -1,0 +1,3 @@
+[
+  {"entity_id": "light.hall", "state": "on", "attributes": {"friendly_name": "Hall", "supported_color_modes": ["onoff"]}}
+]

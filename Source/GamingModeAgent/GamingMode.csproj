@@ -69,6 +69,9 @@
     <Compile Include="../Shared/JarvisClient.cs" Link="JarvisClient.cs" />
     <Compile Include="../Shared/JarvisWyoming.cs" Link="JarvisWyoming.cs" />
     <Compile Include="../Shared/JarvisSecretStore.cs" Link="JarvisSecretStore.cs" />
+    <!-- 3.5.4: the Home pane, Home Assistant's REST API with Jarvis's token (docs/eternal/CORE-UI.md "3.5.4 Home pane"). -->
+    <Compile Include="../Shared/HomePane.cs" Link="HomePane.cs" />
+    <Compile Include="../Shared/HomeAssistantRest.cs" Link="HomeAssistantRest.cs" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <!-- Private, default-OFF HUD trial. Does not enable the mirror or input. -->

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Eternal Core 3.5.4, the Home pane (docs/eternal/CORE-UI.md "3.5.4 Home pane"): the pure rules and the REST client,
+         tested with fixtures of Home Assistant's /api/states and service answers (no Home Assistant needed). The agent's
+         routes build only in CI; WiringTests reads their source. JarvisCore.cs gives Jarvis's address rules. -->
+    <Compile Include="../Shared/HomePane.cs" Link="HomePane.cs" />
+    <Compile Include="../Shared/HomeAssistantRest.cs" Link="HomeAssistantRest.cs" />
+    <Compile Include="../Shared/JarvisCore.cs" Link="JarvisCore.cs" />
+    <None Include="Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

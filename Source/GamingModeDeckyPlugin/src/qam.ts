@@ -104,9 +104,10 @@ export function installStandaloneQam(hook: Hook, options: PlayhubQamOptions, isV
         previous.call(probe, created, visible);
         if (created.length === 1) { record.tab = created[0]; own.add(created[0]); tabs.unshift(created[0]); }
       }
-      // Extra tabs (Jarvis) go right after Core's, or first when Core's is hidden.
+      // Extra tabs (Jarvis, then Home since 3.5.4) go right after Core's in their order, or first when Core's is hidden.
+      let placed = 0;
       for (const extra of extras) {
-        if (tabs.some((tab) => String(tab.key) === String(extra.id))) continue;
+        if (tabs.some((tab) => String(tab.key) === String(extra.id))) { placed++; continue; }
         record.extras ??= new Map();
         const known = record.extras.get(extra.id);
         const created: Tab[] = known ? [known] : [];
@@ -114,7 +115,8 @@ export function installStandaloneQam(hook: Hook, options: PlayhubQamOptions, isV
         if (created.length !== 1 || String(created[0].key) !== String(extra.id)) continue;
         record.extras.set(extra.id, created[0]); own.add(created[0]);
         const core = tabs.findIndex((tab) => String(tab.key) === String(TAB_ID));
-        tabs.splice(core >= 0 ? core + 1 : 0, 0, created[0]);
+        tabs.splice((core >= 0 ? core + 1 : 0) + placed, 0, created[0]);
+        placed++;
       }
       layout.afterRender(tabs, visible);
       deckyHost.afterRender(tabs, visible);

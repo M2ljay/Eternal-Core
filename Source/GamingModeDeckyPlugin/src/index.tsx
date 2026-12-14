@@ -36,6 +36,8 @@ import { installPowerMenuPatch, setPowerBackdrop } from "./powerMenuPatch";
 import { CoreStars } from "./CoreStars";
 import { bigPictureDoc, stopCoreSleep, triggerCoreSleep } from "./coreSleepPlayer";
 import { sleepRoute, wakeToastGoesHome, WAKE_BEATS_MS } from "./core3503Living"; // 3.5.3 (Living room)
+import { HomePane, HomeRailIcon, HomeSettings3504, HomeTitle } from "./CoreHome3504"; // 3.5.4 (the Home pane)
+import { HOME_TAB_ID } from "./core3504Home";
 import { initPlayhubQam } from "./qam";
 import { PlayhubQamToggle } from "./PlayhubQamToggle";
 import { getPlayhubDiscoverCopy, getModeQuestion } from "./qamLocale";
@@ -1076,7 +1078,8 @@ function Content({ origin = "decky", view = "qam", category = "sound" }: { origi
       // 3.3.12 (second pass, the QAMCore board): Voice and Home Assistant are sections of their own, Steam updates sit
       // under Quick > Power; Core UI's switch is in Look only (it was also here).
       voice={status ? <>{<VoiceSection locale={locale} />}{status && origin !== "qam" && <JarvisSection locale={locale} />}</> : null}
-      homeAssistant={status ? <AutomationsSection locale={locale} /> : null}
+      // 3.5.4: Home's connection (Jarvis's address and token) and the picker lead the Home Assistant page.
+      homeAssistant={status ? <>{view === "page" ? <HomeSettings3504 locale={locale} /> : null}<AutomationsSection locale={locale} /></> : null}
       steamUpdates={status ? <><SteamUpdateCard locale={locale} /><SteamChannelCard locale={locale} /></> : null}
       // 3.4.8 (queue 71): on the Dashboard's System page, typing and the controller reference sit under Advanced.
       advanced={status && view === "page" ? <><SwipeTypingSection locale={locale} /><ControlsSection locale={locale} /></> : null}
@@ -1828,7 +1831,10 @@ export default definePlugin(() => {
       // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
       // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
       // 3.4.20 (X21): the status kicker (READY / LISTENING... / SETUP NEEDED) right-aligned on the same row.
-      title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }} data-core-qam-title-row="jarvis"><JarvisMark size={28} />Jarvis<JarvisTitleKicker locale={() => currentLocale} /></div> }] });
+      title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }} data-core-qam-title-row="jarvis"><JarvisMark size={28} />Jarvis<JarvisTitleKicker locale={() => currentLocale} /></div> },
+      // 3.5.4 (docs/eternal/CORE-UI.md "3.5.4 Home pane"): the house through Home Assistant, its own tab after Jarvis's.
+      { id: HOME_TAB_ID, name: "Home", content: <HomePane locale={() => currentLocale} />, icon: <CoreRailIcon><HomeRailIcon /></CoreRailIcon>,
+        title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", width: "100%" }} data-core-qam-title-row="home"><HomeTitle locale={() => currentLocale} /></div> }] });
   // 3.4.21 (Y8): the power menu's Starfield List draws Core's Starfield full screen behind it.
   if (typeof setPowerBackdrop === "function") setPowerBackdrop(CoreStars);
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
