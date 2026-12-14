@@ -4897,3 +4897,18 @@ layout / P1 / battery, the map's source line; X cycles the layout, Y swaps with 
 View pings, A still opens Steam's configurator, B still backs out; nothing in the game reacts to those presses. A
 Steam game's Your stuff: bars and pills on the achievement cards. Library > Completed: crest and Infinity bar on every
 cover. The tour notes for `controlMap3502` and `rarity3502` say what Steam gave.
+
+## 3.5.3 Living room (Mark V milestone 5, branch m5/3503-living; `LIVING-ROOM.md`)
+
+- **This game** (`CoreThisGame.tsx`, pure half `core3503Living.ts`): the game's own settings on its page (Game Info, under
+  How long to beat) and in Quick Access > Core's game pane, which is now titled *This game · <name>*. Eternal's kit rows
+  (Option B, crimson switch, `#4B545D` plate, no Steam blue): Use these settings, Display, HDR (As it is / On / Off),
+  Frame cap (AMD), Sound output, Volume, Controller layout. A press steps to the next value; the last goes back to *As it
+  is*. The hint under the rows says when it applies (*Applied now* for the running game, *Takes effect the next time this
+  game starts* otherwise) and that it is put back when the game ends, even after a crash. Quick Access keeps Anti-Lag and
+  Lossless Scaling under the rows; the old profile switch, frame-limit slider and HDR switch moved into the rows.
+- **Sleep with a game running:** Power > Sleep in a game sleeps Windows through the agent with the game open (no sleep
+  sequence: Big Picture is not on screen). On wake the game is brought back with *Welcome back*; a game that did not
+  survive goes Home with one sentence. A toast id starting `wakehome-` navigates to `/library/home`.
+- **Boot into Core:** Settings > Core > Power's Startup mode segments became one switch, *Boot into Core*, asked first
+  both ways, with the Shift-at-sign-in way out in its description. It never makes Core the Windows shell.

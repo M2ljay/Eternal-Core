@@ -1040,6 +1040,96 @@ class Plugin(QuickSettingsPlugin):
                 logging.getLogger(__name__).warning("Quick settings: the per-game profile could not be handed to quick settings: %s", type(error).__name__)
         return answer
 
+    # Core 3.5.3, Living room (docs/eternal/LIVING-ROOM.md; agent MarkIIIHost.LivingRoom.cs; src/core3503Living.ts). Settings
+    # per game for the running or the selected game (its page): display mode, HDR on/off, sound output and volume are the
+    # agent's (applied when the game starts, put back when it ends or after a crash); the frame cap is quick settings' own
+    # Radeon Chill profile (AMD's ADLX helper, nothing injected into the game), handed over here for any game, running or
+    # not. Every answer has the agent's shape ({hdr, overlay, game: {...}}); {} when the agent is down.
+    _GAME_KEYS = {"appId", "enabled", "frameLimit", "antiLag", "lossless", "hdr", "hdrMode", "display", "audioOutput", "audioOutputName", "volume"}
+
+    def _living_extras(self, answer):
+        game = answer.get("game") if isinstance(answer, dict) else None
+        if not isinstance(game, dict):
+            return answer
+        supported = game.get("supported") if isinstance(game.get("supported"), dict) else {}
+        app_id = game.get("appId")
+        known = type(app_id) is int and app_id > 0
+        amd = self._quick_amd_status() if known else {}
+        def amd_supported(feature):
+            section = amd.get(feature) if isinstance(amd, dict) else None
+            return bool(amd.get("ok")) and isinstance(section, dict) and bool(section.get("supported"))
+        try:
+            lossless = known and bool(_runtime._find_lossless())
+        except Exception:
+            lossless = False
+        supported.update({"frameLimit": known and amd_supported("chill"), "antiLag": known and amd_supported("antilag"), "lossless": lossless})
+        game["supported"] = supported
+        return answer
+
+    async def core_game_settings(self, app_id=None):
+        path = "/core/game/settings"
+        if app_id is not None:
+            if type(app_id) is not int or not 0 < app_id <= 0xFFFFFFFF:
+                return {}
+            path += "?appId=" + str(app_id)
+        answer = await asyncio.to_thread(self._agent_local, "GET", path, timeout=4, maximum=32768)
+        return await asyncio.to_thread(self._living_extras, answer) if answer else {}
+
+    async def core_game_settings_set(self, request=None):
+        if not isinstance(request, dict) or set(request) - Plugin._GAME_KEYS:
+            return {}
+        app_id = request.get("appId")
+        if type(app_id) is not int or not 0 < app_id <= 0xFFFFFFFF:
+            return {}
+        for name in ("enabled", "antiLag", "lossless", "hdr"):
+            if name in request and type(request[name]) is not bool:
+                return {}
+        if "hdrMode" in request and request["hdrMode"] not in ("on", "off", "keep"):
+            return {}
+        if "display" in request and request["display"] not in (None, "", "4k120", "4k60", "1440p120", "1080p120"):
+            return {}
+        for name, longest in (("audioOutput", 200), ("audioOutputName", 200)):
+            value = request.get(name)
+            if name in request and value is not None and (type(value) is not str or len(value) > longest):
+                return {}
+        volume = request.get("volume")
+        if "volume" in request and volume is not None and (type(volume) is not int or not 0 <= volume <= 100):
+            return {}
+        limit = request.get("frameLimit")
+        if "frameLimit" in request and limit is not None and (type(limit) is not int or not 30 <= limit <= 300):
+            return {}
+        body = dict(request)
+        if limit is not None and body.get("antiLag") is True:
+            body["antiLag"] = False
+        answer = await asyncio.to_thread(self._agent_local_json, "/core/game/settings", body, timeout=10, maximum=32768)
+        if not answer:
+            return {}
+        answer = await asyncio.to_thread(self._living_extras, answer)
+        game = answer.get("game") if isinstance(answer.get("game"), dict) else {}
+        if game.get("appId") == app_id and ({"enabled", "frameLimit", "antiLag", "lossless"} & set(request)):
+            try:
+                await asyncio.to_thread(self._quick_apply_plugin_profile, app_id, game.get("name") or "", game.get("profile"), game.get("supported") or {})
+            except Exception as error:
+                logging.getLogger(__name__).warning("Living room: the frame cap could not be handed to quick settings: %s", type(error).__name__)
+        return answer
+
+    # Sleep with a game running: the agent notes the game and puts Windows to sleep (the game stays open); on wake it brings
+    # the game back to the front. {"ok": False} when no game runs (the caller then uses Steam's own sleep).
+    async def core_sleep_with_game(self, app_id=None):
+        if type(app_id) is not int or not 0 < app_id <= 0xFFFFFFFF:
+            return {"ok": False, "result": "bad-request"}
+        answer = await asyncio.to_thread(self._agent_local_json, "/core/sleep/game", {"appId": app_id}, timeout=4, maximum=4096)
+        return answer if isinstance(answer, dict) and answer else {"ok": False, "result": "agent"}
+
+    # Boot into Core (Settings > Core > Power): {on, route}; set asks for confirm=1 (the page asks first).
+    async def core_boot(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/boot", timeout=4, maximum=4096)
+
+    async def core_boot_set(self, on=None, confirm=0):
+        if type(on) is not bool or isinstance(confirm, bool) or confirm != 1:
+            return {"ok": False, "result": "confirm"}
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/boot?on=" + ("1" if on else "0") + "&confirm=1", timeout=8, maximum=4096)
+
     # Core Health (src/HealthSection.tsx, agent MarkIIIHost.Health.cs). The agent may wait up to
     # 4 s for the home server's share, so these calls get a longer time box and a larger answer. The report is
     # GET /health/report: GET /health is the agent's liveness answer ("ok"), and mapping both on one route made

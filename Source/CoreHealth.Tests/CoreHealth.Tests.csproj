@@ -56,6 +56,8 @@
     <!-- 3.4.8: Quick Access > Core's desktop toggles (HDR, the overlay level, per-game profiles). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/QuickSettings.cs" Link="QuickSettings.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/QuickDisplay.cs" Link="QuickDisplay.cs" />
+    <!-- 3.5.3: the profiles carry the Living room's per-game settings (LivingRoom.cs; its tests: LivingRoom.Tests). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/LivingRoom.cs" Link="LivingRoom.cs" />
     <!-- 3.4.5: the settings the Core Dashboard sets from the TV (server, automations, Home Assistant). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/CoreTvSettings.cs" Link="CoreTvSettings.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />

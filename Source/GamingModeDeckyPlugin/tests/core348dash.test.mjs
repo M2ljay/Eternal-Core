@@ -114,9 +114,10 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /\.\.\.\(voice \? \[\{ id: "mic"/);
   assert.match(panel, /\.\.\.\(hdr \? \[\{ id: "hdr"/);
   assert.match(panel, /\.\.\.\(stream \? \[\{ id: "stream"/);
-  // The per-game pane: Back, the profile switch, the frame limit, Anti-Lag, Lossless Scaling and HDR, each when supported.
+  // The per-game pane: Back, then (3.5.3, Living room) Core's "This game" rows, which hold the profile switch, the frame cap
+  // and HDR (tests/core3503-living.test.mjs), then Anti-Lag and Lossless Scaling, each when supported.
   const pane = center.slice(center.indexOf("function PerGamePane("), center.indexOf("function openPowerMenu("));
-  for (const piece of ['data-core-quick-icon="back"', 'id="game-profile"', "game.supported.frameLimit ?", "game.supported.antiLag ?", "game.supported.lossless ?", "game.supported.hdr ?"])
+  for (const piece of ['data-core-quick-icon="back"', "<CoreThisGame appId={game.appId}", "game.supported.antiLag ?", "game.supported.lossless ?"])
     assert.ok(pane.includes(piece), piece);
   // The cards hold Steam's slider strictly inside; one type size with the other panels; the no-scroll hold stays.
   assert.match(center, /\.ph-quick-card \[class\*="Field"\],\.ph-quick-card \[class\*="FieldChildren"\],\.ph-quick-card \[class\*="SliderControl"\]\{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important/);

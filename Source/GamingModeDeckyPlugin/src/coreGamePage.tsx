@@ -27,6 +27,7 @@ import { core3423Copy, fill3423 } from "./core3423Locale";
 import { focusCssText, primaryCss } from "./coreFocus";
 import { core345Copy } from "./core345Locale";
 import { PLAYBAR_STILL_3428 } from "./corePages3428";
+import { CoreThisGame } from "./CoreThisGame"; // 3.5.3 (Living room)
 
 const { Focusable, DialogButton } = DFL as any;
 const host = (): any => (typeof window === "undefined" ? {} : window);
@@ -366,7 +367,8 @@ function tabbedWrapper(original: (...args: any[]) => any) {
           activity: content => shortcut
             ? <>{<CoreShortcutActivity key="core-activity" appId={appId} />}{<CoreHltbCard key="core-hltb-activity" appId={appId} placement="activity" />}{content as any}</>
             : <>{<CoreHltbCard key="core-hltb-activity" appId={appId} placement="activity" />}{content as any}</>,
-          info: content => <>{content as any}{<CoreHltbCard key="core-hltb-info" appId={appId} placement="info" />}</>,
+          // 3.5.3 (Living room): "This game", the game's own settings, under How long to beat (CoreThisGame.tsx).
+          info: content => <>{content as any}{<CoreHltbCard key="core-hltb-info" appId={appId} placement="info" />}{<CoreThisGame key="core-this-game" appId={appId} locale={gameLocale()} />}</>,
         }) ?? (shown !== props.tabs ? shown : undefined);
         if (next) return original.call(this, { ...props, tabs: next }, ...rest);
       }

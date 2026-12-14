@@ -26,6 +26,8 @@ import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
 import { coreUiSetting, fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { bigPictureDoc, triggerCoreSleep } from "./coreSleepPlayer";
+import { CoreThisGame } from "./CoreThisGame"; // 3.5.3 (Living room)
+import { livingCopy, sleepRoute } from "./core3503Living";
 import { CoreDiagnosticsSection, CoreUiSection } from "./CoreUiSection";
 import { setUiTourLookSection } from "./CoreUiTourPanel";
 import { holdTopWhileFits, pinScrollLeft } from "./coreQamScroll";
@@ -516,6 +518,13 @@ const powerAction = (name: "SuspendPC" | "RestartPC" | "ShutdownPC") => () => { 
 // window the button was pressed in is swallowed with Big Picture's while the sequence plays.
 const sleepAction = (event?: any) => {
   const suspend = powerAction("SuspendPC");
+  // 3.5.3 (Living room): with a game running, the agent sleeps Windows with the game left open (as the power menu's Sleep).
+  const running = Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0);
+  if (sleepRoute(running) === "game") {
+    try { (DFL as any).Navigation?.CloseSideMenus?.(); } catch { /* Windows closes them by sleeping. */ }
+    void call<[number], any>("core_sleep_with_game", running).then(answer => { if (answer?.ok !== true) suspend(); }).catch(() => suspend());
+    return;
+  }
   if (!coreUiSetting.get()) { suspend(); return; }
   let here: Document | undefined;
   try { here = event?.currentTarget?.ownerDocument ?? event?.target?.ownerDocument ?? undefined; } catch { here = undefined; }
@@ -915,10 +924,13 @@ function TvPictureModes({ locale, onPicture }: { locale: string; onPicture: (mod
   </div>;
 }
 
-// 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,
-// Lossless Scaling and HDR for this game, each only when the agent supports it. Changes apply through the profile.
+// 3.4.8 (spec §2): the running game's own settings, inline. 3.5.3 (Living room): the pane is "This game": Back, then
+// Core's "This game" rows (CoreThisGame.tsx: Use these settings, display mode, HDR, frame cap, sound output, volume,
+// controller layout; Eternal's kit rows, applied at once for the running game and put back when it ends), then AMD
+// Anti-Lag and Lossless Scaling when supported. The profile switch, the frame limit and HDR live in "This game".
 function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game: CoreQuickGame; onBack?: () => void; onChange: (state: CoreQuickState | null) => void }) {
   const more = qam348Copy(locale);
+  const living = livingCopy(locale);
   const [profile, setProfile] = React.useState(game.profile);
   React.useEffect(() => setProfile(game.profile), [game.appId, game.profile.enabled, game.profile.frameLimit, game.profile.antiLag, game.profile.lossless, game.profile.hdr]);
   const change = (patch: Partial<CoreQuickGame["profile"]>) => {
@@ -930,21 +942,12 @@ function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game:
   return <Focusable className="ph-quick ph-quick-game" flow-children="column" data-core-quick-panel="game" data-core-quick-game={game.appId ?? ""}>
     <Focusable className="ph-quick-header" flow-children="row">
       {onBack ? <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton> : null}
-      <span className="ph-quick-title">{onBack ? game.name ?? more.perGame : `${more.perGame}${game.name ? ` · ${game.name}` : ""}`}</span>
+      <span className="ph-quick-title">{`${living.thisGame}${game.name ? ` · ${game.name}` : ""}`}</span>
     </Focusable>
-    <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column">
-      <QuickToggle id="game-profile" label={more.profile} hint={more.profileHint} on={profile.enabled} onChange={on => change({ enabled: on })} />
-    </Focusable>
-    {Object.values(game.supported).some(Boolean) ? <Focusable className={`ph-quick-card ph-quick-toggles${off ? " ph-quick-off" : ""}`} flow-children="column">
-      {game.supported.frameLimit ? <div className="ph-quick-slider" data-core-quick-toggle="frame-limit">
-        <SliderField bottomSeparator="none" label={more.frameLimit} min={FRAME_LIMIT.min} max={FRAME_LIMIT.max} step={FRAME_LIMIT.step} disabled={off}
-          value={profile.frameLimit ?? 0} showValue valueSuffix={profile.frameLimit ? " FPS" : ""}
-          description={profile.frameLimit ? undefined : more.unlimited}
-          onChange={(value: number) => change({ frameLimit: frameLimitValue(value) })} />
-      </div> : null}
-      {game.supported.antiLag ? <QuickToggle id="anti-lag" label={more.antiLag} on={profile.antiLag} disabled={off} onChange={on => change({ antiLag: on })} /> : null}
+    {game.appId !== null ? <CoreThisGame appId={game.appId} locale={locale} title={false} /> : null}
+    {game.supported.antiLag || game.supported.lossless ? <Focusable className={`ph-quick-card ph-quick-toggles${off ? " ph-quick-off" : ""}`} flow-children="column">
+      {game.supported.antiLag ? <QuickToggle id="anti-lag" label={more.antiLag} on={profile.antiLag} disabled={off || profile.frameLimit !== null} onChange={on => change({ antiLag: on })} /> : null}
       {game.supported.lossless ? <QuickToggle id="lossless" label={more.lossless} on={profile.lossless} disabled={off} onChange={on => change({ lossless: on })} /> : null}
-      {game.supported.hdr ? <QuickToggle id="game-hdr" label={more.gameHdr} on={profile.hdr} disabled={off} onChange={on => change({ hdr: on })} /> : null}
     </Focusable> : null}
   </Focusable>;
 }

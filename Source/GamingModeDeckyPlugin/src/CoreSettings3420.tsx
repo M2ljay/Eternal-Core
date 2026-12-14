@@ -19,6 +19,8 @@ import { core3420Copy, fill3420 } from "./core3420Locale";
 // 3.4.22 (Z13): "1 needs attention", the plural form per count in each language.
 import { attentionText } from "./coreAttentionPlural";
 import { API_BASE } from "./api";
+import { KitPage, KitToggle } from "./eternalKit";
+import { bootDescription, livingCopy, parseBoot, type BootState } from "./core3503Living";
 // 3.4.23 (AC6): Health's sub-pages.
 import { core3423Copy } from "./core3423Locale";
 import { healthStrip, type StripCell } from "./coreHealthStrip";
@@ -240,34 +242,41 @@ export function SystemUpdatesCard({ locale, boundary }: { locale: string; bounda
 // Access's Default startup dropdown).
 export type StartupMode = "Gaming" | "Desktop";
 export const startupRoute = (mode: StartupMode) => mode === "Gaming" ? "/default/gaming" : "/default/desktop";
+// 3.5.3 (Living room, docs/eternal/LIVING-ROOM.md): the Startup mode choice became one clearly named switch, Boot into
+// Core (the agent's GET/POST /core/boot through main.py core_boot / core_boot_set). It reads what the PC does today and
+// changes nothing until it is pressed; each change is asked first. On: Gaming Mode and Big Picture start after Windows signs
+// in, from Core's startup entry, with the Windows shell left alone (Settings > Core never makes Core the shell). Off: the
+// desktop at sign-in. An older setup that made Core the sign-in shell shows as on and says so; turning it off gives
+// Windows its own shell back.
 export function StartupModeControl({ locale }: { locale: string }) {
   const words = core3420Copy(locale);
-  const [mode, setMode] = useState<StartupMode | undefined>(undefined);
+  const living = livingCopy(locale);
+  const [boot, setBoot] = useState<BootState | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let alive = true;
-    void fetch(`${API_BASE}/status`).then(response => response.ok ? response.json() : undefined).then((status: any) => {
-      if (alive && (status?.defaultMode === "Gaming" || status?.defaultMode === "Desktop")) setMode(status.defaultMode);
-    }).catch(() => {});
+    void backendCall<[], unknown>("core_boot").then(answer => { if (alive) setBoot(parseBoot(answer)); }).catch(() => {});
     return () => { alive = false; };
   }, []);
-  const choose = async (next: StartupMode) => {
-    if (busy || next === mode) return;
+  const apply = (on: boolean) => {
     setBusy(true);
-    try {
-      const response = await fetch(`${API_BASE}${startupRoute(next)}`, { method: "POST" });
-      const result: any = response.ok ? await response.json().catch(() => ({})) : undefined;
-      if (result && result.ok !== false) setMode(result.status?.defaultMode === "Gaming" || result.status?.defaultMode === "Desktop" ? result.status.defaultMode : next);
-    } catch { /* The control keeps the mode the agent has. */ }
-    finally { setBusy(false); }
+    void backendCall<[boolean, number], unknown>("core_boot_set", on, 1).then(answer => { const next = parseBoot(answer); if (next) setBoot(next); })
+      .catch(() => {}).finally(() => setBusy(false));
   };
-  return <div data-core-startup-mode="">
+  const ask = (on: boolean) => {
+    if (busy || !boot) return;
+    const { showModal, ConfirmModal } = DFL as any;
+    if (typeof showModal !== "function" || !ConfirmModal) return;
+    showModal(<ConfirmModal strTitle={on ? living.bootOnTitle : living.bootOffTitle} strOKButtonText={living.confirm} strCancelButtonText={living.cancel} onOK={() => apply(on)}>
+      {on ? living.bootOnBody : living.bootOffBody}
+    </ConfirmModal>);
+  };
+  return <div data-core-startup-mode="" data-core-boot={boot ? boot.route : ""}>
     <style>{css3420}</style>
     <div className="core-group-head">{words.startupMode}</div>
-    <Focusable className="core-segmented" flow-children="row">
-      {(["Gaming", "Desktop"] as StartupMode[]).map(value => <DialogButton key={value} className="core-segment" aria-pressed={mode === value} disabled={busy || mode === undefined}
-        onClick={() => void choose(value)}>{value === "Gaming" ? words.gamingMode : words.desktopMode}</DialogButton>)}
-    </Focusable>
+    <KitPage>
+      <KitToggle testId="boot-into-core" label={living.boot} description={bootDescription(boot, living)} checked={boot?.on === true} disabled={busy || !boot} onChange={on => ask(on)} />
+    </KitPage>
     <div className="core-group-head">{words.sleepTv}</div>
   </div>;
 }

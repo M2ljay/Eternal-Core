@@ -20,6 +20,10 @@ public sealed class GamingSettings
 
 	public bool CloseExplorerInGamingMode { get; set; }
 
+	// Eternal Core 3.5.3 (Boot into Core, docs/eternal/LIVING-ROOM.md): Gaming Mode at sign-in was turned on from Settings >
+	// Core, so the sign-in leaves the Windows shell alone (Core starts from its startup entry, never as the shell).
+	public bool BootKeepsWindowsShell { get; set; }
+
 	public bool AllowExplorerCloseInGamingMode { get; set; }
 
 	public bool RestoreExplorerOnDesktop { get; set; } = true;

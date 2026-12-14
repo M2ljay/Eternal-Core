@@ -140,6 +140,52 @@ internal static class WindowsSpeakers
 	// IAudioEndpointVolume does not care about the endpoint's direction).
 	internal static bool SetMute(string id, bool mute) => WindowsMicrophone.SetMute(id, mute);
 
+	// 3.5.3 (Living room, LivingRoom.Windows.cs): each active output's master volume (0-100), and one output's volume set.
+	internal static IReadOnlyDictionary<string, int> Volumes()
+	{
+		var result = new Dictionary<string, int>(StringComparer.Ordinal);
+		WindowsMicrophone.IMMDeviceEnumerator? enumerator = null;
+		WindowsMicrophone.IMMDeviceCollection? collection = null;
+		try
+		{
+			enumerator = CreateEnumerator();
+			if (enumerator.EnumAudioEndpoints(FlowRender, DeviceStateActive, out collection) != 0 || collection is null || collection.GetCount(out uint count) != 0) return result;
+			for (uint index = 0; index < count && index < 64; index++)
+			{
+				if (collection.Item(index, out WindowsMicrophone.IMMDevice? device) != 0 || device is null) continue;
+				try
+				{
+					if (device.GetId(out string? id) != 0 || string.IsNullOrEmpty(id)) continue;
+					WithVolume(device, volume => { if (volume.GetMasterVolumeLevelScalar(out float level) == 0) result[id] = (int)Math.Round(Math.Clamp(level, 0f, 1f) * 100f); });
+				}
+				finally { WindowsMicrophone.Release(device); }
+			}
+		}
+		catch (Exception error) when (error is COMException or InvalidCastException or TypeLoadException) { }
+		finally { WindowsMicrophone.Release(collection); WindowsMicrophone.Release(enumerator); }
+		return result;
+	}
+
+	internal static bool SetVolume(string id, int percent)
+	{
+		WindowsMicrophone.IMMDeviceEnumerator? enumerator = null;
+		WindowsMicrophone.IMMDevice? device = null;
+		try
+		{
+			enumerator = CreateEnumerator();
+			if (enumerator.GetDevice(id, out device) != 0 || device is null) return false;
+			bool done = false;
+			WithVolume(device, volume =>
+			{
+				Guid context = Guid.Empty;
+				done = volume.SetMasterVolumeLevelScalar(Math.Clamp(percent, 0, 100) / 100f, ref context) >= 0;
+			});
+			return done;
+		}
+		catch (Exception error) when (error is COMException or InvalidCastException or TypeLoadException) { return false; }
+		finally { WindowsMicrophone.Release(device); WindowsMicrophone.Release(enumerator); }
+	}
+
 	private static (string? Name, int FormFactor) Properties(WindowsMicrophone.IMMDevice device)
 	{
 		WindowsMicrophone.IPropertyStore? store = null;
