@@ -14,7 +14,7 @@
 // - controller / controller-off: crimson / slate #CBD5E1, the controller's picture from the PC or a drawn glyph.
 // Pure apart from its imports (coreRarity, core3501Locale, coreNotifyTypes, also pure): tests/core3501-toasts.test.mjs loads it alone.
 
-import { RARITY_COLOURS, celebratedTier, rarityPercentText, rarityTier, type RarityTier } from "./coreRarity";
+import { RARITY_COLOURS, celebratedTier, isRarityTier, rarityPercentText, rarityTier, type RarityTier } from "./coreRarity";
 import { toastWords } from "./core3501Locale";
 import { classifyNotification } from "./coreNotifyTypes";
 
@@ -80,9 +80,12 @@ export function decorateToast<T extends Record<string, any>>(payload: T, context
     if (percent === undefined && Number(payload?.appid) > 0 && context.steamRarity) {
       try { percent = context.steamRarity(Number(payload.appid), String(payload?.title ?? "")); } catch { percent = undefined; }
     }
-    const tier: RarityTier = rarityTier({ percent, mastered: tone === "mastery" || payload?.nova === true });
+    // 3.5.4: a sender that already placed its toast on the ladder (console trophies by grade, core3504Achieve.ts) keeps its
+    // tier and kicker.
+    const own = isRarityTier(payload?.tier) && typeof payload?.kicker === "string" && payload.kicker !== "";
+    const tier: RarityTier = own ? payload.tier : rarityTier({ percent, mastered: tone === "mastery" || payload?.nova === true });
     out.tier = tier;
-    out.kicker = achievementKicker(tier, percent, tone === "hardcore", words);
+    out.kicker = own ? String(payload.kicker).slice(0, 120) : achievementKicker(tier, percent, tone === "hardcore", words);
     out.celebrate = celebratedTier(tier);
     // A RetroAchievements hardcore unlock keeps its badge when it is also the Mastery.
     if (tone === "hardcore" || payload?.hardcore === true) out.badge = words.hardcore;

@@ -181,7 +181,8 @@ test("achievements: Steam's unlocks and progress, The Collector's bridge read de
   const tab = source("CoreAchievementsTab.tsx");
   assert.match(tab, /window\.addEventListener\(COLLECTOR_ACHIEVEMENTS_READY, ready\)/, "a bridge that registers later is read");
   // 3.3.15 (HomeAchievementsV2): the source named in full on the cover, a gunmetal track with a crimson fill.
-  assert.match(tab, /export const sourceName = \(source: string\) => source === "ra" \? "RetroAchievements" : "Steam"/, "the source in full");
+  // 3.5.4: the console sources (PlayStation 3, PlayStation 4, Xbox 360) are named in full between the two.
+  assert.match(tab, /export const sourceName = \(source: string\) => source === "ra" \? "RetroAchievements" : isLocalSource\(source\) \? SOURCE_NAMES\[source\] : "Steam"/, "the source in full");
   assert.match(tab, /\.core-ach-track i\{display:block;height:\$\{L\.trackPx\}px;background:#E0314A !important;border-radius:999px\}/, "crimson progress (3.4.8: a pill)");
   assert.deepEqual([...source("coreAchievements.ts").matchAll(/export const (\w+_KEY) = "([^"]+)"/g)].map(m => m[2]), ["core.home.achievementRarity.v1", "core.home.achievements.v1"],
     "the only storage: the rarity cache and the last model");

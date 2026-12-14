@@ -19,6 +19,8 @@ import { coreNote } from "./coreNotes";
 import { favoriteArt } from "./coreFavoriteArt";
 import { RARITY_ATTRIBUTE, rarityCss, rarityStyle, rarityTier, type RarityTier } from "./coreRarity"; // 3.5.1 (Mark V)
 import { toastWords } from "./core3501Locale";
+import { localHomeRows } from "./Core3504AchieveUi"; // 3.5.4 (console achievements)
+import { SOURCE_CHIPS, SOURCE_NAMES, isLocalSource } from "./core3504Achieve";
 
 const { Focusable, Navigation } = DFL as any;
 
@@ -102,7 +104,9 @@ ${rarityCss(".core-ach-row")}
 
 // 3.5.1: the tier of one row of the Achievements tab: an unlock by its rarity (and a RetroAchievements Mastery), the
 // next achievement to earn is Progress.
-export function unlockTier(unlock: { rarity?: number; mastered?: boolean }): RarityTier {
+export function unlockTier(unlock: { rarity?: number; mastered?: boolean; tier?: RarityTier }): RarityTier {
+  // 3.5.4: a console trophy carries its tier (its grade on the ladder, core3504Achieve.ts).
+  if (unlock.tier) return unlock.tier;
   return rarityTier({ percent: unlock.rarity, mastered: unlock.mastered === true });
 }
 function RarityPill({ tier, locale }: { tier: RarityTier; locale: string }) {
@@ -186,8 +190,11 @@ export async function loadAchievements(partial?: (model: AchievementsModel) => v
     withTimeout(bridgeRead(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock), TIMEOUT_MS).then(read => read ?? timedOut),
     withTimeout(bridgeRead(bridge, "getClosestToComplete", CLOSEST_LIMIT, raNearlyDone), TIMEOUT_MS).then(read => read ?? timedOut),
   ]);
-  const raRecent: Unlock[] = raRecentRead.items, raClosest: NearlyDone[] = raClosestRead.items;
-  const all = [...steam.flat(), ...(raRecent ?? [])];
+  const raRecent: Unlock[] = raRecentRead.items;
+  // 3.5.4: the console sources on this PC (RPCS3, shadPS4, Xenia), read by the backend; nothing when they are off.
+  const local = (await withTimeout(localHomeRows(), TIMEOUT_MS)) ?? { recent: [], closest: [] };
+  const raClosest: NearlyDone[] = [...raClosestRead.items, ...local.closest];
+  const all = [...steam.flat(), ...(raRecent ?? []), ...local.recent];
   const progressSoFar = () => [...answers.values()].map(({ game, answer }) => steamProgress(answer, { appid: game.appid, name: game.name || nameOf(game.appid) })).filter((entry): entry is NearlyDone => !!entry);
   const report = () => { try { partial?.({ recent: mergeUnlocks([all]), closest: mergeClosest([uniqueClosest([steamClosest(cache, nameOf), progressSoFar(), raClosest ?? []])]), month: monthUnlocks(all, Date.now()) }); } catch { /* The final model still comes. */ } };
   report();
@@ -220,7 +227,7 @@ export async function loadAchievements(partial?: (model: AchievementsModel) => v
     steam: { games: askedCount, answered: answers.size, unlocks: steamUnlockCount,
       progress: uniqueClosest([steamClosest(cache, nameOf), asked]).length, cache: cacheSize },
     ra: { bridge: bridge ? `v${Number.isInteger((bridge as any).version) ? (bridge as any).version : "?"}` : "absent",
-      recent: { status: raRecentRead.status, raw: raRecentRead.raw, read: raRecent.length }, closest: { status: raClosestRead.status, raw: raClosestRead.raw, read: raClosest.length } },
+      recent: { status: raRecentRead.status, raw: raRecentRead.raw, read: raRecent.length }, closest: { status: raClosestRead.status, raw: raClosestRead.raw, read: raClosestRead.items.length } },
   };
   const lines = sourceLines(lastCounts);
   try { coreNote("home-achievements:steam", lines.steam); coreNote("home-achievements:ra", lines.ra); } catch { /* Diagnostics only. */ }
@@ -237,13 +244,15 @@ function Cover({ sources }: { sources: string[] }) {
   return src ? <img key={src} alt="" loading="lazy" src={src} onError={() => setFailed(n => n + 1)} /> : null;
 }
 const coverOf = (appId?: number) => { if (!appId) return []; try { const art = favoriteArt(appId, (window as any).appStore); return [...art.portrait, ...art.hero]; } catch { return []; } };
-export const sourceName = (source: string) => source === "ra" ? "RetroAchievements" : "Steam";
+export const sourceName = (source: string) => source === "ra" ? "RetroAchievements" : isLocalSource(source) ? SOURCE_NAMES[source] : "Steam";
 // 3.3.15 (Vonn's review of the Achievements tab: the source's dark box over the art, missing on one cover, a stray dot on
 // another): nothing is laid over a cover. The source is a small chip at the start of the stats line instead: "RA" for
 // RetroAchievements, Steam's glyph for Steam (12 px, uppercase, raised gunmetal, steel). The full name stays for screen
 // readers (aria-label).
 // Steam's glyph: Simple Icons' "steam" through react-icons (already bundled for the dashboard).
 export function SourceChip({ source }: { source: string }) {
+  // 3.5.4: PS3, PS4 and 360 for the console sources.
+  if (isLocalSource(source)) return <span className="core-ach-chip" aria-label={sourceName(source)} data-source={source}>{SOURCE_CHIPS[source]}</span>;
   return source === "ra"
     ? <span className="core-ach-chip" aria-label={sourceName(source)} data-source="ra">RA</span>
     : <span className="core-ach-chip" aria-label={sourceName(source)} data-source="steam"><SiSteam aria-hidden="true" /></span>;

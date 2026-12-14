@@ -46,6 +46,7 @@ import { FOCUS_STRIP_TITLE_CLASS, propsChain, tileNamesStrip, titleOf as stripTi
 import { checks3503Players } from "./core3503Players";
 import { checks3504GameSettings } from "./core3504GameSettings";
 import { checksHome3504 } from "./core3504Home"; // 3.5.4 (the Home pane)
+import { checks3504Achieve } from "./core3504Achieve"; // 3.5.4 (console achievement sources)
 // 3.4.28 (agent m4/3428-perf): AW5 (core3428Perf.ts).
 import { checks3428Perf } from "./core3428Perf";
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -671,6 +672,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
     ...checks3503Players(doc), // 3.5.3 (Quick switch and Players: quickSwitch3503, players3503)
     ...checks3504GameSettings(doc), // 3.5.4 (Core game settings: gameSettings3504)
     ...checksHome3504(doc), // 3.5.4 (Quick Access > Home: homePane3504; core3504Home.ts)
+    ...checks3504Achieve(), // 3.5.4 (achievementSources3504: sources found, emulators detected, unlocks read)
     ...(dom.toggleColours ? checkToggles(doc, dom, dom.toggleColours) : []), ...checkSearchPill(doc)];
   let focused: any;
   try { focused = Array.from(doc.querySelectorAll(".gpfocus")).pop(); } catch { focused = undefined; }

@@ -53,6 +53,7 @@ import { initDeckyHost } from "./deckyHost";
 import { call as controlCall } from "./controlBackend";
 import { installCoreFold, showCoreToast } from "./coreFoldRuntime";
 import { installRaToasts, romGameRunning } from "./coreRaToasts"; // 3.5.1 (Mark V)
+import { installLocalAchievements } from "./Core3504AchieveUi"; // 3.5.4 (console achievements)
 import { collectorBridge } from "./coreAchievements";
 import { installPlayhubOnboarding, refreshOnboardingLocale } from "./onboardingIntegration";
 import { installQuickSettings } from "./quickSettings";
@@ -1549,6 +1550,9 @@ export default definePlugin(() => {
     every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
     log: line => console.info(line),
   }); return () => toaster3501.stop(); });
+  // 3.5.4 (Mark V): console achievements from RPCS3, shadPS4 and Xenia on this PC (Core3504AchieveUi.tsx): Core toasts while
+  // a shortcut game runs, the ROM page's trophies card. RetroAchievements stays above, through The Collector.
+  const stopLocalAchievements = deferHook("Console achievements", () => installLocalAchievements(() => currentLocale, payload => showCoreToast(payload)));
   const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })(), undefined, () => doNotDisturb.get()) ?? (() => {}));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
@@ -1914,7 +1918,7 @@ export default definePlugin(() => {
         () => { stopRouteEnsure?.(); deferredStart.stop(); }, stopCatalogPreload, // 3.5.2: what has not started yet never starts
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-        stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopLocalAchievements, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
