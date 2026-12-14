@@ -1,5 +1,7 @@
 # Mark V plan (draft, 10 Dec 2026)
 
+> Superseded as the working plan by [ROADMAP.md](ROADMAP.md) (14 Dec 2026); kept as the first draft's history.
+
 Mark IV closed with Core 3.4.28 (Vonn, 10 Dec). Mark IV made Core look and feel like a console. Mark V makes it a
 platform: fast, self-healing, safe to change, and with its own signature features. Draft for Vonn's and Gemini's
 review; nothing is built until the list is signed off.
