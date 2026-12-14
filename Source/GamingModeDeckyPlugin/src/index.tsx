@@ -35,6 +35,7 @@ import { core3420Copy } from "./core3420Locale";
 import { installPowerMenuPatch, setPowerBackdrop } from "./powerMenuPatch";
 import { CoreStars } from "./CoreStars";
 import { bigPictureDoc, stopCoreSleep, triggerCoreSleep } from "./coreSleepPlayer";
+import { sleepRoute, wakeToastGoesHome, WAKE_BEATS_MS } from "./core3503Living"; // 3.5.3 (Living room)
 import { initPlayhubQam } from "./qam";
 import { PlayhubQamToggle } from "./PlayhubQamToggle";
 import { getPlayhubDiscoverCopy, getModeQuestion } from "./qamLocale";
@@ -1586,6 +1587,13 @@ export default definePlugin(() => {
       else if (result.toast === "failed") toaster.toast({ title: copy.failed, body: copy.failedBody, duration: 5000 });
     },
   }));
+  const showHeartbeatToast = (answer: unknown) => {
+    const toast = heartbeatToast(answer, seenToasts);
+    if (!toast) return;
+    toaster.toast({ title: toast.title, body: toast.body, playSound: !toast.quiet, duration: 8000 });
+    // 3.5.3: the game the PC slept with is gone: Big Picture goes Home (the toast says why).
+    if (wakeToastGoesHome(toast.id)) { try { (DFL as any).Navigation?.Navigate?.("/library/home"); } catch { /* Stay where Steam is. */ } }
+  };
   const stopCoreHeartbeat = deferHook("Core heartbeat", () => installCoreHeartbeat({
     beat: () => {
       const ago = localInput?.secondsAgo();
@@ -1593,11 +1601,22 @@ export default definePlugin(() => {
     },
     schedule: (callback, delay) => window.setTimeout(callback, delay),
     cancel: timer => window.clearTimeout(timer as number),
-    onAnswer: answer => {
-      const toast = heartbeatToast(answer, seenToasts);
-      if (toast) toaster.toast({ title: toast.title, body: toast.body, playSound: !toast.quiet, duration: 8000 });
-    },
+    onAnswer: answer => showHeartbeatToast(answer),
   }));
+  // 3.5.3 (Living room): the agent decides what a wake means (the game back in front with "Welcome back", or Home when the
+  // game did not survive the sleep) and hands the toast over in a heartbeat answer; after Steam's resume event the plugin
+  // asks at once and a few times after, instead of waiting for the 30 s beat.
+  const stopWakeBeats = installOptionalHook("Wake beats", () => {
+    const timers: number[] = [];
+    const beat = () => { void controlCall<[], unknown>("core_heartbeat").then(answer => showHeartbeatToast(answer)).catch(() => {}); };
+    let registration: any;
+    try {
+      registration = (window as any).SteamClient?.System?.RegisterForOnResumeFromSuspend?.(() => {
+        for (const delay of WAKE_BEATS_MS) timers.push(window.setTimeout(beat, delay));
+      });
+    } catch { /* The 30 s beat still carries the toast. */ }
+    return () => { for (const timer of timers) window.clearTimeout(timer); try { registration?.unregister?.(); } catch { /* Gone. */ } };
+  });
   // Batch 1 (B9): games at 100% achievements join the Steam collection "Completed" (src/autoCompleted.ts).
   let completedSettings: { at: number; value: CompletedSettings } | undefined;
   const stopAutoCompleted = deferHook("Auto-Completed", () => installAutoCompleted({
@@ -1802,7 +1821,16 @@ export default definePlugin(() => {
     // 3.4.20 (X2): and the Starfield List's words (its subtitles, the POWER kicker, the inline confirm).
     () => (coreUiSetting.get() ? { sleep: coreQamCopy(currentLocale).sleep, restart: coreQamCopy(currentLocale).restart, shutdown: coreQamCopy(currentLocale).turnOff, starfield: core3420Copy(currentLocale) } : undefined),
     // 3.4.8: Sleep plays Core's sleep sequence, then calls Steam's own suspend (coreSleepPlayer.ts); Core UI off: Steam's.
+    // 3.5.3 (Living room): with a game running, Sleep goes to the agent: Windows sleeps with the game left open, and on wake
+    // the game comes back to the front (core3503Living.ts sleepRoute). Big Picture is not on screen then, so no sleep
+    // sequence. If the agent does not answer "ok", Steam's own suspend as before.
     (suspend) => {
+      const running = currentSteamGame();
+      if (sleepRoute(running) === "game") {
+        try { (DFL as any).Navigation?.CloseSideMenus?.(); } catch { /* Windows closes them by sleeping. */ }
+        void controlCall<[number], any>("core_sleep_with_game", running).then(answer => { if (answer?.ok !== true) suspend(); }).catch(() => suspend());
+        return;
+      }
       if (!coreUiSetting.get()) { suspend(); return; }
       triggerCoreSleep(bigPictureDoc(), suspend, line => console.info(line), { closeMenus: () => { (DFL as any).Navigation?.CloseSideMenus?.(); } });
     },
@@ -1856,7 +1884,7 @@ export default definePlugin(() => {
         () => { stopRouteEnsure?.(); deferredStart.stop(); }, stopCatalogPreload, // 3.5.2: what has not started yet never starts
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopMotion3425, stopSearchPage, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,

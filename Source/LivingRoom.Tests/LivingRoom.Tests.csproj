@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Eternal Core 3.5.3, Living room (docs/eternal/LIVING-ROOM.md): the pure half (settings per game, sleep with a game
+         running, Boot into Core) and the profiles it extends. The agent's Windows calls and wiring build only in CI; the
+         tests read their sources for the wiring rules. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/LivingRoom.cs" Link="LivingRoom.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/QuickSettings.cs" Link="QuickSettings.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/QuickDisplay.cs" Link="QuickDisplay.cs" />
+    <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
+    <!-- The console backup copies Core's data folder: quick-settings.json must be in it. -->
+    <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
+    <Compile Include="../Shared/CoreSafetyGate.cs" Link="CoreSafetyGate.cs" />
+    <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
+  </ItemGroup>
+</Project>

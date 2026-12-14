@@ -109,8 +109,13 @@ public sealed class ModeManager
 			throw new InvalidOperationException("Boot mode could not be applied: " + applied.Message);
 		}
 		ModeKind modeKind = ((!requestedNextBootMode.HasValue) ? mode : config.DefaultMode);
-		_shellTools.SetShellForMode(modeKind);
-		_logger.Info($"Future sign-in shell set to {modeKind}.");
+		// 3.5.3 (Boot into Core): turned on from Settings > Core, the sign-in shell is never written (BootIntoCorePolicy).
+		if (BootIntoCorePolicy.WriteShellAtBoot(modeKind == ModeKind.Gaming, _store.LoadConfig().Gaming.BootKeepsWindowsShell))
+		{
+			_shellTools.SetShellForMode(modeKind);
+			_logger.Info($"Future sign-in shell set to {modeKind}.");
+		}
+		else _logger.Info("Boot into Core: the Windows shell is left as it is (Core starts from its startup entry).");
 		}
 		finally
 		{
@@ -221,6 +226,7 @@ public sealed class ModeManager
 			ModeConfig modeConfig = _store.LoadConfig();
 			modeConfig.DefaultMode = mode;
 			modeConfig.NextBootMode = null;
+			modeConfig.Gaming.BootKeepsWindowsShell = false; // 3.5.3: this route writes the shell itself
 			_store.SaveConfig(modeConfig);
 			_shellTools.SetShellForMode(mode);
 			return ApiResult.Success($"Default startup mode set to {mode}.", GetStatus());
@@ -229,6 +235,31 @@ public sealed class ModeManager
 		{
 			_logger.Error($"Failed to set default mode to {mode}.", ex);
 			return ApiResult.Failure("Could not set default startup mode: " + ex.Message, GetStatus());
+		}
+	}
+
+	// Eternal Core 3.5.3: Settings > Core > Power > Boot into Core (BootIntoCorePolicy). On: Gaming Mode at sign-in, through
+	// Core's startup entry; the Windows shell is not written. Off: the desktop at sign-in, and Core's own per-user shell
+	// entry (an older setup's) removed if it is there, which gives Windows its own shell back. Turning it on when it is
+	// already on changes nothing, so today's startup stays as it is until the setting is used.
+	internal ApiResult SetBootIntoCore(bool on, string? currentShell)
+	{
+		try
+		{
+			ModeConfig config = _store.LoadConfig();
+			BootChange change = BootIntoCorePolicy.Plan(config.DefaultMode == ModeKind.Gaming, currentShell, on);
+			if (!change.Changed) return ApiResult.Success(on ? "Boot into Core is already on." : "Boot into Core is already off.", GetStatus());
+			config.DefaultMode = change.GamingDefault ? ModeKind.Gaming : ModeKind.Desktop;
+			config.NextBootMode = null;
+			config.Gaming.BootKeepsWindowsShell = change.KeepsWindowsShell;
+			_store.SaveConfig(config);
+			if (change.RestoreExplorerShell) _shellTools.RestoreExplorerShell();
+			return ApiResult.Success(on ? "Boot into Core on: Gaming Mode starts after Windows signs in." : "Boot into Core off: Windows starts on the desktop.", GetStatus());
+		}
+		catch (Exception ex)
+		{
+			_logger.Error("Boot into Core could not be changed.", ex);
+			return ApiResult.Failure("Could not change Boot into Core: " + ex.Message, GetStatus());
 		}
 	}
 

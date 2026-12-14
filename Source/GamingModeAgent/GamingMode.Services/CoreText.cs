@@ -456,6 +456,52 @@ internal static class CoreText
 			"Уже {0} — хороший момент, чтобы сохраниться.",
 		},
 		// Batch 2: sleep after streaming, one minute before the PC sleeps ({0} = minutes left). A Steam toast.
+		// 3.5.3 (Living room): after a wake with a game running (MarkIIIHost.LivingRoom.cs).
+		["living.welcomeBack"] = new[]
+		{
+			"Bentornato.",
+			"Welcome back.",
+			"Bienvenido de nuevo.",
+			"Bon retour.",
+			"Willkommen zurück.",
+			"Bem-vindo de volta.",
+			"З поверненням.",
+			"欢迎回来。",
+			"おかえりなさい。",
+			"다시 오신 것을 환영해요.",
+			"वापसी पर स्वागत है।",
+			"С возвращением.",
+		},
+		["living.gameClosed"] = new[]
+		{
+			"{0} si è chiuso mentre il PC era in sospensione. Sei di nuovo nella Home.",
+			"{0} closed while the PC was asleep. You're back on Home.",
+			"{0} se cerró mientras el PC estaba en suspensión. Has vuelto a Inicio.",
+			"{0} s'est fermé pendant la mise en veille du PC. Te revoilà sur l'accueil.",
+			"{0} wurde geschlossen, während der PC im Standby war. Du bist wieder auf der Startseite.",
+			"{0} fechou enquanto o PC estava em suspensão. Você voltou ao Início.",
+			"{0} закрилася, поки ПК спав. Ви знову на головному екрані.",
+			"{0} 在电脑睡眠时已关闭。已回到主页。",
+			"PC のスリープ中に {0} が終了しました。ホームに戻りました。",
+			"PC가 절전 중일 때 {0}이(가) 종료되었어요. 홈으로 돌아왔어요.",
+			"PC के स्लीप में रहते {0} बंद हो गया। आप होम पर वापस हैं।",
+			"{0} закрылась, пока ПК спал. Вы снова на главном экране.",
+		},
+		["living.theGame"] = new[]
+		{
+			"Il gioco",
+			"The game",
+			"El juego",
+			"Le jeu",
+			"Das Spiel",
+			"O jogo",
+			"Гра",
+			"游戏",
+			"ゲーム",
+			"게임",
+			"गेम",
+			"Игра",
+		},
 		["streamsleep.soon"] = new[]
 		{
 			"Nessuno sta giocando: Core va in sospensione tra {0} min. Premi un tasto per tenerlo sveglio.",

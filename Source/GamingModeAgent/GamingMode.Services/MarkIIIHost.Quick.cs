@@ -56,14 +56,25 @@ internal sealed partial class MarkIIIHost
 		QuickSettingsState state;
 		lock (_quickSync) state = _quick;
 		uint appId = RunningAppId();
-		if (state.Applied is null && (appId == 0 || !QuickSettingsPolicy.Profile(state, appId).Hdr)) return; // nothing to do: no display call
+		// 3.5.3 (Living room): the display mode, sound output and volume first (MarkIIIHost.LivingRoom.cs); after a wake, the
+		// game's settings are set again once (reapply).
+		bool reapply = TakeLivingReapply(appId);
+		state = CheckLivingLocked(state, appId, reapply);
+		if (state.Applied is null && (appId == 0 || QuickHdrPolicy.Wanted(QuickSettingsPolicy.Profile(state, appId)) is null)) return; // nothing to do: no display call
 		(bool supported, bool on) = WindowsDisplays.PrimaryHdr();
+		if (reapply && QuickHdrPolicy.Reapply(state, appId, supported, on) is bool again)
+		{
+			bool done = WindowsDisplays.SetPrimaryHdr(again);
+			_logger.Info($"Quick settings: HDR {(again ? "on" : "off")} again after waking: {(done ? "done" : "Windows refused")}.");
+			if (done) on = again;
+		}
 		(bool? set, QuickHdrApplied? applied) = QuickHdrPolicy.Step(state, appId, supported, on);
 		if (set is bool value)
 		{
 			bool done = WindowsDisplays.SetPrimaryHdr(value);
-			_logger.Info($"Quick settings: HDR {(value ? "on" : "off")} {(appId != 0 && value ? $"for {QuickGameName(appId) ?? appId.ToString()}" : "after the game")}: {(done ? "done" : "Windows refused")}.");
-			if (!done && value) applied = null;
+			bool forGame = applied is { } now && now.AppId == appId && appId != 0;
+			_logger.Info($"Quick settings: HDR {(value ? "on" : "off")} {(forGame ? $"for {QuickGameName(appId) ?? appId.ToString()}" : "after the game")}: {(done ? "done" : "Windows refused")}.");
+			if (!done && forGame) applied = null;
 		}
 		if (applied != state.Applied) SaveQuick(state with { Applied = applied });
 	}
@@ -112,8 +123,8 @@ internal sealed partial class MarkIIIHost
 			QuickSettingsState state;
 			lock (_quickSync) state = _quick;
 			SaveQuick(QuickSettingsPolicy.Update(state, request, QuickGameName(request.AppId)));
-			// A profile changed for the game running now takes effect at once (the next loop tick would too, 5 s later).
-			if (request.AppId == RunningAppId()) CheckQuick();
+			// A profile changed for the game running now takes effect at once (3.5.3: what the old profile set is put back first).
+			if (request.AppId == RunningAppId()) RearmRunningGame(request.AppId);
 			return Results.Json(QuickView());
 		}));
 	}

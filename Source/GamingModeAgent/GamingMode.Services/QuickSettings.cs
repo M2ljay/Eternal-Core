@@ -26,6 +26,14 @@ internal sealed record QuickGameProfile
 	public bool AntiLag { get; init; }
 	public bool Lossless { get; init; }
 	public bool Hdr { get; init; }
+	// 3.5.3 (Living room, docs/eternal/LIVING-ROOM.md): HDR off for this game (Hdr wins when both are set; Clean keeps one);
+	// the display mode (a QuickDisplayPolicy choice id), the sound output (a Windows endpoint id and its name) and the
+	// volume (0-100) the game starts with. Each is put back when the game ends (LivingRoomPolicy).
+	public bool HdrOff { get; init; }
+	public string? Display { get; init; }
+	public string? AudioOutput { get; init; }
+	public string? AudioOutputName { get; init; }
+	public int? Volume { get; init; }
 }
 
 // Per-game HDR for the game running now: the game, HDR before it started, what Core set (null: nothing, HDR was already
@@ -38,11 +46,16 @@ internal sealed record QuickSettingsState
 	public string Overlay { get; init; } = "off";
 	public Dictionary<string, QuickGameProfile> Games { get; init; } = new(StringComparer.Ordinal);
 	public QuickHdrApplied? Applied { get; init; }
+	// 3.5.3: what the running game's settings changed (and what to put back), and the game the PC went to sleep with.
+	public LivingApplied? Living { get; init; }
+	public LivingSleep? Sleep { get; init; }
 }
 
 internal sealed record QuickSetRequest(bool? Hdr, string? Overlay);
 
-internal sealed record QuickGameRequest(uint AppId, bool? Enabled, bool FrameLimitGiven, int? FrameLimit, bool? AntiLag, bool? Lossless, bool? Hdr);
+internal sealed record QuickGameRequest(uint AppId, bool? Enabled, bool FrameLimitGiven, int? FrameLimit, bool? AntiLag, bool? Lossless, bool? Hdr,
+	bool? HdrOff = null, bool DisplayGiven = false, string? Display = null, bool AudioGiven = false, string? AudioOutput = null, string? AudioOutputName = null,
+	bool VolumeGiven = false, int? Volume = null);
 
 internal static class QuickSettingsPolicy
 {
@@ -71,9 +84,23 @@ internal static class QuickSettingsPolicy
 		var games = new Dictionary<string, QuickGameProfile>(StringComparer.Ordinal);
 		foreach ((string key, QuickGameProfile profile) in (state.Games ?? new()).Take(MaxGames))
 			if (ValidAppId(key, out uint _) && profile is not null)
-				games[key] = profile with { FrameLimit = profile.FrameLimit is int limit && limit is >= MinFrameLimit and <= MaxFrameLimit ? limit : null, Name = Short(profile.Name) };
-		return state with { Overlay = OverlayLevels.Contains(state.Overlay) ? state.Overlay : "off", Games = games };
+				games[key] = profile with
+				{
+					FrameLimit = profile.FrameLimit is int limit && limit is >= MinFrameLimit and <= MaxFrameLimit ? limit : null, Name = Short(profile.Name),
+					HdrOff = profile.HdrOff && !profile.Hdr,
+					Display = ValidDisplay(profile.Display) ? profile.Display : null,
+					AudioOutput = ValidEndpoint(profile.AudioOutput) ? profile.AudioOutput : null,
+					AudioOutputName = ValidEndpoint(profile.AudioOutput) ? Short(profile.AudioOutputName) : null,
+					Volume = profile.Volume is int volume && volume is >= 0 and <= 100 ? volume : null,
+				};
+		return state with { Overlay = OverlayLevels.Contains(state.Overlay) ? state.Overlay : "off", Games = games, Living = LivingRoomPolicy.Clean(state.Living), Sleep = LivingSleepPolicy.Clean(state.Sleep) };
 	}
+
+	// 3.5.3: a display mode is one of Quick Access' TV-first choices; a sound output is Windows' endpoint id as Core Audio
+	// gives it ("{0.0.0.00000000}.{guid}"): printable, at most 200 characters.
+	internal static bool ValidDisplay(string? id) => id is not null && QuickDisplayPolicy.Choices.Any(choice => choice.Id == id);
+
+	internal static bool ValidEndpoint(string? id) => id is { Length: > 0 and <= 200 } && id.All(c => c > ' ' && c < '\u007f');
 
 	internal static bool ValidAppId(string? text, out uint appId) =>
 		uint.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out appId) && appId > 0;
@@ -105,9 +132,11 @@ internal static class QuickSettingsPolicy
 	}
 
 	// POST /core/quick/game {appId, enabled?, frameLimit? (30-300, or null to clear), antiLag?, lossless?, hdr?}.
+	// 3.5.3 (Living room): hdrMode? ("on" | "off" | "keep"; not together with hdr), display? (a choice id, null or "" clears),
+	// audioOutput? (an endpoint id, null or "" clears), audioOutputName?, volume? (0-100, null clears).
 	internal static (QuickGameRequest? Request, string? Error) ParseGame(IReadOnlyDictionary<string, string?>? body)
 	{
-		if (body is null || body.Keys.Any(key => key is not ("appId" or "enabled" or "frameLimit" or "antiLag" or "lossless" or "hdr"))) return (null, "bad-request");
+		if (body is null || body.Keys.Any(key => key is not ("appId" or "enabled" or "frameLimit" or "antiLag" or "lossless" or "hdr" or "hdrMode" or "display" or "audioOutput" or "audioOutputName" or "volume"))) return (null, "bad-request");
 		if (!body.TryGetValue("appId", out string? id) || !ValidAppId(id, out uint appId)) return (null, "bad-request");
 		string? error = null;
 		bool? enabled = Bool(body, "enabled", ref error), antiLag = Bool(body, "antiLag", ref error), lossless = Bool(body, "lossless", ref error), hdr = Bool(body, "hdr", ref error);
@@ -118,7 +147,36 @@ internal static class QuickSettingsPolicy
 			if (int.TryParse(limitText, NumberStyles.None, CultureInfo.InvariantCulture, out int value) && value is >= MinFrameLimit and <= MaxFrameLimit) limit = value;
 			else error = "bad-request";
 		}
-		return error is null ? (new QuickGameRequest(appId, enabled, limitGiven, limit, antiLag, lossless, hdr), null) : (null, error);
+		bool? hdrOff = hdr == true ? false : null;
+		if (body.TryGetValue("hdrMode", out string? mode))
+		{
+			if (hdr is not null) error = "bad-request";
+			switch (mode)
+			{
+				case "on": hdr = true; hdrOff = false; break;
+				case "off": hdr = false; hdrOff = true; break;
+				case "keep": hdr = false; hdrOff = false; break;
+				default: error = "bad-request"; break;
+			}
+		}
+		bool displayGiven = body.TryGetValue("display", out string? display);
+		if (string.IsNullOrEmpty(display)) display = null;
+		else if (!ValidDisplay(display)) error = "bad-request";
+		bool audioGiven = body.TryGetValue("audioOutput", out string? audio);
+		if (string.IsNullOrEmpty(audio)) audio = null;
+		else if (!ValidEndpoint(audio)) error = "bad-request";
+		body.TryGetValue("audioOutputName", out string? audioName);
+		if (audioName is { Length: > 200 }) error = "bad-request";
+		bool volumeGiven = body.TryGetValue("volume", out string? volumeText);
+		int? volume = null;
+		if (volumeGiven && volumeText is not null)
+		{
+			if (int.TryParse(volumeText, NumberStyles.None, CultureInfo.InvariantCulture, out int level) && level is >= 0 and <= 100) volume = level;
+			else error = "bad-request";
+		}
+		return error is null
+			? (new QuickGameRequest(appId, enabled, limitGiven, limit, antiLag, lossless, hdr, hdrOff, displayGiven, display, audioGiven, audio, Short(audioName), volumeGiven, volume), null)
+			: (null, error);
 	}
 
 	internal static QuickGameProfile Profile(QuickSettingsState state, uint appId) =>
@@ -135,6 +193,11 @@ internal static class QuickSettingsPolicy
 			AntiLag = request.AntiLag ?? old.AntiLag,
 			Lossless = request.Lossless ?? old.Lossless,
 			Hdr = request.Hdr ?? old.Hdr,
+			HdrOff = request.Hdr == true ? false : request.HdrOff ?? old.HdrOff,
+			Display = request.DisplayGiven ? request.Display : old.Display,
+			AudioOutput = request.AudioGiven ? request.AudioOutput : old.AudioOutput,
+			AudioOutputName = request.AudioGiven ? (request.AudioOutput is null ? null : request.AudioOutputName ?? old.AudioOutputName) : old.AudioOutputName,
+			Volume = request.VolumeGiven ? request.Volume : old.Volume,
 		};
 		var games = new Dictionary<string, QuickGameProfile>(state.Games, StringComparer.Ordinal) { [request.AppId.ToString(CultureInfo.InvariantCulture)] = next };
 		// A profile that asks nothing is forgotten.
@@ -143,9 +206,13 @@ internal static class QuickSettingsPolicy
 	}
 
 	// The answer of GET/POST /core/quick and POST /core/quick/game (the contract the Quick Access > Core panel reads).
-	internal static object View(bool hdrSupported, bool hdrOn, QuickSettingsState state, uint appId, string? name)
+	// 3.5.3 (Living room): with `options` (the display modes the screen offers and the sound outputs Windows lists), the game
+	// part also answers supported.{display, audio, volume}, profile.{hdrMode, display, audioOutput, audioOutputName,
+	// volume}, options.{displayModes, outputs} and running (whether this game is the one running now).
+	internal static object View(bool hdrSupported, bool hdrOn, QuickSettingsState state, uint appId, string? name, LivingOptions? options = null, bool running = true)
 	{
 		QuickGameProfile profile = appId == 0 ? new QuickGameProfile() : Profile(state, appId);
+		LivingOptions known = options ?? LivingOptions.None;
 		return new
 		{
 			hdr = new { supported = hdrSupported, on = hdrSupported && hdrOn },
@@ -154,8 +221,23 @@ internal static class QuickSettingsPolicy
 			{
 				appId = appId == 0 ? (uint?)null : appId,
 				name = appId == 0 ? null : Short(name) ?? profile.Name,
-				supported = new { frameLimit = false, antiLag = false, lossless = false, hdr = appId != 0 && hdrSupported },
-				profile = new { enabled = profile.Enabled, frameLimit = profile.FrameLimit, antiLag = profile.AntiLag, lossless = profile.Lossless, hdr = profile.Hdr },
+				running = appId != 0 && running,
+				supported = new
+				{
+					frameLimit = false, antiLag = false, lossless = false, hdr = appId != 0 && hdrSupported,
+					display = appId != 0 && known.DisplayModes.Count > 0, audio = appId != 0 && known.Outputs.Count > 0, volume = appId != 0 && known.Outputs.Count > 0,
+				},
+				profile = new
+				{
+					enabled = profile.Enabled, frameLimit = profile.FrameLimit, antiLag = profile.AntiLag, lossless = profile.Lossless, hdr = profile.Hdr,
+					hdrMode = profile.Hdr ? "on" : profile.HdrOff ? "off" : "keep",
+					display = profile.Display, audioOutput = profile.AudioOutput, audioOutputName = profile.AudioOutputName, volume = profile.Volume,
+				},
+				options = new
+				{
+					displayModes = known.DisplayModes.Select(choice => new { id = choice.Id, width = choice.Width, height = choice.Height, refreshHz = choice.RefreshHz }).ToArray(),
+					outputs = known.Outputs.Select(output => new { id = output.Id, name = output.Name }).ToArray(),
+				},
 			},
 		};
 	}
@@ -178,12 +260,20 @@ internal static class QuickHdrPolicy
 		}
 		if (applied is null && runningAppId != 0 && hdrSupported)
 		{
-			QuickGameProfile profile = QuickSettingsPolicy.Profile(state, runningAppId);
-			if (profile.Enabled && profile.Hdr) applied = now ? new QuickHdrApplied(runningAppId, true, null) : new QuickHdrApplied(runningAppId, false, true);
-			if (applied?.Set == true) set = true;
+			// 3.5.3: a profile can also ask for HDR off for its game (put back on when it ends, unless changed by hand).
+			if (Wanted(QuickSettingsPolicy.Profile(state, runningAppId)) is bool want) applied = now == want ? new QuickHdrApplied(runningAppId, now, null) : new QuickHdrApplied(runningAppId, now, want);
+			if (applied?.Set is bool value) set = value;
 		}
 		return (set, applied);
 	}
+
+	// What a profile asks of HDR: on, off, or nothing (null).
+	internal static bool? Wanted(QuickGameProfile profile) => !profile.Enabled ? null : profile.Hdr ? true : profile.HdrOff ? false : null;
+
+	// 3.5.3 (wake): the game's HDR again for the same game after the PC woke up (Windows or the TV may have changed it), unless
+	// the user switched it by hand during the game.
+	internal static bool? Reapply(QuickSettingsState state, uint runningAppId, bool hdrSupported, bool hdrOn) =>
+		state.Applied is { Released: false, Set: bool want } applied && applied.AppId == runningAppId && runningAppId != 0 && hdrSupported && hdrOn != want ? want : null;
 
 	// The user switched HDR by hand while a game runs: for that game Core neither sets HDR again nor puts it back.
 	internal static QuickSettingsState UserChanged(QuickSettingsState state, uint runningAppId, bool hdrBefore) =>

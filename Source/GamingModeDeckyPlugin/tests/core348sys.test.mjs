@@ -92,7 +92,8 @@ test("Q5. The agent's endpoints: local only, the one answer shape, HDR through W
   assert.match(host, /MapGet\("\/core\/quick", \(Func<HttpContext, IResult>\)\(context => Local\(context\)/);
   assert.match(policy, /hdr = new \{ supported = hdrSupported, on = hdrSupported && hdrOn \}/);
   assert.match(policy, /overlay = new \{ supported = true, levels = OverlayLevels, level = state\.Overlay \}/);
-  assert.match(policy, /supported = new \{ frameLimit = false, antiLag = false, lossless = false, hdr = appId != 0 && hdrSupported \}/);
+  // 3.5.3 (Living room): the same four answers, now beside display, audio and volume (tests/core3503-living.test.mjs).
+  assert.match(policy, /frameLimit = false, antiLag = false, lossless = false, hdr = appId != 0 && hdrSupported,/);
   assert.match(displays, /DeviceInfoGetAdvancedColorInfo2 = 15, DeviceInfoSetHdrState = 16/);
   assert.match(displays, /internal static bool SetPrimaryHdr\(bool enable\)/);
   assert.match(mark, /MapQuick\(app\);/);

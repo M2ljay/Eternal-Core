@@ -118,6 +118,9 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("PC clock: could not start; Health has no clock row until the next start.", error); }
 		try { StartQuick(); }
 		catch (Exception error) { _logger.Error("Quick settings: could not start; HDR and the overlay still switch, profiles start empty.", error); }
+		// 3.5.3 (Living room): the per-game settings follow the running game within a second (MarkIIIHost.LivingRoom.cs).
+		try { StartLiving(stopping); }
+		catch (Exception error) { _logger.Error("Living room: could not start the game-change check; the 5 s loop still applies per-game settings.", error); }
 		_ = Task.Run(() => LoopAsync(stopping));
 		// SystemEvents needs a thread it can own: subscribing from a pool (MTA) thread makes
 		// it create its own hidden window and message loop.
@@ -969,6 +972,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 			{
 				// Jarvis: the session (history, screen answer, any recording) is forgotten when the PC sleeps.
 				try { ClearJarvis("the PC went to sleep"); } catch (Exception error) { _logger.Error("Jarvis: could not clear the session before sleep.", error); }
+				// 3.5.3 (Living room): the game running now is noted, to bring it back to the front on wake.
+				try { NoteSleepWithGame(); } catch (Exception error) { _logger.Error("Living room: could not note the game before sleep.", error); }
 				bool forStream = _sleepingForStream;
 				if (!forStream) { try { RememberStreamAtSleep(); } catch (Exception error) { _logger.Error("Stream mode: could not note the stream before sleep.", error); } }
 				// Batch 2: Home Assistant hears "asleep" (bounded, the sleep does not wait for the broker).
@@ -1021,7 +1026,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("Batch 2: resume handling failed.", error); }
 		bool streamedAtSleep;
 		lock (_streamSync) streamedAtSleep = _streamSettings.StreamingAtSleep;
-		if (!gaming) { ClearStreamAtSleep(); return; }
+		if (!gaming) { ClearStreamAtSleep(); try { ClearSleepNote(); } catch { } return; }
 		StreamState streamNow = CheckStream();
 		NoteWakeTvOutcome(null);
 		TvSettings tv = config.Gaming.Tv ?? new TvSettings();
@@ -1044,6 +1049,9 @@ internal sealed partial class MarkIIIHost : IDisposable
 		// Console guards: after the TV wake, check Big Picture, the TV input and the network (once each).
 		try { StartWakeCheck(tvReady); }
 		catch (Exception error) { _logger.Error("Console guards: wake check could not start.", error); }
+		// 3.5.3 (Living room): the game the PC slept with back to the front, its settings set again, "Welcome back".
+		try { OnResumeLiving(tvReady); }
+		catch (Exception error) { _logger.Error("Living room: the wake back into the game could not start.", error); }
 		// No TV wake to make the stream decision: the note from before the sleep has done its job.
 		if (!wakeTv) ClearStreamAtSleep();
 		var decision = BootSequencePolicy.Decide(BootSequenceTrigger.Wake, config.Gaming.Splash.BootSequenceEnabled, config.Gaming.Splash.BootSoundEnabled,
@@ -1196,6 +1204,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapWindowsUpdates(app);
 		MapControllerWake(app);
 		MapQuick(app);
+		MapLivingRoom(app); // 3.5.3
 		MapJarvis(app);
 		MapLaunchIcons(app); // 3.5.2 (Warp)
 		MapEmulators(app);
