@@ -65,7 +65,9 @@ function writeSeen(store: Store, seen: Map<string, number>) {
 
 // Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
 // 3.4.15 (item 27): quiet, Do not disturb (coreDoNotDisturb.ts): while it answers true no plugin toast is shown.
-export function installToastFilter(host: any, store: Store, now: () => number = () => Date.now(), quiet: () => boolean = () => false): (() => void) | undefined {
+// 3.5.5: `rewrite` (core3505ErrorsRuntime.ts rewritePluginToast) sees every toast that is kept: a raw error in its body comes
+// back as Core's plain line, and null drops it (a repeat inside the dedupe window or past the rate limit).
+export function installToastFilter(host: any, store: Store, now: () => number = () => Date.now(), quiet: () => boolean = () => false, rewrite?: (data: any) => any): (() => void) | undefined {
   const toaster = host?.DeckyPluginLoader?.toaster;
   const original = toaster?.toast;
   if (!toaster || typeof original !== "function") return undefined;
@@ -75,7 +77,8 @@ export function installToastFilter(host: any, store: Store, now: () => number = 
     try { decision = toastDecision(data, seen, now()); writeSeen(store, seen); } catch { decision = "keep"; }
     try { if (quiet()) decision = "drop"; } catch { /* Shown. */ }
     if (decision === "drop") return { data, dismiss() {} };
-    const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
+    let next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
+    if (rewrite) { try { next = rewrite(next); } catch { /* As it was. */ } if (next === null) return { data, dismiss() {} }; }
     return original.call(this, next);
   };
   (wrapper as any).__coreToastFilter = true;

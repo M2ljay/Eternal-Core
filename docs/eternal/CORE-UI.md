@@ -5493,3 +5493,120 @@ Companion loaded, the note and its button open the plugin list; hide RPCS3's pop
 `%APPDATA%\GamingMode\emulator-backups\rpcs3`); in a PS3 game earn a trophy: one Core toast with the tier kicker and the
 chime, no RPCS3 pop-up; Home > Achievements shows it with the PS3 chip; a ROM page for that game shows the card; the tour
 note `achievementSources3504` lists what was found.
+
+## 3.5.5 Search everything and error toasts (Mark V Wave 1, branch m5/3505-search)
+
+### Search everything
+
+One search across the console, in two places that share one panel (`CoreSearch3505.tsx`):
+
+- **Quick Access > Core > Search**: the magnifier on Core's title line (after Players) opens the pane. Its field takes
+  the focus, so A brings up Steam's on-screen keyboard; results update as you type (debounced 180 ms). Back returns to
+  the main panel.
+- **Steam's Search page**: Core's block above Steam's own results, following the top bar's field. Steam already lists
+  the library's games there, so the block shows ROMs, music, mods, Core settings, Steam settings, Quick Access and Ask
+  Jarvis. It is a React portal into a host Core inserts at the top of the page (`searchresults.GamepadSearch` through
+  the class map), so the D-pad reaches it, the same way as the Downloads page's ROM rows.
+
+Sources (`core3505SearchRuntime.ts`), each optional: one that is missing, throws or takes longer than 1.5 s answers
+"Not available right now" (a quiet line under the results) and the others still show.
+
+| Group | Source | A on a result |
+| ----- | ------ | ------------- |
+| Games | Steam's app overviews (`appStore.allApps`), installed and not, played recently first | the game's page |
+| ROMs | the same overviews: a non-Steam shortcut in The Collector's collections (`collectorAppIds3427`) or one its mods bridge calls a ROM (`isRomApp`) | the ROM's page |
+| Music | Awesome Mix when it is loaded (Decky's plugin list or its `__eternalAwesomeMixNowPlaying` record): its player, YouTube Music (podcasts, playlists), Your Music, and the track playing now | Awesome Mix's page by its route |
+| Mods | The Collector's mods bridge (`window.__eternalCollectorMods`, v1) for the four ROMs played last and the one running: "Mods for <game>" and each installed mod's name with its target's label | the game's page (Forge's tab is there) |
+| Core settings | `SETTINGS_PAGES_3505` and `SETTINGS_ROWS_3505`: every Settings > Core page and 33 rows, named in the 12 languages, with English synonyms | the page opens (Health at its sub-page), then the row is found by its mark (else its label), scrolled to the middle and focused |
+| Steam settings | Steam's own page titles and routes once the settings merge has recorded them this session, else `STEAM_SETTINGS_3505` (English names, 24 routes) | `/settings/<page>` |
+| Quick Access | Core's panes (main, Players, Usage, Audio output, Display, Game settings while a game runs), Jarvis's and Home's tabs, Steam's Notifications, Friends, quick settings, Performance, Help, Music | Quick Access opens on that tab (and pane) |
+| Jarvis | always the last group while there is a query: **Ask Jarvis: "<query>"** | the query goes to Jarvis (`core_jarvis_chat`) and his Quick Access tab opens, where the answer shows |
+
+Matching (`core3505Search.ts matchScore`): accent- and case-insensitive (NFKD, marks dropped, ligatures spelled out),
+exact, title start, initials (number words and Roman numerals count whole: "rdr2", "gta5", "ff7"), a word start, every
+query word a prefix in any order, a substring, one typo per word of four letters or more, letters in order close
+together. Synonyms score a little lower than the name; a recently played or installed game breaks ties. Groups are
+ordered by their best match, each capped (games 6, ROMs 6, music 4, mods 4, Core settings 6, Steam settings 4, Quick
+Access 4).
+
+**Nothing secret passes through search.** The sources are Steam's own app list, The Collector's collections, the mods
+bridge (which never accepts or answers a path; target paths are never read into a result and mod names lose any
+separator), Awesome Mix's public now-playing record and its routes, and Core's catalogues. Nothing is sent anywhere
+until Ask Jarvis is picked. Awesome Mix exposes no library search to other plugins, so its tracks are not listed one
+by one; a library bridge in Awesome Mix would be the follow-up.
+
+### Plain-English error toasts with Ask Jarvis
+
+One place turns a raw error into Core's words (`core3505Errors.ts` pure, `core3505ErrorsRuntime.ts` wiring):
+`reportError(raw, { source, page, action })`.
+
+- **Catalogue** (17 entries in the 12 languages): Core's service not answering, the home server, Home Assistant, a
+  refused sign-in, no connection, too slow, a plugin that did not answer, a plugin install, Steam turning something
+  down, a game that did not start, a full drive, Windows blocking it, something gone, update check, download stopped,
+  Jarvis unreachable, and the generic "Something went wrong (E-1A2B)." for anything else. Each toast carries a short
+  code as its kicker (`E-HOME-503`, `E-AUTH-401`, `E-DISK-ENOSPC`, `E-STEAM-ER15`; an unknown error gets four hex
+  digits of its own text, so the same error keeps the same code).
+- **Classifier**: an Error's name and message, a string, or an answer object's `reason` / `error` / `status` /
+  `message` fields only (never anything else from it); the source decides what a bare connection failure means (the
+  agent, a plugin, Jarvis, The Collector's server).
+- **No storms**: the same code on the same page is shown once a minute (counted), at most three error toasts a minute
+  in all; everything is kept in the recent list (30 entries).
+- **Where**: Core's toast window (tone `core`, the code as kicker, "Ask Jarvis from Quick Access." while Jarvis is set
+  up). The toast window takes no input, so Ask Jarvis lives where the controller reaches it: a card at the top of Quick
+  Access > Core for ten minutes (its line, its code, **Ask Jarvis**, **Dismiss**) and **Recent problems** on Settings >
+  Core > Health > Status (each with **Details**: page, what Core was doing, how often, the redacted raw text; and **Ask
+  Jarvis**, whose answer shows under the entry). When Core does not draw toasts, Steam's toast is used and pressing it
+  asks Jarvis.
+- **Plugins**: a plugin's own toast whose body is a raw error (an error word and a technical mark: a stack frame, a
+  path, braces, an errno, an HTTP status) is rewritten on its way through Decky's toaster (`coreToastFilter.ts`, the new
+  `rewrite` hook) to Core's line and code, counted with Core's own; a repeat is dropped. A plain sentence is left as
+  the plugin wrote it.
+- **Replaced**: the Dashboard hub's agent-call failure and the mode switch's failure (index.tsx) now report through
+  `reportError` (the old `humanToastBody` line stays as the fallback if the reporter is not installed).
+- **Ask Jarvis** sends the code, Core's line, the page, what Core was doing, the redacted raw error and the last log
+  lines (`main.py core_error_context`: the last 12 lines of `%APPDATA%\GamingMode\agent.log` and of Core's own Decky
+  log, nothing else), at most 1,900 characters. Redaction runs twice (Python, then the frontend): named secrets and
+  auth headers, known key shapes (Anthropic, GitHub, Slack, Google, JWTs), long hex and opaque strings, URL user info,
+  query strings and fragments, user-profile paths shortened to `~`, e-mail addresses. Jarvis's Quick Access tab opens
+  and his first lines come back as a Jarvis toast.
+
+### Tour
+
+- `qam-core-search` (after Players): Quick Access > Core > Search opened with the sample query "sound";
+  `searchEverything3505` records the sources that answered and those not available, and the sample's groups in order;
+  it fails when a query has no group, Ask Jarvis is not last, or a row has no action.
+- `errorToasts3505` (every capture): the catalogue is complete in the 12 languages, names no plumbing, the unknown line
+  carries its code, and the redaction self-test passes; `where` lists the codes Core holds.
+
+Tests: `tests/core3505-search.test.mjs` (matcher, ranking, catalogues, words, the session's debounce and failing
+sources, the sheets, both tour checks, the catalogue and classifier, redaction in TypeScript and in main.py's Python
+copy, the reporter's dedupe and rate limit, the prompt's cap, the wiring).
+
+### Unverified (needs the TV)
+
+Steam's Search route patch (`/search`, `/search/:query`) and the host's place above Steam's results; the D-pad moving
+between Core's block and Steam's results; the on-screen keyboard opening from the pane's field; Steam's overview
+`installed` flag for not-installed games; the jump to a row on each Settings page (marks exist for 17 rows, the rest go
+by label and may land on the page top); Steam's own Quick Access tab numbers (Decky's enum); Awesome Mix's routes
+opening from Core; Decky's toast `onClick` on Windows; Jarvis answering the error prompt in character.
+
+### TV checks
+
+1. Quick Access > Core: the magnifier on the title line; press it: the field has the focus; press A: Steam's keyboard.
+   Type "rdr" (or the first letters of a game you own): games appear as you type, best first; type a ROM's name: a ROMs
+   group. Pick a game: its page opens.
+2. Type "task": Core settings > Task manager first; pick it: Settings > Core > Health opens on Task manager. Type
+   "weather": pick it: the Look page scrolls to Weather with the focus on it.
+3. Type "wifi": Steam settings > Internet and Quick Access > Steam quick settings. Type "players": the Players pane opens.
+4. With Awesome Mix installed type "music": Awesome Mix, YouTube Music, Your Music (and the song playing). Uninstall or
+   disable it: the music line says "Not available right now", nothing else changes.
+5. Type "mods" after playing a ROM with mods installed through Forge: "Mods for <game>" and the mods' names.
+6. Pick **Ask Jarvis**: Jarvis's tab opens and his answer appears there.
+7. Steam's Search page: type in the top bar: Core's block appears above Steam's results with no Games group; D-pad down
+   from the field reaches Core's rows, then Steam's results.
+8. Stop the Core agent (or unplug the network) and press a Dashboard action: one toast "Core's background service
+   isn't answering..." with `E-CORE` as kicker; press it again quickly: no second toast. Quick Access > Core shows the
+   card; **Ask Jarvis** (with the agent back): Jarvis's tab opens with his suggestion and a Jarvis toast.
+9. Settings > Core > Health > Status: Recent problems lists the error; **Details** shows the page and the redacted text
+   (no token, no `C:\Users\<name>`, no `?query`).
+10. Run the UI tour: `qam-core-search` shows the sample's groups; `searchEverything3505` and `errorToasts3505` pass.

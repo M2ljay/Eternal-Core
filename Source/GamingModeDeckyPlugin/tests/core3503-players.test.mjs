@@ -152,7 +152,7 @@ test("Tour: quickSwitch3503 records rows and art, players3503 the controllers li
 });
 test("Tour: the Quick Access pass captures the Players pane after Usage", () => {
   assert.equal(tour.QAM_PLAYERS_KEY, "qam-core-players");
-  assert.deepEqual(plain(tour.FALLBACK_PAGES.qam), ["qam-notifications", "qam-core", tour.QAM_USAGE_KEY, tour.QAM_PLAYERS_KEY, tour.QAM_GAME_SETTINGS_KEY, "qam-jarvis"]);
+  assert.deepEqual(plain(tour.FALLBACK_PAGES.qam), ["qam-notifications", "qam-core", tour.QAM_USAGE_KEY, tour.QAM_PLAYERS_KEY, tour.QAM_SEARCH_KEY, tour.QAM_GAME_SETTINGS_KEY, "qam-jarvis"]);
   const panel = source("CoreUiTourPanel.tsx");
   assert.match(panel, /pane === "players"( \|\| pane === "game")?\) requestQuickPane\(pane\)/, "3.5.4 adds the game pane (Core game settings)");
 });

@@ -27,6 +27,7 @@ import { healthStrip, type StripCell } from "./coreHealthStrip";
 import { healthLines } from "./healthReport";
 import { readUsage } from "./api";
 import { temperature } from "./dashboardTasks";
+import { RecentErrors3505 } from "./CoreErrors3505";
 
 // Eternal Core 3.4.20 (QUEUE-3.4.15 X1, Gemini's Settings restructure; X18, Vonn's decisions): the pages of Steam
 // Settings > Core that the restructure makes or reshapes, drawn by coreSettingsMerge.tsx.
@@ -185,6 +186,8 @@ export function HealthPage({ locale }: { locale: string }) {
         {checkedAt ? <span>{sub.checked}</span> : null}
       </Focusable>
       <div data-core-health-status="">{(dashboardPanes().health?.({ locale }) ?? null) as any}</div>
+      {/* 3.5.5: Recent problems, with Details and Ask Jarvis (CoreErrors3505.tsx). */}
+      <RecentErrors3505 locale={locale} />
     </> : null}
     {/* X18: Task manager lives in Health. */}
     {page === "tasks" ? <><div className="core-group-head" data-core-health-tasks="">{words.taskManagerNow}</div><CoreTaskManager locale={locale} /></> : null}

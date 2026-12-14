@@ -79,6 +79,9 @@ import { core345Copy } from "./core345Locale";
 import { attentionText } from "./coreAttentionPlural";
 // 3.5.3: Quick switch (the last three games) and the Players pane.
 import { PlayersHeaderButton, PlayersPane, QuickSwitchSection } from "./CoreQuickSwitch3503";
+// 3.5.5: Search everything (its pane and the magnifier) and the error card with Ask Jarvis.
+import { SearchHeaderButton, SearchPane } from "./CoreSearch3505";
+import { ErrorCard3505 } from "./CoreErrors3505";
 
 // 3.4.18 (V19): an on tile's faint crimson tint.
 const CORE_QUICK_TILE_TINT = coreAlpha(CORE.crimson, 0.14);
@@ -776,6 +779,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={attentionText(locale, attention.count)} onClick={() => openDashboardAt("health")}>
       <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
     <PlayersHeaderButton locale={locale} onOpen={() => setPane("players")} />
+    <SearchHeaderButton locale={locale} onOpen={() => setPane("search")} />
   </> : null) : null;
   // 3.4.22 (Z17, Vonn: the title-row icons cannot be reached with the controller): the buttons are no longer handed to
   // the tab title (Steam draws it outside the panel's focus tree). The panel renders them itself (QuickHeaderRow), so they
@@ -786,11 +790,14 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   if ((pane === "display" || pane === "tv") && (display || tvPaired)) return <DisplayPane locale={locale} display={display} tv={tvPaired} onBack={() => setPane("main")} onChange={setDisplay}
     onPicture={mode => { setPictureMode(mode); rememberPictureMode(mode); }} />;
   if (pane === "players") return <PlayersPane locale={locale} onBack={() => setPane("main")} />;
+  if (pane === "search") return <SearchPane locale={locale} onBack={() => setPane("main")} />;
   if (pane === "usage") return <UsagePane locale={locale} title={hubCopy(locale).usage} backLabel={more.back} onBack={() => setPane("main")} />;
   if (pane === "audio" && outputs.length) return <AudioPane locale={locale} outputs={outputs} current={String(parts.quick.outputId ?? "")} onPick={id => { try { parts.quick.setOutput?.(id); } catch { /* Windows keeps its output. */ } }} onBack={() => setPane("main")} />;
   const pictureValue = pictureMode ? ((PICTURE_MODES as readonly string[]).includes(pictureMode) ? tvWords.pictures[pictureMode as PictureModeId] : pictureMode) : "";
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")} data-core-quick-layout="x23">
     {headerButtons ? <QuickHeaderRow>{headerButtons}</QuickHeaderRow> : null}
+    {/* 3.5.5: a problem from the last ten minutes, in plain words, with Ask Jarvis. */}
+    <ErrorCard3505 locale={locale} />
     {/* 3.5.3 (Mark V Wave 1): Quick switch, the last three games played, at the top. */}
     <QuickSwitchSection locale={locale} />
     {/* 3.4.20 (X23, spec §2): Audio output as a row (no dark slab): the device's own name and a chevron; A opens the

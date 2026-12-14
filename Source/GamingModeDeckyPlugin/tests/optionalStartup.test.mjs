@@ -89,7 +89,10 @@ function fixture(failing, runtime = {}) {
     // Eternal Core (DECKY-4.md): the pure modules' class-map selectors, set up at load.
     './classSelectors':{checkedClassSelectors:()=>selector=>selector},
     './onboardingAnchors':{setOnboardingSelectorRewriter:noop},
-    './coreToastFilter':{installToastFilter:()=>noop},
+    './coreToastFilter':{installToastFilter:()=>noop,toastText:()=>''},
+    // 3.5.5 (Mark V): error toasts and Search everything's Search page block start with the others.
+    './core3505ErrorsRuntime':{installErrorToasts:()=>noop,reportError:()=>undefined,rewritePluginToast:data=>data},
+    './CoreSearch3505':{installSearchEverythingPage:()=>noop},
     // 3.4.5: Core's notifications and launch screen (folded-in plugins) set up behind the same guard.
     './coreFoldRuntime':{installCoreFold:()=>noop},
     // 3.5.1 (Mark V): RetroAchievements toasts (coreRaToasts.ts) start with the others.

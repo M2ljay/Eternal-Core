@@ -708,6 +708,62 @@ def _core_logs_mask(text):
     return _CORE_LOGS_SECRET.sub(lambda match: match.group(1) + "***", text)
 
 
+# 3.5.5 (plain-English error toasts, src/core3505ErrorsRuntime.ts): the last lines of Core's own logs for Ask Jarvis, redacted
+# here before they leave the backend (and again in the frontend): named secrets and auth headers masked, known key shapes
+# and long opaque strings masked, URLs without user info, query or fragment, user-profile paths shortened to "~", e-mail
+# addresses masked. Only agent.log and this plugin's own Decky log are read, never a settings or secrets file.
+_ERROR_CONTEXT_LINES = 20
+_ERROR_CONTEXT_BYTES = 64 * 1024
+_ERROR_SECRET_NAMES = r"authorization|proxy-authorization|x-api-key|api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|token|secret|client[_-]?secret|password|passwd|pwd|cookie|set-cookie|session[_-]?id|sig|signature|private[_-]?key|ha[_-]?token|anthropic[_-]?key"
+_ERROR_NAMED = re.compile(r"([\"']?\b(?:" + _ERROR_SECRET_NAMES + r")\b[\"']?\s*[:=]\s*[\"']?)(?:(?:bearer|basic|token)\s+)?([^\s\"'&,;}\]]{3,})", re.I)
+_ERROR_BEARER = re.compile(r"\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}", re.I)
+_ERROR_KEYS = re.compile(r"\b(?:sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|xox[abpr]-[A-Za-z0-9-]{10,}|AIza[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]{4,})?)\b")
+_ERROR_URL = re.compile(r"\b([a-z][a-z0-9+.-]{1,12}://)(?:[^\s/@?#]+@)?([^\s/?#\"'<>]+)([^\s?#\"'<>]*)(?:[?#][^\s\"'<>]*)?", re.I)
+_ERROR_WIN_PROFILE = re.compile(r"\b[A-Za-z]:[\\/]+(?:Users|Documents and Settings)[\\/]+[^\\/\s\"'<>:|?*]+", re.I)
+_ERROR_UNIX_PROFILE = re.compile(r"(^|[\s\"'(=])/(?:home|Users)/[^/\s\"'<>]+")
+_ERROR_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_ERROR_HEX = re.compile(r"\b[0-9a-fA-F]{32,}\b")
+_ERROR_OPAQUE = re.compile(r"\b(?=[A-Za-z0-9+/_-]*\d)(?=[A-Za-z0-9+/_-]*[A-Za-z])[A-Za-z0-9+/_-]{40,}={0,2}")
+
+
+def _error_redact(text, home=None):
+    text = "".join(c if c.isprintable() else " " for c in str(text or ""))
+    text = _ERROR_BEARER.sub(lambda m: m.group(1) + " ***", text)
+    text = _ERROR_NAMED.sub(lambda m: m.group(1) + "***", text)
+    text = _ERROR_KEYS.sub("***", text)
+    text = _ERROR_URL.sub(lambda m: m.group(1) + m.group(2) + m.group(3), text)
+    home = str(home or "").rstrip("\\/")
+    if len(home) > 3:
+        text = re.sub(re.escape(home), "~", text, flags=re.I)
+    text = _ERROR_WIN_PROFILE.sub("~", text)
+    text = _ERROR_UNIX_PROFILE.sub(lambda m: m.group(1) + "~", text)
+    text = _ERROR_EMAIL.sub("***@***", text)
+    text = _ERROR_HEX.sub("***", text)
+    text = _ERROR_OPAQUE.sub("***", text)
+    return _core_logs_mask(text)
+
+
+def _error_log_lines(path, home=None, limit=_ERROR_CONTEXT_LINES):
+    """The last `limit` non-empty lines of one log, redacted; [] when it cannot be read."""
+    try:
+        if not path or os.path.islink(path) or not os.path.isfile(path):
+            return []
+        data, _size = _core_logs_tail(path, _ERROR_CONTEXT_BYTES)
+        lines = [line.strip() for line in data.decode("utf-8", "replace").splitlines() if line.strip()]
+        return [_error_redact(line, home)[:300] for line in lines[-limit:]]
+    except Exception:
+        return []
+
+
+def _error_context(appdata, plugin_log, home=None):
+    lines = []
+    if appdata:
+        lines += ["agent: " + line for line in _error_log_lines(os.path.join(appdata, "GamingMode", "agent.log"), home, 12)]
+    if plugin_log:
+        lines += ["core: " + line for line in _error_log_lines(plugin_log, home, 12)]
+    return {"ok": True, "lines": lines[-2 * _ERROR_CONTEXT_LINES:]}
+
+
 def _core_logs_tail(path, limit):
     with open(path, "rb") as handle:
         handle.seek(0, os.SEEK_END)
@@ -1534,6 +1590,22 @@ class Plugin(QuickSettingsPlugin):
     # holds the token and keys. Time boxes cover Whisper plus Jarvis's answer (talk) and a screenshot plus Claude (screen).
     async def core_jarvis_state(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/jarvis/state", timeout=4, maximum=_JARVIS_STATE_MAXIMUM)
+
+    # 3.5.5 (src/core3505ErrorsRuntime.ts, Ask Jarvis about an error): the last lines of agent.log and this plugin's Decky log,
+    # redacted (_error_redact). Never a settings file, never a secret; nothing is logged.
+    async def core_error_context(self):
+        def read():
+            try:
+                import decky
+                plugin_log = getattr(decky, "DECKY_PLUGIN_LOG", None)
+                home = getattr(decky, "DECKY_USER_HOME", None)
+            except Exception:
+                plugin_log, home = None, None
+            return _error_context(_user_appdata(), plugin_log, home or os.environ.get("USERPROFILE"))
+        try:
+            return await asyncio.to_thread(read)
+        except Exception:
+            return {"ok": False, "lines": []}
 
     async def core_jarvis_chat(self, text, speak=False):
         text = self._jarvis_text(text)
