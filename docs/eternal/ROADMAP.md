@@ -249,7 +249,7 @@ Every tour is a polish review of every page, not only the changed or failed ones
 Added in the repo copy only; not part of the Doc. Each line is a place where the Doc and the repo differ.
 
 - **Branch.** Mark V work is on `m5/3501` (3.5.1 to 3.5.5); `m4/3425` and `m4/main` hold the Mark IV history. The
-  repo's MARK-V-PLAN.md on `m5/3501` also carries the desktop-app retirement note (13 Dec).
+  13 Dec note to retire the desktop app is withdrawn: the desktop app stays (Vonn, 14 Dec).
 - **Repository move.** Not one transfer: the move goes by M2ETERNITY-MOVE.md. The bridge release that accepts both
   owners shipped in 3.5.0 (`EternalRelease.UpdateRepositories`); no repository has moved yet; Eternal-Assemble goes
   first, then the rest, then the switch release.
@@ -297,5 +297,7 @@ Added in the repo copy only; not part of the Doc. Each line is a place where the
   in-game overlay toggle, the per-game input latency measure, and a proof that its window never shows.
 - **Beyond the Doc, already shipped:** Core's performance overlay (3.5.3), Quick switch and Players (3.5.3), Core game
   settings with AMD and OptiScaler (3.5.4), the Home tab for Home Assistant (3.5.4), Search everything (3.5.5).
+- **Doc corrections.** The differences above were laid in the Doc as suggestions on 14 Dec for Vonn and Gemini to
+  accept or reject.
 - **Release gate.** Vonn told Jarvis on 13 Dec not to wait for Gemini's sign-off before builds; the Doc's "joint list
   signed off before a build" line describes the intended process, not current practice.

@@ -80,11 +80,9 @@ console mode, performance presets, open and extensible.
 
 On hold: the backlog shelf (no placement chosen); the onboarding controller glyph on the new Steam.
 
-Retire the desktop app (Vonn, 13 Dec 2026; after 3.5.1, aimed at 3.5.2): a taskbar icon in the agent (Switch to Gaming
-Mode / Desktop, Open Core settings, Exit) replaces it. First move what only the app still does into Settings > Core in
-Gaming Mode: Decky install and repair, Gaming Mode setup, game import with SteamGridDB artwork, the Big Picture styler,
-PawnIO, Jarvis keys and Test connection, language, diagnostics and the support report. Setup takes over first-run work;
-the app stays as a fallback for one release, then goes. No tray code exists today.
+The desktop app stays (Vonn, 14 Dec 2026, reversing his 13 Dec note to retire it for a taskbar icon). Moving its
+settings into Core is still welcome, but the app is not being removed.
+
 
 ## Held for Mark VI
 
