@@ -9,6 +9,8 @@ import { call as backendCall } from "./controlBackend";
 import { healthSummary } from "./healthReport";
 import { CoreTaskManager } from "./CoreTaskManager";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
+// 3.5.5 (docs/eternal/CORE-UI.md "3.5.5 foundations"): the Steam beta check (Health > Advanced) and small updates (Updates).
+import { SmallUpdatesRows, SteamLabRow } from "./Core3505Foundations";
 import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
 import { CorePluginsSection } from "./CorePluginsSection";
 import { UiTourRow } from "./CoreUiTourPanel";
@@ -200,6 +202,7 @@ export function HealthPage({ locale }: { locale: string }) {
       <div data-core-system="advanced-settings">{settings("system-advanced")}</div>
       <div data-core-system="tour"><UiTourRow locale={locale} /></div>
       <div data-core-system="core-check"><CoreCheckRow locale={locale} /></div>
+      <div data-core-system="steam-lab"><SteamLabRow locale={locale} /></div>
     </Focusable> : null}
   </>;
 }
@@ -232,6 +235,7 @@ export function SystemUpdatesCard({ locale, boundary }: { locale: string; bounda
       {version ? <span>{fill3420(words.versionLine, { version, status: words.upToDate })}</span> : null}
     </div>
     {boundary(<CoreUpdatesPanel locale={locale} pluginList={false} />)}
+    <div data-core-small-updates="">{boundary(<SmallUpdatesRows locale={locale} />)}</div>
     {boundary(<WindowsUpdatesSection locale={locale} />)}
     <div data-core-steam-updates="">{boundary((dashboardPanes().settings?.({ category: "steam-updates", onCategory: () => {}, locale }) ?? null) as any)}</div>
     <div className="core-about-row" data-core-system="credits"><p>{hub.credit}</p><p data-core-fold-credit="">{foldCredit(locale)}</p></div>

@@ -28,6 +28,7 @@ try
 	Settings(Path.Combine(work, "settings"));
 	ComponentUpdateTests.Run(Check, Path.Combine(work, "component"));
 	WiringTests.Run(Check);
+	FoundationsTests.Run(Check, Path.Combine(work, "foundations"));
 }
 finally { Directory.Delete(work, recursive: true); }
 Console.WriteLine($"ALL PASS ({passed} checks)");

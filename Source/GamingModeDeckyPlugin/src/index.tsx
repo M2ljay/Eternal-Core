@@ -5,7 +5,9 @@ import { installCirclesScreensaver } from "./circlesScreensaver";
 import { installCoreBoot, type BootCue } from "./coreBoot";
 import { installCoreSteamMenu } from "./coreSteamMenu";
 // 3.5.1 (Mark V, docs/eternal/PLUGIN-KIT.md): Eternal's plugin kit for the companion plugins (window.__eternalKit, v1).
-import { installEternalKit } from "./eternalKitBridge";
+import { installEternalKit, installEternalKit2 } from "./eternalKitBridge";
+// 3.5.5 (Mark V milestone 2, docs/eternal/CORE-UI.md "3.5.5 foundations"): the update check and the Steam beta check.
+import { installUpdateCheck, installSteamLab } from "./Core3505Foundations";
 import { TranslationControllerToggle } from "./TranslationControllerToggle";
 import { pollStatus } from "./statusPoll";
 import { agentAvailability } from "./agentAvailability";
@@ -1283,6 +1285,8 @@ export default definePlugin(() => {
   const stopCoreSteamMenu = installOptionalHook("Core Steam menu", () => installCoreSteamMenu(() => currentLocale));
   // 3.5.1 (Mark V): the plugin kit, published once for the companion plugins (rows, focus plates, toggles, toasts).
   const stopEternalKit = installOptionalHook("Eternal kit", () => installEternalKit(window));
+  // 3.5.5: version 2 beside it, with the message bus and whenOpened (Big Picture's page read from the main window's route).
+  const stopEternalKit2 = installOptionalHook("Eternal kit 2", () => installEternalKit2(window, { route: () => mainPath(window) }));
   // Core UI phase 1 (docs/eternal/CORE-UI.md): Core's look for the global chrome, the Steam menu and Quick Access,
   // with Jarvis's presence orb next to the clock (src/jarvisPresence.ts; fed by the Jarvis hook below).
   const presence = createPresence();
@@ -1398,6 +1402,10 @@ export default definePlugin(() => {
   const stopUiTourRecovery = deferHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
   // Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check after every update, at an idle moment.
   const stopCoreCheck = deferHook("Core check", () => installCoreCheck(() => currentLocale));
+  // 3.5.5: the update check once after every update (under ten seconds, invisible when it passes), and the Steam beta
+  // check after every Steam client update at an idle moment (core3505Smoke.ts, core3505SteamLab.ts).
+  const stopUpdateCheck = deferHook("Update check", () => installUpdateCheck(() => currentLocale));
+  const stopSteamLab = deferHook("Steam beta check", () => installSteamLab(() => currentLocale));
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = deferHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -1920,6 +1928,7 @@ export default definePlugin(() => {
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopRaToasts, stopLocalAchievements, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
+        stopEternalKit2, stopUpdateCheck, stopSteamLab, // 3.5.5: kit v2, the update check, the Steam beta check
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,

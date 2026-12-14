@@ -1345,6 +1345,69 @@ for (const language of clockLanguages) Object.assign(copy[language] ?? {}, { r_c
 // Mark IV safety net: the row's title (SAFETY_WORDS above).
 for (const language of safetyLanguages) Object.assign(copy[language] ?? {}, { r_safety: safetyWords(language).title });
 
+// Core 3.5.5 (docs/eternal/CORE-UI.md "3.5.5 foundations"): the update check's row ("update-check", core-smoke.json) and
+// the Steam beta check's row ("steam-lab", steam-lab.json). The words are the ones in core3505Locale.ts (a test keeps
+// them equal); this file stays self-contained.
+export const FOUNDATION_ROW_WORDS: Record<string, { words: Record<string, string>; steps: Record<string, string> }> = {
+  en: { words: {"r_update":"After the update","r_lab":"Steam beta check","upPassed":"All good {when}","upNotes":"All good {when} · {n} to look at","upFailed":"Didn't work: {steps}","upCore":"Core {version}","upPlugin":"Core's Big Picture part {version} (small update)","upFrom":"Updated from {version}","upUndo":"Undo was offered","labOn":"Steam {version} · {branch}","labSame":"Nothing Core relies on changed","labChanged":"Steam changed {n} things Core relies on","labMaps":"Class maps gone: {list}","labKeys":"Keys gone: {list}","labTargets":"No longer matching: {list}","labChecks":"Checks failing: {list}","labRoutes":"Pages not reached: {list}"},
+    steps: {"agent":"Core's service","routes":"Core's answers","plugin":"Core in Big Picture","core-ui":"Core's look","home":"Home","quick-access":"Quick Access","boot-cue":"Start-up sequence","plugins":"Plugins","frame-counter":"Frame rate access","backup":"Backups"} },
+  it: { words: {"r_update":"Dopo l'aggiornamento","r_lab":"Controllo della beta di Steam","upPassed":"Tutto a posto {when}","upNotes":"Tutto a posto {when} · {n} da guardare","upFailed":"Non ha funzionato: {steps}","upCore":"Core {version}","upPlugin":"Parte di Core in Big Picture {version} (piccolo aggiornamento)","upFrom":"Aggiornato dalla {version}","upUndo":"Annullamento proposto","labOn":"Steam {version} · {branch}","labSame":"Niente di ciò che serve a Core è cambiato","labChanged":"Steam ha cambiato {n} cose che servono a Core","labMaps":"Mappe di classi sparite: {list}","labKeys":"Chiavi sparite: {list}","labTargets":"Non corrispondono più: {list}","labChecks":"Controlli non superati: {list}","labRoutes":"Pagine non raggiunte: {list}"},
+    steps: {"agent":"Servizio di Core","routes":"Risposte di Core","plugin":"Core in Big Picture","core-ui":"Aspetto di Core","home":"Home","quick-access":"Accesso rapido","boot-cue":"Sequenza di avvio","plugins":"Plugin","frame-counter":"Accesso alla frequenza dei fotogrammi","backup":"Backup"} },
+  es: { words: {"r_update":"Tras la actualización","r_lab":"Comprobación de la beta de Steam","upPassed":"Todo bien {when}","upNotes":"Todo bien {when} · {n} para revisar","upFailed":"No funcionó: {steps}","upCore":"Core {version}","upPlugin":"Parte de Core en Big Picture {version} (actualización pequeña)","upFrom":"Actualizado desde la {version}","upUndo":"Se ofreció deshacer","labOn":"Steam {version} · {branch}","labSame":"No cambió nada de lo que usa Core","labChanged":"Steam cambió {n} cosas que usa Core","labMaps":"Mapas de clases desaparecidos: {list}","labKeys":"Claves desaparecidas: {list}","labTargets":"Ya no coinciden: {list}","labChecks":"Comprobaciones fallidas: {list}","labRoutes":"Páginas no alcanzadas: {list}"},
+    steps: {"agent":"Servicio de Core","routes":"Respuestas de Core","plugin":"Core en Big Picture","core-ui":"Aspecto de Core","home":"Inicio","quick-access":"Acceso rápido","boot-cue":"Secuencia de inicio","plugins":"Plugins","frame-counter":"Acceso a la tasa de fotogramas","backup":"Copias de seguridad"} },
+  fr: { words: {"r_update":"Après la mise à jour","r_lab":"Vérification de la bêta de Steam","upPassed":"Tout va bien {when}","upNotes":"Tout va bien {when} · {n} à regarder","upFailed":"N'a pas marché : {steps}","upCore":"Core {version}","upPlugin":"Partie de Core dans Big Picture {version} (petite mise à jour)","upFrom":"Mis à jour depuis la {version}","upUndo":"Annulation proposée","labOn":"Steam {version} · {branch}","labSame":"Rien de ce dont Core a besoin n'a changé","labChanged":"Steam a changé {n} choses dont Core a besoin","labMaps":"Tables de classes disparues : {list}","labKeys":"Clés disparues : {list}","labTargets":"Ne correspondent plus : {list}","labChecks":"Vérifications en échec : {list}","labRoutes":"Pages non atteintes : {list}"},
+    steps: {"agent":"Service de Core","routes":"Réponses de Core","plugin":"Core dans Big Picture","core-ui":"Apparence de Core","home":"Accueil","quick-access":"Accès rapide","boot-cue":"Séquence de démarrage","plugins":"Plugins","frame-counter":"Accès à la fréquence d'images","backup":"Sauvegardes"} },
+  de: { words: {"r_update":"Nach dem Update","r_lab":"Steam-Beta-Prüfung","upPassed":"Alles gut {when}","upNotes":"Alles gut {when} · {n} zum Ansehen","upFailed":"Hat nicht geklappt: {steps}","upCore":"Core {version}","upPlugin":"Cores Big-Picture-Teil {version} (kleines Update)","upFrom":"Aktualisiert von {version}","upUndo":"Rückgängig wurde angeboten","labOn":"Steam {version} · {branch}","labSame":"Nichts, worauf Core baut, hat sich geändert","labChanged":"Steam hat {n} Dinge geändert, auf die Core baut","labMaps":"Klassenzuordnungen weg: {list}","labKeys":"Schlüssel weg: {list}","labTargets":"Passen nicht mehr: {list}","labChecks":"Fehlgeschlagene Prüfungen: {list}","labRoutes":"Nicht erreichte Seiten: {list}"},
+    steps: {"agent":"Core-Dienst","routes":"Cores Antworten","plugin":"Core in Big Picture","core-ui":"Cores Aussehen","home":"Startseite","quick-access":"Schnellzugriff","boot-cue":"Startsequenz","plugins":"Plugins","frame-counter":"Zugriff auf die Bildrate","backup":"Sicherungen"} },
+  pt: { words: {"r_update":"Depois da atualização","r_lab":"Verificação da beta do Steam","upPassed":"Tudo certo {when}","upNotes":"Tudo certo {when} · {n} para ver","upFailed":"Não funcionou: {steps}","upCore":"Core {version}","upPlugin":"Parte do Core no Big Picture {version} (atualização pequena)","upFrom":"Atualizado da {version}","upUndo":"Desfazer foi oferecido","labOn":"Steam {version} · {branch}","labSame":"Nada do que o Core usa mudou","labChanged":"O Steam mudou {n} coisas que o Core usa","labMaps":"Mapas de classes sumiram: {list}","labKeys":"Chaves sumiram: {list}","labTargets":"Não correspondem mais: {list}","labChecks":"Verificações com falha: {list}","labRoutes":"Páginas não alcançadas: {list}"},
+    steps: {"agent":"Serviço do Core","routes":"Respostas do Core","plugin":"Core no Big Picture","core-ui":"Visual do Core","home":"Início","quick-access":"Acesso rápido","boot-cue":"Sequência de início","plugins":"Plugins","frame-counter":"Acesso à taxa de quadros","backup":"Backups"} },
+  uk: { words: {"r_update":"Після оновлення","r_lab":"Перевірка бети Steam","upPassed":"Усе гаразд {when}","upNotes":"Усе гаразд {when} · варто глянути: {n}","upFailed":"Не спрацювало: {steps}","upCore":"Core {version}","upPlugin":"Частина Core у Big Picture {version} (мале оновлення)","upFrom":"Оновлено з {version}","upUndo":"Пропоновано скасувати","labOn":"Steam {version} · {branch}","labSame":"Нічого, на що спирається Core, не змінилося","labChanged":"Steam змінив речі, на які спирається Core: {n}","labMaps":"Зникли карти класів: {list}","labKeys":"Зникли ключі: {list}","labTargets":"Більше не збігаються: {list}","labChecks":"Невдалі перевірки: {list}","labRoutes":"Недосяжні сторінки: {list}"},
+    steps: {"agent":"Служба Core","routes":"Відповіді Core","plugin":"Core у Big Picture","core-ui":"Вигляд Core","home":"Головна","quick-access":"Швидкий доступ","boot-cue":"Послідовність запуску","plugins":"Плагіни","frame-counter":"Доступ до частоти кадрів","backup":"Резервні копії"} },
+  ru: { words: {"r_update":"После обновления","r_lab":"Проверка беты Steam","upPassed":"Всё в порядке {when}","upNotes":"Всё в порядке {when} · стоит взглянуть: {n}","upFailed":"Не сработало: {steps}","upCore":"Core {version}","upPlugin":"Часть Core в Big Picture {version} (малое обновление)","upFrom":"Обновлено с {version}","upUndo":"Предложена отмена","labOn":"Steam {version} · {branch}","labSame":"Ничего, на что опирается Core, не изменилось","labChanged":"Steam изменил то, на что опирается Core: {n}","labMaps":"Пропали карты классов: {list}","labKeys":"Пропали ключи: {list}","labTargets":"Больше не совпадают: {list}","labChecks":"Неудачные проверки: {list}","labRoutes":"Недоступные страницы: {list}"},
+    steps: {"agent":"Служба Core","routes":"Ответы Core","plugin":"Core в Big Picture","core-ui":"Внешний вид Core","home":"Главная","quick-access":"Быстрый доступ","boot-cue":"Последовательность запуска","plugins":"Плагины","frame-counter":"Доступ к частоте кадров","backup":"Резервные копии"} },
+  zh: { words: {"r_update":"更新之后","r_lab":"Steam 测试版检查","upPassed":"一切正常（{when}）","upNotes":"一切正常（{when}）· {n} 项值得一看","upFailed":"未成功：{steps}","upCore":"Core {version}","upPlugin":"Core 在 Big Picture 中的部分 {version}（小更新）","upFrom":"从 {version} 更新","upUndo":"已提供撤销","labOn":"Steam {version} · {branch}","labSame":"Core 依赖的内容没有变化","labChanged":"Steam 改动了 {n} 项 Core 依赖的内容","labMaps":"消失的类映射：{list}","labKeys":"消失的键：{list}","labTargets":"不再匹配：{list}","labChecks":"未通过的检查：{list}","labRoutes":"无法到达的页面：{list}"},
+    steps: {"agent":"Core 服务","routes":"Core 的应答","plugin":"Big Picture 中的 Core","core-ui":"Core 的外观","home":"主页","quick-access":"快速访问","boot-cue":"启动动画","plugins":"插件","frame-counter":"帧率读取权限","backup":"备份"} },
+  ja: { words: {"r_update":"アップデート後","r_lab":"Steam ベータのチェック","upPassed":"問題なし（{when}）","upNotes":"問題なし（{when}）· 確認したい点 {n} 件","upFailed":"うまくいかなかった項目: {steps}","upCore":"Core {version}","upPlugin":"Big Picture の Core の部分 {version}（小さなアップデート）","upFrom":"{version} からアップデート","upUndo":"取り消しを提案しました","labOn":"Steam {version} · {branch}","labSame":"Core が使うものは変わっていません","labChanged":"Steam が Core の使うものを {n} 件変えました","labMaps":"消えたクラスマップ: {list}","labKeys":"消えたキー: {list}","labTargets":"一致しなくなったもの: {list}","labChecks":"失敗したチェック: {list}","labRoutes":"開けなかったページ: {list}"},
+    steps: {"agent":"Core のサービス","routes":"Core の応答","plugin":"Big Picture の Core","core-ui":"Core の見た目","home":"ホーム","quick-access":"クイックアクセス","boot-cue":"起動シーケンス","plugins":"プラグイン","frame-counter":"フレームレートの読み取り","backup":"バックアップ"} },
+  ko: { words: {"r_update":"업데이트 후","r_lab":"Steam 베타 확인","upPassed":"모두 정상 ({when})","upNotes":"모두 정상 ({when}) · 살펴볼 것 {n}개","upFailed":"작동 안 함: {steps}","upCore":"Core {version}","upPlugin":"Big Picture의 Core 부분 {version} (작은 업데이트)","upFrom":"{version}에서 업데이트","upUndo":"되돌리기를 제안함","labOn":"Steam {version} · {branch}","labSame":"Core가 쓰는 것은 바뀌지 않았습니다","labChanged":"Steam이 Core가 쓰는 것을 {n}개 바꿨습니다","labMaps":"사라진 클래스 맵: {list}","labKeys":"사라진 키: {list}","labTargets":"더 이상 맞지 않음: {list}","labChecks":"실패한 확인: {list}","labRoutes":"열지 못한 페이지: {list}"},
+    steps: {"agent":"Core 서비스","routes":"Core 응답","plugin":"Big Picture의 Core","core-ui":"Core의 모습","home":"홈","quick-access":"빠른 실행","boot-cue":"시작 시퀀스","plugins":"플러그인","frame-counter":"프레임 속도 읽기 권한","backup":"백업"} },
+  hi: { words: {"r_update":"अपडेट के बाद","r_lab":"Steam बीटा जाँच","upPassed":"सब ठीक ({when})","upNotes":"सब ठीक ({when}) · देखने लायक: {n}","upFailed":"काम नहीं किया: {steps}","upCore":"Core {version}","upPlugin":"Big Picture में Core का हिस्सा {version} (छोटा अपडेट)","upFrom":"{version} से अपडेट","upUndo":"वापस लेने का विकल्प दिया गया","labOn":"Steam {version} · {branch}","labSame":"Core जिन चीज़ों पर निर्भर है, उनमें कुछ नहीं बदला","labChanged":"Steam ने Core की {n} ज़रूरी चीज़ें बदलीं","labMaps":"गायब क्लास मैप: {list}","labKeys":"गायब कुंजियाँ: {list}","labTargets":"अब मेल नहीं खाते: {list}","labChecks":"विफल जाँचें: {list}","labRoutes":"न पहुँचे पेज: {list}"},
+    steps: {"agent":"Core सेवा","routes":"Core के जवाब","plugin":"Big Picture में Core","core-ui":"Core का रूप","home":"होम","quick-access":"क्विक एक्सेस","boot-cue":"शुरुआती क्रम","plugins":"प्लगइन","frame-counter":"फ़्रेम दर की पहुँच","backup":"बैकअप"} },
+};
+for (const [language, table] of Object.entries(FOUNDATION_ROW_WORDS)) Object.assign(copy[language] ?? {}, { r_update: table.words.r_update, r_lab: table.words.r_lab });
+const rowWords = (locale: string) => {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return FOUNDATION_ROW_WORDS[language === "ua" ? "uk" : language] ?? FOUNDATION_ROW_WORDS.en;
+};
+const fillRow = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
+const names = (value: unknown, max = 4): string => { const list = Array.isArray(value) ? value.filter(item => typeof item === "string").map(item => clean(item, 48)).filter(Boolean) : []; return list.length > max ? `${list.slice(0, max).join(", ")} +${list.length - max}` : list.join(", "); };
+export function foundationLine(row: HealthRowData, locale: string, when: (value: unknown) => string): { value: string; details: string[] } {
+  const data = row.data ?? {};
+  const table = rowWords(locale);
+  const w = table.words;
+  const details: string[] = [];
+  if (row.id === "update-check") {
+    const step = (key: unknown) => table.steps[String(key)] ?? FOUNDATION_ROW_WORDS.en.steps[String(key)] ?? "";
+    const failed = Array.isArray(data.failed) ? data.failed.map(step).filter(Boolean) : [];
+    const warnings = Array.isArray(data.warnings) ? data.warnings.length : 0;
+    details.push(data.kind === "component" ? fillRow(w.upPlugin, { version: clean(data.plugin, 16) || "?" }) : fillRow(w.upCore, { version: clean(data.version, 16) || "?" }));
+    if (typeof data.from === "string" && data.from) details.push(fillRow(w.upFrom, { version: clean(data.from, 16) }));
+    if (Array.isArray(data.warnings) && warnings) details.push(data.warnings.map(step).filter(Boolean).join(", "));
+    if (data.undoOffered === true) details.push(w.upUndo);
+    const value = row.state === "failed" ? fillRow(w.upFailed, { steps: failed.join(", ") || "?" })
+      : row.state === "passed-notes" ? fillRow(w.upNotes, { when: when(data.at), n: warnings }) : fillRow(w.upPassed, { when: when(data.at) });
+    return { value, details };
+  }
+  if (row.id === "steam-lab") {
+    details.push(fillRow(w.labOn, { version: clean(data.steamVersion, 24) || "?", branch: clean(data.branch, 32) || "?" }));
+    const lists: Array<[string, unknown]> = [[w.labMaps, data.missingMaps], [w.labKeys, data.missingKeys], [w.labTargets, data.brokenTargets], [w.labChecks, data.failedChecks], [w.labRoutes, data.missingRoutes]];
+    let count = 0;
+    for (const [template, list] of lists) { const text = names(list); if (text) { details.push(fillRow(template, { list: text })); count += Array.isArray(list) ? list.length : 0; } }
+    return { value: row.state === "changed" ? fillRow(w.labChanged, { n: count || 1 }) : w.labSame, details };
+  }
+  return { value: "", details };
+}
+
 export const healthLanguages = Object.keys(copy);
 
 export function healthCopy(locale: string): Copy {
@@ -1387,7 +1450,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety", "update-check": "r_update", "steam-lab": "r_lab",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1613,6 +1676,11 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
     case "core-safety": {
       // Mark IV safety net (docs/eternal/SAFETY-NET.md): the previous Core kept, the settings' copy, the last Core check.
       const line = safetyLine(row.state, data, locale, value => formatWhen(value, locale, now));
+      return { value: line.value || text.unknown, details: line.details };
+    }
+    case "update-check":
+    case "steam-lab": {
+      const line = foundationLine(row, locale, value => formatWhen(value, locale, now));
       return { value: line.value || text.unknown, details: line.details };
     }
     case "core-update":

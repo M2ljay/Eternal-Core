@@ -64,6 +64,8 @@
     <Compile Include="../Shared/ConsoleBackup.cs" Link="ConsoleBackup.cs" />
     <!-- Core 3.5.1: Core's plugin from its own release asset, without the full installer (off; docs/eternal/UPDATES.md). -->
     <Compile Include="../Shared/CoreComponentUpdate.cs" Link="CoreComponentUpdate.cs" />
+    <!-- Core 3.5.5 (docs/eternal/CORE-UI.md "3.5.5 foundations"): the update check's and Steam beta check's files. -->
+    <Compile Include="../Shared/CoreFoundations.cs" Link="CoreFoundations.cs" />
     <!-- Jarvis: requests, prompts, audio, Wyoming and the DPAPI store for the token and keys (docs/eternal/JARVIS.md). -->
     <Compile Include="../Shared/JarvisCore.cs" Link="JarvisCore.cs" />
     <Compile Include="../Shared/JarvisClient.cs" Link="JarvisClient.cs" />

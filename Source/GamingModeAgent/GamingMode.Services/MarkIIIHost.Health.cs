@@ -179,6 +179,9 @@ internal sealed partial class MarkIIIHost
 		if (HealthInput("pc-clock", PcClockRow, null) is { } clock) batchTwo.Add(clock);
 		// Mark IV safety net (docs/eternal/SAFETY-NET.md): the previous Core kept, the data backup, the last Core check.
 		if (HealthInput("core-safety", SafetyNetRow, null) is { } safety) batchTwo.Add(safety);
+		// 3.5.5 (docs/eternal/CORE-UI.md "3.5.5 foundations"): the update check after every update, the Steam beta check.
+		if (HealthInput("update-check", UpdateCheckRow, null) is { } updateCheck) batchTwo.Add(updateCheck);
+		if (HealthInput("steam-lab", SteamLabRow, null) is { } steamLab) batchTwo.Add(steamLab);
 		HealthReport report = CoreHealthPolicy.Evaluate(new CoreHealthInputs
 		{
 			Now = now, ServerName = gaming.CoreHealthServer, ServerRead = read, Server = status,

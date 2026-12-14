@@ -17,6 +17,10 @@ namespace GamingMode.Services;
 //   GET  /core/component/state     the switch, the plugin version installed now, what the release offers, why it may
 //                                  not install, and where an install stands.
 //   POST /core/component/settings  enabled=1|0: the switch.
+//   POST /core/component/rollback  3.5.5: confirm=1, never during a game: Undo after a smaller update (the update check
+//                                  failed, or the user asked). The kept payload goes back (CoreComponentUpdate.
+//                                  RollbackPayload), the changed files are copied into Decky's plugin folder and the
+//                                  plugins restart; the undone version is not offered again.
 //   POST /core/component/install   never during a game, only with the switch on: downloads the zip and its .sha256,
 //                                  checks both against GitHub's digest, then component.json and every entry
 //                                  (CoreComponentUpdate.Verify); unpacks into Core's plugin payload (the previous one
@@ -35,6 +39,13 @@ internal sealed partial class MarkIIIHost
 		CoreInstallLocation.FindInstalledRoot() is { } root ? Path.Combine(root, "Assets", "GamingModeDeckyPlugin", CoreComponentUpdate.PluginFolder) : null;
 
 	private static string ComponentDownloadFolder() => Path.Combine(ConsoleBackupDiscovery.LocalAppData, "Playhub", "core-component");
+
+	// 3.5.5: the version the user undid (CoreComponentUpdate.ReadUndone), never offered again.
+	private static string? ComponentUndone()
+	{
+		string? payload = CorePluginPayload();
+		return payload is null ? null : CoreComponentUpdate.ReadUndone(Path.GetDirectoryName(payload)!);
+	}
 
 	private string ComponentPayloadVersion()
 	{
@@ -84,7 +95,8 @@ internal sealed partial class MarkIIIHost
 				enabled,
 				installed = payload,
 				available = release?.Version,
-				blocked = CoreComponentUpdate.CanInstall(enabled, release, EternalRelease.Version, payload),
+				blocked = CoreComponentUpdate.CanInstall(enabled, release, EternalRelease.Version, payload, ComponentUndone()),
+				previous = CorePluginPayload() is { } kept && Directory.Exists(kept + ".previous"),
 				stage = _componentStage,
 				error = _componentError,
 				gameRunning = GameRunning(),
@@ -116,7 +128,7 @@ internal sealed partial class MarkIIIHost
 			if (!ReadConsoleBackupSettings().ComponentUpdates) return Results.Json(new { ok = false, error = "off" });
 			if (GameRunning()) return Results.Json(new { ok = false, error = "game-running" });
 			ComponentRelease? release = await ComponentReleaseAsync(force: true).ConfigureAwait(false);
-			string? blocked = CoreComponentUpdate.CanInstall(true, release, EternalRelease.Version, ComponentPayloadVersion());
+			string? blocked = CoreComponentUpdate.CanInstall(true, release, EternalRelease.Version, ComponentPayloadVersion(), ComponentUndone());
 			if (blocked is not null) return Results.Json(new { ok = false, error = blocked });
 			lock (_componentGate)
 			{
@@ -125,6 +137,35 @@ internal sealed partial class MarkIIIHost
 			}
 			_ = Task.Run(() => InstallComponentAsync(release!));
 			return Results.Json(new { ok = true, started = "download", version = release!.Version }, statusCode: 202);
+		}));
+		app.MapPost("/core/component/rollback", (Func<HttpContext, Task<IResult>>)(async context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			if (context.Request.Query["confirm"].ToString() != "1") return Results.Json(new { ok = false, error = "confirm" });
+			if (GameRunning()) return Results.Json(new { ok = false, error = "game-running" });
+			string? payload = CorePluginPayload();
+			if (payload is null) return Results.Json(new { ok = false, error = "no-previous" });
+			lock (_componentGate)
+			{
+				if (_componentStage is "checking" or "downloading" or "verifying" or "installing") return Results.Json(new { ok = false, error = "busy" });
+				_componentStage = "installing"; _componentError = null;
+			}
+			string undone = ComponentPayloadVersion();
+			string? back = CoreComponentUpdate.RollbackPayload(payload, undone == EternalRelease.Version ? null : undone, DateTimeOffset.Now);
+			if (back is not null)
+			{
+				_logger.Info($"Core component: Undo of Core's plugin {undone} did not run ({back}); the payload is as it was.");
+				ComponentFailed(back);
+				return Results.Json(new { ok = false, error = back });
+			}
+			string installed = Path.Combine(DeckyHomebrewFolder(), "plugins", CoreComponentUpdate.PluginFolder);
+			var changed = CoreComponentUpdate.ChangedFiles(payload, installed);
+			string? copied = CoreComponentUpdate.CopyChanged(payload, installed, changed);
+			string now = ComponentPayloadVersion();
+			_logger.Info($"Core component: Undo: Core's plugin {undone} went back to {now} ({changed.Count} files changed{(copied is null ? "" : ", the copy finishes at the next start")}); restarting the plugins.");
+			lock (_componentGate) { _componentStage = "done"; _componentRelease = null; _componentCheckedAt = default; }
+			if (!GameRunning()) await _manager.RestartDeckyAsync().ConfigureAwait(false);
+			return Results.Json(new { ok = true, version = now, from = undone });
 		}));
 	}
 

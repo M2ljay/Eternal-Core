@@ -19,7 +19,7 @@ internal static class WiringTests
 			check(host.Split(route).Length == 2, $"{route} is mapped exactly once");
 		var allAgent = Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "GamingModeAgent"), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText).ToList();
 		check(allAgent.Count(text => text.Contains("\"/core/backup/", StringComparison.Ordinal)) == 1, "no other agent file maps a backup route");
-		check(host.Contains("if (!Local(context)) return Results.StatusCode(403);", StringComparison.Ordinal) && host.Split("if (!Local(context))").Length == 5, "every backup route answers loopback only");
+		check(host.Contains("if (!Local(context)) return Results.StatusCode(403);", StringComparison.Ordinal) && host.Split("if (!Local(context))").Length == 7, "every backup route answers loopback only");
 		check(host.Contains("confirm\"].ToString() != \"1\"", StringComparison.Ordinal), "a restore needs confirm=1");
 		check(host.Split("if (GameRunning())").Length >= 3, "neither a backup nor a restore starts during a game");
 		check(host.IndexOf("ConsoleBackup.Verify(", StringComparison.Ordinal) < host.IndexOf("StopSteamAsync", StringComparison.Ordinal), "the backup is verified before Steam is closed");

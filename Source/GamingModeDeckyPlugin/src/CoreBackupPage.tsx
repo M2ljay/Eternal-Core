@@ -5,6 +5,8 @@ import { BACKUP_NAME, backupErrorText, backupLine, formatWhen, headerLine, isRun
 import { KitHint, KitPage, KitRow, KitSection } from "./eternalKit";
 import { TextEntryModal } from "./CoreTvSettingsModal";
 import { PageHeader, css3420 } from "./CoreSettings3420";
+// 3.5.5 (restore proof): Test restore, into a scratch folder, never over the live files.
+import { TestRestoreRow } from "./Core3505Foundations";
 
 // Core 3.5.1 (Mark V, docs/eternal/BACKUP.md): Steam Settings > Core > Backup, drawn with Eternal's plugin kit
 // (eternalKit.tsx, Option B rows on the starfield). Where backups go (a folder or a network share, typed with the
@@ -67,6 +69,7 @@ export function CoreBackupPage({ locale }: { locale: string }) {
       <KitRow testId="keep" label={words.keep} value={fillBackup(words.keepValue, { n: state?.keep ?? 5 })} onActivate={changeKeep} disabled={running} />
       <KitRow testId="run" label={words.backUpNow} description={job || undefined} onActivate={backUp} disabled={running || !state?.destination} />
       {notice ? <KitHint tone="attention">{notice}</KitHint> : null}
+      {state?.backups?.length ? <TestRestoreRow locale={locale} disabled={running || state?.gameRunning === true} /> : null}
       <KitSection title={words.backups} />
       {state?.backups?.length ? state.backups.map(info =>
         <KitRow key={info.name} testId={"backup-" + info.name} label={formatWhen(info.at, locale)} description={backupLine(info, words, locale)} value={words.restore}

@@ -106,10 +106,38 @@ Codes: backup `too-large`, `no-space`, `unreachable`, `exists`, `verify-failed`,
 `unknown-backup`, `bad-manifest`, `no-safety-copy`, `partial`, `verify-failed`, `agent-running`, `steam-running`;
 both `game-running`, `busy`, `unexpected`. Each has one sentence in 12 languages (`src/coreBackupLocale.ts`).
 
+## Test restore (3.5.5, restore proof)
+
+Mark V's milestone 2 is done when a restore is proven on real hardware. A real restore closes Steam and replaces files;
+**Test restore** proves the same thing with no risk. Settings > Core > Backup > **Test restore** (shown once a backup
+exists; never during a game, never beside a backup or a restore):
+
+1. `POST /core/backup/test-restore` (`name` optional: the newest complete backup otherwise; `main.py`
+   `core_backup_test_restore`) starts it in the background; `GET /core/backup/test-restore`
+   (`core_backup_test_restore_state`) answers its stage (`verifying`, `test-restoring`, `done`, `failed`), progress and
+   result. Steam and the agent keep running.
+2. `ConsoleBackup.TestRestore`: the backup is verified first (every file's size and SHA-256: `damaged` otherwise); room for
+   the copy on the scratch drive is checked (`no-room`); then every file is copied out of the backup the way a restore
+   writes it, into `%LOCALAPPDATA%\Playhub\console-restore-test\test-<time>-<id>\<source>\...`, and its SHA-256 compared
+   with the manifest (`verify-failed`); every **cleaned** settings file is read back and must parse as the backup read it
+   (JSON, or settings text) with no setting named like a credential left (`parse-failed`). The scratch folder is removed
+   afterwards whatever happened. Nothing outside it is written; the live files are never touched.
+3. The row says *Testing… 42%*, then *A restore would succeed: 1,234 files, 2.1 GB, 18 cleaned settings files read back.*
+   or one sentence: *That backup is damaged, so a restore would not succeed.*, *A cleaned settings file could not be read
+   back, so a restore would not be complete.*, *There isn't enough room on this PC to test the restore.*, *No backup to
+   test yet.*, *The test could not finish. Try again.* agent.log has one line with the code and the counts.
+
+Codes: `would-restore`, `unknown-backup`, `no-backup`, `damaged`, `bad-manifest`, `no-room`, `verify-failed`, `parse-failed`,
+`write-failed`, `unexpected`; the route also answers `game-running`, `busy`, `no-destination`.
+
+What it does not prove: that the live folders accept the writes (permissions, files held open), the safety copy, and Steam
+closing and coming back. TV check 3 (a real restore) still proves those once.
+
 ## Routes
 
 `GET /core/backup/state`, `POST /core/backup/settings?destination=&keep=`, `POST /core/backup/run`,
-`POST /core/backup/restore?name=&confirm=1` (loopback only; `MarkIIIHost.ConsoleBackup.cs`). The plugin calls them
+`POST /core/backup/restore?name=&confirm=1`, 3.5.5: `GET`/`POST /core/backup/test-restore?name=` (loopback only;
+`MarkIIIHost.ConsoleBackup.cs`). The plugin calls them
 through `main.py` `core_backup_state`, `core_backup_settings`, `core_backup_run`, `core_backup_restore`.
 
 ## Limits (known)
@@ -125,6 +153,11 @@ through `main.py` `core_backup_state`, `core_backup_settings`, `core_backup_run`
   folder exists only after that account has signed in once.
 
 ## Tests
+
+3.5.5: `Source/ConsoleBackup.Tests` (`FoundationsTests.cs`: the test restore restores every file into scratch with the
+counts, verifies first, catches a damaged backup, refuses without room, leaves no scratch folder and never touches the live
+files; the agent never closes Steam or itself for it), `tests/core3505-foundations.test.mjs` (the row's words in 12
+languages, the backend's calls).
 
 `Source/ConsoleBackup.Tests` (Linux): what is copied, cleaned or left out (every credential rule, Discord's Local
 Storage, browser profiles, PCSX2's token and `secrets.ini`, The Collector's three keys), the destination rules, names
@@ -150,3 +183,6 @@ the kit, the restore asked first, the backend matching the agent's routes.
 4. Collections: rename a collection, restore, and check whether the old name came back. If it did not, say so: the
    collections then need their own source.
 5. Start a game and open Backup: *Back up now* says backups wait until the game ends.
+6. (3.5.5) Settings > Core > Backup > *Test restore*: the percentage moves, then *A restore would succeed* with the counts;
+   Steam and Core stay open; `%LOCALAPPDATA%\Playhub\console-restore-test` is empty afterwards and no live file's modified
+   time changed. Do it once with the backup on the home server's share.

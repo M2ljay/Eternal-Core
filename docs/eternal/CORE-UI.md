@@ -5493,3 +5493,124 @@ Companion loaded, the note and its button open the plugin list; hide RPCS3's pop
 `%APPDATA%\GamingMode\emulator-backups\rpcs3`); in a PS3 game earn a trophy: one Core toast with the tier kicker and the
 chime, no RPCS3 pop-up; Home > Achievements shows it with the PS3 chip; a ROM page for that game shows the card; the tour
 note `achievementSources3504` lists what was found.
+
+## 3.5.5 foundations (Mark V milestone 2, branch m5/3505-foundations)
+
+Five pieces that make every later change cheaper and safer, and one design written for a later Gauntlet release. Sources:
+plugin `src/core3505Smoke.ts`, `src/core3505SteamLab.ts`, `src/core3505Locale.ts` (12 languages), `src/eternalKitBus.ts`,
+`src/Core3505Foundations.tsx` (Steam wiring and the rows), `quick_settings/core_foundations.py` (the two files),
+`tools/steam-lab-ci.mjs`; agent `MarkIIIHost.Foundations.cs`, `MarkIIIHost.ComponentUpdate.cs` (Undo),
+`MarkIIIHost.ConsoleBackup.cs` (test restore); `Shared/CoreFoundations.cs`, `Shared/CoreComponentUpdate.cs`,
+`Shared/ConsoleBackup.cs`. Tests: `tests/core3505-foundations.test.mjs`, `tests/test_core_foundations.py`,
+`Source/ConsoleBackup.Tests` (`FoundationsTests.cs`), `Source/CoreHealth.Tests` (row order). Every new row is drawn with
+Eternal's kit (Option B, crimson `#E0314A`, the `#4B545D` plate, no Steam blue, no `:has()` or `[class*=]`).
+
+### 1. The update check (automated smoke test after every update)
+
+When Core's plugin starts on a build it has not checked yet, it checks itself once, about 12 s after it loads (after the
+update return has gone to Home), with no user action and in under ten seconds. A build is Core's version plus the version
+of Core's plugin: a full update changes the first, a smaller update of Core's plugin alone the second
+(`GET /core/update-check/facts` answers both; `core-smoke.json` remembers the last build checked, and
+`core-version-seen.json` gives the version it came from before the first check).
+
+| Step | Passes when | Never fails, only skipped or noted |
+| --- | --- | --- |
+| `agent` | `GET /core/smoke/conditions` and `GET /core/update-check/facts` answer within 4 s | |
+| `routes` | Health (`GET /health/report`) answers | |
+| `plugin` | Decky's verdict is Healthy, a heartbeat in the last 90 s, Core's plugin in Decky's installed list | |
+| `core-ui` | Big Picture's document carries `data-core-ui="1"` | skipped while Core UI is off |
+| `home` | Home's tab row or model is there | skipped during a game or away from Home |
+| `quick-access` | Quick Access opens on Core's tab and closes again | skipped during a game, with a menu open, with the controller used in the last 8 s, the keyboard or mouse likewise, or on any press during the step (the menu is then left to the user) |
+| `boot-cue` | the start-up sequence handed over (`core.baseline.bootCue`); fails when a cue is older than 20 s without hand-off | skipped when there was no power-on (an update restart is none) |
+| `plugins` | Health's `plugin-failures` and `decky-plugins` rows are not attention (Gauntlet's failures, the plugins' heartbeat) | |
+| `frame-counter` | the frame counter's permission is `granted` | otherwise a note |
+| `backup` | backups have a destination | otherwise a note |
+
+Agent calls run in parallel, each time-boxed; the whole run is held to 9 s. **Passing is invisible.** A failure shows
+**one** toast: *Core 3.5.5 found a problem after the update: Home. Press to undo the update.* Pressing it asks *Undo the
+update?* and goes back through the existing way back: the previous Core kept by the safety net (`core_update_rollback`,
+`CoreRollback`, unattended setup) after a full update, or the previous plugin payload after a smaller update
+(`POST /core/component/rollback?confirm=1`, below). With no way back the toast opens the details instead. The result goes
+to `%APPDATA%\GamingMode\core-smoke.json` (written by the plugin's backend, validated by `core_foundations.py` to the
+agent's own rules) and Health's **After the update** row (`update-check`: *All good*, *All good · 2 to look at*, or
+*Didn't work: Home, Plugins* in attention; details name the Core or plugin version, where it came from and whether Undo
+was offered; the row goes after two weeks). It sits beside the Mark IV Core check (SAFETY-NET.md), which stays: that one
+waits five idle minutes and launches a no-op game; this one is the ten-second check right after the update.
+
+### 2. Steam test lab (the Steam beta check)
+
+Core cannot move Steam to the beta silently and never does: the channel stays the user's choice (Quick Access > Core >
+Power > Steam channel, with its backup and rollback). What Core does:
+
+- **(a) On the PC.** The agent's `GET /steam/channel/state` now also answers Steam's client version (`version`, read from
+  Steam's folder as the Steam update job does) beside the branch. After every Steam client update (version or branch
+  changed since the last run), when nobody has used the controller, keyboard or mouse for two minutes and no game runs,
+  the plugin runs the UI tour's quick subset: Core UI's resolved class maps against `CORE_UI_MAP_SIGNATURES`, every key
+  Core relies on (183 today: the signatures' keys and the selector table's `{map.Key}`), every selector target that
+  resolves through a class map, every Core UI rule that applies (`buildCoreUiCss`), and key checks (Core UI's stylesheet
+  present and last, Home reached at `/library/home` and drawn, Quick Access open on Core's tab), then puts Big Picture back
+  on the page it was on. It compares with the last good run (`steam-lab.json`): anything missing is named in Health's
+  **Steam beta check** row (attention: *Steam changed 3 things Core relies on*, with *Class maps gone*, *Keys gone*, *No
+  longer matching*, *Checks failing*, *Pages not reached*) and in one toast. A clean run becomes the new baseline; a
+  changed run keeps the old one until a later run is clean or the user presses *Use this check as the new baseline*.
+  Settings > Core > Health > Advanced has the row: Steam's version and branch, the last result, *Check now*. A press
+  during the run stops it and records nothing.
+- **(b) In CI.** Steam's webhelper bundle cannot be fetched offline, so `tools/steam-lab-ci.mjs` reads the class-map
+  snapshots recorded in `tests/fixtures/steam-class-maps*.json` (today one: the November 2026 live read), checks Core's
+  signatures against the newest, and diffs the newest against the one before once two exist. The PC's check exports
+  the key names it saw (names only) to `%APPDATA%\GamingMode\diagnostics\steam-lab\steam-class-maps-<steam version>.json`,
+  in the fixture's format: copying one into `tests/fixtures` starts the Steam-to-Steam diff. Release step *Foundations
+  tests (Decky plugin)*.
+
+### 3. Small updates on
+
+`componentUpdates` stays **off** by default (`console-backup.json`). Settings > Core > Updates (Steam's System page,
+below Core's card) now carries **Small updates for Core's plugin**: *Core's Big Picture part updates on its own, without
+the full installer. Leave it off until you have checked one on the TV.* While off, one line names the TV check. When on
+and a component is offered: *Core's Big Picture part 3.5.6 is ready · Install*; when a previous payload is kept: *Undo the
+last small update*. After a component install the plugins restart, the build changes, and the update check (above) runs
+on it as `kind: "component"` with Undo through the kept payload. Undo puts `gaming-mode.previous` and its marker back
+(`core-component.previous.json`, new in `ApplyToPayload`), copies the changed files into Decky's plugin folder, restarts
+the plugins and records the undone version (`core-component-undone.json`), which is then not offered again
+(`undone`); a newer one is.
+
+### 4. Restore proof (Test restore)
+
+Settings > Core > Backup > **Test restore** (shown once a backup exists): the newest backup is restored into a scratch
+folder (`%LOCALAPPDATA%\Playhub\console-restore-test\test-<time>-<id>`), never over the live files; every file is hashed
+against the manifest, every cleaned settings file must parse and hold no credential setting, and the scratch folder is
+removed. *A restore would succeed: 1,234 files, 2.1 GB, 18 cleaned settings files read back.* Steam and the agent keep
+running. BACKUP.md has the details.
+
+### 5. Plugin kit version 2
+
+`window.__eternalKit2` beside an unchanged version 1: every v1 member, plus a message bus (`bus.join(namespace)`:
+`publish`, `subscribe`, `leave`) and `whenOpened(page, fn)`. PLUGIN-KIT.md, "Version 2".
+
+### 6. Gauntlet containment
+
+Designed in `GAUNTLET-CONTAINMENT.md` for a later Eternal-Gauntlet release (its own repository); nothing of it is built here.
+
+### Unverified until the TV
+
+The ten-second budget on the PC; whether Quick Access's open and close is noticeable (it runs only when nobody is at the
+controller); Steam's `GetSystemInfo` field names (the agent's version comes first); whether a Steam client update keeps
+Core UI's maps resolvable early enough for the first idle run; Undo after a smaller update with Decky holding the plugin
+folder; the test restore's time on a share with tens of thousands of files.
+
+### TV checks (3.5.5 foundations)
+
+1. Update Core from the TV and leave the controller alone: nothing appears. `core-smoke.json` holds `"ok": true` and the
+   build; Health > After the update says *All good*; agent.log has `Core update check: ... passed in N ms` under 10000.
+2. The failure path has no safe trigger on the TV (tests cover it). If an update ever fails a step: exactly one toast,
+   *... found a problem after the update: <step>. Press to undo the update.*; pressing it asks first, then Core goes back
+   to the previous version with no window, and Health > After the update names the step.
+3. With small updates on and a newer component of the same Mark published: *Install*, the plugins restart, the update
+   check runs (`kind: "component"`), *Undo the last small update* brings the old plugin back and the same version is not
+   offered again.
+4. Settings > Core > Backup > Test restore: the percentage moves, then *A restore would succeed*; the live files'
+   modified times are unchanged; `console-restore-test` is empty afterwards.
+5. Settings > Core > Health > Advanced > Steam beta check > *Check now*: Big Picture visits Home and Quick Access and comes
+   back; the row shows Steam's version and branch and *Nothing Core relies on changed*;
+   `diagnostics\steam-lab\steam-class-maps-<version>.json` exists. After the next Steam client update, leave the PC idle
+   for two minutes: the check runs by itself.

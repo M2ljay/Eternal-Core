@@ -629,6 +629,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		{
 			current = SteamChannelPolicy.Id(current),
 			branch = current == SteamChannel.Other ? beta : null,
+			// 3.5.5: Steam's client version, for the Steam beta check (read only, as the Steam update job reads it).
+			version = SteamVersion(),
 			options = SteamChannelPolicy.Options(current).Select(option => new { id = option.Id, current = option.Current, recommended = option.Recommended, reason = option.Reason }).ToArray(),
 			busy = busy && action == "switch-steam-channel",
 		};
@@ -1215,5 +1217,6 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapSafetyNet(app);
 		MapConsoleBackup(app);
 		MapComponentUpdate(app);
+		MapFoundations(app);
 	}
 }
