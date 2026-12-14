@@ -131,6 +131,7 @@ import { CORE_UI_STYLE_ID, targetSelectors } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl, withExtraDocs } from "./coreUiSnapshot";
 import { createLegacyThemeGuard, cssLoaderName } from "./coreCssLoader";
 import { coreUiSetting, storeThemeSetting } from "./coreUiSetting";
+import { installUiSounds } from "./core3505SoundsRuntime"; // 3.5.5 (UI sounds)
 import { installStoreThemeSync } from "./coreStoreTheme";
 import { coreQamCopy } from "./coreQamLocale";
 import { createIconStore, createLibraryDecorator } from "./coreLibraryIcons";
@@ -1839,6 +1840,8 @@ export default definePlugin(() => {
   const stopCatalogPreload = deferHook("Plugin store catalog", () => { void preloadPluginStoreCatalog().catch(() => {}); return () => {}; });
   const stopOpenRequestWatcher = startOpenRequestWatcher(configuratorReturn);
   const uninstallNavigationHaptics = installOptionalHook("Navigation haptics", installNavigationHaptics);
+  // 3.5.5 (docs/eternal/CORE-UI.md "3.5.5 UI sounds"): Core's UI sounds replace Steam's navigation sounds; the haptic tick.
+  const stopUiSounds = deferHook("UI sounds", installUiSounds);
   const uninstallVirtualControllerName = deferHook("Virtual controller name", installVirtualControllerName);
   // 3.5.3 (Vonn's decision): Quick Access > Notifications is Steam's own again. Core no longer wraps or decorates the tab
   // (3.4.21's "Clear all" and its scroll follower are gone; docs/eternal/CORE-UI.md "3.5.3 fixes").
@@ -1939,7 +1942,7 @@ export default definePlugin(() => {
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,
-        stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,
+        stopOpenRequestWatcher, uninstallNavigationHaptics, stopUiSounds, uninstallVirtualControllerName,
         uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, stopRestartPrompt, uninstallPlayhubQam,
       ];
       for (const cleanup of cleanups) {

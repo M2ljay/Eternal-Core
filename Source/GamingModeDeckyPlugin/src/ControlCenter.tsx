@@ -71,6 +71,7 @@ import { readUsage } from "./api";
 import { t as quickSettingsText } from "./quickSettings/translations";
 import { CoreAppMixer } from "./CoreAppMixer";
 import { NotificationsSettings, LaunchScreenSettings } from "./CoreFoldSettings";
+import { UiSoundsSettings } from "./Core3505SoundsUi"; // 3.5.5 (UI sounds)
 import { launchCopy } from "./coreFoldLocale";
 import { CoreWeatherSettings } from "./CoreWeatherSettings";
 import { weatherCopy } from "./coreWeatherLocale";
@@ -1181,6 +1182,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
               <div className="ph-sound-group" data-core-sound="output"><h4 className="ph-sound-heading">{more.output}</h4>
                 <div className="qsCardBody">{parts.sound.volume}{parts.sound.output}{parts.sound.spatial}</div></div>
               <CoreAppMixer title={more.apps} locale={locale} />
+              {/* 3.5.5: Core's UI sounds and the haptic tick (Core3505SoundsUi.tsx), on the Settings page only. */}
+              {view === "page" && <UiSoundsSettings locale={locale} />}
               {view !== "page" && micGroup}
             </div>,
             display: <>
