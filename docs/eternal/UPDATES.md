@@ -73,8 +73,32 @@ agent, so that rule cannot be lowered this way. A component that needs a newer a
 release then installs only through `Core-Setup.exe`.
 
 Codes: `off`, `no-release`, `not-newer`, `needs-full`, `no-digest`, `size`, `sha256`, `layout`, `api`, `game-running`,
-`busy`, `download`, `files-in-use`, `unexpected`. No page draws this yet (the switch is off); the Updates page wording
-comes with turning it on.
+`busy`, `download`, `files-in-use`, `unexpected`; 3.5.5 adds `undone` (the version the user went back from is not offered
+again) and `no-previous` (Undo with nothing kept).
+
+### 3.5.5: the switch on the TV, Undo, and the update check
+
+Still **off by default**. Settings > Core > Updates (Steam's System page, below Core's card) carries the switch
+**Small updates for Core's plugin** with one line: *Core's Big Picture part updates on its own, without the full
+installer. Leave it off until you have checked one on the TV.* (`main.py` `core_component_settings` -> the agent's
+existing `POST /core/component/settings?enabled=`). While it is off a second line names the TV check (TV check 8). On:
+
+- **Install**: *Core's Big Picture part X.Y.Z is ready* with *Install* (`core_component_install`), when the release
+  carries a component that may install; the line follows the stage (*Installing X.Y.Z…*, *Updated. The plugins restart by
+  themselves.*, or *The small update didn't install. Nothing changed.*). Never during a game.
+- **The update check** (CORE-UI.md "3.5.5 foundations"): after the plugins restart, the build (Core's version and the
+  plugin's) has changed, so the ten-second update check runs on it with `kind: "component"`. A failure offers *Undo update*.
+- **Undo** (*Undo the last small update* on the page, or the update check's toast): `POST /core/component/rollback?confirm=1`
+  (`core_component_rollback`, never during a game). `CoreComponentUpdate.RollbackPayload` puts `gaming-mode.previous`
+  back as the payload together with its marker (`ApplyToPayload` now keeps the previous payload's
+  `core-component.json` as `core-component.previous.json`; none means the payload is Core's own again), records the
+  undone version in `core-component-undone.json`, then the changed files are copied into Decky's plugin folder and the
+  plugins restart, as after an install. `GET /core/component/state` answers `previous` (a payload is kept).
+- `GET /core/update-check/facts` tells the plugin which way back exists: `kept` (the previous Core for the full rollback)
+  and `componentPrevious`.
+
+Tests: `Source/ConsoleBackup.Tests` (`FoundationsTests.cs`: Undo puts the payload and its marker back, the undone version
+is refused and a newer one offered, the route needs confirm=1 and never runs during a game), `tests/core3505-foundations.test.mjs`.
 
 Tests: `Source/ConsoleBackup.Tests` (`ComponentUpdateTests.cs`: the release contract under both owners, what may
 install, the packaging script run against a fake `Core-Setup.exe` and its zip checked by the agent's own code, every
@@ -119,4 +143,7 @@ worded in 12 languages, and the acceptance check: no string in the update path m
    *Back on Core X.Y.Z*. Repeat from Core Repair's tile.
 6. A plugin update (The Collector, Awesome Mix) from Updates: Big Picture's install confirmation, then *Up to date*.
 7. Sleep the PC with a newer release published, wake it: the notice comes within a minute of waking (not during a game).
-8. (Smaller updates, only when turning them on) With `componentUpdates` on and a newer release of the same Mark that carries `core-plugin-<version>.zip`, install it: no window, Big Picture stays, the plugins restart within a minute and Core's plugin shows the new behaviour; `gaming-mode.previous` sits beside the payload in Core's install folder.
+8. (Smaller updates, before turning them on for good) Settings > Core > Updates > *Small updates for Core's plugin* on. With `componentUpdates` on and a newer release of the same Mark that carries `core-plugin-<version>.zip`, install it: no window, Big Picture stays, the plugins restart within a minute and Core's plugin shows the new behaviour; `gaming-mode.previous` sits beside the payload in Core's install folder.
+9. (3.5.5, after TV check 8) Leave the controller alone after the small update: no toast; Health > After the update says
+   *All good* and names Core's Big Picture part's version. *Undo the last small update*: the plugins restart on the
+   previous version and the same version is not offered again. Only then leave the switch on.

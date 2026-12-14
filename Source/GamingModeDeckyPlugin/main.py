@@ -1364,6 +1364,91 @@ class Plugin(QuickSettingsPlugin):
     async def core_component_install(self):
         return await asyncio.to_thread(self._agent_local, "POST", "/core/component/install", timeout=25, maximum=4096)
 
+    # Core 3.5.5 (Mark V milestone 2, "Foundations"; docs/eternal/CORE-UI.md "3.5.5 foundations"; quick_settings/
+    # core_foundations.py). The switch for smaller updates (Settings > Core > Updates), Undo after one, the update check's
+    # facts and file, the test restore, and the Steam beta check's file. The plugin never changes Steam's beta setting.
+    async def core_component_settings(self, enabled=None):
+        if type(enabled) is not bool:
+            return {"ok": False, "error": "enabled"}
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/component/settings?enabled=" + ("1" if enabled else "0"), timeout=8, maximum=4096)
+
+    async def core_component_rollback(self, confirm=0):
+        if isinstance(confirm, bool) or confirm != 1:
+            return {"ok": False, "error": "confirm"}
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/component/rollback?confirm=1", timeout=60, maximum=4096)
+
+    async def core_update_check_facts(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/update-check/facts", timeout=4, maximum=8192)
+
+    async def core_backup_test_restore(self, name=""):
+        if not isinstance(name, str) or (name and not self._BACKUP_NAME.match(name)):
+            return {"ok": False, "error": "unknown-backup"}
+        path = "/core/backup/test-restore" + ("?" + urllib.parse.urlencode({"name": name}) if name else "")
+        return await asyncio.to_thread(self._agent_local, "POST", path, timeout=8, maximum=4096)
+
+    async def core_backup_test_restore_state(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/backup/test-restore", timeout=6, maximum=8192)
+
+    def _foundations(self):
+        module = getattr(self, "_core_foundations", None)
+        if module is None:
+            spec = importlib.util.spec_from_file_location("core_foundations", os.path.join(os.path.dirname(__file__), "quick_settings", "core_foundations.py"))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            self._core_foundations = module
+        return module
+
+    def _foundations_folder(self):
+        diagnostics = self._ui_tour_diagnostics()
+        return os.path.dirname(diagnostics) if diagnostics else ""
+
+    def _foundations_call(self, name, *args):
+        folder = self._foundations_folder()
+        if not folder:
+            return {"ok": False, "error": "no_folder"}
+        return getattr(self._foundations(), name)(folder, *args)
+
+    async def core_update_check_due(self, version="", plugin=""):
+        try:
+            return await asyncio.to_thread(self._foundations_call, "smoke_due", version, plugin)
+        except Exception:
+            logging.exception("Core update check: the due state could not be read")
+            return {"due": False}
+
+    async def core_update_check_save(self, report=None):
+        try:
+            answer = await asyncio.to_thread(self._foundations_call, "save_smoke", report)
+            if answer.get("ok") and isinstance(report, dict):
+                failed = [step.get("key") for step in report.get("steps", []) if isinstance(step, dict) and step.get("status") == "failed"]
+                logging.info("Core update check: Core %s (plugin %s, %s) %s in %s ms%s", report.get("version"), report.get("plugin"), report.get("kind"),
+                             "passed" if report.get("ok") else "failed", report.get("ms"), (": " + ", ".join(str(key) for key in failed)) if failed else "")
+            return answer
+        except Exception:
+            logging.exception("Core update check: the result could not be written")
+            return {"ok": False, "error": "failed"}
+
+    async def core_steam_lab_state(self):
+        try:
+            answer = await asyncio.to_thread(self._foundations_call, "read_lab")
+            return {"ok": True, "lab": answer if isinstance(answer, dict) and "error" not in answer else None}
+        except Exception:
+            logging.exception("Steam beta check: the state could not be read")
+            return {"ok": False, "lab": None}
+
+    async def core_steam_lab_save(self, record=None, maps=None):
+        try:
+            answer = await asyncio.to_thread(self._foundations_call, "save_lab", record)
+            last = record.get("last") if isinstance(record, dict) else None
+            if answer.get("ok") and isinstance(last, dict):
+                logging.info("Steam beta check: Steam %s (%s) %s", last.get("steamVersion"), last.get("branch"), "same as the last good run" if last.get("ok") else "changed something Core relies on")
+                diagnostics = self._ui_tour_diagnostics()
+                if isinstance(maps, dict) and diagnostics:
+                    await asyncio.to_thread(self._foundations().export_class_maps, diagnostics, last.get("steamVersion"), maps, last.get("at"))
+            return answer
+        except Exception:
+            logging.exception("Steam beta check: the result could not be written")
+            return {"ok": False, "error": "failed"}
+
     async def core_smoke_conditions(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/smoke/conditions", timeout=4, maximum=4096)
 

@@ -24,6 +24,11 @@ namespace GamingMode.Services;
 //                               stops for a backup that would not restore), then Steam is closed, the request is left
 //                               for GamingMode.exe console-restore, that run is started and this agent exits so it can
 //                               restore with nothing running. The run starts the agent again, which brings Steam back.
+//   GET  /core/backup/test-restore  3.5.5 (restore proof): the last test restore's stage, progress and outcome.
+//   POST /core/backup/test-restore  name=<backup> (else the newest), never during a game or beside another job: the
+//                               backup is restored into a scratch folder (ConsoleBackup.TestRestore), every hash checked
+//                               and the cleaned settings parsed, then the scratch folder is removed. Steam and this agent
+//                               keep running; the live files are never written.
 //
 // Nothing here reads, logs or answers a credential: the backup's own rules leave them out (ConsoleBackup.Decide,
 // Sanitize), and the answers carry codes, counts, sizes and dates only.
@@ -111,7 +116,34 @@ internal sealed partial class MarkIIIHost
 		}
 	}
 
-	private bool ConsoleBackupBusy() => _consoleBackupStage is "planning" or "copying" or "verifying" or "stopping-steam" or "handing-over";
+	private bool ConsoleBackupBusy() => _consoleBackupStage is "planning" or "copying" or "verifying" or "stopping-steam" or "handing-over" || _testRestoreBusy;
+
+	// 3.5.5 (restore proof): the test restore's own state, so the page's backup and restore lines are left as they are.
+	private bool _testRestoreBusy;
+	private string _testRestoreStage = "idle"; // idle, verifying, test-restoring, done, failed
+	private double _testRestoreProgress;
+	private ConsoleTestRestoreResult? _testRestoreResult;
+	private string? _testRestoreName;
+	private DateTimeOffset? _testRestoreAt;
+
+	private static string TestRestoreScratch() => Path.Combine(ConsoleBackupDiscovery.LocalAppData, "Playhub", "console-restore-test");
+
+	private object TestRestoreView()
+	{
+		lock (_consoleBackupGate)
+		{
+			ConsoleTestRestoreResult? result = _testRestoreResult;
+			return new
+			{
+				ok = true,
+				stage = _testRestoreStage,
+				progress = Math.Round(_testRestoreProgress, 3),
+				name = _testRestoreName,
+				at = _testRestoreAt,
+				result = result is null ? null : new { ok = result.Ok, code = result.Code, files = result.Files, cleaned = result.Cleaned, parsed = result.Parsed, bytes = result.Bytes, sources = result.Sources },
+			};
+		}
+	}
 
 	private void MapConsoleBackup(WebApplication app)
 	{
@@ -156,6 +188,27 @@ internal sealed partial class MarkIIIHost
 			}
 			_ = Task.Run(() => RunConsoleBackup(settings));
 			return Results.Json(new { ok = true, started = "backup" }, statusCode: 202);
+		}));
+		app.MapGet("/core/backup/test-restore", (Func<HttpContext, IResult>)(context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			return Results.Json(TestRestoreView());
+		}));
+		app.MapPost("/core/backup/test-restore", (Func<HttpContext, IResult>)(context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			if (GameRunning()) return Results.Json(new { ok = false, error = "game-running" });
+			string name = context.Request.Query["name"].ToString();
+			if (name.Length > 0 && !ConsoleBackup.ValidName(name)) return Results.Json(new { ok = false, error = "unknown-backup" });
+			ConsoleBackupSettings settings = ReadConsoleBackupSettings();
+			if (settings.Destination is null) return Results.Json(new { ok = false, error = "no-destination" });
+			lock (_consoleBackupGate)
+			{
+				if (ConsoleBackupBusy()) return Results.Json(new { ok = false, error = "busy" });
+				_testRestoreBusy = true; _testRestoreStage = "verifying"; _testRestoreProgress = 0; _testRestoreResult = null; _testRestoreName = name.Length > 0 ? name : null;
+			}
+			_ = Task.Run(() => RunConsoleTestRestore(settings.Destination, name));
+			return Results.Json(new { ok = true, started = "test-restore" }, statusCode: 202);
 		}));
 		app.MapPost("/core/backup/restore", (Func<HttpContext, IResult>)(context =>
 		{
@@ -252,6 +305,34 @@ internal sealed partial class MarkIIIHost
 			ConsoleBackupFailed("unexpected");
 			// Steam may already be closed: bring it back rather than leave the TV dark.
 			try { await _manager.RestartSteamAsync().ConfigureAwait(false); } catch (Exception restart) { _logger.Error("Console restore: Steam could not be started again.", restart); }
+		}
+	}
+
+	// 3.5.5 (restore proof): the newest backup (or the one named) restored into a scratch folder and checked; nothing else.
+	private void RunConsoleTestRestore(string destination, string name)
+	{
+		ConsoleTestRestoreResult result;
+		try
+		{
+			string machine = ConsoleMachineFolder(destination);
+			if (name.Length == 0) name = ConsoleBackup.List(machine).FirstOrDefault()?.Name ?? "";
+			lock (_consoleBackupGate) _testRestoreName = name.Length > 0 ? name : null;
+			result = name.Length == 0 ? new ConsoleTestRestoreResult(false, "no-backup")
+				: ConsoleBackup.TestRestore(machine, name, TestRestoreScratch(), DateTimeOffset.Now, step =>
+				{
+					lock (_consoleBackupGate) { _testRestoreStage = step.Stage; _testRestoreProgress = step.Total <= 0 ? 0 : Math.Clamp((double)step.Done / step.Total, 0, 1); }
+				});
+			_logger.Info($"Console backup: test restore of {(name.Length > 0 ? name : "(none)")} {(result.Ok ? "would succeed" : "failed")} ({result.Code}; {result.Files} files, {result.Cleaned} cleaned settings files parsed {result.Parsed}, {result.Bytes} bytes).");
+		}
+		catch (Exception error)
+		{
+			_logger.Error("Console backup: the test restore failed.", error);
+			result = new ConsoleTestRestoreResult(false, "unexpected");
+		}
+		lock (_consoleBackupGate)
+		{
+			_testRestoreResult = result; _testRestoreAt = DateTimeOffset.Now; _testRestoreBusy = false;
+			_testRestoreStage = result.Ok ? "done" : "failed"; _testRestoreProgress = result.Ok ? 1 : _testRestoreProgress;
 		}
 	}
 

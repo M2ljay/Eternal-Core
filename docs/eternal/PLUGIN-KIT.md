@@ -80,3 +80,58 @@ kit?.toast?.({ title: "Now playing", body: "Song · Artist" }, "Awesome Mix");
 
 A companion must keep working without Core (no kit: its own look), and must never assume members beyond version 1
 without `has`.
+
+## Version 2: `window.__eternalKit2` (Core 3.5.5, Mark V milestone 2)
+
+Plugins talking to each other and plugins that load when opened. Source: `src/eternalKitBus.ts` (the bus and the hook,
+self-contained, no imports), `src/eternalKitBridge.ts` (`buildKit2`, `installEternalKit2`). Tests:
+`tests/core3505-foundations.test.mjs`.
+
+**Version 1 is unchanged.** `window.__eternalKit` keeps exactly its members and meanings (`has("bus")` is false there).
+Version 2 is a second global beside it, published and removed with Core's plugin in the same way (non-writable, not
+enumerable, deep-frozen, removed on unload only if it is still Core's). It carries every version 1 member with the same
+meaning, `version: 2`, and:
+
+| Member | Type | What |
+| --- | --- | --- |
+| `bus.join(namespace)` | `(namespace: string) => Handle \| null` | A handle for one plugin. `namespace`: 2-40 characters, lower-case letters, digits and `-` (`awesome-mix`, `eternal-collector`, `forge`). `null` for anything else, or after Core unloaded. |
+| `handle.publish(topic, payload?)` | `=> boolean` | Sends `payload` on `<namespace>/<topic>` (`topic`: 1-48 of `a-z 0-9 . -`). A plugin can publish only under its own handle's namespace: every message carries `from`, the publisher's namespace, set by the bus. `true` when accepted. |
+| `handle.subscribe(topic, fn)` | `=> () => void` | `topic` is `"<namespace>/<topic>"` (exact) or `"<namespace>/*"` (everything that namespace publishes). `fn({ topic, from, payload, at })` runs on a later tick, never inside `publish`. Answers its unsubscribe. At most 64 per handle. |
+| `handle.leave()` | `=> void` | Drops every subscription of that handle; its `publish` answers `false` from then on. Call it when the companion unloads. |
+| `whenOpened(page, fn)` | `(page: string, fn: () => void) => () => void` | `fn` runs once, on a later tick, the first time Big Picture's page is `page` or below it (`"/library/app/"`, a companion's own route such as `"/eternal-collector"`), at once if it already is. Answers a cancel. Core reads the main window's route on a light poll (500 ms) that runs only while something waits. At most 64 waiting. |
+| `has(feature)` | `=> boolean` | Version 1's features plus `bus` and `lazy`. |
+
+### Bus rules
+
+- **Plain JSON only.** The payload is copied through JSON and checked: plain objects, arrays, strings (at most 2,000
+  characters), finite numbers, booleans and `null`. A function, symbol, class instance (a `Date`, a DOM node), `NaN`, a
+  cycle, more than 8 levels or 200 keys, or more than 8 KB once serialised: `publish` answers `false`.
+- **No paths, no credentials.** A key named like a credential (token, secret, password, credential, api key, cookie,
+  session, auth, private key: the backup's own rule) or a string that is a file path (`C:\...`, `\\server\...`,
+  `file:`, `~/`, anything under `Users`, `home`, `AppData`, `homebrew`) or a bearer token: `false`.
+- **Rate-limited.** At most 20 messages a second per namespace; the 21st answers `false`.
+- **Never throws.** Every member answers `false`, `null` or a no-op on bad input. A subscriber that throws stays with
+  itself; the others still get the message. Messages are deep-frozen.
+- **Unload.** When Core's plugin unloads every subscription and every pending `whenOpened` goes, and the bus answers
+  nothing more; a companion's own unload should call `leave()` and its cancels.
+- Nothing in it reaches the agent, a backend call, storage, the network or a file.
+
+### Migrating a companion from version 1 to version 2
+
+The companions adopt version 1 in their own repositories first; version 2 is additive, so nothing changes for them until
+they want the bus:
+
+```js
+const kit2 = window.__eternalKit2;
+const kit = kit2 ?? window.__eternalKit;          // draw with kit.components as before: same members, same meaning
+if (kit2?.has("bus")) {
+  const bus = kit2.bus.join("awesome-mix");
+  bus?.publish("now-playing", { title: "Song", artist: "Artist", seconds: 42 });
+  const off = bus?.subscribe("eternal-collector/launched", ({ payload }) => { /* plain JSON */ });
+  // on unload: off?.(); bus?.leave();
+}
+const cancel = kit2?.whenOpened?.("/eternal-collector", () => loadHeavyThings()) ?? (loadHeavyThings(), () => {});
+```
+
+Check `kit.version >= 2` or `has("bus")`, never assume version 2 without Core: a companion must keep working with version
+1 alone and with no kit at all. Topic names are each publisher's contract; write them down in that plugin's own docs.

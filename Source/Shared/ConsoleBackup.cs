@@ -64,6 +64,9 @@ internal sealed record ConsoleRestoreResult(bool Ok, string Code, int Restored =
 // Stage: "planning", "copying", "verifying", "safety", "restoring", "checking". Done/Total in bytes.
 internal sealed record ConsoleProgress(string Stage, long Done, long Total);
 
+// Core 3.5.5: a test restore into a scratch folder (ConsoleBackup.TestRestore).
+internal sealed record ConsoleTestRestoreResult(bool Ok, string Code, int Files = 0, int Cleaned = 0, int Parsed = 0, long Bytes = 0, int Sources = 0, string? Detail = null);
+
 internal enum ConsoleRestoreAction { Write, Unchanged, KeepCurrent }
 
 internal static class ConsoleBackup
@@ -682,6 +685,63 @@ internal static class ConsoleBackup
 			progress?.Invoke(new ConsoleProgress("checking", checkedBytes, all));
 		}
 		return new(true, "restored", restored, unchanged, keptCurrent, missingSource, safety);
+	}
+
+	// Core 3.5.5 (Mark V milestone 2, "restore proof"; docs/eternal/BACKUP.md "Test restore"): backup `name` restored into a
+	// scratch folder under `scratchRoot`, never over the live files: the backup is verified first ("damaged"), every file is
+	// copied out of it the way a restore writes it and its SHA-256 checked against the manifest ("verify-failed"), and every
+	// cleaned settings file must still parse and hold no credential setting ("parse-failed"). The scratch folder is removed
+	// afterwards whatever happened; nothing on this PC outside it is written, and neither Steam nor the agent is touched.
+	// "no-room" when the scratch drive cannot hold the copy (when it can tell). Counts only, never a file's content.
+	internal static ConsoleTestRestoreResult TestRestore(string machineFolder, string name, string scratchRoot, DateTimeOffset now,
+		Action<ConsoleProgress>? progress = null, CancellationToken cancellation = default, Func<string, long?>? freeBytes = null)
+	{
+		if (!ValidName(name)) return new(false, "unknown-backup");
+		string folder = Path.Combine(machineFolder, name);
+		if (ReadManifest(folder) is not { Complete: true } manifest || manifest.Files is null) return new(false, "unknown-backup");
+		ConsoleVerifyResult check = VerifyFolder(folder, progress, cancellation);
+		if (!check.Ok) return new(false, "damaged", Detail: check.Code);
+		long total = manifest.Files.Sum(file => file.Size);
+		string scratch = Path.Combine(scratchRoot, "test-" + now.ToLocalTime().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N")[..8]);
+		int files = 0, cleaned = 0, parsed = 0;
+		long bytes = 0;
+		try
+		{
+			Directory.CreateDirectory(scratchRoot);
+			if ((freeBytes ?? FreeBytes)(scratchRoot) is long free && free < total + MinimumFreeAfterCopy) return new(false, "no-room", Files: 0, Bytes: total);
+			Directory.CreateDirectory(scratch);
+			foreach (ManifestFile file in manifest.Files)
+			{
+				cancellation.ThrowIfCancellationRequested();
+				string? from = BackupPath(folder, file);
+				string? to = file.Source is { } source && Key.IsMatch(source) ? SafeJoin(Path.Combine(scratch, source), file.Path) : null;
+				if (from is null || to is null) return new(false, "bad-manifest", files, cleaned, parsed, bytes, Detail: file.Source + "/" + file.Path);
+				Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+				(long size, string sha) = CopyShared(from, to);
+				if (size != file.Size || sha != file.Sha256) return new(false, "verify-failed", files, cleaned, parsed, bytes, Detail: file.Source + "/" + file.Path);
+				files++;
+				bytes += size;
+				if (file.Sanitized)
+				{
+					cleaned++;
+					byte[]? read = ReadShared(to, MaxSanitizeBytes);
+					// Parses as the backup read it (JSON, or plain settings text), and nothing named like a credential is left.
+					if (read is null || Sanitize(read, Path.GetFileName(to), null, out int left) is null || left != 0)
+						return new(false, "parse-failed", files, cleaned, parsed, bytes, Detail: file.Source + "/" + file.Path);
+					parsed++;
+				}
+				progress?.Invoke(new ConsoleProgress("test-restoring", bytes, total));
+			}
+			int sources = manifest.Files.Select(file => file.Source).Distinct(StringComparer.Ordinal).Count();
+			return new(true, "would-restore", files, cleaned, parsed, bytes, sources);
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+		{ return new(false, "write-failed", files, cleaned, parsed, bytes, Detail: error.GetType().Name); }
+		finally
+		{
+			try { if (Directory.Exists(scratch)) Directory.Delete(scratch, recursive: true); }
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+		}
 	}
 
 	// The source keys a backup holds (for the restore to map them to this PC's folders).

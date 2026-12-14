@@ -409,6 +409,20 @@ jobs:
         working-directory: Source/GamingModeDeckyPlugin
         run: node --test tests/coreBackup.test.mjs tests/eternalKit.test.mjs
 
+      # 3.5.5 (Mark V milestone 2, "Foundations"; docs/eternal/CORE-UI.md "3.5.5 foundations"): the update check after
+      # every update, the Steam beta check, small updates, the test restore and the plugin kit's version 2; then the Steam
+      # beta check's offline half: Core's class-map signatures against the Steam snapshots recorded in tests/fixtures
+      # (Steam's own webhelper bundle cannot be fetched here). The agent's half runs in Console backup tests above.
+      - name: Foundations tests (Decky plugin)
+        working-directory: Source/GamingModeDeckyPlugin
+        run: |
+          node --test tests/core3505-foundations.test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m unittest tests.test_core_foundations -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tools/steam-lab-ci.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
       # The agent's WPF and Windows code builds only here; fail fast before packaging.
       - name: Compile the Gaming Mode agent
         run: dotnet build Source/GamingModeAgent/GamingMode.csproj -c Release

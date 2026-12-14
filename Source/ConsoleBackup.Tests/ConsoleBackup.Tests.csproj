@@ -17,5 +17,6 @@
     <Compile Include="../Shared/EternalRelease.cs" Link="EternalRelease.cs" />
     <Compile Include="../Shared/CoreComponentUpdate.cs" Link="CoreComponentUpdate.cs" />
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
+    <Compile Include="../Shared/CoreFoundations.cs" Link="CoreFoundations.cs" />
   </ItemGroup>
 </Project>

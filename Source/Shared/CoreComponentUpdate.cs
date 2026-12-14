@@ -55,7 +55,10 @@ internal static class CoreComponentUpdate
 	internal const int MaximumEntries = 20000;
 	internal static readonly string[] RequiredFiles = { "plugin.json", "main.py", "dist/index.js" };
 	// Codes: why a component is not offered or did not install.
-	internal static readonly string[] Codes = { "off", "no-release", "not-newer", "needs-full", "no-digest", "size", "sha256", "layout", "api", "game-running", "busy", "download", "files-in-use", "unexpected" };
+	internal static readonly string[] Codes = { "off", "no-release", "not-newer", "needs-full", "no-digest", "size", "sha256", "layout", "api", "game-running", "busy", "download", "files-in-use", "unexpected", "undone", "no-previous" };
+	// 3.5.5: the marker of the payload kept as <payload>.previous, and the version the user undid (never offered again).
+	internal const string PreviousMarkerName = "core-component.previous.json";
+	internal const string UndoneName = "core-component-undone.json";
 
 	private static readonly Regex Version3 = new(@"^(\d{1,5})\.(\d{1,5})\.(\d{1,5})$", RegexOptions.CultureInvariant);
 	private static readonly Regex Hex64 = new("^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
@@ -125,11 +128,14 @@ internal static class CoreComponentUpdate
 	// Null when `release` may install over the plugin installed now, else the code: "off" (the switch), "not-newer",
 	// "needs-full" (another Mark: the app and agent change with it, so only Core-Setup.exe may bring it), "no-digest"
 	// (GitHub gave no SHA-256 of the asset), "size".
-	internal static string? CanInstall(bool enabled, ComponentRelease? release, string coreVersion, string payloadVersion)
+	// 3.5.5: "undone" for the version the user went back from (Undo update after the update check): it is not offered
+	// again; a newer one is.
+	internal static string? CanInstall(bool enabled, ComponentRelease? release, string coreVersion, string payloadVersion, string? undone = null)
 	{
 		if (!enabled) return "off";
 		if (release is null) return "no-release";
 		if (CoreRollback.Compare(release.Version, payloadVersion) is not > 0) return "not-newer";
+		if (undone is not null && string.Equals(release.Version, undone, StringComparison.Ordinal)) return "undone";
 		if (Mark(release.Version) != Mark(coreVersion)) return "needs-full";
 		if (release.Digest is null) return "no-digest";
 		if (release.ZipSize < MinimumZipBytes || release.ZipSize > MaximumZipBytes) return "size";
@@ -254,7 +260,11 @@ internal static class CoreComponentUpdate
 				if (moved && !Directory.Exists(payloadFolder)) Directory.Move(previous, payloadFolder);
 				return "files-in-use";
 			}
-			AtomicFile.WriteAllText(Path.Combine(parent, MarkerName), JsonSerializer.Serialize(new ComponentMarker(manifest.Version, zipSha256, now), Json));
+			// 3.5.5: the marker that described the payload now kept as .previous goes with it (Undo puts both back).
+			string marker = Path.Combine(parent, MarkerName), previousMarker = Path.Combine(parent, PreviousMarkerName);
+			if (File.Exists(marker)) File.Copy(marker, previousMarker, overwrite: true);
+			else if (File.Exists(previousMarker)) File.Delete(previousMarker);
+			AtomicFile.WriteAllText(marker, JsonSerializer.Serialize(new ComponentMarker(manifest.Version, zipSha256, now), Json));
 			return null;
 		}
 		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return "files-in-use"; }
@@ -306,6 +316,57 @@ internal static class CoreComponentUpdate
 			finally { try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } }
 		}
 		return null;
+	}
+
+	// 3.5.5 (Undo update after a smaller update; docs/eternal/UPDATES.md): puts <payload>.previous back as the payload and
+	// its marker with it (none: the payload is Core's own again), and records `undoneVersion` so the same component is not
+	// offered again. Null on success, else "no-previous" (nothing kept) or "files-in-use"; on failure the payload is as it
+	// was. The copy into Decky's plugin folder (ChangedFiles, CopyChanged) is the caller's next step, as after an install.
+	internal static string? RollbackPayload(string payloadFolder, string? undoneVersion, DateTimeOffset now)
+	{
+		string trimmed = payloadFolder.TrimEnd('/', '\\');
+		string parent = Path.GetDirectoryName(trimmed)!;
+		string previous = trimmed + ".previous";
+		if (!Directory.Exists(previous) || !File.Exists(Path.Combine(previous, "main.py"))) return "no-previous";
+		string undo = Path.Combine(parent, ".component-undo-" + Guid.NewGuid().ToString("N"));
+		bool moved = false;
+		try
+		{
+			if (Directory.Exists(trimmed)) { Directory.Move(trimmed, undo); moved = true; }
+			Directory.Move(previous, trimmed);
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+		{
+			try { if (moved && !Directory.Exists(trimmed)) Directory.Move(undo, trimmed); }
+			catch (Exception again) when (again is IOException or UnauthorizedAccessException) { }
+			return "files-in-use";
+		}
+		try
+		{
+			string marker = Path.Combine(parent, MarkerName), previousMarker = Path.Combine(parent, PreviousMarkerName);
+			if (File.Exists(previousMarker)) File.Move(previousMarker, marker, overwrite: true);
+			else if (File.Exists(marker)) File.Delete(marker);
+			if (undoneVersion is not null && CoreRollback.Normalize(undoneVersion) == undoneVersion)
+				AtomicFile.WriteAllText(Path.Combine(parent, UndoneName), JsonSerializer.Serialize(new { version = undoneVersion, at = now }, Json));
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+		try { if (Directory.Exists(undo)) Directory.Delete(undo, recursive: true); }
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+		return null;
+	}
+
+	// The version the user undid, or null.
+	internal static string? ReadUndone(string payloadParent)
+	{
+		try
+		{
+			string path = Path.Combine(payloadParent, UndoneName);
+			if (!File.Exists(path) || new FileInfo(path).Length > 4096) return null;
+			using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+			string? version = document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("version", out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+			return version is not null && CoreRollback.Normalize(version) == version ? version : null;
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return null; }
 	}
 
 	internal static ComponentMarker? ReadMarker(string payloadParent)
