@@ -184,7 +184,8 @@ function patchManagers(): boolean {
           // PlayAudioURL may call PlayAudioURLWithRepeats: only the outer call decides, the inner one is Steam's.
           if (depth > 0) return callOriginal;
           // Taken: Steam's navigation sound is not played (its callers get no playback, as when Steam has none to give).
-          if (takeSteamSound(args?.[0])) return undefined;
+          // A settled promise: Steam awaits some of these calls, and a bare undefined would break a .then on it.
+          if (takeSteamSound(args?.[0])) return Promise.resolve(undefined);
           depth += 1;
           try { return patch.original.call(this, ...(args ?? [])); } finally { depth -= 1; }
         });
