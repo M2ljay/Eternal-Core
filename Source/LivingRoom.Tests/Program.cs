@@ -15,6 +15,7 @@ PerGameTests.Run(Check);
 SleepTests.Run(Check);
 BootTests.Run(Check);
 WiringTests.Run(Check);
+TimingsTests.Run(Check);
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;
 

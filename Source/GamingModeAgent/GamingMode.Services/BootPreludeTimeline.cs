@@ -79,6 +79,9 @@ internal static class BootHandoffWriter
 {
 	private static readonly object Sync = new();
 	private static (string Kind, string Id, long At, bool Reduced)? _current;
+	// 3.5.7 (LivingTimings.Windows.cs): the boot cue's last state and start, kept apart from a later wake cue.
+	private static string? _bootState;
+	private static long? _bootAt;
 	internal static string? Folder { get; set; }
 
 	private static string? Path()
@@ -98,6 +101,7 @@ internal static class BootHandoffWriter
 			string temporary = path + ".tmp";
 			System.IO.File.WriteAllText(temporary, BootHandoff.Json(cue.Value.Kind, cue.Value.Id, cue.Value.At, state, cue.Value.Reduced));
 			System.IO.File.Move(temporary, path, overwrite: true);
+			if (cue.Value.Kind == "boot") { _bootState = state; _bootAt = cue.Value.At; }
 			return true;
 		}
 		catch { return false; }
@@ -117,4 +121,6 @@ internal static class BootHandoffWriter
 	internal static long? StartedAt { get { lock (Sync) return _current?.At; } }
 	internal static bool Skipped() { lock (Sync) return _current is not null && Write("skipped"); }
 	internal static void Forget() { lock (Sync) _current = null; }
+	internal static string? BootState { get { lock (Sync) return _bootState; } }
+	internal static long? BootStartedAt { get { lock (Sync) return _bootAt; } }
 }

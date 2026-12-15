@@ -15,6 +15,8 @@
     <!-- 3.5.6: QuickSettings reads the strip's alignments and surfaces (LivePerformanceStrip). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/LivePerformanceCoreLook.cs" Link="LivePerformanceCoreLook.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/QuickDisplay.cs" Link="QuickDisplay.cs" />
+    <!-- 3.5.7: the living-room timings' pure half. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/LivingTimings.cs" Link="LivingTimings.cs" />
     <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <!-- The console backup copies Core's data folder: quick-settings.json must be in it. -->
     <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />

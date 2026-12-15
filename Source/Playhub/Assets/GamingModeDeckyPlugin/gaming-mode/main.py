@@ -1471,6 +1471,10 @@ class Plugin(QuickSettingsPlugin):
     async def core_boot(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/boot", timeout=4, maximum=4096)
 
+    # 3.5.7 (docs/eternal/LIVING-ROOM.md "3.5.7 Timings"): the agent's cold-boot and mid-game wake records, for the UI Tour.
+    async def core_living_timings(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/living/timings", timeout=4, maximum=32768)
+
     async def core_boot_set(self, on=None, confirm=0):
         if type(on) is not bool or isinstance(confirm, bool) or confirm != 1:
             return {"ok": False, "result": "confirm"}

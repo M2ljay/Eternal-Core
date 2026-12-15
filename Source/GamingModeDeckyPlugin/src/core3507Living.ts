@@ -176,15 +176,16 @@ const sec = (ms: number) => `${Math.round(ms / 100) / 10} s`;
 // whether any Windows UI was seen during either.
 export function livingLine(records: LivingRecord[], bootFrameToHomeMs?: number): string {
   const boot = [...records].reverse().find(r => r.kind === "boot"), wake = [...records].reverse().find(r => r.kind === "wake");
-  const ui = (r: LivingRecord) => (r.windowsUi.length ? `Windows UI seen: ${r.windowsUi.join(", ")}` : "no Windows UI");
+  const ui = (r: LivingRecord) => `Windows UI: ${r.windowsUi.length ? r.windowsUi.join(", ") : "none"}`;
   const parts: string[] = [];
   if (boot) {
     const start = boot.windowsStartToFrameMs, home = Number.isFinite(bootFrameToHomeMs) ? bootFrameToHomeMs! : undefined;
-    const total = start !== undefined && home !== undefined ? ` = Windows start to Home ${sec(start + home)}` : "";
-    const vs = home !== undefined ? ` (baseline ${sec(LIVING_BASELINE.bootFrameToHomeMs)}${home <= LIVING_BASELINE.bootFrameToHomeMs ? ", within" : ", over"})` : "";
-    parts.push(`cold boot: Windows start to boot frame ${start !== undefined ? sec(start) : "n/a"}${home !== undefined ? `, frame to Home ${sec(home)}${vs}` : ""}${total}; ${ui(boot)}`);
+    const bits = [`Windows to frame ${start !== undefined ? sec(start) : "n/a"}`];
+    if (home !== undefined) bits.push(`frame to Home ${sec(home)} (baseline ${sec(LIVING_BASELINE.bootFrameToHomeMs)}, ${home <= LIVING_BASELINE.bootFrameToHomeMs ? "within" : "over"})`);
+    if (start !== undefined && home !== undefined) bits.push(`Windows to Home ${sec(start + home)}`);
+    parts.push(`cold boot: ${bits.join(", ")}; ${ui(boot)}`);
   } else parts.push("cold boot: no record");
-  if (wake) parts.push(`mid-game wake: ${wake.resumeToGameMs !== undefined ? `resume to game ${sec(wake.resumeToGameMs)}` : wake.outcome ?? "no game"} (no target yet); ${ui(wake)}`);
-  else parts.push("mid-game wake: no record");
+  if (wake) parts.push(`wake: ${wake.resumeToGameMs !== undefined ? `resume to game ${sec(wake.resumeToGameMs)}` : wake.outcome ?? "no game"} (no target); ${ui(wake)}`);
+  else parts.push("wake: no record");
   return `Living room: ${parts.join(" | ")}`.slice(0, 200);
 }

@@ -150,6 +150,8 @@ internal sealed partial class MarkIIIHost
 		LivingSleep? sleep;
 		lock (_quickSync) sleep = _quick.Sleep;
 		if (sleep is null) return;
+		// 3.5.7: the resume to the game in front, and any Windows UI seen meanwhile (LivingTimings.cs).
+		var timing = new LivingTimingRecorder.WakeWatch(_logger);
 		_ = Task.Run(async () =>
 		{
 			try
@@ -171,18 +173,20 @@ internal sealed partial class MarkIIIHost
 						CheckQuick();
 						nint window = LivingWindows.GameWindow(pids);
 						bool front = window != 0 && (LivingWindows.Foreground() == window || LivingWindows.BringToFront(window));
+						timing.Finish(window == 0 ? "game-no-window" : front ? "game-front" : "game-not-front", front);
 						_logger.Info($"Living room: woke with {name} still running; settings set again; the game {(window == 0 ? "has no window Core can find (left as it is)" : front ? "is in front" : "could not be brought to the front")}.");
 						QueueLivingToast(LivingSleepPolicy.ToastId(wake, now), CoreText.Get(Language(), "living.welcomeBack"));
 					}
 					else if (wake == LivingWake.GameClosed)
 					{
 						_logger.Info($"Living room: woke; {name} did not survive the sleep (its process is gone). Home, with a toast.");
+						timing.Finish("game-closed", false);
 						QueueLivingToast(LivingSleepPolicy.ToastId(wake, now), CoreText.Format(Language(), "living.gameClosed", name.Length > 0 ? name : CoreText.Get(Language(), "living.theGame")));
 					}
 					return;
 				}
 			}
-			catch (Exception error) { _logger.Error("Living room: the wake back into the game failed; Big Picture is left as it is.", error); }
+			catch (Exception error) { _logger.Error("Living room: the wake back into the game failed; Big Picture is left as it is.", error); timing.Finish("failed", false); }
 		});
 	}
 
@@ -231,6 +235,15 @@ internal sealed partial class MarkIIIHost
 				ClearSleepNote();
 			});
 			return Results.Json(new { ok = true, result = "sleeping" });
+		}));
+		// 3.5.7: the living-room timings (cold boot, mid-game wake), for the UI Tour's "living" line.
+		app.MapGet("/core/living/timings", (Func<HttpContext, IResult>)(context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			string? path = LivingTimingRecorder.FilePath();
+			string? text = null;
+			try { if (path is not null && System.IO.File.Exists(path)) text = System.IO.File.ReadAllText(path); } catch (System.IO.IOException) { }
+			return Results.Json(new { records = LivingTimingPolicy.Parse(text) }, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
 		}));
 		app.MapGet("/core/boot", (Func<HttpContext, IResult>)(context =>
 			Local(context) ? Results.Json(BootAnswer()) : Results.StatusCode(403)));

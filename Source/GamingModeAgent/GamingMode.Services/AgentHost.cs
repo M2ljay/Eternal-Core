@@ -146,6 +146,8 @@ public static class AgentHost
 				// 3.4.9: how long the process took to get here (the boot's first timing line; the splash logs its first frame).
 				try { using var self = System.Diagnostics.Process.GetCurrentProcess(); logger.Info($"Gaming splash requested {(long)(DateTime.Now - self.StartTime).TotalMilliseconds} ms after the agent process started."); } catch { }
 				splashScreen.Show(modeConfig.Gaming.Splash, maxSplashVisibleMs, tvAtBoot);
+				// 3.5.7: a cold boot's timings and any Windows UI seen on the way to Big Picture (LivingTimings.cs).
+				LivingTimingRecorder.WatchBoot(logger);
 			}
 			ProcessTools processTools = new ProcessTools(logger);
 			// 3.3.12 (StartupStall.cs): 30 s into the boot, a curtain still up steps aside when Steam, Big Picture or Decky is

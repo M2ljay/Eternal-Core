@@ -211,3 +211,31 @@ test("AMD helper: its sources compile as C# 5 (the in-box compiler's language), 
     execFileSync("dotnet", [roslyn.csc, "-nologo", "-noconfig", "-nostdlib", "-langversion:5", "-nowarn:1701,1702,0168,0219,0414,0649,0169,0067", `-out:${out}`, "-recurse:*.cs", ...refs], { cwd: join(plugin, "quick_settings/amd"), stdio: "pipe" });
   } finally { try { execFileSync("rm", ["-f", out]); } catch { /* none */ } }
 });
+
+// ---------- 5. Living-room timings ----------
+
+test("living timings: the agent's records read safely, and one tour line against the baseline", () => {
+  const records = living.parseLivingTimings({ records: [
+    { kind: "boot", at: "2026-12-14T20:00:00+00:00", windowsStartToFrameMs: 28_500, frameToBigPictureMs: 12_500, outcome: "big-picture", windowsUi: ["desktop"] },
+    { kind: "wake", at: "2026-12-14T21:00:00+00:00", resumeToGameMs: 9_400, outcome: "game-front", windowsUi: [] },
+    { kind: "evil", at: "x" }, { kind: "wake", at: 5 },
+  ] });
+  assert.equal(records.length, 2);
+  const line = living.livingLine(records, 13_900);
+  assert.equal(line, "Living room: cold boot: Windows to frame 28.5 s, frame to Home 13.9 s (baseline 14.4 s, within), Windows to Home 42.4 s; Windows UI: desktop | wake: resume to game 9.4 s (no target); Windows UI: none");
+  assert.ok(line.length <= 200);
+  assert.match(living.livingLine(records, 15_000), /\(baseline 14\.4 s, over\)/);
+  assert.equal(living.livingLine([]), "Living room: cold boot: no record | wake: no record");
+  assert.match(living.livingLine(living.parseLivingTimings({ records: [{ kind: "wake", at: "t", outcome: "game-closed", windowsUi: ["<script>"] }] })), /wake: game-closed \(no target\); Windows UI: none/, "labels are only plain words");
+  assert.equal(living.parseLivingTimings({ records: [{ kind: "boot", at: "t", windowsStartToFrameMs: -5, windowsUi: [] }] })[0].windowsStartToFrameMs, undefined);
+});
+
+test("living timings: the tour records the line on its own page after the baseline; the relay matches the agent's route", () => {
+  const tour = source("coreUiTour.ts");
+  assert.match(tour, /await h\.record\(LIVING_TOUR_KEY, LIVING_TOUR_TITLE, null, false, living\);/);
+  assert.ok(tour.indexOf("await h.record(LIVING_TOUR_KEY") > tour.indexOf("await h.record(BASELINE_KEY, BASELINE_TITLE"));
+  assert.match(source("CoreUiTourPanel.tsx"), /livingTimings: \(\) => call<\[\], unknown>\("core_living_timings"\)/);
+  assert.match(pluginFile("main.py"), /async def core_living_timings\(self\):\r?\n\s+return await asyncio\.to_thread\(self\._agent_local, "GET", "\/core\/living\/timings", timeout=4, maximum=32768\)/);
+  assert.match(repo("Source/GamingModeAgent/GamingMode.Services/MarkIIIHost.LivingRoom.cs"), /app\.MapGet\("\/core\/living\/timings"/);
+  assert.ok(readFileSync(join(plugin, "main.py")).equals(readFileSync(join(repoRoot, "Source/Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/main.py"))));
+});
