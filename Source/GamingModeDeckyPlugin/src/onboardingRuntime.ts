@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { OnboardingControlStep } from "./onboardingControls";
 import { observeOnboardingAnchors, visibleOnboardingAnchor, convertOnboardingAnchor, onboardingFallbackQamBounds, type AnchorRect } from "./onboardingAnchors";
-import { ONBOARDING_STORAGE_KEY, readOnboardingState, reduceOnboarding, type OnboardingFacts, type OnboardingState } from "./onboardingState";
+import { ONBOARDING_STORAGE_KEY, readOnboardingState, readOnboardingStorage, reduceOnboarding, type OnboardingFacts, type OnboardingState } from "./onboardingState";
 
 export type OnboardingAction = "quick-access" | "confirm" | "cancel";
 export interface OnboardingEnvironment {
@@ -159,7 +159,7 @@ export function initPlayhubOnboarding(options: PlayhubOnboardingOptions): () => 
   let storage = options.storage;
   try { storage ??= window.localStorage; } catch { /* Session-only guide when storage is unavailable. */ }
   let state = readOnboardingState(null);
-  try { state = readOnboardingState(storage?.getItem(ONBOARDING_STORAGE_KEY) ?? null); } catch { /* Keep session state usable. */ }
+  try { state = readOnboardingState(readOnboardingStorage(storage)); } catch { /* Keep session state usable. */ }
   let stopped = false;
   let enteringHome = false;
   let closingQam = false;

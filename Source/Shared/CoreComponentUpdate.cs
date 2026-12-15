@@ -30,12 +30,19 @@ namespace Playhub.Shared;
 // newer agent has, and such a release then needs the full installer). Nothing of the agent is ever in a component, so
 // GamingModePayloadSync's rule (the agent's file version gates startup payload sync, never lowered) is untouched.
 //
+// 3.5.7 (schema 2, "carried" files): the large files that do not change from one release to the next (the Quick Settings
+// helper exe, content-hashed images, the bundled "On this day" data) are not in the zip. component.json lists each one
+// with its size and SHA-256 under "carried", and the install takes it from the payload installed now, byte for byte;
+// if any differs or is missing the component answers "needs-full" and the payload is untouched. An agent before 3.5.7
+// knows only schema 1 and refuses a schema 2 zip ("layout"), so a slim component can never install a payload with
+// files missing. Every file of the plugin stays pinned by SHA-256, shipped or carried.
+//
 // Pure apart from the zip and folder helpers, all tested on Linux with temporary folders (Source/ConsoleBackup.Tests).
 internal sealed record ComponentRelease(string Version, string Tag, string ZipName, string ZipUrl, long ZipSize, string ShaUrl, string? Digest);
 
 internal sealed record ComponentFile(string Path, long Size, string Sha256);
 
-internal sealed record ComponentManifest(int Schema, string Component, string Version, int AgentApi, IReadOnlyList<ComponentFile> Files);
+internal sealed record ComponentManifest(int Schema, string Component, string Version, int AgentApi, IReadOnlyList<ComponentFile> Files, IReadOnlyList<ComponentFile>? Carried = null);
 
 // What a component install did to Core's plugin payload (written beside it as core-component.json).
 internal sealed record ComponentMarker(string Version, string Sha256, DateTimeOffset At);
@@ -48,7 +55,9 @@ internal static class CoreComponentUpdate
 	internal const string ManifestName = "component.json";
 	internal const string PluginFolder = "gaming-mode";
 	internal const string MarkerName = "core-component.json";
-	internal const int Schema = 1;
+	internal const int Schema = 2;
+	// Schema 1 (3.5.1-3.5.6): every file in the zip. Schema 2 (3.5.7): plus the "carried" list. Both are read.
+	internal const int MinimumSchema = 1;
 	internal const long MinimumZipBytes = 1024;
 	internal const long MaximumZipBytes = 512L * 1024 * 1024;
 	internal const long MaximumUnpackedBytes = 1024L * 1024 * 1024;
@@ -181,7 +190,8 @@ internal static class CoreComponentUpdate
 			read = JsonSerializer.Deserialize<ComponentManifest>(stream, Json);
 		}
 		catch (JsonException) { return "layout"; }
-		if (read is null || read.Schema != Schema || read.Component != Component || read.Files is null || read.Files.Count == 0) return "layout";
+		if (read is null || read.Schema < MinimumSchema || read.Schema > Schema || read.Component != Component || read.Files is null || read.Files.Count == 0) return "layout";
+		if (read.Schema == 1 && read.Carried is { Count: > 0 }) return "layout";
 		if (read.Version != version) return "layout";
 		if (read.AgentApi != AgentApi) return "api";
 		var listed = new Dictionary<string, ComponentFile>(StringComparer.Ordinal);
@@ -189,6 +199,13 @@ internal static class CoreComponentUpdate
 		foreach (ComponentFile file in read.Files)
 		{
 			if (Relative(file.Path) is not { } relative || file.Sha256 is null || !Hex64.IsMatch(file.Sha256) || file.Size < 0 || !listed.TryAdd(relative, file)) return "layout";
+			total += file.Size;
+		}
+		// Carried files: listed once, never also shipped, never one of the required files (those always come in the zip).
+		var carried = new HashSet<string>(StringComparer.Ordinal);
+		foreach (ComponentFile file in read.Carried ?? Array.Empty<ComponentFile>())
+		{
+			if (Relative(file.Path) is not { } relative || file.Sha256 is null || !Hex64.IsMatch(file.Sha256) || file.Size < 0 || listed.ContainsKey(relative) || RequiredFiles.Contains(relative) || !carried.Add(relative)) return "layout";
 			total += file.Size;
 		}
 		if (total > MaximumUnpackedBytes) return "layout";
@@ -223,9 +240,10 @@ internal static class CoreComponentUpdate
 	// ---------- applying it ----------
 
 	// Unpacks a verified zip into a new folder beside Core's plugin payload (every file hashed again as it is written),
+	// copies the carried files from the payload installed now (each must match its size and SHA-256, else "needs-full"),
 	// then swaps it in: the current payload is kept as <payload>.previous (one), the new one takes its name, and
-	// core-component.json records what was applied. Returns null on success, else "files-in-use" or "layout"; on any
-	// failure the payload is as it was.
+	// core-component.json records what was applied. Returns null on success, else "files-in-use", "layout" or
+	// "needs-full"; on any failure the payload is as it was.
 	internal static string? ApplyToPayload(string zipPath, ComponentManifest manifest, string payloadFolder, string zipSha256, DateTimeOffset now)
 	{
 		string parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(payloadFolder))!;
@@ -248,6 +266,7 @@ internal static class CoreComponentUpdate
 					if (HashFile(target) != files[relative].Sha256) return "layout";
 				}
 			}
+			if (CarryInto(manifest, payloadFolder, staging) is { } carryFailure) return carryFailure;
 			if (Directory.Exists(previous)) Directory.Delete(previous, recursive: true);
 			bool moved = false;
 			try
@@ -274,6 +293,41 @@ internal static class CoreComponentUpdate
 			try { if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true); }
 			catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
 		}
+	}
+
+	// 3.5.7: null when every carried file is in `payloadFolder` with its listed size and SHA-256, else "needs-full" (the
+	// release changed a file it did not ship, so only Core-Setup.exe can bring it). Reads only.
+	internal static string? CarriedReady(ComponentManifest manifest, string payloadFolder)
+	{
+		foreach (ComponentFile file in manifest.Carried ?? Array.Empty<ComponentFile>())
+		{
+			string? relative = Relative(file.Path);
+			if (relative is null) return "layout";
+			string source = Path.Combine(new[] { payloadFolder }.Concat(relative.Split('/')).ToArray());
+			try
+			{
+				var info = new FileInfo(source);
+				if (!info.Exists || info.Length != file.Size || HashFile(source) != file.Sha256) return "needs-full";
+			}
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return "needs-full"; }
+		}
+		return null;
+	}
+
+	// Copies each carried file from the installed payload into the staging folder and checks the copy's SHA-256.
+	private static string? CarryInto(ComponentManifest manifest, string payloadFolder, string staging)
+	{
+		if (CarriedReady(manifest, payloadFolder) is { } notReady) return notReady;
+		foreach (ComponentFile file in manifest.Carried ?? Array.Empty<ComponentFile>())
+		{
+			string[] parts = Relative(file.Path)!.Split('/');
+			string source = Path.Combine(new[] { payloadFolder }.Concat(parts).ToArray());
+			string target = Path.Combine(new[] { staging }.Concat(parts).ToArray());
+			Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+			File.Copy(source, target, overwrite: false);
+			if (HashFile(target) != file.Sha256) return "needs-full";
+		}
+		return null;
 	}
 
 	// The files of the new payload that differ from the installed plugin folder (by size, then SHA-256): what the copy into

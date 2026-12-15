@@ -1518,6 +1518,30 @@ class Plugin(QuickSettingsPlugin):
             logging.exception("Steam beta check: the result could not be written")
             return {"ok": False, "error": "failed"}
 
+    # Eternal Core 3.5.7 (Mark V milestone 1, the baseline): power-on to boot frame, update size and days clean after a
+    # Steam update for the UI tour's Baseline page (quick_settings/core_baseline.py). Read only. `cue_at` is the boot
+    # frame's time the plugin kept from the agent's boot cue this session (core3502M1.ts BootTimes.cueAt).
+    def _core_baseline_sync(self, cue_at):
+        spec = importlib.util.spec_from_file_location("core_baseline", os.path.join(os.path.dirname(__file__), "quick_settings", "core_baseline.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        local = os.environ.get("LOCALAPPDATA") or ""
+        if not local:
+            for roaming in _user_appdata_candidates():
+                local = os.path.join(os.path.dirname(roaming), "Local")
+                break
+        lab = self._foundations_call("read_lab")
+        cue = cue_at if isinstance(cue_at, (int, float)) and not isinstance(cue_at, bool) else None
+        return module.facts(cue, time.time() * 1000, module.install_folder(local), os.path.join(local, "Playhub", "rollback") if local else None,
+                            lab if isinstance(lab, dict) and "error" not in lab else None)
+
+    async def core_baseline_facts(self, cue_at=None):
+        try:
+            return {"ok": True, "facts": await asyncio.to_thread(self._core_baseline_sync, cue_at)}
+        except Exception:
+            logging.exception("Baseline: the measures could not be read")
+            return {"ok": False, "facts": None}
+
     async def core_smoke_conditions(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/smoke/conditions", timeout=4, maximum=4096)
 

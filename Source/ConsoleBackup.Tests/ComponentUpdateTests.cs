@@ -61,7 +61,9 @@ internal static class ComponentUpdateTests
 		{
 			["plugin.json"] = "{\"name\":\"Playhub\",\"author\":\"LoZazaMastro\"}", ["main.py"] = "print('core')\r\n", ["dist/index.js"] = "export default 1;",
 			["screensaver/index.html"] = "<html>saver</html>", ["quick_settings/helper.exe"] = "MZhelper",
+			["quick_settings/bin/QuickSettingsAgent.exe"] = "MZquick-settings-agent", ["dist/assets/cover-0123abcd.jpg"] = "jpeg-bytes",
 		};
+		const string CarriedExe = "quick_settings/bin/QuickSettingsAgent.exe", CarriedImage = "dist/assets/cover-0123abcd.jpg";
 		FakeSetup(setup, plugin);
 		string output = Path.Combine(folder, "out");
 		(int code, string text) = RunPython(Root("tools/package_core_plugin.py"), "--setup", setup, "--version", "3.5.2", "--component-source", Root("Shared/CoreComponentUpdate.cs"), "--output", output);
@@ -76,9 +78,19 @@ internal static class ComponentUpdateTests
 			check(archive.Entries.All(entry => entry.FullName == "component.json" || entry.FullName.StartsWith("gaming-mode/", StringComparison.Ordinal)), "component: nothing outside the plugin");
 			check(!archive.Entries.Any(entry => entry.FullName.Contains("GamingMode.exe", StringComparison.OrdinalIgnoreCase) || entry.FullName.Contains("Playhub.exe", StringComparison.OrdinalIgnoreCase)), "component: never the agent or the app (the payload sync rule stays the installer's)");
 			check(archive.Entries.Any(entry => entry.FullName == "gaming-mode/screensaver/index.html"), "component: the screensaver comes with the plugin");
+			check(archive.GetEntry("gaming-mode/" + CarriedExe) is null && archive.GetEntry("gaming-mode/" + CarriedImage) is null, "component 3.5.7: the large unchanged files (helper exe, hashed images) are not in the zip");
+			string manifestText;
+			using (var reader = new StreamReader(archive.GetEntry("component.json")!.Open())) manifestText = reader.ReadToEnd();
+			var node = System.Text.Json.Nodes.JsonNode.Parse(manifestText)!;
+			var carriedPaths = node["carried"]!.AsArray().Select(item => item!["path"]!.GetValue<string>()).ToList();
+			check(node["schema"]!.GetValue<int>() == 2 && carriedPaths.Count == 2 && carriedPaths.Contains("gaming-mode/" + CarriedExe) && carriedPaths.Contains("gaming-mode/" + CarriedImage),
+				"component 3.5.7: schema 2 lists each carried file with its size and SHA-256 (older agents refuse schema 2)");
+			string exeHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(plugin[CarriedExe]))).ToLowerInvariant();
+			check(node["carried"]!.AsArray().Any(item => item!["path"]!.GetValue<string>() == "gaming-mode/" + CarriedExe && item["sha256"]!.GetValue<string>() == exeHash && item["size"]!.GetValue<long>() == plugin[CarriedExe].Length),
+				"component 3.5.7: a carried file stays pinned by its SHA-256");
 		}
 		var real = new ComponentRelease("3.5.2", "v3.5.2", "core-plugin-3.5.2.zip", "u", new FileInfo(zip).Length, "s", digest);
-		check(CoreComponentUpdate.Verify(zip, real, shaText, out ComponentManifest? manifest) is null && manifest is { Version: "3.5.2", AgentApi: CoreComponentUpdate.AgentApi } && manifest.Files.Count == plugin.Count, "component: the script's zip passes the agent's checks");
+		check(CoreComponentUpdate.Verify(zip, real, shaText, out ComponentManifest? manifest) is null && manifest is { Version: "3.5.2", AgentApi: CoreComponentUpdate.AgentApi } && manifest.Files.Count == plugin.Count - 2 && manifest.Carried is { Count: 2 }, "component: the script's zip passes the agent's checks");
 		check(CoreComponentUpdate.Verify(zip, real with { Digest = hex }, shaText, out _) == "sha256", "component: a .sha256 that disagrees with GitHub's digest is refused");
 		check(CoreComponentUpdate.Verify(zip, real, hex, out _) == "sha256", "component: a zip that is not the one the .sha256 names is refused");
 		check(CoreComponentUpdate.Verify(zip, real with { Digest = null }, shaText, out _) == "no-digest", "component: no digest, no install");
@@ -88,6 +100,9 @@ internal static class ComponentUpdateTests
 		check(Tampered(zip, folder, "outside", archive => { using var w = new StreamWriter(archive.CreateEntry("../outside.txt").Open()); w.Write("x"); }) == "layout", "component: an entry outside the plugin is refused");
 		check(Tampered(zip, folder, "changed", archive => { archive.GetEntry("gaming-mode/main.py")!.Delete(); using var w = new StreamWriter(archive.CreateEntry("gaming-mode/main.py").Open()); w.Write("print('evil')\r\n"); }) == "layout", "component: a file whose bytes differ from component.json is refused");
 		check(Tampered(zip, folder, "api", archive => RewriteManifest(archive, json => json.Replace("\"agentApi\": " + CoreComponentUpdate.AgentApi, "\"agentApi\": 99", StringComparison.Ordinal))) == "api", "component: another plugin/agent API level needs the full installer");
+		check(Tampered(zip, folder, "carried-shipped", archive => RewriteManifest(archive, json => json.Replace("\"carried\": [", "\"carried\": [{\"path\": \"gaming-mode/main.py\", \"size\": 1, \"sha256\": \"" + hex + "\"},", StringComparison.Ordinal))) == "layout", "component 3.5.7: a file both shipped and carried is refused");
+		check(Tampered(zip, folder, "schema3", archive => RewriteManifest(archive, json => json.Replace("\"schema\": 2", "\"schema\": 3", StringComparison.Ordinal))) == "layout", "component 3.5.7: an unknown schema is refused");
+		check(Tampered(zip, folder, "schema1-carried", archive => RewriteManifest(archive, json => json.Replace("\"schema\": 2", "\"schema\": 1", StringComparison.Ordinal))) == "layout", "component 3.5.7: schema 1 never carries files");
 		check(Tampered(zip, folder, "required", archive => { archive.GetEntry("gaming-mode/dist/index.js")!.Delete(); RewriteManifest(archive, json => RemoveFile(json, "gaming-mode/dist/index.js")); }) == "layout", "component: a plugin without dist/index.js is refused");
 
 		// Applying it: the payload swapped with the previous kept, then only the changed files copied into Decky's folder.
@@ -95,7 +110,19 @@ internal static class ComponentUpdateTests
 		Directory.CreateDirectory(Path.Combine(payload, "dist"));
 		File.WriteAllText(Path.Combine(payload, "main.py"), "old");
 		File.WriteAllText(Path.Combine(payload, "dist", "index.js"), "old");
+		check(CoreComponentUpdate.CarriedReady(manifest!, payload) == "needs-full" && CoreComponentUpdate.ApplyToPayload(zip, manifest!, payload, digest, DateTimeOffset.Now) == "needs-full"
+			&& File.ReadAllText(Path.Combine(payload, "main.py")) == "old" && !Directory.Exists(payload + ".previous"), "component 3.5.7: a carried file missing from the installed payload needs the full installer; nothing changes");
+		Directory.CreateDirectory(Path.Combine(payload, "quick_settings", "bin"));
+		Directory.CreateDirectory(Path.Combine(payload, "dist", "assets"));
+		File.WriteAllText(Path.Combine(payload, "quick_settings", "bin", "QuickSettingsAgent.exe"), "MZchanged-agent");
+		File.WriteAllText(Path.Combine(payload, "dist", "assets", "cover-0123abcd.jpg"), plugin[CarriedImage]);
+		check(CoreComponentUpdate.ApplyToPayload(zip, manifest!, payload, digest, DateTimeOffset.Now) == "needs-full" && File.ReadAllText(Path.Combine(payload, "main.py")) == "old",
+			"component 3.5.7: a carried file that differs from component.json needs the full installer; nothing changes");
+		File.WriteAllText(Path.Combine(payload, "quick_settings", "bin", "QuickSettingsAgent.exe"), plugin[CarriedExe]);
+		check(CoreComponentUpdate.CarriedReady(manifest!, payload) is null, "component 3.5.7: the installed payload holds every carried file");
 		check(CoreComponentUpdate.ApplyToPayload(zip, manifest!, payload, digest, DateTimeOffset.Now) is null, "component: applied to the payload");
+		check(File.ReadAllText(Path.Combine(payload, "quick_settings", "bin", "QuickSettingsAgent.exe")) == plugin[CarriedExe] && File.ReadAllText(Path.Combine(payload, "dist", "assets", "cover-0123abcd.jpg")) == plugin[CarriedImage]
+			&& File.Exists(Path.Combine(payload + ".previous", "quick_settings", "bin", "QuickSettingsAgent.exe")), "component 3.5.7: the carried files are copied into the new payload, and the previous keeps its own");
 		check(File.ReadAllText(Path.Combine(payload, "main.py")) == "print('core')\r\n" && File.Exists(Path.Combine(payload, "screensaver", "index.html")), "component: the payload is the new plugin");
 		check(File.ReadAllText(Path.Combine(payload + ".previous", "main.py")) == "old", "component: the previous payload is kept");
 		ComponentMarker? marker = CoreComponentUpdate.ReadMarker(Path.GetDirectoryName(payload)!);

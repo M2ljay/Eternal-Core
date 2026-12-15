@@ -205,6 +205,8 @@ for (const saved of [true, false]) {
     assert.equal(f.api.getPlayhubQamState().visible, saved);
     assert.equal(tabs.some((tab) => tab.key === 0x50484B), saved);
     assert.equal(tabs.filter((tab) => tab.key === 999).length, 1);
+    assert.equal(f.values.get("core.qam.visible.v1"), String(saved), "3.5.7: the Playhub key is copied to Core's");
+    assert.equal(f.values.get("playhub.qam.visible.v1"), String(saved), "3.5.7: the Playhub key is kept for a rollback");
     stop(); assert.equal(f.hook.render, original);
   });
   for (const staleBridge of [false, true]) {
@@ -224,7 +226,7 @@ for (const saved of [true, false]) {
       const original = f.hook.render;
       const stop = f.api.initPlayhubQam(options);
       await new Promise((resolve) => setImmediate(resolve));
-      assert.equal(f.values.get("playhub.qam.visible.v1"), String(saved));
+      assert.equal(f.values.get("core.qam.visible.v1"), String(saved));
       inventory.plugins = [{ name: "Playhub" }];
       inventory.disabledPlugins = [{ name: "Shortcuts", version: "1.2.1" }];
       if (!staleBridge) delete f.host[symbol];

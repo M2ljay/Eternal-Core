@@ -129,6 +129,7 @@ function fixture(failing, runtime = {}) {
     './CoreCheckPanel':{installCoreCheck:getLocale=>{assert.equal(typeof getLocale,'function');return install('core check')();}},
     // 3.3.12 (second pass): Core's parts of the game view are an optional integration like the others.
     './coreGamePage':{installCoreGamePage:install('game view')},
+    './CoreRecovery':{withCoreRecovery:(page,node)=>node},
     // Core UI 3.3.3: the Library icons, plugin logos and Core Home's icons are set up inside the same hook.
     './coreUiSetting':{coreUiSetting:{get:()=>true,set:noop,subscribe:()=>noop},storeThemeSetting:{get:()=>false,set:noop,subscribe:()=>noop}},
     './coreLibraryIcons':{createIconStore:()=>({get:()=>undefined,refresh:async()=>{}}),createLibraryDecorator:()=>({decorate:noop,undecorate:noop})},

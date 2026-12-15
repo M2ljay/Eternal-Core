@@ -31,13 +31,22 @@ export function parseControllerProfile(value: unknown): ControllerProfile | null
   return { version: 1, mapping, leftDeadzone: value.leftDeadzone, rightDeadzone: value.rightDeadzone };
 }
 export interface ProfileStorage { getItem(key: string): string | null; setItem(key: string, value: string): void; }
-function storageKey(slot: number): string {
+// Identity layer 6, storage keys (3.5.7, docs/eternal/REBRAND.md): Core's key; the Playhub key is read once and copied
+// (copy-only, never removed) so a rollback to 3.5.6 still finds its own. Drop the fallback in the release after 3.5.7.
+function storageKey(slot: number, prefix = "core"): string {
   if (!Number.isInteger(slot) || slot < 1 || slot > 3) throw Error("Invalid profile slot");
-  return `playhub.controller.profile.v1.${slot}`;
+  return `${prefix}.controller.profile.v1.${slot}`;
+}
+function readProfile(storage: ProfileStorage, slot: number): string | null {
+  const value = storage.getItem(storageKey(slot));
+  if (value !== null) return value;
+  const old = storage.getItem(storageKey(slot, "playhub"));
+  if (old !== null) { try { storage.setItem(storageKey(slot), old); } catch { /* The old key still answers. */ } }
+  return old;
 }
 export function loadControllerProfile(storage: ProfileStorage, slot: number): { profile: ControllerProfile; status: "saved" | "empty" | "invalid" | "storageError" } {
   try {
-    const raw = storage.getItem(storageKey(slot));
+    const raw = readProfile(storage, slot);
     if (raw === null) return { profile: defaultControllerProfile(), status: "empty" };
     if (raw.length > 4096) return { profile: defaultControllerProfile(), status: "invalid" };
     let parsed: unknown;
