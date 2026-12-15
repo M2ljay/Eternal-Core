@@ -809,9 +809,9 @@ const FAMILY_HEARTS = {
     },
     "sunny": {
         "hero": "<defs><radialGradient id=\"sunny-heart-hero-sG\" cx=\"35%\" cy=\"30%\" r=\"70%\"><stop offset=\"0%\" stop-color=\"#FFD0A0\"/><stop offset=\"55%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient></defs><circle r=\"27\" fill=\"none\" stroke=\"url(#sunny-heart-hero-sG)\" stroke-width=\"4.8\"/><g transform=\"translate(-11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-heart-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(-35)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-heart-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(40)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(0 12.2)\"><circle r=\"8.8\" fill=\"url(#sunny-heart-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(125)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g>",
-        "flat": "<defs><mask id=\"sunny-heart-flat-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"white\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g></mask></defs><g mask=\"url(#sunny-heart-flat-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FF7A1A\"/></g>",
-        "mono": "<defs><mask id=\"sunny-heart-mono-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"white\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g></mask></defs><g mask=\"url(#sunny-heart-mono-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FFFFFF\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FFFFFF\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FFFFFF\"/></g>",
-        "micro": "<defs><mask id=\"sunny-heart-micro-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"white\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g></mask></defs><g mask=\"url(#sunny-heart-micro-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"5.6\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"9.8\" fill=\"#FF7A1A\"/></g>"
+        "flat": "<defs><mask id=\"sunny-heart-flat-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"#FFFFFF\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g></mask></defs><g mask=\"url(#sunny-heart-flat-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FF7A1A\"/></g>",
+        "mono": "<defs><mask id=\"sunny-heart-mono-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"#FFFFFF\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g></mask></defs><g mask=\"url(#sunny-heart-mono-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FFFFFF\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FFFFFF\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FFFFFF\"/></g>",
+        "micro": "<defs><mask id=\"sunny-heart-micro-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"#FFFFFF\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g></mask></defs><g mask=\"url(#sunny-heart-micro-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"5.6\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"9.8\" fill=\"#FF7A1A\"/></g>"
     },
     "netrunner": {
         "hero": "<defs><linearGradient id=\"netrunner-heart-hero-nG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F1FF94\"/><stop offset=\"50%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></linearGradient></defs><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"url(#netrunner-heart-hero-nG)\" fill-rule=\"evenodd\"/><circle r=\"10.5\" fill=\"none\" stroke=\"#F1FF94\" stroke-width=\"2.6\"/><circle r=\"4.8\" fill=\"#FFFFFF\"/>",
@@ -834,51 +834,51 @@ const FAMILY_HEARTS = {
 };
 const FAMILY_EMBLEMS = {
     "eternal": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"eternal-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><mask id=\"eternal-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/></mask><mask id=\"eternal-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs><g id=\"orbit-back\" mask=\"url(#eternal-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#eternal-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"eternal-hero-eG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFD1EC\"/><stop offset=\"45%\" stop-color=\"#FF4FB4\"/><stop offset=\"100%\" stop-color=\"#8A1156\"/></linearGradient></defs><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"url(#eternal-hero-eG)\"/><path d=\"M 0 -27 L 0 2 L -19 2 Z\" fill=\"#FFFFFF\" opacity=\"0.34\"/><path d=\"M 0 2 L 19 2 L 0 31 Z\" fill=\"#000000\" opacity=\"0.24\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.86\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"eternal-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/></mask><mask id=\"eternal-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs><g id=\"orbit-back\" mask=\"url(#eternal-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#eternal-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"#FF4FB4\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.88\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g></svg>",
-        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"eternal-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/></mask><mask id=\"eternal-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs><g id=\"orbit-back\" mask=\"url(#eternal-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#eternal-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"currentColor\" fill-rule=\"evenodd\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"currentColor\"/></g><g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g></svg>",
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"eternal-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"eternal-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"eternal-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/></mask><mask id=\"eternal-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs><g id=\"orbit-back\" mask=\"url(#eternal-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#eternal-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"eternal-hero-eG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFD1EC\"/><stop offset=\"45%\" stop-color=\"#FF4FB4\"/><stop offset=\"100%\" stop-color=\"#8A1156\"/></linearGradient></defs><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"url(#eternal-hero-eG)\"/><path d=\"M 0 -27 L 0 2 L -19 2 Z\" fill=\"#FFFFFF\" opacity=\"0.34\"/><path d=\"M 0 2 L 19 2 L 0 31 Z\" fill=\"#000000\" opacity=\"0.24\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.86\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#eternal-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"eternal-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/></mask><mask id=\"eternal-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs><g id=\"orbit-back\" mask=\"url(#eternal-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#eternal-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"#FF4FB4\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.88\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#D4D4D4\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g></svg>",
+        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"eternal-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/></mask><mask id=\"eternal-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs><g id=\"orbit-back\" mask=\"url(#eternal-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#eternal-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"currentColor\" fill-rule=\"evenodd\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"currentColor\"/></g><g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g></svg>",
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"#FF4FB4\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.88\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g></svg>",
         "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"#FF4FB4\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.88\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g></svg>"
     },
     "core": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"core-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"core-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><mask id=\"core-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"core-hero-cAura\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.32\"/><stop offset=\"100%\" stop-color=\"#4A1120\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-hero-cOut\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A81830\"/><stop offset=\"100%\" stop-color=\"#4A0B18\"/></linearGradient><radialGradient id=\"core-hero-cCore\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"38%\" fy=\"34%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"65%\" stop-color=\"#FFD4DC\"/><stop offset=\"100%\" stop-color=\"#FF5C77\"/></radialGradient></defs><circle r=\"38\" fill=\"url(#core-hero-cAura)\"/><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#FF5C77\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"url(#core-hero-cCore)\"/></g><g id=\"orbit-front\" mask=\"url(#core-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#core-hero-world)\"/></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"core-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#E0314A\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\" mask=\"url(#core-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#E0314A\"/></g></svg>",
-        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"core-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"currentColor\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"currentColor\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"currentColor\"/><circle r=\"8.07\" fill=\"currentColor\"/></g><g id=\"orbit-front\" mask=\"url(#core-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"core-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"core-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><linearGradient id=\"core-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"core-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"core-hero-cAura\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.32\"/><stop offset=\"100%\" stop-color=\"#4A1120\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-hero-cOut\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A81830\"/><stop offset=\"100%\" stop-color=\"#4A0B18\"/></linearGradient><radialGradient id=\"core-hero-cCore\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"38%\" fy=\"34%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"65%\" stop-color=\"#FFD4DC\"/><stop offset=\"100%\" stop-color=\"#FF5C77\"/></radialGradient></defs><circle r=\"38\" fill=\"url(#core-hero-cAura)\"/><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#FF5C77\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"url(#core-hero-cCore)\"/></g><g id=\"orbit-front\" mask=\"url(#core-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#core-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#core-hero-world)\"/></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"core-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#E0314A\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\" mask=\"url(#core-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#D4D4D4\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#E0314A\"/></g></svg>",
+        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"core-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"currentColor\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"currentColor\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"currentColor\"/><circle r=\"8.07\" fill=\"currentColor\"/></g><g id=\"orbit-front\" mask=\"url(#core-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#E0314A\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"#FFFFFF\"/></g></svg>",
         "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"#E0314A\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"#E0314A\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"#E0314A\"/><circle r=\"13\" fill=\"none\" stroke=\"#E0314A\" stroke-width=\"3.6\"/><circle r=\"9\" fill=\"#FFFFFF\"/></g></svg>"
     },
     "aincrad": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"aincrad-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"aincrad-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#DFABFF\"/><stop offset=\"65%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></radialGradient><mask id=\"aincrad-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#aincrad-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#aincrad-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"aincrad-hero-aG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DFABFF\"/><stop offset=\"50%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></linearGradient></defs><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"url(#aincrad-hero-aG)\" fill-rule=\"evenodd\"/><path d=\"M -21 -13.2 C -8 -16.5 8 -16.5 21 -13.2\" fill=\"none\" stroke=\"#F7E8FF\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.78\"/></g><g id=\"orbit-front\" mask=\"url(#aincrad-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#aincrad-hero-world)\"/></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"aincrad-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#aincrad-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#aincrad-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"#B44CFF\" fill-rule=\"evenodd\"/></g><g id=\"orbit-front\" mask=\"url(#aincrad-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#B44CFF\"/></g></svg>",
-        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"aincrad-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#aincrad-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#aincrad-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"currentColor\" fill-rule=\"evenodd\"/></g><g id=\"orbit-front\" mask=\"url(#aincrad-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"aincrad-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"aincrad-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#DFABFF\"/><stop offset=\"65%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></radialGradient><linearGradient id=\"aincrad-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"aincrad-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#aincrad-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#aincrad-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"aincrad-hero-aG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DFABFF\"/><stop offset=\"50%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></linearGradient></defs><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"url(#aincrad-hero-aG)\" fill-rule=\"evenodd\"/><path d=\"M -21 -13.2 C -8 -16.5 8 -16.5 21 -13.2\" fill=\"none\" stroke=\"#F7E8FF\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.78\"/></g><g id=\"orbit-front\" mask=\"url(#aincrad-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#aincrad-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#aincrad-hero-world)\"/></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"aincrad-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#aincrad-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#aincrad-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"#B44CFF\" fill-rule=\"evenodd\"/></g><g id=\"orbit-front\" mask=\"url(#aincrad-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#D4D4D4\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#B44CFF\"/></g></svg>",
+        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"aincrad-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#aincrad-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#aincrad-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"currentColor\" fill-rule=\"evenodd\"/></g><g id=\"orbit-front\" mask=\"url(#aincrad-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"#B44CFF\" fill-rule=\"evenodd\"/></g></svg>",
         "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -25 -6.5 C -10 -10.2 10 -10.2 25 -6.5 L 19.5 5 C 10 2.4 6 0.6 0 0.6 C -6 0.6 -10 2.4 -19.5 5 Z\" fill=\"#B44CFF\" fill-rule=\"evenodd\"/></g></svg>"
     },
     "sunny": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"sunny-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"sunny-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FFB87A\"/><stop offset=\"65%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient><mask id=\"sunny-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#sunny-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#sunny-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"sunny-hero-sG\" cx=\"35%\" cy=\"30%\" r=\"70%\"><stop offset=\"0%\" stop-color=\"#FFD0A0\"/><stop offset=\"55%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient></defs><circle r=\"27\" fill=\"none\" stroke=\"url(#sunny-hero-sG)\" stroke-width=\"4.8\"/><g transform=\"translate(-11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(-35)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(40)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(0 12.2)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(125)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g></g><g id=\"orbit-front\" mask=\"url(#sunny-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#sunny-hero-world)\"/></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"sunny-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#sunny-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#sunny-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><mask id=\"sunny-flat-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"white\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g></mask></defs><g mask=\"url(#sunny-flat-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FF7A1A\"/></g></g><g id=\"orbit-front\" mask=\"url(#sunny-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#FF7A1A\"/></g></svg>",
-        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"sunny-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#sunny-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#sunny-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><mask id=\"sunny-mono-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"white\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g></mask></defs><g mask=\"url(#sunny-mono-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"currentColor\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"currentColor\"/></g></g><g id=\"orbit-front\" mask=\"url(#sunny-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
-        "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><defs><mask id=\"sunny-alone-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"white\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g></mask></defs><g mask=\"url(#sunny-alone-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FF7A1A\"/></g></g></svg>",
-        "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><defs><mask id=\"sunny-micro-alone-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"white\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"black\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"black\"/></g></mask></defs><g mask=\"url(#sunny-micro-alone-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"5.6\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"9.8\" fill=\"#FF7A1A\"/></g></g></svg>"
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"sunny-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"sunny-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FFB87A\"/><stop offset=\"65%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient><linearGradient id=\"sunny-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"sunny-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#sunny-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#sunny-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"sunny-hero-sG\" cx=\"35%\" cy=\"30%\" r=\"70%\"><stop offset=\"0%\" stop-color=\"#FFD0A0\"/><stop offset=\"55%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient></defs><circle r=\"27\" fill=\"none\" stroke=\"url(#sunny-hero-sG)\" stroke-width=\"4.8\"/><g transform=\"translate(-11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(-35)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(40)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(0 12.2)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(125)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g></g><g id=\"orbit-front\" mask=\"url(#sunny-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#sunny-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#sunny-hero-world)\"/></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"sunny-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#sunny-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#sunny-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><mask id=\"sunny-flat-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"#FFFFFF\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g></mask></defs><g mask=\"url(#sunny-flat-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FF7A1A\"/></g></g><g id=\"orbit-front\" mask=\"url(#sunny-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#D4D4D4\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#FF7A1A\"/></g></svg>",
+        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"sunny-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#sunny-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#sunny-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><mask id=\"sunny-mono-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"#FFFFFF\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g></mask></defs><g mask=\"url(#sunny-mono-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"currentColor\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"currentColor\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"currentColor\"/></g></g><g id=\"orbit-front\" mask=\"url(#sunny-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
+        "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><defs><mask id=\"sunny-alone-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"#FFFFFF\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g></mask></defs><g mask=\"url(#sunny-alone-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"4.8\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"8.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"8.8\" fill=\"#FF7A1A\"/></g></g></svg>",
+        "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><defs><mask id=\"sunny-micro-alone-sm\" maskUnits=\"userSpaceOnUse\" x=\"-36\" y=\"-36\" width=\"72\" height=\"72\"><rect x=\"-36\" y=\"-36\" width=\"72\" height=\"72\" fill=\"#FFFFFF\"/><g transform=\"translate(-11.2 -6.8) rotate(-35)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(11.2 -6.8) rotate(40)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g><g transform=\"translate(0 12.2) rotate(125)\"><line x1=\"-5.6\" y1=\"0\" x2=\"5.6\" y2=\"0\" stroke=\"#000000\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle r=\"2.1\" fill=\"#000000\"/></g></mask></defs><g mask=\"url(#sunny-micro-alone-sm)\"><circle r=\"27\" fill=\"none\" stroke=\"#FF7A1A\" stroke-width=\"5.6\"/><circle cx=\"-11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"11.2\" cy=\"-6.8\" r=\"9.8\" fill=\"#FF7A1A\"/><circle cx=\"0\" cy=\"12.2\" r=\"9.8\" fill=\"#FF7A1A\"/></g></g></svg>"
     },
     "netrunner": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"netrunner-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"netrunner-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#F1FF94\"/><stop offset=\"65%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></radialGradient><mask id=\"netrunner-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#netrunner-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#netrunner-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"netrunner-hero-nG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F1FF94\"/><stop offset=\"50%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></linearGradient></defs><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"url(#netrunner-hero-nG)\" fill-rule=\"evenodd\"/><circle r=\"10.5\" fill=\"none\" stroke=\"#F1FF94\" stroke-width=\"2.6\"/><circle r=\"4.8\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\" mask=\"url(#netrunner-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#netrunner-hero-world)\"/></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"netrunner-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#netrunner-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#netrunner-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"#D9F23A\" fill-rule=\"evenodd\"/><circle r=\"9.5\" fill=\"none\" stroke=\"#D9F23A\" stroke-width=\"3\"/></g><g id=\"orbit-front\" mask=\"url(#netrunner-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#D9F23A\"/></g></svg>",
-        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"netrunner-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#netrunner-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#netrunner-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"currentColor\" fill-rule=\"evenodd\"/><circle r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"/></g><g id=\"orbit-front\" mask=\"url(#netrunner-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"netrunner-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"netrunner-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#F1FF94\"/><stop offset=\"65%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></radialGradient><linearGradient id=\"netrunner-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"netrunner-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#netrunner-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#netrunner-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"netrunner-hero-nG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F1FF94\"/><stop offset=\"50%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></linearGradient></defs><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"url(#netrunner-hero-nG)\" fill-rule=\"evenodd\"/><circle r=\"10.5\" fill=\"none\" stroke=\"#F1FF94\" stroke-width=\"2.6\"/><circle r=\"4.8\" fill=\"#FFFFFF\"/></g><g id=\"orbit-front\" mask=\"url(#netrunner-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#netrunner-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#netrunner-hero-world)\"/></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"netrunner-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#netrunner-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#netrunner-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"#D9F23A\" fill-rule=\"evenodd\"/><circle r=\"9.5\" fill=\"none\" stroke=\"#D9F23A\" stroke-width=\"3\"/></g><g id=\"orbit-front\" mask=\"url(#netrunner-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#D4D4D4\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#D9F23A\"/></g></svg>",
+        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"netrunner-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#netrunner-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#netrunner-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"currentColor\" fill-rule=\"evenodd\"/><circle r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"/></g><g id=\"orbit-front\" mask=\"url(#netrunner-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"#D9F23A\" fill-rule=\"evenodd\"/><circle r=\"9.5\" fill=\"none\" stroke=\"#D9F23A\" stroke-width=\"3\"/></g></svg>",
         "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -7.5 A 7.5 7.5 0 1 0 0 7.5 A 7.5 7.5 0 1 0 0 -7.5 Z\" fill=\"#D9F23A\" fill-rule=\"evenodd\"/></g></svg>"
     },
     "jarvis": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"jarvis-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"jarvis-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#99E0FF\"/><stop offset=\"65%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></radialGradient><mask id=\"jarvis-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#jarvis-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#jarvis-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"jarvis-hero-jG\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#99E0FF\"/><stop offset=\"50%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></linearGradient></defs><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/></g><g id=\"orbit-front\" mask=\"url(#jarvis-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#jarvis-hero-world)\"/></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"jarvis-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#jarvis-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#jarvis-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"#22B8FF\"/></g><g id=\"orbit-front\" mask=\"url(#jarvis-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#22B8FF\"/></g></svg>",
-        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"jarvis-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#jarvis-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#jarvis-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"currentColor\"/></g><g id=\"orbit-front\" mask=\"url(#jarvis-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"jarvis-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"jarvis-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#99E0FF\"/><stop offset=\"65%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></radialGradient><linearGradient id=\"jarvis-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"jarvis-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#jarvis-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#jarvis-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"jarvis-hero-jG\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#99E0FF\"/><stop offset=\"50%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></linearGradient></defs><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/></g><g id=\"orbit-front\" mask=\"url(#jarvis-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#jarvis-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#jarvis-hero-world)\"/></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"jarvis-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#jarvis-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#jarvis-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"#22B8FF\"/></g><g id=\"orbit-front\" mask=\"url(#jarvis-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#D4D4D4\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#22B8FF\"/></g></svg>",
+        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"jarvis-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#jarvis-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#jarvis-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"currentColor\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"currentColor\"/></g><g id=\"orbit-front\" mask=\"url(#jarvis-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"#22B8FF\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"#22B8FF\"/></g></svg>",
         "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><rect x=\"-28.4\" y=\"-8\" width=\"8.8\" height=\"16\" rx=\"4.4\" fill=\"#22B8FF\"/><rect x=\"-16.4\" y=\"-18\" width=\"8.8\" height=\"36\" rx=\"4.4\" fill=\"#22B8FF\"/><rect x=\"-4.4\" y=\"-26\" width=\"8.8\" height=\"52\" rx=\"4.4\" fill=\"#22B8FF\"/><rect x=\"7.6\" y=\"-18\" width=\"8.8\" height=\"36\" rx=\"4.4\" fill=\"#22B8FF\"/><rect x=\"19.6\" y=\"-8\" width=\"8.8\" height=\"16\" rx=\"4.4\" fill=\"#22B8FF\"/></g></svg>"
     },
     "latveria": {
-        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"latveria-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"latveria-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#86EFAC\"/><stop offset=\"65%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></radialGradient><mask id=\"latveria-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#latveria-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#latveria-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"latveria-hero-lWL\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#86EFAC\"/><stop offset=\"50%\" stop-color=\"#3FB950\"/><stop offset=\"100%\" stop-color=\"#1F7A33\"/></linearGradient><linearGradient id=\"latveria-hero-lWR\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#4ADE80\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#166534\"/></linearGradient><linearGradient id=\"latveria-hero-lDM\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#6EE7B7\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></linearGradient></defs><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"url(#latveria-hero-lWL)\"/><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -20.9 -13 Z\" fill=\"#BBF7D0\" opacity=\"0.22\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"url(#latveria-hero-lWR)\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"url(#latveria-hero-lDM)\"/></g><g id=\"orbit-front\" mask=\"url(#latveria-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#latveria-hero-world)\"/></g></svg>",
-        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"latveria-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#latveria-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#latveria-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"#2EA043\"/></g><g id=\"orbit-front\" mask=\"url(#latveria-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#2EA043\"/></g></svg>",
-        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"latveria-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#latveria-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#latveria-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"currentColor\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"currentColor\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"currentColor\"/></g><g id=\"orbit-front\" mask=\"url(#latveria-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
+        "hero": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"latveria-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"latveria-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#86EFAC\"/><stop offset=\"65%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></radialGradient><linearGradient id=\"latveria-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"latveria-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#latveria-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#latveria-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"latveria-hero-lWL\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#86EFAC\"/><stop offset=\"50%\" stop-color=\"#3FB950\"/><stop offset=\"100%\" stop-color=\"#1F7A33\"/></linearGradient><linearGradient id=\"latveria-hero-lWR\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#4ADE80\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#166534\"/></linearGradient><linearGradient id=\"latveria-hero-lDM\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#6EE7B7\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></linearGradient></defs><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"url(#latveria-hero-lWL)\"/><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -20.9 -13 Z\" fill=\"#BBF7D0\" opacity=\"0.22\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"url(#latveria-hero-lWR)\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"url(#latveria-hero-lDM)\"/></g><g id=\"orbit-front\" mask=\"url(#latveria-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#latveria-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#latveria-hero-world)\"/></g></svg>",
+        "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"latveria-flat-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-flat-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-flat-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#latveria-flat-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#latveria-flat-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"#2EA043\"/></g><g id=\"orbit-front\" mask=\"url(#latveria-flat-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#D4D4D4\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"#2EA043\"/></g></svg>",
+        "mono": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><mask id=\"latveria-mono-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-mono-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-mono-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#latveria-mono-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"1\"/></g></g><g id=\"orb-bezel\" mask=\"url(#latveria-mono-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"currentColor\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"currentColor\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"currentColor\"/></g><g id=\"orbit-front\" mask=\"url(#latveria-mono-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"currentColor\"/></g></svg>",
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.57)\"><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"#2EA043\"/></g></svg>",
         "micro": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><g id=\"orb-bezel\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"18\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.66)\"><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"#2EA043\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"#2EA043\"/></g></svg>"
     }
@@ -886,153 +886,153 @@ const FAMILY_EMBLEMS = {
 const FAMILY_LOCK_PARTS = {
     "eternal": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"eternal-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"eternal-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"eternal-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"eternal-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#FF4FB4\" stop-opacity=\"0.47\"/><stop offset=\"0.75\" stop-color=\"#FF4FB4\" stop-opacity=\"0.141\"/><stop offset=\"1\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"eternal-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"eternal-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#eternal-keyhole-hero-beamTop)\"/></mask><clipPath id=\"eternal-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"eternal-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"eternal-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"eternal-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"eternal-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"eternal-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"eternal-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#FF4FB4\" stop-opacity=\"0.47\"/><stop offset=\"0.75\" stop-color=\"#FF4FB4\" stop-opacity=\"0.141\"/><stop offset=\"1\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"eternal-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"eternal-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#eternal-keyhole-hero-beamTop)\"/></mask><clipPath id=\"eternal-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"eternal-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#eternal-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#eternal-keyhole-hero-tube)\" opacity=\"0.88\"/></g>",
         "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#eternal-keyhole-hero-beamFall)\" mask=\"url(#eternal-keyhole-hero-beamMask)\"/></g>",
         "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#eternal-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#eternal-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#eternal-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#eternal-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#eternal-keyhole-hero-sill)\"/><g clip-path=\"url(#eternal-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><linearGradient id=\"eternal-keyhole-hero-eG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFD1EC\"/><stop offset=\"45%\" stop-color=\"#FF4FB4\"/><stop offset=\"100%\" stop-color=\"#8A1156\"/></linearGradient></defs><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"url(#eternal-keyhole-hero-eG)\"/><path d=\"M 0 -27 L 0 2 L -19 2 Z\" fill=\"#FFFFFF\" opacity=\"0.34\"/><path d=\"M 0 2 L 19 2 L 0 31 Z\" fill=\"#000000\" opacity=\"0.24\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.86\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#eternal-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#eternal-keyhole-hero-bounce)\"/></g>",
+        "orbit-front": "<g id=\"orbit-front\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#eternal-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#eternal-keyhole-hero-bounce)\"/></g>",
         "world": "<g id=\"world\"></g>"
     },
     "core": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"core-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"core-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"core-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"core-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"core-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"core-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"core-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"core-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><radialGradient id=\"core-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#E0314A\" stop-opacity=\"0.6\"/><stop offset=\"0.75\" stop-color=\"#E0314A\" stop-opacity=\"0.18\"/><stop offset=\"1\" stop-color=\"#E0314A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"core-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#core-keyhole-hero-beamTop)\"/></mask><clipPath id=\"core-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"core-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask><mask id=\"core-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"core-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"core-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"core-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"core-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"core-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"core-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"core-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"core-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"core-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><radialGradient id=\"core-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#E0314A\" stop-opacity=\"0.6\"/><stop offset=\"0.75\" stop-color=\"#E0314A\" stop-opacity=\"0.18\"/><stop offset=\"1\" stop-color=\"#E0314A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"core-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#core-keyhole-hero-beamTop)\"/></mask><clipPath id=\"core-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"core-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask><mask id=\"core-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#core-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#core-keyhole-hero-tube)\" opacity=\"0.88\"/></g>",
         "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-keyhole-hero-beamFall)\" mask=\"url(#core-keyhole-hero-beamMask)\"/></g>",
         "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#core-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#core-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-keyhole-hero-sill)\"/><g clip-path=\"url(#core-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><radialGradient id=\"core-keyhole-hero-cAura\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.32\"/><stop offset=\"100%\" stop-color=\"#4A1120\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-keyhole-hero-cOut\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A81830\"/><stop offset=\"100%\" stop-color=\"#4A0B18\"/></linearGradient><radialGradient id=\"core-keyhole-hero-cCore\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"38%\" fy=\"34%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"65%\" stop-color=\"#FFD4DC\"/><stop offset=\"100%\" stop-color=\"#FF5C77\"/></radialGradient></defs><circle r=\"38\" fill=\"url(#core-keyhole-hero-cAura)\"/><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"url(#core-keyhole-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"url(#core-keyhole-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"url(#core-keyhole-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#FF5C77\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"url(#core-keyhole-hero-cCore)\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#core-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#core-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#core-keyhole-hero-bounce)\"/></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#core-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#core-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#core-keyhole-hero-bounce)\"/></g>",
         "world": "<g id=\"world\"><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"13.43\" fill=\"url(#core-keyhole-hero-world)\"/></g>"
     },
     "aincrad": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"aincrad-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"aincrad-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"aincrad-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"aincrad-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#DFABFF\"/><stop offset=\"65%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></radialGradient><radialGradient id=\"aincrad-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#B44CFF\" stop-opacity=\"0.55\"/><stop offset=\"0.75\" stop-color=\"#B44CFF\" stop-opacity=\"0.165\"/><stop offset=\"1\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"aincrad-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"aincrad-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#aincrad-keyhole-hero-beamTop)\"/></mask><clipPath id=\"aincrad-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"aincrad-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask><mask id=\"aincrad-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"aincrad-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"aincrad-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"aincrad-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"aincrad-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"aincrad-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#DFABFF\"/><stop offset=\"65%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></radialGradient><radialGradient id=\"aincrad-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#B44CFF\" stop-opacity=\"0.55\"/><stop offset=\"0.75\" stop-color=\"#B44CFF\" stop-opacity=\"0.165\"/><stop offset=\"1\" stop-color=\"#B44CFF\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"aincrad-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"aincrad-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#aincrad-keyhole-hero-beamTop)\"/></mask><clipPath id=\"aincrad-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"aincrad-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask><mask id=\"aincrad-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#aincrad-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#aincrad-keyhole-hero-tube)\" opacity=\"0.88\"/></g>",
         "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#aincrad-keyhole-hero-beamFall)\" mask=\"url(#aincrad-keyhole-hero-beamMask)\"/></g>",
         "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#aincrad-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#aincrad-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#aincrad-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#aincrad-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#aincrad-keyhole-hero-sill)\"/><g clip-path=\"url(#aincrad-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><linearGradient id=\"aincrad-keyhole-hero-aG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DFABFF\"/><stop offset=\"50%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></linearGradient></defs><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"url(#aincrad-keyhole-hero-aG)\" fill-rule=\"evenodd\"/><path d=\"M -21 -13.2 C -8 -16.5 8 -16.5 21 -13.2\" fill=\"none\" stroke=\"#F7E8FF\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.78\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#aincrad-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#aincrad-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#aincrad-keyhole-hero-bounce)\"/></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#aincrad-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#aincrad-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#aincrad-keyhole-hero-bounce)\"/></g>",
         "world": "<g id=\"world\"><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"13.43\" fill=\"url(#aincrad-keyhole-hero-world)\"/></g>"
     },
     "sunny": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"sunny-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"sunny-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"sunny-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"sunny-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FFB87A\"/><stop offset=\"65%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient><radialGradient id=\"sunny-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#FF7A1A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#FF7A1A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#FF7A1A\" stop-opacity=\"0.44\"/><stop offset=\"0.75\" stop-color=\"#FF7A1A\" stop-opacity=\"0.132\"/><stop offset=\"1\" stop-color=\"#FF7A1A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"sunny-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"sunny-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#sunny-keyhole-hero-beamTop)\"/></mask><clipPath id=\"sunny-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"sunny-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask><mask id=\"sunny-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"sunny-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"sunny-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"sunny-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"sunny-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"sunny-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FFB87A\"/><stop offset=\"65%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient><radialGradient id=\"sunny-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#FF7A1A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#FF7A1A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#FF7A1A\" stop-opacity=\"0.44\"/><stop offset=\"0.75\" stop-color=\"#FF7A1A\" stop-opacity=\"0.132\"/><stop offset=\"1\" stop-color=\"#FF7A1A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"sunny-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"sunny-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#sunny-keyhole-hero-beamTop)\"/></mask><clipPath id=\"sunny-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"sunny-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask><mask id=\"sunny-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#sunny-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#sunny-keyhole-hero-tube)\" opacity=\"0.88\"/></g>",
         "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#sunny-keyhole-hero-beamFall)\" mask=\"url(#sunny-keyhole-hero-beamMask)\"/></g>",
         "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#sunny-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#sunny-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#sunny-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#sunny-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#sunny-keyhole-hero-sill)\"/><g clip-path=\"url(#sunny-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><radialGradient id=\"sunny-keyhole-hero-sG\" cx=\"35%\" cy=\"30%\" r=\"70%\"><stop offset=\"0%\" stop-color=\"#FFD0A0\"/><stop offset=\"55%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient></defs><circle r=\"27\" fill=\"none\" stroke=\"url(#sunny-keyhole-hero-sG)\" stroke-width=\"4.8\"/><g transform=\"translate(-11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-keyhole-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(-35)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-keyhole-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(40)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(0 12.2)\"><circle r=\"8.8\" fill=\"url(#sunny-keyhole-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(125)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#sunny-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#sunny-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#sunny-keyhole-hero-bounce)\"/></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#sunny-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#sunny-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#sunny-keyhole-hero-bounce)\"/></g>",
         "world": "<g id=\"world\"><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"13.43\" fill=\"url(#sunny-keyhole-hero-world)\"/></g>"
     },
     "netrunner": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"netrunner-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"netrunner-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"netrunner-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"netrunner-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#F1FF94\"/><stop offset=\"65%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></radialGradient><radialGradient id=\"netrunner-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#D9F23A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#D9F23A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#D9F23A\" stop-opacity=\"0.29\"/><stop offset=\"0.75\" stop-color=\"#D9F23A\" stop-opacity=\"0.087\"/><stop offset=\"1\" stop-color=\"#D9F23A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"netrunner-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"netrunner-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#netrunner-keyhole-hero-beamTop)\"/></mask><clipPath id=\"netrunner-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"netrunner-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask><mask id=\"netrunner-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"netrunner-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"netrunner-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"netrunner-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"netrunner-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"netrunner-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#F1FF94\"/><stop offset=\"65%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></radialGradient><radialGradient id=\"netrunner-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#D9F23A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#D9F23A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#D9F23A\" stop-opacity=\"0.29\"/><stop offset=\"0.75\" stop-color=\"#D9F23A\" stop-opacity=\"0.087\"/><stop offset=\"1\" stop-color=\"#D9F23A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"netrunner-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"netrunner-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#netrunner-keyhole-hero-beamTop)\"/></mask><clipPath id=\"netrunner-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"netrunner-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask><mask id=\"netrunner-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#netrunner-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#netrunner-keyhole-hero-tube)\" opacity=\"0.88\"/></g>",
         "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#netrunner-keyhole-hero-beamFall)\" mask=\"url(#netrunner-keyhole-hero-beamMask)\"/></g>",
         "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#netrunner-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#netrunner-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#netrunner-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#netrunner-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#netrunner-keyhole-hero-sill)\"/><g clip-path=\"url(#netrunner-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><linearGradient id=\"netrunner-keyhole-hero-nG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F1FF94\"/><stop offset=\"50%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></linearGradient></defs><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"url(#netrunner-keyhole-hero-nG)\" fill-rule=\"evenodd\"/><circle r=\"10.5\" fill=\"none\" stroke=\"#F1FF94\" stroke-width=\"2.6\"/><circle r=\"4.8\" fill=\"#FFFFFF\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#netrunner-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#netrunner-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#netrunner-keyhole-hero-bounce)\"/></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#netrunner-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#netrunner-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#netrunner-keyhole-hero-bounce)\"/></g>",
         "world": "<g id=\"world\"><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"13.43\" fill=\"url(#netrunner-keyhole-hero-world)\"/></g>"
     },
     "jarvis": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"jarvis-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"jarvis-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"jarvis-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"jarvis-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#99E0FF\"/><stop offset=\"65%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></radialGradient><radialGradient id=\"jarvis-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#22B8FF\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#22B8FF\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#22B8FF\" stop-opacity=\"0.4\"/><stop offset=\"0.75\" stop-color=\"#22B8FF\" stop-opacity=\"0.12\"/><stop offset=\"1\" stop-color=\"#22B8FF\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"jarvis-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"jarvis-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#jarvis-keyhole-hero-beamTop)\"/></mask><clipPath id=\"jarvis-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"jarvis-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask><mask id=\"jarvis-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"jarvis-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"jarvis-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"jarvis-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"jarvis-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"jarvis-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#99E0FF\"/><stop offset=\"65%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></radialGradient><radialGradient id=\"jarvis-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#22B8FF\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#22B8FF\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#22B8FF\" stop-opacity=\"0.4\"/><stop offset=\"0.75\" stop-color=\"#22B8FF\" stop-opacity=\"0.12\"/><stop offset=\"1\" stop-color=\"#22B8FF\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"jarvis-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"jarvis-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#jarvis-keyhole-hero-beamTop)\"/></mask><clipPath id=\"jarvis-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"jarvis-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask><mask id=\"jarvis-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#jarvis-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#jarvis-keyhole-hero-tube)\" opacity=\"0.88\"/></g>",
         "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#jarvis-keyhole-hero-beamFall)\" mask=\"url(#jarvis-keyhole-hero-beamMask)\"/></g>",
         "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#jarvis-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#jarvis-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#jarvis-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#jarvis-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#jarvis-keyhole-hero-sill)\"/><g clip-path=\"url(#jarvis-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><linearGradient id=\"jarvis-keyhole-hero-jG\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#99E0FF\"/><stop offset=\"50%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></linearGradient></defs><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-keyhole-hero-jG)\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-keyhole-hero-jG)\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"url(#jarvis-keyhole-hero-jG)\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-keyhole-hero-jG)\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-keyhole-hero-jG)\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#jarvis-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#jarvis-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#jarvis-keyhole-hero-bounce)\"/></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#jarvis-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#jarvis-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#jarvis-keyhole-hero-bounce)\"/></g>",
         "world": "<g id=\"world\"><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"13.43\" fill=\"url(#jarvis-keyhole-hero-world)\"/></g>"
     },
     "latveria": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"latveria-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"latveria-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"latveria-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"latveria-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#86EFAC\"/><stop offset=\"65%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></radialGradient><radialGradient id=\"latveria-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#2EA043\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#2EA043\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#2EA043\" stop-opacity=\"0.51\"/><stop offset=\"0.75\" stop-color=\"#2EA043\" stop-opacity=\"0.153\"/><stop offset=\"1\" stop-color=\"#2EA043\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"latveria-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"latveria-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#latveria-keyhole-hero-beamTop)\"/></mask><clipPath id=\"latveria-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"latveria-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask><mask id=\"latveria-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"latveria-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"latveria-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"latveria-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"latveria-keyhole-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#86EFAC\"/><stop offset=\"65%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></radialGradient><radialGradient id=\"latveria-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#2EA043\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#2EA043\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#2EA043\" stop-opacity=\"0.51\"/><stop offset=\"0.75\" stop-color=\"#2EA043\" stop-opacity=\"0.153\"/><stop offset=\"1\" stop-color=\"#2EA043\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"latveria-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"latveria-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#latveria-keyhole-hero-beamTop)\"/></mask><clipPath id=\"latveria-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"latveria-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask><mask id=\"latveria-keyhole-hero-fm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#latveria-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#latveria-keyhole-hero-tube)\" opacity=\"0.88\"/></g>",
         "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#latveria-keyhole-hero-beamFall)\" mask=\"url(#latveria-keyhole-hero-beamMask)\"/></g>",
         "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#latveria-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#latveria-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#latveria-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#latveria-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#latveria-keyhole-hero-sill)\"/><g clip-path=\"url(#latveria-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><linearGradient id=\"latveria-keyhole-hero-lWL\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#86EFAC\"/><stop offset=\"50%\" stop-color=\"#3FB950\"/><stop offset=\"100%\" stop-color=\"#1F7A33\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-lWR\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#4ADE80\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#166534\"/></linearGradient><linearGradient id=\"latveria-keyhole-hero-lDM\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#6EE7B7\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></linearGradient></defs><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"url(#latveria-keyhole-hero-lWL)\"/><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -20.9 -13 Z\" fill=\"#BBF7D0\" opacity=\"0.22\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"url(#latveria-keyhole-hero-lWR)\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"url(#latveria-keyhole-hero-lDM)\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#latveria-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#latveria-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#latveria-keyhole-hero-bounce)\"/></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#latveria-keyhole-hero-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#latveria-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#latveria-keyhole-hero-bounce)\"/></g>",
         "world": "<g id=\"world\"><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"13.43\" fill=\"url(#latveria-keyhole-hero-world)\"/></g>"
     }
 };
 const FAMILY_ORB_PARTS = {
     "eternal": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"eternal-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><mask id=\"eternal-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/></mask><mask id=\"eternal-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs>",
+        "defs": "<defs><linearGradient id=\"eternal-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"eternal-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"eternal-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/></mask><mask id=\"eternal-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#eternal-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g>",
         "orb-bezel": "<g id=\"orb-bezel\" mask=\"url(#eternal-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"13.5\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"eternal-hero-eG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFD1EC\"/><stop offset=\"45%\" stop-color=\"#FF4FB4\"/><stop offset=\"100%\" stop-color=\"#8A1156\"/></linearGradient></defs><path d=\"M 0 -27 L 19 2 L 0 31 L -19 2 Z\" fill=\"url(#eternal-hero-eG)\"/><path d=\"M 0 -27 L 0 2 L -19 2 Z\" fill=\"#FFFFFF\" opacity=\"0.34\"/><path d=\"M 0 2 L 19 2 L 0 31 Z\" fill=\"#000000\" opacity=\"0.24\"/><path d=\"M 0 -11 L 8 2 L 0 15 L -8 2 Z\" fill=\"#FFFFFF\" opacity=\"0.86\"/><path d=\"M 0 -36 L 2.2 -30.2 L 8 -28 L 2.2 -25.8 L 0 -20 L -2.2 -25.8 L -8 -28 L -2.2 -30.2 Z\" fill=\"#FFFFFF\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#eternal-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
+        "orbit-front": "<g id=\"orbit-front\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#eternal-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
         "world": ""
     },
     "core": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"core-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"core-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><mask id=\"core-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"core-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"core-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><linearGradient id=\"core-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"core-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#core-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g>",
         "orb-bezel": "<g id=\"orb-bezel\" mask=\"url(#core-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"13.5\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"core-hero-cAura\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.32\"/><stop offset=\"100%\" stop-color=\"#4A1120\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-hero-cOut\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A81830\"/><stop offset=\"100%\" stop-color=\"#4A0B18\"/></linearGradient><radialGradient id=\"core-hero-cCore\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"38%\" fy=\"34%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"65%\" stop-color=\"#FFD4DC\"/><stop offset=\"100%\" stop-color=\"#FF5C77\"/></radialGradient></defs><circle r=\"38\" fill=\"url(#core-hero-cAura)\"/><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"url(#core-hero-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#FF5C77\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"url(#core-hero-cCore)\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#core-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#core-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#core-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#core-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
         "world": "<g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#core-hero-world)\"/></g>"
     },
     "aincrad": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"aincrad-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"aincrad-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#DFABFF\"/><stop offset=\"65%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></radialGradient><mask id=\"aincrad-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"aincrad-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"aincrad-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"aincrad-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#DFABFF\"/><stop offset=\"65%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></radialGradient><linearGradient id=\"aincrad-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"aincrad-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"aincrad-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#aincrad-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g>",
         "orb-bezel": "<g id=\"orb-bezel\" mask=\"url(#aincrad-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"13.5\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"aincrad-hero-aG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DFABFF\"/><stop offset=\"50%\" stop-color=\"#B44CFF\"/><stop offset=\"100%\" stop-color=\"#521A96\"/></linearGradient></defs><path d=\"M -24 -15 C -10 -19 10 -19 24 -15 C 32 -13 35 -7 35 1 C 35 9 30 15 22 16 L 13 16 C 9 16 6 10.5 0 10.5 C -6 10.5 -9 16 -13 16 L -22 16 C -30 15 -35 9 -35 1 C -35 -7 -32 -13 -24 -15 Z M -24 -5.5 C -10 -8.8 10 -8.8 24 -5.5 L 20 3.6 C 10.5 1.5 6 0.2 0 0.2 C -6 0.2 -10.5 1.5 -20 3.6 Z\" fill=\"url(#aincrad-hero-aG)\" fill-rule=\"evenodd\"/><path d=\"M -21 -13.2 C -8 -16.5 8 -16.5 21 -13.2\" fill=\"none\" stroke=\"#F7E8FF\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.78\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#aincrad-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#aincrad-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#aincrad-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#aincrad-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
         "world": "<g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#aincrad-hero-world)\"/></g>"
     },
     "sunny": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"sunny-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"sunny-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FFB87A\"/><stop offset=\"65%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient><mask id=\"sunny-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"sunny-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"sunny-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"sunny-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FFB87A\"/><stop offset=\"65%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient><linearGradient id=\"sunny-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"sunny-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"sunny-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#sunny-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g>",
         "orb-bezel": "<g id=\"orb-bezel\" mask=\"url(#sunny-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"13.5\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"sunny-hero-sG\" cx=\"35%\" cy=\"30%\" r=\"70%\"><stop offset=\"0%\" stop-color=\"#FFD0A0\"/><stop offset=\"55%\" stop-color=\"#FF7A1A\"/><stop offset=\"100%\" stop-color=\"#8A3A00\"/></radialGradient></defs><circle r=\"27\" fill=\"none\" stroke=\"url(#sunny-hero-sG)\" stroke-width=\"4.8\"/><g transform=\"translate(-11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(-35)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(11.2 -6.8)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(40)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g><g transform=\"translate(0 12.2)\"><circle r=\"8.8\" fill=\"url(#sunny-hero-sG)\"/><line x1=\"-5.2\" y1=\"0\" x2=\"5.2\" y2=\"0\" stroke=\"#FFFFFF\" stroke-width=\"2.2\" stroke-linecap=\"round\" transform=\"rotate(125)\"/><circle r=\"1.8\" fill=\"#FFFFFF\"/></g></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#sunny-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#sunny-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#sunny-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#sunny-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
         "world": "<g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#sunny-hero-world)\"/></g>"
     },
     "netrunner": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"netrunner-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"netrunner-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#F1FF94\"/><stop offset=\"65%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></radialGradient><mask id=\"netrunner-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"netrunner-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"netrunner-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"netrunner-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#F1FF94\"/><stop offset=\"65%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></radialGradient><linearGradient id=\"netrunner-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"netrunner-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"netrunner-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#netrunner-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g>",
         "orb-bezel": "<g id=\"orb-bezel\" mask=\"url(#netrunner-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"13.5\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"netrunner-hero-nG\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F1FF94\"/><stop offset=\"50%\" stop-color=\"#D9F23A\"/><stop offset=\"100%\" stop-color=\"#5E6E08\"/></linearGradient></defs><path d=\"M -31 0 C -19 -17 19 -17 31 0 C 19 17 -19 17 -31 0 Z M 0 -13 A 13 13 0 1 0 0 13 A 13 13 0 1 0 0 -13 Z\" fill=\"url(#netrunner-hero-nG)\" fill-rule=\"evenodd\"/><circle r=\"10.5\" fill=\"none\" stroke=\"#F1FF94\" stroke-width=\"2.6\"/><circle r=\"4.8\" fill=\"#FFFFFF\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#netrunner-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#netrunner-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#netrunner-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#netrunner-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
         "world": "<g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#netrunner-hero-world)\"/></g>"
     },
     "jarvis": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"jarvis-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"jarvis-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#99E0FF\"/><stop offset=\"65%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></radialGradient><mask id=\"jarvis-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"jarvis-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"jarvis-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"jarvis-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#99E0FF\"/><stop offset=\"65%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></radialGradient><linearGradient id=\"jarvis-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"jarvis-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"jarvis-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#jarvis-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g>",
         "orb-bezel": "<g id=\"orb-bezel\" mask=\"url(#jarvis-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"13.5\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"jarvis-hero-jG\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#99E0FF\"/><stop offset=\"50%\" stop-color=\"#22B8FF\"/><stop offset=\"100%\" stop-color=\"#085680\"/></linearGradient></defs><rect x=\"-27.9\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"-15.9\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"-3.9\" y=\"-26\" width=\"7.8\" height=\"52\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"8.1\" y=\"-18\" width=\"7.8\" height=\"36\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/><rect x=\"20.1\" y=\"-8\" width=\"7.8\" height=\"16\" rx=\"3.9\" fill=\"url(#jarvis-hero-jG)\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#jarvis-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#jarvis-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#jarvis-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#jarvis-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
         "world": "<g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#jarvis-hero-world)\"/></g>"
     },
     "latveria": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-        "defs": "<defs><linearGradient id=\"latveria-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"latveria-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#86EFAC\"/><stop offset=\"65%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></radialGradient><mask id=\"latveria-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"latveria-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs>",
+        "defs": "<defs><linearGradient id=\"latveria-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"latveria-hero-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#86EFAC\"/><stop offset=\"65%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></radialGradient><linearGradient id=\"latveria-hero-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"latveria-hero-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-hero-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"latveria-hero-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs>",
         "orbit-back": "<g id=\"orbit-back\" mask=\"url(#latveria-hero-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g>",
         "orb-bezel": "<g id=\"orb-bezel\" mask=\"url(#latveria-hero-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"13.5\"/></g>",
         "heart": "<g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><linearGradient id=\"latveria-hero-lWL\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#86EFAC\"/><stop offset=\"50%\" stop-color=\"#3FB950\"/><stop offset=\"100%\" stop-color=\"#1F7A33\"/></linearGradient><linearGradient id=\"latveria-hero-lWR\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#4ADE80\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#166534\"/></linearGradient><linearGradient id=\"latveria-hero-lDM\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#6EE7B7\"/><stop offset=\"50%\" stop-color=\"#2EA043\"/><stop offset=\"100%\" stop-color=\"#14532D\"/></linearGradient></defs><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -16.9 9 L -12.7 31.3 L -2.6 1.9 L -20.9 -13 Z\" fill=\"url(#latveria-hero-lWL)\"/><path d=\"M -17.4 -31.3 L -33.8 -8.1 L -20.9 -13 Z\" fill=\"#BBF7D0\" opacity=\"0.22\"/><path d=\"M 17.4 -31.3 L 33.8 -8.1 L 16.9 9 L 12.7 31.3 L 2.6 1.9 L 20.9 -13 Z\" fill=\"url(#latveria-hero-lWR)\"/><path d=\"M 0 3.7 L 3.6 14.2 L -3.6 14.2 Z\" fill=\"url(#latveria-hero-lDM)\"/></g>",
-        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#latveria-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#latveria-hero-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
+        "orbit-front": "<g id=\"orbit-front\" mask=\"url(#latveria-hero-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#latveria-hero-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g>",
         "world": "<g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#latveria-hero-world)\"/></g>"
     }
 };
-const CORE_EMBLEM_TEMPLATE = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"core-saver-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"core-saver-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"{WORLD_LIGHT}\"/><stop offset=\"65%\" stop-color=\"{WORLD}\"/><stop offset=\"100%\" stop-color=\"{WORLD_DARK}\"/></radialGradient><mask id=\"core-saver-obm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"black\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-saver-bzm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"black\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask><mask id=\"core-saver-ofm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"black\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-saver-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#core-saver-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-saver-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#core-saver-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"core-saver-cAura\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.32\"/><stop offset=\"100%\" stop-color=\"#4A1120\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-saver-cOut\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A81830\"/><stop offset=\"100%\" stop-color=\"#4A0B18\"/></linearGradient><radialGradient id=\"core-saver-cCore\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"38%\" fy=\"34%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"65%\" stop-color=\"#FFD4DC\"/><stop offset=\"100%\" stop-color=\"#FF5C77\"/></radialGradient></defs><circle r=\"38\" fill=\"url(#core-saver-cAura)\"/><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"url(#core-saver-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"url(#core-saver-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"url(#core-saver-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#FF5C77\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"url(#core-saver-cCore)\"/></g><g id=\"orbit-front\" mask=\"url(#core-saver-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#core-saver-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#core-saver-world)\"/></g></svg>";
+const CORE_EMBLEM_TEMPLATE = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"core-saver-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><radialGradient id=\"core-saver-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"{WORLD_LIGHT}\"/><stop offset=\"65%\" stop-color=\"{WORLD}\"/><stop offset=\"100%\" stop-color=\"{WORLD_DARK}\"/></radialGradient><linearGradient id=\"core-saver-silverOrb\" gradientUnits=\"userSpaceOnUse\" x1=\"18\" y1=\"146\" x2=\"238\" y2=\"146\" gradientTransform=\"rotate(-19.5 128 146)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><mask id=\"core-saver-obm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"128\" cy=\"128\" r=\"79.25\" fill=\"#000000\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-saver-bzm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"#000000\" stroke-width=\"14\" stroke-linecap=\"round\"/></g><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask><mask id=\"core-saver-ofm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"231.69\" cy=\"109.28\" r=\"15\" fill=\"#000000\"/></mask></defs><g id=\"orbit-back\" mask=\"url(#core-saver-obm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 18 146 A 110 34 0 0 1 238 146\" fill=\"none\" stroke=\"url(#core-saver-outer)\" stroke-width=\"7.5\" stroke-linecap=\"round\" opacity=\"0.88\"/></g></g><g id=\"orb-bezel\" mask=\"url(#core-saver-bzm)\"><circle cx=\"128\" cy=\"128\" r=\"70\" fill=\"none\" stroke=\"url(#core-saver-outer)\" stroke-width=\"13.5\"/></g><g id=\"heart\" transform=\"translate(128 128) scale(1.32)\"><defs><radialGradient id=\"core-saver-cAura\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.32\"/><stop offset=\"100%\" stop-color=\"#4A1120\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-saver-cOut\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A81830\"/><stop offset=\"100%\" stop-color=\"#4A0B18\"/></linearGradient><radialGradient id=\"core-saver-cCore\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"38%\" fy=\"34%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"65%\" stop-color=\"#FFD4DC\"/><stop offset=\"100%\" stop-color=\"#FF5C77\"/></radialGradient></defs><circle r=\"38\" fill=\"url(#core-saver-cAura)\"/><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"url(#core-saver-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"url(#core-saver-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"url(#core-saver-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#FF5C77\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"url(#core-saver-cCore)\"/></g><g id=\"orbit-front\" mask=\"url(#core-saver-ofm)\"><g transform=\"rotate(-19.5 128 146)\"><path d=\"M 238 146 A 110 34 0 0 1 18 146\" fill=\"none\" stroke=\"url(#core-saver-silverOrb)\" stroke-width=\"7.5\" stroke-linecap=\"round\"/></g></g><g id=\"world\"><circle cx=\"231.69\" cy=\"109.28\" r=\"10.5\" fill=\"url(#core-saver-world)\"/></g></svg>";
 // The outlined wordmarks: ETERNAL (viewBox 0 0 320 64) and the horizontal CORE BY ETERNAL lockup (viewBox 0 0 360 80).
 const WORDMARK_ETERNAL = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"64\" viewBox=\"0 0 320 64\"><g fill=\"#E8EEF5\" transform=\"translate(12 14)\"><path d=\"M0 0 H28 V6 H6.5 V15 H24.5 V21 H6.5 V30 H28 V36 H0 Z\"/><path d=\"M38 0 H70 V6 H57.2 V36 H50.8 V6 H38 Z\"/><path d=\"M80 0 H108 V6 H86.5 V15 H104.5 V21 H86.5 V30 H108 V36 H80 Z\"/><path d=\"M119 0 H141 C147 0 151 3.8 151 9.8 C151 14.5 148 18 143 19.3 L152 36 H144.5 L136.5 20.5 H125.5 V36 H119 Z M125.5 6 V14.6 H140.2 C143 14.6 144.5 13 144.5 10.3 C144.5 7.6 143 6 140.2 6 Z\" fill-rule=\"evenodd\"/><path d=\"M163 0 H169.5 L187.5 25 V0 H194 V36 H187.5 L169.5 11 V36 H163 Z\"/><path d=\"M205 36 L218 0 H225 L238 36 H231.2 L221.5 8 L211.8 36 Z\"/><path d=\"M249 0 H255.5 V30 H277 V36 H249 Z\"/><polygon points=\"221.5,17 227.5,24 221.5,31 215.5,24\" fill=\"#FF4FB4\"/></g></svg>";
 const WORDMARK_CORE_BY_ETERNAL = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"360\" height=\"80\" viewBox=\"0 0 360 80\"><g transform=\"translate(8 8) scale(0.25)\"><circle cx=\"128\" cy=\"128\" r=\"83\" fill=\"none\" stroke=\"#DCE4EE\" stroke-width=\"14.75\"/><g transform=\"translate(128 128) scale(1.57)\"><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"#6E1526\" stroke=\"#E0314A\" stroke-width=\"1.78\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#E0314A\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"#FFFFFF\"/></g></g><g fill=\"#E8EEF5\" transform=\"translate(88 12) scale(0.88)\"><path d=\"M 0 11 C 0 4.2 4.5 0 11.5 0 H 32 V 6.6 H 12.2 C 9 6.6 7.2 8.4 7.2 11.6 V 28.4 C 7.2 31.6 9 33.4 12.2 33.4 H 32 V 40 H 11.5 C 4.5 40 0 35.8 0 29 Z\"/><path d=\"M 44 11 C 44 4.2 48.5 0 55.5 0 H 68.5 C 75.5 0 80 4.2 80 11 V 29 C 80 35.8 75.5 40 68.5 40 H 55.5 C 48.5 40 44 35.8 44 29 Z M 51.2 11.6 V 28.4 C 51.2 31.6 53 33.4 56.2 33.4 H 67.8 C 71 33.4 72.8 31.6 72.8 28.4 V 11.6 C 72.8 8.4 71 6.6 67.8 6.6 H 56.2 C 53 6.6 51.2 8.4 51.2 11.6 Z\" fill-rule=\"evenodd\"/><path d=\"M 94 0 H 118 C 124.8 0 129 4.2 129 10.8 C 129 16 125.8 19.8 120.5 21.2 L 130 40 H 121.8 L 113 22.6 H 101.2 V 40 H 94 Z M 101.2 6.6 V 16.2 H 117.2 C 120.2 16.2 121.8 14.4 121.8 11.4 C 121.8 8.4 120.2 6.6 117.2 6.6 Z\" fill-rule=\"evenodd\"/><path d=\"M 142 0 H 174 V 6.6 H 149.2 V 16.5 H 170 V 23.1 H 149.2 V 33.4 H 174 V 40 H 142 Z\"/></g><g fill=\"#8A95A6\" transform=\"translate(90 54) scale(0.76)\"><path d=\"M0 0 H9.5 C12 0 13.5 1.3 13.5 3.5 C13.5 5 12.6 6.1 11.2 6.6 C12.9 7.1 14 8.4 14 10.2 C14 12.6 12.2 14 9.5 14 H0 Z M2.6 2.3 V5.7 H8.8 C10 5.7 10.8 5 10.8 4 C10.8 2.9 10 2.3 8.8 2.3 Z M2.6 7.9 V11.7 H9.1 C10.5 11.7 11.3 11 11.3 9.8 C11.3 8.6 10.5 7.9 9.1 7.9 Z\" fill-rule=\"evenodd\"/><path d=\"M19 0 H22 L26.5 6.4 L31 0 H34 L27.8 8.6 V14 H25.2 V8.6 Z\"/><path d=\"M48 0 H59 V2.4 H50.6 V5.7 H57.8 V8.1 H50.6 V11.6 H59 V14 H48 Z\"/><path d=\"M65 0 H78 V2.4 H72.8 V14 H70.2 V2.4 H65 Z\"/><path d=\"M84 0 H95 V2.4 H86.6 V5.7 H93.8 V8.1 H86.6 V11.6 H95 V14 H84 Z\"/><path d=\"M102 0 H111.5 C114 0 115.6 1.5 115.6 4 C115.6 6 114.4 7.5 112.4 8 L116 14 H113 L109.7 8.4 H104.6 V14 H102 Z M104.6 2.4 V6.3 H111 C112.2 6.2 113 5.4 113 4.3 C113 3.1 112.2 2.4 111 2.4 Z\" fill-rule=\"evenodd\"/><path d=\"M123 0 H125.6 L133.4 10 V0 H136 V14 H133.4 L125.6 4 V14 H123 Z\"/><path d=\"M143 14 L149 0 H151.8 L157.8 14 H155 L153.5 10.4 H147.3 L145.8 14 Z M148.2 8.1 H152.6 L150.4 2.8 Z\" fill-rule=\"evenodd\"/><path d=\"M164 0 H166.6 V11.6 H175 V14 H164 Z\"/></g></svg>";
 // The update ring (v6): the master's ring at 0% in layers, and its progress strokes (front 0-50%, back 50-100%).
 const UPDATE_RING = {
     "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">",
-    "defs": "<defs><linearGradient id=\"core-ring-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"core-ring-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"core-ring-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"core-ring-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"core-ring-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"core-ring-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><radialGradient id=\"core-ring-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><radialGradient id=\"core-ring-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#E0314A\" stop-opacity=\"0.6\"/><stop offset=\"0.75\" stop-color=\"#E0314A\" stop-opacity=\"0.18\"/><stop offset=\"1\" stop-color=\"#E0314A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-ring-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"core-ring-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#core-ring-beamTop)\"/></mask><mask id=\"core-ring-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask><mask id=\"core-ring-fm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"black\"/></mask></defs>",
+    "defs": "<defs><linearGradient id=\"core-ring-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"core-ring-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"core-ring-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"core-ring-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"core-ring-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"core-ring-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"core-ring-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"core-ring-world\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"30%\" fy=\"26%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF7A8E\"/><stop offset=\"65%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#6E1021\"/></radialGradient><radialGradient id=\"core-ring-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#E0314A\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#E0314A\" stop-opacity=\"0.6\"/><stop offset=\"0.75\" stop-color=\"#E0314A\" stop-opacity=\"0.18\"/><stop offset=\"1\" stop-color=\"#E0314A\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-ring-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"core-ring-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#core-ring-beamTop)\"/></mask><mask id=\"core-ring-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask><mask id=\"core-ring-fm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/></mask></defs>",
     "orbit-back": "<g id=\"orbit-back\" mask=\"url(#core-ring-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#core-ring-tube)\" opacity=\"0.88\"/></g>",
     "stem-glow": "<g id=\"stem-glow\"><path id=\"occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-ring-beamFall)\" mask=\"url(#core-ring-beamMask)\"/></g>",
     "keyhole-frame": "<g id=\"keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-ring-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#core-ring-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#core-ring-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-ring-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#core-ring-sill)\"/></g>",
     "heart": "<g id=\"heart\" transform=\"translate(128 98)\"><defs><radialGradient id=\"core-ring-cAura\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.32\"/><stop offset=\"100%\" stop-color=\"#4A1120\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"core-ring-cOut\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A81830\"/><stop offset=\"100%\" stop-color=\"#4A0B18\"/></linearGradient><radialGradient id=\"core-ring-cCore\" cx=\"50%\" cy=\"50%\" r=\"54%\" fx=\"38%\" fy=\"34%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"65%\" stop-color=\"#FFD4DC\"/><stop offset=\"100%\" stop-color=\"#FF5C77\"/></radialGradient></defs><circle r=\"38\" fill=\"url(#core-ring-cAura)\"/><circle r=\"26.61\" fill=\"#4A1120\"/><path d=\"M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z\" fill=\"url(#core-ring-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z\" fill=\"url(#core-ring-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z\" fill=\"url(#core-ring-cOut)\" stroke=\"#FF5C77\" stroke-width=\"1.78\" stroke-linejoin=\"miter\"/><path d=\"M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z\" fill=\"#E0314A\"/><path d=\"M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z\" fill=\"#E0314A\"/><path d=\"M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z\" fill=\"#E0314A\"/><circle r=\"9.53\" fill=\"none\" stroke=\"#FF5C77\" stroke-width=\"2.93\"/><circle r=\"8.07\" fill=\"url(#core-ring-cCore)\"/></g>",
-    "orbit-front": "<g id=\"orbit-front\" mask=\"url(#core-ring-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#core-ring-tube)\"/></g>",
+    "orbit-front": "<g id=\"orbit-front\" mask=\"url(#core-ring-fm)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#core-ring-silver)\"/></g>",
     "world": "<g id=\"world\"><circle cx=\"223.4\" cy=\"97.71\" r=\"15.3\" fill=\"#000000\"/><circle cx=\"223.4\" cy=\"97.71\" r=\"13.43\" fill=\"url(#core-ring-world)\"/></g>",
     "frontLine": "M 235.53 142.47 A 107.21 40.25 0 0 1 21.11 142.47",
     "backLine": "M 21.11 142.47 A 107.21 40.25 0 0 1 235.53 142.47",
@@ -1042,8 +1042,8 @@ const UPDATE_RING = {
     "halfLength": 248.5
 };
 // The boot's stage (viewBox 0 0 1600 900): the master's gradients and filters, Eternal's keyhole hero, and its scene.
-const BOOT_STAGE_DEFS = "<defs><linearGradient id=\"pHead\" x1=\"20%\" y1=\"5%\" x2=\"82%\" y2=\"95%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"34%\" stop-color=\"#E5ECF5\"/><stop offset=\"68%\" stop-color=\"#BFCAD9\"/><stop offset=\"100%\" stop-color=\"#8795AA\"/></linearGradient><linearGradient id=\"pStem\" x1=\"12%\" y1=\"0%\" x2=\"88%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DCE4EF\"/><stop offset=\"45%\" stop-color=\"#F1F5FB\"/><stop offset=\"78%\" stop-color=\"#BDC8D8\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"pRim\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#C8D3E2\"/><stop offset=\"100%\" stop-color=\"#69768A\"/></linearGradient><linearGradient id=\"pOrbitF\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"15%\"><stop offset=\"0%\" stop-color=\"#A6B3C5\"/><stop offset=\"42%\" stop-color=\"#FFFFFF\"/><stop offset=\"72%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8D9BB0\"/></linearGradient><linearGradient id=\"pOrbitB\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#5D687A\"/><stop offset=\"50%\" stop-color=\"#9BA8BB\"/><stop offset=\"100%\" stop-color=\"#6E7A8E\"/></linearGradient><filter id=\"softGlow\" x=\"-60%\" y=\"-60%\" width=\"220%\" height=\"220%\"><feGaussianBlur stdDeviation=\"5.5\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><filter id=\"inlayDrop\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"2.5\" stdDeviation=\"2.6\" flood-color=\"#04060C\" flood-opacity=\"0.58\"/></filter><clipPath id=\"khClip\"><path d=\"M 800 318 A 76 76 0 1 0 800 470 A 76 76 0 1 0 800 318 Z M 764 452 L 836 452 L 866 594 L 734 594 Z\"/></clipPath><linearGradient id=\"bk-eternal-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"bk-eternal-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"bk-eternal-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><radialGradient id=\"bk-eternal-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#FF4FB4\" stop-opacity=\"0.47\"/><stop offset=\"0.75\" stop-color=\"#FF4FB4\" stop-opacity=\"0.141\"/><stop offset=\"1\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"bk-eternal-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"bk-eternal-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#bk-eternal-keyhole-hero-beamTop)\"/></mask><clipPath id=\"bk-eternal-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"bk-eternal-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"white\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"black\"/></mask><mask id=\"bootSweepBack\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"336\" height=\"336\"><path id=\"orbitBackPath\" d=\"M 21.11 142.47 A 107.21 40.25 0 0 1 235.53 142.47\" transform=\"rotate(-26.76 128.32 142.47)\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"26\" stroke-linecap=\"round\"/></mask><mask id=\"bootSweepFront\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"336\" height=\"336\"><path id=\"orbitFrontPath\" d=\"M 235.53 142.47 A 107.21 40.25 0 0 1 21.11 142.47\" transform=\"rotate(-26.76 128.32 142.47)\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"26\" stroke-linecap=\"round\"/></mask></defs>";
-const BOOT_STAGE_SCENE = "<g id=\"bootScene\"><g id=\"lockMaster\"><g transform=\"translate(577.931 217.979) scale(1.734913)\"><g id=\"orbitBackGroup\" opacity=\"0\"><g mask=\"url(#bootSweepBack)\"><g id=\"bk-orbit-back\" mask=\"url(#bk-eternal-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#bk-eternal-keyhole-hero-tube)\" opacity=\"0.88\"/></g></g></g><g id=\"keyholeGroup\" opacity=\"0\"><g id=\"keyholeHeadSolid\"><g id=\"bk-stem-glow\"><path id=\"bk-occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"bk-beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-beamFall)\" mask=\"url(#bk-eternal-keyhole-hero-beamMask)\"/></g></g><g id=\"keyholeStem\"><g id=\"bk-keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#bk-eternal-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#bk-eternal-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-sill)\"/><g clip-path=\"url(#bk-eternal-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g></g></g></g><g id=\"eternalHeartSlot\" opacity=\"0\" transform=\"translate(800, 388) scale(1.735)\"></g><g id=\"branchHeroGroup\" opacity=\"0\" transform=\"translate(800, 388)\"><g id=\"heroOrbitBack\" opacity=\"0\"></g><g id=\"heroBezelBg\" opacity=\"0\"></g><g id=\"branchHeartSlot\"></g><g id=\"heroOrbitFront\" opacity=\"0\"></g><g id=\"heroWorldDot\"></g></g><g transform=\"translate(577.931 217.979) scale(1.734913)\"><g id=\"orbitFrontGroup\" opacity=\"0\"><g mask=\"url(#bootSweepFront)\"><g id=\"bk-orbit-front\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#bk-eternal-keyhole-hero-tube)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#bk-eternal-keyhole-hero-bounce)\"/></g></g></g></g><circle id=\"orbitPulse\" cx=\"950\" cy=\"398\" r=\"8.5\" fill=\"#FF7A89\" filter=\"url(#softGlow)\" opacity=\"0\"/><g id=\"worldsLayer\"></g></g><g id=\"sparkStar\" transform=\"translate(800, 412) scale(0)\" opacity=\"0\"><path d=\"M 0,-42 L 4.5,-4.5 L 42,0 L 4.5,4.5 L 0,42 L -4.5,4.5 L -42,0 L -4.5,-4.5 Z\" fill=\"#FFFFFF\" filter=\"url(#softGlow)\"/></g></g>";
+const BOOT_STAGE_DEFS = "<defs><linearGradient id=\"pHead\" x1=\"20%\" y1=\"5%\" x2=\"82%\" y2=\"95%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"34%\" stop-color=\"#E5ECF5\"/><stop offset=\"68%\" stop-color=\"#BFCAD9\"/><stop offset=\"100%\" stop-color=\"#8795AA\"/></linearGradient><linearGradient id=\"pStem\" x1=\"12%\" y1=\"0%\" x2=\"88%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DCE4EF\"/><stop offset=\"45%\" stop-color=\"#F1F5FB\"/><stop offset=\"78%\" stop-color=\"#BDC8D8\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"pRim\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#C8D3E2\"/><stop offset=\"100%\" stop-color=\"#69768A\"/></linearGradient><linearGradient id=\"pOrbitF\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"15%\"><stop offset=\"0%\" stop-color=\"#A6B3C5\"/><stop offset=\"42%\" stop-color=\"#FFFFFF\"/><stop offset=\"72%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8D9BB0\"/></linearGradient><linearGradient id=\"pOrbitB\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#5D687A\"/><stop offset=\"50%\" stop-color=\"#9BA8BB\"/><stop offset=\"100%\" stop-color=\"#6E7A8E\"/></linearGradient><filter id=\"softGlow\" x=\"-60%\" y=\"-60%\" width=\"220%\" height=\"220%\"><feGaussianBlur stdDeviation=\"5.5\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><filter id=\"inlayDrop\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"2.5\" stdDeviation=\"2.6\" flood-color=\"#04060C\" flood-opacity=\"0.58\"/></filter><clipPath id=\"khClip\"><path d=\"M 800 318 A 76 76 0 1 0 800 470 A 76 76 0 1 0 800 318 Z M 764 452 L 836 452 L 866 594 L 734 594 Z\"/></clipPath><linearGradient id=\"bk-eternal-keyhole-hero-outer\" gradientUnits=\"userSpaceOnUse\" x1=\"36\" y1=\"24\" x2=\"216\" y2=\"236\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"28%\" stop-color=\"#F2F7FC\"/><stop offset=\"62%\" stop-color=\"#C4CFD9\"/><stop offset=\"85%\" stop-color=\"#808E9F\"/><stop offset=\"100%\" stop-color=\"#535F6F\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-flat\" gradientUnits=\"userSpaceOnUse\" x1=\"42\" y1=\"30\" x2=\"210\" y2=\"228\"><stop offset=\"0%\" stop-color=\"#ECF2F8\"/><stop offset=\"35%\" stop-color=\"#DCE4EE\"/><stop offset=\"68%\" stop-color=\"#C5D0DC\"/><stop offset=\"88%\" stop-color=\"#A5B1C0\"/><stop offset=\"100%\" stop-color=\"#8B98A9\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-plinth\" gradientUnits=\"userSpaceOnUse\" x1=\"128\" y1=\"228.64\" x2=\"128\" y2=\"234.92\"><stop offset=\"0%\" stop-color=\"#697687\"/><stop offset=\"40%\" stop-color=\"#485362\"/><stop offset=\"78%\" stop-color=\"#313A46\"/><stop offset=\"100%\" stop-color=\"#232A34\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-inner\" gradientUnits=\"userSpaceOnUse\" x1=\"88\" y1=\"54\" x2=\"168\" y2=\"220\"><stop offset=\"0%\" stop-color=\"#3C4654\"/><stop offset=\"32%\" stop-color=\"#5E6B7B\"/><stop offset=\"64%\" stop-color=\"#B6C2CF\"/><stop offset=\"86%\" stop-color=\"#E4EBF2\"/><stop offset=\"100%\" stop-color=\"#F6F9FD\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-sill\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"217\" x2=\"166\" y2=\"221\"><stop offset=\"0%\" stop-color=\"#F2F6FB\"/><stop offset=\"55%\" stop-color=\"#D3DCE6\"/><stop offset=\"100%\" stop-color=\"#96A4B5\"/></linearGradient><radialGradient id=\"bk-eternal-keyhole-hero-tube\" cx=\"0\" cy=\"0\" r=\"115\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(128.32 142.47) rotate(-26.76) scale(1 0.3754)\"><stop offset=\"0.80\" stop-color=\"#5A6676\"/><stop offset=\"0.88\" stop-color=\"#C5D0DC\"/><stop offset=\"0.93\" stop-color=\"#FFFFFF\"/><stop offset=\"0.97\" stop-color=\"#A8B5C4\"/><stop offset=\"1.00\" stop-color=\"#4E5A69\"/></radialGradient><linearGradient id=\"bk-eternal-keyhole-hero-bounce\" gradientUnits=\"userSpaceOnUse\" x1=\"92\" y1=\"150\" x2=\"176\" y2=\"184\"><stop offset=\"0%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"50%\" stop-color=\"#FFFFFF\" stop-opacity=\"0.18\"/><stop offset=\"100%\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"bk-eternal-keyhole-hero-silver\" gradientUnits=\"userSpaceOnUse\" x1=\"28\" y1=\"150\" x2=\"230\" y2=\"150\" gradientTransform=\"rotate(-26.76 128.32 142.47)\"><stop offset=\"0\" stop-color=\"#7E7E7E\"/><stop offset=\"0.18\" stop-color=\"#D2D2D2\"/><stop offset=\"0.34\" stop-color=\"#FFFFFF\"/><stop offset=\"0.5\" stop-color=\"#B0B0B0\"/><stop offset=\"0.68\" stop-color=\"#EDEDED\"/><stop offset=\"0.84\" stop-color=\"#9A9A9A\"/><stop offset=\"1\" stop-color=\"#5E5E5E\"/></linearGradient><radialGradient id=\"bk-eternal-keyhole-hero-beamFall\" gradientUnits=\"userSpaceOnUse\" cx=\"128\" cy=\"98\" r=\"84\"><stop offset=\"0\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.40\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/><stop offset=\"0.47\" stop-color=\"#FF4FB4\" stop-opacity=\"0.47\"/><stop offset=\"0.75\" stop-color=\"#FF4FB4\" stop-opacity=\"0.141\"/><stop offset=\"1\" stop-color=\"#FF4FB4\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"bk-eternal-keyhole-hero-beamTop\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"112\" x2=\"0\" y2=\"134\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"1\"/></linearGradient><mask id=\"bk-eternal-keyhole-hero-beamMask\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\"><rect x=\"0\" y=\"0\" width=\"256\" height=\"256\" fill=\"url(#bk-eternal-keyhole-hero-beamTop)\"/></mask><clipPath id=\"bk-eternal-keyhole-hero-frameClip\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"bk-eternal-keyhole-hero-bm\"><rect width=\"256\" height=\"256\" fill=\"#FFFFFF\"/><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/></mask><mask id=\"bootSweepBack\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"336\" height=\"336\"><path id=\"orbitBackPath\" d=\"M 21.11 142.47 A 107.21 40.25 0 0 1 235.53 142.47\" transform=\"rotate(-26.76 128.32 142.47)\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"26\" stroke-linecap=\"round\"/></mask><mask id=\"bootSweepFront\" maskUnits=\"userSpaceOnUse\" x=\"-40\" y=\"-40\" width=\"336\" height=\"336\"><path id=\"orbitFrontPath\" d=\"M 235.53 142.47 A 107.21 40.25 0 0 1 21.11 142.47\" transform=\"rotate(-26.76 128.32 142.47)\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"26\" stroke-linecap=\"round\"/></mask></defs>";
+const BOOT_STAGE_SCENE = "<g id=\"bootScene\"><g id=\"lockMaster\"><g transform=\"translate(577.931 217.979) scale(1.734913)\"><g id=\"orbitBackGroup\" opacity=\"0\"><g mask=\"url(#bootSweepBack)\"><g id=\"bk-orbit-back\" mask=\"url(#bk-eternal-keyhole-hero-bm)\"><path d=\"M 28.58 194.77 A 112.65 45.86 -26.76 0 1 107.86 101.9 A 112.65 45.86 -26.76 0 1 229.67 93.37 L 219.42 97.23 A 101.76 34.65 -26.76 0 0 112.53 111.16 A 101.76 34.65 -26.76 0 0 37.78 188.82 Z\" fill=\"url(#bk-eternal-keyhole-hero-tube)\" opacity=\"0.88\"/></g></g></g><g id=\"keyholeGroup\" opacity=\"0\"><g id=\"keyholeHeadSolid\"><g id=\"bk-stem-glow\"><path id=\"bk-occluder\" d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z\" fill=\"#000000\"/><path id=\"bk-beam\" d=\"M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-beamFall)\" mask=\"url(#bk-eternal-keyhole-hero-beamMask)\"/></g></g><g id=\"keyholeStem\"><g id=\"bk-keyhole-frame\"><path d=\"M 92.0 147.34 A 61.08 61.08 0 1 1 164.0 147.34 L 183.91 234.92 L 72.09 234.92 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-outer)\" fill-rule=\"evenodd\"/><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"url(#bk-eternal-keyhole-hero-flat)\" fill-rule=\"evenodd\"/><path d=\"M 72.09 234.92 L 79.96 228.64 L 176.04 228.64 L 183.91 234.92 Z\" fill=\"url(#bk-eternal-keyhole-hero-plinth)\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-inner)\" fill-rule=\"evenodd\"/><path d=\"M 90.26 220.26 L 165.74 220.26 L 162.34 217.53 L 93.66 217.53 Z\" fill=\"url(#bk-eternal-keyhole-hero-sill)\"/><g clip-path=\"url(#bk-eternal-keyhole-hero-frameClip)\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"#000000\" opacity=\"0.34\" transform=\"translate(0 4.5)\"/></g><path d=\"M 99.08 144.54 A 54.79 54.79 0 1 1 156.92 144.54 L 176.04 228.64 L 79.96 228.64 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.6\" opacity=\"0.35\"/><path d=\"M 108.2 139.91 A 46.35 46.35 0 1 1 147.8 139.91 L 165.74 220.26 L 90.26 220.26 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"0.55\" opacity=\"0.28\"/><line x1=\"72.09\" y1=\"234.92\" x2=\"79.96\" y2=\"228.64\" stroke=\"#808E9F\" stroke-width=\"0.65\" opacity=\"0.6\"/><line x1=\"183.91\" y1=\"234.92\" x2=\"176.04\" y2=\"228.64\" stroke=\"#313A46\" stroke-width=\"0.65\" opacity=\"0.7\"/></g></g></g></g><g id=\"eternalHeartSlot\" opacity=\"0\" transform=\"translate(800, 388) scale(1.735)\"></g><g id=\"branchHeroGroup\" opacity=\"0\" transform=\"translate(800, 388)\"><g id=\"heroOrbitBack\" opacity=\"0\"></g><g id=\"heroBezelBg\" opacity=\"0\"></g><g id=\"branchHeartSlot\"></g><g id=\"heroOrbitFront\" opacity=\"0\"></g><g id=\"heroWorldDot\"></g></g><g transform=\"translate(577.931 217.979) scale(1.734913)\"><g id=\"orbitFrontGroup\" opacity=\"0\"><g mask=\"url(#bootSweepFront)\"><g id=\"bk-orbit-front\"><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#bk-eternal-keyhole-hero-silver)\"/><path d=\"M 229.1 92.12 A 112.65 45.86 -26.76 0 1 149.16 183.79 A 112.65 45.86 -26.76 0 1 27.92 193.57 L 37.27 187.91 A 101.76 34.65 -26.76 0 0 143.73 173.03 A 101.76 34.65 -26.76 0 0 218.99 96.28 Z\" fill=\"url(#bk-eternal-keyhole-hero-bounce)\"/></g></g></g></g><circle id=\"orbitPulse\" cx=\"950\" cy=\"398\" r=\"8.5\" fill=\"#FF7A89\" filter=\"url(#softGlow)\" opacity=\"0\"/><g id=\"worldsLayer\"></g></g><g id=\"sparkStar\" transform=\"translate(800, 412) scale(0)\" opacity=\"0\"><path d=\"M 0,-42 L 4.5,-4.5 L 42,0 L 4.5,4.5 L 0,42 L -4.5,4.5 L -42,0 L -4.5,-4.5 Z\" fill=\"#FFFFFF\" filter=\"url(#softGlow)\"/></g></g>";
 const BOOT_WORLD_START_DEG = { "core": -23, "aincrad": 37, "sunny": 97, "netrunner": 157, "jarvis": -143, "latveria": -83 };
 const BOOT_HERO_SCALE = 1.1;
 const BOOT_HALF_ORBIT = 248.5;
@@ -1069,7 +1069,7 @@ function orbitDash(progress) {
     const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
     return `${f(p * 100)} ${f(100 - p * 100 + 0.01)}`;
 }
-const clamp01$3 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+const clamp01$4 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 // SVG ids must be unique per document: every id (and every url(#id) that points at it) gets the prefix.
 function prefixIds(svg, prefix) {
     return svg.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
@@ -1086,10 +1086,10 @@ function ringSpans(progress, offset) {
         }
     };
     if (offset === undefined) {
-        add(0, clamp01$3(progress));
+        add(0, clamp01$4(progress));
         return out;
     }
-    const a = ((offset % 1) + 1) % 1, len = clamp01$3(progress), b = a + len;
+    const a = ((offset % 1) + 1) % 1, len = clamp01$4(progress), b = a + len;
     if (b <= 1)
         add(a, b);
     else {
@@ -1108,7 +1108,7 @@ function updateRingSvg(progress, id, colour = UPDATE_RING.colour, offset) {
     const r = UPDATE_RING, spans = ringSpans(progress, offset);
     const back = spans.filter(s => !s.front).map(s => ringStroke(s, false, colour)).join(""), front = spans.filter(s => s.front).map(s => ringStroke(s, true, colour)).join("");
     const body = r.defs + intoGroup(r["orbit-back"], back) + r["stem-glow"] + r["keyhole-frame"] + r.heart + intoGroup(r["orbit-front"], front) + r.world;
-    return prefixIds(`${r.open}<g data-core-orbit-progress="${f(clamp01$3(progress))}" data-core-orbit-dash="${orbitDash(progress)}"></g>${body}</svg>`, id);
+    return prefixIds(`${r.open}<g data-core-orbit-progress="${f(clamp01$4(progress))}" data-core-orbit-dash="${orbitDash(progress)}"></g>${body}</svg>`, id);
 }
 // A family mark's SVG (the keyhole hero, viewBox 0 0 256 256); with progress it is Core's update ring.
 function familyMarkSvg(branch, options) {
@@ -2137,6 +2137,193 @@ function createBootSound(host = globalThis, volume = 1) {
     };
 }
 
+// Eternal Core 3.5.7 (Mark V milestones 4 and 5; docs/eternal/CORE-UI.md "3.5.7 Beaming down", LIVING-ROOM.md "3.5.7").
+// Pure: no imports, so tests/core3507-living.test.mjs loads it alone and coreBootTimeline.ts can use it without a cycle.
+//
+// 1. The "beaming down" stem glow (ROADMAP milestone 4, decided): a band of the branch's light falls once down the
+//    keyhole's opening at the boot (after the heart ignites, before the zoom), from the hero orb's heart at the wake, and
+//    from Warp's ring at a game launch. It rides timelines that already run: nothing waits for it, no length changes, and
+//    once it has fallen it is not drawn at all (the boot's group is display:none, Warp's element is removed). Reduced
+//    motion: none (it is movement; the cross-fades carry the boot).
+// 2. Lossless Scaling in game (milestone 5): Quick Access > Core's row while a game runs, its on/off and multiplier steps,
+//    and the answer of main.py core_lsfg_quick read safely.
+// 3. Living-room timings (milestone 5 gate): the agent's record of a cold boot and a mid-game sleep and wake
+//    (/core/living/timings) as the UI Tour's "living" line.
+const NO_BEAM = { travel: 0, opacity: 0 };
+// Where the beam runs, in each clock's seconds. Boot: master time, inside the keyhole's life (the heart ignites 2.88-3.48,
+// the zoom and the keyhole's fade start at 3.55 and 3.65). Wake: the wake beat's own clock (1.7 s; the heart ignites
+// 0-0.45, the hand-off starts at 1.0). Launch: Warp's own clock, after the ring and the logo settle in (150 ms delay).
+const STEM_BEAM = {
+    boot: { start: 2.92, length: 0.7 },
+    wake: { start: 0.1, length: 0.75 },
+    launch: { delayMs: 180, lengthMs: 820 },
+};
+// The brightest the band gets (its gradient carries the colour; this is the group's opacity at the middle of the fall).
+const BEAM_PEAK = 0.9;
+const clamp01$3 = (v) => Math.max(0, Math.min(1, v));
+const easeInOutCubic$2 = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+// The beam at time t (any clock) for a fall starting at `start` and lasting `length`: how far down it has travelled
+// (0 at the head, 1 at the sill) and its opacity (a sine envelope: it fades in at the top and out at the bottom). Outside
+// its window it is NO_BEAM (not drawn).
+function stemBeam(t, start, length) {
+    if (!Number.isFinite(t) || !(length > 0))
+        return NO_BEAM;
+    const k = (t - start) / length;
+    if (k <= 0 || k >= 1)
+        return NO_BEAM;
+    return { travel: easeInOutCubic$2(clamp01$3(k)), opacity: Math.sin(Math.PI * k) * BEAM_PEAK };
+}
+// The keyhole's opening (the locked trace, core-reference-trace-spec.md): the band falls from above the head (y 38) to the
+// sill (y 218), clipped to the opening, in the mark's 256-unit space.
+const BEAM_OPENING = "M 111.35 138.32 A 43.62 43.62 0 1 1 144.65 138.32 L 162.34 217.53 L 93.66 217.53 Z";
+const BEAM_BAND = { x: 88, width: 80, height: 70, top: 38 - 70 / 2, bottom: 218 - 70 / 2 };
+const beamY = (travel) => BEAM_BAND.top + (BEAM_BAND.bottom - BEAM_BAND.top) * clamp01$3(travel);
+// The wake's beam falls from the hero orb's heart (0, 0 in the hero group) 300 stage units down.
+const HERO_BEAM = { width: 54, height: 120, from: -60, to: 240 };
+const heroBeamY = (travel) => HERO_BEAM.from + (HERO_BEAM.to - HERO_BEAM.from) * clamp01$3(travel);
+// The SVG the boot's stage carries for the beam (ids are prefixed with the stage's own prefix by its caller): one vertical
+// gradient (clear, the branch's colour, a white core, the colour, clear), a band of it clipped to the opening, and the
+// wake's free-falling band. Both groups start hidden (display:none) and are shown only while their beam runs.
+function beamDefs(colour, light) {
+    const stops = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">` +
+        `<stop offset="0" stop-color="${colour}" stop-opacity="0"/><stop offset="0.36" stop-color="${colour}" stop-opacity="0.62"/>` +
+        `<stop offset="0.5" stop-color="${light}" stop-opacity="1"/><stop offset="0.64" stop-color="${colour}" stop-opacity="0.62"/>` +
+        `<stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient>`;
+    return stops("stemBeamFall") + stops("heroBeamFall") + `<clipPath id="stemBeamClip"><path d="${BEAM_OPENING}"/></clipPath>`;
+}
+const STEM_BEAM_MARKUP = `<g id="stemBeam" opacity="0" style="display:none" clip-path="url(#stemBeamClip)">` +
+    `<rect id="stemBeamBand" x="${BEAM_BAND.x}" y="${BEAM_BAND.top}" width="${BEAM_BAND.width}" height="${BEAM_BAND.height}" fill="url(#stemBeamFall)"/></g>`;
+const HERO_BEAM_MARKUP = `<g id="heroBeam" opacity="0" style="display:none">` +
+    `<rect id="heroBeamBand" x="${ -54 / 2}" y="${HERO_BEAM.from}" width="${HERO_BEAM.width}" height="${HERO_BEAM.height}" rx="${HERO_BEAM.width / 2}" fill="url(#heroBeamFall)"/></g>`;
+// What drawBootFrame sets on a beam group: hidden (display none: nothing painted, nothing composited) or shown at a place.
+function beamAttributes(beam, y) {
+    if (!(beam.opacity > 0.001))
+        return { display: "none", opacity: "0", transform: "" };
+    return { display: "inline", opacity: beam.opacity.toFixed(3), transform: `translate(0, ${y.toFixed(2)})` };
+}
+// Warp's beam (coreLaunchScreen.ts): one element behind the ring, one CSS animation that runs once and ends invisible; the
+// launch screen removes the element on animationend, so a finished beam costs nothing. Never in reduced motion (the
+// element is not added, and the media rule hides it anyway). Its colour follows Warp's (crimson; Aincrad purple for VR).
+const LAUNCH_BEAM_CLASS = "core-ls-stemglow";
+function launchBeamCss(root, ringPx) {
+    const w = Math.round(ringPx * 0.42), h = Math.round(ringPx * 1.6);
+    return `#${root} .${LAUNCH_BEAM_CLASS}{position:absolute;left:50%;top:${Math.round(ringPx / 2)}px;width:${w}px;height:${h}px;margin-left:-${Math.round(w / 2)}px;` +
+        `border-radius:${w}px;pointer-events:none;opacity:0;--core-beam:224,49,74;` +
+        `background:linear-gradient(180deg,rgba(var(--core-beam),0) 0%,rgba(var(--core-beam),.6) 36%,rgba(255,236,240,.95) 50%,rgba(var(--core-beam),.6) 64%,rgba(var(--core-beam),0) 100%);` +
+        `will-change:transform,opacity;animation:core-ls-stemglow ${STEM_BEAM.launch.lengthMs}ms cubic-bezier(.65,0,.35,1) ${STEM_BEAM.launch.delayMs}ms 1 both}\n` +
+        `#${root}.core-ls-vr .${LAUNCH_BEAM_CLASS}{--core-beam:180,76,255}\n` +
+        `@keyframes core-ls-stemglow{0%{opacity:0;transform:translate3d(0,-${Math.round(h * 0.45)}px,0)}50%{opacity:${BEAM_PEAK}}100%{opacity:0;transform:translate3d(0,${Math.round(h * 1.1)}px,0)}}\n` +
+        `@media (prefers-reduced-motion: reduce){#${root} .${LAUNCH_BEAM_CLASS}{display:none;animation:none}}\n`;
+}
+const LAUNCH_BEAM_MARKUP = `<i class="${LAUNCH_BEAM_CLASS}" aria-hidden="true"></i>`;
+const LSFG_WORDS = {
+    en: { title: "Lossless Scaling", on: "On", off: "Off", multiplier: "Frame generation", hint: "For this game. Changes apply now and are kept for next time.", busy: "Applying…", failed: "Lossless Scaling didn't take the change. Try again in a moment." },
+    it: { title: "Lossless Scaling", on: "Attivo", off: "Disattivato", multiplier: "Generazione di fotogrammi", hint: "Per questo gioco. Le modifiche valgono subito e restano per la prossima volta.", busy: "Applico…", failed: "Lossless Scaling non ha accettato la modifica. Riprova tra un momento." },
+    es: { title: "Lossless Scaling", on: "Activado", off: "Desactivado", multiplier: "Generación de fotogramas", hint: "Para este juego. Los cambios se aplican ya y se guardan para la próxima vez.", busy: "Aplicando…", failed: "Lossless Scaling no aceptó el cambio. Vuelve a intentarlo en un momento." },
+    fr: { title: "Lossless Scaling", on: "Activé", off: "Désactivé", multiplier: "Génération d'images", hint: "Pour ce jeu. Les changements s'appliquent tout de suite et sont gardés pour la prochaine fois.", busy: "Application…", failed: "Lossless Scaling n'a pas pris le changement. Réessaie dans un instant." },
+    de: { title: "Lossless Scaling", on: "An", off: "Aus", multiplier: "Bildgenerierung", hint: "Für dieses Spiel. Änderungen gelten sofort und bleiben für das nächste Mal.", busy: "Wird angewendet…", failed: "Lossless Scaling hat die Änderung nicht übernommen. Versuch es gleich noch einmal." },
+    pt: { title: "Lossless Scaling", on: "Ligado", off: "Desligado", multiplier: "Geração de fotogramas", hint: "Para este jogo. As alterações aplicam-se já e ficam para a próxima vez.", busy: "A aplicar…", failed: "O Lossless Scaling não aceitou a alteração. Tenta de novo daqui a pouco." },
+    uk: { title: "Lossless Scaling", on: "Увімкнено", off: "Вимкнено", multiplier: "Генерація кадрів", hint: "Для цієї гри. Зміни діють одразу й зберігаються на наступний раз.", busy: "Застосування…", failed: "Lossless Scaling не прийняв зміну. Спробуй ще раз за мить." },
+    ru: { title: "Lossless Scaling", on: "Включено", off: "Выключено", multiplier: "Генерация кадров", hint: "Для этой игры. Изменения применяются сразу и сохраняются на следующий раз.", busy: "Применение…", failed: "Lossless Scaling не принял изменение. Попробуй ещё раз через мгновение." },
+    zh: { title: "Lossless Scaling", on: "开", off: "关", multiplier: "帧生成", hint: "仅此游戏。更改立即生效，并保留到下次。", busy: "正在应用…", failed: "Lossless Scaling 未接受此更改。请稍后再试。" },
+    ja: { title: "Lossless Scaling", on: "オン", off: "オフ", multiplier: "フレーム生成", hint: "このゲーム用。変更はすぐに反映され、次回も保持されます。", busy: "適用中…", failed: "Lossless Scaling が変更を受け付けませんでした。少し待ってからもう一度お試しください。" },
+    ko: { title: "Lossless Scaling", on: "켬", off: "끔", multiplier: "프레임 생성", hint: "이 게임 전용. 변경 사항은 바로 적용되고 다음에도 유지됩니다.", busy: "적용 중…", failed: "Lossless Scaling이 변경을 받지 않았습니다. 잠시 후 다시 시도하세요." },
+    hi: { title: "Lossless Scaling", on: "चालू", off: "बंद", multiplier: "फ़्रेम जनरेशन", hint: "इस गेम के लिए। बदलाव अभी लागू होते हैं और अगली बार के लिए रहते हैं।", busy: "लागू हो रहा है…", failed: "Lossless Scaling ने बदलाव नहीं लिया। थोड़ी देर में फिर कोशिश करें।" },
+};
+function lsfgCopy(locale) {
+    const key = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return LSFG_WORDS[key] ?? LSFG_WORDS.en;
+}
+const MULTIPLIER = /^(?:[2-9]|1[0-9]|20)x$/;
+function parseLsfgQuick(raw) {
+    const a = raw;
+    if (!a || typeof a !== "object" || !Number.isInteger(a.appId) || a.appId <= 0 || typeof a.found !== "boolean")
+        return null;
+    const multipliers = Array.isArray(a.multipliers) ? a.multipliers.filter((m) => typeof m === "string" && MULTIPLIER.test(m)) : [];
+    const latency = typeof a.latencyMs === "number" && Number.isFinite(a.latencyMs) && a.latencyMs >= 0 && a.latencyMs < 1000 ? a.latencyMs : null;
+    return {
+        appId: a.appId, found: a.found, on: a.found && a.on === true,
+        generation: typeof a.generation === "string" && /^(Off|LSFG1|LSFG2|LSFG3)$/.test(a.generation) ? a.generation : "Off",
+        multiplier: typeof a.multiplier === "string" && MULTIPLIER.test(a.multiplier) ? a.multiplier : "",
+        multipliers, pill: typeof a.pill === "string" && MULTIPLIER.test(a.pill) ? a.pill : "",
+        ui: a.ui === "hidden" || a.ui === "none" ? a.ui : "unknown", latencyMs: latency, ok: a.ok !== false,
+    };
+}
+// The next multiplier a press asks for (the list wraps), or null when the generation has no choice (LSFG 1, Off).
+function nextMultiplier(state) {
+    if (state.multipliers.length < 2)
+        return null;
+    const at = state.multipliers.indexOf(state.multiplier);
+    return state.multipliers[(at + 1) % state.multipliers.length];
+}
+// The row's value: "Off", "On", or "On · 3×". Added latency is shown only when a real source measured it (Vonn, 14 Dec:
+// no limit, no warning, just shown).
+function lsfgValue(state, words) {
+    if (!state.on)
+        return words.off;
+    const parts = [words.on];
+    if (state.multiplier)
+        parts.push(state.multiplier.replace("x", "×"));
+    if (state.latencyMs !== null)
+        parts.push(`+${Math.round(state.latencyMs)} ms`);
+    return parts.join(" · ");
+}
+// The request a press sends: a toggle, or a multiplier.
+function lsfgRequest(state, what) {
+    if (!state.found)
+        return null;
+    if (what === "toggle")
+        return { appId: state.appId, on: !state.on };
+    const next = nextMultiplier(state);
+    return next && state.on ? { appId: state.appId, multiplier: next } : null;
+}
+// ---- 3. Living-room timings (the agent's record; the UI Tour's "living" line) ----
+const LIVING_TOUR_KEY = "living";
+const LIVING_TOUR_TITLE = "Living room (cold boot, sleep and wake)";
+// The baseline the ROADMAP's milestone 5 gate measures against (3.5.5's tours: boot frame to Home 14.4 s). No target is
+// set for wake to game yet: the line says so instead of inventing one.
+const LIVING_BASELINE = { bootFrameToHomeMs: 14400};
+function parseLivingTimings(raw) {
+    const list = Array.isArray(raw?.records) ? raw.records : [];
+    const ms = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 3600000 ? Math.round(v) : undefined);
+    return list.filter((r) => r && (r.kind === "boot" || r.kind === "wake") && typeof r.at === "string").slice(-12).map((r) => {
+        const out = { kind: r.kind, at: r.at.slice(0, 40), windowsUi: Array.isArray(r.windowsUi) ? r.windowsUi.filter((x) => typeof x === "string" && /^[a-z-]{1,32}$/.test(x)).slice(0, 8) : [] };
+        for (const key of ["windowsStartToFrameMs", "frameToBigPictureMs", "resumeToGameMs"]) {
+            const v = ms(r[key]);
+            if (v !== undefined)
+                out[key] = v;
+        }
+        if (typeof r.outcome === "string" && /^[a-z-]{1,32}$/.test(r.outcome))
+            out.outcome = r.outcome;
+        return out;
+    });
+}
+const sec = (ms) => `${Math.round(ms / 100) / 10} s`;
+// One line for the tour (at most 200 characters): the last cold boot (Windows start to the boot frame, plus the tour's
+// boot frame to Home when it has it, against the baseline), the last mid-game wake (resume to the game in front), and
+// whether any Windows UI was seen during either.
+function livingLine(records, bootFrameToHomeMs) {
+    const boot = [...records].reverse().find(r => r.kind === "boot"), wake = [...records].reverse().find(r => r.kind === "wake");
+    const ui = (r) => `Windows UI: ${r.windowsUi.length ? r.windowsUi.join(", ") : "none"}`;
+    const parts = [];
+    if (boot) {
+        const start = boot.windowsStartToFrameMs, home = Number.isFinite(bootFrameToHomeMs) ? bootFrameToHomeMs : undefined;
+        const bits = [`Windows to frame ${start !== undefined ? sec(start) : "n/a"}`];
+        if (home !== undefined)
+            bits.push(`frame to Home ${sec(home)} (baseline ${sec(LIVING_BASELINE.bootFrameToHomeMs)}, ${home <= LIVING_BASELINE.bootFrameToHomeMs ? "within" : "over"})`);
+        if (start !== undefined && home !== undefined)
+            bits.push(`Windows to Home ${sec(start + home)}`);
+        parts.push(`cold boot: ${bits.join(", ")}; ${ui(boot)}`);
+    }
+    else
+        parts.push("cold boot: no record");
+    if (wake)
+        parts.push(`wake: ${wake.resumeToGameMs !== undefined ? `resume to game ${sec(wake.resumeToGameMs)}` : wake.outcome ?? "no game"} (no target); ${ui(wake)}`);
+    else
+        parts.push("wake: no record");
+    return `Living room: ${parts.join(" | ")}`.slice(0, 200);
+}
+
 // Eternal Core (Mark IV form, 3.4.6): the boot sequence's timeline (docs/eternal/CORE-UI.md, "Boot sequence").
 // Pure: time in, a frame description out. coreBootPlayer.ts draws the frames; tests/coreForm.test.mjs checks them.
 //
@@ -2240,6 +2427,7 @@ function frameAt(t, branch, worlds, showHome = true) {
         ambientBranch: easeOutCubic$1(range(t, 2.95, 3.65)) * (1 - handoff * 0.65),
         wordmark: { opacity: wordIn * (1 - easeOutCubic$1(range(t, 5.75, 6.15)) * (showHome ? 1 : 0)), tracking: 0.48 - 0.14 * easeOutExpo(range(t, 4.35, 5.05)), y: (1 - wordIn) * 10 },
         home: { opacity: homeIn, y: (1 - homeIn) * 18 },
+        beam: stemBeam(t, STEM_BEAM.boot.start, STEM_BEAM.boot.length), heroBeam: NO_BEAM,
     };
 }
 // The landed hero (the zoom done, the lock gone): wake and reduced motion are built from it.
@@ -2252,6 +2440,7 @@ function hero(base, heartIn, pop, bezel, heroOrbit, handoff, homeIn, t) {
         lock: { opacity: 1 - handoff, targetY: 403 - handoff * 14, scale: 1.88 * (1 - handoff * 0.08), pivotY: 388 },
         ambientBranch: heartIn * (1 - handoff * 0.65), wordmark: { opacity: 0, tracking: 0.34, y: 0 },
         backdrop: 1 - homeIn, home: { opacity: homeIn, y: (1 - homeIn) * 18 },
+        beam: NO_BEAM, heroBeam: NO_BEAM,
     };
 }
 function bootDuration(variant, reduced = false) {
@@ -2278,7 +2467,7 @@ function bootFrame(variant, time, reduced = false, branch = CORE_BRANCH, worlds 
         const f = reduced
             ? hero(base, easeOutCubic$1(range(w, 0, 0.35)), 1, easeOutCubic$1(range(w, 0, 0.35)), easeOutCubic$1(range(w, 0, 0.35)), easeInOutCubic$1(range(w, 0.6, 1)), easeOutExpo(range(w, 0.6, 1)), 0)
             : hero(base, easeOutCubic$1(range(w, 0, 0.45)), 0.72 + 0.28 * easeOutBack(range(w, 0, 0.5)), easeOutCubic$1(range(w, 0.05, 0.5)), easeOutCubic$1(range(w, 0.15, 0.6)), easeInOutCubic$1(range(w, 1.0, 1.6)), easeOutExpo(range(w, 1.1, 1.7)), w);
-        return { ...f, time: t, done };
+        return { ...f, time: t, done, heroBeam: reduced ? NO_BEAM : stemBeam(w, STEM_BEAM.wake.start, STEM_BEAM.wake.length) };
     }
     if (reduced) {
         // Cross-fades only: the spark (where the agent held it), Eternal's lock, the branch's hero emblem and its name, Home.
@@ -2294,6 +2483,8 @@ function bootFrame(variant, time, reduced = false, branch = CORE_BRANCH, worlds 
             eternalHeart: { opacity: lockIn * (1 - lockOut) * easeOutCubic$1(range(r, 0.1, 0.5)), y: 388, scale: HEART_ON_LOCK },
             lock: { ...shown.lock, scale: 1 + 0.88 * heroIn * (1 - handoff * 0.08), targetY: 445 - 42 * heroIn - handoff * 14, pivotY: 445 - 57 * heroIn },
             wordmark: { opacity: easeOutCubic$1(range(r, 1.3, 1.8)) * (1 - easeOutCubic$1(range(r, 2.1, 2.5))), tracking: 0.34, y: 0 },
+            // Reduced motion: no beam (it is movement); the cross-fades carry the boot.
+            beam: NO_BEAM, heroBeam: NO_BEAM,
         };
     }
     const f = frameAt(Math.min(masterTime(variant, t), BOOT_LENGTH), branch, worlds);
@@ -2343,8 +2534,12 @@ function bootSceneMarkup(branch = "core") {
         .replace(/(<g id="heroOrbitFront"[^>]*>)<\/g>/, `$1${place(orb["orbit-front"])}</g>`)
         .replace(/(<g id="heroWorldDot"[^>]*>)<\/g>/, info.world ? `$1${place(orb.world)}</g>` : `$1</g>`)
         .replace(/(<g id="worldsLayer"[^>]*>)<\/g>/, `$1${worlds}</g>`)
-        .replace(/(<circle id="orbitPulse"[^>]*?)fill="#FF7A89"/, `$1fill="${info.light}"`);
-    const defs = BOOT_STAGE_DEFS.replace(/<\/defs>$/, prefixIds(orb.defs.replace(/^<defs>|<\/defs>$/g, ""), "bo-") + "</defs>");
+        .replace(/(<circle id="orbitPulse"[^>]*?)fill="#FF7A89"/, `$1fill="${info.light}"`)
+        // 3.5.7 (core3507Living.ts): the "beaming down" stem glow, over the keyhole's occluder and frame, under the hearts; and
+        // the wake's beam behind the hero orb's heart. Both hidden until their beam runs.
+        .replace(/<\/g><\/g>(<g id="eternalHeartSlot")/, `</g>${STEM_BEAM_MARKUP}</g>$1`)
+        .replace(/(<g id="branchHeartSlot">)/, `${HERO_BEAM_MARKUP}$1`);
+    const defs = BOOT_STAGE_DEFS.replace(/<\/defs>$/, prefixIds(orb.defs.replace(/^<defs>|<\/defs>$/g, ""), "bo-") + beamDefs(info.colour, info.light) + "</defs>");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAGE.width} ${STAGE.height}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">` +
         defs + scene + `</svg>`;
     return prefixIds(svg, ID$1);
@@ -2398,6 +2593,20 @@ function drawBootFrame(root, frame) {
     set(by("heroOrbitFront"), "opacity", n(frame.heroOrbit));
     set(by("lockMaster"), "opacity", n(frame.lock.opacity));
     set(by("lockMaster"), "transform", `translate(800, ${n(frame.lock.targetY, 2)}) scale(${n(frame.lock.scale, 4)}) translate(-800, ${n(-frame.lock.pivotY, 2)})`);
+    // 3.5.7: the beams (core3507Living.ts). Outside their fall a group is display:none (nothing painted); during it the
+    // band moves inside the group (the stem's clip to the keyhole's opening stays put).
+    const beam = (group, band, value, y) => {
+        const el = by(group);
+        if (!el)
+            return;
+        const attrs = beamAttributes(value ?? { opacity: 0 }, 0);
+        el.setAttribute("style", `display:${attrs.display}`);
+        el.setAttribute("opacity", attrs.opacity);
+        if (attrs.display !== "none")
+            set(by(band), "y", n(y(value.travel), 2));
+    };
+    beam("stemBeam", "stemBeamBand", frame.beam, beamY);
+    beam("heroBeam", "heroBeamBand", frame.heroBeam, heroBeamY);
     const ambientE = part("ambient-eternal"), ambientB = part("ambient-branch"), word = part("wordmark");
     if (ambientE)
         ambientE.style.opacity = n(frame.ambientEternal * frame.backdrop);
@@ -3283,8 +3492,9 @@ const BASELINE_TITLE = "Baseline (boot, Home, Quick Access)";
 const BASELINE_RUNS = 3;
 const BASELINE_POLL_MS = 16;
 const BASELINE_MAX_MS = 6000;
-// What no part of Core measures yet (named in the line, never guessed). Power-on to the boot frame: the firmware's time is
-// in no log, and Windows' start is only in the agent's log ("Startup entry ... uptimeMs"), which the plugin does not read.
+// The three measures that were "n/a" until 3.5.7, by name. Since 3.5.7 the backend reads them (core_baseline_facts,
+// quick_settings/core_baseline.py: the firmware's FwPOSTTime plus Windows' start to the boot frame, the full installer
+// on disk, days since the Steam beta check last passed); one the backend could not read is still named, never guessed.
 const BASELINE_MISSING = ["power-on to boot frame", "update size", "days clean after a Steam update"];
 // Core's Home drawn for the first time in this Big Picture session (coreUi.ts noteHomeFirst writes it once).
 const HOME_FIRST_KEY = Symbol.for("core.baseline.homeFirstAt");
@@ -3339,6 +3549,26 @@ function libraryLongTasks(walks) {
 const median$1 = (values) => { const sorted = values.filter(Number.isFinite).sort((a, b) => a - b); if (!sorted.length)
     return undefined; const mid = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2); };
 function medianMs(values) { return median$1(values); }
+// 3.5.7: the backend's answer (core_baseline_facts) as the baseline's fields; anything malformed is left out.
+function baselineFromFacts(facts) {
+    const out = {};
+    const finite = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+    const why = (value) => typeof value === "string" && /^[A-Za-z0-9 ().,'-]{1,48}$/.test(value) ? value : undefined;
+    const power = facts?.powerOn, update = facts?.update, clean = facts?.daysClean;
+    if (finite(power?.ms))
+        out.powerOnMs = power.ms;
+    else if (why(power?.why))
+        out.powerOnWhy = why(power.why);
+    if (finite(update?.bytes))
+        out.updateBytes = update.bytes;
+    else if (why(update?.why))
+        out.updateWhy = why(update.why);
+    if (finite(clean?.days))
+        out.daysClean = Math.floor(clean.days);
+    else if (why(clean?.why))
+        out.daysWhy = why(clean.why);
+    return out;
+}
 const seconds = (ms) => `${Math.round(ms / 100) / 10} s`;
 // The one baseline line (the tour's "baseline" page in index.json, and the tour panel), at most 200 characters (a page's
 // line is kept to that). Boot: the agent's boot frame to Core's Home, with the hand-off to Big Picture; Home: Library to
@@ -3350,7 +3580,26 @@ function baselineLine(b) {
     parts.push(Number.isFinite(b.homeMs) ? `Home ${Math.round(b.homeMs)} ms` : "Home: not measured");
     parts.push(Number.isFinite(b.qamMs) ? `Quick Access ${Math.round(b.qamMs)} ms` : "Quick Access: not measured");
     parts.push(Number.isFinite(b.longTasks) ? `Library ${b.longTasks} long tasks (${Math.round(b.longTaskMs ?? 0)} ms)` : "Library: not measured");
-    return `Baseline: ${parts.join(" | ")} | n/a: ${BASELINE_MISSING.join(", ")}`.slice(0, BASELINE_LINE_MAX);
+    const missing = [];
+    if (Number.isFinite(b.powerOnMs))
+        parts.push(`power-on ${seconds(b.powerOnMs)}`);
+    else if (b.powerOnWhy)
+        parts.push(`power-on: ${b.powerOnWhy}`);
+    else
+        missing.push(BASELINE_MISSING[0]);
+    if (Number.isFinite(b.updateBytes))
+        parts.push(`update ${Math.round(b.updateBytes / 1048576)} MB`);
+    else if (b.updateWhy)
+        parts.push(`update: ${b.updateWhy}`);
+    else
+        missing.push(BASELINE_MISSING[1]);
+    if (Number.isFinite(b.daysClean))
+        parts.push(`${b.daysClean} ${b.daysClean === 1 ? "day" : "days"} clean`);
+    else if (b.daysWhy)
+        parts.push(`clean: ${b.daysWhy}`);
+    else
+        missing.push(BASELINE_MISSING[2]);
+    return `Baseline: ${parts.join(" | ")}${missing.length ? ` | n/a: ${missing.join(", ")}` : ""}`.slice(0, BASELINE_LINE_MAX);
 }
 // ---- Item 5 (Vonn, 13 Dec 16:54): the in-game performance overlay in Core's look ----
 // Core's Quick Access "Performance overlay" (Off | FPS | Compact | Full, coreQuickOverlay.ts) switches Steam's own
@@ -3672,7 +3921,7 @@ const drawnNow = (entry) => { if (typeof entry.when !== "function")
 catch {
     return true;
 } };
-const state$2 = () => { var _a; return ((_a = window)[KEY$1] || (_a[KEY$1] = { entries: new Map() })); };
+const state$3 = () => { var _a; return ((_a = window)[KEY$1] || (_a[KEY$1] = { entries: new Map() })); };
 const ownedItem = (item) => String(item?.key || "").startsWith("necro-menu:")
     || (item?.key === "steamcord" && item?.props?.route === "/discord");
 const isItem = (item) => item?.props?.label && (item.props.onFocus || item.props.onGamepadFocus) && item.props.route;
@@ -3765,8 +4014,8 @@ function install(s) {
     const reuse = kept && kept.original === original && kept.nativeType === nativeType && kept.renderNative === renderNative ? kept : undefined;
     const menus = menusByNative;
     // Read through state() (one shared object), so a reused wrapper never holds an older registry.
-    const subscribe = (listener) => { const live = state$2(); (live.listeners || (live.listeners = new Set())).add(listener); return () => { live.listeners?.delete(listener); }; };
-    const snapshot = () => state$2().sequence || 0;
+    const subscribe = (listener) => { const live = state$3(); (live.listeners || (live.listeners = new Set())).add(listener); return () => { live.listeners?.delete(listener); }; };
+    const snapshot = () => state$3().sequence || 0;
     const menuWrapper = (native) => {
         let wrapped = menus.get(native);
         if (wrapped)
@@ -3774,7 +4023,7 @@ function install(s) {
         wrapped = function (...args) {
             useSyncExternalStore(subscribe, snapshot, snapshot);
             const result = native.apply(this, args);
-            const s = state$2();
+            const s = state$3();
             return replace(result, value => Array.isArray(value) && value.some(isItem), items => {
                 const all = [...s.entries.values()];
                 const hiders = [...all, ...(s.hiders?.values() ?? [])].filter(entry => typeof entry.hide === "function");
@@ -3950,7 +4199,7 @@ function claim(s) {
     }
 }
 function registerSteamMenu(entry) {
-    const s = state$2();
+    const s = state$3();
     s.listeners || (s.listeners = new Set());
     s.hiders || (s.hiders = new Map());
     observeEntries(s);
@@ -3987,7 +4236,7 @@ function registerSteamMenu(entry) {
 // (and takes the menu with its own copy) whenever it reloads; Core's periodic refresh calls this to take it back. The
 // entries other plugins registered are kept and drawn the same way. Answers whether a takeover was needed.
 function reclaimSteamMenu() {
-    const s = state$2();
+    const s = state$3();
     if (!s.hiders?.size)
         return false;
     const foreign = s.implementation !== IMPLEMENTATION || s.revision !== REVISION || s.current?.() === false;
@@ -3998,7 +4247,7 @@ function reclaimSteamMenu() {
 }
 // Eternal Core, in-game: draws the menu again (an entry's `when` changed: the game column took the Walkthrough).
 function refreshSteamMenu() {
-    const s = state$2();
+    const s = state$3();
     if (!s.listeners)
         return;
     try {
@@ -4083,6 +4332,8 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5"},"child":[]},{"tag":"path","attr":{"d":"M10 9l4 0"},"child":[]}]})(props);
 }function TbStar (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"},"child":[]}]})(props);
+}function TbSparkles (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6"},"child":[]}]})(props);
 }function TbShoppingBag (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304"},"child":[]},{"tag":"path","attr":{"d":"M9 11v-5a3 3 0 0 1 6 0v5"},"child":[]}]})(props);
 }function TbShieldLock (props) {
@@ -5059,84 +5310,6 @@ function createSlicer(deps) {
         pending: () => waiting,
     };
 }
-function createDirtyQueue(deps) {
-    const queue = new Set();
-    const done = new WeakMap();
-    const budget = deps.budgetMs ?? PASS_FRAME_BUDGET_MS;
-    let handle, scheduled = false, disposed = false;
-    const connected = deps.connected ?? ((element) => element?.isConnected !== false);
-    const schedule = () => {
-        if (scheduled || disposed || !queue.size)
-            return;
-        scheduled = true;
-        handle = deps.frame(() => { scheduled = false; handle = undefined; flush(); });
-        if (handle === undefined && scheduled) {
-            scheduled = false;
-            flush();
-        }
-    };
-    function flush() {
-        const start = deps.now();
-        let worked = 0;
-        for (const element of [...queue]) {
-            queue.delete(element);
-            if (!element || typeof element !== "object" || !connected(element))
-                continue;
-            let key = "";
-            try {
-                key = String(deps.keyOf(element) ?? "");
-            }
-            catch {
-                key = "";
-            }
-            if (key && done.get(element) === key)
-                continue;
-            // `false`: not finished (a capsule still laying out), so it is not remembered and the next sighting does it again.
-            let finished = false;
-            try {
-                finished = deps.decorate(element);
-            }
-            catch {
-                finished = false;
-            }
-            if (key && finished !== false)
-                done.set(element, key);
-            worked++;
-            if (deps.now() - start >= budget)
-                break;
-        }
-        if (queue.size)
-            schedule();
-        return worked;
-    }
-    return {
-        add(element) { if (disposed || !element)
-            return; queue.add(element); schedule(); },
-        flush,
-        size: () => queue.size,
-        seen(element) { try {
-            const key = String(deps.keyOf(element) ?? "");
-            return !!key && done.get(element) === key;
-        }
-        catch {
-            return false;
-        } },
-        dispose() { disposed = true; queue.clear(); if (handle !== undefined) {
-            try {
-                deps.cancel?.(handle);
-            }
-            catch { /* Gone. */ }
-        } },
-    };
-}
-// A capsule's key for the guard: the app it shows (React's props carry it as appid / appId / app.appid), else its art.
-function capsuleKey(appid, art) {
-    const id = Number(appid);
-    if (Number.isFinite(id) && id > 0)
-        return `app:${Math.floor(id)}`;
-    const src = String(art ?? "");
-    return src ? `art:${src.slice(0, 300)}` : "";
-}
 // How long a panel's opaque-layer clear (up to 600 boxes and computed styles) is trusted before it is done again when
 // nothing inside the panel changed (a theme's stylesheet changes no element).
 const PANEL_CLEAR_RECHECK_MS = 3000;
@@ -5213,12 +5386,18 @@ function isCoreOwnPlugin(name, own = CORE_OWN_PLUGINS) {
 // The step from Health's two plugin rows: Decky not loaded at all, or one of Core's own plugins failing, fails it; only
 // other plugins failing is a warning naming them ("cec-remote didn't load"); a failure that names no plugin fails (it
 // cannot be shown to be someone else's).
+// 3.5.7 (GAUNTLET-CONTAINMENT.md): the containment row too. A safe start or a stand-down fails the step (Core started
+// without its plugins); a plugin held back after failed starts fails it only when it is one of Core's own, otherwise it
+// is a warning that names it. Record mode's "would have" is information (level info) and never counts.
 function pluginsStep(rows, own = CORE_OWN_PLUGINS) {
-    const bad = rows.filter(row => row && (row.id === "plugin-failures" || row.id === "decky-plugins") && String(row.level ?? "").toLowerCase() === "attention");
+    const bad = rows.filter(row => row && (row.id === "plugin-failures" || row.id === "decky-plugins" || row.id === "plugin-containment") && String(row.level ?? "").toLowerCase() === "attention");
     if (!bad.length)
         return { status: "ok" };
     if (bad.some(row => row.id === "decky-plugins" && row.state === "not-loaded"))
         return { status: "failed", reason: "plugins did not load" };
+    const contained = bad.find(row => row.id === "plugin-containment" && (row.state === "stand-down" || row.state === "safe"));
+    if (contained)
+        return { status: "failed", reason: contained.state === "stand-down" ? "Core started without plugins after failed starts" : "Core started without its other plugins after failed starts" };
     const names = [];
     let unnamed = false;
     for (const row of bad) {
@@ -5366,14 +5545,14 @@ const CORE_OVERLAY_DRIVER_KEY = Symbol.for("core.performanceOverlay.driver.v1");
 const slot$1 = () => globalThis;
 const coreOverlayDriver = () => slot$1()[CORE_OVERLAY_DRIVER_KEY];
 const ARROWS = { "top-left": "↖", "top-right": "↗", "bottom-left": "↙", "bottom-right": "↘" };
-const WORDS$g = {
+const WORDS$h = {
     en: ["Corner", "Drawn by"], it: ["Angolo", "Disegnato da"], es: ["Esquina", "Dibujado por"], fr: ["Coin", "Affiché par"],
     de: ["Ecke", "Angezeigt von"], pt: ["Canto", "Desenhado por"], uk: ["Кут", "Показує"], ru: ["Угол", "Показывает"],
     zh: ["角落", "显示方"], ja: ["位置", "表示元"], ko: ["모서리", "표시 방식"], hi: ["कोना", "दिखाने वाला"],
 };
 function perfWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const [corner, source] = WORDS$g[language === "ua" ? "uk" : language] ?? WORDS$g.en;
+    const [corner, source] = WORDS$h[language === "ua" ? "uk" : language] ?? WORDS$h.en;
     return { corner, source, core: "Core", steam: "Steam", corners: { ...ARROWS } };
 }
 function perfOverlay3503Verdict(seen) {
@@ -5594,6 +5773,7 @@ async function syncOverlay(answer, target) {
 // ---- 3.5.6: the LSFG pill follows the running game's own Lossless Scaling profile ----
 // Every LSFG_WATCH_MS the running game's id is read (a property, no call); when it changed, the backend says which
 // multiplier the game's profile turns on ("2x", or ""), and Core's overlay, when it is up and Core draws it, gets the pill.
+let lsfgRecheck = null;
 function watchOverlayLsfg(deps) {
     let lastApp = -1, alive = true;
     const check = async () => {
@@ -5632,10 +5812,16 @@ function watchOverlayLsfg(deps) {
         catch { /* The next game start. */ }
     };
     const every = deps.every ?? ((run, ms) => { const timer = setInterval(run, ms); return () => clearInterval(timer); });
+    lsfgRecheck = () => { lastApp = -1; void check(); }; // 3.5.7: an in-game Lossless Scaling change
     const stop = every(() => { void check(); }, LSFG_WATCH_MS);
     void check();
-    return () => { alive = false; stop(); };
+    return () => { alive = false; lsfgRecheck = null; stop(); };
 }
+// 3.5.7 (Core3507Lsfg.tsx): the pill follows an in-game change at once (the watcher otherwise asks only when the game changes).
+function recheckOverlayLsfg() { try {
+    lsfgRecheck?.();
+}
+catch { /* The next game start. */ } }
 
 // Eternal Core 3.5.5: the fixes from Vonn's 3.5.4 tours (docs/eternal/CORE-UI.md, "3.5.5 fixes").
 // Pure: tests/core3505.test.mjs loads it alone (no imports).
@@ -6001,6 +6187,11 @@ async function chooseOverlayLevel(level) {
     catch {
         return false;
     }
+}
+// 3.5.7 (HDR palette, core3507HdrRuntime.ts): the display's HDR state and SDR white level (agent GET /core/display/hdr, a
+// long poll: it answers at once when the state's revision differs from `since`, else at the next change or after `waitMs`).
+function readHdrDisplay(since, waitMs, signal) {
+    return request(`/core/display/hdr?since=${Math.floor(since)}&wait=${Math.floor(waitMs)}`, signal ? { signal } : undefined, waitMs + 5000);
 }
 
 // Eternal Core, in-game (TV test on 3.4.18, 6 December, Persona 3 Reload, a Steam game): the Steam menu and Quick Access
@@ -6506,6 +6697,9 @@ function outline(tree) {
 function createGameColumnPatcher(createElement, hook) {
     const columns = new WeakMap(), panels = new WeakMap(), lists = new WeakMap();
     const owners = new WeakMap(), wrappedOwners = new WeakSet();
+    // 3.5.7 (item 1b, core3507.ts anchorOwner): the list owner's parent, wrapped so every later mount of the list is Core's.
+    const parentWrappers = new WeakMap(), anchoredParents = new WeakSet();
+    let lastAnchor = "";
     let armed = false, failed = false;
     // 3.4.22 (Z31, Z34): the entries merged into Steam's list wherever it is found (the list's owner, or a panel or column
     // that renders the list itself, as the game overlay's menu may). Answers the output (changed or not) and whether a list
@@ -6668,11 +6862,22 @@ function createGameColumnPatcher(createElement, hook) {
         catch {
             return "refused";
         }
+        // 3.5.7 (item 1b, agent.log 14 Dec 22:08:21-33: the list hooked six times in 12 s, Walkthrough in and out): a fresh
+        // mount of the list (Steam drawing the game panel again) had Steam's own type and lost Walkthrough until the next look.
+        // The owner's parent now draws Core's wrapper itself, and the live owner fiber is matched to it (no remount).
+        try {
+            lastAnchor = anchorOwner(fiber, type, wrapped, replaceIn, parentWrappers, anchoredParents);
+        }
+        catch {
+            lastAnchor = "refused";
+        }
         armed = true;
         return "patched";
     };
     return {
         patchFiber,
+        // 3.5.7: how the last hooked list was anchored ("anchored", "already", "no parent", "refused"), for the in-game log line.
+        anchor: () => lastAnchor,
         // The main menu's output with the game column's component wrapped (undefined children: unchanged).
         patch(output) {
             try {
@@ -6766,6 +6971,107 @@ function ownerShape(owner) {
     }
     catch { /* Partial. */ }
     return out.join(" ").slice(0, 400);
+}
+const isFn = (value) => typeof value === "function";
+const isClassType = (value) => { try {
+    return !!value?.prototype?.isReactComponent;
+}
+catch {
+    return false;
+} };
+// The first function component above `fiber` (at most `depth` levels), with only host or fragment fibers between (their
+// type is a string, a symbol or nothing). A memo, a class, a context or a forwardRef between them: undefined (the
+// element the parent draws is then not the owner's type itself).
+function ownerParent(fiber, depth = 8) {
+    let up = fiber?.return ?? undefined;
+    for (let i = 0; up && i < depth; i++, up = up.return ?? undefined) {
+        let type;
+        try {
+            type = up.type;
+        }
+        catch {
+            return undefined;
+        }
+        if (isFn(type))
+            return isClassType(type) ? undefined : up;
+        if (type && typeof type === "object")
+            return undefined;
+    }
+    return undefined;
+}
+// Wraps `parent` (its fiber and alternate) so its output draws `wrapped` where it drew `native`, and the live owner fiber
+// (and its alternate) so React matches the new element against it. `replace` is coreGameColumn.ts replaceIn; `parents`
+// keeps one wrapper per Steam parent component and native owner. Answers what was done.
+function anchorOwner(owner, native, wrapped, replace, parents, anchored) {
+    if (!owner || !isFn(native) || !isFn(wrapped))
+        return "refused";
+    let elementType;
+    try {
+        elementType = owner.elementType;
+    }
+    catch {
+        return "refused";
+    }
+    // A memo or forwardRef owner: the parent draws the memo object, not the function; left as before.
+    if (elementType !== undefined && elementType !== native && elementType !== wrapped)
+        return "no parent";
+    const parent = ownerParent(owner);
+    if (!parent)
+        return "no parent";
+    let parentType;
+    try {
+        parentType = parent.type;
+    }
+    catch {
+        return "refused";
+    }
+    if (anchored.has(parentType)) {
+        setElementType(owner, native, wrapped);
+        return "already";
+    }
+    let byOwner = parents.get(parentType);
+    if (!byOwner) {
+        byOwner = new Map();
+        parents.set(parentType, byOwner);
+    }
+    let parentWrapper = byOwner.get(native);
+    if (!parentWrapper) {
+        const nativeParent = parentType;
+        parentWrapper = function (...args) {
+            const output = nativeParent.apply(this, args);
+            try {
+                return replace(output, item => !!item && typeof item === "object" && item.type === native, item => ({ ...item, type: wrapped }));
+            }
+            catch {
+                return output;
+            }
+        };
+        byOwner.set(native, parentWrapper);
+        anchored.add(parentWrapper);
+    }
+    try {
+        parent.type = parentWrapper;
+        if (parent.alternate && parent.alternate.type === parentType)
+            parent.alternate.type = parentWrapper;
+    }
+    catch {
+        return "refused";
+    }
+    setElementType(owner, native, wrapped);
+    return "anchored";
+}
+function setElementType(owner, native, wrapped) {
+    for (const node of [owner, owner.alternate]) {
+        if (!node)
+            continue;
+        try {
+            if (node.elementType === native || node.elementType === undefined)
+                node.elementType = wrapped;
+            if (node.type === native)
+                node.type = wrapped;
+        }
+        catch { /* Frozen: Steam's next mount. */ }
+    }
 }
 
 // Eternal Core 3.3.17: "Walkthrough on YouTube" in Steam's in-game menu (docs/eternal/CORE-UI.md, "Walkthrough in the
@@ -6900,9 +7206,9 @@ function watchWalkthroughHistory(view, open, defer = run => setTimeout(run, 0)) 
 // internals; an unavailable tab (isAvailable() false or throwing) is left out.
 const registry = new Map();
 const unsubscribers = new Map();
-const listeners$g = new Set();
+const listeners$h = new Set();
 let revision$1 = 0;
-const notify$7 = () => { revision$1++; for (const listener of [...listeners$g]) {
+const notify$8 = () => { revision$1++; for (const listener of [...listeners$h]) {
     try {
         listener();
     }
@@ -6915,7 +7221,7 @@ function registerHomeTab(tab) {
     registry.set(tab.id, tab);
     let stop;
     try {
-        stop = tab.subscribe?.(notify$7);
+        stop = tab.subscribe?.(notify$8);
     }
     catch {
         stop = undefined;
@@ -6924,14 +7230,14 @@ function registerHomeTab(tab) {
         stop?.();
     }
     catch { /* Gone already. */ } unsubscribers.delete(tab.id); });
-    notify$7();
+    notify$8();
     return () => { if (registry.get(tab.id) === tab) {
         unsubscribers.get(tab.id)?.();
         registry.delete(tab.id);
-        notify$7();
+        notify$8();
     } };
 }
-function subscribeHomeTabs(listener) { listeners$g.add(listener); return () => { listeners$g.delete(listener); }; }
+function subscribeHomeTabs(listener) { listeners$h.add(listener); return () => { listeners$h.delete(listener); }; }
 const homeTabsRevision = () => revision$1;
 // Registered tabs that are available now, by order.
 function availableHomeTabs() {
@@ -8931,7 +9237,7 @@ const CORE_QAM = {
 // its own gutter on focus, a crimson switch (never Steam's blue), Core's toaster for toasts. The stylesheet uses no
 // relational or attribute-substring selector. eternalKitBridge.ts hands a frozen, versioned copy to other plugins
 // (window.__eternalKit); Core's Backup page (CoreBackupPage.tsx) is drawn with it.
-const { Focusable: Focusable$I, DialogButton: DialogButton$y } = CompatUI;
+const { Focusable: Focusable$J, DialogButton: DialogButton$A } = CompatUI;
 const KIT_VERSION = 1;
 const KIT_FOCUS_PLATE = "#4B545D";
 const kitCss = `
@@ -8978,18 +9284,18 @@ function kitCall(handler, ...args) {
 // A wide row: label (and an optional line under it), an optional value on the right; pressing it runs onActivate.
 function KitRow({ label, description, value, disabled, onActivate, testId }) {
     const desc = kitText(description, 400), right = kitText(value, 120);
-    return SP_JSX.jsxs(DialogButton$y, { className: "eternal-kit-row", disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "row", "data-kit-id": testId, onClick: () => { if (disabled !== true)
+    return SP_JSX.jsxs(DialogButton$A, { className: "eternal-kit-row", disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "row", "data-kit-id": testId, onClick: () => { if (disabled !== true)
             kitCall(onActivate); }, children: [SP_JSX.jsxs("span", { className: "eternal-kit-row-text", children: [SP_JSX.jsx("span", { className: "eternal-kit-row-label", children: kitText(label, 120) }), desc ? SP_JSX.jsx("span", { className: "eternal-kit-row-desc", children: desc }) : null] }), right ? SP_JSX.jsx("span", { className: "eternal-kit-row-value", children: right }) : null] });
 }
 // A row with Core's switch: crimson when on, the focus-plate grey when off.
 function KitToggle({ label, description, checked, disabled, onChange, testId }) {
     const on = checked === true, desc = kitText(description, 400);
-    return SP_JSX.jsxs(DialogButton$y, { className: "eternal-kit-row", role: "switch", "aria-checked": on, disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "toggle", "data-kit-id": testId, onClick: () => { if (disabled !== true)
+    return SP_JSX.jsxs(DialogButton$A, { className: "eternal-kit-row", role: "switch", "aria-checked": on, disabled: disabled === true, "aria-disabled": disabled === true, "data-eternal-kit": "toggle", "data-kit-id": testId, onClick: () => { if (disabled !== true)
             kitCall(onChange, !on); }, children: [SP_JSX.jsxs("span", { className: "eternal-kit-row-text", children: [SP_JSX.jsx("span", { className: "eternal-kit-row-label", children: kitText(label, 120) }), desc ? SP_JSX.jsx("span", { className: "eternal-kit-row-desc", children: desc }) : null] }), SP_JSX.jsx("span", { className: "eternal-kit-switch", "data-kit-on": on ? "true" : "false", "aria-hidden": "true" })] });
 }
 // A focusable plate around custom content: transparent at rest, the focus plate and crimson bar when focused.
 function KitPlate({ children, onActivate, testId }) {
-    return SP_JSX.jsx(Focusable$I, { className: "eternal-kit-plate", "data-eternal-kit": "plate", "data-kit-id": testId, onActivate: () => kitCall(onActivate), children: children });
+    return SP_JSX.jsx(Focusable$J, { className: "eternal-kit-plate", "data-eternal-kit": "plate", "data-kit-id": testId, onActivate: () => kitCall(onActivate), children: children });
 }
 function KitSection({ title }) {
     const text = kitText(title, 80);
@@ -9001,7 +9307,7 @@ function KitHint({ children, tone }) {
 }
 // The kit's stylesheet and its children in one column.
 function KitPage({ children }) {
-    return SP_JSX.jsxs(Focusable$I, { className: "eternal-kit", "flow-children": "column", "data-eternal-kit": "page", children: [SP_JSX.jsx("style", { children: kitCss }), children] });
+    return SP_JSX.jsxs(Focusable$J, { className: "eternal-kit", "flow-children": "column", "data-eternal-kit": "page", children: [SP_JSX.jsx("style", { children: kitCss }), children] });
 }
 const TOAST_MIN_MS = 2000, TOAST_MAX_MS = 12000;
 // A toast through Core's toaster (Core's mark, Core's position and filter). Plain text, a bounded duration; the title
@@ -9492,6 +9798,260 @@ function installAvatarRing(host, docs, listening, subscribeListening, source) {
         report.registered = false;
         paint();
     };
+}
+
+// Eternal Core 3.4.23 (AB1, QUEUE-3.4.15 "Tour 3.4.22": the Library's long tasks, ~350 ms/s on long tabs, 99% outside
+// Core's own handlers): does Core's STYLESHEET make Steam's own work (style recalc and layout on every focus move)
+// expensive? The UI Tour scrolls the same Library tab with Core's sheet as shipped, with it switched off, and with rule
+// groups taken out (every :has(), every [class*=] substring match, every universal descendant rule, then halves of
+// the sheet's named groups), and records frame timing and long tasks for each. This file holds the pure parts (the
+// sheet's numbers, the filtered sheets, the verdict) and the DOM glue that switches a variant on and back off.
+// Self-contained (no imports): tests load it alone.
+const CORE_SHEET_ID$1 = "core-ui-style";
+const AB_SHEET_ID = "core-ui-style-ab";
+// The verdict's threshold: a variant whose long tasks per second fall below this share of the full sheet's is "cheaper".
+const AB_CHEAPER_SHARE = 0.7;
+// ---- Pure ----
+// Splits a stylesheet into its style rules (selector + block), each tagged with the named group it sits under (the
+// `/* id */` comment buildCoreUiCss writes before each rule group) and its @media condition. Other at-rules (@keyframes,
+// @layer, @font-face) are kept whole with an empty selector, so a filtered sheet still holds them.
+function splitRules(css) {
+    const out = [];
+    let group = "", i = 0;
+    const text = String(css ?? "");
+    const block = (from) => {
+        let depth = 0;
+        for (let j = from; j < text.length; j++) {
+            const c = text[j];
+            if (c === "/" && text[j + 1] === "*") {
+                const end = text.indexOf("*/", j + 2);
+                j = end < 0 ? text.length : end + 1;
+                continue;
+            }
+            if (c === '"' || c === "'") {
+                const end = text.indexOf(c, j + 1);
+                j = end < 0 ? text.length : end;
+                continue;
+            }
+            if (c === "{")
+                depth++;
+            else if (c === "}") {
+                depth--;
+                if (depth === 0)
+                    return j;
+            }
+        }
+        return text.length - 1;
+    };
+    const scan = (start, stop, media) => {
+        let k = start;
+        while (k < stop) {
+            while (k < stop && /\s/.test(text[k]))
+                k++;
+            if (k >= stop)
+                break;
+            if (text[k] === "/" && text[k + 1] === "*") {
+                const end = text.indexOf("*/", k + 2);
+                const body = text.slice(k + 2, end < 0 ? stop : end).trim();
+                if (!media && /^[\w-]+$/.test(body))
+                    group = body;
+                k = end < 0 ? stop : end + 2;
+                continue;
+            }
+            const open = text.indexOf("{", k);
+            if (open < 0 || open >= stop)
+                break;
+            const head = text.slice(k, open).trim();
+            const close = block(open);
+            if (/^@media/i.test(head)) {
+                scan(open + 1, close, head);
+                k = close + 1;
+                continue;
+            }
+            out.push({ text: text.slice(k, close + 1), selector: head.startsWith("@") ? "" : head, group, ...(media ? { media } : {}) });
+            k = close + 1;
+        }
+    };
+    i = 0;
+    scan(i, text.length);
+    return out;
+}
+// The kinds a selector list holds (one rule can be several kinds).
+function selectorKinds(selector) {
+    const kinds = [];
+    if (/:has\(/.test(selector))
+        kinds.push("has");
+    if (/\[class[*^$]=/.test(selector))
+        kinds.push("substring");
+    // A universal descendant: "X *", "X > *", "X *::after" (never "*" inside an attribute value).
+    if (/(^|[\s>+~,(])\*(?=$|[\s,:)>+~.[#])/.test(selector.replace(/\[[^\]]*\]/g, "[]")))
+        kinds.push("universal");
+    if (/::(before|after|placeholder|-webkit-)/.test(selector))
+        kinds.push("pseudo");
+    if (/:(is|where|not)\(/.test(selector))
+        kinds.push("is");
+    return kinds;
+}
+const countSelectors = (selector) => {
+    let depth = 0, n = selector.trim() ? 1 : 0;
+    for (const c of selector) {
+        if (c === "(" || c === "[")
+            depth++;
+        else if (c === ")" || c === "]")
+            depth--;
+        else if (c === "," && depth === 0)
+            n++;
+    }
+    return n;
+};
+// The sheet's size and its selectors by kind (a selector list counts once per selector in it).
+function sheetStats(css) {
+    const rules = splitRules(css);
+    const kinds = { has: 0, substring: 0, universal: 0, pseudo: 0, is: 0 };
+    let selectors = 0;
+    const bySize = new Map();
+    for (const rule of rules) {
+        if (!rule.selector)
+            continue;
+        const n = countSelectors(rule.selector);
+        selectors += n;
+        for (const kind of selectorKinds(rule.selector))
+            kinds[kind] += n;
+        bySize.set(rule.group || "(none)", (bySize.get(rule.group || "(none)") ?? 0) + rule.text.length);
+    }
+    return { bytes: new TextEncoder().encode(String(css ?? "")).length, rules: rules.length, selectors, groups: bySize.size, kinds,
+        topGroups: [...bySize.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, size]) => `${name} ${Math.round(size / 1024)} KB`) };
+}
+// The named groups of a sheet, in order.
+function sheetGroups(css) {
+    const seen = [];
+    for (const rule of splitRules(css))
+        if (rule.group && !seen.includes(rule.group))
+            seen.push(rule.group);
+    return seen;
+}
+// The sheet without the rules a variant drops (by kind, or by group). Kept rules keep their @media.
+function filterSheet(css, variant) {
+    const drop = new Set(variant.drop ?? []), groups = new Set(variant.groups ?? []);
+    const kept = splitRules(css).filter(rule => {
+        if (rule.group && groups.has(rule.group))
+            return false;
+        if (rule.selector && selectorKinds(rule.selector).some(kind => drop.has(kind)))
+            return false;
+        return true;
+    });
+    return kept.map(rule => rule.media ? `${rule.media}{${rule.text}}` : rule.text).join("");
+}
+const AB_KIND_VARIANTS = [
+    { name: "core" },
+    { name: "off", off: true },
+    { name: "no-has", drop: ["has"] },
+    { name: "no-substring", drop: ["substring"] },
+    { name: "no-universal", drop: ["universal"] },
+];
+// 3.5.7 (coordinator item 3): the A/B gave the same answer twice (3.5.5 and 3.5.6: "no-universal" and "off" with the
+// cleanest longest frame, 8.5 ms), but the first variant walked pays a penalty (covers loaded for the first time), so one
+// run in one order proves nothing. Each variant is now walked twice, the second round in the reverse order, and judged on
+// the average of its two runs. The rounds, in order (each variant with its round, 1 or 2):
+function abRounds(variants) {
+    return [...variants.map(variant => ({ variant, round: 1 })), ...[...variants].reverse().map(variant => ({ variant, round: 2 }))];
+}
+// One result per variant name: the runs' times, frames and long tasks summed, p95 and the longest frame averaged.
+function abAverage(results) {
+    const byName = new Map();
+    for (const result of results) {
+        const list = byName.get(result.name) ?? [];
+        list.push(result);
+        byName.set(result.name, list);
+    }
+    return [...byName.entries()].map(([name, runs]) => {
+        const measured = runs.filter(run => run.frames > 0);
+        const use = measured.length ? measured : runs;
+        const mean = (pick) => { const values = use.map(pick).filter((v) => typeof v === "number" && Number.isFinite(v)); return values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length * 10) / 10 : undefined; };
+        const sum = (pick) => use.reduce((total, r) => total + (pick(r) || 0), 0);
+        const core = use.some(r => r.longTaskCoreMs !== undefined) ? { longTaskCoreMs: sum(r => r.longTaskCoreMs ?? 0) } : {};
+        const longest = mean(r => r.longestMs);
+        return { name, ms: sum(r => r.ms), frames: sum(r => r.frames), p95Ms: mean(r => r.p95Ms) ?? 0, over33: sum(r => r.over33), longTasks: sum(r => r.longTasks), longTaskMs: sum(r => r.longTaskMs),
+            ...core, ...(longest !== undefined ? { longestMs: longest } : {}), ...(use[0]?.groups ? { groups: use[0].groups } : {}), runs: use.length };
+    });
+}
+// The averages in one line: each variant's long tasks a second, p95 and longest frame over its runs.
+function abAverageLine(averaged) {
+    const parts = averaged.filter(r => r.frames > 0).map(r => `${r.name} ${longPerS(r)} ms/s, p95 ${r.p95Ms} ms${r.longestMs !== undefined ? `, longest ${r.longestMs} ms` : ""}${r.runs ? ` (${r.runs} runs)` : ""}`);
+    return parts.length ? `style A/B averages: ${parts.join("; ")}` : "style A/B averages: none measured";
+}
+// Long-task time per second of a measured variant.
+const longPerS = (r) => r.ms > 0 ? Math.round(r.longTaskMs / (r.ms / 1000)) : 0;
+// The verdict, in one plain line. `core` is the full sheet's run (the first, and the last again when measured twice).
+function abVerdict(results) {
+    const core = results.filter(r => r.name === "core" && r.frames > 0);
+    const off = results.find(r => r.name === "off" && r.frames > 0);
+    if (!core.length || !off)
+        return { line: "style A/B: not measured (no walk with and without Core's sheet)", steams: false };
+    const base = Math.round(core.reduce((sum, r) => sum + longPerS(r), 0) / core.length);
+    const offRate = longPerS(off);
+    const others = results.filter(r => r.name !== "core" && r.name !== "off" && r.frames > 0);
+    const cheapest = others.sort((a, b) => longPerS(a) - longPerS(b))[0];
+    const steams = !(offRate < base * AB_CHEAPER_SHARE);
+    const head = `style A/B: long tasks ${base} ms/s with Core's sheet, ${offRate} ms/s without (p95 ${Math.round(core[0].p95Ms)} vs ${Math.round(off.p95Ms)} ms)`;
+    if (steams)
+        return { line: `${head}: the long tasks are Steam's own (they stay with Core's sheet off)`, steams: true };
+    const named = cheapest && longPerS(cheapest) < base * AB_CHEAPER_SHARE ? `; cheapest without ${cheapest.groups?.length ? cheapest.groups.slice(0, 4).join(", ") + (cheapest.groups.length > 4 ? ` (+${cheapest.groups.length - 4})` : "") : cheapest.name}: ${longPerS(cheapest)} ms/s` : "; no single group explains it";
+    return { line: `${head}: Core's sheet makes Steam's work expensive${named}`, steams: false, cheapest: cheapest?.name };
+}
+// The next bisection: of two halves of `groups`, the one whose removal was cheaper (a lower long-task rate) is split
+// again. Pure; undefined when the halves were not both measured or differ by too little to tell.
+function bisectNext(groups, left, right) {
+    if (!left || !right || groups.length < 2)
+        return undefined;
+    const a = longPerS(left), b = longPerS(right);
+    if (Math.abs(a - b) < Math.max(10, Math.max(a, b) * 0.15))
+        return undefined;
+    return a < b ? left.groups : right.groups;
+}
+// ---- DOM ----
+// Switches a variant on in `doc`: "off" disables Core's sheet; a filtered variant disables it and puts the filtered copy
+// just before it. Answers false when Core's sheet is not in the document. `restoreStyleVariant` always undoes it.
+function applyStyleVariant(doc, variant) {
+    try {
+        const sheet = doc?.getElementById?.(CORE_SHEET_ID$1);
+        if (!sheet)
+            return false;
+        restoreStyleVariant(doc);
+        if (!variant.off && !variant.drop?.length && !variant.groups?.length)
+            return true;
+        sheet.media = "not all";
+        if (variant.off)
+            return true;
+        const copy = doc.createElement("style");
+        copy.id = AB_SHEET_ID;
+        copy.textContent = filterSheet(String(sheet.textContent ?? ""), variant);
+        sheet.parentNode?.insertBefore(copy, sheet);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+function restoreStyleVariant(doc) {
+    try {
+        doc?.getElementById?.(AB_SHEET_ID)?.remove?.();
+    }
+    catch { /* Gone. */ }
+    try {
+        const sheet = doc?.getElementById?.(CORE_SHEET_ID$1);
+        if (sheet && sheet.media)
+            sheet.media = "";
+    }
+    catch { /* Gone. */ }
+}
+function coreSheetText(doc) {
+    try {
+        return String(doc?.getElementById?.(CORE_SHEET_ID$1)?.textContent ?? "");
+    }
+    catch {
+        return "";
+    }
 }
 
 // Eternal Core 3.4.27 (agent m4/3427-capture: AS4, AV9; queue AS, AV in docs/eternal/QUEUE-3.4.15.md). Pure parts, no
@@ -10214,10 +10774,10 @@ function steamSettingsItems(locale, recorded) {
 function quickItems(locale, options = {}) {
     const words = searchWords3505(locale);
     return QUICK_ENTRIES_3505.filter(entry => (!entry.needsGame || options.gameRunning) && (entry.id !== "jarvis" || options.jarvis !== false) && (entry.id !== "home" || options.home !== false))
-        .map(entry => ({ id: `quick:${entry.id}`, group: "quick", title: String(words[entry.word]), subtitle: words.quickAccess, terms: [String(WORDS$f.en[entry.word]), ...entry.terms],
+        .map(entry => ({ id: `quick:${entry.id}`, group: "quick", title: String(words[entry.word]), subtitle: words.quickAccess, terms: [String(WORDS$g.en[entry.word]), ...entry.terms],
         action: { kind: "qam", tab: entry.tab, pane: entry.pane } }));
 }
-const WORDS$f = {
+const WORDS$g = {
     en: { title: "Search everything", placeholder: "Games, ROMs, music, mods, settings…", games: "Games", roms: "ROMs", music: "Music", mods: "Mods", coreSettings: "Core settings", steamSettings: "Steam settings", quickAccess: "Quick Access", jarvis: "Jarvis",
         askJarvis: "Ask Jarvis: “{q}”", askJarvisHint: "Jarvis answers in his pane", installed: "Installed", notInstalled: "Not installed", unavailable: "Not available right now", noResults: "Nothing found for “{q}”.", typeToSearch: "Type to search everything on this console.", searching: "Searching…",
         playing: "Playing now", openMix: "Open Awesome Mix", youtubeMusic: "YouTube Music", yourMusic: "Your Music", nowPlaying: "Now playing", modsFor: "Mods for {game}", search: "Search", back: "Back",
@@ -10279,7 +10839,7 @@ const WORDS$f = {
         qCore: "Core", qPlayers: "खिलाड़ी", qUsage: "उपयोग", qAudio: "ऑडियो आउटपुट", qDisplay: "डिस्प्ले", qGame: "गेम सेटिंग्स", qJarvis: "Jarvis", qHome: "होम", qNotifications: "सूचनाएँ",
         qFriends: "दोस्त", qSteamQuick: "Steam क्विक सेटिंग्स", qPerformance: "परफ़ॉर्मेंस", qHelp: "मदद", qMusic: "Steam संगीत" },
 };
-function searchWords3505(locale) { return { ...WORDS$f.en, ...WORDS$f[languageOf$2(locale)] }; }
+function searchWords3505(locale) { return { ...WORDS$g.en, ...WORDS$g[languageOf$2(locale)] }; }
 const groupTitle = (group, locale) => {
     const words = searchWords3505(locale);
     return group === "settings" ? words.coreSettings : group === "steamSettings" ? words.steamSettings : group === "quick" ? words.quickAccess : words[group] ?? group;
@@ -10448,6 +11008,302 @@ function search3505Css(k) {
         `${at(".core-se-back")}{flex:none;width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;background:rgba(255,255,255,0.05)!important;border:0!important;border-radius:8px!important;color:${C.steel}!important}`,
         `${at(".core-se-back.gpfocus")}{${k.focusUnder};color:${C.white}!important}`,
     ].join("\n");
+}
+
+// Eternal Core 3.5.7 (Mark V milestone 3, docs/eternal/CORE-UI.md "HDR palette (3.5.7)"): Core's HDR palette. With
+// Windows HDR on, Steam's own game page and the overlay over a game are composed brighter than Core's other surfaces
+// (QUEUE-3.4.15 AW2/BB1: every colour lifted alike, ~1.6x in the capture's sRGB values, ~2.7x in linear light), so Steam's
+// Play reads light beside The Collector's ROM Play. While HDR is on, the documents that are lifted get Core's sheet with
+// every colour darkened in linear light by the lift the SDR white level predicts; HDR off gives back the SDR sheet itself.
+//
+// Pure: no imports, no DOM types at run time; tests/core3507-hdr.test.mjs loads it alone. coreUi.ts (the sheet per
+// document), coreUiTour.ts (the in-game crimson page), core3507HdrRuntime.ts (the agent's state, the setting) and
+// Core3507HdrUi.tsx (Settings > Core > Display) use it.
+// ---- The maths ----
+// Windows draws SDR content at the SDR white level W the user set (Settings > Display > HDR > SDR content brightness;
+// the agent reads DISPLAYCONFIG_SDR_WHITE_LEVEL: W = level / 1000 x 80 nits). A surface composed as HDR content instead
+// puts SDR white at the HDR reference white P = 203 nits (ITU-R BT.2408's diffuse white, the value Chromium uses for SDR
+// content in an HDR composition when it does not take Windows' own). Light adds linearly, so such a surface shows every
+// colour k = P / W times brighter in linear light than the same colour on a surface Windows draws as SDR. Core paints the
+// lifted surfaces with every colour multiplied by s = 1 / k = W / P in linear light, so after the lift it lands where the
+// SDR surfaces show it:
+//   c' = encode(s x decode(c))   per channel, decode/encode = the sRGB transfer function (IEC 61966-2-1, the curve
+//   Windows applies to SDR content in HDR mode), alpha unchanged.
+// s is kept within [HDR_MIN_SCALE, 1]: with W at or above P nothing is lifted, so nothing is darkened (and nothing can be
+// made brighter than white). Without a white level from Windows, W = 80 nits (the scRGB reference white Windows' own
+// level is counted in). The UI Tour measures the real lift on every run (index.json "playColour".lift) beside the
+// predicted one (k = P / W), so the reference is checked on the TV instead of assumed.
+const HDR_REFERENCE_WHITE_NITS = 203;
+const SDR_FALLBACK_WHITE_NITS = 80;
+const HDR_MIN_SCALE = 0.2;
+function srgbDecode(value) {
+    const v = Math.min(1, Math.max(0, value));
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+function srgbEncode(linear) {
+    const v = Math.min(1, Math.max(0, linear));
+    return v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+}
+// One 0..255 channel through the linear-light scale.
+function scaleChannel(channel, scale) {
+    if (!(scale < 1))
+        return Math.round(Math.min(255, Math.max(0, channel)));
+    return Math.round(srgbEncode(srgbDecode(channel / 255) * Math.max(0, scale)) * 255);
+}
+// The linear scale for an SDR white of `whiteNits` (null: unknown, the fallback).
+function hdrScale(whiteNits, reference = HDR_REFERENCE_WHITE_NITS) {
+    const white = typeof whiteNits === "number" && Number.isFinite(whiteNits) && whiteNits > 0 ? whiteNits : SDR_FALLBACK_WHITE_NITS;
+    return Math.min(1, Math.max(HDR_MIN_SCALE, white / reference));
+}
+// The lift a lifted surface shows (k = 1 / s), for the tour's "predicted" beside its measured one.
+function predictedLift(whiteNits) { return Math.round((1 / hdrScale(whiteNits)) * 100) / 100; }
+const hex2 = (value) => value.toString(16).padStart(2, "0").toUpperCase();
+// "#RRGGBB" (or #RGB, #RRGGBBAA, #RGBA) through the scale, in the same form (case of the digits aside).
+function hdrHex(hex, scale) {
+    const body = hex.replace(/^#/, "");
+    if (!/^(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(body))
+        return hex;
+    const long = body.length <= 4 ? body.split("").map(d => d + d).join("") : body;
+    const rgb = [0, 2, 4].map(at => scaleChannel(Number.parseInt(long.slice(at, at + 2), 16), scale));
+    const alpha = long.length === 8 ? long.slice(6, 8).toUpperCase() : "";
+    return `#${rgb.map(hex2).join("")}${alpha}`;
+}
+function hdrRgb(rgb, scale) {
+    return [scaleChannel(rgb[0], scale), scaleChannel(rgb[1], scale), scaleChannel(rgb[2], scale)];
+}
+// ---- The sheet ----
+// Every colour literal in the sheet's declarations (#hex, rgb()/rgba() in either syntax, the keyword white, and %23hex
+// inside an encoded data URI) goes through the scale; selectors (an #id, a :pseudo) and everything else stay byte for
+// byte. A declaration block is text between "{" and the "}" that closes it with no "{" between (the innermost block);
+// quoted strings are skipped while looking for the braces, not inside a block's text.
+const COLOUR = /(%23|#)([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])|\brgba?\(\s*([0-9.]+%?)\s*[, ]\s*([0-9.]+%?)\s*[, ]\s*([0-9.]+%?)\s*((?:[,/]\s*[0-9.]+%?\s*)?)\)|(?<![-\w])white(?![-\w])/g;
+function channelOf(text) {
+    const value = Number.parseFloat(text);
+    if (!Number.isFinite(value))
+        return 0;
+    return text.endsWith("%") ? value * 2.55 : value;
+}
+function hdrDeclarations(text, scale) {
+    if (!(scale < 1))
+        return text;
+    return text.replace(COLOUR, (match, mark, hex, r, g, b, alpha) => {
+        if (hex !== undefined)
+            return (mark === "%23" ? "%23" : "#") + hdrHex(hex, scale).slice(1);
+        if (r !== undefined && g !== undefined && b !== undefined) {
+            const [cr, cg, cb] = hdrRgb([channelOf(r), channelOf(g), channelOf(b)], scale);
+            const a = String(alpha ?? "").replace(/^[,/]\s*/, "").trim();
+            return a ? `rgba(${cr},${cg},${cb},${a})` : `rgb(${cr},${cg},${cb})`;
+        }
+        if (match === "white")
+            return hdrHex("#FFFFFF", scale);
+        return match;
+    });
+}
+function hdrCss(css, scale) {
+    if (!(scale < 1) || !css)
+        return css;
+    let out = "", at = 0, quote = "", blockStart = -1;
+    for (let i = 0; i < css.length; i++) {
+        const ch = css[i];
+        if (quote) {
+            if (ch === "\\")
+                i++;
+            else if (ch === quote)
+                quote = "";
+            continue;
+        }
+        if (ch === "\"" || ch === "'") {
+            quote = ch;
+            continue;
+        }
+        if (ch === "{") {
+            blockStart = i + 1;
+            continue;
+        }
+        if (ch === "}") {
+            if (blockStart >= 0 && blockStart >= at) {
+                out += css.slice(at, blockStart) + hdrDeclarations(css.slice(blockStart, i), scale);
+                at = i;
+            }
+            blockStart = -1;
+        }
+    }
+    return out + css.slice(at);
+}
+// The last few transformed sheets (the sheet is hundreds of KB: it is transformed once per sheet and scale, not per pass).
+const memo$2 = [];
+function hdrSheetText(css, scale) {
+    if (!(scale < 1))
+        return css;
+    const key = Math.round(scale * 1e4) / 1e4;
+    const hit = memo$2.find(entry => entry.scale === key && entry.css === css);
+    if (hit)
+        return hit.out;
+    const out = hdrCss(css, key);
+    memo$2.unshift({ css, scale: key, out });
+    memo$2.length = Math.min(memo$2.length, 3);
+    return out;
+}
+// ---- Which documents are lifted ----
+// The evidence (QUEUE-3.4.15): AW2, Steam's own game page in Big Picture's window (its footer's text 125 against 78 on the
+// ROM page in the same tour; Core's Home, Library and The Collector's ROM page read true); BB1, every document of the
+// overlay over a game (Core's crimson bar 224,49,74 at 255,69,119). So the HDR palette goes to:
+// - a game's overlay documents (SP Overlay, MainMenu_, QuickAccess_) while the game runs;
+// - every other document (Big Picture's window, Quick Access and the Steam menu out of a game: popups of that window,
+//   composed with it) while Big Picture shows a Steam game's own page (/library/app/<id> or below it, a Steam app id;
+//   a ROM is a shortcut, 0x80000000 and up).
+// Core's own pages (Home, the Library, a ROM's page) keep the SDR palette: they were never lifted.
+const HDR_OVERLAY_DOC = /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/;
+function steamAppPage(route) {
+    const match = /^(?:\/routes)?\/library\/app\/(\d+)(?:\/|$|\?|#)/.exec(String(route ?? ""));
+    if (!match)
+        return false;
+    const id = Number(match[1]);
+    return Number.isFinite(id) && id > 0 && id < 0x80000000;
+}
+function hdrSurfaceLifted(surface) {
+    if (surface.running && HDR_OVERLAY_DOC.test(String(surface.title ?? "")))
+        return true;
+    return steamAppPage(surface.route);
+}
+function parseHdrDisplay(answer) {
+    const value = answer;
+    if (!value || typeof value !== "object" || value.ok !== true || typeof value.on !== "boolean")
+        return null;
+    const nits = Number(value.sdrWhiteNits), level = Number(value.sdrBrightness), revision = Number(value.revision);
+    return {
+        on: value.on, supported: value.supported === true || value.on,
+        sdrWhiteNits: value.on && value.sdrWhiteNits !== null && Number.isFinite(nits) && nits > 0 ? nits : null,
+        sdrBrightness: value.on && value.sdrBrightness !== null && Number.isFinite(level) ? Math.round(level) : null,
+        revision: Number.isFinite(revision) ? revision : -1,
+    };
+}
+const HDR_PALETTE_SETTING_KEY = "core.ui.hdrPalette";
+const HDR_PALETTE_CHOICES = ["auto", "off"];
+function hdrChoice(value) { return value === "off" ? "off" : "auto"; }
+// The scale every lifted document gets now: 1 (the SDR sheet itself) unless Auto and Windows HDR is on.
+function activeScale(choice, state) {
+    return choice === "auto" && state?.on === true ? hdrScale(state.sdrWhiteNits) : 1;
+}
+// The runtime (core3507HdrRuntime.ts) publishes itself here, so coreUi.ts reads the palette without importing the
+// runtime (and its agent calls): no hub, no HDR palette.
+const HDR_HUB_KEY = Symbol.for("core.hdr.palette.v1");
+function hdrHub(host = globalThis) {
+    try {
+        const hub = host?.[HDR_HUB_KEY];
+        return hub && typeof hub.state === "function" && typeof hub.choice === "function" ? hub : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function hubScale(host = globalThis) {
+    const hub = hdrHub(host);
+    if (!hub)
+        return 1;
+    try {
+        return activeScale(hdrChoice(hub.choice()), hub.state());
+    }
+    catch {
+        return 1;
+    }
+}
+// What a pass's sheet depends on (coreUi.ts signature): the scale now.
+function hdrSignature(host = globalThis) { return `h${Math.round(hubScale(host) * 1e4)}`; }
+// The sheet one document gets.
+function hdrSheetFor(css, surface, host = globalThis) {
+    const scale = hubScale(host);
+    if (!(scale < 1))
+        return css;
+    let lifted = false;
+    try {
+        lifted = hdrSurfaceLifted(surface);
+    }
+    catch {
+        lifted = false;
+    }
+    return lifted ? hdrSheetText(css, scale) : css;
+}
+// A palette colour as a lifted document shows it now (the in-game swatch, a component that colours inline).
+function hdrColourFor(hex, surface, host = globalThis) {
+    const scale = hubScale(host);
+    return scale < 1 && hdrSurfaceLifted(surface) ? hdrHex(hex, scale) : hex;
+}
+// ---- The UI Tour (Steam's Play against the ROM's, in captured pixels) ----
+// The capture's colour is read by the agent's screenshot (ScreenColourProbe: the median of a rectangle). On Play the
+// rectangle is a band near its top (12% to 28% of its height, 15% to 85% of its width): clear of the label, the icon,
+// the rounded corners and the focus line at its foot.
+const PLAY_BAND = { top: 0.12, bottom: 0.28, left: 0.15, right: 0.85 };
+function physicalRect(id, rect, view, band = { top: 0, bottom: 1, left: 0, right: 1 }) {
+    const dpr = Number.isFinite(view.dpr) && view.dpr > 0 ? view.dpr : 1;
+    if (![rect.left, rect.top, rect.width, rect.height].every(Number.isFinite) || rect.width <= 0 || rect.height <= 0)
+        return undefined;
+    const left = (rect.left + rect.width * band.left + (view.screenX || 0)) * dpr, right = (rect.left + rect.width * band.right + (view.screenX || 0)) * dpr;
+    const top = (rect.top + rect.height * band.top + (view.screenY || 0)) * dpr, bottom = (rect.top + rect.height * band.bottom + (view.screenY || 0)) * dpr;
+    const x = Math.round(left), y = Math.round(top), w = Math.max(1, Math.round(right - left)), h = Math.max(1, Math.round(bottom - top));
+    return x >= 0 && y >= 0 ? { id, x, y, w, h } : undefined;
+}
+// The probe a game capture carries: its Play (Steam's or the ROM's, from the snapshot's checks.game).
+function playProbe(snapshot, view) {
+    try {
+        const game = JSON.parse(snapshot)?.checks?.game;
+        if (!game?.play)
+            return undefined;
+        return physicalRect(game.rom ? "rom-play" : "steam-play", game.play, view, PLAY_BAND);
+    }
+    catch {
+        return undefined;
+    }
+}
+// The in-game page: a swatch of Core's crimson, drawn the way Core's palette draws it in that document (the overlay has
+// no Play button), compared with the ROM's Play crimson.
+const INGAME_HDR_KEY = "ingame-hdr-crimson";
+const SWATCH_ID = "core-hdr-swatch";
+const SWATCH_CSS_PX = 48;
+const SWATCH_INSET_PX = { left: 72, bottom: 96 };
+function hdrTourState(choice, state, lifted) {
+    const scale = activeScale(choice, state);
+    return { on: state ? state.on : null, sdrWhiteNits: state?.sdrWhiteNits ?? null, sdrBrightness: state?.sdrBrightness ?? null, choice,
+        scale: Math.round(scale * 1e4) / 1e4, predictedLift: state?.on ? predictedLift(state.sdrWhiteNits) : null, lifted };
+}
+const HDR_WORDS = {
+    en: { title: "HDR palette", hint: "While Windows HDR is on, Core darkens its colours on Steam's pages and over games so they match the rest of Core.", auto: "Auto", off: "Off",
+        on: "Windows HDR is on", offState: "Windows HDR is off", white: "SDR white {nits} nits" },
+    it: { title: "Palette HDR", hint: "Con l'HDR di Windows attivo, Core scurisce i suoi colori sulle pagine di Steam e sopra i giochi per uniformarli al resto di Core.", auto: "Automatica", off: "No",
+        on: "HDR di Windows attivo", offState: "HDR di Windows disattivato", white: "Bianco SDR {nits} nit" },
+    es: { title: "Paleta HDR", hint: "Con el HDR de Windows activado, Core oscurece sus colores en las páginas de Steam y sobre los juegos para que coincidan con el resto de Core.", auto: "Automática", off: "No",
+        on: "HDR de Windows activado", offState: "HDR de Windows desactivado", white: "Blanco SDR {nits} nits" },
+    fr: { title: "Palette HDR", hint: "Quand le HDR de Windows est actif, Core assombrit ses couleurs sur les pages de Steam et par-dessus les jeux pour les accorder au reste de Core.", auto: "Auto", off: "Non",
+        on: "HDR de Windows actif", offState: "HDR de Windows inactif", white: "Blanc SDR {nits} nits" },
+    de: { title: "HDR-Farbpalette", hint: "Bei aktivem Windows-HDR dunkelt Core seine Farben auf Steams Seiten und über Spielen ab, damit sie zum Rest von Core passen.", auto: "Automatisch", off: "Aus",
+        on: "Windows-HDR ist an", offState: "Windows-HDR ist aus", white: "SDR-Weiß {nits} Nits" },
+    pt: { title: "Paleta HDR", hint: "Com o HDR do Windows ligado, o Core escurece as suas cores nas páginas do Steam e sobre os jogos para condizerem com o resto do Core.", auto: "Automática", off: "Não",
+        on: "HDR do Windows ligado", offState: "HDR do Windows desligado", white: "Branco SDR {nits} nits" },
+    uk: { title: "Палітра HDR", hint: "Коли HDR у Windows увімкнено, Core затемнює свої кольори на сторінках Steam і поверх ігор, щоб вони збігалися з рештою Core.", auto: "Авто", off: "Вимк.",
+        on: "HDR у Windows увімкнено", offState: "HDR у Windows вимкнено", white: "Білий SDR {nits} ніт" },
+    ru: { title: "Палитра HDR", hint: "Когда HDR в Windows включён, Core затемняет свои цвета на страницах Steam и поверх игр, чтобы они совпадали с остальным Core.", auto: "Авто", off: "Выкл.",
+        on: "HDR в Windows включён", offState: "HDR в Windows выключен", white: "Белый SDR {nits} нит" },
+    zh: { title: "HDR 调色板", hint: "Windows HDR 开启时，Core 会在 Steam 页面和游戏上方调暗自己的颜色，使其与 Core 的其他部分一致。", auto: "自动", off: "关",
+        on: "Windows HDR 已开启", offState: "Windows HDR 已关闭", white: "SDR 白色 {nits} 尼特" },
+    ja: { title: "HDR パレット", hint: "Windows の HDR がオンのとき、Core は Steam のページとゲームの上で自身の色を暗くし、Core のほかの画面とそろえます。", auto: "自動", off: "オフ",
+        on: "Windows の HDR はオン", offState: "Windows の HDR はオフ", white: "SDR の白 {nits} ニト" },
+    ko: { title: "HDR 팔레트", hint: "Windows HDR이 켜져 있으면 Core는 Steam 페이지와 게임 위에서 자신의 색을 어둡게 해 Core의 나머지 화면과 맞춥니다.", auto: "자동", off: "끔",
+        on: "Windows HDR 켜짐", offState: "Windows HDR 꺼짐", white: "SDR 흰색 {nits}니트" },
+    hi: { title: "HDR पैलेट", hint: "Windows HDR चालू होने पर Core, Steam के पेजों पर और गेम के ऊपर अपने रंग गहरे करता है ताकि वे बाकी Core से मेल खाएँ।", auto: "स्वचालित", off: "बंद",
+        on: "Windows HDR चालू है", offState: "Windows HDR बंद है", white: "SDR सफ़ेद {nits} निट" },
+};
+function hdrWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return HDR_WORDS[language] ?? HDR_WORDS.en;
+}
+// The setting's status line: "Windows HDR is on · SDR white 240 nits", "Windows HDR is off", "" before the agent answered.
+function hdrStatusLine(locale, state) {
+    if (!state)
+        return "";
+    const words = hdrWords(locale);
+    if (!state.on)
+        return words.offState;
+    return state.sdrWhiteNits ? `${words.on} · ${words.white.replace("{nits}", String(Math.round(state.sdrWhiteNits)))}` : words.on;
 }
 
 const CORE_QAM_TAB = 0x50484B;
@@ -11550,6 +12406,18 @@ async function runTour(deps) {
                 }
                 catch { /* The snapshot as captured. */ }
             }
+            // 3.5.7 (HDR palette): Play's (or the in-game swatch's) rectangle and the HDR state, for the screenshot to sample.
+            if (deps.colourProbe && snapshot) {
+                try {
+                    const probe = deps.colourProbe(finalKey, snapshot);
+                    if (probe) {
+                        const parsed = JSON.parse(snapshot);
+                        parsed.hdrProbe = probe;
+                        snapshot = JSON.stringify(parsed);
+                    }
+                }
+                catch { /* Not measured. */ }
+            }
             // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
             // container focused) is the page's warning, so the results page names it.
             // 3.4.19 (W19): plumbing on a game page fails it; the game captures' shell geometry is kept for the parity step.
@@ -12374,9 +13242,29 @@ async function baselineStep(deps, h, library) {
         out.bootWhy = verdict.why;
     if (boot && Number.isFinite(boot.cueAt) && Number.isFinite(boot.handedOffAt))
         out.handOffMs = Math.round(boot.handedOffAt - boot.cueAt);
+    if (deps.steam.baselineFacts) {
+        try {
+            Object.assign(out, baselineFromFacts(await deps.steam.baselineFacts(Number.isFinite(boot?.cueAt) ? boot.cueAt : undefined)));
+        }
+        catch { /* Named as not measured. */ }
+    }
     const line = baselineLine(out);
     h.log(line);
     await h.record(BASELINE_KEY, BASELINE_TITLE, null, false, line.slice(0, 200));
+    // 3.5.7 (ROADMAP milestone 5's gate): the last cold boot and mid-game wake as the agent recorded them, against the
+    // baseline, with any Windows UI seen. Its own page, so the baseline line keeps its 200 characters.
+    if (deps.steam.livingTimings && !deps.cancelled() && (await h.begin(LIVING_TOUR_KEY, LIVING_TOUR_TITLE))) {
+        let answer;
+        try {
+            answer = await deps.steam.livingTimings();
+        }
+        catch {
+            answer = undefined;
+        }
+        const living = livingLine(parseLivingTimings(answer), out.bootToHomeMs);
+        h.log(living);
+        await h.record(LIVING_TOUR_KEY, LIVING_TOUR_TITLE, null, false, living);
+    }
     return out;
 }
 // 3.4.22 (Z19): the Steam menu's capture after one Down.
@@ -12509,6 +13397,7 @@ const STYLE_AB_SETTLE_MS = 900;
 const STYLE_AB_BISECT_DEPTH = 3;
 function abResultOf(name, perf, groups) {
     return { name, ms: perf?.ms ?? 0, frames: perf?.frames ?? 0, p95Ms: perf?.p95Ms ?? 0, over33: perf?.over33 ?? 0, longTasks: perf?.longTasks ?? 0, longTaskMs: perf?.longTaskMs ?? 0,
+        ...(typeof perf?.longestMs === "number" ? { longestMs: perf.longestMs } : {}),
         ...(perf?.longTaskCoreMs !== undefined ? { longTaskCoreMs: perf.longTaskCoreMs } : {}), ...(groups?.length ? { groups } : {}) };
 }
 async function styleAbStep(deps, h) {
@@ -12522,7 +13411,7 @@ async function styleAbStep(deps, h) {
     }
     const stats = safe$c(() => ab.stats(), undefined);
     const results = [];
-    const measure = async (variant) => {
+    const measure = async (variant, round = 1) => {
         if (deps.cancelled())
             return undefined;
         if (!safe$c(() => ab.apply(variant), false)) {
@@ -12575,7 +13464,7 @@ async function styleAbStep(deps, h) {
             results.push(result);
             h.log(`styleab: ${variant.name}: ${perfLine(perf)}`);
             const summary = { ...walkSummary(steps, walker.viewport, [], 1), ...(perf ? { perf } : {}) };
-            await h.record(`${STYLE_AB_KEY}-${variant.name}`, `${STYLE_AB_TITLE}: ${variant.name}`, null, true, perf ? `${variant.name}: ${perfLine(perf)}`.slice(0, 200) : null, summary, { styleAbVariant: { ...variant, ...(variant.groups ? { groups: variant.groups.slice(0, 60) } : {}) } });
+            await h.record(`${STYLE_AB_KEY}-${variant.name}${round === 2 ? "-r2" : ""}`, `${STYLE_AB_TITLE}: ${variant.name}${round === 2 ? " (second run)" : ""}`, null, true, perf ? `${variant.name}: ${perfLine(perf)}`.slice(0, 200) : null, summary, { styleAbVariant: { ...variant, ...(variant.groups ? { groups: variant.groups.slice(0, 60) } : {}) } });
             return result;
         }
         finally {
@@ -12583,11 +13472,14 @@ async function styleAbStep(deps, h) {
         }
     };
     try {
-        for (const variant of ab.variants)
-            await measure(variant);
+        // 3.5.7 (coordinator item 3, coreStyleAb.ts abRounds): every variant twice, the second round in the reverse order (so
+        // the full sheet is walked first and last, as before), each judged on the average of its two runs.
+        for (const { variant, round } of abRounds(ab.variants))
+            await measure(variant, round);
         // The halves of the named groups, while one half is clearly the cheaper one to take out.
         let pool = safe$c(() => ab.groups(), []);
-        const off = results.find(r => r.name === "off"), core = results.find(r => r.name === "core");
+        const averagedKinds = abAverage(results);
+        const off = averagedKinds.find(r => r.name === "off"), core = averagedKinds.find(r => r.name === "core");
         const worth = !!off && !!core && core.ms > 0 && off.ms > 0 && (off.longTaskMs / off.ms) < (core.longTaskMs / core.ms) * 0.7;
         for (let depth = 0; worth && depth < STYLE_AB_BISECT_DEPTH && pool.length >= 2 && !deps.cancelled(); depth++) {
             const half = Math.ceil(pool.length / 2);
@@ -12598,19 +13490,21 @@ async function styleAbStep(deps, h) {
                 break;
             pool = next;
         }
-        // The full sheet once more at the end: the first walk may have been the first to load some covers.
-        await measure({ name: "core" });
+        // 3.5.7: the full sheet is walked last already (the second round ends with it).
     }
     finally {
         safe$c(() => ab.restore(), undefined);
     }
-    const measured = safe$c(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+    const averaged = abAverage(results);
+    const measured = safe$c(() => ab.verdict(averaged), { line: "style A/B: not measured", steams: false });
+    const averages = abAverageLine(averaged);
+    h.log(averages);
     // 3.4.24 (AD1): the sheet holds no :has() any more (coreHasMarks.ts), so the no-has variant measures the same sheet as
     // core; the line says how many :has() selectors the live sheet holds, so a regression shows at once.
     const hasCount = stats?.kinds?.has;
     const verdict = { ...measured, line: typeof hasCount === "number" ? measured.line.replace(/^style A\/B/, `style A/B (${hasCount} :has() in the sheet)`) : measured.line };
     h.log(verdict.line);
-    await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, verdict.line.slice(0, 200), undefined, { styleAb: { stats, results, verdict: verdict.line, steams: verdict.steams } });
+    await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, `${verdict.line}; ${averages}`.slice(0, 400), undefined, { styleAb: { stats, results, averaged, averages, verdict: verdict.line, steams: verdict.steams } });
 }
 // ---- 3.4.23 (agent m4/3423-perf): the plugins' full-screen pages ----
 // Awesome Mix's full-screen pages (its YouTube Music page on Home, Library, Podcasts and Settings, and Now Playing),
@@ -12924,6 +13818,27 @@ async function inGameSteps(deps, h) {
         await snap("tour: Quick Access");
         return { ...overlayVerdict(safe$c(() => game.overlay(), []), "qam", scroll), capture: true };
     });
+    // 3.5.7 (HDR palette): Core's crimson over the game, captured for the colour check (ui_tour.py play_colour: against the
+    // ROM's Play crimson). The overlay has no Play button, so a swatch drawn the way Core's palette draws crimson there.
+    if (game.crimsonSwatch && !launcher) {
+        try {
+            await page(INGAME_HDR_KEY, "In game: Core's crimson over the game (HDR check)", async () => {
+                safe$c(() => game.closeMenu(), undefined);
+                await deps.wait(400);
+                if (!safe$c(() => game.openMenu(), false))
+                    return { failure: "the overlay's Steam menu could not be opened", warning: null, capture: false };
+                await h.until(() => safe$c(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
+                await deps.wait(300);
+                const shown = safe$c(() => game.crimsonSwatch.show(), false);
+                if (shown)
+                    await deps.wait(250);
+                return { failure: shown ? null : "no overlay window for the crimson swatch", warning: shown ? "colour: see the run's playColour (index.json)" : null, capture: true };
+            });
+        }
+        finally {
+            safe$c(() => game.crimsonSwatch.hide(), undefined);
+        }
+    }
     // 3.5.2 (item 5): the performance overlay at Full for one capture (where it lives, whether Core's look applies), then
     // back to the user's level whatever happened.
     if (game.perfOverlayOn) {
@@ -13351,6 +14266,121 @@ function installTabFollow(doc, dom) {
     };
 }
 
+// Eternal Core 3.5.7: the regressions of Vonn's 3.5.6 tours (docs/eternal/CORE-UI.md, "3.5.7 fixes"). Evidence:
+// work/tour356/a (UI tour), work/tour356/g (in-game tour), agent.log of 14 Dec (21:56-22:11 -05:00), core-smoke.json and
+// performance-overlay.json; 3.5.5's tours (work/tour355) as the baseline.
+//
+// Pure: no imports, no DOM types at run time; tests/core3507.test.mjs loads it alone. coreUi.ts, coreGameColumn.ts,
+// coreUiChecks.ts, coreFocusStrip.ts, core3505Smoke.ts and quickSettings/livePerformanceController.ts use it.
+// ---- Items 1a, 1b and 4: where the sliced pass may run ----
+// 3.5.6 ran a pass that follows the page (a mutation, a resize, the settle passes) in 4 ms slices, one a frame, through
+// the main window's requestAnimationFrame (coreUi.ts frameIn, with a 250 ms timer when no frame comes). With a game in
+// front Big Picture's windows are not painted, so the slices ran on that 250 ms timer, and every new DOM change (the
+// in-game layout loop marks the overlay's menu every 400 ms) cancelled the pass in flight and started it again from the
+// first document: the overlay's menu documents, last in the list, were reached late or not at all, so Core's marks on
+// them came and went while Steam drew its list again (agent.log 22:08:21-22:08:33: the game list 8 rows, then 9, the
+// rail 56 / 186 / 240 px).
+// On the Library the slices did not pay either (tour356/a: Core up to 20.3 ms/s, 3.5.5 12.2; has-marks 10.6 ms/s on
+// library-retro, two passes a second where 3.5.5 ran one): a sliced pass's later slices land while the grid scrolls,
+// where the whole pass ran in one task between two of Steam's.
+// So the pass is sliced only off the Library and with no game running; everywhere else it runs whole, as in 3.5.5. Core
+// UI's install pass and the other pages keep the 3.5.6 slices (the startup gain: ready 229 ms, first 10 s 167.5 ms/s).
+function passMaySlice3507(seen) {
+    if (seen.gameRunning)
+        return false;
+    return seen.route !== "library";
+}
+// A game overlay's documents (SP Overlay, the overlay's MainMenu_ and QuickAccess_ windows; the same titles as
+// core3428InGame.ts OVERLAY_DOC_3428): even in a sliced pass, each is passed whole and before the others.
+const OVERLAY_DOC_3507 = /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/;
+const passWhole3507 = (title) => OVERLAY_DOC_3507.test(String(title ?? ""));
+// The documents in the order the pass takes them: the overlay's first (stable otherwise).
+function passOrder3507(docs, titleOf) {
+    const whole = [], rest = [];
+    for (const doc of docs) {
+        let title = "";
+        try {
+            title = titleOf(doc);
+        }
+        catch {
+            title = "";
+        }
+        (passWhole3507(title) ? whole : rest).push(doc);
+    }
+    return [...whole, ...rest];
+}
+// ---- Item 1b: the game list's wrapper survives Steam drawing the list again ----
+// The in-game Walkthrough reaches the overlay's list through its owner's fiber (coreGameColumn.ts patchFiber: the
+// owner's `type` replaced by Core's wrapper). React keeps a fiber's type while it reuses the fiber, but the list's parent
+// mounts a fresh owner whenever Steam draws the game panel again (the overlay opening, the rail opening and closing, a
+// focus move into the panel), and a fresh fiber has Steam's own type: Walkthrough was gone until the next look found and
+// hooked it again (agent.log: "game list hooked from its rows (... rendered again: class)" six times in 12 s, each
+// followed by 8 rows, then 9). Now the owner's parent is wrapped too: its output names Core's wrapper wherever it names
+// Steam's list owner, and the live owner fiber's elementType is set to the wrapper in the same step, so React reuses that
+// fiber (no remount) and every later mount of the list is Core's from its first render.
+// The helpers (ownerParent, anchorOwner) live in coreGameColumn.ts, which tests load without imports.
+// ---- Item 1c: the stars check and Big Picture's own window behind a game ----
+// The in-game tour's ingame-controller warning (3.5.4, 3.5.5 and 3.5.6 alike: "a black background with no stars at
+// 50%,30% (div._3sa1NXudhvcc1U7HrlLdNQ._10UEltu4AI_3DLNZNxiwMb)") comes from the "Steam Big Picture Mode" document
+// (work/ingame3427 snapshot: the failing stars result is the second document's, index 1), Big Picture's own window behind
+// the game, not from the overlay. 3.5.6's exemption keyed on data-core-ingame-still, which only the overlay's documents
+// carry. A window the user does not see (a game runs, it is not one of the overlay's documents, and it is hidden or does
+// not hold the focus) is not asked for stars; Big Picture in front with a game running still is.
+function starsExempt3507(seen) {
+    return seen.gameRunning && !seen.overlay && (seen.hidden || !seen.focused);
+}
+// ---- Item 3: the update check's "plugin" step ----
+// core-smoke.json of 14 Dec 21:57:06: "Big Picture's plugins are NotApplicable", Undo offered, 16 s after the agent's
+// "Decky heartbeat received". NotApplicable is the agent's Decky verdict before its Mark III loop has observed Gaming Mode
+// with Decky expected (DeckyHeartbeat.cs: the initial value, and the answer while the agent's state says another mode);
+// that session logged no "Decky health: Healthy" until the agent restarted into Gaming Mode at 22:11:30. The verdict is
+// the agent's view of the notice, not of Core's plugin: the heartbeat is the proof that Core's plugin is loaded. Only
+// "NotLoaded" fails on the verdict; any other verdict defers to the heartbeat's age.
+function pluginStep3507(seen) {
+    const decky = String(seen.decky ?? "unknown");
+    if (decky === "NotLoaded")
+        return { status: "failed", reason: "Big Picture's plugins did not load" };
+    const beat = seen.heartbeatAgoSeconds === null || seen.heartbeatAgoSeconds === undefined ? Number.NaN : Number(seen.heartbeatAgoSeconds);
+    if (!(Number.isFinite(beat) && beat <= seen.maxSeconds))
+        return { status: "failed", reason: Number.isFinite(beat) ? `no heartbeat for ${Math.round(beat)} s` : "no heartbeat yet" };
+    if (!seen.ownListed)
+        return { status: "failed", reason: "Core's plugin is not in the installed list" };
+    return { status: "ok" };
+}
+// ---- Item 5: Library > Completed's strip title ----
+// library-completed-2 and library-tabs-toggle: 'title "" but the focused cover is "Milk inside a bag of milk ..."'. A tab
+// change seen at a focus move (coreFocusStrip.ts keyNow) refuses the cover that named the previous tab for STALE_TILE_MS
+// (1500 ms) and reads the focused cover again at STRIP_FOLLOW_MS (60 ... 1400 ms): every re-read fell inside the refusal,
+// so when the focus stayed on that cover (Completed's first cover, the focus Steam keeps across the tab's late count)
+// the title stayed empty until the next focus move. A refused cover is now read once more just after the refusal ends.
+const STALE_REREAD_SLACK_MS = 80;
+function staleRereadDelay(staleUntil, now) {
+    if (typeof staleUntil !== "number" || !Number.isFinite(staleUntil) || staleUntil <= now)
+        return undefined;
+    return Math.ceil(staleUntil - now) + STALE_REREAD_SLACK_MS;
+}
+// ---- Coordinator item 1: the starfield's cap per document ----
+// coreUi.ts's frame loop is gated at STAR_UI_FPS frames a second, but each frame painted every surface: a game page with
+// two surfaces (its page and its panel) drew 39.9-41.8 times a second (tour356/a game-steam-mods-2, game-rom-your-stuff-2).
+// Per frame, each document paints one surface: the surfaces are taken painted-longest-ago first (never painted first,
+// ties in their own order), and the first moving one of each document paints; the others keep their place.
+function starPaintOrder3507(items) {
+    const age = (value) => typeof value === "number" && Number.isFinite(value) ? value : Number.NEGATIVE_INFINITY;
+    return items.map((item, index) => ({ index, at: age(item.paintedAt) })).sort((a, b) => a.at - b.at || a.index - b.index).map(item => item.index);
+}
+// ---- Coordinator item 2: a mutation pass re-does only what changed ----
+// tour356/a game-steam-your-stuff-2: Core 65.9 ms/s, every part of the pass ("pass-media", "pass-game", has-marks) run
+// 10.7 times a second: a DOM change in one window (Steam's community content arriving in the main window) passed every
+// styled document (Big Picture's main window, its menu, Quick Access, the toasts window ...), each in full. A pass asked
+// for by a DOM change ("mutation") now re-does a document only when that document changed, its root's attributes changed
+// in this pass, or it was never passed; every other reason (a route change, a settle pass, the install, a setting, a
+// resize, the has-marks budget) still passes every document.
+function docNeedsPass3507(seen) {
+    if (seen.reason !== "mutation")
+        return true;
+    return !seen.passedBefore || seen.dirty || seen.rootChanged;
+}
+
 // Eternal Core 3.4.20 (X15): the focus strip, a one-line strip above a grid of covers: left, the focused cover's game
 // title (updated on every focus move by the cover-focus edge guard, coreCoverEdge.ts); right, a short meta line the page
 // supplies (the Library's "35 GAMES · SORTED A–Z", Search's result count). Shared by every page that shows one: the
@@ -13581,6 +14611,26 @@ function rereadLater(strip, state, doc) {
         }
     }
 }
+// 3.5.7 (item 5, core3507.ts staleRereadDelay): a cover refused as the previous tab's is read once more just after the
+// refusal ends; STRIP_FOLLOW_MS's last read (1400 ms) came before STALE_TILE_MS (1500 ms) ran out, so a focus that stayed
+// on that cover (Library > Completed) left the title empty until the next focus move.
+function rereadAfterStale(state, doc) {
+    if (!state?.reread || state.staleTimer)
+        return;
+    const delay = staleRereadDelay(state.staleUntil, nowMs());
+    if (delay === undefined)
+        return;
+    state.staleTimer = true;
+    try {
+        doc.defaultView?.setTimeout?.(() => { state.staleTimer = false; try {
+            state.reread?.();
+        }
+        catch { /* The next focus move. */ } }, delay);
+    }
+    catch {
+        state.staleTimer = false;
+    }
+}
 // On a focus move (coreCoverEdge.ts): every strip in the document names the focused cover, or nothing when the focus is
 // not on a cover.
 function setFocusStripTitle(doc, tile, overviewOf) {
@@ -13614,8 +14664,10 @@ function setFocusStripTitle(doc, tile, overviewOf) {
             if (state.stale && state.stale !== tile)
                 state.stale = undefined;
         }
-        else if (tile)
+        else if (tile) {
             rereadLater(strip, state, doc);
+            rereadAfterStale(state, doc);
+        }
     }
 }
 function removeFocusStrip(doc, id) { try {
@@ -13638,14 +14690,14 @@ catch { /* Gone. */ } }
 // the open tab's count and sort.
 const LIBRARY_STRIP = { id: "core-library-strip", ...FOCUS_STRIP };
 const EN = { games: n => `${n} ${n === 1 ? "game" : "games"}`, sorted: { alpha: "sorted A–Z", recent: "sorted by last played", playtime: "sorted by play time", added: "sorted by date added", size: "sorted by size", release: "sorted by release date" } };
-const WORDS$e = {
+const WORDS$f = {
     en: EN,
     it: { games: n => `${n} ${n === 1 ? "gioco" : "giochi"}`, sorted: { alpha: "ordine A–Z", recent: "per ultima partita", playtime: "per tempo di gioco", added: "per data di aggiunta", size: "per dimensione", release: "per data di uscita" } },
     de: { games: n => `${n} ${n === 1 ? "Spiel" : "Spiele"}`, sorted: { alpha: "A–Z sortiert", recent: "nach zuletzt gespielt", playtime: "nach Spielzeit", added: "nach Hinzufügedatum", size: "nach Größe", release: "nach Erscheinungsdatum" } },
     fr: { games: n => `${n} ${n === 1 ? "jeu" : "jeux"}`, sorted: { alpha: "tri A–Z", recent: "par dernière partie", playtime: "par temps de jeu", added: "par date d'ajout", size: "par taille", release: "par date de sortie" } },
     es: { games: n => `${n} ${n === 1 ? "juego" : "juegos"}`, sorted: { alpha: "orden A–Z", recent: "por última partida", playtime: "por tiempo de juego", added: "por fecha de adición", size: "por tamaño", release: "por fecha de lanzamiento" } },
 };
-function stripWords(locale) { return WORDS$e[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? EN; }
+function stripWords(locale) { return WORDS$f[String(locale ?? "en").slice(0, 2).toLowerCase()] ?? EN; }
 // Steam's sort, from whatever it carries: a word ("alphabetical", "LastPlayed", ...) or ELibrarySort-like numbers are
 // NOT guessed (an unknown value is no sort at all).
 function sortKeyOf(value) {
@@ -14372,14 +15424,29 @@ function hasMarkPrefix(mark) {
 }
 // Writes the non-focus marks on the elements inside `subtrees` (each root and everything under it) and on the ancestors
 // of `chains` and of every subtree root, each element tested once. Answers how many attributes changed. Never throws.
+// 3.5.7: the roots none of the others contains (duplicates dropped), in their order.
+function outermostRoots(roots) {
+    const unique = [...new Set(roots)];
+    if (unique.length < 2)
+        return unique;
+    return unique.filter(root => !unique.some(other => other !== root && (() => { try {
+        return other.contains?.(root) === true;
+    }
+    catch {
+        return false;
+    } })()));
+}
 function applyHasMarksIn(doc, marks, state, subtrees, chains = []) {
     let changed = 0;
-    const roots = subtrees.filter(node => { try {
+    // 3.5.7 (coordinator item 2, tour356/a game-steam-activity-3: has-marks-new 18.3 ms/s): a change's new subtrees often
+    // nest (Steam adds a card, then its parts), and every mark queried each root in full, the nested ones again. Only the
+    // outermost roots are queried (outermostRoots); a nested root's elements are inside its ancestor's query.
+    const roots = outermostRoots(subtrees.filter(node => { try {
         return node?.nodeType === 1 && node.isConnected && node.ownerDocument === doc;
     }
     catch {
         return false;
-    } });
+    } }));
     const ancestors = new Set();
     for (const start of [...roots, ...chains]) {
         let node = null;
@@ -14620,7 +15687,7 @@ const LEARNED_MAX = 4;
 const CLASS = /^[A-Za-z_][\w-]{5,63}$/;
 // Never kept: Steam's and Core's shared, unhashed classes.
 const SHARED = new Set(["Panel", "Focusable", "gpfocus", "gpfocuswithin", "tool-tip-source", "Active", "Disabled"]);
-const storage$5 = () => { try {
+const storage$6 = () => { try {
     return globalThis.localStorage;
 }
 catch {
@@ -14628,7 +15695,7 @@ catch {
 } };
 let learned;
 let revision = 0;
-function learnedControllerStatClasses(store = storage$5()) {
+function learnedControllerStatClasses(store = storage$6()) {
     if (!learned) {
         try {
             const raw = JSON.parse(store?.getItem(LEARNED_STAT_KEY) ?? "[]");
@@ -14653,7 +15720,7 @@ function ownClasses(element) {
     }
 }
 // Keeps the stat's own classes; answers true when something new was learned (the stylesheet is rebuilt then).
-function learnControllerStat(element, store = storage$5()) {
+function learnControllerStat(element, store = storage$6()) {
     const own = ownClasses(element);
     if (!own.length)
         return false;
@@ -14680,7 +15747,7 @@ const LEARNED_BLUE_KEY = "core.ui.learnedSettingsBlue.v1";
 const LEARNED_BLUE_MAX = 12;
 const COMPOUND = /^(\.[A-Za-z_][\w-]{5,63}){1,4}$/;
 let learnedBlue;
-function learnedSettingsBlue(store = storage$5()) {
+function learnedSettingsBlue(store = storage$6()) {
     if (!learnedBlue) {
         try {
             const raw = JSON.parse(store?.getItem(LEARNED_BLUE_KEY) ?? "[]");
@@ -14703,7 +15770,7 @@ function blueCompound(element) {
         return "";
     }
 }
-function learnSettingsBlue(element, store = storage$5()) {
+function learnSettingsBlue(element, store = storage$6()) {
     const compound = blueCompound(element);
     if (!compound)
         return false;
@@ -14729,7 +15796,7 @@ function learnSettingsBlue(element, store = storage$5()) {
 const LEARNED_FILTERS_KEY = "core.ui.learnedLibraryFilters.v1";
 const LEARNED_FILTERS_MAX = 3;
 let learnedFilters;
-function learnedLibraryFilters(store = storage$5()) {
+function learnedLibraryFilters(store = storage$6()) {
     if (!learnedFilters) {
         try {
             const raw = JSON.parse(store?.getItem(LEARNED_FILTERS_KEY) ?? "[]");
@@ -14741,7 +15808,7 @@ function learnedLibraryFilters(store = storage$5()) {
     }
     return learnedFilters.slice();
 }
-function learnLibraryFilters(element, store = storage$5()) {
+function learnLibraryFilters(element, store = storage$6()) {
     const compound = blueCompound(element);
     if (!compound)
         return false;
@@ -14764,7 +15831,7 @@ function learnLibraryFilters(element, store = storage$5()) {
 const LEARNED_COVERLESS_KEY = "core.ui.learnedCoverlessName.v1";
 const LEARNED_COVERLESS_MAX = 3;
 let learnedCoverless;
-function learnedCoverlessName(store = storage$5()) {
+function learnedCoverlessName(store = storage$6()) {
     if (!learnedCoverless) {
         try {
             const raw = JSON.parse(store?.getItem(LEARNED_COVERLESS_KEY) ?? "[]");
@@ -14807,7 +15874,7 @@ function coverlessNameElement(art) {
     }
 }
 // `name`, when given, must be the text the element shows (the focused Library game's own name): a badge row never qualifies.
-function learnCoverlessName(element, store = storage$5(), name) {
+function learnCoverlessName(element, store = storage$6(), name) {
     if (name !== undefined) {
         const norm = (text) => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
         if (!norm(name) || norm(element?.textContent) !== norm(name))
@@ -14865,12 +15932,12 @@ function learn3427(key, max, element, store) {
     catch { /* Kept for this session. */ }
     return true;
 }
-const learnedSettingsSlab3427 = (store = storage$5()) => learnedList3427(LEARNED_SLAB_3427_KEY, 8, store);
-const learnedSettingsText3427 = (store = storage$5()) => learnedList3427(LEARNED_TEXT_3427_KEY, 6, store);
-const learnedLibraryBar3427 = (store = storage$5()) => learnedList3427(LEARNED_BAR_3427_KEY, 3, store);
-const learnSettingsSlab3427 = (element, store = storage$5()) => learn3427(LEARNED_SLAB_3427_KEY, 8, element, store);
-const learnSettingsText3427 = (element, store = storage$5()) => learn3427(LEARNED_TEXT_3427_KEY, 6, element, store);
-const learnLibraryBar3427 = (element, store = storage$5()) => learn3427(LEARNED_BAR_3427_KEY, 3, element, store);
+const learnedSettingsSlab3427 = (store = storage$6()) => learnedList3427(LEARNED_SLAB_3427_KEY, 8, store);
+const learnedSettingsText3427 = (store = storage$6()) => learnedList3427(LEARNED_TEXT_3427_KEY, 6, store);
+const learnedLibraryBar3427 = (store = storage$6()) => learnedList3427(LEARNED_BAR_3427_KEY, 3, store);
+const learnSettingsSlab3427 = (element, store = storage$6()) => learn3427(LEARNED_SLAB_3427_KEY, 8, element, store);
+const learnSettingsText3427 = (element, store = storage$6()) => learn3427(LEARNED_TEXT_3427_KEY, 6, element, store);
+const learnLibraryBar3427 = (element, store = storage$6()) => learn3427(LEARNED_BAR_3427_KEY, 3, element, store);
 
 // Eternal Core 3.4.27 (agent m4/3427-core): queue AS1, AS2, AS7, AS8, AS12 (QUEUE-3.4.15 sections AS, AV), each proved
 // against the 3.4.26 tour (ui-tour-3.4.26-20261209-020347: 01-home, 17-library-retro, 23-game-steam, 31-game-rom json and
@@ -17054,7 +18121,7 @@ function controlMap3502Css(k) {
         + `@media (prefers-reduced-motion: reduce){${shown}{${k.imp({ animation: "none" })}}}`;
 }
 const W = (columns, rest) => ({ columns: { face: columns[0], shoulders: columns[1], extra: columns[2] }, ...rest });
-const WORDS$d = {
+const WORDS$e = {
     en: W(["Face & Action", "Shoulders & Triggers", "Shortcuts & Extra"], { quick: "Quick controls", preset: "Layout preset", swap: "Swap P1 / P2", rumble: "Rumble", gyro: "Gyro", ping: "Ping rumble", edit: "Edit bindings",
         on: "On", off: "Off", layout: "Layout's", default: "Default", noLayouts: "Only one layout", one: "One controller", noGyro: "No gyro", player: "P{n}",
         native: "As the game sets it", unbound: "Unbound", fromSteam: "Bindings from Steam's layout for this game", fromButtons: "Steam shares no bindings here: the controller's buttons as the game reads them", noController: "No controller", steamInput: "Steam Input" }),
@@ -17094,7 +18161,7 @@ const WORDS$d = {
 };
 function controlMapWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$d[language === "ua" ? "uk" : language] ?? WORDS$d.en;
+    return WORDS$e[language === "ua" ? "uk" : language] ?? WORDS$e.en;
 }
 function checks3502Control(doc) {
     try {
@@ -23364,7 +24431,7 @@ function coreFontsCss() {
 // downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
 const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
 const DOWNLOADS_LINE_CLASS = "core-downloads-line";
-const WORDS$c = {
+const WORDS$d = {
     en: { idle: "Nothing downloading", next: "Next", last: "Last finished" },
     it: { idle: "Nessun download in corso", next: "Prossimo", last: "Ultimo completato" },
     es: { idle: "No se descarga nada", next: "Siguiente", last: "Último terminado" },
@@ -23380,7 +24447,7 @@ const WORDS$c = {
 };
 function coreDownloadsWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$c[language] ?? WORDS$c.en;
+    return WORDS$d[language] ?? WORDS$d.en;
 }
 const clean$4 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 // The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
@@ -23390,7 +24457,7 @@ const clean$4 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0
 // comes from Steam's download items (and The Collector's queue), never from the first row on the page.
 function downloadsLine(words, name, when, kind = "next") {
     const title = clean$4(name), at = clean$4(when);
-    const label = kind === "last" ? words.last ?? WORDS$c.en.last : words.next;
+    const label = kind === "last" ? words.last ?? WORDS$d.en.last : words.next;
     return title ? `${words.idle} · ${label}: ${title}${at ? `, ${at}` : ""}` : words.idle;
 }
 function downloadsHeadline3427(steam, roms = [], nameOf = () => undefined) {
@@ -26723,8 +27790,8 @@ const HOME_PAGES = ["home", "consoles"];
 const BUTTON = { BUMPER_LEFT: 5, BUMPER_RIGHT: 6};
 let page = "home";
 let focusedConsole = "";
-const listeners$f = new Set();
-const notify$6 = () => { for (const listener of [...listeners$f]) {
+const listeners$g = new Set();
+const notify$7 = () => { for (const listener of [...listeners$g]) {
     try {
         listener();
     }
@@ -26732,19 +27799,19 @@ const notify$6 = () => { for (const listener of [...listeners$f]) {
 } };
 const homePage = () => page;
 const focusedConsoleId = () => focusedConsole;
-function subscribeHomePage(listener) { listeners$f.add(listener); return () => { listeners$f.delete(listener); }; }
+function subscribeHomePage(listener) { listeners$g.add(listener); return () => { listeners$g.delete(listener); }; }
 function setHomePage(next) {
     if (!HOME_PAGES.includes(next) || next === page)
         return;
     page = next;
-    notify$6();
+    notify$7();
 }
 function setFocusedConsole(id) {
     const next = typeof id === "string" ? id : "";
     if (next === focusedConsole)
         return;
     focusedConsole = next;
-    notify$6();
+    notify$7();
 }
 // The page a bumper leads to: L1 to the page on the left, R1 to the one on the right; no wrap. Anything else: none.
 function pageForButton(current, button) {
@@ -27669,7 +28736,7 @@ const NOTIF_LIST_ATTRIBUTE = "data-core-notif-list";
 const NOTIFICATIONS_TAB = 0;
 // 3.4.23 (AB5): the mark Core's own toasts carry in Steam's template (coreToasts / the toast renderer set it).
 const TOAST_LOGO_ATTRIBUTE = "data-core-toast-logo";
-const WORDS$b = {
+const WORDS$c = {
     en: { fresh: "New", earlier: "Earlier", empty: "All caught up", unread: "{n} unread" },
     it: { fresh: "Nuove", earlier: "Precedenti", empty: "Tutto letto", unread: "{n} da leggere" },
     es: { fresh: "Nuevas", earlier: "Anteriores", empty: "Todo al día", unread: "{n} sin leer" },
@@ -27685,7 +28752,7 @@ const WORDS$b = {
 };
 function notifWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$b[language === "ua" ? "uk" : language] ?? WORDS$b.en;
+    return WORDS$c[language === "ua" ? "uk" : language] ?? WORDS$c.en;
 }
 // The entry's category from its words (Steam's own English headers and Core's names; anything else is Steam's).
 function notifKind(text) {
@@ -28402,7 +29469,7 @@ catch {
 // HOLD_3427: 700 ms to confirm an empty page, 900 ms after a side menu closed).
 const MEDIA_RECHECK_MS = 750; // 3.5.5 (item 5): the hold's 700 ms confirm and one frame (was 1000)
 const achievementImp = (block) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
-function storage$4() {
+function storage$5() {
     try {
         return typeof localStorage === "undefined" ? undefined : localStorage;
     }
@@ -30462,53 +31529,21 @@ function createCoreUi(deps) {
         catch { /* Gone. */ }
         hasState.delete(doc);
     }
-    // 3.5.6 (item 2): per document, the covers waiting for their corner-badge scan (markCoverBadges), keyed by their art.
-    const badgeQueues = new Map();
-    function badgeQueueFor(doc) {
-        let queue = badgeQueues.get(doc);
-        if (!queue) {
-            const view = doc.defaultView;
-            queue = createDirtyQueue({
-                now: deps.now,
-                frame: run => { try {
-                    return typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(() => perfTime("library-badges", run)) : undefined;
-                }
-                catch {
-                    return undefined;
-                } },
-                cancel: handle => { try {
-                    view?.cancelAnimationFrame?.(handle);
-                }
-                catch { /* Gone. */ } },
-                keyOf: box => capsuleKey(undefined, box?.querySelector?.("img")?.getAttribute?.("src")),
-                // Done only once the capsule has a size (one still laying out is scanned again when next seen).
-                decorate: box => { markCoverBadges([box]); try {
-                    const r = box.getBoundingClientRect?.();
-                    return !!r && r.width > 0 && r.height > 0;
-                }
-                catch {
-                    return false;
-                } },
-            });
-            badgeQueues.set(doc, queue);
-        }
-        return queue;
+    // 3.5.7 (coordinator item 2): the documents a DOM change or a resize touched since their last pass, and the ones passed
+    // at least once (a mutation pass skips the others: core3507.ts docNeedsPass3507).
+    const pageDirty = new Set();
+    const passedDocs = new WeakSet();
+    const rootKey3507 = (doc) => { try {
+        const html = doc.documentElement;
+        let key = "";
+        for (const name of html.getAttributeNames())
+            if (name !== "style")
+                key += `${name}=${html.getAttribute(name)};`;
+        return key;
     }
-    function queueCapsules(doc, node, capsule) {
-        if (node?.nodeType !== 1)
-            return;
-        try {
-            const queue = badgeQueueFor(doc);
-            const own = node.matches?.(capsule) ? node : node.closest?.(capsule);
-            if (own) {
-                queue.add(own);
-                return;
-            }
-            for (const box of Array.from(node.querySelectorAll?.(capsule) ?? []).slice(0, 24))
-                queue.add(box);
-        }
-        catch { /* The once-a-second sweep. */ }
-    }
+    catch {
+        return "";
+    } };
     function observe(doc) {
         if (observers.has(doc))
             return;
@@ -30565,6 +31600,8 @@ function createCoreUi(deps) {
                         if (nodes[i]?.nodeType === 1)
                             subtrees.push(nodes[i]);
                 }
+                if (fresh)
+                    pageDirty.add(doc); // 3.5.7 (coordinator item 2)
                 if (fresh && !pagePending) {
                     pagePending = true;
                     requestPass("mutation");
@@ -30573,27 +31610,20 @@ function createCoreUi(deps) {
                     markHasSoon(doc, undefined, subtrees.length < 64 ? { subtrees, chains } : undefined);
                 // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
                 // what it scanned), at most once a second, never the whole pass.
-                // 3.5.6 (item 2): the covers a change added are queued (badgeQueue: worked off at the next frame within the frame
-                // budget, a cover already done for the same art skipped), and every rendered cover at most once a second, so a
-                // cover Steam's virtualised grid recycled in place (new art, same element) is done again too.
-                if (lastDom.capsule && libraryScrollers.size) {
-                    const capsule = lastDom.capsule;
-                    let grid = false;
-                    for (const record of records) {
-                        if (!record?.addedNodes?.length || ![...libraryScrollers].some(scroller => scroller.contains?.(record.target)))
-                            continue;
-                        grid = true;
-                        for (let i = 0; i < record.addedNodes.length && i < 32; i++)
-                            queueCapsules(doc, record.addedNodes[i], capsule);
+                // 3.5.7 (item 4): back to 3.5.5's once-a-second scan. 3.5.6's per-cover queue (a layout read per cover, a flush a
+                // frame) cost more on the Library (library-badges up to 5.7 ms/s, 3.5.5 3.5 ms/s), and its writes, made outside a
+                // pass, came back to this observer as page changes. The scan's own records are dropped after it.
+                if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => scroller.contains?.(record.target)))) {
+                    badgesPending = true;
+                    later(() => { badgesPending = false; perfTime("library-badges", () => { try {
+                        markCoverBadges(Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${lastDom.capsule}`)).slice(0, 120));
                     }
-                    if (grid && !badgesPending) {
-                        badgesPending = true;
-                        later(() => { badgesPending = false; try {
-                            for (const box of Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${capsule}`)).slice(0, 120))
-                                badgeQueueFor(doc).add(box);
+                    catch { /* Steam's badges stay. */ } }); for (const observer of observers.values()) {
+                        try {
+                            observer.takeRecords?.();
                         }
-                        catch { /* Steam's badges stay. */ } }, 1000);
-                    }
+                        catch { /* Gone. */ }
+                    } }, 1000);
                 }
                 // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
                 if (!added && lastDom.contextMenu && records.some(record => record?.addedNodes?.length))
@@ -30614,7 +31644,7 @@ function createCoreUi(deps) {
             observers.set(doc, observer);
             // 3.4.22 (Z1): a window resized asks for a pass (the one-second loop no longer reads sizes).
             try {
-                view?.addEventListener?.("resize", () => requestPass("resize"), { passive: true });
+                view?.addEventListener?.("resize", () => { pageDirty.add(doc); requestPass("resize"); }, { passive: true });
             }
             catch { /* The route watch still passes. */ }
         }
@@ -30715,7 +31745,14 @@ function createCoreUi(deps) {
             running = false;
         }
         let moving = false, advanced = false, visible = 0, view, still;
-        for (const surface of surfaces.values()) {
+        // 3.5.7 (coordinator item 1, tour356/a game-rom-your-stuff-2: stars-paint 41.8 a second, game-steam-mods-2 39.9): the
+        // 30 a second cap held per frame, and every surface of a frame was painted, so a game page's two surfaces drew up to
+        // 60 times a second. Now at most one surface per document is painted a frame, the one painted longest ago first
+        // (core3507.ts starPaintOrder3507): a document draws at most STAR_UI_FPS times a second, whatever its surfaces.
+        const list = [...surfaces.values()];
+        const paintedDocs = new Set();
+        for (const index of starPaintOrder3507(list.map(surface => ({ paintedAt: surface.paintedAt })))) {
+            const surface = list[index];
             if (!shown(surface)) {
                 surface.still = false;
                 setLive(surface, false);
@@ -30745,11 +31782,20 @@ function createCoreUi(deps) {
                 view ?? (view = surface.doc.defaultView);
                 continue;
             }
+            // A surface never painted (a new canvas) or one that moved or changed size (place) paints at once, whatever its
+            // document drew this frame; the others wait for their turn.
+            if (paintedDocs.has(surface.doc) && surface.paintedAt !== undefined && !place(surface)) {
+                moving = true;
+                view ?? (view = surface.doc.defaultView);
+                continue;
+            }
+            paintedDocs.add(surface.doc);
             if (!advanced) {
                 field?.advanceTo(now);
                 advanced = true;
             }
             paint(surface);
+            surface.paintedAt = now;
             moving = true;
             view ?? (view = surface.doc.defaultView);
         }
@@ -31272,6 +32318,18 @@ function createCoreUi(deps) {
         catch {
             docs = [];
         }
+        // 3.5.7 (items 1 and 4, core3507.ts passMaySlice3507): whole on the Library and while a game runs, as in 3.5.5.
+        if (sliced) {
+            let gameNow = false;
+            try {
+                gameNow = deps.running();
+            }
+            catch {
+                gameNow = false;
+            }
+            if (!passMaySlice3507({ route: routeHead(read$4(() => deps.route?.())), gameRunning: gameNow }))
+                sliced = false;
+        }
         for (const [doc, style] of styles)
             if (!docs.includes(doc)) {
                 try {
@@ -31299,6 +32357,9 @@ function createCoreUi(deps) {
         for (const doc of [...hasState.keys()])
             if (!docs.includes(doc))
                 hasState.delete(doc);
+        for (const doc of [...pageDirty])
+            if (!docs.includes(doc))
+                pageDirty.delete(doc); // 3.5.7
         for (const [doc, handler] of focusWatch)
             if (!docs.includes(doc)) {
                 try {
@@ -31370,11 +32431,6 @@ function createCoreUi(deps) {
                 stop();
                 inputWatch.delete(doc);
             } // 3.5.6 (item 1)
-        for (const [doc, queue] of badgeQueues)
-            if (!docs.includes(doc)) {
-                queue.dispose();
-                badgeQueues.delete(doc);
-            } // 3.5.6 (item 2)
         for (const [doc, stop] of playBarStillWatch)
             if (!docs.includes(doc)) {
                 try {
@@ -31389,8 +32445,18 @@ function createCoreUi(deps) {
         // follows the page (core3506.ts passSliced), one slice a frame, and all at once otherwise.
         const heads = new Map();
         const reasonNow = passReason;
+        let hdrRunning = false; // 3.5.7 (HDR palette)
+        try {
+            hdrRunning = deps.running();
+        }
+        catch {
+            hdrRunning = false;
+        }
         for (const doc of docs) {
             try {
+                // 3.5.7 (coordinator item 2, core3507.ts docNeedsPass3507): a pass a DOM change asked for re-does only the
+                // documents that changed (or whose root this pass changes); the others were passed and nothing in them moved.
+                const rootBefore = rootKey3507(doc);
                 let style = styles.get(doc);
                 if (!style || !style.isConnected) {
                     style = doc.getElementById(CORE_UI_STYLE_ID) ?? doc.createElement("style");
@@ -31399,10 +32465,12 @@ function createCoreUi(deps) {
                     styles.set(doc, style);
                 }
                 // 3.4.22 (Z1): the sheet (hundreds of KB) is compared with what Core wrote last, not read back from the DOM.
-                if (writtenCss.get(style) !== current.css) {
-                    if (style.textContent !== current.css)
-                        style.textContent = current.css;
-                    writtenCss.set(style, current.css);
+                // 3.5.7 (HDR palette, core3507Hdr.ts): a document HDR lifts gets the sheet's colours darkened while Windows HDR is on.
+                const docCss = hdrSheetFor(current.css, { title: String(read$4(() => doc.title) ?? ""), running: hdrRunning, route: String(read$4(() => deps.route?.()) ?? "") });
+                if (writtenCss.get(style) !== docCss) {
+                    if (style.textContent !== docCss)
+                        style.textContent = docCss;
+                    writtenCss.set(style, docCss);
                 }
                 // 3.3.15 (top bar variant A): Core's display face and --core-font-display (coreFonts.ts), once per document.
                 if (!doc.getElementById(CORE_FONTS_STYLE_ID)) {
@@ -31499,6 +32567,11 @@ function createCoreUi(deps) {
                 if (guardKey)
                     markGuard(doc, false);
                 const guardStart = deps.now();
+                if (!docNeedsPass3507({ reason: reasonNow, passedBefore: passedDocs.has(doc), dirty: pageDirty.has(doc), rootChanged: rootKey3507(doc) !== rootBefore })) {
+                    perfCount("ui-pass:doc-skipped");
+                    continue;
+                }
+                passedDocs.add(doc);
                 // 3.4.24 (AD1): the sheet's :has() marks, after the page's own attributes (the marks' queries read them).
                 markHas(doc);
                 heads.set(doc, { style, route, guardKey, spent: deps.now() - guardStart });
@@ -31742,12 +32815,30 @@ function createCoreUi(deps) {
             catch { /* A Steam popup may close while it is being styled. */ }
             if (guardKey)
                 spendGuard(doc, guardKey, spent + deps.now() - mark);
+            pageDirty.delete(doc); // 3.5.7: passed in full (a pass cancelled before this keeps it dirty)
         }
-        function* docPasses() { for (const doc of docs) {
-            const head = heads.get(doc);
-            if (head)
-                yield* docPass(doc, head);
-        } }
+        // 3.5.7 (items 1a and 1b): a game overlay's documents first, each passed whole (core3507.ts passOrder3507): in 3.5.6
+        // they came last and a newer pass restarted the slices from the first document, so their marks were late or missing.
+        const titleOf = (doc) => { try {
+            return doc.title;
+        }
+        catch {
+            return "";
+        } };
+        function* docPasses() {
+            for (const doc of passOrder3507(docs, titleOf)) {
+                const head = heads.get(doc);
+                if (!head)
+                    continue;
+                if (passWhole3507(titleOf(doc))) {
+                    const steps = docPass(doc, head);
+                    while (!steps.next().done) { /* Whole. */ }
+                    yield;
+                }
+                else
+                    yield* docPass(doc, head);
+            }
+        }
         const finish = () => {
             noteSettingsGuard(guardSeen);
             // 3.5.5 (item 2, the 3.5.4 tour's top Library cost "pass-qam-size 23.9 ms/s (library-completed)"): Quick Access's
@@ -31888,9 +32979,6 @@ function createCoreUi(deps) {
         for (const stop of inputWatch.values())
             stop(); // 3.5.6 (item 1)
         inputWatch.clear();
-        for (const queue of badgeQueues.values())
-            queue.dispose(); // 3.5.6 (item 2)
-        badgeQueues.clear();
         for (const stop of playBarStillWatch.values()) {
             try {
                 stop();
@@ -32152,7 +33240,7 @@ function createCoreUi(deps) {
         catch {
             running = false;
         }
-        parts.push(`g${running ? 1 : 0}`);
+        parts.push(`g${running ? 1 : 0}`, hdrSignature()); // 3.5.7 (HDR palette)
         try {
             parts.push(`o${globalThis.navigator?.onLine === false ? 0 : 1}`);
         }
@@ -32232,6 +33320,16 @@ function createCoreUi(deps) {
     function watchRoute() { if (routeChanged())
         passNow("route"); }
     const unsubscribe = deps.setting.subscribe(() => { lastSignature = ""; sync(); });
+    // 3.5.7 (HDR palette): HDR on or off, a new SDR white level or the setting re-writes the sheets at once.
+    const unsubscribeHdr = (() => { try {
+        return hdrHub()?.subscribe(() => { if (!disposed) {
+            lastSignature = "";
+            sync();
+        } }) ?? (() => { });
+    }
+    catch {
+        return () => { };
+    } })();
     timer = deps.every.start(() => perfTime("ui-sync", tick), 1000);
     const sideTimer = deps.every.start(watchSideMenu, 150);
     const routeTimer = deps.every.start(watchRoute, ROUTE_WATCH_MS);
@@ -32249,6 +33347,7 @@ function createCoreUi(deps) {
             if (disposed)
                 return;
             unsubscribe();
+            unsubscribeHdr();
             unsubscribeOrb();
             try {
                 deps.every.stop(timer);
@@ -32514,7 +33613,7 @@ function installCoreUi(options) {
         now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
         log: message => console.info(message),
         orb: options.orb,
-        pinPrompts: () => pinControllerPrompts(host, promptsMemory(storage$4()), message => console.info(message)),
+        pinPrompts: () => pinControllerPrompts(host, promptsMemory(storage$5()), message => console.info(message)),
         route: () => String(host.location?.pathname ?? ""),
         sideMenu: () => {
             const running = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0) > 0;
@@ -32813,7 +33912,7 @@ function inGameLine3424(app, m) {
 // Picture's own MainMenu_ / QuickAccess_ windows share those names, so each is listed with whether it holds the focus),
 // what Core installed into each (its sheet, the Starfield), and the line logged when the overlay opens a panel.
 const OVERLAY_DOC_TITLE = /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/;
-const CORE_SHEET_ID$1 = "core-ui-style";
+const CORE_SHEET_ID = "core-ui-style";
 const INGAME_PASS_ATTRIBUTE = "data-core-ingame-pass";
 const INGAME_DOWN_ATTRIBUTE = "data-core-ingame-down";
 const INGAME_QAM_SCROLL_ATTRIBUTE = "data-core-ingame-qam-scroll";
@@ -32828,7 +33927,7 @@ function overlayDocState(doc) {
     const kind = /^MainMenu_/.test(title) ? "menu" : /^QuickAccess_/.test(title) ? "qam" : "overlay";
     const view = safe$6(() => doc.defaultView, undefined);
     const stars = safe$6(() => Array.from(doc.querySelectorAll("canvas[data-core-ui-stars]")).some(node => !!rectOf$1(node) && view?.getComputedStyle?.(node)?.display !== "none"), false);
-    return { title: title.slice(0, 32), kind, sheet: !!safe$6(() => doc.getElementById(CORE_SHEET_ID$1), null), stars, focused: safe$6(() => doc.hasFocus?.() === true, false),
+    return { title: title.slice(0, 32), kind, sheet: !!safe$6(() => doc.getElementById(CORE_SHEET_ID), null), stars, focused: safe$6(() => doc.hasFocus?.() === true, false),
         rail: String(safe$6(() => doc.documentElement.getAttribute(INGAME_RAIL_ATTRIBUTE), "") ?? "") };
 }
 // The document an open panel lives in: the focused one of its kind, else the first of its kind.
@@ -33186,7 +34285,7 @@ function batteryTone(level) {
     return level === undefined ? "" : level <= BATTERY_LOW ? "low" : "ok";
 }
 const P = (connection, rest) => ({ connection: { usb: connection[0], wireless: connection[1], remote: connection[2] }, ...rest });
-const WORDS$a = {
+const WORDS$b = {
     en: P(["USB", "Wireless", "Remote Play"], { quickSwitch: "Quick switch", resume: "Resume", switchTo: "Switch", playing: "Playing now", confirmTitle: "Switch games?", confirmBody: "Close {running} and start {next}?", confirmOk: "Close and start", cancel: "Cancel",
         closeFailed: "{running} is still open, so nothing else was started.", players: "Players", noController: "No controller connected", player: "P{n}", charging: "Charging",
         moveUp: "Move up", moveDown: "Move down", rumbleTest: "Test rumble", rumble: "Rumble", on: "On", off: "Off", identify: "Identify", settings: "Controller settings", back: "Back" }),
@@ -33226,7 +34325,7 @@ const WORDS$a = {
 };
 function playersWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$a[language === "ua" ? "uk" : language] ?? WORDS$a.en;
+    return WORDS$b[language === "ua" ? "uk" : language] ?? WORDS$b.en;
 }
 // ---- The sheet (drawn by CoreQuickSwitch3503.tsx inside Core's tab): Core's own classes and attributes only ----
 // Option B rows on the starfield: a hairline between rows, the #4B545D plate with the crimson bar on focus (Steam's
@@ -33601,7 +34700,7 @@ function stopQuickControls(doc) {
 // sends, where Sleep goes while a game runs, and what a wake toast does. CoreThisGame.tsx draws the rows with Eternal's
 // kit (Option B rows, crimson, the #4B545D focus plate, never Steam's blue); index.tsx wires Sleep and the wake toasts;
 // CoreSettings3420.tsx draws Boot into Core. Pure: tests/core3503-living.test.mjs loads it alone.
-const WORDS$9 = {
+const WORDS$a = {
     en: { thisGame: "This game", use: "Use these settings", useHint: "Set when this game starts, put back when it ends.", display: "Display", hdr: "HDR", frameCap: "Frame cap",
         sound: "Sound output", volume: "Volume", controller: "Controller layout", asItIs: "As it is", on: "On", off: "Off", noGame: "No game selected",
         appliesNext: "Takes effect the next time this game starts.", appliesNow: "Applied now.", restored: "Put back when the game ends, even after a crash.",
@@ -33701,7 +34800,7 @@ const WORDS$9 = {
 };
 function livingCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$9[language === "ua" ? "uk" : language] ?? WORDS$9.en;
+    return WORDS$a[language === "ua" ? "uk" : language] ?? WORDS$a.en;
 }
 // ---- The agent's answer (GET/POST /core/game/settings through main.py core_game_settings) ----
 const DISPLAY_IDS = ["4k120", "4k60", "1440p120", "1080p120"];
@@ -33824,18 +34923,18 @@ const bootDescription = (state, words) => state?.route === "shell" ? `${words.bo
 // #4B545D focus plate; never Steam's blue). On the game page (Game Info, coreGamePage.tsx) and in Quick Access > Core's
 // game pane (ControlCenter.tsx). Each row steps to its next value when pressed; the agent stores it and, for the game
 // running now, applies it at once (and puts it back when the game ends). The pure half is core3503Living.ts.
-const { useEffect: useEffect$b, useState: useState$b, useCallback: useCallback$6 } = _global_SP_REACT;
+const { useEffect: useEffect$c, useState: useState$c, useCallback: useCallback$6 } = _global_SP_REACT;
 // 3.5.4 (Core game settings, CoreGameSettings.tsx): `omit` / `only` choose rows (the frame cap is drawn in the AMD group),
 // `label` renames a lone row and `hint` hides the line under the rows.
 function CoreThisGame({ appId, locale, title = true, omit, only, label, hint = true }) {
     const words = livingCopy(locale);
-    const [game, setGame] = useState$b(null);
-    const [note, setNote] = useState$b("");
+    const [game, setGame] = useState$c(null);
+    const [note, setNote] = useState$c("");
     const load = useCallback$6(() => {
         const id = typeof appId === "number" && appId > 0 ? appId : null;
         return call("core_game_settings", id).then(answer => setGame(parseLivingGame(answer))).catch(() => setGame(null));
     }, [appId]);
-    useEffect$b(() => { void load(); }, [load]);
+    useEffect$c(() => { void load(); }, [load]);
     if (!game)
         return null;
     const step = (row) => {
@@ -33872,7 +34971,7 @@ function labelFor(row, words) {
 // OptiScaler groups and the value each press steps to, the OptiScaler result sentences, and the UI tour's record
 // (gameSettings3504). CoreGameSettings.tsx draws the pane with Eternal's kit (Option B rows, crimson, the #4B545D focus
 // plate, never Steam's blue). Pure: tests/core3504-gamesettings.test.mjs loads it alone.
-const WORDS$8 = {
+const WORDS$9 = {
     en: { title: "Game settings", display: "Display & HDR", amd: "AMD Radeon", lossless: "Lossless Scaling", optiscaler: "OptiScaler",
         asItIs: "As it is", on: "On", off: "Off", auto: "Automatic", custom: "Custom",
         rsr: "Radeon Super Resolution", afmf: "Fluid Motion Frames", antilag: "Anti-Lag", boost: "Radeon Boost", sharpening: "Image Sharpening", sharpeningValue: "Sharpening strength",
@@ -34092,7 +35191,7 @@ const WORDS$8 = {
 };
 function gsCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$8[language === "ua" ? "uk" : language] ?? WORDS$8.en;
+    return WORDS$9[language === "ua" ? "uk" : language] ?? WORDS$9.en;
 }
 // Product and technique names are the same in every language.
 const LS_VALUE_NAMES = {
@@ -34325,17 +35424,17 @@ function checks3504GameSettings(doc) {
 //   Lossless Scaling  on/off for the game and its main options (only when Lossless Scaling is installed);
 //   OptiScaler      install / update / restore and the INI's main options (per game, opt-in; refused with anti-cheat).
 // Each row steps to its next value when pressed. The pure half is core3504GameSettings.ts.
-const { useEffect: useEffect$a, useState: useState$a, useCallback: useCallback$5 } = _global_SP_REACT;
+const { useEffect: useEffect$b, useState: useState$b, useCallback: useCallback$5 } = _global_SP_REACT;
 const { showModal: showModal$i, ConfirmModal: ConfirmModal$d } = CompatUI;
 function CoreGameSettings({ appId, locale, title = true }) {
     const words = gsCopy(locale);
     const id = typeof appId === "number" && Number.isInteger(appId) && appId > 0 ? appId : null;
-    const [amd, setAmd] = useState$a(null);
-    const [ls, setLs] = useState$a(null);
-    const [opti, setOpti] = useState$a(null);
-    const [note, setNote] = useState$a("");
+    const [amd, setAmd] = useState$b(null);
+    const [ls, setLs] = useState$b(null);
+    const [opti, setOpti] = useState$b(null);
+    const [note, setNote] = useState$b("");
     const loadOpti = useCallback$5(() => id === null ? Promise.resolve() : call("core_optiscaler", id).then(answer => setOpti(parseOpti(answer))).catch(() => setOpti(null)), [id]);
-    useEffect$a(() => {
+    useEffect$b(() => {
         if (id === null)
             return;
         let alive = true;
@@ -34347,13 +35446,13 @@ function CoreGameSettings({ appId, locale, title = true }) {
         return () => { alive = false; };
     }, [id, loadOpti]);
     // While OptiScaler works (download, verify, copy), read its state again every two seconds.
-    useEffect$a(() => {
+    useEffect$b(() => {
         if (!opti?.busy)
             return;
         const timer = window.setInterval(() => void loadOpti(), 2000);
         return () => window.clearInterval(timer);
     }, [opti?.busy, loadOpti]);
-    useEffect$a(() => { if (opti && !opti.busy && opti.last)
+    useEffect$b(() => { if (opti && !opti.busy && opti.last)
         setNote(optiResult(opti.last, words)); }, [opti?.busy, opti?.last]);
     if (id === null)
         return null;
@@ -34415,7 +35514,7 @@ function CoreGameSettings({ appId, locale, title = true }) {
     return SP_JSX.jsxs("div", { className: "core-game-settings", "data-core-game-settings": id, "data-core-gs-groups": groups.join(" "), "data-core-gs-amd": amd?.available ? amd.rows.map(row => row.id).join(" ") : "", "data-core-gs-ls": ls ? (ls.found ? "found" : "missing") : "unknown", "data-core-gs-opti": opti ? (opti.busy ? "busy" : opti.state) : "unknown", children: [SP_JSX.jsxs(KitPage, { children: [title ? SP_JSX.jsx(KitSection, { title: words.title }) : null, SP_JSX.jsx(KitSection, { title: words.display })] }), SP_JSX.jsx(CoreThisGame, { appId: id, locale: locale, title: false, omit: ["frameCap"] }), groups.includes("amd") ? SP_JSX.jsx(KitPage, { children: SP_JSX.jsx(KitSection, { title: words.amd }) }) : null, groups.includes("amd") ? SP_JSX.jsx(CoreThisGame, { appId: id, locale: locale, title: false, only: ["frameCap"], label: words.chill, hint: false }) : null, groups.includes("amd") ? SP_JSX.jsxs(KitPage, { children: [amdRows.map(row => SP_JSX.jsx(KitRow, { testId: "gs-amd-" + row.id, label: amdLabel(row.id, words), value: amdValue(row, words), onActivate: () => stepAmd(row) }, row.id)), SP_JSX.jsx(KitHint, { children: words.amdHint })] }) : null, groups.includes("lossless") && ls ? SP_JSX.jsxs(KitPage, { children: [SP_JSX.jsx(KitSection, { title: words.lossless }), SP_JSX.jsx(KitToggle, { testId: "gs-ls-use", label: words.lsUse, checked: ls.on, onChange: toggleLs }), ls.rows.map(row => SP_JSX.jsx(KitRow, { testId: "gs-ls-" + row.id, label: lsLabel(row.id, words), value: lsValue(row, words), onActivate: () => stepLs(row) }, row.id)), SP_JSX.jsx(KitHint, { children: words.lsHint })] }) : null, groups.includes("optiscaler") && opti ? SP_JSX.jsxs(KitPage, { children: [SP_JSX.jsx(KitSection, { title: words.optiscaler }), SP_JSX.jsx(KitRow, { testId: "gs-opti-state", label: optiStatus(opti, words) }), opti.state === "none" && !opti.busy ? SP_JSX.jsx(KitRow, { testId: "gs-opti-install", label: words.optiInstall, disabled: opti.running, onActivate: install }) : null, opti.state === "installed" && opti.update && opti.latest && !opti.busy ? SP_JSX.jsx(KitRow, { testId: "gs-opti-update", label: `${words.optiUpdate} ${opti.latest}`, disabled: opti.running, onActivate: () => optiAction("update") }) : null, opti.state === "installed" && !opti.busy ? OPTI_OPTION_IDS.filter(option => (opti.choices[option] ?? []).length > 0).map(option => SP_JSX.jsx(KitRow, { testId: "gs-opti-" + option, label: optiLabel(option, words), value: optiValue(opti, option, words), onActivate: () => stepOpti(option) }, option)) : null, opti.state === "installed" && !opti.busy ? SP_JSX.jsx(KitRow, { testId: "gs-opti-restore", label: words.optiRestore, disabled: opti.running, onActivate: () => optiAction("restore") }) : null, note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, SP_JSX.jsx(KitHint, { children: opti.running && opti.state !== "refused" ? words.rCloseGame : opti.state === "installed" ? words.optiNext : words.optiHint })] }) : null] });
 }
 
-const { Focusable: Focusable$H, DialogButton: DialogButton$x } = CompatUI;
+const { Focusable: Focusable$I, DialogButton: DialogButton$z } = CompatUI;
 const host$8 = () => (typeof window === "undefined" ? {} : window);
 const en$m = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
     through: "About {n}% through {target}", beyond: "Past {target}'s usual length", noData: "No data",
@@ -34504,7 +35603,7 @@ function CoreHltbCard({ appId, name, rom, placement }) {
     const copy = gameViewCopy();
     const progress = progressLine(copy, times, playedMinutes(appId));
     const rows = [[copy.main, times.main], [copy.extras, times.extras], [copy.completionist, times.completionist]];
-    return SP_JSX.jsxs(Focusable$H, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
+    return SP_JSX.jsxs(Focusable$I, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
 }
 // ---- 3.4.5: a non-Steam game's Activity ----
 // Core's summary of what Steam knows about a non-Steam game (last played, play time), first in its Activity: the tab is
@@ -34520,7 +35619,7 @@ function CoreShortcutActivity({ appId }) {
         return "";
     } };
     const lines = shortcutActivityLines(overview, words, when, minutes => formatHours(minutes / 60));
-    return SP_JSX.jsxs(Focusable$H, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
+    return SP_JSX.jsxs(Focusable$I, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
 }
 // ---- 3.4.23 (AC3; Vonn and Gemini 01:21): Community holds Walkthrough & Guides ----
 // The tab keeps its name and place; its content on a Steam game's page is this pane (Steam's community hub is not drawn):
@@ -34701,7 +35800,7 @@ function CoreWalkthroughGuides({ name: given, title, appId, platform, rom }) {
     const heading = { walkthrough: words.gWalkthrough, "steam-guides": words.gSteamGuides, achievements: words.gAchievements, bosses: words.gBosses, "steam-checklists": words.gChecklists };
     const open = (row) => { openGuideUrl(row); if (row.id === "walkthrough")
         setOpened(markWalkthroughOpened(key)); };
-    return SP_JSX.jsxs(Focusable$H, { ref: ref, className: "core-community-guides", "data-core-community-guides": rom || console ? "rom" : "steam", "flow-children": "column", children: [SP_JSX.jsx("style", { children: CORE_COMMUNITY_CSS }), name ? SP_JSX.jsxs(Focusable$H, { className: "core-walkthrough-strip", "data-core-walkthrough-strip": strip.state, "flow-children": "row", children: [SP_JSX.jsxs("div", { className: "core-walkthrough-text", children: [SP_JSX.jsx("span", { className: "core-walkthrough-kicker", children: strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip }), SP_JSX.jsx("b", { children: name }), SP_JSX.jsx("small", { children: strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube })] }), SP_JSX.jsx(DialogButton$x, { onClick: resume, children: strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough })] }) : null, filters.length > 2 ? SP_JSX.jsx(Focusable$H, { className: "core-guide-filters", "data-core-guide-filters": filter, "flow-children": "row", children: filters.map(id => SP_JSX.jsx(DialogButton$x, { className: "core-guide-pill", "data-core-guide-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), onGamepadFocus: () => setFilter(id), children: label[id] }, id)) }) : null, SP_JSX.jsx(Focusable$H, { className: "core-guide-rows", "data-core-guide-rows": "", "flow-children": "column", children: rows.filter(row => filter === "all" || row.filter === filter).map(row => SP_JSX.jsxs(DialogButton$x, { className: "core-guide-row", "data-core-guide-row": row.id, onClick: () => open(row), children: [SP_JSX.jsx("span", { children: heading[row.id] ?? row.id }), SP_JSX.jsx("span", { className: "core-guide-source", children: row.kind === "youtube" ? words.sYoutube : words.sSteam })] }, row.id)) })] });
+    return SP_JSX.jsxs(Focusable$I, { ref: ref, className: "core-community-guides", "data-core-community-guides": rom || console ? "rom" : "steam", "flow-children": "column", children: [SP_JSX.jsx("style", { children: CORE_COMMUNITY_CSS }), name ? SP_JSX.jsxs(Focusable$I, { className: "core-walkthrough-strip", "data-core-walkthrough-strip": strip.state, "flow-children": "row", children: [SP_JSX.jsxs("div", { className: "core-walkthrough-text", children: [SP_JSX.jsx("span", { className: "core-walkthrough-kicker", children: strip.state === "continue" ? words.continueWalkthrough : words.walkthroughStrip }), SP_JSX.jsx("b", { children: name }), SP_JSX.jsx("small", { children: strip.state === "continue" ? (strip.days === 0 ? words.lastOpenedToday : fill3423(words.lastOpenedDays, { n: strip.days })) : words.sYoutube })] }), SP_JSX.jsx(DialogButton$z, { onClick: resume, children: strip.state === "continue" ? words.resumeWalkthrough : words.startWalkthrough })] }) : null, filters.length > 2 ? SP_JSX.jsx(Focusable$I, { className: "core-guide-filters", "data-core-guide-filters": filter, "flow-children": "row", children: filters.map(id => SP_JSX.jsx(DialogButton$z, { className: "core-guide-pill", "data-core-guide-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), onGamepadFocus: () => setFilter(id), children: label[id] }, id)) }) : null, SP_JSX.jsx(Focusable$I, { className: "core-guide-rows", "data-core-guide-rows": "", "flow-children": "column", children: rows.filter(row => filter === "all" || row.filter === filter).map(row => SP_JSX.jsxs(DialogButton$z, { className: "core-guide-row", "data-core-guide-row": row.id, onClick: () => open(row), children: [SP_JSX.jsx("span", { children: heading[row.id] ?? row.id }), SP_JSX.jsx("span", { className: "core-guide-source", children: row.kind === "youtube" ? words.sYoutube : words.sSteam })] }, row.id)) })] });
 }
 // A Steam game's Community tab: the pane for the game Steam shows.
 function CoreCommunityGuides({ appId }) {
@@ -34734,7 +35833,7 @@ function CoreFavoriteButton({ appId }) {
         // Steam updates the collection a moment later: read it back.
         host$8().setTimeout?.(() => setOn(read()), 400);
     };
-    return SP_JSX.jsx(DialogButton$x, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
+    return SP_JSX.jsx(DialogButton$z, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
 }
 // ---- Steam's page: the tabbed page and the play section ----
 let unloaded = false;
@@ -35002,18 +36101,18 @@ function publishGameView() {
 // between Steam builds and was never captured in a snapshot, so each known form is patched (a path Steam does not use
 // is never rendered). The game is the route's own app id, else the game running (Guides from the in-game menu); its
 // title comes from Steam's app store; only the title goes into the URL (walkthroughUrl, coreGameView.ts).
-const { Focusable: Focusable$G, DialogButton: DialogButton$w } = CompatUI;
+const { Focusable: Focusable$H, DialogButton: DialogButton$y } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
 // 3.4.18 (V25, Vonn): one word, "Walkthrough", in every language (the menu row and the Guides page's button).
-const WORDS$7 = {
+const WORDS$8 = {
     en: "Walkthrough", it: "Soluzione", es: "Solución", fr: "Soluce", de: "Komplettlösung",
     pt: "Detonado", ru: "Прохождение", uk: "Проходження", zh: "攻略", ja: "攻略",
     ko: "공략", hi: "वॉकथ्रू",
 };
 function walkthroughLabel(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$7[language === "ua" ? "uk" : language] ?? WORDS$7.en;
+    return WORDS$8[language === "ua" ? "uk" : language] ?? WORDS$8.en;
 }
 // The game a Guides page is for: the route's app id, else the running game.
 function guidesAppId(params, running) {
@@ -35045,7 +36144,7 @@ function WalkthroughButton({ locale }) {
     const title = appTitle(guidesAppId(params, running));
     if (!title)
         return null;
-    return (SP_JSX.jsx(Focusable$G, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$w, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
+    return (SP_JSX.jsx(Focusable$H, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$y, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
 }
 function installGuidesWalkthrough(locale) {
     const patches = [];
@@ -35981,7 +37080,7 @@ const LINES = {
         jarvis: "अभी Jarvis से संपर्क नहीं हो पा रहा।", unknown: "कुछ गड़बड़ हो गई ({code})।",
     },
 };
-const WORDS$6 = {
+const WORDS$7 = {
     en: { title: "Core", askJarvis: "Ask Jarvis", askHint: "Ask Jarvis from Quick Access.", details: "Details", recent: "Recent problems", none: "No problems lately.", dismiss: "Dismiss",
         asking: "Asking Jarvis…", askFailed: "Jarvis couldn't look at it right now.", code: "Code", page: "Where", seen: "{n} times", clear: "Clear the list", jarvisSays: "Jarvis" },
     it: { title: "Core", askJarvis: "Chiedi a Jarvis", askHint: "Chiedi a Jarvis da Accesso rapido.", details: "Dettagli", recent: "Problemi recenti", none: "Nessun problema di recente.", dismiss: "Ignora",
@@ -36008,7 +37107,7 @@ const WORDS$6 = {
         asking: "Jarvis से पूछ रहे हैं…", askFailed: "Jarvis अभी इसे नहीं देख सकता।", code: "कोड", page: "कहाँ", seen: "{n} बार", clear: "सूची साफ़ करें", jarvisSays: "Jarvis" },
 };
 const languageOf$1 = (locale) => { const raw = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return raw === "ua" ? "uk" : raw; };
-function errorWords3505(locale) { return { ...WORDS$6.en, ...(WORDS$6[languageOf$1(locale)] ?? {}) }; }
+function errorWords3505(locale) { return { ...WORDS$7.en, ...(WORDS$7[languageOf$1(locale)] ?? {}) }; }
 function errorLines3505(locale) { return { ...LINES.en, ...(LINES[languageOf$1(locale)] ?? {}) }; }
 function errorLine3505(key, code, locale) {
     const line = errorLines3505(locale)[key] ?? errorLines3505(locale).unknown;
@@ -36335,7 +37434,7 @@ function errorCatalogueProblems() {
         }
         if (!String(lines.unknown ?? "").includes("{code}"))
             problems.push(`${language}.unknown has no {code}`);
-        if (!WORDS$6[language])
+        if (!WORDS$7[language])
             problems.push(`${language}: no words`);
     }
     return problems;
@@ -36571,7 +37670,7 @@ const HAPTIC_CUES = ["focus", "toggleOn", "toggleOff"];
 function hapticDue(cue, settings, navigationHaptics, last, now) {
     return settings.haptic && !navigationHaptics && HAPTIC_CUES.includes(cue) && now - last >= HAPTIC_MIN_MS;
 }
-const WORDS$5 = {
+const WORDS$6 = {
     en: { title: "UI sounds", on: "UI sounds", onHint: "Core's own sounds as you move around. They replace Steam's navigation sounds, never play over them.",
         volume: "Volume", navigation: "Navigation sounds", navigationHint: "A soft tick when the focus moves, and the sounds for select, back and switches.",
         haptic: "Haptic tick", hapticHint: "A light pulse on the controller when the focus moves or a switch changes.",
@@ -36635,7 +37734,7 @@ const WORDS$5 = {
 };
 function uiSoundWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$5[language === "ua" ? "uk" : language] ?? WORDS$5.en;
+    return WORDS$6[language === "ua" ? "uk" : language] ?? WORDS$6.en;
 }
 function checksUiSounds3505(stats) {
     if (!stats)
@@ -37255,6 +38354,17 @@ function checkStars(doc) {
     try {
         if (starsExempt3506({ stillMarked: doc.documentElement?.hasAttribute?.("data-core-ingame-still") === true }))
             return [{ id: "stars", ok: true, where: "game overlay: plain black by design" }];
+    }
+    catch { /* Checked below. */ }
+    // 3.5.7 (item 1c): the document the warning came from is Big Picture's own window behind the game ("Steam Big Picture
+    // Mode", not an overlay document, so never marked). A window the user does not see while a game runs is not judged.
+    try {
+        const html = doc.documentElement;
+        const seen = { gameRunning: html?.hasAttribute?.("data-core-game-running") === true,
+            overlay: html?.hasAttribute?.("data-core-overlay") === true || /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/.test(String(doc.title ?? "")),
+            hidden: doc.visibilityState === "hidden", focused: typeof doc.hasFocus === "function" ? doc.hasFocus() === true : true };
+        if (starsExempt3507(seen))
+            return [{ id: "stars", ok: true, where: "Big Picture's window behind the game: not on screen" }];
     }
     catch { /* Checked below. */ }
     // 3.5.4 (the 3.5.3 in-game tour, ingame-controller: "a black background with no stars at 50%,30%"): the Control Map
@@ -43134,7 +44244,12 @@ function installInGameLayout(popups, patcher, locale) {
             lastRerender = how;
         }
         if (verdict === "patched")
-            log$3(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String(owner?.type?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")}; rendered again: ${how || "no"})`);
+            log$3(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String(owner?.type?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")}; rendered again: ${how || "no"}; parent ${(() => { try {
+                return patcher.anchor?.() || "?";
+            }
+            catch {
+                return "?";
+            } })()})`);
         if (!after.state.logged && after.state.n >= OWNER_SHAPE_AFTER) {
             after.state.logged = true;
             log$3(`${IN_GAME_LOG}: Walkthrough still missing after hooking the list (${verdict}; row ${row ? "found" : "not found"}); list shape: ${owner ? ownerShape(owner) || "none" : "no owner"}`);
@@ -44914,7 +46029,7 @@ const LAUNCH_CSS = `
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-ring,#${LAUNCH_ROOT_ID} .core-ls-ring::after,#${LAUNCH_ROOT_ID} .core-ls-streak{animation:none}#${LAUNCH_ROOT_ID} .core-ls-streak,#${LAUNCH_ROOT_ID} .core-ls-wstreak{display:none}}
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-logo,#${LAUNCH_ROOT_ID} .core-ls-name{transform:none!important;transition:opacity 300ms}#${LAUNCH_ROOT_ID} .core-ls-sweep{animation:none}#${LAUNCH_ROOT_ID} .core-ls-fill,#${LAUNCH_ROOT_ID} .core-ls-fill-in{transition:none}}
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-layer{animation:none!important;opacity:1}#${LAUNCH_ROOT_ID} .core-ls-layer:not(.core-ls-stars){display:none}#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-sky{animation:none}}
-`;
+` + launchBeamCss(LAUNCH_ROOT_ID, WARP_RING_PX); // 3.5.7: the "beaming down" stem glow, once per launch
 // 3.4.23 (AC13): the prefix of every launch diagnostic line, and Steam's event arguments as one short readable line (strings
 // and numbers only, nothing longer than 40 characters each, at most 6).
 const LAUNCH_LOG_PREFIX = "Core launch:";
@@ -45085,18 +46200,22 @@ function installLaunchScreen(deps) {
         catch {
             return "en";
         } })());
+        // 3.5.7 (core3507Living.ts): the beam falls once from the ring; never in reduced motion. Removed when it has fallen.
+        const beamOn = !reducedNow(doc);
         // 3.4.26 (AN8): the sky's layers (the first keeps its old class, the reduced-motion still sky) and the warp's white streaks.
         el.innerHTML = `<div class="core-ls-sky" aria-hidden="true">${Array.from({ length: WARP_LAYERS }, (_, i) => `<canvas class="${i === 0 ? "core-ls-stars " : ""}core-ls-layer" aria-hidden="true"></canvas>`).join("")}</div>`
             + Array.from({ length: WARP_WHITE_STREAKS }, (_, i) => `<i class="core-ls-wstreak" aria-hidden="true" style="--a:${Math.round((i * 360) / WARP_WHITE_STREAKS + (i % 3) * 5)}deg;--d:${(i % 4) * 40}ms"></i>`).join("")
             + (art.vr ? `<i class="core-ls-visor" aria-hidden="true"></i>` : "") // 3.4.25 (AE2)
             + WARP_CRIMSON_STREAKS.map((angle, i) => `<i class="core-ls-streak" aria-hidden="true" style="--a:${angle}deg;animation-delay:${(i * 0.9).toFixed(1)}s"></i>`).join("")
-            + `<div class="core-ls-center"><div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
+            + `<div class="core-ls-center">${beamOn ? LAUNCH_BEAM_MARKUP : ""}<div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
             + (art.subtitle ? `<div class="core-ls-sub">${esc(art.subtitle)}</div>` : "")
             + `<div class="core-ls-line"><div class="core-ls-fill"><div class="core-ls-fill-in"><i class="core-ls-sweep"></i></div></div></div><div class="core-ls-step" aria-live="polite"></div></div>`
             + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(`B · ${words.cancel}`)}</span></div>`
             + `<div class="core-ls-longer" role="status">${esc(words.longer)}</div>`
             + `<div class="core-ls-cut"></div>`;
         (doc.body ?? doc.documentElement).appendChild(el);
+        const beamEl = el.querySelector(`.${LAUNCH_BEAM_CLASS}`);
+        beamEl?.addEventListener?.("animationend", () => beamEl.remove(), { once: true });
         // Logo: the first source that loads; none, the game's name.
         const logo = el.querySelector(".core-ls-logo"), name = el.querySelector(".core-ls-name");
         const tryLogo = (i) => { if (i >= art.logo.length) {
@@ -45782,7 +46901,7 @@ const foldState = createFoldState();
 // Eternal Core 3.4.5: the words of Core's notifications and launch screen (Core Dashboard > Settings > Notifications and
 // Look > Launch screen; the launch screen's own steps) in Core's 12 languages. No plumbing words: never Decky, Playhub
 // or a folder name. Self-contained: tests/core345fold.test.mjs loads it alone.
-const notify$5 = {
+const notify$6 = {
     en: { title: "Notifications", on: "Core notifications", onHint: "Steam's pop-ups in Core's look, over games too.", place: "Where they appear",
         volume: "Volume on screen", volumeHint: "Shows the volume in Core's look when it changes.", sounds: "Notification sounds", soundsHint: "Steam's sound plays with each notification.",
         durations: "How long they stay", durationsHint: "A different time for each kind.", seconds: "{n} s", show: "What to show", showHint: "Turn a kind off and it no longer pops up; Steam still keeps it in your notifications.",
@@ -45907,7 +47026,7 @@ const launch$1 = {
         steps: { starting: "शुरू हो रहा है", license: "लाइसेंस जाँचा जा रहा है", files: "फ़ाइलें जाँची जा रही हैं", installing: "घटक इंस्टॉल हो रहे हैं", cloud: "सेव सिंक हो रहे हैं", stats: "आँकड़े सिंक हो रहे हैं", controller: "कंट्रोलर सेटिंग सिंक हो रही हैं", preparing: "तैयारी हो रही है", delayed: "दूसरे काम का इंतज़ार", confirm: "आपके जवाब का इंतज़ार", waitingGame: "गेम का इंतज़ार", updating: "अपडेट हो रहा है", firstRun: "पहली बार चलाने की तैयारी", shaders: "शेडर तैयार हो रहे हैं", checkingUpdates: "अपडेट जाँचे जा रहे हैं" } },
 };
 const language$6 = (locale) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
-const notifyCopy = (locale) => notify$5[language$6(locale)] ?? notify$5.en;
+const notifyCopy = (locale) => notify$6[language$6(locale)] ?? notify$6.en;
 const launchCopy = (locale) => launch$1[language$6(locale)] ?? launch$1.en;
 const secondsText = (template, value) => template.replace("{n}", (Math.round(value * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 }));
 // About (Core Dashboard > System): the credit for what Core folded in. Names stay as their authors wrote them.
@@ -47118,229 +48237,6 @@ function releaseStaleHold(store, storage, writer) {
     return true;
 }
 
-// Eternal Core 3.4.23 (AB1, QUEUE-3.4.15 "Tour 3.4.22": the Library's long tasks, ~350 ms/s on long tabs, 99% outside
-// Core's own handlers): does Core's STYLESHEET make Steam's own work (style recalc and layout on every focus move)
-// expensive? The UI Tour scrolls the same Library tab with Core's sheet as shipped, with it switched off, and with rule
-// groups taken out (every :has(), every [class*=] substring match, every universal descendant rule, then halves of
-// the sheet's named groups), and records frame timing and long tasks for each. This file holds the pure parts (the
-// sheet's numbers, the filtered sheets, the verdict) and the DOM glue that switches a variant on and back off.
-// Self-contained (no imports): tests load it alone.
-const CORE_SHEET_ID = "core-ui-style";
-const AB_SHEET_ID = "core-ui-style-ab";
-// The verdict's threshold: a variant whose long tasks per second fall below this share of the full sheet's is "cheaper".
-const AB_CHEAPER_SHARE = 0.7;
-// ---- Pure ----
-// Splits a stylesheet into its style rules (selector + block), each tagged with the named group it sits under (the
-// `/* id */` comment buildCoreUiCss writes before each rule group) and its @media condition. Other at-rules (@keyframes,
-// @layer, @font-face) are kept whole with an empty selector, so a filtered sheet still holds them.
-function splitRules(css) {
-    const out = [];
-    let group = "", i = 0;
-    const text = String(css ?? "");
-    const block = (from) => {
-        let depth = 0;
-        for (let j = from; j < text.length; j++) {
-            const c = text[j];
-            if (c === "/" && text[j + 1] === "*") {
-                const end = text.indexOf("*/", j + 2);
-                j = end < 0 ? text.length : end + 1;
-                continue;
-            }
-            if (c === '"' || c === "'") {
-                const end = text.indexOf(c, j + 1);
-                j = end < 0 ? text.length : end;
-                continue;
-            }
-            if (c === "{")
-                depth++;
-            else if (c === "}") {
-                depth--;
-                if (depth === 0)
-                    return j;
-            }
-        }
-        return text.length - 1;
-    };
-    const scan = (start, stop, media) => {
-        let k = start;
-        while (k < stop) {
-            while (k < stop && /\s/.test(text[k]))
-                k++;
-            if (k >= stop)
-                break;
-            if (text[k] === "/" && text[k + 1] === "*") {
-                const end = text.indexOf("*/", k + 2);
-                const body = text.slice(k + 2, end < 0 ? stop : end).trim();
-                if (!media && /^[\w-]+$/.test(body))
-                    group = body;
-                k = end < 0 ? stop : end + 2;
-                continue;
-            }
-            const open = text.indexOf("{", k);
-            if (open < 0 || open >= stop)
-                break;
-            const head = text.slice(k, open).trim();
-            const close = block(open);
-            if (/^@media/i.test(head)) {
-                scan(open + 1, close, head);
-                k = close + 1;
-                continue;
-            }
-            out.push({ text: text.slice(k, close + 1), selector: head.startsWith("@") ? "" : head, group, ...(media ? { media } : {}) });
-            k = close + 1;
-        }
-    };
-    i = 0;
-    scan(i, text.length);
-    return out;
-}
-// The kinds a selector list holds (one rule can be several kinds).
-function selectorKinds(selector) {
-    const kinds = [];
-    if (/:has\(/.test(selector))
-        kinds.push("has");
-    if (/\[class[*^$]=/.test(selector))
-        kinds.push("substring");
-    // A universal descendant: "X *", "X > *", "X *::after" (never "*" inside an attribute value).
-    if (/(^|[\s>+~,(])\*(?=$|[\s,:)>+~.[#])/.test(selector.replace(/\[[^\]]*\]/g, "[]")))
-        kinds.push("universal");
-    if (/::(before|after|placeholder|-webkit-)/.test(selector))
-        kinds.push("pseudo");
-    if (/:(is|where|not)\(/.test(selector))
-        kinds.push("is");
-    return kinds;
-}
-const countSelectors = (selector) => {
-    let depth = 0, n = selector.trim() ? 1 : 0;
-    for (const c of selector) {
-        if (c === "(" || c === "[")
-            depth++;
-        else if (c === ")" || c === "]")
-            depth--;
-        else if (c === "," && depth === 0)
-            n++;
-    }
-    return n;
-};
-// The sheet's size and its selectors by kind (a selector list counts once per selector in it).
-function sheetStats(css) {
-    const rules = splitRules(css);
-    const kinds = { has: 0, substring: 0, universal: 0, pseudo: 0, is: 0 };
-    let selectors = 0;
-    const bySize = new Map();
-    for (const rule of rules) {
-        if (!rule.selector)
-            continue;
-        const n = countSelectors(rule.selector);
-        selectors += n;
-        for (const kind of selectorKinds(rule.selector))
-            kinds[kind] += n;
-        bySize.set(rule.group || "(none)", (bySize.get(rule.group || "(none)") ?? 0) + rule.text.length);
-    }
-    return { bytes: new TextEncoder().encode(String(css ?? "")).length, rules: rules.length, selectors, groups: bySize.size, kinds,
-        topGroups: [...bySize.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, size]) => `${name} ${Math.round(size / 1024)} KB`) };
-}
-// The named groups of a sheet, in order.
-function sheetGroups(css) {
-    const seen = [];
-    for (const rule of splitRules(css))
-        if (rule.group && !seen.includes(rule.group))
-            seen.push(rule.group);
-    return seen;
-}
-// The sheet without the rules a variant drops (by kind, or by group). Kept rules keep their @media.
-function filterSheet(css, variant) {
-    const drop = new Set(variant.drop ?? []), groups = new Set(variant.groups ?? []);
-    const kept = splitRules(css).filter(rule => {
-        if (rule.group && groups.has(rule.group))
-            return false;
-        if (rule.selector && selectorKinds(rule.selector).some(kind => drop.has(kind)))
-            return false;
-        return true;
-    });
-    return kept.map(rule => rule.media ? `${rule.media}{${rule.text}}` : rule.text).join("");
-}
-const AB_KIND_VARIANTS = [
-    { name: "core" },
-    { name: "off", off: true },
-    { name: "no-has", drop: ["has"] },
-    { name: "no-substring", drop: ["substring"] },
-    { name: "no-universal", drop: ["universal"] },
-];
-// Long-task time per second of a measured variant.
-const longPerS = (r) => r.ms > 0 ? Math.round(r.longTaskMs / (r.ms / 1000)) : 0;
-// The verdict, in one plain line. `core` is the full sheet's run (the first, and the last again when measured twice).
-function abVerdict(results) {
-    const core = results.filter(r => r.name === "core" && r.frames > 0);
-    const off = results.find(r => r.name === "off" && r.frames > 0);
-    if (!core.length || !off)
-        return { line: "style A/B: not measured (no walk with and without Core's sheet)", steams: false };
-    const base = Math.round(core.reduce((sum, r) => sum + longPerS(r), 0) / core.length);
-    const offRate = longPerS(off);
-    const others = results.filter(r => r.name !== "core" && r.name !== "off" && r.frames > 0);
-    const cheapest = others.sort((a, b) => longPerS(a) - longPerS(b))[0];
-    const steams = !(offRate < base * AB_CHEAPER_SHARE);
-    const head = `style A/B: long tasks ${base} ms/s with Core's sheet, ${offRate} ms/s without (p95 ${Math.round(core[0].p95Ms)} vs ${Math.round(off.p95Ms)} ms)`;
-    if (steams)
-        return { line: `${head}: the long tasks are Steam's own (they stay with Core's sheet off)`, steams: true };
-    const named = cheapest && longPerS(cheapest) < base * AB_CHEAPER_SHARE ? `; cheapest without ${cheapest.groups?.length ? cheapest.groups.slice(0, 4).join(", ") + (cheapest.groups.length > 4 ? ` (+${cheapest.groups.length - 4})` : "") : cheapest.name}: ${longPerS(cheapest)} ms/s` : "; no single group explains it";
-    return { line: `${head}: Core's sheet makes Steam's work expensive${named}`, steams: false, cheapest: cheapest?.name };
-}
-// The next bisection: of two halves of `groups`, the one whose removal was cheaper (a lower long-task rate) is split
-// again. Pure; undefined when the halves were not both measured or differ by too little to tell.
-function bisectNext(groups, left, right) {
-    if (!left || !right || groups.length < 2)
-        return undefined;
-    const a = longPerS(left), b = longPerS(right);
-    if (Math.abs(a - b) < Math.max(10, Math.max(a, b) * 0.15))
-        return undefined;
-    return a < b ? left.groups : right.groups;
-}
-// ---- DOM ----
-// Switches a variant on in `doc`: "off" disables Core's sheet; a filtered variant disables it and puts the filtered copy
-// just before it. Answers false when Core's sheet is not in the document. `restoreStyleVariant` always undoes it.
-function applyStyleVariant(doc, variant) {
-    try {
-        const sheet = doc?.getElementById?.(CORE_SHEET_ID);
-        if (!sheet)
-            return false;
-        restoreStyleVariant(doc);
-        if (!variant.off && !variant.drop?.length && !variant.groups?.length)
-            return true;
-        sheet.media = "not all";
-        if (variant.off)
-            return true;
-        const copy = doc.createElement("style");
-        copy.id = AB_SHEET_ID;
-        copy.textContent = filterSheet(String(sheet.textContent ?? ""), variant);
-        sheet.parentNode?.insertBefore(copy, sheet);
-        return true;
-    }
-    catch {
-        return false;
-    }
-}
-function restoreStyleVariant(doc) {
-    try {
-        doc?.getElementById?.(AB_SHEET_ID)?.remove?.();
-    }
-    catch { /* Gone. */ }
-    try {
-        const sheet = doc?.getElementById?.(CORE_SHEET_ID);
-        if (sheet && sheet.media)
-            sheet.media = "";
-    }
-    catch { /* Gone. */ }
-}
-function coreSheetText(doc) {
-    try {
-        return String(doc?.getElementById?.(CORE_SHEET_ID)?.textContent ?? "");
-    }
-    catch {
-        return "";
-    }
-}
-
 // Eternal Core: the UI Tour's text in Core's 12 languages (Quick Access > Core > System > Run UI Tour; coreUiTour.ts).
 // "UI Tour" is the feature's name and stays in English, like "Core UI". Self-contained: tests/coreUiTour.test.mjs
 // loads it alone.
@@ -47443,7 +48339,7 @@ function fill$a(template, values) {
 const PLAYHUB_TAB_ID = 0x50484B;
 const NATIVE_DECKY_KEY = "999";
 const host$7 = (typeof window === "undefined" ? globalThis : window);
-const listeners$e = new Set();
+const listeners$f = new Set();
 let hidden = false;
 // 3.4.21 (Y18, tour 3.4.20 61-67: every Decky plugin capture showed the Jarvis tab): with the Plugins tab retired, Decky's
 // tab (999) is not in Quick Access's tab list, so the tour's OpenQuickAccessMenu(999) left Quick Access on the tab it was
@@ -47460,7 +48356,7 @@ function setDeckyTabTourReveal(next) {
         globalThis[Symbol.for("core.decky-tab.tour-reveal.v1")] = value;
     }
     catch { /* This module's filter still knows. */ }
-    listeners$e.forEach(listener => { try {
+    listeners$f.forEach(listener => { try {
         listener();
     }
     catch { /* One consumer cannot block the rest. */ } });
@@ -47468,15 +48364,15 @@ function setDeckyTabTourReveal(next) {
 }
 const isNativeDeckyHidden = () => hidden && !tourReveal;
 function subscribeNativeDeckyHidden(listener) {
-    listeners$e.add(listener);
-    return () => { listeners$e.delete(listener); };
+    listeners$f.add(listener);
+    return () => { listeners$f.delete(listener); };
 }
 function setNativeDeckyHidden(next) {
     const value = next === true;
     if (value === hidden)
         return false;
     hidden = value;
-    listeners$e.forEach(listener => { try {
+    listeners$f.forEach(listener => { try {
         listener();
     }
     catch { /* One consumer cannot block the rest. */ } });
@@ -53934,14 +54830,14 @@ function renderQamIcon(id, original = null, size = '1em', style) {
 
 let preferences = { version: 3, selected: ["Playhub"], icons: {}, order: [], hidden: [], updated_at: 0 };
 let snapshot$2 = { active: false, native: [], plugins: [] };
-const listeners$d = new Set();
+const listeners$e = new Set();
 const refreshers = new Set();
 let pending$3 = false;
-function notify$4() { if (pending$3)
-    return; pending$3 = true; void Promise.resolve().then(() => { pending$3 = false; listeners$d.forEach(fn => fn()); }); }
+function notify$5() { if (pending$3)
+    return; pending$3 = true; void Promise.resolve().then(() => { pending$3 = false; listeners$e.forEach(fn => fn()); }); }
 const getQamLayoutPreferences = () => preferences;
 const getQamLayoutSnapshot = () => snapshot$2;
-function subscribeQamLayout(fn) { listeners$d.add(fn); return () => { listeners$d.delete(fn); }; }
+function subscribeQamLayout(fn) { listeners$e.add(fn); return () => { listeners$e.delete(fn); }; }
 function setQamLayoutPreferences(value) {
     const strings = (items) => Array.isArray(items) ? [...new Set(items.filter((v) => typeof v === "string" && !!v))] : [];
     const next = { version: 3, selected: strings(value?.selected), order: strings(value?.order),
@@ -53952,7 +54848,7 @@ function setQamLayoutPreferences(value) {
         return;
     preferences = next;
     refreshers.forEach(fn => fn());
-    notify$4();
+    notify$5();
 }
 // Eternal Core (Core UI, docs/eternal/CORE-UI.md, "Plugin logos"): Core's own logo for the user's Eternal plugin forks,
 // set by index.tsx while Core UI is on. A user-chosen icon still wins; a plugin without a Core logo keeps its own.
@@ -53960,7 +54856,7 @@ let pluginIconFallback;
 function setQamPluginIconFallback(fallback) {
     pluginIconFallback = fallback;
     refreshers.forEach(fn => fn());
-    notify$4();
+    notify$5();
 }
 function icon(name, original) {
     let core;
@@ -54042,7 +54938,7 @@ function createQamLayoutRuntime(hook, nativeRender, ownId, refresh, inventory = 
             if (!snapshot$2.active || native.length !== snapshot$2.native.length || native.some((tab, index) => tab.key !== snapshot$2.native[index]?.key || tab.label !== snapshot$2.native[index]?.label || tab.icon !== snapshot$2.native[index]?.icon) || available.length !== snapshot$2.plugins.length
                 || available.some((p, i) => p.name !== snapshot$2.plugins[i]?.name || p.icon !== snapshot$2.plugins[i]?.icon)) {
                 snapshot$2 = { active: true, native, plugins: available };
-                notify$4();
+                notify$5();
             }
             const original = [...tabs];
             const placed = new Set();
@@ -54095,7 +54991,210 @@ function createQamLayoutRuntime(hook, nativeRender, ownId, refresh, inventory = 
             managedVisibility = next;
             records.add({ array: new globalThis.WeakRef(tabs), original, projected: [...tabs] });
         },
-        stop() { stopped = true; refreshers.delete(changed); restore(); snapshot$2 = { ...snapshot$2, active: false }; notify$4(); } };
+        stop() { stopped = true; refreshers.delete(changed); restore(); snapshot$2 = { ...snapshot$2, active: false }; notify$5(); } };
+}
+
+// Eternal Core 3.5.7 (docs/eternal/CORE-UI.md "HDR palette (3.5.7)"): the HDR palette's live half. Follows the agent's
+// HDR state (GET /core/display/hdr, a long poll, so a toggle or a new SDR white level reaches every document within about
+// a second), keeps the setting (Settings > Core > Display > HDR palette: Auto / Off, Steam's localStorage) and publishes
+// both on the hub coreUi.ts reads (core3507Hdr.ts HDR_HUB_KEY). Also the UI Tour's colour probes and the in-game swatch.
+// The long poll: 25 s a request; after a failure (no agent, an older agent without the endpoint) 5 s, doubling to 60 s.
+const HDR_POLL_WAIT_MS = 25000;
+const HDR_RETRY_MS = [5000, 10000, 20000, 40000, 60000];
+const storage$4 = () => { try {
+    return typeof localStorage === "undefined" ? undefined : localStorage;
+}
+catch {
+    return undefined;
+} };
+let state$2 = null;
+let choice$1 = (() => { try {
+    return hdrChoice(storage$4()?.getItem(HDR_PALETTE_SETTING_KEY));
+}
+catch {
+    return "auto";
+} })();
+const listeners$d = new Set();
+const notify$4 = () => { for (const listener of [...listeners$d]) {
+    try {
+        listener();
+    }
+    catch { /* One listener cannot stop the others. */ }
+} };
+const hdrPalette = {
+    state: () => state$2,
+    choice: () => choice$1,
+    setChoice(next) {
+        const value = hdrChoice(next);
+        try {
+            storage$4()?.setItem(HDR_PALETTE_SETTING_KEY, value);
+        }
+        catch { /* Kept for this session only. */ }
+        if (value === choice$1)
+            return;
+        choice$1 = value;
+        notify$4();
+    },
+    subscribe(listener) { listeners$d.add(listener); return () => { listeners$d.delete(listener); }; },
+    scale: () => activeScale(choice$1, state$2),
+};
+// Applies one answer; true when it changed what the palette does (on/off or the white level).
+function takeHdrAnswer(answer) {
+    const next = parseHdrDisplay(answer);
+    if (!next)
+        return false;
+    const changed = !state$2 || state$2.on !== next.on || state$2.sdrWhiteNits !== next.sdrWhiteNits || state$2.supported !== next.supported;
+    state$2 = next;
+    if (changed)
+        notify$4();
+    return changed;
+}
+// Starts the watch and publishes the hub; answers the stop.
+function installHdrPalette(deps = {}) {
+    const read = deps.read ?? readHdrDisplay;
+    const later = deps.later ?? ((run, ms) => setTimeout(run, ms));
+    const cancel = deps.cancel ?? ((handle) => clearTimeout(handle));
+    const host = globalThis;
+    const hub = { state: hdrPalette.state, choice: hdrPalette.choice, subscribe: hdrPalette.subscribe };
+    try {
+        host[HDR_HUB_KEY] = hub;
+    }
+    catch { /* coreUi.ts then keeps the SDR sheet. */ }
+    let stopped = false, failures = 0, timer;
+    const abort = typeof AbortController === "undefined" ? undefined : new AbortController();
+    const logChange = () => deps.log?.(`[Core HDR palette] ${state$2?.on ? `HDR on, SDR white ${state$2.sdrWhiteNits ?? "unknown"} nits, scale ${hdrPalette.scale().toFixed(3)}` : "HDR off: SDR palette"} (${choice$1})`);
+    const unsubscribe = hdrPalette.subscribe(logChange);
+    const loop = async () => {
+        if (stopped)
+            return;
+        let answer = null;
+        try {
+            answer = await read(state$2?.revision ?? -1, HDR_POLL_WAIT_MS, abort?.signal);
+        }
+        catch {
+            answer = null;
+        }
+        if (stopped)
+            return;
+        if (answer && parseHdrDisplay(answer)) {
+            failures = 0;
+            takeHdrAnswer(answer);
+            timer = later(() => void loop(), 50);
+            return;
+        }
+        const wait = HDR_RETRY_MS[Math.min(failures, HDR_RETRY_MS.length - 1)];
+        failures++;
+        timer = later(() => void loop(), wait);
+    };
+    void loop();
+    return () => {
+        stopped = true;
+        unsubscribe();
+        try {
+            abort?.abort();
+        }
+        catch { /* Gone. */ }
+        if (timer !== undefined) {
+            try {
+                cancel(timer);
+            }
+            catch { /* Gone. */ }
+        }
+        try {
+            if (host[HDR_HUB_KEY] === hub)
+                delete host[HDR_HUB_KEY];
+        }
+        catch { /* Gone. */ }
+    };
+}
+// ---- The UI Tour ----
+const mainRunning = () => { try {
+    const id = Number(globalThis.SteamUIStore?.MainRunningAppID ?? 0);
+    return Number.isFinite(id) && id > 0;
+}
+catch {
+    return false;
+} };
+const viewOf = (doc) => { const view = doc?.defaultView; return { dpr: Number(view?.devicePixelRatio) || 1, screenX: Number(view?.screenX) || 0, screenY: Number(view?.screenY) || 0 }; };
+// Big Picture's window among the documents: the widest.
+function mainDoc$1(docs) {
+    let best, width = 0;
+    for (const doc of docs) {
+        const w = Number(doc?.defaultView?.innerWidth) || 0;
+        if (w > width) {
+            best = doc;
+            width = w;
+        }
+    }
+    return best;
+}
+let swatch;
+// The block a capture's snapshot carries (coreUiTour.ts record, deps.colourProbe): a game capture's Play, the in-game
+// swatch while it is shown, and the HDR state. Undefined when the capture has nothing to measure.
+function tourColourProbe(snapshot, docs, route) {
+    const rects = [];
+    let lifted = false, drawn;
+    if (swatch && swatch.doc?.getElementById?.(SWATCH_ID)) {
+        rects.push(swatch.rect);
+        lifted = swatch.lifted;
+        drawn = swatch.drawn;
+    }
+    else {
+        const doc = mainDoc$1((() => { try {
+            return docs();
+        }
+        catch {
+            return [];
+        } })());
+        const play = doc ? playProbe(snapshot, viewOf(doc)) : undefined;
+        if (play) {
+            rects.push(play);
+            lifted = hdrSurfaceLifted({ title: String(doc?.title ?? ""), running: mainRunning(), route: route() });
+        }
+    }
+    if (!rects.length)
+        return undefined;
+    return { rects, hdr: hdrTourState(choice$1, state$2, lifted), ...(drawn ? { drawn } : {}) };
+}
+// The tour's finish: the HDR state for index.json.
+function tourHdrState() { return hdrTourState(choice$1, state$2, false); }
+// The in-game page's swatch: Core's crimson as Core's palette draws it in the overlay's Steam menu window (else the
+// overlay's own window), at a fixed place clear of the menu's rows. Removed by hideSwatch (and by the next show).
+function showSwatch(docs) {
+    hideSwatch();
+    const list = (Array.isArray(docs) ? docs : []).filter(doc => doc?.body && doc.defaultView);
+    const doc = list.find(d => /^MainMenu_/.test(String(d.title ?? ""))) ?? list.find(d => /^SP Overlay/.test(String(d.title ?? "")));
+    if (!doc)
+        return false;
+    try {
+        const surface = { title: String(doc.title ?? ""), running: mainRunning(), route: "" };
+        const drawn = hdrColourFor(CORE.crimson, surface);
+        const el = doc.createElement("div");
+        el.id = SWATCH_ID;
+        el.setAttribute("aria-hidden", "true");
+        el.style.cssText = `position:fixed;left:${SWATCH_INSET_PX.left}px;bottom:${SWATCH_INSET_PX.bottom}px;width:${SWATCH_CSS_PX}px;height:${SWATCH_CSS_PX}px;background:${drawn};z-index:2147483647;pointer-events:none;border-radius:0;`;
+        doc.body.appendChild(el);
+        const box = el.getBoundingClientRect();
+        const rect = physicalRect("swatch", { left: box.left + box.width * 0.25, top: box.top + box.height * 0.25, width: box.width * 0.5, height: box.height * 0.5 }, viewOf(doc));
+        if (!rect) {
+            el.remove();
+            return false;
+        }
+        swatch = { doc, rect, drawn, lifted: hdrSurfaceLifted(surface) };
+        return true;
+    }
+    catch {
+        hideSwatch();
+        return false;
+    }
+}
+function hideSwatch() {
+    const doc = swatch?.doc;
+    swatch = undefined;
+    try {
+        doc?.getElementById?.(SWATCH_ID)?.remove();
+    }
+    catch { /* Gone with its window. */ }
 }
 
 // 3.5.2: the load cost so far, or null (never a reason for the tour not to finish).
@@ -54111,7 +55210,7 @@ catch {
 //   (the PNG never shows it, as the snapshot toast never shows in its PNG).
 // - Input: while a tour runs every controller button is swallowed; B (and Escape on a keyboard) cancels.
 // - The results page: counts per status and every page with its status chip, Open folder, Close; plus one toast.
-const { ButtonItem: ButtonItem$e, PanelSectionRow: PanelSectionRow$f, Navigation: Navigation$i, showModal: showModal$h, ModalRoot: ModalRoot$6, Focusable: Focusable$F, DialogButton: DialogButton$v } = CompatUI;
+const { ButtonItem: ButtonItem$e, PanelSectionRow: PanelSectionRow$f, Navigation: Navigation$i, showModal: showModal$h, ModalRoot: ModalRoot$6, Focusable: Focusable$G, DialogButton: DialogButton$x } = CompatUI;
 const BUTTON_CANCEL = 2;
 const OVERLAY_ATTRIBUTE = "data-core-ui-tour";
 let running$2 = false;
@@ -55691,6 +56790,10 @@ function inGameTourDeps() {
         ...(typeof control.menuWalk === "function" ? { menuWalk: () => control.menuWalk() } : {}),
         ...(typeof control.handoffDryRun === "function" ? { handoffDryRun: () => control.handoffDryRun() } : {}),
         ...(typeof control.perfOverlayOn === "function" ? { perfOverlayOn: () => control.perfOverlayOn(), perfOverlayRestore: () => control.perfOverlayRestore() } : {}),
+        // 3.5.7 (item 2): the FPS and Compact captures (3.5.6 added the step but never handed it over, so neither was taken).
+        ...(typeof control.perfOverlayMode === "function" ? { perfOverlayMode: (level) => control.perfOverlayMode(level) } : {}),
+        // 3.5.7 (HDR palette): Core's crimson swatch in the overlay's Steam menu window (core3507HdrRuntime.ts).
+        ...(typeof control.docs === "function" ? { crimsonSwatch: { show: () => showSwatch(control.docs() ?? []), hide: () => hideSwatch() } } : {}),
     };
 }
 async function startUiTour(locale, resumeRun, options) {
@@ -55758,7 +56861,9 @@ async function startUiTour(locale, resumeRun, options) {
             menuLastDone: () => menuLastAt > 0 && Date.now() - menuLastAt >= MENU_DOWN_SETTLE_MS,
             menuWalk: () => menuWalk(),
             bootTimes: () => { const kept = globalThis[BOOT_CUE_KEY]; return kept && typeof kept === "object" ? kept : undefined; },
+            livingTimings: () => call("core_living_timings"), // 3.5.7
             homeFirstAt: () => { const at = Number(window[HOME_FIRST_KEY]); return Number.isFinite(at) ? at : undefined; },
+            baselineFacts: cueAt => call("core_baseline_facts", cueAt ?? null).then(answer => answer?.facts),
             launchProbe: () => readLaunchProbe(),
             openPowerMenu: typeof Navigation$i?.OpenPowerMenu === "function" ? () => Navigation$i.OpenPowerMenu() : undefined,
             openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
@@ -55823,7 +56928,8 @@ async function startUiTour(locale, resumeRun, options) {
                 step: (run, index, key, title) => call("ui_tour_step", run, index, key, title),
                 page: (run, index, key, title, route, snapshot, failure, warning, skipped) => call("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null, skipped ?? null),
                 // 3.5.2 (speed): the run also records what loading Core cost this session (coreLoadCost.ts).
-                finish: (run, wasCancelled) => call("ui_tour_finish", run, wasCancelled, safeLoadCost()),
+                // 3.5.7 (HDR palette): and the HDR state at the end (index.json "hdr").
+                finish: (run, wasCancelled) => call("ui_tour_finish", run, wasCancelled, safeLoadCost(), tourHdrState()),
             },
             steam,
             resume,
@@ -55854,6 +56960,8 @@ async function startUiTour(locale, resumeRun, options) {
             // 3.4.24 (AD17): the in-game pass reads the game overlay's menu windows too.
             capture: reason => coreUiSnapshotControl.captureNow(reason, inGame ? globalThis[INGAME_TOUR_CONTROL_KEY]?.docs?.() : undefined) ?? "",
             ...(inGame ? { inGame } : {}),
+            // 3.5.7 (HDR palette): Play's colour (and the in-game swatch's) sampled by the screenshot, with the HDR state.
+            colourProbe: (_key, snapshot) => tourColourProbe(snapshot, () => inGame ? [...lookupDocs(), ...(globalThis[INGAME_TOUR_CONTROL_KEY]?.docs?.() ?? [])] : lookupDocs(), () => mainPath(window)),
             perf: { start: startTourPerf },
             // 3.4.23 (AB1): the style A/B in the window that shows the Library (Big Picture's).
             styleAb: {
@@ -55987,7 +57095,7 @@ function TourResults({ summary, text, closeModal, close }) {
     return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    SP_JSX.jsxs(ModalRoot$6, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", ref: box, [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$a(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), summary.perf ? SP_JSX.jsx("div", { className: "core-tour-sub core-tour-perf", children: summary.perf }) : null, baselineOf(summary) ? SP_JSX.jsx("div", { className: "core-tour-sub core-tour-perf core-tour-baseline", children: baselineOf(summary) }) : null, summary.loadCost ? SP_JSX.jsx("div", { className: "core-tour-sub core-tour-perf", children: summary.loadCost }) : null, SP_JSX.jsx(Focusable$F, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$F, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$F, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$v, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$v, { onClick: done, children: text.close })] })] })] }));
+    SP_JSX.jsxs(ModalRoot$6, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", ref: box, [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$a(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), summary.perf ? SP_JSX.jsx("div", { className: "core-tour-sub core-tour-perf", children: summary.perf }) : null, baselineOf(summary) ? SP_JSX.jsx("div", { className: "core-tour-sub core-tour-perf core-tour-baseline", children: baselineOf(summary) }) : null, summary.loadCost ? SP_JSX.jsx("div", { className: "core-tour-sub core-tour-perf", children: summary.loadCost }) : null, SP_JSX.jsx(Focusable$G, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$G, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$G, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$x, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$x, { onClick: done, children: text.close })] })] })] }));
 }
 // 3.4.19 (W1): the fit, run a few times while Steam's modal settles (its open animation scales it) and on every resize.
 // The probe: a dialog that still does not fit after the last pass is logged.
@@ -57277,6 +58385,25 @@ const foundationCopy = {
 };
 for (const [language, table] of Object.entries(foundationCopy))
     Object.assign(copy$q[language] ?? {}, table);
+// 3.5.7 (docs/eternal/GAUNTLET-CONTAINMENT.md, "Containment (3.5.7)"): plugins held back after failed starts
+// (plugin-containment, the agent's GauntletContainment.cs). Core's voice: no loader, folder or plugin-system names.
+const CONTAINMENT_KEYS = ["r_contain", "cnStandDown", "cnSafe", "cnSkipped", "cnNoted", "cnNotedSafe", "cnNotedNext", "cnWatching", "cnCrashed", "cnHung", "cnLoop", "cnLeftOut", "cnNext", "cnUpdateWhy", "cnRetry", "cnReset", "cnUpdate"];
+const CONTAINMENT_WORDS = {
+    en: ["Plugin starts", "Core started without any plugins after three failed starts", "Core started without your other plugins after two failed starts", "Held back after failed starts: {names}", "All plugins loaded · {names} would have been held back", "All plugins loaded · the next start would have left your other plugins out", "{names}: held back at the next start", "Core is only watching for now: nothing was held back.", "{name}: stopped while starting, twice", "{name}: didn't finish starting, twice", "{name}: was starting when Core failed to start twice", "{name}: left out this start", "{name}: held back at the next start", "If it happens again, update plugin support.", "Try {name} again", "Load them again", "Update plugin support"],
+    it: ["Avvio dei plugin", "Core si è avviato senza plugin dopo tre avvii non riusciti", "Core si è avviato senza gli altri plugin dopo due avvii non riusciti", "Tenuti fuori dopo avvii non riusciti: {names}", "Tutti i plugin caricati · {names} sarebbero stati tenuti fuori", "Tutti i plugin caricati · il prossimo avvio avrebbe lasciato fuori gli altri plugin", "{names}: tenuti fuori al prossimo avvio", "Per ora Core osserva soltanto: non è stato tenuto fuori niente.", "{name}: si è fermato durante l'avvio, due volte", "{name}: non ha finito di avviarsi, due volte", "{name}: si stava avviando quando Core non è riuscito ad avviarsi due volte", "{name}: lasciato fuori in questo avvio", "{name}: tenuto fuori al prossimo avvio", "Se succede di nuovo, aggiorna il supporto ai plugin.", "Riprova {name}", "Caricali di nuovo", "Aggiorna il supporto ai plugin"],
+    es: ["Inicio de los plugins", "Core se inició sin plugins tras tres inicios fallidos", "Core se inició sin tus otros plugins tras dos inicios fallidos", "Apartados tras inicios fallidos: {names}", "Todos los plugins cargados · {names} se habrían apartado", "Todos los plugins cargados · el próximo inicio habría dejado fuera tus otros plugins", "{names}: apartados en el próximo inicio", "Por ahora Core solo observa: no se apartó nada.", "{name}: se detuvo al iniciarse, dos veces", "{name}: no terminó de iniciarse, dos veces", "{name}: se estaba iniciando cuando Core falló al iniciarse dos veces", "{name}: fuera en este inicio", "{name}: apartado en el próximo inicio", "Si vuelve a pasar, actualiza el soporte de plugins.", "Probar {name} otra vez", "Cargarlos de nuevo", "Actualizar el soporte de plugins"],
+    fr: ["Démarrage des plugins", "Core a démarré sans plugins après trois démarrages ratés", "Core a démarré sans tes autres plugins après deux démarrages ratés", "Mis de côté après des démarrages ratés : {names}", "Tous les plugins chargés · {names} auraient été mis de côté", "Tous les plugins chargés · le prochain démarrage aurait laissé tes autres plugins de côté", "{names} : mis de côté au prochain démarrage", "Pour l'instant, Core ne fait qu'observer : rien n'a été mis de côté.", "{name} : s'est arrêté au démarrage, deux fois", "{name} : n'a pas fini de démarrer, deux fois", "{name} : démarrait quand Core a raté deux démarrages", "{name} : laissé de côté pour ce démarrage", "{name} : mis de côté au prochain démarrage", "Si cela se reproduit, mets à jour la prise en charge des plugins.", "Réessayer {name}", "Les recharger", "Mettre à jour la prise en charge des plugins"],
+    de: ["Plugin-Start", "Core ist nach drei fehlgeschlagenen Starts ohne Plugins gestartet", "Core ist nach zwei fehlgeschlagenen Starts ohne deine anderen Plugins gestartet", "Nach fehlgeschlagenen Starts zurückgehalten: {names}", "Alle Plugins geladen · {names} wären zurückgehalten worden", "Alle Plugins geladen · der nächste Start hätte deine anderen Plugins weggelassen", "{names}: beim nächsten Start zurückgehalten", "Core beobachtet vorerst nur: Nichts wurde zurückgehalten.", "{name}: beim Starten beendet, zweimal", "{name}: Start nicht abgeschlossen, zweimal", "{name}: startete gerade, als Core zweimal nicht starten konnte", "{name}: bei diesem Start weggelassen", "{name}: beim nächsten Start zurückgehalten", "Wenn es wieder passiert, aktualisiere die Plugin-Unterstützung.", "{name} erneut versuchen", "Wieder laden", "Plugin-Unterstützung aktualisieren"],
+    pt: ["Início dos plugins", "O Core iniciou sem plugins após três inícios com falha", "O Core iniciou sem seus outros plugins após dois inícios com falha", "Deixados de fora após inícios com falha: {names}", "Todos os plugins carregados · {names} teriam ficado de fora", "Todos os plugins carregados · o próximo início teria deixado seus outros plugins de fora", "{names}: de fora no próximo início", "Por enquanto o Core só observa: nada ficou de fora.", "{name}: parou ao iniciar, duas vezes", "{name}: não terminou de iniciar, duas vezes", "{name}: estava iniciando quando o Core falhou ao iniciar duas vezes", "{name}: de fora neste início", "{name}: de fora no próximo início", "Se acontecer de novo, atualize o suporte a plugins.", "Tentar {name} de novo", "Carregar de novo", "Atualizar o suporte a plugins"],
+    uk: ["Запуск плагінів", "Core запустився без плагінів після трьох невдалих запусків", "Core запустився без інших ваших плагінів після двох невдалих запусків", "Відкладено після невдалих запусків: {names}", "Усі плагіни завантажено · {names} було б відкладено", "Усі плагіни завантажено · наступний запуск залишив би інші ваші плагіни осторонь", "{names}: буде відкладено під час наступного запуску", "Поки що Core лише спостерігає: нічого не відкладено.", "{name}: зупинився під час запуску, двічі", "{name}: не завершив запуск, двічі", "{name}: запускався, коли Core двічі не зміг запуститися", "{name}: пропущено під час цього запуску", "{name}: буде відкладено під час наступного запуску", "Якщо це повториться, оновіть підтримку плагінів.", "Спробувати {name} ще раз", "Завантажити знову", "Оновити підтримку плагінів"],
+    ru: ["Запуск плагинов", "Core запустился без плагинов после трёх неудачных запусков", "Core запустился без ваших других плагинов после двух неудачных запусков", "Отложены после неудачных запусков: {names}", "Все плагины загружены · {names} были бы отложены", "Все плагины загружены · следующий запуск оставил бы ваши другие плагины в стороне", "{names}: будут отложены при следующем запуске", "Пока Core только наблюдает: ничего не отложено.", "{name}: остановился при запуске, дважды", "{name}: не завершил запуск, дважды", "{name}: запускался, когда Core дважды не смог запуститься", "{name}: пропущен в этом запуске", "{name}: будет отложен при следующем запуске", "Если это повторится, обновите поддержку плагинов.", "Попробовать {name} снова", "Загрузить снова", "Обновить поддержку плагинов"],
+    zh: ["插件启动", "连续三次启动失败后，Core 在没有任何插件的情况下启动", "连续两次启动失败后，Core 在没有其他插件的情况下启动", "启动失败后暂停加载：{names}", "所有插件已加载 · 本会暂停加载 {names}", "所有插件已加载 · 下次启动本会跳过你的其他插件", "{names}：下次启动时暂停加载", "Core 目前只是观察：没有暂停任何插件。", "{name}：启动时停止，共两次", "{name}：未能完成启动，共两次", "{name}：Core 两次启动失败时它正在启动", "{name}：本次启动未加载", "{name}：下次启动时暂停加载", "如果再次发生，请更新插件支持。", "重试 {name}", "重新加载它们", "更新插件支持"],
+    ja: ["プラグインの起動", "3 回起動に失敗したため、Core はプラグインなしで起動しました", "2 回起動に失敗したため、Core は他のプラグインなしで起動しました", "起動の失敗で保留中: {names}", "すべてのプラグインを読み込みました · {names} は保留されるところでした", "すべてのプラグインを読み込みました · 次の起動では他のプラグインが外されるところでした", "{names}: 次の起動で保留", "Core は今のところ見守るだけです。何も保留していません。", "{name}: 起動中に止まりました（2 回）", "{name}: 起動が完了しませんでした（2 回）", "{name}: Core が 2 回起動に失敗したとき起動中でした", "{name}: 今回の起動では外しました", "{name}: 次の起動で保留", "また起きた場合は、プラグインのサポートを更新してください。", "{name} をもう一度試す", "もう一度読み込む", "プラグインのサポートを更新"],
+    ko: ["플러그인 시작", "세 번 시작에 실패해 Core가 플러그인 없이 시작했습니다", "두 번 시작에 실패해 Core가 다른 플러그인 없이 시작했습니다", "시작 실패로 보류됨: {names}", "모든 플러그인 로드됨 · {names}이(가) 보류될 뻔했습니다", "모든 플러그인 로드됨 · 다음 시작에서 다른 플러그인이 빠질 뻔했습니다", "{names}: 다음 시작에서 보류", "Core는 지금은 지켜보기만 합니다. 보류된 것은 없습니다.", "{name}: 시작 중 멈춤, 두 번", "{name}: 시작을 마치지 못함, 두 번", "{name}: Core가 두 번 시작에 실패할 때 시작 중이었음", "{name}: 이번 시작에서 제외됨", "{name}: 다음 시작에서 보류", "다시 발생하면 플러그인 지원을 업데이트하세요.", "{name} 다시 시도", "다시 로드", "플러그인 지원 업데이트"],
+    hi: ["प्लगइन शुरू होना", "तीन बार शुरू होने में विफल रहने के बाद Core बिना प्लगइन के शुरू हुआ", "दो बार शुरू होने में विफल रहने के बाद Core आपके दूसरे प्लगइन के बिना शुरू हुआ", "विफल शुरुआत के बाद रोके गए: {names}", "सभी प्लगइन लोड हुए · {names} को रोका जाता", "सभी प्लगइन लोड हुए · अगली शुरुआत में आपके दूसरे प्लगइन छोड़ दिए जाते", "{names}: अगली शुरुआत में रोके जाएँगे", "अभी Core सिर्फ़ देख रहा है: कुछ भी रोका नहीं गया।", "{name}: शुरू होते समय रुक गया, दो बार", "{name}: शुरू होना पूरा नहीं हुआ, दो बार", "{name}: जब Core दो बार शुरू नहीं हो सका, तब यह शुरू हो रहा था", "{name}: इस शुरुआत में छोड़ा गया", "{name}: अगली शुरुआत में रोका जाएगा", "अगर फिर से हो, तो प्लगइन सपोर्ट अपडेट करें।", "{name} फिर से आज़माएँ", "उन्हें फिर से लोड करें", "प्लगइन सपोर्ट अपडेट करें"],
+};
+for (const [language, words] of Object.entries(CONTAINMENT_WORDS))
+    Object.assign(copy$q[language] ?? {}, Object.fromEntries(CONTAINMENT_KEYS.map((key, i) => [key, words[i]])));
 // 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (fork-renames) and the retired Playhub Metadata
 // (metadata-retire, named "Core Metadata" as coreLabels.ts would show it).
 const retireCopy = {
@@ -57803,7 +58930,7 @@ function formatTime(value, locale, hour) {
 }
 const titles = {
     "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety", "update-check": "r_update", "steam-lab": "r_lab",
+    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "plugin-containment": "r_contain", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety", "update-check": "r_update", "steam-lab": "r_lab",
     // Console guards (ConsoleGuards.cs).
     display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
     "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -57981,6 +59108,29 @@ function rowValue(row, text, locale, now) {
             for (const line of storeShortcutItems(data))
                 details.push(line);
             return { value: fill$9(text.scFound, { n: Math.max(0, Number(data.count) || 0) }), details };
+        }
+        case "plugin-containment": {
+            // 3.5.7: what was held back after failed starts; in record mode a quiet note of what would have been.
+            const items = containmentItems(data);
+            for (const item of items)
+                details.push([fill$9(text[item.next ? "cnNext" : containmentReasons[item.reason] ?? "cnLeftOut"], { name: item.name }), item.error].filter(Boolean).join(" · "));
+            const names = (list) => Array.from(new Set(list.map(item => item.name))).slice(0, 4).join(", ");
+            if (row.state === "stand-down") {
+                details.push(text.cnUpdateWhy);
+                return { value: text.cnStandDown, details };
+            }
+            if (row.state === "safe")
+                return { value: text.cnSafe, details };
+            if (row.state === "skipped")
+                return { value: fill$9(text.cnSkipped, { names: names(items.filter(item => !item.next)) }), details };
+            if (data.containment === "record")
+                details.push(text.cnWatching);
+            const now = items.filter(item => !item.next), next = items.filter(item => item.next);
+            if (data.wouldBe === "safe" || data.wouldBe === "stand-down")
+                return { value: text.cnNotedSafe, details };
+            if (now.length)
+                return { value: fill$9(text.cnNoted, { names: names(now) }), details };
+            return { value: fill$9(text.cnNotedNext, { names: names(next) }), details };
         }
         case "plugin-failures": {
             // Mark IV: what the loader recorded (gauntlet-failures.json): each plugin with the stage it failed at, one masked line.
@@ -58423,6 +59573,28 @@ function tidyItems(data, text, locale = "en") {
 }
 // Mark IV: "Awesome Mix: its background part did not start · ModuleNotFoundError: ... · ×2", at most 12.
 const failureStages = { scan: "st_scan", load: "st_load", start: "st_start", frontend: "st_frontend", install: "st_install", uninstall: "st_uninstall" };
+// 3.5.7: the containment row's plugins (agent GauntletContainment.cs): "plugin" is the name Gauntlet's routes take,
+// "name" is what the TV shows.
+const CONTAINMENT_RETRY = "tv:containment-retry-";
+const CONTAINMENT_RESET = "tv:containment-reset";
+const CONTAINMENT_UPDATE = "decky-update";
+const containmentReasons = { "crashed-at-start": "cnCrashed", "hung-at-start": "cnHung", "boot-loop": "cnLoop", "safe-start": "cnLeftOut", "stand-down": "cnLeftOut" };
+function containmentItems(data) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => ({
+        plugin: clean$3(item?.plugin, 60), name: clean$3(item?.name, 60) || clean$3(item?.plugin, 60), reason: clean$3(item?.reason, 40),
+        next: item?.next === true, retry: item?.retry === true, core: item?.core === true, error: clean$3(item?.error, 160),
+    })).filter(item => item.plugin);
+}
+// The plugin a "Try <plugin> again" action names (its index in the row's items), from the answer Health shows.
+function containmentRetryPlugin(answer, id) {
+    if (!id.startsWith(CONTAINMENT_RETRY))
+        return undefined;
+    const index = Number(id.slice(CONTAINMENT_RETRY.length));
+    const row = (Array.isArray(answer?.rows) ? answer.rows : []).find(item => item?.id === "plugin-containment");
+    const item = row ? containmentItems(row.data ?? {})[index] : undefined;
+    return Number.isInteger(index) && item?.retry ? item.plugin : undefined;
+}
 function failureItems(data, text) {
     const items = Array.isArray(data.items) ? data.items : [];
     return items.slice(0, 12).map(item => {
@@ -58479,6 +59651,19 @@ function tidySkipped(result) {
 function rowActions(row, text, locale = "en") {
     const data = row.data ?? {};
     const actions = [];
+    if (row.id === "plugin-containment") {
+        // 3.5.7: "Try <plugin> again" and "Load them again" run in Quick Access (gauntletContainment.ts); Update plugin
+        // support is the agent's (Core Repair's job), offered on a stand-down.
+        containmentItems(data).forEach((item, index) => {
+            if (item.retry)
+                actions.push({ id: CONTAINMENT_RETRY + index, label: fill$9(text.cnRetry, { name: item.name }), fix: false });
+        });
+        if (row.state === "safe" || row.state === "stand-down")
+            actions.push({ id: CONTAINMENT_RESET, label: text.cnReset, fix: false });
+        if (row.state === "stand-down")
+            actions.push({ id: CONTAINMENT_UPDATE, label: text.cnUpdate, fix: false });
+        return actions;
+    }
     if (row.id === "store-shortcuts") {
         const items = storeShortcutItems(data);
         const count = Math.max(0, Number(data.count) || 0);
@@ -58842,7 +60027,7 @@ function backupDate(value, locale) {
 // (CoreCheckRow). While it runs every button press and key stops it (and is swallowed, so a press meant for the screen
 // the user expected never lands on the one the check put up). Only a failure raises a notification; pressing it opens
 // the details.
-const { ButtonItem: ButtonItem$d, PanelSectionRow: PanelSectionRow$e, Navigation: Navigation$h, showModal: showModal$g, ModalRoot: ModalRoot$5, Focusable: Focusable$E, DialogButton: DialogButton$u } = CompatUI;
+const { ButtonItem: ButtonItem$d, PanelSectionRow: PanelSectionRow$e, Navigation: Navigation$h, showModal: showModal$g, ModalRoot: ModalRoot$5, Focusable: Focusable$F, DialogButton: DialogButton$w } = CompatUI;
 const SHORTCUT_TYPE$2 = 1073741824;
 const MANUAL_GRACE_MS = 1500;
 let running$1 = false;
@@ -59119,10 +60304,10 @@ function CheckDetails({ report, locale, close, closeModal }) {
         closeModal();
     else
         close?.(); };
-    return (SP_JSX.jsxs(ModalRoot$5, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: detailsCss }), SP_JSX.jsxs("div", { className: "core-check", children: [SP_JSX.jsx("h1", { children: report.ok ? text.passed : report.failed.length ? problemLine(report.failed.length, locale) : text.title }), SP_JSX.jsx(Focusable$E, { "flow-children": "column", onCancelButton: done, children: CHECK_STEPS.map(key => {
+    return (SP_JSX.jsxs(ModalRoot$5, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: detailsCss }), SP_JSX.jsxs("div", { className: "core-check", children: [SP_JSX.jsx("h1", { children: report.ok ? text.passed : report.failed.length ? problemLine(report.failed.length, locale) : text.title }), SP_JSX.jsx(Focusable$F, { "flow-children": "column", onCancelButton: done, children: CHECK_STEPS.map(key => {
                             const step = report.steps.find(item => item.key === key);
-                            return SP_JSX.jsxs(Focusable$E, { className: "core-check-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: stepName(key, locale) }), step && !step.ok && step.reason ? SP_JSX.jsx("div", { className: "core-check-why", children: step.reason }) : null] }), SP_JSX.jsx("span", { className: step && !step.ok ? "bad" : "", children: !step ? text.notRun : step.ok ? text.ok : text.failed })] }, key);
-                        }) }), lastFolder ? SP_JSX.jsx("div", { className: "core-check-sub", children: fillCheck(text.screenshots, { folder: lastFolder }) }) : null, SP_JSX.jsx(Focusable$E, { "flow-children": "column", onCancelButton: done, children: SP_JSX.jsx(DialogButton$u, { onClick: done, children: text.close }) })] })] }));
+                            return SP_JSX.jsxs(Focusable$F, { className: "core-check-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: stepName(key, locale) }), step && !step.ok && step.reason ? SP_JSX.jsx("div", { className: "core-check-why", children: step.reason }) : null] }), SP_JSX.jsx("span", { className: step && !step.ok ? "bad" : "", children: !step ? text.notRun : step.ok ? text.ok : text.failed })] }, key);
+                        }) }), lastFolder ? SP_JSX.jsx("div", { className: "core-check-sub", children: fillCheck(text.screenshots, { folder: lastFolder }) }) : null, SP_JSX.jsx(Focusable$F, { "flow-children": "column", onCancelButton: done, children: SP_JSX.jsx(DialogButton$w, { onClick: done, children: text.close }) })] })] }));
 }
 function showCheckDetails(report, locale) {
     if (typeof showModal$g !== "function" || !ModalRoot$5)
@@ -59431,7 +60616,22 @@ function findInstalledPlugin(plugin, installed) {
     const identities = new Set([plugin.name, plugin.installFolder, ...plugin.aliases].map(normalizePluginIdentity).filter(Boolean));
     return installed.find((candidate) => identities.has(normalizePluginIdentity(candidate.name)));
 }
+// Core 3.5.7 (independence, docs/eternal/ARCHITECTURE-NOTES.md "Pinned third-party plugins"): the third-party plugins
+// Core relies on are pinned. Core's store never offers an update over them, whatever version a catalog names, so a
+// change upstream (or an upstream catalog copied into the content branch) cannot replace the build Core was tested
+// with. CSS Loader: Core's setup bundles the Windows build (2.1.5, SHA-256 pinned in CssLoaderInstallService);
+// SteamGridDB: the Decky plugin as installed. A pinned plugin that is not installed can still be installed.
+const PINNED_THIRD_PARTY_PLUGINS = [
+    { id: "css-loader", identities: ["cssloader", "sdhcssloader", "deckthemessdhcssloader"] },
+    { id: "steamgriddb", identities: ["steamgriddb", "deckysteamgriddb", "steamgriddbdeckysteamgriddb"] },
+];
+function pinnedThirdPartyPlugin(plugin) {
+    const identities = new Set([plugin.name, plugin.installFolder, plugin.repository, ...(plugin.aliases ?? [])].map(normalizePluginIdentity).filter(Boolean));
+    return PINNED_THIRD_PARTY_PLUGINS.find((pin) => pin.identities.some((identity) => identities.has(identity)))?.id;
+}
 function pluginHasUpdate(plugin, installed) {
+    if (pinnedThirdPartyPlugin(plugin))
+        return false;
     const local = findInstalledPlugin(plugin, installed);
     return Boolean(local?.version && plugin.version && compareVersions(plugin.version, local.version) > 0 && resolveInstallArtifact(plugin));
 }
@@ -60478,16 +61678,14 @@ async function runUpdateSmoke(deps, meta) {
     const beat = Number(conditions?.heartbeatAgoSeconds);
     const installed = safe$3(() => deps.installedPlugins(), []);
     const own = installed.some(name => deps.ownPluginNames.includes(name));
+    // 3.5.7 (item 3, core3507.ts pluginStep3507): the agent's Decky verdict fails the step only when it says NotLoaded;
+    // NotApplicable or Waiting (the agent has not yet observed Gaming Mode) defer to the heartbeat, Core's plugin's own proof.
     if (!conditions?.ok)
         add("plugin", "skipped", "the agent did not answer");
-    else if (conditions.decky !== "Healthy")
-        add("plugin", "failed", `Big Picture's plugins are ${String(conditions.decky ?? "unknown").slice(0, 24)}`);
-    else if (!(Number.isFinite(beat) && beat <= HEARTBEAT_MAX_SECONDS))
-        add("plugin", "failed", Number.isFinite(beat) ? `no heartbeat for ${Math.round(beat)} s` : "no heartbeat yet");
-    else if (installed.length > 0 && !own)
-        add("plugin", "failed", "Core's plugin is not in the installed list");
-    else
-        add("plugin", "ok");
+    else {
+        const step = pluginStep3507({ decky: conditions.decky, heartbeatAgoSeconds: Number.isFinite(beat) ? beat : undefined, maxSeconds: HEARTBEAT_MAX_SECONDS, ownListed: installed.length === 0 || own });
+        add("plugin", step.status, step.reason);
+    }
     // 4. Core UI's mark.
     const marked = safe$3(() => deps.dom.coreUiMarked(), false);
     add("core-ui", marked === undefined ? "skipped" : marked ? "ok" : "failed", marked === undefined ? "Core UI is off" : marked ? undefined : "Big Picture's page carries no Core UI mark");
@@ -63162,10 +64360,10 @@ function losslessCaptureLabel(locale, state) {
     return index < 0 ? "" : (rows$6[aliases[key] ?? key] ?? rows$6.en)[index];
 }
 
-const { DialogButton: DialogButton$t, Focusable: Focusable$D } = CompatUI;
+const { DialogButton: DialogButton$v, Focusable: Focusable$E } = CompatUI;
 function ControlSection({ id, title, icon, children, collapsed, onToggle, locale }) {
     const copy = controlLocale(locale);
-    return SP_JSX.jsxs(Focusable$D, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$t, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$D, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
+    return SP_JSX.jsxs(Focusable$E, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$v, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$E, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
 }
 
 /** One writer per independent setting/resource; callbacks receive only current results. */
@@ -63500,7 +64698,10 @@ function createLivePerformanceController(deps) {
     const options = (value) => ({ enabled: value.enabled,
         detail: value.detail, corner: value.corner, transparent: value.transparent, refreshMs: 20, textColor: value.textColor ?? "white",
         ...(value.align ? { align: value.align } : {}), ...(value.surface ? { surface: value.surface } : {}), ...(typeof value.lsfg === "string" ? { lsfg: value.lsfg } : {}) });
-    const matches = (a, b) => Object.keys(options(a)).every(key => a[key] === b[key]);
+    // 3.5.7 (item 2, the same rule as core3507.ts lsfgSame; this file stays import-free): the agent keeps "no pill" as
+    // null, the plugin sends ""; the same choice.
+    const lsfgSame = (a, b) => (typeof a === "string" ? a : "") === (typeof b === "string" ? b : "");
+    const matches = (a, b) => Object.keys({ ...options(a), ...options(b) }).every(key => key === "lsfg" ? lsfgSame(a.lsfg, b.lsfg) : a[key] === b[key]);
     function serial(work) {
         const result = queue.catch(() => { }).then(work);
         queue = result.catch(() => { });
@@ -69948,7 +71149,7 @@ const language$2 = (locale) => { const l = String(locale || "en").toLowerCase().
 const achieveWords3504 = (locale) => words$2[language$2(locale)] ?? words$2.en;
 const fill3504 = (template, values) => template.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));
 
-const { Focusable: Focusable$C, ToggleField: ToggleField$g, ButtonItem: ButtonItem$c, Navigation: Navigation$f } = CompatUI;
+const { Focusable: Focusable$D, ToggleField: ToggleField$g, ButtonItem: ButtonItem$c, Navigation: Navigation$f } = CompatUI;
 const SHORTCUT_BASE$2 = 0x80000000;
 const backend = (method, ...args) => call(method, ...args);
 // ---- shared state (the tour reads it) ----
@@ -70032,10 +71233,10 @@ function CoreLocalTrophiesCard({ name, platform, locale }) {
     // Unlocked first (newest first), then the rest; at most 24 rows on the card.
     const rows = [...game.items].sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || b.at - a.at).slice(0, 24);
     const lastAt = game.lastAt;
-    return SP_JSX.jsxs("div", { className: "core-trophies3504", "data-core-trophies3504": game.source, children: [SP_JSX.jsx("style", { children: CARD_CSS }), SP_JSX.jsxs("div", { className: "core-trophies3504-head", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("span", { className: "core-trophies3504-chip", children: SOURCE_CHIPS[game.source] }), words.cardTitle] }), SP_JSX.jsx("span", { children: fill3504(words.cardLine, { earned: game.unlocked, total: game.total, pct }) })] }), SP_JSX.jsx("div", { className: "core-trophies3504-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsx(Focusable$C, { "flow-children": "column", children: rows.map(item => {
+    return SP_JSX.jsxs("div", { className: "core-trophies3504", "data-core-trophies3504": game.source, children: [SP_JSX.jsx("style", { children: CARD_CSS }), SP_JSX.jsxs("div", { className: "core-trophies3504-head", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("span", { className: "core-trophies3504-chip", children: SOURCE_CHIPS[game.source] }), words.cardTitle] }), SP_JSX.jsx("span", { children: fill3504(words.cardLine, { earned: game.unlocked, total: game.total, pct }) })] }), SP_JSX.jsx("div", { className: "core-trophies3504-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsx(Focusable$D, { "flow-children": "column", children: rows.map(item => {
                     const tier = item.unlocked ? gradeTier(item, game.mastered && !game.platinum && item.at === lastAt) : "progress";
                     const pill = rarityStyle(tier).pill ? pillLabel(tier, locale) : "";
-                    return SP_JSX.jsxs(Focusable$C, { className: "core-trophies3504-row", focusable: true, [RARITY_ATTRIBUTE]: tier, children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [item.title || words.hiddenRow, pill ? SP_JSX.jsx("span", { className: "core-rarity-pill", children: pill }) : null, item.description ? SP_JSX.jsx("small", { children: item.description }) : null] })] }, `${game.setId}-${item.id}`);
+                    return SP_JSX.jsxs(Focusable$D, { className: "core-trophies3504-row", focusable: true, [RARITY_ATTRIBUTE]: tier, children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [item.title || words.hiddenRow, pill ? SP_JSX.jsx("span", { className: "core-rarity-pill", children: pill }) : null, item.description ? SP_JSX.jsx("small", { children: item.description }) : null] })] }, `${game.setId}-${item.id}`);
                 }) })] });
 }
 const CARD_ID = "core.trophies3504";
@@ -70139,7 +71340,7 @@ function AchievementSourcesSettings({ locale }) {
             }), message && SP_JSX.jsx(Note$1, { text: message }), SP_JSX.jsx(ToggleField$g, { bottomSeparator: "none", label: words.online, description: words.onlineHint, checked: false, disabled: true, onChange: () => undefined })] });
 }
 
-const { Focusable: Focusable$B, Navigation: Navigation$e } = CompatUI;
+const { Focusable: Focusable$C, Navigation: Navigation$e } = CompatUI;
 // Steam's achievement progress cache (index.tsx hands in its finder: it is a Steam store found by module search).
 let progressSource = () => undefined;
 function setAchievementProgressSource(source) { progressSource = source; }
@@ -70483,12 +71684,12 @@ function CoreAchievementsTab({ locale }) {
     // 3.4.21 (Y3): the next achievements to earn count as something to show (3.4.20 hid them behind this line).
     const shown = recent.length + closest.length + next.length;
     if (data && !shown && settled)
-        return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": "0", children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsx(Focusable$B, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": String(shown), children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsxs(Focusable$B, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), monthLine] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$B, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
+        return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": "0", children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsx(Focusable$C, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", ...diag, "data-core-achtab-shown": String(shown), children: [SP_JSX.jsx("style", { children: css$g }), SP_JSX.jsxs(Focusable$C, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), monthLine] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$C, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
                                     const pct = percentOf(entry);
-                                    return SP_JSX.jsxs(Focusable$B, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
-                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: next.length ? text.nextToEarn : text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$B, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$B, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), [RARITY_ATTRIBUTE]: unlockTier(unlock), children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsxs("div", { className: "core-ach-unlock", children: [unlock.name, SP_JSX.jsx(RarityPill, { tier: unlockTier(unlock), locale: locale })] }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText$1(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
-                                : next.length ? SP_JSX.jsx(Focusable$B, { className: "core-ach-strip", "flow-children": "row", children: next.map((entry, i) => SP_JSX.jsxs(Focusable$B, { className: "core-ach-row core-ach-next", focusable: true, "aria-label": `${entry.name}, ${entry.game}`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), [RARITY_ATTRIBUTE]: "progress", children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), entry.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: entry.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: entry.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), [entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")] })] })] }, `next-${entry.appId ?? entry.game}-${entry.name}-${i}`)) })
+                                    return SP_JSX.jsxs(Focusable$C, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
+                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: next.length ? text.nextToEarn : text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$C, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$C, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), [RARITY_ATTRIBUTE]: unlockTier(unlock), children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsxs("div", { className: "core-ach-unlock", children: [unlock.name, SP_JSX.jsx(RarityPill, { tier: unlockTier(unlock), locale: locale })] }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText$1(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
+                                : next.length ? SP_JSX.jsx(Focusable$C, { className: "core-ach-strip", "flow-children": "row", children: next.map((entry, i) => SP_JSX.jsxs(Focusable$C, { className: "core-ach-row core-ach-next", focusable: true, "aria-label": `${entry.name}, ${entry.game}`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), [RARITY_ATTRIBUTE]: "progress", children: [SP_JSX.jsx("span", { className: "core-rarity-bar", "aria-hidden": "true" }), entry.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: entry.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: entry.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), [entry.game, entry.rarity !== undefined ? text.players.replace("{n}", String(Math.round(entry.rarity * 10) / 10)) : ""].filter(Boolean).join(" · ")] })] })] }, `next-${entry.appId ?? entry.game}-${entry.name}-${i}`)) })
                                     : SP_JSX.jsx("p", { className: "core-ach-quiet", children: data && settled ? (closest.length ? text.noUnlocksClosest : text.noUnlocks) : "…" })] })] })] });
 }
 
@@ -70515,7 +71716,23 @@ function FiX (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"polyline","attr":{"points":"22 12 18 12 15 21 9 3 6 12 2 12"},"child":[]}]})(props);
 }
 
-const SHORTCUT_ORDER_STORAGE_KEY = "playhub.dashboard.shortcut-order.v1";
+// Identity layer 6, storage keys (3.5.7, docs/eternal/REBRAND.md): Core's key; the Playhub key is read once and copied
+// (copy-only, never removed) so a rollback to 3.5.6 still finds its own. Drop the fallback in the release after 3.5.7.
+const SHORTCUT_ORDER_STORAGE_KEY = "core.dashboard.shortcut-order.v1";
+const LEGACY_SHORTCUT_ORDER_STORAGE_KEY = "playhub.dashboard.shortcut-order.v1";
+function readCopied(storage, key, legacy) {
+    const value = storage.getItem(key);
+    if (value !== null)
+        return value;
+    const old = storage.getItem(legacy);
+    if (old !== null) {
+        try {
+            storage.setItem(key, old);
+        }
+        catch { /* Read-only storage: the old key still answers. */ }
+    }
+    return old;
+}
 function uniqueIds(values) {
     const seen = new Set();
     const output = [];
@@ -70532,7 +71749,7 @@ function readShortcutOrder(storage) {
     if (!storage)
         return [];
     try {
-        const parsed = JSON.parse(storage.getItem(SHORTCUT_ORDER_STORAGE_KEY) ?? "[]");
+        const parsed = JSON.parse(readCopied(storage, SHORTCUT_ORDER_STORAGE_KEY, LEGACY_SHORTCUT_ORDER_STORAGE_KEY) ?? "[]");
         return Array.isArray(parsed) ? uniqueIds(parsed) : [];
     }
     catch {
@@ -71016,8 +72233,8 @@ function createIconStore(source, now = Date.now, log = () => { }) {
 //     asks first).
 // The owner's design rules: tiles sit on the Starfield (no box); only the focused tile gets the grey plate, with the
 // short crimson line inside it.
-const { Focusable: Focusable$A, GamepadButton: GamepadButton$2, TextField: TextField$9, ToggleField: ToggleField$f, showModal: showModal$e, ConfirmModal: ConfirmModal$b } = CompatUI;
-const { useCallback: useCallback$4, useEffect: useEffect$9, useRef: useRef$4, useState: useState$9 } = _global_SP_REACT;
+const { Focusable: Focusable$B, GamepadButton: GamepadButton$2, TextField: TextField$9, ToggleField: ToggleField$f, showModal: showModal$e, ConfirmModal: ConfirmModal$b } = CompatUI;
+const { useCallback: useCallback$4, useEffect: useEffect$a, useRef: useRef$4, useState: useState$a } = _global_SP_REACT;
 const APPS_PROGRAMS_MAX = 180;
 const APPS_PROGRAMS_WAIT_MS = 22000;
 // 3.4.19 (W20): the Add app slot's look.
@@ -71385,9 +72602,9 @@ function stop(event) { try {
 catch { /* Steam's own. */ } }
 function AppOptions({ shortcut, locale, onName, onSdl3, onHide }) {
     const copy = tasksCopy(locale);
-    const [name, setName] = useState$9(shortcut.name);
-    const [sdl3, setSdl3] = useState$9(shortcut.sdl3NativeControllerEnabled === true);
-    const [hide, setHide] = useState$9(false);
+    const [name, setName] = useState$a(shortcut.name);
+    const [sdl3, setSdl3] = useState$a(shortcut.sdl3NativeControllerEnabled === true);
+    const [hide, setHide] = useState$a(false);
     return SP_JSX.jsxs("div", { className: "core-app-options", children: [SP_JSX.jsx(TextField$9, { value: name, onChange: (event) => { setName(event.target.value); onName(event.target.value); }, style: { width: "100%", minWidth: 0 } }), SP_JSX.jsx(ToggleField$f, { label: copy.sdl3, description: copy.sdl3Description, checked: sdl3, onChange: (on) => { setSdl3(on); onSdl3(on); } }), onHide ? SP_JSX.jsx(ToggleField$f, { label: appsWords3428(locale).hide, checked: hide, onChange: (on) => { setHide(on); onHide(on); } }) : null] });
 }
 // An icon that fails to load gives way to the tile's glyph (3.4.24, AD8: a Steam icon URL can 404).
@@ -71397,7 +72614,7 @@ function TileIcon({ src, Fallback }) {
     return failed ? SP_JSX.jsx(Fallback, {}) : SP_JSX.jsx("img", { src: src, alt: "", onError: () => setFailed(true) });
 }
 function AppTile({ id, title, icon, Fallback = FiGrid, moving, words, onPress, onMove, onOptions, onDirection, onCancelMove }) {
-    return SP_JSX.jsxs(Focusable$A, { className: "core-app-tile", "data-core-app-id": id, ...(moving ? { "data-core-app-moving": "" } : {}), onActivate: moving ? undefined : onPress, onButtonDown: (event) => { const direction = directionOf(event?.detail?.button); if (moving && direction && onDirection) {
+    return SP_JSX.jsxs(Focusable$B, { className: "core-app-tile", "data-core-app-id": id, ...(moving ? { "data-core-app-moving": "" } : {}), onActivate: moving ? undefined : onPress, onButtonDown: (event) => { const direction = directionOf(event?.detail?.button); if (moving && direction && onDirection) {
             stop(event);
             onDirection(event, direction);
         } }, onSecondaryButton: onMove ? (event) => { stop(event); onMove(); } : undefined, onOptionsButton: !moving && onOptions ? (event) => { stop(event); onOptions(); } : undefined, onCancelButton: moving && onCancelMove ? onCancelMove : undefined, onOKActionDescription: moving ? undefined : words.open, onSecondaryActionDescription: onMove ? words.move : undefined, onOptionsActionDescription: !moving && onOptions ? words.options : undefined, onCancelActionDescription: moving ? words.cancel : undefined, children: [icon ? SP_JSX.jsx(TileIcon, { src: icon, Fallback: Fallback }) : SP_JSX.jsx(Fallback, {}), SP_JSX.jsx("div", { className: "core-app-name", children: title })] });
@@ -71405,13 +72622,13 @@ function AppTile({ id, title, icon, Fallback = FiGrid, moving, words, onPress, o
 function AppsHomeTab({ locale }) {
     const copy = tasksCopy(locale);
     const words = core345Copy(locale);
-    const [shortcuts, setShortcuts] = useState$9([]);
-    const [library, setLibrary] = useState$9(false);
-    const [programs, setPrograms] = useState$9([]);
-    const [loading, setLoading] = useState$9(false);
-    const [moving, setMoving] = useState$9(null);
+    const [shortcuts, setShortcuts] = useState$a([]);
+    const [library, setLibrary] = useState$a(false);
+    const [programs, setPrograms] = useState$a([]);
+    const [loading, setLoading] = useState$a(false);
+    const [moving, setMoving] = useState$a(null);
     // 3.4.28 (AZ1): the tiles hidden from Apps (Steam's localStorage, core.ui.apps-hidden).
-    const [hidden, setHiddenList] = useState$9(() => readHiddenApps3428(storage$2()));
+    const [hidden, setHiddenList] = useState$a(() => readHiddenApps3428(storage$2()));
     const keepHidden = (next) => setHiddenList(writeHiddenApps3428(storage$2(), next));
     const words3428 = appsWords3428(locale);
     const before = useRef$4([]);
@@ -71419,22 +72636,22 @@ function AppsHomeTab({ locale }) {
     const grid = useRef$4(null);
     const gridElement = () => (grid.current?.getElement?.() ?? grid.current);
     // 3.4.27 (AV7): the grid waits for its inputs (appsReady3427), then fades in once after its first paint.
-    const [listed, setListed] = useState$9(false);
-    const [told, setTold] = useState$9({ asked: 0, told: 0 });
-    const [waited, setWaited] = useState$9(false);
-    const [shown, setShown] = useState$9(false);
+    const [listed, setListed] = useState$a(false);
+    const [told, setTold] = useState$a({ asked: 0, told: 0 });
+    const [waited, setWaited] = useState$a(false);
+    const [shown, setShown] = useState$a(false);
     const refresh = useCallback$4(async () => {
         const found = await listShortcuts().catch(() => []);
         setShortcuts(applyShortcutOrder(found, readShortcutOrder(storage$2())));
         setListed(true);
     }, []);
-    useEffect$9(() => { const timer = window.setTimeout(() => setWaited(true), APPS_READY_MAX_MS); return () => window.clearTimeout(timer); }, []);
-    useEffect$9(() => { void refresh(); }, [refresh]);
+    useEffect$a(() => { const timer = window.setTimeout(() => setWaited(true), APPS_READY_MAX_MS); return () => window.clearTimeout(timer); }, []);
+    useEffect$a(() => { void refresh(); }, [refresh]);
     // 3.4.26 (AN1): Steam holds a shortcut's exe only once its details were asked for: ask for each shortcut's (at most
     // 200), then draw again, so a ROM or an imported game never stays on the page as an app.
-    const [, setFactsSeen] = useState$9(0);
+    const [, setFactsSeen] = useState$a(0);
     const facts = useRef$4(new Map());
-    useEffect$9(() => {
+    useEffect$a(() => {
         const apps = window.SteamClient?.Apps;
         if (typeof apps?.RegisterForAppDetails !== "function")
             return;
@@ -71541,7 +72758,7 @@ function AppsHomeTab({ locale }) {
     };
     // 3.4.27 (AV7): readiness and the one fade-in (hooks before any early return).
     const ready = appsReady3427({ listed, asked: told.asked, told: told.told, waitedMs: waited ? APPS_READY_MAX_MS : 0 });
-    useEffect$9(() => {
+    useEffect$a(() => {
         if (!ready || shown)
             return;
         let second = 0;
@@ -71550,9 +72767,9 @@ function AppsHomeTab({ locale }) {
             window.cancelAnimationFrame(second); };
     }, [ready, shown]);
     if (library)
-        return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "library", children: [SP_JSX.jsx("style", { children: css$f }), SP_JSX.jsxs("div", { className: "core-apps-head", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }), loading ? SP_JSX.jsxs(Focusable$A, { className: "core-apps-wait", focusable: true, onCancelButton: closeLibrary, role: "status", children: [SP_JSX.jsx("i", {}), copy.loadingApps] })
-                    : !programs.length ? SP_JSX.jsxs(Focusable$A, { className: "core-apps-empty", focusable: true, onCancelButton: closeLibrary, children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("b", { children: copy.noApps })] })
-                        : SP_JSX.jsx(Focusable$A, { className: "core-apps-grid", "flow-children": "grid", onCancelButton: closeLibrary, onCancelActionDescription: copy.cancel, children: programs.map(program => SP_JSX.jsx(AppTile, { id: `program:${program.kind}:${program.target}`, title: program.name, icon: iconSource$1(program.iconBase64), words: { open: copy.addApp }, onPress: () => void addShortcut$1(program.target, program.name, program.kind).then(() => { void refresh(); closeLibrary(); }) }, `${program.kind}-${program.target}`)) })] });
+        return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "library", children: [SP_JSX.jsx("style", { children: css$f }), SP_JSX.jsxs("div", { className: "core-apps-head", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }), loading ? SP_JSX.jsxs(Focusable$B, { className: "core-apps-wait", focusable: true, onCancelButton: closeLibrary, role: "status", children: [SP_JSX.jsx("i", {}), copy.loadingApps] })
+                    : !programs.length ? SP_JSX.jsxs(Focusable$B, { className: "core-apps-empty", focusable: true, onCancelButton: closeLibrary, children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("b", { children: copy.noApps })] })
+                        : SP_JSX.jsx(Focusable$B, { className: "core-apps-grid", "flow-children": "grid", onCancelButton: closeLibrary, onCancelActionDescription: copy.cancel, children: programs.map(program => SP_JSX.jsx(AppTile, { id: `program:${program.kind}:${program.target}`, title: program.name, icon: iconSource$1(program.iconBase64), words: { open: copy.addApp }, onPress: () => void addShortcut$1(program.target, program.name, program.kind).then(() => { void refresh(); closeLibrary(); }) }, `${program.kind}-${program.target}`)) })] });
     // 3.4.26 (AN1): every app in Steam, always (not only while Core has none of its own). 3.4.27 (AS3, AV7): the rule above
     // homeSteamApps3427; drawn once its inputs are in (appsReady3427).
     if (!ready)
@@ -71564,7 +72781,7 @@ function AppsHomeTab({ locale }) {
         .filter(app => isCouchApp3428(app, isMediaAppName) && !hiddenIds.has(`steam:${app.appid}`));
     const ownApps = shortcuts.filter(item => !isUtilityApp3428(item.name) && !hiddenIds.has(item.id));
     const empty = !ownApps.length && !media.length;
-    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), "data-core-apps-in": shown ? "1" : "0", children: [SP_JSX.jsx("style", { children: css$f }), empty ? SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }) : null, SP_JSX.jsxs(Focusable$A, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [ownApps.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id)), media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", "data-core-apps-kind": app.kind, style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, icon: steamAppIcon(app.appid), words: { open: copy.open, options: copy.options }, onPress: () => runSteamApp(app.appid), onOptions: () => hideOptions({ id: `steam:${app.appid}`, name: app.name }) }) }, `steam-${app.appid}`)), SP_JSX.jsx(AppTile, { id: "task-manager", title: hubCopy(locale).switcher, Fallback: FiActivity, words: { open: copy.open }, onPress: () => { openTaskManager3426(); } }), SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp, options: words3428.hidden }, onPress: () => void openLibrary(), onOptions: showHidden })] })] });
+    return SP_JSX.jsxs("div", { className: "core-apps", "data-core-apps": "apps", "data-core-apps-steam": String(media.length), "data-core-apps-in": shown ? "1" : "0", children: [SP_JSX.jsx("style", { children: css$f }), empty ? SP_JSX.jsxs("div", { className: "core-apps-empty", role: "status", "data-core-apps-empty": "", children: [SP_JSX.jsx("b", { children: words.appsEmptyTitle }), SP_JSX.jsx("span", { children: words.appsEmptyBody })] }) : null, SP_JSX.jsxs(Focusable$B, { ref: grid, className: "core-apps-grid", "flow-children": "grid", children: [ownApps.map(shortcut => SP_JSX.jsx(AppTile, { id: shortcut.id, title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), moving: moving === shortcut.id, words: { open: copy.open, move: moving === shortcut.id ? copy.placeApp : copy.moveApp, options: copy.options, cancel: copy.cancel }, onPress: () => void launchOverlayShortcut(shortcut.id), onMove: () => toggleMove(shortcut.id), onOptions: () => options(shortcut), onDirection: (_event, direction) => moveTo(shortcut.id, direction), onCancelMove: cancelMove }, shortcut.id)), media.map(app => SP_JSX.jsx("div", { "data-core-apps-steam-tile": "", "data-core-apps-kind": app.kind, style: { display: "contents" }, children: SP_JSX.jsx(AppTile, { id: `steam:${app.appid}`, title: app.name, icon: steamAppIcon(app.appid), words: { open: copy.open, options: copy.options }, onPress: () => runSteamApp(app.appid), onOptions: () => hideOptions({ id: `steam:${app.appid}`, name: app.name }) }) }, `steam-${app.appid}`)), SP_JSX.jsx(AppTile, { id: "task-manager", title: hubCopy(locale).switcher, Fallback: FiActivity, words: { open: copy.open }, onPress: () => { openTaskManager3426(); } }), SP_JSX.jsx(AppTile, { id: "add", title: copy.addApp, Fallback: FiPlus, words: { open: copy.addApp, options: words3428.hidden }, onPress: () => void openLibrary(), onOptions: showHidden })] })] });
 }
 
 // Eternal Core 3.3.9: the Consoles tab's tiles (docs/eternal/CORE-UI.md, "The Consoles tab"). Every console in the
@@ -72440,7 +73657,7 @@ function wantConsoleHeroes(slugs) {
 // 3.4.23 (AA1): a club pick's tag on the Consoles row, a frosted obsidian pill; (AA2) Recents' title colour.
 const HOME_PICK_PILL = { fill: "rgba(8,10,14,.82)", dotPx: 5, insetPx: 8 };
 const HOME_RECENTS_TITLE_COLOR = "#F5F7FA";
-const { Focusable: Focusable$z, Navigation: Navigation$d } = CompatUI;
+const { Focusable: Focusable$A, Navigation: Navigation$d } = CompatUI;
 const steamWindow$1 = () => window;
 // 3.3.11: Steam's own route builders for a collection, looked up once in Steam's modules (route tables nest two or
 // three levels deep); coreConsoles.ts calls only short one-argument builders whose source builds a collection path.
@@ -72776,7 +73993,7 @@ function GameTile({ appid, autoFocus, onFocus }) {
     const fallbackName = tileShowsName(layers) ? appName$1(appid) : "";
     // 3.4.24 (TV review 487c78c1): a tile drawn from portrait art has no backing of its own (letterboxBars above crops the
     // case's bars; nothing gunmetal shows around or under the art either).
-    return SP_JSX.jsx(Focusable$z, { className: layers.kind === "portrait" ? "core-tile core-tile-art" : "core-tile", focusable: true, noFocusRing: true, "aria-label": appName$1(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$A, { className: layers.kind === "portrait" ? "core-tile core-tile-art" : "core-tile", focusable: true, noFocusRing: true, "aria-label": appName$1(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait"), style: bars ? { objectViewBox: `inset(${pct(bars.top)} 0 ${pct(bars.bottom)} 0)` } : undefined, onLoad: (event) => { const found = readLetterbox(event?.currentTarget); if (found)
                     setTrim({ src: layers.src, ...found }); } }, layers.src)
             : tileShowsName(layers)
@@ -72797,13 +74014,13 @@ function ConsoleTile({ card, logo, hero, tag, autoFocus, onFocus }) {
         return undefined;
     } }, [card.name]);
     const mark = !logoFailed && logo ? logo : icon;
-    return SP_JSX.jsxs(Focusable$z, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": tag.event, children: tag.label })] });
+    return SP_JSX.jsxs(Focusable$A, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": tag.event, children: tag.label })] });
 }
 // A club pick the user owns, leading the Consoles row: the game's hero (else its box art) at the console tiles' size,
 // the pick's tag at the top; A opens the game page.
 function PickTile({ pick, autoFocus, onFocus }) {
     const art = _global_SP_REACT.useMemo(() => favoriteArt(pick.appId, steamWindow$1().appStore), [pick.appId]);
-    return SP_JSX.jsxs(Focusable$z, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": pick.event, children: pick.label })] });
+    return SP_JSX.jsxs(Focusable$A, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", "data-core-pick-tag": pick.event, children: pick.label })] });
 }
 // The club's owned picks for the Consoles row, from the Club's own data (refreshed hourly by clubStore.ts; no extra fetch).
 function useConsolePicks() {
@@ -72985,9 +74202,9 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
         setHomePage(next);
     };
     const locale = getLocale();
-    return SP_JSX.jsxs(Focusable$z, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero$1, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade", "data-core-backdrop": "home-tint" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), SP_JSX.jsx(HeroTitle, { title: rowItemTitle(items[index]) }), !items.length
-                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$z, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
-                : SP_JSX.jsx(Focusable$z, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
+    return SP_JSX.jsxs(Focusable$A, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero$1, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade", "data-core-backdrop": "home-tint" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), SP_JSX.jsx(HeroTitle, { title: rowItemTitle(items[index]) }), !items.length
+                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$A, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
+                : SP_JSX.jsx(Focusable$A, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
                         const first = autoFocus && i === 0, onFocus = () => setFocused(i);
                         if (item.kind === "pick")
                             return SP_JSX.jsx(PickTile, { pick: item.pick, autoFocus: first, onFocus: onFocus }, itemKey(item));
@@ -73011,7 +74228,7 @@ function ConsoleScreenTwo({ getLocale, asTab = false }) {
     // 3.4.19 (W23): the focused game's title above the shelf (Home's hero title, title only); none before a game is focused.
     const [focusedGame, setFocusedGame] = _global_SP_REACT.useState(0);
     const title = focusedGame ? heroTitleOf(steamWindow$1().appStore?.GetAppOverviewByAppID?.(focusedGame)) : "";
-    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs("div", { className: "core-recents-head", "data-core-recents-head": "", children: [SP_JSX.jsx(HeroTitle, { title: title }), card ? SP_JSX.jsx("span", { className: "core-recents-context", "data-core-recents-context": "", children: `${card.name} · ${recentsLabel(getLocale())}` }) : null] }) : null, games.length ? SP_JSX.jsxs(Focusable$z, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => setFocusedGame(game.appid) }, game.appid)), card ? SP_JSX.jsx(Focusable$z, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
+    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs("div", { className: "core-recents-head", "data-core-recents-head": "", children: [SP_JSX.jsx(HeroTitle, { title: title }), card ? SP_JSX.jsx("span", { className: "core-recents-context", "data-core-recents-context": "", children: `${card.name} · ${recentsLabel(getLocale())}` }) : null] }) : null, games.length ? SP_JSX.jsxs(Focusable$A, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => setFocusedGame(game.appid) }, game.appid)), card ? SP_JSX.jsx(Focusable$A, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
 }
 class HomeScreenBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -73249,7 +74466,7 @@ function daysLeftText(locale, days) {
 // Log completion (X: with Eternal-Assemble loaded, the pick's Discord thread opens with /completed ready) and Open in
 // Library (Y), the user's standing with the top three, what is coming up, and nominations.
 // Core palette: black with the Starfield, square gunmetal cards, focus lifts with the crimson bar, steel text.
-const { Focusable: Focusable$y, DialogButton: DialogButton$s, Navigation: Navigation$c, TextField: TextField$8 } = CompatUI;
+const { Focusable: Focusable$z, DialogButton: DialogButton$u, Navigation: Navigation$c, TextField: TextField$8 } = CompatUI;
 function pickAction(match, state) {
     if (!match)
         return "open";
@@ -73449,7 +74666,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
             openClubPage(pick.url, url => Navigation$c?.NavigateToExternalWeb?.(url));
     };
     const chip = !match ? copy.notInLibrary : action === "play" ? `✓ ${copy.inLibrary}` : more.notInstalled;
-    return SP_JSX.jsxs(Focusable$y, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })
+    return SP_JSX.jsxs(Focusable$z, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })
                     : SP_JSX.jsx("span", { className: "ph-club-badge", children: pick.platform || "?" }) }), SP_JSX.jsxs("div", { className: "ph-club-details", children: [SP_JSX.jsx("div", { className: "ph-club-tag", children: pick.label }), SP_JSX.jsx("div", { className: "ph-club-title", children: pick.title }), SP_JSX.jsxs("div", { className: "ph-club-meta", children: [meta, meta ? " · " : "", SP_JSX.jsx("span", { className: left.soon ? "soon" : undefined, children: left.text }), beaten ? ` · ${beaten}` : ""] }), SP_JSX.jsx("span", { className: `ph-club-chip${action === "play" ? " owned" : ""}`, children: chip })] })] });
 }
 // 3.4.3: with no club name yet, the Standing card asks for it: A on the field opens Steam's on-screen keyboard.
@@ -73474,11 +74691,11 @@ function NameEntry({ copy, more }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(Focusable$y, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", onFocusCapture: (event) => { try {
+    return SP_JSX.jsxs(Focusable$z, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", onFocusCapture: (event) => { try {
             event?.target?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
         }
-        catch { /* Stays. */ } }, children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-name-row", "flow-children": "row", children: [SP_JSX.jsx(TextField$8, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
-                            void save(); } }), SP_JSX.jsx(DialogButton$s, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave })] }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
+        catch { /* Stays. */ } }, children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsxs(Focusable$z, { className: "ph-club-name-row", "flow-children": "row", children: [SP_JSX.jsx(TextField$8, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
+                            void save(); } }), SP_JSX.jsx(DialogButton$u, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave })] }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
 }
 function Standing({ member, name, top, copy, more }) {
     const leaders = top.slice(0, 3).map(row => `${row.name} ${row.beaten}`).join(" · ");
@@ -73546,7 +74763,7 @@ function ClubTab({ locale, getLocale }) {
     const name = feed?.display_name ?? state.settings?.display_name ?? "";
     const open = (target) => { if (target)
         openGamePage(target.appId, (path) => Navigation$c?.Navigate?.(path)); };
-    return SP_JSX.jsxs(Focusable$y, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$e }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$y, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$y, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$y, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
+    return SP_JSX.jsxs(Focusable$z, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$e }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$z, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$z, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$z, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$z, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$z, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$z, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$z, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
 }
 
 // Eternal Core: whether Home shows the Club tab. False while the "Show the Club tab" setting is off, and until
@@ -73564,7 +74781,7 @@ function clubAvailable() {
 
 // Eternal Core: the Club's settings (Quick Access > Core): "Show the Club tab" (on by default) and the member's
 // club display name, typed once with Steam's on-screen keyboard (Steam opens it when the field is activated).
-const { Focusable: Focusable$x, ToggleField: ToggleField$e, TextField: TextField$7, DialogButton: DialogButton$r } = CompatUI;
+const { Focusable: Focusable$y, ToggleField: ToggleField$e, TextField: TextField$7, DialogButton: DialogButton$t } = CompatUI;
 function ClubSettings({ locale }) {
     const copy = clubCopy(locale);
     const state = _global_SP_REACT.useSyncExternalStore(subscribeClub, clubState, clubState);
@@ -73589,8 +74806,8 @@ function ClubSettings({ locale }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(Focusable$x, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx(ToggleField$e, { label: copy.setting, description: copy.settingHint, bottomSeparator: "none", checked: settings?.enabled !== false, disabled: busy || !settings, onChange: (enabled) => void save(enabled, settings?.display_name ?? "") }), SP_JSX.jsx(TextField$7, { label: copy.nameLabel, value: value, disabled: busy || !settings, onChange: (event) => setName(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
-                    void save(settings?.enabled !== false, value); } }), SP_JSX.jsx(DialogButton$r, { disabled: busy || !settings || value.trim() === (settings?.display_name ?? ""), onClick: () => void save(settings?.enabled !== false, value), children: copy.nameSave })] });
+    return SP_JSX.jsxs(Focusable$y, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx(ToggleField$e, { label: copy.setting, description: copy.settingHint, bottomSeparator: "none", checked: settings?.enabled !== false, disabled: busy || !settings, onChange: (enabled) => void save(enabled, settings?.display_name ?? "") }), SP_JSX.jsx(TextField$7, { label: copy.nameLabel, value: value, disabled: busy || !settings, onChange: (event) => setName(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
+                    void save(settings?.enabled !== false, value); } }), SP_JSX.jsx(DialogButton$t, { disabled: busy || !settings || value.trim() === (settings?.display_name ?? ""), onClick: () => void save(settings?.enabled !== false, value), children: copy.nameSave })] });
 }
 
 // Eternal Core: the Club tab's public surface for Home and Jarvis.
@@ -73612,7 +74829,7 @@ const FAVORITE_TILE = { across: 8, gap: 20 };
 // 3.4.19 (W13): the least gap between Favorites' rows, past the farthest a focused cover reaches up (coverFocusReach:
 // about 12 px for a 217 px cover at the TV's 1348 x 758) plus a margin: Steam's spatial navigation reads the moved box.
 const FAVORITE_ROW_GAP_MIN_PX = 22;
-const { Focusable: Focusable$w, Navigation: Navigation$b } = CompatUI;
+const { Focusable: Focusable$x, Navigation: Navigation$b } = CompatUI;
 // The Club tab (src/club/): registered through Home's registry like any other module's tab; shown once the Club is on
 // and has data (clubAvailable), re-checked whenever the Club's store changes.
 try {
@@ -73691,7 +74908,7 @@ function FavoriteTile({ app }) {
         Navigation$b?.Navigate?.(`/library/app/${app.appid}`);
     }
     catch { /* Stay on Home. */ } };
-    return SP_JSX.jsx(Focusable$w, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$x, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
             : tileShowsName(layers)
                 // 3.4.0: no art at all (a shortcut Steam never fetched art for): Core's name tile, never a bare box.
@@ -73704,8 +74921,8 @@ function Favorites({ locale }) {
     const apps = favoriteApps(favoritesCollection(steamWindow().collectionStore), 200, collectorFavorites(userCollections()));
     // 3.3.10: empty, one line of hint text where the grid would start.
     if (!apps.length)
-        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$w, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$w, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
+        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$x, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$d }), SP_JSX.jsx(Focusable$x, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
 }
 class HomeBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -73766,7 +74983,7 @@ function CoreHomeTabs({ native, getLocale, render }) {
     return SP_JSX.jsx(HomeBoundary, { fallback: fallback, children: render(tree) });
 }
 
-const { Focusable: Focusable$v, Navigation: Navigation$a } = CompatUI;
+const { Focusable: Focusable$w, Navigation: Navigation$a } = CompatUI;
 let config$1 = { enabled: true, country: "auto" };
 const listeners$7 = new Set();
 const subscribe$1 = (f) => { listeners$7.add(f); return () => { listeners$7.delete(f); }; };
@@ -73818,7 +75035,7 @@ function NewsCard({ item, width, height, locale, skin }) {
     const [missing, setMissing] = _global_SP_REACT.useState(false);
     const c = skin.classes;
     const date = item.published > 0 ? new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" }).format(new Date(item.published * 1000)) : "";
-    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$v, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
+    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$w, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
                     if (/^https?:\/\//i.test(item.url))
                         Navigation$a.NavigateToExternalWeb(item.url);
                 }, children: [SP_JSX.jsx("div", { className: `${c.EventImageWrapper} ph-news-cover`, style: { height: Math.round(width * 9 / 16), minHeight: Math.round(width * 9 / 16), flexShrink: 0 }, "data-logo": fallback, children: !missing ? SP_JSX.jsx("img", { className: `${c.EventImage} ph-news-image`, loading: "lazy", alt: "", src: fallback ? item.logo : item.image, onError: () => fallback ? setMissing(true) : setFallback(true) }) : SP_JSX.jsx("span", { children: item.source }) }), SP_JSX.jsxs("div", { className: `${c.EventInfo} ph-news-info`, children: [SP_JSX.jsx("div", { className: "ph-news-date", children: date }), SP_JSX.jsx("div", { className: `${c.Title} ph-news-title`, children: item.title })] })] })] });
@@ -74383,7 +75600,7 @@ function restartPromptText(state, locale, remembered = []) {
 // the page underneath must never restart the PC (a game's unsaved progress, a download, a stream would go with it);
 // B is Later too. Restart now is one press to the left. Watched from plugin load (startRestartPrompt), so it appears
 // wherever the user is, once per job, never during a game (it waits for the game to end).
-const { ModalRoot: ModalRoot$3, DialogButton: DialogButton$q, Focusable: Focusable$u, showModal: showModal$d } = CompatUI;
+const { ModalRoot: ModalRoot$3, DialogButton: DialogButton$s, Focusable: Focusable$v, showModal: showModal$d } = CompatUI;
 const RESTART_PROMPT_ATTRIBUTE = "data-core-restart-prompt";
 const css$b = `
 [${RESTART_PROMPT_ATTRIBUTE}]{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:min(640px,86vw);padding:30px 32px 26px;background:${CORE.black};border:1px solid ${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;color:${CORE.steel};font-family:"Motiva Sans","Segoe UI",sans-serif}
@@ -74422,7 +75639,7 @@ function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, closeMod
         catch { /* Steam keeps its own focus. */ } }, 60);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsxs(ModalRoot$3, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$b }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$u, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$q, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$q, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$q, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot$3, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$b }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", [CORE_OWN_DIALOG_ATTRIBUTE]: "restart", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$v, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$s, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$s, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$s, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
 }
 function readAnswered() {
     try {
@@ -77409,7 +78626,7 @@ function createSleepSequenceSetting(store = defaultStore$1) {
 const sleepSequenceSetting = createSleepSequenceSetting();
 // The hour the agent restarts Windows on update night (GamingMode.Services/UpdateNight.cs RestartHour).
 const UPDATE_NIGHT_HOUR = 5;
-const WORDS$4 = {
+const WORDS$5 = {
     en: { sleepAnim: "Sleep animation", sleepAnimHint: "Core's short sequence before the PC sleeps. Off: the PC sleeps at once.",
         nightTitle: "Update night", nightLine: "When Windows has updates waiting, Core offers to restart at {time}. It never restarts during a game.",
         tvTitle: "TV power" },
@@ -77449,7 +78666,7 @@ const WORDS$4 = {
 };
 function powerWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$4[language === "ua" ? "uk" : language] ?? WORDS$4.en;
+    return WORDS$5[language === "ua" ? "uk" : language] ?? WORDS$5.en;
 }
 // The update-night hour in the reader's clock ("5:00 AM", "05:00").
 function updateNightTime(locale, hour = UPDATE_NIGHT_HOUR) {
@@ -78059,17 +79276,17 @@ function triggerCoreSleep(doc, suspend, log, options = {}) {
 // they need the phone). Option B rows from Eternal's kit, crimson #E0314A, the #4B545D plate, Core's Tabler icons. The
 // state is read every 30 s while the pane is on screen and not at all once it closes. The pure half is core3504Home.ts.
 // Ideas from HA Deck (BSD-3-Clause, (c) 2026 Marker284); no HA Deck code.
-const { Focusable: Focusable$t, DialogButton: DialogButton$p, SliderField: SliderField$5, TextField: TextField$6 } = CompatUI;
-const { useCallback: useCallback$3, useEffect: useEffect$8, useRef: useRef$3, useState: useState$8 } = _global_SP_REACT;
+const { Focusable: Focusable$u, DialogButton: DialogButton$r, SliderField: SliderField$5, TextField: TextField$6 } = CompatUI;
+const { useCallback: useCallback$3, useEffect: useEffect$9, useRef: useRef$3, useState: useState$9 } = _global_SP_REACT;
 let sheet$3;
 const homeSheet = () => (sheet$3 ?? (sheet$3 = kitCss + "\n" + homeCss(coreFocus("row", { important: true }), coreFocus("under", { important: true }))));
 const ICONS$1 = { light: TbBulb, toggle: TbToggleRight, automation: TbRobot, script: TbScript, scene: TbPalette, sensor: TbTemperature, security: TbShieldLock };
 function useHomeState(picker, rootRef) {
-    const [view, setView] = useState$8(undefined);
+    const [view, setView] = useState$9(undefined);
     const load = useCallback$3(() => {
         call("core_home_state", picker).then(answer => setView(parseHomeState(answer))).catch(() => setView(null));
     }, [picker]);
-    useEffect$8(() => {
+    useEffect$9(() => {
         const doc = () => { try {
             return rootRef.current?.ownerDocument ?? document;
         }
@@ -78122,20 +79339,20 @@ function EntityRow({ entity, words, onPress }) {
     const Icon = ICONS$1[entity.kind];
     const value = entityValue(entity, words);
     const description = entity.kind === "light" && entity.on && entity.brightness !== null ? value : entity.kind === "security" ? words.phoneOnly : "";
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$t, { className: "core-home-entity", "flow-children": "row", "data-core-home-entity": entity.id, "data-core-home-kind": entity.kind, "data-core-home-control": press ? "true" : "false", children: [SP_JSX.jsxs(DialogButton$p, { className: "eternal-kit-row", role: isSwitch ? "switch" : undefined, "aria-checked": isSwitch ? entity.on === true : undefined, "aria-disabled": press ? undefined : true, onClick: () => { if (press)
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$u, { className: "core-home-entity", "flow-children": "row", "data-core-home-entity": entity.id, "data-core-home-kind": entity.kind, "data-core-home-control": press ? "true" : "false", children: [SP_JSX.jsxs(DialogButton$r, { className: "eternal-kit-row", role: isSwitch ? "switch" : undefined, "aria-checked": isSwitch ? entity.on === true : undefined, "aria-disabled": press ? undefined : true, onClick: () => { if (press)
                             onPress(entity, press); }, children: [SP_JSX.jsx(Icon, { className: "core-home-icon", "data-on": entity.on === true ? "true" : "false", "aria-hidden": "true" }), SP_JSX.jsxs("span", { className: "eternal-kit-row-text", children: [SP_JSX.jsx("span", { className: "eternal-kit-row-label", children: entity.name }), description ? SP_JSX.jsx("span", { className: "eternal-kit-row-desc", children: description }) : null] }), isSwitch ? SP_JSX.jsx("span", { className: "eternal-kit-switch", "data-kit-on": entity.on === true ? "true" : "false", "aria-hidden": "true" })
-                                : SP_JSX.jsxs("span", { className: "eternal-kit-row-value", children: [entity.kind === "security" ? SP_JSX.jsx(TbLock, { className: "core-home-lock", "aria-hidden": "true" }) : null, value] })] }), entity.kind === "automation" && press ? SP_JSX.jsx(DialogButton$p, { className: "core-home-action", onClick: () => onPress(entity, "trigger"), children: words.runNow }) : null] }), entity.kind === "light" && entity.on && entity.controllable && entity.available ? SP_JSX.jsx(LightSliders, { entity: entity, words: words, onPress: onPress }) : null] });
+                                : SP_JSX.jsxs("span", { className: "eternal-kit-row-value", children: [entity.kind === "security" ? SP_JSX.jsx(TbLock, { className: "core-home-lock", "aria-hidden": "true" }) : null, value] })] }), entity.kind === "automation" && press ? SP_JSX.jsx(DialogButton$r, { className: "core-home-action", onClick: () => onPress(entity, "trigger"), children: words.runNow }) : null] }), entity.kind === "light" && entity.on && entity.controllable && entity.available ? SP_JSX.jsx(LightSliders, { entity: entity, words: words, onPress: onPress }) : null] });
 }
 // Sliders send when they stop moving (350 ms), so a sweep is one call, not twenty.
 function LightSliders({ entity, words, onPress }) {
-    const [brightness, setBrightness] = useState$8(entity.brightness ?? 100);
-    const [kelvin, setKelvin] = useState$8(entity.kelvin ?? Math.round((entity.minKelvin + entity.maxKelvin) / 200) * 100);
+    const [brightness, setBrightness] = useState$9(entity.brightness ?? 100);
+    const [kelvin, setKelvin] = useState$9(entity.kelvin ?? Math.round((entity.minKelvin + entity.maxKelvin) / 200) * 100);
     const timers = useRef$3({});
-    useEffect$8(() => { if (entity.brightness !== null)
+    useEffect$9(() => { if (entity.brightness !== null)
         setBrightness(entity.brightness); }, [entity.brightness]);
-    useEffect$8(() => { if (entity.kelvin !== null)
+    useEffect$9(() => { if (entity.kelvin !== null)
         setKelvin(entity.kelvin); }, [entity.kelvin]);
-    useEffect$8(() => () => { for (const timer of Object.values(timers.current))
+    useEffect$9(() => () => { for (const timer of Object.values(timers.current))
         window.clearTimeout(timer); }, []);
     const later = (action, value) => {
         window.clearTimeout(timers.current[action]);
@@ -78149,8 +79366,8 @@ function HomePicker({ locale, onDone }) {
     const words = homeCopy(locale);
     const root = useRef$3(null);
     const [view] = useHomeState(true, root);
-    const [favorites, setFavorites] = useState$8(null);
-    const [note, setNote] = useState$8("");
+    const [favorites, setFavorites] = useState$9(null);
+    const [note, setNote] = useState$9("");
     const chosen = favorites ?? view?.favorites ?? [];
     const flip = (id) => {
         const next = toggleFavorite(chosen, id);
@@ -78168,17 +79385,17 @@ function HomePicker({ locale, onDone }) {
             .catch(() => setNote(words.failed));
     };
     const groups = view && view.status === "ok" ? pickerGroups(view.entities, view.areas, words) : [];
-    return SP_JSX.jsx("div", { ref: root, className: "core-home core-home-picker", "data-core-home-picker": view?.status ?? "loading", "data-core-home-chosen": chosen.length, children: SP_JSX.jsxs(Focusable$t, { className: "eternal-kit", "flow-children": "column", children: [onDone ? SP_JSX.jsx(KitRow, { testId: "home-picker-done", label: words.done, value: words.chosen.replace("{n}", String(chosen.length)).replace("{max}", String(HOME_MAX_FAVORITES)), onActivate: onDone }) : null, view === undefined ? SP_JSX.jsx(KitHint, { children: words.loading }) : SP_JSX.jsx(StatusBlock, { view: view, words: words }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, groups.map(group => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx(Section, { title: group.title }), group.items.map(entity => SP_JSX.jsx(KitToggle, { testId: "home-pick:" + entity.id, label: entity.name, description: entity.security ? `${entityValue(entity, words)} · ${words.phoneOnly}` : entityValue(entity, words), checked: chosen.includes(entity.id), onChange: () => flip(entity.id) }, entity.id))] }, group.title))] }) });
+    return SP_JSX.jsx("div", { ref: root, className: "core-home core-home-picker", "data-core-home-picker": view?.status ?? "loading", "data-core-home-chosen": chosen.length, children: SP_JSX.jsxs(Focusable$u, { className: "eternal-kit", "flow-children": "column", children: [onDone ? SP_JSX.jsx(KitRow, { testId: "home-picker-done", label: words.done, value: words.chosen.replace("{n}", String(chosen.length)).replace("{max}", String(HOME_MAX_FAVORITES)), onActivate: onDone }) : null, view === undefined ? SP_JSX.jsx(KitHint, { children: words.loading }) : SP_JSX.jsx(StatusBlock, { view: view, words: words }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, groups.map(group => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx(Section, { title: group.title }), group.items.map(entity => SP_JSX.jsx(KitToggle, { testId: "home-pick:" + entity.id, label: entity.name, description: entity.security ? `${entityValue(entity, words)} · ${words.phoneOnly}` : entityValue(entity, words), checked: chosen.includes(entity.id), onChange: () => flip(entity.id) }, entity.id))] }, group.title))] }) });
 }
 // Quick Access > Home.
 function HomePane({ locale }) {
     const words = homeCopy(locale());
     const root = useRef$3(null);
-    const [picking, setPicking] = useState$8(false);
+    const [picking, setPicking] = useState$9(false);
     const [view, setView, load] = useHomeState(false, root);
-    const [note, setNote] = useState$8("");
+    const [note, setNote] = useState$9("");
     const reload = useRef$3(undefined);
-    useEffect$8(() => () => window.clearTimeout(reload.current), []);
+    useEffect$9(() => () => window.clearTimeout(reload.current), []);
     const press = (entity, action, value) => {
         setNote("");
         void call("core_home_service", entity.id, action, value ?? null).then(answer => {
@@ -78196,7 +79413,7 @@ function HomePane({ locale }) {
     }
     const state = view === undefined ? "loading" : view === null ? "unreachable" : view.status;
     const entities = view?.status === "ok" ? view.entities : [];
-    return SP_JSX.jsxs("div", { ref: root, className: "core-home-tab", "data-core-home-pane": "main", "data-core-home-state": state, "data-core-home-count": entities.length, "data-core-home-domains": view?.domains.join(" ") ?? "", style: { padding: "4px 0 16px", boxSizing: "border-box" }, children: [SP_JSX.jsx("style", { children: homeSheet() }), SP_JSX.jsx("div", { className: "core-home", children: SP_JSX.jsxs(Focusable$t, { className: "eternal-kit", "flow-children": "column", children: [view === undefined ? SP_JSX.jsx(KitHint, { children: words.loading }) : SP_JSX.jsx(StatusBlock, { view: view, words: words }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, homeGroups(entities).map(group => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx(Section, { kind: group.kind, title: words[group.kind] }), group.items.map(entity => SP_JSX.jsx(EntityRow, { entity: entity, words: words, onPress: press }, entity.id)), group.kind === "security" ? SP_JSX.jsx(KitHint, { children: words.securityHint }) : null] }, group.kind)), view?.status === "ok" && !view.chosen ? SP_JSX.jsx(KitHint, { children: words.chooseHint }) : null, view?.status === "ok" && missingLine(view, words) ? SP_JSX.jsx(KitHint, { children: missingLine(view, words) }) : null, view?.status === "ok" ? SP_JSX.jsx(KitRow, { testId: "home-choose", label: words.choose, onActivate: () => setPicking(true) }) : null] }) })] });
+    return SP_JSX.jsxs("div", { ref: root, className: "core-home-tab", "data-core-home-pane": "main", "data-core-home-state": state, "data-core-home-count": entities.length, "data-core-home-domains": view?.domains.join(" ") ?? "", style: { padding: "4px 0 16px", boxSizing: "border-box" }, children: [SP_JSX.jsx("style", { children: homeSheet() }), SP_JSX.jsx("div", { className: "core-home", children: SP_JSX.jsxs(Focusable$u, { className: "eternal-kit", "flow-children": "column", children: [view === undefined ? SP_JSX.jsx(KitHint, { children: words.loading }) : SP_JSX.jsx(StatusBlock, { view: view, words: words }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, homeGroups(entities).map(group => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx(Section, { kind: group.kind, title: words[group.kind] }), group.items.map(entity => SP_JSX.jsx(EntityRow, { entity: entity, words: words, onPress: press }, entity.id)), group.kind === "security" ? SP_JSX.jsx(KitHint, { children: words.securityHint }) : null] }, group.kind)), view?.status === "ok" && !view.chosen ? SP_JSX.jsx(KitHint, { children: words.chooseHint }) : null, view?.status === "ok" && missingLine(view, words) ? SP_JSX.jsx(KitHint, { children: missingLine(view, words) }) : null, view?.status === "ok" ? SP_JSX.jsx(KitRow, { testId: "home-choose", label: words.choose, onActivate: () => setPicking(true) }) : null] }) })] });
 }
 // The tab's title, in the language Steam has when Quick Access draws it.
 function HomeTitle({ locale }) {
@@ -78211,12 +79428,12 @@ function HomeSettings3504({ locale }) {
     const words = homeCopy(locale);
     const root = useRef$3(null);
     const [view, , load] = useHomeState(false, root);
-    const [picking, setPicking] = useState$8(false);
-    const [address, setAddress] = useState$8("");
-    const [token, setToken] = useState$8("");
-    const [busy, setBusy] = useState$8(false);
-    const [note, setNote] = useState$8("");
-    useEffect$8(() => { if (view?.address)
+    const [picking, setPicking] = useState$9(false);
+    const [address, setAddress] = useState$9("");
+    const [token, setToken] = useState$9("");
+    const [busy, setBusy] = useState$9(false);
+    const [note, setNote] = useState$9("");
+    useEffect$9(() => { if (view?.address)
         setAddress(current => current || view.address); }, [view?.address]);
     const saveAddress = async () => {
         const clean = address.trim();
@@ -78245,9 +79462,9 @@ function HomeSettings3504({ locale }) {
         else
             setNote(words.failed);
     };
-    return SP_JSX.jsxs("div", { ref: root, className: "core-home core-home-settings", "data-core-home-settings": view?.status ?? "loading", children: [SP_JSX.jsx("style", { children: homeSheet() }), SP_JSX.jsxs(Focusable$t, { className: "eternal-kit", "flow-children": "column", children: [SP_JSX.jsx(Section, { title: words.settingsTitle }), SP_JSX.jsx(KitHint, { children: words.settingsHint }), view && view.status !== "ok" ? SP_JSX.jsx(KitHint, { tone: "attention", children: homeStatusLines(view, words)?.title ?? "" }) : null, SP_JSX.jsxs(Focusable$t, { className: "eternal-kit-plate", "flow-children": "column", "data-core-home-setup": "address", children: [SP_JSX.jsx(TextField$6, { label: words.address, value: address, disabled: busy, onChange: (event) => setAddress(String(event?.target?.value ?? "").slice(0, 512)), onKeyDown: (event) => { if (event?.key === "Enter")
-                                    void saveAddress(); } }), SP_JSX.jsx(DialogButton$p, { className: "core-home-action", disabled: busy || !address.trim() || address.trim() === view?.address, onClick: () => void saveAddress(), children: words.save })] }), SP_JSX.jsxs(Focusable$t, { className: "eternal-kit-plate", "flow-children": "column", "data-core-home-setup": "token", children: [SP_JSX.jsx(TextField$6, { label: words.token, bIsPassword: true, value: token, disabled: busy, onChange: (event) => setToken(String(event?.target?.value ?? "").slice(0, 4096)), onKeyDown: (event) => { if (event?.key === "Enter")
-                                    void saveToken(); } }), SP_JSX.jsx(DialogButton$p, { className: "core-home-action", disabled: busy || !token.trim(), onClick: () => void saveToken(), children: words.save })] }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, picking ? SP_JSX.jsx(HomePicker, { locale: locale, onDone: () => setPicking(false) })
+    return SP_JSX.jsxs("div", { ref: root, className: "core-home core-home-settings", "data-core-home-settings": view?.status ?? "loading", children: [SP_JSX.jsx("style", { children: homeSheet() }), SP_JSX.jsxs(Focusable$u, { className: "eternal-kit", "flow-children": "column", children: [SP_JSX.jsx(Section, { title: words.settingsTitle }), SP_JSX.jsx(KitHint, { children: words.settingsHint }), view && view.status !== "ok" ? SP_JSX.jsx(KitHint, { tone: "attention", children: homeStatusLines(view, words)?.title ?? "" }) : null, SP_JSX.jsxs(Focusable$u, { className: "eternal-kit-plate", "flow-children": "column", "data-core-home-setup": "address", children: [SP_JSX.jsx(TextField$6, { label: words.address, value: address, disabled: busy, onChange: (event) => setAddress(String(event?.target?.value ?? "").slice(0, 512)), onKeyDown: (event) => { if (event?.key === "Enter")
+                                    void saveAddress(); } }), SP_JSX.jsx(DialogButton$r, { className: "core-home-action", disabled: busy || !address.trim() || address.trim() === view?.address, onClick: () => void saveAddress(), children: words.save })] }), SP_JSX.jsxs(Focusable$u, { className: "eternal-kit-plate", "flow-children": "column", "data-core-home-setup": "token", children: [SP_JSX.jsx(TextField$6, { label: words.token, bIsPassword: true, value: token, disabled: busy, onChange: (event) => setToken(String(event?.target?.value ?? "").slice(0, 4096)), onKeyDown: (event) => { if (event?.key === "Enter")
+                                    void saveToken(); } }), SP_JSX.jsx(DialogButton$r, { className: "core-home-action", disabled: busy || !token.trim(), onClick: () => void saveToken(), children: words.save })] }), note ? SP_JSX.jsx(KitHint, { tone: "attention", children: note }) : null, picking ? SP_JSX.jsx(HomePicker, { locale: locale, onDone: () => setPicking(false) })
                         : SP_JSX.jsx(KitRow, { testId: "home-settings-choose", label: words.choose, description: words.chooseHint, disabled: view?.status !== "ok", onActivate: () => setPicking(true) })] })] });
 }
 
@@ -78451,7 +79668,10 @@ function createQamTabVisibility(documents, options = {}) {
 const BRIDGE$1 = Symbol.for("shortcuts.qam-bridge.v1");
 const INSTANCE$1 = Symbol.for("playhub.qam.v1");
 const EVENT$1 = "shortcuts:qam-bridge-changed";
-const STORAGE = "playhub.qam.visible.v1";
+// Identity layer 6, storage keys (3.5.7, docs/eternal/REBRAND.md): Core's key; the Playhub key is read once and copied
+// (copy-only, never removed) so a rollback to 3.5.6 still finds its own. Drop the fallback in the release after 3.5.7.
+const STORAGE = "core.qam.visible.v1";
+const LEGACY_STORAGE = "playhub.qam.visible.v1";
 const TAB_ID = 0x50484B;
 const listeners$6 = new Set();
 let state = { visible: true, available: false, pending: false };
@@ -78472,7 +79692,17 @@ async function setPlayhubQamVisible(visible) {
 }
 function readVisible() {
     try {
-        return localStorage.getItem(STORAGE) !== "false";
+        let value = localStorage.getItem(STORAGE);
+        if (value === null) {
+            value = localStorage.getItem(LEGACY_STORAGE);
+            if (value !== null) {
+                try {
+                    localStorage.setItem(STORAGE, value);
+                }
+                catch { /* The old key still answers. */ }
+            }
+        }
+        return value !== "false";
     }
     catch {
         return true;
@@ -78773,7 +80003,7 @@ function initPlayhubQam(options) {
         }
     };
     const onStorage = (event) => {
-        if (!bridge && (event.key === STORAGE || event.key === null)) {
+        if (!bridge && (event.key === STORAGE || event.key === LEGACY_STORAGE || event.key === null)) {
             visible = readVisible();
             standalone?.refresh();
             reconcile();
@@ -79542,8 +80772,8 @@ async function loadPluginDetails(plugin) {
     };
 }
 
-const { useCallback: useCallback$2, useEffect: useEffect$7, useMemo: useMemo$2, useRef: useRef$2, useState: useState$7 } = _global_SP_REACT;
-const { DialogButton: DialogButton$o, ConfirmModal: ConfirmModal$a, Focusable: Focusable$s, GamepadButton: GamepadButton$1, ModalRoot: ModalRoot$2, Navigation: Navigation$9, SteamSpinner, Tabs, TextField: TextField$5, showModal: showModal$c, } = CompatUI;
+const { useCallback: useCallback$2, useEffect: useEffect$8, useMemo: useMemo$2, useRef: useRef$2, useState: useState$8 } = _global_SP_REACT;
+const { DialogButton: DialogButton$q, ConfirmModal: ConfirmModal$a, Focusable: Focusable$t, GamepadButton: GamepadButton$1, ModalRoot: ModalRoot$2, Navigation: Navigation$9, SteamSpinner, Tabs, TextField: TextField$5, showModal: showModal$c, } = CompatUI;
 const PLUGIN_STORE_ROUTE = "/playhub/plugin-store";
 const STORE_STYLE = `
   .ph-store-page { box-sizing:border-box; width:100%; height:100%; min-width:0; color:${CORE.text}; background:${CORE.black}; }
@@ -79690,7 +80920,7 @@ function stopEvent(event) {
 let lastStoreCancelAt = -Infinity;
 const tabBackHandlers = new Map();
 function useTabBack(tab, action) {
-    useEffect$7(() => {
+    useEffect$8(() => {
         tabBackHandlers.set(tab, action);
         return () => { if (tabBackHandlers.get(tab) === action)
             tabBackHandlers.delete(tab); };
@@ -79724,8 +80954,8 @@ function SourceBadge({ source }) {
     return (SP_JSX.jsxs("span", { className: "ph-store-source-badge", "data-source": source, children: [image ? SP_JSX.jsx("img", { src: image, alt: "" }) : SP_JSX.jsx(TbBrandGithub, {}), SP_JSX.jsx("span", { children: sourceLabel(source) })] }));
 }
 function useStoreLocale() {
-    const [locale, setLocale] = useState$7(() => normalizeStoreLocale(document.documentElement.lang || navigator.language));
-    useEffect$7(() => {
+    const [locale, setLocale] = useState$8(() => normalizeStoreLocale(document.documentElement.lang || navigator.language));
+    useEffect$8(() => {
         let alive = true;
         void window.SteamClient?.Settings?.GetCurrentLanguage?.().then((value) => {
             if (alive)
@@ -79821,7 +81051,7 @@ function MarkdownBlocks({ markdown }) {
 }
 function ScrollReader({ children, copy, onBack }) {
     const ref = useRef$2(null);
-    const [reading, setReading] = useState$7(false);
+    const [reading, setReading] = useState$8(false);
     const cancelAction = useCallback$2(() => {
         if (reading) {
             setReading(false);
@@ -79830,7 +81060,7 @@ function ScrollReader({ children, copy, onBack }) {
         onBack();
     }, [reading, onBack]);
     const cancel = useGuardedCancel(cancelAction);
-    return (SP_JSX.jsx(Focusable$s, { ref: ref, className: `ph-store-reader${reading ? " ph-reading" : ""}`, noFocusRing: true, "flow-children": "none", onActivate: (event) => { stopEvent(event); setReading(true); }, onOKButton: (event) => { stopEvent(event); setReading(true); }, onCancel: cancel, onCancelButton: cancel, onOKActionDescription: reading ? undefined : copy.scroll, onCancelActionDescription: reading ? copy.stopReading : copy.back, actionDescriptionMap: reading ? {
+    return (SP_JSX.jsx(Focusable$t, { ref: ref, className: `ph-store-reader${reading ? " ph-reading" : ""}`, noFocusRing: true, "flow-children": "none", onActivate: (event) => { stopEvent(event); setReading(true); }, onOKButton: (event) => { stopEvent(event); setReading(true); }, onCancel: cancel, onCancelButton: cancel, onOKActionDescription: reading ? undefined : copy.scroll, onCancelActionDescription: reading ? copy.stopReading : copy.back, actionDescriptionMap: reading ? {
             [GamepadButton$1.DIR_UP]: copy.scroll,
             [GamepadButton$1.DIR_DOWN]: copy.scroll,
         } : undefined, onButtonDown: (event) => {
@@ -79846,7 +81076,7 @@ function ScrollReader({ children, copy, onBack }) {
 function MediaViewer({ item, copy, closeModal }) {
     const video = useRef$2(null);
     const close = useGuardedCancel(() => closeModal?.());
-    return (SP_JSX.jsx(ModalRoot$2, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$s, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$s, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
+    return (SP_JSX.jsx(ModalRoot$2, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$t, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$t, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
                     stopEvent(event);
                     if (video.current?.paused)
                         void video.current.play().catch(() => { });
@@ -79864,10 +81094,10 @@ function openStoreMedia(item, copy) {
     showModal$c(SP_JSX.jsx(MediaViewer, { item: item, copy: copy }), window, { bNeverPopOut: true });
 }
 function SafeMedia({ item, copy }) {
-    const [visible, setVisible] = useState$7(true);
+    const [visible, setVisible] = useState$8(true);
     if (!visible)
         return null;
-    return (SP_JSX.jsx(Focusable$s, { className: "ph-store-media-item", "flow-children": "none", onOKActionDescription: copy.select, onActivate: (event) => {
+    return (SP_JSX.jsx(Focusable$t, { className: "ph-store-media-item", "flow-children": "none", onOKActionDescription: copy.select, onActivate: (event) => {
             stopEvent(event);
             openStoreMedia(item, copy);
         }, children: item.kind === "video"
@@ -79877,8 +81107,8 @@ function SafeMedia({ item, copy }) {
 function PluginImage({ plugin, className = "ph-store-image", fallbackSources, onImageLoaded }) {
     const sources = useMemo$2(() => plugin.catalogStatus === "installed-only" ? [] :
         pluginCoverSources(plugin.repository, plugin.coverUrl, fallbackSources), [plugin.repository, plugin.coverUrl, plugin.catalogStatus, fallbackSources]);
-    const [index, setIndex] = useState$7(0);
-    useEffect$7(() => setIndex(0), [plugin.repository, plugin.coverUrl]);
+    const [index, setIndex] = useState$8(0);
+    useEffect$8(() => setIndex(0), [plugin.repository, plugin.coverUrl]);
     if (!sources.length)
         return SP_JSX.jsx("div", { className: className + " ph-store-image-placeholder", "aria-hidden": "true" });
     const activeIndex = Math.min(index, sources.length - 1);
@@ -79907,12 +81137,12 @@ function pluginOperationActive(plugin, installed, progress) {
 function PluginActionButton({ plugin, shared }) {
     const current = findInstalledPlugin(plugin, shared.installed);
     const update = pluginHasUpdate(plugin, shared.installed);
-    const [preparing, setPreparing] = useState$7(false);
+    const [preparing, setPreparing] = useState$8(false);
     if (current && !update)
         return null;
     const running = pluginOperationActive(plugin, current, shared.progress);
     const label = preparing || running ? shared.copy.preparing : update ? shared.copy.update : shared.copy.install;
-    return (SP_JSX.jsxs(DialogButton$o, { className: "ph-store-action", "aria-label": label, title: label, onOKActionDescription: label, disabled: preparing || running, onClick: async (event) => {
+    return (SP_JSX.jsxs(DialogButton$q, { className: "ph-store-action", "aria-label": label, title: label, onOKActionDescription: label, disabled: preparing || running, onClick: async (event) => {
             stopEvent(event);
             setPreparing(true);
             try {
@@ -79935,9 +81165,9 @@ function PluginActionButton({ plugin, shared }) {
                 : update ? SP_JSX.jsx(TbRefresh, {}) : SP_JSX.jsx(TbDownload, {}), running ? (SP_JSX.jsx("span", { className: "ph-store-progress", children: SP_JSX.jsx("span", { style: { width: `${shared.progress?.percentage ?? 0}%` } }) })) : null] }));
 }
 function VersionPicker({ plugin, shared, versions, closeModal }) {
-    const [busy, setBusy] = useState$7(false);
-    return SP_JSX.jsxs(ModalRoot$2, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$s, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
-                    versions.map((artifact) => SP_JSX.jsx(DialogButton$o, { disabled: busy, onClick: async () => {
+    const [busy, setBusy] = useState$8(false);
+    return SP_JSX.jsxs(ModalRoot$2, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$t, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
+                    versions.map((artifact) => SP_JSX.jsx(DialogButton$q, { disabled: busy, onClick: async () => {
                             if (!await confirmStoreOperation(shared.copy.installQuestion, "", shared.copy.install, shared.copy))
                                 return;
                             setBusy(true);
@@ -79957,7 +81187,7 @@ function UninstallButton({ plugin, shared }) {
     const installed = findInstalledPlugin(plugin, shared.installed);
     if (!installed)
         return null;
-    return (SP_JSX.jsx(DialogButton$o, { className: "ph-store-action", "aria-label": shared.copy.uninstall, title: shared.copy.uninstall, onOKActionDescription: shared.copy.uninstall, onClick: (event) => {
+    return (SP_JSX.jsx(DialogButton$q, { className: "ph-store-action", "aria-label": shared.copy.uninstall, title: shared.copy.uninstall, onOKActionDescription: shared.copy.uninstall, onClick: (event) => {
             stopEvent(event);
             try {
                 requestDeckyUninstall(installed.name, shared.copy.uninstallTitle, shared.copy.uninstall, shared.copy.uninstallDescription);
@@ -79972,10 +81202,10 @@ function UninstallButton({ plugin, shared }) {
 }
 function PluginRow({ plugin, shared, onOpen, manage = false }) {
     const update = pluginHasUpdate(plugin, shared.installed);
-    const body = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-store-row-media", children: SP_JSX.jsx(PluginImage, { plugin: plugin }) }), SP_JSX.jsxs("div", { className: "ph-store-row-copy", children: [SP_JSX.jsx("h3", { className: "ph-store-row-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsx("p", { className: "ph-store-row-description", children: plugin.shortDescription })] }), SP_JSX.jsxs("div", { className: "ph-store-row-trailing", children: [update ? SP_JSX.jsx("span", { className: "ph-store-update-marker", "aria-label": shared.copy.update, children: SP_JSX.jsx(TbRefresh, {}) }) : null, plugin.catalogStatus === "installed-only" ? null : SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), manage ? (SP_JSX.jsxs(Focusable$s, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: plugin, shared: shared }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })) : null] })] }));
+    const body = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-store-row-media", children: SP_JSX.jsx(PluginImage, { plugin: plugin }) }), SP_JSX.jsxs("div", { className: "ph-store-row-copy", children: [SP_JSX.jsx("h3", { className: "ph-store-row-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsx("p", { className: "ph-store-row-description", children: plugin.shortDescription })] }), SP_JSX.jsxs("div", { className: "ph-store-row-trailing", children: [update ? SP_JSX.jsx("span", { className: "ph-store-update-marker", "aria-label": shared.copy.update, children: SP_JSX.jsx(TbRefresh, {}) }) : null, plugin.catalogStatus === "installed-only" ? null : SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), manage ? (SP_JSX.jsxs(Focusable$t, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: plugin, shared: shared }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })) : null] })] }));
     if (manage || !onOpen)
         return SP_JSX.jsx("div", { className: "ph-store-row ph-store-row-manage", children: body });
-    return (SP_JSX.jsx(Focusable$s, { className: "ph-store-row ph-store-row-openable", onActivate: (event) => { stopEvent(event); onOpen(plugin); }, onOKButton: (event) => { stopEvent(event); onOpen(plugin); }, onOKActionDescription: shared.copy.select, children: body }));
+    return (SP_JSX.jsx(Focusable$t, { className: "ph-store-row ph-store-row-openable", onActivate: (event) => { stopEvent(event); onOpen(plugin); }, onOKButton: (event) => { stopEvent(event); onOpen(plugin); }, onOKActionDescription: shared.copy.select, children: body }));
 }
 function PluginRows({ plugins, shared, onOpen, manage = false }) {
     if (!plugins.length)
@@ -79989,7 +81219,7 @@ function SourceFilters({ value, onChange, copy }) {
         { id: "decky-store", label: sourceLabel("decky-store") },
         { id: "outside-store", label: "GitHub" },
     ];
-    return (SP_JSX.jsx(Focusable$s, { className: "ph-store-filter", "flow-children": "row", noFocusRing: true, children: options.map((option) => (SP_JSX.jsx(DialogButton$o, { className: value === option.id ? "ph-selected" : "", onClick: () => onChange(option.id), children: option.id === "all" ? option.label : SP_JSX.jsx(SourceBadge, { source: option.id }) }, option.id))) }));
+    return (SP_JSX.jsx(Focusable$t, { className: "ph-store-filter", "flow-children": "row", noFocusRing: true, children: options.map((option) => (SP_JSX.jsx(DialogButton$q, { className: value === option.id ? "ph-selected" : "", onClick: () => onChange(option.id), children: option.id === "all" ? option.label : SP_JSX.jsx(SourceBadge, { source: option.id }) }, option.id))) }));
 }
 function sortLabel(sort, copy) {
     if (sort === "newest")
@@ -80003,7 +81233,7 @@ function SortPickerModal({ value, copy, onChange, closeModal }) {
         onChange(next);
         closeModal();
     };
-    return (SP_JSX.jsxs(ModalRoot$2, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$s, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$o, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
+    return (SP_JSX.jsxs(ModalRoot$2, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$t, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$q, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
 }
 function openSortPicker(value, copy, onChange) {
     let modal;
@@ -80014,9 +81244,9 @@ function ListHeader({ title, sort, copy }) {
     return (SP_JSX.jsxs("div", { className: "ph-store-page-header", "data-layout": "title-left-sort-right", children: [SP_JSX.jsx("h1", { className: "ph-store-page-title", children: title }), SP_JSX.jsxs("div", { className: "ph-store-sort-label", children: [SP_JSX.jsx(TbArrowsSort, {}), SP_JSX.jsx("span", { children: sortLabel(sort, copy) })] })] }));
 }
 function PluginCollection({ title, items, collectionKey, shared, onOpen, onBack, initialSort = "name", manage = false, toolbarStart }) {
-    const [sort, setSort] = useState$7(initialSort);
-    const [source, setSource] = useState$7("all");
-    useEffect$7(() => {
+    const [sort, setSort] = useState$8(initialSort);
+    const [source, setSource] = useState$8("all");
+    useEffect$8(() => {
         setSource("all");
         setSort(initialSort);
     }, [collectionKey, initialSort]);
@@ -80031,26 +81261,26 @@ function PluginCollection({ title, items, collectionKey, shared, onOpen, onBack,
         openSortPicker(sort, shared.copy, setSort);
     }, [sort, shared.copy]);
     const guardedBack = useGuardedCancel(onBack);
-    return (SP_JSX.jsxs(Focusable$s, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: title, sort: sort, copy: shared.copy }), SP_JSX.jsxs("div", { className: "ph-store-toolbar", children: [toolbarStart, SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy })] }), SP_JSX.jsx(PluginRows, { plugins: filtered, shared: shared, onOpen: onOpen, manage: manage })] }));
+    return (SP_JSX.jsxs(Focusable$t, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: title, sort: sort, copy: shared.copy }), SP_JSX.jsxs("div", { className: "ph-store-toolbar", children: [toolbarStart, SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy })] }), SP_JSX.jsx(PluginRows, { plugins: filtered, shared: shared, onOpen: onOpen, manage: manage })] }));
 }
 function PluginDetail({ plugin, shared, onBack }) {
-    const [release, setRelease] = useState$7(null);
-    const [versions, setVersions] = useState$7([]);
-    useEffect$7(() => {
+    const [release, setRelease] = useState$8(null);
+    const [versions, setVersions] = useState$8([]);
+    useEffect$8(() => {
         let alive = true;
         setVersions([]);
         void fetchPluginVersions(plugin).then((items) => { if (alive)
             setVersions(items); }).catch(() => { });
         return () => { alive = false; };
     }, [plugin.repository, plugin.catalogSource]);
-    const [media, setMedia] = useState$7([]);
-    const [readme, setReadme] = useState$7("");
-    const [coverSources, setCoverSources] = useState$7([]);
-    const [activeCover, setActiveCover] = useState$7("");
-    const [loading, setLoading] = useState$7(true);
+    const [media, setMedia] = useState$8([]);
+    const [readme, setReadme] = useState$8("");
+    const [coverSources, setCoverSources] = useState$8([]);
+    const [activeCover, setActiveCover] = useState$8("");
+    const [loading, setLoading] = useState$8(true);
     const installed = findInstalledPlugin(plugin, shared.installed);
     const guardedBack = useGuardedCancel(onBack);
-    useEffect$7(() => {
+    useEffect$8(() => {
         let alive = true;
         setLoading(true);
         setRelease(null);
@@ -80083,28 +81313,28 @@ function PluginDetail({ plugin, shared, onBack }) {
     const description = readme || plugin.longDescription || plugin.shortDescription;
     const galleryMedia = media.filter((item) => item.url !== activeCover
         && !(activeCover === bundledPluginCover(plugin.repository) && item.url === plugin.coverUrl));
-    return (SP_JSX.jsxs(Focusable$s, { className: "ph-store-tab-body ph-store-detail ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsxs(Focusable$s, { className: "ph-store-detail-heading", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(Focusable$s, { className: "ph-store-detail-hero", "flow-children": "none", onOKActionDescription: shared.copy.select, onActivate: (event) => {
+    return (SP_JSX.jsxs(Focusable$t, { className: "ph-store-tab-body ph-store-detail ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsxs(Focusable$t, { className: "ph-store-detail-heading", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(Focusable$t, { className: "ph-store-detail-hero", "flow-children": "none", onOKActionDescription: shared.copy.select, onActivate: (event) => {
                             stopEvent(event);
                             if (activeCover)
                                 openStoreMedia({ kind: "image", url: activeCover, alt: plugin.name }, shared.copy);
-                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$s, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$o, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$c(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$s, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
+                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$t, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$q, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$c(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$t, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
                         ? SP_JSX.jsx(MarkdownBlocks, { markdown: releaseNotes })
                         : SP_JSX.jsx("p", { children: shared.copy.releaseNotesUnavailable })] }))] }));
 }
 function CategoryLink({ title, onOpen, copy }) {
-    return (SP_JSX.jsx(Focusable$s, { className: "ph-store-section-link", onActivate: (event) => { stopEvent(event); onOpen(); }, onOKButton: (event) => { stopEvent(event); onOpen(); }, onOKActionDescription: copy.openCategory, children: SP_JSX.jsx("h2", { children: title }) }));
+    return (SP_JSX.jsx(Focusable$t, { className: "ph-store-section-link", onActivate: (event) => { stopEvent(event); onOpen(); }, onOKButton: (event) => { stopEvent(event); onOpen(); }, onOKActionDescription: copy.openCategory, children: SP_JSX.jsx("h2", { children: title }) }));
 }
 function FeaturedSlider({ plugins, shared, onOpen }) {
-    const [index, setIndex] = useState$7(0);
+    const [index, setIndex] = useState$8(0);
     const identity = plugins.map((plugin) => plugin.repository).join("|");
-    useEffect$7(() => setIndex(0), [identity]);
+    useEffect$8(() => setIndex(0), [identity]);
     if (!plugins.length)
         return null;
     const active = plugins[index % plugins.length];
     const move = (delta) => {
         setIndex((value) => (value + delta + plugins.length) % plugins.length);
     };
-    return (SP_JSX.jsxs("div", { className: "ph-store-featured-shell", children: [SP_JSX.jsxs(Focusable$s, { className: "ph-store-featured-slide", "flow-children": "none", onActivate: (event) => { stopEvent(event); onOpen(active); }, onOKButton: (event) => { stopEvent(event); onOpen(active); }, onOKActionDescription: shared.copy.select, actionDescriptionMap: {
+    return (SP_JSX.jsxs("div", { className: "ph-store-featured-shell", children: [SP_JSX.jsxs(Focusable$t, { className: "ph-store-featured-slide", "flow-children": "none", onActivate: (event) => { stopEvent(event); onOpen(active); }, onOKButton: (event) => { stopEvent(event); onOpen(active); }, onOKActionDescription: shared.copy.select, actionDescriptionMap: {
                     [GamepadButton$1.DIR_LEFT]: shared.copy.previous,
                     [GamepadButton$1.DIR_RIGHT]: shared.copy.next,
                 }, onButtonDown: (event) => {
@@ -80120,7 +81350,7 @@ function FeaturedSlider({ plugins, shared, onOpen }) {
                 }, children: [SP_JSX.jsx("div", { className: "ph-store-featured-media", children: SP_JSX.jsx(PluginImage, { plugin: active }) }), SP_JSX.jsxs("div", { className: "ph-store-featured-copy", children: [SP_JSX.jsx(SourceBadge, { source: active.catalogSource }), SP_JSX.jsx("h2", { children: active.name }), SP_JSX.jsx("p", { children: active.shortDescription }), SP_JSX.jsx("div", { className: "ph-store-featured-meta", children: SP_JSX.jsx("span", { children: active.version ? `v${active.version.replace(/^v/i, "")}` : "" }) })] })] }), SP_JSX.jsx("div", { className: "ph-store-featured-dots", children: plugins.map((plugin, dot) => (SP_JSX.jsx("span", { className: `ph-store-featured-dot${dot === index ? " ph-active" : ""}` }, `${plugin.repository}:${dot}`))) })] }));
 }
 function DiscoverTab(shared) {
-    const [view, setView] = useState$7({ kind: "home" });
+    const [view, setView] = useState$8({ kind: "home" });
     const back = useCallback$2(() => {
         if (view.kind === "detail") {
             setView(view.category ? { kind: "category", category: view.category } : { kind: "home" });
@@ -80144,7 +81374,7 @@ function DiscoverTab(shared) {
     const featured = featuredPlugins(shared.plugins, 10);
     const featuredRepositories = new Set(featured.map((plugin) => plugin.repository.toLocaleLowerCase("en-US")));
     const categories = discoveryCategories(shared.plugins);
-    return (SP_JSX.jsxs(Focusable$s, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsx("section", { className: "ph-store-section", children: SP_JSX.jsx(FeaturedSlider, { plugins: featured, shared: shared, onOpen: (plugin) => setView({ kind: "detail", plugin }) }) }), categories.map((category) => {
+    return (SP_JSX.jsxs(Focusable$t, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsx("section", { className: "ph-store-section", children: SP_JSX.jsx(FeaturedSlider, { plugins: featured, shared: shared, onOpen: (plugin) => setView({ kind: "detail", plugin }) }) }), categories.map((category) => {
                 let items = shared.plugins.filter((plugin) => pluginInCategory(plugin, category));
                 if (category === "Playhub") {
                     items = items.filter((plugin) => !featuredRepositories.has(plugin.repository.toLocaleLowerCase("en-US")));
@@ -80190,8 +81420,8 @@ function pluginsForManage(catalog, installed, copy) {
     return result;
 }
 function ManageTab({ active, ...shared }) {
-    const [sourceReset, setSourceReset] = useState$7(0);
-    useEffect$7(() => { if (active)
+    const [sourceReset, setSourceReset] = useState$8(0);
+    useEffect$8(() => { if (active)
         setSourceReset((value) => value + 1); }, [active]);
     const back = useCallback$2(() => Navigation$9?.NavigateBack?.(), []);
     useTabBack("manage", back);
@@ -80199,13 +81429,13 @@ function ManageTab({ active, ...shared }) {
     return (SP_JSX.jsx(PluginCollection, { title: shared.copy.installedPlugins, items: items, collectionKey: `manage:${sourceReset}`, shared: shared, manage: true, onBack: back }));
 }
 function SearchTab({ active, ...shared }) {
-    const [detail, setDetail] = useState$7(null);
-    const [query, setQuery] = useState$7("");
-    const [source, setSource] = useState$7("all");
-    const [sort, setSort] = useState$7("name");
-    useEffect$7(() => { if (active)
+    const [detail, setDetail] = useState$8(null);
+    const [query, setQuery] = useState$8("");
+    const [source, setSource] = useState$8("all");
+    const [sort, setSort] = useState$8("name");
+    useEffect$8(() => { if (active)
         setSource("all"); }, [active]);
-    useEffect$7(() => { if (!detail)
+    useEffect$8(() => { if (!detail)
         setSource("all"); }, [detail]);
     const back = useCallback$2(() => {
         if (detail) {
@@ -80228,12 +81458,12 @@ function SearchTab({ active, ...shared }) {
         stopEvent(event);
         openSortPicker(sort, shared.copy, setSort);
     };
-    return (SP_JSX.jsxs(Focusable$s, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: shared.copy.search, sort: sort, copy: shared.copy }), SP_JSX.jsx("div", { className: "ph-store-search-shell", children: SP_JSX.jsx(TextField$5, { label: shared.copy.searchPlaceholder, value: query, onChange: (event) => setQuery(event.target.value) }) }), SP_JSX.jsx("div", { className: "ph-store-toolbar", children: SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy }) }), SP_JSX.jsx(PluginRows, { plugins: results, shared: shared, onOpen: setDetail })] }));
+    return (SP_JSX.jsxs(Focusable$t, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: shared.copy.search, sort: sort, copy: shared.copy }), SP_JSX.jsx("div", { className: "ph-store-search-shell", children: SP_JSX.jsx(TextField$5, { label: shared.copy.searchPlaceholder, value: query, onChange: (event) => setQuery(event.target.value) }) }), SP_JSX.jsx("div", { className: "ph-store-toolbar", children: SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy }) }), SP_JSX.jsx(PluginRows, { plugins: results, shared: shared, onOpen: setDetail })] }));
 }
 function PluginStorePage() {
     const locale = useStoreLocale();
     const copy = useMemo$2(() => getPluginStoreCopy(locale), [locale]);
-    const [tab, setTab] = useState$7("discover");
+    const [tab, setTab] = useState$8("discover");
     const back = useGuardedCancel(() => {
         const handler = tabBackHandlers.get(tab);
         if (handler)
@@ -80241,10 +81471,10 @@ function PluginStorePage() {
         else
             Navigation$9?.NavigateBack?.();
     });
-    const [plugins, setPlugins] = useState$7(null);
-    const [installed, setInstalled] = useState$7(() => readInstalledPlugins());
-    const [error, setError] = useState$7(false);
-    const [progress, setProgress] = useState$7(null);
+    const [plugins, setPlugins] = useState$8(null);
+    const [installed, setInstalled] = useState$8(() => readInstalledPlugins());
+    const [error, setError] = useState$8(false);
+    const [progress, setProgress] = useState$8(null);
     const probedReleases = useRef$2(new Set());
     const load = useCallback$2((refresh = false) => {
         setError(false);
@@ -80253,10 +81483,10 @@ function PluginStorePage() {
             .then((catalog) => setPlugins(catalog.plugins))
             .catch(() => setError(true));
     }, []);
-    useEffect$7(() => { load(false); }, [load]);
-    useEffect$7(() => subscribeInstalledPlugins(() => setInstalled(readInstalledPlugins())), []);
-    useEffect$7(() => subscribePluginProgress(setProgress), []);
-    useEffect$7(() => {
+    useEffect$8(() => { load(false); }, [load]);
+    useEffect$8(() => subscribeInstalledPlugins(() => setInstalled(readInstalledPlugins())), []);
+    useEffect$8(() => subscribePluginProgress(setProgress), []);
+    useEffect$8(() => {
         if (!plugins?.length || !installed.length)
             return;
         const targets = withoutShieldedPlugins(plugins, installed).filter((plugin) => {
@@ -80300,7 +81530,7 @@ function PluginStorePage() {
     // Eternal Core: entries that an installed fork of the user's replaces are never offered.
     const visiblePlugins = useMemo$2(() => plugins ? withoutShieldedPlugins(plugins, installed) : null, [plugins, installed]);
     if (error) {
-        return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("p", { children: copy.catalogUnavailable }), SP_JSX.jsx(DialogButton$o, { onClick: () => load(true), children: copy.retry })] }) })] }));
+        return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("p", { children: copy.catalogUnavailable }), SP_JSX.jsx(DialogButton$q, { onClick: () => load(true), children: copy.retry })] }) })] }));
     }
     if (!plugins) {
         return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsxs("div", { className: "ph-store-empty", children: [SP_JSX.jsx(SteamSpinner, {}), SP_JSX.jsx("span", { children: copy.loading })] })] }));
@@ -80675,8 +81905,8 @@ function windowCloseCopy(locale) { return messages[locale] ?? messages.en; }
 // card is art, its focus the short crimson line inside the art; a process row is wide, its focus the grey plate with
 // the crimson bar in its gutter; the buttons are compact, gunmetal, the short line underneath on focus. Confirmations
 // are Steam's own dialog. It reads the agent only while the page is on screen.
-const { Focusable: Focusable$r, DialogButton: DialogButton$n, Navigation: Navigation$8, showModal: showModal$b, ConfirmModal: ConfirmModal$9 } = CompatUI;
-const { useCallback: useCallback$1, useEffect: useEffect$6, useMemo: useMemo$1, useRef: useRef$1, useState: useState$6 } = _global_SP_REACT;
+const { Focusable: Focusable$s, DialogButton: DialogButton$p, Navigation: Navigation$8, showModal: showModal$b, ConfirmModal: ConfirmModal$9 } = CompatUI;
+const { useCallback: useCallback$1, useEffect: useEffect$7, useMemo: useMemo$1, useRef: useRef$1, useState: useState$7 } = _global_SP_REACT;
 const TASKS_WINDOWS_POLL_MS = 3500;
 const TASKS_PROCESS_POLL_MS = 8000;
 const TASKS_ROWS_MAX = 40;
@@ -80776,7 +82006,7 @@ function switchToWindow(entry) {
 }
 // Reads while the page is on screen (the document visible), never while it is hidden.
 function usePoll(read, interval) {
-    useEffect$6(() => {
+    useEffect$7(() => {
         let alive = true;
         const tick = () => { if (alive && typeof document !== "undefined" && document.visibilityState !== "hidden")
             read(); };
@@ -80789,7 +82019,7 @@ function WindowCard({ entry, art, words, minimized, onClose }) {
     const icon = iconSource$1(entry.iconBase64);
     const core = isCoreProcess(entry.processName);
     const glyph = core ? SP_JSX.jsx(CoreEmblem, { size: 24, variant: "alone" }) : icon ? SP_JSX.jsx("img", { src: icon, alt: "" }) : isSteamProcess(entry.processName) ? SP_JSX.jsx(SiSteam, {}) : SP_JSX.jsx(FiMonitor, {});
-    return SP_JSX.jsxs(Focusable$r, { className: "core-task-card", "data-core-task-window": entry.handle, "data-core-task-primary": entry.primary ? "true" : "false", onActivate: () => switchToWindow(entry), onSecondaryButton: onClose, onOKActionDescription: words.switchTo, onSecondaryActionDescription: words.closeApp, onFocus: (event) => { try {
+    return SP_JSX.jsxs(Focusable$s, { className: "core-task-card", "data-core-task-window": entry.handle, "data-core-task-primary": entry.primary ? "true" : "false", onActivate: () => switchToWindow(entry), onSecondaryButton: onClose, onOKActionDescription: words.switchTo, onSecondaryActionDescription: words.closeApp, onFocus: (event) => { try {
             event?.currentTarget?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
         }
         catch { /* Steam scrolls. */ } }, children: [SP_JSX.jsxs("div", { className: "core-task-title", children: [glyph, SP_JSX.jsx("span", { children: entry.title })] }), SP_JSX.jsxs("div", { className: "core-task-art", children: [art ? SP_JSX.jsx("img", { src: art, alt: "" }) : core ? SP_JSX.jsx(CoreEmblem, { size: 56 }) : icon ? SP_JSX.jsx("img", { className: "core-task-icon", src: icon, alt: "" }) : SP_JSX.jsx(FiMonitor, {}), entry.minimized ? SP_JSX.jsx("div", { className: "core-task-meta", children: minimized }) : null] })] });
@@ -80797,15 +82027,15 @@ function WindowCard({ entry, art, words, minimized, onClose }) {
 function CoreTaskManager({ locale }) {
     const copy = tasksCopy(locale || detectSteamLocale$1());
     const words = core345Copy(locale || detectSteamLocale$1());
-    const [windows, setWindows] = useState$6([]);
-    const [art, setArt] = useState$6({});
-    const [processes, setProcesses] = useState$6([]);
+    const [windows, setWindows] = useState$7([]);
+    const [art, setArt] = useState$7({});
+    const [processes, setProcesses] = useState$7([]);
     // 3.4.23 (AC6): which processes the list shows (was a Show / Hide background apps button), and the row asking to end.
-    const [filter, setFilter] = useState$6("games");
-    const [ending, setEnding] = useState$6(null);
+    const [filter, setFilter] = useState$7("games");
+    const [ending, setEnding] = useState$7(null);
     const more = core3423Copy(locale || detectSteamLocale$1());
-    const [notice, setNotice] = useState$6(null);
-    const [restarting, setRestarting] = useState$6(false);
+    const [notice, setNotice] = useState$7(null);
+    const [restarting, setRestarting] = useState$7(false);
     const closing = useRef$1(new Set());
     const rail = useRef$1(null);
     const readWindows = useCallback$1(() => {
@@ -80829,7 +82059,7 @@ function CoreTaskManager({ locale }) {
     usePoll(readProcesses, TASKS_PROCESS_POLL_MS);
     // Each card's art, two at a time; art of a closed window is dropped.
     const artKey = windows.map(entry => `${entry.handle}:${entry.bannerPath}:${entry.heroPath}`).join("|");
-    useEffect$6(() => {
+    useEffect$7(() => {
         let alive = true;
         const live = new Set(windows.map(entry => entry.handle));
         setArt(current => { const kept = Object.fromEntries(Object.entries(current).filter(([handle]) => live.has(handle))); return Object.keys(kept).length === Object.keys(current).length ? current : kept; });
@@ -80844,10 +82074,10 @@ function CoreTaskManager({ locale }) {
         })();
         return () => { alive = false; };
     }, [artKey]);
-    useEffect$6(() => { if (notice && !windows.some(entry => entry.handle === notice.handle))
+    useEffect$7(() => { if (notice && !windows.some(entry => entry.handle === notice.handle))
         setNotice(null); }, [windows, notice]);
     // The rail fades at its right edge while cards run past it.
-    useEffect$6(() => {
+    useEffect$7(() => {
         const element = (rail.current?.getElement?.() ?? rail.current);
         const view = element?.ownerDocument?.defaultView;
         if (!element || !view || typeof element.addEventListener !== "function")
@@ -80896,9 +82126,9 @@ function CoreTaskManager({ locale }) {
     };
     const split = useMemo$1(() => splitProcesses(processes, windows), [processes, windows]);
     const rows = taskRows(split, filter);
-    return SP_JSX.jsxs(Focusable$r, { className: "core-tasks", "flow-children": "column", "data-core-task-manager": "", children: [SP_JSX.jsx("style", { children: css$a }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: openNowWord(locale || detectSteamLocale$1()) }) }), notice ? SP_JSX.jsx("div", { className: `core-tasks-notice${notice.failed ? " failed" : ""}`, role: "status", "aria-live": "polite", children: notice.text }) : null, windows.length ? SP_JSX.jsx(Focusable$r, { ref: rail, className: "core-tasks-rail", "flow-children": "row", "data-core-task-rail": "", children: windows.map(entry => SP_JSX.jsx(WindowCard, { entry: entry, art: art[entry.handle] ?? "", words: words, minimized: copy.minimized, onClose: () => void closeEntry(entry) }, entry.handle)) }) : SP_JSX.jsxs("div", { className: "core-tasks-empty", role: "status", children: [copy.noWindows, ". ", copy.noWindowsBody] }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: words.running }) }), SP_JSX.jsxs(Focusable$r, { className: "core-tasks-filters", "flow-children": "row", "data-core-task-filters": filter, children: [TASK_FILTERS.map(id => SP_JSX.jsxs(DialogButton$n, { className: "core-tasks-pill", "data-core-task-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), children: [SP_JSX.jsx("span", { children: id === "all" ? more.tmAll : id === "games" ? more.tmGames : more.tmBackground }), id === "background" ? SP_JSX.jsx("span", { className: "core-tasks-count", children: split.background.length }) : null] }, id)), SP_JSX.jsxs(DialogButton$n, { className: `core-tasks-button${restarting ? " busy" : ""}`, "data-core-task-restart": "", "aria-busy": restarting ? "true" : "false", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] })] }), SP_JSX.jsxs(Focusable$r, { className: "core-tasks-list", "flow-children": "column", "data-core-task-list": "", children: [rows.slice(0, TASKS_ROWS_MAX).map(({ process, title, window: owner, background }) => ending === process.id
-                        ? SP_JSX.jsxs(Focusable$r, { className: "core-task-confirm", "data-core-task-confirm": process.id, "flow-children": "row", onCancelButton: () => setEnding(null), children: [SP_JSX.jsx("span", { children: fill3423(more.endTaskAsk, { name: title }) }), SP_JSX.jsx(DialogButton$n, { "data-core-task-end": "close", onClick: () => endTask(process, false), children: more.endTask }), SP_JSX.jsx(DialogButton$n, { "data-core-task-end": "force", onClick: () => endTask(process, true), children: more.forceClose }), SP_JSX.jsx(DialogButton$n, { "data-core-task-end": "cancel", autoFocus: true, onClick: () => setEnding(null), children: more.cancel })] }, process.id)
-                        : SP_JSX.jsxs(DialogButton$n, { className: `core-task-row${background ? " background" : ""}`, "data-core-task-process": background ? "background" : "app", onClick: () => owner ? switchToWindow(owner) : setEnding(process.id), onSecondaryButton: () => setEnding(process.id), onOKActionDescription: owner ? words.switchTo : more.endTask, onSecondaryActionDescription: more.endTask, children: [SP_JSX.jsxs("span", { className: "core-task-name", children: [owner ? (iconSource$1(owner.iconBase64) ? SP_JSX.jsx("img", { src: iconSource$1(owner.iconBase64), alt: "" }) : SP_JSX.jsx(FiMonitor, {})) : null, SP_JSX.jsx("span", { children: title })] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [process.cpuPercent, "%"] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [Math.round(process.memoryMb), " MB"] })] }, process.id)), rows.length ? null : SP_JSX.jsx("div", { className: "core-tasks-empty", children: copy.noWindows })] })] });
+    return SP_JSX.jsxs(Focusable$s, { className: "core-tasks", "flow-children": "column", "data-core-task-manager": "", children: [SP_JSX.jsx("style", { children: css$a }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: openNowWord(locale || detectSteamLocale$1()) }) }), notice ? SP_JSX.jsx("div", { className: `core-tasks-notice${notice.failed ? " failed" : ""}`, role: "status", "aria-live": "polite", children: notice.text }) : null, windows.length ? SP_JSX.jsx(Focusable$s, { ref: rail, className: "core-tasks-rail", "flow-children": "row", "data-core-task-rail": "", children: windows.map(entry => SP_JSX.jsx(WindowCard, { entry: entry, art: art[entry.handle] ?? "", words: words, minimized: copy.minimized, onClose: () => void closeEntry(entry) }, entry.handle)) }) : SP_JSX.jsxs("div", { className: "core-tasks-empty", role: "status", children: [copy.noWindows, ". ", copy.noWindowsBody] }), SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: words.running }) }), SP_JSX.jsxs(Focusable$s, { className: "core-tasks-filters", "flow-children": "row", "data-core-task-filters": filter, children: [TASK_FILTERS.map(id => SP_JSX.jsxs(DialogButton$p, { className: "core-tasks-pill", "data-core-task-filter": id, "aria-pressed": filter === id, onClick: () => setFilter(id), children: [SP_JSX.jsx("span", { children: id === "all" ? more.tmAll : id === "games" ? more.tmGames : more.tmBackground }), id === "background" ? SP_JSX.jsx("span", { className: "core-tasks-count", children: split.background.length }) : null] }, id)), SP_JSX.jsxs(DialogButton$p, { className: `core-tasks-button${restarting ? " busy" : ""}`, "data-core-task-restart": "", "aria-busy": restarting ? "true" : "false", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] })] }), SP_JSX.jsxs(Focusable$s, { className: "core-tasks-list", "flow-children": "column", "data-core-task-list": "", children: [rows.slice(0, TASKS_ROWS_MAX).map(({ process, title, window: owner, background }) => ending === process.id
+                        ? SP_JSX.jsxs(Focusable$s, { className: "core-task-confirm", "data-core-task-confirm": process.id, "flow-children": "row", onCancelButton: () => setEnding(null), children: [SP_JSX.jsx("span", { children: fill3423(more.endTaskAsk, { name: title }) }), SP_JSX.jsx(DialogButton$p, { "data-core-task-end": "close", onClick: () => endTask(process, false), children: more.endTask }), SP_JSX.jsx(DialogButton$p, { "data-core-task-end": "force", onClick: () => endTask(process, true), children: more.forceClose }), SP_JSX.jsx(DialogButton$p, { "data-core-task-end": "cancel", autoFocus: true, onClick: () => setEnding(null), children: more.cancel })] }, process.id)
+                        : SP_JSX.jsxs(DialogButton$p, { className: `core-task-row${background ? " background" : ""}`, "data-core-task-process": background ? "background" : "app", onClick: () => owner ? switchToWindow(owner) : setEnding(process.id), onSecondaryButton: () => setEnding(process.id), onOKActionDescription: owner ? words.switchTo : more.endTask, onSecondaryActionDescription: more.endTask, children: [SP_JSX.jsxs("span", { className: "core-task-name", children: [owner ? (iconSource$1(owner.iconBase64) ? SP_JSX.jsx("img", { src: iconSource$1(owner.iconBase64), alt: "" }) : SP_JSX.jsx(FiMonitor, {})) : null, SP_JSX.jsx("span", { children: title })] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [process.cpuPercent, "%"] }), SP_JSX.jsxs("span", { className: "core-task-stat", children: [Math.round(process.memoryMb), " MB"] })] }, process.id)), rows.length ? null : SP_JSX.jsx("div", { className: "core-tasks-empty", children: copy.noWindows })] })] });
 }
 
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): updates from the TV, never the desktop.
@@ -81674,7 +82904,7 @@ function installResultLine(row, outcome, copy) {
 // follows the download and says when Core restarts), Install all (the plugins first, each through Decky's own install
 // route and its confirmation, then Core), Check again, Go back to the previous Core (two presses), and every failure in
 // plain words with Try again. Never during a game: the install buttons say why they wait instead.
-const { Focusable: Focusable$q, DialogButton: DialogButton$m, GamepadButton } = CompatUI;
+const { Focusable: Focusable$r, DialogButton: DialogButton$o, GamepadButton } = CompatUI;
 // 3.4.16 (N1, reported three times: "it still gets stuck on what's new and can't scroll past it"): the notes are no
 // longer a focusable scroller inside the page. A focusable box with nothing focusable below it (plugin notes sit last)
 // left the focus nowhere to go. The page shows a short, non-focusable preview and a "Read all" button; the reader is a
@@ -81685,7 +82915,7 @@ function NotesReader({ text, title, closeModal }) {
     const last = _global_SP_REACT.useRef(undefined);
     const up = GamepadButton?.DIR_UP ?? 9, down = GamepadButton?.DIR_DOWN ?? 10;
     const done = () => closeModal?.();
-    return SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, children: [SP_JSX.jsx("div", { className: "core-updates-reader-title", children: title }), SP_JSX.jsx(Focusable$q, { className: "core-updates-notes core-updates-reader", focusable: true, noFocusRing: true, "data-core-notes-reader": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onCancelButton: done, onGamepadDirection: (event) => {
+    return SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, children: [SP_JSX.jsx("div", { className: "core-updates-reader-title", children: title }), SP_JSX.jsx(Focusable$r, { className: "core-updates-notes core-updates-reader", focusable: true, noFocusRing: true, "data-core-notes-reader": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onCancelButton: done, onGamepadDirection: (event) => {
                     const button = Number(event?.detail?.button);
                     if (button !== up && button !== down)
                         return;
@@ -81719,7 +82949,7 @@ function NotesReader({ text, title, closeModal }) {
 function NotesBox({ text, title, readAll }) {
     const open = () => { if (typeof showModal$a === "function" && ModalRoot$1)
         showModal$a(SP_JSX.jsx(NotesReader, { text: text, title: title })); };
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-notes core-updates-notes-preview", "data-core-notes": "true", children: text }), typeof showModal$a === "function" && ModalRoot$1 ? SP_JSX.jsx(Focusable$q, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$m, { onClick: open, "data-core-notes-read-all": "true", children: readAll }) }) : null] });
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-notes core-updates-notes-preview", "data-core-notes": "true", children: text }), typeof showModal$a === "function" && ModalRoot$1 ? SP_JSX.jsx(Focusable$r, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$o, { onClick: open, "data-core-notes-read-all": "true", children: readAll }) }) : null] });
 }
 const css$9 = `
 .core-updates{display:flex;flex-direction:column;gap:18px;max-width:1100px;color:${CORE.steel}}
@@ -81960,10 +83190,10 @@ function CoreUpdatesPanel({ locale, pluginList = true }) {
     const statusText = status ? fillCopy(text[status.key] ?? text.error_unexpected, status.values) : undefined;
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
-    return SP_JSX.jsxs(Focusable$q, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$9 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), upToDateFolded(core, checking, status) ? null : SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
-                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { text: core.notes || text.noNotes, title: fillCopy(text.whatsNew, { version: core.version }), readAll: text.readAll })] }) : null, SP_JSX.jsxs(Focusable$q, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$m, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$m, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$m, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$m, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null, core?.previous && core.previousData ? SP_JSX.jsx(DialogButton$m, { ...inertButtonProps(working || inGame, () => void goBackWithData()), onBlur: () => setConfirmBackData(false), "data-core-updates-back-data": "true", children: fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null, confirmBackData && core?.previous && core.previousData ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null, restoreLine ? SP_JSX.jsx("div", { className: `core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`, role: "status", children: restoreLine }) : null] }), pluginList ? SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$q, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
-                            ? SP_JSX.jsxs(DialogButton$m, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update"), "data-core-updates-plugin": row.id, "aria-label": fill$4(forkText.update, { name: row.name, version: row.latestVersion }), children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: fill$4(forkText.available, { version: row.latestVersion }) })] }, row.id)
-                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) })] }) : null, forks.some(row => row.state === "update" && row.latestVersion && row.notes) ? SP_JSX.jsx("section", { className: "core-updates-card", "data-core-updates-plugin-notes": "true", children: forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { text: row.notes, title: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }), readAll: text.readAll })] }, `notes-${row.id}`)) }) : null, line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$m, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$q, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$m, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
+    return SP_JSX.jsxs(Focusable$r, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$9 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), upToDateFolded(core, checking, status) ? null : SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
+                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { text: core.notes || text.noNotes, title: fillCopy(text.whatsNew, { version: core.version }), readAll: text.readAll })] }) : null, SP_JSX.jsxs(Focusable$r, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$o, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$o, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$o, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$o, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null, core?.previous && core.previousData ? SP_JSX.jsx(DialogButton$o, { ...inertButtonProps(working || inGame, () => void goBackWithData()), onBlur: () => setConfirmBackData(false), "data-core-updates-back-data": "true", children: fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null, confirmBackData && core?.previous && core.previousData ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null, restoreLine ? SP_JSX.jsx("div", { className: `core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`, role: "status", children: restoreLine }) : null] }), pluginList ? SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$r, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
+                            ? SP_JSX.jsxs(DialogButton$o, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update"), "data-core-updates-plugin": row.id, "aria-label": fill$4(forkText.update, { name: row.name, version: row.latestVersion }), children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: fill$4(forkText.available, { version: row.latestVersion }) })] }, row.id)
+                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) })] }) : null, forks.some(row => row.state === "update" && row.latestVersion && row.notes) ? SP_JSX.jsx("section", { className: "core-updates-card", "data-core-updates-plugin-notes": "true", children: forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { text: row.notes, title: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }), readAll: text.readAll })] }, `notes-${row.id}`)) }) : null, line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$o, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$r, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$o, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
 }
 
 // Eternal Core 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): Windows updates and drivers on the Core Dashboard's Updates page,
@@ -81972,7 +83202,7 @@ function CoreUpdatesPanel({ locale, pluginList = true }) {
 // chosen, one at a time (the graphics driver after a restore point, with a way back); progress; Restart now (never
 // during a game: it waits for the game to end) or tonight at 5:00 (update night). Nothing here opens anything on the
 // desktop; failures are one sentence with Try again.
-const { Focusable: Focusable$p, DialogButton: DialogButton$l } = CompatUI;
+const { Focusable: Focusable$q, DialogButton: DialogButton$n } = CompatUI;
 const css$8 = `
 .core-wu{display:flex;flex-direction:column;gap:18px;max-width:1100px;margin-top:18px;color:${CORE.steel}}
 /* 3.4.17 (tour 3.4.16 U3): no box; the heading in small grey caps, the items on the Starfield. */
@@ -82133,8 +83363,8 @@ function WindowsUpdatesSection({ locale }) {
     const statusAtTop = status && !(refusal && !line?.at && state.job.stage === "failed") ? status : undefined;
     const shown = lineAtTop ?? (statusAtTop ? { text: statusAtTop.text, problem: statusAtTop.problem, retry: statusAtTop.retry ? () => void check() : undefined } : undefined);
     const rowRetry = refusal && line?.at === refusal.id ? line.retry : undefined;
-    const row = (item) => (SP_JSX.jsxs(Focusable$p, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) }), refusal?.id === item.id && SP_JSX.jsx("span", { className: "core-wu-refusal", role: "status", "data-core-wu-refusal": "true", children: refusal.text })] }), SP_JSX.jsxs("div", { className: "core-wu-row-actions", children: [item.installable && SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(disabled, () => void install(item.id)), children: text.install }), refusal?.id === item.id && refusal.restart && state.restartChoice !== "now" && SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), refusal?.id === item.id && rowRetry && !working && SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(busy, rowRetry), children: text.tryAgain })] })] }, item.id));
-    return (SP_JSX.jsxs(Focusable$p, { className: "core-wu", "flow-children": "vertical", "data-core-windows-updates": "true", children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { className: "core-wu-card", children: [SP_JSX.jsxs("h3", { children: [text.title, SP_JSX.jsx("small", { children: state.checking ? text.checking : state.checkedAt ? fill$7(text.checked, { when: whenText(state.checkedAt, locale) }) : "" })] }), working && SP_JSX.jsx("div", { className: "core-wu-ring", children: SP_JSX.jsx(OrbitProgress, { progress: state.job.progress }) }), shown && SP_JSX.jsx("div", { className: `core-wu-line${shown.problem ? " problem" : ""}`, role: "status", children: shown.text }), !state.items.length && !state.checking && !state.checkError && SP_JSX.jsx("div", { className: "core-wu-line", children: text.upToDate }), state.items.length > 0 && SP_JSX.jsx("div", { className: "core-wu-line", children: fill$7(text.waiting, { n: state.items.length }) }), blocked && SP_JSX.jsx("div", { className: "core-wu-hint", children: blocked }), state.access === "windows" && (graphics.length > 0 || drivers.length > 0 || windows.some(item => !item.installable)) && SP_JSX.jsx("div", { className: "core-wu-hint", children: text.limited }), state.restartNeeded && !working && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-wu-line", children: state.restartChoice === "now" ? text.restartWaits : state.tonight ? fill$7(text.tonightSet, { time: timeText(state.tonight, locale) }) : text.restart }), state.restartChoice !== "now" && (SP_JSX.jsxs(Focusable$p, { className: "core-wu-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), !state.tonight && SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(busy, () => void restart("tonight")), children: text.restartTonight })] }))] })), SP_JSX.jsxs(Focusable$p, { className: "core-wu-actions", "flow-children": "row", children: [all.length > 0 && SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(disabled, () => void install("all"), "core-primary"), children: allBytes ? `${text.installAll} · ${formatSize(allBytes, locale)}` : text.installAll }), shown?.retry && !working && SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(busy, shown.retry), children: text.tryAgain }), SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(busy || working || state.checking, () => void check()), children: text.checkAgain })] }), windows.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secWindows }), windows.map(row)] }), (graphics.length > 0 || state.rollback) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secGraphics }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.graphicsHint }), graphics.map(row)] }), state.rollback && state.access !== "windows" && (SP_JSX.jsx(Focusable$p, { className: "core-wu-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$l, { ...inertButtonProps(disabled, () => void rollback()), onBlur: () => setConfirmBack(false), children: confirmBack ? fill$7(text.rollbackConfirm, { name: [state.rollback.provider, state.rollback.version].filter(Boolean).join(" ") || state.rollback.title }) : text.rollback }) })), drivers.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secDrivers }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.driverHint }), drivers.map(row)] })] })] }));
+    const row = (item) => (SP_JSX.jsxs(Focusable$q, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) }), refusal?.id === item.id && SP_JSX.jsx("span", { className: "core-wu-refusal", role: "status", "data-core-wu-refusal": "true", children: refusal.text })] }), SP_JSX.jsxs("div", { className: "core-wu-row-actions", children: [item.installable && SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(disabled, () => void install(item.id)), children: text.install }), refusal?.id === item.id && refusal.restart && state.restartChoice !== "now" && SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), refusal?.id === item.id && rowRetry && !working && SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(busy, rowRetry), children: text.tryAgain })] })] }, item.id));
+    return (SP_JSX.jsxs(Focusable$q, { className: "core-wu", "flow-children": "vertical", "data-core-windows-updates": "true", children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { className: "core-wu-card", children: [SP_JSX.jsxs("h3", { children: [text.title, SP_JSX.jsx("small", { children: state.checking ? text.checking : state.checkedAt ? fill$7(text.checked, { when: whenText(state.checkedAt, locale) }) : "" })] }), working && SP_JSX.jsx("div", { className: "core-wu-ring", children: SP_JSX.jsx(OrbitProgress, { progress: state.job.progress }) }), shown && SP_JSX.jsx("div", { className: `core-wu-line${shown.problem ? " problem" : ""}`, role: "status", children: shown.text }), !state.items.length && !state.checking && !state.checkError && SP_JSX.jsx("div", { className: "core-wu-line", children: text.upToDate }), state.items.length > 0 && SP_JSX.jsx("div", { className: "core-wu-line", children: fill$7(text.waiting, { n: state.items.length }) }), blocked && SP_JSX.jsx("div", { className: "core-wu-hint", children: blocked }), state.access === "windows" && (graphics.length > 0 || drivers.length > 0 || windows.some(item => !item.installable)) && SP_JSX.jsx("div", { className: "core-wu-hint", children: text.limited }), state.restartNeeded && !working && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-wu-line", children: state.restartChoice === "now" ? text.restartWaits : state.tonight ? fill$7(text.tonightSet, { time: timeText(state.tonight, locale) }) : text.restart }), state.restartChoice !== "now" && (SP_JSX.jsxs(Focusable$q, { className: "core-wu-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), !state.tonight && SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(busy, () => void restart("tonight")), children: text.restartTonight })] }))] })), SP_JSX.jsxs(Focusable$q, { className: "core-wu-actions", "flow-children": "row", children: [all.length > 0 && SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(disabled, () => void install("all"), "core-primary"), children: allBytes ? `${text.installAll} · ${formatSize(allBytes, locale)}` : text.installAll }), shown?.retry && !working && SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(busy, shown.retry), children: text.tryAgain }), SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(busy || working || state.checking, () => void check()), children: text.checkAgain })] }), windows.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secWindows }), windows.map(row)] }), (graphics.length > 0 || state.rollback) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secGraphics }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.graphicsHint }), graphics.map(row)] }), state.rollback && state.access !== "windows" && (SP_JSX.jsx(Focusable$q, { className: "core-wu-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$n, { ...inertButtonProps(disabled, () => void rollback()), onBlur: () => setConfirmBack(false), children: confirmBack ? fill$7(text.rollbackConfirm, { name: [state.rollback.provider, state.rollback.version].filter(Boolean).join(" ") || state.rollback.title }) : text.rollback }) })), drivers.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secDrivers }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.driverHint }), drivers.map(row)] })] })] }));
 }
 
 // Eternal Core 3.4.8 (queue 69): the Core Dashboard's Plugins page lists every installed plugin, not only the owner's
@@ -82193,7 +83423,7 @@ function pluginListRows(installed, forks, catalog) {
 // plugin (corePluginsList.ts), each with its version and state; Update where Core can (the owner's forks from their
 // releases, store plugins from the store), Remove through the plugin loader's own uninstall and its confirmation. The
 // page's one sentence is said once. Never during a game: installs wait, as on the Updates page.
-const { Focusable: Focusable$o, DialogButton: DialogButton$k, Navigation: Navigation$7, showModal: showModal$9, ModalRoot } = CompatUI;
+const { Focusable: Focusable$p, DialogButton: DialogButton$m, Navigation: Navigation$7, showModal: showModal$9, ModalRoot } = CompatUI;
 // 3.4.15 (QUEUE-3.4.15 item 26, Vonn's decision: no Plugins tab in Quick Access): this page is every plugin's way in. A
 // plugin's own panel (what its Quick Access entry held) opens here in a Core dialog ("Open"); the plugin store and the
 // plugin loader's settings (its gear in the old tab) are buttons at the top.
@@ -82353,7 +83583,7 @@ function CorePluginsSection({ locale }) {
     const stateLine = (row) => row.fork ? forkStatusLine(row.fork, forkText)
         : [row.version ? fill$4(forkText.installed, { version: row.version }) : "", row.update ? fill$4(forkText.available, { version: row.update.version }) : "", row.disabled ? words.off : ""].filter(Boolean).join(" · ");
     const hub = pluginHubWords(locale);
-    return SP_JSX.jsxs(Focusable$o, { className: "ph-plugins", "flow-children": "column", "data-core-plugins": "all", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs(Focusable$o, { className: "ph-plugins-actions", "flow-children": "row", "data-core-plugins-hub": "true", children: [SP_JSX.jsx(DialogButton$k, { "data-core-plugins-store": "true", onClick: () => go(PLUGIN_STORE_PATH), children: hub.store }), SP_JSX.jsx(DialogButton$k, { "data-core-plugins-loader": "true", onClick: () => go(PLUGIN_LOADER_SETTINGS_PATH), children: hub.loader })] }), SP_JSX.jsxs("section", { className: "ph-plugins-card", "data-core-plugins-list": "true", children: [SP_JSX.jsx("h3", { children: words.installed }), SP_JSX.jsx("p", { className: "ph-plugins-line", children: forkText.hint }), rows.length === 0 ? SP_JSX.jsx("p", { className: "ph-plugins-line", children: words.none }) : null, SP_JSX.jsx(Focusable$o, { "flow-children": "column", children: rows.map(row => SP_JSX.jsxs(Focusable$o, { className: "ph-plugins-row", "flow-children": "row", "data-core-plugin": row.key, "data-core-plugin-kind": row.kind, children: [SP_JSX.jsxs("span", { className: "ph-plugins-name", children: [row.name, row.kind === "fork" ? SP_JSX.jsx("span", { className: "ph-plugins-tag", children: words.yours }) : null] }), SP_JSX.jsx("span", { className: `ph-plugins-state${row.update ? " update" : ""}`, children: stateLine(row) }), SP_JSX.jsxs(Focusable$o, { className: "ph-plugins-actions", "flow-children": "row", children: [pluginPanel(row.installedName) ? SP_JSX.jsx(DialogButton$k, { "data-core-plugin-open": row.key, onClick: () => openPluginPanel(row.installedName), children: hub.open }) : null, row.update ? SP_JSX.jsx(DialogButton$k, { className: "core-primary", disabled: busy !== undefined || inGame, onClick: () => void update(row), children: words.update }) : null, row.removable ? SP_JSX.jsx(DialogButton$k, { disabled: busy !== undefined, onClick: () => remove(row), children: words.remove }) : null] })] }, row.key)) }), line ? SP_JSX.jsx("p", { className: `ph-plugins-line${line.problem ? " problem" : ""}`, role: "status", children: line.text }) : null, SP_JSX.jsx(Focusable$o, { className: "ph-plugins-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$k, { disabled: busy !== undefined, onClick: () => void check(), children: forkText.checkNow }) })] })] });
+    return SP_JSX.jsxs(Focusable$p, { className: "ph-plugins", "flow-children": "column", "data-core-plugins": "all", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs(Focusable$p, { className: "ph-plugins-actions", "flow-children": "row", "data-core-plugins-hub": "true", children: [SP_JSX.jsx(DialogButton$m, { "data-core-plugins-store": "true", onClick: () => go(PLUGIN_STORE_PATH), children: hub.store }), SP_JSX.jsx(DialogButton$m, { "data-core-plugins-loader": "true", onClick: () => go(PLUGIN_LOADER_SETTINGS_PATH), children: hub.loader })] }), SP_JSX.jsxs("section", { className: "ph-plugins-card", "data-core-plugins-list": "true", children: [SP_JSX.jsx("h3", { children: words.installed }), SP_JSX.jsx("p", { className: "ph-plugins-line", children: forkText.hint }), rows.length === 0 ? SP_JSX.jsx("p", { className: "ph-plugins-line", children: words.none }) : null, SP_JSX.jsx(Focusable$p, { "flow-children": "column", children: rows.map(row => SP_JSX.jsxs(Focusable$p, { className: "ph-plugins-row", "flow-children": "row", "data-core-plugin": row.key, "data-core-plugin-kind": row.kind, children: [SP_JSX.jsxs("span", { className: "ph-plugins-name", children: [row.name, row.kind === "fork" ? SP_JSX.jsx("span", { className: "ph-plugins-tag", children: words.yours }) : null] }), SP_JSX.jsx("span", { className: `ph-plugins-state${row.update ? " update" : ""}`, children: stateLine(row) }), SP_JSX.jsxs(Focusable$p, { className: "ph-plugins-actions", "flow-children": "row", children: [pluginPanel(row.installedName) ? SP_JSX.jsx(DialogButton$m, { "data-core-plugin-open": row.key, onClick: () => openPluginPanel(row.installedName), children: hub.open }) : null, row.update ? SP_JSX.jsx(DialogButton$m, { className: "core-primary", disabled: busy !== undefined || inGame, onClick: () => void update(row), children: words.update }) : null, row.removable ? SP_JSX.jsx(DialogButton$m, { disabled: busy !== undefined, onClick: () => remove(row), children: words.remove }) : null] })] }, row.key)) }), line ? SP_JSX.jsx("p", { className: `ph-plugins-line${line.problem ? " problem" : ""}`, role: "status", children: line.text }) : null, SP_JSX.jsx(Focusable$p, { className: "ph-plugins-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$m, { disabled: busy !== undefined, onClick: () => void check(), children: forkText.checkNow }) })] })] });
 }
 
 const copy$f = {
@@ -82682,7 +83912,25 @@ function getOnboardingTabCopy(locale, tab) {
     return { title: values[index], body: values[index + 1] };
 }
 
-const ONBOARDING_STORAGE_KEY = "playhub.onboarding.2.0.0.v1";
+// Identity layer 6, storage keys (3.5.7, docs/eternal/REBRAND.md): Core's key; the Playhub key is read once and copied
+// (copy-only, never removed) so a rollback to 3.5.6 still finds its own. Drop the fallback in the release after 3.5.7.
+const ONBOARDING_STORAGE_KEY = "core.onboarding.2.0.0.v1";
+const LEGACY_ONBOARDING_STORAGE_KEY = "playhub.onboarding.2.0.0.v1";
+function readOnboardingStorage(storage) {
+    if (!storage)
+        return null;
+    const value = storage.getItem(ONBOARDING_STORAGE_KEY);
+    if (value !== null)
+        return value;
+    const old = storage.getItem(LEGACY_ONBOARDING_STORAGE_KEY);
+    if (old !== null) {
+        try {
+            storage.setItem(ONBOARDING_STORAGE_KEY, old);
+        }
+        catch { /* The old key still answers. */ }
+    }
+    return old;
+}
 function readOnboardingState(raw) {
     try {
         const value = JSON.parse(raw ?? "null");
@@ -82877,7 +84125,7 @@ function initPlayhubOnboarding(options) {
     catch { /* Session-only guide when storage is unavailable. */ }
     let state = readOnboardingState(null);
     try {
-        state = readOnboardingState(storage?.getItem(ONBOARDING_STORAGE_KEY) ?? null);
+        state = readOnboardingState(readOnboardingStorage(storage));
     }
     catch { /* Keep session state usable. */ }
     let stopped = false;
@@ -83983,7 +85231,7 @@ function pluralText(forms, locale, n) {
 const attentionText = (locale, n) => pluralText(ATTENTION_FORMS, locale, n);
 
 const HEALTH_STRIP_GROUPS = {
-    core: ["core-safety", "update-check", "steam-lab", "core-update", "decky-plugins", "plugin-failures", "jarvis", "steam-update", "windows-restart", "update-night"],
+    core: ["core-safety", "update-check", "steam-lab", "core-update", "decky-plugins", "plugin-failures", "plugin-containment", "jarvis", "steam-update", "windows-restart", "update-night"],
     display: ["tv", "streaming", "stream-sleep"],
     storage: ["pc-disk", "save-backup", "server-drive", "server-backup", "restore-check", "romm"],
 };
@@ -84134,7 +85382,7 @@ async function askJarvisAbout(entry) {
     return undefined;
 }
 
-const { Focusable: Focusable$n, DialogButton: DialogButton$j } = CompatUI;
+const { Focusable: Focusable$o, DialogButton: DialogButton$l } = CompatUI;
 let sheet$2;
 function Sheet$2() {
     sheet$2 ?? (sheet$2 = errors3505Css({ focusUnder: coreFocus("under", { important: true }) }));
@@ -84156,7 +85404,7 @@ function ErrorCard3505({ locale }) {
         return null;
     const ask = () => { if (asking)
         return; setAsking(true); void askJarvisAbout(entry).finally(() => setAsking(false)); };
-    return SP_JSX.jsxs(Focusable$n, { className: "core-err-card", "flow-children": "column", "data-core-error-card": entry.code, role: "status", children: [SP_JSX.jsx(Sheet$2, {}), SP_JSX.jsx("span", { className: "core-err-line", children: errorLine3505(entry.key, entry.code, locale) }), SP_JSX.jsxs("span", { className: "core-err-code", children: [words.code, " ", entry.code, entry.count > 1 ? ` · ${words.seen.replace("{n}", String(entry.count))}` : ""] }), SP_JSX.jsxs(Focusable$n, { className: "core-err-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$j, { className: "core-err-action", "data-core-error-action": "ask", disabled: asking, onClick: ask, children: asking ? words.asking : words.askJarvis }), SP_JSX.jsx(DialogButton$j, { className: "core-err-action", "data-core-error-action": "dismiss", onClick: () => errorReporter().dismiss(entry.id), children: words.dismiss })] })] });
+    return SP_JSX.jsxs(Focusable$o, { className: "core-err-card", "flow-children": "column", "data-core-error-card": entry.code, role: "status", children: [SP_JSX.jsx(Sheet$2, {}), SP_JSX.jsx("span", { className: "core-err-line", children: errorLine3505(entry.key, entry.code, locale) }), SP_JSX.jsxs("span", { className: "core-err-code", children: [words.code, " ", entry.code, entry.count > 1 ? ` · ${words.seen.replace("{n}", String(entry.count))}` : ""] }), SP_JSX.jsxs(Focusable$o, { className: "core-err-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$l, { className: "core-err-action", "data-core-error-action": "ask", disabled: asking, onClick: ask, children: asking ? words.asking : words.askJarvis }), SP_JSX.jsx(DialogButton$l, { className: "core-err-action", "data-core-error-action": "dismiss", onClick: () => errorReporter().dismiss(entry.id), children: words.dismiss })] })] });
 }
 function when(at) {
     try {
@@ -84173,14 +85421,14 @@ function RecentItem({ entry, locale }) {
     const [asking, setAsking] = _global_SP_REACT.useState(false);
     const ask = () => { if (asking)
         return; setAsking(true); void askJarvisAbout(entry).then(text => setAnswer(text ?? words.askFailed)).finally(() => setAsking(false)); };
-    return SP_JSX.jsxs(Focusable$n, { className: "core-err-item", "flow-children": "column", "data-core-error-item": entry.code, children: [SP_JSX.jsx("span", { className: "core-err-line", children: errorLine3505(entry.key, entry.code, locale) }), SP_JSX.jsxs("span", { className: "core-err-code", children: [when(entry.last), " \u00B7 ", words.code, " ", entry.code, entry.count > 1 ? ` · ${words.seen.replace("{n}", String(entry.count))}` : ""] }), open ? SP_JSX.jsx("span", { className: "core-err-code", "data-core-error-details": "", children: [entry.page ? `${words.page}: ${entry.page}` : "", entry.action, entry.raw].filter(Boolean).join(" · ") }) : null, answer ? SP_JSX.jsx("span", { className: "core-err-answer", "data-core-error-answer": "", children: answer }) : null, SP_JSX.jsxs(Focusable$n, { className: "core-err-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$j, { className: "core-err-action", "data-core-error-action": "details", "aria-expanded": open, onClick: () => setOpen(!open), children: words.details }), SP_JSX.jsx(DialogButton$j, { className: "core-err-action", "data-core-error-action": "ask", disabled: asking, onClick: ask, children: asking ? words.asking : words.askJarvis })] })] });
+    return SP_JSX.jsxs(Focusable$o, { className: "core-err-item", "flow-children": "column", "data-core-error-item": entry.code, children: [SP_JSX.jsx("span", { className: "core-err-line", children: errorLine3505(entry.key, entry.code, locale) }), SP_JSX.jsxs("span", { className: "core-err-code", children: [when(entry.last), " \u00B7 ", words.code, " ", entry.code, entry.count > 1 ? ` · ${words.seen.replace("{n}", String(entry.count))}` : ""] }), open ? SP_JSX.jsx("span", { className: "core-err-code", "data-core-error-details": "", children: [entry.page ? `${words.page}: ${entry.page}` : "", entry.action, entry.raw].filter(Boolean).join(" · ") }) : null, answer ? SP_JSX.jsx("span", { className: "core-err-answer", "data-core-error-answer": "", children: answer }) : null, SP_JSX.jsxs(Focusable$o, { className: "core-err-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$l, { className: "core-err-action", "data-core-error-action": "details", "aria-expanded": open, onClick: () => setOpen(!open), children: words.details }), SP_JSX.jsx(DialogButton$l, { className: "core-err-action", "data-core-error-action": "ask", disabled: asking, onClick: ask, children: asking ? words.asking : words.askJarvis })] })] });
 }
 // Settings > Core > Health > Status: the problems Core turned into toasts this session, newest first.
 function RecentErrors3505({ locale }) {
     useErrors();
     const words = errorWords3505(locale);
     const recent = errorReporter().recent();
-    return SP_JSX.jsxs(Focusable$n, { className: "core-err-list", "flow-children": "column", "data-core-errors-3505": recent.length, children: [SP_JSX.jsx(Sheet$2, {}), SP_JSX.jsx("div", { className: "core-err-head", children: words.recent }), recent.length ? recent.slice(0, 12).map(entry => SP_JSX.jsx(RecentItem, { entry: entry, locale: locale }, entry.id)) : SP_JSX.jsx("span", { className: "core-err-code", children: words.none }), recent.length ? SP_JSX.jsx(Focusable$n, { className: "core-err-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$j, { className: "core-err-action", "data-core-error-action": "clear", onClick: () => errorReporter().clear(), children: words.clear }) }) : null] });
+    return SP_JSX.jsxs(Focusable$o, { className: "core-err-list", "flow-children": "column", "data-core-errors-3505": recent.length, children: [SP_JSX.jsx(Sheet$2, {}), SP_JSX.jsx("div", { className: "core-err-head", children: words.recent }), recent.length ? recent.slice(0, 12).map(entry => SP_JSX.jsx(RecentItem, { entry: entry, locale: locale }, entry.id)) : SP_JSX.jsx("span", { className: "core-err-code", children: words.none }), recent.length ? SP_JSX.jsx(Focusable$o, { className: "core-err-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$l, { className: "core-err-action", "data-core-error-action": "clear", onClick: () => errorReporter().clear(), children: words.clear }) }) : null] });
 }
 
 // Eternal Core 3.4.20 (QUEUE-3.4.15 X1, Gemini's Settings restructure; X18, Vonn's decisions): the pages of Steam
@@ -84194,8 +85442,8 @@ function RecentErrors3505({ locale }) {
 //   drivers, Steam's own updates as Core holds them, and About. The Updates page and the Power menu carry no update row.
 // - Power gains Startup mode (StartupModeControl, a two-column segmented control) above Sleep & TV power.
 // Nothing that existed is gone: every part is the same component the retired pages drew.
-const { Focusable: Focusable$m, DialogButton: DialogButton$i, showModal: showModal$8, ConfirmModal: ConfirmModal$8 } = CompatUI;
-const { useEffect: useEffect$5, useState: useState$5 } = _global_SP_REACT;
+const { Focusable: Focusable$n, DialogButton: DialogButton$k, showModal: showModal$8, ConfirmModal: ConfirmModal$8 } = CompatUI;
+const { useEffect: useEffect$6, useState: useState$6 } = _global_SP_REACT;
 const STATUS_DOT = { ok: "#34D399", attention: "#F59E0B", idle: "#6E7782" };
 const HAIRLINE = "rgba(255,255,255,.07)";
 const css3420 = `
@@ -84254,8 +85502,8 @@ function streamHeaderState(answer) {
 }
 function StreamingPage({ locale }) {
     const words = core3420Copy(locale);
-    const [live, setLive] = useState$5("idle");
-    useEffect$5(() => {
+    const [live, setLive] = useState$6("idle");
+    useEffect$6(() => {
         let alive = true;
         const load = () => void call("core_stream_state").then(answer => { if (alive)
             setLive(streamHeaderState(answer)); }).catch(() => { });
@@ -84286,14 +85534,14 @@ function healthHeaderState(answer, locale) {
 }
 function HealthPage({ locale }) {
     const words = core3420Copy(locale), hub = hubCopy(locale), more = dash348Copy(locale);
-    const [head, setHead] = useState$5(undefined);
-    const [note, setNote] = useState$5("");
+    const [head, setHead] = useState$6(undefined);
+    const [note, setNote] = useState$6("");
     // 3.4.23 (AC6): the Status strip reads the same answer (and the PC's temperatures); Run quick check reads both again.
-    const [answer, setAnswer] = useState$5(undefined);
-    const [temps, setTemps] = useState$5({});
-    const [checkedAt, setCheckedAt] = useState$5(0);
+    const [answer, setAnswer] = useState$6(undefined);
+    const [temps, setTemps] = useState$6({});
+    const [checkedAt, setCheckedAt] = useState$6(0);
     const loadRef = _global_SP_REACT.useRef(() => { });
-    useEffect$5(() => {
+    useEffect$6(() => {
         let alive = true;
         const load = () => {
             void call("core_health").then(value => { if (alive) {
@@ -84318,9 +85566,9 @@ function HealthPage({ locale }) {
     const sub = core3423Copy(locale);
     const tabs = [{ id: "status", label: sub.healthStatus }, { id: "tasks", label: sub.healthTasks }, { id: "tools", label: sub.healthTools }, { id: "advanced", label: sub.healthAdvanced }];
     // 3.4.26 (AN1): a link (Home > Apps' Task manager tile) may open Health at a sub-page.
-    const [opened] = useState$5(() => { const asked = takeHealthSubPage(); return HEALTH_SUB_PAGES.includes(asked ?? "") ? asked : "status"; });
-    const [page, setPage] = useState$5(opened);
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: css3420 }), SP_JSX.jsx(PageHeader, { title: hub.health, state: head?.state, kind: head?.kind }), SP_JSX.jsx(Focusable$m, { className: "core-segmented core-health-tabs", "flow-children": "row", "data-core-health-tabs": page, children: tabs.map(tab => SP_JSX.jsx(DialogButton$i, { className: "core-segment", "data-core-health-tab": tab.id, "aria-pressed": page === tab.id, autoFocus: opened !== "status" && tab.id === opened, onClick: () => setPage(tab.id), onGamepadFocus: () => setPage(tab.id), onFocus: () => setPage(tab.id), children: tab.label }, tab.id)) }), page === "status" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(HealthStrip, { cells: healthStrip(answer ? healthLines(answer, locale) : undefined, temps, { ok: sub.stOk, attention: sub.stAttention, unknown: sub.stUnknown }, answer === null), labels: { core: sub.coreServices, display: sub.displayOutput, storage: sub.gameStorage, thermals: sub.thermals } }), SP_JSX.jsxs(Focusable$m, { className: "core-health-check", "flow-children": "row", "data-core-health-check": "", children: [SP_JSX.jsx(DialogButton$i, { className: "core-segment", onClick: () => { loadRef.current(); setCheckedAt(Date.now()); }, children: sub.quickCheck }), checkedAt ? SP_JSX.jsx("span", { children: sub.checked }) : null] }), SP_JSX.jsx("div", { "data-core-health-status": "", children: (dashboardPanes().health?.({ locale }) ?? null) }), SP_JSX.jsx(RecentErrors3505, { locale: locale })] }) : null, page === "tasks" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-group-head", "data-core-health-tasks": "", children: words.taskManagerNow }), SP_JSX.jsx(CoreTaskManager, { locale: locale })] }) : null, page === "tools" ? SP_JSX.jsxs(Focusable$m, { className: "core-health-tools", "flow-children": "column", "data-core-health-tools": "", children: [SP_JSX.jsx("div", { className: "core-group-head", children: hub.repair }), SP_JSX.jsxs(DialogButton$i, { className: "core-system-action", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: hub.restartPlugins })] }), SP_JSX.jsx("p", { children: note || hub.restartPluginsHint }), SP_JSX.jsxs(DialogButton$i, { className: "core-system-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] })] }) : null, page === "advanced" ? SP_JSX.jsxs(Focusable$m, { className: "core-health-tools", "flow-children": "column", "data-core-health-advanced": "", children: [SP_JSX.jsx("div", { className: "core-group-head", children: more.advanced }), SP_JSX.jsx("p", { children: more.advancedHint }), SP_JSX.jsx("div", { "data-core-system": "advanced-settings", children: settings("system-advanced") }), SP_JSX.jsx("div", { "data-core-system": "tour", children: SP_JSX.jsx(UiTourRow, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-system": "core-check", children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-system": "steam-lab", children: SP_JSX.jsx(SteamLabRow, { locale: locale }) })] }) : null] });
+    const [opened] = useState$6(() => { const asked = takeHealthSubPage(); return HEALTH_SUB_PAGES.includes(asked ?? "") ? asked : "status"; });
+    const [page, setPage] = useState$6(opened);
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: css3420 }), SP_JSX.jsx(PageHeader, { title: hub.health, state: head?.state, kind: head?.kind }), SP_JSX.jsx(Focusable$n, { className: "core-segmented core-health-tabs", "flow-children": "row", "data-core-health-tabs": page, children: tabs.map(tab => SP_JSX.jsx(DialogButton$k, { className: "core-segment", "data-core-health-tab": tab.id, "aria-pressed": page === tab.id, autoFocus: opened !== "status" && tab.id === opened, onClick: () => setPage(tab.id), onGamepadFocus: () => setPage(tab.id), onFocus: () => setPage(tab.id), children: tab.label }, tab.id)) }), page === "status" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(HealthStrip, { cells: healthStrip(answer ? healthLines(answer, locale) : undefined, temps, { ok: sub.stOk, attention: sub.stAttention, unknown: sub.stUnknown }, answer === null), labels: { core: sub.coreServices, display: sub.displayOutput, storage: sub.gameStorage, thermals: sub.thermals } }), SP_JSX.jsxs(Focusable$n, { className: "core-health-check", "flow-children": "row", "data-core-health-check": "", children: [SP_JSX.jsx(DialogButton$k, { className: "core-segment", onClick: () => { loadRef.current(); setCheckedAt(Date.now()); }, children: sub.quickCheck }), checkedAt ? SP_JSX.jsx("span", { children: sub.checked }) : null] }), SP_JSX.jsx("div", { "data-core-health-status": "", children: (dashboardPanes().health?.({ locale }) ?? null) }), SP_JSX.jsx(RecentErrors3505, { locale: locale })] }) : null, page === "tasks" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-group-head", "data-core-health-tasks": "", children: words.taskManagerNow }), SP_JSX.jsx(CoreTaskManager, { locale: locale })] }) : null, page === "tools" ? SP_JSX.jsxs(Focusable$n, { className: "core-health-tools", "flow-children": "column", "data-core-health-tools": "", children: [SP_JSX.jsx("div", { className: "core-group-head", children: hub.repair }), SP_JSX.jsxs(DialogButton$k, { className: "core-system-action", onClick: restartPlugins, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: hub.restartPlugins })] }), SP_JSX.jsx("p", { children: note || hub.restartPluginsHint }), SP_JSX.jsxs(DialogButton$k, { className: "core-system-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] })] }) : null, page === "advanced" ? SP_JSX.jsxs(Focusable$n, { className: "core-health-tools", "flow-children": "column", "data-core-health-advanced": "", children: [SP_JSX.jsx("div", { className: "core-group-head", children: more.advanced }), SP_JSX.jsx("p", { children: more.advancedHint }), SP_JSX.jsx("div", { "data-core-system": "advanced-settings", children: settings("system-advanced") }), SP_JSX.jsx("div", { "data-core-system": "tour", children: SP_JSX.jsx(UiTourRow, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-system": "core-check", children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) }), SP_JSX.jsx("div", { "data-core-system": "steam-lab", children: SP_JSX.jsx(SteamLabRow, { locale: locale }) })] }) : null] });
 }
 // 3.4.23 (AC6): Status's strip: four columns on one hairline, each its name, a state dot and a word or reading.
 function HealthStrip({ cells, labels }) {
@@ -84330,8 +85578,8 @@ const HEALTH_SUB_PAGES = ["status", "tasks", "tools", "advanced"];
 // X18: Core's part of Steam's System page.
 function SystemUpdatesCard({ locale, boundary }) {
     const words = core3420Copy(locale), hub = hubCopy(locale);
-    const [version, setVersion] = useState$5("");
-    useEffect$5(() => {
+    const [version, setVersion] = useState$6("");
+    useEffect$6(() => {
         let alive = true;
         void call("core_update_state").then(state => { if (alive && typeof state?.current === "string" && /^\d+\.\d+\.\d+$/.test(state.current))
             setVersion(state.current); }).catch(() => { });
@@ -84348,9 +85596,9 @@ function SystemUpdatesCard({ locale, boundary }) {
 function StartupModeControl({ locale }) {
     const words = core3420Copy(locale);
     const living = livingCopy(locale);
-    const [boot, setBoot] = useState$5(null);
-    const [busy, setBusy] = useState$5(false);
-    useEffect$5(() => {
+    const [boot, setBoot] = useState$6(null);
+    const [busy, setBusy] = useState$6(false);
+    useEffect$6(() => {
         let alive = true;
         void call("core_boot").then(answer => { if (alive)
             setBoot(parseBoot(answer)); }).catch(() => { });
@@ -84470,7 +85718,7 @@ function apolloLine(answer, text) {
 // (and to which device the PC streams, when known), a toggle forces it on ("Stream mode", held on by you), and
 // short lines say what happens to the PC's sound and whether Apollo's virtual display is active. While
 // Stream mode is on, Core sends nothing to the TV (GamingMode.Services/MarkIIIHost.Stream.cs).
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, Focusable: Focusable$l, ToggleField: ToggleField$d } = CompatUI;
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, Focusable: Focusable$m, ToggleField: ToggleField$d } = CompatUI;
 const { crimson: CRIMSON$3, crimsonText: CRIMSON_TEXT$4, steel: STEEL$6, gunmetal: GUNMETAL$5, white: WHITE$6 } = CORE;
 const style$9 = `
 .core-stream{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
@@ -84513,7 +85761,49 @@ function StreamSection({ locale }) {
         }
     };
     const view = streamView(answer, locale);
-    return (SP_JSX.jsxs(PanelSection$c, { title: text.title, children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsxs(Focusable$l, { className: "core-stream", "flow-children": "column", children: [SP_JSX.jsxs(Focusable$l, { className: `core-stream-row${view.state === "on" ? " on" : ""}`, noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-stream-title", children: text.title }), SP_JSX.jsx("span", { className: "core-stream-value", role: "status", children: view.line })] }), view.detail && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.detail }), view.audio && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.audio }), SP_JSX.jsx("div", { className: "core-stream-settings", children: SP_JSX.jsx(ToggleField$d, { label: text.keep, description: text.keepHint, bottomSeparator: "none", checked: view.forced, disabled: busy || !answer, onChange: (enabled) => void keepTvOut(enabled) }) }), view.apollo && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.apollo })] }) })] }));
+    return (SP_JSX.jsxs(PanelSection$c, { title: text.title, children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsxs(Focusable$m, { className: "core-stream", "flow-children": "column", children: [SP_JSX.jsxs(Focusable$m, { className: `core-stream-row${view.state === "on" ? " on" : ""}`, noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-stream-title", children: text.title }), SP_JSX.jsx("span", { className: "core-stream-value", role: "status", children: view.line })] }), view.detail && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.detail }), view.audio && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.audio }), SP_JSX.jsx("div", { className: "core-stream-settings", children: SP_JSX.jsx(ToggleField$d, { label: text.keep, description: text.keepHint, bottomSeparator: "none", checked: view.forced, disabled: busy || !answer, onChange: (enabled) => void keepTvOut(enabled) }) }), view.apollo && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.apollo })] }) })] }));
+}
+
+// Eternal Core 3.5.7 (Mark V milestone 5; docs/eternal/GAME-SETTINGS.md "3.5.7 In game"): Lossless Scaling from Quick
+// Access > Core while a game runs. Two Option B rows (the panel's own row look: starfield, crimson, the #4B545D focus
+// plate, never Steam's blue): "Lossless Scaling" (On / Off, with the multiplier) and "Frame generation" (a press steps the
+// multiplier: 2x, 3x, 4x) while the profile is on and its generation offers a choice. Both write the running game's own
+// profile through main.py core_lsfg_quick_set, which applies it now through the existing headless path; the overlay's
+// pill follows at once. Shown only when Lossless Scaling is installed. Added latency appears in the value only when a
+// real source measured it (none does yet).
+const { DialogButton: DialogButton$j } = CompatUI;
+const { useEffect: useEffect$5, useState: useState$5 } = _global_SP_REACT;
+function LsfgInGameRows({ appId, locale }) {
+    const words = lsfgCopy(locale);
+    const [state, setState] = useState$5(null);
+    const [busy, setBusy] = useState$5(false);
+    const [failed, setFailed] = useState$5(false);
+    useEffect$5(() => {
+        let alive = true;
+        void call("core_lsfg_quick", appId).then(answer => { if (alive)
+            setState(parseLsfgQuick(answer)); }).catch(() => { if (alive)
+            setState(null); });
+        return () => { alive = false; };
+    }, [appId]);
+    if (!state || !state.found)
+        return null;
+    const send = (what) => {
+        const request = lsfgRequest(state, what);
+        if (!request || busy)
+            return;
+        setBusy(true);
+        setFailed(false);
+        setState(current => current ? (what === "toggle" ? { ...current, on: !current.on } : { ...current, multiplier: nextMultiplier(current) ?? current.multiplier }) : current);
+        void call("core_lsfg_quick_set", request).then(answer => {
+            const next = parseLsfgQuick(answer);
+            if (next)
+                setState(next);
+            setFailed(!next || !next.ok);
+            recheckOverlayLsfg();
+        }).catch(() => setFailed(true)).finally(() => setBusy(false));
+    };
+    const row = (key, label, value, onClick) => SP_JSX.jsxs(DialogButton$j, { className: "ph-quick-row", "data-core-quick": key, "data-core-lsfg-busy": busy ? "true" : undefined, onClick: onClick, children: [SP_JSX.jsx(TbSparkles, {}), SP_JSX.jsx("span", { className: "ph-quick-name", children: label }), SP_JSX.jsxs("span", { className: "ph-quick-value", "data-core-quick-value": key, children: [SP_JSX.jsx("span", { className: "ph-quick-value-text", children: busy ? words.busy : value }), SP_JSX.jsx(TbChevronRight, { className: "ph-quick-chevron", "aria-hidden": "true" })] })] }, key);
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [row("lsfg", words.title, lsfgValue(state, words), () => send("toggle")), state.on && nextMultiplier(state) ? row("lsfg-multiplier", words.multiplier, state.multiplier.replace("x", "×"), () => send("multiplier")) : null, failed ? SP_JSX.jsx("div", { className: "ph-quick-caption", "data-core-quick": "lsfg-failed", children: words.failed }) : null] });
 }
 
 // Stable persisted IDs: audio is Video (third); performance is Audio (fourth).
@@ -84869,7 +86159,7 @@ function deviceCapabilitiesLocale(locale) {
         statuses: { available: r[2], windows: r[2], readback: r[3], "manual-commands": r[4], "read-only": r[3], "manual-required": r[5], unavailable: r[6], pending: r[7], "hardware-required": r[8] } };
 }
 
-const { DialogButton: DialogButton$h, Focusable: Focusable$k } = CompatUI;
+const { DialogButton: DialogButton$i, Focusable: Focusable$l } = CompatUI;
 const ids = new Set(["windows-display", "windows-power", "windows-battery", "presets", "fans", "temperatures", "power-limits", "charge-limit", "rgb", "vibration"]);
 const css$5 = `.ph-device-capabilities{display:grid;gap:10px;min-width:0;padding:12px 0;border-top:1px solid ${CORE.gunmetalRaised}}.ph-device-capability-list{display:grid;gap:10px;margin:0}.ph-device-capability-row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}.ph-device-capability-row>svg{width:16px;height:16px;margin-top:2px;opacity:.65}.ph-device-capability-row[data-available=true]>svg{color:${CORE.ok};opacity:1}.ph-device-capability-row dt{font-size:13px;line-height:1.4}.ph-device-capability-row dd{margin:2px 0 0;font-size:11px;line-height:1.4;color:${CORE.steel};overflow-wrap:anywhere}.ph-device-capability-mismatch{display:flex;gap:8px;font-size:12px;line-height:1.45;color:${CORE.crimsonText}}.ph-device-capability-mismatch svg{width:16px;height:16px;flex:none;margin-top:2px}.ph-device-capabilities .ph-device-actions button{justify-content:flex-start;white-space:normal;min-width:0}.ph-device-capabilities>strong{font-size:13px}`;
 function DeviceCapabilities({ selection, effective, detected, locale, openVideo, openPerformance }) {
@@ -84913,7 +86203,7 @@ function DeviceCapabilities({ selection, effective, detected, locale, openVideo,
     const rows = current?.controls ?? [];
     const video = rows.some(row => row.available && row.destination === "video") ? openVideo : undefined;
     const performance = rows.some(row => row.available && row.destination === "performance") ? openPerformance : undefined;
-    return SP_JSX.jsxs(Focusable$k, { className: "ph-device-capabilities", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsx("strong", { children: current?.coverage === "windows" ? copy.windows : copy.title }), effective !== detected && SP_JSX.jsxs("div", { className: "ph-device-capability-mismatch", role: "status", children: [SP_JSX.jsx(TbInfoCircle, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: copy.mismatch })] }), busy && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loading }), failed && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loadError }), current && SP_JSX.jsx("dl", { className: "ph-device-capability-list", children: rows.map(row => SP_JSX.jsxs("div", { className: "ph-device-capability-row", "data-available": row.available, children: [row.available ? SP_JSX.jsx(TbCheck, { "aria-hidden": "true" }) : SP_JSX.jsx(TbMinus, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.labels[row.id] }), SP_JSX.jsxs("dd", { children: [copy.statuses[row.status], row.id === "fans" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 ", row.values.map(v => v ?? "—").join(" / "), " RPM"] }), row.id === "temperatures" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 CPU ", row.values[0] ?? "—", " / GPU ", row.values[1] ?? "—", " \u00B0C"] })] })] })] }, row.id)) }), (video || performance) && SP_JSX.jsxs(Focusable$k, { className: "ph-device-actions", "flow-children": "column", children: [video && SP_JSX.jsxs(DialogButton$h, { onClick: video, children: [SP_JSX.jsx("span", { children: device.video }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), performance && SP_JSX.jsxs(DialogButton$h, { onClick: performance, children: [SP_JSX.jsx("span", { children: device.power }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] })] }), (failed || rows.some(row => row.status === "pending" || row.status === "unavailable")) && SP_JSX.jsx(DialogButton$h, { disabled: busy, onClick: () => setAttempt(value => value + 1), children: copy.retry })] });
+    return SP_JSX.jsxs(Focusable$l, { className: "ph-device-capabilities", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsx("strong", { children: current?.coverage === "windows" ? copy.windows : copy.title }), effective !== detected && SP_JSX.jsxs("div", { className: "ph-device-capability-mismatch", role: "status", children: [SP_JSX.jsx(TbInfoCircle, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: copy.mismatch })] }), busy && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loading }), failed && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loadError }), current && SP_JSX.jsx("dl", { className: "ph-device-capability-list", children: rows.map(row => SP_JSX.jsxs("div", { className: "ph-device-capability-row", "data-available": row.available, children: [row.available ? SP_JSX.jsx(TbCheck, { "aria-hidden": "true" }) : SP_JSX.jsx(TbMinus, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.labels[row.id] }), SP_JSX.jsxs("dd", { children: [copy.statuses[row.status], row.id === "fans" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 ", row.values.map(v => v ?? "—").join(" / "), " RPM"] }), row.id === "temperatures" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 CPU ", row.values[0] ?? "—", " / GPU ", row.values[1] ?? "—", " \u00B0C"] })] })] })] }, row.id)) }), (video || performance) && SP_JSX.jsxs(Focusable$l, { className: "ph-device-actions", "flow-children": "column", children: [video && SP_JSX.jsxs(DialogButton$i, { onClick: video, children: [SP_JSX.jsx("span", { children: device.video }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), performance && SP_JSX.jsxs(DialogButton$i, { onClick: performance, children: [SP_JSX.jsx("span", { children: device.power }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] })] }), (failed || rows.some(row => row.status === "pending" || row.status === "unavailable")) && SP_JSX.jsx(DialogButton$i, { disabled: busy, onClick: () => setAttempt(value => value + 1), children: copy.retry })] });
 }
 
 const words$1 = {
@@ -85366,7 +86656,7 @@ function GpdV1ControllerControls({ locale, deviceKey, profile, active = true }) 
                             model.current?.edit(data); } }), SP_JSX.jsxs("div", { className: "qsMeta", children: [copy[6], ": ", label(snapshot.state.rumble)] }), view.editing && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: disabled, onClick: () => void model.current?.run("apply"), children: copy[4] }), snapshot.restoreAvailable && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy || snapshot.recoveryRequired, onClick: () => void model.current?.run("restore"), children: copy[5] })] }) : SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: common.unavailable }), (view.error || snapshot?.recoveryRequired) && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: view.error === "changed" ? copy[7] : common.saveError }), (!snapshot || view.error || snapshot.recoveryRequired) && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy, onClick: () => void model.current?.refresh(), children: common.retry })] });
 }
 
-const { DialogButton: DialogButton$g, DropdownItem: DropdownItem$7, Focusable: Focusable$j } = CompatUI;
+const { DialogButton: DialogButton$h, DropdownItem: DropdownItem$7, Focusable: Focusable$k } = CompatUI;
 const style$8 = `
 .ph-device-settings{display:grid;gap:12px;min-width:0;padding:4px 4px 0;overflow-wrap:anywhere}
 .ph-device-identity{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px;border-radius:9px;background:${CORE.gunmetal}}
@@ -85468,7 +86758,7 @@ function DeviceSettings({ locale, openVideo, openPerformance, detailsOpen = fals
         }
     };
     if (!profile)
-        return SP_JSX.jsxs(Focusable$j, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: error === "load" ? copy.loadError : copy.loading }), error === "load" && SP_JSX.jsx(DialogButton$g, { onClick: () => { setError(undefined); setLoadAttempt(value => value + 1); }, children: copy.retry })] });
+        return SP_JSX.jsxs(Focusable$k, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: error === "load" ? copy.loadError : copy.loading }), error === "load" && SP_JSX.jsx(DialogButton$h, { onClick: () => { setError(undefined); setLoadAttempt(value => value + 1); }, children: copy.retry })] });
     const profileNames = [{ id: "pc", name: copy.pc }, { id: "handheld", name: copy.handheld }, ...profile.handhelds];
     const names = new Map(profileNames.map(({ id, name }) => [id, name]));
     const handheld = profile.effective !== "pc";
@@ -85485,7 +86775,7 @@ function DeviceSettings({ locale, openVideo, openPerformance, detailsOpen = fals
         ? `${copy.batteryRemaining} · ${new Intl.NumberFormat(copy.language, {
             style: "unit", unit: "minute", unitDisplay: "short", maximumFractionDigits: 0,
         }).format(Math.ceil(seconds / 60))}` : undefined;
-    return SP_JSX.jsxs(Focusable$j, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$7, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$g, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
+    return SP_JSX.jsxs(Focusable$k, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$7, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$h, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
 }
 
 // The panel preference store owns expansion across QAM openings and tab changes.
@@ -85584,7 +86874,7 @@ function MsiChargeLimit({ locale }) {
 // Eternal Core 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): Settings > Controller (Dashboard, Quick Access and Steam
 // Settings' Controller page draw the same body): "Wake the PC with a controller", on by default, with its one-line status
 // (how many devices can wake the PC, or the plain reason they can't). Try again appears only when Core can fix it.
-const { ToggleField: ToggleField$c, DialogButton: DialogButton$f, Focusable: Focusable$i } = CompatUI;
+const { ToggleField: ToggleField$c, DialogButton: DialogButton$g, Focusable: Focusable$j } = CompatUI;
 function ControllerWakeSetting({ locale }) {
     const words = controllerWakeWords(locale);
     const [view, setView] = _global_SP_REACT.useState(undefined);
@@ -85608,7 +86898,7 @@ function ControllerWakeSetting({ locale }) {
             setView(read); }).catch(() => { }).finally(() => setBusy(false));
     };
     const enabled = view?.enabled ?? true;
-    return SP_JSX.jsxs(Focusable$i, { "data-core-controller-wake": view?.state ?? "checking", "flow-children": "column", children: [SP_JSX.jsx(ToggleField$c, { bottomSeparator: "none", label: words.title, description: enabled ? controllerWakeLine(view, locale) : words.hint, checked: enabled, onChange: toggle }), enabled && view?.fix ? SP_JSX.jsx(DialogButton$f, { className: "ph-settings-action", disabled: busy || view.running, onClick: again, children: words.tryAgain }) : null] });
+    return SP_JSX.jsxs(Focusable$j, { "data-core-controller-wake": view?.state ?? "checking", "flow-children": "column", children: [SP_JSX.jsx(ToggleField$c, { bottomSeparator: "none", label: words.title, description: enabled ? controllerWakeLine(view, locale) : words.hint, checked: enabled, onChange: toggle }), enabled && view?.fix ? SP_JSX.jsx(DialogButton$g, { className: "ph-settings-action", disabled: busy || view.running, onClick: again, children: words.tryAgain }) : null] });
 }
 
 // Eternal Core 3.3.11: the words of Quick Access > Core as one list (ControlCenter.tsx). Other languages fall back to
@@ -86185,7 +87475,7 @@ function createBootSoundSetting(store = defaultStore) {
     };
 }
 const bootSoundSetting = createBootSoundSetting();
-const WORDS$3 = {
+const WORDS$4 = {
     en: { label: "Boot sound", hint: "Core's sound while it starts up." },
     it: { label: "Suono di avvio", hint: "Il suono di Core mentre si avvia." },
     es: { label: "Sonido de inicio", hint: "El sonido de Core mientras se inicia." },
@@ -86201,7 +87491,7 @@ const WORDS$3 = {
 };
 function bootSoundWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$3[language === "ua" ? "uk" : language] ?? WORDS$3.en;
+    return WORDS$4[language === "ua" ? "uk" : language] ?? WORDS$4.en;
 }
 
 // Eternal Core 3.4.11 (3.4.10 tour 66: Health's TV row said "Pair the TV on the PC: Core > Gaming Mode > LG webOS", and
@@ -86214,7 +87504,7 @@ function bootSoundWords(locale) {
 //      agent waits up to a minute for the remote's answer, saves the TV's MAC address and answers with the outcome.
 // Then one sentence: paired, declined, not accepted in time, not answering, Stream mode, or failed.
 // Self-contained: tests/coreTvPairing3411.test.mjs.
-const WORDS$2 = {
+const WORDS$3 = {
     en: { pair: "Pair the TV", pairAgain: "Pair the TV again", close: "Close", searching: "Looking for the TV on the network…",
         prompt: "Accept the prompt on your TV with its remote.", done: "The TV is paired.",
         notFound: "Core couldn't find an LG TV on the network. Turn the TV on and try again.", rejected: "The TV declined the pairing.",
@@ -86314,7 +87604,7 @@ const WORDS$2 = {
 };
 function tvPairCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$2[language === "ua" ? "uk" : language] ?? WORDS$2.en;
+    return WORDS$3[language === "ua" ? "uk" : language] ?? WORDS$3.en;
 }
 // The HDMI inputs the agent accepts (LgWebOsProtocol.NormalizeInput: HDMI_1 to HDMI_4).
 const TV_INPUTS = ["HDMI_1", "HDMI_2", "HDMI_3", "HDMI_4"];
@@ -86357,7 +87647,7 @@ async function runTvPairing(call, words, status) {
 //   one sentence for the outcome. Close never cancels the pairing (the TV keeps its prompt; accepting it still pairs).
 // - TvPowerSettings: Settings > Power's TV line. Whether the TV is paired, Pair the TV, and the TV's power settings
 //   (the desktop app's LG webOS card, now here too: TV control, on with Core, off when Core sleeps, Core's input).
-const { ConfirmModal: ConfirmModal$6, showModal: showModal$6, DialogButton: DialogButton$e, ToggleField: ToggleField$a, DropdownItem: DropdownItem$5, Focusable: Focusable$h } = CompatUI;
+const { ConfirmModal: ConfirmModal$6, showModal: showModal$6, DialogButton: DialogButton$f, ToggleField: ToggleField$a, DropdownItem: DropdownItem$5, Focusable: Focusable$i } = CompatUI;
 function TvPairDialog({ locale, closeModal, onDone }) {
     const words = tvPairCopy(locale);
     const [line, setLine] = _global_SP_REACT.useState(words.searching);
@@ -86419,8 +87709,8 @@ function TvPowerSettings({ locale, title }) {
         }
     };
     // An agent without the TV view (older than 3.4.11): the title and the Pair button only.
-    return SP_JSX.jsxs(Focusable$h, { className: "core-tv-power", "flow-children": "column", "data-core-power-info": "tv", children: [SP_JSX.jsx("style", { children: style$7 }), SP_JSX.jsxs("div", { className: "core-tv-power-head", children: [SP_JSX.jsx("b", { children: title }), tv ? SP_JSX.jsx("span", { className: `core-tv-power-state${tv.paired ? "" : " off"}`, role: "status", children: tv.paired ? words.paired : words.notPaired }) : null] }), tv ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: words.control, description: words.controlHint, checked: tv.enabled, disabled: busy, onChange: (on) => void save("tvEnabled", on) }), SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: words.turnOn, checked: tv.turnOn, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOn", on) }), SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: words.turnOff, description: words.turnOffHint, checked: tv.turnOff, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOff", on) }), SP_JSX.jsx(DropdownItem$5, { bottomSeparator: "none", label: words.input, disabled: busy || !tv.enabled, selectedOption: tv.input, rgOptions: TV_INPUTS.map(input => ({ data: input, label: tvInputLabel(input) })), onChange: (option) => { if (option.data !== tv.input)
-                            void save("tvInput", option.data); } })] }) : null, SP_JSX.jsx(DialogButton$e, { className: "core-tv-pair", disabled: busy, onClick: () => { openTvPairing(locale, () => load()); }, children: tv?.paired ? words.pairAgain : words.pair })] });
+    return SP_JSX.jsxs(Focusable$i, { className: "core-tv-power", "flow-children": "column", "data-core-power-info": "tv", children: [SP_JSX.jsx("style", { children: style$7 }), SP_JSX.jsxs("div", { className: "core-tv-power-head", children: [SP_JSX.jsx("b", { children: title }), tv ? SP_JSX.jsx("span", { className: `core-tv-power-state${tv.paired ? "" : " off"}`, role: "status", children: tv.paired ? words.paired : words.notPaired }) : null] }), tv ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: words.control, description: words.controlHint, checked: tv.enabled, disabled: busy, onChange: (on) => void save("tvEnabled", on) }), SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: words.turnOn, checked: tv.turnOn, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOn", on) }), SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: words.turnOff, description: words.turnOffHint, checked: tv.turnOff, disabled: busy || !tv.enabled, onChange: (on) => void save("tvTurnOff", on) }), SP_JSX.jsx(DropdownItem$5, { bottomSeparator: "none", label: words.input, disabled: busy || !tv.enabled, selectedOption: tv.input, rgOptions: TV_INPUTS.map(input => ({ data: input, label: tvInputLabel(input) })), onChange: (option) => { if (option.data !== tv.input)
+                            void save("tvInput", option.data); } })] }) : null, SP_JSX.jsx(DialogButton$f, { className: "core-tv-pair", disabled: busy, onClick: () => { openTvPairing(locale, () => load()); }, children: tv?.paired ? words.pairAgain : words.pair })] });
 }
 
 // Eternal Core 3.3.18 (Vonn's decision): where pop-up notifications appear. Steam's, Decky's and Core's toasts are all
@@ -86703,6 +87993,15 @@ function createTvVolumeWriter(deps) {
         dispose() { if (timer !== undefined)
             deps.cancel(timer); timer = undefined; pending = undefined; },
     };
+}
+
+const { Focusable: Focusable$h, DialogButton: DialogButton$e } = CompatUI;
+function HdrPaletteSetting({ locale }) {
+    const choice = _global_SP_REACT.useSyncExternalStore(hdrPalette.subscribe, hdrPalette.choice, hdrPalette.choice);
+    const state = _global_SP_REACT.useSyncExternalStore(hdrPalette.subscribe, hdrPalette.state, hdrPalette.state);
+    const words = hdrWords(locale);
+    const status = hdrStatusLine(locale, state);
+    return SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "hdr-palette", "data-core-hdr-palette": choice, children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: words.title }), SP_JSX.jsx(Focusable$h, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.title, children: HDR_PALETTE_CHOICES.map((value) => SP_JSX.jsx(DialogButton$e, { className: `ph-segment${choice === value ? " on" : ""}`, role: "radio", "aria-checked": choice === value, "data-core-hdr-choice": value, onClick: () => hdrPalette.setChoice(value), children: value === "auto" ? words.auto : words.off }, value)) }), SP_JSX.jsx("div", { className: "ph-quick-caption", "data-core-hdr-status": "", children: status ? `${words.hint} ${status}.` : words.hint })] });
 }
 
 // Eternal Core: the Voice section of Quick Access > Core. Turns the agent's GET /voice/state and
@@ -87952,7 +89251,7 @@ function tvBrightnessPath(picture) {
     const path = picture?.brightnessPath;
     return path === "tv" || path === "windows-sdr" ? path : null;
 }
-const WORDS$1 = {
+const WORDS$2 = {
     en: { tvBrightness: "TV brightness", gameProfile: "Game profile", sdrBrightness: "Windows SDR brightness" },
     it: { tvBrightness: "Luminosità TV", gameProfile: "Profilo gioco", sdrBrightness: "Luminosità SDR di Windows" },
     es: { tvBrightness: "Brillo de la TV", gameProfile: "Perfil del juego", sdrBrightness: "Brillo SDR de Windows" },
@@ -87969,7 +89268,7 @@ const WORDS$1 = {
 // 3.4.25 (AL1): tvBrightness names the path the slider drives now (the last one the agent answered; "tv" until then).
 function qamAc12Copy(locale, path = lastBrightnessPath) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const words = WORDS$1[language === "ua" ? "uk" : language] ?? WORDS$1.en;
+    const words = WORDS$2[language === "ua" ? "uk" : language] ?? WORDS$2.en;
     return { tvBrightness: path === "windows-sdr" ? words.sdrBrightness : words.tvBrightness, gameProfile: words.gameProfile };
 }
 
@@ -91236,7 +92535,7 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
                     ...(hdr ? [{ id: "hdr", name: more.hdr, on: hdr.on, icon: SP_JSX.jsx(TbHdr, {}), onChange: hdr.set }] : []),
                     ...(stream ? [{ id: "stream", name: more.streamMode, on: stream.forced, icon: SP_JSX.jsx(TbCast, {}), onChange: keepTvOut }] : []),
                     { id: "dnd", name: tvWords.dnd, on: dnd, icon: SP_JSX.jsx(TbMoon, {}), onChange: (on) => doNotDisturb.set(on) },
-                ] }), rows.includes("display") && (display || tvPaired) && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayAndPictureValue(display ? displayRowValue(display) || displayValue(display, tvWords) : "", tvPaired ? pictureValue : "")), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption ph-quick-overlay-heading", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("overlay-look") && quick?.overlay && row("overlay-look", SP_JSX.jsx(TbLayoutNavbar, {}), overlayLookWords(locale).look, () => setPane("overlay-look"), `${overlayLookWords(locale).aligns[quick.overlay.align]} · ${overlayLookWords(locale).surfaces[quick.overlay.surface]}`), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), ac12.gameProfile, () => setPane("game"), game.name ?? ""), row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage"), usageValue), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)] });
+                ] }), rows.includes("display") && (display || tvPaired) && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayAndPictureValue(display ? displayRowValue(display) || displayValue(display, tvWords) : "", tvPaired ? pictureValue : "")), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption ph-quick-overlay-heading", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("overlay-look") && quick?.overlay && row("overlay-look", SP_JSX.jsx(TbLayoutNavbar, {}), overlayLookWords(locale).look, () => setPane("overlay-look"), `${overlayLookWords(locale).aligns[quick.overlay.align]} · ${overlayLookWords(locale).surfaces[quick.overlay.surface]}`), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), ac12.gameProfile, () => setPane("game"), game.name ?? ""), rows.includes("per-game") && game && game.appId !== null ? SP_JSX.jsx(LsfgInGameRows, { appId: game.appId, locale: locale }) : null, row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage"), usageValue), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)] });
 }
 // 3.4.22 (Z17): Settings, Power, Jarvis and the alert counts as a real Focusable row (flow horizontal) of the panel's
 // own focus tree. It is drawn on the Core title line (a React portal into the title's empty slot, coreQamHeader.ts
@@ -91528,7 +92827,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
                                         // 3.4.5: volume, the output device and the per-app mixer straight on the page; then the microphone.
                                         // 3.4.8 (one control per subject): Sound keeps the output and the mixer; the microphone lives in Voice.
                                         sound: SP_JSX.jsxs("div", { className: "ph-sound-page", "data-core-sound-page": "true", children: [SP_JSX.jsxs("div", { className: "ph-sound-group", "data-core-sound": "output", children: [SP_JSX.jsx("h4", { className: "ph-sound-heading", children: more.output }), SP_JSX.jsxs("div", { className: "qsCardBody", children: [parts.sound.volume, parts.sound.output, parts.sound.spatial] })] }), SP_JSX.jsx(CoreAppMixer, { title: more.apps, locale: locale }), view === "page" && SP_JSX.jsx(UiSoundsSettings, { locale: locale }), view !== "page" && micGroup] }),
-                                        display: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless, view === "page" && SP_JSX.jsx(PerformanceExtras, { locale: locale })] }),
+                                        display: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless, view === "page" && SP_JSX.jsx(PerformanceExtras, { locale: locale }), view === "page" && SP_JSX.jsx(HdrPaletteSetting, { locale: locale })] }),
                                         // 3.3.13: Power: Steam's Sleep, Restart and Shut down, then Core's Steam update card. 3.4.3: the device's own
                                         // panel (and the MSI charge limit) moved here from System.
                                         // 3.4.8 (one control per subject): on the Dashboard and in Steam Settings, Power is power, sleep and update
@@ -95377,7 +96676,7 @@ const DL_REPORTED_ATTRIBUTE = "data-core-dl-reported";
 const DL_HERO = { borderEdge: "rgba(255,255,255,.08)", hairline: "rgba(255,255,255,.08)", rowHairline: "rgba(255,255,255,.06)", network: "#39D0FF",
     romInk: "#D46BFF", romFill: "rgba(180,76,255,.18)", steamInk: "#39D0FF", steamFill: "rgba(57,208,255,.14)", crimson: "#E0314A", track: "rgba(255,255,255,.08)",
     artShare: 34, actionsPx: 200, graphPx: 44 };
-const WORDS = {
+const WORDS$1 = {
     en: { downloading: "Downloading", updating: "Updating files", paused: "Paused", rom: "ROM", steam: "Steam", pause: "Pause", resume: "Resume", patchNotes: "Patch notes", autoLaunch: "Auto-launch",
         network: "Network", peak: "Peak", disk: "Disk usage", left: "left", active: "Downloading", upNext: "Up next", completed: "Completed", failed: "Failed", cancel: "Cancel", clear: "Clear" },
     it: { downloading: "Download in corso", updating: "Aggiornamento file", paused: "In pausa", rom: "ROM", steam: "Steam", pause: "Pausa", resume: "Riprendi", patchNotes: "Note sulla patch", autoLaunch: "Avvio automatico",
@@ -95389,7 +96688,7 @@ const WORDS = {
     de: { downloading: "Wird geladen", updating: "Dateien werden aktualisiert", paused: "Pausiert", rom: "ROM", steam: "Steam", pause: "Pause", resume: "Fortsetzen", patchNotes: "Patchnotes", autoLaunch: "Autostart",
         network: "Netzwerk", peak: "Spitze", disk: "Datenträger", left: "übrig", active: "Wird geladen", upNext: "Als Nächstes", completed: "Abgeschlossen", failed: "Fehlgeschlagen", cancel: "Abbrechen", clear: "Leeren" },
 };
-function downloadsWords3426(locale) { return WORDS[String(locale || "en").slice(0, 2).toLowerCase()] ?? WORDS.en; }
+function downloadsWords3426(locale) { return WORDS$1[String(locale || "en").slice(0, 2).toLowerCase()] ?? WORDS$1.en; }
 // The hero card's kicker: "DOWNLOADING · UPDATING FILES" (Steam, past its bytes), "DOWNLOADING · <CONSOLE> · ROM". Pure.
 function heroKicker(item, words) {
     if (item.kind === "steam")
@@ -95858,6 +97157,41 @@ function nextSleepMinutes(current, step) {
     return SLEEP_MINUTES[Math.max(0, Math.min(SLEEP_MINUTES.length - 1, index + step))];
 }
 
+// Eternal Core 3.5.7 (docs/eternal/GAUNTLET-CONTAINMENT.md, "Containment (3.5.7)"): Health's "Try <plugin> again" and
+// "Load them again" for plugins held back after failed starts. Both are the loader's own routes (Eternal-Gauntlet:
+// eternal/retry_plugin(name) answers false when the plugin is not installed; eternal/containment_reset() answers the
+// names it loaded), called through Decky's router in Big Picture. A loader without them (upstream Decky, a Gauntlet line
+// without containment) rejects the call: that is "didn't work", never a thrown error. Pure apart from the router.
+const RETRY_ROUTE = "eternal/retry_plugin";
+const RESET_ROUTE = "eternal/containment_reset";
+function deckyRouter(host = typeof window !== "undefined" ? window : undefined) {
+    const bridge = host?.DeckyBackend;
+    return typeof bridge?.call === "function" ? (route, ...args) => bridge.call(route, ...args) : undefined;
+}
+// True when the plugin was found and loaded again.
+async function retryPlugin(name, router = deckyRouter()) {
+    if (!router || !name)
+        return false;
+    try {
+        return (await router(RETRY_ROUTE, name)) === true;
+    }
+    catch {
+        return false;
+    }
+}
+// The plugins loaded again (none is still a success: nothing was held back any more), or undefined when it failed.
+async function loadThemAgain(router = deckyRouter()) {
+    if (!router)
+        return undefined;
+    try {
+        const answer = await router(RESET_ROUTE);
+        return Array.isArray(answer) ? answer.filter((item) => typeof item === "string").slice(0, 50) : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+
 // 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
 function deckyLoadedPlugins() {
     try {
@@ -95978,6 +97312,23 @@ function HealthSection({ locale, page = false }) {
             setBusy(false);
         }
     };
+    const containment = async (action) => {
+        setBusy(true);
+        setResult(null);
+        try {
+            const plugin = containmentRetryPlugin(answer, action.id);
+            // Update plugin support after a stand-down: Core Repair's Update Decky job, started by the agent.
+            const ok = action.id === CONTAINMENT_UPDATE ? (await call("core_repair_update_decky").catch(() => undefined))?.ok === true
+                : plugin ? await retryPlugin(plugin) : (await loadThemAgain()) !== undefined;
+            setResult({ text: `${action.label}: ${ok ? text.aDone : text.aFailed}`, problem: !ok });
+            const fresh = await call("core_health").catch(() => undefined);
+            if (fresh && Array.isArray(fresh.rows))
+                setAnswer(fresh);
+        }
+        finally {
+            setBusy(false);
+        }
+    };
     // 3.3.12: an action with confirm (moving stale plugin folders) runs only after the user says yes in Steam's dialog.
     const ask = (action) => {
         if (action.id === "tv:server") {
@@ -95986,6 +97337,11 @@ function HealthSection({ locale, page = false }) {
         }
         if (action.id === "tv:home-assistant") {
             openDashboardAt("settings", "home-assistant");
+            return;
+        }
+        // 3.5.7: plugins held back after failed starts, loaded again by the loader itself (gauntletContainment.ts).
+        if (action.id === CONTAINMENT_RESET || action.id === CONTAINMENT_UPDATE || containmentRetryPlugin(answer, action.id)) {
+            void containment(action);
             return;
         }
         // 3.4.11: the TV pairs from here (Steam's dialog walks through it); Health reads its rows again when it ends.
@@ -98045,6 +99401,92 @@ function CoreCollectionPage(props) {
     return SP_JSX.jsxs("div", { className: "core-collection", "data-core-collection": id, children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("div", { className: "core-collection-scroll", children: [SP_JSX.jsx("div", { className: "core-collection-head", children: data?.name || id }), games.length
                         ? SP_JSX.jsx(Focusable$1, { className: "core-collection-grid", "flow-children": "grid", children: games.map((game, index) => SP_JSX.jsx(Tile, { appid: game.appid, name: game.name, autoFocus: index === 0 }, game.appid)) })
                         : SP_JSX.jsx("div", { className: "core-collection-empty", children: "\u2014" })] }), SP_JSX.jsx("div", { className: "core-collection-fade", "aria-hidden": "true" })] });
+}
+
+// Eternal Core 3.5.7 (Mark V resilience, docs/eternal/ROADMAP.md: "a crash lands on a branded recovery screen with one
+// fix"): the pure half of Core's recovery screen (CoreRecovery.tsx). When one of Core's own pages or Quick Access tabs
+// throws while drawing, Steam's raw error page (stack trace, "Something went wrong") never shows: Core draws its own
+// screen in its palette with one plain sentence and exactly one fix. No error text, stack, file or plugin name ever
+// reaches the screen; the error goes to the log only.
+//
+// The one fix: "Open it again" (the page is drawn afresh). If the same page fails again within REPEAT_MS of being opened
+// again, opening it again cannot help, so the one fix becomes "Go to Home".
+// Pure, no imports (tests/core3507-recovery.test.mjs loads it alone).
+const REPEAT_MS = 10000;
+const WORDS = {
+    en: { title: "This page stopped", line: "Core caught the problem. Nothing was lost.", retry: "Open it again", home: "Go to Home", again: "It stopped again. Home is a safe place to start from." },
+    it: { title: "Questa pagina si è fermata", line: "Core ha bloccato il problema. Non si è perso nulla.", retry: "Riaprila", home: "Vai alla Home", again: "Si è fermata di nuovo. Riparti dalla Home." },
+    es: { title: "Esta página se detuvo", line: "Core detectó el problema. No se ha perdido nada.", retry: "Abrirla de nuevo", home: "Ir al inicio", again: "Se detuvo otra vez. Empieza desde el inicio." },
+    fr: { title: "Cette page s'est arrêtée", line: "Core a intercepté le problème. Rien n'est perdu.", retry: "La rouvrir", home: "Aller à l'accueil", again: "Elle s'est encore arrêtée. Repars de l'accueil." },
+    de: { title: "Diese Seite wurde angehalten", line: "Core hat das Problem abgefangen. Nichts ist verloren.", retry: "Erneut öffnen", home: "Zur Startseite", again: "Sie wurde erneut angehalten. Starte von der Startseite." },
+    pt: { title: "Esta página parou", line: "O Core apanhou o problema. Nada se perdeu.", retry: "Abrir de novo", home: "Ir para o início", again: "Parou outra vez. Comece pelo início." },
+    uk: { title: "Ця сторінка зупинилася", line: "Core перехопив проблему. Нічого не втрачено.", retry: "Відкрити знову", home: "На головну", again: "Вона знову зупинилася. Почніть із головної." },
+    ru: { title: "Эта страница остановилась", line: "Core перехватил проблему. Ничего не потеряно.", retry: "Открыть снова", home: "На главную", again: "Она снова остановилась. Начните с главной." },
+    zh: { title: "此页面已停止", line: "Core 已拦截问题，没有丢失任何内容。", retry: "重新打开", home: "回到主页", again: "页面再次停止。请从主页重新开始。" },
+    ja: { title: "このページが停止しました", line: "Core が問題を受け止めました。失われたものはありません。", retry: "もう一度開く", home: "ホームへ", again: "再び停止しました。ホームから始めてください。" },
+    ko: { title: "이 페이지가 멈췄습니다", line: "Core가 문제를 잡았습니다. 잃어버린 것은 없습니다.", retry: "다시 열기", home: "홈으로", again: "다시 멈췄습니다. 홈에서 시작하세요." },
+    hi: { title: "यह पेज रुक गया", line: "Core ने समस्या को संभाल लिया। कुछ भी नहीं खोया।", retry: "फिर से खोलें", home: "होम पर जाएँ", again: "यह फिर रुक गया। होम से शुरू करें।" },
+};
+function recoveryWords(locale) {
+    const key = String(locale ?? "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS[key] ?? WORDS.en;
+}
+// The one fix for a failure at `failedAt`, given when the page was last opened again by the user (undefined: never).
+function recoveryFix(failedAt, retriedAt) {
+    return retriedAt !== undefined && Number.isFinite(retriedAt) && failedAt - retriedAt >= 0 && failedAt - retriedAt < REPEAT_MS ? "home" : "retry";
+}
+// The log line: the page's name and the error's type only (never its message, which may hold a path or a key).
+function recoveryLogLine(page, error) {
+    const safePage = /^[A-Za-z0-9 _.-]{1,40}$/.test(page) ? page : "page";
+    const kind = error && typeof error === "object" && typeof error.name === "string" && /^[A-Za-z]{1,40}$/.test(error.name) ? error.name : "Error";
+    return `[Core] ${safePage} stopped (${kind}); Core's recovery screen is shown`;
+}
+
+class CoreRecovery extends _global_SP_REACT.Component {
+    constructor() {
+        super(...arguments);
+        this.state = { failed: false, fix: "retry", generation: 0 };
+        this.act = () => {
+            if (this.state.fix === "home") {
+                try {
+                    if (this.props.goHome)
+                        this.props.goHome();
+                    else
+                        CompatUI.Navigation?.Navigate?.("/library/home");
+                }
+                catch { /* Steam's own B still backs out. */ }
+                this.setState(state => ({ failed: false, fix: "retry", generation: state.generation + 1, retriedAt: undefined }));
+                return;
+            }
+            this.setState(state => ({ failed: false, generation: state.generation + 1, retriedAt: Date.now() }));
+        };
+    }
+    static getDerivedStateFromError() { return { failed: true }; }
+    componentDidCatch(error) {
+        try {
+            console.warn(recoveryLogLine(this.props.page, error));
+        }
+        catch { /* Logged nowhere, shown anyway. */ }
+        this.setState(state => ({ fix: recoveryFix(Date.now(), state.retriedAt) }));
+    }
+    render() {
+        if (!this.state.failed)
+            return SP_JSX.jsx(_global_SP_REACT.Fragment, { children: this.props.children }, this.state.generation);
+        let locale;
+        try {
+            locale = this.props.locale?.();
+        }
+        catch {
+            locale = undefined;
+        }
+        const words = recoveryWords(locale);
+        const Focusable = CompatUI.Focusable ?? "div";
+        const button = { background: CORE.crimson, color: CORE.white, border: 0, borderRadius: 8, padding: "10px 22px", fontSize: 16, fontWeight: 600, cursor: "pointer" };
+        return (SP_JSX.jsx("div", { "data-core-recovery": this.props.page, style: { background: CORE.black, color: CORE.text, minHeight: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: 32, boxSizing: "border-box" }, children: SP_JSX.jsxs("div", { style: { background: CORE.gunmetal, border: `1px solid ${CORE.gunmetalRaised}`, borderRadius: 12, padding: "28px 32px", maxWidth: 520, textAlign: "center" }, children: [SP_JSX.jsxs("svg", { width: "40", height: "40", viewBox: "0 0 40 40", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "20", cy: "20", r: "15", fill: "none", stroke: CORE.crimson, strokeWidth: "3" }), SP_JSX.jsx("circle", { cx: "20", cy: "20", r: "4", fill: CORE.platinum })] }), SP_JSX.jsx("div", { style: { fontSize: 22, fontWeight: 700, marginTop: 12, color: CORE.white }, children: words.title }), SP_JSX.jsx("div", { style: { fontSize: 15, marginTop: 8, color: CORE.hint }, children: this.state.fix === "home" ? words.again : words.line }), SP_JSX.jsx(Focusable, { style: { marginTop: 20, display: "flex", justifyContent: "center" }, "flow-children": "horizontal", children: SP_JSX.jsx("button", { type: "button", className: "core-recovery-fix", style: button, onClick: this.act, children: this.state.fix === "home" ? words.home : words.retry }) })] }) }));
+    }
+}
+function withCoreRecovery(page, node, locale) {
+    return SP_JSX.jsx(CoreRecovery, { page: page, locale: locale, children: node });
 }
 
 // Eternal Core 3.4.26 (queue AE5/AC7 and Vonn's answer of 9 Dec 00:02: "the avatar download ring never shows at all; it
@@ -100482,6 +101924,8 @@ var index = definePlugin(() => {
         runningApp: () => Number(window.SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID ?? 0),
         lsfg: appId => call("core_overlay_lsfg", appId),
     }));
+    // 3.5.7 (HDR palette, core3507HdrRuntime.ts): the agent's HDR state for Core's sheet, live.
+    const stopHdrPalette = deferHook("HDR palette", () => installHdrPalette({ log: line => console.info(line) }));
     // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
     const stopConfiguratorReturn = deferHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
     // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -101017,15 +102461,15 @@ var index = definePlugin(() => {
         setPluginsTabRetired(PLUGINS_TAB_REMOVED);
     }
     catch { /* Decky's tab stays: never a reason not to start. */ }
-    const uninstallPlayhubQam = initPlayhubQam({ content: SP_JSX.jsx(Content, { origin: "qam" }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(PlayhubIcon, {}) }), title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box", width: "100%" }, children: playhubTitle }),
+    const uninstallPlayhubQam = initPlayhubQam({ content: withCoreRecovery("Quick Access", SP_JSX.jsx(Content, { origin: "qam" }), () => currentLocale), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(PlayhubIcon, {}) }), title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box", width: "100%" }, children: playhubTitle }),
         // Core UI phase 1: Jarvis's own tab, right after Core's.
-        extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: SP_JSX.jsx(JarvisTab, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(JarvisOrbIcon, {}) }),
+        extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: withCoreRecovery("Jarvis tab", SP_JSX.jsx(JarvisTab, { locale: () => currentLocale }), () => currentLocale), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(JarvisOrbIcon, {}) }),
                 // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
                 // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
                 // 3.4.20 (X21): the status kicker (READY / LISTENING... / SETUP NEEDED) right-aligned on the same row.
                 title: SP_JSX.jsxs("div", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }, "data-core-qam-title-row": "jarvis", children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis", SP_JSX.jsx(JarvisTitleKicker, { locale: () => currentLocale })] }) },
             // 3.5.4 (docs/eternal/CORE-UI.md "3.5.4 Home pane"): the house through Home Assistant, its own tab after Jarvis's.
-            { id: HOME_TAB_ID, name: "Home", content: SP_JSX.jsx(HomePane, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(HomeRailIcon, {}) }),
+            { id: HOME_TAB_ID, name: "Home", content: withCoreRecovery("Home tab", SP_JSX.jsx(HomePane, { locale: () => currentLocale }), () => currentLocale), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(HomeRailIcon, {}) }),
                 title: SP_JSX.jsx("div", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", width: "100%" }, "data-core-qam-title-row": "home", children: SP_JSX.jsx(HomeTitle, { locale: () => currentLocale }) }) }] });
     // 3.4.21 (Y8): the power menu's Starfield List draws Core's Starfield full screen behind it.
     if (typeof setPowerBackdrop === "function")
@@ -101085,20 +102529,20 @@ var index = definePlugin(() => {
         console.warn("Playhub Dashboard: rotta non aggiunta", error);
     }
     try {
-        routerHook?.addRoute?.(PLUGIN_STORE_ROUTE, () => SP_JSX.jsx(PluginStorePage, {}), { exact: true });
+        routerHook?.addRoute?.(PLUGIN_STORE_ROUTE, () => withCoreRecovery("Plugin store", SP_JSX.jsx(PluginStorePage, {}), () => currentLocale), { exact: true });
     }
     catch (error) {
         console.warn("Playhub Plugin Store: rotta non aggiunta", error);
     }
     // 3.3.13: Core's own collection page (Home's Consoles row while TabMaster replaces Steam's Library tabs).
     try {
-        routerHook?.addRoute?.(CORE_COLLECTION_ROUTE, (props) => SP_JSX.jsx(CoreCollectionPage, { ...props }), { exact: true });
+        routerHook?.addRoute?.(CORE_COLLECTION_ROUTE, (props) => withCoreRecovery("Collection", SP_JSX.jsx(CoreCollectionPage, { ...props }), () => currentLocale), { exact: true });
     }
     catch (error) {
         console.warn("Core collection page: route not added", error);
     }
     try {
-        routerHook?.addRoute?.(JARVIS_ROUTE, () => SP_JSX.jsx(JarvisPage, { locale: () => currentLocale }), { exact: true });
+        routerHook?.addRoute?.(JARVIS_ROUTE, () => withCoreRecovery("Jarvis", SP_JSX.jsx(JarvisPage, { locale: () => currentLocale }), () => currentLocale), { exact: true });
     }
     catch (error) {
         console.warn("Core Jarvis: route not added", error);
@@ -101126,6 +102570,7 @@ var index = definePlugin(() => {
                 stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
                 stopEternalKit2, stopUpdateCheck, stopSteamLab, // 3.5.5: kit v2, the update check, the Steam beta check
                 stopOverlayLsfg, // 3.5.6
+                stopHdrPalette, // 3.5.7
                 stopCapture3426, // 3.4.26 (AR1)
                 uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
                 uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,
