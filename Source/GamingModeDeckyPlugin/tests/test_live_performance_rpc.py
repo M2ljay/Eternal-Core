@@ -81,6 +81,23 @@ class LivePerformanceRpc(unittest.TestCase):
                 self.assertFalse(asyncio.run(self.plugin.set_live_performance(dict(action=action, lease="a"*32, textColor="red")))["ok"])
             native.assert_not_called()
 
+    def test_3507_strip_fields_reach_the_agent(self):
+        # 3.5.7 (core3507.ts LIVE_PERFORMANCE_FIELDS): 3.5.6 sent align, surface and lsfg with every configure and this
+        # relay refused them, so the in-game tour's level never reached the agent ("the level was not confirmed").
+        base = dict(action="configure", appId=42, enabled=True, detail=4, corner=1, transparent=False,
+                    align="top-left", surface="amoled", lsfg="")
+        with patch.object(self.plugin, "_live_performance_request", return_value={"ok": True}) as native:
+            self.assertTrue(asyncio.run(self.plugin.set_live_performance(base))["ok"])
+            self.assertEqual(native.call_args.args[0]["align"], "top-left")
+            for changes in ({"align": "full-width"}, {"surface": "glass"}, {"surface": "minimal"}, {"lsfg": "2x"}, {"lsfg": "20x"}, {"lsfg": None}):
+                self.assertTrue(asyncio.run(self.plugin.set_live_performance({**base, **changes}))["ok"], changes)
+            native.reset_mock()
+            for changes in ({"align": "left"}, {"align": None}, {"surface": "Glass"}, {"lsfg": "1x"}, {"lsfg": "21x"}, {"lsfg": 2}, {"lsfg": "2x "}):
+                self.assertFalse(asyncio.run(self.plugin.set_live_performance({**base, **changes}))["ok"], changes)
+            for action in ("renew", "stop"):
+                self.assertFalse(asyncio.run(self.plugin.set_live_performance({"action": action, "lease": "b" * 32, "align": "top-left"}))["ok"])
+            native.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

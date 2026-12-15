@@ -22,6 +22,7 @@
 // with fakes. The Steam wiring is CoreUiTour.tsx.
 import type { GameGeometry, HomeRowGeometry, LibraryChrome } from "./coreUiChecks";
 import type { AbResult, SheetStats, StyleVariant } from "./coreStyleAb";
+import { abAverage, abAverageLine, abRounds } from "./coreStyleAb";
 import { animationHolder, animationTargetHidden } from "./coreCapture3427";
 // 3.4.28 (agent m4/3428-perf: AW7/AX1 libraryCoreTask, BB5 Warp after the window).
 import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
@@ -1885,6 +1886,7 @@ type AbHelpers = { begin: (key: string, title: string) => Promise<boolean>; reco
   log: (line: string) => void; t: typeof PAGE_TITLES };
 export function abResultOf(name: string, perf: TourPerf | undefined, groups?: string[]): AbResult {
   return { name, ms: perf?.ms ?? 0, frames: perf?.frames ?? 0, p95Ms: perf?.p95Ms ?? 0, over33: perf?.over33 ?? 0, longTasks: perf?.longTasks ?? 0, longTaskMs: perf?.longTaskMs ?? 0,
+    ...(typeof perf?.longestMs === "number" ? { longestMs: perf.longestMs } : {}),
     ...(perf?.longTaskCoreMs !== undefined ? { longTaskCoreMs: perf.longTaskCoreMs } : {}), ...(groups?.length ? { groups } : {}) };
 }
 async function styleAbStep(deps: TourDeps, h: AbHelpers) {
@@ -1897,7 +1899,7 @@ async function styleAbStep(deps: TourDeps, h: AbHelpers) {
   }
   const stats = safe(() => ab.stats(), undefined);
   const results: AbResult[] = [];
-  const measure = async (variant: StyleVariant) => {
+  const measure = async (variant: StyleVariant, round: 1 | 2 = 1) => {
     if (deps.cancelled()) return undefined;
     if (!safe(() => ab.apply(variant), false)) { h.log(`styleab: ${variant.name} not applied`); return undefined; }
     try {
@@ -1924,16 +1926,19 @@ async function styleAbStep(deps: TourDeps, h: AbHelpers) {
       results.push(result);
       h.log(`styleab: ${variant.name}: ${perfLine(perf)}`);
       const summary = { ...walkSummary(steps, walker.viewport, [], 1), ...(perf ? { perf } : {}) };
-      await h.record(`${STYLE_AB_KEY}-${variant.name}`, `${STYLE_AB_TITLE}: ${variant.name}`, null, true, perf ? `${variant.name}: ${perfLine(perf)}`.slice(0, 200) : null, summary,
+      await h.record(`${STYLE_AB_KEY}-${variant.name}${round === 2 ? "-r2" : ""}`, `${STYLE_AB_TITLE}: ${variant.name}${round === 2 ? " (second run)" : ""}`, null, true, perf ? `${variant.name}: ${perfLine(perf)}`.slice(0, 200) : null, summary,
         { styleAbVariant: { ...variant, ...(variant.groups ? { groups: variant.groups.slice(0, 60) } : {}) } });
       return result;
     } finally { safe(() => ab.restore(), undefined); }
   };
   try {
-    for (const variant of ab.variants) await measure(variant);
+    // 3.5.7 (coordinator item 3, coreStyleAb.ts abRounds): every variant twice, the second round in the reverse order (so
+    // the full sheet is walked first and last, as before), each judged on the average of its two runs.
+    for (const { variant, round } of abRounds(ab.variants)) await measure(variant, round);
     // The halves of the named groups, while one half is clearly the cheaper one to take out.
     let pool = safe(() => ab.groups(), [] as string[]);
-    const off = results.find(r => r.name === "off"), core = results.find(r => r.name === "core");
+    const averagedKinds = abAverage(results);
+    const off = averagedKinds.find(r => r.name === "off"), core = averagedKinds.find(r => r.name === "core");
     const worth = !!off && !!core && core.ms > 0 && off.ms > 0 && (off.longTaskMs / off.ms) < (core.longTaskMs / core.ms) * 0.7;
     for (let depth = 0; worth && depth < STYLE_AB_BISECT_DEPTH && pool.length >= 2 && !deps.cancelled(); depth++) {
       const half = Math.ceil(pool.length / 2);
@@ -1943,16 +1948,18 @@ async function styleAbStep(deps: TourDeps, h: AbHelpers) {
       if (!next) break;
       pool = next;
     }
-    // The full sheet once more at the end: the first walk may have been the first to load some covers.
-    await measure({ name: "core" });
+    // 3.5.7: the full sheet is walked last already (the second round ends with it).
   } finally { safe(() => ab.restore(), undefined); }
-  const measured = safe(() => ab.verdict(results), { line: "style A/B: not measured", steams: false });
+  const averaged = abAverage(results);
+  const measured = safe(() => ab.verdict(averaged), { line: "style A/B: not measured", steams: false });
+  const averages = abAverageLine(averaged);
+  h.log(averages);
   // 3.4.24 (AD1): the sheet holds no :has() any more (coreHasMarks.ts), so the no-has variant measures the same sheet as
   // core; the line says how many :has() selectors the live sheet holds, so a regression shows at once.
   const hasCount = (stats as any)?.kinds?.has;
   const verdict = { ...measured, line: typeof hasCount === "number" ? measured.line.replace(/^style A\/B/, `style A/B (${hasCount} :has() in the sheet)`) : measured.line };
   h.log(verdict.line);
-  await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, verdict.line.slice(0, 200), undefined, { styleAb: { stats, results, verdict: verdict.line, steams: verdict.steams } });
+  await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, `${verdict.line}; ${averages}`.slice(0, 400), undefined, { styleAb: { stats, results, averaged, averages, verdict: verdict.line, steams: verdict.steams } });
 }
 
 // ---- 3.4.23 (agent m4/3423-perf): the plugins' full-screen pages ----

@@ -525,7 +525,7 @@ export const inGameTourControl = {
 };
 // Published for the UI Tour's in-game pass (coreUiTour.ts INGAME_TOUR_CONTROL_KEY; read there without an import).
 try { (globalThis as any)[Symbol.for("core.inGame.tour.v1")] = inGameTourControl; } catch { /* The pass reports it missing. */ }
-function installInGameLayout(popups: (main: Document) => Document[], patcher: { patchFiber(fiber: any): string }, locale: () => string): () => void {
+function installInGameLayout(popups: (main: Document) => Document[], patcher: { patchFiber(fiber: any): string; anchor?: () => string }, locale: () => string): () => void {
   layoutPopups = popups;
   // 3.5.2 (item 6): one last line per document (Big Picture's menu and the overlay's were logged in turn against one).
   const lastLines = new WeakMap<Document, string>();
@@ -615,7 +615,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     // a freshly wrapped owner changes what it draws only when it renders again; it is rendered once per open.
     let how = "";
     if (after.rerender) { try { how = rerenderOwner(owner); } catch { how = "none"; } lastRerender = how; }
-    if (verdict === "patched") log(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String((owner?.type as any)?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")}; rendered again: ${how || "no"})`);
+    if (verdict === "patched") log(`${IN_GAME_LOG}: game list hooked from its rows (owner ${String((owner?.type as any)?.name || "anonymous").slice(0, 24)}, rows ${measured.rows.map(r => r.key).join(",")}; rendered again: ${how || "no"}; parent ${(() => { try { return patcher.anchor?.() || "?"; } catch { return "?"; } })()})`);
     if (!after.state.logged && after.state.n >= OWNER_SHAPE_AFTER) {
       after.state.logged = true;
       log(`${IN_GAME_LOG}: Walkthrough still missing after hooking the list (${verdict}; row ${row ? "found" : "not found"}); list shape: ${owner ? ownerShape(owner) || "none" : "no owner"}`);

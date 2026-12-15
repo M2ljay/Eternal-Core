@@ -22,6 +22,7 @@
 //
 // Pure apart from SmokeDeps: tests/core3505-foundations.test.mjs drives it with fakes. Steam wiring: Core3505Foundations.tsx.
 
+import { pluginStep3507 } from "./core3507";
 import { pluginsStep } from "./core3506";
 
 export type SmokeStepKey = "agent" | "routes" | "plugin" | "core-ui" | "home" | "quick-access" | "boot-cue" | "plugins" | "frame-counter" | "backup";
@@ -132,11 +133,10 @@ export async function runUpdateSmoke(deps: SmokeDeps, meta: { version: string; p
   const beat = Number(conditions?.heartbeatAgoSeconds);
   const installed = safe(() => deps.installedPlugins(), [] as string[]);
   const own = installed.some(name => deps.ownPluginNames.includes(name));
+  // 3.5.7 (item 3, core3507.ts pluginStep3507): the agent's Decky verdict fails the step only when it says NotLoaded;
+  // NotApplicable or Waiting (the agent has not yet observed Gaming Mode) defer to the heartbeat, Core's plugin's own proof.
   if (!conditions?.ok) add("plugin", "skipped", "the agent did not answer");
-  else if (conditions.decky !== "Healthy") add("plugin", "failed", `Big Picture's plugins are ${String(conditions.decky ?? "unknown").slice(0, 24)}`);
-  else if (!(Number.isFinite(beat) && beat <= HEARTBEAT_MAX_SECONDS)) add("plugin", "failed", Number.isFinite(beat) ? `no heartbeat for ${Math.round(beat)} s` : "no heartbeat yet");
-  else if (installed.length > 0 && !own) add("plugin", "failed", "Core's plugin is not in the installed list");
-  else add("plugin", "ok");
+  else { const step = pluginStep3507({ decky: conditions.decky, heartbeatAgoSeconds: Number.isFinite(beat) ? beat : undefined, maxSeconds: HEARTBEAT_MAX_SECONDS, ownListed: installed.length === 0 || own }); add("plugin", step.status, step.reason); }
 
   // 4. Core UI's mark.
   const marked = safe(() => deps.dom.coreUiMarked(), false as boolean | undefined);

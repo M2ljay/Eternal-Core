@@ -152,11 +152,10 @@ test("item 2: the queue keeps to its frame budget and yields the rest to the nex
   assert.equal(m.capsuleKey(0, ""), "");
 });
 
-test("item 2: Library covers go through the queue by their art; Quick Access's layers are cleared again only after a change", () => {
+test("item 2: Quick Access's layers are cleared again only after a change (3.5.7: Library covers back to 3.5.5's scan)", () => {
   const ui = source("coreUi.ts");
-  assert.match(ui, /keyOf: box => capsuleKey\(undefined, box\?\.querySelector\?\.\("img"\)\?\.getAttribute\?\.\("src"\)\),/);
-  assert.match(ui, /for \(let i = 0; i < record\.addedNodes\.length && i < 32; i\+\+\) queueCapsules\(doc, record\.addedNodes\[i\], capsule\);/, "the covers a change added");
-  assert.match(ui, /badgeQueueFor\(doc\)\.add\(box\)/, "and every rendered cover at most once a second (recycled in place)");
+  // 3.5.7 (item 4, tests/core3507.test.mjs): the per-cover queue cost more on the Library than 3.5.5's once-a-second scan.
+  assert.doesNotMatch(ui, /badgeQueueFor\(doc\)/);
   assert.match(ui, /recheckDue\(panelCleared\.get\(element\), deps\.now\(\), PANEL_CLEAR_RECHECK_MS, panelDirty\.has\(element\)\)/);
   assert.match(ui, /notePanelChanges\(doc, records\); \/\/ 3\.5\.6 \(item 2\)/);
   assert.equal(m.recheckDue(undefined, 0, 3000), true);

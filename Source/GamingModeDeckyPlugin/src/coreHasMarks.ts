@@ -443,9 +443,18 @@ export function hasMarkPrefix(mark: HasMark): string | undefined {
 
 // Writes the non-focus marks on the elements inside `subtrees` (each root and everything under it) and on the ancestors
 // of `chains` and of every subtree root, each element tested once. Answers how many attributes changed. Never throws.
+// 3.5.7: the roots none of the others contains (duplicates dropped), in their order.
+export function outermostRoots<T extends { contains?(other: any): boolean }>(roots: T[]): T[] {
+  const unique = [...new Set(roots)];
+  if (unique.length < 2) return unique;
+  return unique.filter(root => !unique.some(other => other !== root && (() => { try { return other.contains?.(root) === true; } catch { return false; } })()));
+}
 export function applyHasMarksIn(doc: Document, marks: HasMark[], state: HasMarkState, subtrees: Element[], chains: Element[] = []): number {
   let changed = 0;
-  const roots = subtrees.filter(node => { try { return node?.nodeType === 1 && node.isConnected && node.ownerDocument === doc; } catch { return false; } });
+  // 3.5.7 (coordinator item 2, tour356/a game-steam-activity-3: has-marks-new 18.3 ms/s): a change's new subtrees often
+  // nest (Steam adds a card, then its parts), and every mark queried each root in full, the nested ones again. Only the
+  // outermost roots are queried (outermostRoots); a nested root's elements are inside its ancestor's query.
+  const roots = outermostRoots(subtrees.filter(node => { try { return node?.nodeType === 1 && node.isConnected && node.ownerDocument === doc; } catch { return false; } }));
   const ancestors = new Set<Element>();
   for (const start of [...roots, ...chains]) {
     let node: Element | null = null;

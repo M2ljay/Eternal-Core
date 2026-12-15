@@ -215,6 +215,9 @@ export function outline(tree: any): string {
 export function createGameColumnPatcher(createElement: (type: any, props: any) => any, hook: GameColumnHook) {
   const columns = new WeakMap<Function, Function>(), panels = new WeakMap<Function, Function>(), lists = new WeakMap<Function, Function>();
   const owners = new WeakMap<Function, Function>(), wrappedOwners = new WeakSet<Function>();
+  // 3.5.7 (item 1b, core3507.ts anchorOwner): the list owner's parent, wrapped so every later mount of the list is Core's.
+  const parentWrappers = new WeakMap<Function, Map<Function, Function>>(), anchoredParents = new WeakSet<Function>();
+  let lastAnchor = "";
   let armed = false, failed = false;
   // 3.4.22 (Z31, Z34): the entries merged into Steam's list wherever it is found (the list's owner, or a panel or column
   // that renders the list itself, as the game overlay's menu may). Answers the output (changed or not) and whether a list
@@ -319,11 +322,17 @@ export function createGameColumnPatcher(createElement: (type: any, props: any) =
       fiber.type = wrapped;
       if (fiber.alternate && fiber.alternate.type === type) fiber.alternate.type = wrapped;
     } catch { return "refused"; }
+    // 3.5.7 (item 1b, agent.log 14 Dec 22:08:21-33: the list hooked six times in 12 s, Walkthrough in and out): a fresh
+    // mount of the list (Steam drawing the game panel again) had Steam's own type and lost Walkthrough until the next look.
+    // The owner's parent now draws Core's wrapper itself, and the live owner fiber is matched to it (no remount).
+    try { lastAnchor = anchorOwner(fiber, type, wrapped, replaceIn, parentWrappers, anchoredParents); } catch { lastAnchor = "refused"; }
     armed = true;
     return "patched";
   };
   return {
     patchFiber,
+    // 3.5.7: how the last hooked list was anchored ("anchored", "already", "no parent", "refused"), for the in-game log line.
+    anchor: () => lastAnchor,
     // The main menu's output with the game column's component wrapped (undefined children: unchanged).
     patch(output: any): any {
       try {
@@ -385,4 +394,62 @@ export function ownerShape(owner: any): string {
   };
   try { visit(owner, 0); } catch { /* Partial. */ }
   return out.join(" ").slice(0, 400);
+}
+
+// ---- 3.5.7 (item 1b, core3507.ts): the game list's parent anchored ----
+export type FiberLike = { type?: any; elementType?: any; return?: FiberLike | null; alternate?: FiberLike | null; tag?: number; stateNode?: any };
+const isFn = (value: unknown): value is Function => typeof value === "function";
+const isClassType = (value: any) => { try { return !!value?.prototype?.isReactComponent; } catch { return false; } };
+// The first function component above `fiber` (at most `depth` levels), with only host or fragment fibers between (their
+// type is a string, a symbol or nothing). A memo, a class, a context or a forwardRef between them: undefined (the
+// element the parent draws is then not the owner's type itself).
+export function ownerParent(fiber: FiberLike | undefined, depth = 8): FiberLike | undefined {
+  let up = fiber?.return ?? undefined;
+  for (let i = 0; up && i < depth; i++, up = up.return ?? undefined) {
+    let type: any;
+    try { type = up.type; } catch { return undefined; }
+    if (isFn(type)) return isClassType(type) ? undefined : up;
+    if (type && typeof type === "object") return undefined;
+  }
+  return undefined;
+}
+// Wraps `parent` (its fiber and alternate) so its output draws `wrapped` where it drew `native`, and the live owner fiber
+// (and its alternate) so React matches the new element against it. `replace` is coreGameColumn.ts replaceIn; `parents`
+// keeps one wrapper per Steam parent component and native owner. Answers what was done.
+export function anchorOwner(owner: FiberLike, native: Function, wrapped: Function, replace: (tree: any, predicate: (item: any) => boolean, change: (item: any) => any) => any,
+  parents: WeakMap<Function, Map<Function, Function>>, anchored: WeakSet<Function>): "anchored" | "already" | "no parent" | "refused" {
+  if (!owner || !isFn(native) || !isFn(wrapped)) return "refused";
+  let elementType: any;
+  try { elementType = owner.elementType; } catch { return "refused"; }
+  // A memo or forwardRef owner: the parent draws the memo object, not the function; left as before.
+  if (elementType !== undefined && elementType !== native && elementType !== wrapped) return "no parent";
+  const parent = ownerParent(owner);
+  if (!parent) return "no parent";
+  let parentType: any;
+  try { parentType = parent.type; } catch { return "refused"; }
+  if (anchored.has(parentType)) { setElementType(owner, native, wrapped); return "already"; }
+  let byOwner = parents.get(parentType);
+  if (!byOwner) { byOwner = new Map(); parents.set(parentType, byOwner); }
+  let parentWrapper = byOwner.get(native);
+  if (!parentWrapper) {
+    const nativeParent = parentType;
+    parentWrapper = function (this: any, ...args: any[]) {
+      const output = nativeParent.apply(this, args);
+      try { return replace(output, item => !!item && typeof item === "object" && item.type === native, item => ({ ...item, type: wrapped })); } catch { return output; }
+    };
+    byOwner.set(native, parentWrapper);
+    anchored.add(parentWrapper);
+  }
+  try {
+    parent.type = parentWrapper;
+    if (parent.alternate && parent.alternate.type === parentType) parent.alternate.type = parentWrapper;
+  } catch { return "refused"; }
+  setElementType(owner, native, wrapped);
+  return "anchored";
+}
+function setElementType(owner: FiberLike, native: Function, wrapped: Function) {
+  for (const node of [owner, owner.alternate]) {
+    if (!node) continue;
+    try { if (node.elementType === native || node.elementType === undefined) node.elementType = wrapped; if (node.type === native) node.type = wrapped; } catch { /* Frozen: Steam's next mount. */ }
+  }
 }

@@ -373,7 +373,7 @@ public static class AgentHost
 				using var livePerformanceLifetime = new LivePerformanceLifetime(livePerformance, app.Lifetime.ApplicationStopping);
 				using var xboxProfileForeground = new XboxProfileForegroundService(logger.Info);
 				manager.ModeTransitionStarted += livePerformance.Invalidate;
-				LivePerformanceEndpoints.Map(app, xboxShell, livePerformance);
+				LivePerformanceEndpoints.Map(app, xboxShell, livePerformance, logger.Info); // 3.5.7: each level request logged
 				await using var launchCurtainCover = new LaunchCurtainCoverController(windowFocus, app.Lifetime.ApplicationStopping);
 				windowFocus.SetModernCurtainPriority(() => launchCurtainCover.HasVisualPriority);
 				manager.ModeTransitionStarted += launchCurtainCover.Invalidate;

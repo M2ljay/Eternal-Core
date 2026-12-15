@@ -6118,3 +6118,119 @@ stubs, the pure half tested), its width at 4K, the mini mark at 12 units, the pi
    style > Position Top left / Top centre / Full width, Surface Glass / AMOLED / Minimal; numbers do not jitter.
 6. A game with a Lossless Scaling profile generating frames (Core game settings): "LS 2x" (or its multiplier) on the strip.
 7. Run the UI tour and the in-game tour: no stars warning on ingame-controller; ingame-perf-overlay-fps and -compact pass.
+
+## 3.5.7 fixes (Mark V, branch m5/3507-fix; `core3507.ts`, `tests/core3507.test.mjs`)
+
+Evidence: Vonn's 3.5.6 tours (work/tour356/a, work/tour356/g), agent.log of 14 Dec (21:56-22:11 -05:00), core-smoke.json,
+performance-overlay.json, Vonn's hand check of Settings > Core > Display; 3.5.5's tours as the baseline. The version is
+not bumped here.
+
+### 1. The in-game Steam menu (in-game tour: 3 failures, 3.5.5: 0)
+
+- **Cause (1a, 1b).** Two things together. (i) 3.5.6's sliced pass ran its slices on the main window's animation frame;
+  with a game in front Big Picture's windows are not painted, so each slice waited for `frameIn`'s 250 ms timer, and
+  every DOM change (the in-game layout loop marks the overlay's menu every 400 ms) restarted the pass from the first
+  document. The overlay's documents came last and were reached late or not at all. (ii) Core's Walkthrough reaches the
+  overlay's list through its owner's fiber (`patchFiber`). When Steam draws the game panel again (the overlay opening,
+  the rail opening, a focus move) it mounts a new list with Steam's own type, so Walkthrough was gone until the next look
+  hooked it again. agent.log 22:08:21-33: six "game list hooked ... rendered again: class" lines in 12 s, each followed
+  by 8 rows, then 9, and the rail measured at 56, 186 and 240 px mid-remount. A remount under Steam's focus is also how
+  "the focus left the menu after row 1" happens. The 3.5.5 tour ran another game (2668510), so the two runs are not a like-for-like comparison of the remounts; which of (i) and (ii) weighed more is not proven.
+- **Fix.** The pass is never sliced while a game runs (`passMaySlice3507`), and in any sliced pass the overlay's
+  documents go first, each passed whole (`passOrder3507`, `passWhole3507`). `patchFiber` now also anchors the list's
+  parent (`coreGameColumn.ts anchorOwner`). The parent's output names Core's wrapper wherever it named Steam's list. The live owner fiber's
+  `elementType` is set to the wrapper in the same step, so React reuses the fiber (no remount), and every later mount is
+  Core's from its first render. A memo or forwardRef between them is left as in 3.5.6. The log line says how the parent
+  was anchored (`parent anchored|already|no parent`).
+- **1c, the stars check on the Controller page.** The warning came from the "Steam Big Picture Mode" document, which is
+  Big Picture's own window behind the game (work/ingame3427's snapshot: the failing stars result is document 1). It is
+  not an overlay document, so 3.5.6's `data-core-ingame-still` exemption never covered it. The same warning appears in
+  3.5.4, 3.5.5 and 3.5.6. A window the user does not see (a game runs, it is not an overlay document, and it is hidden
+  or lacks the focus) is no longer judged (`starsExempt3507`). Big Picture in front with a game running still is.
+
+### 2. The performance overlay never came up (tour and Vonn's hand check)
+
+- **Cause.** 3.5.6 sends `align`, `surface` and `lsfg` with every configure (`hudOptionsFor` and the controller's
+  `options`). The Python relay `main.py set_live_performance` allows only its 3.5.3 field list, so it answered
+  `InvalidRequest` without asking the agent. That is why the agent logged nothing and `performance-overlay.json` kept
+  3.5.5's `enabled: false`. This breaks Settings > Core > Display and Quick Access alike. "Drawn by Core" never reached the
+  agent. "Drawn by Steam" still switched Steam's monitor where the client has one, but its step that turns Core's HUD off
+  was refused the same way. Behind that, the controller's confirmation compared the sent `lsfg: ""` with the agent's
+  `null` and would have refused an applied level and stopped its lease.
+  The FPS and Compact captures were never taken for a separate reason: `CoreUiTourPanel.tsx` did not hand the tour 3.5.6's
+  `perfOverlayMode`.
+- **Fix.** The relay accepts and checks the three fields (`_LSFG_PILL`; the list is kept equal to the agent's
+  `LivePerformanceEndpoints.Fields` and to `core3507.ts LIVE_PERFORMANCE_FIELDS` by a test). The controller treats `""`
+  and `null` as the same pill. The tour is handed `perfOverlayMode`. The agent logs every configure with its level, look,
+  game and outcome, and every refused request with its reason (`LivePerformanceLog`). It also logs each `/core/quick`
+  overlay choice. A test drives a Settings choice for each level through `syncOverlay`, the driver and the controller,
+  and checks the request against the relay's own rules.
+- The 3.5.6 "older agents are never sent the new fields" gate was correct: a 3.5.6 agent answers `align`.
+
+### 3. The update check's "plugin" step
+
+- **Cause.** Not the 3.5.6 plugins-step rework. The "plugin" step failed on any agent Decky verdict other than
+  `Healthy`. `NotApplicable` is the agent's verdict before its Mark III loop has seen Gaming Mode with Decky expected:
+  the initial value, and the answer while its state names another mode. That session logged no "Decky health: Healthy"
+  until the agent restarted into Gaming Mode at 22:11:30. The heartbeat at 21:56:50 already proved Core's plugin was loaded.
+- **Fix.** Only `NotLoaded` fails on the verdict. Any other verdict defers to the heartbeat's age (`pluginStep3507`). The
+  plugins warning ("CEC Remote, Home Assistant MQTT didn't load") is unchanged.
+
+### 4. The Library scroll (Core up to 20.3 ms/s, 3.5.5 12.2)
+
+- **Cause.** Two passes a second where 3.5.5 ran one (library-retro-2: `ui-pass:mutation` 0.9/s on top of the settle
+  pass; has-marks 11/s, 10.6 ms/s). A sliced pass's later slices land while the grid scrolls. Separately, 3.5.6's
+  per-cover badge queue (a layout read per cover, a flush a frame) cost up to 5.7 ms/s. Its writes, made outside a pass,
+  came back to the observer.
+- **Fix: reverted to 3.5.5 behaviour on the Library.** Passes are whole there (`passMaySlice3507`), and the cover badges
+  use 3.5.5's once-a-second scan, whose own records are now dropped. Slicing stays for the install pass (the start-up
+  gain: ready 229 ms, first 10 s 167.5 ms/s) and for passes on other pages without a game.
+
+### 5. Library > Completed title still blank
+
+- **Cause.** A tab change seen at a focus move refuses the cover that named the previous tab for `STALE_TILE_MS`
+  (1500 ms). The re-reads it schedules are at `STRIP_FOLLOW_MS`, which ends at 1400 ms, so all of them fall inside the
+  refusal. When the focus stays on that cover, the title stays empty until the next focus move. 3.5.6's same-name rule
+  did not cover keys whose name changed.
+- **Fix.** A refused cover is read once more `STALE_REREAD_SLACK_MS` (80 ms) after the refusal ends (`staleRereadDelay`).
+
+### 6. Smaller
+
+- **Scroll jumps and focus leaving the screen.** game-rom-activity-3 and settings-core-notifications-6 show the same
+  warning in the 3.5.5 tour. game-steam-activity-3 and game-steam-your-stuff-3 are walks 3.5.5 never ran (it waited out
+  settle). These are Steam's late community content, not Core: no change.
+- **The compact zip.** 35134 KB, against 35079 KB on 3.5.5 and 35242 KB on 3.5.4, with 3 more pages. 3.5.6 did not make
+  the tour save more or larger images, so nothing was trimmed.
+
+### Coordinator items
+
+- **Stars per document.** The 30 a second cap held per frame, but every surface of a frame painted. game-rom-your-stuff-2
+  painted 41.8 times a second and game-steam-mods-2 39.9. Now one surface per document paints a frame, the one painted
+  longest ago (`starPaintOrder3507`). Two surfaces in one document take turns at 15 a second each. A new canvas, or one that moved or changed size, paints at once.
+- **Game pages.** A pass that a DOM change asked for now re-does only the documents that changed, whose root changed in
+  this pass, or that were never passed (`docNeedsPass3507`; `ui-pass:doc-skipped` counts the rest). Every other reason
+  still passes every document. has-marks-new queries only the outermost of a change's new subtrees (`outermostRoots`):
+  3.5.6 queried each nested subtree again for every mark.
+- **Style A/B.** Each variant is walked twice, the second round in reverse order, and judged on the average of its two
+  runs (`abRounds`, `abAverage`). The page's line ends with `style A/B averages: ...`, which gives each variant's long
+  tasks a second, p95 and longest frame. The sheet is not rewritten.
+
+### Not verified here
+
+The agent's code (endpoint logging, `/core/quick` log line, `AgentHost` wiring) builds only on Windows. Its pure half
+(`LivePerformanceLog`) runs in CoreHealth.Tests. The overlay's HUD on screen, the list's parent anchoring against
+Steam's real fibers, `hasFocus()` on Big Picture's window behind a game, and every cost figure are TV checks.
+
+### TV checks (3.5.7)
+
+1. In a game (Persona 3 Reload too): open the Steam menu. Walkthrough shows under Guides and stays through the rail
+   opening and closing. Down from the first row walks the list. agent.log has at most one "game list hooked" line per
+   open, ending `parent anchored`.
+2. Settings > Core > Display: pick FPS, Compact, Full, Off. Each puts the strip on screen (or off). agent.log has a
+   "Performance overlay: level ... applied" line for each. performance-overlay.json changes to `enabled: true` and back.
+   Repeat from Quick Access > Core, and with "Drawn by Steam".
+3. In-game tour: the Full, FPS and Compact pages all pass. The Controller page has no stars warning.
+4. Update check after the next update: "plugin" ok, plugins warning names only the other plugins, no Undo.
+5. UI tour: Library Core ms/s at or below 3.5.5's (12.2). Start-up kept (ready about 230 ms). Completed and
+   library-tabs-toggle have their title. Game pages at or below 3.5.5's Core ms/s. stars-paint at most about 30 a second
+   per page. The styleab page carries the averages line.

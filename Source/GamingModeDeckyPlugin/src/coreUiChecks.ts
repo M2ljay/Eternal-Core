@@ -44,6 +44,7 @@ import { checks3502Achievements } from "./core3502Achievements";
 import { insideBox, stripTitleVerdict, titleTileOk } from "./core3504";
 import { controlMapMarked3505, mediaCheckDoc, rowUnderPlayBar, starsPaintOver3505 } from "./core3505";
 import { starsExempt3506 } from "./core3506";
+import { starsExempt3507 } from "./core3507";
 // 3.5.5 (item 5): Media's checks judge Big Picture's main window only (core3505.ts mediaCheckDoc).
 function mediaJudged3505(doc: any): boolean {
   try { const html = doc.documentElement; return mediaCheckDoc({ main: html.hasAttribute("data-core-main-window"), overlay: html.hasAttribute("data-core-overlay"), title: doc.title }); } catch { return false; }
@@ -484,6 +485,15 @@ export function checkStars(doc: any): CheckResult[] {
   // black while the game runs (3.4.28 BA5/BC4: Core's marker data-core-ingame-still on its root), the Control Map
   // included (#000000, "zero starfield", MARK-V-ACHIEVEMENTS.md). No stars are asked for there.
   try { if (starsExempt3506({ stillMarked: doc.documentElement?.hasAttribute?.("data-core-ingame-still") === true })) return [{ id: "stars", ok: true, where: "game overlay: plain black by design" }]; } catch { /* Checked below. */ }
+  // 3.5.7 (item 1c): the document the warning came from is Big Picture's own window behind the game ("Steam Big Picture
+  // Mode", not an overlay document, so never marked). A window the user does not see while a game runs is not judged.
+  try {
+    const html = doc.documentElement;
+    const seen = { stillMarked: false, gameRunning: html?.hasAttribute?.("data-core-game-running") === true,
+      overlay: html?.hasAttribute?.("data-core-overlay") === true || /^(?:SP Overlay(?::|$)|MainMenu_|QuickAccess_)/.test(String(doc.title ?? "")),
+      hidden: doc.visibilityState === "hidden", focused: typeof doc.hasFocus === "function" ? doc.hasFocus() === true : true };
+    if (starsExempt3507(seen)) return [{ id: "stars", ok: true, where: "Big Picture's window behind the game: not on screen" }];
+  } catch { /* Checked below. */ }
   // 3.5.4 (the 3.5.3 in-game tour, ingame-controller: "a black background with no stars at 50%,30%"): the Control Map
   // (Core's card in the overlay's menu, plain #000000 by Gemini's spec, pointer-events: none) is black by design; a
   // point under it is not asked for stars.

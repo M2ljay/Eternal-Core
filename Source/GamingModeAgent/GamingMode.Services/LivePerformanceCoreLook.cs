@@ -380,3 +380,27 @@ internal static class LivePerformanceStrip
     internal static string Describe(CoreOverlayLevel level, CoreOverlayAlign align, CoreOverlaySurface surface, IReadOnlyList<CoreOverlayCell> cells) =>
         $"{LivePerformanceCoreLook.Name(level)}|{Name(align)}|{Name(surface)}|{string.Join(",", cells.Select(cell => cell.Key))}";
 }
+
+// 3.5.7 (item 2, the 3.5.6 in-game tour: "the level was not confirmed (status Off)" and no agent line at all): every level
+// request the agent receives, and what came of it, is one log line, so a failure names where the chain broke (a request
+// that never arrives was refused before the agent: the plugin's relay).
+internal static class LivePerformanceLog
+{
+    private static readonly string[] LevelNames = { "off", "fps", "fps", "compact", "full" };
+    // Core's levels by the HUD's detail (1 FPS, 3 Compact, 4 Full; 2 is the older Compact).
+    internal static string Level(bool? enabled, int? detail) =>
+        enabled == false ? "off" : detail is >= 1 and <= 4 ? LevelNames[detail.Value] : "?";
+    // A configure from the plugin: the level asked, the strip's look, for which game, and the result.
+    internal static string Configure(bool? enabled, int? detail, string? align, string? surface, string? lsfg, uint appId, bool ok, string? error, string status) =>
+        $"Performance overlay: level {Level(enabled, detail)} asked for app {appId.ToString(CultureInfo.InvariantCulture)}" +
+        $"{(align is null ? "" : $", {align}")}{(surface is null ? "" : $", {surface}")}{(string.IsNullOrEmpty(lsfg) ? "" : $", LSFG {lsfg}")}: " +
+        (ok ? $"applied (status {Short(status)})." : $"refused ({Short(error ?? "unknown")}).");
+    // A request the endpoint turned away before the controller saw it (an unknown field, a bad value).
+    internal static string BadRequest(string why) => $"Performance overlay: a level request was refused before it was applied ({Short(why)}).";
+    // Quick Access > Core's choice (/core/quick): the level the user (or the tour) chose, before the plugin drives the HUD.
+    internal static string Quick(string? overlay, string? corner, string? source, string? align, string? surface) =>
+        "Quick settings: performance overlay " + string.Join(", ", new[] {
+            overlay is null ? null : $"level {overlay}", corner is null ? null : $"corner {corner}", source is null ? null : $"drawn by {source}",
+            align is null ? null : $"position {align}", surface is null ? null : $"surface {surface}" }.Where(part => part is not null)) + ".";
+    private static string Short(string text) => text.Length <= 40 ? text : text[..40];
+}

@@ -112,6 +112,9 @@ internal sealed partial class MarkIIIHost
 				}
 			}
 			state = QuickSettingsPolicy.Apply(state, request); // 3.5.3: level, corner and source
+			// 3.5.7 (item 2): the overlay choice is logged (the 3.5.6 in-game tour's Full left no line to follow).
+			if (request.Overlay is not null || request.OverlayCorner is not null || request.OverlaySource is not null || request.OverlayAlign is not null || request.OverlaySurface is not null)
+				_logger.Info(LivePerformanceLog.Quick(request.Overlay, request.OverlayCorner, request.OverlaySource, request.OverlayAlign, request.OverlaySurface));
 			SaveQuick(state);
 			return Results.Json(QuickView());
 		}));

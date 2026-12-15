@@ -89,7 +89,9 @@ import { ensureMenuFollow, HOME_FIRST_KEY, MEDIA_STATE_ATTRIBUTE, shownTiles } f
 // 3.5.2 (Mark V achievements leftovers): the rarity ladder on game pages and the Library > Completed crest.
 import { ACHIEVEMENTS_SHEET_ID, achievementsSheetFor, ensureAchievementsSheet, markCompletedLibrary, markRomAchievements, markSteamAchievements } from "./core3502Achievements";
 import { toastWords } from "./core3501Locale";
-import { PANEL_CLEAR_RECHECK_MS, STAR_INPUT_HOLD_MS, STAR_UI_FPS, capsuleKey, createDirtyQueue, createSlicer, passSliced, recheckDue, starFrameDue, starsHeldByInput } from "./core3506";
+import { PANEL_CLEAR_RECHECK_MS, STAR_INPUT_HOLD_MS, STAR_UI_FPS, createSlicer, passSliced, recheckDue, starFrameDue, starsHeldByInput } from "./core3506";
+// 3.5.7 (items 1 and 4, core3507.ts): the pass whole on the Library and while a game runs; the overlay's documents first and whole.
+import { passMaySlice3507, passOrder3507, passWhole3507, starPaintOrder3507, docNeedsPass3507 } from "./core3507";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 // 3.5.3: the achievements sheet's declarations (core3502Achievements.ts), one function for every pass.
@@ -149,7 +151,7 @@ export type CoreUiDiagnostics = { surfaces: number; shown: number; state: "off" 
   // newest last, so a snapshot taken after a Retro / Completed toggle shows what moved.
   tabRows?: Array<{ at: number; tabs: number; density: string; overflow: boolean; scroll: number; reset: boolean; sw: number; cw: number; cut: number[]; selected: number }> };
 
-type Surface = { element: HTMLElement; canvas: HTMLCanvasElement; host: CoreUiHost; doc: Document; position?: string; still: boolean; top: number; bottom: number; scroll: number; pageHeight: number };
+type Surface = { element: HTMLElement; canvas: HTMLCanvasElement; host: CoreUiHost; doc: Document; position?: string; still: boolean; top: number; bottom: number; scroll: number; pageHeight: number; paintedAt?: number };
 
 const MAX_BUILDS = 20;
 // The game view's screen two starts this far below the top edge: the top bar's height, so the tab row is not under it.
@@ -1549,33 +1551,11 @@ export function createCoreUi(deps: CoreUiDeps) {
     hasState.delete(doc);
   }
 
-  // 3.5.6 (item 2): per document, the covers waiting for their corner-badge scan (markCoverBadges), keyed by their art.
-  const badgeQueues = new Map<Document, ReturnType<typeof createDirtyQueue>>();
-  function badgeQueueFor(doc: Document) {
-    let queue = badgeQueues.get(doc);
-    if (!queue) {
-      const view: any = doc.defaultView;
-      queue = createDirtyQueue({
-        now: deps.now,
-        frame: run => { try { return typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(() => perfTime("library-badges", run)) : undefined; } catch { return undefined; } },
-        cancel: handle => { try { view?.cancelAnimationFrame?.(handle); } catch { /* Gone. */ } },
-        keyOf: box => capsuleKey(undefined, box?.querySelector?.("img")?.getAttribute?.("src")),
-        // Done only once the capsule has a size (one still laying out is scanned again when next seen).
-        decorate: box => { markCoverBadges([box]); try { const r = box.getBoundingClientRect?.(); return !!r && r.width > 0 && r.height > 0; } catch { return false; } },
-      });
-      badgeQueues.set(doc, queue);
-    }
-    return queue;
-  }
-  function queueCapsules(doc: Document, node: any, capsule: string) {
-    if (node?.nodeType !== 1) return;
-    try {
-      const queue = badgeQueueFor(doc);
-      const own = node.matches?.(capsule) ? node : node.closest?.(capsule);
-      if (own) { queue.add(own); return; }
-      for (const box of Array.from(node.querySelectorAll?.(capsule) ?? []).slice(0, 24)) queue.add(box);
-    } catch { /* The once-a-second sweep. */ }
-  }
+  // 3.5.7 (coordinator item 2): the documents a DOM change or a resize touched since their last pass, and the ones passed
+  // at least once (a mutation pass skips the others: core3507.ts docNeedsPass3507).
+  const pageDirty = new Set<Document>();
+  const passedDocs = new WeakSet<Document>();
+  const rootKey3507 = (doc: Document) => { try { const html = doc.documentElement; let key = ""; for (const name of html.getAttributeNames()) if (name !== "style") key += `${name}=${html.getAttribute(name)};`; return key; } catch { return ""; } };
   function observe(doc: Document) {
     if (observers.has(doc)) return;
     const Observer = (doc.defaultView as any)?.MutationObserver;
@@ -1617,25 +1597,17 @@ export function createCoreUi(deps: CoreUiDeps) {
           const nodes = record.addedNodes;
           for (let i = 0; nodes && i < nodes.length && subtrees.length < 64; i++) if (nodes[i]?.nodeType === 1) subtrees.push(nodes[i]);
         }
+        if (fresh) pageDirty.add(doc); // 3.5.7 (coordinator item 2)
         if (fresh && !pagePending) { pagePending = true; requestPass("mutation"); }
         if (fresh) markHasSoon(doc, undefined, subtrees.length < 64 ? { subtrees, chains } : undefined);
         // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
         // what it scanned), at most once a second, never the whole pass.
-        // 3.5.6 (item 2): the covers a change added are queued (badgeQueue: worked off at the next frame within the frame
-        // budget, a cover already done for the same art skipped), and every rendered cover at most once a second, so a
-        // cover Steam's virtualised grid recycled in place (new art, same element) is done again too.
-        if (lastDom.capsule && libraryScrollers.size) {
-          const capsule = lastDom.capsule;
-          let grid = false;
-          for (const record of records) {
-            if (!record?.addedNodes?.length || ![...libraryScrollers].some(scroller => (scroller as any).contains?.(record.target))) continue;
-            grid = true;
-            for (let i = 0; i < record.addedNodes.length && i < 32; i++) queueCapsules(doc, record.addedNodes[i], capsule);
-          }
-          if (grid && !badgesPending) {
-            badgesPending = true;
-            later(() => { badgesPending = false; try { for (const box of Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${capsule}`)).slice(0, 120)) badgeQueueFor(doc).add(box); } catch { /* Steam's badges stay. */ } }, 1000);
-          }
+        // 3.5.7 (item 4): back to 3.5.5's once-a-second scan. 3.5.6's per-cover queue (a layout read per cover, a flush a
+        // frame) cost more on the Library (library-badges up to 5.7 ms/s, 3.5.5 3.5 ms/s), and its writes, made outside a
+        // pass, came back to this observer as page changes. The scan's own records are dropped after it.
+        if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => (scroller as any).contains?.(record.target)))) {
+          badgesPending = true;
+          later(() => { badgesPending = false; perfTime("library-badges", () => { try { markCoverBadges(Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${lastDom.capsule}`)).slice(0, 120)); } catch { /* Steam's badges stay. */ } }); for (const observer of observers.values()) { try { observer.takeRecords?.(); } catch { /* Gone. */ } } }, 1000);
         }
         // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
         if (!added && lastDom.contextMenu && records.some(record => record?.addedNodes?.length)) added = true;
@@ -1647,7 +1619,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       observer.observe(doc.body, { childList: true, subtree: true });
       observers.set(doc, observer);
       // 3.4.22 (Z1): a window resized asks for a pass (the one-second loop no longer reads sizes).
-      try { view?.addEventListener?.("resize", () => requestPass("resize"), { passive: true }); } catch { /* The route watch still passes. */ }
+      try { view?.addEventListener?.("resize", () => { pageDirty.add(doc); requestPass("resize"); }, { passive: true }); } catch { /* The route watch still passes. */ }
     } catch { /* The one-second sync still sweeps. */ }
   }
 
@@ -1721,7 +1693,14 @@ export function createCoreUi(deps: CoreUiDeps) {
     let running = false;
     try { running = deps.running(); } catch { running = false; }
     let moving = false, advanced = false, visible = 0, view: any, still: CoreUiDiagnostics["state"] | undefined;
-    for (const surface of surfaces.values()) {
+    // 3.5.7 (coordinator item 1, tour356/a game-rom-your-stuff-2: stars-paint 41.8 a second, game-steam-mods-2 39.9): the
+    // 30 a second cap held per frame, and every surface of a frame was painted, so a game page's two surfaces drew up to
+    // 60 times a second. Now at most one surface per document is painted a frame, the one painted longest ago first
+    // (core3507.ts starPaintOrder3507): a document draws at most STAR_UI_FPS times a second, whatever its surfaces.
+    const list = [...surfaces.values()];
+    const paintedDocs = new Set<Document>();
+    for (const index of starPaintOrder3507(list.map(surface => ({ paintedAt: surface.paintedAt })))) {
+      const surface = list[index];
       if (!shown(surface)) { surface.still = false; setLive(surface, false); continue; }
       visible++;
       // 3.4.21 (Y0c): behind a long grid of covers (the Library, Media, Search) the stars are drawn once and held: a
@@ -1739,8 +1718,13 @@ export function createCoreUi(deps: CoreUiDeps) {
       // goes to the scrolling grid; they fly on once it stops.
       // 3.5.6 (item 1): and for STAR_INPUT_HOLD_MS after a press (a focus move or a key).
       if (starsHeldByInput({ now: deps.now(), scrollAt: lastScrollAt, inputAt: lastInputAt, scrollHoldMs: STAR_SCROLL_HOLD_MS, inputHoldMs: STAR_INPUT_HOLD_MS })) { place(surface); moving = true; view ??= surface.doc.defaultView; continue; }
+      // A surface never painted (a new canvas) or one that moved or changed size (place) paints at once, whatever its
+      // document drew this frame; the others wait for their turn.
+      if (paintedDocs.has(surface.doc) && surface.paintedAt !== undefined && !place(surface)) { moving = true; view ??= surface.doc.defaultView; continue; }
+      paintedDocs.add(surface.doc);
       if (!advanced) { field?.advanceTo(now); advanced = true; }
       paint(surface);
+      surface.paintedAt = now;
       moving = true;
       view ??= surface.doc.defaultView;
     }
@@ -2056,12 +2040,19 @@ export function createCoreUi(deps: CoreUiDeps) {
     field ??= sharedStarfield();
     let docs: Document[] = [];
     try { docs = deps.documents().filter(doc => !!doc?.head && !!doc.documentElement); } catch { docs = []; }
+    // 3.5.7 (items 1 and 4, core3507.ts passMaySlice3507): whole on the Library and while a game runs, as in 3.5.5.
+    if (sliced) {
+      let gameNow = false;
+      try { gameNow = deps.running(); } catch { gameNow = false; }
+      if (!passMaySlice3507({ route: routeHead(read(() => deps.route?.())), gameRunning: gameNow })) sliced = false;
+    }
     for (const [doc, style] of styles) if (!docs.includes(doc)) { try { style.remove(); } catch {} styles.delete(doc); }
     sweep(docs);
     let screenWidth = 0;
     for (const doc of docs) { try { screenWidth = Math.max(screenWidth, Number(doc.defaultView?.innerWidth) || 0); } catch {} }
     for (const [doc, observer] of observers) if (!docs.includes(doc)) { try { observer.disconnect(); } catch {} observers.delete(doc); }
     for (const doc of [...hasState.keys()]) if (!docs.includes(doc)) hasState.delete(doc);
+    for (const doc of [...pageDirty]) if (!docs.includes(doc)) pageDirty.delete(doc); // 3.5.7
     for (const [doc, handler] of focusWatch) if (!docs.includes(doc)) { try { doc.removeEventListener("focusin", handler, true); } catch {} focusWatch.delete(doc); }
     for (const [doc, watch] of scrollWatch) if (!docs.includes(doc)) { try { doc.removeEventListener("scroll", watch.handler, true); } catch {} scrollWatch.delete(doc); }
     for (const [doc, stop] of railWatch) if (!docs.includes(doc)) { stop(); railWatch.delete(doc); }
@@ -2072,7 +2063,6 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of motionWatch) if (!docs.includes(doc)) { try { stop(); } catch {} motionWatch.delete(doc); } // 3.4.25 (AE4, AE6)
     for (const [doc, stop] of keeperWatch) if (!docs.includes(doc)) { try { stop(); } catch {} keeperWatch.delete(doc); }
     for (const [doc, stop] of inputWatch) if (!docs.includes(doc)) { stop(); inputWatch.delete(doc); } // 3.5.6 (item 1)
-    for (const [doc, queue] of badgeQueues) if (!docs.includes(doc)) { queue.dispose(); badgeQueues.delete(doc); } // 3.5.6 (item 2)
     for (const [doc, stop] of playBarStillWatch) if (!docs.includes(doc)) { try { stop(); } catch {} playBarStillWatch.delete(doc); }
     const guardSeen: string[] = [];
     // 3.5.6 (items 2 and 4): first, every document gets the sheet, the root's attributes and the :has() marks in this task,
@@ -2082,6 +2072,9 @@ export function createCoreUi(deps: CoreUiDeps) {
     const reasonNow = passReason;
     for (const doc of docs) {
       try {
+        // 3.5.7 (coordinator item 2, core3507.ts docNeedsPass3507): a pass a DOM change asked for re-does only the
+        // documents that changed (or whose root this pass changes); the others were passed and nothing in them moved.
+        const rootBefore = rootKey3507(doc);
         let style = styles.get(doc);
         if (!style || !style.isConnected) {
           style = (doc.getElementById(CORE_UI_STYLE_ID) as HTMLStyleElement | null) ?? doc.createElement("style");
@@ -2146,6 +2139,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (guardKey && !overlayGuard().allow(guardKey, deps.now())) { markGuard(doc, true); continue; }
         if (guardKey) markGuard(doc, false);
         const guardStart = deps.now();
+        if (!docNeedsPass3507({ reason: reasonNow, passedBefore: passedDocs.has(doc), dirty: pageDirty.has(doc), rootChanged: rootKey3507(doc) !== rootBefore })) { perfCount("ui-pass:doc-skipped"); continue; }
+        passedDocs.add(doc);
         // 3.4.24 (AD1): the sheet's :has() marks, after the page's own attributes (the marks' queries read them).
         markHas(doc);
         heads.set(doc, { style, route, guardKey, spent: deps.now() - guardStart });
@@ -2257,8 +2252,19 @@ export function createCoreUi(deps: CoreUiDeps) {
         watchInput(doc);
       } catch { /* A Steam popup may close while it is being styled. */ }
       if (guardKey) spendGuard(doc, guardKey, spent + deps.now() - mark);
+      pageDirty.delete(doc); // 3.5.7: passed in full (a pass cancelled before this keeps it dirty)
     }
-    function* docPasses(): Generator<void> { for (const doc of docs) { const head = heads.get(doc); if (head) yield* docPass(doc, head); } }
+    // 3.5.7 (items 1a and 1b): a game overlay's documents first, each passed whole (core3507.ts passOrder3507): in 3.5.6
+    // they came last and a newer pass restarted the slices from the first document, so their marks were late or missing.
+    const titleOf = (doc: Document) => { try { return doc.title; } catch { return ""; } };
+    function* docPasses(): Generator<void> {
+      for (const doc of passOrder3507(docs, titleOf)) {
+        const head = heads.get(doc);
+        if (!head) continue;
+        if (passWhole3507(titleOf(doc))) { const steps = docPass(doc, head); while (!steps.next().done) { /* Whole. */ } yield; }
+        else yield* docPass(doc, head);
+      }
+    }
     const finish = () => {
       noteSettingsGuard(guardSeen);
       // 3.5.5 (item 2, the 3.5.4 tour's top Library cost "pass-qam-size 23.9 ms/s (library-completed)"): Quick Access's
@@ -2318,8 +2324,6 @@ export function createCoreUi(deps: CoreUiDeps) {
     keeperWatch.clear();
     for (const stop of inputWatch.values()) stop(); // 3.5.6 (item 1)
     inputWatch.clear();
-    for (const queue of badgeQueues.values()) queue.dispose(); // 3.5.6 (item 2)
-    badgeQueues.clear();
     for (const stop of playBarStillWatch.values()) { try { stop(); } catch {} }
     playBarStillWatch.clear();
     edgeWatch.clear();

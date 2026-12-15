@@ -99,8 +99,8 @@ test("AB1: the tour walks the A/B on the Library, restores the sheet in a finall
   const text = source("coreUiTour.ts");
   assert.match(text, /if \(deps\.styleAb && deps\.dom\.focusWalker && deps\.perf\) await styleAbStep/);
   assert.match(text, /finally \{ safe\(\(\) => ab\.restore\(\), undefined\); \}/);
-  assert.match(text, /`\$\{STYLE_AB_KEY\}-\$\{variant\.name\}`/);
-  assert.match(text, /styleAb: \{ stats, results, verdict: verdict\.line, steams: verdict\.steams \}/);
+  assert.match(text, /`\$\{STYLE_AB_KEY\}-\$\{variant\.name\}\$\{round === 2 \? "-r2" : ""\}`/, "3.5.7: each variant twice, the second run its own page");
+  assert.match(text, /styleAb: \{ stats, results, averaged, averages, verdict: verdict\.line, steams: verdict\.steams \}/);
   assert.equal(tour.STYLE_AB_KEY.startsWith("library"), false, "the A/B's pages never count as Library walks in index.json's perf line");
   assert.deepEqual(plain(tour.abResultOf("off", { ms: 5000, frames: 300, p95Ms: 30, over33: 2, longTasks: 4, longTaskMs: 400, longTaskCoreMs: 3 })),
     { name: "off", ms: 5000, frames: 300, p95Ms: 30, over33: 2, longTasks: 4, longTaskMs: 400, longTaskCoreMs: 3 });

@@ -19,6 +19,7 @@
 import { clampStrip, stripCorrection } from "./core3504";
 import { STALE_TILE_MS, STRIP_FOLLOW_MS, tileAllowed } from "./core3505";
 import { coverLabel, stripTabSwitched } from "./core3506";
+import { staleRereadDelay } from "./core3507";
 
 export const FOCUS_STRIP_ATTRIBUTE = "data-core-focus-strip";
 export const FOCUS_STRIP = {
@@ -102,7 +103,7 @@ export function focusStripIn(doc: Document, id: string, create: boolean, host?: 
 // 3.5.5 (item 1): `keyOf` reads the open tab's key again at a focus move (the pass that records it may come later),
 // `named` is the cover that last named the title and under which key, `stale` the previous tab's cover after a change,
 // `reread` reads the focused cover again (the caller's: Steam's focus lookup) and `rereads` its pending timers.
-type StripState = { grid?: Element | null; tabKey?: string; shift: number; changed: boolean; keyOf?: () => string | undefined; named?: Element; stale?: Element; staleUntil?: number; reread?: () => void; rereads?: number };
+type StripState = { grid?: Element | null; tabKey?: string; shift: number; changed: boolean; keyOf?: () => string | undefined; named?: Element; stale?: Element; staleUntil?: number; reread?: () => void; rereads?: number; staleTimer?: boolean };
 const stripState = new WeakMap<Element, StripState>();
 const nowMs = () => { try { return Date.now(); } catch { return 0; } };
 // A new open tab: the title is cleared at once and the cover that named the previous tab is refused while it is still
@@ -189,6 +190,16 @@ function rereadLater(strip: Element, state: StripState | undefined, doc: Documen
   }
 }
 
+// 3.5.7 (item 5, core3507.ts staleRereadDelay): a cover refused as the previous tab's is read once more just after the
+// refusal ends; STRIP_FOLLOW_MS's last read (1400 ms) came before STALE_TILE_MS (1500 ms) ran out, so a focus that stayed
+// on that cover (Library > Completed) left the title empty until the next focus move.
+function rereadAfterStale(state: StripState | undefined, doc: Document) {
+  if (!state?.reread || state.staleTimer) return;
+  const delay = staleRereadDelay(state.staleUntil, nowMs());
+  if (delay === undefined) return;
+  state.staleTimer = true;
+  try { (doc.defaultView as any)?.setTimeout?.(() => { state.staleTimer = false; try { state.reread?.(); } catch { /* The next focus move. */ } }, delay); } catch { state.staleTimer = false; }
+}
 // On a focus move (coreCoverEdge.ts): every strip in the document names the focused cover, or nothing when the focus is
 // not on a cover.
 export function setFocusStripTitle(doc: Document, tile: Element | undefined, overviewOf: (appid: number) => any) {
@@ -207,7 +218,7 @@ export function setFocusStripTitle(doc: Document, tile: Element | undefined, ove
     const ok = !!tile && tileNamesStrip(strip, tile);
     setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), ok ? title : "");
     if (ok && state) { state.named = tile; if (state.stale && state.stale !== tile) state.stale = undefined; }
-    else if (tile) rereadLater(strip, state, doc);
+    else if (tile) { rereadLater(strip, state, doc); rereadAfterStale(state, doc); }
   }
 }
 export function removeFocusStrip(doc: Document, id: string) { try { doc.getElementById(id)?.remove(); } catch { /* Gone. */ } }

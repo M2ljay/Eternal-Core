@@ -1061,6 +1061,8 @@ function inGameTourDeps(): InGameTour | undefined {
     ...(typeof control.menuWalk === "function" ? { menuWalk: () => control.menuWalk() } : {}),
     ...(typeof control.handoffDryRun === "function" ? { handoffDryRun: () => control.handoffDryRun() } : {}),
     ...(typeof control.perfOverlayOn === "function" ? { perfOverlayOn: () => control.perfOverlayOn(), perfOverlayRestore: () => control.perfOverlayRestore() } : {}),
+    // 3.5.7 (item 2): the FPS and Compact captures (3.5.6 added the step but never handed it over, so neither was taken).
+    ...(typeof control.perfOverlayMode === "function" ? { perfOverlayMode: (level: "fps" | "compact" | "full") => control.perfOverlayMode(level) } : {}),
   };
 }
 

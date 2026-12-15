@@ -59,8 +59,11 @@ export function createLivePerformanceController(deps: Dependencies) {
   const options = (value: LivePerformanceOptions): LivePerformanceOptions => ({ enabled: value.enabled,
     detail: value.detail, corner: value.corner, transparent: value.transparent, refreshMs: 20, textColor: value.textColor ?? "white",
     ...(value.align ? { align: value.align } : {}), ...(value.surface ? { surface: value.surface } : {}), ...(typeof value.lsfg === "string" ? { lsfg: value.lsfg } : {}) });
+  // 3.5.7 (item 2, the same rule as core3507.ts lsfgSame; this file stays import-free): the agent keeps "no pill" as
+  // null, the plugin sends ""; the same choice.
+  const lsfgSame = (a: unknown, b: unknown) => (typeof a === "string" ? a : "") === (typeof b === "string" ? b : "");
   const matches = (a: LivePerformanceOptions, b: LivePerformanceOptions) =>
-    Object.keys(options(a)).every(key => a[key as keyof LivePerformanceOptions] === b[key as keyof LivePerformanceOptions]);
+    Object.keys({ ...options(a), ...options(b) }).every(key => key === "lsfg" ? lsfgSame(a.lsfg, b.lsfg) : a[key as keyof LivePerformanceOptions] === b[key as keyof LivePerformanceOptions]);
   function serial<T>(work: () => Promise<T>): Promise<T> {
     const result = queue.catch(() => {}).then(work);
     queue = result.catch(() => {});

@@ -32,6 +32,8 @@ sys.modules[_spec.name] = _runtime
 _spec.loader.exec_module(_runtime)
 QuickSettingsPlugin = _runtime.Plugin
 _GS = _runtime._GS  # 3.5.4: quick_settings/core_game_settings.py (Core game settings)
+# 3.5.7: the performance overlay's LSFG pill as the agent accepts it ("" clears it; LivePerformanceStrip.Lsfg).
+_LSFG_PILL = re.compile(r"^(?:|[2-9]x|1[0-9]x|20x)$")
 _qam_spec = importlib.util.spec_from_file_location("playhub_qam_preferences", os.path.join(os.path.dirname(__file__), "quick_settings", "qam_preferences.py"))
 _qam_module = importlib.util.module_from_spec(_qam_spec)
 _qam_spec.loader.exec_module(_qam_module)
@@ -2700,8 +2702,11 @@ class Plugin(QuickSettingsPlugin):
 
     async def set_live_performance(self, request):
         invalid = {"ok": False, "error": "InvalidRequest"}
+        # 3.5.7 (core3507.ts LIVE_PERFORMANCE_FIELDS): 3.5.6's top-edge strip sends align, surface and lsfg with every
+        # configure; this list refused them (InvalidRequest), so no level change ever reached the agent.
         if not isinstance(request, dict) or set(request) - {
-                "action", "appId", "lease", "enabled", "detail", "corner", "transparent", "refreshMs", "suspended", "textColor"}:
+                "action", "appId", "lease", "enabled", "detail", "corner", "transparent", "refreshMs", "suspended", "textColor",
+                "align", "surface", "lsfg"}:
             return invalid
         action, lease = request.get("action"), request.get("lease")
         if action not in ("configure", "renew", "stop"):
@@ -2723,6 +2728,12 @@ class Plugin(QuickSettingsPlugin):
                 return invalid
             request = {**request, "refreshMs": 20}
             if "textColor" in request and (type(request["textColor"]) is not str or request["textColor"] not in ("white", "yellow", "red", "green")):
+                return invalid
+            if "align" in request and request["align"] not in ("top-left", "top-center", "full-width"):
+                return invalid
+            if "surface" in request and request["surface"] not in ("glass", "amoled", "minimal"):
+                return invalid
+            if "lsfg" in request and request["lsfg"] is not None and (type(request["lsfg"]) is not str or not _LSFG_PILL.match(request["lsfg"])):
                 return invalid
         if "suspended" in request and type(request["suspended"]) is not bool:
             return invalid
