@@ -7,6 +7,7 @@ import { BOOT_HALF_ORBIT, BOOT_HERO_SCALE, BOOT_STAGE_DEFS, BOOT_STAGE_SCENE, BO
 import { prefixIds } from "./coreMarkGeometry";
 import { createStarfield, STARFIELD_SHOW, type Starfield } from "./coreStarfield";
 import { createBootSound, type BootSound } from "./coreBootSound";
+import { beamAttributes, beamDefs, beamY, heroBeamY, HERO_BEAM_MARKUP, STEM_BEAM_MARKUP } from "./core3507Living";
 import { bootDuration, bootFrame, cuesBetween, HANDOFF_AT, masterTime, skipPlan, STAGE, type BootBranch, type BootFrame, type BootVariant, type BootWorld } from "./coreBootTimeline";
 
 export const BOOT_OVERLAY_ID = "core-boot-sequence";
@@ -38,8 +39,12 @@ export function bootSceneMarkup(branch: FamilyBranch = "core"): string {
     .replace(/(<g id="heroOrbitFront"[^>]*>)<\/g>/, `$1${place(orb["orbit-front"])}</g>`)
     .replace(/(<g id="heroWorldDot"[^>]*>)<\/g>/, info.world ? `$1${place(orb.world)}</g>` : `$1</g>`)
     .replace(/(<g id="worldsLayer"[^>]*>)<\/g>/, `$1${worlds}</g>`)
-    .replace(/(<circle id="orbitPulse"[^>]*?)fill="#FF7A89"/, `$1fill="${info.light}"`);
-  const defs = BOOT_STAGE_DEFS.replace(/<\/defs>$/, prefixIds(orb.defs.replace(/^<defs>|<\/defs>$/g, ""), "bo-") + "</defs>");
+    .replace(/(<circle id="orbitPulse"[^>]*?)fill="#FF7A89"/, `$1fill="${info.light}"`)
+    // 3.5.7 (core3507Living.ts): the "beaming down" stem glow, over the keyhole's occluder and frame, under the hearts; and
+    // the wake's beam behind the hero orb's heart. Both hidden until their beam runs.
+    .replace(/<\/g><\/g>(<g id="eternalHeartSlot")/, `</g>${STEM_BEAM_MARKUP}</g>$1`)
+    .replace(/(<g id="branchHeartSlot">)/, `${HERO_BEAM_MARKUP}$1`);
+  const defs = BOOT_STAGE_DEFS.replace(/<\/defs>$/, prefixIds(orb.defs.replace(/^<defs>|<\/defs>$/g, ""), "bo-") + beamDefs(info.colour, info.light) + "</defs>");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAGE.width} ${STAGE.height}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">` +
     defs + scene + `</svg>`;
   return prefixIds(svg, ID);
@@ -87,6 +92,17 @@ export function drawBootFrame(root: Element, frame: BootFrame) {
   set(by("heroOrbitBack"), "opacity", n(frame.heroOrbit)); set(by("heroOrbitFront"), "opacity", n(frame.heroOrbit));
   set(by("lockMaster"), "opacity", n(frame.lock.opacity));
   set(by("lockMaster"), "transform", `translate(800, ${n(frame.lock.targetY, 2)}) scale(${n(frame.lock.scale, 4)}) translate(-800, ${n(-frame.lock.pivotY, 2)})`);
+  // 3.5.7: the beams (core3507Living.ts). Outside their fall a group is display:none (nothing painted); during it the
+  // band moves inside the group (the stem's clip to the keyhole's opening stays put).
+  const beam = (group: string, band: string, value: { travel: number; opacity: number } | undefined, y: (travel: number) => number) => {
+    const el = by(group);
+    if (!el) return;
+    const attrs = beamAttributes(value ?? { travel: 0, opacity: 0 }, 0);
+    el.setAttribute("style", `display:${attrs.display}`); el.setAttribute("opacity", attrs.opacity);
+    if (attrs.display !== "none") set(by(band), "y", n(y(value!.travel), 2));
+  };
+  beam("stemBeam", "stemBeamBand", frame.beam, beamY);
+  beam("heroBeam", "heroBeamBand", frame.heroBeam, heroBeamY);
   const ambientE = part("ambient-eternal"), ambientB = part("ambient-branch"), word = part("wordmark");
   if (ambientE) ambientE.style.opacity = n(frame.ambientEternal * frame.backdrop);
   if (ambientB) ambientB.style.opacity = n(frame.ambientBranch);
