@@ -60,6 +60,8 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/LivingRoom.cs" Link="LivingRoom.cs" />
     <!-- 3.5.3: Core's performance overlay, the pure half (levels, rows, formatting, size, corners). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/LivePerformanceCoreLook.cs" Link="LivePerformanceCoreLook.cs" />
+    <!-- 3.5.7: the display's HDR state for the HDR palette, and the UI Tour's colour probes (the pure half). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/HdrDisplayState.cs" Link="HdrDisplayState.cs" />
     <Compile Include="../Shared/FrameCounterAccess.cs" Link="FrameCounterAccess.cs" />
     <!-- 3.4.5: the settings the Core Dashboard sets from the TV (server, automations, Home Assistant). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/CoreTvSettings.cs" Link="CoreTvSettings.cs" />

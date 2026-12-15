@@ -208,6 +208,138 @@ def clean_load_cost(value):
     return out
 
 
+# ---- 3.5.7 (HDR palette, docs/eternal/CORE-UI.md "HDR palette (3.5.7)"): Play's colour in captured pixels ----
+# A capture's snapshot may carry `hdrProbe` (src/core3507HdrRuntime.ts tourColourProbe): rectangles of the screen in
+# physical pixels (Steam's Play, the ROM's Play, Core's crimson swatch over a game) and the HDR state. The agent's
+# screenshot answers each rectangle's median colour (ScreenColourProbe); finish_run compares Steam's Play with the ROM's
+# (out of a game) and the in-game swatch with the ROM's Play (else Core's crimson), and keeps the HDR state.
+PROBE_ID = re.compile(r"^[a-z][a-z0-9-]{0,23}$")
+PROBE_MAX = 8
+CORE_CRIMSON = (224, 49, 74)
+PLAY_COLOUR_TOLERANCE = 6
+HDR_CHOICES = ("auto", "off")
+
+
+def clean_hdr(value):
+    """The HDR state as stored: on (or None when the agent never answered), the SDR white in nits and as the slider, the
+    setting, the scale the palette used, the lift it predicts, and whether the capture's document was a lifted one."""
+    if not isinstance(value, dict):
+        return None
+    out = {"on": value.get("on") if isinstance(value.get("on"), bool) else None,
+           "choice": value.get("choice") if value.get("choice") in HDR_CHOICES else "auto",
+           "lifted": value.get("lifted") is True}
+    for key in ("sdrWhiteNits", "sdrBrightness", "scale", "predictedLift"):
+        out[key] = round(float(value[key]), 4) if _number(value.get(key)) else None
+    return out
+
+
+def probe_request(snapshot):
+    """The snapshot's colour probes, checked (ids, whole non-negative pixels, at most PROBE_MAX), or None."""
+    block = snapshot.get("hdrProbe") if isinstance(snapshot, dict) else None
+    if not isinstance(block, dict) or not isinstance(block.get("rects"), list):
+        return None
+    rects = []
+    for rect in block["rects"][:PROBE_MAX]:
+        if not isinstance(rect, dict) or not isinstance(rect.get("id"), str) or not PROBE_ID.match(rect["id"]):
+            continue
+        values = [rect.get(key) for key in ("x", "y", "w", "h")]
+        if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < 100000 for v in values):
+            continue
+        x, y, w, h = (int(round(v)) for v in values)
+        if w >= 1 and h >= 1:
+            rects.append({"id": rect["id"], "x": x, "y": y, "w": w, "h": h})
+    if not rects:
+        return None
+    out = {"rects": rects, "hdr": clean_hdr(block.get("hdr"))}
+    if isinstance(block.get("drawn"), str) and re.match(r"^#[0-9A-Fa-f]{6}$", block["drawn"]):
+        out["drawn"] = block["drawn"].upper()
+    return out
+
+
+def probe_query(probe):
+    """The screenshot's `probes` query ("id:x,y,w,h|..."), or "" when there is nothing to sample."""
+    if not isinstance(probe, dict):
+        return ""
+    return "|".join("%s:%d,%d,%d,%d" % (r["id"], r["x"], r["y"], r["w"], r["h"]) for r in probe.get("rects") or [])
+
+
+def clean_samples(answer):
+    """The screenshot's answered colours: [{"id", "rgb": [r, g, b], "n"}]."""
+    out = []
+    items = answer.get("probes") if isinstance(answer, dict) else None
+    for item in (items if isinstance(items, list) else [])[:PROBE_MAX]:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not PROBE_ID.match(item["id"]):
+            continue
+        rgb = [item.get(key) for key in ("r", "g", "b")]
+        if all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 255 for v in rgb):
+            out.append({"id": item["id"], "rgb": rgb, "n": int(item["n"]) if isinstance(item.get("n"), int) else 0})
+    return out
+
+
+def _linear(channel):
+    value = channel / 255.0
+    return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
+
+def luminance(rgb):
+    """Relative luminance in linear light (sRGB primaries)."""
+    r, g, b = (_linear(v) for v in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def colour_delta(a, b):
+    """The largest channel difference, the lift (a's luminance over b's) and whether a reads as b."""
+    delta = max(abs(int(x) - int(y)) for x, y in zip(a, b))
+    base = luminance(b)
+    lift = round(luminance(a) / base, 2) if base > 0 else None
+    return {"delta": delta, "lift": lift, "ok": delta <= PLAY_COLOUR_TOLERANCE}
+
+
+def _sample(pages, prefix, probe_id):
+    for page in pages:
+        if not str(page.get("key") or "").startswith(prefix):
+            continue
+        probe = page.get("probe")
+        for sample in (probe.get("samples") or []) if isinstance(probe, dict) else []:
+            if sample.get("id") == probe_id and sample.get("n", 0) > 0:
+                return page, sample["rgb"], probe.get("hdr")
+    return None, None, None
+
+
+def play_colour(pages):
+    """Steam's Play against the ROM's Play in captured pixels (out of a game), and Core's crimson over a game against the
+    ROM's Play (Core's crimson when the run has no ROM page). None when nothing was measured."""
+    out = {}
+    steam_page, steam, steam_hdr = _sample(pages, "game-steam", "steam-play")
+    rom_page, rom, _rom_hdr = _sample(pages, "game-rom", "rom-play")
+    lines = []
+    if steam and rom:
+        verdict = colour_delta(steam, rom)
+        out["outOfGame"] = dict(verdict, steam=steam, rom=rom, steamPage=steam_page.get("key"), romPage=rom_page.get("key"),
+                                predictedLift=(steam_hdr or {}).get("predictedLift"), palette=(steam_hdr or {}).get("scale"))
+        lines.append("Steam Play (%d,%d,%d) vs ROM Play (%d,%d,%d): delta %d%s%s" % (tuple(steam) + tuple(rom) + (
+            verdict["delta"], ", lift x%.2f" % verdict["lift"] if verdict["lift"] is not None else "", "" if verdict["ok"] else " (not the same crimson)")))
+    elif steam or rom:
+        out["outOfGame"] = {"steam": steam, "rom": rom, "missing": "rom" if steam else "steam"}
+        lines.append("Play not measured on the %s page" % ("ROM" if steam else "Steam"))
+    swatch_page, swatch, swatch_hdr = _sample(pages, "ingame-hdr-crimson", "swatch")
+    if swatch:
+        reference = rom or list(CORE_CRIMSON)
+        verdict = colour_delta(swatch, reference)
+        out["inGame"] = dict(verdict, core=swatch, reference=reference, against="rom-play" if rom else "core-crimson",
+                             drawn=(swatch_page.get("probe") or {}).get("drawn"), predictedLift=(swatch_hdr or {}).get("predictedLift"),
+                             palette=(swatch_hdr or {}).get("scale"))
+        lines.append("in game: Core crimson (%d,%d,%d) vs %s (%d,%d,%d): delta %d%s%s" % (tuple(swatch) + ("ROM Play" if rom else "Core crimson",) + tuple(reference) + (
+            verdict["delta"], ", lift x%.2f" % verdict["lift"] if verdict["lift"] is not None else "", "" if verdict["ok"] else " (not the same crimson)")))
+    if not out:
+        return None
+    out["ok"] = all(part.get("ok") is True for part in (out.get("outOfGame"), out.get("inGame")) if part and "delta" in part) and any(
+        part and "delta" in part for part in (out.get("outOfGame"), out.get("inGame")))
+    out["tolerance"] = PLAY_COLOUR_TOLERANCE
+    out["line"] = "Play crimson: " + "; ".join(lines)
+    return out
+
+
 def page_stem(index, key):
     """<nn>-<key>: two digits (three past 99), the order the tour visited the page in."""
     if not valid_key(key):
@@ -516,10 +648,14 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
             perf = clean_perf(scroll.get("perf"))
             if perf:
                 entry["perf"] = perf
+        # 3.5.7 (HDR palette): the capture's colour probes, sampled by the screenshot (main.py _ui_tour_page_sync).
+        probe = probe_request(snapshot)
+        if probe:
+            entry["probe"] = probe
     return entry
 
 
-def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None, interrupted=False, keep_progress=False, load_cost=None):
+def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None, interrupted=False, keep_progress=False, load_cost=None, hdr=None):
     """Classifies every page against the newest previous run and writes index.json. Then prunes old runs. Answers the
     summary (counts, the pages without their shapes and pictures)."""
     if not TOUR_FOLDER.match(str(run or "")):
@@ -537,6 +673,8 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
         perf = clean_perf(page.get("perf"))
         if perf:
             item["perf"] = perf
+        if isinstance(page.get("probe"), dict):  # 3.5.7 (HDR palette)
+            item["probe"] = page["probe"]
         item["status"] = "failed" if item.get("failure") else "skipped" if item.get("skipped") else "captured"
         item["captured"] = not item.get("failure") and not item.get("skipped")
         clean.append(item)
@@ -553,6 +691,12 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     load = clean_load_cost(load_cost)
     if load:
         index["loadCost"] = load
+    # 3.5.7 (HDR palette): the HDR state (at the end, else the first capture that carried one) and Play's colour check.
+    first_hdr = next((page["probe"].get("hdr") for page in clean if isinstance(page.get("probe"), dict) and page["probe"].get("hdr")), None)
+    index["hdr"] = clean_hdr(hdr) or first_hdr
+    colour = play_colour(clean)
+    if colour:
+        index["playColour"] = colour
     write_json(os.path.join(folder, "index.json"), index)
     if not keep_progress:
         clear_progress(diagnostics, run)
@@ -560,7 +704,8 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure", "warning", "skipped")} for page in compared]
     return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled), "interrupted": bool(interrupted),
             "counts": index["counts"], "warnings": index["warnings"], "pages": summary, "pruned": removed,
-            **({"perf": perf["line"]} if perf else {}), **({"loadCost": load["line"]} if load else {})}
+            **({"perf": perf["line"]} if perf else {}), **({"loadCost": load["line"]} if load else {}), **({"playColour": colour["line"]} if colour else {}),
+            "hdr": index["hdr"]}
 
 
 def version_from_health(value, depth=0):

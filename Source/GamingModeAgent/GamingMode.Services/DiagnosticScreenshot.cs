@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -32,11 +33,20 @@ internal static class DiagnosticScreenshot
 
 	internal static (bool ok, int width, int height, string? reason, string? thumb) Save(string path, int timeoutMs, bool thumb)
 	{
-		(bool ok, int width, int height, string? reason, string? thumb) result = (false, 0, 0, "timeout", null);
+		var shot = Save(path, timeoutMs, thumb, Array.Empty<ColourProbeRect>());
+		return (shot.ok, shot.width, shot.height, shot.reason, shot.thumb);
+	}
+
+	// 3.5.7 (HDR palette, the UI Tour's colour probes): with `probes`, the median colour of each rectangle of the same
+	// capture (ScreenColourProbe in HdrDisplayState.cs), so the tour compares Steam's Play with the ROM's in real pixels.
+	internal static (bool ok, int width, int height, string? reason, string? thumb, IReadOnlyList<ColourProbeSample> probes) Save(string path, int timeoutMs, bool thumb,
+		IReadOnlyList<ColourProbeRect> probes)
+	{
+		(bool ok, int width, int height, string? reason, string? thumb, IReadOnlyList<ColourProbeSample> probes) result = (false, 0, 0, "timeout", null, Array.Empty<ColourProbeSample>());
 		var thread = new Thread(() =>
 		{
-			try { result = Capture(path, thumb); }
-			catch (Exception error) { result = (false, 0, 0, error.GetType().Name, null); }
+			try { result = Capture(path, thumb, probes ?? Array.Empty<ColourProbeRect>()); }
+			catch (Exception error) { result = (false, 0, 0, error.GetType().Name, null, Array.Empty<ColourProbeSample>()); }
 		});
 		thread.SetApartmentState(ApartmentState.STA);
 		thread.IsBackground = true;
@@ -45,21 +55,22 @@ internal static class DiagnosticScreenshot
 		return result;
 	}
 
-	private static (bool ok, int width, int height, string? reason, string? thumb) Capture(string path, bool thumb)
+	private static (bool ok, int width, int height, string? reason, string? thumb, IReadOnlyList<ColourProbeSample> probes) Capture(string path, bool thumb, IReadOnlyList<ColourProbeRect> probes)
 	{
+		IReadOnlyList<ColourProbeSample> none = Array.Empty<ColourProbeSample>();
 		IntPtr screen = GetDC(IntPtr.Zero);
-		if (screen == IntPtr.Zero) return (false, 0, 0, "noScreen", null);
+		if (screen == IntPtr.Zero) return (false, 0, 0, "noScreen", null, none);
 		IntPtr memory = IntPtr.Zero, bitmap = IntPtr.Zero, previous = IntPtr.Zero;
 		try
 		{
 			int width = GetDeviceCaps(screen, DesktopHorzRes), height = GetDeviceCaps(screen, DesktopVertRes);
 			if (width <= 0 || height <= 0) { width = GetSystemMetrics(0); height = GetSystemMetrics(1); }
-			if (width <= 0 || height <= 0 || width > MaxSide || height > MaxSide) return (false, 0, 0, "size", null);
+			if (width <= 0 || height <= 0 || width > MaxSide || height > MaxSide) return (false, 0, 0, "size", null, none);
 			memory = CreateCompatibleDC(screen);
 			bitmap = CreateCompatibleBitmap(screen, width, height);
-			if (memory == IntPtr.Zero || bitmap == IntPtr.Zero) return (false, 0, 0, "gdi", null);
+			if (memory == IntPtr.Zero || bitmap == IntPtr.Zero) return (false, 0, 0, "gdi", null, none);
 			previous = SelectObject(memory, bitmap);
-			if (!BitBlt(memory, 0, 0, width, height, screen, 0, 0, SrcCopy | CaptureBlt)) return (false, 0, 0, "bitblt", null);
+			if (!BitBlt(memory, 0, 0, width, height, screen, 0, 0, SrcCopy | CaptureBlt)) return (false, 0, 0, "bitblt", null, none);
 			SelectObject(memory, previous);
 			previous = IntPtr.Zero;
 			var source = System.Windows.Interop.Imaging.CreateBitmapSourceFromHBitmap(bitmap, IntPtr.Zero, System.Windows.Int32Rect.Empty,
@@ -70,7 +81,7 @@ internal static class DiagnosticScreenshot
 			string temp = path + ".tmp";
 			using (var stream = File.Create(temp)) encoder.Save(stream);
 			File.Move(temp, path, true);
-			return (true, width, height, null, thumb ? ThumbOf(source) : null);
+			return (true, width, height, null, thumb ? ThumbOf(source) : null, probes.Count > 0 ? ProbesOf(source, probes) : none);
 		}
 		finally
 		{
@@ -95,6 +106,20 @@ internal static class DiagnosticScreenshot
 			return small is null ? null : Convert.ToBase64String(small);
 		}
 		catch (Exception) { return null; }
+	}
+
+	// 3.5.7: the probes' median colours from the same pixels (a failure answers none; the tour reports "not measured").
+	private static IReadOnlyList<ColourProbeSample> ProbesOf(System.Windows.Media.Imaging.BitmapSource source, IReadOnlyList<ColourProbeRect> probes)
+	{
+		try
+		{
+			if (source.Format.BitsPerPixel != 32) return Array.Empty<ColourProbeSample>();
+			int width = source.PixelWidth, height = source.PixelHeight, stride = width * 4;
+			var pixels = new byte[(long)stride * height];
+			source.CopyPixels(pixels, stride, 0);
+			return ScreenColourProbe.SampleAll(pixels, width, height, stride, probes);
+		}
+		catch (Exception) { return Array.Empty<ColourProbeSample>(); }
 	}
 
 	private const int DesktopVertRes = 117, DesktopHorzRes = 118;

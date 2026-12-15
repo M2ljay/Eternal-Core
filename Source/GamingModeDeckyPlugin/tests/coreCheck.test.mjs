@@ -9,7 +9,7 @@ import ts from "typescript";
 // (only when owed and idle, a failure notified, an interruption retried later), the Health row and the 12 languages.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./coreUiTour": "coreUiTour.ts", "./healthReport": "healthReport.ts", "./core3506": "core3506.ts" };
+const local = { "./coreUiTour": "coreUiTour.ts", "./healthReport": "healthReport.ts", "./core3506": "core3506.ts", "./core3507Hdr": "core3507Hdr.ts" };
 const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file);

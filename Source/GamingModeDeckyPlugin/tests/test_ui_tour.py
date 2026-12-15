@@ -318,6 +318,30 @@ class RunTests(unittest.TestCase):
         self.assertEqual(tour.version_from_health(real), "3.3.17")
         self.assertEqual(tour.version_from_health({"rows": [{"id": "pc-disk", "data": {"current": "3.3.17"}}]}), None)
 
+    def test_play_colour_verdicts(self):
+        # 3.5.7 (HDR palette): the lifted Steam Play of the 3.4.27 tour (AW2) fails; the in-game swatch is compared with
+        # the ROM's Play, else Core's crimson; nothing measured is None.
+        def page(key, pid, rgb, hdr=None):
+            return {"key": key, "probe": {"rects": [], "hdr": hdr, "samples": [{"id": pid, "rgb": list(rgb), "n": 10}]}}
+        lifted = tour.play_colour([page("game-steam-x", "steam-play", (255, 84, 123)), page("game-rom-x", "rom-play", (225, 48, 74))])
+        self.assertFalse(lifted["ok"])
+        self.assertEqual(lifted["outOfGame"]["delta"], 49)
+        self.assertGreater(lifted["outOfGame"]["lift"], 1.5)
+        self.assertIn("not the same crimson", lifted["line"])
+        ingame = tour.play_colour([page("ingame-hdr-crimson", "swatch", (223, 50, 74))])
+        self.assertTrue(ingame["ok"])
+        self.assertEqual(ingame["inGame"]["against"], "core-crimson")
+        self.assertIn("in game: Core crimson (223,50,74) vs Core crimson (224,49,74): delta 1", ingame["line"])
+        half = tour.play_colour([page("game-steam-x", "steam-play", (224, 49, 74))])
+        self.assertFalse(half["ok"])
+        self.assertEqual(half["outOfGame"]["missing"], "rom")
+        self.assertIsNone(tour.play_colour([{"key": "home"}]))
+        self.assertIsNone(tour.clean_hdr("on"))
+        self.assertEqual(tour.clean_hdr({"on": "yes", "choice": "bright", "scale": "x"})["choice"], "auto")
+        self.assertEqual(tour.probe_query(tour.probe_request({"hdrProbe": {"rects": [{"id": "rom-play", "x": 1.4, "y": 2, "w": 3, "h": 4}, {"id": "x", "x": -1, "y": 0, "w": 1, "h": 1}]}})), "rom-play:1,2,3,4")
+        self.assertEqual(tour.clean_samples({"probes": [{"id": "swatch", "r": 1, "g": 2, "b": 300, "n": 1}, {"id": "swatch", "r": 1, "g": 2, "b": 3, "n": 1}]}),
+                         [{"id": "swatch", "rgb": [1, 2, 3], "n": 1}])
+
     def test_version_from_agent(self):
         self.assertEqual(tour.version_from_agent({"ok": True, "version": "3.3.17"}), "3.3.17")
         self.assertEqual(tour.version_from_agent({"ok": True, "version": "3.3.17+abc"}), "3.3.17")
@@ -511,6 +535,42 @@ class BackendTests(unittest.TestCase):
         self.assertTrue(page["ok"])
         self.assertIsNone(page["png"])
         self.assertEqual(page["screenshotError"], "screenshot: no agent")
+
+    def test_play_colour_is_sampled_and_compared_in_the_index(self):
+        # 3.5.7 (HDR palette): a game capture's hdrProbe goes to the screenshot as `probes`; the answered colours are kept
+        # per page and index.json compares Steam's Play with the ROM's, with the HDR state.
+        answers = {"steam-play": (226, 50, 75), "rom-play": (225, 48, 74), "swatch": (255, 69, 119)}
+        def post(path, query, body=None, **kw):
+            if path == "/diagnostics/version":
+                return {"ok": True, "version": "3.5.7"}
+            self.calls.append(dict(query))
+            target = self.diag / query["folder"] / query["name"]
+            target.write_bytes(b"png")
+            probes = [part.split(":")[0] for part in query.get("probes", "").split("|") if part]
+            return {"ok": True, "path": str(target), "thumb": thumb(7),
+                    "probes": [{"id": pid, "r": answers[pid][0], "g": answers[pid][1], "b": answers[pid][2], "n": 400} for pid in probes]}
+        self.plugin._native_session_post = post
+        hdr = {"on": True, "sdrWhiteNits": 80, "sdrBrightness": 0, "choice": "auto", "scale": 0.3941, "predictedLift": 2.54, "lifted": True}
+        def shot(pid, x):
+            snap = snapshot()
+            snap["hdrProbe"] = {"rects": [{"id": pid, "x": x, "y": 900, "w": 176, "h": 13}, {"id": "Bad!", "x": 1, "y": 1, "w": 1, "h": 1}], "hdr": hdr}
+            return json.dumps(snap)
+        start = asyncio.run(self.plugin.ui_tour_start())
+        asyncio.run(self.plugin.ui_tour_page(start["run"], 1, "game-steam-activity", "Steam game", "/library/app/570", shot("steam-play", 100)))
+        asyncio.run(self.plugin.ui_tour_page(start["run"], 2, "game-rom-activity", "ROM", "/library/app/3000000000", shot("rom-play", 100)))
+        asyncio.run(self.plugin.ui_tour_page(start["run"], 3, "home", "Home", "/library/home", json.dumps(snapshot())))
+        self.assertEqual(self.calls[0]["probes"], "steam-play:100,900,176,13", "only the valid rectangle is asked for")
+        self.assertNotIn("probes", self.calls[2], "a capture without a probe asks for none")
+        summary = asyncio.run(self.plugin.ui_tour_finish(start["run"], False, None, dict(hdr, lifted=False)))
+        self.assertIn("Steam Play (226,50,75) vs ROM Play (225,48,74): delta 2", summary["playColour"])
+        index = tour.read_json(str(self.diag / start["run"] / "index.json"))
+        self.assertEqual(index["hdr"]["on"], True)
+        self.assertEqual(index["hdr"]["sdrWhiteNits"], 80)
+        colour = index["playColour"]
+        self.assertTrue(colour["ok"])
+        self.assertEqual(colour["outOfGame"]["delta"], 2)
+        self.assertEqual(colour["outOfGame"]["predictedLift"], 2.54)
+        self.assertEqual(index["pages"][0]["probe"]["samples"], [{"id": "steam-play", "rgb": [226, 50, 75], "n": 400}])
 
     def test_version_comes_from_the_agent_first(self):
         self.agent(new=True)

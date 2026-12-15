@@ -32,6 +32,7 @@ import { LAUNCHER_NOTE, LAUNCHER_POLL_MS, LAUNCHER_WAIT_MS, launcherVerdict } fr
 import { perfOverlay3503Verdict } from "./core3503Perf";
 import { requestSearchQuery, SEARCH_SAMPLE_QUERY } from "./core3505Search";
 import { stripModeVerdict } from "./core3506";
+import { INGAME_HDR_KEY } from "./core3507Hdr"; // 3.5.7 (HDR palette)
 import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineFromFacts, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
@@ -741,6 +742,9 @@ export type TourDeps = Clock & {
     headerSearchInput?: () => any;
   };
   capture: (reason: string) => string;
+  // 3.5.7 (HDR palette): a capture's colour probes and the HDR state (core3507HdrRuntime.ts tourColourProbe), carried in
+  // its snapshot as `hdrProbe` for the agent's screenshot to sample (ui_tour.py). Absent: no colour is measured.
+  colourProbe?: (key: string, snapshot: string) => object | undefined;
   // 3.4.23 (AB1): the Library's stylesheet A/B (coreStyleAb.ts, wired in CoreUiTourPanel.tsx): Core's sheet switched off
   // or filtered while the same tab is walked, then restored. Absent: the A/B step is skipped.
   styleAb?: { stats: () => SheetStats | undefined; groups: () => string[]; apply: (variant: StyleVariant) => boolean; restore: () => void;
@@ -1123,6 +1127,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       if (scroll && snapshot) { try { const parsed = JSON.parse(snapshot); parsed.scroll = scroll; snapshot = JSON.stringify(parsed); } catch { /* The snapshot as captured. */ } }
       // 3.4.23 (AB1): a step's own block (the style A/B's numbers) beside the snapshot's.
       if (extra && snapshot) { try { const parsed = JSON.parse(snapshot); Object.assign(parsed, extra); snapshot = JSON.stringify(parsed); } catch { /* The snapshot as captured. */ } }
+      // 3.5.7 (HDR palette): Play's (or the in-game swatch's) rectangle and the HDR state, for the screenshot to sample.
+      if (deps.colourProbe && snapshot) { try { const probe = deps.colourProbe(finalKey, snapshot); if (probe) { const parsed = JSON.parse(snapshot); parsed.hdrProbe = probe; snapshot = JSON.stringify(parsed); } } catch { /* Not measured. */ } }
       // 3.4.15: a failed check (backdrop, bar over text, ring on a child control, tab markers, clipped cover, a wide
       // container focused) is the page's warning, so the results page names it.
       // 3.4.19 (W19): plumbing on a game page fails it; the game captures' shell geometry is kept for the parity step.
@@ -2059,6 +2065,9 @@ export type InGameTour = {
   perfOverlayRestore?: () => Promise<boolean>;
   // 3.5.6: Core's overlay at one mode (FPS, Compact), chosen like Quick Access does, and its window read back.
   perfOverlayMode?: (level: "fps" | "compact" | "full") => Promise<{ applied: boolean; hud: { visible: boolean; level: string | null; rect: [number, number, number, number] | null } | null }>;
+  // 3.5.7 (HDR palette): a swatch of Core's crimson in the overlay's Steam menu window, as Core's palette draws it there
+  // (core3507HdrRuntime.ts showSwatch), for the in-game colour page.
+  crimsonSwatch?: { show: () => boolean; hide: () => void };
 };
 // 3.4.26 (AN9): one overlay document as the runtime reads it (coreInGameLayout.ts overlayDocState).
 export type OverlaySeen = { title: string; kind: string; sheet: boolean; stars: boolean; focused: boolean; rail: string };
@@ -2239,6 +2248,22 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     await snap("tour: Quick Access");
     return { ...overlayVerdict(safe(() => game.overlay!(), [] as OverlaySeen[]), "qam", scroll), capture: true };
   });
+  // 3.5.7 (HDR palette): Core's crimson over the game, captured for the colour check (ui_tour.py play_colour: against the
+  // ROM's Play crimson). The overlay has no Play button, so a swatch drawn the way Core's palette draws crimson there.
+  if (game.crimsonSwatch && !launcher) {
+    try {
+      await page(INGAME_HDR_KEY, "In game: Core's crimson over the game (HDR check)", async () => {
+        safe(() => game.closeMenu(), undefined);
+        await deps.wait(400);
+        if (!safe(() => game.openMenu(), false)) return { failure: "the overlay's Steam menu could not be opened", warning: null, capture: false };
+        await h.until(() => safe(() => game.state()?.open === true, false), INGAME_MENU_WAIT_MS);
+        await deps.wait(300);
+        const shown = safe(() => game.crimsonSwatch!.show(), false);
+        if (shown) await deps.wait(250);
+        return { failure: shown ? null : "no overlay window for the crimson swatch", warning: shown ? "colour: see the run's playColour (index.json)" : null, capture: true };
+      });
+    } finally { safe(() => game.crimsonSwatch!.hide(), undefined); }
+  }
   // 3.5.2 (item 5): the performance overlay at Full for one capture (where it lives, whether Core's look applies), then
   // back to the user's level whatever happened.
   if (game.perfOverlayOn) {

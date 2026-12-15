@@ -6234,3 +6234,118 @@ Steam's real fibers, `hasFocus()` on Big Picture's window behind a game, and eve
 5. UI tour: Library Core ms/s at or below 3.5.5's (12.2). Start-up kept (ready about 230 ms). Completed and
    library-tabs-toggle have their title. Game pages at or below 3.5.5's Core ms/s. stars-paint at most about 30 a second
    per page. The styleab page carries the averages line.
+## HDR palette (3.5.7)
+
+Mark V milestone 3, branch m5/3507-hdr (`core3507Hdr.ts`, `core3507HdrRuntime.ts`, `Core3507HdrUi.tsx`,
+`tests/core3507-hdr.test.mjs`; agent `HdrDisplayState.cs`, `MarkIIIHost.HdrDisplay.cs`, `CoreHealth.Tests/Core3507HdrTests.cs`).
+Vonn's decision: a darker, HDR-tuned palette, used only while Windows HDR is on. Gate (ROADMAP milestone 3): Steam's Play
+measures the same crimson as The Collector's ROM Play on the TV, in and out of games.
+
+### What was known
+
+- AW2 (3.4.27 tour): Steam's Play (255,84,123) against the ROM's (225,48,74) in the same tour; the 3.4.28 pages agent found
+  the whole Steam game page lifted (the footer's MENU text 125 against 78 on the ROM page), not only the play bar, and
+  isolating the play bar cannot help.
+- BB1 (3.4.28 in-game tour): every colour of the overlay over an HDR game lifted alike (Core's crimson 224,49,74 at
+  255,69,119; the #4B545D plate at 121,134,149), with no filter, blend or opacity on the nodes.
+- Core's own surfaces (Home, the Library, the ROM page) read true. The captures are GDI's SDR rendering of the HDR desktop
+  (`DiagnosticScreenshot.cs`), so SDR white maps to 255 and anything composed brighter shows lifted (and clips).
+- In linear light the lift is the same factor on every colour: the plate 75→121, 84→134, 93→149 and the footer 78→125 are
+  each ×2.7 (±0.05) after the sRGB decode, which is what a different reference white gives.
+
+### The maths
+
+Windows draws SDR content at the SDR white level W the user set (Settings > Display > HDR > SDR content brightness). The
+agent reads it (`DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL`): W = SDRWhiteLevel / 1000 × 80 nits (slider 0..100 =
+80..480 nits). A surface composed as HDR content puts SDR white at the HDR reference white P = 203 nits (ITU-R BT.2408's
+diffuse white, which Chromium uses for SDR content in an HDR composition when it does not take Windows' value). Light adds
+linearly, so such a surface shows every colour k = P / W times brighter than the same colour drawn as SDR. With the slider
+at 0 (80 nits) the predicted k is 2.54, close to the measured ×2.7.
+
+On a lifted surface Core paints every colour c with
+
+    c' = encode( s × decode(c) ),   s = W / P,   kept within [0.2, 1]
+
+per channel, decode/encode being the sRGB transfer function (IEC 61966-2-1, the curve Windows applies to SDR content in HDR
+mode); alpha unchanged. After the lift (× k = 1 / s) c' lands on c. With W ≥ P nothing is lifted and s = 1. Without a level
+from Windows, W = 80 nits. What Core draws on a lifted page (s at 80 / 120 / 160 nits): crimson #E0314A → #931D2E /
+#B12539 / #CA2B42; white → #A8A8A8 / #CACACA / #E6E6E6; silver #D6DCE4 → #8D9196 / #A9AEB4 / #C0C6CD; the plate #4B545D →
+#2E343B / #394148 / #434B53. Each comes back within 3 of itself after ×k (tested at 80,
+100, 150 and 180 nits). Black stays black; colours brighter than white after a lift (clipped today) now land in range.
+
+P is the one constant. The UI Tour measures the real lift on every run (`index.json` `playColour.outOfGame.lift`) beside the
+predicted one (`predictedLift`); if they disagree on the TV, P is what to change (`HDR_REFERENCE_WHITE_NITS`).
+
+### Which documents
+
+Pure rule `hdrSurfaceLifted` (`core3507Hdr.ts`), from the evidence above:
+
+- a game's overlay documents (SP Overlay, MainMenu_, QuickAccess_) while the game runs (BB1);
+- every other document (Big Picture's window, Quick Access and the Steam menu, popups composed with that window) while Big
+  Picture shows a Steam game's own page: `/library/app/<id>` or below it with a Steam app id (AW2). A ROM is a shortcut
+  (0x80000000 and up) and keeps the SDR palette, as do Home, the Library and every other Core page.
+
+The sheet is the same build; per document `hdrSheetFor` hands it unchanged or through `hdrSheetText` (memoised per sheet and
+scale: one transform, not one per pass). The transform touches only colour literals inside declaration blocks (#hex in 3,
+4, 6 and 8 digits, rgb()/rgba() in either syntax, the keyword white, %23hex in encoded data URIs); selectors (#ids,
+pseudo-classes), at-rule preludes and quoted text stay byte for byte. HDR off, Off chosen, no agent, or a document that is
+not lifted: the SDR sheet itself, the same string. No new selectors are written (no :has(), no [class*=], no hashed class).
+
+Not covered: colours Core sets inline from React (Quick Access > Core's own panel, the toasts' inline parts) and canvases
+(the starfield, which is plain black over a game). The swatch below draws the crimson the inline way through
+`hdrColourFor`, which a component can use where its inline colour shows on a lifted page.
+
+### The agent's state, live
+
+`GET /core/display/hdr?since=<revision>&wait=<ms>` (local only, `MarkIIIHost.HdrDisplay.cs`): `{ok, supported, on,
+sdrWhiteLevel, sdrWhiteNits, sdrBrightness, device, width, height, revision, at}`. The agent reads the primary display at
+start, on every display-change message and every 2 s (the SDR brightness slider sends no message), keeps a revision that
+moves only on a change (HDR on/off, the white level while on, the mode) and logs one line per change ("HDR display: on, SDR
+white 240 nits (slider 40), primary 3840x2160."). The request answers at once when `since` differs, else at the next change
+or after `wait` (≤ 30 s): the plugin's long poll (`core3507HdrRuntime.ts`, 25 s, backing off 5 s → 60 s without an agent),
+so a toggle reaches every document within about a second (the hub's subscribe re-writes the sheets; Core UI's one-second
+signature carries the scale too).
+
+### The setting
+
+Settings > Core > Display > **HDR palette**: Auto (default) / Off, under the performance overlay's rows; Steam's localStorage
+`core.ui.hdrPalette`. The line under it says what Windows reports ("Windows HDR is on · SDR white 240 nits"). Core's 12
+languages.
+
+### The tour check
+
+- Every Steam game and ROM capture carries `hdrProbe` in its snapshot: Play's rectangle in the screen's physical pixels (a
+  band 12-28% down and 15-85% across the button: clear of the label, the corners and the focus line) and the HDR state.
+  The backend passes it to the agent's screenshot (`probes=id:x,y,w,h|...`), which answers each band's median colour from
+  the same capture (`ScreenColourProbe`).
+- In-game pass: a new page `ingame-hdr-crimson` opens the overlay's Steam menu and draws a 48 px swatch of Core's crimson in
+  its window as Core's palette draws it there (the overlay has no Play), captures, and removes it.
+- `index.json`: `hdr` (on, SDR white nits and slider, the setting, the scale, the predicted lift) and `playColour`:
+  `outOfGame` {steam, rom, delta (largest channel difference), lift (Steam's luminance over the ROM's), ok (delta ≤ 6)} and
+  `inGame` {core, reference (the ROM's Play from the same run, else Core's crimson 224,49,74), delta, lift, ok}; the results'
+  line "Play crimson: Steam Play (r,g,b) vs ROM Play (r,g,b): delta d, lift ×n; in game: ...". The page entries keep their
+  samples (`pages[].probe.samples`).
+
+### Unverified until the TV
+
+Nothing here ran on Windows. Not run: the agent's HDR read and endpoint, the screenshot's probes, the in-game swatch, and
+whether the lift really is k = 203 / W at Vonn's slider (the tour's `lift` against `predictedLift` answers it). Whether
+Quick Access and the Steam menu out of a game are lifted over Steam's game page (assumed: composed with it) and whether the
+overlay over an SDR game with Windows HDR on is lifted (assumed: yes) are open; the tour's numbers and check 5 answer them.
+
+### TV checks (3.5.7)
+
+1. Windows HDR on, SDR content brightness at its usual place. Open a Steam game's page, then a ROM's page: Play is the same
+   crimson on both; the focus plate and white text match too. Settings > Core > Display shows "Windows HDR is on · SDR white
+   N nits".
+2. Same pages with HDR palette Off: Steam's page reads light again (the 3.5.6 look); back to Auto: matched within a second.
+3. Switch Windows HDR off (Quick Access > Core > HDR): within a second every page is the SDR palette exactly (compare with a
+   3.5.6 capture); on again: the HDR palette returns. The agent log has one "HDR display:" line per toggle.
+4. Move Settings > Display > HDR > SDR content brightness: within 2 s Steam's page follows (darker palette at a low level,
+   none at 203 nits and above) and Play still matches the ROM's.
+5. In an HDR game: open the Steam menu and Quick Access: Core's crimson, plate and whites look like they do over Home. Then
+   an SDR game with Windows HDR on (HDR: As it is): if the overlay now reads dark, the overlay over SDR games is not lifted
+   and the rule needs the game's HDR state.
+6. Quick Access opened over a Steam game's page and over Home: the same look in both.
+7. Run the UI tour and the in-game tour: `index.json` has `hdr` and `playColour`; out of game delta ≤ 6, in game delta ≤ 6;
+   compare `lift` (≈ 1.00 when the palette works) and `predictedLift`. Send both numbers if either delta fails.

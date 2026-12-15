@@ -45,7 +45,9 @@ function load(file, stubs = {}, globals = {}) {
       // 3.5.6: the stars' rate, the pass's slices, the badge queue.
       "./core3506": "core3506.ts",
       // 3.5.7: where the pass is sliced, the stars per document, the mutation pass per document.
-      "./core3507": "core3507.ts" }[name];
+      "./core3507": "core3507.ts",
+      // 3.5.7: the HDR palette (the sheet per document).
+      "./core3507Hdr": "core3507Hdr.ts" }[name];
     if (local) return load(local);
     return {};
   };

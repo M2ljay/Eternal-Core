@@ -47,7 +47,9 @@ function fixture(failing, runtime = {}) {
       installEternalKit2:host=>{assert.equal(typeof host,'object');return install('eternal kit 2')();}},
     // 3.5.5: the update check and the Steam beta check (deferred hooks).
     // 3.5.6: the performance overlay's LSFG pill (a deferred hook).
-    './coreQuickOverlay':{watchOverlayLsfg:deps=>{assert.equal(typeof deps.lsfg,'function');return install('overlay lsfg')();}},
+    // 3.5.7: the HDR palette's live state (a deferred hook).
+    './core3507HdrRuntime':{installHdrPalette:()=>install('hdr palette')()},
+    './coreQuickOverlay':{watchOverlayLsfg:deps=>{assert.equal(typeof deps.lsfg,'function');return install('overlay lsfg','hdr palette')();}},
     './Core3505Foundations':{installUpdateCheck:locale=>{assert.equal(typeof locale,'function');return install('update check')();},installSteamLab:locale=>{assert.equal(typeof locale,'function');return install('steam lab')();}},
     './coreDeferredStart':{...deferredStart,createDeferredStart:(host,options)=>deferredStart.createDeferredStart(runtime.deferTimers?{setTimeout:(callback)=>{runtime.deferTimers.push(callback);return runtime.deferTimers.length;},clearTimeout:noop}:{setTimeout:(callback)=>{callback();return 1;},clearTimeout:noop},options)},
     // 3.5.2: the load cost (coreLoadCost.ts, coreLoadClock.ts) runs as is.
@@ -175,7 +177,7 @@ function fixture(failing, runtime = {}) {
   vm.runInNewContext(compiled,{exports:{},require:name=>modules[name]??{}, window,document:{documentElement:{lang:'en'}},navigator:{language:'en'},console:{warn:(...items)=>warnings.push(items),log:noop,debug:noop},Promise,Set,performance,Date:{now:runtime.now??Date.now}});
   return {factory,calls,disposed,warnings,tick:()=>tick()};
 }
-const integrations = ['toast position','ui tour recovery','core check','menu input','core steam menu','eternal kit','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring','core motion','search page','core screenshot','eternal kit 2','update check','steam lab','overlay lsfg'];
+const integrations = ['toast position','ui tour recovery','core check','menu input','core steam menu','eternal kit','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring','core motion','search page','core screenshot','eternal kit 2','update check','steam lab','overlay lsfg','hdr palette'];
 for (const name of ['toast position','ui tour recovery','core check','menu input','core steam menu','eternal kit','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return','avatar ring','core motion','search page','core screenshot']) {
   test(`Unavailable ${name} hook does not prevent the real plugin and QAM from loading`, async () => {
     const f = fixture(name);

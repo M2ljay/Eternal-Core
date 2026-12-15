@@ -116,6 +116,9 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("Controller wake: could not start; controllers are armed again from the setting.", error); }
 		try { StartPcClock(); }
 		catch (Exception error) { _logger.Error("PC clock: could not start; Health has no clock row until the next start.", error); }
+		// 3.5.7 (HDR palette): the display's HDR state and SDR white level for the plugin (MarkIIIHost.HdrDisplay.cs).
+		try { StartHdrDisplay(stopping); }
+		catch (Exception error) { _logger.Error("HDR display: could not start; Core keeps its SDR palette.", error); }
 		try { StartQuick(); }
 		catch (Exception error) { _logger.Error("Quick settings: could not start; HDR and the overlay still switch, profiles start empty.", error); }
 		// 3.5.3 (Living room): the per-game settings follow the running game within a second (MarkIIIHost.LivingRoom.cs).
@@ -1218,5 +1221,6 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapConsoleBackup(app);
 		MapComponentUpdate(app);
 		MapFoundations(app);
+		MapHdrDisplay(app); // 3.5.7 (HDR palette)
 	}
 }

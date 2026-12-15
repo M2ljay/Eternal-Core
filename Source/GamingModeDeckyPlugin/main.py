@@ -3331,11 +3331,18 @@ class Plugin(QuickSettingsPlugin):
             logging.exception("UI Tour could not start")
             return {"ok": False, "error": "failed"}
 
-    def _ui_tour_screenshot(self, diagnostics, run, stem):
+    def _ui_tour_screenshot(self, diagnostics, run, stem, probes=""):
         """The page's screenshot through the agent (run folder and grey picture); an agent older than the tour refuses
-        the folder, so the snapshot's own name is used and the file moved into the run. Never fails the page."""
-        shot = self._native_session_post("/diagnostics/screenshot", {"name": stem + ".png", "folder": run, "thumb": "1"}, None, timeout=10, maximum=16384)
+        the folder, so the snapshot's own name is used and the file moved into the run. Never fails the page.
+        3.5.7 (HDR palette): `probes` ("id:x,y,w,h|..."): the agent also answers each rectangle's median colour, kept in
+        self._ui_tour_probe_samples for the page."""
+        query = {"name": stem + ".png", "folder": run, "thumb": "1"}
+        if probes:
+            query["probes"] = probes
+        self._ui_tour_probe_samples = []
+        shot = self._native_session_post("/diagnostics/screenshot", query, None, timeout=10, maximum=16384)
         if isinstance(shot, dict) and shot.get("ok"):
+            self._ui_tour_probe_samples = self._ui_tour_module().clean_samples(shot) if probes else []
             return stem + ".png", shot.get("thumb") if isinstance(shot.get("thumb"), str) else None, None
         legacy = _core_ui_snapshot_stamped(os.path.join(diagnostics, "core-ui-snapshot.json"))
         name = _core_ui_screenshot_name(legacy)
@@ -3361,8 +3368,11 @@ class Plugin(QuickSettingsPlugin):
         if not entry.get("ok"):
             return entry
         # 3.4.3: a skipped page (not on Core's rail) gets no screenshot: what is on screen is not that page.
-        png, thumb, problem = (None, None, None) if entry.get("skipped") else self._ui_tour_screenshot(diagnostics, run, tour.page_stem(index, key))
+        png, thumb, problem = (None, None, None) if entry.get("skipped") else self._ui_tour_screenshot(diagnostics, run, tour.page_stem(index, key), tour.probe_query(entry.get("probe")))
         entry["png"], entry["thumb"] = png, thumb
+        # 3.5.7 (HDR palette): the colours the screenshot answered for the page's probes (Play, the in-game swatch).
+        if isinstance(entry.get("probe"), dict):
+            entry["probe"]["samples"] = list(getattr(self, "_ui_tour_probe_samples", None) or [])
         entry["screenshotError"] = problem
         state["pages"].append(entry)
         if state.get("progress") is not None:
@@ -3378,20 +3388,22 @@ class Plugin(QuickSettingsPlugin):
             logging.exception("UI Tour page not saved")
             return {"ok": False, "error": "failed"}
 
-    def _ui_tour_finish_sync(self, run, cancelled, load_cost=None):
+    def _ui_tour_finish_sync(self, run, cancelled, load_cost=None, hdr=None):
         tour = self._ui_tour_module()
         state = (getattr(self, "_ui_tour_runs", None) or {}).get(run)
         diagnostics = self._ui_tour_diagnostics()
         if state is None or not diagnostics:
             return {"ok": False, "error": "no_run"}
         answer = tour.finish_run(diagnostics, run, state["version"], state["pages"], cancelled=cancelled, started=state.get("started"),
-                                 load_cost=load_cost if isinstance(load_cost, dict) else None)
+                                 load_cost=load_cost if isinstance(load_cost, dict) else None, hdr=hdr if isinstance(hdr, dict) else None)
         self._ui_tour_runs = {}
         return answer
 
-    async def ui_tour_finish(self, run, cancelled=False, load_cost=None):
+    async def ui_tour_finish(self, run, cancelled=False, load_cost=None, hdr=None):
         try:
-            answer = await asyncio.to_thread(self._ui_tour_finish_sync, str(run or ""), cancelled is True, load_cost)
+            answer = await asyncio.to_thread(self._ui_tour_finish_sync, str(run or ""), cancelled is True, load_cost, hdr)
+            if answer.get("playColour"):
+                logging.info("UI Tour %s", answer.get("playColour"))
             logging.info("UI Tour finished: %s %s (cancelled=%s, pruned=%s)", answer.get("run") or answer.get("error"), answer.get("counts"), answer.get("cancelled"), answer.get("pruned"))
             return answer
         except Exception:

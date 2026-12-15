@@ -9,6 +9,7 @@ import { installEternalKit, installEternalKit2 } from "./eternalKitBridge";
 // 3.5.5 (Mark V milestone 2, docs/eternal/CORE-UI.md "3.5.5 foundations"): the update check and the Steam beta check.
 import { installUpdateCheck, installSteamLab } from "./Core3505Foundations";
 import { watchOverlayLsfg } from "./coreQuickOverlay";
+import { installHdrPalette } from "./core3507HdrRuntime";
 import { TranslationControllerToggle } from "./TranslationControllerToggle";
 import { pollStatus } from "./statusPoll";
 import { agentAvailability } from "./agentAvailability";
@@ -1417,6 +1418,8 @@ export default definePlugin(() => {
     runningApp: () => Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0),
     lsfg: appId => controlCall<[number], any>("core_overlay_lsfg", appId),
   }));
+  // 3.5.7 (HDR palette, core3507HdrRuntime.ts): the agent's HDR state for Core's sheet, live.
+  const stopHdrPalette = deferHook("HDR palette", () => installHdrPalette({ log: line => console.info(line) }));
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = deferHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -1948,6 +1951,7 @@ export default definePlugin(() => {
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopEternalKit2, stopUpdateCheck, stopSteamLab, // 3.5.5: kit v2, the update check, the Steam beta check
         stopOverlayLsfg, // 3.5.6
+        stopHdrPalette, // 3.5.7
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,
