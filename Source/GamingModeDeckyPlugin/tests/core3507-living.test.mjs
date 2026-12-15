@@ -171,3 +171,43 @@ test("Lossless Scaling in game: Python rules (tests/test_core3507_lsfg.py)", () 
   const run = execFileSync("python3", ["-m", "unittest", "tests/test_core3507_lsfg.py"], { cwd: plugin, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   void run;
 });
+
+// ---------- 4. Wait for vertical refresh: the AMD helper built from source in CI ----------
+
+test("AMD helper: built from the repository's sources in CI, before the installer, with the pinned in-box compiler", () => {
+  const workflow = repo(".github/workflows/eternal-release.yml");
+  const step = workflow.indexOf("- name: Build the AMD helper from source");
+  assert.ok(step > 0, "the workflow builds the helper");
+  assert.ok(step < workflow.indexOf("- name: Build installer") && step < workflow.indexOf("- name: Compile the Gaming Mode agent"));
+  assert.match(workflow.slice(step, step + 200), /run: \.\/Source\/tools\/build-adlx-helper\.ps1/);
+  const script = repo("Source/tools/build-adlx-helper.ps1");
+  assert.match(script, /Microsoft\.NET\\Framework64\\v4\.0\.30319\\csc\.exe/);
+  assert.match(script, /-notmatch 'version 4\\\.8\\\.'/, "pinned to the .NET Framework 4.8 compiler");
+  assert.match(script, /'\/recurse:\*\.cs'/);
+  assert.doesNotMatch(script, /Invoke-WebRequest|Invoke-RestMethod|curl|wget|nuget|https?:\/\//i, "nothing downloaded");
+  for (const word of ["status", "set-batch", "wfvr"]) assert.ok(script.includes(`'${word}'`), word);
+  assert.match(script, /quick_settings\\amd'/); assert.match(script, /gaming-mode\\quick_settings\\amd'/);
+  // The setting is wired: the helper's source answers wfvr and the row reads it.
+  const program = pluginFile("quick_settings/amd/Program.cs");
+  assert.match(program, /"wfvr"/);
+  assert.match(pluginFile("quick_settings/core_game_settings.py"), /\{"id": "wfvr", "section": "wfvr", "feature": "wfvr", "kind": "level", "values": \[0, 1, 2, 3\]\}/);
+  // The ADLX binding and its licence are in the repository (nothing fetched from AMD).
+  assert.ok(existsSync(join(plugin, "quick_settings/amd/ADLXCSharpBind.dll")) && existsSync(join(plugin, "quick_settings/amd/ADLXDepends/ADLXPINVOKE.cs")));
+  assert.match(pluginFile("quick_settings/amd/LICENSES.txt"), /ADLX SDK license/);
+});
+
+const roslyn = (() => {
+  try {
+    const root = "/usr/lib/dotnet";
+    const sdk = readdirSync(join(root, "sdk")).find((v) => existsSync(join(root, "sdk", v, "Roslyn/bincore/csc.dll")));
+    const ref = readdirSync(join(root, "packs/Microsoft.NETCore.App.Ref")).map((v) => join(root, "packs/Microsoft.NETCore.App.Ref", v, "ref/net8.0")).find(existsSync);
+    return sdk && ref ? { csc: join(root, "sdk", sdk, "Roslyn/bincore/csc.dll"), ref } : null;
+  } catch { return null; }
+})();
+test("AMD helper: its sources compile as C# 5 (the in-box compiler's language), checked here with Roslyn", { skip: !roslyn && "no .NET SDK here" }, () => {
+  const refs = readdirSync(roslyn.ref).filter((f) => f.endsWith(".dll")).map((f) => `-r:${join(roslyn.ref, f)}`);
+  const out = join(plugin, "..", "..", ".tmp-adlx-check.exe");
+  try {
+    execFileSync("dotnet", [roslyn.csc, "-nologo", "-noconfig", "-nostdlib", "-langversion:5", "-nowarn:1701,1702,0168,0219,0414,0649,0169,0067", `-out:${out}`, "-recurse:*.cs", ...refs], { cwd: join(plugin, "quick_settings/amd"), stdio: "pipe" });
+  } finally { try { execFileSync("rm", ["-f", out]); } catch { /* none */ } }
+});

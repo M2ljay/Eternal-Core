@@ -57,6 +57,18 @@ in `status`; the binding already exports the calls). The shipped `adlx_helper.ex
 built off Windows): until it is rebuilt with `build_amd.bat` and committed, it does not report `wfvr`, so the row stays
 hidden. Every other row uses calls the shipped helper already makes.
 
+**3.5.7: built in CI.** The helper needs no AMD SDK download: its inputs are all in the repository (Program.cs, the
+GoTweaks classes, AMD's generated C# binding in `ADLXDepends/` and the native `ADLXCSharpBind.dll`, already redistributed
+under the ADLX SDK licence in `LICENSES.txt`; the ADLX runtime itself comes with AMD's driver on the PC). The release
+workflow now runs `Source/tools/build-adlx-helper.ps1` on windows-latest before the plugin is packaged: Windows' in-box
+.NET Framework 4.8 C# compiler (the one `build_amd.bat` uses), pinned by its version line, compiles `/recurse:*.cs`; the
+script checks the result is an executable carrying the helper's commands (`status`, `set-batch`, `wfvr`, ...) and replaces
+`adlx_helper.exe` in both plugin folders, so the installer and the plugin component ship the rebuilt helper and the row
+appears on a Radeon that supports it. Not byte-reproducible (the legacy compiler stamps a time and an MVID); the log
+prints the SHA-256. The committed `adlx_helper.exe` stays the 3.5.3 build (no Windows here to rebuild it); the sources
+compile as C# 5 (checked on Linux with Roslyn, `tests/core3507-living.test.mjs`), but the in-box compiler itself has
+not been run on them: the first CI run is the proof.
+
 ## 3. Lossless Scaling
 
 Shown only when `LosslessScaling.exe` (THS, Steam app 993090) is installed in a Steam library. Core already drives it
@@ -243,7 +255,8 @@ writes, the shipped copies byte-identical, the tour record, How long to beat's s
 6. A game with Easy Anti-Cheat or BattlEye (any): OptiScaler shows *Not available: this game uses anti-cheat*, no Install.
 7. With no network: Install answers *OptiScaler couldn't be downloaded*; nothing changes in the game's folder.
 8. How long to beat on a game page shows times again (e.g. Persona 3 Reload).
-9. Wait for vertical refresh appears only after `quick_settings/amd/build_amd.bat` has rebuilt `adlx_helper.exe`.
+9. Wait for vertical refresh appears (3.5.7: CI rebuilds `adlx_helper.exe`): on the RX 9070 XT the row shows; set *Always
+   on* for a game, start it: Adrenalin shows Wait for Vertical Refresh *Always on*; quit: back as before.
 10. (3.5.7) In a game with a Lossless Scaling profile: Quick Access > Core > Lossless Scaling Off, then On; Frame
     generation 2× to 3×: the picture changes within a few seconds each time, the overlay's LS pill follows, and Lossless
     Scaling's own window never appears (agent.log/plugin log: no "its own window showed" line, or the window was hidden).
