@@ -2,7 +2,7 @@
 
 Mark V milestone 2 asks for "Gauntlet gets its own home folder and plugin containment". Both live in Eternal-Gauntlet's
 own repository (M2ljay/Eternal-Gauntlet, the owner's fork of Decky Loader, GPLv2), not in Core: **nothing of this page is
-built in Core 3.5.5.** It is the concrete design for a Gauntlet release (proposed `3.3.1+eternal.4` on the 3.x line and
+built in Core 3.5.5** (Core 3.5.7 builds Core's side of containment: section "Containment (3.5.7)" below). It is the concrete design for a Gauntlet release (proposed `3.3.1+eternal.4` on the 3.x line and
 the matching 4.x build), plus the small changes Core makes when that release is pinned. Today's behaviour is in
 [GAUNTLET.md](GAUNTLET.md). Status: draft for Vonn's and Gemini's review.
 
@@ -129,3 +129,118 @@ version. Core's side: `CoreHealth.Tests` for the new failure stages and `MarkIII
 2. Install a test plugin that crashes on load: after two restarts Core comes up in safe start and Health names it.
 3. Publish a fork update that crashes: it goes back by itself within three starts and is not offered again.
 4. An unsigned ZIP of one of the owner's forks is refused with one Health line; nothing is replaced.
+
+## Containment (3.5.7)
+
+Core 3.5.7 builds Core's side of Gauntlet's plugin containment (Gauntlet: `eternal/containment` on the 4.x line,
+commits `d19322b` and `9a92431`; the 3.x port is `eternal/v3-containment`, in progress; formats in Gauntlet's
+`ETERNAL.md`, "Plugin containment" and "Home folder"). Branch `m5/3507-gauntlet`. Nothing here needs a Gauntlet with
+containment: with an older loader every file below is simply missing and Core says nothing.
+
+### Switches (`Shared/GauntletSwitches.cs`)
+
+- `DECKY_CONTAINMENT=record`, set explicitly (`GauntletSwitches.Containment`). Gauntlet writes the start ledger and
+  `gauntlet-containment.json`, every plugin still loads, and Health shows what `on` would have done. `on` comes in a
+  later release, after a week of clean ledgers on the TV. A value already in the environment still wins.
+- `DECKY_ESSENTIAL_PLUGINS`: **not set**. Gauntlet's default already makes Core's plugin (`gaming-mode`) essential.
+  Adding the Eternal companions is not clearly safe: an essential plugin is never held back for failing and still
+  loads in a safe start, so a companion update that crashes the loader would keep the loop going until Gauntlet stands
+  down, and a stand-down holds back Core's own plugin as well. Safe start is most useful exactly when it leaves the
+  companions out. Revisit with the signed-plugin rollback (section 4), which handles a bad companion update directly.
+- `DECKY_HOME`: **not set**. The home folder move stays off this release.
+
+### Gauntlet's home (`Shared/GauntletHome.cs`)
+
+One resolver: `DECKY_HOME` (the environment's value, else Core's switch, as `GauntletSwitches.Apply` gives the loader)
+once `<DECKY_HOME>\settings\gauntlet-home.json` exists there (Gauntlet's commit point of the move), else
+`%USERPROFILE%\homebrew`. A relative value is ignored, as Gauntlet ignores it. Routed through it in 3.5.7:
+`gauntlet-failures.json` (`GauntletFailuresPolicy.DefaultPath`, so the *Plugin problems* row, the fork presence row and
+Bring the plugin back), `gauntlet-containment.json` and the start ledger `gauntlet-starts.json`. Nothing else moves yet.
+
+**Follow-up for the release that turns the move on** (every hard-coded homebrew path found in 3.5.7; each must go
+through `GauntletHome` or a twin of it in Python and TypeScript before `DECKY_HOME` is set). `services` is never moved
+by Gauntlet (loader exes, `core-decky.json`, `PlayhubRuntime`), so the paths marked *services* can stay.
+
+| Where | What |
+| --- | --- |
+| `GamingModeAgent/.../MarkIIIHost.Health.cs` `DeckyHomebrewFolder()`, `DeckyPluginsFolder()` | plugin tidy, Armory tidy, fork renames, Core Metadata retirement, fork presence |
+| `GamingModeAgent/.../MarkIIIHost.Batch.cs` (logs, plugins) | Decky plugin logs row, installed plugin list |
+| `GamingModeAgent/.../MarkIIIHost.cs` `DeckyServicesFolder()` | *services*: `core-decky.json` |
+| `GamingModeAgent/.../ProcessTools.cs` (helper paths; loader fallbacks) | helper compatibility paths; *services* loader fallbacks |
+| `GamingModeAgent/.../DashboardApi.cs` | `homebrew\plugins` (Quick Settings installed?) |
+| `GamingModeAgent/.../ChainFreeEngineService.cs` | `plugins\gaming-mode`, `settings\gaming-mode` |
+| `Shared/ConsoleBackup.cs` | backup sources `decky-settings`, `decky-data` |
+| `Shared/CoreDataBackup.cs` | `plugin-settings` root |
+| `Shared/PluginForkUpdates.cs` | `homebrew\plugins` |
+| `Shared/DeckyStartupGuard.cs` | *services*: `PlayhubRuntime` (script and C#) |
+| `GamingModeDeckyPlugin/main.py` (themes, `services`, `logs`) | CSS themes folder, the support bundle's logs |
+| `GamingModeDeckyPlugin/quick_settings/main.py` | fallback `settings\quick-settings` (normally `DECKY_PLUGIN_SETTINGS_DIR`, which follows the move) |
+| `quick_settings/core_notifications.py` `homebrew_root()` (used by weather, launch screen, achievement sources) | derived from the plugin's own folder, so it follows the move; check only |
+| `ChainFreeEngine` sample and checks | developer tools |
+| Desktop app: `AppPaths.DefaultDeckyPluginsPath`, `DiagnosticsService`, `DeckyInstallerService` (*services*), `CssLoaderInstallService`, `ExtraService` (themes), `MainWindow.DeckyRepair` (*services*) | not touched in 3.5.7 |
+
+### Core Health: *Plugin starts* (`plugin-containment`)
+
+`GamingModeAgent/.../GauntletContainment.cs`, read like `GauntletFailures.cs` (with sharing, never locked; missing =
+nothing to say; unreadable = no data this round). A row only when there is something to say:
+
+| State | Level | When | Says (en) | Fix |
+| --- | --- | --- | --- | --- |
+| `stand-down` | attention | `start.mode` is `stand-down` | Core started without any plugins after three failed starts | *Update plugin support* (Core Repair's Update Decky) |
+| `safe` | attention | `start.mode` is `safe` | Core started without your other plugins after two failed starts | *Load them again* (`eternal/containment_reset`) |
+| `skipped` | attention | a `skipped[]` entry is `enforced` | Held back after failed starts: Forge | *Try Forge again* (`eternal/retry_plugin`) |
+| `noted` | info | record mode's "would have" (`enforced: false`, `wouldBe` not `normal`) or `willSkip[]` | All plugins loaded · Forge would have been held back | none |
+
+One detail line per plugin (why, in plain words, plus the masked last line of its error). Core's own plugin reads
+"Core". The words are in Core's 12 languages (`healthReport.ts`, `CONTAINMENT_WORDS`) and never say Decky, Gauntlet,
+loader or a folder name. *Try <plugin> again* and *Load them again* run in Quick Access (`gauntletContainment.ts`,
+through Decky's router); a loader without the routes answers "That didn't work". *Update plugin support* calls the
+existing `POST /core/repair/run?action=update-decky` (new callable `core_repair_update_decky`). `HealthFix.cs` gives
+each attention state its fix. The Health strip's Core column counts the row.
+
+### The update check's plugins step (`core3506.ts` `pluginsStep`)
+
+The containment row joins the two plugin rows. A safe start or a stand-down fails the step; a plugin held back fails it
+only when it is Core's or an Eternal companion's (unchanged rule: only those can fail it), otherwise it is a warning
+that names it. The record-mode note is information and never counts.
+
+### Core's own restarts are not unclean starts
+
+Gauntlet counts a start as unclean until it settles (every backend has an outcome, then 60 s up) or the loader shuts
+down on purpose. Core stops Decky with `TerminateProcess` (`DeckyProcessTree`), so no exit hook runs: a *Restart
+plugins* within that minute would read as a crash, and two of them as a boot loop. Mechanism: every stop the agent makes
+on purpose goes through `ProcessTools.StopDeckyOnPurpose` (Restart plugins, component updates, the renamed-plugins
+fix, the switch to the desktop). When a loader was really stopped (a loader that already died is left as Gauntlet saw
+it), after it has exited and before the next one starts (both under `DeckyStartupGuard`'s lock), Core writes into the
+newest boot of `gauntlet-starts.json` exactly what Gauntlet's own shutdown writes: `"ended": "shutdown"`, plus
+`"endedBy": "core:restart"` and `"endedAt"` (`GauntletStartLedger`). Only an unsettled boot that has not ended is
+touched; everything else is kept; atomic replace; UTF-8 without a BOM (Gauntlet reads it with Python's `utf-8`). The
+plugins' own start attempts stay recorded, so a plugin that really crashed still gets its strikes.
+
+Not marked (on purpose or not yet): the Steam-generation and health resets inside `Playhub-DeckyHost` (a Steam that
+keeps restarting is what the guard is for), a Windows sign-out or shutdown (`WM_ENDSESSION` in the host), and the
+desktop app's *Update Decky* (`DeckyFileUpgrade`, also used by Core Repair's job), which this release does not touch. A
+settled start is already clean, so these matter only within about a minute of a start. Cleaner later: a Gauntlet route
+or marker for "Core is stopping you", so the loader writes the shutdown itself.
+
+### Tests
+
+`CoreHealth.Tests` (`Core3507GauntletTests.cs`): switches, the resolver, parsing and every row state and fix, the read
+with sharing, the ledger mark (kept fields, no BOM, atomic, never twice). `tests/core3507-gauntlet.test.mjs`: the words in
+12 languages without plumbing, every state's line, actions and fix, the retry target, the plugins step, the routes with
+a fake router, the wiring. Both tolerate a checkout or a loader without containment.
+
+### Not verified here
+
+The agent (`ProcessTools`, `MarkIIIHost.Containment.cs`, the Health wiring) builds only on Windows; its pure half runs
+in CoreHealth.Tests. Gauntlet's routes were read in its source, not called. Whether Gauntlet's 3.x port keeps the same
+formats is assumed from the 4.x line.
+
+### TV checks (3.5.7, with a Gauntlet that has containment)
+
+1. After a normal start: `homebrew\settings\gauntlet-containment.json` says `"containment": "record"`; Health has no
+   *Plugin starts* row.
+2. Quick Access > Core > Restart plugins twice within a minute: the newest boots in `gauntlet-starts.json` carry
+   `"ended": "shutdown"`, `"endedBy": "core:restart"`; the next report's `start.wouldBe` stays `normal`.
+3. A test plugin whose `main.py` raises at import, two restarts: Health shows an information row "All plugins loaded ·
+   <plugin> would have been held back" (no card, no alarm); the update check's plugins step is not failed by it.

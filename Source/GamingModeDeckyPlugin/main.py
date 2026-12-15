@@ -973,6 +973,11 @@ class Plugin(QuickSettingsPlugin):
     async def core_repair_restart_plugins(self):
         return await asyncio.to_thread(self._agent_local, "POST", "/core/repair/run?action=restart-plugins", timeout=8)
 
+    # 3.5.7 (docs/eternal/GAUNTLET-CONTAINMENT.md): Health's "Update plugin support" after plugins stood down: Core Repair's
+    # Update Decky job, as Core Repair starts it (one job at a time; the agent answers 409 while another runs).
+    async def core_repair_update_decky(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/repair/run?action=update-decky", timeout=8)
+
     # Mark III: update night (src/UpdateNightCard.tsx, agent UpdateNight.cs).
     async def core_update_night(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/windows/update-night")

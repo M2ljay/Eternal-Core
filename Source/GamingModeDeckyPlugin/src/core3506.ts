@@ -203,10 +203,15 @@ type HealthRow = { id?: string; level?: string; state?: string; data?: Record<st
 // The step from Health's two plugin rows: Decky not loaded at all, or one of Core's own plugins failing, fails it; only
 // other plugins failing is a warning naming them ("cec-remote didn't load"); a failure that names no plugin fails (it
 // cannot be shown to be someone else's).
+// 3.5.7 (GAUNTLET-CONTAINMENT.md): the containment row too. A safe start or a stand-down fails the step (Core started
+// without its plugins); a plugin held back after failed starts fails it only when it is one of Core's own, otherwise it
+// is a warning that names it. Record mode's "would have" is information (level info) and never counts.
 export function pluginsStep(rows: HealthRow[], own: readonly string[] = CORE_OWN_PLUGINS): { status: "ok" | "failed" | "warning"; reason?: string } {
-  const bad = rows.filter(row => row && (row.id === "plugin-failures" || row.id === "decky-plugins") && String(row.level ?? "").toLowerCase() === "attention");
+  const bad = rows.filter(row => row && (row.id === "plugin-failures" || row.id === "decky-plugins" || row.id === "plugin-containment") && String(row.level ?? "").toLowerCase() === "attention");
   if (!bad.length) return { status: "ok" };
   if (bad.some(row => row.id === "decky-plugins" && row.state === "not-loaded")) return { status: "failed", reason: "plugins did not load" };
+  const contained = bad.find(row => row.id === "plugin-containment" && (row.state === "stand-down" || row.state === "safe"));
+  if (contained) return { status: "failed", reason: contained.state === "stand-down" ? "Core started without plugins after failed starts" : "Core started without its other plugins after failed starts" };
   const names: string[] = [];
   let unnamed = false;
   for (const row of bad) {

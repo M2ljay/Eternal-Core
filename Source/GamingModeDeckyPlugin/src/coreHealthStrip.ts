@@ -6,7 +6,7 @@ export type StripId = "core" | "display" | "storage" | "thermals";
 export type StripCell = { id: StripId; state: StripState; detail: string };
 export type StripLine = { id: string; level: "ok" | "attention" | "info" | "unknown"; title: string; value: string };
 export const HEALTH_STRIP_GROUPS: Record<Exclude<StripId, "thermals">, string[]> = {
-  core: ["core-safety", "update-check", "steam-lab", "core-update", "decky-plugins", "plugin-failures", "jarvis", "steam-update", "windows-restart", "update-night"],
+  core: ["core-safety", "update-check", "steam-lab", "core-update", "decky-plugins", "plugin-failures", "plugin-containment", "jarvis", "steam-update", "windows-restart", "update-night"],
   display: ["tv", "streaming", "stream-sleep"],
   storage: ["pc-disk", "save-backup", "server-drive", "server-backup", "restore-check", "romm"],
 };

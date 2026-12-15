@@ -217,6 +217,8 @@ Core3507OverlayLogTests.Run(Check);
 Core3504FrameAccessTests.Run(Check);
 // 3.4.15: Quick Access > Core's display mode and VRR (QuickDisplayTests.cs).
 QuickDisplayTests.Run(Check);
+// 3.5.7: Gauntlet's containment report, home folder and start ledger (Core3507GauntletTests.cs).
+Core3507GauntletTests.Run(Check);
 // 3.5.1: the whole-console backup's discovery (ConsoleBackupDiscoveryTests.cs).
 ConsoleBackupDiscoveryTests.Run(Check);
 

@@ -6234,3 +6234,10 @@ Steam's real fibers, `hasFocus()` on Big Picture's window behind a game, and eve
 5. UI tour: Library Core ms/s at or below 3.5.5's (12.2). Start-up kept (ready about 230 ms). Completed and
    library-tabs-toggle have their title. Game pages at or below 3.5.5's Core ms/s. stars-paint at most about 30 a second
    per page. The styleab page carries the averages line.
+
+### 3.5.7 plugin containment (branch m5/3507-gauntlet; `tests/core3507-gauntlet.test.mjs`)
+
+Health has a *Plugin starts* row (`plugin-containment`) for plugins Gauntlet held back after failed starts: Core's
+voice in 12 languages, *Try <plugin> again*, *Load them again* and, after a stand-down, *Update plugin support*;
+record mode (3.5.7's setting) shows what would have been held back as a quiet information row. Details in
+[GAUNTLET-CONTAINMENT.md](GAUNTLET-CONTAINMENT.md#containment-357).

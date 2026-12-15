@@ -725,7 +725,26 @@ public sealed class ProcessTools
 	{
 		string? loader = ResolvePath(configuredPath, GetDeckyFallbackPaths());
 		if (loader is null) return false;
-		return Playhub.Shared.DeckyStartupGuard.RunExclusive(() => Playhub.DeckyHost.DeckyProcessTree.StopInstallation(Path.GetDirectoryName(loader)!) > 0);
+		return Playhub.Shared.DeckyStartupGuard.RunExclusive(() => StopDeckyOnPurpose(Path.GetDirectoryName(loader)!, "desktop") > 0);
+	}
+
+	// 3.5.7 (docs/eternal/GAUNTLET-CONTAINMENT.md, "Containment (3.5.7)"): every stop of Decky the agent makes on purpose
+	// (Restart plugins, a component update, the switch to the desktop) is marked in Gauntlet's start ledger as a deliberate
+	// shutdown (Shared/GauntletHome.cs, GauntletStartLedger), so its boot-loop guard never counts Core's own restart as an
+	// unclean start. Marked only when a loader was really stopped (a loader that had already died is left as Gauntlet saw
+	// it), after it has exited and before the next one starts (callers hold DeckyStartupGuard's lock).
+	private int StopDeckyOnPurpose(string servicesDirectory, string why)
+	{
+		int stopped = Playhub.DeckyHost.DeckyProcessTree.StopInstallation(servicesDirectory);
+		if (stopped <= 0) return stopped;
+		try
+		{
+			var mark = Playhub.Shared.GauntletStartLedger.MarkStopped(Playhub.Shared.GauntletHome.SettingsFolder(), "core:" + why, DateTimeOffset.UtcNow);
+			if (mark is Playhub.Shared.GauntletLedgerMark.Marked or Playhub.Shared.GauntletLedgerMark.Failed or Playhub.Shared.GauntletLedgerMark.Unreadable)
+				_logger.Info($"Decky stopped on purpose ({why}): start ledger {mark}.");
+		}
+		catch (Exception error) { _logger.Error("Decky stopped on purpose; the start ledger could not be marked.", error); }
+		return stopped;
 	}
 
 	[DllImport("user32.dll")] private static extern nint GetShellWindow();
@@ -854,7 +873,7 @@ public sealed class ProcessTools
 		{
 			string? loader = ResolvePath(configuredPath, new[] { fallbackPath });
 			if (loader is null) return false;
-			Playhub.DeckyHost.DeckyProcessTree.StopInstallation(Path.GetDirectoryName(loader)!);
+			StopDeckyOnPurpose(Path.GetDirectoryName(loader)!, "restart");
 			try { whileStopped(); }
 			catch (Exception error) { _logger.Error("Decky restart: the step while Decky was stopped failed; Decky starts anyway.", error); }
 			return EnsureProcessUnlocked(loader, new[] { fallbackPath }, arguments, environment, processNames);
@@ -869,7 +888,7 @@ public sealed class ProcessTools
 			{
 				string? loader = ResolvePath(configuredPath, new[] { fallbackPath });
 				if (loader is null) return false;
-				Playhub.DeckyHost.DeckyProcessTree.StopInstallation(Path.GetDirectoryName(loader)!);
+				StopDeckyOnPurpose(Path.GetDirectoryName(loader)!, "restart");
 				return EnsureProcessUnlocked(loader, new[] { fallbackPath }, arguments, environment, processNames);
 			});
 			return;
