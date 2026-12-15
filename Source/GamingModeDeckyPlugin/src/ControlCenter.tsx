@@ -2,7 +2,7 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { StartupModeControl } from "./CoreSettings3420";
 import { StreamSection } from "./StreamSection";
 import { call } from "./controlBackend";
-import { LsfgQuickRows } from "./Core3507Lsfg"; // 3.5.7: Lossless Scaling in game
+import { LsfgInGameRows } from "./Core3507Lsfg"; // 3.5.7: Lossless Scaling in game
 import { CORE, CORE_QAM, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine, TbMicrophoneOff, TbHdr, TbCast, TbMoon, TbChevronRight, TbCheck, TbLayoutNavbar } from "react-icons/tb";
@@ -851,7 +851,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
       `${overlayLookWords(locale).aligns[quick.overlay.align]} · ${overlayLookWords(locale).surfaces[quick.overlay.surface]}`)}
     {rows.includes("per-game") && game && row("per-game", <TbAdjustments />, ac12.gameProfile, () => setPane("game"), game.name ?? "")}
     {/* 3.5.7 (Core3507Lsfg.tsx): Lossless Scaling for the running game, on/off and its multiplier (only when installed). */}
-    {rows.includes("per-game") && game && game.appId !== null ? <LsfgQuickRows appId={game.appId} locale={locale} /> : null}
+    {rows.includes("per-game") && game && game.appId !== null ? <LsfgInGameRows appId={game.appId} locale={locale} /> : null}
     {/* 3.4.17 (G8): Usage, moved from the retired Dashboard: a row that opens its pane. */}
     {row("usage", <TbChartLine />, hubCopy(locale).usage, () => setPane("usage"), usageValue)}
     {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)}

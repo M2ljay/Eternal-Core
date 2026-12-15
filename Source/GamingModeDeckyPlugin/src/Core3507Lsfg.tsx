@@ -14,7 +14,7 @@ import { recheckOverlayLsfg } from "./coreQuickOverlay";
 const { DialogButton } = DFL as any;
 const { useEffect, useState } = React;
 
-export function LsfgQuickRows({ appId, locale }: { appId: number; locale: string }) {
+export function LsfgInGameRows({ appId, locale }: { appId: number; locale: string }) {
   const words = lsfgCopy(locale);
   const [state, setState] = useState<LsfgQuick | null>(null);
   const [busy, setBusy] = useState(false);

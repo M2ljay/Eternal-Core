@@ -151,7 +151,7 @@ test("Lossless Scaling in game: Quick Access > Core's rows, the relay, the pill 
   assert.match(rows, /recheckOverlayLsfg\(\);/, "the overlay's pill follows the change");
   assert.match(rows, /if \(!state \|\| !state\.found\) return null;/, "only when Lossless Scaling is installed");
   assert.doesNotMatch(rows, /#1A9FFF|#1a9fff|\bgold\b/i);
-  assert.match(source("ControlCenter.tsx"), /rows\.includes\("per-game"\) && game && game\.appId !== null \? <LsfgQuickRows appId=\{game\.appId\} locale=\{locale\} \/> : null/);
+  assert.match(source("ControlCenter.tsx"), /rows\.includes\("per-game"\) && game && game\.appId !== null \? <LsfgInGameRows appId=\{game\.appId\} locale=\{locale\} \/> : null/);
   const overlay = source("coreQuickOverlay.ts");
   assert.match(overlay, /lsfgRecheck = \(\) => \{ lastApp = -1; void check\(\); \};/);
   const main = pluginFile("main.py");
