@@ -423,6 +423,16 @@ jobs:
           node tools/steam-lab-ci.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+      # 3.5.7 (Mark V foundations): plugin storage keys moved to Core's names (copy-only), CSS Loader and SteamGridDB
+      # pinned in Core's store, and the baseline's power-on, update size and days clean.
+      - name: 3.5.7 foundations tests (Decky plugin)
+        working-directory: Source/GamingModeDeckyPlugin
+        run: |
+          node --test tests/core3507-identity.test.mjs tests/core3507-independence.test.mjs tests/core3507-baseline.test.mjs tests/qam.test.mjs tests/controllerProfiles.test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m unittest tests.test_core_baseline -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
       # The agent's WPF and Windows code builds only here; fail fast before packaging.
       - name: Compile the Gaming Mode agent
         run: dotnet build Source/GamingModeAgent/GamingMode.csproj -c Release

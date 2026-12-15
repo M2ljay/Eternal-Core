@@ -1,4 +1,15 @@
-export const ONBOARDING_STORAGE_KEY = "playhub.onboarding.2.0.0.v1";
+// Identity layer 6, storage keys (3.5.7, docs/eternal/REBRAND.md): Core's key; the Playhub key is read once and copied
+// (copy-only, never removed) so a rollback to 3.5.6 still finds its own. Drop the fallback in the release after 3.5.7.
+export const ONBOARDING_STORAGE_KEY = "core.onboarding.2.0.0.v1";
+export const LEGACY_ONBOARDING_STORAGE_KEY = "playhub.onboarding.2.0.0.v1";
+export function readOnboardingStorage(storage: { getItem(key: string): string | null; setItem(key: string, value: string): void } | null | undefined): string | null {
+  if (!storage) return null;
+  const value = storage.getItem(ONBOARDING_STORAGE_KEY);
+  if (value !== null) return value;
+  const old = storage.getItem(LEGACY_ONBOARDING_STORAGE_KEY);
+  if (old !== null) { try { storage.setItem(ONBOARDING_STORAGE_KEY, old); } catch { /* The old key still answers. */ } }
+  return old;
+}
 export type OnboardingStep = "intro" | "playhub" | "decky" | "store" | "audio" | "performance" | "graphics" | "controller" | "customize" | "outro" | "done";
 export interface OnboardingState { step: OnboardingStep; paused: boolean; completed: boolean; enterRequested?: boolean; visited?: OnboardingStep[]; awaitingTabs?: boolean }
 export interface OnboardingFacts {

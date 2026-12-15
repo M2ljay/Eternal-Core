@@ -189,6 +189,30 @@ linked with the JSON into every project that compiles `RemotePluginCatalogServic
   compiled out), SteamGridDB. The store CLIs (legendary, gogdl, nile) were bundled until Mark IV
   ([STEAM-ONLY.md](STEAM-ONLY.md)).
 
+### Pinned third-party plugins (3.5.7, "Independence finished")
+
+ROADMAP.md asks for CSS Loader and SteamGridDB to be "bundled, pinned or forked" so that a change upstream cannot break
+Core. Where each stands after 3.5.7:
+
+| Dependency | How Core reaches it | What an upstream change could do before | Now |
+| --- | --- | --- | --- |
+| CSS Loader (Decky plugin) | Bundled: the setup carries the Windows build `CSS-Loader-Startup-2.1.5.zip`, installed from disk and pinned by size and SHA-256 (`CssLoaderInstallService`, `BundledVersion`, `BundledSha256`); the GitHub fallback accepts only hash-pinned releases. Core UI does not need it (CORE-UI.md "CSS Loader"); Core only switches its legacy Core themes off (`coreCssLoader.ts`). | A newer upstream version named in a catalog (an upstream catalog copied into the content branch, or the "beallio fork" entry with folder `CSS Loader`) was offered as an update in Core's store and would have replaced the Windows build. | **Bundled and pinned.** Core's store never offers an update over it (`pluginStoreCatalog.ts` `PINNED_THIRD_PARTY_PLUGINS`, `pluginHasUpdate`), under any of its names. |
+| SteamGridDB (Decky plugin `decky-steamgriddb`) | Not used by Core; Armory (the owner's fork) does the artwork. | An update through Core's store. | **Pinned** the same way: Core's store offers no update over the installed one. |
+| SteamGridDB (web API) | The agent's launch icons (`LaunchIcons.cs`), with the user's key, at `https://www.steamgriddb.com/api/v2/`; images only from SteamGridDB's hosts. | A new API version or an outage. | **Pinned** to API v2. An answer Core cannot read is a miss: the game's own exe icon is next, then Core's emblem (CORE-UI.md "Icons"); nothing is ever shown raw. |
+
+Not covered by the pin: Decky's (Gauntlet's) own store and update notices, which live in Eternal-Gauntlet; the pin there
+is Gauntlet's protected-plugin list, a change for that repository. Tests: `tests/core3507-independence.test.mjs`.
+
+**Forking Weather (not done: it needs a new GitHub repository, which agents never create).** Core has had its own
+weather since 3.4.6 (`quick_settings/core_weather.py`: the top bar and the screensaver; the Weather plugin's place is
+carried over once and its folder put away), so Core no longer depends on the plugin at run time. If Vonn still wants the
+plugin as an Eternal fork, the step is: (1) Vonn creates `M2Eternity/Eternal-Weather` (the Mark V owner, so it never
+moves; M2ETERNITY-MOVE.md) as a fork of `LoZazaMastro/Weather`, keeping the MIT licence and credit; (2) a release
+workflow publishing `Eternal-Weather-X.Y.Z.zip` plus `.sha256` under the fork release contract (PLUGIN-UPDATES.md),
+folder `eternal-weather`; (3) an entry in `Source/Shared/ProtectedPluginForks.json` with `legacyFolders: ["weather",
+"Weather"]` so the store never updates it from upstream and Core updates it from the fork; (4) the catalog entry in the
+content branch pointed at the fork; (5) the same copy-only settings migration marker as the other forks.
+
 ### Identity constants (not URLs, intentionally unchanged)
 
 - `Shared/ShellIdentity.cs:11` `AppId = "LoZazaMastro.Playhub"`: Windows AppUserModelID. Changing it would orphan

@@ -13,11 +13,12 @@ Agreed names: install folder `%LOCALAPPDATA%\Programs\Eternal\Core`; Windows ide
 | 3 | Main program `Core.exe` (assembly, process name) | Planned (section 4) |
 | 4 | Data folders `Eternal\Core` | Planned (section 5) |
 | 5 | Names other processes talk through: pipes, mutexes, events, the shell-token header | Planned (section 6) |
-| 6 | Big Picture plugin identity: plugin name, folder, QAM tab, storage keys, Steam shortcut tag | Planned (section 6) |
+| 6 | Big Picture plugin identity: plugin name, folder, QAM tab, storage keys, Steam shortcut tag | Storage keys: four moved in 3.5.7, copy-only with a fallback read (REBRAND.md "Phase 2, layers 2 to 7"). The rest planned (section 6) |
 | 7 | Source names: helper exes, namespaces, assembly metadata | Planned (section 6) |
 
-Layers 5 to 7 are this document's proposal for the rest of the seven; the coordinating session checks them against the
-Core guide. None of layers 2 to 7 is implemented: each needs Windows (taskbar, Explorer, Defender, Steam) to prove it,
+3.5.7 reviewed layers 2 to 7 for what can move without a Windows check; what moved, what stays and why is in
+REBRAND.md, "Phase 2, layers 2 to 7". Layers 5 to 7 are this document's proposal for the rest of the seven; the coordinating session checks them against the
+Core guide. Apart from layer 6's storage keys (3.5.7), none of layers 2 to 7 is implemented: each needs Windows (taskbar, Explorer, Defender, Steam) to prove it,
 and none can be tested on Linux beyond its pure parts.
 
 ## 1. Inventory: everything that stores or compares the install path

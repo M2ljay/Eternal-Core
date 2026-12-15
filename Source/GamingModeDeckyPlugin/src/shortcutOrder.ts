@@ -7,7 +7,18 @@ export interface ShortcutOrderStorage {
   setItem(key: string, value: string): void;
 }
 
-export const SHORTCUT_ORDER_STORAGE_KEY = "playhub.dashboard.shortcut-order.v1";
+// Identity layer 6, storage keys (3.5.7, docs/eternal/REBRAND.md): Core's key; the Playhub key is read once and copied
+// (copy-only, never removed) so a rollback to 3.5.6 still finds its own. Drop the fallback in the release after 3.5.7.
+export const SHORTCUT_ORDER_STORAGE_KEY = "core.dashboard.shortcut-order.v1";
+export const LEGACY_SHORTCUT_ORDER_STORAGE_KEY = "playhub.dashboard.shortcut-order.v1";
+
+function readCopied(storage: ShortcutOrderStorage, key: string, legacy: string): string | null {
+  const value = storage.getItem(key);
+  if (value !== null) return value;
+  const old = storage.getItem(legacy);
+  if (old !== null) { try { storage.setItem(key, old); } catch { /* Read-only storage: the old key still answers. */ } }
+  return old;
+}
 
 function uniqueIds(values: readonly unknown[]): string[] {
   const seen = new Set<string>();
@@ -24,7 +35,7 @@ function uniqueIds(values: readonly unknown[]): string[] {
 export function readShortcutOrder(storage: ShortcutOrderStorage | null | undefined): string[] {
   if (!storage) return [];
   try {
-    const parsed = JSON.parse(storage.getItem(SHORTCUT_ORDER_STORAGE_KEY) ?? "[]");
+    const parsed = JSON.parse(readCopied(storage, SHORTCUT_ORDER_STORAGE_KEY, LEGACY_SHORTCUT_ORDER_STORAGE_KEY) ?? "[]");
     return Array.isArray(parsed) ? uniqueIds(parsed) : [];
   } catch {
     return [];

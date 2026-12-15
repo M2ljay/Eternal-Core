@@ -7,7 +7,10 @@ import { subscribeNativeDeckyHidden } from "./deckyNativeTabPreference";
 const BRIDGE = Symbol.for("shortcuts.qam-bridge.v1");
 const INSTANCE = Symbol.for("playhub.qam.v1");
 const EVENT = "shortcuts:qam-bridge-changed";
-const STORAGE = "playhub.qam.visible.v1";
+// Identity layer 6, storage keys (3.5.7, docs/eternal/REBRAND.md): Core's key; the Playhub key is read once and copied
+// (copy-only, never removed) so a rollback to 3.5.6 still finds its own. Drop the fallback in the release after 3.5.7.
+const STORAGE = "core.qam.visible.v1";
+const LEGACY_STORAGE = "playhub.qam.visible.v1";
 const TAB_ID = 0x50484B;
 type Tab = { key?: number | string; id?: number | string; decky?: boolean; [key: string]: any };
 type Hook = { tabs: Tab[]; render: (tabs: Tab[], visible: boolean) => unknown };
@@ -40,7 +43,14 @@ export async function setPlayhubQamVisible(visible: boolean) {
   await changeVisibility?.(visible);
 }
 function readVisible(): boolean {
-  try { return localStorage.getItem(STORAGE) !== "false"; } catch { return true; }
+  try {
+    let value = localStorage.getItem(STORAGE);
+    if (value === null) {
+      value = localStorage.getItem(LEGACY_STORAGE);
+      if (value !== null) { try { localStorage.setItem(STORAGE, value); } catch { /* The old key still answers. */ } }
+    }
+    return value !== "false";
+  } catch { return true; }
 }
 function cacheVisible(visible: boolean) {
   localStorage.setItem(STORAGE, String(visible));
@@ -227,7 +237,7 @@ export function initPlayhubQam(options: PlayhubQamOptions): () => void {
     } finally { if (!stopped) publish({ ...state, visible, pending: false }); }
   };
   const onStorage = (event: StorageEvent) => {
-    if (!bridge && (event.key === STORAGE || event.key === null)) { visible = readVisible(); standalone?.refresh(); reconcile(); }
+    if (!bridge && (event.key === STORAGE || event.key === LEGACY_STORAGE || event.key === null)) { visible = readVisible(); standalone?.refresh(); reconcile(); }
   };
   const stop = () => {
     if (stopped) return;

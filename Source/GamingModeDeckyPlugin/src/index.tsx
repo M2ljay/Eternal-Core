@@ -112,6 +112,8 @@ import { installSearchPage } from "./coreSearchPage";
 import { installCoreGamePage } from "./coreGamePage";
 import { CoreCollectionPage } from "./coreCollectionPage";
 import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
+// 3.5.7 (Mark V resilience): Core's own pages and tabs land on Core's recovery screen, never Steam's raw error page.
+import { withCoreRecovery } from "./CoreRecovery";
 import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
@@ -1853,15 +1855,15 @@ export default definePlugin(() => {
   // (3.4.21's "Clear all" and its scroll follower are gone; docs/eternal/CORE-UI.md "3.5.3 fixes").
   // 3.4.18 (V3): Decky's Plugins tab leaves Quick Access in Decky's own tab render, the path that also places Core's tabs.
   try { setPluginsTabRetired(PLUGINS_TAB_REMOVED); } catch { /* Decky's tab stays: never a reason not to start. */ }
-  const uninstallPlayhubQam = initPlayhubQam({ content: <Content origin="qam" />, icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box", width: "100%" }}>{playhubTitle}</div>,
+  const uninstallPlayhubQam = initPlayhubQam({ content: withCoreRecovery("Quick Access", <Content origin="qam" />, () => currentLocale), icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box", width: "100%" }}>{playhubTitle}</div>,
     // Core UI phase 1: Jarvis's own tab, right after Core's.
-    extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: <JarvisTab locale={() => currentLocale} />, icon: <CoreRailIcon><JarvisOrbIcon /></CoreRailIcon>,
+    extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: withCoreRecovery("Jarvis tab", <JarvisTab locale={() => currentLocale} />, () => currentLocale), icon: <CoreRailIcon><JarvisOrbIcon /></CoreRailIcon>,
       // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
       // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
       // 3.4.20 (X21): the status kicker (READY / LISTENING... / SETUP NEEDED) right-aligned on the same row.
       title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10, width: "100%" }} data-core-qam-title-row="jarvis"><JarvisMark size={28} />Jarvis<JarvisTitleKicker locale={() => currentLocale} /></div> },
       // 3.5.4 (docs/eternal/CORE-UI.md "3.5.4 Home pane"): the house through Home Assistant, its own tab after Jarvis's.
-      { id: HOME_TAB_ID, name: "Home", content: <HomePane locale={() => currentLocale} />, icon: <CoreRailIcon><HomeRailIcon /></CoreRailIcon>,
+      { id: HOME_TAB_ID, name: "Home", content: withCoreRecovery("Home tab", <HomePane locale={() => currentLocale} />, () => currentLocale), icon: <CoreRailIcon><HomeRailIcon /></CoreRailIcon>,
         title: <div className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", width: "100%" }} data-core-qam-title-row="home"><HomeTitle locale={() => currentLocale} /></div> }] });
   // 3.4.21 (Y8): the power menu's Starfield List draws Core's Starfield full screen behind it.
   if (typeof setPowerBackdrop === "function") setPowerBackdrop(CoreStars);
@@ -1912,18 +1914,18 @@ export default definePlugin(() => {
     console.warn("Playhub Dashboard: rotta non aggiunta", error);
   }
   try {
-    routerHook?.addRoute?.(PLUGIN_STORE_ROUTE, () => <PluginStorePage />, { exact: true });
+    routerHook?.addRoute?.(PLUGIN_STORE_ROUTE, () => withCoreRecovery("Plugin store", <PluginStorePage />, () => currentLocale), { exact: true });
   } catch (error) {
     console.warn("Playhub Plugin Store: rotta non aggiunta", error);
   }
   // 3.3.13: Core's own collection page (Home's Consoles row while TabMaster replaces Steam's Library tabs).
   try {
-    routerHook?.addRoute?.(CORE_COLLECTION_ROUTE, (props: any) => <CoreCollectionPage {...props} />, { exact: true });
+    routerHook?.addRoute?.(CORE_COLLECTION_ROUTE, (props: any) => withCoreRecovery("Collection", <CoreCollectionPage {...props} />, () => currentLocale), { exact: true });
   } catch (error) {
     console.warn("Core collection page: route not added", error);
   }
   try {
-    routerHook?.addRoute?.(JARVIS_ROUTE, () => <JarvisPage locale={() => currentLocale} />, { exact: true });
+    routerHook?.addRoute?.(JARVIS_ROUTE, () => withCoreRecovery("Jarvis", <JarvisPage locale={() => currentLocale} />, () => currentLocale), { exact: true });
   } catch (error) {
     console.warn("Core Jarvis: route not added", error);
   }

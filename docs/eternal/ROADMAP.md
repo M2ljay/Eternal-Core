@@ -301,3 +301,26 @@ Added in the repo copy only; not part of the Doc. Each line is a place where the
   accept or reject.
 - **Release gate.** Vonn told Jarvis on 13 Dec not to wait for Gemini's sign-off before builds; the Doc's "joint list
   signed off before a build" line describes the intended process, not current practice.
+
+- **3.5.7 foundations (branch `m5/3507-found`).**
+  - Small updates: `core-plugin-<version>.zip` slimmed from about 100 MB to about 4.6 MB (schema 2, carried files;
+    UPDATES.md "3.5.7: a slimmer package"). Still switched off until TV checks 8 and 9.
+  - Identity layers: Core's plugin storage keys moved (copy-only, fallback read for one release); every other layer
+    stays, each with its reason (REBRAND.md "Phase 2, layers 2 to 7"). The desktop-app audit is not started.
+  - Independence: CSS Loader bundled and pinned, SteamGridDB pinned (plugin and API v2) in Core's store
+    (ARCHITECTURE-NOTES.md "Pinned third-party plugins"). Forking Weather waits for a repository Vonn creates; Core has
+    not needed the Weather plugin at run time since 3.4.6.
+  - Baseline: the tour's Baseline line now reports power-on to boot frame (the firmware's FwPOSTTime plus Windows' start
+    to the agent's boot frame; Fast Startup is named, not counted), update size (the full installer on disk) and days
+    clean after a Steam update (since the Steam beta check last passed). No figures yet: the next tour on the TV
+    records them.
+  - Resilience: Core's own pages and Quick Access tabs land on Core's recovery screen (one sentence, one fix: open it
+    again, or Home if it stops again within 10 s) instead of Steam's raw error page. Not built: the boot-loop guard and
+    a plugin skipped after two crashes at start (Gauntlet, GAUNTLET-CONTAINMENT.md), and a recovery screen for the
+    agent or the desktop app.
+  - Lean repo: the safe part only. Eight "On this day" snapshots (about 25 MB) moved to `docs/eternal/archive/repo-leftovers/`
+    and `.gitignore` widened; what needs a decision is listed there (the 2 GB `src/assets/history` working set,
+    ChainFreeEngine, the upstream installer zips, one solution for about 130 projects).
+  - Not Mark V in this plan: Nuvio artwork (Nuvio's tile and page already draw Core's designed no-art state), the
+    controller test and the Lights Out webhook are in MARK-V-PLAN.md's "also on the books", not in the five milestones,
+    and ROADMAP.md holds everything not named for Mark VI; each needs Vonn's call first.

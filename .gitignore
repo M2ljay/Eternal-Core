@@ -59,3 +59,13 @@ Source/GamingModeAgent/publish_verified_*/
 /Source/Playhub/Plugins/TrailerHero/*_Installer.zip
 # Eternal-Gauntlet builds: produced by the release workflow from Source/Playhub/Assets/DeckyRuntime/gauntlet.json.
 /Source/Playhub/Assets/DeckyRuntime/Gauntlet-*/
+
+# ===== Eternal Core 3.5.7 (lean repo, docs/eternal/archive/repo-leftovers/README.md) =====
+# The Decky plugin's node_modules may be a symlink (worktrees), which "node_modules/" does not match.
+Source/GamingModeDeckyPlugin/node_modules
+__pycache__/
+*.pyc
+# Local evidence and scratch from Windows-only checks (helper-poll.ps1 writes under .local).
+/.local/
+# Build leftovers: snapshots of generated data taken before a rewrite go to docs/eternal/archive/, never beside the source.
+Source/**/*.json.before-*

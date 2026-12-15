@@ -256,8 +256,9 @@ export const BASELINE_TITLE = "Baseline (boot, Home, Quick Access)";
 export const BASELINE_RUNS = 3;
 export const BASELINE_POLL_MS = 16;
 export const BASELINE_MAX_MS = 6000;
-// What no part of Core measures yet (named in the line, never guessed). Power-on to the boot frame: the firmware's time is
-// in no log, and Windows' start is only in the agent's log ("Startup entry ... uptimeMs"), which the plugin does not read.
+// The three measures that were "n/a" until 3.5.7, by name. Since 3.5.7 the backend reads them (core_baseline_facts,
+// quick_settings/core_baseline.py: the firmware's FwPOSTTime plus Windows' start to the boot frame, the full installer
+// on disk, days since the Steam beta check last passed); one the backend could not read is still named, never guessed.
 export const BASELINE_MISSING = ["power-on to boot frame", "update size", "days clean after a Steam update"] as const;
 // Core's Home drawn for the first time in this Big Picture session (coreUi.ts noteHomeFirst writes it once).
 export const HOME_FIRST_KEY = Symbol.for("core.baseline.homeFirstAt");
@@ -300,7 +301,20 @@ export function libraryLongTasks(walks: Map<string, { frames: number; longTasks:
 const median = (values: number[]) => { const sorted = values.filter(Number.isFinite).sort((a, b) => a - b); if (!sorted.length) return undefined; const mid = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2); };
 export function medianMs(values: number[]): number | undefined { return median(values); }
 export type BaselineInput = { bootToHomeMs?: number; bootWhy?: string; handOffMs?: number; homeMs?: number; homeRuns?: number; qamMs?: number; qamRuns?: number;
-  longTasks?: number; longTaskMs?: number };
+  longTasks?: number; longTaskMs?: number;
+  // 3.5.7: power-on to the agent's boot frame, the full update's size, whole days clean after the last Steam update.
+  powerOnMs?: number; powerOnWhy?: string; updateBytes?: number; updateWhy?: string; daysClean?: number; daysWhy?: string };
+// 3.5.7: the backend's answer (core_baseline_facts) as the baseline's fields; anything malformed is left out.
+export function baselineFromFacts(facts: any): Partial<BaselineInput> {
+  const out: Partial<BaselineInput> = {};
+  const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+  const why = (value: unknown) => typeof value === "string" && /^[A-Za-z0-9 ().,'-]{1,48}$/.test(value) ? value : undefined;
+  const power = facts?.powerOn, update = facts?.update, clean = facts?.daysClean;
+  if (finite(power?.ms)) out.powerOnMs = power.ms; else if (why(power?.why)) out.powerOnWhy = why(power.why);
+  if (finite(update?.bytes)) out.updateBytes = update.bytes; else if (why(update?.why)) out.updateWhy = why(update.why);
+  if (finite(clean?.days)) out.daysClean = Math.floor(clean.days); else if (why(clean?.why)) out.daysWhy = why(clean.why);
+  return out;
+}
 const seconds = (ms: number) => `${Math.round(ms / 100) / 10} s`;
 // The one baseline line (the tour's "baseline" page in index.json, and the tour panel), at most 200 characters (a page's
 // line is kept to that). Boot: the agent's boot frame to Core's Home, with the hand-off to Big Picture; Home: Library to
@@ -312,7 +326,11 @@ export function baselineLine(b: BaselineInput): string {
   parts.push(Number.isFinite(b.homeMs) ? `Home ${Math.round(b.homeMs!)} ms` : "Home: not measured");
   parts.push(Number.isFinite(b.qamMs) ? `Quick Access ${Math.round(b.qamMs!)} ms` : "Quick Access: not measured");
   parts.push(Number.isFinite(b.longTasks) ? `Library ${b.longTasks} long tasks (${Math.round(b.longTaskMs ?? 0)} ms)` : "Library: not measured");
-  return `Baseline: ${parts.join(" | ")} | n/a: ${BASELINE_MISSING.join(", ")}`.slice(0, BASELINE_LINE_MAX);
+  const missing: string[] = [];
+  if (Number.isFinite(b.powerOnMs)) parts.push(`power-on ${seconds(b.powerOnMs!)}`); else if (b.powerOnWhy) parts.push(`power-on: ${b.powerOnWhy}`); else missing.push(BASELINE_MISSING[0]);
+  if (Number.isFinite(b.updateBytes)) parts.push(`update ${Math.round(b.updateBytes! / 1048576)} MB`); else if (b.updateWhy) parts.push(`update: ${b.updateWhy}`); else missing.push(BASELINE_MISSING[1]);
+  if (Number.isFinite(b.daysClean)) parts.push(`${b.daysClean} ${b.daysClean === 1 ? "day" : "days"} clean`); else if (b.daysWhy) parts.push(`clean: ${b.daysWhy}`); else missing.push(BASELINE_MISSING[2]);
+  return `Baseline: ${parts.join(" | ")}${missing.length ? ` | n/a: ${missing.join(", ")}` : ""}`.slice(0, BASELINE_LINE_MAX);
 }
 
 // ---- Item 5 (Vonn, 13 Dec 16:54): the in-game performance overlay in Core's look ----

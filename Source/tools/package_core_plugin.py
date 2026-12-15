@@ -7,6 +7,11 @@ writes core-plugin-<version>.zip (component.json first, then gaming-mode/...) an
 The agent checks both against GitHub's digest and component.json before anything installs
 (Source/Shared/CoreComponentUpdate.cs). Standard library only; deterministic output (sorted entries, fixed times).
 
+3.5.7 (schema 2): files matching CARRIED (the 86 MB Quick Settings helper exe, content-hashed images, the bundled
+"On this day" data) are not put in the zip. component.json lists them under "carried" with their size and SHA-256, and
+the agent takes each one from the payload installed now, byte for byte, or answers "needs-full". The zip went from
+about 100 MB (3.5.6) to a few MB.
+
 Usage: package_core_plugin.py --setup Core-Setup.exe --version 3.5.1 --component-source Source/Shared/CoreComponentUpdate.cs --output DIR
 """
 import argparse
@@ -23,6 +28,18 @@ PAYLOAD_PREFIX = "Assets/GamingModeDeckyPlugin/gaming-mode/"
 PLUGIN_FOLDER = "gaming-mode"
 REQUIRED = ("plugin.json", "main.py", "dist/index.js")
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
+SCHEMA = 2
+# Large files that do not change between releases: the agent copies them from the installed payload (schema 2).
+# Never one of REQUIRED. A carried file that did change makes the component "needs-full", never a wrong install.
+CARRIED = (
+    re.compile(r"quick_settings/bin/[^/]+\.exe"),
+    re.compile(r"dist/assets/[^/]+-[0-9a-f]{8}\.(?:jpe?g|png|webp|gif)"),
+    re.compile(r"quick_settings/history_(?:imported|editorial|images|days)\.json"),
+)
+
+
+def is_carried(relative):
+    return relative not in REQUIRED and any(pattern.fullmatch(relative) for pattern in CARRIED)
 
 
 def read_payload(setup_bytes):
@@ -69,12 +86,17 @@ def build(setup_path, version, api, output):
         raise ValueError("version must be X.Y.Z")
     with open(setup_path, "rb") as handle:
         files = plugin_files(read_payload(handle.read()))
+    def entry(relative, data):
+        return {"path": PLUGIN_FOLDER + "/" + relative, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    shipped = [(relative, data) for relative, data in files if not is_carried(relative)]
+    carried = [(relative, data) for relative, data in files if is_carried(relative)]
     manifest = {
-        "schema": 1,
+        "schema": SCHEMA,
         "component": "core-plugin",
         "version": version,
         "agentApi": api,
-        "files": [{"path": PLUGIN_FOLDER + "/" + relative, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()} for relative, data in files],
+        "files": [entry(relative, data) for relative, data in shipped],
+        "carried": [entry(relative, data) for relative, data in carried],
     }
     os.makedirs(output, exist_ok=True)
     name = "core-plugin-%s.zip" % version
@@ -86,13 +108,13 @@ def build(setup_path, version, api, output):
             info.external_attr = 0o644 << 16
             archive.writestr(info, data)
         add("component.json", json.dumps(manifest, indent=2).encode("utf-8"))
-        for relative, data in files:
+        for relative, data in shipped:
             add(PLUGIN_FOLDER + "/" + relative, data)
     with open(path, "rb") as handle:
         digest = hashlib.sha256(handle.read()).hexdigest()
     with open(path + ".sha256", "w", encoding="ascii", newline="\n") as handle:
         handle.write("%s  %s\n" % (digest, name))
-    return path, digest, len(files)
+    return path, digest, len(shipped), len(carried)
 
 
 def main(argv=None):
@@ -103,11 +125,11 @@ def main(argv=None):
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     try:
-        path, digest, count = build(args.setup, args.version, agent_api(args.component_source), args.output)
+        path, digest, count, carried = build(args.setup, args.version, agent_api(args.component_source), args.output)
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         print("package_core_plugin: " + str(error), file=sys.stderr)
         return 1
-    print("%s: %d files, sha256 %s" % (path, count, digest))
+    print("%s: %d files, %d carried from the installed payload, %d bytes, sha256 %s" % (path, count, carried, os.path.getsize(path), digest))
     return 0
 
 

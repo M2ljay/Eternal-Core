@@ -105,6 +105,32 @@ install, the packaging script run against a fake `Core-Setup.exe` and its zip ch
 tampering refused, applying to the payload with the previous kept, only changed files copied, the agent's and CI's
 wiring), `tests/coreBackup.test.mjs` (the backend's calls match the routes).
 
+### 3.5.7: a slimmer package (schema 2, carried files)
+
+`core-plugin-3.5.6.zip` was about 100 MB, 81 MB of it the Quick Settings helper `QuickSettingsAgent.exe`, an upstream binary
+Core never rebuilds, then 13 MB of content-hashed store and "On this day" images and 6 MB of bundled "On this day" data.
+None of those change from one release to the next, so the zip no longer carries them:
+
+- `package_core_plugin.py` writes `component.json` schema 2: `files` (in the zip, as before) and `carried`: every file
+  matching its `CARRIED` patterns (`quick_settings/bin/*.exe`, `dist/assets/*-<8 hex>.{jpg,png,webp,gif}`,
+  `quick_settings/history_{imported,editorial,images,days}.json`), each with its size and SHA-256 but not in the zip.
+  `plugin.json`, `main.py` and `dist/index.js` are never carried.
+- The agent (`CoreComponentUpdate.ApplyToPayload`, `CarriedReady`) copies each carried file from the payload installed
+  now into the staged one and checks its size and SHA-256 again; if any is missing or differs the answer is
+  `needs-full` and the payload is untouched (the release changed a file it did not ship, so only `Core-Setup.exe` can
+  bring it). Every file of the plugin stays pinned by SHA-256, shipped or carried.
+- An agent before 3.5.7 knows only schema 1 and refuses a schema 2 zip (`layout`), so a slim zip can never install a
+  payload with files missing. The first small update that can install is therefore 3.5.8 over 3.5.7.
+- Sizes, from the committed payload (`Source/Playhub/Assets/GamingModeDeckyPlugin/gaming-mode`, pruned the way
+  `build-update-preview.ps1` prunes it, packaged by the script on Linux): 3.5.6's form 105,377,637 bytes (370 files),
+  3.5.7's form 4,562,726 bytes (350 files shipped, 20 carried). The release's own figure is printed by CI's packaging
+  step. `Core-Setup.exe` is unchanged (552 MB).
+
+Small updates stay **off** (TV checks 8 and 9). Tests: `Source/ConsoleBackup.Tests` (`ComponentUpdateTests.cs`: the
+script carries the exe and a hashed image, schema 2 lists them with their hashes, a missing or changed carried file is
+`needs-full` with the payload untouched, the carried files land in the new payload, a carried file that is also shipped,
+an unknown schema and a schema 1 zip that carries files are refused).
+
 ## Error codes
 
 Agent (before the setup runs): `game-running`, `busy`, `offline`, `no-installer`, `no-digest`, `not-newer`, `download`,

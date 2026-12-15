@@ -32,7 +32,7 @@ import { LAUNCHER_NOTE, LAUNCHER_POLL_MS, LAUNCHER_WAIT_MS, launcherVerdict } fr
 import { perfOverlay3503Verdict } from "./core3503Perf";
 import { requestSearchQuery, SEARCH_SAMPLE_QUERY } from "./core3505Search";
 import { stripModeVerdict } from "./core3506";
-import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
+import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineFromFacts, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
 export const JARVIS_QAM_TAB = 0x4A5256;
@@ -647,6 +647,8 @@ export type TourDeps = Clock & {
     // 3.5.2 (milestone 1): the agent's boot cue as Core's boot sequence read it, and when Core's Home was first drawn.
     bootTimes?: () => BootTimes | undefined;
     homeFirstAt?: () => number | undefined;
+    // 3.5.7: power-on, update size and days clean from the backend (core_baseline_facts), given the boot frame's time.
+    baselineFacts?: (cueAt?: number) => Promise<unknown>;
     // 3.4.23 (AC13): the launch screen's wiring (coreLaunchScreen.ts readLaunchProbe), for the launch-probe page.
     launchProbe?: () => { hooks: Record<string, boolean>; wiredAt: string } | undefined;
     openQam?: (tab?: number) => void;
@@ -1781,6 +1783,9 @@ export async function baselineStep(deps: TourDeps, h: BaselineHelpers, library?:
   const verdict = bootToHome(boot, safe(() => deps.steam.homeFirstAt?.(), undefined));
   if (verdict.ms !== undefined) out.bootToHomeMs = verdict.ms; else out.bootWhy = verdict.why;
   if (boot && Number.isFinite(boot.cueAt) && Number.isFinite(boot.handedOffAt)) out.handOffMs = Math.round(boot.handedOffAt! - boot.cueAt!);
+  if (deps.steam.baselineFacts) {
+    try { Object.assign(out, baselineFromFacts(await deps.steam.baselineFacts(Number.isFinite(boot?.cueAt) ? boot!.cueAt : undefined))); } catch { /* Named as not measured. */ }
+  }
   const line = baselineLine(out);
   h.log(line);
   await h.record(BASELINE_KEY, BASELINE_TITLE, null, false, line.slice(0, 200));

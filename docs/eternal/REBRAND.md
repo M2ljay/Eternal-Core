@@ -65,6 +65,45 @@ What an update from Mark III does on the owner's PC (folder `Programs\Playhub`, 
 Moving an existing `Programs\Playhub` install, the full install-path inventory, the TV checks that must pass before
 the move is turned on, and the plan for the layers after the door: [IDENTITY.md](IDENTITY.md).
 
+## Phase 2, layers 2 to 7: what moved in 3.5.7, what stays, and why
+
+Mark V milestone 2 asks to finish the identity layers ([IDENTITY.md](IDENTITY.md) numbers them 2 to 7; the Core guide
+calls the same list "layers 2 to 5"). 3.5.7 moved every part that can move without Windows proving it first, and only
+those. The rule for a part that may move: nothing outside Core reaches it by exact path or exact name, the old name is
+never deleted (copy-only), the old one is still read for one release, and a rollback to 3.5.6 finds its own data.
+
+### Moved: Core's plugin storage keys (layer 6, the persisted-keys part)
+
+| Before (kept, read as a fallback until the release after 3.5.7) | Now | What it holds |
+| --- | --- | --- |
+| `playhub.onboarding.2.0.0.v1` | `core.onboarding.2.0.0.v1` | The Big Picture guide's progress (a finished guide stays finished) |
+| `playhub.dashboard.shortcut-order.v1` | `core.dashboard.shortcut-order.v1` | The order of Core's shortcuts |
+| `playhub.qam.visible.v1` | `core.qam.visible.v1` | Whether Core's Quick Access tab is shown |
+| `playhub.controller.profile.v1.<1-3>` | `core.controller.profile.v1.<1-3>` | The three controller profiles |
+
+How: Steam's `localStorage`, read only by Core's own plugin. A read takes Core's key; when it is missing, the Playhub
+key's value is copied into Core's key (once) and used; the Playhub key is never removed or written again, so a rollback
+to 3.5.6 reads it as it was when 3.5.7 first started. Writes go to Core's key only. Quick Access also follows a
+`storage` event for either key. Code: `shortcutOrder.ts`, `onboardingState.ts` (`readOnboardingStorage`),
+`onboardingRuntime.ts`, `controllerProfiles.ts`, `qam.ts`. Tests: `tests/core3507-identity.test.mjs`,
+`tests/qam.test.mjs`. In the release after 3.5.7: drop the fallback reads (the Playhub keys may then be left alone or
+cleared once, behind a marker).
+
+### Stays, and why
+
+| Layer | Identifier | Why it does not move yet |
+| --- | --- | --- |
+| 2 Windows identity | AppUserModelID `LoZazaMastro.Playhub` | Windows keys taskbar pins, Start tiles and the jump list by it; a new ID splits the pin from the running window until owned shortcuts are rewritten and Explorer restarts. Only a TV check can prove that (IDENTITY.md section 3). |
+| 3 Main program | `Playhub.exe`, `Playhub.dll`, process-name checks | Reached by exact path from outside Core: Defender's Controlled folder access list (the user allowed `Playhub.exe` for Import games), per-exe GPU and compatibility settings, any Steam shortcut a user made for it, taskbar pins. Needs the forwarder exe and Windows (IDENTITY.md section 4). |
+| 3 / 7 | `Playhub.GameSession.exe`, `Playhub.XboxSession.exe` | Steam shortcuts of imported games launch the wrapper by exact path; the shortcut rewrite (IDENTITY.md section 1) must come first. |
+| 4 Data folders | `%APPDATA%\Playhub`, `%LOCALAPPDATA%\Playhub` | Six processes write there at once (app, agent, GameSession, XboxSession, DeckyHost, the plugin's Python, two PowerShell helpers), plus the setup; an older Core Repair and a 3.5.6 rollback read `Playhub\rollback` and `data-backups`. A copy-only move would leave two live roots for as long as any one of them is a version behind, and the folder holds secrets that must not end up in two places. It needs one switch for every process in the same release, a data backup first and a TV update with Gaming Mode on (IDENTITY.md section 5). |
+| 4 | `%APPDATA%\GamingMode`, `%LOCALAPPDATA%\GamingMode` | Decision still open (IDENTITY.md section 5); Gauntlet's own home folder (GAUNTLET-CONTAINMENT.md) changes the same tree. |
+| 5 Names between processes | `Global\Playhub.Decky.Start`, `Local\Playhub.DeckyHost.*`, `Playhub.XboxCompanion.*`, `Playhub.Win32Session.*`, `Global\Playhub.ControllerDriverDependency.1`, `Local\PlayhubGamingModeJsonStore`, `X-Playhub-Shell-Token` | Another process opens each by exact name, and during an update the agent, the app, the plugin and DeckyHost run at different versions. Each needs both names opened or accepted for a release, proven on the TV with Gaming Mode on. |
+| 6 Plugin identity | plugin name `Playhub`, folder `gaming-mode`, author `LoZazaMastro`, QAM tab `shortcut:Playhub`, `Symbol.for("playhub.*")` runtime handles | Decky keys settings and the QAM layout by name and folder; the desktop app finds the plugin by its author; other plugins (Shortcuts' QAM bridge) call it `Playhub`. The runtime handles are not persisted but are shared with a plugin instance still loaded during a reload. |
+| 6 | `playhub.performance-monitor.source`, `playhub.steam-performance-monitor.*` | The performance overlay is being reworked on another branch for 3.5.7; these move with that work, the same way as the keys above. |
+| 6 | `playhub.plugin-store.*`, `playhub.versions:*`, `playhub-history-photos-v1` | Caches: renaming them gains nothing a user sees and only refetches; they go when the store is next reworked. |
+| 7 Source names | namespaces, `Playhub*Sha256` metadata, `unins-playhub.exe` | No user effect; release pins and the rollback store name them. Last, if at all. |
+
 ## Identifiers kept (Phase 2 candidates)
 
 Each one is read by an installed copy, by Windows or by another component. Renaming it needs a migration.
@@ -84,7 +123,7 @@ Each one is read by an installed copy, by Windows or by another component. Renam
 | Startup entries `Playhub Desktop Safety`, `Playhub Focus Rescue`, `Playhub Xbox Game Bar` | `MainWindow.IsPlayhubManagedStartupApp`, Gaming Mode helpers | Existing entries are no longer recognised as owned. |
 | Mutexes, pipes, events: `Global\Playhub.Decky.Start`, `Local\Playhub.DeckyHost.*`, `Playhub.XboxCompanion.*`, `Playhub.Win32Session.*`, `Global\Playhub.ControllerDriverDependency.1`, `Local\PlayhubGamingModeJsonStore`, header `X-Playhub-Shell-Token` | Agent, app, plugin | Mixed-version components stop talking during an update. |
 | Assembly metadata keys `Playhub*Sha256`, `PlayhubControllerDriverRequired` | csproj, `build-update-preview.ps1` | The release build refuses the payload. |
-| Persisted keys and file names: `playhub.*` / `playhub-*` storage keys and element IDs in the plugin, `Playhub-Report-*`, `PlayhubSteamArtwork-*` backups, `Playhub-StartDecky.ps1` | App, plugin | Saved preferences and existing backups are not found. |
+| Persisted keys and file names: `playhub.*` / `playhub-*` storage keys and element IDs in the plugin, `Playhub-Report-*`, `PlayhubSteamArtwork-*` backups, `Playhub-StartDecky.ps1` | App, plugin | Saved preferences and existing backups are not found. 3.5.7 moved four storage keys with a copy-only migration (section above); the rest stay. |
 | `Company` file metadata `Andrea Sgarro (LoZazaMastro)`, AppUserModelID owner | csproj | Kept as upstream credit; Phase 2 decides. |
 | Thread and log names (`Playhub Dashboard …`, `[Playhub]`) | Agent, plugin | Only log searches. |
 

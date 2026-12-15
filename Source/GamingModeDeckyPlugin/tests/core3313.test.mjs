@@ -279,7 +279,7 @@ test("8. a console opens Core's collection page while TabMaster replaces the Lib
   assert.equal(page.games.map(game => game.appid).join(","), "8,7", "most recently played first, once each");
   assert.equal(consoles.collectionGames(store, "nope"), undefined);
   assert.equal(consoles.CORE_COLLECTION_ROUTE, "/core/collection/:id");
-  assert.match(source("index.tsx"), /routerHook\?\.addRoute\?\.\(CORE_COLLECTION_ROUTE, \(props: any\) => <CoreCollectionPage \{\.\.\.props\} \/>, \{ exact: true \}\);/);
+  assert.match(source("index.tsx"), /routerHook\?\.addRoute\?\.\(CORE_COLLECTION_ROUTE, \(props: any\) => withCoreRecovery\("Collection", <CoreCollectionPage \{\.\.\.props\} \/>, \(\) => currentLocale\), \{ exact: true \}\);/);
   assert.match(source("coreCollectionPage.tsx"), /noFocusRing=\{true\}/);
 });
 

@@ -1108,6 +1108,7 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
       menuWalk: () => menuWalk(),
       bootTimes: () => { const kept = (globalThis as any)[BOOT_CUE_KEY]; return kept && typeof kept === "object" ? kept as BootTimes : undefined; },
       homeFirstAt: () => { const at = Number((window as any)[HOME_FIRST_KEY]); return Number.isFinite(at) ? at : undefined; },
+      baselineFacts: cueAt => call<[number | null], { facts?: unknown }>("core_baseline_facts", cueAt ?? null).then(answer => answer?.facts),
       launchProbe: () => readLaunchProbe(),
       openPowerMenu: typeof Navigation?.OpenPowerMenu === "function" ? () => Navigation.OpenPowerMenu() : undefined,
       openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(tab); else Navigation.OpenQuickAccessMenu(tab); },

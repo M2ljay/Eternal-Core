@@ -328,7 +328,23 @@ export function findInstalledPlugin(plugin: CatalogPlugin, installed: InstalledP
   return installed.find((candidate) => identities.has(normalizePluginIdentity(candidate.name)));
 }
 
+// Core 3.5.7 (independence, docs/eternal/ARCHITECTURE-NOTES.md "Pinned third-party plugins"): the third-party plugins
+// Core relies on are pinned. Core's store never offers an update over them, whatever version a catalog names, so a
+// change upstream (or an upstream catalog copied into the content branch) cannot replace the build Core was tested
+// with. CSS Loader: Core's setup bundles the Windows build (2.1.5, SHA-256 pinned in CssLoaderInstallService);
+// SteamGridDB: the Decky plugin as installed. A pinned plugin that is not installed can still be installed.
+export const PINNED_THIRD_PARTY_PLUGINS: ReadonlyArray<{ id: string; identities: readonly string[] }> = [
+  { id: "css-loader", identities: ["cssloader", "sdhcssloader", "deckthemessdhcssloader"] },
+  { id: "steamgriddb", identities: ["steamgriddb", "deckysteamgriddb", "steamgriddbdeckysteamgriddb"] },
+];
+
+export function pinnedThirdPartyPlugin(plugin: Pick<CatalogPlugin, "name" | "installFolder" | "repository" | "aliases">): string | undefined {
+  const identities = new Set([plugin.name, plugin.installFolder, plugin.repository, ...(plugin.aliases ?? [])].map(normalizePluginIdentity).filter(Boolean));
+  return PINNED_THIRD_PARTY_PLUGINS.find((pin) => pin.identities.some((identity) => identities.has(identity)))?.id;
+}
+
 export function pluginHasUpdate(plugin: CatalogPlugin, installed: InstalledPlugin[]): boolean {
+  if (pinnedThirdPartyPlugin(plugin)) return false;
   const local = findInstalledPlugin(plugin, installed);
   return Boolean(local?.version && plugin.version && compareVersions(plugin.version, local.version) > 0 && resolveInstallArtifact(plugin));
 }

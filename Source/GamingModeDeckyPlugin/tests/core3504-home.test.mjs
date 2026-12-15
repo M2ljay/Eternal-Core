@@ -190,7 +190,7 @@ test("Home tour check: homePane3504 records state, count and domains; fails on a
 
 test("Home wiring: its own tab after Jarvis's, the tour knows it, Settings > Core > Home Assistant carries the setup", () => {
   const index = source("index.tsx");
-  assert.match(index, /\{ id: HOME_TAB_ID, name: "Home", content: <HomePane locale=\{\(\) => currentLocale\} \/>/);
+  assert.match(index, /\{ id: HOME_TAB_ID, name: "Home", content: withCoreRecovery\("Home tab", <HomePane locale=\{\(\) => currentLocale\} \/>/);
   assert.ok(index.indexOf("id: JARVIS_TAB_ID") < index.indexOf("id: HOME_TAB_ID"), "after Jarvis's tab");
   assert.match(index, /<HomeSettings3504 locale=\{locale\} \/>/);
   assert.equal(home.HOME_TAB_ID, 0x484D45);
