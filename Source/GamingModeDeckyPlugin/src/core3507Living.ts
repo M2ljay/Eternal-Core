@@ -72,15 +72,15 @@ export function beamAttributes(beam: Beam, y: number): { display: string; opacit
 // Warp's beam (coreLaunchScreen.ts): one element behind the ring, one CSS animation that runs once and ends invisible; the
 // launch screen removes the element on animationend, so a finished beam costs nothing. Never in reduced motion (the
 // element is not added, and the media rule hides it anyway). Its colour follows Warp's (crimson; Aincrad purple for VR).
-export const LAUNCH_BEAM_CLASS = "core-ls-beam";
+export const LAUNCH_BEAM_CLASS = "core-ls-stemglow";
 export function launchBeamCss(root: string, ringPx: number): string {
   const w = Math.round(ringPx * 0.42), h = Math.round(ringPx * 1.6);
   return `#${root} .${LAUNCH_BEAM_CLASS}{position:absolute;left:50%;top:${Math.round(ringPx / 2)}px;width:${w}px;height:${h}px;margin-left:-${Math.round(w / 2)}px;` +
     `border-radius:${w}px;pointer-events:none;opacity:0;--core-beam:224,49,74;` +
     `background:linear-gradient(180deg,rgba(var(--core-beam),0) 0%,rgba(var(--core-beam),.6) 36%,rgba(255,236,240,.95) 50%,rgba(var(--core-beam),.6) 64%,rgba(var(--core-beam),0) 100%);` +
-    `will-change:transform,opacity;animation:core-ls-beam ${STEM_BEAM.launch.lengthMs}ms cubic-bezier(.65,0,.35,1) ${STEM_BEAM.launch.delayMs}ms 1 both}\n` +
+    `will-change:transform,opacity;animation:core-ls-stemglow ${STEM_BEAM.launch.lengthMs}ms cubic-bezier(.65,0,.35,1) ${STEM_BEAM.launch.delayMs}ms 1 both}\n` +
     `#${root}.core-ls-vr .${LAUNCH_BEAM_CLASS}{--core-beam:180,76,255}\n` +
-    `@keyframes core-ls-beam{0%{opacity:0;transform:translate3d(0,-${Math.round(h * 0.45)}px,0)}50%{opacity:${BEAM_PEAK}}100%{opacity:0;transform:translate3d(0,${Math.round(h * 1.1)}px,0)}}\n` +
+    `@keyframes core-ls-stemglow{0%{opacity:0;transform:translate3d(0,-${Math.round(h * 0.45)}px,0)}50%{opacity:${BEAM_PEAK}}100%{opacity:0;transform:translate3d(0,${Math.round(h * 1.1)}px,0)}}\n` +
     `@media (prefers-reduced-motion: reduce){#${root} .${LAUNCH_BEAM_CLASS}{display:none;animation:none}}\n`;
 }
 export const LAUNCH_BEAM_MARKUP = `<i class="${LAUNCH_BEAM_CLASS}" aria-hidden="true"></i>`;
