@@ -92,14 +92,20 @@ test("beam: the boot's stage carries the beams hidden; drawing shows them only w
 
 test("beam: Warp's falls once from the ring, is removed when done, and never shows in reduced motion", () => {
   const css = launch.LAUNCH_CSS;
-  assert.match(css, /\.core-ls-beam\{[^}]*animation:core-ls-beam 820ms [^}]*180ms 1 both/);
-  assert.match(css, /@keyframes core-ls-beam\{0%\{opacity:0;[^}]*\}50%\{opacity:0\.9\}100%\{opacity:0;/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{#core-launch-screen \.core-ls-beam\{display:none;animation:none\}\}/);
-  assert.match(css, /\.core-ls-vr \.core-ls-beam\{--core-beam:180,76,255\}/, "VR Warp's purple");
-  assert.doesNotMatch(css.match(/\.core-ls-beam\{[^}]*\}/)[0], /#1A9FFF|#1a9fff|rgb\(26, ?159, ?255\)/, "no Steam blue");
+  assert.match(css, /\.core-ls-stemglow\{[^}]*animation:core-ls-stemglow 820ms [^}]*180ms 1 both/);
+  assert.match(css, /@keyframes core-ls-stemglow\{0%\{opacity:0;[^}]*\}50%\{opacity:0\.9\}100%\{opacity:0;/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{#core-launch-screen \.core-ls-stemglow\{display:none;animation:none\}\}/);
+  assert.match(css, /\.core-ls-vr \.core-ls-stemglow\{--core-beam:180,76,255\}/, "VR Warp's purple");
+  assert.doesNotMatch(css.match(/\.core-ls-stemglow\{[^}]*\}/)[0], /#1A9FFF|#1a9fff|rgb\(26, ?159, ?255\)/, "no Steam blue");
   const src = source("coreLaunchScreen.ts");
   assert.match(src, /const beamOn = !reducedNow\(doc\);/);
   assert.match(src, /\$\{beamOn \? LAUNCH_BEAM_MARKUP : ""\}<div class="core-ls-ring"/);
   assert.match(src, /beamEl\?\.addEventListener\?\.\("animationend", \(\) => beamEl\.remove\(\), \{ once: true \}\)/);
 });
 
+// ---------- 2. The v6.1 logo polish ----------
+
+test("marks: the v6.1 polish check passes (locked geometry, one-colour mono, one neutral silver orbit front)", () => {
+  const out = execFileSync(process.execPath, [join(plugin, "tools", "check-marks-v61.mjs")], { encoding: "utf8" });
+  assert.match(out, /^marks v6\.1: OK/m);
+});
