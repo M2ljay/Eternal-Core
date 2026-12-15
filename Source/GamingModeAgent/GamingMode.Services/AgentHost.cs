@@ -1084,8 +1084,10 @@ public static class AgentHost
 					string? folder = context.Request.Query["folder"].ToString();
 					string? path = DiagnosticScreenshot.TargetPath(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), context.Request.Query["name"], folder);
 					if (path is null) return Results.StatusCode(400);
-					var shot = DiagnosticScreenshot.Save(path, 6000, context.Request.Query["thumb"].ToString() == "1");
-					return Results.Json(new { ok = shot.ok, path = shot.ok ? path : null, width = shot.width, height = shot.height, reason = shot.reason, thumb = shot.thumb });
+					// 3.5.7 (HDR palette): `probes` ("id:x,y,w,h|...", physical pixels) answers each rectangle's median colour.
+					var shot = DiagnosticScreenshot.Save(path, 6000, context.Request.Query["thumb"].ToString() == "1", ScreenColourProbe.Parse(context.Request.Query["probes"].ToString()));
+					return Results.Json(new { ok = shot.ok, path = shot.ok ? path : null, width = shot.width, height = shot.height, reason = shot.reason, thumb = shot.thumb,
+						probes = shot.probes.Select(sample => new { id = sample.Id, r = sample.R, g = sample.G, b = sample.B, n = sample.Pixels }).ToArray() });
 				}));
 				// UI Tour: Core's version (EternalRelease.Version) for the tour's folder name. Token-checked like the screenshot.
 				app.MapPost("/diagnostics/version", (Func<HttpContext, IResult>)(context =>

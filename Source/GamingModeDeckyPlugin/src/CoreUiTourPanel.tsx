@@ -36,6 +36,7 @@ import { getQamLayoutPreferences } from "./qamLayoutRuntime";
 import { readLaunchProbe, readWarpReport, LAUNCH_ROOT_ID } from "./coreLaunchScreen";
 import { loadCostReport } from "./coreLoadCost";
 import { baselineOf, inGameTourWords, pickRecentInstalled, INGAME_TOUR_CONTROL_KEY, type InGameTour } from "./coreUiTour";
+import { hideSwatch, showSwatch, tourColourProbe, tourHdrState } from "./core3507HdrRuntime"; // 3.5.7 (HDR palette)
 import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, collectorTabModel, COLLECTOR_TAB_BAR, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // 3.5.2: the load cost so far, or null (never a reason for the tour not to finish).
@@ -1061,6 +1062,8 @@ function inGameTourDeps(): InGameTour | undefined {
     ...(typeof control.menuWalk === "function" ? { menuWalk: () => control.menuWalk() } : {}),
     ...(typeof control.handoffDryRun === "function" ? { handoffDryRun: () => control.handoffDryRun() } : {}),
     ...(typeof control.perfOverlayOn === "function" ? { perfOverlayOn: () => control.perfOverlayOn(), perfOverlayRestore: () => control.perfOverlayRestore() } : {}),
+    // 3.5.7 (HDR palette): Core's crimson swatch in the overlay's Steam menu window (core3507HdrRuntime.ts).
+    ...(typeof control.docs === "function" ? { crimsonSwatch: { show: () => showSwatch(control.docs() ?? []), hide: () => hideSwatch() } } : {}),
   };
 }
 
@@ -1157,7 +1160,8 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
         step: (run, index, key, title) => call<any[], any>("ui_tour_step", run, index, key, title),
         page: (run, index, key, title, route, snapshot, failure, warning, skipped) => call<any[], any>("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null, skipped ?? null),
         // 3.5.2 (speed): the run also records what loading Core cost this session (coreLoadCost.ts).
-        finish: (run, wasCancelled) => call<any[], any>("ui_tour_finish", run, wasCancelled, safeLoadCost()),
+        // 3.5.7 (HDR palette): and the HDR state at the end (index.json "hdr").
+        finish: (run, wasCancelled) => call<any[], any>("ui_tour_finish", run, wasCancelled, safeLoadCost(), tourHdrState()),
       },
       steam,
       resume,
@@ -1188,6 +1192,8 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
       // 3.4.24 (AD17): the in-game pass reads the game overlay's menu windows too.
       capture: reason => coreUiSnapshotControl.captureNow(reason, inGame ? (globalThis as any)[INGAME_TOUR_CONTROL_KEY]?.docs?.() : undefined) ?? "",
       ...(inGame ? { inGame } : {}),
+      // 3.5.7 (HDR palette): Play's colour (and the in-game swatch's) sampled by the screenshot, with the HDR state.
+      colourProbe: (_key, snapshot) => tourColourProbe(snapshot, () => inGame ? [...lookupDocs(), ...(((globalThis as any)[INGAME_TOUR_CONTROL_KEY]?.docs?.() as any[]) ?? [])] : lookupDocs(), () => mainPath(window)),
       perf: { start: startTourPerf },
       // 3.4.23 (AB1): the style A/B in the window that shows the Library (Big Picture's).
       styleAb: {

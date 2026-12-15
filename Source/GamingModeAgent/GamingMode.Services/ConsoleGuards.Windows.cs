@@ -462,6 +462,19 @@ internal static class WindowsDisplays
 		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return null; }
 	}
 
+	// 3.5.7 (HDR palette, MarkIIIHost.HdrDisplay.cs): the same SDR white level unrounded (thousandths of 80 nits), or null.
+	internal static uint? PrimarySdrWhiteLevel()
+	{
+		try
+		{
+			if (PrimaryTarget() is not { } target) return null;
+			var white = new SdrWhiteLevel { header = new DeviceInfoHeader { type = DeviceInfoGetSdrWhiteLevel, size = (uint)Marshal.SizeOf<SdrWhiteLevel>(), adapterId = target.Adapter, id = target.TargetId } };
+			if (DisplayConfigGetDeviceInfo(ref white) != 0 || white.SDRWhiteLevel == 0) return null;
+			return white.SDRWhiteLevel;
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return null; }
+	}
+
 	internal static bool SetPrimarySdrBrightness(int level)
 	{
 		try

@@ -43,7 +43,9 @@ function load(file, stubs = {}, globals = {}) {
       // 3.5.5: the strip's re-reads, Quick Access's sizing gate, Media's plain marks.
       "./core3505": "core3505.ts",
       // 3.5.6: the stars' rate, the pass's slices, the badge queue.
-      "./core3506": "core3506.ts" }[name];
+      "./core3506": "core3506.ts",
+      // 3.5.7: the HDR palette (the sheet per document).
+      "./core3507Hdr": "core3507Hdr.ts" }[name];
     if (local) return load(local);
     return {};
   };

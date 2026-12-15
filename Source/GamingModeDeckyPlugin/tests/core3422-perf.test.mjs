@@ -101,7 +101,8 @@ test("Z1 / Z29: the one-second loop reads no DOM and injects nothing; the DOM pa
   assert.match(text, /if \(routeChanged\(\)\) \{ passNow\("route", true\); return; \}/, "a new route's first DOM change runs the pass before the frame paints");
   assert.match(text, /observer\.takeRecords\?\.\(\)/, "the pass's own writes never ask for another pass");
   assert.match(text, /for \(const scroller of libraryScrollers\) \{ try \{ if \(scroller === target \|\| \(scroller as any\)\.contains\?\.\(target\)\) return false;/, "the Library grid's churn asks for no pass");
-  assert.match(text, /if \(writtenCss\.get\(style\) !== current\.css\)/, "the sheet is not read back every pass");
+  // 3.5.7 (HDR palette): the document's own sheet (current.css, or its HDR palette) is what is compared.
+  assert.match(text, /if \(writtenCss\.get\(style\) !== (?:current\.css|docCss)\)/, "the sheet is not read back every pass");
   for (const part of ["library", "tabs", "decorate", "orb", "game", "fallback"]) assert.match(text, new RegExp(`phase\\("${part}"`), `pass part ${part} is timed`);
   const coreUi = loadTs("coreUi.ts", {}, new Map());
   assert.ok(coreUi.ROUTE_WATCH_MS <= 100 && coreUi.PASS_SPACING_MS >= 500 && coreUi.PASS_SETTLE_MS.length >= 3);

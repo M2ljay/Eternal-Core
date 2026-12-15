@@ -523,6 +523,11 @@ export async function chooseOverlayLevel(level: OverlayLevel): Promise<boolean> 
   try { answer = parseCoreQuick(await post<unknown>("/core/quick", { overlay: level })); } catch { answer = null; } finally { overlayChoiceBusy--; }
   try { return answer?.overlay ? await syncOverlay(answer.overlay) : await applyOverlayLevel(level); } catch { return false; }
 }
+// 3.5.7 (HDR palette, core3507HdrRuntime.ts): the display's HDR state and SDR white level (agent GET /core/display/hdr, a
+// long poll: it answers at once when the state's revision differs from `since`, else at the next change or after `waitMs`).
+export function readHdrDisplay(since: number, waitMs: number, signal?: AbortSignal): Promise<unknown | null> {
+  return request<unknown>(`/core/display/hdr?since=${Math.floor(since)}&wait=${Math.floor(waitMs)}`, signal ? { signal } : undefined, waitMs + 5000);
+}
 export async function setCoreQuickGame(change: { appId: number; enabled?: boolean; frameLimit?: number | null; antiLag?: boolean; lossless?: boolean; hdr?: boolean }): Promise<CoreQuickState | null> {
   return parseCoreQuick(await post<unknown>("/core/quick/game", change));
 }

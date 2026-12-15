@@ -44,6 +44,7 @@ import { PICTURE_MODES, TV_AUDIO_POLL_MS, TV_SLIDER_GLIDE, createTvVolumeWriter,
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
 import { overlayLookWords } from "./core3506";
+import { HdrPaletteSetting } from "./Core3507HdrUi";
 // 3.4.8 (item 66): the gear opens Core's group in Steam Settings (the Dashboard's Settings until the merge has drawn).
 import { qam348Copy, fill348 } from "./core348DashLocale";
 import { coreOverlayDriver, perfWords, type OverlayCorner, type OverlaySource } from "./core3503Perf";
@@ -1246,6 +1247,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
               {/* 3.4.8 (one control per subject): the performance overlay and this game's settings sit with the rest of
                   graphics and performance (each hides when the agent does not support it). */}
               {view === "page" && <PerformanceExtras locale={locale} />}
+              {/* 3.5.7: the HDR palette, Auto / Off (Core3507HdrUi.tsx). */}
+              {view === "page" && <HdrPaletteSetting locale={locale} />}
             </>,
             // 3.3.13: Power: Steam's Sleep, Restart and Shut down, then Core's Steam update card. 3.4.3: the device's own
             // panel (and the MSI charge limit) moved here from System.

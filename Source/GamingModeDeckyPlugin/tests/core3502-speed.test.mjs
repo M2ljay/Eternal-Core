@@ -298,11 +298,11 @@ test("load cost: the report sums module, start, deferred and counted work over t
 
 test("load cost: the UI Tour hands it to the backend, and the results show its line", () => {
   const panel = source("CoreUiTourPanel.tsx");
-  assert.match(panel, /finish: \(run, wasCancelled\) => call<any\[\], any>\("ui_tour_finish", run, wasCancelled, safeLoadCost\(\)\),/);
+  assert.match(panel, /finish: \(run, wasCancelled\) => call<any\[\], any>\("ui_tour_finish", run, wasCancelled, safeLoadCost\(\)(?:, tourHdrState\(\))?\),/);
   assert.match(panel, /\{summary\.loadCost \? <div className="core-tour-sub core-tour-perf">\{summary\.loadCost\}<\/div> : null\}/);
   const main = readFileSync(join(plugin, "main.py"), "utf8");
-  assert.match(main, /async def ui_tour_finish\(self, run, cancelled=False, load_cost=None\):/);
-  assert.match(main, /load_cost=load_cost if isinstance\(load_cost, dict\) else None\)/);
+  assert.match(main, /async def ui_tour_finish\(self, run, cancelled=False, load_cost=None(?:, hdr=None)?\):/);
+  assert.match(main, /load_cost=load_cost if isinstance\(load_cost, dict\) else None(?:, hdr=hdr if isinstance\(hdr, dict\) else None)?\)/);
 });
 
 test("load cost: the backend keeps it in index.json with the same line", { skip: !pythonAvailable() }, () => {

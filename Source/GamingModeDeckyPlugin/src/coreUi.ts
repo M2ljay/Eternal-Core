@@ -67,6 +67,7 @@ import { coreNote } from "./coreNotes";
 import { learnedRevision } from "./coreLearnedClasses";
 // 3.4.28 (agent m4/3428-ingame: BA5/BC4): no Starfield in a game's overlay.
 import { ingameStill, INGAME_STILL_ATTRIBUTE } from "./core3428InGame";
+import { hdrHub, hdrSheetFor, hdrSignature } from "./core3507Hdr"; // 3.5.7 (HDR palette)
 // 3.5.1 (stream C: BF2, BE5): the overlay guard and Quick Access's hosts beside the Steam menu (core3501InGame.ts).
 import { guardLine, markGuard, overlayGuard, overlayGuardKey, qamHostLive } from "./core3501InGame";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_GAME_TAB_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routeGameTab, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
@@ -2080,6 +2081,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     // follows the page (core3506.ts passSliced), one slice a frame, and all at once otherwise.
     const heads = new Map<Document, { style: HTMLStyleElement; route: string; guardKey: string | undefined; spent: number }>();
     const reasonNow = passReason;
+    let hdrRunning = false; // 3.5.7 (HDR palette)
+    try { hdrRunning = deps.running(); } catch { hdrRunning = false; }
     for (const doc of docs) {
       try {
         let style = styles.get(doc);
@@ -2090,7 +2093,9 @@ export function createCoreUi(deps: CoreUiDeps) {
           styles.set(doc, style);
         }
         // 3.4.22 (Z1): the sheet (hundreds of KB) is compared with what Core wrote last, not read back from the DOM.
-        if (writtenCss.get(style) !== current.css) { if (style.textContent !== current.css) style.textContent = current.css; writtenCss.set(style, current.css); }
+        // 3.5.7 (HDR palette, core3507Hdr.ts): a document HDR lifts gets the sheet's colours darkened while Windows HDR is on.
+        const docCss = hdrSheetFor(current.css, { title: String(read(() => doc.title) ?? ""), running: hdrRunning, route: String(read(() => deps.route?.()) ?? "") });
+        if (writtenCss.get(style) !== docCss) { if (style.textContent !== docCss) style.textContent = docCss; writtenCss.set(style, docCss); }
         // 3.3.15 (top bar variant A): Core's display face and --core-font-display (coreFonts.ts), once per document.
         if (!doc.getElementById(CORE_FONTS_STYLE_ID)) {
           const fonts = doc.createElement("style");
@@ -2459,7 +2464,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     parts.push(`s${sheetVersion}`, `f${fullPanelsSetting.get() ? 1 : 0}`, `r${read(() => deps.route?.()) ?? ""}`);
     let running = false;
     try { running = deps.running(); } catch { running = false; }
-    parts.push(`g${running ? 1 : 0}`);
+    parts.push(`g${running ? 1 : 0}`, hdrSignature()); // 3.5.7 (HDR palette)
     try { parts.push(`o${(globalThis as any).navigator?.onLine === false ? 0 : 1}`); } catch { /* Unknown. */ }
     let docs: Document[] = [];
     try { docs = deps.documents(); } catch { docs = []; }
@@ -2498,6 +2503,8 @@ export function createCoreUi(deps: CoreUiDeps) {
   function watchRoute() { if (routeChanged()) passNow("route"); }
 
   const unsubscribe = deps.setting.subscribe(() => { lastSignature = ""; sync(); });
+  // 3.5.7 (HDR palette): HDR on or off, a new SDR white level or the setting re-writes the sheets at once.
+  const unsubscribeHdr = (() => { try { return hdrHub()?.subscribe(() => { if (!disposed) { lastSignature = ""; sync(); } }) ?? (() => {}); } catch { return () => {}; } })();
   timer = deps.every.start(() => perfTime("ui-sync", tick), 1000);
   const sideTimer = deps.every.start(watchSideMenu, 150);
   const routeTimer = deps.every.start(watchRoute, ROUTE_WATCH_MS);
@@ -2514,6 +2521,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     dispose() {
       if (disposed) return;
       unsubscribe();
+      unsubscribeHdr();
       unsubscribeOrb();
       try { deps.every.stop(timer); } catch {}
       try { deps.every.stop(sideTimer); } catch {}

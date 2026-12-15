@@ -211,6 +211,8 @@ QuickSettingsTests.Run(Check);
 Core3503PerfTests.Run(Check);
 // 3.5.6: the performance overlay's top-edge strip (Core3506OverlayTests.cs).
 Core3506OverlayTests.Run(Check);
+// 3.5.7: the HDR state for the HDR palette and the tour's colour probes (Core3507HdrTests.cs).
+Core3507HdrTests.Run(Check);
 // 3.5.4: the frame counter's permission (Core3504FrameAccessTests.cs).
 Core3504FrameAccessTests.Run(Check);
 // 3.4.15: Quick Access > Core's display mode and VRR (QuickDisplayTests.cs).
