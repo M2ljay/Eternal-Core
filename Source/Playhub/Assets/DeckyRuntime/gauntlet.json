@@ -8,16 +8,16 @@
       "major": 3,
       "client": "webpack",
       "branch": "eternal/v3",
-      "commit": "d1e6424a4f227f3a054ac7e989738e85c314f397",
-      "version": "3.3.1+eternal.4",
+      "commit": "5d3b1385470394734205e6f74cecf6e05e2f4f4d",
+      "version": "3.3.1+eternal.5",
       "folder": "Gauntlet-3"
     },
     {
       "major": 4,
       "client": "modules",
       "branch": "eternal/main",
-      "commit": "a0a9f8760152a3777ced07af6a740e205dcd1931",
-      "version": "4.0.0-pre1+eternal.5",
+      "commit": "cd5ee6bd4e72bae342682d0512299560c439316f",
+      "version": "4.0.0-pre1+eternal.6",
       "folder": "Gauntlet-4"
     }
   ]

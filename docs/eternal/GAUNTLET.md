@@ -8,8 +8,8 @@ fork of Decky Loader, GPLv2) instead of upstream Decky 3.3.1. Gauntlet's own not
 
 | Line | Branch | Pinned version | For |
 | ---- | ------ | -------------- | --- |
-| 3.x | `eternal/v3` | `3.3.1+eternal.3` (`5db23b0`) | today's webpack Steam |
-| 4.x | `eternal/main` | `4.0.0-pre1+eternal.4` (`0d41ec2`) | the ES-module Steam (beta, Steam Frame) |
+| 3.x | `eternal/v3` | `3.3.1+eternal.5` (`5d3b138`) | today's webpack Steam |
+| 4.x | `eternal/main` | `4.0.0-pre1+eternal.6` (`cd5ee6b`) | the ES-module Steam (beta, Steam Frame) |
 
 The pins live in `Source/Playhub/Assets/DeckyRuntime/gauntlet.json` (repository, branch, full commit, version, folder).
 To move a line, change its commit and version together; `MarkIII.Tests` checks the file against the pairing rule.
