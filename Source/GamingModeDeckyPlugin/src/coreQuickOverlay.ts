@@ -154,6 +154,7 @@ export async function syncOverlay(answer: { level?: unknown; source?: unknown; c
 // ---- 3.5.6: the LSFG pill follows the running game's own Lossless Scaling profile ----
 // Every LSFG_WATCH_MS the running game's id is read (a property, no call); when it changed, the backend says which
 // multiplier the game's profile turns on ("2x", or ""), and Core's overlay, when it is up and Core draws it, gets the pill.
+let lsfgRecheck: (() => void) | null = null;
 export function watchOverlayLsfg(deps: { runningApp: () => number; lsfg: (appId: number) => Promise<unknown>; every?: (run: () => void, ms: number) => () => void }): () => void {
   let lastApp = -1, alive = true;
   const check = async () => {
@@ -170,8 +171,11 @@ export function watchOverlayLsfg(deps: { runningApp: () => number; lsfg: (appId:
     try { const level = levelOfHud(driver?.read()); const look = lookFor(driver); if (driver && look && level && level !== "off") await driver.change({ ...hudOptionsFor(level, overlayCorner(), look) }); } catch { /* The next game start. */ }
   };
   const every = deps.every ?? ((run, ms) => { const timer = setInterval(run, ms); return () => clearInterval(timer); });
+  lsfgRecheck = () => { lastApp = -1; void check(); }; // 3.5.7: an in-game Lossless Scaling change
   const stop = every(() => { void check(); }, LSFG_WATCH_MS);
   void check();
-  return () => { alive = false; stop(); };
+  return () => { alive = false; lsfgRecheck = null; stop(); };
 }
 export const overlayLsfgNow = () => lsfgNow;
+// 3.5.7 (Core3507Lsfg.tsx): the pill follows an in-game change at once (the watcher otherwise asks only when the game changes).
+export function recheckOverlayLsfg(): void { try { lsfgRecheck?.(); } catch { /* The next game start. */ } }

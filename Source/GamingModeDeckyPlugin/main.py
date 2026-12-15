@@ -1101,6 +1101,9 @@ class Plugin(QuickSettingsPlugin):
             return {"lsfg": ""}
         with self._settings_lock:
             stored = copy.deepcopy(self._settings.get("lossless_profiles", {}).get(key))
+        # 3.5.7: the overlay asks this once per game start; with a profile on, Lossless Scaling's own window is watched for.
+        if isinstance(stored, dict) and stored.get("auto_enabled") is True:
+            self._ls_ui_watch("game start", delays=(3.0, 8.0, 15.0))
         return {"lsfg": _GS.ls_lsfg_multiplier(stored)}
 
     async def core_quick_game(self, request=None):
@@ -1303,6 +1306,120 @@ class Plugin(QuickSettingsPlugin):
             return await asyncio.to_thread(self._game_ls_set, *parsed)
         except Exception as error:
             logging.getLogger(__name__).warning("Core game settings: the Lossless Scaling option was not saved: %s", type(error).__name__)
+            return {}
+
+    # Core 3.5.7, Lossless Scaling in game (docs/eternal/GAME-SETTINGS.md "3.5.7 In game"; src/core3507Living.ts,
+    # src/Core3507Lsfg.tsx): Quick Access > Core's row while a game runs. It changes only the running game's own profile in
+    # quick settings' store (on/off, or the frame generation's multiplier); saving it while the game runs is what applies
+    # it now (quick settings' runtime starts, restarts or stops Lossless Scaling through its own core or AutoScale, the
+    # existing headless path). After every change, and when a game with a profile starts, Lossless Scaling's own window is
+    # looked for and hidden if it shows (core_game_settings.ls_own_windows); the overlay's pill reads the same profile.
+    _LS_UI = {"last": "unknown"}
+
+    @staticmethod
+    def _ls_windows():
+        if os.name != "nt":
+            return None
+        pids = set(_runtime._process_ids_by_name("LosslessScaling.exe"))
+        if not pids:
+            return []
+        user32 = ctypes.windll.user32
+        user32.GetWindowLongW.restype = ctypes.c_long
+        windows = []
+        for hwnd in _runtime._enum_top_level_windows():
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if int(pid.value) not in pids:
+                continue
+            name = ctypes.create_unicode_buffer(128)
+            user32.GetClassNameW(hwnd, name, len(name))
+            rect = wintypes.RECT()
+            user32.GetWindowRect(hwnd, ctypes.byref(rect))
+            windows.append({"hwnd": int(hwnd), "visible": bool(user32.IsWindowVisible(hwnd)), "cls": name.value,
+                            "exstyle": int(user32.GetWindowLongW(hwnd, -20)) & 0xFFFFFFFF,
+                            "width": int(rect.right - rect.left), "height": int(rect.bottom - rect.top)})
+        return windows
+
+    def _ls_ui_guard(self, why):
+        """Looks for Lossless Scaling's own window on screen and hides it (never a click or a key). Answers "none",
+        "hidden" or "unknown" (not Windows, or the look failed)."""
+        try:
+            windows = self._ls_windows()
+            if windows is None:
+                return "unknown"
+            shown = _GS.ls_own_windows(windows)
+            for hwnd in shown:
+                ctypes.windll.user32.ShowWindow(wintypes.HWND(hwnd), 0)
+            verdict = "hidden" if shown else "none"
+            if shown:
+                logging.getLogger(__name__).warning("Lossless Scaling: its own window showed (%s); Core hid %d window(s).", why, len(shown))
+            Plugin._LS_UI["last"] = verdict if verdict == "hidden" or Plugin._LS_UI["last"] != "hidden" else "hidden"
+            return verdict
+        except Exception as error:
+            logging.getLogger(__name__).warning("Lossless Scaling: the window check failed: %s", type(error).__name__)
+            return "unknown"
+
+    def _ls_ui_watch(self, why, delays=(1.5, 4.0, 8.0)):
+        def run():
+            for delay in delays:
+                time.sleep(delay)
+                self._ls_ui_guard(why)
+        threading.Thread(target=run, daemon=True, name="CoreLosslessWindowGuard").start()
+
+    def _lsfg_quick_answer(self, app_id, ui=None):
+        try:
+            found = bool(_runtime._find_lossless())
+        except Exception:
+            found = False
+        stored = self._game_stored(app_id)
+        profile = {"auto_enabled": stored.get("auto_enabled") is True, "settings": stored.get("settings") if isinstance(stored.get("settings"), dict) else {}}
+        return _GS.ls_quick_view(app_id, found, profile, ui or Plugin._LS_UI["last"])
+
+    def _running_app(self):
+        try:
+            return int(self._last_runtime.get("app_id", 0) or 0)
+        except (TypeError, ValueError, AttributeError):
+            return 0
+
+    async def core_lsfg_quick(self, app_id=None):
+        if not _GS.valid_app_id(app_id):
+            return {}
+        return await asyncio.to_thread(self._lsfg_quick_answer, app_id)
+
+    def _lsfg_quick_set(self, app_id, what, value):
+        if self._running_app() != app_id:
+            return {**self._lsfg_quick_answer(app_id), "ok": False, "result": "not-running"}
+        raw = self._game_stored(app_id)
+        current = self._get_lossless_profile_sync(app_id, raw.get("title") or "", include_amd_status=False)
+        settings = current.get("settings") or {}
+        on = bool(raw.get("auto_enabled"))
+        if what == "on":
+            on = value
+        else:
+            step = _GS.ls_quick_multiplier(settings, value)
+            if step is None:
+                return {**self._lsfg_quick_answer(app_id), "ok": False, "result": "no-multiplier"}
+            settings = _GS.ls_apply(settings, step[0], step[1])
+        result = self._save_lossless_profile_sync(
+            app_id, current.get("title") or raw.get("title") or "", on, settings, bool(raw.get("amd_auto_enabled")),
+            raw.get("amd_settings") if isinstance(raw.get("amd_settings"), dict) else current.get("amd_settings"),
+            bool(current.get("sdl3_native_controller_enabled")),
+            amd_chosen=raw.get("amd_chosen") if isinstance(raw.get("amd_chosen"), list) else None)
+        ui = self._ls_ui_guard("in-game change")
+        self._ls_ui_watch("in-game change")
+        lossless = (result.get("runtime") or {}).get("lossless") if isinstance(result, dict) else None
+        ok = not isinstance(lossless, dict) or lossless.get("ok") is not False
+        logging.getLogger(__name__).info("Lossless Scaling in game: %s %s for %s (%s).", what, value, app_id, "applied" if ok else "not applied")
+        return {**self._lsfg_quick_answer(app_id, ui), "ok": ok}
+
+    async def core_lsfg_quick_set(self, request=None):
+        parsed = _GS.parse_ls_quick(request)
+        if parsed is None:
+            return {}
+        try:
+            return await asyncio.to_thread(self._lsfg_quick_set, *parsed)
+        except Exception as error:
+            logging.getLogger(__name__).warning("Lossless Scaling in game: the change was not saved: %s", type(error).__name__)
             return {}
 
     # OptiScaler (the agent's /core/game/optiscaler routes). A refusal (409: anti-cheat, confirm, close-the-game...) comes

@@ -246,6 +246,97 @@ def ls_lsfg_multiplier(profile):
     return ""
 
 
+
+# ---------------------------------------------------------------- 3.5.7: Lossless Scaling in game (Quick Access > Core)
+
+# The multiplier a press steps through, per frame generation: (the profile's key, its values, the value as a pill).
+LS_QUICK_STEPS = {
+    "LSFG2": ("lsfg2_mode", ["X2", "X3", "X4"], {"X2": "2x", "X3": "3x", "X4": "4x"}),
+    "LSFG3": ("lsfg3_multiplier", [2, 3, 4], {2: "2x", 3: "3x", 4: "4x"}),
+}
+# Added input latency: no real source exists (see GAME-SETTINGS.md "Added latency"). Nothing is estimated; the answer's
+# latencyMs stays None and nothing is shown until a source that measures it is wired here.
+LS_LATENCY_SOURCE = None
+
+
+def ls_quick_view(app_id, found, profile, ui="unknown", latency_ms=None):
+    """The in-game row's answer for a running game: on/off (the game's profile), the frame generation, the multiplier
+    shown and the ones a press steps through, the overlay's pill, whether Lossless Scaling's own window was found on
+    screen ("hidden": it was, and Core hid it; "none"; "unknown": not looked at, or not Windows)."""
+    profile = profile if isinstance(profile, dict) else {}
+    settings = profile.get("settings") if isinstance(profile.get("settings"), dict) else {}
+    generation = settings.get("frame_generation") if settings.get("frame_generation") in ("Off", "LSFG1", "LSFG2", "LSFG3") else "Off"
+    multipliers, multiplier = [], ""
+    if generation == "LSFG1":
+        multiplier = "2x"
+    elif generation in LS_QUICK_STEPS:
+        key, values, shown = LS_QUICK_STEPS[generation]
+        multipliers = [shown[value] for value in values]
+        if generation != "LSFG3" or settings.get("lsfg3_mode", "FIXED") == "FIXED":
+            multiplier = shown.get(settings.get(key, values[0]), "")
+    on = bool(found) and profile.get("auto_enabled") is True
+    return {
+        "appId": app_id, "found": bool(found), "on": on, "generation": generation, "multiplier": multiplier,
+        "multipliers": multipliers, "pill": ls_lsfg_multiplier(profile) if found else "",
+        "ui": ui if ui in ("none", "hidden", "unknown") else "unknown",
+        "latencyMs": latency_ms if LS_LATENCY_SOURCE is not None and isinstance(latency_ms, (int, float)) and not isinstance(latency_ms, bool) else None,
+        "ok": True,
+    }
+
+
+def parse_ls_quick(request):
+    """{appId, on: bool} or {appId, multiplier: "2x".."4x"}. Answers (app_id, "on", bool) or (app_id, "multiplier", "3x"),
+    or None."""
+    if not isinstance(request, dict) or not valid_app_id(request.get("appId")):
+        return None
+    keys = set(request) - {"appId"}
+    if keys == {"on"} and type(request["on"]) is bool:
+        return request["appId"], "on", request["on"]
+    if keys == {"multiplier"} and request["multiplier"] in ("2x", "3x", "4x"):
+        return request["appId"], "multiplier", request["multiplier"]
+    return None
+
+
+def ls_quick_multiplier(settings, multiplier):
+    """The (row, value) a multiplier asks of this profile's frame generation, or None when it has no such choice (LSFG 1,
+    Off, or a multiplier the generation does not offer)."""
+    settings = settings if isinstance(settings, dict) else {}
+    step = LS_QUICK_STEPS.get(settings.get("frame_generation"))
+    if step is None:
+        return None
+    key, values, shown = step
+    for value in values:
+        if shown[value] == multiplier:
+            return key, value
+    return None
+
+
+# Lossless Scaling's own window (its settings window, LosslessScaling.exe) must never show while Core drives it. Its
+# scaled output is a click-through layered window (WS_EX_LAYERED | WS_EX_TRANSPARENT; Core's own Lossless core draws it
+# with the class "LosslessScaling"): that one is the game's picture and stays. Any other visible, sizable top-level window
+# of LosslessScaling.exe is its own window, and Core hides it (ShowWindow SW_HIDE; nothing is clicked or typed into it).
+WS_EX_TRANSPARENT = 0x20
+WS_EX_LAYERED = 0x80000
+
+
+def ls_own_windows(windows):
+    """The handles of Lossless Scaling's own windows on screen, from {hwnd, visible, cls, exstyle, width, height}."""
+    found = []
+    for window in windows if isinstance(windows, list) else []:
+        if not isinstance(window, dict) or not window.get("visible"):
+            continue
+        if window.get("cls") == "LosslessScaling":
+            continue
+        exstyle = window.get("exstyle") if isinstance(window.get("exstyle"), int) else 0
+        if exstyle & WS_EX_TRANSPARENT and exstyle & WS_EX_LAYERED:
+            continue
+        if int(window.get("width") or 0) < 120 or int(window.get("height") or 0) < 80:
+            continue
+        if isinstance(window.get("hwnd"), int):
+            found.append(window["hwnd"])
+    return found
+
+
 # Settings.xml writes. Lossless Scaling writes its file itself (on every change in its window and when it closes), so
 # Core: (1) never writes while the file changed within LS_QUIET_SECONDS (Lossless Scaling may be mid-write), (2) re-reads
 # the file just before replacing it and gives up if it is no longer what Core read (Lossless Scaling's own change wins),

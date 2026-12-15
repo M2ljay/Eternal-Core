@@ -85,6 +85,54 @@ first (Core's newest five kept; nothing else is ever deleted), then replaces it 
 profile writer looked for the Default profile before removing Core's old managed profiles, so a managed profile placed
 before Default made it edit the wrong text.
 
+### 3.5.7 In game (Quick Access > Core)
+
+While a game runs and Lossless Scaling is installed, Quick Access > Core shows two rows under the game's row
+(`src/Core3507Lsfg.tsx`, words in `src/core3507Living.ts`, the panel's Option B rows):
+
+- **Lossless Scaling** · *On · 3×* / *Off*: a press turns the running game's profile on or off.
+- **Frame generation** · *3×* (only while on, and only for LSFG 2 and LSFG 3, which offer a choice): a press steps the
+  multiplier 2×, 3×, 4×, and back. LSFG 3's multiplier sets its fixed mode (the overlay's pill needs a fixed number).
+
+Both go through `core_lsfg_quick_set` (`main.py`), which only accepts the game quick settings sees running, and saves
+the game's own profile with `_save_lossless_profile_sync`: saving while the game runs is what applies it now (the existing
+headless path: Settings.xml written safely, then Lossless Scaling started, restarted or stopped through its own core or
+AutoScale). The change is kept for the next launch. The performance overlay's LS pill asks again at once
+(`coreQuickOverlay.recheckOverlayLsfg`), so it shows the new multiplier or disappears.
+
+**Lossless Scaling's own window never shows.** After every in-game change (at once, then 1.5, 4 and 8 s later) and when
+a game with a profile on starts (3, 8 and 15 s after the overlay first asks for its pill), Core looks at the top-level
+windows of `LosslessScaling.exe` (`core_game_settings.ls_own_windows`): its click-through layered output window and Core's
+own `LosslessScaling` output are the game's picture and stay; any other visible window of the process is Lossless
+Scaling's own, and Core hides it (`ShowWindow(SW_HIDE)`; nothing is clicked or typed, nothing is injected) and logs it.
+The answer's `ui` says what the last look found (`none`, `hidden`, `unknown` off Windows). Which window classes Lossless
+Scaling's settings window and its output use is inferred from the in-process core and Windows' rules, not seen on the PC:
+TV check 10 confirms it.
+
+**Added latency: not shown, because nothing measures it.** Vonn (14 Dec): no limit, no warning, just show it when there is
+a real number. There is none on this PC today:
+
+- The agent's frame data is PresentMon's CSV for the **game's** process only (`PresentMonLiveCsv`: `msBetweenPresents`,
+  `msBetweenDisplayChange`). With Lossless Scaling on, the frames on screen are presented by Lossless Scaling's process
+  (or quick settings' worker, for Core's own Lossless core), and no column ties a captured game frame to the generated
+  frame that shows it.
+- Lossless Scaling offers no documented way for another program to read a latency figure (`Settings.xml` holds
+  settings, no measurements; nothing else it writes was found to carry one).
+
+What would be a real source, in order of preference:
+
+1. **PresentMon 2's input-to-photon metrics** (`AllInputToPhotonLatency` / `ClickToPhotonLatency`, PresentMon 2.x
+   console with `--track_input`) recorded for the game with Lossless Scaling off and then on, in the same scene: the
+   difference is the added latency. It needs PresentMon 2.x (the agent pins an older CSV provider), input tracking, and
+   a measured A/B run, so it is a tour step, not a live number.
+2. **Lossless Scaling exposing its own frame timing** (a capture-to-present time per frame) through a file or an API:
+   then `LS_LATENCY_SOURCE` in `core_game_settings.py` is wired to it and the rows and the overlay show `+N ms`.
+3. **External hardware** (a photodiode click-to-photon tester such as NVIDIA's LDAT or Reflex Analyzer): exact, but not
+   something Core can read.
+
+Until one of these exists, `latencyMs` is always `null` and nothing is shown (`LivePerformanceCoreLook.cs` keeps no cell
+for it either).
+
 ## 4. OptiScaler
 
 Per game, opt-in, Windows. OptiScaler (github.com/optiscaler/OptiScaler, GPL-3.0) is a DLL a game loads in place of a
@@ -196,3 +244,6 @@ writes, the shipped copies byte-identical, the tour record, How long to beat's s
 7. With no network: Install answers *OptiScaler couldn't be downloaded*; nothing changes in the game's folder.
 8. How long to beat on a game page shows times again (e.g. Persona 3 Reload).
 9. Wait for vertical refresh appears only after `quick_settings/amd/build_amd.bat` has rebuilt `adlx_helper.exe`.
+10. (3.5.7) In a game with a Lossless Scaling profile: Quick Access > Core > Lossless Scaling Off, then On; Frame
+    generation 2× to 3×: the picture changes within a few seconds each time, the overlay's LS pill follows, and Lossless
+    Scaling's own window never appears (agent.log/plugin log: no "its own window showed" line, or the window was hidden).

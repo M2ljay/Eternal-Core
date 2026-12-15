@@ -109,3 +109,65 @@ test("marks: the v6.1 polish check passes (locked geometry, one-colour mono, one
   const out = execFileSync(process.execPath, [join(plugin, "tools", "check-marks-v61.mjs")], { encoding: "utf8" });
   assert.match(out, /^marks v6\.1: OK/m);
 });
+
+// ---------- 3. Lossless Scaling in game ----------
+
+test("Lossless Scaling in game: words in Core's 12 languages, no plumbing, no warning about latency", () => {
+  const english = living.lsfgCopy("en");
+  for (const language of living.LSFG_LANGUAGES) {
+    const words = living.lsfgCopy(language);
+    for (const key of Object.keys(english)) {
+      assert.ok(typeof words[key] === "string" && words[key].length > 0, `${language}.${key}`);
+      assert.doesNotMatch(words[key], /Decky|Playhub|Settings\.xml|exception|latency|Latenz|latenza/i, `${language}.${key}`);
+    }
+  }
+});
+
+test("Lossless Scaling in game: the answer read safely, the steps, latency shown only when measured", () => {
+  const ok = { appId: 1091500, found: true, on: true, generation: "LSFG3", multiplier: "3x", multipliers: ["2x", "3x", "4x"], pill: "3x", ui: "none", latencyMs: null, ok: true };
+  const state = living.parseLsfgQuick(ok);
+  assert.deepEqual(state, ok);
+  assert.equal(living.nextMultiplier(state), "4x");
+  assert.equal(living.nextMultiplier({ ...state, multiplier: "4x" }), "2x", "it wraps");
+  const en = living.lsfgCopy("en");
+  assert.equal(living.lsfgValue(state, en), "On · 3×");
+  assert.equal(living.lsfgValue({ ...state, on: false }, en), "Off");
+  assert.equal(living.lsfgValue({ ...state, latencyMs: 9.6 }, en), "On · 3× · +10 ms", "a measured value is shown, never judged");
+  assert.deepEqual(living.lsfgRequest(state, "toggle"), { appId: 1091500, on: false });
+  assert.deepEqual(living.lsfgRequest(state, "multiplier"), { appId: 1091500, multiplier: "4x" });
+  assert.equal(living.lsfgRequest({ ...state, on: false }, "multiplier"), null);
+  assert.equal(living.lsfgRequest({ ...state, found: false }, "toggle"), null);
+  assert.equal(living.parseLsfgQuick({ ...ok, appId: 0 }), null);
+  assert.equal(living.parseLsfgQuick({ ...ok, latencyMs: -1 }).latencyMs, null);
+  assert.equal(living.parseLsfgQuick({ ...ok, ui: "<b>" }).ui, "unknown");
+  assert.deepEqual(living.parseLsfgQuick({ ...ok, multipliers: ["2x", "huge"] }).multipliers, ["2x"]);
+  assert.equal(living.parseLsfgQuick({ ...ok, found: false }).on, false);
+});
+
+test("Lossless Scaling in game: Quick Access > Core's rows, the relay, the pill follows, its window hidden, shipped copies", () => {
+  const rows = source("Core3507Lsfg.tsx");
+  assert.match(rows, /call<\[number\], unknown>\("core_lsfg_quick", appId\)/);
+  assert.match(rows, /call<\[Record<string, unknown>\], unknown>\("core_lsfg_quick_set", request\)/);
+  assert.match(rows, /recheckOverlayLsfg\(\);/, "the overlay's pill follows the change");
+  assert.match(rows, /if \(!state \|\| !state\.found\) return null;/, "only when Lossless Scaling is installed");
+  assert.doesNotMatch(rows, /#1A9FFF|#1a9fff|\bgold\b/i);
+  assert.match(source("ControlCenter.tsx"), /rows\.includes\("per-game"\) && game && game\.appId !== null \? <LsfgQuickRows appId=\{game\.appId\} locale=\{locale\} \/> : null/);
+  const overlay = source("coreQuickOverlay.ts");
+  assert.match(overlay, /lsfgRecheck = \(\) => \{ lastApp = -1; void check\(\); \};/);
+  const main = pluginFile("main.py");
+  assert.match(main, /async def core_lsfg_quick\(self, app_id=None\):/);
+  assert.match(main, /async def core_lsfg_quick_set\(self, request=None\):/);
+  assert.match(main, /if self\._running_app\(\) != app_id:\r?\n\s+return \{\*\*self\._lsfg_quick_answer\(app_id\), "ok": False, "result": "not-running"\}/, "only the running game");
+  assert.match(main, /ctypes\.windll\.user32\.ShowWindow\(wintypes\.HWND\(hwnd\), 0\)/, "its window is hidden, never clicked");
+  assert.doesNotMatch(main.slice(main.indexOf("def _ls_windows"), main.indexOf("async def core_lsfg_quick_set")), /SendInput|PostMessage|SendMessage|keybd_event|mouse_event|SetForegroundWindow/);
+  assert.match(main, /self\._ls_ui_watch\("game start", delays=\(3\.0, 8\.0, 15\.0\)\)/);
+  // The relays ship byte for byte.
+  for (const file of ["main.py", "quick_settings/core_game_settings.py"]) {
+    assert.ok(readFileSync(join(plugin, file)).equals(readFileSync(join(repoRoot, "Source/Playhub/Assets/GamingModeDeckyPlugin/gaming-mode", file))), `${file} shipped copy`);
+  }
+});
+
+test("Lossless Scaling in game: Python rules (tests/test_core3507_lsfg.py)", () => {
+  const run = execFileSync("python3", ["-m", "unittest", "tests/test_core3507_lsfg.py"], { cwd: plugin, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  void run;
+});
