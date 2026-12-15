@@ -1923,6 +1923,19 @@ function starsForArea(width, height) {
     return Math.max(STARFIELD_MIN_COUNT, Math.min(STARFIELD_MAX_COUNT, Math.round(area / STARFIELD_AREA_PER_STAR)));
 }
 const isNearStar = (index) => index % STARFIELD_NEAR_EVERY === 4;
+// 3.5.6 (item 1): a star's fill as the same "rgba(r,g,b,a.aaa)" string as before, built once per colour and alpha step
+// (three colours, a thousand steps) instead of once per star per frame.
+const rgbaCache = new Map();
+function rgbaOf$1(colour, alpha) {
+    const text = alpha.toFixed(3), key = colour + "|" + text;
+    let value = rgbaCache.get(key);
+    if (value === undefined) {
+        value = `rgba(${colour},${text})`;
+        if (rgbaCache.size < 8192)
+            rgbaCache.set(key, value);
+    }
+    return value;
+}
 function createStarfield(count = STARFIELD_MAX_COUNT, profile = "ui") {
     const stars = makeStars(count);
     const speed = profile === "show" ? STARFIELD_SHOW.speed : STARFIELD_SPEED;
@@ -1985,7 +1998,7 @@ function createStarfield(count = STARFIELD_MAX_COUNT, profile = "ui") {
                     context.stroke();
                 }
                 else {
-                    context.fillStyle = `rgba(${s.c},${a.toFixed(3)})`;
+                    context.fillStyle = rgbaOf$1(s.c, a);
                     context.beginPath();
                     context.arc(p.x, p.y, r, 0, Math.PI * 2);
                     context.fill();
@@ -4116,6 +4129,8 @@ function TbStarFilled (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"},"child":[]},{"tag":"path","attr":{"d":"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"},"child":[]},{"tag":"path","attr":{"d":"M8 11v-4a4 4 0 1 1 8 0v4"},"child":[]}]})(props);
 }function TbLayoutSidebarRight (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"},"child":[]},{"tag":"path","attr":{"d":"M15 4l0 16"},"child":[]}]})(props);
+}function TbLayoutNavbar (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"},"child":[]},{"tag":"path","attr":{"d":"M4 9l16 0"},"child":[]}]})(props);
 }function TbLayoutDashboard (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"path","attr":{"d":"M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"},"child":[]},{"tag":"path","attr":{"d":"M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"},"child":[]}]})(props);
 }function TbInfoCircle (props) {
@@ -4569,9 +4584,9 @@ function installSteamModeCommands(host, deps) {
 // 3.4.23 (AC12): "brightness", the paired TV's brightness slider under TV volume (only while the TV is paired).
 // 3.4.27 (AV11, Vonn): TV picture is part of Display (one row, one pane), so "tv" is no longer a row of its own, and
 // "brightness" is the one Brightness slider: the TV's while it is paired, else the software brightness (coreQam3427.ts).
-const QUICK_ROWS = ["header", "audio", "brightness", "toggles", "display", "overlay", "per-game", "usage", "controller"];
+const QUICK_ROWS = ["header", "audio", "brightness", "toggles", "display", "overlay", "overlay-look", "per-game", "usage", "controller"];
 function quickRows$1(state) {
-    return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame
+    return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "overlay-look" ? state.overlayLook === true : row === "per-game" ? state.perGame
         : row === "display" ? state.display === true || state.tv === true : row === "brightness" ? (state.brightness ?? state.tv) === true : true);
 }
 // 3.4.18 (V19, replacing the 3.4.17 2 x 2 grid of switches whose names were cut: "Mute mic", "HDR outp", ...; Vonn: symbols,
@@ -4599,6 +4614,10 @@ const OVERLAY_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 const OVERLAY_SOURCES = ["core", "steam"];
 const isOverlayCorner = (value) => OVERLAY_CORNERS.includes(value);
 const isOverlaySource = (value) => OVERLAY_SOURCES.includes(value);
+// 3.5.6 (the same lists as core3506.ts, kept here so this file stays pure; tests/core3506.test.mjs keeps them equal): the
+// top-edge strip's position and surface.
+const OVERLAY_ALIGNS_3506 = ["top-left", "top-center", "full-width"];
+const OVERLAY_SURFACES_3506 = ["glass", "amoled", "minimal"];
 // The frame limit: 0 on the slider is "unlimited" (null); otherwise 20 to 240 frames a second.
 const FRAME_LIMIT = { max: 240, lowest: 20 };
 const yes = (value) => value === true;
@@ -4623,7 +4642,11 @@ function parseCoreQuick(value) {
         const sources = Array.isArray(answer.overlay.sources) ? OVERLAY_SOURCES.filter(source => answer.overlay.sources.includes(source)) : [];
         out.overlay = { supported: yes(answer.overlay.supported) && known.length > 1, levels: known, level,
             corner: isOverlayCorner(answer.overlay.corner) ? answer.overlay.corner : "top-left",
-            source: isOverlaySource(answer.overlay.source) ? answer.overlay.source : "core", corners, sources };
+            source: isOverlaySource(answer.overlay.source) ? answer.overlay.source : "core", corners, sources,
+            align: OVERLAY_ALIGNS_3506.includes(answer.overlay.align) ? answer.overlay.align : "top-left",
+            surface: OVERLAY_SURFACES_3506.includes(answer.overlay.surface) ? answer.overlay.surface : "amoled",
+            aligns: Array.isArray(answer.overlay.aligns) ? OVERLAY_ALIGNS_3506.filter(align => answer.overlay.aligns.includes(align)) : [],
+            surfaces: Array.isArray(answer.overlay.surfaces) ? OVERLAY_SURFACES_3506.filter(surface => answer.overlay.surfaces.includes(surface)) : [] };
     }
     if (answer.game && typeof answer.game === "object") {
         const game = answer.game, supported = game.supported ?? {}, profile = game.profile ?? {};
@@ -4942,6 +4965,337 @@ function steamShortcutOverlay(host, appId) {
     };
 }
 
+// Eternal Core 3.5.6: performance and fixes from Vonn's 3.5.5 tours and Gemini's review of them (docs/eternal/CORE-UI.md,
+// "3.5.6 performance and fixes"). Evidence: work/tour355/a (UI tour), work/tour355/g (in-game tour), agent.log and
+// core-smoke.json of 14 Dec.
+//
+// Pure: no imports, no DOM types at run time; tests/core3506.test.mjs loads it alone. coreUi.ts, coreFocusStrip.ts,
+// coreUiTour.ts, coreUiChecks.ts, core3505Smoke.ts and CoreUiTourPanel.tsx use it.
+// ---- Item 1: the starfield's redraw rate ----
+// The tour's game pages drew the stars up to 115 times a second (game-steam-mods-2: stars-paint 36.8 ms/s): two surfaces
+// at the 60 fps cap on a 120 Hz TV. The field drifts at 0.022 depth a second, so 30 redraws a second look the same at rest.
+const STAR_UI_FPS = 30;
+// After a press (a focus move or a key) the stars hold still this long, like after a scroll (STAR_SCROLL_HOLD_MS), so
+// the frame goes to the page that moves.
+const STAR_INPUT_HOLD_MS = 180;
+// Whether a frame may draw the stars: at most `fps` a second (one millisecond of slack for the frame clock's jitter).
+function starFrameDue(now, last, fps = STAR_UI_FPS) {
+    if (last === undefined || !Number.isFinite(last))
+        return true;
+    return now - last >= 1000 / fps - 1;
+}
+// Whether the stars hold still now: a scroll or a press in the last hold window.
+function starsHeldByInput(seen) {
+    const scroll = seen.scrollHoldMs, input = seen.inputHoldMs;
+    return seen.now - seen.scrollAt < scroll || seen.now - seen.inputAt < input;
+}
+// ---- Items 2 and 4: the DOM pass in slices ----
+// A pass that follows the page (a DOM change, a resize, the settle passes after a route change, Core UI's first pass at
+// install) runs in slices of at most PASS_FRAME_BUDGET_MS, one slice a frame, so it never holds a frame for its whole
+// length (3.5.5: about 20 ms a pass on the Library, 248 ms for Core UI's install). A route change's own pass is never
+// sliced: it runs before the new page's first frame paints (3.4.22 Z23), so the page never shows Steam's look first.
+const PASS_FRAME_BUDGET_MS = 4;
+function passSliced(reason) {
+    return reason === "mutation" || reason === "has-budget" || reason === "resize" || reason === "install" || /-settle$/.test(reason);
+}
+function createSlicer(deps) {
+    let token = 0, handle, waiting = false;
+    const budget = deps.budgetMs ?? PASS_FRAME_BUDGET_MS;
+    const wrap = deps.wrap ?? (slice => slice());
+    const stop = () => { if (waiting && handle !== undefined) {
+        try {
+            deps.cancel?.(handle);
+        }
+        catch { /* Gone. */ }
+    } handle = undefined; waiting = false; };
+    return {
+        run(steps, done, sliced = true) {
+            stop();
+            const mine = ++token;
+            const slice = (first) => {
+                waiting = false;
+                handle = undefined;
+                if (mine !== token)
+                    return;
+                const start = deps.now();
+                let finished = false;
+                // The first slice runs inside the caller's own timing; a later one is wrapped (timed, its records dropped).
+                (first ? (work) => work() : wrap)(() => {
+                    for (;;) {
+                        let step;
+                        try {
+                            step = steps.next();
+                        }
+                        catch {
+                            step = { done: true, value: undefined };
+                        }
+                        if (step.done) {
+                            finished = true;
+                            break;
+                        }
+                        if (sliced && deps.now() - start >= budget)
+                            break;
+                    }
+                });
+                if (mine !== token)
+                    return;
+                if (finished) {
+                    try {
+                        done?.();
+                    }
+                    catch { /* The next pass. */ }
+                    return;
+                }
+                waiting = true;
+                handle = deps.later(() => slice(false));
+                if (handle === undefined) {
+                    waiting = false;
+                    slice(false);
+                }
+            };
+            slice(true);
+        },
+        cancel() { token++; stop(); },
+        pending: () => waiting,
+    };
+}
+function createDirtyQueue(deps) {
+    const queue = new Set();
+    const done = new WeakMap();
+    const budget = deps.budgetMs ?? PASS_FRAME_BUDGET_MS;
+    let handle, scheduled = false, disposed = false;
+    const connected = deps.connected ?? ((element) => element?.isConnected !== false);
+    const schedule = () => {
+        if (scheduled || disposed || !queue.size)
+            return;
+        scheduled = true;
+        handle = deps.frame(() => { scheduled = false; handle = undefined; flush(); });
+        if (handle === undefined && scheduled) {
+            scheduled = false;
+            flush();
+        }
+    };
+    function flush() {
+        const start = deps.now();
+        let worked = 0;
+        for (const element of [...queue]) {
+            queue.delete(element);
+            if (!element || typeof element !== "object" || !connected(element))
+                continue;
+            let key = "";
+            try {
+                key = String(deps.keyOf(element) ?? "");
+            }
+            catch {
+                key = "";
+            }
+            if (key && done.get(element) === key)
+                continue;
+            // `false`: not finished (a capsule still laying out), so it is not remembered and the next sighting does it again.
+            let finished = false;
+            try {
+                finished = deps.decorate(element);
+            }
+            catch {
+                finished = false;
+            }
+            if (key && finished !== false)
+                done.set(element, key);
+            worked++;
+            if (deps.now() - start >= budget)
+                break;
+        }
+        if (queue.size)
+            schedule();
+        return worked;
+    }
+    return {
+        add(element) { if (disposed || !element)
+            return; queue.add(element); schedule(); },
+        flush,
+        size: () => queue.size,
+        seen(element) { try {
+            const key = String(deps.keyOf(element) ?? "");
+            return !!key && done.get(element) === key;
+        }
+        catch {
+            return false;
+        } },
+        dispose() { disposed = true; queue.clear(); if (handle !== undefined) {
+            try {
+                deps.cancel?.(handle);
+            }
+            catch { /* Gone. */ }
+        } },
+    };
+}
+// A capsule's key for the guard: the app it shows (React's props carry it as appid / appId / app.appid), else its art.
+function capsuleKey(appid, art) {
+    const id = Number(appid);
+    if (Number.isFinite(id) && id > 0)
+        return `app:${Math.floor(id)}`;
+    const src = String(art ?? "");
+    return src ? `art:${src.slice(0, 300)}` : "";
+}
+// How long a panel's opaque-layer clear (up to 600 boxes and computed styles) is trusted before it is done again when
+// nothing inside the panel changed (a theme's stylesheet changes no element).
+const PANEL_CLEAR_RECHECK_MS = 3000;
+function recheckDue(last, now, every, dirty = false) {
+    return dirty || last === undefined || !(now - last < every);
+}
+// ---- Item 5a: the Library strip on Completed ----
+// libraryStrip3504 on library-completed-2: the strip's title was "" while the capture (taken later) shows "Milk inside a
+// bag of milk inside a bag of milk" (the check's own line cuts names at 40 characters; nothing was truncated on screen).
+// The open tab's key is its name and count (core3504.ts stripTabKey: "Completed|10"); Completed's count comes late (its
+// collection is Core's and fills after the tab shows), so the key changed under a cover that already named the strip:
+// the title was cleared and that cover, now "the previous tab's", was refused for STALE_TILE_MS (1.5 s), longer than every
+// re-read but the last. A key change that keeps the tab's name is the same tab: the title stays and nothing is refused.
+// Keys with no name (a row whose props were not read) still count a new count as a new tab (3.5.4's rule).
+function stripTabSwitched(previous, next) {
+    if (previous === undefined || previous === next)
+        return false;
+    const name = (key) => { const at = key.lastIndexOf("|"); return at < 0 ? key : key.slice(0, at); };
+    const before = name(previous), after = name(next);
+    if (before && after && before === after)
+        return false;
+    return true;
+}
+// A cover's name when neither Steam's overview nor the art's alt text has one: its own label (aria-label or title),
+// trimmed, never an id.
+function coverLabel(seen) {
+    for (const value of [seen.ariaLabel, seen.title]) {
+        const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+        if (text && !/^\d+$/.test(text))
+            return text.slice(0, 120);
+    }
+    return "";
+}
+// ---- Item 5b: the in-game Controller page and the stars check ----
+// The Control Map is plain #000000 by its spec (MARK-V-ACHIEVEMENTS.md, "zero starfield"), and every game-overlay
+// document is plain black while the game runs (3.4.28 BA5/BC4, data-core-ingame-still on its root). The stars check skips
+// a document carrying that marker instead of keying on the map's own element (3.5.5's exemption missed the overlay
+// document the check read: "div._3sa1NXudhvcc1U7HrlLdNQ._10UEltu4AI_3DLNZNxiwMb at 50%,30%").
+function starsExempt3506(root) { return root.stillMarked; }
+// ---- Item 5c: settle does not stall on images that never finish ----
+// game-steam-activity and game-steam-your-stuff waited the full 15.2 s for Steam's community images (2 and 13 still
+// loading) and so skipped their scroll walks. The rule lives in coreUiTour.ts (IMAGE_GRACE_MS, imagesNotWaitedFor), where
+// the settle judge is, so every loader of the tour keeps working.
+// ---- Item 5d: the tour's long tasks and its own captures ----
+// settings-core-notifications-6 "4 long tasks (4850 ms)", all "window:unknown", Core 0 ms; every long scroll walk had
+// about one ~1 s long task per capture (health-6 4/3350, display-5 3/2599, updates-5 2/2064). The walk pauses its
+// probe around a capture but dropped only tasks that started inside a pause, in each window's own clock; a capture's
+// task that starts just before the pause was counted. A task is now left out when it overlaps a pause (absolute time,
+// with CAPTURE_EDGE_MS of slack before it).
+const CAPTURE_EDGE_MS = 50;
+function overlapsGap(task, gaps, edge = CAPTURE_EDGE_MS) {
+    const from = Number(task.abs), to = from + (Number(task.duration) || 0);
+    if (!Number.isFinite(from))
+        return false;
+    return gaps.some(([a, b]) => to >= a - edge && from <= b);
+}
+// ---- Item 6: the update check's "plugins" step ----
+// 14 Dec: "plugins failed: plugins did not load; a plugin failed to load", from cec-remote (and Assemble) reporting
+// errors. Only Core's own plugins can fail the step: Core's (gaming-mode) and the Eternal companions. Another plugin that
+// fails to load is a warning that names it and never offers Undo update.
+const CORE_OWN_PLUGINS = [
+    "gaming-mode", "Playhub", "Core", "Playhub Gaming Mode",
+    "eternal-collector", "romm-dock", "The Collector", "RomM-Dock",
+    "eternal-mix", "Awesome Mix", "Now Playing Plus",
+    "eternal-forge", "Forge", "Nexus Mods",
+    "eternal-assemble", "Assemble", "Discord", "playhub-discord",
+    "eternal-armory", "Armory",
+];
+const pluginIdentity = (name) => String(name ?? "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+function isCoreOwnPlugin(name, own = CORE_OWN_PLUGINS) {
+    const id = pluginIdentity(name);
+    return !!id && own.some(item => pluginIdentity(item) === id);
+}
+// The step from Health's two plugin rows: Decky not loaded at all, or one of Core's own plugins failing, fails it; only
+// other plugins failing is a warning naming them ("cec-remote didn't load"); a failure that names no plugin fails (it
+// cannot be shown to be someone else's).
+function pluginsStep(rows, own = CORE_OWN_PLUGINS) {
+    const bad = rows.filter(row => row && (row.id === "plugin-failures" || row.id === "decky-plugins") && String(row.level ?? "").toLowerCase() === "attention");
+    if (!bad.length)
+        return { status: "ok" };
+    if (bad.some(row => row.id === "decky-plugins" && row.state === "not-loaded"))
+        return { status: "failed", reason: "plugins did not load" };
+    const names = [];
+    let unnamed = false;
+    for (const row of bad) {
+        const listed = Array.isArray(row.data?.plugins) ? row.data.plugins.map(item => String(item ?? "").trim()).filter(Boolean) : [];
+        if (!listed.length)
+            unnamed = true;
+        for (const name of listed)
+            if (!names.some(seen => pluginIdentity(seen) === pluginIdentity(name)))
+                names.push(name);
+    }
+    const ours = names.filter(name => isCoreOwnPlugin(name, own));
+    if (ours.length || unnamed)
+        return { status: "failed", reason: ours.length ? `${listNames(ours)} didn't load` : "a plugin failed to load" };
+    return { status: "warning", reason: `${listNames(names)} didn't load` };
+}
+function listNames(names) {
+    const shown = names.slice(0, 3).map(name => name.slice(0, 30));
+    return names.length > 3 ? `${shown.join(", ")} +${names.length - 3}` : shown.join(", ");
+}
+// ---- The performance overlay's top-edge strip (Gemini's consolidated bundle, section 3) ----
+// Modes stay the levels Off / FPS / Compact / Full (the agent's /core/quick "overlay", the user's setting since 3.4.8).
+// New beside them, in the same store (/core/quick overlayAlign, overlaySurface): where the strip docks and what is behind
+// its text. The agent draws it (LivePerformanceStrip in LivePerformanceCoreLook.cs).
+const OVERLAY_ALIGNS = ["top-left", "top-center", "full-width"];
+const OVERLAY_SURFACES = ["glass", "amoled", "minimal"];
+const isOverlayAlign = (value) => OVERLAY_ALIGNS.includes(value);
+const isOverlaySurface = (value) => OVERLAY_SURFACES.includes(value);
+// AMOLED by default: Glass's 78% tint is drawn without a blur (the HUD is a layered window, which Windows' backdrop
+// blur does not reach), so it costs the same; Minimal draws no plate at all.
+const DEFAULT_OVERLAY_SURFACE = "amoled";
+const DEFAULT_OVERLAY_LOOK = { align: "top-left", surface: DEFAULT_OVERLAY_SURFACE };
+function overlayLookOf(raw, fallback = DEFAULT_OVERLAY_LOOK) {
+    return { align: isOverlayAlign(raw?.align) ? raw.align : fallback.align, surface: isOverlaySurface(raw?.surface) ? raw.surface : fallback.surface };
+}
+// An LSFG multiplier as the backend answers it ("2x".."20x"), else "" (no pill).
+function lsfgPill(value) {
+    const text = typeof value === "string" ? value.trim() : "";
+    return /^(?:[2-9]|1[0-9]|20)x$/.test(text) ? text : "";
+}
+// How often the running game is looked at for a new LSFG profile (a property read; the backend is asked only when the
+// game changed).
+const LSFG_WATCH_MS = 3000;
+const LOOK_WORDS = {
+    en: ["Overlay style", "Position", "Surface", "Top left", "Top centre", "Full width", "Glass", "Minimal"],
+    it: ["Stile overlay", "Posizione", "Superficie", "In alto a sinistra", "In alto al centro", "Larghezza intera", "Vetro", "Minimale"],
+    es: ["Estilo de la superposición", "Posición", "Superficie", "Arriba a la izquierda", "Arriba al centro", "Ancho completo", "Cristal", "Mínimo"],
+    fr: ["Style de la surcouche", "Position", "Surface", "En haut à gauche", "En haut au centre", "Pleine largeur", "Verre", "Minimal"],
+    de: ["Overlay-Stil", "Position", "Oberfläche", "Oben links", "Oben mittig", "Volle Breite", "Glas", "Minimal"],
+    pt: ["Estilo da sobreposição", "Posição", "Superfície", "Em cima à esquerda", "Em cima ao centro", "Largura total", "Vidro", "Mínimo"],
+    uk: ["Стиль накладки", "Положення", "Поверхня", "Угорі ліворуч", "Угорі по центру", "На всю ширину", "Скло", "Мінімальний"],
+    ru: ["Стиль оверлея", "Положение", "Поверхность", "Вверху слева", "Вверху по центру", "Во всю ширину", "Стекло", "Минимальный"],
+    zh: ["叠加层样式", "位置", "背景", "左上", "顶部居中", "全宽", "玻璃", "极简"],
+    ja: ["オーバーレイのスタイル", "位置", "背景", "左上", "上部中央", "全幅", "ガラス", "ミニマル"],
+    ko: ["오버레이 스타일", "위치", "배경", "왼쪽 위", "위쪽 가운데", "전체 너비", "유리", "미니멀"],
+    hi: ["ओवरले शैली", "स्थान", "सतह", "ऊपर बाएँ", "ऊपर बीच में", "पूरी चौड़ाई", "ग्लास", "न्यूनतम"],
+};
+function overlayLookWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    const [look, align, surface, left, centre, full, glass, minimal] = LOOK_WORDS[language === "ua" ? "uk" : language] ?? LOOK_WORDS.en;
+    return { look, align, surface, aligns: { "top-left": left, "top-center": centre, "full-width": full }, surfaces: { glass, amoled: "AMOLED", minimal } };
+}
+// The in-game tour's line for one mode's capture: the strip's level, that it docks at the top edge and its height.
+// Heights in the agent's layout units (26 / 28 / 50), times the placement scale the rectangle carries.
+const STRIP_HEIGHT = { fps: 26, compact: 28, full: 50 };
+function stripModeVerdict(mode, hud, windowTop = 0) {
+    if (!hud || !hud.visible)
+        return { ok: false, line: `overlay ${mode}: not up` };
+    if (hud.level !== mode)
+        return { ok: false, line: `overlay ${mode}: up at ${hud.level ?? "?"}` };
+    if (!hud.rect)
+        return { ok: true, line: `overlay ${mode}: up (no rectangle read)` };
+    const [, top, width, height] = hud.rect, scale = height / STRIP_HEIGHT[mode];
+    const docked = Math.abs(top - windowTop) <= 1;
+    const ok = docked && scale >= 0.9 && scale <= 4.1;
+    return { ok, line: `overlay ${mode}: ${width}x${height} at top ${top}${docked ? " (docked)" : ` (not at the top edge ${windowTop})`}, scale ${scale.toFixed(2)}` };
+}
+
 // The browser-store key the upstream HUD runtime already reads at start ("steam": leave Steam's monitor alone).
 // Same text as quickSettings/livePerformanceRuntime.ts PERFORMANCE_SOURCE (a test keeps them equal).
 const PERFORMANCE_SOURCE_KEY = "playhub.performance-monitor.source";
@@ -4966,18 +5320,30 @@ function levelOfHud(state) {
     const detail = Number(state.detail);
     return detail <= 1 ? "fps" : detail >= 4 ? "full" : "compact";
 }
-function hudOptionsFor(level, corner) {
+function hudOptionsFor(level, corner, look) {
     const detail = detailFor(level);
-    return detail ? { enabled: true, detail, corner: cornerNumber(corner) } : { enabled: false, corner: cornerNumber(corner) };
+    const extra = { ...(look?.align ? { align: look.align } : {}), ...(look?.surface ? { surface: look.surface } : {}), ...(typeof look?.lsfg === "string" ? { lsfg: look.lsfg } : {}) };
+    return detail ? { enabled: true, detail, corner: cornerNumber(corner), ...extra } : { enabled: false, corner: cornerNumber(corner), ...extra };
 }
-// Does the HUD already show this level in this corner (so a sync needs no change)?
-function hudMatches(state, level, corner) {
+// Does the HUD already show this level in this corner (so a sync needs no change)? 3.5.6: and with this look and pill,
+// when the agent reports them (an agent before the strip reports neither and is not asked).
+function hudMatches(state, level, corner, look) {
     const now = levelOfHud(state);
     if (now === null)
         return false;
     if (level === "off")
         return now === "off";
-    return now === level && cornerOf(state.corner) === corner;
+    if (now !== level || cornerOf(state.corner) !== corner)
+        return false;
+    if (look && state.align !== undefined) {
+        if (look.align && state.align !== look.align)
+            return false;
+        if (look.surface && state.surface !== look.surface)
+            return false;
+        if (typeof look.lsfg === "string" && (lsfgPill(state.lsfg) || "") !== look.lsfg)
+            return false;
+    }
+    return true;
 }
 const LEVELS = ["off", "fps", "compact", "full"];
 function parseHud(raw) {
@@ -5098,7 +5464,9 @@ async function applySteamOverlayLevel(level, target) {
     }
 }
 // ---- 3.5.3: who draws it (the agent's /core/quick overlay.source and overlay.corner, remembered from its answers) ----
+// 3.5.6: and the top-edge strip's position and surface (core3506.ts OverlayLook), and the running game's LSFG pill.
 let chosen = null;
+let lsfgNow = "";
 function store$2(target) {
     try {
         return host$9()?.localStorage;
@@ -5113,7 +5481,7 @@ function rememberOverlay(choice, target) {
         return;
     const source = isOverlaySource(choice.source) ? choice.source : chosen?.source ?? "core";
     const corner = isOverlayCorner(choice.corner) ? choice.corner : chosen?.corner ?? "top-left";
-    chosen = { source, corner };
+    chosen = { source, corner, look: overlayLookOf(choice, chosen?.look ?? DEFAULT_OVERLAY_LOOK) };
     try {
         store$2()?.setItem?.(PERFORMANCE_SOURCE_KEY, storedSourceValue(source));
     }
@@ -5130,6 +5498,16 @@ function overlaySource(target) {
     }
 }
 const overlayCorner = () => chosen?.corner ?? "top-left";
+const overlayLook = () => ({ ...(chosen?.look ?? DEFAULT_OVERLAY_LOOK), lsfg: lsfgNow });
+// Only an agent that reports the strip's alignment is sent the look (an agent before 3.5.6 refuses unknown fields).
+function lookFor(driver) {
+    try {
+        return driver?.read()?.align !== undefined ? overlayLook() : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
 /** The level the chosen drawer shows now; null when it cannot tell. */
 function readOverlayLevel(target) {
     if (overlaySource() === "steam")
@@ -5176,9 +5554,10 @@ async function applyOverlayLevel(level, target, choice) {
             await driver.refresh();
         }
         catch { /* As last read. */ }
-        if (hudMatches(driver.read(), level, corner))
+        const look = lookFor(driver);
+        if (hudMatches(driver.read(), level, corner, look))
             return true;
-        return await driver.change(hudOptionsFor(level, corner));
+        return await driver.change(hudOptionsFor(level, corner, look));
     }
     catch {
         return false;
@@ -5193,7 +5572,7 @@ async function syncOverlay(answer, target) {
     if (overlaySource() === "core") {
         const driver = coreOverlayDriver();
         try {
-            if (driver && hudMatches(driver.read(), level, overlayCorner()))
+            if (driver && hudMatches(driver.read(), level, overlayCorner(), lookFor(driver)))
                 return true;
         }
         catch { /* Apply below. */ }
@@ -5211,6 +5590,51 @@ async function syncOverlay(answer, target) {
             return true;
     }
     return applyOverlayLevel(level);
+}
+// ---- 3.5.6: the LSFG pill follows the running game's own Lossless Scaling profile ----
+// Every LSFG_WATCH_MS the running game's id is read (a property, no call); when it changed, the backend says which
+// multiplier the game's profile turns on ("2x", or ""), and Core's overlay, when it is up and Core draws it, gets the pill.
+function watchOverlayLsfg(deps) {
+    let lastApp = -1, alive = true;
+    const check = async () => {
+        let app = 0;
+        try {
+            app = Number(deps.runningApp()) || 0;
+        }
+        catch {
+            app = 0;
+        }
+        if (app === lastApp)
+            return;
+        lastApp = app;
+        let pill = "";
+        if (app > 0) {
+            try {
+                const answer = await deps.lsfg(app);
+                pill = lsfgPill(answer?.lsfg);
+            }
+            catch {
+                pill = "";
+            }
+        }
+        if (!alive || pill === lsfgNow)
+            return;
+        lsfgNow = pill;
+        if (overlaySource() !== "core")
+            return;
+        const driver = coreOverlayDriver();
+        try {
+            const level = levelOfHud(driver?.read());
+            const look = lookFor(driver);
+            if (driver && look && level && level !== "off")
+                await driver.change({ ...hudOptionsFor(level, overlayCorner(), look) });
+        }
+        catch { /* The next game start. */ }
+    };
+    const every = deps.every ?? ((run, ms) => { const timer = setInterval(run, ms); return () => clearInterval(timer); });
+    const stop = every(() => { void check(); }, LSFG_WATCH_MS);
+    void check();
+    return () => { alive = false; stop(); };
 }
 
 // Eternal Core 3.5.5: the fixes from Vonn's 3.5.4 tours (docs/eternal/CORE-UI.md, "3.5.5 fixes").
@@ -5535,8 +5959,9 @@ async function readCoreQuick(signal) {
         void syncOverlay(answer.overlay).catch(() => false);
     return answer;
 }
+// 3.5.6: overlayAlign and overlaySurface, the top-edge strip's position and surface (core3506.ts), kept with the level.
 async function setCoreQuick(change) {
-    const choice = !!(change.overlay || change.overlayCorner || change.overlaySource);
+    const choice = !!(change.overlay || change.overlayCorner || change.overlaySource || change.overlayAlign || change.overlaySurface);
     if (choice) {
         overlayChoice++;
         overlayChoiceBusy++;
@@ -10496,6 +10921,13 @@ function pickCollectorRom(overviews, collections, exeOf) {
     }
     return best?.appid;
 }
+// 3.5.6 (item 5c): game-steam-activity and game-steam-your-stuff waited the full 15.2 s for Steam's community images (2
+// and 13 still loading) and so skipped their scroll walks. A page that has arrived, holds still and runs no animation is
+// ready IMAGE_GRACE_MS after it went quiet, whatever images are still loading; the capture notes how many.
+const IMAGE_GRACE_MS = 3000;
+function imagesNotWaitedFor(seen) {
+    return seen.reached && seen.pendingImages > 0 && seen.animations <= 0 && seen.quietForMs >= IMAGE_GRACE_MS && seen.waitedMs >= seen.minMs;
+}
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
 // finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
 // names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
@@ -10516,6 +10948,11 @@ function createSettle(options, startedAt) {
             const quiet = stableSince !== undefined && now - stableSince >= options.quietMs;
             if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs)
                 return { state: "settled", waitedMs: waited };
+            // 3.5.6 (item 5c): images that never finish (Steam's community art on a game's Activity and Your Stuff tabs) no
+            // longer hold an arrived, still page until the timeout: IMAGE_GRACE_MS after it went quiet it is captured, and the
+            // capture says how many were still loading.
+            if (stableSince !== undefined && imagesNotWaitedFor({ reached: sample.reached, pendingImages: sample.pendingImages, animations: sample.animations, quietForMs: now - stableSince, waitedMs: waited, minMs: options.minMs }))
+                return { state: "settled", waitedMs: waited, imagesPending: sample.pendingImages };
             if (waited >= options.timeoutMs)
                 return { state: "timeout", waitedMs: waited, reason: settleReason(last),
                     imagesOnly: sample.reached && sample.pendingImages > 0 && sample.animations <= 0 && quiet };
@@ -10547,7 +10984,7 @@ async function waitForSettle(sample, options, clock, cancelled = () => false) {
         }
         const verdict = judge.push(current, clock.now());
         if (verdict.state === "settled")
-            return { ok: true, waitedMs: verdict.waitedMs };
+            return { ok: true, waitedMs: verdict.waitedMs, ...(verdict.imagesPending ? { imagesPending: verdict.imagesPending } : {}) };
         if (verdict.state === "timeout")
             return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs, imagesOnly: verdict.imagesOnly };
         await clock.wait(options.pollMs);
@@ -11183,6 +11620,9 @@ async function runTour(deps) {
         const noted = arrived && step.note ? safe$c(step.note, null) : null;
         if (noted)
             notes.push(noted);
+        // 3.5.6 (item 5c): captured without waiting for images that were still loading (Steam's own network art).
+        if (settled.ok && settled.imagesPending)
+            notes.push(`${settled.imagesPending} image(s) still loading, not waited for`);
         const softly = !settled.ok && !arrived && step.soft ? safe$c(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
         if (!settled.ok && arrived && settled.imagesOnly) {
             notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
@@ -12506,6 +12946,24 @@ async function inGameSteps(deps, h) {
             const steamLine = `perfOverlay3502: ${verdict.ok ? verdict.where : `${verdict.why}; ${verdict.where}`}`;
             return { failure: core.ok ? null : core.line.slice(0, 200), warning: `${core.line}; ${steamLine}`.slice(0, 400), capture: true };
         });
+        // 3.5.6: the top-edge strip captured at FPS and Compact too (Full is the page above), each docked at the top edge.
+        if (game.perfOverlayMode) {
+            for (const mode of ["fps", "compact"]) {
+                await page(`${INGAME_PERF_KEY}-${mode}`, `In game: performance overlay (${mode === "fps" ? "FPS" : "Compact"})`, async () => {
+                    let seen;
+                    try {
+                        seen = await game.perfOverlayMode(mode);
+                    }
+                    catch {
+                        seen = undefined;
+                    }
+                    await snap(`tour: performance overlay ${mode}`);
+                    const verdict = stripModeVerdict(mode, seen?.hud);
+                    h.log(`in-game pass: ${verdict.line}`);
+                    return { failure: verdict.ok ? null : verdict.line.slice(0, 200), warning: verdict.ok ? verdict.line.slice(0, 200) : null, capture: true };
+                });
+            }
+        }
         try {
             await game.perfOverlayRestore?.();
         }
@@ -13004,8 +13462,10 @@ catch {
 } };
 // A new open tab: the title is cleared at once and the cover that named the previous tab is refused while it is still
 // connected (for STALE_TILE_MS at most), so only this tab's focused cover names it.
+// 3.5.6 (item 5a): a new count under the same tab name (Library > Completed's count arrives after the tab shows) is the
+// same tab: the key is updated, the title kept and its cover not refused (core3506.ts stripTabSwitched).
 function tabChanged(strip, state, key) {
-    if (state.tabKey !== undefined) {
+    if (state.tabKey !== undefined && stripTabSwitched(state.tabKey, key)) {
         setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), "");
         state.changed = true;
         state.stale = state.named;
@@ -13140,7 +13600,8 @@ function setFocusStripTitle(doc, tile, overviewOf) {
     catch {
         alt = "";
     }
-    const title = tile ? titleOf(propsChain(tile), overviewOf, alt) : "";
+    // 3.5.6 (item 5a): a cover with neither an overview name nor alt text is named by its own label.
+    const title = tile ? titleOf(propsChain(tile), overviewOf, alt) || coverLabel({ ariaLabel: tile.getAttribute?.("aria-label"), title: tile.getAttribute?.("title") }) : "";
     // 3.5.4 (a): the previous tab's cover (still connected for a frame) never names the new tab: the title stays cleared
     // and is read again shortly, until this tab's focused cover names it.
     for (const strip of strips) {
@@ -28199,6 +28660,10 @@ function createCoreUi(deps) {
     let loop, last, timer, disposed = false;
     // 3.4.20 (X10): when a page last scrolled (deps.now); the stars hold still while a page scrolls (STAR_SCROLL_HOLD_MS).
     let lastScrollAt = Number.NEGATIVE_INFINITY;
+    // 3.5.6 (item 1): when a press last moved the focus or a key went down in a Core-styled document; the stars hold still
+    // STAR_INPUT_HOLD_MS after it, so a D-pad burst gets the frames.
+    let lastInputAt = Number.NEGATIVE_INFINITY;
+    const inputWatch = new Map();
     // 3.4.28 (AW7/AX1, core3428Perf.ts): why the running pass runs ("" for a direct sync), and the Library catch-up a pass
     // that landed mid-scroll left behind (when it was first left, its poll timer).
     let passReason = "", libraryCatchUpSince, libraryCatchUpTimer;
@@ -28340,11 +28805,23 @@ function createCoreUi(deps) {
         }
         catch { /* Logging is best effort. */ }
     }
+    // 3.5.6 (item 4): which class maps (and how many keys each) the last sheet was built from.
+    let builtMapsKey = "";
+    const mapsKey = (maps) => {
+        try {
+            return Object.keys(maps ?? {}).sort().map(name => { const map = maps[name] ?? {}; let size = 0; for (const key in map)
+                size += key.length + String(map[key] ?? "").length; return `${name}:${Object.keys(map).length}:${size}`; }).join(",");
+        }
+        catch {
+            return String(Math.random());
+        }
+    };
     function stylesheet() {
         // 3.4.22 (Z22): a class newly learned for the stylesheet (coreLearnedClasses.ts) rebuilds it once, event-driven.
         if (sheet && learnedRevision() !== sheetLearned) {
             sheet = undefined;
             builds = 0;
+            builtMapsKey = "";
         }
         sheetLearned = learnedRevision();
         // Steam builds some class maps late, and Decky 4 fills its scope lists after start: rebuild until every
@@ -28355,10 +28832,19 @@ function createCoreUi(deps) {
         let next;
         try {
             const found = findCoreUiMapsDetailed(deps.ui);
-            next = buildCoreUiCss(found.maps, { mark: deps.mark ?? deps.wordmark });
-            next.routes = found.routes;
-            next.candidates = found.candidates;
-            next.ambiguous = found.ambiguous;
+            // 3.5.6 (item 4): while some class map is missing, the 1 s tick asked for a new sheet every second (up to MAX_BUILDS
+            // times), and each build is the whole sheet (about 50-140 ms in a test run). The same maps make the same sheet:
+            // it is built again only when Steam's maps changed.
+            const key = mapsKey(found.maps);
+            if (sheet && key === builtMapsKey)
+                next = sheet;
+            else {
+                builtMapsKey = key;
+                next = buildCoreUiCss(found.maps, { mark: deps.mark ?? deps.wordmark });
+                next.routes = found.routes;
+                next.candidates = found.candidates;
+                next.ambiguous = found.ambiguous;
+            }
         }
         catch {
             next = undefined;
@@ -29927,6 +30413,22 @@ function createCoreUi(deps) {
         if (entry.frame === undefined)
             run();
     }
+    // 3.5.6 (item 1): a press in this document (a focus move, a key) holds the stars still for STAR_INPUT_HOLD_MS.
+    function watchInput(doc) {
+        if (inputWatch.has(doc))
+            return;
+        const handler = () => { lastInputAt = deps.now(); };
+        try {
+            doc.addEventListener("focusin", handler, { capture: true, passive: true });
+            doc.addEventListener("keydown", handler, { capture: true, passive: true });
+            inputWatch.set(doc, () => { try {
+                doc.removeEventListener("focusin", handler, true);
+                doc.removeEventListener("keydown", handler, true);
+            }
+            catch { /* Gone. */ } });
+        }
+        catch { /* The stars hold for scrolls only. */ }
+    }
     function watchHasFocus(doc) {
         const entry = hasState.get(doc);
         if (!entry || entry.focus || !sheet?.hasMarks?.some(mark => mark.focus))
@@ -29960,6 +30462,53 @@ function createCoreUi(deps) {
         catch { /* Gone. */ }
         hasState.delete(doc);
     }
+    // 3.5.6 (item 2): per document, the covers waiting for their corner-badge scan (markCoverBadges), keyed by their art.
+    const badgeQueues = new Map();
+    function badgeQueueFor(doc) {
+        let queue = badgeQueues.get(doc);
+        if (!queue) {
+            const view = doc.defaultView;
+            queue = createDirtyQueue({
+                now: deps.now,
+                frame: run => { try {
+                    return typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(() => perfTime("library-badges", run)) : undefined;
+                }
+                catch {
+                    return undefined;
+                } },
+                cancel: handle => { try {
+                    view?.cancelAnimationFrame?.(handle);
+                }
+                catch { /* Gone. */ } },
+                keyOf: box => capsuleKey(undefined, box?.querySelector?.("img")?.getAttribute?.("src")),
+                // Done only once the capsule has a size (one still laying out is scanned again when next seen).
+                decorate: box => { markCoverBadges([box]); try {
+                    const r = box.getBoundingClientRect?.();
+                    return !!r && r.width > 0 && r.height > 0;
+                }
+                catch {
+                    return false;
+                } },
+            });
+            badgeQueues.set(doc, queue);
+        }
+        return queue;
+    }
+    function queueCapsules(doc, node, capsule) {
+        if (node?.nodeType !== 1)
+            return;
+        try {
+            const queue = badgeQueueFor(doc);
+            const own = node.matches?.(capsule) ? node : node.closest?.(capsule);
+            if (own) {
+                queue.add(own);
+                return;
+            }
+            for (const box of Array.from(node.querySelectorAll?.(capsule) ?? []).slice(0, 24))
+                queue.add(box);
+        }
+        catch { /* The once-a-second sweep. */ }
+    }
     function observe(doc) {
         if (observers.has(doc))
             return;
@@ -29987,6 +30536,7 @@ function createCoreUi(deps) {
             });
             const observer = new Observer((records) => {
                 perfCount("ui-observer");
+                notePanelChanges(doc, records); // 3.5.6 (item 2)
                 // 3.4.22 (Z1, Z23, Z29): something new on the page (a dialog, a menu, a page's late part) asks for a DOM pass,
                 // event-driven instead of the one-second loop. The Library grid's own churn (virtualized covers added and
                 // removed on every scroll step) never does: nothing in the pass is needed for a cover scrolled in.
@@ -30023,12 +30573,27 @@ function createCoreUi(deps) {
                     markHasSoon(doc, undefined, subtrees.length < 64 ? { subtrees, chains } : undefined);
                 // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
                 // what it scanned), at most once a second, never the whole pass.
-                if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => scroller.contains?.(record.target)))) {
-                    badgesPending = true;
-                    later(() => { badgesPending = false; perfTime("library-badges", () => { try {
-                        markCoverBadges(Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${lastDom.capsule}`)).slice(0, 120));
+                // 3.5.6 (item 2): the covers a change added are queued (badgeQueue: worked off at the next frame within the frame
+                // budget, a cover already done for the same art skipped), and every rendered cover at most once a second, so a
+                // cover Steam's virtualised grid recycled in place (new art, same element) is done again too.
+                if (lastDom.capsule && libraryScrollers.size) {
+                    const capsule = lastDom.capsule;
+                    let grid = false;
+                    for (const record of records) {
+                        if (!record?.addedNodes?.length || ![...libraryScrollers].some(scroller => scroller.contains?.(record.target)))
+                            continue;
+                        grid = true;
+                        for (let i = 0; i < record.addedNodes.length && i < 32; i++)
+                            queueCapsules(doc, record.addedNodes[i], capsule);
                     }
-                    catch { /* Steam's badges stay. */ } }); }, 1000);
+                    if (grid && !badgesPending) {
+                        badgesPending = true;
+                        later(() => { badgesPending = false; try {
+                            for (const box of Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${capsule}`)).slice(0, 120))
+                                badgeQueueFor(doc).add(box);
+                        }
+                        catch { /* Steam's badges stay. */ } }, 1000);
+                    }
                 }
                 // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
                 if (!added && lastDom.contextMenu && records.some(record => record?.addedNodes?.length))
@@ -30135,7 +30700,9 @@ function createCoreUi(deps) {
         if (disposed || !deps.setting.get())
             return;
         const now = Number.isFinite(time) ? time : deps.now();
-        if (last !== undefined && now - last < 1000 / STARFIELD_FPS - 1) {
+        // 3.5.6 (item 1): at most STAR_UI_FPS redraws a second (was STARFIELD_FPS, 60: up to 115 paints a second with two
+        // surfaces on a game page).
+        if (!starFrameDue(now, last, STAR_UI_FPS)) {
             loop = deps.frame.request(frame);
             return;
         }
@@ -30171,7 +30738,8 @@ function createCoreUi(deps) {
             surface.still = false;
             // 3.4.20 (X10): while a page scrolls the stars hold still (the canvas keeps its place, no redraw), so the frame
             // goes to the scrolling grid; they fly on once it stops.
-            if (deps.now() - lastScrollAt < STAR_SCROLL_HOLD_MS) {
+            // 3.5.6 (item 1): and for STAR_INPUT_HOLD_MS after a press (a focus move or a key).
+            if (starsHeldByInput({ now: deps.now(), scrollAt: lastScrollAt, inputAt: lastInputAt, scrollHoldMs: STAR_SCROLL_HOLD_MS, inputHoldMs: STAR_INPUT_HOLD_MS })) {
                 place(surface);
                 moving = true;
                 view ?? (view = surface.doc.defaultView);
@@ -30238,6 +30806,24 @@ function createCoreUi(deps) {
         }
         catch { /* Already gone with its window. */ }
         surfaces.delete(surface.element);
+    }
+    // 3.5.6 (item 2): when each panel's opaque layers were last cleared, and the panels something changed inside since.
+    const panelCleared = new WeakMap();
+    const panelDirty = new WeakSet();
+    function notePanelChanges(doc, records) {
+        for (const surface of surfaces.values()) {
+            if (!surface.host.panel || surface.doc !== doc || panelDirty.has(surface.element))
+                continue;
+            for (const record of records) {
+                try {
+                    if (record?.target && (surface.element === record.target || surface.element.contains(record.target))) {
+                        panelDirty.add(surface.element);
+                        break;
+                    }
+                }
+                catch { /* Next. */ }
+            }
+        }
     }
     function attach(doc, hosts, screenWidth = 0) {
         if (!hosts.length)
@@ -30381,12 +30967,17 @@ function createCoreUi(deps) {
                     }
                     diagnostics.full[host.id] = result;
                 }
-                if (view && host.panel && shown(surface)) {
+                // 3.5.6 (item 2, pass-attach 11.3 ms/s on Settings > Core > Controller): the panel's layers are looked at again
+                // only when something inside it changed (panelDirty, from the mutation observer) or PANEL_CLEAR_RECHECK_MS passed
+                // (a theme's stylesheet changes no element); up to 600 boxes and computed styles a pass before.
+                if (view && host.panel && recheckDue(panelCleared.get(element), deps.now(), PANEL_CLEAR_RECHECK_MS, panelDirty.has(element)) && shown(surface)) {
                     // Large opaque layers inside the panel (Decky's plugin panels, CSS Loader's grey area) go clear.
                     try {
                         clearOpaqueLayers(element, view);
                     }
                     catch { /* Left as Steam had it. */ }
+                    panelCleared.set(element, deps.now());
+                    panelDirty.delete(element);
                 }
                 // A held-still surface that moved or scrolled is painted again in its new place.
                 if (place(surface))
@@ -30632,16 +31223,47 @@ function createCoreUi(deps) {
         perfTime(`pass-${name}`, work);
     }
     catch { /* The part keeps Steam's look. */ } };
-    function sync() {
+    // 3.5.6 (items 2 and 4): a sliced pass's later slices, one a frame, each timed as "ui-pass"; the records its own writes
+    // caused are dropped after each, as after a whole pass.
+    const passSlicer = createSlicer({
+        now: deps.now,
+        later: run => { try {
+            return deps.frame.request(() => run());
+        }
+        catch {
+            return undefined;
+        } },
+        cancel: handle => { try {
+            deps.frame.cancel(handle);
+        }
+        catch { /* Gone. */ } },
+        wrap: slice => {
+            try {
+                perfTime("ui-pass", slice);
+            }
+            finally {
+                perfCount("ui-pass:slice");
+                for (const observer of observers.values()) {
+                    try {
+                        observer.takeRecords?.();
+                    }
+                    catch { /* Gone. */ }
+                }
+            }
+        },
+    });
+    function sync(sliced = false) {
         if (disposed)
             return;
+        passSlicer.cancel(); // 3.5.6: a pass does everything again; one still in slices stops.
         if (!deps.setting.get()) {
             teardown();
             return;
         }
-        const current = stylesheet();
-        if (!current || !current.css)
+        const built = stylesheet();
+        if (!built || !built.css)
             return;
+        const current = built;
         field ?? (field = sharedStarfield());
         let docs = [];
         try {
@@ -30743,6 +31365,16 @@ function createCoreUi(deps) {
                 catch { }
                 keeperWatch.delete(doc);
             }
+        for (const [doc, stop] of inputWatch)
+            if (!docs.includes(doc)) {
+                stop();
+                inputWatch.delete(doc);
+            } // 3.5.6 (item 1)
+        for (const [doc, queue] of badgeQueues)
+            if (!docs.includes(doc)) {
+                queue.dispose();
+                badgeQueues.delete(doc);
+            } // 3.5.6 (item 2)
         for (const [doc, stop] of playBarStillWatch)
             if (!docs.includes(doc)) {
                 try {
@@ -30752,6 +31384,11 @@ function createCoreUi(deps) {
                 playBarStillWatch.delete(doc);
             }
         const guardSeen = [];
+        // 3.5.6 (items 2 and 4): first, every document gets the sheet, the root's attributes and the :has() marks in this task,
+        // so no page shows Steam's look; the rest of the pass (the parts below) runs in slices of PASS_FRAME_BUDGET_MS when it
+        // follows the page (core3506.ts passSliced), one slice a frame, and all at once otherwise.
+        const heads = new Map();
+        const reasonNow = passReason;
         for (const doc of docs) {
             try {
                 let style = styles.get(doc);
@@ -30864,12 +31501,30 @@ function createCoreUi(deps) {
                 const guardStart = deps.now();
                 // 3.4.24 (AD1): the sheet's :has() marks, after the page's own attributes (the marks' queries read them).
                 markHas(doc);
+                heads.set(doc, { style, route, guardKey, spent: deps.now() - guardStart });
+            }
+            catch { /* A Steam popup may close while it is being styled. */ }
+        }
+        function* docPass(doc, head) {
+            const { style, route, guardKey } = head;
+            let spent = head.spent, mark = deps.now();
+            try {
                 phase("attach", () => { attach(doc, current.hosts, screenWidth); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 observe(doc);
                 watchGameView(doc, current.dom ?? {});
                 const dom = current.dom ?? {};
                 lastDom = dom;
                 phase("context-menus", () => { relabelContextMenus(doc, dom.contextMenu); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
                 // 3.5.4 (item 4): every part of the pass is timed on its own, so the tour's "top costs" line names it.
                 phase("labels", () => {
@@ -30892,7 +31547,17 @@ function createCoreUi(deps) {
                         }
                         catch { /* Settings stays as Steam draws it. */ }
                     });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("chrome", () => { tagChrome(doc, dom); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("watchers", () => {
                     watchScroll(doc, dom);
                     watchHomeScreens(doc, dom);
@@ -30919,17 +31584,37 @@ function createCoreUi(deps) {
                 }
                 catch { /* Steam's own scrolling stands. */ }
                 phase("home-tabs", () => { alignHomeTabs(doc, dom); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("wide", () => { markWide(doc, dom, screenWidth); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 // 3.4.28 (AW7/AX1): a settle, mutation or resize pass while the Library scrolls leaves its layout reads (the
                 // tiles' boxes, the grid's computed style, the strip, the cover badges, the cover-bar scan) to one catch-up once
                 // the scrolling stops: mid-scroll each read is a forced layout of the grid Steam is still adding rows to.
-                const holdLibrary = deferLibraryWork3428({ reason: passReason, route, now: deps.now(), scrollAt: lastScrollAt });
+                const holdLibrary = deferLibraryWork3428({ reason: reasonNow, route, now: deps.now(), scrollAt: lastScrollAt });
                 if (holdLibrary)
                     libraryCatchUp3428();
                 else
                     phase("library", () => { markLibrary(doc, dom, route); });
                 phase("game", () => { markGamePage(doc, dom, route); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("tabs", () => { markTabRows(doc, dom); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("game-hero", () => {
                     if (route === "library")
                         markGameHero(doc, dom, String(read$4(() => deps.route?.()) ?? ""));
@@ -30939,6 +31624,11 @@ function createCoreUi(deps) {
                         markStatsRow(doc, dom);
                 });
                 phase("media", () => { markMediaPage(doc, dom); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 noteHomeFirst(doc);
                 phase("qam", () => {
                     markQuickAccess(doc, dom);
@@ -30964,6 +31654,11 @@ function createCoreUi(deps) {
                     }
                     catch { /* Steam's bar stays. */ }
                 } });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 // 3.5.2: Library > Completed's covers crowned (the root's marker), and the rarity ladder on a game page's achievements
                 // (Steam's cards by their share line, The Collector's ROM rows) (core3502Achievements.ts).
                 phase("achievements", () => {
@@ -30980,6 +31675,11 @@ function createCoreUi(deps) {
                     }
                     catch { /* Steam's and The Collector's look stays. */ }
                 });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
                 if (dom.toast) {
                     try {
@@ -30989,64 +31689,104 @@ function createCoreUi(deps) {
                     catch { /* Shown as Steam draws it. */ }
                 }
                 phase("downloads", () => { markDownloadsIdle(doc, dom); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 // 3.4.20 (X20): the Steam menu's Downloads row, for its percentage pill.
                 phase("menu-downloads", () => { try {
                     markMenuDownloadsRow(doc, dom.menuItem, window[Symbol.for("core.ui.steamMenuItems")]);
                 }
                 catch { /* No pill. */ } });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("fallback", () => { fallbackLook(doc, route, screenWidth); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 watchQamRail(doc);
                 watchWrap(doc);
                 watchSettingsNav(doc);
                 phase("logo", () => { reserveLogo(doc, dom); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("decorate", () => { try {
                     deps.decorate?.(doc, dom);
                 }
                 catch { /* The Library keeps Steam's look. */ } });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
                 phase("top-bar-note", () => { noteTopBar(doc, current.maps); });
+                {
+                    spent += deps.now() - mark;
+                    yield;
+                    mark = deps.now();
+                }
                 // 3.4.24 (AD1): focus-state :has() marks follow the focus (after the page's own focus watches).
                 watchHasFocus(doc);
-                if (guardKey)
-                    spendGuard(doc, guardKey, deps.now() - guardStart);
+                watchInput(doc);
             }
             catch { /* A Steam popup may close while it is being styled. */ }
+            if (guardKey)
+                spendGuard(doc, guardKey, spent + deps.now() - mark);
         }
-        noteSettingsGuard(guardSeen);
-        // 3.5.5 (item 2, the 3.5.4 tour's top Library cost "pass-qam-size 23.9 ms/s (library-completed)"): Quick Access's
-        // sizing measures its placeholder in the main window (getBoundingClientRect), a forced layout of the Library grid
-        // Steam is still adding rows to, on every pass with Quick Access closed. It runs now only while Quick Access is open,
-        // when a Quick Access panel Core has not sized appears, or when a window's size changed (qamSizeDue); the open itself
-        // sizes at once (watchSideMenu).
-        if (qamSizeNeeded(docs, current.dom ?? {}))
-            phase("qam-size", () => { try {
-                sizeQam(docs, current.dom ?? {});
+        function* docPasses() { for (const doc of docs) {
+            const head = heads.get(doc);
+            if (head)
+                yield* docPass(doc, head);
+        } }
+        const finish = () => {
+            noteSettingsGuard(guardSeen);
+            // 3.5.5 (item 2, the 3.5.4 tour's top Library cost "pass-qam-size 23.9 ms/s (library-completed)"): Quick Access's
+            // sizing measures its placeholder in the main window (getBoundingClientRect), a forced layout of the Library grid
+            // Steam is still adding rows to, on every pass with Quick Access closed. It runs now only while Quick Access is open,
+            // when a Quick Access panel Core has not sized appears, or when a window's size changed (qamSizeDue); the open itself
+            // sizes at once (watchSideMenu).
+            if (qamSizeNeeded(docs, current.dom ?? {}))
+                phase("qam-size", () => { try {
+                    sizeQam(docs, current.dom ?? {});
+                }
+                catch { /* Quick Access keeps Steam's width. */ } });
+            phase("sweep", () => { sweep(docs); });
+            const counts = {};
+            for (const surface of surfaces.values())
+                counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
+            diagnostics.hosts = counts;
+            phase("orbs-update", () => { updateOrbs(); });
+            phase("probe", () => { try {
+                deps.probe?.tick(docs);
             }
-            catch { /* Quick Access keeps Steam's width. */ } });
-        phase("sweep", () => { sweep(docs); });
-        const counts = {};
-        for (const surface of surfaces.values())
-            counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
-        diagnostics.hosts = counts;
-        phase("orbs-update", () => { updateOrbs(); });
-        phase("probe", () => { try {
-            deps.probe?.tick(docs);
-        }
-        catch { /* The snapshot is diagnostics only. */ } });
-        if (!unpin && deps.pinPrompts && pinTries < 120) {
-            pinTries++;
-            try {
-                unpin = deps.pinPrompts();
+            catch { /* The snapshot is diagnostics only. */ } });
+            if (!unpin && deps.pinPrompts && pinTries < 120) {
+                pinTries++;
+                try {
+                    unpin = deps.pinPrompts();
+                }
+                catch {
+                    unpin = undefined;
+                }
+                if (!unpin && pinTries === 120)
+                    logOnce("prompts", "[Core UI] Steam's navigation source was not found; button hints follow Steam's own choice");
             }
-            catch {
-                unpin = undefined;
-            }
-            if (!unpin && pinTries === 120)
-                logOnce("prompts", "[Core UI] Steam's navigation source was not found; button hints follow Steam's own choice");
-        }
-        wake();
+            wake();
+        };
+        passSlicer.run(docPasses(), finish, sliced);
     }
     function teardown() {
+        passSlicer.cancel(); // 3.5.6
         for (const doc of [...styles.keys()]) {
             try {
                 doc.getElementById(ACHIEVEMENTS_SHEET_ID)?.remove();
@@ -31145,6 +31885,12 @@ function createCoreUi(deps) {
             catch { }
         }
         keeperWatch.clear();
+        for (const stop of inputWatch.values())
+            stop(); // 3.5.6 (item 1)
+        inputWatch.clear();
+        for (const queue of badgeQueues.values())
+            queue.dispose(); // 3.5.6 (item 2)
+        badgeQueues.clear();
         for (const stop of playBarStillWatch.values()) {
             try {
                 stop();
@@ -31343,7 +32089,7 @@ function createCoreUi(deps) {
         lastPassAt = deps.now();
         passReason = reason; // 3.4.28 (AW7/AX1)
         try {
-            perfTime("ui-pass", sync);
+            perfTime("ui-pass", () => sync(deps.slice === true && passSliced(reason)));
         }
         finally {
             passReason = "";
@@ -31490,7 +32236,8 @@ function createCoreUi(deps) {
     const sideTimer = deps.every.start(watchSideMenu, 150);
     const routeTimer = deps.every.start(watchRoute, ROUTE_WATCH_MS);
     lastRoute = String(read$4(() => deps.route?.()) ?? "");
-    sync();
+    // 3.5.6 (item 4): Core UI's first pass: the sheet and the root's marks on every document now, the rest in slices.
+    sync(deps.slice === true && passSliced("install"));
     lastPassAt = deps.now();
     return {
         sync,
@@ -31762,6 +32509,7 @@ function installCoreUi(options) {
             return Number.isFinite(id) && id > 0;
         },
         frame: { request: (callback, view) => frameIn(host, view, callback), cancel: handle => handle?.cancel?.() },
+        slice: true, // 3.5.6 (items 2 and 4)
         every: { start: (callback, ms) => host.setInterval(callback, ms), stop: handle => host.clearInterval(handle) },
         now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
         log: message => console.info(message),
@@ -36501,6 +37249,14 @@ function checkStars(doc) {
     const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
     if (!view || !(width > 0) || !(height > 0) || typeof doc.elementsFromPoint !== "function")
         return [];
+    // 3.5.6 (item 5b, the 3.5.5 in-game tour's ingame-controller "no stars at 50%,30%"): a game overlay's document is plain
+    // black while the game runs (3.4.28 BA5/BC4: Core's marker data-core-ingame-still on its root), the Control Map
+    // included (#000000, "zero starfield", MARK-V-ACHIEVEMENTS.md). No stars are asked for there.
+    try {
+        if (starsExempt3506({ stillMarked: doc.documentElement?.hasAttribute?.("data-core-ingame-still") === true }))
+            return [{ id: "stars", ok: true, where: "game overlay: plain black by design" }];
+    }
+    catch { /* Checked below. */ }
     // 3.5.4 (the 3.5.3 in-game tour, ingame-controller: "a black background with no stars at 50%,30%"): the Control Map
     // (Core's card in the overlay's menu, plain #000000 by Gemini's spec, pointer-events: none) is black by design; a
     // point under it is not asked for stars.
@@ -42022,6 +42778,30 @@ const inGameTourControl3426 = {
         log$3(`${IN_GAME_LOG}: performance overlay at Full: ${verdict.where}${verdict.why ? ` (${verdict.why})` : ""}`);
         return seen;
     },
+    // 3.5.6: Core's overlay at one mode for the in-game pass's FPS and Compact captures (perfOverlayRestore puts the user's
+    // level back after them, as after Full).
+    async perfOverlayMode(level) {
+        let applied = false;
+        try {
+            applied = await chooseOverlayLevel(level);
+        }
+        catch {
+            applied = false;
+        }
+        await pause(1500);
+        const driver = coreOverlayDriver();
+        try {
+            await driver?.refresh();
+        }
+        catch { /* As last read. */ }
+        const state = (() => { try {
+            return driver?.read() ?? null;
+        }
+        catch {
+            return null;
+        } })();
+        return { applied, hud: parseHud(state?.hud) };
+    },
     async perfOverlayRestore() {
         for (const doc of overlayDocs()) {
             try {
@@ -46039,7 +46819,7 @@ function CoreStars() {
                 frame = view.requestAnimationFrame(tick);
                 return;
             }
-            if (last === undefined || time - last >= 1000 / STARFIELD_FPS - 1) {
+            if (last === undefined || time - last >= 1000 / STAR_UI_FPS - 1 /* 3.5.6 (item 1): 30 a second, as this comment always said */) {
                 last = time;
                 if (!still())
                     field.advanceTo(time);
@@ -54566,13 +55346,16 @@ function startTourPerf() {
         sum.ms += counter.ms;
     } };
     const inGap = (start) => gaps.some(([from, to]) => start >= from && start <= to);
+    // 3.5.6 (item 5d): a capture's own long task often starts just before the pause and in another window's clock; a task
+    // that overlaps a pause in absolute time (core3506.ts overlapsGap) is the capture's, not the page's.
+    const captureTask = (task) => overlapsGap(task, gapsAbs);
     const read = () => {
         const running = paused ? 0 : now() - since;
         if (!paused) {
             addCore();
             coreFrom = perfSnapshot();
         }
-        const kept = tasks.filter(task => !inGap(task.start));
+        const kept = tasks.filter(task => !inGap(task.start) && !captureTask(task));
         let split;
         try {
             split = attributeLongTasks(kept.map(task => ({ start: task.abs, duration: task.duration })), perfSpanList());
@@ -59759,12 +60542,13 @@ async function runUpdateSmoke(deps, meta) {
     else
         add("boot-cue", "warning", "the start-up sequence is still running");
     // 8. Plugins.
+    // 3.5.6 (item 6): only Core's own plugins (Core and the Eternal companions) fail the step; another plugin that did not
+    // load is a warning naming it, which offers no Undo update (core3506.ts pluginsStep).
     if (!healthOk)
         add("plugins", "skipped", "Health did not answer");
     else {
-        const rows = health.rows.filter(row => row && (row.id === "plugin-failures" || row.id === "decky-plugins"));
-        const bad = rows.filter(row => row.level === "attention" || row.level === "Attention");
-        add("plugins", bad.length ? "failed" : "ok", bad.length ? bad.map(row => row.id === "plugin-failures" ? "a plugin failed to load" : "plugins did not load").join("; ") : undefined);
+        const step = pluginsStep(health.rows);
+        add("plugins", step.status, step.reason);
     }
     // 9. The frame counter's permission (a note).
     const frames = typeof facts?.frameAccess === "string" ? facts.frameAccess : "unknown";
@@ -62682,7 +63466,10 @@ function livePerformanceState(raw) {
         || ![20, 50, 100].includes(value.refreshMs) || !isApp(value.appId)
         || typeof value.status !== "string" || value.status.length > 80
         || (value.textColor !== undefined && !["white", "yellow", "red", "green"].includes(value.textColor))
-        || (value.lease != null && !isLease(value.lease)))
+        || (value.lease != null && !isLease(value.lease))
+        || (value.align !== undefined && !["top-left", "top-center", "full-width"].includes(value.align))
+        || (value.surface !== undefined && !["glass", "amoled", "minimal"].includes(value.surface))
+        || (value.lsfg != null && !/^(?:|[2-9]x|1[0-9]x|20x)$/.test(String(value.lsfg))))
         return null;
     return { ...value, textColor: value.textColor ?? "white" };
 }
@@ -62711,7 +63498,8 @@ function createLivePerformanceController(deps) {
         return 0;
     } };
     const options = (value) => ({ enabled: value.enabled,
-        detail: value.detail, corner: value.corner, transparent: value.transparent, refreshMs: 20, textColor: value.textColor ?? "white" });
+        detail: value.detail, corner: value.corner, transparent: value.transparent, refreshMs: 20, textColor: value.textColor ?? "white",
+        ...(value.align ? { align: value.align } : {}), ...(value.surface ? { surface: value.surface } : {}), ...(typeof value.lsfg === "string" ? { lsfg: value.lsfg } : {}) });
     const matches = (a, b) => Object.keys(options(a)).every(key => a[key] === b[key]);
     function serial(work) {
         const result = queue.catch(() => { }).then(work);
@@ -62881,6 +63669,12 @@ function createLivePerformanceController(deps) {
                 notify();
                 try {
                     const desired = { ...options(state), ...changes };
+                    // 3.5.6: an agent from before the strip answers no alignment and refuses the new fields; they are left out.
+                    if (state.align === undefined) {
+                        delete desired.align;
+                        delete desired.surface;
+                        delete desired.lsfg;
+                    }
                     if (!livePerformanceState({ ...desired, status: "Pending", appId: app() }))
                         throw new Error("Invalid overlay options");
                     await configure(desired);
@@ -63165,7 +63959,7 @@ function installLivePerformance() {
     // 3.5.3 (core3503Perf.ts): Quick Access > Core's performance overlay drives this HUD (Core's overlay) through the driver,
     // published under core3503Perf's global symbol (CORE_OVERLAY_DRIVER_KEY).
     const unregister = publishCoreOverlayDriver({
-        read: () => { const state = instance.read().state; return state ? { enabled: state.enabled, detail: state.detail, corner: state.corner, status: state.status, hud: state.hud, frameAccess: state.frameAccess, frameAccessStamp: state.frameAccessStamp } : null; },
+        read: () => { const state = instance.read().state; return state ? { enabled: state.enabled, detail: state.detail, corner: state.corner, status: state.status, hud: state.hud, frameAccess: state.frameAccess, frameAccessStamp: state.frameAccessStamp, align: state.align, surface: state.surface, lsfg: state.lsfg } : null; },
         change: async (options) => { if (!instance.read().state)
             await instance.refresh(); return instance.change(options); },
         refresh: () => instance.refresh(),
@@ -90399,8 +91193,10 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
         }
         setTvBrightness(level);
     };
+    // 3.5.6: the overlay's position and surface, a row that opens its pane, while Core draws the overlay and it is on.
+    const overlayLook = features.overlay && !!quick?.overlay && quick.overlay.source === "core" && quick.overlay.level !== "off" && quick.overlay.aligns.length > 1;
     const rows = quickRows$1({ toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame,
-        display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired, brightness: !!brightness });
+        display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired, brightness: !!brightness, overlayLook });
     // 3.4.20 (X23): Option B rows on the starfield, each with its live value and a chevron.
     const row = (key, icon, label, onClick, value) => SP_JSX.jsxs(DialogButton$5, { className: "ph-quick-row", "data-core-quick": key, onClick: onClick, children: [icon, SP_JSX.jsx("span", { className: "ph-quick-name", children: label }), SP_JSX.jsxs("span", { className: "ph-quick-value", "data-core-quick-value": key, children: [value ? SP_JSX.jsx("span", { className: "ph-quick-value-text", children: value }) : null, SP_JSX.jsx(TbChevronRight, { className: "ph-quick-chevron", "aria-hidden": "true" })] })] }, key);
     const game = quick?.game;
@@ -90425,6 +91221,8 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
         return SP_JSX.jsx(PlayersPane, { locale: locale, onBack: () => setPane("main") });
     if (pane === "search")
         return SP_JSX.jsx(SearchPane, { locale: locale, onBack: () => setPane("main") });
+    if (pane === "overlay-look" && quick?.overlay)
+        return SP_JSX.jsx(OverlayLookPane, { locale: locale, overlay: quick.overlay, onBack: () => setPane("main"), onChange: setQuick });
     if (pane === "usage")
         return SP_JSX.jsx(UsagePane, { locale: locale, title: hubCopy(locale).usage, backLabel: more.back, onBack: () => setPane("main") });
     if (pane === "audio" && outputs.length)
@@ -90438,7 +91236,7 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
                     ...(hdr ? [{ id: "hdr", name: more.hdr, on: hdr.on, icon: SP_JSX.jsx(TbHdr, {}), onChange: hdr.set }] : []),
                     ...(stream ? [{ id: "stream", name: more.streamMode, on: stream.forced, icon: SP_JSX.jsx(TbCast, {}), onChange: keepTvOut }] : []),
                     { id: "dnd", name: tvWords.dnd, on: dnd, icon: SP_JSX.jsx(TbMoon, {}), onChange: (on) => doNotDisturb.set(on) },
-                ] }), rows.includes("display") && (display || tvPaired) && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayAndPictureValue(display ? displayRowValue(display) || displayValue(display, tvWords) : "", tvPaired ? pictureValue : "")), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption ph-quick-overlay-heading", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), ac12.gameProfile, () => setPane("game"), game.name ?? ""), row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage"), usageValue), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)] });
+                ] }), rows.includes("display") && (display || tvPaired) && row("display", SP_JSX.jsx(TbDeviceDesktop, {}), tvWords.display, () => setPane("display"), displayAndPictureValue(display ? displayRowValue(display) || displayValue(display, tvWords) : "", tvPaired ? pictureValue : "")), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption ph-quick-overlay-heading", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("overlay-look") && quick?.overlay && row("overlay-look", SP_JSX.jsx(TbLayoutNavbar, {}), overlayLookWords(locale).look, () => setPane("overlay-look"), `${overlayLookWords(locale).aligns[quick.overlay.align]} · ${overlayLookWords(locale).surfaces[quick.overlay.surface]}`), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), ac12.gameProfile, () => setPane("game"), game.name ?? ""), row("usage", SP_JSX.jsx(TbChartLine, {}), hubCopy(locale).usage, () => setPane("usage"), usageValue), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId), controllerName)] });
 }
 // 3.4.22 (Z17): Settings, Power, Jarvis and the alert counts as a real Focusable row (flow horizontal) of the panel's
 // own focus tree. It is drawn on the Core title line (a React portal into the title's empty slot, coreQamHeader.ts
@@ -90476,6 +91274,23 @@ function QuickHeaderRow({ children }) {
 // 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.
 // 3.4.27 (AV11): with the TV paired, its picture mode is here too (TvPictureModes, once "TV picture"'s own pane); the
 // brightness is the main view's one Brightness slider, so the pane has none.
+// 3.5.6 (Gemini's consolidated bundle, section 3): the performance overlay's position and surface, the same store as its
+// mode (/core/quick overlayAlign, overlaySurface). Settings > Core > Display shows the same two controls (OverlayLookRows).
+function OverlayLookRows({ locale, overlay, onChange }) {
+    const words = overlayLookWords(locale);
+    const [shown, setShown] = _global_SP_REACT.useState({ align: overlay.align, surface: overlay.surface });
+    _global_SP_REACT.useEffect(() => { setShown({ align: overlay.align, surface: overlay.surface }); }, [overlay.align, overlay.surface]);
+    const set = (change) => {
+        setShown(current => ({ align: change.overlayAlign ?? current.align, surface: change.overlaySurface ?? current.surface }));
+        void setCoreQuick(change).then(value => { if (value)
+            onChange(value); });
+    };
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [overlay.aligns.length > 1 ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-align", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: words.align }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.align, children: overlay.aligns.map(align => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${shown.align === align ? " on" : ""}`, role: "radio", "aria-checked": shown.align === align, "data-core-overlay-align": align, onClick: () => set({ overlayAlign: align }), children: words.aligns[align] }, align)) })] }) : null, overlay.surfaces.length > 1 ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-surface", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: words.surface }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": words.surface, children: overlay.surfaces.map(surface => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${shown.surface === surface ? " on" : ""}`, role: "radio", "aria-checked": shown.surface === surface, "data-core-overlay-surface": surface, onClick: () => set({ overlaySurface: surface }), children: words.surfaces[surface] }, surface)) })] }) : null] });
+}
+function OverlayLookPane({ locale, overlay, onBack, onChange }) {
+    const more = qam348Copy(locale);
+    return SP_JSX.jsxs(Focusable$8, { className: "ph-quick ph-quick-display", "flow-children": "column", "data-core-quick-panel": "overlay-look", children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$5, { className: "ph-quick-icon", "data-core-quick-icon": "back", "aria-label": more.back, onOKActionDescription: more.back, onClick: onBack, children: SP_JSX.jsx(TbArrowLeft, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: overlayLookWords(locale).look })] }), SP_JSX.jsx(OverlayLookRows, { locale: locale, overlay: overlay, onChange: onChange })] });
+}
 function DisplayPane({ locale, display, tv, onBack, onChange, onPicture }) {
     const words = quickTvCopy(locale);
     const more = qam348Copy(locale);
@@ -90580,7 +91395,7 @@ function PerformanceExtras({ locale }) {
     catch {
         return "";
     } })();
-    return SP_JSX.jsxs("div", { className: "ph-quick ph-performance-extras", "data-core-performance-extras": "true", children: [features.overlay && quick?.overlay ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }) : null, features.overlay && quick?.overlay?.source === "core" && quick.overlay.level !== "off" && frames ? SP_JSX.jsx("div", { className: "ph-quick-hint", "data-core-frame-access": "true", role: "status", children: frames }) : null, features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-corner", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.corner }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.corner, children: quick.overlay.corners.map(corner => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.corner === corner ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.corner === corner, "data-core-overlay-corner": corner, onClick: () => setCorner(corner), children: perf.corners[corner] }, corner)) })] }) : null, features.overlay && quick?.overlay && quick.overlay.sources.length > 1 ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-source", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.source }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.source, children: quick.overlay.sources.map(source => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.source === source ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.source === source, "data-core-overlay-source": source, onClick: () => setSource(source), children: source === "core" ? perf.core : perf.steam }, source)) })] }) : null, features.perGame && quick?.game ? SP_JSX.jsx(PerGamePane, { locale: locale, game: quick.game, onChange: setQuick }) : null] });
+    return SP_JSX.jsxs("div", { className: "ph-quick ph-performance-extras", "data-core-performance-extras": "true", children: [features.overlay && quick?.overlay ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }) : null, features.overlay && quick?.overlay?.source === "core" && quick.overlay.level !== "off" && frames ? SP_JSX.jsx("div", { className: "ph-quick-hint", "data-core-frame-access": "true", role: "status", children: frames }) : null, features.overlay && quick?.overlay && quick.overlay.source === "core" && quick.overlay.aligns.length > 1 ? SP_JSX.jsx(OverlayLookRows, { locale: locale, overlay: quick.overlay, onChange: setQuick }) : null, features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" && quick.overlay.aligns.length <= 1 ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-corner", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.corner }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.corner, children: quick.overlay.corners.map(corner => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.corner === corner ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.corner === corner, "data-core-overlay-corner": corner, onClick: () => setCorner(corner), children: perf.corners[corner] }, corner)) })] }) : null, features.overlay && quick?.overlay && quick.overlay.sources.length > 1 ? SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay-source", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: perf.source }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": perf.source, children: quick.overlay.sources.map(source => SP_JSX.jsx(DialogButton$5, { className: `ph-segment${quick.overlay.source === source ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.source === source, "data-core-overlay-source": source, onClick: () => setSource(source), children: source === "core" ? perf.core : perf.steam }, source)) })] }) : null, features.perGame && quick?.game ? SP_JSX.jsx(PerGamePane, { locale: locale, game: quick.game, onChange: setQuick }) : null] });
 }
 const noSubscribe$1 = () => () => { };
 // The controller layout: the running game's (Steam's own configurator route, as Steam's Quick Access opens it), else
@@ -99662,6 +100477,11 @@ var index = definePlugin(() => {
     // check after every Steam client update at an idle moment (core3505Smoke.ts, core3505SteamLab.ts).
     const stopUpdateCheck = deferHook("Update check", () => installUpdateCheck(() => currentLocale));
     const stopSteamLab = deferHook("Steam beta check", () => installSteamLab(() => currentLocale));
+    // 3.5.6: the performance overlay's LSFG pill follows the running game's own Lossless Scaling profile (coreQuickOverlay.ts).
+    const stopOverlayLsfg = deferHook("Overlay LSFG", () => watchOverlayLsfg({
+        runningApp: () => Number(window.SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID ?? 0),
+        lsfg: appId => call("core_overlay_lsfg", appId),
+    }));
     // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
     const stopConfiguratorReturn = deferHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
     // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -100305,6 +101125,7 @@ var index = definePlugin(() => {
                 stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopErrorToasts, stopSearchEverything, stopCoreFold, stopRaToasts, stopLocalAchievements, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
                 stopEternalKit2, stopUpdateCheck, stopSteamLab, // 3.5.5: kit v2, the update check, the Steam beta check
+                stopOverlayLsfg, // 3.5.6
                 stopCapture3426, // 3.4.26 (AR1)
                 uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
                 uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,
