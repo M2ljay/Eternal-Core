@@ -63,7 +63,8 @@ test("X10: mutations and scrolls are handled once a frame; the stars hold still 
   assert.match(ui, /if \(\(added \|\| removed\) && pending === undefined\)/, "one flush a frame");
   assert.match(ui, /\[\.\.\.surfaces\.values\(\)\]\.some\(surface => !surface\.element\.isConnected \|\| surface\.canvas\.parentElement !== surface\.element\)\) sweep\(\);/, "a sweep only when a surface left");
   assert.match(ui, /if \(frame === undefined\) frame = typeof view\?\.requestAnimationFrame === "function" \? view\.requestAnimationFrame\(run\)/, "the header once a frame");
-  assert.match(ui, /if \(deps\.now\(\) - lastScrollAt < STAR_SCROLL_HOLD_MS\) \{ place\(surface\); moving = true;/);
+  // 3.5.6 (item 1): the scroll hold and the press hold in one test (core3506.ts starsHeldByInput).
+  assert.match(ui, /if \(starsHeldByInput\(\{ now: deps\.now\(\), scrollAt: lastScrollAt, inputAt: lastInputAt, scrollHoldMs: STAR_SCROLL_HOLD_MS, inputHoldMs: STAR_INPUT_HOLD_MS \}\)\) \{ place\(surface\); moving = true;/);
   const coreUi = loadTs("coreUi.ts", { "./decky": {} }, new Map());
   assert.equal(coreUi.STAR_SCROLL_HOLD_MS, 180);
   const dom = loadTs("coreUiDom.ts", {}, cache);

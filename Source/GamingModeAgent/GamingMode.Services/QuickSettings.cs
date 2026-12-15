@@ -48,6 +48,10 @@ internal sealed record QuickSettingsState
 	public string Overlay { get; init; } = "off";
 	public string OverlayCorner { get; init; } = "top-left";
 	public string OverlaySource { get; init; } = "core";
+	// 3.5.6: the top-edge strip's alignment and surface (LivePerformanceStrip). A file from before 3.5.6 has neither: the
+	// alignment follows its corner (top-left; the strip always docks at the top edge) and the surface is AMOLED.
+	public string? OverlayAlign { get; init; }
+	public string? OverlaySurface { get; init; }
 	public Dictionary<string, QuickGameProfile> Games { get; init; } = new(StringComparer.Ordinal);
 	public QuickHdrApplied? Applied { get; init; }
 	// 3.5.3: what the running game's settings changed (and what to put back), and the game the PC went to sleep with.
@@ -55,7 +59,8 @@ internal sealed record QuickSettingsState
 	public LivingSleep? Sleep { get; init; }
 }
 
-internal sealed record QuickSetRequest(bool? Hdr, string? Overlay, string? OverlayCorner = null, string? OverlaySource = null);
+internal sealed record QuickSetRequest(bool? Hdr, string? Overlay, string? OverlayCorner = null, string? OverlaySource = null,
+	string? OverlayAlign = null, string? OverlaySurface = null);
 
 internal sealed record QuickGameRequest(uint AppId, bool? Enabled, bool FrameLimitGiven, int? FrameLimit, bool? AntiLag, bool? Lossless, bool? Hdr,
 	bool? HdrOff = null, bool DisplayGiven = false, string? Display = null, bool AudioGiven = false, string? AudioOutput = null, string? AudioOutputName = null,
@@ -99,7 +104,9 @@ internal static class QuickSettingsPolicy
 					AudioOutputName = ValidEndpoint(profile.AudioOutput) ? Short(profile.AudioOutputName) : null,
 					Volume = profile.Volume is int volume && volume is >= 0 and <= 100 ? volume : null,
 				};
-		return state with { Overlay = OverlayLevels.Contains(state.Overlay) ? state.Overlay : "off", OverlayCorner = OverlayCorners.Contains(state.OverlayCorner) ? state.OverlayCorner : "top-left", OverlaySource = OverlaySources.Contains(state.OverlaySource) ? state.OverlaySource : "core", Games = games, Living = LivingRoomPolicy.Clean(state.Living), Sleep = LivingSleepPolicy.Clean(state.Sleep) };
+		return state with { Overlay = OverlayLevels.Contains(state.Overlay) ? state.Overlay : "off", OverlayCorner = OverlayCorners.Contains(state.OverlayCorner) ? state.OverlayCorner : "top-left", OverlaySource = OverlaySources.Contains(state.OverlaySource) ? state.OverlaySource : "core",
+			OverlayAlign = LivePerformanceStrip.ParseAlign(state.OverlayAlign) is not null ? state.OverlayAlign : LivePerformanceStrip.Name(LivePerformanceStrip.AlignOfCorner(state.OverlayCorner)),
+			OverlaySurface = LivePerformanceStrip.ParseSurface(state.OverlaySurface) is not null ? state.OverlaySurface : "amoled", Games = games, Living = LivingRoomPolicy.Clean(state.Living), Sleep = LivingSleepPolicy.Clean(state.Sleep) };
 	}
 
 	// 3.5.3: a display mode is one of Quick Access' TV-first choices; a sound output is Windows' endpoint id as Core Audio
@@ -130,7 +137,7 @@ internal static class QuickSettingsPolicy
 	// "bottom-left"|"bottom-right", overlaySource?: "core"|"steam"}. Error: "bad-request".
 	internal static (QuickSetRequest? Request, string? Error) ParseSet(IReadOnlyDictionary<string, string?>? body)
 	{
-		if (body is null || body.Keys.Any(key => key is not ("hdr" or "overlay" or "overlayCorner" or "overlaySource"))) return (null, "bad-request");
+		if (body is null || body.Keys.Any(key => key is not ("hdr" or "overlay" or "overlayCorner" or "overlaySource" or "overlayAlign" or "overlaySurface"))) return (null, "bad-request");
 		string? error = null;
 		bool? hdr = Bool(body, "hdr", ref error);
 		string? One(string name, string[] allowed)
@@ -141,7 +148,8 @@ internal static class QuickSettingsPolicy
 			return null;
 		}
 		string? overlay = One("overlay", OverlayLevels), corner = One("overlayCorner", OverlayCorners), source = One("overlaySource", OverlaySources);
-		return error is null ? (new QuickSetRequest(hdr, overlay, corner, source), null) : (null, error);
+		string? align = One("overlayAlign", LivePerformanceStrip.Aligns), surface = One("overlaySurface", LivePerformanceStrip.Surfaces); // 3.5.6
+		return error is null ? (new QuickSetRequest(hdr, overlay, corner, source, align, surface), null) : (null, error);
 	}
 
 	internal static QuickSettingsState Apply(QuickSettingsState state, QuickSetRequest request) => state with
@@ -149,6 +157,8 @@ internal static class QuickSettingsPolicy
 		Overlay = request.Overlay ?? state.Overlay,
 		OverlayCorner = request.OverlayCorner ?? state.OverlayCorner,
 		OverlaySource = request.OverlaySource ?? state.OverlaySource,
+		OverlayAlign = request.OverlayAlign ?? state.OverlayAlign,
+		OverlaySurface = request.OverlaySurface ?? state.OverlaySurface,
 	};
 
 	// POST /core/quick/game {appId, enabled?, frameLimit? (30-300, or null to clear), antiLag?, lossless?, hdr?}.
@@ -236,7 +246,9 @@ internal static class QuickSettingsPolicy
 		return new
 		{
 			hdr = new { supported = hdrSupported, on = hdrSupported && hdrOn },
-			overlay = new { supported = true, levels = OverlayLevels, level = state.Overlay, corners = OverlayCorners, corner = state.OverlayCorner, sources = OverlaySources, source = state.OverlaySource },
+			overlay = new { supported = true, levels = OverlayLevels, level = state.Overlay, corners = OverlayCorners, corner = state.OverlayCorner, sources = OverlaySources, source = state.OverlaySource,
+				aligns = LivePerformanceStrip.Aligns, align = state.OverlayAlign ?? LivePerformanceStrip.Name(LivePerformanceStrip.AlignOfCorner(state.OverlayCorner)),
+				surfaces = LivePerformanceStrip.Surfaces, surface = state.OverlaySurface ?? "amoled" },
 			game = new
 			{
 				appId = appId == 0 ? (uint?)null : appId,

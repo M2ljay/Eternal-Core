@@ -225,6 +225,27 @@ def ls_apply(settings, row_id, value):
     return result
 
 
+def ls_lsfg_multiplier(profile):
+    """3.5.6: the frame-generation multiplier a per-game Lossless Scaling profile turns on, as Core's performance overlay
+    shows it ("2x".."4x"), or "" when the profile is off, generates no frames, or runs LSFG 3's adaptive mode (no fixed
+    multiplier to show). Never guessed: an unknown value is no pill."""
+    if not isinstance(profile, dict) or profile.get("auto_enabled") is not True:
+        return ""
+    settings = profile.get("settings") if isinstance(profile.get("settings"), dict) else {}
+    generation = settings.get("frame_generation")
+    if generation == "LSFG1":
+        return "2x"
+    if generation == "LSFG2":
+        mode = settings.get("lsfg2_mode", "X2")
+        return {"X2": "2x", "X3": "3x", "X4": "4x"}.get(mode, "")
+    if generation == "LSFG3":
+        if settings.get("lsfg3_mode", "FIXED") != "FIXED":
+            return ""
+        value = settings.get("lsfg3_multiplier", 2)
+        return f"{value}x" if isinstance(value, int) and not isinstance(value, bool) and 2 <= value <= 20 else ""
+    return ""
+
+
 # Settings.xml writes. Lossless Scaling writes its file itself (on every change in its window and when it closes), so
 # Core: (1) never writes while the file changed within LS_QUIET_SECONDS (Lossless Scaling may be mid-write), (2) re-reads
 # the file just before replacing it and gives up if it is no longer what Core read (Lossless Scaling's own change wins),

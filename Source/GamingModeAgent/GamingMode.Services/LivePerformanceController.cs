@@ -55,7 +55,8 @@ internal sealed record LivePerformanceHudReadback(bool Available, LivePerformanc
 // granted, signout, declined, missing, unknown), and FrameAccessStamp, the marker's time while a sign-out is pending.
 internal sealed record LivePerformanceState(bool Enabled, int Detail, int Corner, bool Transparent, int RefreshMs,
     string Status, uint AppId, string? Lease, long Sequence, long? SampleAgeMs, bool Suspended, string TextColor = "white",
-    LivePerformanceHudBrief? Hud = null, string FrameAccess = "unknown", string? FrameAccessStamp = null);
+    LivePerformanceHudBrief? Hud = null, string FrameAccess = "unknown", string? FrameAccessStamp = null,
+    string Align = "top-left", string Surface = "amoled", string? Lsfg = null);
 // 3.5.3 (Core performance overlay): what the overlay window shows now, for Quick Access and the in-game pass (copied from
 // the HUD's immutable diagnostics; no window call). Rect: left, top, width, height in device pixels.
 internal sealed record LivePerformanceHudBrief(bool Visible, string? Level, int[]? Rect, IReadOnlyList<string> Sensors,
@@ -67,7 +68,7 @@ internal sealed record LivePerformanceHudBrief(bool Visible, string? Level, int[
 }
 internal sealed record LivePerformanceRequest(string Action, string? Lease = null, uint AppId = 0,
     bool? Enabled = null, int? Detail = null, int? Corner = null, bool? Transparent = null, int? RefreshMs = null,
-    bool? Suspended = null, string? TextColor = null);
+    bool? Suspended = null, string? TextColor = null, string? Align = null, string? Surface = null, string? Lsfg = null);
 internal sealed record LivePerformanceResult(bool Ok, LivePerformanceState State, string? Error = null);
 
 // All mutation is serialized. The monitor exists only for a live subscription;
@@ -123,7 +124,7 @@ internal sealed class LivePerformanceController : IAsyncDisposable
                 _options.RefreshMs, expired ? "LeaseExpired" : _status, expired ? 0 : _appId,
                 expired ? null : _lease, expired ? 0 : _sequence,
                 expired || _sampleTick == 0 ? null : Math.Max(0, _clock() - _sampleTick), _suspended, _options.TextColor, hud,
-                access.Access, access.Stamp);
+                access.Access, access.Stamp, _options.Align ?? "top-left", _options.Surface ?? "amoled", _options.Lsfg);
         }
     }
 
@@ -200,7 +201,8 @@ internal sealed class LivePerformanceController : IAsyncDisposable
 
             var value = new LivePerformanceOptions(request.Enabled ?? _options.Enabled, request.Detail ?? _options.Detail,
                 request.Corner ?? _options.Corner, request.Transparent ?? _options.Transparent, request.RefreshMs ?? _options.RefreshMs,
-                request.TextColor ?? _options.TextColor);
+                request.TextColor ?? _options.TextColor, request.Align ?? _options.Align, request.Surface ?? _options.Surface,
+                request.Lsfg ?? _options.Lsfg);
             if (!value.Valid) return Result(false, "InvalidSettings");
             value = value.Normalized();
             if (!_store.Save(value)) return Result(false, "SaveFailed");

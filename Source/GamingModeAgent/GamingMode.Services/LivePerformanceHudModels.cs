@@ -10,13 +10,19 @@ internal sealed record HudNativeDisplayReadback(long ObservedAtTick,uint Phase,b
 
 internal enum HudPosition { TopLeft, TopRight, BottomLeft, BottomRight, Center, TopCenter, BottomCenter }
 
+// 3.5.6: Align, Surface and Lsfg are the top-edge strip's (LivePerformanceStrip): where it docks, what is behind its text,
+// and the running game's Lossless Scaling frame-generation multiplier ("2x"; null: no pill).
 internal sealed record LivePerformanceHudSettings(bool Enabled, int Detail = 1,
-    HudPosition Position = HudPosition.TopLeft, bool OpaqueBackground = true, int MarginPixels = 16, string TextColor = "white")
+    HudPosition Position = HudPosition.TopLeft, bool OpaqueBackground = true, int MarginPixels = 16, string TextColor = "white",
+    CoreOverlayAlign Align = CoreOverlayAlign.TopLeft, CoreOverlaySurface Surface = CoreOverlaySurface.Amoled, string? Lsfg = null)
 {
     internal LivePerformanceHudSettings Normalized() => this with {
         Detail = Math.Clamp(Detail, 1, 4), MarginPixels = Math.Clamp(MarginPixels, 0, 200),
         Position = Enum.IsDefined(Position) ? Position : HudPosition.TopLeft,
-        TextColor = LivePerformanceHudPalette.Valid(TextColor) ? TextColor : "white"
+        TextColor = LivePerformanceHudPalette.Valid(TextColor) ? TextColor : "white",
+        Align = Enum.IsDefined(Align) ? Align : CoreOverlayAlign.TopLeft,
+        Surface = Enum.IsDefined(Surface) ? Surface : CoreOverlaySurface.Amoled,
+        Lsfg = LivePerformanceStrip.Lsfg(Lsfg)
     };
 }
 

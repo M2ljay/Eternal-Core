@@ -1,6 +1,11 @@
+// 3.5.6: align, surface and lsfg are Core's top-edge strip's (the agent's LivePerformanceStrip): where it docks, what is
+// behind its text, and the running game's frame-generation multiplier ("2x"; "" clears the pill).
+export type OverlayAlign = "top-left" | "top-center" | "full-width";
+export type OverlaySurface = "glass" | "amoled" | "minimal";
 export type LivePerformanceOptions = {
   enabled: boolean; detail: 1 | 2 | 3 | 4; corner: 1 | 2 | 3 | 4 | 5 | 6;
   transparent: boolean; refreshMs: 20 | 50 | 100; textColor?: "white" | "yellow" | "red" | "green";
+  align?: OverlayAlign; surface?: OverlaySurface; lsfg?: string;
 };
 export type LivePerformanceState = LivePerformanceOptions & {
   status: string; appId: number; lease?: string | null; sequence?: number; sampleAgeMs?: number | null; suspended?: boolean;
@@ -33,7 +38,10 @@ export function livePerformanceState(raw: unknown): LivePerformanceState | null 
       || ![20, 50, 100].includes(value.refreshMs) || !isApp(value.appId)
       || typeof value.status !== "string" || value.status.length > 80
       || (value.textColor !== undefined && !["white", "yellow", "red", "green"].includes(value.textColor))
-      || (value.lease != null && !isLease(value.lease))) return null;
+      || (value.lease != null && !isLease(value.lease))
+      || (value.align !== undefined && !["top-left", "top-center", "full-width"].includes(value.align))
+      || (value.surface !== undefined && !["glass", "amoled", "minimal"].includes(value.surface))
+      || (value.lsfg != null && !/^(?:|[2-9]x|1[0-9]x|20x)$/.test(String(value.lsfg)))) return null;
   return { ...value, textColor: value.textColor ?? "white" };
 }
 
@@ -49,7 +57,8 @@ export function createLivePerformanceController(deps: Dependencies) {
   const app = () => { try { const value = deps.app(); return isApp(value) ? value : 0; } catch { return 0; } };
   const resolvedApp = async () => {try {const value=deps.resolveApp?await deps.resolveApp():app();return isApp(value)?value:0;}catch{return 0;}};
   const options = (value: LivePerformanceOptions): LivePerformanceOptions => ({ enabled: value.enabled,
-    detail: value.detail, corner: value.corner, transparent: value.transparent, refreshMs: 20, textColor: value.textColor ?? "white" });
+    detail: value.detail, corner: value.corner, transparent: value.transparent, refreshMs: 20, textColor: value.textColor ?? "white",
+    ...(value.align ? { align: value.align } : {}), ...(value.surface ? { surface: value.surface } : {}), ...(typeof value.lsfg === "string" ? { lsfg: value.lsfg } : {}) });
   const matches = (a: LivePerformanceOptions, b: LivePerformanceOptions) =>
     Object.keys(options(a)).every(key => a[key as keyof LivePerformanceOptions] === b[key as keyof LivePerformanceOptions]);
   function serial<T>(work: () => Promise<T>): Promise<T> {
@@ -172,6 +181,8 @@ export function createLivePerformanceController(deps: Dependencies) {
         busy = true; failed = false; cancelTimer(); notify();
         try {
           const desired = { ...options(state), ...changes };
+          // 3.5.6: an agent from before the strip answers no alignment and refuses the new fields; they are left out.
+          if (state.align === undefined) { delete desired.align; delete desired.surface; delete desired.lsfg; }
           if (!livePerformanceState({ ...desired, status: "Pending", appId: app() })) throw new Error("Invalid overlay options");
           await configure(desired);
           return !disposed;

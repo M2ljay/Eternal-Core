@@ -41,7 +41,9 @@ function load(file, stubs = {}, globals = {}) {
       // 3.5.2 (milestone 1): the Steam menu follower, Media's tiles on screen, the performance overlay's rule.
       "./core3502M1": "core3502M1.ts",
       // 3.5.5: the strip's re-reads, Quick Access's sizing gate, Media's plain marks.
-      "./core3505": "core3505.ts" }[name];
+      "./core3505": "core3505.ts",
+      // 3.5.6: the stars' rate, the pass's slices, the badge queue.
+      "./core3506": "core3506.ts" }[name];
     if (local) return load(local);
     return {};
   };

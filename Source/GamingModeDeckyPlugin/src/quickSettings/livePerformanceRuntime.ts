@@ -204,7 +204,7 @@ export function installLivePerformance() {
   // 3.5.3 (core3503Perf.ts): Quick Access > Core's performance overlay drives this HUD (Core's overlay) through the driver,
   // published under core3503Perf's global symbol (CORE_OVERLAY_DRIVER_KEY).
   const unregister = publishCoreOverlayDriver({
-    read: () => { const state = instance.read().state; return state ? { enabled: state.enabled, detail: state.detail, corner: state.corner, status: state.status, hud: (state as any).hud, frameAccess: (state as any).frameAccess, frameAccessStamp: (state as any).frameAccessStamp } : null; },
+    read: () => { const state = instance.read().state; return state ? { enabled: state.enabled, detail: state.detail, corner: state.corner, status: state.status, hud: (state as any).hud, frameAccess: (state as any).frameAccess, frameAccessStamp: (state as any).frameAccessStamp, align: state.align, surface: state.surface, lsfg: (state as any).lsfg } : null; },
     change: async (options: Partial<LivePerformanceOptions>) => { if (!instance.read().state) await instance.refresh(); return instance.change(options); },
     refresh: () => instance.refresh(),
     holdSteam: () => instance.holdSteamMonitor(),

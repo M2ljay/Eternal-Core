@@ -503,8 +503,10 @@ export async function readCoreQuick(signal?: AbortSignal): Promise<CoreQuickStat
   if (answer?.overlay && overlayPollMaySync(seen, overlayChoice, overlayChoiceBusy)) void syncOverlay(answer.overlay).catch(() => false);
   return answer;
 }
-export async function setCoreQuick(change: { hdr?: boolean; overlay?: OverlayLevel; overlayCorner?: OverlayCorner; overlaySource?: OverlaySource }): Promise<CoreQuickState | null> {
-  const choice = !!(change.overlay || change.overlayCorner || change.overlaySource);
+// 3.5.6: overlayAlign and overlaySurface, the top-edge strip's position and surface (core3506.ts), kept with the level.
+export async function setCoreQuick(change: { hdr?: boolean; overlay?: OverlayLevel; overlayCorner?: OverlayCorner; overlaySource?: OverlaySource;
+  overlayAlign?: "top-left" | "top-center" | "full-width"; overlaySurface?: "glass" | "amoled" | "minimal" }): Promise<CoreQuickState | null> {
+  const choice = !!(change.overlay || change.overlayCorner || change.overlaySource || change.overlayAlign || change.overlaySurface);
   if (choice) { overlayChoice++; overlayChoiceBusy++; }
   let answer: CoreQuickState | null;
   try { answer = parseCoreQuick(await post<unknown>("/core/quick", change)); } finally { if (choice) overlayChoiceBusy--; }

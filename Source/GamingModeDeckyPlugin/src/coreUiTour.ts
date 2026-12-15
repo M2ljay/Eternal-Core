@@ -30,6 +30,7 @@ import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
 import { LAUNCHER_NOTE, LAUNCHER_POLL_MS, LAUNCHER_WAIT_MS, launcherVerdict } from "./core3503InGame";
 import { perfOverlay3503Verdict } from "./core3503Perf";
 import { requestSearchQuery, SEARCH_SAMPLE_QUERY } from "./core3505Search";
+import { stripModeVerdict } from "./core3506";
 import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
@@ -439,7 +440,14 @@ export function pickCollectorRom(overviews: any[], collections: Array<{ name: st
   return best?.appid;
 }
 
-export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number } | { state: "timeout"; waitedMs: number; reason: string; imagesOnly: boolean };
+// 3.5.6 (item 5c): game-steam-activity and game-steam-your-stuff waited the full 15.2 s for Steam's community images (2
+// and 13 still loading) and so skipped their scroll walks. A page that has arrived, holds still and runs no animation is
+// ready IMAGE_GRACE_MS after it went quiet, whatever images are still loading; the capture notes how many.
+export const IMAGE_GRACE_MS = 3000;
+export function imagesNotWaitedFor(seen: { reached: boolean; pendingImages: number; animations: number; quietForMs: number; waitedMs: number; minMs: number }): boolean {
+  return seen.reached && seen.pendingImages > 0 && seen.animations <= 0 && seen.quietForMs >= IMAGE_GRACE_MS && seen.waitedMs >= seen.minMs;
+}
+export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number; imagesPending?: number } | { state: "timeout"; waitedMs: number; reason: string; imagesOnly: boolean };
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
 // finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
 // names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
@@ -457,6 +465,11 @@ export function createSettle(options: SettleOptions, startedAt: number) {
       lastNodes = sample.nodes;
       const quiet = stableSince !== undefined && now - stableSince >= options.quietMs;
       if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs) return { state: "settled", waitedMs: waited };
+      // 3.5.6 (item 5c): images that never finish (Steam's community art on a game's Activity and Your Stuff tabs) no
+      // longer hold an arrived, still page until the timeout: IMAGE_GRACE_MS after it went quiet it is captured, and the
+      // capture says how many were still loading.
+      if (stableSince !== undefined && imagesNotWaitedFor({ reached: sample.reached, pendingImages: sample.pendingImages, animations: sample.animations, quietForMs: now - stableSince, waitedMs: waited, minMs: options.minMs }))
+        return { state: "settled", waitedMs: waited, imagesPending: sample.pendingImages };
       if (waited >= options.timeoutMs) return { state: "timeout", waitedMs: waited, reason: settleReason(last),
         imagesOnly: sample.reached && sample.pendingImages > 0 && sample.animations <= 0 && quiet };
       return { state: "wait" };
@@ -470,7 +483,7 @@ export function settleReason(sample: SettleSample | undefined): string {
   return "timeout: page still changing";
 }
 export type Clock = { now: () => number; wait: (ms: number) => Promise<void> };
-export async function waitForSettle(sample: () => SettleSample, options: SettleOptions, clock: Clock, cancelled: () => boolean = () => false): Promise<{ ok: boolean; reason?: string; waitedMs: number; cancelled?: boolean; imagesOnly?: boolean }> {
+export async function waitForSettle(sample: () => SettleSample, options: SettleOptions, clock: Clock, cancelled: () => boolean = () => false): Promise<{ ok: boolean; reason?: string; waitedMs: number; cancelled?: boolean; imagesOnly?: boolean; imagesPending?: number }> {
   const started = clock.now();
   const judge = createSettle(options, started);
   for (;;) {
@@ -478,7 +491,7 @@ export async function waitForSettle(sample: () => SettleSample, options: SettleO
     let current: SettleSample;
     try { current = sample(); } catch { current = { reached: false, pendingImages: 0, animations: 0, nodes: -1 }; }
     const verdict = judge.push(current, clock.now());
-    if (verdict.state === "settled") return { ok: true, waitedMs: verdict.waitedMs };
+    if (verdict.state === "settled") return { ok: true, waitedMs: verdict.waitedMs, ...(verdict.imagesPending ? { imagesPending: verdict.imagesPending } : {}) };
     if (verdict.state === "timeout") return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs, imagesOnly: verdict.imagesOnly };
     await clock.wait(options.pollMs);
   }
@@ -1151,6 +1164,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
     const noted = arrived && step.note ? safe(step.note, null) : null;
     if (noted) notes.push(noted);
+    // 3.5.6 (item 5c): captured without waiting for images that were still loading (Steam's own network art).
+    if (settled.ok && settled.imagesPending) notes.push(`${settled.imagesPending} image(s) still loading, not waited for`);
     const softly = !settled.ok && !arrived && step.soft ? safe(() => step.soft!(String(settled.reason ?? "timeout")), null) : null;
     if (!settled.ok && arrived && settled.imagesOnly) {
       notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
@@ -2030,6 +2045,8 @@ export type InGameTour = {
   // 3.5.2 (item 6): a hand-off waits for a snapshot in flight, and no snapshot starts during a hand-off (dry run).
   handoffDryRun?: () => Promise<string[]>;
   perfOverlayRestore?: () => Promise<boolean>;
+  // 3.5.6: Core's overlay at one mode (FPS, Compact), chosen like Quick Access does, and its window read back.
+  perfOverlayMode?: (level: "fps" | "compact" | "full") => Promise<{ applied: boolean; hud: { visible: boolean; level: string | null; rect: [number, number, number, number] | null } | null }>;
 };
 // 3.4.26 (AN9): one overlay document as the runtime reads it (coreInGameLayout.ts overlayDocState).
 export type OverlaySeen = { title: string; kind: string; sheet: boolean; stars: boolean; focused: boolean; rail: string };
@@ -2227,6 +2244,19 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
       const steamLine = `perfOverlay3502: ${verdict.ok ? verdict.where : `${verdict.why}; ${verdict.where}`}`;
       return { failure: core.ok ? null : core.line.slice(0, 200), warning: `${core.line}; ${steamLine}`.slice(0, 400), capture: true };
     });
+    // 3.5.6: the top-edge strip captured at FPS and Compact too (Full is the page above), each docked at the top edge.
+    if (game.perfOverlayMode) {
+      for (const mode of ["fps", "compact"] as const) {
+        await page(`${INGAME_PERF_KEY}-${mode}`, `In game: performance overlay (${mode === "fps" ? "FPS" : "Compact"})`, async () => {
+          let seen: Awaited<ReturnType<NonNullable<InGameTour["perfOverlayMode"]>>> | undefined;
+          try { seen = await game.perfOverlayMode!(mode); } catch { seen = undefined; }
+          await snap(`tour: performance overlay ${mode}`);
+          const verdict = stripModeVerdict(mode, seen?.hud);
+          h.log(`in-game pass: ${verdict.line}`);
+          return { failure: verdict.ok ? null : verdict.line.slice(0, 200), warning: verdict.ok ? verdict.line.slice(0, 200) : null, capture: true };
+        });
+      }
+    }
     try { await game.perfOverlayRestore?.(); } catch { /* The level stays at Full: Quick Access > Core sets it back. */ }
   }
   await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {

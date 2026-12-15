@@ -109,5 +109,6 @@ test('3.4.8: choosing an overlay level applies it to Steam\'s performance monito
   // 3.5.5 (item 3): applyOverlayLevel too (chooseOverlayLevel's fallback); the choice flag gates the sync.
   assert.match(api, /import \{ applyOverlayLevel, syncOverlay \} from "\.\/coreQuickOverlay"/);
   assert.match(api, /if \(choice && answer\?\.overlay\) void syncOverlay\(answer\.overlay\)/);
-  assert.match(api, /const choice = !!\(change\.overlay \|\| change\.overlayCorner \|\| change\.overlaySource\);/);
+  // 3.5.6: the strip's position and surface are overlay choices too.
+  assert.match(api, /const choice = !!\(change\.overlay \|\| change\.overlayCorner \|\| change\.overlaySource \|\| change\.overlayAlign \|\| change\.overlaySurface\);/);
 });

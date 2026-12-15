@@ -12,6 +12,8 @@
          tests read their sources for the wiring rules. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/LivingRoom.cs" Link="LivingRoom.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/QuickSettings.cs" Link="QuickSettings.cs" />
+    <!-- 3.5.6: QuickSettings reads the strip's alignments and surfaces (LivePerformanceStrip). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/LivePerformanceCoreLook.cs" Link="LivePerformanceCoreLook.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/QuickDisplay.cs" Link="QuickDisplay.cs" />
     <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <!-- The console backup copies Core's data folder: quick-settings.json must be in it. -->

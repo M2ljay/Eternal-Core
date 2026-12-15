@@ -8,7 +8,8 @@ namespace GamingMode.Services;
 internal static class LivePerformanceEndpoints
 {
     private static readonly HashSet<string> Fields = new(StringComparer.Ordinal) {
-        "action", "lease", "appId", "enabled", "detail", "corner", "transparent", "refreshMs", "suspended", "textColor"
+        "action", "lease", "appId", "enabled", "detail", "corner", "transparent", "refreshMs", "suspended", "textColor",
+        "align", "surface", "lsfg" // 3.5.6: the top-edge strip (LivePerformanceStrip)
     };
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     internal static void Map(WebApplication app, XboxShellBroker shell, LivePerformanceController controller)
@@ -38,7 +39,10 @@ internal static class LivePerformanceEndpoints
                 var request = document.RootElement.Deserialize<LivePerformanceRequest>(Json);
                 if (request is null || request.Action is not ("configure" or "renew" or "stop")) return Results.StatusCode(400);
                 if (request.Detail is < 1 or > 4 || request.Corner is < 1 or > 6 || request.RefreshMs is not (null or 20 or 50 or 100)
-                    || request.TextColor is not null && !LivePerformanceHudPalette.Valid(request.TextColor))
+                    || request.TextColor is not null && !LivePerformanceHudPalette.Valid(request.TextColor)
+                    || request.Align is not null && LivePerformanceStrip.ParseAlign(request.Align) is null
+                    || request.Surface is not null && LivePerformanceStrip.ParseSurface(request.Surface) is null
+                    || request.Lsfg is not (null or "") && LivePerformanceStrip.Lsfg(request.Lsfg) is null)
                     return Results.StatusCode(400);
                 if (request.Action == "renew" && seen.Any(field => field is not ("action" or "lease" or "suspended"))) return Results.StatusCode(400);
                 if (request.Action == "stop" && seen.Any(field => field is not ("action" or "lease"))) return Results.StatusCode(400);

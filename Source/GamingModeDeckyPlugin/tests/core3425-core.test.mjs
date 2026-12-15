@@ -128,7 +128,7 @@ test("AF7: a DOM change marks its new elements and the ancestors above it, each 
 test("AF7: the mutation observer hands its parts to the mark writer (has-marks-new), passes still write every mark", () => {
   const ui = source("coreUi.ts");
   assert.match(ui, /perfTime\("has-marks-new", \(\) => \{ try \{ applyHasMarksIn\(doc, marks, entry\.state, subtrees, chains\); \}/);
-  assert.match(ui, /markHas\(doc\);\n\s+phase\("attach"/);
+  assert.match(ui, /markHas\(doc\);\r?\n\s+heads\.set\(doc/); // 3.5.6: the first part of every document ends with the marks
 });
 
 // ---- AH4: the focused item stays above the footer ----

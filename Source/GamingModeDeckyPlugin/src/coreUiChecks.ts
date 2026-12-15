@@ -43,6 +43,7 @@ import { checks3502Control } from "./core3502Control";
 import { checks3502Achievements } from "./core3502Achievements";
 import { insideBox, stripTitleVerdict, titleTileOk } from "./core3504";
 import { controlMapMarked3505, mediaCheckDoc, rowUnderPlayBar, starsPaintOver3505 } from "./core3505";
+import { starsExempt3506 } from "./core3506";
 // 3.5.5 (item 5): Media's checks judge Big Picture's main window only (core3505.ts mediaCheckDoc).
 function mediaJudged3505(doc: any): boolean {
   try { const html = doc.documentElement; return mediaCheckDoc({ main: html.hasAttribute("data-core-main-window"), overlay: html.hasAttribute("data-core-overlay"), title: doc.title }); } catch { return false; }
@@ -479,6 +480,10 @@ export function checkStars(doc: any): CheckResult[] {
   const view = doc?.defaultView;
   const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
   if (!view || !(width > 0) || !(height > 0) || typeof doc.elementsFromPoint !== "function") return [];
+  // 3.5.6 (item 5b, the 3.5.5 in-game tour's ingame-controller "no stars at 50%,30%"): a game overlay's document is plain
+  // black while the game runs (3.4.28 BA5/BC4: Core's marker data-core-ingame-still on its root), the Control Map
+  // included (#000000, "zero starfield", MARK-V-ACHIEVEMENTS.md). No stars are asked for there.
+  try { if (starsExempt3506({ stillMarked: doc.documentElement?.hasAttribute?.("data-core-ingame-still") === true })) return [{ id: "stars", ok: true, where: "game overlay: plain black by design" }]; } catch { /* Checked below. */ }
   // 3.5.4 (the 3.5.3 in-game tour, ingame-controller: "a black background with no stars at 50%,30%"): the Control Map
   // (Core's card in the overlay's menu, plain #000000 by Gemini's spec, pointer-events: none) is black by design; a
   // point under it is not asked for stars.

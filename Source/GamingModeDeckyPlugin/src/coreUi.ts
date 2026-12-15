@@ -89,6 +89,7 @@ import { ensureMenuFollow, HOME_FIRST_KEY, MEDIA_STATE_ATTRIBUTE, shownTiles } f
 // 3.5.2 (Mark V achievements leftovers): the rarity ladder on game pages and the Library > Completed crest.
 import { ACHIEVEMENTS_SHEET_ID, achievementsSheetFor, ensureAchievementsSheet, markCompletedLibrary, markRomAchievements, markSteamAchievements } from "./core3502Achievements";
 import { toastWords } from "./core3501Locale";
+import { PANEL_CLEAR_RECHECK_MS, STAR_INPUT_HOLD_MS, STAR_UI_FPS, capsuleKey, createDirtyQueue, createSlicer, passSliced, recheckDue, starFrameDue, starsHeldByInput } from "./core3506";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 // 3.5.3: the achievements sheet's declarations (core3502Achievements.ts), one function for every pass.
@@ -131,6 +132,9 @@ export type CoreUiDeps = {
   sideMenu?: () => unknown;
   // 3.4.20 (X22): the open Quick Access tab (Steam's MenuStore), for Notifications' empty state.
   quickTab?: () => unknown;
+  // 3.5.6 (items 2 and 4): passes that follow the page run in frame-sized slices (core3506.ts passSliced). Off unless
+  // asked for (installCoreUi turns it on), so a test that drives a pass sees all of it at once.
+  slice?: boolean;
 };
 
 // What the Starfield is doing, for the TV checklist (window[Symbol.for("core.ui.diagnostics")]).
@@ -376,6 +380,10 @@ export function createCoreUi(deps: CoreUiDeps) {
   let loop: any, last: number | undefined, timer: any, disposed = false;
   // 3.4.20 (X10): when a page last scrolled (deps.now); the stars hold still while a page scrolls (STAR_SCROLL_HOLD_MS).
   let lastScrollAt = Number.NEGATIVE_INFINITY;
+  // 3.5.6 (item 1): when a press last moved the focus or a key went down in a Core-styled document; the stars hold still
+  // STAR_INPUT_HOLD_MS after it, so a D-pad burst gets the frames.
+  let lastInputAt = Number.NEGATIVE_INFINITY;
+  const inputWatch = new Map<Document, () => void>();
   // 3.4.28 (AW7/AX1, core3428Perf.ts): why the running pass runs ("" for a direct sync), and the Library catch-up a pass
   // that landed mid-scroll left behind (when it was first left, its poll timer).
   let passReason = "", libraryCatchUpSince: number | undefined, libraryCatchUpTimer: any;
@@ -479,9 +487,16 @@ export function createCoreUi(deps: CoreUiDeps) {
     try { deps.log(message); } catch { /* Logging is best effort. */ }
   }
 
+  // 3.5.6 (item 4): which class maps (and how many keys each) the last sheet was built from.
+  let builtMapsKey = "";
+  const mapsKey = (maps: Record<string, Record<string, string> | undefined> | undefined) => {
+    try {
+      return Object.keys(maps ?? {}).sort().map(name => { const map = maps![name] ?? {}; let size = 0; for (const key in map) size += key.length + String(map[key] ?? "").length; return `${name}:${Object.keys(map).length}:${size}`; }).join(",");
+    } catch { return String(Math.random()); }
+  };
   function stylesheet(): CoreUiSheet | undefined {
     // 3.4.22 (Z22): a class newly learned for the stylesheet (coreLearnedClasses.ts) rebuilds it once, event-driven.
-    if (sheet && learnedRevision() !== sheetLearned) { sheet = undefined; builds = 0; }
+    if (sheet && learnedRevision() !== sheetLearned) { sheet = undefined; builds = 0; builtMapsKey = ""; }
     sheetLearned = learnedRevision();
     // Steam builds some class maps late, and Decky 4 fills its scope lists after start: rebuild until every
     // rule applies or MAX_BUILDS tries have passed, then keep what was found.
@@ -490,10 +505,18 @@ export function createCoreUi(deps: CoreUiDeps) {
     let next: CoreUiSheet | undefined;
     try {
       const found = findCoreUiMapsDetailed(deps.ui);
-      next = buildCoreUiCss(found.maps, { mark: deps.mark ?? deps.wordmark });
-      next.routes = found.routes;
-      next.candidates = found.candidates;
-      next.ambiguous = found.ambiguous;
+      // 3.5.6 (item 4): while some class map is missing, the 1 s tick asked for a new sheet every second (up to MAX_BUILDS
+      // times), and each build is the whole sheet (about 50-140 ms in a test run). The same maps make the same sheet:
+      // it is built again only when Steam's maps changed.
+      const key = mapsKey(found.maps);
+      if (sheet && key === builtMapsKey) next = sheet;
+      else {
+        builtMapsKey = key;
+        next = buildCoreUiCss(found.maps, { mark: deps.mark ?? deps.wordmark });
+        next.routes = found.routes;
+        next.candidates = found.candidates;
+        next.ambiguous = found.ambiguous;
+      }
     } catch { next = undefined; }
     if (next && (!sheet || next.applied.length >= sheet.applied.length)) sheet = next;
     if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS)) {
@@ -1501,6 +1524,16 @@ export function createCoreUi(deps: CoreUiDeps) {
     } catch { entry.frame = undefined; }
     if (entry.frame === undefined) run();
   }
+  // 3.5.6 (item 1): a press in this document (a focus move, a key) holds the stars still for STAR_INPUT_HOLD_MS.
+  function watchInput(doc: Document) {
+    if (inputWatch.has(doc)) return;
+    const handler = () => { lastInputAt = deps.now(); };
+    try {
+      doc.addEventListener("focusin", handler, { capture: true, passive: true } as any);
+      doc.addEventListener("keydown", handler, { capture: true, passive: true } as any);
+      inputWatch.set(doc, () => { try { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("keydown", handler, true); } catch { /* Gone. */ } });
+    } catch { /* The stars hold for scrolls only. */ }
+  }
   function watchHasFocus(doc: Document) {
     const entry = hasState.get(doc);
     if (!entry || entry.focus || !sheet?.hasMarks?.some(mark => mark.focus)) return;
@@ -1516,6 +1549,33 @@ export function createCoreUi(deps: CoreUiDeps) {
     hasState.delete(doc);
   }
 
+  // 3.5.6 (item 2): per document, the covers waiting for their corner-badge scan (markCoverBadges), keyed by their art.
+  const badgeQueues = new Map<Document, ReturnType<typeof createDirtyQueue>>();
+  function badgeQueueFor(doc: Document) {
+    let queue = badgeQueues.get(doc);
+    if (!queue) {
+      const view: any = doc.defaultView;
+      queue = createDirtyQueue({
+        now: deps.now,
+        frame: run => { try { return typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(() => perfTime("library-badges", run)) : undefined; } catch { return undefined; } },
+        cancel: handle => { try { view?.cancelAnimationFrame?.(handle); } catch { /* Gone. */ } },
+        keyOf: box => capsuleKey(undefined, box?.querySelector?.("img")?.getAttribute?.("src")),
+        // Done only once the capsule has a size (one still laying out is scanned again when next seen).
+        decorate: box => { markCoverBadges([box]); try { const r = box.getBoundingClientRect?.(); return !!r && r.width > 0 && r.height > 0; } catch { return false; } },
+      });
+      badgeQueues.set(doc, queue);
+    }
+    return queue;
+  }
+  function queueCapsules(doc: Document, node: any, capsule: string) {
+    if (node?.nodeType !== 1) return;
+    try {
+      const queue = badgeQueueFor(doc);
+      const own = node.matches?.(capsule) ? node : node.closest?.(capsule);
+      if (own) { queue.add(own); return; }
+      for (const box of Array.from(node.querySelectorAll?.(capsule) ?? []).slice(0, 24)) queue.add(box);
+    } catch { /* The once-a-second sweep. */ }
+  }
   function observe(doc: Document) {
     if (observers.has(doc)) return;
     const Observer = (doc.defaultView as any)?.MutationObserver;
@@ -1536,6 +1596,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       });
       const observer = new Observer((records: any[]) => {
         perfCount("ui-observer");
+        notePanelChanges(doc, records); // 3.5.6 (item 2)
         // 3.4.22 (Z1, Z23, Z29): something new on the page (a dialog, a menu, a page's late part) asks for a DOM pass,
         // event-driven instead of the one-second loop. The Library grid's own churn (virtualized covers added and
         // removed on every scroll step) never does: nothing in the pass is needed for a cover scrolled in.
@@ -1560,9 +1621,21 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (fresh) markHasSoon(doc, undefined, subtrees.length < 64 ? { subtrees, chains } : undefined);
         // Covers scrolled into the Library's grid: only their corner badges are looked for (markCoverBadges, which keeps
         // what it scanned), at most once a second, never the whole pass.
-        if (!badgesPending && lastDom.capsule && libraryScrollers.size && records.some(record => record?.addedNodes?.length && [...libraryScrollers].some(scroller => (scroller as any).contains?.(record.target)))) {
-          badgesPending = true;
-          later(() => { badgesPending = false; perfTime("library-badges", () => { try { markCoverBadges(Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${lastDom.capsule}`)).slice(0, 120)); } catch { /* Steam's badges stay. */ } }); }, 1000);
+        // 3.5.6 (item 2): the covers a change added are queued (badgeQueue: worked off at the next frame within the frame
+        // budget, a cover already done for the same art skipped), and every rendered cover at most once a second, so a
+        // cover Steam's virtualised grid recycled in place (new art, same element) is done again too.
+        if (lastDom.capsule && libraryScrollers.size) {
+          const capsule = lastDom.capsule;
+          let grid = false;
+          for (const record of records) {
+            if (!record?.addedNodes?.length || ![...libraryScrollers].some(scroller => (scroller as any).contains?.(record.target))) continue;
+            grid = true;
+            for (let i = 0; i < record.addedNodes.length && i < 32; i++) queueCapsules(doc, record.addedNodes[i], capsule);
+          }
+          if (grid && !badgesPending) {
+            badgesPending = true;
+            later(() => { badgesPending = false; try { for (const box of Array.from(doc.querySelectorAll(`[${CORE_LIBRARY_SCROLLER_ATTRIBUTE}] ${capsule}`)).slice(0, 120)) badgeQueueFor(doc).add(box); } catch { /* Steam's badges stay. */ } }, 1000);
+          }
         }
         // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
         if (!added && lastDom.contextMenu && records.some(record => record?.addedNodes?.length)) added = true;
@@ -1641,7 +1714,9 @@ export function createCoreUi(deps: CoreUiDeps) {
     loop = undefined;
     if (disposed || !deps.setting.get()) return;
     const now = Number.isFinite(time) ? time : deps.now();
-    if (last !== undefined && now - last < 1000 / STARFIELD_FPS - 1) { loop = deps.frame.request(frame); return; }
+    // 3.5.6 (item 1): at most STAR_UI_FPS redraws a second (was STARFIELD_FPS, 60: up to 115 paints a second with two
+    // surfaces on a game page).
+    if (!starFrameDue(now, last, STAR_UI_FPS)) { loop = deps.frame.request(frame); return; }
     last = now;
     let running = false;
     try { running = deps.running(); } catch { running = false; }
@@ -1662,7 +1737,8 @@ export function createCoreUi(deps: CoreUiDeps) {
       surface.still = false;
       // 3.4.20 (X10): while a page scrolls the stars hold still (the canvas keeps its place, no redraw), so the frame
       // goes to the scrolling grid; they fly on once it stops.
-      if (deps.now() - lastScrollAt < STAR_SCROLL_HOLD_MS) { place(surface); moving = true; view ??= surface.doc.defaultView; continue; }
+      // 3.5.6 (item 1): and for STAR_INPUT_HOLD_MS after a press (a focus move or a key).
+      if (starsHeldByInput({ now: deps.now(), scrollAt: lastScrollAt, inputAt: lastInputAt, scrollHoldMs: STAR_SCROLL_HOLD_MS, inputHoldMs: STAR_INPUT_HOLD_MS })) { place(surface); moving = true; view ??= surface.doc.defaultView; continue; }
       if (!advanced) { field?.advanceTo(now); advanced = true; }
       paint(surface);
       moving = true;
@@ -1703,6 +1779,15 @@ export function createCoreUi(deps: CoreUiDeps) {
     surfaces.delete(surface.element);
   }
 
+  // 3.5.6 (item 2): when each panel's opaque layers were last cleared, and the panels something changed inside since.
+  const panelCleared = new WeakMap<object, number>();
+  const panelDirty = new WeakSet<object>();
+  function notePanelChanges(doc: Document, records: any[]) {
+    for (const surface of surfaces.values()) {
+      if (!surface.host.panel || surface.doc !== doc || panelDirty.has(surface.element)) continue;
+      for (const record of records) { try { if (record?.target && (surface.element === record.target || surface.element.contains(record.target))) { panelDirty.add(surface.element); break; } } catch { /* Next. */ } }
+    }
+  }
   function attach(doc: Document, hosts: CoreUiHost[], screenWidth = 0) {
     if (!hosts.length) return;
     const any = `[${CORE_UI_HOST_ATTRIBUTE}="1"]`;
@@ -1783,9 +1868,13 @@ export function createCoreUi(deps: CoreUiDeps) {
           try { result = fullHeight.apply(element, view); } catch { result = "failed"; }
           diagnostics.full[host.id] = result;
         }
-        if (view && host.panel && shown(surface)) {
+        // 3.5.6 (item 2, pass-attach 11.3 ms/s on Settings > Core > Controller): the panel's layers are looked at again
+        // only when something inside it changed (panelDirty, from the mutation observer) or PANEL_CLEAR_RECHECK_MS passed
+        // (a theme's stylesheet changes no element); up to 600 boxes and computed styles a pass before.
+        if (view && host.panel && recheckDue(panelCleared.get(element), deps.now(), PANEL_CLEAR_RECHECK_MS, panelDirty.has(element)) && shown(surface)) {
           // Large opaque layers inside the panel (Decky's plugin panels, CSS Loader's grey area) go clear.
           try { clearOpaqueLayers(element, view); } catch { /* Left as Steam had it. */ }
+          panelCleared.set(element, deps.now()); panelDirty.delete(element);
         }
         // A held-still surface that moved or scrolled is painted again in its new place.
         if (place(surface)) surface.still = false;
@@ -1944,11 +2033,26 @@ export function createCoreUi(deps: CoreUiDeps) {
 
   // 3.4.22 (Z1): each part of the DOM pass is timed on its own ("pass-library", ...), so the tour names the costly one.
   const phase = (name: string, work: () => void) => { try { perfTime(`pass-${name}`, work); } catch { /* The part keeps Steam's look. */ } };
-  function sync() {
+  // 3.5.6 (items 2 and 4): a sliced pass's later slices, one a frame, each timed as "ui-pass"; the records its own writes
+  // caused are dropped after each, as after a whole pass.
+  const passSlicer = createSlicer({
+    now: deps.now,
+    later: run => { try { return deps.frame.request(() => run()); } catch { return undefined; } },
+    cancel: handle => { try { deps.frame.cancel(handle); } catch { /* Gone. */ } },
+    wrap: slice => {
+      try { perfTime("ui-pass", slice); } finally {
+        perfCount("ui-pass:slice");
+        for (const observer of observers.values()) { try { observer.takeRecords?.(); } catch { /* Gone. */ } }
+      }
+    },
+  });
+  function sync(sliced = false) {
     if (disposed) return;
+    passSlicer.cancel(); // 3.5.6: a pass does everything again; one still in slices stops.
     if (!deps.setting.get()) { teardown(); return; }
-    const current = stylesheet();
-    if (!current || !current.css) return;
+    const built = stylesheet();
+    if (!built || !built.css) return;
+    const current: CoreUiSheet = built;
     field ??= sharedStarfield();
     let docs: Document[] = [];
     try { docs = deps.documents().filter(doc => !!doc?.head && !!doc.documentElement); } catch { docs = []; }
@@ -1967,8 +2071,15 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of tabFollowWatch) if (!docs.includes(doc)) { try { stop(); } catch {} tabFollowWatch.delete(doc); }
     for (const [doc, stop] of motionWatch) if (!docs.includes(doc)) { try { stop(); } catch {} motionWatch.delete(doc); } // 3.4.25 (AE4, AE6)
     for (const [doc, stop] of keeperWatch) if (!docs.includes(doc)) { try { stop(); } catch {} keeperWatch.delete(doc); }
+    for (const [doc, stop] of inputWatch) if (!docs.includes(doc)) { stop(); inputWatch.delete(doc); } // 3.5.6 (item 1)
+    for (const [doc, queue] of badgeQueues) if (!docs.includes(doc)) { queue.dispose(); badgeQueues.delete(doc); } // 3.5.6 (item 2)
     for (const [doc, stop] of playBarStillWatch) if (!docs.includes(doc)) { try { stop(); } catch {} playBarStillWatch.delete(doc); }
     const guardSeen: string[] = [];
+    // 3.5.6 (items 2 and 4): first, every document gets the sheet, the root's attributes and the :has() marks in this task,
+    // so no page shows Steam's look; the rest of the pass (the parts below) runs in slices of PASS_FRAME_BUDGET_MS when it
+    // follows the page (core3506.ts passSliced), one slice a frame, and all at once otherwise.
+    const heads = new Map<Document, { style: HTMLStyleElement; route: string; guardKey: string | undefined; spent: number }>();
+    const reasonNow = passReason;
     for (const doc of docs) {
       try {
         let style = styles.get(doc);
@@ -2037,12 +2148,21 @@ export function createCoreUi(deps: CoreUiDeps) {
         const guardStart = deps.now();
         // 3.4.24 (AD1): the sheet's :has() marks, after the page's own attributes (the marks' queries read them).
         markHas(doc);
+        heads.set(doc, { style, route, guardKey, spent: deps.now() - guardStart });
+      } catch { /* A Steam popup may close while it is being styled. */ }
+    }
+    function* docPass(doc: Document, head: { style: HTMLStyleElement; route: string; guardKey: string | undefined; spent: number }): Generator<void> {
+      const { style, route, guardKey } = head;
+      let spent = head.spent, mark = deps.now();
+      try {
         phase("attach", () => { attach(doc, current.hosts, screenWidth); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         observe(doc);
         watchGameView(doc, current.dom ?? {});
         const dom = current.dom ?? {};
         lastDom = dom;
         phase("context-menus", () => { relabelContextMenus(doc, dom.contextMenu); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
         // 3.5.4 (item 4): every part of the pass is timed on its own, so the tour's "top costs" line names it.
         phase("labels", () => {
@@ -2058,7 +2178,9 @@ export function createCoreUi(deps: CoreUiDeps) {
           // per pass under one key, only when the whole changes (noteSettingsGuard).
           if (route === "settings") { const scan = lastUpdaterScan(); guardSeen.push(`${scan.roots}/${scan.controls}/${marked}/${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "map" : "route"}`); }
         } catch { /* Settings stays as Steam draws it. */ } });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("chrome", () => { tagChrome(doc, dom); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("watchers", () => {
           watchScroll(doc, dom);
           watchHomeScreens(doc, dom);
@@ -2069,21 +2191,26 @@ export function createCoreUi(deps: CoreUiDeps) {
         try { if (!keeperWatch.has(doc)) keeperWatch.set(doc, installLibraryKeeper(doc, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         try { if (!playBarStillWatch.has(doc)) playBarStillWatch.set(doc, installPlayBarStill3428(doc, () => sheet?.dom?.playSection, perfCount)); } catch { /* Steam's own scrolling stands. */ }
         phase("home-tabs", () => { alignHomeTabs(doc, dom); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("wide", () => { markWide(doc, dom, screenWidth); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         // 3.4.28 (AW7/AX1): a settle, mutation or resize pass while the Library scrolls leaves its layout reads (the
         // tiles' boxes, the grid's computed style, the strip, the cover badges, the cover-bar scan) to one catch-up once
         // the scrolling stops: mid-scroll each read is a forced layout of the grid Steam is still adding rows to.
-        const holdLibrary = deferLibraryWork3428({ reason: passReason, route, now: deps.now(), scrollAt: lastScrollAt });
+        const holdLibrary = deferLibraryWork3428({ reason: reasonNow, route, now: deps.now(), scrollAt: lastScrollAt });
         if (holdLibrary) libraryCatchUp3428();
         else phase("library", () => { markLibrary(doc, dom, route); });
         phase("game", () => { markGamePage(doc, dom, route); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("tabs", () => { markTabRows(doc, dom); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("game-hero", () => {
           if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
           if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
           if (route === "library") markStatsRow(doc, dom);
         });
         phase("media", () => { markMediaPage(doc, dom); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         noteHomeFirst(doc);
         phase("qam", () => {
           markQuickAccess(doc, dom);
@@ -2094,6 +2221,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.4.27 (AS8, AS12): Steam Settings' resting plates and blue words; Steam's cyan bar on Library covers (core3427Core.ts).
         if (route === "settings") { try { markSettings3427(doc); } catch { /* Steam's look stays. */ } }
         phase("library-bars", () => { if (route === "library" && !holdLibrary) { try { markLibraryBars3427(doc, dom.library, dom.capsule); } catch { /* Steam's bar stays. */ } } });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         // 3.5.2: Library > Completed's covers crowned (the root's marker), and the rarity ladder on a game page's achievements
         // (Steam's cards by their share line, The Collector's ROM rows) (core3502Achievements.ts).
         phase("achievements", () => { try {
@@ -2104,46 +2232,59 @@ export function createCoreUi(deps: CoreUiDeps) {
           if (gamePage && doc.documentElement.getAttribute("data-core-game-tab") === "yourstuff") markSteamAchievements(doc.body, toastWords(String(doc.documentElement.lang || "en")));
           if (gamePage) markRomAchievements(doc.body);
         } catch { /* Steam's and The Collector's look stays. */ } });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         phase("downloads", () => { markDownloadsIdle(doc, dom); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         // 3.4.20 (X20): the Steam menu's Downloads row, for its percentage pill.
         phase("menu-downloads", () => { try { markMenuDownloadsRow(doc, dom.menuItem, (window as any)[Symbol.for("core.ui.steamMenuItems")]); } catch { /* No pill. */ } });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("fallback", () => { fallbackLook(doc, route, screenWidth); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         watchQamRail(doc);
         watchWrap(doc);
         watchSettingsNav(doc);
         phase("logo", () => { reserveLogo(doc, dom); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("decorate", () => { try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ } });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         phase("orb", () => { placeOrb(doc, current.clock); keepTopBar(doc, current.clock); });
         phase("top-bar-note", () => { noteTopBar(doc, current.maps); });
+        { spent += deps.now() - mark; yield; mark = deps.now(); }
         // 3.4.24 (AD1): focus-state :has() marks follow the focus (after the page's own focus watches).
         watchHasFocus(doc);
-        if (guardKey) spendGuard(doc, guardKey, deps.now() - guardStart);
+        watchInput(doc);
       } catch { /* A Steam popup may close while it is being styled. */ }
+      if (guardKey) spendGuard(doc, guardKey, spent + deps.now() - mark);
     }
-    noteSettingsGuard(guardSeen);
-    // 3.5.5 (item 2, the 3.5.4 tour's top Library cost "pass-qam-size 23.9 ms/s (library-completed)"): Quick Access's
-    // sizing measures its placeholder in the main window (getBoundingClientRect), a forced layout of the Library grid
-    // Steam is still adding rows to, on every pass with Quick Access closed. It runs now only while Quick Access is open,
-    // when a Quick Access panel Core has not sized appears, or when a window's size changed (qamSizeDue); the open itself
-    // sizes at once (watchSideMenu).
-    if (qamSizeNeeded(docs, current.dom ?? {})) phase("qam-size", () => { try { sizeQam(docs, current.dom ?? {}); } catch { /* Quick Access keeps Steam's width. */ } });
-    phase("sweep", () => { sweep(docs); });
-    const counts: Record<string, number> = {};
-    for (const surface of surfaces.values()) counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
-    diagnostics.hosts = counts;
-    phase("orbs-update", () => { updateOrbs(); });
-    phase("probe", () => { try { deps.probe?.tick(docs); } catch { /* The snapshot is diagnostics only. */ } });
-    if (!unpin && deps.pinPrompts && pinTries < 120) {
-      pinTries++;
-      try { unpin = deps.pinPrompts(); } catch { unpin = undefined; }
-      if (!unpin && pinTries === 120) logOnce("prompts", "[Core UI] Steam's navigation source was not found; button hints follow Steam's own choice");
-    }
-    wake();
+    function* docPasses(): Generator<void> { for (const doc of docs) { const head = heads.get(doc); if (head) yield* docPass(doc, head); } }
+    const finish = () => {
+      noteSettingsGuard(guardSeen);
+      // 3.5.5 (item 2, the 3.5.4 tour's top Library cost "pass-qam-size 23.9 ms/s (library-completed)"): Quick Access's
+      // sizing measures its placeholder in the main window (getBoundingClientRect), a forced layout of the Library grid
+      // Steam is still adding rows to, on every pass with Quick Access closed. It runs now only while Quick Access is open,
+      // when a Quick Access panel Core has not sized appears, or when a window's size changed (qamSizeDue); the open itself
+      // sizes at once (watchSideMenu).
+      if (qamSizeNeeded(docs, current.dom ?? {})) phase("qam-size", () => { try { sizeQam(docs, current.dom ?? {}); } catch { /* Quick Access keeps Steam's width. */ } });
+      phase("sweep", () => { sweep(docs); });
+      const counts: Record<string, number> = {};
+      for (const surface of surfaces.values()) counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
+      diagnostics.hosts = counts;
+      phase("orbs-update", () => { updateOrbs(); });
+      phase("probe", () => { try { deps.probe?.tick(docs); } catch { /* The snapshot is diagnostics only. */ } });
+      if (!unpin && deps.pinPrompts && pinTries < 120) {
+        pinTries++;
+        try { unpin = deps.pinPrompts(); } catch { unpin = undefined; }
+        if (!unpin && pinTries === 120) logOnce("prompts", "[Core UI] Steam's navigation source was not found; button hints follow Steam's own choice");
+      }
+      wake();
+    };
+    passSlicer.run(docPasses(), finish, sliced);
   }
 
   function teardown() {
+    passSlicer.cancel(); // 3.5.6
     for (const doc of [...styles.keys()]) { try { doc.getElementById(ACHIEVEMENTS_SHEET_ID)?.remove(); } catch {} } // 3.5.2
     if (loop !== undefined) { try { deps.frame.cancel(loop); } catch {} loop = undefined; }
     if (unpin) { try { unpin(); } catch {} unpin = undefined; }
@@ -2175,6 +2316,10 @@ export function createCoreUi(deps: CoreUiDeps) {
     motionWatch.clear();
     for (const stop of keeperWatch.values()) { try { stop(); } catch {} }
     keeperWatch.clear();
+    for (const stop of inputWatch.values()) stop(); // 3.5.6 (item 1)
+    inputWatch.clear();
+    for (const queue of badgeQueues.values()) queue.dispose(); // 3.5.6 (item 2)
+    badgeQueues.clear();
     for (const stop of playBarStillWatch.values()) { try { stop(); } catch {} }
     playBarStillWatch.clear();
     edgeWatch.clear();
@@ -2283,7 +2428,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     pagePending = false;
     lastPassAt = deps.now();
     passReason = reason; // 3.4.28 (AW7/AX1)
-    try { perfTime("ui-pass", sync); } finally {
+    try { perfTime("ui-pass", () => sync(deps.slice === true && passSliced(reason))); } finally {
       passReason = "";
       perfCount(`ui-pass:${reason}`);
       for (const observer of observers.values()) { try { observer.takeRecords?.(); } catch { /* Gone. */ } }
@@ -2357,7 +2502,8 @@ export function createCoreUi(deps: CoreUiDeps) {
   const sideTimer = deps.every.start(watchSideMenu, 150);
   const routeTimer = deps.every.start(watchRoute, ROUTE_WATCH_MS);
   lastRoute = String(read(() => deps.route?.()) ?? "");
-  sync();
+  // 3.5.6 (item 4): Core UI's first pass: the sheet and the root's marks on every document now, the rest in slices.
+  sync(deps.slice === true && passSliced("install"));
   lastPassAt = deps.now();
   return {
     sync,
@@ -2516,6 +2662,7 @@ export function installCoreUi(options: {
       return Number.isFinite(id) && id > 0;
     },
     frame: { request: (callback, view) => frameIn(host, view, callback), cancel: handle => handle?.cancel?.() },
+    slice: true, // 3.5.6 (items 2 and 4)
     every: { start: (callback, ms) => host.setInterval(callback, ms), stop: handle => host.clearInterval(handle) },
     now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
     log: message => console.info(message),

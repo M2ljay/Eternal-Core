@@ -16,7 +16,9 @@ const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "co
   // 3.4.27 (agent m4/3427-capture: AS4).
   "./coreCapture3427": "coreCapture3427.ts", "./core3428Perf": "core3428Perf.ts",
   // 3.5.2 (milestone 1).
-  "./core3502M1": "core3502M1.ts", "./coreQam3427": "coreQam3427.ts" };
+  "./core3502M1": "core3502M1.ts", "./coreQam3427": "coreQam3427.ts",
+  // 3.5.6 (item 5c): settle does not wait for images that never finish.
+  "./core3506": "core3506.ts" };
 const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file);
@@ -573,7 +575,8 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   for (const key of ["steam-menu", "power-menu", "qam-core", "qam-decky-the-collector"]) {
     const page = before.pages.find(item => item.key === key);
     assert.equal(page.failure, null, key);
-    assert.match(page.warning, /^arrived; 1 image\(s\) still loading after \d+(\.\d)? s$/, key);
+    // 3.5.6 (item 5c): captured IMAGE_GRACE_MS after the page went quiet instead of at the timeout, with the same note.
+    assert.match(page.warning, /^1 image\(s\) still loading, not waited for$/, key);
   }
   // With the surface known, the menus settle on their own content: no failure, no note.
   const { deps, pages } = fakeSteam({ behind: [stuckImage(100)], surfaces: true, brokenRoutes: ["/media"] });
@@ -586,13 +589,13 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   const home = pages.find(item => item.key === "home");
   assert.equal(home.failure, null);
   assert.ok(home.snapshot, "captured");
-  assert.match(home.warning, /^arrived; 1 image\(s\) still loading/);
+  assert.match(home.warning, /^1 image\(s\) still loading, not waited for/);
   // A real failure still fails: a page never reached.
   assert.deepEqual([pages.find(item => item.key === "media").failure, pages.find(item => item.key === "media").warning], ["timeout: page not reached", null]);
   // Images of the open surface itself still count.
   const own = fakeSteam({ surfaces: true, qamImages: [stuckImage(10)] });
   await tour.runTour(own.deps);
-  assert.match(own.pages.find(item => item.key === "qam-friends").warning, /^arrived; 1 image/);
+  assert.match(own.pages.find(item => item.key === "qam-friends").warning, /^1 image\(s\) still loading, not waited for/);
   // Below the fold (lazy artwork never started): nothing to wait for at all.
   const lazy = fakeSteam({ behind: [stuckImage(2400)] });
   await tour.runTour(lazy.deps);

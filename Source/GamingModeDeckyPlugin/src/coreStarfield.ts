@@ -110,6 +110,16 @@ export function starsForArea(width: number, height: number): number {
 
 export const isNearStar = (index: number) => index % STARFIELD_NEAR_EVERY === 4;
 
+// 3.5.6 (item 1): a star's fill as the same "rgba(r,g,b,a.aaa)" string as before, built once per colour and alpha step
+// (three colours, a thousand steps) instead of once per star per frame.
+const rgbaCache = new Map<string, string>();
+export function rgbaOf(colour: string, alpha: number): string {
+  const text = alpha.toFixed(3), key = colour + "|" + text;
+  let value = rgbaCache.get(key);
+  if (value === undefined) { value = `rgba(${colour},${text})`; if (rgbaCache.size < 8192) rgbaCache.set(key, value); }
+  return value;
+}
+
 export function createStarfield(count = STARFIELD_MAX_COUNT, profile: StarfieldProfile = "ui"): Starfield {
   const stars = makeStars(count);
   const speed = profile === "show" ? STARFIELD_SHOW.speed : STARFIELD_SPEED;
@@ -158,7 +168,7 @@ export function createStarfield(count = STARFIELD_MAX_COUNT, profile: StarfieldP
           context.lineTo(p.x, p.y);
           context.stroke();
         } else {
-          context.fillStyle = `rgba(${s.c},${a.toFixed(3)})`;
+          context.fillStyle = rgbaOf(s.c, a);
           context.beginPath();
           context.arc(p.x, p.y, r, 0, Math.PI * 2);
           context.fill();

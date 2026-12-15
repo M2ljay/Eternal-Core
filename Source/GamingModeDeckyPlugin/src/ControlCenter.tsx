@@ -4,7 +4,7 @@ import { StreamSection } from "./StreamSection";
 import { call } from "./controlBackend";
 import { CORE, CORE_QAM, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus, coreFocusLine } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine, TbMicrophoneOff, TbHdr, TbCast, TbMoon, TbChevronRight, TbCheck } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft, TbDeviceDesktop, TbChartLine, TbMicrophoneOff, TbHdr, TbCast, TbMoon, TbChevronRight, TbCheck, TbLayoutNavbar } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -43,6 +43,7 @@ import { PICTURE_MODES, TV_AUDIO_POLL_MS, TV_SLIDER_GLIDE, createTvVolumeWriter,
   type DisplayModeId, type PictureModeId, type QuickDisplay, type TvAudio, type TvPicture } from "./coreQuickTv";
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
+import { overlayLookWords } from "./core3506";
 // 3.4.8 (item 66): the gear opens Core's group in Steam Settings (the Dashboard's Settings until the merge has drawn).
 import { qam348Copy, fill348 } from "./core348DashLocale";
 import { coreOverlayDriver, perfWords, type OverlayCorner, type OverlaySource } from "./core3503Perf";
@@ -758,8 +759,10 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     if (brightness.source === "software") { try { parts.quick.brightness?.set?.(level); } catch { /* The dimmer keeps its level. */ } return; }
     setTvBrightness(level);
   };
+  // 3.5.6: the overlay's position and surface, a row that opens its pane, while Core draws the overlay and it is on.
+  const overlayLook = features.overlay && !!quick?.overlay && quick.overlay.source === "core" && quick.overlay.level !== "off" && quick.overlay.aligns.length > 1;
   const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame,
-    display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired, brightness: !!brightness });
+    display: !!display && (display.modes.length > 0 || display.vrr !== null), tv: tvPaired, brightness: !!brightness, overlayLook });
   // 3.4.20 (X23): Option B rows on the starfield, each with its live value and a chevron.
   const row = (key: string, icon: React.ReactNode, label: string, onClick: () => void, value?: string) =>
     <DialogButton key={key} className="ph-quick-row" data-core-quick={key} onClick={onClick}>{icon}<span className="ph-quick-name">{label}</span>
@@ -792,6 +795,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     onPicture={mode => { setPictureMode(mode); rememberPictureMode(mode); }} />;
   if (pane === "players") return <PlayersPane locale={locale} onBack={() => setPane("main")} />;
   if (pane === "search") return <SearchPane locale={locale} onBack={() => setPane("main")} />;
+  if (pane === "overlay-look" && quick?.overlay) return <OverlayLookPane locale={locale} overlay={quick.overlay} onBack={() => setPane("main")} onChange={setQuick} />;
   if (pane === "usage") return <UsagePane locale={locale} title={hubCopy(locale).usage} backLabel={more.back} onBack={() => setPane("main")} />;
   if (pane === "audio" && outputs.length) return <AudioPane locale={locale} outputs={outputs} current={String(parts.quick.outputId ?? "")} onPick={id => { try { parts.quick.setOutput?.(id); } catch { /* Windows keeps its output. */ } }} onBack={() => setPane("main")} />;
   const pictureValue = pictureMode ? ((PICTURE_MODES as readonly string[]).includes(pictureMode) ? tvWords.pictures[pictureMode as PictureModeId] : pictureMode) : "";
@@ -842,6 +846,8 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
           data-core-overlay={level} onClick={() => setOverlay(level)}>{more[level]}</DialogButton>)}
       </Focusable>
     </div>}
+    {rows.includes("overlay-look") && quick?.overlay && row("overlay-look", <TbLayoutNavbar />, overlayLookWords(locale).look, () => setPane("overlay-look"),
+      `${overlayLookWords(locale).aligns[quick.overlay.align]} · ${overlayLookWords(locale).surfaces[quick.overlay.surface]}`)}
     {rows.includes("per-game") && game && row("per-game", <TbAdjustments />, ac12.gameProfile, () => setPane("game"), game.name ?? "")}
     {/* 3.4.17 (G8): Usage, moved from the retired Dashboard: a row that opens its pane. */}
     {row("usage", <TbChartLine />, hubCopy(locale).usage, () => setPane("usage"), usageValue)}
@@ -879,6 +885,43 @@ function QuickHeaderRow({ children }: { children: React.ReactNode }) {
 // 3.4.15 (item 27): the display mode (the TV modes the display offers) and Windows' variable refresh rate, inline.
 // 3.4.27 (AV11): with the TV paired, its picture mode is here too (TvPictureModes, once "TV picture"'s own pane); the
 // brightness is the main view's one Brightness slider, so the pane has none.
+// 3.5.6 (Gemini's consolidated bundle, section 3): the performance overlay's position and surface, the same store as its
+// mode (/core/quick overlayAlign, overlaySurface). Settings > Core > Display shows the same two controls (OverlayLookRows).
+function OverlayLookRows({ locale, overlay, onChange }: { locale: string; overlay: NonNullable<CoreQuickState["overlay"]>; onChange: (state: CoreQuickState | null) => void }) {
+  const words = overlayLookWords(locale);
+  const [shown, setShown] = React.useState({ align: overlay.align, surface: overlay.surface });
+  React.useEffect(() => { setShown({ align: overlay.align, surface: overlay.surface }); }, [overlay.align, overlay.surface]);
+  const set = (change: { overlayAlign?: typeof overlay.align; overlaySurface?: typeof overlay.surface }) => {
+    setShown(current => ({ align: change.overlayAlign ?? current.align, surface: change.overlaySurface ?? current.surface }));
+    void setCoreQuick(change).then(value => { if (value) onChange(value); });
+  };
+  return <>
+    {overlay.aligns.length > 1 ? <div className="ph-quick-overlay" data-core-quick="overlay-align">
+      <div className="ph-quick-caption">{words.align}</div>
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={words.align}>
+        {overlay.aligns.map(align => <DialogButton key={align} className={`ph-segment${shown.align === align ? " on" : ""}`} role="radio" aria-checked={shown.align === align}
+          data-core-overlay-align={align} onClick={() => set({ overlayAlign: align })}>{words.aligns[align]}</DialogButton>)}
+      </Focusable>
+    </div> : null}
+    {overlay.surfaces.length > 1 ? <div className="ph-quick-overlay" data-core-quick="overlay-surface">
+      <div className="ph-quick-caption">{words.surface}</div>
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={words.surface}>
+        {overlay.surfaces.map(surface => <DialogButton key={surface} className={`ph-segment${shown.surface === surface ? " on" : ""}`} role="radio" aria-checked={shown.surface === surface}
+          data-core-overlay-surface={surface} onClick={() => set({ overlaySurface: surface })}>{words.surfaces[surface]}</DialogButton>)}
+      </Focusable>
+    </div> : null}
+  </>;
+}
+function OverlayLookPane({ locale, overlay, onBack, onChange }: { locale: string; overlay: NonNullable<CoreQuickState["overlay"]>; onBack: () => void; onChange: (state: CoreQuickState | null) => void }) {
+  const more = qam348Copy(locale);
+  return <Focusable className="ph-quick ph-quick-display" flow-children="column" data-core-quick-panel="overlay-look">
+    <Focusable className="ph-quick-header" flow-children="row">
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
+      <span className="ph-quick-title">{overlayLookWords(locale).look}</span>
+    </Focusable>
+    <OverlayLookRows locale={locale} overlay={overlay} onChange={onChange} />
+  </Focusable>;
+}
 function DisplayPane({ locale, display, tv, onBack, onChange, onPicture }: { locale: string; display: QuickDisplay | null; tv: boolean; onBack: () => void; onChange: (display: QuickDisplay | null) => void;
   onPicture: (mode: string) => void }) {
   const words = quickTvCopy(locale);
@@ -1001,7 +1044,9 @@ function PerformanceExtras({ locale }: { locale: string }) {
       </Focusable>
     </div> : null}
     {features.overlay && quick?.overlay?.source === "core" && quick.overlay.level !== "off" && frames ? <div className="ph-quick-hint" data-core-frame-access="true" role="status">{frames}</div> : null}
-    {features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" ? <div className="ph-quick-overlay" data-core-quick="overlay-corner">
+    {/* 3.5.6: the top-edge strip's position and surface replace the corner where the agent knows the strip. */}
+    {features.overlay && quick?.overlay && quick.overlay.source === "core" && quick.overlay.aligns.length > 1 ? <OverlayLookRows locale={locale} overlay={quick.overlay} onChange={setQuick} /> : null}
+    {features.overlay && quick?.overlay && quick.overlay.corners.length > 1 && quick.overlay.source === "core" && quick.overlay.aligns.length <= 1 ? <div className="ph-quick-overlay" data-core-quick="overlay-corner">
       <div className="ph-quick-caption">{perf.corner}</div>
       <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={perf.corner}>
         {quick.overlay.corners.map(corner => <DialogButton key={corner} className={`ph-segment${quick.overlay!.corner === corner ? " on" : ""}`} role="radio" aria-checked={quick.overlay!.corner === corner}

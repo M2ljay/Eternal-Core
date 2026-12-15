@@ -1090,6 +1090,19 @@ class Plugin(QuickSettingsPlugin):
         answer = await asyncio.to_thread(self._agent_local_json, "/core/quick", body, timeout=8, maximum=16384)
         return await asyncio.to_thread(self._quick_extras, answer) if answer else {}
 
+    # 3.5.6: the running game's Lossless Scaling frame-generation multiplier for Core's performance overlay pill ("2x"),
+    # "" for none (core_game_settings.ls_lsfg_multiplier). Read from Core's own per-game profile; nothing is written.
+    async def core_overlay_lsfg(self, app_id=0):
+        try:
+            key = str(int(app_id))
+        except (TypeError, ValueError):
+            return {"lsfg": ""}
+        if key == "0":
+            return {"lsfg": ""}
+        with self._settings_lock:
+            stored = copy.deepcopy(self._settings.get("lossless_profiles", {}).get(key))
+        return {"lsfg": _GS.ls_lsfg_multiplier(stored)}
+
     async def core_quick_game(self, request=None):
         if not isinstance(request, dict) or set(request) - {"appId", "enabled", "frameLimit", "antiLag", "lossless", "hdr"}:
             return {}

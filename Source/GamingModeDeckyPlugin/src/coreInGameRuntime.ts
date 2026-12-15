@@ -416,6 +416,17 @@ export const inGameTourControl3426 = {
     log(`${IN_GAME_LOG}: performance overlay at Full: ${verdict.where}${verdict.why ? ` (${verdict.why})` : ""}`);
     return seen;
   },
+  // 3.5.6: Core's overlay at one mode for the in-game pass's FPS and Compact captures (perfOverlayRestore puts the user's
+  // level back after them, as after Full).
+  async perfOverlayMode(level: "fps" | "compact" | "full") {
+    let applied = false;
+    try { applied = await chooseOverlayLevel(level); } catch { applied = false; }
+    await pause(1500);
+    const driver = coreOverlayDriver();
+    try { await driver?.refresh(); } catch { /* As last read. */ }
+    const state = (() => { try { return driver?.read() ?? null; } catch { return null; } })();
+    return { applied, hud: parseHud(state?.hud) };
+  },
   async perfOverlayRestore(): Promise<boolean> {
     for (const doc of overlayDocs()) { try { doc.documentElement.removeAttribute(PERF_PROBE_ATTRIBUTE); } catch { /* Gone. */ } }
     const level = perfLevelBefore;

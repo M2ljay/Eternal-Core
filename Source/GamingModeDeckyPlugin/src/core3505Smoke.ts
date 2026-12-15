@@ -22,6 +22,8 @@
 //
 // Pure apart from SmokeDeps: tests/core3505-foundations.test.mjs drives it with fakes. Steam wiring: Core3505Foundations.tsx.
 
+import { pluginsStep } from "./core3506";
+
 export type SmokeStepKey = "agent" | "routes" | "plugin" | "core-ui" | "home" | "quick-access" | "boot-cue" | "plugins" | "frame-counter" | "backup";
 export const SMOKE_STEPS: SmokeStepKey[] = ["agent", "routes", "plugin", "core-ui", "home", "quick-access", "boot-cue", "plugins", "frame-counter", "backup"];
 export type SmokeStatus = "ok" | "failed" | "skipped" | "warning";
@@ -182,11 +184,12 @@ export async function runUpdateSmoke(deps: SmokeDeps, meta: { version: string; p
   else add("boot-cue", "warning", "the start-up sequence is still running");
 
   // 8. Plugins.
+  // 3.5.6 (item 6): only Core's own plugins (Core and the Eternal companions) fail the step; another plugin that did not
+  // load is a warning naming it, which offers no Undo update (core3506.ts pluginsStep).
   if (!healthOk) add("plugins", "skipped", "Health did not answer");
   else {
-    const rows = health!.rows!.filter(row => row && (row.id === "plugin-failures" || row.id === "decky-plugins"));
-    const bad = rows.filter(row => row.level === "attention" || row.level === "Attention");
-    add("plugins", bad.length ? "failed" : "ok", bad.length ? bad.map(row => row.id === "plugin-failures" ? "a plugin failed to load" : "plugins did not load").join("; ") : undefined);
+    const step = pluginsStep(health!.rows!);
+    add("plugins", step.status, step.reason);
   }
 
   // 9. The frame counter's permission (a note).

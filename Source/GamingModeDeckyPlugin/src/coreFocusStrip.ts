@@ -18,6 +18,7 @@
 // actually lands (a page layer can be a fixed element's containing block). Ellipsis at the end only; no text is stripped.
 import { clampStrip, stripCorrection } from "./core3504";
 import { STALE_TILE_MS, STRIP_FOLLOW_MS, tileAllowed } from "./core3505";
+import { coverLabel, stripTabSwitched } from "./core3506";
 
 export const FOCUS_STRIP_ATTRIBUTE = "data-core-focus-strip";
 export const FOCUS_STRIP = {
@@ -106,8 +107,10 @@ const stripState = new WeakMap<Element, StripState>();
 const nowMs = () => { try { return Date.now(); } catch { return 0; } };
 // A new open tab: the title is cleared at once and the cover that named the previous tab is refused while it is still
 // connected (for STALE_TILE_MS at most), so only this tab's focused cover names it.
+// 3.5.6 (item 5a): a new count under the same tab name (Library > Completed's count arrives after the tab shows) is the
+// same tab: the key is updated, the title kept and its cover not refused (core3506.ts stripTabSwitched).
 function tabChanged(strip: Element, state: StripState, key: string) {
-  if (state.tabKey !== undefined) {
+  if (state.tabKey !== undefined && stripTabSwitched(state.tabKey, key)) {
     setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), "");
     state.changed = true;
     state.stale = state.named;
@@ -194,7 +197,8 @@ export function setFocusStripTitle(doc: Document, tile: Element | undefined, ove
   if (!strips.length) return;
   let alt = "";
   try { alt = (tile?.querySelector("img[alt]") as HTMLImageElement | null)?.alt ?? ""; } catch { alt = ""; }
-  const title = tile ? titleOf(propsChain(tile), overviewOf, alt) : "";
+  // 3.5.6 (item 5a): a cover with neither an overview name nor alt text is named by its own label.
+  const title = tile ? titleOf(propsChain(tile), overviewOf, alt) || coverLabel({ ariaLabel: (tile as any).getAttribute?.("aria-label"), title: (tile as any).getAttribute?.("title") }) : "";
   // 3.5.4 (a): the previous tab's cover (still connected for a frame) never names the new tab: the title stays cleared
   // and is read again shortly, until this tab's focused cover names it.
   for (const strip of strips) {

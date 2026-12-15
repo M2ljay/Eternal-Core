@@ -5957,3 +5957,164 @@ TV checks: Settings > Sound > UI sounds > Play samples (ten cues, quiet, no clic
 (soft ticks, never Steam's sound under them; holding a direction does not buzz); A, B, a switch on and off, Quick Access
 open and close, the end of a list; Do Not Disturb on: silent; Core UI off: Steam's sounds; in a game the overlay is Steam's
 until *In games* is on; Haptic tick on: a light pulse per move; the tour's `uiSounds3505` line.
+
+## 3.5.6 performance and fixes (Mark V, branch m5/3506-perf; `core3506.ts`, `tests/core3506.test.mjs`)
+
+Evidence: Vonn's 3.5.5 UI tour (`work/tour355/a`, index.json: 0 failures, 18 warnings, per-page `perf`, `loadCost`, the
+styleab pages), the in-game tour (`work/tour355/g`), agent.log and core-smoke.json of 14 Dec. The findings and the first
+cut of every fix are from **Gemini's review of the 3.5.5 tours** (`work/tour355/gemini-3.5.5-review.txt`); its patches
+were suggestions and were adapted to Core's passes, class maps and rules. As before, the tours carry no per-page JSON
+files: where a cause rests on index.json, the captures and the code alone, it says so.
+
+### 1. The starfield's redraw rate
+
+- **Cause.** The UI loop ran at `STARFIELD_FPS` (60), drawing every surface on screen each time: on game pages
+  `stars-paint` reached 115 paints a second (two surfaces) and 36.8 ms/s (game-steam-mods-2; rom-your-stuff-2 32.4,
+  steam-community-3 30.8), about 0.32 ms a paint. It already held still while a game runs, under reduced motion, behind a
+  long grid, while a window is hidden and for 180 ms after a scroll. It drew no shadows.
+- **Fix.** At most `STAR_UI_FPS` (30) redraws a second in Core UI and on Core's own black pages (`CoreStars.tsx`, whose
+  comment always said 30); held still `STAR_INPUT_HOLD_MS` (180 ms) after a press (a passive capture-phase `focusin` or
+  `keydown` in each Core-styled document) as after a scroll; a star's fill string is built once per colour and alpha step
+  (`coreStarfield.ts rgbaOf`, the same strings as before; the screensaver's `marks.js` regenerated). The drift is 0.022
+  depth a second, so 30 redraws look the same at rest. Not done: stopping the stars when an opaque page covers them (no
+  cheap, layout-free test of "fully covered" exists; Core's own hosts already stop when they leave the screen).
+- **Expected** (estimated from the tour's numbers, not measured): game pages at rest about 60 paints and 19 ms/s instead of
+  115 and 36.8; during a D-pad walk less again (the press hold).
+
+### 2. The DOM pass, the :has() marks, pass-attach, the Library badges
+
+- **What the tour shows.** `ui-pass` is one pass of about 20 ms (library-all-games-2: 0.9 passes/s, 17.8 ms/s), the
+  parts named by `pass-*`; `has-marks` was already incremental (3.4.25 AF7: the changed subtrees, a 24 ms/s budget).
+  The tour attributes **0 ms of every Library long task to Core** (`longTaskCoreMs` 0, "window:unknown"): Gemini's
+  "50-68 ms Core-attributed long tasks" are Steam's own; Core's pass is a 20 ms block inside the frames, not a long task.
+- **Fix (slices).** Every document first gets the sheet, the root's attributes and the :has() marks in the task that
+  starts the pass (so no page ever shows Steam's look); the rest of the pass, part by part, runs in slices of at most
+  `PASS_FRAME_BUDGET_MS` (4 ms), one slice a frame, when the pass follows the page (`passSliced`: a DOM change, a resize,
+  the settle passes, has-budget, Core UI's install). A route change's own pass is never sliced (3.4.22 Z23: it runs before
+  the new page's first frame). A newer pass cancels the one in slices; the records Core's own writes cause are dropped
+  after every slice, as after a whole pass; each slice is timed as `ui-pass` (`ui-pass:slice` counts them), so the tour's
+  "Core ms/s" stays comparable. Off in tests unless asked for (`CoreUiDeps.slice`; `installCoreUi` turns it on).
+- **Fix (guards).** Quick Access's and the Steam menu's opaque-layer clear (up to 600 boxes and computed styles a pass) runs
+  again only when the mutation observer saw a change inside that panel or 3 s passed (`PANEL_CLEAR_RECHECK_MS`). Library
+  covers go through a dirty queue (`createDirtyQueue`): the covers a change added, plus every rendered cover at most once a
+  second (a cover Steam's virtualised grid recycled in place), worked off at the next frame within 4 ms, the rest on the
+  next frame; a cover already done for the same art is skipped, a recycled cover with new art is done again, a cover
+  still laying out is not remembered.
+- **Expected** (estimated): the same total work, but no Core block over about 4 ms plus one part in a frame during Library
+  scrolls and mutation bursts; pass-attach lower on pages under an unchanged panel. To be read on the next tour.
+
+### 3. The stylesheet's broad selectors
+
+- **What the A/B shows.** styleab-core (the full sheet, first variant) 41.6 ms longest frame and one 71 ms long task, but
+  styleab-core-2 (the same sheet, run last) 16.8 ms and no long task; no-universal 8.5 ms, off 16.7, no-has 24.9. The
+  difference sits inside the run-to-run spread of the same sheet, and `Core 30.5 ms/s` on the first variant is Core's
+  passes (ui-pass 6, has-marks 2.6), not style recalc. The verdict line itself says "0 :has() in the sheet".
+- **Count.** Core's built sheet has 206 selectors whose subject is `*` (393 counting a bare `:is()`/`:not()` subject) and
+  48 `[class*=]` matches, almost all overriding the colours Steam sets on each child of a focused or Core-marked control
+  (with `!important`). Rewriting them to inherited forms would change the look where Steam colours a child itself.
+- **Done.** No rewrite: a gate in `tests/core3506.test.mjs` keeps both counts from growing (206, 48) and keeps raw hashed
+  Steam classes out of the sheet. No `contain` was added: paint containment would clip the focused cover's lift (1.15x)
+  and the ring drawn outside a tile, and layout containment makes each element a containing block for Steam's fixed
+  popups; neither can be proven safe without the TV. No `content-visibility` anywhere (Notifications, 3.5.4).
+- **Next.** A tour A/B that drops only the subject-`*` rules of one group at a time, run twice, before any rewrite.
+
+### 4. Start-up: Core UI's 248 ms and 23 long tasks
+
+- **Cause, in part.** Core UI's install built the whole sheet (about 50-140 ms in a Linux test run of `buildCoreUiCss`)
+  and ran the whole first pass in one task. While a class map Steam builds late was missing, the one-second tick asked for
+  a new sheet every second, up to `MAX_BUILDS` (20) times, each a full build, even when the maps had not changed.
+- **Fix.** The first pass is sliced like item 2 (the sheet, attributes and marks first, on every document); the sheet is
+  built again only when Steam's maps changed (`mapsKey`: each map's keys and classes), or a class was learned.
+- **Expected** (estimated): Core UI's own install about the sheet build plus the first part of each document, the rest in
+  4 ms slices; no repeated full builds while a map stays missing. The sheet build itself stays in one task (a partial
+  sheet would show Steam's look).
+
+### 5. Tour findings
+
+- **library-completed-2, title ""** while the focused cover is "Milk inside a bag of milk inside a bag o". Nothing was cut
+  on screen (the capture shows the whole name; the check's own line cuts at 40 characters). Cause (from the code and the
+  timing: the check ran right after the walk's one step, the capture later): the strip keys the open tab by its name and
+  count (`Completed|10`); Completed's count arrives after the tab shows, so the key changed under a cover that had already
+  named the strip, the title was cleared and that cover refused for 1.5 s as "the previous tab's", longer than every
+  re-read but the last. Fix: a key change that keeps the tab's name is the same tab (`stripTabSwitched`): the title stays
+  and nothing is refused; a key with no name read still counts a new count as a new tab (3.5.4). A cover with neither an
+  overview name nor alt text is named by its own label (`coverLabel`).
+- **settings-core-notifications-6** ("4 long tasks, 4850 ms", 39 frames over 33 ms, focus off screen once). All four long
+  tasks are "window:unknown" with Core 0 ms, and every long walk shows about one ~1 s long task per capture (health-6
+  4/3350, display-5 3/2599, updates-5 2/2064). The walk pauses its probe around a capture but dropped only tasks starting
+  inside a pause, in each window's own clock. A long task that overlaps a pause (absolute time, 50 ms before it) is now the
+  capture's (`overlapsGap`). Core's own cost on that page was 20.6 ms/s, mostly ui-pass 8.3 (items 1 and 2). The one step
+  whose focus was still below after the 600 ms wait is most likely the capture's task delaying Steam's smooth scroll; not
+  proven without per-step data.
+- **game-rom-activity-3, one scroll jump** with a 405 ms long task, "window:unknown", Core 0 ms; Core's work in that window
+  was stars-paint 22.9 ms/s and ui-pass 6. The ROM page is The Collector's (Core leaves its screen-two scroll to it). Not
+  found in Core; left for The Collector's own tour data.
+- **ingame-controller, stars.** The Control Map is plain #000000 by its spec (MARK-V-ACHIEVEMENTS.md, "zero starfield"),
+  and every game-overlay document is plain black while the game runs (3.4.28 BA5/BC4). The check now skips a document
+  whose root carries Core's marker `data-core-ingame-still` (`starsExempt3506`), instead of keying on the map's element,
+  which 3.5.5 did and which missed the document the check read. No wrapper was made transparent.
+- **game-steam-activity / your-stuff, images still loading after 15 s.** Steam's own community images (Core sets no
+  `loading`, `src` or `content-visibility` on Steam's images; it only probes a game's hero art with its own `Image`). An
+  arrived page that holds still with no animation is now captured `IMAGE_GRACE_MS` (3 s) after it went quiet, noting
+  "N image(s) still loading, not waited for", so those pages also get their scroll walks.
+
+### 6. The update check's "plugins" step
+
+14 Dec: "plugins failed: plugins did not load; a plugin failed to load" (cec-remote, and Assemble, reporting errors),
+which offered Undo. Only Core's own plugins can fail the step now: Core (gaming-mode) and the Eternal companions (The
+Collector, Awesome Mix, Forge, Assemble, Armory, by folder or plugin name, old names included: `CORE_OWN_PLUGINS`).
+Another plugin is a warning that names it ("cec-remote didn't load") and offers no Undo. Decky not loaded at all, or a
+failure that names no plugin, still fails (`pluginsStep`).
+
+### 3.5.6 performance overlay (the top-edge strip; Gemini's consolidated bundle, section 3)
+
+The overlay is the agent's HUD window (`LivePerformanceHud*.cs`), so the strip is drawn there; the pure half is
+`LivePerformanceStrip` in `LivePerformanceCoreLook.cs` (tested in `CoreHealth.Tests/Core3506OverlayTests.cs`).
+
+- **Docking.** Flush with the game window's top edge (top 0, no top margin): Top-Left (24 units from the left), Top-Center,
+  Full-Width. Heights in 96-dpi units, scaled like 3.5.3's panel: FPS 26, Compact 28, Full 50.
+- **Cells.** FPS: the mini mark (Core's arc-reactor heart from the master, drawn at 12 units, geometry unchanged), the
+  frame rate, the LSFG pill. Compact: plus frame time, a 44-sample sparkline, GPU % and °C, CPU %, VRAM GB. Full: frame
+  time and a frame-time graph with 8.3 and 16.6 ms guide lines; GPU % / MHz / temperature / hotspot with a crimson
+  micro-bar; CPU % / MHz with a micro-bar; VRAM and RAM used/total; the LSFG pill.
+- **Live and waiting.** Live where the source answers on the PC (the 3.5.5 tour read fps, frametime, cpu, gpu, cpu-clock,
+  gpu-clock, gpu-temp, gpu-hotspot, vram, ram). A cell whose source never answered is left out, never shown as 0. Waiting
+  for a source: CPU temperature (none on this PC), and **added latency** (not measured: no cell). The LSFG pill shows the
+  multiplier of the running game's own Lossless Scaling profile (Core game settings) when it generates frames at a fixed
+  multiplier ("LS 2x"); LSFG 3's adaptive mode has no fixed multiplier and shows no pill.
+- **Surfaces.** Glass rgba(0,0,0,0.78), AMOLED #000000 with a 1 px hairline under it (default), Minimal (no plate, the text
+  with a 1 px shadow). Glass has **no blur**: the HUD is a layered, click-through window, which Windows' backdrop blur does
+  not reach, so Glass costs what AMOLED costs; a real blur would need a different window type (not built).
+- **Cost.** The sparkline and the graph are one polyline each, rebuilt when a sample arrives; nothing is drawn per frame
+  any more (3.5.3's graph scrolled every frame through `CompositionTarget.Rendering`). Cell widths are measured with every
+  digit as 0, so numbers never move the strip (Segoe UI's figures are tabular too). Off or hidden: the window is hidden
+  and its timers stopped, as before.
+- **Settings.** One store with the mode: the agent's `/core/quick` keeps `overlayAlign` and `overlaySurface` beside
+  `overlay` (Off/FPS/Compact/Full, the mode since 3.4.8); a 3.5.5 file reads top-left (top-center from the older centre
+  place) on AMOLED. Quick Access > Core: an "Overlay style" row (only while Core draws the overlay and it is on) opens a
+  pane with Position and Surface; Settings > Core > Display shows the same two controls in place of Corner. The HUD's
+  configure carries `align`, `surface`, `lsfg`; an agent before 3.5.6 is not sent them. Core's 12 languages.
+- **LSFG.** `watchOverlayLsfg` (a deferred hook) reads the running game every 3 s and asks the backend
+  (`core_overlay_lsfg`, `core_game_settings.ls_lsfg_multiplier`) only when the game changed.
+- **In-game tour.** After the Full page, `ingame-perf-overlay-fps` and `-compact` capture the other modes, each checked to
+  be up at that mode and docked at the top edge (`stripModeVerdict`), then the user's level is put back. Glass against
+  AMOLED is not measured by the tour (Glass draws no blur, see above).
+
+### Unverified until the TV
+
+The 30 fps and press-hold stars on the TV (look at rest, smoothness); the pass slices and the badge queue on the Library
+(no cover without its marks, no flash on a tab switch); the start-up numbers (item 4); the Completed strip; the notification
+page's long tasks once captures are left out; every part of the strip (drawn only on Windows: compiled on Linux against
+stubs, the pure half tested), its width at 4K, the mini mark at 12 units, the pill on a game with an LSFG profile.
+
+### TV checks (3.5.6)
+
+1. A game page and Settings > Core pages: the stars drift as before at rest, hold still while moving through a list.
+2. Library: scroll All games and PlayStation, R1 across tabs, Completed: every cover keeps its badges cleared and its
+   crown, the title names the focused cover at once (Completed's first cover too), no flash of Steam's look on a switch.
+3. Cold start: Core's look on the first frame of Home; the UI tour's load line (Core UI ms, long tasks in 10 s).
+4. After a Core update with a third-party plugin failing: no Undo offer, Health's update row names the plugin as a warning.
+5. In a game: Quick Access > Core > Performance overlay FPS, Compact, Full: the strip sits flush at the top edge; Overlay
+   style > Position Top left / Top centre / Full width, Surface Glass / AMOLED / Minimal; numbers do not jitter.
+6. A game with a Lossless Scaling profile generating frames (Core game settings): "LS 2x" (or its multiplier) on the strip.
+7. Run the UI tour and the in-game tour: no stars warning on ingame-controller; ingame-perf-overlay-fps and -compact pass.

@@ -289,9 +289,10 @@ internal sealed class LivePerformanceHud : IDisposable
             // 3.5.3: Core's look and size (LivePerformanceCoreLook): the monitor's DPI, and never smaller than a
             // 1080p-equivalent of the game's window; one of the four corners.
             double scale = LivePerformanceCoreLook.Scale(dpi, bounds.Height);
-            Surface.SetData(settings, sample, usage, now, scale * 96 / dpi);
-            var place = LivePerformanceCoreLook.Place(bounds.Left, bounds.Top, bounds.Width, bounds.Height,
-                Surface.LayoutWidth, Surface.LayoutHeight, scale, CornerOf(settings.Position));
+            // 3.5.6: the strip docked flush to the game's top edge, at the left, centred or across it (LivePerformanceStrip).
+            Surface.SetData(settings, sample, usage, now, scale * 96 / dpi, bounds.Width / scale);
+            var place = LivePerformanceStrip.Place(bounds.Left, bounds.Top, bounds.Width, bounds.Height,
+                Surface.LayoutWidth, Surface.LayoutHeight, scale, settings.Normalized().Align);
             var placement = new LivePerformanceHudPlacement(place.Left, place.Top, place.Width, place.Height);
             // Geometry updates preserve stacking. A separate bounded repair
             // below handles games that later promote themselves above us.
@@ -318,8 +319,8 @@ internal sealed class LivePerformanceHud : IDisposable
             if (!foreground()) { Conceal(); return false; }
             Opacity = 1;
             if (!_expiry.IsEnabled) _expiry.Start();
-            if (Surface.HasGraph && !_drawing) { CompositionTarget.Rendering += Render; _drawing = true; }
-            else if (!Surface.HasGraph && _drawing) { CompositionTarget.Rendering -= Render; _drawing = false; }
+            if (Surface.Animates && !_drawing) { CompositionTarget.Rendering += Render; _drawing = true; }
+            else if (!Surface.Animates && _drawing) { CompositionTarget.Rendering -= Render; _drawing = false; }
             return true;
         }
 

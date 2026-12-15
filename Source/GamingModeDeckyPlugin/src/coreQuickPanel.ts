@@ -22,20 +22,22 @@
 // counted 322 rows that were never there, and Steam's toggle rows drew 72 px, not 44. Now: the four quick toggles are a
 // 2 x 2 grid (two 52 px rows), and the update notice and Talk to Jarvis are icon buttons in the header (beside Settings,
 // Power and the alert count) instead of rows of their own.
-export type QuickRow = "header" | "updates" | "audio" | "brightness" | "toggles" | "display" | "tv" | "overlay" | "per-game" | "usage" | "controller" | "jarvis";
+export type QuickRow = "header" | "updates" | "audio" | "brightness" | "toggles" | "display" | "tv" | "overlay" | "overlay-look" | "per-game" | "usage" | "controller" | "jarvis";
 // The rows, top to bottom ("updates" and "jarvis" are header buttons now, never rows).
 // 3.4.23 (AC12): "brightness", the paired TV's brightness slider under TV volume (only while the TV is paired).
 // 3.4.27 (AV11, Vonn): TV picture is part of Display (one row, one pane), so "tv" is no longer a row of its own, and
 // "brightness" is the one Brightness slider: the TV's while it is paired, else the software brightness (coreQam3427.ts).
-export const QUICK_ROWS: QuickRow[] = ["header", "audio", "brightness", "toggles", "display", "overlay", "per-game", "usage", "controller"];
+export const QUICK_ROWS: QuickRow[] = ["header", "audio", "brightness", "toggles", "display", "overlay", "overlay-look", "per-game", "usage", "controller"];
 // Header buttons that come and go. 3.4.23 (AC12): Settings and Power are gone from the title line (coreQamAc12.ts).
 export const QUICK_HEADER_BUTTONS = ["updates", "jarvis", "alerts"] as const;
 
 // 3.4.27 (AV11): brightness, whether a Brightness slider has a path (the paired TV or the software brightness); left out,
 // the paired TV alone decides, as before.
-export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean; display?: boolean; tv?: boolean; brightness?: boolean };
+// 3.5.6: overlayLook, the row that opens the performance overlay's position and surface (only while Core draws it, it is
+// on and the agent knows the strip).
+export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean; display?: boolean; tv?: boolean; brightness?: boolean; overlayLook?: boolean };
 export function quickRows(state: QuickState): QuickRow[] {
-  return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame
+  return QUICK_ROWS.filter(row => row === "toggles" ? state.toggles : row === "overlay" ? state.overlay : row === "overlay-look" ? state.overlayLook === true : row === "per-game" ? state.perGame
     : row === "display" ? state.display === true || state.tv === true : row === "brightness" ? (state.brightness ?? state.tv) === true : true);
 }
 
@@ -74,7 +76,7 @@ export function quickTileCaption(focused: { name: string; on: boolean } | undefi
 // row of the content; the audio block is the Audio output row (44) and the volume row (52); the overlay is its 16 px
 // heading and the 42 px segmented strip.
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  header: 0, updates: 0, audio: 44 + 52, toggles: QUICK_TILE_ROW_PX, display: 44, tv: 44, brightness: 52, overlay: 16 + 42, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
+  header: 0, updates: 0, audio: 44 + 52, toggles: QUICK_TILE_ROW_PX, display: 44, tv: 44, brightness: 52, overlay: 16 + 42, "overlay-look": 44, "per-game": 44, usage: 44, controller: 44, jarvis: 0,
 };
 export const ROW_GAP = 2;
 // The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.
@@ -109,6 +111,12 @@ export const OVERLAY_SOURCES = ["core", "steam"] as const;
 export type OverlaySource = typeof OVERLAY_SOURCES[number];
 export const isOverlayCorner = (value: unknown): value is OverlayCorner => (OVERLAY_CORNERS as readonly unknown[]).includes(value);
 export const isOverlaySource = (value: unknown): value is OverlaySource => (OVERLAY_SOURCES as readonly unknown[]).includes(value);
+// 3.5.6 (the same lists as core3506.ts, kept here so this file stays pure; tests/core3506.test.mjs keeps them equal): the
+// top-edge strip's position and surface.
+export const OVERLAY_ALIGNS_3506 = ["top-left", "top-center", "full-width"] as const;
+export const OVERLAY_SURFACES_3506 = ["glass", "amoled", "minimal"] as const;
+export type OverlayAlign3506 = typeof OVERLAY_ALIGNS_3506[number];
+export type OverlaySurface3506 = typeof OVERLAY_SURFACES_3506[number];
 export type CoreQuickGame = {
   appId: number | null; name: string | null;
   supported: { frameLimit: boolean; antiLag: boolean; lossless: boolean; hdr: boolean };
@@ -118,7 +126,9 @@ export type CoreQuickState = {
   hdr?: { supported: boolean; on: boolean };
   // 3.5.3 (core3503Perf.ts): corner and source (who draws it: Core's overlay or Steam's monitor); an agent before 3.5.3
   // sends neither, and Core's defaults (top left, Core) apply.
-  overlay?: { supported: boolean; levels: OverlayLevel[]; level: OverlayLevel; corner: OverlayCorner; source: OverlaySource; corners: OverlayCorner[]; sources: OverlaySource[] };
+  overlay?: { supported: boolean; levels: OverlayLevel[]; level: OverlayLevel; corner: OverlayCorner; source: OverlaySource; corners: OverlayCorner[]; sources: OverlaySource[];
+    // 3.5.6: the top-edge strip's position and surface; an agent before 3.5.6 sends no lists (empty: no control).
+    align: OverlayAlign3506; surface: OverlaySurface3506; aligns: OverlayAlign3506[]; surfaces: OverlaySurface3506[] };
   game?: CoreQuickGame;
 };
 // The frame limit: 0 on the slider is "unlimited" (null); otherwise 20 to 240 frames a second.
@@ -144,7 +154,11 @@ export function parseCoreQuick(value: unknown): CoreQuickState | null {
     const sources = Array.isArray(answer.overlay.sources) ? OVERLAY_SOURCES.filter(source => answer.overlay.sources.includes(source)) : [];
     out.overlay = { supported: yes(answer.overlay.supported) && known.length > 1, levels: known, level,
       corner: isOverlayCorner(answer.overlay.corner) ? answer.overlay.corner : "top-left",
-      source: isOverlaySource(answer.overlay.source) ? answer.overlay.source : "core", corners, sources };
+      source: isOverlaySource(answer.overlay.source) ? answer.overlay.source : "core", corners, sources,
+      align: (OVERLAY_ALIGNS_3506 as readonly unknown[]).includes(answer.overlay.align) ? answer.overlay.align : "top-left",
+      surface: (OVERLAY_SURFACES_3506 as readonly unknown[]).includes(answer.overlay.surface) ? answer.overlay.surface : "amoled",
+      aligns: Array.isArray(answer.overlay.aligns) ? OVERLAY_ALIGNS_3506.filter(align => answer.overlay.aligns.includes(align)) : [],
+      surfaces: Array.isArray(answer.overlay.surfaces) ? OVERLAY_SURFACES_3506.filter(surface => answer.overlay.surfaces.includes(surface)) : [] };
   }
   if (answer.game && typeof answer.game === "object") {
     const game = answer.game, supported = game.supported ?? {}, profile = game.profile ?? {};
@@ -207,7 +221,7 @@ export function quickCopy(locale: string): QuickCopy {
 // 3.4.20 (X23): "audio", the outputs as rows.
 // 3.5.3: "players", the Players pane (CoreQuickSwitch3503.tsx).
 // 3.5.5: "search", Search everything (CoreSearch3505.tsx).
-export type QuickPane = "main" | "game" | "display" | "tv" | "usage" | "audio" | "players" | "search";
+export type QuickPane = "main" | "game" | "display" | "tv" | "usage" | "audio" | "players" | "search" | "overlay-look";
 let requestedPane: QuickPane | undefined;
 const paneListeners = new Set<() => void>();
 export function requestQuickPane(pane: QuickPane) {

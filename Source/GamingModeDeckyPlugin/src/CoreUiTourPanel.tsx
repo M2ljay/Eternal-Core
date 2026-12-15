@@ -23,6 +23,7 @@ import { requestQuickPane } from "./coreQuickPanel";
 import { belowLastCapture, lowerInWindow, walkInView, perfSummary, type FocusWalker, type WalkMode, type PerfProbe, type WalkStep, type SettingsSyncSample, type SETTINGS_SYNC } from "./coreUiTour";
 import { AB_KIND_VARIANTS, abVerdict, applyStyleVariant, bisectNext, coreSheetText, restoreStyleVariant, sheetGroups, sheetStats } from "./coreStyleAb";
 import { attributeLongTasks, perfDelta, perfSnapshot, perfSpanList, perfSpans, type PerfCounters } from "./corePerf";
+import { overlapsGap } from "./core3506";
 import { longestCoreSpan3428 } from "./core3428Perf"; // 3.4.28 (AW7/AX1)
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
@@ -842,10 +843,13 @@ export function startTourPerf(): PerfProbe | undefined {
   } catch { mutationObserver = undefined; }
   const addCore = () => { const delta = perfDelta(coreFrom, perfSnapshot()); for (const [name, counter] of Object.entries(delta)) { const sum = core[name] ?? (core[name] = { n: 0, ms: 0 }); sum.n += counter.n; sum.ms += counter.ms; } };
   const inGap = (start: number) => gaps.some(([from, to]) => start >= from && start <= to);
+  // 3.5.6 (item 5d): a capture's own long task often starts just before the pause and in another window's clock; a task
+  // that overlaps a pause in absolute time (core3506.ts overlapsGap) is the capture's, not the page's.
+  const captureTask = (task: { abs: number; duration: number }) => overlapsGap(task, gapsAbs);
   const read = () => {
     const running = paused ? 0 : now() - since;
     if (!paused) { addCore(); coreFrom = perfSnapshot(); }
-    const kept = tasks.filter(task => !inGap(task.start));
+    const kept = tasks.filter(task => !inGap(task.start) && !captureTask(task));
     let split: ReturnType<typeof attributeLongTasks> | undefined;
     try { split = attributeLongTasks(kept.map(task => ({ start: task.abs, duration: task.duration })), perfSpanList()); } catch { split = undefined; }
     let coreTask: { ms: number; by: string } | undefined;

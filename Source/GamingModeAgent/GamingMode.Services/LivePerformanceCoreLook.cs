@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace GamingMode.Services;
 
@@ -222,4 +223,160 @@ internal static class LivePerformanceCoreLook
     // The diagnostics line of the overlay (the in-game pass reads it): level, rectangle and the sensors with a value.
     internal static string Describe(CoreOverlayLevel level, (int Left, int Top, int Width, int Height)? rect, IReadOnlyList<string> sensors) =>
         $"{Name(level)}|{(rect is { } r ? $"{r.Left},{r.Top},{r.Width}x{r.Height}" : "none")}|{(sensors.Count == 0 ? "none" : string.Join(",", sensors))}";
+}
+
+// ---------- 3.5.6: the top-edge strip (Gemini's consolidated bundle, section 3; docs/eternal/CORE-UI.md "3.5.6 performance
+// overlay") ----------
+// Docked flush to the top edge (no top margin), one row: FPS 26 units tall (the mini mark, the frame rate, the LSFG pill),
+// Compact 28 (adds frame time, a 44-sample sparkline, GPU % and °C, CPU %, VRAM), Full 50 (frame time, a frame-time graph
+// with 8.3 and 16.6 ms guides, GPU % / clock / temperature / hotspot with a micro-bar, CPU % / clock with a micro-bar,
+// VRAM and RAM used/total, the LSFG pill). Honesty over completeness: a cell whose source never answered on this machine is
+// left out, never shown as 0; added latency is not measured, so it has no cell.
+internal enum CoreOverlayAlign { TopLeft, TopCenter, FullWidth }
+internal enum CoreOverlaySurface { Glass, Amoled, Minimal }
+internal enum CoreOverlayCellKind { Mark, Fps, Value, Spark, Graph, Pill }
+// One cell of the strip: its key, kind, main text, a small label after it (FPS, GPU), the text after the value (clock,
+// temperature) and the micro-bar's fill (0..1) when it has one.
+internal sealed record CoreOverlayCell(string Key, CoreOverlayCellKind Kind, string Text = "", string Label = "", string Detail = "", double? Bar = null);
+
+internal static class LivePerformanceStrip
+{
+    internal static readonly string[] Aligns = { "top-left", "top-center", "full-width" };
+    internal static readonly string[] Surfaces = { "glass", "amoled", "minimal" };
+    internal static CoreOverlayAlign? ParseAlign(string? text) => text switch {
+        "top-left" => CoreOverlayAlign.TopLeft, "top-center" => CoreOverlayAlign.TopCenter, "full-width" => CoreOverlayAlign.FullWidth, _ => null
+    };
+    internal static string Name(CoreOverlayAlign align) => Aligns[(int)align];
+    internal static CoreOverlaySurface? ParseSurface(string? text) => text switch {
+        "glass" => CoreOverlaySurface.Glass, "amoled" => CoreOverlaySurface.Amoled, "minimal" => CoreOverlaySurface.Minimal, _ => null
+    };
+    internal static string Name(CoreOverlaySurface surface) => Surfaces[(int)surface];
+    // The older corner setting: the top-centre place stays centred, every other place docks at the top left.
+    internal static CoreOverlayAlign AlignOfCorner(string? corner) => corner == "top-center" ? CoreOverlayAlign.TopCenter : CoreOverlayAlign.TopLeft;
+    // An LSFG multiplier as Lossless Scaling's per-game profile names it ("2x".."20x"); anything else is no pill.
+    internal static string? Lsfg(string? text) =>
+        text is { Length: >= 2 and <= 3 } t && t[^1] == 'x' && int.TryParse(t[..^1], NumberStyles.None, CultureInfo.InvariantCulture, out int n) && n is >= 2 and <= 20 ? n.ToString(CultureInfo.InvariantCulture) + "x" : null;
+
+    // Sizes in layout units (96 dpi), scaled like the panel (LivePerformanceCoreLook.Scale).
+    internal const double MarkSize = 12, PadX = 12, CellGap = 14, ValueSize = 13, LabelSize = 10, DetailSize = 11, FpsSize = 15;
+    internal const double SparkWidth = 66, GraphWidth = 168, BarWidth = 28, BarHeight = 3, PillHeight = 16, Margin = 24;
+    internal const int SparkSamples = 44;
+    internal static readonly double[] GuideMs = { 8.3, 16.6 };
+    internal static double Height(CoreOverlayLevel level) => level switch {
+        CoreOverlayLevel.Fps => 26, CoreOverlayLevel.Compact => 28, CoreOverlayLevel.Full => 50, _ => 0
+    };
+    // Surfaces as (alpha, red, green, blue): Glass rgba(0,0,0,0.78); AMOLED #000000 with a crisp hairline under it; Minimal
+    // nothing behind the text (which then carries a shadow).
+    internal static (byte A, byte R, byte G, byte B)? Fill(CoreOverlaySurface surface) => surface switch {
+        CoreOverlaySurface.Glass => (199, 0, 0, 0), CoreOverlaySurface.Amoled => (255, 0, 0, 0), _ => null
+    };
+    internal static bool Hairline(CoreOverlaySurface surface) => surface == CoreOverlaySurface.Amoled;
+    internal static bool TextShadow(CoreOverlaySurface surface) => surface == CoreOverlaySurface.Minimal;
+
+    // The cells for a level, left to right. `seen` holds every sensor that answered since the overlay appeared.
+    internal static IReadOnlyList<CoreOverlayCell> Cells(CoreOverlayLevel level, CoreOverlayReading r, IReadOnlySet<string> seen, string? lsfg)
+    {
+        var cells = new List<CoreOverlayCell>(12);
+        if (level == CoreOverlayLevel.Off) return cells;
+        bool full = level == CoreOverlayLevel.Full;
+        cells.Add(new("mark", CoreOverlayCellKind.Mark));
+        cells.Add(new("fps", CoreOverlayCellKind.Fps, LivePerformanceCoreLook.Fps(r.Fps), "FPS"));
+        if (level != CoreOverlayLevel.Fps) {
+            if (seen.Contains("frametime")) cells.Add(new("frametime", CoreOverlayCellKind.Value, LivePerformanceCoreLook.FrameTime(r.FrameTimeMs)));
+            if (seen.Contains("frametime")) cells.Add(new(full ? "graph" : "spark", full ? CoreOverlayCellKind.Graph : CoreOverlayCellKind.Spark));
+            string? Detail(params (string Key, string Text)[] parts)
+            {
+                var kept = new List<string>(parts.Length);
+                foreach (var part in parts) if (seen.Contains(part.Key)) kept.Add(part.Text);
+                return kept.Count == 0 ? "" : string.Join(" · ", kept);
+            }
+            if (seen.Contains("gpu") || seen.Contains("gpu-temp")) {
+                string detail = full
+                    ? Detail(("gpu-clock", Mhz(r.GpuClockMhz)), ("gpu-temp", LivePerformanceCoreLook.Temperature(r.GpuTemperatureC)), ("gpu-hotspot", "hot " + LivePerformanceCoreLook.Temperature(r.GpuHotspotC)))!
+                    : Detail(("gpu-temp", LivePerformanceCoreLook.Temperature(r.GpuTemperatureC)))!;
+                cells.Add(new("gpu", CoreOverlayCellKind.Value, seen.Contains("gpu") ? LivePerformanceCoreLook.Percent(r.GpuPercent) : "", "GPU", detail,
+                    full && seen.Contains("gpu") ? Fraction(r.GpuPercent) : null));
+            }
+            if (seen.Contains("cpu") || full && seen.Contains("cpu-clock")) {
+                string detail = full ? Detail(("cpu-clock", Mhz(r.CpuClockMhz)))! : "";
+                cells.Add(new("cpu", CoreOverlayCellKind.Value, seen.Contains("cpu") ? LivePerformanceCoreLook.Percent(r.CpuPercent) : "", "CPU", detail,
+                    full && seen.Contains("cpu") ? Fraction(r.CpuPercent) : null));
+            }
+            if (seen.Contains("vram")) cells.Add(new("vram", CoreOverlayCellKind.Value, full ? LivePerformanceCoreLook.Memory(r.VideoMemoryBytes, r.TotalVideoMemoryBytes) : Gigabytes(r.VideoMemoryBytes, r.TotalVideoMemoryBytes), "VRAM"));
+            if (full && seen.Contains("ram")) cells.Add(new("ram", CoreOverlayCellKind.Value, LivePerformanceCoreLook.Memory(r.UsedMemoryBytes, r.TotalMemoryBytes), "RAM"));
+        }
+        if (Lsfg(lsfg) is { } multiplier) cells.Add(new("lsfg", CoreOverlayCellKind.Pill, "LS " + multiplier));
+        return cells;
+    }
+    internal static string Mhz(double? mhz) => LivePerformanceCoreLook.PlausibleClock(mhz)
+        ? Math.Round(mhz!.Value).ToString("0", CultureInfo.InvariantCulture) + " MHz" : LivePerformanceCoreLook.Missing;
+    internal static string Gigabytes(long? used, long? total) => LivePerformanceCoreLook.PlausibleMemory(used, total)
+        ? (used!.Value / (1024d * 1024 * 1024)).ToString("0.0", CultureInfo.InvariantCulture) + " GB" : LivePerformanceCoreLook.Missing;
+    internal static double? Fraction(double? percent) => LivePerformanceCoreLook.PlausiblePercent(percent) ? Math.Clamp(percent!.Value / 100, 0, 1) : null;
+
+    // The strip's width in layout units from its cells' measured widths: padding, the cells and the gaps between them.
+    internal static double Width(IReadOnlyList<double> cellWidths)
+    {
+        double width = 2 * PadX;
+        for (int i = 0; i < cellWidths.Count; i++) width += Math.Max(0, cellWidths[i]) + (i > 0 ? CellGap : 0);
+        return width;
+    }
+
+    // The strip's rectangle in device pixels inside the game's (left, top, width, height): flush with the top edge; at the
+    // left (a margin from the side), centred, or across the whole width.
+    internal static (int Left, int Top, int Width, int Height) Place(int left, int top, int width, int height,
+        double layoutWidth, double layoutHeight, double scale, CoreOverlayAlign align)
+    {
+        if (width <= 0 || height <= 0 || !double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(width));
+        int h = Math.Min(height, (int)Math.Ceiling(layoutHeight * scale));
+        if (align == CoreOverlayAlign.FullWidth) return (left, top, width, h);
+        int w = Math.Min(width, (int)Math.Ceiling(layoutWidth * scale));
+        if (align == CoreOverlayAlign.TopCenter) return (left + (width - w) / 2, top, w, h);
+        int margin = Math.Max(0, Math.Min((int)Math.Round(Margin * scale), width - w));
+        return (left + margin, top, w, h);
+    }
+
+    // The last SparkSamples frame times (oldest first) and where each sits in a box of (width x height), 0 at the bottom
+    // of the graph's range (GraphCeiling). Pure; the surface draws one polyline from them.
+    internal static IReadOnlyList<(double X, double Y)> Spark(IReadOnlyList<double> frameTimes, double width, double height, int samples = SparkSamples)
+    {
+        var points = new List<(double, double)>(samples);
+        int from = Math.Max(0, frameTimes.Count - samples), count = frameTimes.Count - from;
+        if (count < 2 || width <= 0 || height <= 0) return points;
+        var shown = new List<double>(count);
+        for (int i = from; i < frameTimes.Count; i++) shown.Add(frameTimes[i]);
+        double ceiling = LivePerformanceCoreLook.GraphCeiling(shown);
+        for (int i = 0; i < count; i++) {
+            double ms = double.IsFinite(shown[i]) && shown[i] > 0 ? shown[i] : 0;
+            points.Add((width * i / (samples - 1), height - height * Math.Clamp(ms / ceiling, 0, 1)));
+        }
+        return points;
+    }
+    // Where a guide line (8.3 or 16.6 ms) sits in a graph of `height` with this ceiling; null when it is off the graph.
+    internal static double? Guide(double ms, double ceiling, double height) =>
+        ceiling > 0 && ms > 0 && ms < ceiling ? height - height * ms / ceiling : null;
+
+    // The existing mini mark: Core's arc-reactor heart from the master (WORDMARK_CORE_BY_ETERNAL's heart, viewBox
+    // -34..34), drawn at MarkSize. Outer segments (#6E1526, crimson edge), inner crimson segments, the crimson ring and the
+    // white core. Geometry unchanged; only scaled.
+    internal const double MarkViewBox = 68;
+    internal static readonly string[] MarkOuter = {
+        "M -8.22 -32.98 A 33.98 33.98 0 0 0 -32.67 9.37 L -22.36 6.41 A 23.26 23.26 0 0 1 -5.63 -22.57 Z",
+        "M -24.45 23.61 A 33.98 33.98 0 0 0 24.45 23.61 L 16.73 16.16 A 23.26 23.26 0 0 1 -16.73 16.16 Z",
+        "M 32.67 9.37 A 33.98 33.98 0 0 0 8.22 -32.98 L 5.63 -22.57 A 23.26 23.26 0 0 1 22.36 6.41 Z",
+    };
+    internal static readonly string[] MarkInner = {
+        "M 16.29 -13.67 A 21.27 21.27 0 0 0 -16.29 -13.67 L -9.95 -8.35 A 12.99 12.99 0 0 1 9.95 -8.35 Z",
+        "M -19.98 -7.27 A 21.27 21.27 0 0 0 -3.69 20.94 L -2.26 12.79 A 12.99 12.99 0 0 1 -12.21 -4.44 Z",
+        "M 3.69 20.94 A 21.27 21.27 0 0 0 19.98 -7.27 L 12.21 -4.44 A 12.99 12.99 0 0 1 2.26 12.79 Z",
+    };
+    internal const double MarkBack = 26.61, MarkRing = 9.53, MarkRingWidth = 2.93, MarkCore = 8.07, MarkEdge = 1.78;
+    internal static readonly (byte A, byte R, byte G, byte B) MarkBackColour = (255, 0x4A, 0x11, 0x20);
+    internal static readonly (byte A, byte R, byte G, byte B) MarkOuterColour = (255, 0x6E, 0x15, 0x26);
+    // The pill's colours: crimson text on a crimson-tinted plate, never Steam blue.
+    internal static readonly (byte A, byte R, byte G, byte B) PillFill = (56, 0xE0, 0x31, 0x4A);
+
+    // The in-game pass's line: level, alignment, surface, rectangle and the cells shown.
+    internal static string Describe(CoreOverlayLevel level, CoreOverlayAlign align, CoreOverlaySurface surface, IReadOnlyList<CoreOverlayCell> cells) =>
+        $"{LivePerformanceCoreLook.Name(level)}|{Name(align)}|{Name(surface)}|{string.Join(",", cells.Select(cell => cell.Key))}";
 }

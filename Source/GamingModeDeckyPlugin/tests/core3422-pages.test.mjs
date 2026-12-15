@@ -180,7 +180,7 @@ test("Z22: the controller stat's own classes are learned once and hidden by the 
   const built = loadTs("coreUiStyles.ts", {}, cache).buildCoreUiCssSource(maps, {}).css;
   assert.match(part(built, "game-controller-stat-3422"), /\._SS\._SS :is\(\._2YTg3hVVde1EN1A4QVkvAE,\._38kosHRlxdvgwsxUEc7ubJ\)\{display:none !important\}/);
   assert.match(source("coreUiDom.ts"), /learnControllerStat\(stat\);/);
-  assert.match(source("coreUi.ts"), /if \(sheet && learnedRevision\(\) !== sheetLearned\) \{ sheet = undefined; builds = 0; \}/);
+  assert.match(source("coreUi.ts"), /if \(sheet && learnedRevision\(\) !== sheetLearned\) \{ sheet = undefined; builds = 0;(?: builtMapsKey = "";)? \}/);
 });
 
 // ---- Z24, Z25 ----

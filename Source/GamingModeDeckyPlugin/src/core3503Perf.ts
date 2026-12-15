@@ -8,6 +8,7 @@
 import type { OverlayCorner, OverlayLevel, OverlaySource } from "./coreQuickPanel";
 export { OVERLAY_CORNERS, OVERLAY_SOURCES, isOverlayCorner, isOverlaySource } from "./coreQuickPanel";
 import { perfOverlay3504Note, type FrameAccess } from "./core3504";
+import { lsfgPill, type OverlayAlign, type OverlayLook, type OverlaySurface } from "./core3506";
 export type { OverlayCorner, OverlaySource } from "./coreQuickPanel";
 
 // The browser-store key the upstream HUD runtime already reads at start ("steam": leave Steam's monitor alone).
@@ -33,17 +34,26 @@ export function levelOfHud(state: { enabled?: unknown; detail?: unknown } | null
   const detail = Number(state.detail);
   return detail <= 1 ? "fps" : detail >= 4 ? "full" : "compact";
 }
-export type HudOptions = { enabled: boolean; detail?: 1 | 3 | 4; corner: 1 | 3 | 4 | 6 };
-export function hudOptionsFor(level: OverlayLevel, corner: OverlayCorner): HudOptions {
+// 3.5.6 (core3506.ts): the top-edge strip's place and surface, and the running game's LSFG pill ("" clears it).
+export type HudOptions = { enabled: boolean; detail?: 1 | 3 | 4; corner: 1 | 3 | 4 | 6; align?: OverlayAlign; surface?: OverlaySurface; lsfg?: string };
+export function hudOptionsFor(level: OverlayLevel, corner: OverlayCorner, look?: Partial<OverlayLook> & { lsfg?: string }): HudOptions {
   const detail = detailFor(level);
-  return detail ? { enabled: true, detail, corner: cornerNumber(corner) } : { enabled: false, corner: cornerNumber(corner) };
+  const extra = { ...(look?.align ? { align: look.align } : {}), ...(look?.surface ? { surface: look.surface } : {}), ...(typeof look?.lsfg === "string" ? { lsfg: look.lsfg } : {}) };
+  return detail ? { enabled: true, detail, corner: cornerNumber(corner), ...extra } : { enabled: false, corner: cornerNumber(corner), ...extra };
 }
-// Does the HUD already show this level in this corner (so a sync needs no change)?
-export function hudMatches(state: { enabled?: unknown; detail?: unknown; corner?: unknown } | null | undefined, level: OverlayLevel, corner: OverlayCorner): boolean {
+// Does the HUD already show this level in this corner (so a sync needs no change)? 3.5.6: and with this look and pill,
+// when the agent reports them (an agent before the strip reports neither and is not asked).
+export function hudMatches(state: { enabled?: unknown; detail?: unknown; corner?: unknown; align?: unknown; surface?: unknown; lsfg?: unknown } | null | undefined, level: OverlayLevel, corner: OverlayCorner, look?: Partial<OverlayLook> & { lsfg?: string }): boolean {
   const now = levelOfHud(state);
   if (now === null) return false;
   if (level === "off") return now === "off";
-  return now === level && cornerOf(state!.corner) === corner;
+  if (now !== level || cornerOf(state!.corner) !== corner) return false;
+  if (look && state!.align !== undefined) {
+    if (look.align && state!.align !== look.align) return false;
+    if (look.surface && state!.surface !== look.surface) return false;
+    if (typeof look.lsfg === "string" && (lsfgPill(state!.lsfg) || "") !== look.lsfg) return false;
+  }
+  return true;
 }
 
 // ---- what the overlay window shows now (the agent's GET /session/live-performance "hud", 3.5.3) ----
@@ -68,7 +78,8 @@ export function parseHud(raw: unknown): CoreOverlayHud | null {
 export const CORE_OVERLAY_DRIVER_KEY = Symbol.for("core.performanceOverlay.driver.v1");
 // 3.5.4 (item 3, core3504.ts): frameAccess, where the frame counter's permission stands; frameAccessStamp, the marker's
 // time while a sign-out is pending (the one-time toast keys on it).
-export type CoreOverlayDriverState = { enabled: boolean; detail: number; corner: number; status?: string; hud?: unknown; frameAccess?: unknown; frameAccessStamp?: unknown };
+export type CoreOverlayDriverState = { enabled: boolean; detail: number; corner: number; status?: string; hud?: unknown; frameAccess?: unknown; frameAccessStamp?: unknown;
+  align?: unknown; surface?: unknown; lsfg?: unknown };
 export type CoreOverlayDriver = {
   read(): CoreOverlayDriverState | null;
   change(options: HudOptions): Promise<boolean>;

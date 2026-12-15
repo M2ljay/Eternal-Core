@@ -12,6 +12,7 @@
 // livePerformanceRuntime.ts registers, Steam's monitor held off) or Steam's monitor (the 3.4.8 path, kept as
 // applySteamOverlayLevel / readSteamOverlayLevel, Core's overlay turned off). Never both at once.
 import { steamPerformanceMonitor, type MonitorDetail, type SteamMonitorWindow } from "./quickSettings/steamPerformanceMonitor";
+import { DEFAULT_OVERLAY_LOOK, LSFG_WATCH_MS, lsfgPill, overlayLookOf, type OverlayLook } from "./core3506";
 import { coreOverlayDriver, hudMatches, hudOptionsFor, isOverlayCorner, isOverlaySource, levelOfHud, PERFORMANCE_SOURCE_KEY, storedSourceValue, type OverlayCorner, type OverlaySource } from "./core3503Perf";
 
 export type OverlayLevel = "off" | "fps" | "compact" | "full";
@@ -78,16 +79,18 @@ export function watchOverlayLevel(listener: (level: OverlayLevel) => void, targe
 }
 
 // ---- 3.5.3: who draws it (the agent's /core/quick overlay.source and overlay.corner, remembered from its answers) ----
-let chosen: { source: OverlaySource; corner: OverlayCorner } | null = null;
+// 3.5.6: and the top-edge strip's position and surface (core3506.ts OverlayLook), and the running game's LSFG pill.
+let chosen: { source: OverlaySource; corner: OverlayCorner; look: OverlayLook } | null = null;
+let lsfgNow = "";
 function store(target?: SteamMonitorWindow): { getItem?(key: string): string | null; setItem?(key: string, value: string): void } | undefined {
   try { return (host(target) as any)?.localStorage; } catch { return undefined; }
 }
 /** Keeps the drawer and corner of the agent's answer (and mirrors the drawer into the key the HUD runtime reads at start). */
-export function rememberOverlay(choice: { source?: unknown; corner?: unknown } | null | undefined, target?: SteamMonitorWindow) {
+export function rememberOverlay(choice: { source?: unknown; corner?: unknown; align?: unknown; surface?: unknown } | null | undefined, target?: SteamMonitorWindow) {
   if (!choice) return;
   const source = isOverlaySource(choice.source) ? choice.source : chosen?.source ?? "core";
   const corner = isOverlayCorner(choice.corner) ? choice.corner : chosen?.corner ?? "top-left";
-  chosen = { source, corner };
+  chosen = { source, corner, look: overlayLookOf(choice, chosen?.look ?? DEFAULT_OVERLAY_LOOK) };
   try { store(target)?.setItem?.(PERFORMANCE_SOURCE_KEY, storedSourceValue(source)); } catch { /* This session keeps the choice. */ }
 }
 export function overlaySource(target?: SteamMonitorWindow): OverlaySource {
@@ -95,6 +98,11 @@ export function overlaySource(target?: SteamMonitorWindow): OverlaySource {
   try { return store(target)?.getItem?.(PERFORMANCE_SOURCE_KEY) === "steam" ? "steam" : "core"; } catch { return "core"; }
 }
 export const overlayCorner = (): OverlayCorner => chosen?.corner ?? "top-left";
+export const overlayLook = (): OverlayLook & { lsfg: string } => ({ ...(chosen?.look ?? DEFAULT_OVERLAY_LOOK), lsfg: lsfgNow });
+// Only an agent that reports the strip's alignment is sent the look (an agent before 3.5.6 refuses unknown fields).
+function lookFor(driver: { read(): { align?: unknown } | null } | undefined): (OverlayLook & { lsfg: string }) | undefined {
+  try { return driver?.read()?.align !== undefined ? overlayLook() : undefined; } catch { return undefined; }
+}
 
 /** The level the chosen drawer shows now; null when it cannot tell. */
 export function readOverlayLevel(target?: SteamMonitorWindow): OverlayLevel | null {
@@ -121,19 +129,20 @@ export async function applyOverlayLevel(level: OverlayLevel, target?: SteamMonit
     // 3.5.5 (item 3): the HUD's state read fresh first: a remembered "already at this level" (the controller re-reads the
     // agent only while the overlay is on) must not skip the change the agent never received.
     try { await driver.refresh(); } catch { /* As last read. */ }
-    if (hudMatches(driver.read(), level, corner)) return true;
-    return await driver.change(hudOptionsFor(level, corner));
+    const look = lookFor(driver);
+    if (hudMatches(driver.read(), level, corner, look)) return true;
+    return await driver.change(hudOptionsFor(level, corner, look));
   } catch { return false; }
 }
 
 /** After an agent answer: remember the drawer and corner, and bring the drawer to the answer's level when it differs. */
-export async function syncOverlay(answer: { level?: unknown; source?: unknown; corner?: unknown } | null | undefined, target?: SteamMonitorWindow): Promise<boolean> {
+export async function syncOverlay(answer: { level?: unknown; source?: unknown; corner?: unknown; align?: unknown; surface?: unknown } | null | undefined, target?: SteamMonitorWindow): Promise<boolean> {
   if (!answer || !isOverlayLevel(answer.level)) return false;
   rememberOverlay(answer, target);
   const level = answer.level as OverlayLevel;
   if (overlaySource(target) === "core") {
     const driver = coreOverlayDriver();
-    try { if (driver && hudMatches(driver.read(), level, overlayCorner())) return true; } catch { /* Apply below. */ }
+    try { if (driver && hudMatches(driver.read(), level, overlayCorner(), lookFor(driver))) return true; } catch { /* Apply below. */ }
   } else {
     let hudOff = true;
     try { const now = levelOfHud(coreOverlayDriver()?.read()); hudOff = now === null || now === "off"; } catch { hudOff = true; }
@@ -141,3 +150,28 @@ export async function syncOverlay(answer: { level?: unknown; source?: unknown; c
   }
   return applyOverlayLevel(level, target);
 }
+
+// ---- 3.5.6: the LSFG pill follows the running game's own Lossless Scaling profile ----
+// Every LSFG_WATCH_MS the running game's id is read (a property, no call); when it changed, the backend says which
+// multiplier the game's profile turns on ("2x", or ""), and Core's overlay, when it is up and Core draws it, gets the pill.
+export function watchOverlayLsfg(deps: { runningApp: () => number; lsfg: (appId: number) => Promise<unknown>; every?: (run: () => void, ms: number) => () => void }): () => void {
+  let lastApp = -1, alive = true;
+  const check = async () => {
+    let app = 0;
+    try { app = Number(deps.runningApp()) || 0; } catch { app = 0; }
+    if (app === lastApp) return;
+    lastApp = app;
+    let pill = "";
+    if (app > 0) { try { const answer: any = await deps.lsfg(app); pill = lsfgPill(answer?.lsfg); } catch { pill = ""; } }
+    if (!alive || pill === lsfgNow) return;
+    lsfgNow = pill;
+    if (overlaySource() !== "core") return;
+    const driver = coreOverlayDriver();
+    try { const level = levelOfHud(driver?.read()); const look = lookFor(driver); if (driver && look && level && level !== "off") await driver.change({ ...hudOptionsFor(level, overlayCorner(), look) }); } catch { /* The next game start. */ }
+  };
+  const every = deps.every ?? ((run, ms) => { const timer = setInterval(run, ms); return () => clearInterval(timer); });
+  const stop = every(() => { void check(); }, LSFG_WATCH_MS);
+  void check();
+  return () => { alive = false; stop(); };
+}
+export const overlayLsfgNow = () => lsfgNow;

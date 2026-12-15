@@ -135,5 +135,23 @@ class RequestTests(unittest.TestCase):
         self.assertIsNone(gs.parse_ls_request({"appId": 5, "option": "hotkey", "value": "F1"}))
 
 
+class OverlayLsfgPill(unittest.TestCase):
+    """3.5.6: the multiplier Core's performance overlay shows for the running game's own Lossless Scaling profile."""
+
+    def test_multipliers(self):
+        on = lambda **settings: {"auto_enabled": True, "settings": settings}
+        self.assertEqual(gs.ls_lsfg_multiplier(on(frame_generation="LSFG1")), "2x")
+        self.assertEqual(gs.ls_lsfg_multiplier(on(frame_generation="LSFG2", lsfg2_mode="X3")), "3x")
+        self.assertEqual(gs.ls_lsfg_multiplier(on(frame_generation="LSFG3", lsfg3_mode="FIXED", lsfg3_multiplier=4)), "4x")
+
+    def test_no_pill(self):
+        self.assertEqual(gs.ls_lsfg_multiplier(None), "")
+        self.assertEqual(gs.ls_lsfg_multiplier({"auto_enabled": False, "settings": {"frame_generation": "LSFG1"}}), "", "profile off")
+        self.assertEqual(gs.ls_lsfg_multiplier({"auto_enabled": True, "settings": {"frame_generation": "Off"}}), "")
+        self.assertEqual(gs.ls_lsfg_multiplier({"auto_enabled": True, "settings": {"frame_generation": "LSFG3", "lsfg3_mode": "ADAPTIVE"}}), "", "adaptive: no fixed multiplier")
+        self.assertEqual(gs.ls_lsfg_multiplier({"auto_enabled": True, "settings": {"frame_generation": "LSFG2", "lsfg2_mode": "X9"}}), "", "never guessed")
+        self.assertEqual(gs.ls_lsfg_multiplier({"auto_enabled": True, "settings": {"frame_generation": "LSFG3", "lsfg3_multiplier": True}}), "")
+
+
 if __name__ == "__main__":
     unittest.main()

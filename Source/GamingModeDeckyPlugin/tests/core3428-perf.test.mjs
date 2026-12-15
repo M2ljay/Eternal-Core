@@ -127,9 +127,11 @@ test("AW7 (measured): a Library walk like the tour's: 3.4.27 ran the layout work
 
 test("AW7: coreUi.ts holds the Library phase and the cover-bar scan behind the deferral, names the pass's reason, and catches up off the scroll", () => {
   const ui = source("coreUi.ts");
-  assert.match(ui, /const holdLibrary = deferLibraryWork3428\(\{ reason: passReason, route, now: deps\.now\(\), scrollAt: lastScrollAt \}\);\n\s+if \(holdLibrary\) libraryCatchUp3428\(\);\n\s+else phase\("library"/);
+  // 3.5.6: the pass's reason is read once at its start (reasonNow), since the rest may run in later slices.
+  assert.match(ui, /const reasonNow = passReason;/);
+  assert.match(ui, /const holdLibrary = deferLibraryWork3428\(\{ reason: reasonNow, route, now: deps\.now\(\), scrollAt: lastScrollAt \}\);\n\s+if \(holdLibrary\) libraryCatchUp3428\(\);\n\s+else phase\("library"/);
   assert.match(ui, /if \(route === "library" && !holdLibrary\) \{ try \{ markLibraryBars3427/);
-  assert.match(ui, /passReason = reason; \/\/ 3\.4\.28[^\n]*\n\s+try \{ perfTime\("ui-pass", sync\); \} finally \{\n\s+passReason = "";/);
+  assert.match(ui, /passReason = reason; \/\/ 3\.4\.28[^\n]*\n\s+try \{ perfTime\("ui-pass", \(\) => sync\(deps\.slice === true && passSliced\(reason\)\)\); \} finally \{\n\s+passReason = "";/);
   assert.match(ui, /perfTime\("pass-library-idle"/);
   assert.match(ui, /cancelLater\(libraryCatchUpTimer\)/, "disposed with Core UI");
 });

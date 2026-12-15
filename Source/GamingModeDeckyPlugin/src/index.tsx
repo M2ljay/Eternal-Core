@@ -8,6 +8,7 @@ import { installCoreSteamMenu } from "./coreSteamMenu";
 import { installEternalKit, installEternalKit2 } from "./eternalKitBridge";
 // 3.5.5 (Mark V milestone 2, docs/eternal/CORE-UI.md "3.5.5 foundations"): the update check and the Steam beta check.
 import { installUpdateCheck, installSteamLab } from "./Core3505Foundations";
+import { watchOverlayLsfg } from "./coreQuickOverlay";
 import { TranslationControllerToggle } from "./TranslationControllerToggle";
 import { pollStatus } from "./statusPoll";
 import { agentAvailability } from "./agentAvailability";
@@ -1409,6 +1410,11 @@ export default definePlugin(() => {
   // check after every Steam client update at an idle moment (core3505Smoke.ts, core3505SteamLab.ts).
   const stopUpdateCheck = deferHook("Update check", () => installUpdateCheck(() => currentLocale));
   const stopSteamLab = deferHook("Steam beta check", () => installSteamLab(() => currentLocale));
+  // 3.5.6: the performance overlay's LSFG pill follows the running game's own Lossless Scaling profile (coreQuickOverlay.ts).
+  const stopOverlayLsfg = deferHook("Overlay LSFG", () => watchOverlayLsfg({
+    runningApp: () => Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0),
+    lsfg: appId => controlCall<[number], any>("core_overlay_lsfg", appId),
+  }));
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = deferHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -1939,6 +1945,7 @@ export default definePlugin(() => {
         stopCoreHeartbeat, stopWakeBeats, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopErrorToasts, stopSearchEverything, stopCoreFold, stopRaToasts, stopLocalAchievements, stopToastPosition, stopGuidesWalkthrough, stopDownloadsHub, stopDownloadsLayer, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery, stopEternalKit, // 3.5.1: the plugin kit
         stopEternalKit2, stopUpdateCheck, stopSteamLab, // 3.5.5: kit v2, the update check, the Steam beta check
+        stopOverlayLsfg, // 3.5.6
         stopCapture3426, // 3.4.26 (AR1)
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, stopFrameToast, uninstallHomeNews,

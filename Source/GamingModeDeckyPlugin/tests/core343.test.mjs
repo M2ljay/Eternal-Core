@@ -231,7 +231,7 @@ test("G. every setting the Quick Access accordions held is in a Settings categor
 
 test("G. the Quick panel fits on one screen at 1080p and at 4K; Settings, Health and the update notice open their pages", () => {
   const quick = load("coreQuickPanel.ts");
-  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
+  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true, overlayLook: true }); // 3.5.6
   assert.deepEqual(plain(tallest), plain(quick.QUICK_ROWS));
   // 3.4.17 (U10): measured at Big Picture's 1348 x 758 layout on the 1080p TV (TV_SCALE), and twice that at 4K.
   for (const [height, scale] of [[1080, quick.TV_SCALE], [2160, 2 * quick.TV_SCALE]])

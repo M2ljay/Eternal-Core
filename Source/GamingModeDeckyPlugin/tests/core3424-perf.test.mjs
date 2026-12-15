@@ -165,7 +165,9 @@ test("AD1: a marked rule styles what its :has() original styled (the rewritten s
 
 test("AD1: coreUi writes the marks on every pass, before a new element's first frame, and on focus moves; never from the 1 s loop", () => {
   const ui = source("coreUi.ts");
-  assert.match(ui, /markHas\(doc\);\r?\n\s+phase\("attach"/, "in the pass, after the page's attributes and before the hosts");
+  // 3.5.6 (items 2 and 4): the marks end every document's first part (sheet, attributes, marks); the hosts start the rest.
+  assert.match(ui, /markHas\(doc\);\r?\n\s+heads\.set\(doc/, "in the pass, after the page's attributes and before the hosts");
+  assert.match(ui, /let spent = head\.spent, mark = deps\.now\(\);\r?\n\s+try \{\r?\n\s+phase\("attach"/, "the hosts first in the rest");
   // 3.4.25 (AF7): the mutation observer hands over the changed parts (each element marked once).
   assert.match(ui, /if \(fresh\) markHasSoon\(doc, undefined, subtrees\.length < 64 \? \{ subtrees, chains \} : undefined\);/, "the mutation observer, outside the Library's grid");
   assert.match(ui, /doc\.addEventListener\("focusin", handler, true\); entry\.focus = handler;/);

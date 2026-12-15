@@ -1,5 +1,6 @@
 import { SP_REACT as React } from "./decky";
-import { prepareSurface, sharedStarfield, STARFIELD_FPS } from "./coreStarfield";
+import { prepareSurface, sharedStarfield } from "./coreStarfield";
+import { STAR_UI_FPS } from "./core3506";
 import { coreUiSetting } from "./coreUiSetting";
 
 // Eternal Core: the Core Starfield behind one of Core's own black pages (the Jarvis page), per "black means
@@ -33,7 +34,7 @@ export function CoreStars() {
       frame = undefined;
       if (stopped) return;
       if (element.ownerDocument?.visibilityState === "hidden") { frame = view.requestAnimationFrame(tick); return; }
-      if (last === undefined || time - last >= 1000 / STARFIELD_FPS - 1) {
+      if (last === undefined || time - last >= 1000 / STAR_UI_FPS - 1 /* 3.5.6 (item 1): 30 a second, as this comment always said */) {
         last = time;
         if (!still()) field.advanceTo(time);
         paint();

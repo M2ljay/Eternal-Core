@@ -71,7 +71,8 @@ test("BF2: the guard keys only a game overlay's documents and runGuarded skips h
 test("BF2: Core UI's passes and has-marks in an overlay document run under the guard; the in-game look too", () => {
   const ui = source("coreUi.ts");
   assert.match(ui, /const guardKey = overlayGuardKey\(doc\);\n\s*if \(guardKey && !overlayGuard\(\)\.allow\(guardKey, deps\.now\(\)\)\) \{ markGuard\(doc, true\); continue; \}/);
-  assert.match(ui, /if \(guardKey\) spendGuard\(doc, guardKey, deps\.now\(\) - guardStart\);/);
+  // 3.5.6: the time a document's pass spent, across its slices, goes on the guard (the gaps between slices do not).
+  assert.match(ui, /if \(guardKey\) spendGuard\(doc, guardKey, spent \+ deps\.now\(\) - mark\);/);
   assert.match(ui, /function markHasSoon[^]*?if \(guardKey && !overlayGuard\(\)\.allow\(guardKey, deps\.now\(\)\)\) return;/);
   const rt = source("coreInGameRuntime.ts");
   assert.match(rt, /const key = overlayGuardKey\(doc, "layout"\);/);

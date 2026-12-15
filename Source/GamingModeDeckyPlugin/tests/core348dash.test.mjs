@@ -49,7 +49,9 @@ test("A. the /core/quick answer: every part optional, unknown values refused, a 
       profile: { enabled: true, frameLimit: 999, antiLag: true, lossless: "yes", hdr: false } },
   });
   // 3.5.3: an agent without corner and source gets Core's defaults (top left, Core's overlay).
-  assert.deepEqual(plain(full.overlay), { supported: true, levels: ["off", "fps", "compact", "full"], level: "compact", corner: "top-left", source: "core", corners: [], sources: [] });
+  // 3.5.6: and without the strip's position and surface: top left on AMOLED, no lists (no control).
+  assert.deepEqual(plain(full.overlay), { supported: true, levels: ["off", "fps", "compact", "full"], level: "compact", corner: "top-left", source: "core", corners: [], sources: [],
+    align: "top-left", surface: "amoled", aligns: [], surfaces: [] });
   assert.equal(full.game.name, "ELDEN RING", "control characters dropped");
   assert.equal(full.game.profile.frameLimit, 240, "the frame limit is capped");
   assert.equal(full.game.profile.lossless, false, "only true is true");
@@ -69,8 +71,9 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   // 3.4.17 (U10, G8): the update notice and Talk to Jarvis are header buttons; Usage is a row that opens its pane.
   // 3.4.23 (AC12): the paired TV's brightness slider under the volume.
   // 3.4.27 (AV11): TV picture is part of Display, no row of its own.
-  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "audio", "brightness", "toggles", "display", "overlay", "per-game", "usage", "controller"]);
-  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true });
+  // 3.5.6: the overlay's position and surface, a row that opens its pane (only while Core's overlay is on).
+  assert.deepEqual(plain(quick.QUICK_ROWS), ["header", "audio", "brightness", "toggles", "display", "overlay", "overlay-look", "per-game", "usage", "controller"]);
+  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true, display: true, tv: true, overlayLook: true }); // 3.5.6
   for (const [height, scale] of [[1080, quick.TV_SCALE], [2160, 2 * quick.TV_SCALE]]) {
     assert.ok(quick.fitsOnScreen(tallest, height, scale));
     assert.ok(quick.GAME_PANE_HEIGHT + quick.PANEL_CHROME.padding <= quick.quickAccessContentHeight(height, scale), "the per-game pane fits too");

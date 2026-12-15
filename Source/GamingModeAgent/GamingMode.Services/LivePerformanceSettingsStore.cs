@@ -3,16 +3,28 @@ using System.Text.Json;
 
 namespace GamingMode.Services;
 
+// 3.5.6: Align ("top-left", "top-center", "full-width") and Surface ("glass", "amoled", "minimal") of the top-edge strip
+// (LivePerformanceStrip); a file from before 3.5.6 has neither and reads top-left, AMOLED. Lsfg is the running game's
+// frame-generation multiplier, never saved (each game's start sends its own).
 internal sealed record LivePerformanceOptions(bool Enabled = false, int Detail = 1, int Corner = 1,
-    bool Transparent = false, int RefreshMs = LivePerformanceCadence.Milliseconds, string TextColor = "white")
+    bool Transparent = false, int RefreshMs = LivePerformanceCadence.Milliseconds, string TextColor = "white",
+    string? Align = null, string? Surface = null, string? Lsfg = null)
 {
     internal bool Valid => Detail is >= 1 and <= 4 && Corner is >= 1 and <= 6 && LivePerformanceCadence.Accepted(RefreshMs)
-        && LivePerformanceHudPalette.Valid(TextColor);
-    internal LivePerformanceOptions Normalized() => this with { RefreshMs = LivePerformanceCadence.Milliseconds };
+        && LivePerformanceHudPalette.Valid(TextColor)
+        && (Align is null || LivePerformanceStrip.ParseAlign(Align) is not null)
+        && (Surface is null || LivePerformanceStrip.ParseSurface(Surface) is not null)
+        && (Lsfg is null or "" || LivePerformanceStrip.Lsfg(Lsfg) is not null);
+    internal LivePerformanceOptions Normalized() => this with {
+        RefreshMs = LivePerformanceCadence.Milliseconds,
+        Align = Align ?? (Corner == 2 ? "top-center" : "top-left"), Surface = Surface ?? "amoled", Lsfg = LivePerformanceStrip.Lsfg(Lsfg)
+    };
     internal LivePerformanceHudSettings Hud => new(Enabled, Detail, Corner switch {
         1 => HudPosition.TopLeft, 2 => HudPosition.TopCenter, 3 => HudPosition.TopRight,
         4 => HudPosition.BottomLeft, 5 => HudPosition.BottomCenter, _ => HudPosition.BottomRight
-    }, !Transparent, TextColor: TextColor);
+    }, !Transparent, TextColor: TextColor,
+        Align: LivePerformanceStrip.ParseAlign(Align) ?? (Corner == 2 ? CoreOverlayAlign.TopCenter : CoreOverlayAlign.TopLeft),
+        Surface: LivePerformanceStrip.ParseSurface(Surface) ?? CoreOverlaySurface.Amoled, Lsfg: LivePerformanceStrip.Lsfg(Lsfg));
 }
 
 // This is an app preference, separate from Windows and Steam settings. A lease
@@ -49,7 +61,7 @@ internal sealed class LivePerformanceSettingsStore
             if (!SafePath()) return false;
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 4096, FileOptions.WriteThrough)) {
-                JsonSerializer.Serialize(stream, value.Normalized(), Json); stream.Flush(true);
+                JsonSerializer.Serialize(stream, value.Normalized() with { Lsfg = null }, Json); stream.Flush(true);
             }
             if (!SafePath()) return false;
             File.Move(temp, _path, overwrite: true);
