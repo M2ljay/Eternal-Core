@@ -6381,3 +6381,10 @@ TV checks (3.5.7, beaming down):
 3. Launch a game: under Warp's ring a crimson band falls once; Warp leaves when the game is ready, as before. A VR title:
    purple.
 4. Windows' animation effects off (reduced motion): no beam in any of the three.
+
+### 3.5.7 plugin containment (branch m5/3507-gauntlet; `tests/core3507-gauntlet.test.mjs`)
+
+Health has a *Plugin starts* row (`plugin-containment`) for plugins Gauntlet held back after failed starts: Core's
+voice in 12 languages, *Try <plugin> again*, *Load them again* and, after a stand-down, *Update plugin support*;
+record mode (3.5.7's setting) shows what would have been held back as a quiet information row. Details in
+[GAUNTLET-CONTAINMENT.md](GAUNTLET-CONTAINMENT.md#containment-357).

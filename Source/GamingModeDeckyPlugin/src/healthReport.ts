@@ -915,6 +915,24 @@ const foundationCopy: Record<string, Copy> = {
   hi: { r_pfail: "प्लगइन समस्याएँ", pfNone: "कोई दर्ज नहीं", pfFound: "काम नहीं कर रहे: {names}", pfMore: "+{n} और", pfUnread: "इस बार पढ़ा नहीं जा सका; अगली बार फिर जाँचा जाएगा।", st_scan: "{name}: प्लगइन नहीं (plugin.json नहीं)", st_load: "{name}: लोड नहीं हुआ", st_start: "{name}: इसका बैकग्राउंड हिस्सा शुरू नहीं हुआ", st_frontend: "{name}: इसकी स्क्रीन लोड नहीं हुई", st_install: "{name}: इंस्टॉल विफल", st_uninstall: "{name}: हटाना विफल", r_armory: "Armory", arOld: "पुराना Core Artworks अभी भी इंस्टॉल है", arLeft: "पुराने Core Artworks की फ़ाइलें बची हैं", arPlugin: "{folder}: पुराना प्लगइन (Armory इसकी जगह लेता है)", arSettings: "{folder}: इसकी सेटिंग्स", arData: "{folder}: इसका डेटा (शॉर्टकट आइकन बने रहते हैं)", arLogs: "{folder}: इसके लॉग", arWait: "जब तक Armory इन्हें कॉपी नहीं कर लेता, सेटिंग्स, डेटा और लॉग बने रहते हैं।", aArmory: "पुराना Core Artworks हटाकर रखें", arConfirmTitle: "पुराना Core Artworks हटाकर रखें?", arConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और शॉर्टकट आइकन वहीं रहते हैं जहाँ Steam उन्हें ढूँढता है। इसके बाद Gaming Mode फिर से शुरू करें।", arMove: "ले जाएँ", arCancel: "रद्द करें" },
 };
 for (const [language, table] of Object.entries(foundationCopy)) Object.assign(copy[language] ?? {}, table);
+// 3.5.7 (docs/eternal/GAUNTLET-CONTAINMENT.md, "Containment (3.5.7)"): plugins held back after failed starts
+// (plugin-containment, the agent's GauntletContainment.cs). Core's voice: no loader, folder or plugin-system names.
+export const CONTAINMENT_KEYS = ["r_contain", "cnStandDown", "cnSafe", "cnSkipped", "cnNoted", "cnNotedSafe", "cnNotedNext", "cnWatching", "cnCrashed", "cnHung", "cnLoop", "cnLeftOut", "cnNext", "cnUpdateWhy", "cnRetry", "cnReset", "cnUpdate"] as const;
+export const CONTAINMENT_WORDS: Record<string, string[]> = {
+  en: ["Plugin starts", "Core started without any plugins after three failed starts", "Core started without your other plugins after two failed starts", "Held back after failed starts: {names}", "All plugins loaded · {names} would have been held back", "All plugins loaded · the next start would have left your other plugins out", "{names}: held back at the next start", "Core is only watching for now: nothing was held back.", "{name}: stopped while starting, twice", "{name}: didn't finish starting, twice", "{name}: was starting when Core failed to start twice", "{name}: left out this start", "{name}: held back at the next start", "If it happens again, update plugin support.", "Try {name} again", "Load them again", "Update plugin support"],
+  it: ["Avvio dei plugin", "Core si è avviato senza plugin dopo tre avvii non riusciti", "Core si è avviato senza gli altri plugin dopo due avvii non riusciti", "Tenuti fuori dopo avvii non riusciti: {names}", "Tutti i plugin caricati · {names} sarebbero stati tenuti fuori", "Tutti i plugin caricati · il prossimo avvio avrebbe lasciato fuori gli altri plugin", "{names}: tenuti fuori al prossimo avvio", "Per ora Core osserva soltanto: non è stato tenuto fuori niente.", "{name}: si è fermato durante l'avvio, due volte", "{name}: non ha finito di avviarsi, due volte", "{name}: si stava avviando quando Core non è riuscito ad avviarsi due volte", "{name}: lasciato fuori in questo avvio", "{name}: tenuto fuori al prossimo avvio", "Se succede di nuovo, aggiorna il supporto ai plugin.", "Riprova {name}", "Caricali di nuovo", "Aggiorna il supporto ai plugin"],
+  es: ["Inicio de los plugins", "Core se inició sin plugins tras tres inicios fallidos", "Core se inició sin tus otros plugins tras dos inicios fallidos", "Apartados tras inicios fallidos: {names}", "Todos los plugins cargados · {names} se habrían apartado", "Todos los plugins cargados · el próximo inicio habría dejado fuera tus otros plugins", "{names}: apartados en el próximo inicio", "Por ahora Core solo observa: no se apartó nada.", "{name}: se detuvo al iniciarse, dos veces", "{name}: no terminó de iniciarse, dos veces", "{name}: se estaba iniciando cuando Core falló al iniciarse dos veces", "{name}: fuera en este inicio", "{name}: apartado en el próximo inicio", "Si vuelve a pasar, actualiza el soporte de plugins.", "Probar {name} otra vez", "Cargarlos de nuevo", "Actualizar el soporte de plugins"],
+  fr: ["Démarrage des plugins", "Core a démarré sans plugins après trois démarrages ratés", "Core a démarré sans tes autres plugins après deux démarrages ratés", "Mis de côté après des démarrages ratés : {names}", "Tous les plugins chargés · {names} auraient été mis de côté", "Tous les plugins chargés · le prochain démarrage aurait laissé tes autres plugins de côté", "{names} : mis de côté au prochain démarrage", "Pour l'instant, Core ne fait qu'observer : rien n'a été mis de côté.", "{name} : s'est arrêté au démarrage, deux fois", "{name} : n'a pas fini de démarrer, deux fois", "{name} : démarrait quand Core a raté deux démarrages", "{name} : laissé de côté pour ce démarrage", "{name} : mis de côté au prochain démarrage", "Si cela se reproduit, mets à jour la prise en charge des plugins.", "Réessayer {name}", "Les recharger", "Mettre à jour la prise en charge des plugins"],
+  de: ["Plugin-Start", "Core ist nach drei fehlgeschlagenen Starts ohne Plugins gestartet", "Core ist nach zwei fehlgeschlagenen Starts ohne deine anderen Plugins gestartet", "Nach fehlgeschlagenen Starts zurückgehalten: {names}", "Alle Plugins geladen · {names} wären zurückgehalten worden", "Alle Plugins geladen · der nächste Start hätte deine anderen Plugins weggelassen", "{names}: beim nächsten Start zurückgehalten", "Core beobachtet vorerst nur: Nichts wurde zurückgehalten.", "{name}: beim Starten beendet, zweimal", "{name}: Start nicht abgeschlossen, zweimal", "{name}: startete gerade, als Core zweimal nicht starten konnte", "{name}: bei diesem Start weggelassen", "{name}: beim nächsten Start zurückgehalten", "Wenn es wieder passiert, aktualisiere die Plugin-Unterstützung.", "{name} erneut versuchen", "Wieder laden", "Plugin-Unterstützung aktualisieren"],
+  pt: ["Início dos plugins", "O Core iniciou sem plugins após três inícios com falha", "O Core iniciou sem seus outros plugins após dois inícios com falha", "Deixados de fora após inícios com falha: {names}", "Todos os plugins carregados · {names} teriam ficado de fora", "Todos os plugins carregados · o próximo início teria deixado seus outros plugins de fora", "{names}: de fora no próximo início", "Por enquanto o Core só observa: nada ficou de fora.", "{name}: parou ao iniciar, duas vezes", "{name}: não terminou de iniciar, duas vezes", "{name}: estava iniciando quando o Core falhou ao iniciar duas vezes", "{name}: de fora neste início", "{name}: de fora no próximo início", "Se acontecer de novo, atualize o suporte a plugins.", "Tentar {name} de novo", "Carregar de novo", "Atualizar o suporte a plugins"],
+  uk: ["Запуск плагінів", "Core запустився без плагінів після трьох невдалих запусків", "Core запустився без інших ваших плагінів після двох невдалих запусків", "Відкладено після невдалих запусків: {names}", "Усі плагіни завантажено · {names} було б відкладено", "Усі плагіни завантажено · наступний запуск залишив би інші ваші плагіни осторонь", "{names}: буде відкладено під час наступного запуску", "Поки що Core лише спостерігає: нічого не відкладено.", "{name}: зупинився під час запуску, двічі", "{name}: не завершив запуск, двічі", "{name}: запускався, коли Core двічі не зміг запуститися", "{name}: пропущено під час цього запуску", "{name}: буде відкладено під час наступного запуску", "Якщо це повториться, оновіть підтримку плагінів.", "Спробувати {name} ще раз", "Завантажити знову", "Оновити підтримку плагінів"],
+  ru: ["Запуск плагинов", "Core запустился без плагинов после трёх неудачных запусков", "Core запустился без ваших других плагинов после двух неудачных запусков", "Отложены после неудачных запусков: {names}", "Все плагины загружены · {names} были бы отложены", "Все плагины загружены · следующий запуск оставил бы ваши другие плагины в стороне", "{names}: будут отложены при следующем запуске", "Пока Core только наблюдает: ничего не отложено.", "{name}: остановился при запуске, дважды", "{name}: не завершил запуск, дважды", "{name}: запускался, когда Core дважды не смог запуститься", "{name}: пропущен в этом запуске", "{name}: будет отложен при следующем запуске", "Если это повторится, обновите поддержку плагинов.", "Попробовать {name} снова", "Загрузить снова", "Обновить поддержку плагинов"],
+  zh: ["插件启动", "连续三次启动失败后，Core 在没有任何插件的情况下启动", "连续两次启动失败后，Core 在没有其他插件的情况下启动", "启动失败后暂停加载：{names}", "所有插件已加载 · 本会暂停加载 {names}", "所有插件已加载 · 下次启动本会跳过你的其他插件", "{names}：下次启动时暂停加载", "Core 目前只是观察：没有暂停任何插件。", "{name}：启动时停止，共两次", "{name}：未能完成启动，共两次", "{name}：Core 两次启动失败时它正在启动", "{name}：本次启动未加载", "{name}：下次启动时暂停加载", "如果再次发生，请更新插件支持。", "重试 {name}", "重新加载它们", "更新插件支持"],
+  ja: ["プラグインの起動", "3 回起動に失敗したため、Core はプラグインなしで起動しました", "2 回起動に失敗したため、Core は他のプラグインなしで起動しました", "起動の失敗で保留中: {names}", "すべてのプラグインを読み込みました · {names} は保留されるところでした", "すべてのプラグインを読み込みました · 次の起動では他のプラグインが外されるところでした", "{names}: 次の起動で保留", "Core は今のところ見守るだけです。何も保留していません。", "{name}: 起動中に止まりました（2 回）", "{name}: 起動が完了しませんでした（2 回）", "{name}: Core が 2 回起動に失敗したとき起動中でした", "{name}: 今回の起動では外しました", "{name}: 次の起動で保留", "また起きた場合は、プラグインのサポートを更新してください。", "{name} をもう一度試す", "もう一度読み込む", "プラグインのサポートを更新"],
+  ko: ["플러그인 시작", "세 번 시작에 실패해 Core가 플러그인 없이 시작했습니다", "두 번 시작에 실패해 Core가 다른 플러그인 없이 시작했습니다", "시작 실패로 보류됨: {names}", "모든 플러그인 로드됨 · {names}이(가) 보류될 뻔했습니다", "모든 플러그인 로드됨 · 다음 시작에서 다른 플러그인이 빠질 뻔했습니다", "{names}: 다음 시작에서 보류", "Core는 지금은 지켜보기만 합니다. 보류된 것은 없습니다.", "{name}: 시작 중 멈춤, 두 번", "{name}: 시작을 마치지 못함, 두 번", "{name}: Core가 두 번 시작에 실패할 때 시작 중이었음", "{name}: 이번 시작에서 제외됨", "{name}: 다음 시작에서 보류", "다시 발생하면 플러그인 지원을 업데이트하세요.", "{name} 다시 시도", "다시 로드", "플러그인 지원 업데이트"],
+  hi: ["प्लगइन शुरू होना", "तीन बार शुरू होने में विफल रहने के बाद Core बिना प्लगइन के शुरू हुआ", "दो बार शुरू होने में विफल रहने के बाद Core आपके दूसरे प्लगइन के बिना शुरू हुआ", "विफल शुरुआत के बाद रोके गए: {names}", "सभी प्लगइन लोड हुए · {names} को रोका जाता", "सभी प्लगइन लोड हुए · अगली शुरुआत में आपके दूसरे प्लगइन छोड़ दिए जाते", "{names}: अगली शुरुआत में रोके जाएँगे", "अभी Core सिर्फ़ देख रहा है: कुछ भी रोका नहीं गया।", "{name}: शुरू होते समय रुक गया, दो बार", "{name}: शुरू होना पूरा नहीं हुआ, दो बार", "{name}: जब Core दो बार शुरू नहीं हो सका, तब यह शुरू हो रहा था", "{name}: इस शुरुआत में छोड़ा गया", "{name}: अगली शुरुआत में रोका जाएगा", "अगर फिर से हो, तो प्लगइन सपोर्ट अपडेट करें।", "{name} फिर से आज़माएँ", "उन्हें फिर से लोड करें", "प्लगइन सपोर्ट अपडेट करें"],
+};
+for (const [language, words] of Object.entries(CONTAINMENT_WORDS)) Object.assign(copy[language] ?? {}, Object.fromEntries(CONTAINMENT_KEYS.map((key, i) => [key, words[i]])));
 
 // 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (fork-renames) and the retired Playhub Metadata
 // (metadata-retire, named "Core Metadata" as coreLabels.ts would show it).
@@ -1450,7 +1468,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety", "update-check": "r_update", "steam-lab": "r_lab",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "plugin-containment": "r_contain", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety", "update-check": "r_update", "steam-lab": "r_lab",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1602,6 +1620,20 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
       details.push(text.scWhy);
       for (const line of storeShortcutItems(data)) details.push(line);
       return { value: fill(text.scFound, { n: Math.max(0, Number(data.count) || 0) }), details };
+    }
+    case "plugin-containment": {
+      // 3.5.7: what was held back after failed starts; in record mode a quiet note of what would have been.
+      const items = containmentItems(data);
+      for (const item of items) details.push([fill(text[item.next ? "cnNext" : containmentReasons[item.reason] ?? "cnLeftOut"], { name: item.name }), item.error].filter(Boolean).join(" · "));
+      const names = (list: typeof items) => Array.from(new Set(list.map(item => item.name))).slice(0, 4).join(", ");
+      if (row.state === "stand-down") { details.push(text.cnUpdateWhy); return { value: text.cnStandDown, details }; }
+      if (row.state === "safe") return { value: text.cnSafe, details };
+      if (row.state === "skipped") return { value: fill(text.cnSkipped, { names: names(items.filter(item => !item.next)) }), details };
+      if (data.containment === "record") details.push(text.cnWatching);
+      const now = items.filter(item => !item.next), next = items.filter(item => item.next);
+      if (data.wouldBe === "safe" || data.wouldBe === "stand-down") return { value: text.cnNotedSafe, details };
+      if (now.length) return { value: fill(text.cnNoted, { names: names(now) }), details };
+      return { value: fill(text.cnNotedNext, { names: names(next) }), details };
     }
     case "plugin-failures": {
       // Mark IV: what the loader recorded (gauntlet-failures.json): each plugin with the stage it failed at, one masked line.
@@ -1920,6 +1952,29 @@ function tidyItems(data: Record<string, unknown>, text: Copy, locale = "en"): st
 
 // Mark IV: "Awesome Mix: its background part did not start · ModuleNotFoundError: ... · ×2", at most 12.
 const failureStages: Record<string, string> = { scan: "st_scan", load: "st_load", start: "st_start", frontend: "st_frontend", install: "st_install", uninstall: "st_uninstall" };
+// 3.5.7: the containment row's plugins (agent GauntletContainment.cs): "plugin" is the name Gauntlet's routes take,
+// "name" is what the TV shows.
+export const CONTAINMENT_RETRY = "tv:containment-retry-";
+export const CONTAINMENT_RESET = "tv:containment-reset";
+export const CONTAINMENT_UPDATE = "decky-update";
+const containmentReasons: Record<string, string> = { "crashed-at-start": "cnCrashed", "hung-at-start": "cnHung", "boot-loop": "cnLoop", "safe-start": "cnLeftOut", "stand-down": "cnLeftOut" };
+type ContainmentItem = { plugin: string; name: string; reason: string; next: boolean; retry: boolean; core: boolean; error: string };
+function containmentItems(data: Record<string, unknown>): ContainmentItem[] {
+  const items = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+  return items.slice(0, 12).map(item => ({
+    plugin: clean(item?.plugin, 60), name: clean(item?.name, 60) || clean(item?.plugin, 60), reason: clean(item?.reason, 40),
+    next: item?.next === true, retry: item?.retry === true, core: item?.core === true, error: clean(item?.error, 160),
+  })).filter(item => item.plugin);
+}
+// The plugin a "Try <plugin> again" action names (its index in the row's items), from the answer Health shows.
+export function containmentRetryPlugin(answer: HealthAnswer | null | undefined, id: string): string | undefined {
+  if (!id.startsWith(CONTAINMENT_RETRY)) return undefined;
+  const index = Number(id.slice(CONTAINMENT_RETRY.length));
+  const row = (Array.isArray(answer?.rows) ? answer!.rows : []).find(item => item?.id === "plugin-containment");
+  const item = row ? containmentItems(row.data ?? {})[index] : undefined;
+  return Number.isInteger(index) && item?.retry ? item.plugin : undefined;
+}
+
 function failureItems(data: Record<string, unknown>, text: Copy): Array<{ name: string; line: string }> {
   const items = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
   return items.slice(0, 12).map(item => {
@@ -1980,6 +2035,16 @@ export function tidySkipped(result: unknown): string[] {
 function rowActions(row: HealthRowData, text: Copy, locale = "en"): HealthAction[] {
   const data = row.data ?? {};
   const actions: HealthAction[] = [];
+  if (row.id === "plugin-containment") {
+    // 3.5.7: "Try <plugin> again" and "Load them again" run in Quick Access (gauntletContainment.ts); Update plugin
+    // support is the agent's (Core Repair's job), offered on a stand-down.
+    containmentItems(data).forEach((item, index) => {
+      if (item.retry) actions.push({ id: CONTAINMENT_RETRY + index, label: fill(text.cnRetry, { name: item.name }), fix: false });
+    });
+    if (row.state === "safe" || row.state === "stand-down") actions.push({ id: CONTAINMENT_RESET, label: text.cnReset, fix: false });
+    if (row.state === "stand-down") actions.push({ id: CONTAINMENT_UPDATE, label: text.cnUpdate, fix: false });
+    return actions;
+  }
   if (row.id === "store-shortcuts") {
     const items = storeShortcutItems(data);
     const count = Math.max(0, Number(data.count) || 0);

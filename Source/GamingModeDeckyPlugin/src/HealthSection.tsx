@@ -2,12 +2,13 @@ import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE, CORE_STATUS, coreAlpha, coreFocus } from "./corePalette";
 import { cleanUpStoreShortcuts, steamShortcutAccess, STORE_SHORTCUTS_ACTION } from "./storeShortcutCleanup";
-import { actionResultKind, attentionFirst, fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
+import { actionResultKind, attentionFirst, CONTAINMENT_RESET, CONTAINMENT_UPDATE, containmentRetryPlugin, fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
 import { openDashboardAt } from "./dashboardSections";
 import { serverInputOk, type TvSettingsAnswer } from "./coreTvSettings";
 import { TextEntryModal } from "./CoreTvSettingsModal";
 import { dash348Copy } from "./core348DashLocale";
 import { openTvPairing } from "./CoreTvPair";
+import { loadThemAgain, retryPlugin } from "./gauntletContainment";
 // 3.4.26 (AN10)
 import { parseTvBrightnessTest, tvBrightnessTestable, tvBrightnessTestCopy, tvBrightnessTestLine } from "./coreQuickTv";
 
@@ -142,10 +143,26 @@ export function HealthSection({ locale, page = false }: { locale: string; page?:
     catch { setResult({ text: `${text.fxServer}: ${text.aFailed}`, problem: true }); }
     finally { setBusy(false); }
   };
+  const containment = async (action: HealthAction) => {
+    setBusy(true);
+    setResult(null);
+    try {
+      const plugin = containmentRetryPlugin(answer, action.id);
+      // Update plugin support after a stand-down: Core Repair's Update Decky job, started by the agent.
+      const ok = action.id === CONTAINMENT_UPDATE ? (await call<[], { ok?: boolean }>("core_repair_update_decky").catch(() => undefined))?.ok === true
+        : plugin ? await retryPlugin(plugin) : (await loadThemAgain()) !== undefined;
+      setResult({ text: `${action.label}: ${ok ? text.aDone : text.aFailed}`, problem: !ok });
+      const fresh = await call<[], HealthAnswer>("core_health").catch(() => undefined);
+      if (fresh && Array.isArray(fresh.rows)) setAnswer(fresh);
+    }
+    finally { setBusy(false); }
+  };
   // 3.3.12: an action with confirm (moving stale plugin folders) runs only after the user says yes in Steam's dialog.
   const ask = (action: HealthAction) => {
     if (action.id === "tv:server") { void setServer(); return; }
     if (action.id === "tv:home-assistant") { openDashboardAt("settings", "home-assistant"); return; }
+    // 3.5.7: plugins held back after failed starts, loaded again by the loader itself (gauntletContainment.ts).
+    if (action.id === CONTAINMENT_RESET || action.id === CONTAINMENT_UPDATE || containmentRetryPlugin(answer, action.id)) { void containment(action); return; }
     // 3.4.11: the TV pairs from here (Steam's dialog walks through it); Health reads its rows again when it ends.
     if (action.id === "tv:pair") {
       setResult(null);

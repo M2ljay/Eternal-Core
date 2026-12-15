@@ -204,6 +204,7 @@ internal sealed partial class MarkIIIHost
 				(GauntletFailuresRead read, IReadOnlyList<GauntletFailure> failures) = GauntletFailuresPolicy.Read(GauntletFailuresPolicy.DefaultPath());
 				return GauntletFailuresPolicy.Row(read, failures);
 			}, null),
+			PluginContainment = HealthInput<HealthRow?>(GauntletContainmentPolicy.RowId, ContainmentRow, null),
 			// 3.4.8: one of the user's own forks missing, incomplete or failing to load (ForkPresence.cs).
 			ForkPresence = HealthInput("plugin-forks", () => ForkPresencePolicy.Row(ForkPresencePolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks, GauntletFailuresPolicy.Read(GauntletFailuresPolicy.DefaultPath()).Failures)), null),
 			ArmoryTidy = HealthInput("armory-tidy", () => ArmoryCleanupPolicy.Row(ArmoryCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),

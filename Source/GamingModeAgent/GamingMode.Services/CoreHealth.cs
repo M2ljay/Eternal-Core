@@ -108,6 +108,8 @@ internal sealed record CoreHealthInputs
 	// Mark IV (docs/eternal/GAUNTLET.md): the plugin failures Eternal-Gauntlet records (GauntletFailuresPolicy), and the old
 	// Playhub Artworks beside Armory (ArmoryCleanupPolicy). Null leaves the row out.
 	public HealthRow? PluginFailures { get; init; }
+	// 3.5.7 (GauntletContainment.cs): plugins Gauntlet held back after failed starts. Null leaves the row out.
+	public HealthRow? PluginContainment { get; init; }
 	public HealthRow? ArmoryTidy { get; init; }
 	// 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (ForkRenameCleanupPolicy) and the retired Playhub
 	// Metadata (MetadataRetirePolicy). Null leaves the row out.
@@ -376,6 +378,7 @@ internal static class CoreHealthPolicy
 		if (input.PluginTidy is { } tidy) Section("plugin-tidy", (rows, _) => rows.Add(tidy));
 		if (input.StoreShortcuts is { } storeShortcuts) Section("store-shortcuts", (rows, _) => rows.Add(storeShortcuts));
 		if (input.PluginFailures is { } pluginFailures) Section("plugin-failures", (rows, _) => rows.Add(pluginFailures));
+		if (input.PluginContainment is { } pluginContainment) Section(GauntletContainmentPolicy.RowId, (rows, _) => rows.Add(pluginContainment));
 		if (input.ArmoryTidy is { } armoryTidy) Section("armory-tidy", (rows, _) => rows.Add(armoryTidy));
 		if (input.ForkRenames is { } forkRenames) Section("fork-renames", (rows, _) => rows.Add(forkRenames));
 		if (input.ForkPresence is { } forkPresence) Section("plugin-forks", (rows, _) => rows.Add(forkPresence));

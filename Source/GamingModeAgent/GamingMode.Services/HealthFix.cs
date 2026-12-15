@@ -38,6 +38,7 @@ internal static class HealthFixPolicy
 		"game-exit-now" => "Close the game now",
 		"paddles-setup" => "Set up the back paddles",
 		ForkPresencePolicy.RestartAction => "Restart plugins",
+		GauntletContainmentPolicy.UpdateAction => "Update plugin support",
 		_ when action.StartsWith(PluginTidyPolicy.ActionPrefix, StringComparison.Ordinal) => "Put the extra plugin folders away",
 		_ when action.StartsWith(ArmoryCleanupPolicy.ActionPrefix, StringComparison.Ordinal) => "Put the old Artworks plugin away",
 		_ when action.StartsWith(ForkRenameCleanupPolicy.ActionPrefix, StringComparison.Ordinal) => "Put the old folders away",
@@ -106,6 +107,10 @@ internal static class HealthFixPolicy
 		// 3.4.11 (3.4.10 tour 66: a step that sent the user to the PC broke the rule that nothing needs the desktop): the plugin pairs
 		// the TV itself (POST /tv/find, /tv/pair-here; MarkIIIHost.TvPairing.cs) and the TV shows its own accept prompt.
 		["tv.not-paired"] = TvPairAction,
+		// 3.5.7 (GauntletContainment.cs): after failed starts. The "tv:" ones run in Quick Access (Gauntlet's routes).
+		["plugin-containment.stand-down"] = GauntletContainmentPolicy.UpdateAction,
+		["plugin-containment.safe"] = GauntletContainmentPolicy.ResetAction,
+		["plugin-containment.skipped"] = GauntletContainmentPolicy.RetryPrefix + "0",
 	};
 	internal const string TvPairAction = "tv:pair";
 
@@ -123,7 +128,9 @@ internal static class HealthFixPolicy
 		if (action is null && Actions.TryGetValue(key, out string? mapped)) action = mapped;
 		if (action is not null)
 		{
-			string? label = action == TvPairAction ? "Pair the TV" : action.StartsWith("tv:", StringComparison.Ordinal) ? "Set the server address" : Label(action);
+			string? label = action == TvPairAction ? "Pair the TV" : action == GauntletContainmentPolicy.ResetAction ? "Load them again"
+				: action.StartsWith(GauntletContainmentPolicy.RetryPrefix, StringComparison.Ordinal) ? "Try the plugin again"
+				: action.StartsWith("tv:", StringComparison.Ordinal) ? "Set the server address" : Label(action);
 			if (label is not null) return new HealthFix(action, key, label);
 		}
 		if (Steps.TryGetValue(key, out string? step)) return new HealthFix(null, key, step);

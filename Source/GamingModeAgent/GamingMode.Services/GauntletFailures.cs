@@ -24,8 +24,8 @@ internal static class GauntletFailuresPolicy
 	internal const int MaxShown = 12;
 	internal static readonly string[] Stages = { "scan", "load", "start", "frontend", "install", "uninstall" };
 
-	internal static string DefaultPath() =>
-		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "homebrew", "settings", FileName);
+	// 3.5.7: through Gauntlet's home (Shared/GauntletHome.cs): homebrew today, DECKY_HOME once Gauntlet has moved there.
+	internal static string DefaultPath() => global::Playhub.Shared.GauntletHome.SettingsFile(FileName);
 
 	// Format 1 only; entries with an unknown stage or no plugin name are skipped, not fatal.
 	internal static IReadOnlyList<GauntletFailure>? Parse(string? json)
