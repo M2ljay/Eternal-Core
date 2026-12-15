@@ -80,10 +80,38 @@ entry runs and Core's curtain covers it. Removing that moment needs Core to be t
 `Shell` value Core's older Startup mode wrote, `ShellTools.SetGamingShell`), or Windows' Shell Launcher / Assigned Access
 (Enterprise/Education editions, administrator rights). This release does neither from Settings > Core, as asked.
 
+## 3.5.7 Timings (the milestone 5 gate)
+
+The ROADMAP's gate asks for a cold boot and a mid-game sleep and wake to reach a usable screen within the baseline
+targets, with no Windows window seen. What already existed: the agent's boot lines in agent.log (splash first frame, Big
+Picture ready) and the UI Tour's baseline (the agent's boot frame to Core's Home, `core3502M1.bootToHome`). What was
+missing and is added (`LivingTimings.cs`, `LivingTimings.Windows.cs`):
+
+- **Cold boot** (the agent started with the boot splash within 10 minutes of Windows starting): Windows' start to the
+  boot frame (GetTickCount64 at the agent's start, against the boot cue's time), the boot frame to the hand-off to Big
+  Picture, and every kind of Windows UI that was the foreground window at any 200 ms sample from the agent's start until
+  6 s after the hand-off (or 120 s).
+- **Mid-game wake** (a resume in Gaming Mode with a game noted before sleep): the resume to the game in front again (or
+  how it ended: `game-front`, `game-not-front`, `game-no-window`, `game-closed`, `failed`, `no-answer`), and the Windows
+  UI seen until 6 s after (or 60 s).
+- Windows UI means: the desktop (`Progman`/`WorkerW`), the taskbar, Explorer's windows and dialogs, the lock screen,
+  sign-in, UAC, Start/search, the action centre, Task Manager, Settings, an error report. Core's splash, Big Picture,
+  Steam and the game are not.
+- The records (the last 12) are in `%APPDATA%\GamingMode\living-timings.json`, one line each in agent.log, and at
+  `GET /core/living/timings` (loopback; relay `core_living_timings`). The sampler only reads the foreground window.
+- **The tour reports them** on its own page after the baseline (`living`): *Living room: cold boot: Windows to frame
+  28.5 s, frame to Home 13.9 s (baseline 14.4 s, within), Windows to Home
+  42.4 s; Windows UI: desktop | wake: resume to game 9.4 s (no target); Windows UI: none* (at most 200 characters). The boot baseline is 3.5.5's tour figure (14.4 s, boot frame
+  to Home); no wake-to-game target exists yet, and the line says so instead of inventing one. Power-on to Windows' start
+  (the firmware) is still not measured anywhere.
+
+Not verified: the Windows half (sampling, the hooks in `AgentHost` and `OnResumeLiving`) compiles against stand-ins on
+Linux but has not run; the wake record needs a real sleep with a game (TV check 9).
+
 ## Routes and relays
 
 Agent (`MarkIIIHost.LivingRoom.cs`, loopback only): `GET/POST /core/game/settings`, `POST /core/sleep/game`,
-`GET /core/boot`, `POST /core/boot?on=1|0&confirm=1`. Plugin (`main.py`): `core_game_settings`, `core_game_settings_set`
+`GET /core/boot`, `POST /core/boot?on=1|0&confirm=1`, `GET /core/living/timings` (3.5.7). Plugin (`main.py`): `core_game_settings`, `core_game_settings_set`
 (also hands the frame cap to quick settings for any game), `core_sleep_with_game`, `core_boot`, `core_boot_set`.
 
 ## Tests
@@ -111,3 +139,6 @@ agent's routes.
 8. Settings > Core > Power > Boot into Core: on (asked first), restart: after sign-in Core's curtain and Big Picture
    come up by themselves (note how long the desktop shows). Hold Shift while signing in: the desktop. Turn it off: the
    desktop at the next sign-in.
+9. (3.5.7) Restart the PC with Boot into Core, then run the UI Tour: its *living* page names Windows start to the boot
+   frame, the frame to Home and any Windows UI seen (expect the desktop while Explorer is the shell). Sleep in a game and
+   wake: the next tour names the resume-to-game time and the outcome.

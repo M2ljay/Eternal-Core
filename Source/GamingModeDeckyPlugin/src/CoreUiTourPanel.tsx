@@ -1110,6 +1110,7 @@ export async function startUiTour(locale: string, resumeRun?: string, options?: 
       menuLastDone: () => menuLastAt > 0 && Date.now() - menuLastAt >= MENU_DOWN_SETTLE_MS,
       menuWalk: () => menuWalk(),
       bootTimes: () => { const kept = (globalThis as any)[BOOT_CUE_KEY]; return kept && typeof kept === "object" ? kept as BootTimes : undefined; },
+      livingTimings: () => call<[], unknown>("core_living_timings"), // 3.5.7
       homeFirstAt: () => { const at = Number((window as any)[HOME_FIRST_KEY]); return Number.isFinite(at) ? at : undefined; },
       baselineFacts: cueAt => call<[number | null], { facts?: unknown }>("core_baseline_facts", cueAt ?? null).then(answer => answer?.facts),
       launchProbe: () => readLaunchProbe(),

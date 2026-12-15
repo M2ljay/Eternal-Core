@@ -228,7 +228,8 @@ internal sealed class TransitionEmblemVisual : FrameworkElement
     // The family mark's platinum and the orbit's finishes (as the 3.4.18 mock-up draws them; Mark V keeps them), and
     // the same finishes in crimson for the charged orbit.
     private static readonly Brush Head = Linear(0.20, 0.05, 0.82, 0.95, ("#FFFFFF", 0), ("#E5ECF5", 0.32), ("#BFCAD9", 0.68), ("#8795AA", 1));
-    private static readonly Brush FrontFinish = Linear(0, 0, 1, 0.15, ("#A6B3C5", 0), ("#FFFFFF", 0.42), ("#D7E0EC", 0.72), ("#8D9BB0", 1));
+    // v6.1 polish (3.5.7): the orbit's near half is one neutral machined silver (R = G = B), the same on every branch.
+    private static readonly Brush FrontFinish = Linear(0, 0, 1, 0.15, ("#9A9A9A", 0), ("#FFFFFF", 0.42), ("#DEDEDE", 0.72), ("#8C8C8C", 1));
     private static readonly Brush BackFinish = Linear(0, 0, 1, 0, ("#5D687A", 0), ("#9BA8BB", 0.5), ("#6E7A8E", 1));
     private static readonly Brush FrontCharged = Linear(0, 0, 1, 0.15, ("#9E1A2C", 0), ("#FF8B9B", 0.42), ("#E0314A", 0.72), ("#8E1426", 1));
     private static readonly Brush BackCharged = Linear(0, 0, 1, 0, ("#5E0E19", 0), ("#A8243A", 0.5), ("#6E1220", 1));

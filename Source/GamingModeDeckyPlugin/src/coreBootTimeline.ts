@@ -18,6 +18,8 @@
 // agent draws the spark's first moments before Big Picture exists and holds that frame; Core's plugin holds the very
 // same frame and carries on), "wake" (Core's part alone, about 1.7 s). Reduced motion: cross-fades only, no movement.
 
+import { stemBeam, STEM_BEAM, NO_BEAM } from "./core3507Living";
+
 export type BootVariant = "full" | "handoff" | "wake";
 export const BOOT_LENGTH = 6.6;
 // Where the agent's prelude stops and holds: the spark at its fullest (scaled in, turned 14 degrees), nothing else
@@ -75,6 +77,10 @@ export type BootFrame = {
   ambientBranch: number;
   wordmark: { opacity: number; tracking: number; y: number };
   home: { opacity: number; y: number };
+  // 3.5.7 (Mark V milestone 4, core3507Living.ts): the "beaming down" stem glow. `beam` runs down the keyhole's opening
+  // (boot), `heroBeam` falls from the hero orb's heart (wake). travel 0..1 top to bottom; opacity 0 means not drawn.
+  beam: { travel: number; opacity: number };
+  heroBeam: { travel: number; opacity: number };
 };
 
 export type BootBranch = { id: string; hasWorld: boolean };
@@ -132,6 +138,7 @@ function frameAt(t: number, branch: BootBranch, worlds: readonly BootWorld[], sh
     ambientBranch: easeOutCubic(range(t, 2.95, 3.65)) * (1 - handoff * 0.65),
     wordmark: { opacity: wordIn * (1 - easeOutCubic(range(t, 5.75, 6.15)) * (showHome ? 1 : 0)), tracking: 0.48 - 0.14 * easeOutExpo(range(t, 4.35, 5.05)), y: (1 - wordIn) * 10 },
     home: { opacity: homeIn, y: (1 - homeIn) * 18 },
+    beam: stemBeam(t, STEM_BEAM.boot.start, STEM_BEAM.boot.length), heroBeam: NO_BEAM,
   };
 }
 
@@ -145,6 +152,7 @@ function hero(base: BootFrame, heartIn: number, pop: number, bezel: number, hero
     lock: { opacity: 1 - handoff, targetY: 403 - handoff * 14, scale: 1.88 * (1 - handoff * 0.08), pivotY: 388 },
     ambientBranch: heartIn * (1 - handoff * 0.65), wordmark: { opacity: 0, tracking: 0.34, y: 0 },
     backdrop: 1 - homeIn, home: { opacity: homeIn, y: (1 - homeIn) * 18 },
+    beam: NO_BEAM, heroBeam: NO_BEAM,
   };
 }
 
@@ -173,7 +181,7 @@ export function bootFrame(variant: BootVariant, time: number, reduced = false, b
       ? hero(base, easeOutCubic(range(w, 0, 0.35)), 1, easeOutCubic(range(w, 0, 0.35)), easeOutCubic(range(w, 0, 0.35)), easeInOutCubic(range(w, 0.6, 1)), easeOutExpo(range(w, 0.6, 1)), 0)
       : hero(base, easeOutCubic(range(w, 0, 0.45)), 0.72 + 0.28 * easeOutBack(range(w, 0, 0.5)), easeOutCubic(range(w, 0.05, 0.5)), easeOutCubic(range(w, 0.15, 0.6)),
         easeInOutCubic(range(w, 1.0, 1.6)), easeOutExpo(range(w, 1.1, 1.7)), w);
-    return { ...f, time: t, done };
+    return { ...f, time: t, done, heroBeam: reduced ? NO_BEAM : stemBeam(w, STEM_BEAM.wake.start, STEM_BEAM.wake.length) };
   }
   if (reduced) {
     // Cross-fades only: the spark (where the agent held it), Eternal's lock, the branch's hero emblem and its name, Home.
@@ -189,6 +197,8 @@ export function bootFrame(variant: BootVariant, time: number, reduced = false, b
       eternalHeart: { opacity: lockIn * (1 - lockOut) * easeOutCubic(range(r, 0.1, 0.5)), y: 388, scale: HEART_ON_LOCK },
       lock: { ...shown.lock, scale: 1 + 0.88 * heroIn * (1 - handoff * 0.08), targetY: 445 - 42 * heroIn - handoff * 14, pivotY: 445 - 57 * heroIn },
       wordmark: { opacity: easeOutCubic(range(r, 1.3, 1.8)) * (1 - easeOutCubic(range(r, 2.1, 2.5))), tracking: 0.34, y: 0 },
+      // Reduced motion: no beam (it is movement); the cross-fades carry the boot.
+      beam: NO_BEAM, heroBeam: NO_BEAM,
     };
   }
   const f = frameAt(Math.min(masterTime(variant, t), BOOT_LENGTH), branch, worlds);

@@ -432,6 +432,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m unittest tests.test_core_baseline -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      # 3.5.7 (docs/eternal/GAME-SETTINGS.md, "The helper"): quick settings' AMD helper built from the sources in the
+      # repository with Windows' in-box .NET Framework 4.8 C# compiler (pinned by version; nothing downloaded), replacing
+      # the committed adlx_helper.exe before the plugin is packaged, so Wait for vertical refresh ships.
+      - name: Build the AMD helper from source
+        shell: pwsh
+        run: ./Source/tools/build-adlx-helper.ps1
 
       # The agent's WPF and Windows code builds only here; fail fast before packaging.
       - name: Compile the Gaming Mode agent

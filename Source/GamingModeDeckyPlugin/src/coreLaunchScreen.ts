@@ -26,6 +26,7 @@ import { CORE_FONT_DISPLAY_FAMILY, CORE_FONT_DISPLAY_VAR, CORE_FONTS_STYLE_ID, c
 import { createStarfield, prepareSurface, STARFIELD_MAX_COUNT } from "./coreStarfield";
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
 import { handoffDelay3428 } from "./core3428Perf"; // 3.4.28 (BB5)
+import { launchBeamCss, LAUNCH_BEAM_CLASS, LAUNCH_BEAM_MARKUP } from "./core3507Living"; // 3.5.7 (beaming down)
 import { dialogLine, dialogNodeInfo, failOpenAfter, iconShowable, ICON_RETRY_MS, WARP_ICON_MIN_PX, launchDialogVerdict, type DialogInfo, type DialogVerdict } from "./core3502Warp"; // 3.5.2 (Warp)
 
 export type LaunchSettings = { enabled: boolean; launch_info: boolean; timeout_enabled: boolean; timeout_seconds: number; exit_delay_seconds: number; imported_from?: string };
@@ -366,7 +367,7 @@ export const LAUNCH_CSS = `
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-ring,#${LAUNCH_ROOT_ID} .core-ls-ring::after,#${LAUNCH_ROOT_ID} .core-ls-streak{animation:none}#${LAUNCH_ROOT_ID} .core-ls-streak,#${LAUNCH_ROOT_ID} .core-ls-wstreak{display:none}}
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-logo,#${LAUNCH_ROOT_ID} .core-ls-name{transform:none!important;transition:opacity 300ms}#${LAUNCH_ROOT_ID} .core-ls-sweep{animation:none}#${LAUNCH_ROOT_ID} .core-ls-fill,#${LAUNCH_ROOT_ID} .core-ls-fill-in{transition:none}}
 @media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-layer{animation:none!important;opacity:1}#${LAUNCH_ROOT_ID} .core-ls-layer:not(.core-ls-stars){display:none}#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-sky{animation:none}}
-`;
+` + launchBeamCss(LAUNCH_ROOT_ID, WARP_RING_PX); // 3.5.7: the "beaming down" stem glow, once per launch
 
 // 3.4.23 (AC13): the prefix of every launch diagnostic line, and Steam's event arguments as one short readable line (strings
 // and numbers only, nothing longer than 40 characters each, at most 6).
@@ -479,12 +480,14 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
     el.setAttribute("role", "status");
     if (art.vr) { el.classList.add("core-ls-vr"); try { deps.motionSheet?.(doc); } catch { /* Crimson Warp. */ } } // 3.4.25 (AE2)
     const words = warpWords((() => { try { return deps.locale?.() ?? "en"; } catch { return "en"; } })());
+    // 3.5.7 (core3507Living.ts): the beam falls once from the ring; never in reduced motion. Removed when it has fallen.
+    const beamOn = !reducedNow(doc);
     // 3.4.26 (AN8): the sky's layers (the first keeps its old class, the reduced-motion still sky) and the warp's white streaks.
     el.innerHTML = `<div class="core-ls-sky" aria-hidden="true">${Array.from({ length: WARP_LAYERS }, (_, i) => `<canvas class="${i === 0 ? "core-ls-stars " : ""}core-ls-layer" aria-hidden="true"></canvas>`).join("")}</div>`
       + Array.from({ length: WARP_WHITE_STREAKS }, (_, i) => `<i class="core-ls-wstreak" aria-hidden="true" style="--a:${Math.round((i * 360) / WARP_WHITE_STREAKS + (i % 3) * 5)}deg;--d:${(i % 4) * 40}ms"></i>`).join("")
       + (art.vr ? `<i class="core-ls-visor" aria-hidden="true"></i>` : "") // 3.4.25 (AE2)
       + WARP_CRIMSON_STREAKS.map((angle, i) => `<i class="core-ls-streak" aria-hidden="true" style="--a:${angle}deg;animation-delay:${(i * 0.9).toFixed(1)}s"></i>`).join("")
-      + `<div class="core-ls-center"><div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
+      + `<div class="core-ls-center">${beamOn ? LAUNCH_BEAM_MARKUP : ""}<div class="core-ls-ring" aria-hidden="true">${CORE_EMBLEM_MARKUP}</div>${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
       + (art.subtitle ? `<div class="core-ls-sub">${esc(art.subtitle)}</div>` : "")
       + `<div class="core-ls-line"><div class="core-ls-fill"><div class="core-ls-fill-in"><i class="core-ls-sweep"></i></div></div></div><div class="core-ls-step" aria-live="polite"></div></div>`
       + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(`B · ${words.cancel}`)}</span></div>`
@@ -492,6 +495,8 @@ export function installLaunchScreen(deps: LaunchScreenDeps): LaunchScreen {
       + `<div class="core-ls-cut"></div>`;
     void copy;
     (doc.body ?? doc.documentElement).appendChild(el);
+    const beamEl = el.querySelector(`.${LAUNCH_BEAM_CLASS}`);
+    beamEl?.addEventListener?.("animationend", () => beamEl.remove(), { once: true });
     // Logo: the first source that loads; none, the game's name.
     const logo = el.querySelector(".core-ls-logo") as HTMLImageElement, name = el.querySelector(".core-ls-name") as HTMLElement | null;
     const tryLogo = (i: number) => { if (i >= art.logo.length) { if (name) name.hidden = false; return; } logo.onload = () => { logo.hidden = false; logo.classList.add("core-ls-loaded"); }; logo.onerror = () => tryLogo(i + 1); logo.src = art.logo[i]; };

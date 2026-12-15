@@ -32,6 +32,7 @@ import { LAUNCHER_NOTE, LAUNCHER_POLL_MS, LAUNCHER_WAIT_MS, launcherVerdict } fr
 import { perfOverlay3503Verdict } from "./core3503Perf";
 import { requestSearchQuery, SEARCH_SAMPLE_QUERY } from "./core3505Search";
 import { stripModeVerdict } from "./core3506";
+import { LIVING_TOUR_KEY, LIVING_TOUR_TITLE, livingLine, parseLivingTimings } from "./core3507Living"; // 3.5.7
 import { INGAME_HDR_KEY } from "./core3507Hdr"; // 3.5.7 (HDR palette)
 import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineFromFacts, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
@@ -647,6 +648,8 @@ export type TourDeps = Clock & {
     menuWalk?: () => Promise<MenuWalk>;
     // 3.5.2 (milestone 1): the agent's boot cue as Core's boot sequence read it, and when Core's Home was first drawn.
     bootTimes?: () => BootTimes | undefined;
+    // 3.5.7: the agent's living-room timings (main.py core_living_timings; core3507Living.livingLine).
+    livingTimings?: () => Promise<unknown>;
     homeFirstAt?: () => number | undefined;
     // 3.5.7: power-on, update size and days clean from the backend (core_baseline_facts), given the boot frame's time.
     baselineFacts?: (cueAt?: number) => Promise<unknown>;
@@ -1795,6 +1798,15 @@ export async function baselineStep(deps: TourDeps, h: BaselineHelpers, library?:
   const line = baselineLine(out);
   h.log(line);
   await h.record(BASELINE_KEY, BASELINE_TITLE, null, false, line.slice(0, 200));
+  // 3.5.7 (ROADMAP milestone 5's gate): the last cold boot and mid-game wake as the agent recorded them, against the
+  // baseline, with any Windows UI seen. Its own page, so the baseline line keeps its 200 characters.
+  if (deps.steam.livingTimings && !deps.cancelled() && (await h.begin(LIVING_TOUR_KEY, LIVING_TOUR_TITLE))) {
+    let answer: unknown;
+    try { answer = await deps.steam.livingTimings(); } catch { answer = undefined; }
+    const living = livingLine(parseLivingTimings(answer), out.bootToHomeMs);
+    h.log(living);
+    await h.record(LIVING_TOUR_KEY, LIVING_TOUR_TITLE, null, false, living);
+  }
   return out;
 }
 // 3.4.22 (Z19): the Steam menu's capture after one Down.

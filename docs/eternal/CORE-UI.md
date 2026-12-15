@@ -6349,3 +6349,35 @@ overlay over an SDR game with Windows HDR on is lifted (assumed: yes) are open; 
 6. Quick Access opened over a Steam game's page and over Home: the same look in both.
 7. Run the UI tour and the in-game tour: `index.json` has `hdr` and `playColour`; out of game delta ≤ 6, in game delta ≤ 6;
    compare `lift` (≈ 1.00 when the palette works) and `predictedLift`. Send both numbers if either delta fails.
+## 3.5.7 Beaming down (Mark V milestone 4, branch m5/3507-living; `core3507Living.ts`, `tests/core3507-living.test.mjs`)
+
+The ROADMAP's decided boot, wake and launch motion: the "beaming down" stem glow. No saved spec for it was found in the
+repository (`brand/README.md` and `core-reference-trace-spec.md` only said "its spec comes with the animation pass", and
+no `eternal/animation` branch exists here), so this pass writes it down from those two lines and the 3.4.25 motion rules
+(one motion system, shared easings, reduced motion honoured, nothing that delays a screen):
+
+- **What it is.** A band of the branch's light (its colour, a white core, its colour, clear: one vertical gradient) falls
+  once, top to bottom, with a sine fade in and out (peak opacity 0.9) on Core's easeInOutCubic.
+- **Boot** (full and hand-off): down the keyhole's opening, clipped to the locked opening path, over the occluder and the
+  frame, under the hearts, at master time 2.92-3.62 s (after the heart ignites at 2.88, before the zoom at 3.55 and the
+  keyhole's fade at 3.65).
+- **Wake:** from the hero orb's heart, 300 stage units down behind the heart, at 0.10-0.85 s of the 1.7 s wake beat
+  (before its hand-off at 1.0).
+- **Launch (Warp):** from the centre of the crimson ring (Aincrad purple in VR Warp), one CSS animation of 820 ms after
+  180 ms, transform and opacity only; the element is removed on `animationend`.
+- **Costs nothing once finished:** the boot's two groups are `display:none` except while their band falls (drawBootFrame
+  sets them each frame the overlay already draws; the overlay itself is removed at the end, as before); Warp's element is
+  removed. No new timer, no new animation frame loop.
+- **Delays nothing:** it rides timelines that already run. `BOOT_LENGTH` 6.6 s, the wake's 1.7 s, the reduced 2.8 / 1.0 s,
+  `WARP_MS` 900 and `warpPlan` are unchanged (the test pins them).
+- **Reduced motion:** no beam anywhere (the boot's reduced frames carry none; Warp neither adds the element nor shows it
+  under the media rule).
+
+TV checks (3.5.7, beaming down):
+
+1. Look > Play the boot sequence: after Core's heart ignites in the keyhole's head, crimson light falls once down the
+   opening, then the zoom. Restart the PC with Boot into Core: the same, and the boot is not longer than before.
+2. Sleep and wake in Gaming Mode: a short crimson fall below the orb as it ignites; Home arrives as fast as before.
+3. Launch a game: under Warp's ring a crimson band falls once; Warp leaves when the game is ready, as before. A VR title:
+   purple.
+4. Windows' animation effects off (reduced motion): no beam in any of the three.

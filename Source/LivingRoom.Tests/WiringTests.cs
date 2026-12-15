@@ -15,7 +15,7 @@ static class WiringTests
 		string modes = Agent("ModeManager.cs");
 		foreach (string route in new[] { "\"/core/game/settings\"", "\"/core/sleep/game\"", "\"/core/boot\"" })
 			Check(living.Contains(route) && living.Split(route).Length - 1 == (route.Contains("settings") || route.Contains("boot") ? 2 : 1), "routes: " + route + " mapped (GET and POST where both)");
-		Check(living.Split("if (!Local(context)) return Results.StatusCode(403);").Length - 1 == 4 && living.Split("Local(context) ? Results.Json").Length - 1 == 1, "routes: loopback only");
+		Check(living.Split("if (!Local(context)) return Results.StatusCode(403);").Length - 1 == 5 && living.Split("Local(context) ? Results.Json").Length - 1 == 1, "routes: loopback only");
 		Check(host.Contains("MapLivingRoom(app);") && host.Contains("StartLiving(stopping);") && host.Contains("NoteSleepWithGame();") && host.Contains("OnResumeLiving(tvReady);"),
 			"host: routes, the game-change look, the sleep note and the wake are wired");
 		Check(quick.Contains("state = CheckLivingLocked(state, appId, reapply);") && quick.Contains("QuickHdrPolicy.Reapply(") && quick.Contains("RearmRunningGame(request.AppId)"),

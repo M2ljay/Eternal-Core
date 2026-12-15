@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Eternal Family — Mark V Console Brand Master (v6.3)</title>
+<title>Eternal Family — Mark V Console Brand Master (v6.3, v6.1 polish)</title>
 <style>
   :root {
     --bg: #000000;
@@ -560,6 +560,11 @@
   // 2. BRANCH TOKENS & APP STATE
   // =========================================================================
   var PLAT_FLAT = '#DCE4EE';
+  // v6.1 polish (14 Dec 2026): #orbit-front is one neutral machined silver, identical on all seven branches (no branch
+  // tint, R = G = B at every stop); the Flat finish uses its single tone. Mono is a true one-colour stencil: everything
+  // visible currentColor at opacity 1, depth only from #000000 knockouts (masks).
+  var SILVER_FLAT = '#D4D4D4';
+  var SILVER_STOPS = [[0, '#7E7E7E'], [0.18, '#D2D2D2'], [0.34, '#FFFFFF'], [0.5, '#B0B0B0'], [0.68, '#EDEDED'], [0.84, '#9A9A9A'], [1, '#5E5E5E']];
   var BRANCHES = [
     { id: 'eternal',   name: 'Eternal',   role: 'Parent Company',     color: '#FF4FB4', hi: '#FFA6DA', dark: '#8A1156', beamPeak: 0.47, hasWorld: false, draft: false },
     { id: 'core',      name: 'Core',      role: 'Living-Room Console',color: '#E0314A', hi: '#FF7A8E', dark: '#6E1021', beamPeak: 0.60, hasWorld: true,  draft: false },
@@ -627,6 +632,9 @@
         '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>' +
         '<stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.18"/>' +
         '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + p + 'silver" gradientUnits="userSpaceOnUse" x1="28" y1="150" x2="230" y2="150" gradientTransform="rotate(-26.76 128.32 142.47)">' +
+        SILVER_STOPS.map(function (st) { return '<stop offset="' + st[0] + '" stop-color="' + st[1] + '"/>'; }).join('') +
       '</linearGradient>' +
       '<radialGradient id="' + p + 'world" cx="50%" cy="50%" r="54%" fx="30%" fy="26%">' +
         '<stop offset="0%" stop-color="#FFFFFF"/><stop offset="22%" stop-color="' + b.hi + '"/>' +
@@ -769,11 +777,11 @@
       var mId = p + 'sm';
       return (
         '<defs><mask id="' + mId + '" maskUnits="userSpaceOnUse" x="-36" y="-36" width="72" height="72">' +
-          '<rect x="-36" y="-36" width="72" height="72" fill="white"/>' +
+          '<rect x="-36" y="-36" width="72" height="72" fill="#FFFFFF"/>' +
           domes.map(function (d) {
             return '<g transform="translate(' + d.x + ' ' + d.y + ') rotate(' + d.a + ')">' +
-              '<line x1="-5.6" y1="0" x2="5.6" y2="0" stroke="black" stroke-width="' + (isMicro ? 3.2 : 2.6) + '" stroke-linecap="round"/>' +
-              '<circle r="2.1" fill="black"/></g>';
+              '<line x1="-5.6" y1="0" x2="5.6" y2="0" stroke="#000000" stroke-width="' + (isMicro ? 3.2 : 2.6) + '" stroke-linecap="round"/>' +
+              '<circle r="2.1" fill="#000000"/></g>';
           }).join('') +
         '</mask></defs>' +
         '<g mask="url(#' + mId + ')">' +
@@ -862,16 +870,23 @@
     var isMono = finish === 'mono';
     var mCol = monoColor || (isMono ? 'currentColor' : null);
     var orbitFill = isHero ? 'url(#' + p + 'tube)' : (isMono ? mCol : PLAT_FLAT);
+    var frontFill = isHero ? 'url(#' + p + 'silver)' : (isMono ? mCol : SILVER_FLAT);
+    // Mono: the frame is cut where the orbit's near half crosses it (a 3-unit #000000 gap each side), so the stencil keeps
+    // its depth in one colour.
+    var maskFrame = isMono
+      ? '<mask id="' + p + 'km" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#FFFFFF"/>' +
+        '<path d="' + D_ORBIT_FRONT + '" fill="#000000" stroke="#000000" stroke-width="6" stroke-linejoin="round"/></mask>'
+      : '';
 
     var defs = isHero ? buildHeroDefs(b, p) : '';
     var maskBack =
-      '<mask id="' + p + 'bm"><rect width="256" height="256" fill="white"/>' +
-      '<path d="' + D_OUTER + '" fill="black"/>' +
-      (b.hasWorld ? '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/>' : '') +
+      '<mask id="' + p + 'bm"><rect width="256" height="256" fill="#FFFFFF"/>' +
+      '<path d="' + D_OUTER + '" fill="#000000"' + (isMono ? ' stroke="#000000" stroke-width="6"' : '') + '/>' +
+      (b.hasWorld ? '<circle cx="223.4" cy="97.71" r="15.3" fill="#000000"/>' : '') +
       '</mask>';
     var maskFront = b.hasWorld
-      ? '<mask id="' + p + 'fm"><rect width="256" height="256" fill="white"/>' +
-        '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/></mask>'
+      ? '<mask id="' + p + 'fm"><rect width="256" height="256" fill="#FFFFFF"/>' +
+        '<circle cx="223.4" cy="97.71" r="15.3" fill="#000000"/></mask>'
       : '';
 
     var stemContent = isHero
@@ -892,7 +907,7 @@
         '<path d="' + D_FACET_INNER + '" fill="none" stroke="#FFFFFF" stroke-width="0.55" opacity="0.28"/>' +
         '<line x1="72.09" y1="234.92" x2="79.96" y2="228.64" stroke="#808E9F" stroke-width="0.65" opacity="0.6"/>' +
         '<line x1="183.91" y1="234.92" x2="176.04" y2="228.64" stroke="#313A46" stroke-width="0.65" opacity="0.7"/>'
-      : '<path d="' + D_FRAME + '" fill="' + (isMono ? mCol : PLAT_FLAT) + '" fill-rule="evenodd"/>';
+      : '<path d="' + D_FRAME + '" fill="' + (isMono ? mCol : PLAT_FLAT) + '" fill-rule="evenodd"' + (isMono ? ' mask="url(#' + p + 'km)"' : '') + '/>';
 
     var worldContent = b.hasWorld
       ? (isMono ? '' : '<circle cx="223.4" cy="97.71" r="15.3" fill="#000000"/>') +
@@ -911,13 +926,13 @@
 
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%" role="img" aria-label="' + b.name + ' Family Mark">' +
-        '<defs>' + defs + maskBack + maskFront + '</defs>' +
+        '<defs>' + defs + maskBack + maskFront + maskFrame + '</defs>' +
         '<g id="orbit-back" mask="url(#' + p + 'bm)"><path d="' + D_ORBIT_BACK + '" fill="' + orbitFill + '" opacity="' + (isMono ? '1' : '0.88') + '"/></g>' +
         '<g id="stem-glow">' + stemContent + '</g>' +
         '<g id="keyhole-frame">' + frameContent + '</g>' +
         '<g id="heart" transform="translate(128 98)">' + buildHeart(b, finish, mCol, p) + '</g>' +
         '<g id="orbit-front"' + (b.hasWorld ? ' mask="url(#' + p + 'fm)"' : '') + '>' +
-          '<path d="' + D_ORBIT_FRONT + '" fill="' + orbitFill + '"/>' +
+          '<path d="' + D_ORBIT_FRONT + '" fill="' + frontFill + '"/>' +
           (isHero ? '<path d="' + D_ORBIT_FRONT + '" fill="url(#' + p + 'bounce)"/>' : '') +
         '</g>' +
         '<g id="world">' + worldContent + '</g>' +
@@ -944,16 +959,22 @@
     var oBack = 'M 18 146 A 110 34 0 0 1 238 146';
     var oFront = 'M 238 146 A 110 34 0 0 1 18 146';
     var ringCol = isHero ? 'url(#' + p + 'outer)' : (isMono ? mCol : PLAT_FLAT);
+    var frontCol = isHero ? 'url(#' + p + 'silverOrb)' : (isMono ? mCol : SILVER_FLAT);
+    // The orb's ring (-19.5 degrees about 128, 146) takes the same silver, along its own axis.
+    var silverOrb = isHero
+      ? '<linearGradient id="' + p + 'silverOrb" gradientUnits="userSpaceOnUse" x1="18" y1="146" x2="238" y2="146" gradientTransform="rotate(-19.5 128 146)">' +
+        SILVER_STOPS.map(function (st) { return '<stop offset="' + st[0] + '" stop-color="' + st[1] + '"/>'; }).join('') + '</linearGradient>'
+      : '';
 
     var defs = isHero ? buildHeroDefs(b, p) : '';
     var masks = showOrbit
-      ? '<mask id="' + p + 'obm"><rect width="256" height="256" fill="white"/>' +
-        '<circle cx="128" cy="128" r="' + (bezelR + bezelW / 2 + 2.5) + '" fill="black"/>' +
-        (b.hasWorld ? '<circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="black"/>' : '') + '</mask>' +
-        '<mask id="' + p + 'bzm"><rect width="256" height="256" fill="white"/>' +
-        '<g transform="rotate(-19.5 128 146)"><path d="' + oFront + '" fill="none" stroke="black" stroke-width="14" stroke-linecap="round"/></g>' +
-        (b.hasWorld ? '<circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="black"/>' : '') + '</mask>' +
-        (b.hasWorld ? '<mask id="' + p + 'ofm"><rect width="256" height="256" fill="white"/><circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="black"/></mask>' : '')
+      ? '<mask id="' + p + 'obm"><rect width="256" height="256" fill="#FFFFFF"/>' +
+        '<circle cx="128" cy="128" r="' + (bezelR + bezelW / 2 + 2.5) + '" fill="#000000"/>' +
+        (b.hasWorld ? '<circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="#000000"/>' : '') + '</mask>' +
+        '<mask id="' + p + 'bzm"><rect width="256" height="256" fill="#FFFFFF"/>' +
+        '<g transform="rotate(-19.5 128 146)"><path d="' + oFront + '" fill="none" stroke="#000000" stroke-width="14" stroke-linecap="round"/></g>' +
+        (b.hasWorld ? '<circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="#000000"/>' : '') + '</mask>' +
+        (b.hasWorld ? '<mask id="' + p + 'ofm"><rect width="256" height="256" fill="#FFFFFF"/><circle cx="' + ORB_WX + '" cy="' + ORB_WY + '" r="' + wGap + '" fill="#000000"/></mask>' : '')
       : '';
 
     var heartMode = isMicro ? 'micro' : (variant === 'alone' ? 'flat' : variant);
@@ -964,7 +985,7 @@
       : '';
     var orbitFrontG = showOrbit
       ? '<g id="orbit-front"' + (b.hasWorld ? ' mask="url(#' + p + 'ofm)"' : '') + '><g transform="rotate(-19.5 128 146)">' +
-        '<path d="' + oFront + '" fill="none" stroke="' + ringCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+        '<path d="' + oFront + '" fill="none" stroke="' + frontCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
         '</g></g>'
       : '';
     var worldG = (showOrbit && b.hasWorld)
@@ -973,7 +994,7 @@
 
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%" role="img" aria-label="' + b.name + ' ' + variant + ' Orb">' +
-        '<defs>' + defs + masks + '</defs>' +
+        '<defs>' + defs + silverOrb + masks + '</defs>' +
         orbitBackG +
         '<g id="orb-bezel"' + (showOrbit ? ' mask="url(#' + p + 'bzm)"' : '') + '>' +
           '<circle cx="128" cy="128" r="' + bezelR + '" fill="none" stroke="' + ringCol + '" stroke-width="' + bezelW + '"/>' +
@@ -999,12 +1020,12 @@
     var dBackLine  = 'M 21.11 142.47 A 107.21 40.25 0 0 1 235.53 142.47';
 
     var maskBack =
-      '<mask id="' + p + 'bm"><rect width="256" height="256" fill="white"/>' +
-      '<path d="' + D_OUTER + '" fill="black"/>' +
-      '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/></mask>';
+      '<mask id="' + p + 'bm"><rect width="256" height="256" fill="#FFFFFF"/>' +
+      '<path d="' + D_OUTER + '" fill="#000000"/>' +
+      '<circle cx="223.4" cy="97.71" r="15.3" fill="#000000"/></mask>';
     var maskFront =
-      '<mask id="' + p + 'fm"><rect width="256" height="256" fill="white"/>' +
-      '<circle cx="223.4" cy="97.71" r="15.3" fill="black"/></mask>';
+      '<mask id="' + p + 'fm"><rect width="256" height="256" fill="#FFFFFF"/>' +
+      '<circle cx="223.4" cy="97.71" r="15.3" fill="#000000"/></mask>';
 
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%" role="img" aria-label="Core Update Ring ' + pct + '%">' +
@@ -1026,7 +1047,7 @@
         '</g>' +
         '<g id="heart" transform="translate(128 98)">' + buildHeart(b, 'hero', null, p) + '</g>' +
         '<g id="orbit-front" mask="url(#' + p + 'fm)">' +
-          '<path d="' + D_ORBIT_FRONT + '" fill="url(#' + p + 'tube)"/>' +
+          '<path d="' + D_ORBIT_FRONT + '" fill="url(#' + p + 'silver)"/>' +
           (fLen > 0 ? '<g transform="rotate(-26.76 128.32 142.47)"><path d="' + dFrontLine + '" fill="none" stroke="#E0314A" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + fLen + ' 600"/></g>' : '') +
         '</g>' +
         '<g id="world">' +
