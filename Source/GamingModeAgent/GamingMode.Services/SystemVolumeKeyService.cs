@@ -345,6 +345,13 @@ public sealed class SystemVolumeKeyService : IDisposable
 
 	internal event Action? WindowsKeyTapped;
 
+	// 3.5.8: whether Core's menu can be shown (WindowsKeyTapPolicy.MenuReachable); a tap goes to Windows when it cannot.
+	internal Func<bool>? WindowsKeyMenuReachable
+	{
+		get { lock (_windowsKey) return _windowsKey.MenuReachable; }
+		set { lock (_windowsKey) _windowsKey.MenuReachable = value; }
+	}
+
 	// The Windows key was held for Windows (the escape hatch): the hidden taskbar shows again for a while.
 	internal event Action? WindowsKeyHeld;
 

@@ -23,6 +23,7 @@
 import type { GameGeometry, HomeRowGeometry, LibraryChrome } from "./coreUiChecks";
 import type { AbResult, SheetStats, StyleVariant } from "./coreStyleAb";
 import { abAverage, abAverageLine, abRounds } from "./coreStyleAb";
+import { styleAbWarning3508 } from "./core3508"; // 3.5.8 (item 4)
 import { animationHolder, animationTargetHidden } from "./coreCapture3427";
 // 3.4.28 (agent m4/3428-perf: AW7/AX1 libraryCoreTask, BB5 Warp after the window).
 import { coreTaskWarning3428, warpWindowLine3428 } from "./core3428Perf";
@@ -34,6 +35,7 @@ import { requestSearchQuery, SEARCH_SAMPLE_QUERY } from "./core3505Search";
 import { stripModeVerdict } from "./core3506";
 import { LIVING_TOUR_KEY, LIVING_TOUR_TITLE, livingLine, parseLivingTimings } from "./core3507Living"; // 3.5.7
 import { INGAME_HDR_KEY } from "./core3507Hdr"; // 3.5.7 (HDR palette)
+import { exitTourGame3508, exitVerdict3508, INGAME_WALKTHROUGH_KEY_3508, tourEndPlan3508, walkthroughLiveVerdict3508 } from "./core3508"; // 3.5.8 (Tour safety, in-game Walkthrough)
 import { BASELINE_KEY, BASELINE_MAX_MS, BASELINE_POLL_MS, BASELINE_RUNS, BASELINE_TITLE, baselineFromFacts, baselineLine, bootToHome, libraryLongTasks, medianMs, mediaArrivedNote, menuWalkVerdict, handoffDryRunLine, perfOverlayVerdict, walkthroughTimingProblem, type BaselineInput, type BootTimes, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 
 export const CORE_QAM_TAB = 0x50484B;
@@ -1532,12 +1534,17 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   } catch (error) {
     if (error !== IN_GAME_DONE) log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);
   } finally {
-    // Back where the user was.
-    safe(() => deps.steam.closeDeckyPlugin?.(), undefined);
-    if (startPlugin) safe(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
-    safe(() => deps.steam.closeMenus(), undefined);
-    if (startHome && deps.steam.setHomePage) safe(() => deps.steam.setHomePage!(startHome), undefined);
-    safe(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+    // Back where the user was. 3.5.8 (Tour safety): only with no game running; a navigation over a running game lands in
+    // its overlay and hands Big Picture in front of the game (15 Dec 20:17:06).
+    const end = tourEndPlan3508({ running: safe(() => deps.inGame?.runningApp() ?? deps.steam.runningGame?.() ?? 0, 0), inGame: !!deps.inGame });
+    log(end.line);
+    if (end.restore) {
+      safe(() => deps.steam.closeDeckyPlugin?.(), undefined);
+      if (startPlugin) safe(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+      safe(() => deps.steam.closeMenus(), undefined);
+      if (startHome && deps.steam.setHomePage) safe(() => deps.steam.setHomePage!(startHome), undefined);
+      safe(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+    } else safe(() => deps.inGame?.closeMenu(), undefined);
   }
   const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
   return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
@@ -1982,7 +1989,9 @@ async function styleAbStep(deps: TourDeps, h: AbHelpers) {
   const hasCount = (stats as any)?.kinds?.has;
   const verdict = { ...measured, line: typeof hasCount === "number" ? measured.line.replace(/^style A\/B/, `style A/B (${hasCount} :has() in the sheet)`) : measured.line };
   h.log(verdict.line);
-  await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, `${verdict.line}; ${averages}`.slice(0, 400), undefined, { styleAb: { stats, results, averaged, averages, verdict: verdict.line, steams: verdict.steams } });
+  // 3.5.8 (item 4): the averages first and whole. 3.5.7 put them after the verdict, and the backend cut every page's
+  // warning at 200 characters, right after "style A/B averages: " (ui_tour.py WARNING_MAX, now 600).
+  await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, styleAbWarning3508(averages, verdict.line), undefined, { styleAb: { stats, results, averaged, averages, verdict: verdict.line, steams: verdict.steams } });
 }
 
 // ---- 3.4.23 (agent m4/3423-perf): the plugins' full-screen pages ----
@@ -2080,6 +2089,12 @@ export type InGameTour = {
   // 3.5.7 (HDR palette): a swatch of Core's crimson in the overlay's Steam menu window, as Core's palette draws it there
   // (core3507HdrRuntime.ts showSwatch), for the in-game colour page.
   crimsonSwatch?: { show: () => boolean; hide: () => void };
+  // 3.5.8 (Tour safety): Steam's own Exit Game for the game the pass launched (SteamClient.Apps.TerminateApp, the call
+  // Steam's Exit Game makes). Absent: the pass cannot close the game and says so.
+  exitGame?: (appid: number) => boolean;
+  // 3.5.8 (in-game bug 1): the real Walkthrough hand-off, watched (core3508Runtime.ts), and the way back from it.
+  walkthroughLive?: () => Promise<{ state: string; route: string; ms: number }>;
+  webBack?: () => void;
 };
 // 3.4.26 (AN9): one overlay document as the runtime reads it (coreInGameLayout.ts overlayDocState).
 export type OverlaySeen = { title: string; kind: string; sheet: boolean; stars: boolean; focused: boolean; rail: string };
@@ -2308,11 +2323,35 @@ export async function inGameSteps(deps: TourDeps, h: InGameHelpers): Promise<voi
     }
     try { await game.perfOverlayRestore?.(); } catch { /* The level stays at Full: Quick Access > Core sets it back. */ }
   }
-  await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {
+  // 3.5.8 (in-game bug 1): the real Walkthrough from the overlay: the page must hold in Big Picture's browser (not a blank
+  // starfield); Core's fallback, or no page, fails. ui_tour.py measures the capture's lit share (walkthroughPage). Then
+  // back to the game's page, the way B does.
+  if (game.walkthroughLive && !launcher) {
+    try {
+      await page(INGAME_WALKTHROUGH_KEY_3508, "In game: Walkthrough page (loaded, not blank)", async () => {
+        safe(() => game.closeMenu(), undefined);
+        await deps.wait(400);
+        let seen: { state: string; route: string; ms: number } | undefined;
+        try { seen = await game.walkthroughLive!(); } catch { seen = undefined; }
+        h.log(`in-game pass: Walkthrough page ${seen?.state ?? "?"} after ${seen?.ms ?? "?"} ms (route ${seen?.route ?? "?"})`);
+        const verdict = walkthroughLiveVerdict3508(seen);
+        return { failure: verdict.failure, warning: verdict.line, capture: true };
+      });
+    } finally { safe(() => game.webBack?.(), undefined); await deps.wait(800); }
+  }
+  // 3.5.8 (Tour safety, CORE-UI.md): the pass ends in the game it started, then closes it the way the user would, with
+  // Steam's Exit Game, and checks that Steam reports it closed. Never a kill. Nothing is handed to Big Picture here.
+  await page(INGAME_KEYS.close, "In game: exited through Steam's Exit Game", async () => {
     safe(() => game.closeMenu(), undefined);
     await deps.wait(600);
     const open = safe(() => game.state()?.open === true, false);
-    return { failure: open ? "the Steam menu stayed open" : null, warning: `the game (app ${launched!.appid}) is left running: exit it from the Steam menu when done`, capture: false };
+    const seen = game.exitGame
+      ? await exitTourGame3508({ running: () => game.runningApp(), exit: appid => game.exitGame!(appid), wait: ms => deps.wait(ms), now: () => (typeof deps.now === "function" ? deps.now() : Date.now()) }, launched!.appid)
+      : { outcome: "unavailable" as const, waitedMs: 0 };
+    const verdict = exitVerdict3508(seen, launched!.appid);
+    h.log(`in-game pass: exit ${seen.outcome} (${seen.waitedMs} ms)`);
+    const failure = [open ? "the Steam menu stayed open" : null, verdict.failure].filter(Boolean).join("; ") || null;
+    return { failure, warning: verdict.warning, capture: false };
   });
 }
 // The game the in-game pass launches: the most recently played Steam game (app type 1, not a shortcut) that is installed.

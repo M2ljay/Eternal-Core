@@ -317,6 +317,65 @@ def ls_quick_multiplier(settings, multiplier):
 # of LosslessScaling.exe is its own window, and Core hides it (ShowWindow SW_HIDE; nothing is clicked or typed into it).
 WS_EX_TRANSPARENT = 0x20
 WS_EX_LAYERED = 0x80000
+# 3.5.8 (the SoulCalibur III freeze, 15 Dec 20:59): an output window (the picture Lossless Scaling draws over the game) is
+# topmost, never activated and has no caption; 3.5.7 hid any visible window that was not both layered and transparent,
+# which can be the output of Lossless Scaling's own scaling (a flip-model window cannot be layered). Only a captioned,
+# activatable, not topmost window is its settings window.
+WS_EX_TOPMOST = 0x8
+WS_EX_TOOLWINDOW = 0x80
+WS_EX_NOACTIVATE = 0x08000000
+WS_CAPTION = 0x00C00000
+
+
+def ls_is_output(window):
+    """Whether a window of Lossless Scaling (or Core's own Lossless core) is its scaled output."""
+    if not isinstance(window, dict):
+        return False
+    if window.get("cls") == "LosslessScaling":
+        return True
+    exstyle = window.get("exstyle") if isinstance(window.get("exstyle"), int) else 0
+    if exstyle & WS_EX_TRANSPARENT and exstyle & WS_EX_LAYERED:
+        return True
+    return bool(exstyle & (WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW))
+
+
+def ls_output_windows(windows):
+    """The handles of the visible scaled outputs, from the same records as ls_own_windows."""
+    return [window["hwnd"] for window in (windows if isinstance(windows, list) else [])
+            if isinstance(window, dict) and window.get("visible") and isinstance(window.get("hwnd"), int) and ls_is_output(window)]
+
+
+def ls_windows_line(windows):
+    """One log line for the state of Lossless Scaling's windows (never a title)."""
+    items = [w for w in (windows if isinstance(windows, list) else []) if isinstance(w, dict)]
+    if not items:
+        return "no window"
+    def one(w):
+        exstyle = w.get("exstyle") if isinstance(w.get("exstyle"), int) else 0
+        bits = [str(w.get("cls") or "?")[:32], "visible" if w.get("visible") else "hidden", "output" if ls_is_output(w) else "settings"]
+        if exstyle & WS_EX_TOPMOST:
+            bits.append("topmost")
+        if w.get("hung"):
+            bits.append("NOT RESPONDING")
+        if w.get("pid"):
+            bits.append("pid %d" % int(w["pid"]))
+        return "%dx%d %s" % (int(w.get("width") or 0), int(w.get("height") or 0), " ".join(bits))
+    return "; ".join(one(w) for w in items[:6])
+
+
+# 3.5.8: Lossless Scaling scaling, or an output on screen, with no game running for LS_NO_GAME_GRACE seconds is stopped.
+LS_NO_GAME_GRACE = 3.0
+
+
+def ls_no_game_verdict(running_app_id, active, outputs, no_game_since, now, grace=LS_NO_GAME_GRACE):
+    """"ok" (a game runs, or nothing is scaling), "wait" (no game for less than `grace`) or "stop"."""
+    if int(running_app_id or 0) > 0:
+        return "ok"
+    if not active and not outputs:
+        return "ok"
+    if no_game_since is None or now is None or now - no_game_since < grace:
+        return "wait"
+    return "stop"
 
 
 def ls_own_windows(windows):
@@ -325,7 +384,11 @@ def ls_own_windows(windows):
     for window in windows if isinstance(windows, list) else []:
         if not isinstance(window, dict) or not window.get("visible"):
             continue
-        if window.get("cls") == "LosslessScaling":
+        if ls_is_output(window):
+            continue
+        # 3.5.8: with the style known, only a captioned window is the settings window.
+        style = window.get("style")
+        if isinstance(style, int) and (style & WS_CAPTION) != WS_CAPTION:
             continue
         exstyle = window.get("exstyle") if isinstance(window.get("exstyle"), int) else 0
         if exstyle & WS_EX_TRANSPARENT and exstyle & WS_EX_LAYERED:

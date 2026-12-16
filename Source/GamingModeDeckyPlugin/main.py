@@ -1328,22 +1328,29 @@ class Plugin(QuickSettingsPlugin):
         if os.name != "nt":
             return None
         pids = set(_runtime._process_ids_by_name("LosslessScaling.exe"))
-        if not pids:
-            return []
         user32 = ctypes.windll.user32
         user32.GetWindowLongW.restype = ctypes.c_long
         windows = []
+        own = os.getpid()
         for hwnd in _runtime._enum_top_level_windows():
             pid = wintypes.DWORD()
             user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-            if int(pid.value) not in pids:
-                continue
             name = ctypes.create_unicode_buffer(128)
-            user32.GetClassNameW(hwnd, name, len(name))
+            # 3.5.8: Core's own Lossless core draws its output from this process (class "LosslessScaling").
+            if int(pid.value) not in pids:
+                if int(pid.value) != own:
+                    continue
+                user32.GetClassNameW(hwnd, name, len(name))
+                if name.value != "LosslessScaling":
+                    continue
+            else:
+                user32.GetClassNameW(hwnd, name, len(name))
             rect = wintypes.RECT()
             user32.GetWindowRect(hwnd, ctypes.byref(rect))
-            windows.append({"hwnd": int(hwnd), "visible": bool(user32.IsWindowVisible(hwnd)), "cls": name.value,
+            windows.append({"hwnd": int(hwnd), "visible": bool(user32.IsWindowVisible(hwnd)), "cls": name.value, "pid": int(pid.value),
+                            "style": int(user32.GetWindowLongW(hwnd, -16)) & 0xFFFFFFFF,
                             "exstyle": int(user32.GetWindowLongW(hwnd, -20)) & 0xFFFFFFFF,
+                            "hung": bool(user32.IsHungAppWindow(hwnd)),
                             "width": int(rect.right - rect.left), "height": int(rect.bottom - rect.top)})
         return windows
 
@@ -1372,6 +1379,96 @@ class Plugin(QuickSettingsPlugin):
                 time.sleep(delay)
                 self._ls_ui_guard(why)
         threading.Thread(target=run, daemon=True, name="CoreLosslessWindowGuard").start()
+
+    # 3.5.8 (the SoulCalibur III freeze, 15 Dec 20:59: LSFG 2x, 3x, 4x in 1.4 s, Exit Game 50 s later, then nothing): every
+    # Lossless Scaling action at a game's end is logged with the state of its windows; Exit Game stops scaling at once
+    # while the game still runs (core_game_exit_chosen); a stop that does not confirm within LS_STOP_WAIT_S hides the
+    # outputs without waiting on their thread (SetWindowPos, asynchronous); and scaling or an output with no game running
+    # is stopped by the guard (core_game_settings.ls_no_game_verdict). Never a kill of Lossless Scaling or of a game.
+    LS_STOP_WAIT_S = 4.0
+    _LS_GUARD = {"no_game_since": None, "running": False}
+
+    def _ls_log_windows(self, why):
+        try:
+            windows = self._ls_windows()
+            line = "unknown (not Windows)" if windows is None else _GS.ls_windows_line(windows)
+            logging.getLogger(__name__).info("Lossless Scaling (%s): active=%s, windows: %s", why, bool(_runtime._LS_RUNTIME.get("active")), line)
+            return windows
+        except Exception as error:
+            logging.getLogger(__name__).warning("Lossless Scaling (%s): the window state could not be read: %s", why, type(error).__name__)
+            return None
+
+    def _ls_hide_outputs(self, why):
+        """Hides Lossless Scaling's visible outputs without waiting on their thread (a hung output stays on top otherwise)."""
+        if os.name != "nt":
+            return 0
+        hidden = 0
+        try:
+            user32 = ctypes.windll.user32
+            for hwnd in _GS.ls_output_windows(self._ls_windows() or []):
+                # SWP_HIDEWINDOW | SWP_ASYNCWINDOWPOS | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE, to the bottom.
+                if user32.SetWindowPos(wintypes.HWND(hwnd), wintypes.HWND(1), 0, 0, 0, 0, 0x0080 | 0x4000 | 0x0010 | 0x0002 | 0x0001):
+                    hidden += 1
+            logging.getLogger(__name__).warning("Lossless Scaling (%s): %d output window(s) hidden.", why, hidden)
+        except Exception as error:
+            logging.getLogger(__name__).warning("Lossless Scaling (%s): the outputs could not be hidden: %s", why, type(error).__name__)
+        return hidden
+
+    def _ls_stop_now(self, why):
+        """Stops Lossless Scaling's scaling (quick settings' own stop) in its own thread; if it does not confirm within
+        LS_STOP_WAIT_S, the outputs are hidden. Never blocks its caller longer than that."""
+        windows = self._ls_log_windows(why + ", before")
+        if not _runtime._LS_RUNTIME.get("active") and not _GS.ls_output_windows(windows or []):
+            return {"ok": True, "stopped": "nothing"}
+        answer = {}
+
+        def run():
+            try:
+                answer.update(_runtime._stop_lossless_managed_sync(why) or {})
+            except Exception as error:
+                answer["error"] = type(error).__name__
+        worker = threading.Thread(target=run, daemon=True, name="CoreLosslessStop")
+        worker.start()
+        worker.join(self.LS_STOP_WAIT_S)
+        confirmed = not worker.is_alive() and answer.get("active") is False
+        logging.getLogger(__name__).info("Lossless Scaling (%s): stop %s%s.", why, "confirmed" if confirmed else "not confirmed",
+                                         "" if not worker.is_alive() else " (still waiting after %.0f s)" % self.LS_STOP_WAIT_S)
+        if not confirmed:
+            self._ls_hide_outputs(why)
+        self._ls_log_windows(why + ", after")
+        return {"ok": confirmed, "stopped": "confirmed" if confirmed else "outputs-hidden"}
+
+    def _ls_guard_tick(self, now=None):
+        now = time.monotonic() if now is None else now
+        app = self._running_app()
+        guard = Plugin._LS_GUARD
+        if app > 0:
+            guard["no_game_since"] = None
+            return "ok"
+        if guard["no_game_since"] is None:
+            guard["no_game_since"] = now
+        active = bool(_runtime._LS_RUNTIME.get("active"))
+        # Windows are read only while Core's runtime says it scales (no process scan every 2 s at rest).
+        outputs = _GS.ls_output_windows(self._ls_windows() or []) if active else []
+        verdict = _GS.ls_no_game_verdict(app, active, outputs, guard["no_game_since"], now)
+        if verdict == "stop":
+            logging.getLogger(__name__).warning("Lossless Scaling: scaling with no game running for %.0f s; Core stops it.", now - guard["no_game_since"])
+            self._ls_stop_now("no game running")
+        return verdict
+
+    def _ls_guard_loop(self):
+        if Plugin._LS_GUARD["running"] or os.name != "nt":
+            return
+        Plugin._LS_GUARD["running"] = True
+
+        def run():
+            while Plugin._LS_GUARD["running"]:
+                time.sleep(2.0)
+                try:
+                    self._ls_guard_tick()
+                except Exception as error:
+                    logging.getLogger(__name__).warning("Lossless Scaling guard: %s", type(error).__name__)
+        threading.Thread(target=run, daemon=True, name="CoreLosslessNoGameGuard").start()
 
     def _lsfg_quick_answer(self, app_id, ui=None):
         try:
@@ -1801,6 +1898,8 @@ class Plugin(QuickSettingsPlugin):
         return await asyncio.to_thread(self._agent_local, "POST", "/game/lifetime?" + query, timeout=3)
 
     async def core_game_exit_chosen(self):
+        # 3.5.8: Lossless Scaling stops while the game still runs (in its own thread: Steam's Exit Game is never held up).
+        threading.Thread(target=lambda: self._ls_stop_now("Exit Game"), daemon=True, name="CoreLosslessExitStop").start()
         return await asyncio.to_thread(self._agent_local, "POST", "/game/exit-chosen", timeout=3)
 
     # Core Voice (src/VoiceSection.tsx, agent MarkIIIHost.Voice.cs): microphone mute and the Xbox party
@@ -3950,6 +4049,11 @@ class Plugin(QuickSettingsPlugin):
         logging.getLogger(__name__).info("Playhub display recovery checked pid=%s pending=%s error=%s",
                                        os.getpid(), bool(self._display_pending), bool(self._display_recovery_error))
         self._topbar_date_stopping = False
+        # 3.5.8: Lossless Scaling never scales with no game running (core_game_settings.ls_no_game_verdict).
+        try:
+            self._ls_guard_loop()
+        except Exception:
+            logging.exception("Core Lossless Scaling guard start failed")
         self._topbar_date_task = asyncio.create_task(self._topbar_date_loop())
         self._topbar_mic_task = asyncio.create_task(self._topbar_mic_loop())
         # 3.3.15: the Store theme keeps its last state (off by default) until the frontend sends the current one.
@@ -4071,6 +4175,7 @@ class Plugin(QuickSettingsPlugin):
 
     async def _unload(self):
         logging.getLogger(__name__).info("Playhub backend unloading pid=%s", os.getpid())
+        Plugin._LS_GUARD["running"] = False
         capabilities = getattr(self, "_device_capabilities", None)
         if capabilities is not None:
             capabilities.close()

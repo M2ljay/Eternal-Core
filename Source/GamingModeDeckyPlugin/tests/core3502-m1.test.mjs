@@ -215,7 +215,7 @@ test("Baseline: the line names what it spans and what is not measured, within a 
   assert.equal(line, "Baseline: boot to Home 52.3 s (hand-off 13.9 s) | Home 412 ms | Quick Access 188 ms | Library 13 long tasks (4445 ms) | n/a: power-on to boot frame, update size, days clean after a Steam update");
   assert.ok(line.length <= 200);
   const empty = m1.baselineLine({ bootWhy: "no boot cue this session" });
-  assert.equal(empty, "Baseline: boot: no boot cue this session | Home: not measured | Quick Access: not measured | Library: not measured | n/a: power-on to boot frame, update size, days clean after a Steam update");
+  assert.equal(empty, "Baseline: boot: no cold start this session | Home: not measured | Quick Access: not measured | Library: not measured | n/a: power-on to boot frame, update size, days clean after a Steam update");
   assert.ok(empty.length <= 200);
 });
 

@@ -3636,6 +3636,8 @@ def _is_scaling_target_window(snapshot):
     excluded = {
         "steam.exe", "steamwebhelper.exe", "gamingmode.exe", "gameoverlayui.exe",
         "steamerrorreporter.exe", "explorer.exe", "losslessscaling.exe",
+        # 3.5.8: The Collector's launcher (it waits for the emulator, its window is never the picture).
+        "rom-launcher.exe",
         "quicksettingsagent.exe", "python.exe", "pythonw.exe",
     }
     if process_name in excluded or "curtain" in process_name:

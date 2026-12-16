@@ -287,6 +287,28 @@ def luminance(rgb):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
+# 3.5.8 (item 2): a swatch that reads black was not in the capture (3.5.7 drew it in Big Picture's menu window behind the
+# game and reported "delta 224"): not measurable, never a colour verdict.
+SWATCH_BLACK = 12
+
+
+def uniform_lift(measured, reference):
+    """3.5.8 (item 1): how a measured colour relates to its reference in linear light, channel by channel. Answers the lift
+    of every channel the capture did not clip (below 250) and whether they agree within 8 %: one factor on every channel
+    is a whole-frame lift (a different white level), not a colour Core or Steam drew. None when nothing can be read."""
+    factors = []
+    for m, r in zip(measured, reference):
+        if 250 <= m or r < 8:
+            continue
+        base = _linear(r)
+        if base > 0:
+            factors.append(_linear(m) / base)
+    if not factors:
+        return None
+    low, high = min(factors), max(factors)
+    return {"factors": [round(x, 2) for x in factors], "uniform": len(factors) >= 2 and high <= low * 1.08, "lift": round(sum(factors) / len(factors), 2)}
+
+
 def colour_delta(a, b):
     """The largest channel difference, the lift (a's luminance over b's) and whether a reads as b."""
     delta = max(abs(int(x) - int(y)) for x, y in zip(a, b))
@@ -317,13 +339,26 @@ def play_colour(pages):
         verdict = colour_delta(steam, rom)
         out["outOfGame"] = dict(verdict, steam=steam, rom=rom, steamPage=steam_page.get("key"), romPage=rom_page.get("key"),
                                 predictedLift=(steam_hdr or {}).get("predictedLift"), palette=(steam_hdr or {}).get("scale"))
-        lines.append("Steam Play (%d,%d,%d) vs ROM Play (%d,%d,%d): delta %d%s%s" % (tuple(steam) + tuple(rom) + (
-            verdict["delta"], ", lift x%.2f" % verdict["lift"] if verdict["lift"] is not None else "", "" if verdict["ok"] else " (not the same crimson)")))
+        frame = uniform_lift(steam, rom) if not verdict["ok"] else None
+        nits = (steam_hdr or {}).get("sdrWhiteNits")
+        note = ""
+        if frame and frame["uniform"] and frame["lift"] > 1.2:
+            # 3.5.8 (item 1): one factor on every unclipped channel: the capture's whole frame is lifted (in 3.5.7 x3.0, as
+            # SDR white 240 / 80 nits), not a tint on Play; Core's labels and footer clip to white in the same capture.
+            out["outOfGame"]["frameLift"] = dict(frame, sdrWhiteOver80=round(nits / 80.0, 2) if isinstance(nits, (int, float)) and nits > 0 else None)
+            note = "; uniform x%.2f on every unclipped channel%s: the capture's whole frame is lifted, not Play's colour" % (
+                frame["lift"], " (SDR white %d / 80 nits = %.2f)" % (nits, nits / 80.0) if isinstance(nits, (int, float)) and nits > 0 else "")
+        lines.append("Steam Play (%d,%d,%d) vs ROM Play (%d,%d,%d): delta %d%s%s%s" % (tuple(steam) + tuple(rom) + (
+            verdict["delta"], ", lift x%.2f" % verdict["lift"] if verdict["lift"] is not None else "", "" if verdict["ok"] else " (not the same crimson)", note)))
     elif steam or rom:
         out["outOfGame"] = {"steam": steam, "rom": rom, "missing": "rom" if steam else "steam"}
         lines.append("Play not measured on the %s page" % ("ROM" if steam else "Steam"))
     swatch_page, swatch, swatch_hdr = _sample(pages, "ingame-hdr-crimson", "swatch")
-    if swatch:
+    if swatch and max(swatch) <= SWATCH_BLACK:
+        out["inGame"] = {"core": swatch, "measurable": False, "drawn": (swatch_page.get("probe") or {}).get("drawn"),
+                         "reason": "the swatch is not in the capture (black where it was drawn)"}
+        lines.append("in game: not measurable (the swatch is not in the capture: (%d,%d,%d) where it was drawn)" % tuple(swatch))
+    elif swatch:
         reference = rom or list(CORE_CRIMSON)
         verdict = colour_delta(swatch, reference)
         out["inGame"] = dict(verdict, core=swatch, reference=reference, against="rom-play" if rom else "core-crimson",
@@ -333,8 +368,10 @@ def play_colour(pages):
             verdict["delta"], ", lift x%.2f" % verdict["lift"] if verdict["lift"] is not None else "", "" if verdict["ok"] else " (not the same crimson)")))
     if not out:
         return None
-    out["ok"] = all(part.get("ok") is True for part in (out.get("outOfGame"), out.get("inGame")) if part and "delta" in part) and any(
-        part and "delta" in part for part in (out.get("outOfGame"), out.get("inGame")))
+    measured = [part for part in (out.get("outOfGame"), out.get("inGame")) if part and "delta" in part]
+    # 3.5.8 (item 2): a swatch not in the capture is no verdict (None), never a pass and never a colour failure.
+    unmeasurable = any(part and part.get("measurable") is False for part in (out.get("outOfGame"), out.get("inGame")))
+    out["ok"] = all(part.get("ok") is True for part in measured) if measured else (None if unmeasurable else False)
     out["tolerance"] = PLAY_COLOUR_TOLERANCE
     out["line"] = "Play crimson: " + "; ".join(lines)
     return out
@@ -631,7 +668,7 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
                 failure = failure or "no snapshot"
     entry = {"ok": True, "index": int(index), "key": key, "title": str(title or key)[:80], "route": str(route or "")[:120],
              "json": None, "png": None, "failure": str(failure)[:200] if failure else None,
-             "warning": str(warning)[:200] if warning and not failure else None,
+             "warning": str(warning)[:WARNING_MAX] if warning and not failure else None,
              "skipped": str(skipped)[:120] if skipped and not failure else None}
     if entry["skipped"]:
         return entry
@@ -653,6 +690,37 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
         if probe:
             entry["probe"] = probe
     return entry
+
+
+# 3.5.8 (in-game Walkthrough on a blank starfield): the live Walkthrough page's capture must show a page. The small grey
+# picture of an empty starfield is almost all black; a share of lit pixels below WEB_LIT_MIN is a blank screen.
+WALKTHROUGH_KEY = "ingame-walkthrough"
+WEB_LIT_LEVEL = 48
+WEB_LIT_MIN = 0.03
+
+
+def lit_share(thumb):
+    """The share of the capture's small grey picture brighter than WEB_LIT_LEVEL, or None when there is no picture."""
+    data = decode_thumb(thumb) if isinstance(thumb, str) else thumb if isinstance(thumb, (bytes, bytearray)) else None
+    if not data:
+        return None
+    return round(sum(1 for value in data if value > WEB_LIT_LEVEL) / float(len(data)), 4)
+
+
+def walkthrough_page(pages):
+    """The live Walkthrough page: whether its capture shows a page (not a blank screen). None when the run had none."""
+    page = next((p for p in pages if p.get("key") == WALKTHROUGH_KEY), None)
+    if page is None:
+        return None
+    share = lit_share(page.get("thumb"))
+    if share is None:
+        return {"lit": None, "ok": None, "line": "Walkthrough page: no capture to measure"}
+    ok = share >= WEB_LIT_MIN and not page.get("failure")
+    return {"lit": share, "ok": ok, "line": "Walkthrough page: %.1f %% of the screen lit%s" % (share * 100, "" if share >= WEB_LIT_MIN else " (a blank screen, not a page)")}
+
+
+# 3.5.8 (item 4): a page's warning is kept to this many characters (200 before: the style A/B line lost its averages).
+WARNING_MAX = 600
 
 
 def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None, interrupted=False, keep_progress=False, load_cost=None, hdr=None):
@@ -697,6 +765,9 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     colour = play_colour(clean)
     if colour:
         index["playColour"] = colour
+    web = walkthrough_page(clean)
+    if web:
+        index["walkthroughPage"] = web
     write_json(os.path.join(folder, "index.json"), index)
     if not keep_progress:
         clear_progress(diagnostics, run)
@@ -705,7 +776,7 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled), "interrupted": bool(interrupted),
             "counts": index["counts"], "warnings": index["warnings"], "pages": summary, "pruned": removed,
             **({"perf": perf["line"]} if perf else {}), **({"loadCost": load["line"]} if load else {}), **({"playColour": colour["line"]} if colour else {}),
-            "hdr": index["hdr"]}
+            **({"walkthroughPage": web["line"]} if web else {}), "hdr": index["hdr"]}
 
 
 def version_from_health(value, depth=0):

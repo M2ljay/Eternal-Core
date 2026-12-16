@@ -4,6 +4,7 @@
 // both on the hub coreUi.ts reads (core3507Hdr.ts HDR_HUB_KEY). Also the UI Tour's colour probes and the in-game swatch.
 
 import { readHdrDisplay } from "./api";
+import { swatchDocIndex3508 } from "./core3508"; // 3.5.8 (item 2)
 import { CORE } from "./corePalette";
 import { HDR_HUB_KEY, HDR_PALETTE_SETTING_KEY, SWATCH_CSS_PX, SWATCH_ID, SWATCH_INSET_PX, activeScale, hdrChoice, hdrColourFor, hdrSurfaceLifted, hdrTourState, parseHdrDisplay, physicalRect, playProbe,
   type HdrDisplayState, type HdrHub, type HdrPaletteChoice, type HdrProbeBlock, type ProbeRect } from "./core3507Hdr";
@@ -108,7 +109,9 @@ export function tourHdrState(): HdrProbeBlock["hdr"] { return hdrTourState(choic
 export function showSwatch(docs: any[]): boolean {
   hideSwatch();
   const list = (Array.isArray(docs) ? docs : []).filter(doc => doc?.body && doc.defaultView);
-  const doc = list.find(d => /^MainMenu_/.test(String(d.title ?? ""))) ?? list.find(d => /^SP Overlay/.test(String(d.title ?? "")));
+  // 3.5.8 (item 2): the overlay's own menu window, never Big Picture's MainMenu behind the game (core3508.ts).
+  const index = swatchDocIndex3508(list.map(d => ({ title: (() => { try { return d.title; } catch { return ""; } })(), focused: (() => { try { return d.hasFocus?.() === true; } catch { return false; } })() })));
+  const doc = index >= 0 ? list[index] : undefined;
   if (!doc) return false;
   try {
     const surface = { title: String(doc.title ?? ""), running: mainRunning(), route: "" };

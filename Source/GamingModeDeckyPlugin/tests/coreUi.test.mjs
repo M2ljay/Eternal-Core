@@ -43,7 +43,7 @@ function load(file, stubs = {}, globals = {}) {
       // 3.5.5: the strip's re-reads, Quick Access's sizing gate, Media's plain marks.
       "./core3505": "core3505.ts",
       // 3.5.6: the stars' rate, the pass's slices, the badge queue.
-      "./core3506": "core3506.ts",
+      "./core3506": "core3506.ts", "./core3508": "core3508.ts",
       // 3.5.7: where the pass is sliced, the stars per document, the mutation pass per document.
       "./core3507": "core3507.ts",
       // 3.5.7: the HDR palette (the sheet per document).

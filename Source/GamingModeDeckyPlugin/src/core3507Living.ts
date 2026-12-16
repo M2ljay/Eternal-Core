@@ -171,6 +171,10 @@ export function parseLivingTimings(raw: unknown): LivingRecord[] {
   });
 }
 const sec = (ms: number) => `${Math.round(ms / 100) / 10} s`;
+// 3.5.8 (item 6): what the user does to get each record (kept equal to core3508.ts COLD_START_DO / WAKE_DO by a test;
+// this file takes no imports).
+export const LIVING_COLD_START_DO = "turn the PC off and on, then run the tour";
+export const LIVING_WAKE_DO = "sleep the PC during a game, wake it, then run the tour";
 // One line for the tour (at most 200 characters): the last cold boot (Windows start to the boot frame, plus the tour's
 // boot frame to Home when it has it, against the baseline), the last mid-game wake (resume to the game in front), and
 // whether any Windows UI was seen during either.
@@ -184,8 +188,8 @@ export function livingLine(records: LivingRecord[], bootFrameToHomeMs?: number):
     if (home !== undefined) bits.push(`frame to Home ${sec(home)} (baseline ${sec(LIVING_BASELINE.bootFrameToHomeMs)}, ${home <= LIVING_BASELINE.bootFrameToHomeMs ? "within" : "over"})`);
     if (start !== undefined && home !== undefined) bits.push(`Windows to Home ${sec(start + home)}`);
     parts.push(`cold boot: ${bits.join(", ")}; ${ui(boot)}`);
-  } else parts.push("cold boot: no record");
+  } else parts.push(`cold boot: none recorded (${LIVING_COLD_START_DO})`); // 3.5.8 (item 6): what to do, not 'no record'
   if (wake) parts.push(`wake: ${wake.resumeToGameMs !== undefined ? `resume to game ${sec(wake.resumeToGameMs)}` : wake.outcome ?? "no game"} (no target); ${ui(wake)}`);
-  else parts.push("wake: no record");
+  else parts.push(`wake: none recorded (${LIVING_WAKE_DO})`);
   return `Living room: ${parts.join(" | ")}`.slice(0, 200);
 }

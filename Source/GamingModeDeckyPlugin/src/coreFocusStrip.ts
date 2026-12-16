@@ -49,8 +49,11 @@ export function stripPlace(row: StripRect, grid?: { left: number; width: number 
 }
 
 // The focused cover's game name: Steam's overview for the app its props carry, else the cover's alt text.
+// 3.5.8 (item 3): the whole chain propsChain read (24 fibers), not its first 12: a focus element deeper inside the cover
+// than the capsule (the edge guard's nearest cover selector) had the app's props past the 12th fiber, read no name and
+// wrote an empty title that nothing read again.
 export function titleOf(chain: any[], overviewOf: (appid: number) => any, alt?: string): string {
-  for (const props of chain.slice(0, 12)) {
+  for (const props of chain.slice(0, 24)) {
     try {
       const direct = props?.app ?? props?.overview;
       const name = direct?.display_name;
@@ -103,7 +106,10 @@ export function focusStripIn(doc: Document, id: string, create: boolean, host?: 
 // 3.5.5 (item 1): `keyOf` reads the open tab's key again at a focus move (the pass that records it may come later),
 // `named` is the cover that last named the title and under which key, `stale` the previous tab's cover after a change,
 // `reread` reads the focused cover again (the caller's: Steam's focus lookup) and `rereads` its pending timers.
-type StripState = { grid?: Element | null; tabKey?: string; shift: number; changed: boolean; keyOf?: () => string | undefined; named?: Element; stale?: Element; staleUntil?: number; reread?: () => void; rereads?: number; staleTimer?: boolean };
+type StripState = { grid?: Element | null; tabKey?: string; shift: number; changed: boolean; keyOf?: () => string | undefined; named?: Element; stale?: Element; staleUntil?: number; reread?: () => void; rereads?: number; staleTimer?: boolean;
+  // 3.5.8 (item 3): why the title is what it is (the last write), for the tour's check: named, empty-name, refused,
+  // tab-changed, no-cover.
+  why?: string };
 const stripState = new WeakMap<Element, StripState>();
 const nowMs = () => { try { return Date.now(); } catch { return 0; } };
 // A new open tab: the title is cleared at once and the cover that named the previous tab is refused while it is still
@@ -113,6 +119,7 @@ const nowMs = () => { try { return Date.now(); } catch { return 0; } };
 function tabChanged(strip: Element, state: StripState, key: string) {
   if (state.tabKey !== undefined && stripTabSwitched(state.tabKey, key)) {
     setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), "");
+    state.why = `tab-changed ${state.tabKey} > ${key}`;
     state.changed = true;
     state.stale = state.named;
     state.staleUntil = nowMs() + STALE_TILE_MS;
@@ -216,9 +223,15 @@ export function setFocusStripTitle(doc: Document, tile: Element | undefined, ove
     const state = stripState.get(strip);
     keyNow(strip, state);
     const ok = !!tile && tileNamesStrip(strip, tile);
-    setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), ok ? title : "");
-    if (ok && state) { state.named = tile; if (state.stale && state.stale !== tile) state.stale = undefined; }
+    // 3.5.8 (item 3): an allowed cover whose name reads empty does not name the strip: it is not recorded as the cover
+    // that named it, and it is read again (the caller's read takes the capsule itself).
+    const named = ok && !!title;
+    setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), named ? title : "");
+    if (state) state.why = named ? "named" : !tile ? "no-cover" : ok ? "empty-name" : "refused";
+    if (named && state) { state.named = tile; if (state.stale && state.stale !== tile) state.stale = undefined; }
     else if (tile) { rereadLater(strip, state, doc); rereadAfterStale(state, doc); }
   }
 }
+// 3.5.8 (item 3): the strip's last reason, for the tour's check line.
+export function focusStripWhy(strip: Element | null | undefined): string | undefined { return strip ? stripState.get(strip)?.why : undefined; }
 export function removeFocusStrip(doc: Document, id: string) { try { doc.getElementById(id)?.remove(); } catch { /* Gone. */ } }

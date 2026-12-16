@@ -75,5 +75,35 @@ class OwnWindow(unittest.TestCase):
         self.assertEqual(gs.ls_own_windows(None), [])
 
 
+class GameEnd3508(unittest.TestCase):
+    # 3.5.8 (the SoulCalibur III freeze, 15 Dec 20:59): outputs are never taken for the settings window; scaling with no
+    # game running is stopped after the grace.
+    def test_outputs_are_never_hidden_as_the_settings_window(self):
+        flip_output = {"hwnd": 7, "visible": True, "cls": "LS_Output", "style": 0x14000000, "exstyle": gs.WS_EX_TOPMOST | gs.WS_EX_NOACTIVATE, "width": 3840, "height": 2160}
+        settings = {"hwnd": 8, "visible": True, "cls": "HwndWrapper[LosslessScaling;;abc]", "style": 0x16CF0000, "exstyle": 0x100, "width": 1100, "height": 700}
+        captionless = {"hwnd": 9, "visible": True, "cls": "Popup", "style": 0x94000000, "exstyle": 0, "width": 600, "height": 400}
+        self.assertEqual(gs.ls_own_windows([flip_output, settings, captionless]), [8], "3.5.7 would have hidden the topmost output too")
+        self.assertEqual(gs.ls_output_windows([flip_output, settings, {"hwnd": 2, "visible": True, "cls": "LosslessScaling", "exstyle": 0}]), [7, 2])
+        line = gs.ls_windows_line([dict(flip_output, hung=True, pid=4242), settings])
+        self.assertIn("output topmost NOT RESPONDING pid 4242", line)
+        self.assertIn("settings", line)
+        self.assertEqual(gs.ls_windows_line([]), "no window")
+
+    def test_no_game_guard(self):
+        self.assertEqual(gs.ls_no_game_verdict(2656731421, True, [7], 0.0, 100.0), "ok", "a game runs")
+        self.assertEqual(gs.ls_no_game_verdict(0, False, [], 0.0, 100.0), "ok", "nothing scales")
+        self.assertEqual(gs.ls_no_game_verdict(0, True, [], 10.0, 11.0), "wait", "inside the grace")
+        self.assertEqual(gs.ls_no_game_verdict(0, True, [], 10.0, 13.5), "stop")
+        self.assertEqual(gs.ls_no_game_verdict(0, False, [7], 10.0, 13.5), "stop", "an output left on screen")
+
+    def test_wiring(self):
+        main = open(os.path.join(_HERE, "..", "main.py"), encoding="utf-8").read()
+        self.assertIn('threading.Thread(target=lambda: self._ls_stop_now("Exit Game")', main)
+        self.assertIn("self._ls_guard_loop()", main)
+        self.assertNotIn("TerminateProcess", main[main.index("def _ls_log_windows"):main.index("def _lsfg_quick_answer")])
+        quick = open(os.path.join(_HERE, "..", "quick_settings", "main.py"), encoding="utf-8").read()
+        self.assertIn('"rom-launcher.exe",', quick, "The Collector's launcher is never the scaled window")
+
+
 if __name__ == "__main__":
     unittest.main()

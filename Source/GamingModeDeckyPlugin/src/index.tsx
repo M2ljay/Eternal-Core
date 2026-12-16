@@ -156,6 +156,7 @@ import { installMenuInput, menuInputSetting } from "./coreMenuInput";
 import { installNavRestore } from "./coreNavRestore";
 import { loadStep, markFactoryStart, markReady, markSettled } from "./coreLoadCost";
 import { createDeferredStart, ensureOnRoutes } from "./coreDeferredStart";
+import { EXIT_CHOSEN_KEY_3508 } from "./core3508"; // 3.5.8 (the SoulCalibur III freeze)
 
 const { useState, useEffect, useMemo } = React;
 let hapticSettingsWrite = Promise.resolve();
@@ -1783,7 +1784,11 @@ export default definePlugin(() => {
     steam: () => (window as any).SteamClient,
     title: appId => String((window as any).appStore?.GetAppOverviewByAppID?.(appId)?.display_name ?? ""),
     lifetime: (appId, running, title) => controlCall<[number, boolean, string], unknown>("core_game_lifetime", appId, running, title),
-    exitChosen: () => controlCall<[], unknown>("core_game_exit_chosen"),
+    // 3.5.8 (the SoulCalibur III freeze): Core's in-game loop stands still while the game closes (core3508.ts exitQuiet3508).
+    exitChosen: () => {
+      try { (globalThis as any)[EXIT_CHOSEN_KEY_3508] = { at: Date.now(), app: Number((window as any).SteamUIStore?.MainRunningAppID ?? 0) || 0 }; } catch { /* The loop runs as before. */ }
+      return controlCall<[], unknown>("core_game_exit_chosen");
+    },
   }));
   const coreRepairTileTimer = window.setTimeout(() => {
     void ensureCoreRepairTile({

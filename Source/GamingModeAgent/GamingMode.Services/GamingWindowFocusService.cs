@@ -87,6 +87,12 @@ public sealed class GamingWindowFocusService : IDisposable
 
 	private readonly ConcurrentDictionary<nint, uint> _gameWindows = new();
 	private readonly HashSet<nint> _pendingLaunchFocus = new();
+	// 3.5.8 (CORE-UI.md "Tour safety"): launcher and helper processes already logged as left alone; the restyle budget per
+	// window; the foreground trail while a game runs.
+	private readonly ConcurrentDictionary<uint, byte> _helpersNoted = new();
+	private readonly BorderlessBudget _borderlessBudget = new();
+	private readonly ForegroundTrail _foregroundTrail = new();
+	private nint _lastTrailWindow;
 	private bool _initialScan;
 
 	/// <summary>
@@ -287,6 +293,10 @@ public sealed class GamingWindowFocusService : IDisposable
 			_worker = null;
 			_appliedWindows.Clear();
 			_gameWindows.Clear();
+			_helpersNoted.Clear();
+			lock (_borderlessBudget) _borderlessBudget.Clear();
+			_foregroundTrail.Reset();
+			_lastTrailWindow = 0;
 			ProcessNameCache.Clear();
 			_launchCurtainPriorityActive = false;
 			_lastForegroundSteamGameWindow = 0;
@@ -379,7 +389,13 @@ public sealed class GamingWindowFocusService : IDisposable
 		{
 			try
 			{
-				if (!IsCandidateWindow(window, out uint processId, out string processName)) continue;
+				if (!IsCandidateWindow(window, out uint processId, out string processName, out bool helper))
+				{
+					// 3.5.8: a launcher or helper of the game (Rockstar's Launcher, SocialClubHelper) is never the game.
+					if (helper && !_helpersNoted.ContainsKey(processId) && _isSteamGame((int)processId) && _helpersNoted.TryAdd(processId, 0))
+						_logger.Info(GameWindowRolePolicy.LeftAloneLine(processName, processId));
+					continue;
+				}
 				if (!processIdentity.TryGetValue(processId, out bool isGame))
 					processIdentity[processId] = isGame = _isSteamGame((int)processId);
 				if (!isGame) continue;
@@ -404,6 +420,7 @@ public sealed class GamingWindowFocusService : IDisposable
 			_pendingLaunchFocus.Clear();
 		}
 		nint foregroundWindow = GetForegroundWindow();
+		NoteForeground(foregroundWindow);
 		if (_gameWindows.TryGetValue(foregroundWindow, out uint foregroundPid)
 			&& processIdentity.GetValueOrDefault(foregroundPid))
 		{
@@ -425,10 +442,32 @@ public sealed class GamingWindowFocusService : IDisposable
 			_gameWindows.TryRemove(window, out _);
 			_appliedWindows.TryRemove(window, out _);
 			_pendingLaunchFocus.Remove(window);
+			lock (_borderlessBudget) _borderlessBudget.Forget(window);
 		}
 		if (removedForegroundSteamGame) _lastForegroundSteamGameWindow = 0;
+		if (_gameWindows.IsEmpty) { _foregroundTrail.Reset(); _lastTrailWindow = 0; }
 
 		return flag;
+	}
+
+	// 3.5.8 (Tour safety): while a game's window is tracked, every change of the foreground window is logged once (owner,
+	// class, topmost, whether Windows calls it hung), at most ForegroundTrail.MaxLines per game.
+	private void NoteForeground(nint foreground)
+	{
+		try
+		{
+			if (_gameWindows.IsEmpty || foreground == 0 || foreground == _lastTrailWindow) return;
+			_lastTrailWindow = foreground;
+			if (!TryGetWindowProcess(foreground, out uint pid, out string name)) name = "?";
+			StringBuilder className = new(128);
+			GetClassName(foreground, className, className.Capacity);
+			bool topmost = (GetWindowLongPtr(foreground, GwlExStyle).ToInt64() & 0x8L) != 0;
+			bool hung = IsHungAppWindow(foreground);
+			bool game = _gameWindows.ContainsKey(foreground);
+			if (_foregroundTrail.ShouldLog($"{foreground}|{pid}|{hung}"))
+				_logger.Info(ForegroundTrail.Line(name, pid, className.ToString(), topmost, hung, game));
+		}
+		catch (Exception exception) { _logger.Error("Could not read the foreground window for the trail.", exception); }
 	}
 
 	public bool TryGetQamGameProcess(nint window, out uint processId)
@@ -507,7 +546,7 @@ public sealed class GamingWindowFocusService : IDisposable
 						_configuredSteamPath, game.Aumid, game);
 			}
 			if (!TryGetWindowProcess(window, out uint pid, out string name) || SteamGameIdentityPolicy.IsSteamClient(name)
-				|| SteamGameIdentityPolicy.IsXboxLaunchHelper(name)) return false;
+				|| SteamGameIdentityPolicy.IsXboxLaunchHelper(name) || GameWindowRolePolicy.IsLauncherOrHelper(name)) return false;
 			if (expectedUwpPid != 0 && pid != expectedUwpPid) return false;
 			if (UwpSteamSessionAssociation.Find(pid, appId) is { } directGame)
 				return _postGameReturn.Arm(window, pid, appId,
@@ -593,6 +632,11 @@ public sealed class GamingWindowFocusService : IDisposable
 				new PhysicalWindowRect(monitor.Left, monitor.Top, monitor.Right, monitor.Bottom));
 		}, bounds =>
 		{
+			// 3.5.8: a window that keeps undoing the restyle is left alone after BorderlessBudget.MaxApplies (never a loop).
+			BorderlessBudget.Verdict budget;
+			lock (_borderlessBudget) budget = _borderlessBudget.Ask(window, Environment.TickCount64);
+			if (budget == BorderlessBudget.Verdict.GiveUp) _logger.Info(BorderlessBudget.GiveUpLine(processName, processId));
+			if (budget != BorderlessBudget.Verdict.Apply) return;
 			long num = ((IntPtr)GetWindowLongPtr(window, -16)).ToInt64() & -13565953;
 			long num2 = ((IntPtr)GetWindowLongPtr(window, -20)).ToInt64() & -131586;
 			PhysicalWindowRect monitor = bounds.Monitor;
@@ -610,9 +654,14 @@ public sealed class GamingWindowFocusService : IDisposable
 	}
 
 	private static bool IsCandidateWindow(nint window, out uint processId, out string processName)
+		=> IsCandidateWindow(window, out processId, out processName, out _);
+
+	// `helper`: the window passed every other test but belongs to a launcher or helper (GameWindowRolePolicy).
+	private static bool IsCandidateWindow(nint window, out uint processId, out string processName, out bool helper)
 	{
 		processId = 0u;
 		processName = "";
+		helper = false;
 		if (window == 0 || !IsWindowVisible(window) || IsIconic(window) || IsCloaked(window))
 		{
 			return false;
@@ -639,6 +688,11 @@ public sealed class GamingWindowFocusService : IDisposable
 		if (SteamGameIdentityPolicy.IsSteamClient(processName) || SteamGameIdentityPolicy.IsXboxLaunchHelper(processName)
 			|| FullscreenWindowGeometry.IsOverlayHostProcess(processName) || IgnoredProcesses.Contains(processName))
 		{
+			return false;
+		}
+		if (GameWindowRolePolicy.IsLauncherOrHelper(processName))
+		{
+			helper = true;
 			return false;
 		}
 		long num3 = ((IntPtr)GetWindowLongPtr(window, -16)).ToInt64();
@@ -753,6 +807,9 @@ public sealed class GamingWindowFocusService : IDisposable
 
 	[DllImport("user32.dll")]
 	private static extern nint GetForegroundWindow();
+
+	[DllImport("user32.dll")]
+	private static extern bool IsHungAppWindow(nint hWnd);
 
 	[DllImport("user32.dll")]
 	private static extern bool GetWindowRect(nint hWnd, out Rect lpRect);

@@ -20,6 +20,10 @@ import { createWebHandoff, INGAME_CONTROLLER_ATTRIBUTE, INGAME_WEB_ATTRIBUTE, ma
 import { leaveOverlaySettings } from "./coreInGame";
 import { walkthroughUrl } from "./coreGameView";
 import { coreNote } from "./coreNotes";
+import { EXIT_CHOSEN_KEY_3508, exitQuiet3508, foldVerdict3508, handoffHeld3508 } from "./core3508"; // 3.5.8 (Tour safety, in-game menu scroll)
+import { menuScrollerOf3508, startWebWatch3508, watchMenuScroll3508, webWatchState3508 } from "./core3508Runtime"; // 3.5.8
+import { mainPath } from "./coreConfiguratorReturn";
+import { tourRunning } from "./coreTourGuard";
 // 3.5.2 milestone 1 (BE2: the wrapped list rendered at once, its timing; BF1: the walk down the overlay's Steam menu).
 import { afterSnapshots, createHandoffGate, handoffDryRun, markPerfOverlay, menuVisibleSpan, PERF_PROBE_ATTRIBUTE, perfOverlayVerdict, perfStyled, rerenderOwner, walkMenuDown, type MenuWalk, type PerfOverlaySeen } from "./core3502M1";
 import { applyOverlayLevel, overlaySource, readOverlayLevel, readSteamOverlayLevel, type OverlayLevel } from "./coreQuickOverlay";
@@ -110,8 +114,23 @@ const runWebHandoff = createWebHandoff({
     return left.length ? left.join("+") : "none";
   },
   bringForward: () => bringBigPictureForward(),
-  openWeb: openExternalWeb,
+  // 3.5.8 (in-game Walkthrough on a blank starfield): the page is watched; a spinner, then the page, else Core's fallback
+  // with Back (core3508Runtime.ts startWebWatch3508). B always gets out.
+  openWeb: url => { const ok = openExternalWeb(url); if (ok && runningApp() > 0) watchWalkthroughPage(); return ok; },
 });
+const mainWindow = () => { try { return (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance; } catch { return undefined; } };
+function watchWalkthroughPage(): void {
+  startWebWatch3508({
+    doc: () => { try { return mainWindow()?.BrowserWindow?.document; } catch { return undefined; } },
+    route: () => mainPath(window),
+    front: () => { try { return mainWindow()?.BrowserWindow?.document?.hasFocus?.() === true; } catch { return false; } },
+    locale: () => { try { return String((window as any).navigator?.language ?? "en"); } catch { return "en"; } },
+    now: () => Date.now(),
+    every: (run, ms) => setInterval(run, ms), stop: handle => clearInterval(handle),
+    back: () => { const id = runningApp(); try { if (id > 0) (DFL as any).Navigation?.Navigate?.(`/library/app/${id}`); else (DFL as any).Navigation?.NavigateBack?.(); } catch { /* Steam's own. */ } },
+    log,
+  }, "Walkthrough");
+}
 export function webHandoff(url: string | undefined, what: string, overlay: boolean, instance?: any): WebHandoffStep[] {
   handoffInstance = instance;
   // 3.5.2 (item 6): never while an automatic snapshot is being taken.
@@ -158,6 +177,8 @@ export function installCoreInGame(locale: () => string): () => void {
   const handOff = createSettingsHandoff({
     running: runningApp, now: () => Date.now(), defer: (run, ms) => { setTimeout(run, ms); }, log,
     bringForward: path => bringBigPictureForward(path),
+    // 3.5.8 (Tour safety): never while the UI Tour runs (its end navigation landed here on 15 Dec 20:17:06).
+    held: () => handoffHeld3508({ tourRunning: tourRunning(Date.now()) }),
   });
   const stop = installInGame({
     store: windowStore,
@@ -444,6 +465,8 @@ export const inGameTourControl3426 = {
     const menu: any = sel.menu ? (Array.from(doc.querySelectorAll(sel.menu)) as any[]).find(shownNode) : undefined;
     const rows = m.rows.map(row => row.node);
     const items = (): any[] => menu && sel.item ? (Array.from(menu.querySelectorAll(sel.item)) as any[]).filter(node => shownNode(node) && !rows.some(row => { try { return row.contains(node) || node.contains(row); } catch { return false; } })) : [];
+    let scroller: any;
+    const scrollerFor = () => { if (!scroller) { const first = items()[0]; scroller = first ? menuScrollerOf3508(first, menu?.parentElement ?? menu) : undefined; } return scroller; };
     return walkMenuDown({
       items, focused: () => focusedNode(doc), press: target => pressButton(target, INGAME_DIR_DOWN), wait: pause, label: nodeLabel,
       focusFirst: row => { takeSteamFocus(row, "nav"); },
@@ -455,8 +478,9 @@ export const inGameTourControl3426 = {
         if (big) return "bigpicture";
         return node ? nodeLabel(node) : "none";
       },
-      area: () => { try { const r = menu.getBoundingClientRect(); return menuVisibleSpan({ top: r.top, bottom: r.bottom }, Number(doc.defaultView?.innerHeight) || 0); } catch { return undefined; } },
-      scroll: () => { try { return { top: Number(menu.scrollTop) || 0, overflow: Number(menu.scrollHeight) > Number(menu.clientHeight) + 1 }; } catch { return { top: 0, overflow: false }; } },
+      // 3.5.8: the box that really scrolls the rows (core3508Runtime.ts menuScrollerOf3508), else the menu itself.
+      area: () => { try { const box = scrollerFor() ?? menu; const r = box.getBoundingClientRect(); return menuVisibleSpan({ top: r.top, bottom: r.bottom }, Number(doc.defaultView?.innerHeight) || 0); } catch { return undefined; } },
+      scroll: () => { try { const box = scrollerFor() ?? menu; return { top: Number(box.scrollTop) || 0, overflow: Number(box.scrollHeight) > Number(box.clientHeight) + 1 }; } catch { return { top: 0, overflow: false }; } },
     });
   },
   // 3.5.1 (BE3): a row of the game's list focused the way the controller gets there when Steam's own request does not
@@ -488,6 +512,30 @@ export const inGameTourControl3426 = {
     const verdict = webHandoffVerdict(seen);
     for (const doc of overlayMenuDocs()) { try { doc.documentElement.setAttribute(INGAME_WEB_ATTRIBUTE, verdict.ok ? "ok" : String(verdict.why ?? "failed")); } catch { /* Diagnostics only. */ } }
     return seen;
+  },
+  // 3.5.8 (in-game bug 1): the real Walkthrough hand-off for the running game, watched until the page held (loaded) or
+  // Core's fallback showed, at most `maxMs`. The tour captures it and the backend measures that it is not a blank screen.
+  async walkthroughLive(maxMs = 15_000): Promise<{ state: string; route: string; ms: number }> {
+    const id = runningApp();
+    const app = (() => { try { return id ? (window as any).appStore?.GetAppOverviewByAppID?.(id) ?? { appid: id } : undefined; } catch { return undefined; } })();
+    const raw = String(app?.display_name ?? "").trim();
+    const name = app && isShortcutApp(app) ? walkthroughGameName(raw) : raw;
+    if (!name) return { state: "no game", route: mainPath(window), ms: 0 };
+    const started = Date.now();
+    webHandoff(walkthroughUrl(name), "Walkthrough (tour)", true);
+    let state = "none";
+    while (Date.now() - started < maxMs) {
+      await pause(250);
+      state = webWatchState3508();
+      if (state === "loaded" || state === "fallback") break;
+    }
+    if (state === "loaded") await pause(1500);
+    return { state, route: mainPath(window), ms: Date.now() - started };
+  },
+  // Back from the page (or the fallback) to the running game's page in Big Picture, Steam's own navigation.
+  webBack(): void {
+    const id = runningApp();
+    try { if (id > 0) (DFL as any).Navigation?.Navigate?.(`/library/app/${id}`); else (DFL as any).Navigation?.NavigateBack?.(); } catch { /* Steam's own. */ }
   },
 };
 export const inGameTourControl = {
@@ -623,6 +671,9 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
   };
   const timer = setInterval(() => {
     const app = runningApp();
+    // 3.5.8 (the SoulCalibur III freeze): nothing in a closing game's overlay windows once Exit Game was chosen.
+    const exit = (globalThis as any)[EXIT_CHOSEN_KEY_3508];
+    if (exitQuiet3508({ exitAt: exit?.at, exitApp: exit?.app, now: Date.now(), app })) return;
     let entries: MenuDocEntry[] = [];
     if (app) { try { entries = menuDocEntries(popups); } catch { entries = []; } }
     // 3.5.4 (items 1 and 2): the overlay's menu documents first; Big Picture's own menu document is looked at only while
@@ -659,6 +710,7 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
     try { watchPanels(app); } catch { /* The next look. */ }
     try { scanPerfOverlay(); } catch { /* The next look. */ }
     try { watchQam3428(app); } catch { /* The next look. */ }
+    try { watchMenus3508(app); } catch { /* The next look. */ }
   }, INGAME_LAYOUT_MS);
   // ---- 3.4.26 (AN9): a panel the game overlay opens (its Steam menu or Quick Access): the popups looked for at once, then
   // one "Core in-game: overlay opened" line naming every overlay document and what Core installed into it, and the first
@@ -706,7 +758,15 @@ function installInGameLayout(popups: (main: Document) => Document[], patcher: { 
       qamWatch.set(doc, () => { try { doc.removeEventListener("focusin", follow, true); } catch { /* Gone. */ } unguard(); });
     }
   };
-  return () => { clearInterval(timer); for (const doc of touched) { clearInGame(doc); try { stopQuickControls(doc); } catch { /* Gone. */ } } for (const stop of qamWatch.values()) { try { stop(); } catch { /* Gone. */ } } qamWatch.clear(); };
+  // ---- 3.5.8 (in-game bug 2): each overlay Steam menu document follows its focus (the rows below the fold scroll in) ----
+  const menuWatch = new Map<Document, () => void>();
+  const watchMenus3508 = (app: number) => {
+    const docs = app ? menuDocEntries().filter(entry => entry.role === "overlay").map(entry => entry.doc) : [];
+    for (const [doc, stop] of menuWatch) if (!docs.includes(doc)) { try { stop(); } catch { /* Gone. */ } menuWatch.delete(doc); }
+    for (const doc of docs) if (!menuWatch.has(doc)) menuWatch.set(doc, watchMenuScroll3508(doc, () => inGameSelectors().menu));
+  };
+  return () => { clearInterval(timer); for (const doc of touched) { clearInGame(doc); try { stopQuickControls(doc); } catch { /* Gone. */ } } for (const stop of qamWatch.values()) { try { stop(); } catch { /* Gone. */ } } qamWatch.clear();
+    for (const stop of menuWatch.values()) { try { stop(); } catch { /* Gone. */ } } menuWatch.clear(); };
 }
 // 3.4.28 (BA6/BC3): Quick Access's parts in the overlay (its Menu, rail, and each tab's pane).
 function qamSelectors3428(): { menu?: string; rail?: string; pane?: string } {

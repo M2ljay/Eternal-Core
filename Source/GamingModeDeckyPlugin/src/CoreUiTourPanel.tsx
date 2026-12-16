@@ -1066,6 +1066,15 @@ function inGameTourDeps(): InGameTour | undefined {
     ...(typeof control.perfOverlayMode === "function" ? { perfOverlayMode: (level: "fps" | "compact" | "full") => control.perfOverlayMode(level) } : {}),
     // 3.5.7 (HDR palette): Core's crimson swatch in the overlay's Steam menu window (core3507HdrRuntime.ts).
     ...(typeof control.docs === "function" ? { crimsonSwatch: { show: () => showSwatch(control.docs() ?? []), hide: () => hideSwatch() } } : {}),
+    // 3.5.8 (in-game bug 1): the real Walkthrough, watched, and the way back.
+    ...(typeof control.walkthroughLive === "function" ? { walkthroughLive: () => control.walkthroughLive(), webBack: () => control.webBack() } : {}),
+    // 3.5.8 (Tour safety): the pass closes the game it launched with Steam's own Exit Game (the patched TerminateApp tells
+    // the agent, as when the user chooses Exit Game, gameExit.ts).
+    exitGame: appid => {
+      const apps = (window as any).SteamClient?.Apps;
+      if (typeof apps?.TerminateApp !== "function") return false;
+      try { apps.TerminateApp(String(appid), false); return true; } catch { return false; }
+    },
   };
 }
 

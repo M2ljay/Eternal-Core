@@ -18,7 +18,7 @@ const local = { "./steamModules": "steamModules.ts", "./coreLearnedClasses": "co
   // 3.5.2 (milestone 1).
   "./core3502M1": "core3502M1.ts", "./coreQam3427": "coreQam3427.ts",
   // 3.5.6 (item 5c): settle does not wait for images that never finish.
-  "./core3506": "core3506.ts",
+  "./core3506": "core3506.ts", "./core3508": "core3508.ts",
   // 3.5.7: the HDR palette's in-game page key.
   "./core3507Hdr": "core3507Hdr.ts" };
 const cache = new Map();

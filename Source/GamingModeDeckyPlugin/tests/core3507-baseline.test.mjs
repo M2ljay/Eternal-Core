@@ -24,9 +24,10 @@ test("the line carries all three measures, with nothing left n/a, within 200 cha
 
 test("a measure the backend could not read says why; one never asked stays n/a", () => {
   const line = m1.baselineLine({ ...measured, powerOnWhy: "fast startup", updateWhy: "no installer", daysWhy: "no Steam check" });
-  assert.match(line, /power-on: fast startup \| update: no installer \| clean: no Steam check$/);
+  // 3.5.8 (item 6): the line says what to do for a cold start.
+  assert.match(line, /power-on: fast startup, not a cold start \(turn the PC off and on, then run the tour, or choose Restart\) \| update: no installer \| clean: no Steam check$/);
   assert.doesNotMatch(line, /n\/a:/);
-  assert.ok(line.length <= 200);
+  assert.ok(line.length <= 300);
   assert.match(m1.baselineLine(measured), /\| n\/a: power-on to boot frame, update size, days clean after a Steam update$/);
 });
 

@@ -131,7 +131,8 @@ export function userMoved3428(element: any): boolean {
 // Steam's localStorage (APPS_HIDDEN_KEY_3428, as Core's other UI settings), and shown again from the Add app tile's Options.
 export const COUCH_APPS_3428 = /^(?:claude|xbplay|geforce now|boosteroid|chatgpt)\b/i;
 export const UTILITY_APPS_3428 = new RegExp([
-  "lossless scaling", "obs(?: studio)?", "sao utils", "start11", "startallback", "start ?is ?back", "steamvr", "wallpaper engine", "lively wallpaper",
+  // 3.5.8 (Vonn: Start11 listed twice): every Start11 entry, "Start11", "Start11 v2", "Start11v2", "Stardock Start11".
+  "lossless scaling", "obs(?: studio)?", "sao utils", "(?:stardock )?start11[\\w.-]*", "startallback", "start ?is ?back", "steamvr", "wallpaper engine", "lively wallpaper",
   "rainmeter", "fences", "windowblinds", "displayfusion", "translucenttb", "explorerpatcher", "powertoys", "autohotkey", "process lasso",
   "msi afterburner", "rivatuner", "hwinfo", "cpu-z", "gpu-z", "hwmonitor", "ds4windows", "dsx", "dualsensex", "x360ce", "joytokey", "antimicrox",
   "steam rom manager", "emudeck", "playnite", "launchbox", "reshade", "special k", "cheat engine", "wemod", "vortex", "mod organizer",

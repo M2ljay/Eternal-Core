@@ -213,6 +213,8 @@ test("AN9: the in-game pass checks Core in the overlay's Steam menu, then opens 
     railDown: async () => ({ result: "moved", from: "Persona 3 Reload", to: "Home" }),
     openQuickAccess: () => { qamOpen = true; return true; },
     qamScroll: async () => ({ result: "scrolls", focus: "row" }),
+    // 3.5.8 (Tour safety): the pass ends with Steam's Exit Game for the game it launched.
+    exitGame: () => { running = 0; return true; },
     snapshot: async why => { lines.push(`snap ${why}`); return { ok: true, path: "C:\\d\\core-ui-snapshot-ingame-20261209-233334.json" }; },
   };
   const deps = { inGame: game, cancelled: () => false, wait: async () => {}, steam: { closeMenus: () => {} }, keepAlive: () => {} };

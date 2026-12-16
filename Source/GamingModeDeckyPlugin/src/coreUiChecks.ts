@@ -49,7 +49,7 @@ import { starsExempt3507 } from "./core3507";
 function mediaJudged3505(doc: any): boolean {
   try { const html = doc.documentElement; return mediaCheckDoc({ main: html.hasAttribute("data-core-main-window"), overlay: html.hasAttribute("data-core-overlay"), title: doc.title }); } catch { return false; }
 }
-import { FOCUS_STRIP_TITLE_CLASS, propsChain, tileNamesStrip, titleOf as stripTitleOf } from "./coreFocusStrip";
+import { FOCUS_STRIP_TITLE_CLASS, focusStripWhy, propsChain, tileNamesStrip, titleOf as stripTitleOf } from "./coreFocusStrip";
 import { checks3503Players } from "./core3503Players";
 import { checks3504GameSettings } from "./core3504GameSettings";
 import { checksHome3504 } from "./core3504Home"; // 3.5.4 (the Home pane)
@@ -663,7 +663,9 @@ export function checkLibraryStrip3504(doc: any, dom: { capsule?: string }): Chec
     }
     const left = (node: any) => { try { const r = node?.getBoundingClientRect?.(); return r && r.width > 0 ? r.left : null; } catch { return null; } };
     const verdict = stripTitleVerdict({ title, expected, titleLeft: left(titleEl), stripLeft: left(strip) });
-    return [verdict.ok ? { id: "libraryStrip3504", ok: true, where: title ? `"${title.slice(0, 40)}"` : "no cover focused" } : { id: "libraryStrip3504", ok: false, why: verdict.why, where: "#core-library-strip" }];
+    // 3.5.8 (item 3): a failure says why the strip holds what it holds (its last write), so the next tour proves the cause.
+    const last = focusStripWhy(strip);
+    return [verdict.ok ? { id: "libraryStrip3504", ok: true, where: title ? `"${title.slice(0, 40)}"` : "no cover focused" } : { id: "libraryStrip3504", ok: false, why: `${verdict.why}${last ? ` (strip: ${last})` : ""}`, where: "#core-library-strip" }];
   } catch { return []; }
 }
 

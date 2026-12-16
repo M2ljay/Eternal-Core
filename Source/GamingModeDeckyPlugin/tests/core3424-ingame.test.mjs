@@ -332,7 +332,7 @@ test("AD17: the game launched is the most recently played installed Steam game; 
   assert.equal(tour.INGAME_TOUR_CONTROL_KEY, Symbol.for("core.inGame.tour.v1"));
 });
 
-test("AD17: the pass launches, waits for Warp and the game, opens the overlay's menu, focuses Controller settings, closes the menu and leaves the game running", async () => {
+test("AD17: the pass launches, waits for Warp and the game, opens the overlay's menu, focuses Controller settings, closes the menu and (3.5.8) exits the game through Steam's Exit Game", async () => {
   let now = 0, running = 0, report, menuOpen = false, focus = "", walk = false;
   const pages = [], logs = [];
   const game = {
@@ -346,7 +346,10 @@ test("AD17: the pass launches, waits for Warp and the game, opens the overlay's 
     // 3.4.28 (BA5/BC4): the overlay draws no Starfield while the game runs.
     overlay: () => [{ title: "MainMenu_uid9", kind: "menu", sheet: true, stars: false, focused: true, rail: "collapsed" }, { title: "QuickAccess_uid9", kind: "qam", sheet: true, stars: false, focused: true, rail: "" }],
     railDown: async () => ({ result: "moved", from: "Persona 3 Reload", to: "Home" }), openQuickAccess: () => true, qamScroll: async () => ({ result: "fits", focus: "row" }),
+    // 3.5.8 (Tour safety): Steam's Exit Game; Steam reports the game closed 2 s later.
+    exitGame: appid => { exits.push(appid); setTimeout0(() => { running = 0; }, 2000); return true; },
   };
+  const exits = [];
   const timers = [];
   const setTimeout0 = (fn, ms) => timers.push({ at: now + ms, fn });
   const wait = async ms => { const end = now + ms; for (;;) { timers.sort((a, b) => a.at - b.at); const next = timers[0]; if (!next || next.at > end) break; timers.shift(); now = next.at; next.fn(); } now = end; };
@@ -358,8 +361,9 @@ test("AD17: the pass launches, waits for Warp and the game, opens the overlay's 
   assert.ok(pages.every(p => p.failure === null), JSON.stringify(pages));
   assert.ok(pages.slice(0, 4).every(p => p.capture), "each step captured");
   assert.match(pages[1].warning, /closed: game ready/);
-  assert.match(pages[6].warning, /left running/);
-  assert.equal(running, 2161700, "the game is not exited");
+  assert.match(pages[6].warning, /exited through Steam's Exit Game after 2(\.\d)? s/);
+  assert.deepEqual(exits, [2161700], "the game the pass launched is exited once, through Steam's Exit Game");
+  assert.equal(running, 0, "3.5.8: the game is not left running");
   assert.equal(menuOpen, false);
   // A game already running: nothing is launched.
   const busy = []; running = 5;

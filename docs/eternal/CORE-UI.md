@@ -6388,3 +6388,214 @@ Health has a *Plugin starts* row (`plugin-containment`) for plugins Gauntlet hel
 voice in 12 languages, *Try <plugin> again*, *Load them again* and, after a stand-down, *Update plugin support*;
 record mode (3.5.7's setting) shows what would have been held back as a quiet information row. Details in
 [GAUNTLET-CONTAINMENT.md](GAUNTLET-CONTAINMENT.md#containment-357).
+
+## 3.5.8 fixes (Mark V, branch m5/3508-fix; `core3508.ts`, `core3508Runtime.ts`, `tests/core3508.test.mjs`)
+
+Evidence: Vonn's 3.5.7 tours (work/tour357/a, work/tour357/g: index.json and the JPEG captures; the per-page snapshot
+JSONs are not in the evidence), agent.log of 15 Dec (20:05-20:18 -05:00), Vonn's hand test of Red Dead Redemption
+(app 2668510) on 3.5.7; 3.5.5 and 3.5.6's tours and agent.log for comparison. The version is not bumped here.
+
+### Tour safety (the in-game tour of 15 Dec left Vonn stuck)
+
+- **What happened** (agent.log). 20:16:04 the pass launched RDR through Steam; Rockstar's `Launcher.exe` (32244) and
+  `SocialClubHelper.exe` (30672, Rockstar's sign-in and overlay UI) came first. Core's focus service restyled both to
+  borderless fullscreen (Launcher once, SocialClubHelper five times in 3 s as it kept resizing itself: the in-game
+  capture 02-ingame-running.jpg is that Rockstar window, full screen with its own caption buttons) and armed the
+  post-game return on each, then on 29844 (RDR). At 20:17:05 the pass put the overlay level back; at 20:17:06 its own
+  `finally` put Big Picture back on the route the run started from (`/settings/core-health`) with
+  `Navigation.Navigate`. With the game in front that navigation landed in the game overlay's window, whose Settings
+  watch handed off: the overlay stepped back to the game and Big Picture was forced in front of the running game
+  ("hand-off taken ... Big Picture's /settings/core-health in front", 20:17:07). Nothing more was logged until Decky
+  NotLoaded at 20:18:24 (Steam's interface stopped answering). The 3.5.5 pass ended the same way (14 Dec 02:04:13,
+  `/settings`), followed by 90 s of Windows key presses and NotLoaded at 02:05:40; the 3.5.6 pass, which ended with
+  Steam's Exit Game and no hand-off, did not. **Proven:** the tour itself handed Big Picture over the running game,
+  and Core restyled Rockstar's launcher windows. **Not proven:** which window was in front once Steam stopped answering
+  and why Steam stopped (no line was logged after the hand-off; see "Extra log lines" below).
+- **Fixes.**
+  - The in-game pass's end navigates, sets Home's page or reopens the Decky panel only with no game running
+    (`tourEndPlan3508`); with a game running it only closes the menus. (The full tour runs in Big Picture itself and
+    restores as before.) While the UI Tour runs, a Settings route in a game
+    overlay is held (`handoffHeld3508`, `createSettingsHandoff`'s `held`): the overlay steps back to the game and Big
+    Picture is never brought over it.
+  - The in-game pass ends in the game it launched and closes it the way the user does: Steam's Exit Game
+    (`SteamClient.Apps.TerminateApp(gameId, false)`, the call Steam's Exit Game in the Steam menu makes; the agent then
+    closes the launch's leftovers as for any Exit Game), and waits up to 45 s for Steam to report it closed
+    (`exitTourGame3508`). Only the game the pass started; another game is left alone. Core never kills a game and
+    never injects into one. If Steam does not report it closed, the page fails and says "open the Steam menu and
+    choose Exit game".
+  - Launchers and helpers are never the game (`GameWindowRolePolicy.cs`): Rockstar's Launcher, LauncherPatcher,
+    SocialClubHelper, RockstarService and its Play* bootstrappers, the EA app, Ubisoft Connect, Battle.net, Epic, 2K,
+    Paradox and Bethesda launchers and their web helpers, crash reporters (and every process of
+    `Shared/StoreLaunchers.cs`). Their windows get no borderless restyle and no post-game return (neither through the
+    window scan nor through `ArmBigPictureReturn`); each is logged once ("Borderless: ... left alone").
+  - No restyle loop: a window that undoes borderless fullscreen is restyled at most 3 times in 30 s, then left alone
+    while it lives (`BorderlessBudget`, logged once).
+  - The Windows key always gets the user out: a tap opens Core's menu only while Core's plugin is collecting menu
+    requests (polled within 3 s, `CoreMenuRequest.PolledWithin`); when Steam's interface is hung or gone, the tap is
+    Windows' own and opens Start. The hold (2 s) still shows the taskbar. Core's keyboard hook never touches Alt+Tab or
+    any key but the Windows key's lone tap and the volume keys; the Guide button is Steam's own and Core does not
+    intercept it.
+  - The perf overlay (c): the HUD is click-through and excluded from capture; the pass put back the user's level
+    (compact, as `performance-overlay.json` shows). Warp (d) closed at 20:16:08 and the swatch is removed in a
+    `finally`; neither was on screen at the end.
+- **Extra log lines** (so the next report proves the window): while a game's window is tracked, the agent logs each
+  change of the foreground window once, with its process, pid, class, whether it is topmost and whether Windows calls
+  it hung ("Foreground: steamwebhelper (1234), class ..., NOT RESPONDING"), at most 60 lines a game
+  (`ForegroundTrail`). The Walkthrough watch logs each state with the route and whether Big Picture is in front.
+- Tests: `tests/core3508.test.mjs` (end plan, exit, held hand-off), `CoreHealth.Tests/Core3508SafetyTests.cs`
+  (Launcher and SocialClubHelper never the game, the budget, the trail), `MarkIII.Tests/Core3508KeyTests.cs`
+  (the Windows key with Steam not polling). The window code itself (`GamingWindowFocusService.cs`) builds only on Windows.
+
+### The SoulCalibur III freeze (15 Dec 20:59, a ROM through rom-launcher.exe)
+
+- **What the log holds** (work/freeze2112/agent.log). 20:59:03-05 LSFG 2x, 3x, 4x from Quick Access (three restarts of
+  Lossless Scaling in 1.4 s); 20:59:55 Exit Game; 20:59:56 Core's in-game loop still measured the closing game's menu and
+  re-installed its sheet in the overlay's windows; 20:59:56 "Post-game Big Picture foreground confirmed"; 20:59:58 the
+  leftover rom-launcher closed politely. Then nothing, and Steam stayed frozen after Lossless Scaling was closed, so Lossless
+  Scaling is not the only cause. The plugin's own log and Steam's logs of that minute are not in the evidence: **the
+  cause is not proven.** Compared with RDR: both ended with Steam's interface no longer answering seconds after a game
+  end Core was taking part in (RDR: Big Picture forced over the game; SC3: Core working in the closing overlay); in both
+  the agent itself stayed well.
+- **What Core changes now.**
+  - Once Exit Game is chosen, Core's in-game loop does nothing in that game's overlay windows for 20 s
+    (`exitQuiet3508`, keyed by `index.tsx`'s exitChosen).
+  - Lossless Scaling: Exit Game stops scaling at once while the game still runs (`core_game_exit_chosen`, in its own
+    thread, Steam's call never held up); a stop that does not confirm within 4 s hides the outputs without waiting on
+    their thread (SetWindowPos, asynchronous), Core's own Lossless core included (its output belongs to the plugin's
+    process); scaling with no game running for 3 s is stopped by a guard (`ls_no_game_verdict`, read only while Core
+    scales). Every step logs the state of Lossless Scaling's windows (class, visible, output or settings, topmost, NOT
+    RESPONDING, owner pid). The settings-window hider no longer takes a topmost, non-activating or captionless window
+    (`ls_is_output`): 3.5.7 could hide a scaling output. The Collector's `rom-launcher.exe` is never a scaling target.
+  - The agent's foreground trail (Tour safety) logs which window is in front and whether it hangs.
+- **To prove it next time:** Steam's `logs\webhelper.txt`, `logs\console_log.txt` and `logs\cef_log.txt`, Decky's plugin
+  log for Core around the freeze, and agent.log after Steam's restart.
+
+### In-game: Walkthrough on a blank starfield (Vonn's hand test)
+
+- **Cause.** Walkthrough hands off to Big Picture's browser (overlay back to the game, Big Picture in front, then
+  `NavigateToExternalWeb`). The toolbar and MENU hint showing for 1-2 s means the browser route arrived; the page then
+  went away, leaving Big Picture's starfield. The agent.log of the hand test is not in the evidence, so whether Big
+  Picture lost the front to the running game or its helpers (which 3.5.7 restyled, above) or the browser view closed is
+  **not proven**. The tour's line only checked the hand-off's order on a dry run.
+- **Fix.** Core watches every in-game web hand-off (`startWebWatch3508`): a spinner ("Opening the walkthrough") until
+  the browser route has held 1.5 s with Big Picture in front; if it never arrives within 12 s, or the page goes away
+  within 20 s, Core's own "Couldn't open the walkthrough" with Back (Core's 12 languages). B (Steam's cancel) or Escape
+  always closes the spinner or the fallback and goes to the game's page in Big Picture. The watch logs every state.
+- **Tour.** A new page `ingame-walkthrough` opens the real Walkthrough, waits for the watch (loaded or fallback), is
+  captured, then goes back. The backend measures the capture (`walkthroughPage` in index.json): less than 3 % of the
+  small grey picture lit is a blank screen and fails.
+
+### In-game: the Steam menu does not scroll
+
+- **Cause.** Down moved Steam's focus through the rows, but nothing scrolled the box holding them: Quick Access follows
+  its focus (3.4.28 `followFocus`), the Steam menu never did, and that helper only takes `overflow-y: auto|scroll`
+  boxes, while the menu's column clips (overflow hidden) once Core's layout sets its height. The tour's walk measured
+  `menu.scrollTop` of the class map's Menu, not the box that scrolls, and "every row stayed on screen without
+  scrolling" was printed whenever the area check passed.
+- **Fix.** Every overlay Steam menu document follows its focus (`watchMenuScroll3508`, the class map's Menu as the
+  bound; Big Picture's own menu window is not touched): on each focus move, after the next frame, the nearest ancestor of
+  the row whose content is taller than itself and whose overflow is not `visible` scrolls the row in with a 12 px margin.
+  It reads the DOM after Steam rendered, so the 3.5.7 parent anchoring (React reusing Core's wrapper) is unaffected.
+- **Tour.** The walk measures that scroller, records how many focused rows started below the fold, and fails when any
+  did and the list never scrolled (`foldVerdict3508`). Test: a 10-row list in a 300 px box.
+
+### 1. Steam's Play pink, not crimson
+
+- **What the captures show.** The whole capture is lifted, not Play. In 23-game-steam.jpg Core's own top-bar date
+  (#9AA4AE in every capture) reads (255,241,241), the footer's MENU and the stat labels clip to white; in the same tour's
+  25-game-steam-your-stuff.jpg (the same Steam page, scrolled) the date reads (164,169,173) and Core's "Start
+  Walkthrough" button on that page reads exactly (224,49,75). Steam Play (255,86,126) against Core's crimson is ×3.03 (G)
+  and ×2.97 (B) in linear light with R clipped: one factor on every channel, and that factor is Windows' SDR white 240
+  nits / 80 nits = 3.00. A hover tint or a white layer would not give one factor. The same lift shows on other captures
+  of Home and the Library (01-home, 02-home-favorites with blown-out covers, 09-library); and the 3.4.21 power menu
+  (#4B545D captured #7F8D9A) is ×3.0 too. Every tour since 3.4.24 captured Steam's game page on screen one lifted.
+- **Cause.** A capture-wide lift of W / 80 in linear light: what a GDI capture of the HDR desktop gives when it reads a
+  window presented in scRGB (1.0 = 80 nits) without Windows' SDR-white scaling; which captures get it depends on how
+  Big Picture's window is presented at that moment, which the captures cannot tell. No rule of Core's sheet or Steam's
+  lightens Play: no CSS change was made (it would have been a guess, and would darken Play on the TV if the lift is
+  the capture's only).
+- **The check.** `playColour.outOfGame.frameLift` reports the per-channel factors and SDR white / 80; the line says
+  "uniform ×3.00 on every unclipped channel (SDR white 240 / 80 nits = 3.00): the capture's whole frame is lifted, not
+  Play's colour". The gate still fails (delta 51 > 6): no pass is faked.
+- **HDR model.** The 3.5.7 model says Steam's pages are lifted by 203 / W, so nothing at W ≥ 203. The measured lift is
+  W / 80 (×3.0 at 240 nits; the 3.4.28 ×2.7 fits 216 nits and could not come from 203 / W, whose largest value is
+  2.54). So no lift remains unexplained by the capture, and none of the measurements supports the model's premise that
+  Steam's pages are lifted on the TV. The maths is not changed (at Vonn's 240 nits the palette is off, scale 1.0), but
+  with the SDR slider below 203 nits it would darken Steam's pages; check on the TV before relying on it (TV check 1).
+
+### 2. In-game crimson probe (0,0,0)
+
+- **Cause.** The capture holds the overlay (07-ingame-hdr-crimson.jpg shows the Steam menu's rows). `showSwatch` took
+  the first `MainMenu_` document, MainMenu_uid2, Big Picture's own menu window behind the game (the lowest popup id),
+  not the overlay's MainMenu_uid13 (focused). Only Core's HUD is excluded from capture.
+- **Fix.** The swatch goes into the overlay's menu window (`swatchDocIndex3508`: never the lowest id when two or more
+  exist; the focused one, else the newest; else SP Overlay). A sample at most (12,12,12) is "not measurable (the swatch
+  is not in the capture)", never a colour delta; such a part is left out of `playColour.ok` (null when it is the only
+  part).
+
+### 3. Library > Completed
+
+- **What the evidence holds.** index.json and the captures only (no snapshot JSONs). The capture shows the focus on
+  "Milk inside a bag of milk inside a bag of milk" and an empty title (3.5.6's capture had the title; its check ran
+  earlier). The walk is one Down press and lasts 1.2 s: 40.3 ms/s is about 49 ms of Core in total, two ordinary passes
+  (`ui-pass:change-settle` and `ui-pass:mutation`, about 12 ms each over four documents, hence 8 `has-marks` and 8 of
+  each `pass-*`). No pass repeats itself in the data: it is not a loop, but a short window over two passes; which change
+  started them (a new document such as the notification toast in the capture, or the row Steam mounted) is not proven.
+- **Gap found in the code.** The strip wrote a cover's name with `titleOf`, which read only the first 12 of the 24
+  fibers `propsChain` collects, and the focus guard hands the nearest element matching any cover selector, which can sit
+  deeper than Steam's capsule that the check uses. An allowed cover whose name read empty wrote "" and was recorded as
+  the cover that named the strip, so no re-read followed.
+- **Fix.** `titleOf` reads the whole chain; an empty name is never "named" (the strip clears, records `empty-name` and
+  re-reads through the capsule). The check's failure now carries the strip's last reason (`named`, `empty-name`,
+  `refused`, `tab-changed ...`, `no-cover`), so the next tour proves which one it is.
+
+### 4. Style A/B averages empty
+
+- **Cause.** Not the averaging: the page's warning was `verdict; averages`, and `ui_tour.py` kept the first 200
+  characters of every warning. 3.5.7's verdict ran to 180, so the line ended at "style A/B averages: " (exactly 200).
+- **Fix.** The averages come first (`styleAbWarning3508`) and the backend keeps 600 characters (`WARNING_MAX`).
+- **The runs as they stand** (longest frame, two runs each): core 41.7 / 24.9 (33.3), off 24.9 / 8.5 (16.7),
+  no-universal 8.5 / 16.6 (12.6), no-has 16.7 / 16.7, no-substring 17.5 / 16.7. The only long task was core's first run
+  (65 ms, Core 0 ms, the first variant walked), and core's second run equals off's first. The spread of one sheet
+  (off: 24.9 vs 8.5) covers the difference: the evidence no longer points at Core's sheet. The sheet is not rewritten.
+
+### 5. The in-game tour left the game running
+
+See Tour safety: the pass now exits the game it launched through Steam's Exit Game and checks that it closed.
+
+### 6. Living room and power-on "no record"
+
+- **Confirmed.** The agent started at 20:05:08 with Windows up 42 h (`uptimeMs=152455203`, the 3.5.7 update's
+  restart): no cold boot to time (a cold boot is the agent starting within 10 min of Windows). The last wake (19:59:07)
+  had no game noted before the sleep and ran under the 3.5.6 agent, which recorded no wakes. LivingTimings.cs writes and
+  reads both records as designed; no bug found.
+- **Lines.** "cold boot: none recorded (turn the PC off and on, then run the tour) | wake: none recorded (sleep the PC
+  during a game, wake it, then run the tour)"; the baseline says "boot: no cold start this session" and "power-on: no
+  cold start (turn the PC off and on, then run the tour)" (its line is kept to 300 characters).
+
+### Vonn's additions
+
+- **Home > Apps, Start11 twice.** Both entries are hidden: the utility rule (`corePages3428.ts UTILITY_APPS_3428`) now
+  takes every Start11 spelling ("Start11", "Start11 v2", "Start11v2", "Stardock Start11"), for Core's own shortcuts and
+  Steam's software alike. The 3.5.7 tour's 04-home-apps.jpg shows neither, so the names on Vonn's PC were not seen here.
+- **The small-mark rule stays at 64 px** (ringless micro orb below 64): unchanged; `coreForm.test.mjs`,
+  `core3313.test.mjs` and `core3508.test.mjs` pin it.
+
+### Not verified here
+
+Nothing ran on Windows: the agent's window code (launcher exclusion, budget, foreground trail, Windows key wiring), the
+Walkthrough watch on Steam's real browser route, the menu follow on Steam's real column, Steam's Exit Game from the
+tour, and whether the capture lift exists on the TV.
+
+### TV checks (3.5.8)
+
+1. Windows HDR on: look at a Steam game's Play and a ROM's Play on the TV (not a capture): the same crimson? Send a
+   phone photo of both if not.
+2. Run the in-game pass with Red Dead Redemption: the Rockstar launcher window is not stretched full screen
+   (agent.log "Borderless: Launcher (...) left alone"); the Walkthrough page loads, or Core's "Couldn't open the
+   walkthrough" shows and B gets out; the pass ends with the game closed by Exit Game and Big Picture back where the run started.
+3. In RDR by hand: Steam menu, Down to Exit game: the list scrolls with the focus. Walkthrough: a page, or the fallback.
+4. With a game running, tap the Windows key: Core's menu. If Steam ever hangs, a tap opens Start.
+5. UI tour: Completed's check passes, or its line names the strip's reason; the styleab line carries the averages;
+   `playColour` carries `frameLift`.
+6. Turn the PC off and on, run the tour: the Living room and baseline lines carry a cold boot.

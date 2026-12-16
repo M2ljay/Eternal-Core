@@ -342,6 +342,46 @@ class RunTests(unittest.TestCase):
         self.assertEqual(tour.clean_samples({"probes": [{"id": "swatch", "r": 1, "g": 2, "b": 300, "n": 1}, {"id": "swatch", "r": 1, "g": 2, "b": 3, "n": 1}]}),
                          [{"id": "swatch", "rgb": [1, 2, 3], "n": 1}])
 
+    def test_play_colour_3508(self):
+        # 3.5.8 (item 1): 3.5.7's Steam Play (255,86,126) against the ROM's (224,49,75) is Core's crimson x3.0 in linear
+        # light on every unclipped channel (SDR white 240 / 80 nits): the capture's whole frame, said so; still a failure.
+        def page(key, pid, rgb, hdr=None):
+            return {"key": key, "probe": {"rects": [], "hdr": hdr, "samples": [{"id": pid, "rgb": list(rgb), "n": 10}]}}
+        hdr = {"sdrWhiteNits": 240.0, "scale": 1.0, "predictedLift": 1.0}
+        seen = tour.play_colour([page("game-steam", "steam-play", (255, 86, 126), hdr), page("game-rom", "rom-play", (224, 49, 75))])
+        self.assertFalse(seen["ok"])
+        frame = seen["outOfGame"]["frameLift"]
+        self.assertTrue(frame["uniform"])
+        self.assertAlmostEqual(frame["lift"], 3.0, places=1)
+        self.assertEqual(frame["sdrWhiteOver80"], 3.0)
+        self.assertIn("the capture's whole frame is lifted, not Play's colour", seen["line"])
+        # A tint (white over crimson) is not one factor on every channel: no frame note.
+        tint = tour.play_colour([page("game-steam", "steam-play", (240, 110, 125), hdr), page("game-rom", "rom-play", (224, 49, 75))])
+        self.assertNotIn("frameLift", tint["outOfGame"])
+        # 3.5.8 (item 2): a black swatch was not in the capture: not measurable, never "delta 224".
+        black = tour.play_colour([page("ingame-hdr-crimson", "swatch", (0, 0, 0))])
+        self.assertIsNone(black["ok"])
+        self.assertFalse(black["inGame"]["measurable"])
+        self.assertIn("in game: not measurable", black["line"])
+        self.assertNotIn("delta", black["line"])
+        both = tour.play_colour([page("game-steam", "steam-play", (224, 49, 74)), page("game-rom", "rom-play", (224, 49, 75)), page("ingame-hdr-crimson", "swatch", (0, 0, 0))])
+        self.assertTrue(both["ok"], "the measured part decides; the unmeasurable one is left out")
+
+    def test_walkthrough_page_and_warning_3508(self):
+        # 3.5.8 (in-game Walkthrough): a capture that is almost all black is the empty starfield, not a page.
+        dark = bytes([8] * (tour.THUMB_WIDTH * tour.THUMB_HEIGHT))
+        stars = bytearray(dark)
+        for i in range(0, len(stars), 97):
+            stars[i] = 200
+        page = bytes([30] * 1000 + [180] * (tour.THUMB_WIDTH * tour.THUMB_HEIGHT - 1000))
+        thumb = lambda data: base64.b64encode(bytes(data)).decode()
+        self.assertFalse(tour.walkthrough_page([{"key": "ingame-walkthrough", "thumb": thumb(stars)}])["ok"])
+        self.assertTrue(tour.walkthrough_page([{"key": "ingame-walkthrough", "thumb": thumb(page)}])["ok"])
+        self.assertIsNone(tour.walkthrough_page([{"key": "home"}]))
+        self.assertIsNone(tour.walkthrough_page([{"key": "ingame-walkthrough"}])["ok"])
+        # 3.5.8 (item 4): warnings keep 600 characters (the style A/B line lost its averages at 200).
+        self.assertEqual(tour.WARNING_MAX, 600)
+
     def test_version_from_agent(self):
         self.assertEqual(tour.version_from_agent({"ok": True, "version": "3.3.17"}), "3.3.17")
         self.assertEqual(tour.version_from_agent({"ok": True, "version": "3.3.17+abc"}), "3.3.17")

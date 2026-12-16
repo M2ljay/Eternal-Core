@@ -225,7 +225,8 @@ test("living timings: the agent's records read safely, and one tour line against
   assert.equal(line, "Living room: cold boot: Windows to frame 28.5 s, frame to Home 13.9 s (baseline 14.4 s, within), Windows to Home 42.4 s; Windows UI: desktop | wake: resume to game 9.4 s (no target); Windows UI: none");
   assert.ok(line.length <= 200);
   assert.match(living.livingLine(records, 15_000), /\(baseline 14\.4 s, over\)/);
-  assert.equal(living.livingLine([]), "Living room: cold boot: no record | wake: no record");
+  // 3.5.8 (item 6): what to do, not "no record".
+  assert.equal(living.livingLine([]), "Living room: cold boot: none recorded (turn the PC off and on, then run the tour) | wake: none recorded (sleep the PC during a game, wake it, then run the tour)");
   assert.match(living.livingLine(living.parseLivingTimings({ records: [{ kind: "wake", at: "t", outcome: "game-closed", windowsUi: ["<script>"] }] })), /wake: game-closed \(no target\); Windows UI: none/, "labels are only plain words");
   assert.equal(living.parseLivingTimings({ records: [{ kind: "boot", at: "t", windowsStartToFrameMs: -5, windowsUi: [] }] })[0].windowsStartToFrameMs, undefined);
 });

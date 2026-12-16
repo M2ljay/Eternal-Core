@@ -39,6 +39,7 @@
 import { quickScrollDelta } from "./coreQam3427";
 import type { PerfOverlay3503Seen } from "./core3503Perf";
 import { lostFocusWords } from "./core3504";
+import { coldStartWhy3508, foldVerdict3508 } from "./core3508";
 
 const read = <T,>(run: () => T, fallback: T): T => { try { const value = run(); return value === undefined ? fallback : value; } catch { return fallback; } };
 
@@ -118,7 +119,8 @@ export function ensureMenuFollow(menu: any, itemSelector?: string): boolean {
 
 // ---- BF1: the tour's walk down the menu ----
 export type MenuWalkStep = { from: number; to: number; label: string; top: number; bottom: number; areaTop: number; areaBottom: number; where?: string };
-export type MenuWalk = { result: "walked" | "no menu"; rows: number; steps: MenuWalkStep[]; scrolled: number; overflow: boolean };
+// 3.5.8: `belowFold`, how many focused rows started below the visible part of the scroller (the fold check).
+export type MenuWalk = { result: "walked" | "no menu"; rows: number; steps: MenuWalkStep[]; scrolled: number; overflow: boolean; belowFold?: number };
 export type MenuWalkIo = {
   items: () => any[];
   focused: () => any;
@@ -143,6 +145,11 @@ export async function walkMenuDown(io: MenuWalkIo, stepMs = MENU_WALK_STEP_MS): 
   if (items.length < 2) return { result: "no menu", rows: items.length, steps: [], scrolled: 0, overflow: start.overflow };
   const indexOf = (node: any) => node ? items.findIndex(item => item === node || read(() => item.contains(node), false) || read(() => node.contains(item), false)) : -1;
   if (indexOf(read(() => io.focused(), undefined)) !== 0 && io.focusFirst) { try { io.focusFirst(items[0]); } catch { /* From where it is. */ } await io.wait(stepMs); }
+  // 3.5.8 (the fold check): where each row starts before any press, against the visible part then.
+  const fold = read(() => io.area(), undefined);
+  const startBottoms = items.map(item => box(item)?.bottom ?? NaN);
+  const below = (index: number) => !!fold && Number.isFinite(fold.bottom) && Number.isFinite(startBottoms[index]) && startBottoms[index] > fold.bottom + MENU_WALK_SLACK_PX;
+  let belowFold = 0;
   const steps: MenuWalkStep[] = [];
   // 3.5.4: the rows are read again after every press (a menu that draws its rows again, the overlay's rail opening from
   // 56 to 240 px, hands over new elements: 3.5.3 compared against the first read and called a fresh row "outside"), by
@@ -163,10 +170,11 @@ export async function walkMenuDown(io: MenuWalkIo, stepMs = MENU_WALK_STEP_MS): 
     const area = read(() => io.area(), undefined) ?? { top: NaN, bottom: NaN };
     const where = to < 0 ? read(() => io.elsewhere?.(), undefined) : undefined;
     steps.push({ from, to, label: read(() => io.label?.(now) ?? "", "").slice(0, 32), top: Math.round(row.top), bottom: Math.round(row.bottom), areaTop: Math.round(area.top), areaBottom: Math.round(area.bottom), ...(where ? { where } : {}) });
+    if (to >= 0 && to < startBottoms.length && below(to)) belowFold++;
     if (to === items.length - 1 || to <= from) break;
   }
   const end = read(() => io.scroll(), start);
-  return { result: "walked", rows: items.length, steps, scrolled: Math.round(end.top - start.top), overflow: start.overflow || end.overflow };
+  return { result: "walked", rows: items.length, steps, scrolled: Math.round(end.top - start.top), overflow: start.overflow || end.overflow, belowFold };
 }
 // The walk's verdict: a failure for a focused row (partly) off the menu's part on screen, a press that sent the focus back
 // up before the last row, a press that did not move it, or a walk that never reached the last row; else a line.
@@ -184,9 +192,12 @@ export function menuWalkVerdict(walk: MenuWalk | undefined, where: string): { fa
   }
   const last = walk.steps[walk.steps.length - 1];
   if (!problems.length && (!last || last.to !== walk.rows - 1)) problems.push(`the walk did not reach the last row (${last ? last.to + 1 : 0} of ${walk.rows})`);
+  // 3.5.8: rows that started below the fold were reached, so the list must have scrolled.
+  const fold = foldVerdict3508({ overflow: walk.overflow, scrolled: walk.scrolled, reachedBelowFold: Number(walk.belowFold) || 0 });
+  if (fold) problems.push(fold);
   // 3.5.3 (the 3.5.2 tour's "the menu scrolls (moved 0 px)"): a menu box taller than its content area while every row
   // stays on screen needs no scroll; the line says so instead of reading like a stuck scroll.
-  const scrollWords = !walk.overflow ? "the menu fits its window" : walk.scrolled ? `the menu scrolled ${walk.scrolled} px to keep the focus on screen` : "every row stayed on screen without scrolling";
+  const scrollWords = !walk.overflow ? "the menu fits its window" : walk.scrolled ? `the menu scrolled ${walk.scrolled} px to keep the focus on screen` : walk.belowFold ? "rows below the fold, the list never scrolled" : "every row stayed on screen without scrolling (no row started below the fold)";
   const line = `${where}: Down through ${walk.rows} rows, ${walk.steps.length} presses; ${scrollWords}`;
   return { failure: problems.length ? `${where}: ${problems.slice(0, 2).join("; ")}` : null, line };
 }
@@ -319,15 +330,16 @@ const seconds = (ms: number) => `${Math.round(ms / 100) / 10} s`;
 // The one baseline line (the tour's "baseline" page in index.json, and the tour panel), at most 200 characters (a page's
 // line is kept to that). Boot: the agent's boot frame to Core's Home, with the hand-off to Big Picture; Home: Library to
 // Core's Home drawn; Quick Access: closed to its panel drawn (medians); what was not measured is named.
-export const BASELINE_LINE_MAX = 200;
+// 3.5.8: 300 (the backend keeps 600; the cold-start hint did not fit in 200).
+export const BASELINE_LINE_MAX = 300;
 export function baselineLine(b: BaselineInput): string {
   const parts: string[] = [];
-  parts.push(Number.isFinite(b.bootToHomeMs) ? `boot to Home ${seconds(b.bootToHomeMs!)}${Number.isFinite(b.handOffMs) ? ` (hand-off ${seconds(b.handOffMs!)})` : ""}` : `boot: ${b.bootWhy || "not measured"}`);
+  parts.push(Number.isFinite(b.bootToHomeMs) ? `boot to Home ${seconds(b.bootToHomeMs!)}${Number.isFinite(b.handOffMs) ? ` (hand-off ${seconds(b.handOffMs!)})` : ""}` : `boot: ${coldStartWhy3508(b.bootWhy, "boot") || "not measured"}`);
   parts.push(Number.isFinite(b.homeMs) ? `Home ${Math.round(b.homeMs!)} ms` : "Home: not measured");
   parts.push(Number.isFinite(b.qamMs) ? `Quick Access ${Math.round(b.qamMs!)} ms` : "Quick Access: not measured");
   parts.push(Number.isFinite(b.longTasks) ? `Library ${b.longTasks} long tasks (${Math.round(b.longTaskMs ?? 0)} ms)` : "Library: not measured");
   const missing: string[] = [];
-  if (Number.isFinite(b.powerOnMs)) parts.push(`power-on ${seconds(b.powerOnMs!)}`); else if (b.powerOnWhy) parts.push(`power-on: ${b.powerOnWhy}`); else missing.push(BASELINE_MISSING[0]);
+  if (Number.isFinite(b.powerOnMs)) parts.push(`power-on ${seconds(b.powerOnMs!)}`); else if (b.powerOnWhy) parts.push(`power-on: ${coldStartWhy3508(b.powerOnWhy, "power-on")}`); else missing.push(BASELINE_MISSING[0]);
   if (Number.isFinite(b.updateBytes)) parts.push(`update ${Math.round(b.updateBytes! / 1048576)} MB`); else if (b.updateWhy) parts.push(`update: ${b.updateWhy}`); else missing.push(BASELINE_MISSING[1]);
   if (Number.isFinite(b.daysClean)) parts.push(`${b.daysClean} ${b.daysClean === 1 ? "day" : "days"} clean`); else if (b.daysWhy) parts.push(`clean: ${b.daysWhy}`); else missing.push(BASELINE_MISSING[2]);
   return `Baseline: ${parts.join(" | ")}${missing.length ? ` | n/a: ${missing.join(", ")}` : ""}`.slice(0, BASELINE_LINE_MAX);

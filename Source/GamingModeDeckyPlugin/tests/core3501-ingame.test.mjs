@@ -198,7 +198,8 @@ test("BE3: the in-game pass reaches Controller settings with the walk and record
   };
   let running = 0;
   const steps = [], lines = [];
-  const deps = { inGame: { ...game, launch: () => { running = 7; return { appid: 7, name: "Game" }; }, runningApp: () => running }, cancelled: () => false, wait: async () => {}, steam: { closeMenus() {} }, keepAlive() {} };
+  // 3.5.8 (Tour safety): the pass ends with Steam's Exit Game for the game it launched.
+  const deps = { inGame: { ...game, launch: () => { running = 7; return { appid: 7, name: "Game" }; }, runningApp: () => running, exitGame: () => { running = 0; return true; } }, cancelled: () => false, wait: async () => {}, steam: { closeMenus() {} }, keepAlive() {} };
   const h = { begin: async () => true, log: line => lines.push(line), until: async test => { test(); }, record: async (key, title, failure, capture, warning) => { steps.push({ key, failure, warning }); return key; } };
   await tour.inGameSteps(deps, h);
   assert.equal(walked, "controller-settings");

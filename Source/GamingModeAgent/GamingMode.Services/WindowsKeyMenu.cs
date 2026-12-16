@@ -36,6 +36,11 @@ internal sealed class WindowsKeyTapPolicy
 
 	internal bool Enabled { get; set; } = true;
 
+	// 3.5.8 (CORE-UI.md "Tour safety"): whether Core's menu can be shown right now (Core's plugin collected a menu request
+	// within CoreMenuRequest.PollWindow). When it cannot (Steam's interface is hung or gone), a tap is Windows' own and
+	// opens Start: the Windows key always gets the user out. Null: reachable (the tests' default).
+	internal Func<bool>? MenuReachable { get; set; }
+
 	// One keyboard event. now: a millisecond tick (Environment.TickCount64). modifiersHeld: Ctrl, Shift or Alt is down
 	// (read when the Windows key goes down: Shift+Win+S starts with Shift). ours: the event carries InjectedMarker.
 	internal WindowsKeyVerdict Observe(int virtualKey, bool keyDown, long now, bool modifiersHeld = false, bool ours = false)
@@ -67,7 +72,14 @@ internal sealed class WindowsKeyTapPolicy
 		bool tap = alone && now - _downAt < (long)HoldToWindows.TotalMilliseconds && now >= _downAt;
 		_down = 0;
 		_combined = false;
+		if (tap && !Reachable()) return WindowsKeyVerdict.Pass;
 		return tap ? WindowsKeyVerdict.TapToMenu : alone ? WindowsKeyVerdict.HeldToWindows : WindowsKeyVerdict.Pass;
+	}
+
+	private bool Reachable()
+	{
+		try { return MenuReachable?.Invoke() != false; }
+		catch { return false; }
 	}
 
 	// The hook went away (anti-cheat pause, Desktop Mode): forget a half-seen press.
@@ -83,12 +95,23 @@ internal sealed class WindowsKeyTapPolicy
 internal sealed class CoreMenuRequest
 {
 	internal static readonly TimeSpan Expiry = TimeSpan.FromSeconds(2);
+	// 3.5.8: the plugin polls every 500 ms; no poll in this long means Steam's interface cannot open Core's menu.
+	internal static readonly TimeSpan PollWindow = TimeSpan.FromSeconds(3);
 	private long _requestedAt;
+	private long _polledAt;
 
 	internal void Request(long now) => System.Threading.Interlocked.Exchange(ref _requestedAt, now == 0 ? 1 : now);
 
+	// Whether Core's plugin collected (polled) within PollWindow of `now`.
+	internal bool PolledWithin(long now)
+	{
+		long at = System.Threading.Interlocked.Read(ref _polledAt);
+		return at != 0 && now >= at && now - at <= (long)PollWindow.TotalMilliseconds;
+	}
+
 	internal bool Consume(long now)
 	{
+		System.Threading.Interlocked.Exchange(ref _polledAt, now == 0 ? 1 : now);
 		long at = System.Threading.Interlocked.Exchange(ref _requestedAt, 0);
 		return at != 0 && now - at <= (long)Expiry.TotalMilliseconds && now >= at;
 	}

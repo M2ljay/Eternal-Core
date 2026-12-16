@@ -186,6 +186,8 @@ public static class AgentHost
 				// 3.3.12: a tap of the Windows key in Gaming Mode asks Core's plugin to open Core's menu (WindowsKeyMenu.cs).
 				CoreMenuRequest coreMenu = new CoreMenuRequest();
 				volumeKeys.WindowsKeyTapped += () => { coreMenu.Request(Environment.TickCount64); logger.Info("Windows key tapped: Core's menu requested."); };
+				// 3.5.8 (Tour safety): with Steam's interface not polling (hung or gone), a tap opens Windows' Start instead.
+				volumeKeys.WindowsKeyMenuReachable = () => coreMenu.PolledWithin(Environment.TickCount64);
 				using OverlayQuickSettingsClient quickSettings = new OverlayQuickSettingsClient();
 				ModeManager manager = new ModeManager(paths, store, processTools, shellTools, cursorAutoHide, windowFocus, volumeKeys, logger);
 				// Anti-cheat safe mode (upstream #25): pause the features that touch games

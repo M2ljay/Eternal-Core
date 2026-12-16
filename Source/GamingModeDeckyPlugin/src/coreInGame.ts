@@ -94,6 +94,9 @@ export type HandoffDeps = {
   log(line: string): void;
   // Big Picture's Settings at `path`, brought to the front over the game. Answers whether Big Picture is confirmed in front.
   bringForward(path: string): Promise<boolean> | boolean;
+  // 3.5.8 (Tour safety): why a hand-off is held (the UI Tour's own navigation), or undefined. A held hand-off only steps
+  // the overlay back to the game: Big Picture is never brought over the game.
+  held?(): string | undefined;
 };
 
 // The deliberate hand-off for a Settings route in a game's overlay. Answers whether this call took it.
@@ -105,6 +108,12 @@ export function createSettingsHandoff(deps: HandoffDeps) {
     const now = Number(read(() => deps.now()) ?? 0);
     if (now < busyUntil) return false;
     busyUntil = now + HANDOFF_GUARD_MS;
+    const held = read(() => deps.held?.());
+    if (held) {
+      try { deps.log(`${IN_GAME_LOG}: Settings route in the game overlay (${path}, app ${app}) held: ${held}; the overlay steps back to the game, Big Picture stays behind it`); } catch { /* Diagnostics only. */ }
+      deps.defer(() => { leaveOverlaySettings(instance); }, 0);
+      return true;
+    }
     const target = bigPictureSettingsPath(path);
     try { deps.log(`${IN_GAME_LOG}: Settings chosen in the game overlay (${path}, app ${app}); handing off to Big Picture`); } catch { /* Diagnostics only. */ }
     // Never navigate inside Steam's own history notification.
